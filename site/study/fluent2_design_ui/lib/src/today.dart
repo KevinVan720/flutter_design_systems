@@ -264,10 +264,16 @@ class _Plan extends StatelessWidget {
                     first: reorder.index == 0,
                     child: _Row(
                       leading: ExcludeSemantics(
-                        child: Fluent2CompletionCheck(
-                          value: task.done,
-                          semanticLabel: '',
-                          readOnly: true,
+                        // As wide as the faces of the list under it.
+                        child: SizedBox(
+                          width: 32,
+                          child: Center(
+                            child: Fluent2CompletionCheck(
+                              value: task.done,
+                              semanticLabel: '',
+                              readOnly: true,
+                            ),
+                          ),
                         ),
                       ),
                       title: w.text(task.title),

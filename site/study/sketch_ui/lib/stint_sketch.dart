@@ -1,22 +1,24 @@
-import 'dart:math' show max;
 import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:sketch_ui/sketch_ui.dart';
+import 'package:sketch_ui/sketch_parts.dart';
 import 'package:stint_core/stint_core.dart';
-import 'package:ui_core/ui_core.dart';
+import 'package:stint_core/studio.dart';
 
 import 'design/theme.dart';
 
 part 'src/workspace.dart';
-part 'src/assistant.dart';
+part 'src/contents.dart';
+part 'src/page.dart';
+part 'src/kit.dart';
+part 'src/marks.dart';
+part 'src/talk.dart';
+part 'src/files.dart';
 part 'src/today.dart';
-part 'src/tasks.dart';
 part 'src/projects.dart';
-part 'src/detail.dart';
-part 'src/time_settings.dart';
-part 'src/report.dart';
+part 'src/time.dart';
 
 /// Opens the standalone app and the documentation site's embed with the same
 /// bundled faces.
@@ -25,6 +27,9 @@ Future<Widget> openStintSketch(StintLaunch launch) async {
   return StintSketch(launch: launch);
 }
 
+/// Stint in Sketch: the studio's notebook. People write in pen, the agents in
+/// pencil: what one of them suggests stands in dashes until somebody goes over
+/// it. What a page is about stands in its margin.
 class StintSketch extends StatefulWidget {
   const StintSketch({
     super.key,
@@ -59,13 +64,11 @@ class _StintSketchState extends State<StintSketch> {
     listenable: model.settings,
     builder: (context, _) {
       final settings = model.settings;
-      Widget page(BuildContext _) => _Workspace(key: workspace, model: model);
       SketchThemeData themed(Brightness brightness) {
         final theme = siteTheme(settings.preset, settings.accent, brightness);
-        if (settings.compact) {
-          return theme.copyWith(density: RawDensity.compact);
-        }
-        return theme;
+        return settings.compact
+            ? theme.copyWith(density: RawDensity.compact)
+            : theme;
       }
 
       return SketchApp(
@@ -80,33 +83,37 @@ class _StintSketchState extends State<StintSketch> {
         debugShowCheckedModeBanner: false,
         locale: settings.language.locale,
         supportedLocales: StintLanguage.locales,
-        // A pushed page (a task on a phone) comes in as Sketch turns its
-        // pages.
-
-        onGenerateInitialRoutes: (_) => [_root(page)],
-        onGenerateRoute: (_) => _root(page),
-        builder: (ctx, child) => StintTapTargets(
+        home: _Workspace(key: workspace, model: model),
+        builder: (context, child) => StintTapTargets(
           settings: settings,
           child: MediaQuery(
-            data: MediaQuery.of(ctx).copyWith(
+            data: MediaQuery.of(context).copyWith(
               // Stint writes its times on the 24-hour clock.
               alwaysUse24HourFormat: true,
               textScaler: settings.scale == null
-                  ? MediaQuery.textScalerOf(ctx)
+                  ? MediaQuery.textScalerOf(context)
                   : TextScaler.linear(settings.scale!),
             ),
-            child: RawCommandShortcut(
-              onOpen: () => workspace.currentState?.palette(),
-              child: CallbackShortcuts(
-                bindings: {
-                  for (final meta in [false, true])
-                    SingleActivator(
-                      LogicalKeyboardKey.keyS,
-                      meta: meta,
-                      control: !meta,
-                    ): () =>
-                        workspace.currentState?.save(),
+            child: CallbackShortcuts(
+              bindings: {
+                for (final meta in [false, true]) ...{
+                  SingleActivator(
+                    LogicalKeyboardKey.keyK,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      workspace.currentState?.openSearch(),
+                  SingleActivator(
+                    LogicalKeyboardKey.keyS,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      workspace.currentState?.save(),
                 },
+              },
+              child: StudioScope(
+                crew: model.crew,
+                host: workspace,
                 child: child!,
               ),
             ),
@@ -116,12 +123,6 @@ class _StintSketchState extends State<StintSketch> {
     },
   );
 }
-
-Route<void> _root(WidgetBuilder builder) => PageRouteBuilder<void>(
-  transitionDuration: Duration.zero,
-  reverseTransitionDuration: Duration.zero,
-  pageBuilder: (ctx, _, _) => builder(ctx),
-);
 
 class _Workspace extends StatefulWidget {
   const _Workspace({super.key, required this.model});

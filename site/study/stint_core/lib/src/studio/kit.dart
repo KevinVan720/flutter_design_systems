@@ -608,6 +608,11 @@ abstract class StudioKit {
   bool hasRoomBeside(BuildContext context, double room, {required bool fits}) =>
       fits;
 
+  /// Whether what a project is about stays beside its tasks and its files, as it is
+  /// beside its talk. Where it has a window of its own, the page would else change
+  /// its width from view to view.
+  bool get sideStays => false;
+
   /// Whether a phone has the button for what can be begun beside its bar, on every
   /// page. The head of a page then has none of its own.
   bool get newBesideBar => false;

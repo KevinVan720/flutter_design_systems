@@ -1,461 +1,212 @@
 part of '../stint_retro_desktop.dart';
 
 extension _Projects on _WorkspaceState {
-  /// Projects: the projects by client and, side by side on a wide window,
-  /// the one open; or the team.
-  Widget projectsPlace() => NavigatorPopHandler<void>(
-    onPopWithResult: (_) => projectNavigator.currentState?.maybePop(),
-    child: Semantics(
-      explicitChildNodes: true,
-      child: Navigator(
-        key: projectNavigator,
-        onGenerateRoute: (_) => PageRouteBuilder<void>(
-          transitionDuration: Duration.zero,
-          reverseTransitionDuration: Duration.zero,
-          pageBuilder: (ctx, _, _) => ListenableBuilder(
-            listenable: c,
-            builder: (ctx, _) => LayoutBuilder(
-              builder: (_, panes) {
-                if (c.projectView == ProjectView.team) {
-                  return _teamPage(panes.maxWidth);
-                }
-                final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
-                return RawListDetail<String>(
-                  sideBySide: sideBySide,
-                  selectedItem: c.openedProject,
-                  onSelectedItemChanged: (id) {
-                    if (id == null) c.openProject(null);
-                  },
-                  listWidth: 400,
-                  listBuilder: (_) => _listPane(
-                    sideBySide,
-                    sideBySide
-                        ? StintPane.list(child: _projectList(tree: true))
-                        : _projectList(tree: false),
-                  ),
-                  detailRouteBuilder: (builder) =>
-                      RetroDesktopPageRoute<void>(builder: builder),
-                  detailBuilder: (_, id) => sideBySide
-                      ? StintPane.detail(child: _projectPage(id, pushed: false))
-                      : _projectPage(id, pushed: true),
-                  emptyDetailBuilder: (_) => _Pane(
-                    active: false,
-                    scroll: false,
-                    window: RetroDesktopWindow(
-                      title: Text(w.projectDetail),
-                      icon: Icon(RetroDesktopGlyphs.fileText),
-                      fills: true,
-                      child: _centred(
-                        Visibility(
-                          visible: c.state == DataState.ready,
-                          child: RetroDesktopEmptyState(
-                            title: Text(w.chooseProject),
-                            message: Text(w.chooseProjectHelp),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
+  /// The projects as folders, or the team.
+  Widget overview() => _Page(
+    title: w.projects,
+    acts: [
+      if (context.isPhone)
+        _IconAct(icon: LucideIcons.plus, label: w.newProject, act: newProject)
+      else
+        kit.button(
+          context,
+          w.newProject,
+          newProject,
+          sign: kit.sign(StudioSign.add),
         ),
-      ),
+      ?searchAct,
+    ],
+    views: _Views(
+      key: projectTabs,
+      label: w.projects,
+      names: [w.projects, w.team],
+      open: c.projectView.index,
+      onChanged: (i) => c.showProjects(ProjectView.values[i]),
+    ),
+    body: WhenReady(
+      this,
+      builder: (_) => c.projectView == ProjectView.team
+          ? const TeamList()
+          : const _Folders(),
     ),
   );
+}
 
-  /// The place's two views, under its bar.
-  Widget get _projectTabs => RetroDesktopTabBar(
-    key: projectTabs,
-    selectedIndex: c.projectView.index,
-    onChanged: (i) => c.showProjects(ProjectView.values[i]),
-    semanticLabel: w.projects,
-    tabs: [Text(w.projects), Text(w.team)],
-  );
+/// The projects under way as folders in an icon view, the ones delivered in a
+/// list under them.
+class _Folders extends StatelessWidget {
+  const _Folders();
 
-  /// The list pane, with its own notices beside the open project's.
-  Widget _listPane(bool sideBySide, Widget child) =>
-      notices.list(sideBySide: sideBySide, child: child);
-
-  /// [child] at most [width] wide, at the window's start.
-  Widget _measured(double width, Widget child) => Align(
-    alignment: AlignmentDirectional.topStart,
-    child: ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: width),
-      child: child,
-    ),
-  );
-
-  /// The projects under their clients: a tree on a wide window, a group of
-  /// rows for each client on a phone.
-  Widget _projectList({required bool tree}) => _Pane(
-    active: c.openedProject == null,
-    window: RetroDesktopWindow(
-      title: Text(w.projects),
-      icon: Icon(LucideIcons.folderKanban),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12.0,
-        children: [
-          _projectTabs,
-          data(
-            () => tree
-                ? RetroDesktopTreeView<String>(
-                    controller: projectTree.controller,
-                    labelOf: projectTree.labelOf,
-                    onActivate: projectTree.activate,
-                    semanticLabel: w.projectsByClient,
-                    iconOf: (node) => Icon(
-                      projectTree.controller.hasChildren(node)
-                          ? RetroDesktopGlyphs.folder
-                          : RetroDesktopGlyphs.fileText,
-                    ),
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 20.0,
-                    children: [
-                      for (final client in c.clientsWithWork)
-                        _clientGroup(client.id, [
-                          for (final plan in c.projectsFor(client.id))
-                            RetroDesktopListTile(
-                              title: Text(c.projectName(plan.project)),
-                              subtitle: Text(_projectLine(plan)),
-                              trailing: _people(plan, most: 3),
-                              selected: plan.project == c.openedProject,
-                              onPressed: () => c.openProject(plan.project),
-                            ),
-                        ]),
-                    ],
-                  ),
-          ),
-        ],
-      ),
-    ),
-  );
-
-  /// A client's projects under its name.
-  Widget _clientGroup(String client, List<Widget> rows) =>
-      RetroDesktopListSection(
-        title: Text(c.clientName(client)),
-        children: rows,
+  @override
+  Widget build(BuildContext context) {
+    final c = context.crew.c, w = c.words, kit = context.kit;
+    final plans = [
+      for (final project in c.everyProject) ?c.data.plans[project.id],
+    ];
+    if (plans.isEmpty) {
+      return kit.empty(
+        context,
+        title: w.nothingHere,
+        act: w.newProject,
+        sign: StudioSign.project,
+        onAct: context.host.newProject,
       );
-
-  /// The line under a project's name: its stage and its hours of the budget.
-  String _projectLine(ProjectPlan plan) => w.metaLine([
-    w.stageName(plan.stage),
-    w.usedOfBudget(c.minutesOn(plan.project), plan.budget),
-  ]);
-
-  /// The people on [plan], their avatars overlapping, the lead first.
-  Widget _people(ProjectPlan plan, {int most = 4}) => Semantics(
-    label: w.peopleOn(c.peopleOn(plan.project)),
-    child: ExcludeSemantics(
-      child: RetroDesktopAvatarGroup(
-        children: [
-          for (final person in plan.members.take(most))
-            RetroDesktopAvatar(_initials(c.personName(person)), size: 28),
-          if (plan.members.length > most)
-            RetroDesktopAvatar(
-              '+${w.number(plan.members.length - most)}',
-              size: 28,
-            ),
-        ],
-      ),
-    ),
-  );
-
-  /// [child], with [person]'s facts named in a tooltip as a pointer rests
-  /// on it (the Team tab has the rest).
-  Widget _personCard(String person, Widget child) => KeyedSubtree(
-    key: ValueKey('person-$person'),
-    child: RetroDesktopTooltip(message: c.personName(person), child: child),
-  );
-
-  /// A section's name on a project's page.
-  Widget _heading(String text) => Semantics(
-    header: true,
-    child: Text(text, style: RetroDesktopTheme.of(context).textTheme.head),
-  );
-
-  /// A project's page: its client and stage, its budget against the hours
-  /// used, its dates, its hours week by week, its people and its tasks.
-  /// [pushed]: a page over the list, with a key back to it.
-  Widget _projectPage(String id, {required bool pushed}) => ListenableBuilder(
-    listenable: budget,
-    builder: (ctx, _) {
-      if (c.data.plans[id] == null) return const SizedBox.shrink();
-      final plan = c.planOf(id), used = c.minutesOn(id);
-      final t = RetroDesktopTheme.of(ctx);
-      final next = plan.stage.next;
-      final chart = c.chartOf(id);
-      final wide = MediaQuery.sizeOf(ctx).width >= 600;
-      final budgetField = RetroDesktopInputGroup(
-        controller: budget.showing(id),
-        labelText: w.budget,
-        suffix: w.hoursUnit,
-        keyboardType: TextInputType.number,
-        errorText: budget.error,
-        onChanged: budget.changed,
-      );
-      final meter = Semantics(
-        label: w.hoursUsed,
-        value: w.usedOfBudget(used, plan.budget),
-        child: ExcludeSemantics(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 6.0,
-            children: [
-              // Its name over the bar as a field's label stands over its box,
-              // the figure at the line's end on its baseline.
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                spacing: 12.0,
-                children: [
-                  Flexible(
-                    child: Text(
-                      w.hoursUsed,
-                      style: t.textTheme.body.copyWith(color: t.colors.text),
-                    ),
-                  ),
-                  Flexible(
-                    child: Text(
-                      w.usedOfBudget(used, plan.budget),
-                      style: t.textTheme.meta,
-                      textAlign: TextAlign.end,
-                    ),
-                  ),
-                ],
-              ),
-              RetroDesktopLinearProgressIndicator(
-                quiet: true,
-                label: Text(w.hoursUsed),
-                value: math.min(used, plan.budget) / plan.budget,
-              ),
-            ],
-          ),
-        ),
-      );
-      final dates = RetroDesktopDateRangeField(
-        labelText: w.dates,
-        value: RawDateRange(plan.start, plan.end),
-        firstDate: DateTime(2026),
-        lastDate: DateTime(2027, 12, 31),
-        onChanged: (span) {
-          if (span.end case final end?) c.setDates(id, span.start, end);
-        },
-      );
-      return StintBack(
-        onBack: () => c.openProject(null),
-        child: _Pane(
-          active: true,
-          window: RetroDesktopWindow(
-            title: Text(c.projectName(id)),
-            icon: Icon(LucideIcons.folderKanban),
-            onClose: () => c.openProject(null),
-            child: _measured(
-              720,
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 20.0,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 12.0,
-                    children: [
-                      Row(
-                        spacing: 12.0,
+    }
+    final under = plans.where((plan) => !plan.delivered).toList();
+    final delivered = plans.where((plan) => plan.delivered).toList();
+    return LayoutBuilder(
+      builder: (context, box) {
+        final width = box.maxWidth / MediaQuery.textScalerOf(context).scale(1);
+        final across = math.min(
+          under.length,
+          width >= 780
+              ? 3
+              : width >= 520
+              ? 2
+              : 1,
+        );
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 20,
+          children: [
+            if (under.isNotEmpty)
+              RetroDesktopWell(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  children: [
+                    for (var i = 0; i < under.length; i += across) ...[
+                      if (i > 0) const _Rule(),
+                      RetroDesktopEqualRow(
+                        flex: [for (var j = 0; j < across; j++) 1],
                         children: [
-                          Expanded(
-                            child: Text(
-                              c.clientName(plan.client),
-                              style: t.textTheme.meta,
-                            ),
-                          ),
-                          _people(plan),
-                        ],
-                      ),
-                      RetroDesktopStepProgress(
-                        count: ProjectStage.values.length,
-                        currentStep: plan.stage.index,
-                        name: w.stageName(plan.stage),
-                      ),
-                      if (next != null)
-                        Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: RetroDesktopButton(
-                            Text(w.moveTo(next)),
-                            onPressed: () => c.advanceStage(id),
-                          ),
-                        ),
-                    ],
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 12.0,
-                    children: [
-                      _heading(w.brief),
-                      Text(c.briefOf(id), style: t.textTheme.read),
-                    ],
-                  ),
-                  if (wide)
-                    // Budget and Dates side by side, level, and the hours used under
-                    // them across the whole width: nothing stands alone in a half.
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 12.0,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          spacing: 20.0,
-                          children: [
-                            Expanded(child: budgetField),
-                            Expanded(child: dates),
-                          ],
-                        ),
-                        meter,
-                      ],
-                    )
-                  else
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 12.0,
-                      children: [budgetField, dates, meter],
-                    ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 12.0,
-                    children: [
-                      _heading(w.hoursToDate),
-                      RetroDesktopAreaChart(
-                        height: 200,
-                        semanticLabel: w.hoursToDate,
-                        labels: chart.labels,
-                        series: [
-                          RetroDesktopChartSeries(w.hoursSeries, chart.hours),
-                          RetroDesktopChartSeries(w.budget, chart.budget),
-                        ],
-                        format: (hours) => w.wholeHoursFormat.format(
-                          hours,
-                          RawWidgetsLocalizations.of(ctx),
-                        ),
-                      ),
-                    ],
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 12.0,
-                    children: [
-                      _heading(w.team),
-                      Wrap(
-                        spacing: 20.0,
-                        runSpacing: 6.0,
-                        children: [
-                          for (final (i, person) in plan.members.indexed)
-                            _personCard(
-                              person,
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                spacing: 6.0,
-                                children: [
-                                  ExcludeSemantics(
-                                    child: RetroDesktopAvatar(
-                                      _initials(c.personName(person)),
-                                      size: 28,
-                                    ),
-                                  ),
-                                  Flexible(
-                                    child: Text(
-                                      i == 0
-                                          ? w.metaLine([
-                                              c.personName(person),
-                                              w.lead,
-                                            ])
-                                          : c.personName(person),
-                                      style: t.textTheme.body,
-                                    ),
-                                  ),
-                                ],
+                          for (var j = i; j < i + across; j++)
+                            DecoratedBox(
+                              decoration: BoxDecoration(
+                                border: j == i
+                                    ? null
+                                    : BorderDirectional(
+                                        start: BorderSide(
+                                          color: context.desk.colors.divider,
+                                        ),
+                                      ),
                               ),
+                              child: j < under.length
+                                  ? _Folder(under[j])
+                                  : const SizedBox.shrink(),
                             ),
                         ],
                       ),
                     ],
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 12.0,
-                    children: [
-                      _heading(w.tasks),
-                      Text(
-                        w.openTaskCount(c.openTasksIn(id)),
-                        style: t.textTheme.body,
-                      ),
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: RetroDesktopButton(
-                          Text(w.showTasks),
-                          onPressed: () => c.showProjectTasks(id),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    },
-  );
-
-  /// The team: each teammate's role, what they are on now and their week.
-  Widget _teamPage(double place) => _Pane(
-    edge: true,
-    active: c.openedProject == null,
-    window: RetroDesktopWindow(
-      title: Text(w.projects),
-      icon: Icon(LucideIcons.folderKanban),
-      child: TabbedPage(
-        place: place,
-        spacing: 12.0,
-        measure: 720,
-        tabs: _projectTabs,
-        body: data(
-          () => RetroDesktopListSection(
-            children: [
-              for (final person in team)
-                RetroDesktopListTile(
-                  leading: ExcludeSemantics(
-                    child: RetroDesktopAvatar(
-                      _initials(c.personName(person.id)),
-                      size: 36,
-                    ),
-                  ),
-                  title: Text(c.personName(person.id)),
-                  subtitle: Text(
-                    [
-                      w.metaLine([
-                        c.roleOf(person.id),
-                        w.weekHours(c.weekMinutesOf(person.id)),
-                      ]),
-                      _nowOf(person.id),
-                    ].join('\n'),
-                  ),
+                  ],
                 ),
-            ],
-          ),
+              ),
+            if (delivered.isNotEmpty)
+              kit.list(
+                context,
+                title: w.stageName(ProjectStage.delivered),
+                rows: [for (final plan in delivered) ProjectRow(plan)],
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// A project as a folder: its sign on it, its name under it as an icon's is,
+/// then how full it is and who is on it.
+class _Folder extends StatelessWidget {
+  const _Folder(this.plan);
+
+  final ProjectPlan plan;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.desk, text = context.kit.text(context);
+    final crew = context.crew, c = crew.c, w = c.words, id = plan.project;
+    final used = c.minutesOn(id), needs = crew.needsIn(id);
+    final name = c.projectName(id);
+    final Widget inside = Builder(
+      builder: (context) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+        child: Column(
+          spacing: 12,
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                _FolderMark(id, size: 84),
+                if (needs > 0)
+                  PositionedDirectional(top: 4, end: -10, child: _Count(needs)),
+              ],
+            ),
+            Column(
+              children: [
+                Text(
+                  name,
+                  textAlign: TextAlign.center,
+                  style: context.desk.textTheme.head,
+                ),
+                Text(
+                  [
+                    c.clientName(plan.client),
+                    w.stageName(plan.stage),
+                  ].join(w.dot),
+                  textAlign: TextAlign.center,
+                  style: context.desk.textTheme.meta,
+                ),
+              ],
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 4,
+              children: [
+                RetroDesktopLinearProgressIndicator(
+                  label: Text(name),
+                  quiet: true,
+                  value: (used / math.max(1, plan.budget)).clamp(0, 1),
+                ),
+                Text(
+                  w.usedOfBudget(used, plan.budget),
+                  textAlign: TextAlign.center,
+                  style: used > plan.budget
+                      ? text.small.copyWith(
+                          color: context.desk.colors.text,
+                          fontWeight: FontWeight.w700,
+                        )
+                      : context.desk.textTheme.caption,
+                ),
+              ],
+            ),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 4,
+              runSpacing: 4,
+              children: [
+                for (final who in ['maya', ...crew.roomOf(id).members])
+                  _Face(who, size: 26),
+              ],
+            ),
+          ],
         ),
       ),
-    ),
-  );
-
-  /// What [person] is on now.
-  String _nowOf(String person) => switch (c.currentTask(person)) {
-    final task? => w.nowOn(w.text(task.title)),
-    null => w.noTimerRunning,
-  };
+    );
+    return RetroDesktopPressable(
+      onPressed: () => context.host.openRoom(id),
+      inside: true,
+      label: [
+        name,
+        w.stageName(plan.stage),
+        w.usedOfBudget(used, plan.budget),
+        if (needs > 0) w.waitingForYou(needs),
+      ].join(w.listSeparator),
+      builder: (_, states) => ExcludeSemantics(
+        child: states.contains(WidgetState.pressed)
+            ? RetroDesktopOnHighlight(
+                child: ColoredBox(color: t.colors.highlight, child: inside),
+              )
+            : inside,
+      ),
+    );
+  }
 }

@@ -1,591 +1,393 @@
 part of '../stint_pixel_art.dart';
 
-const _places = [
-  PixelIcons.home,
-  PixelIcons.tasks,
-  PixelIcons.folder,
-  PixelIcons.clock,
-  _Glyphs.sparkles,
-  PixelIcons.settings,
-];
-
-/// The widest Today, Time and Settings stand, in art pixels.
-const int _measure = 568;
-
-/// The widest the task list and a task's page stand, in art pixels.
-const int _reading = 320;
-
-/// An avatar's least width in art pixels where avatars stand in a column: two
-/// wide initials grow a disc of 20 to 22, so every one in the column is 22.
-const int _avatar = 22;
-
-class _WorkspaceState extends State<_Workspace> {
-  // The list's and the open task's notices, each in its pane side by side.
-  late final notices = PaneNotices((pane) => PixelToaster(child: pane));
+class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
+  @override
   StintController get c => widget.model;
-  StintWords get w => c.words;
-  PixelThemeData get theme => PixelTheme.of(context);
-  PixelGrid get grid => PixelGrid.of(context);
-  final search = TextEditingController();
-  final taskNavigator = GlobalKey<NavigatorState>();
-  final projectNavigator = GlobalKey<NavigatorState>();
+  @override
+  StudioKit get kit => _PixelKit(PixelGrid.of(context));
 
   /// Projects and Team are two pages with one control over them: under this key
   /// it goes from one to the other, so its mark moves rather than starts anew.
   final projectTabs = GlobalKey();
-  late final projectTree = ProjectTree(c, RawTreeController<String>.new);
-  late final budget = BudgetText(c);
-  bool deciding = false;
 
   // What the tour points at on Today.
-  final timerSpot = GlobalKey(),
+  final needsSpot = GlobalKey(),
+      timerSpot = GlobalKey(),
       planSpot = GlobalKey(),
-      weekSpot = GlobalKey(),
       commandSpot = GlobalKey();
 
-  /// [key] held with the platform's shortcut key: "⌘ S" on macOS and iOS,
-  /// "Ctrl+S" elsewhere.
-  String shortcut(LogicalKeyboardKey key) => stintShortcut(context, key);
-
-  /// The reader's text size against Pixel's own: 1 where the body is set at
-  /// its 10 font pixels, 2 where at twice that.
-  double get em => theme.textTheme.body.fontSize! / grid.art(10);
-
-  /// The letters' size against the look's own on its pixel of 2: the reader's
-  /// text size and a larger pixel both count.
-  double get letters => theme.textTheme.body.fontSize! / 20;
-
-  /// Whether the letters are so large that a line's figures go under its words.
-  bool get large => letters >= 1.2;
-
-  bool get phone => MediaQuery.sizeOf(context).width < 600;
-
   @override
-  void dispose() {
-    search.dispose();
-    projectTree.dispose();
-    budget.dispose();
-    super.dispose();
-  }
+  List<Widget> get ownDisplay => [
+    SettingLine(
+      w.density,
+      kit.pick<bool>(
+        context,
+        label: w.density,
+        value: c.settings.compact,
+        options: [(false, w.standard), (true, w.compact)],
+        onChanged: (v) => c.settings.update(() => c.settings.compact = v),
+      ),
+    ),
+  ];
 
-  Future<bool> mayLeave() async {
-    if (c.draft?.dirty != true) return true;
-    if (deciding) return false;
-    deciding = true;
-    try {
-      final choice = await showPixelDialog<bool>(
-        context: context,
-        builder: (ctx) => PixelDialog(
-          title: Text(w.dirty),
-          content: Text(w.leaveMessage),
-          actions: [
-            PixelButton.text(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(w.cancel),
-            ),
-            // Discard throws the edits away: a key in the danger colour.
-            PixelButton(
-              isDestructiveAction: true,
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(w.discard),
-            ),
-            PixelButton.primary(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(w.save),
-            ),
-          ],
-        ),
-      );
-      return mounted && choice != null && (!choice || c.saveTask());
-    } finally {
-      deciding = false;
-    }
-  }
-
-  Future<void> go(Place place) async {
-    if (!await mayLeave() || !mounted) return;
-    if (c.draft != null) {
-      c.openTask(null);
-      await WidgetsBinding.instance.endOfFrame;
-    }
-    if (mounted) c.navigate(place);
-  }
-
-  Future<void> takeTour() async {
-    await go(Place.today);
-    if (mounted && c.place == Place.today) c.startTour();
-  }
-
-  Future<void> open(Task task) async {
-    if (c.draft?.task.id != task.id && await mayLeave() && mounted) {
-      c.openTask(task);
-    }
-  }
-
-  void save() {
-    if (c.signedIn &&
-        !deciding &&
-        c.place == Place.tasks &&
-        c.draft?.dirty == true &&
-        c.saveTask()) {
-      releaseSaveFocus();
-      showPixelToast(notices.forDetail(context), Text(w.saved));
-    }
-  }
-
-  void palette() {
-    if (!c.signedIn || deciding) return;
-    showPixelCommandPalette(
+  /// Search, over any page.
+  void openSearch() {
+    if (!maySearch) return;
+    _find(
       context,
-      hintText: w.findCommand,
-      emptyText: w.noMatches,
+      hint: w.searchOrAsk,
       commands: [
-        for (final p in Place.values)
+        for (final command in commands)
           PixelCommand(
-            label: w.place(p),
-            icon: PixelIcon(_places[p.index]),
-            onPressed: () => go(p),
-          ),
-        PixelCommand(
-          label: w.addEntry,
-          icon: const PixelIcon(PixelIcons.add),
-          onPressed: addTime,
-        ),
-        PixelCommand(
-          label: w.takeTour,
-          icon: const PixelIcon(PixelIcons.info),
-          onPressed: takeTour,
-        ),
-        if (c.draft != null)
-          PixelCommand(
-            label: w.save,
-            icon: const PixelIcon(PixelIcons.save),
-            shortcut: shortcut(LogicalKeyboardKey.keyS),
-            onPressed: save,
+            label: command.label,
+            group: command.group,
+            keywords: command.keywords,
+            icon: ExcludeSemantics(
+              // Signs and faces on one line.
+              child: SizedBox(
+                width: PixelGrid.of(context).art(16),
+                child: Center(widthFactor: 1, child: command.leading),
+              ),
+            ),
+            onPressed: command.run,
           ),
       ],
     );
   }
 
-  /// A key with [glyph] for its face, named by [label]; flat in a bar.
-  Widget glyphKey(
-    PixelIconData glyph,
-    String label,
-    VoidCallback? action, {
-    bool flat = false,
-  }) => PixelTooltip(
-    message: label,
-    child: PixelIconButton(
-      icon: PixelIcon(glyph),
-      semanticLabel: label,
-      flat: flat,
-      onPressed: action,
-    ),
-  );
+  @override
+  bool get beside => MediaQuery.sizeOf(context).width >= 1024;
 
-  // A phone has no keyboard to press K on: there the key's glyph is the
-  // search glyph, as the palette searches the app's commands.
-  Widget get command => phone
-      ? glyphKey(PixelIcons.search, w.commands, palette, flat: true)
-      : glyphKey(
-          PixelIcons.command,
-          '${w.commands}  ${shortcut(LogicalKeyboardKey.keyK)}',
-          palette,
-          flat: true,
+  // Beside the menu of a wide window Search stands in it.
+  @override
+  Widget? get searchAct => beside
+      ? null
+      : _IconAct(
+          icon: PixelIcons.search,
+          label: w.searchOrAsk,
+          act: openSearch,
         );
-
-  /// A place's page: its bar over [body].
-  Widget screen(
-    String title,
-    Widget body, {
-    Widget? leading,
-    List<Widget> actions = const [],
-  }) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      besideBar(
-        (room) => PixelAppBar(
-          title: Text(title),
-          leading: leading,
-          actions: actions,
-          style: room,
-        ),
-      ),
-      Expanded(child: body),
-    ],
-  );
-
-  /// A page's own margins: 6 art pixels on a phone, 12 past it.
-  int get margin => phone ? 6 : 12;
-
-  /// A page bar's room: its title and keys stand on the page's margins, over
-  /// the body's edges.
-  PixelStyle get barRoom => _barRoom(0);
-  PixelStyle _barRoom(int side) => PixelStyle(
-    padding: WidgetStatePropertyAll(
-      EdgeInsets.fromLTRB(
-        grid.art(side + margin),
-        grid.art(3),
-        grid.art(side + margin),
-        grid.art(4),
-      ),
-    ),
-  );
-
-  /// What a wide window leaves at each side of a page, in art pixels.
-  int besideOf(BuildContext context) => grid.floor(WideWindow.beside(context));
-
-  /// A page's bar over the page, in a wide window too.
-  Widget besideBar(Widget Function(PixelStyle room) bar) =>
-      Builder(builder: (context) => bar(_barRoom(besideOf(context))));
-
-  /// [child] scrolled in the page's margins, from the start edge, at most
-  /// [measure] art pixels wide. It is given its width in art pixels, an even
-  /// count, so a half of it, or of a half, falls on the art grid.
-  /// In a wide window it stands in the middle, or with [edge] at the start.
-  Widget scrolled(
-    Widget Function(int width) child, {
-    int measure = _measure,
-    bool edge = false,
-  }) => LayoutBuilder(
-    builder: (context, box) {
-      final side = edge ? 0 : besideOf(context);
-      final room = math.max(
-        0,
-        math.min(grid.floor(box.maxWidth) - 2 * (side + margin), measure) & ~1,
-      );
-      return SingleChildScrollView(
-        padding: EdgeInsetsDirectional.fromSTEB(
-          grid.art(side + margin),
-          grid.art(phone ? 4 : margin),
-          0,
-          grid.art(phone ? 8 : margin),
-        ),
-        child: Align(
-          alignment: AlignmentDirectional.topStart,
-          child: SizedBox(width: grid.art(room), child: child(room)),
-        ),
-      );
-    },
-  );
-
-  Widget dataBody(Widget Function() ready) => switch (c.state) {
-    DataState.ready => ready(),
-    DataState.error => PixelStatusView(
-      icon: PixelIcons.offline,
-      tone: PixelTone.danger,
-      title: Text(w.loadError),
-      message: Text(w.retryHelp),
-      actions: [
-        PixelButton(
-          onPressed: c.refresh,
-          child: Text(RawWidgetsLocalizations.of(context).retryButtonLabel),
-        ),
-      ],
-    ),
-    // Each coming row a dithered block its height.
-    DataState.loading => Semantics(
-      label: w.loading,
-      liveRegion: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < 4; i++) ...[
-            if (i > 0) const PixelGapY(4),
-            const PixelSkeleton(height: 26),
-          ],
-        ],
-      ),
-    ),
-  };
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: c,
-    builder: (ctx, _) {
-      if (!c.signedIn) {
-        return SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.all(grid.art(12)),
-              child: PixelStatusView(
-                icon: PixelIcons.logOut,
-                tone: PixelTone.success,
-                title: Text(w.signedOut),
-                actions: [
-                  PixelButton.primary(
-                    onPressed: () => c.signIn(true),
-                    child: Text(w.returnToStudio),
+    listenable: crew,
+    builder: (context, _) {
+      if (!c.signedIn) return const _SignedOut();
+      final phone = context.isPhone, places = [...Place.tabs];
+      final page = Semantics(
+        container: true,
+        child: StintPane.body(
+          child: switch (c.place) {
+            Place.today => today(),
+            Place.tasks => TasksPlace(host: this),
+            Place.projects => roomsPlace(this, overview: overview),
+            Place.chats => chatsPlace(this),
+            Place.time => time(),
+            _ => SettingsPage(told: told),
+          },
+        ),
+      );
+      final Widget screen = phone
+          ? RawAdaptiveShell(
+              mode: RawNavigationMode.bar,
+              showNavigation: !opened,
+              selectedIndex: places.indexOf(c.place.inBar),
+              onDestinationSelected: (i) => go(places[i]),
+              destinations: [
+                for (final place in places)
+                  RawNavigationDestination(
+                    // What the mark stands for is said.
+                    label: [
+                      w.nameOf(place),
+                      if (waitingIn(place) > 0) waitingWords(place),
+                    ].join(w.listSeparator),
+                    icon: kit.sign(signOfPlace(place)),
                   ),
-                ],
-              ),
-            ),
-          ),
-        );
-      }
-      final me = c.personName('maya');
-      // A phone's bar is too narrow for Arabic's names with their article.
-      final bar =
-          PixelScaffold.modeFor(MediaQuery.sizeOf(ctx).width) ==
-          RawNavigationMode.bar;
-      // It has room for five: Settings opens from Today there.
-      final places = bar ? Place.bar : Place.values;
+              ],
+              destinationBuilder: (context, destination, details) =>
+                  _Destination(
+                    places[details.index],
+                    icon: destination.icon,
+                    states: details.states,
+                  ),
+              navigationBuilder: (context, navigation) =>
+                  _Bar(places, navigation.destinations),
+              body: page,
+            )
+          : Column(
+              children: [
+                Expanded(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Notices stand in the middle of the page beside it.
+                      RawToasterKeepClear(
+                        edge: RawKeepClearEdge.start,
+                        child: beside ? const _Menu() : const _Rail(),
+                      ),
+                      Expanded(child: page),
+                    ],
+                  ),
+                ),
+                const _Status(),
+              ],
+            );
       return PixelTour(
         steps: [
           for (final (i, (spot, side)) in [
-            (timerSpot, RawPopoverSide.below),
-            (planSpot, RawPopoverSide.above),
-            (weekSpot, RawPopoverSide.above),
+            // Beside it on a wide window, where it is as high as the page.
+            (needsSpot, beside ? RawPopoverSide.end : RawPopoverSide.below),
+            (timerSpot, RawPopoverSide.above),
+            (planSpot, beside ? RawPopoverSide.start : RawPopoverSide.above),
             (commandSpot, RawPopoverSide.below),
           ].indexed)
             PixelTourStep(
               target: spot,
               side: side,
-              title: PixelText(w.tour[i].$1),
-              body: PixelText(w.tour[i].$2),
+              title: Text(w.tourSteps[i].$1),
+              body: Text(w.tourSteps[i].$2),
             ),
         ],
         step: c.tourStep,
         onStepChanged: c.showTourStep,
-        child: PixelScaffold(
-          destinations: [
-            for (final p in places)
-              PixelDestination(
-                icon: PixelIcon(_places[p.index]),
-                label: bar ? w.placeShort(p) : w.place(p),
-              ),
-          ],
-          selectedIndex: places.indexOf(bar ? c.place.inBar : c.place),
-          onDestinationSelected: (i) => go(places[i]),
-          showNavigation: c.draft == null && c.openedProject == null,
-          // On the places' glyph edge, 3 art pixels past the head's start.
-          header: Builder(
-            builder: (ctx) => Padding(
-              padding: EdgeInsetsDirectional.only(
-                start: PixelGrid.of(ctx).art(3),
-              ),
-              child: const PixelText('Stint'),
-            ),
-          ),
-          // The one main action, a new time entry, from any place: over the
-          // rail a square key, in the side column a key with words.
-          action: PixelTooltip(
-            message: w.addEntry,
-            child: PixelIconButton(
-              icon: const PixelIcon(PixelIcons.add),
-              semanticLabel: w.addEntry,
-              onPressed: addTime,
-            ),
-          ),
-          // The column's key keeps its words whole: where they and the plus
-          // (the key's 7 art pixels each side, the glyph's 12 and 3 to the
-          // words) overrun the column, the words stand alone.
-          wideAction: LayoutBuilder(
-            builder: (context, box) => PixelButton.primary(
-              icon:
-                  textWidth(context, w.addEntry, theme.textTheme.label) +
-                          grid.art(7 + 12 + 3 + 7) <=
-                      box.maxWidth
-                  ? const PixelIcon(PixelIcons.add)
-                  : null,
-              onPressed: addTime,
-              child: Text(w.addEntry),
-            ),
-          ),
-          // The avatar on the places' glyphs' middle, the tile's room at its
-          // start 2 art pixels: its initials need the disc's 22 art pixels,
-          // wider than the glyphs' 12, so the name follows it rather than
-          // standing on the places' words.
-          footer: Builder(
-            builder: (ctx) {
-              final grid = PixelGrid.of(ctx);
-              return PixelListTile(
-                style: PixelStyle(
-                  padding: WidgetStatePropertyAll(
-                    EdgeInsetsDirectional.fromSTEB(
-                      grid.art(2),
-                      grid.art(3),
-                      grid.art(3),
-                      grid.art(3),
-                    ),
-                  ),
-                ),
-                leading: PixelAvatar(
-                  initials: _initials(me),
-                  tone: _tone('maya'),
-                  size: _avatar,
-                ),
-                title: Text(me),
-                subtitle: Text(w.teamName),
-                onTap: () => go(Place.settings),
-              );
-            },
-          ),
-          body: StintPane.body(
-            child: switch (c.place) {
-              Place.today => today(),
-              Place.tasks => tasks(),
-              Place.projects => projectsPlace(),
-              Place.time => time(),
-              Place.assistant => assistant(),
-              Place.settings => settings(),
-            },
-          ),
-        ),
+        child: screen,
       );
     },
   );
 }
 
-/// The first letters of a name's first two words.
-String _initials(String name) => name
-    .split(' ')
-    .where((part) => part.isNotEmpty)
-    .take(2)
-    .map((part) => part.characters.first.toUpperCase())
-    .join();
-
-/// A team member's avatar tone: their place in the team.
-int _tone(String person) => team.indexWhere((p) => p.id == person);
-
-/// A section's heading, after a small square in the link colour: a plus
-/// read as a sign on a count ("+30 tasks").
-class _SectionHead extends StatelessWidget {
-  const _SectionHead(this.title);
-  final String title;
+/// The game with nobody at it: its companions, and the way back in.
+class _SignedOut extends StatelessWidget {
+  const _SignedOut();
 
   @override
   Widget build(BuildContext context) {
-    final theme = PixelTheme.of(context);
-    final c = theme.colors;
-    final accent = c.linkText;
-    return Padding(
-      padding: EdgeInsets.only(bottom: PixelGrid.of(context).art(3)),
-      child: Row(
-        children: [
-          PixelPaint(
-            size: (3, 3),
-            painter: (canvas) => canvas.rect(0, 0, 3, 3, accent),
+    final w = context.words, c = context.crew.c, t = context.px;
+    final grid = context.grid;
+    return SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(grid.art(12)),
+          child: Column(
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: grid.art(8),
+                children: [
+                  for (final agent in agents)
+                    ExcludeSemantics(child: _Companion(agent.id, art: 24)),
+                ],
+              ),
+              const PixelGapY(10),
+              PixelText(
+                w.signedOut,
+                textAlign: TextAlign.center,
+                style: t.textTheme.title,
+              ),
+              const PixelGapY(10),
+              PixelButton.primary(
+                onPressed: () => c.signIn(true),
+                child: Text(w.returnToStudio),
+              ),
+            ],
           ),
-          const PixelGapX(3),
-          Expanded(
-            child: Semantics(
-              header: true,
-              child: PixelText(
-                title,
-                style: theme.textTheme.label.copyWith(color: c.text),
-                maxLines: 2,
+        ),
+      ),
+    );
+  }
+}
+
+/// A place in a phone's bar: its glyph, in a sunk plate while it is open.
+class _Destination extends StatelessWidget {
+  const _Destination(this.place, {required this.icon, required this.states});
+
+  final Place place;
+  final Widget icon;
+  final Set<WidgetState> states;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.px, c = t.colors, host = context.host;
+    final selected = states.contains(WidgetState.selected);
+    return PixelFocusMark(
+      shown: states.contains(WidgetState.focused),
+      gap: -1,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              PixelPaint(
+                size: (26, 18),
+                painter: (canvas) {
+                  if (selected) {
+                    canvas.key(
+                      c.fill,
+                      colors: c,
+                      effects: t.relief,
+                      state: PixelKeyState.latched,
+                      front: 0,
+                    );
+                  } else if (states.contains(WidgetState.pressed)) {
+                    canvas.ditherShape(
+                      PixelShape.box(26, 18, PixelCorners.medium),
+                      c.key.shade,
+                      8,
+                    );
+                  }
+                },
+                child: Center(
+                  child: IconTheme.merge(
+                    data: IconThemeData(
+                      color: selected ? c.fill.onFace : c.text,
+                    ),
+                    child: icon,
+                  ),
+                ),
+              ),
+              // A mark is enough here: the page says what and how many.
+              if (host.waitingIn(place) > 0)
+                PositionedDirectional(
+                  top: 0,
+                  end: 0,
+                  child: PixelPaint(
+                    size: (6, 6),
+                    painter: (canvas) => canvas
+                      ..rect(0, 0, 6, 6, c.edge)
+                      ..rect(1, 1, 4, 4, c.danger.face),
+                  ),
+                ),
+            ],
+          ),
+          if (selected || !_Bar.isTight(context)) ...[
+            const PixelGapY(2),
+            PixelText(
+              _barName(context.words, place),
+              fit: true,
+              textAlign: TextAlign.center,
+              style: t.textTheme.caption.copyWith(
+                color: selected ? c.text : c.textMuted,
               ),
             ),
-          ),
+          ],
         ],
       ),
     );
   }
 }
 
-/// Rows in one window under their heading, a dotted rule between them.
-class _Group extends StatelessWidget {
-  const _Group({super.key, this.header, required this.rows});
-  final String? header;
-  final List<Widget> rows;
+/// A place where five share a phone's width: Arabic, wide in these letters, drops
+/// the article, all but today's, which needs it.
+String _barName(StintWords w, Place place) {
+  final name = w.nameOf(place);
+  return w.arabic && place != Place.today && name.startsWith('ال')
+      ? name.substring(2)
+      : name;
+}
 
-  /// The window alone, for a pair that sets the headings itself.
-  Widget face({Key? key}) => PixelCard(
-    key: key,
-    padding: 2,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (i, row) in rows.indexed) ...[
-          if (i > 0) const PixelDivider(indent: 5),
-          row,
-        ],
+/// A phone's places in a bar along the foot of the screen.
+class _Bar extends StatelessWidget {
+  const _Bar(this.places, this.destinations);
+
+  final List<Place> places;
+  final List<Widget> destinations;
+
+  /// The pixels each name needs, at the smallest its letters go.
+  static List<int> _needs(BuildContext context) {
+    final style = context.px.textTheme.caption, grid = context.grid;
+    return [
+      for (final place in Place.tabs)
+        grid.ceil(
+          widthOfAll(context, [
+            TextSpan(text: _barName(context.words, place)),
+          ], _small(context, style)),
+        ),
+    ];
+  }
+
+  /// Whether the names are wider than a phone together: then only the open place
+  /// shows its own.
+  static bool isTight(BuildContext context) =>
+      _needs(context).fold(0, (sum, need) => sum + need + 5) >
+      context.grid.floor(MediaQuery.sizeOf(context).width);
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.px, c = t.colors, grid = context.grid;
+    final needs = _needs(context);
+    final open = context.crew.c.place.inBar, tight = isTight(context);
+    // Each name the pixels it needs, and an even part of what is left.
+    final shares = [
+      for (final (i, place) in places.indexed)
+        tight && place != open ? 18 : needs[i],
+    ];
+    final spare =
+        (grid.floor(MediaQuery.sizeOf(context).width) -
+            4 -
+            shares.fold(0, (sum, share) => sum + share)) ~/
+        places.length;
+    return PixelPaint(
+      painter: (canvas) => canvas
+        ..rect(0, 0, canvas.width, canvas.height, c.surface.face)
+        ..dots(0, 0, canvas.width, c.textFaint),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            grid.art(2),
+            grid.art(4),
+            grid.art(2),
+            grid.art(3),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final i in Iterable<int>.generate(places.length))
+                Expanded(
+                  flex: shares[i] + math.max(0, spare),
+                  child: destinations[i],
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The places in a rail, beside the page of a middling window.
+class _Rail extends StatelessWidget {
+  const _Rail();
+
+  @override
+  Widget build(BuildContext context) {
+    final host = context.host, c = context.crew.c, w = c.words;
+    final places = [...Place.tabs, Place.settings];
+    return PixelNavigationRail(
+      selectedIndex: places.indexOf(c.place),
+      onDestinationSelected: (i) => host.go(places[i]),
+      action: Builder(
+        builder: (anchor) => _IconAct(
+          icon: PixelIcons.add,
+          label: w.startNew,
+          act: () => host.startNew(anchor),
+        ),
+      ),
+      destinations: [
+        for (final place in places)
+          PixelDestination(
+            label: w.nameOf(place),
+            icon: switch (host.waitingIn(place)) {
+              final count when count > 0 => PixelBadge(
+                label: w.number(count),
+                semanticLabel: host.waitingWords(place),
+                child: host.kit.sign(signOfPlace(place)),
+              ),
+              _ => host.kit.sign(signOfPlace(place)),
+            },
+          ),
       ],
-    ),
-  );
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [if (header case final header?) _SectionHead(header), face()],
-  );
-}
-
-/// A row's leading mark, centred in a square of at least [size] art pixels,
-/// so a section's marks share their centre line.
-class _Lead extends StatelessWidget {
-  const _Lead({super.key, this.size = 12, required this.child});
-  final int size;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final side = PixelGrid.of(context).art(size);
-    return ConstrainedBox(
-      constraints: BoxConstraints(minWidth: side, minHeight: side),
-      child: Center(widthFactor: 1, heightFactor: 1, child: child),
-    );
-  }
-}
-
-/// A lamp: a gem lit in the success colour while its timer runs, dark in a
-/// well while it does not.
-class _Lamp extends StatelessWidget {
-  const _Lamp({super.key, required this.lit});
-  final bool lit;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = PixelTheme.of(context).colors;
-    return PixelPaint(
-      size: (5, 5),
-      painter: (canvas) {
-        final s = PixelShape.box(5, 5, PixelCorners.small);
-        if (lit) {
-          canvas
-            ..shape(s, c.success.face)
-            ..rect(1, 1, 1, 1, c.success.light)
-            ..runs(s.outline(), c.success.edge);
-        } else {
-          canvas
-            ..shape(s, c.well.band)
-            ..runs(s.outline(), c.well.edge);
-        }
-      },
-    );
-  }
-}
-
-/// A small cap in a project's colour: the open studio in the fill, the
-/// field guide in the info blue, the workshops in the success green.
-class _ProjectCap extends StatelessWidget {
-  const _ProjectCap({required this.project});
-  final String project;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = PixelTheme.of(context);
-    final c = theme.colors;
-    final ramp = switch (projects.indexWhere((p) => p.id == project) % 3) {
-      0 => c.fill,
-      1 => c.info,
-      _ => c.success,
-    };
-    return PixelPaint(
-      size: (8, 8),
-      painter: (canvas) {
-        final s = PixelShape.box(8, 8, PixelCorners.small);
-        canvas.shape(s, ramp.face);
-        if (theme.effects.bevels) {
-          final (light, shade) = s.erode().bevel(rtl: canvas.rtl);
-          canvas
-            ..runs(light, ramp.light)
-            ..runs(shade, ramp.shade);
-        }
-        canvas.runs(s.outline(), ramp.edge);
-      },
     );
   }
 }

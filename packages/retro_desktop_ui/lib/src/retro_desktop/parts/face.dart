@@ -197,6 +197,7 @@ Widget retroDesktopSurface({
   RetroDesktopStyle? style,
   RetroDesktopSurfaceScale scale = RetroDesktopSurfaceScale.control,
   bool sunken = false,
+  Color? line,
   bool bevel = true,
   bool dashed = false,
   bool openBottom = false,
@@ -221,6 +222,7 @@ Widget retroDesktopSurface({
   scale: scale,
   padding: padding,
   sunken: sunken,
+  line: line,
   bevel: bevel,
   dashed: dashed,
   openBottom: openBottom,
@@ -490,20 +492,35 @@ void retroDesktopPaintChiselRect(
   step(rect.deflate(outer), inner, edge.innerLight, edge.innerShade);
 }
 
+/// The line round an empty checkbox or radio in dark mode, where nothing else
+/// tells it from a page: the control line itself. A [round] one is smoothed, and
+/// at one pixel a unit half its light is lost: it is lighter by as much. Null in
+/// light mode, whose line is black.
+Color? retroDesktopChoiceLine(RetroDesktopColors c, {bool round = false}) =>
+    c.brightness == Brightness.light
+    ? null
+    : round
+    ? Color.lerp(c.control, c.text, .5)
+    : c.control;
+
 /// The two colours of each step of a Chisel bevel, outer step first:
 /// raised (light above and toward the start), sunken (a field) or pressed
-/// (inverted).
+/// (inverted). A sunken box has [line] for its light step where it is given
+/// ([retroDesktopChoiceLine]).
 ({Color outerLight, Color outerShade, Color innerLight, Color innerShade})
 retroDesktopChiselEdge(
   RetroDesktopColors c, {
   bool sunken = false,
   bool pressed = false,
+  Color? line,
 }) {
   // In dark mode hi sits barely above the grey, and a Chisel button read
   // as a flat slab; its light step leans halfway to the control line instead.
-  final light = c.brightness == Brightness.dark
-      ? Color.lerp(c.bevelLight, c.control, .5)!
-      : c.bevelLight;
+  final light =
+      line ??
+      (c.brightness == Brightness.dark
+          ? Color.lerp(c.bevelLight, c.control, .5)!
+          : c.bevelLight);
   return sunken
       ? (
           outerLight: c.bevelDark,
@@ -534,6 +551,7 @@ class _Face extends StatelessWidget {
     required this.scale,
     required this.padding,
     required this.sunken,
+    this.line,
     required this.bevel,
     required this.dashed,
     required this.openBottom,
@@ -550,6 +568,8 @@ class _Face extends StatelessWidget {
   });
   // The default ring's ink in place of the frame's (a quiet one in a window behind).
   final Color? ringColor;
+  // The line round an empty box to choose with, in place of the theme's.
+  final Color? line;
   final Gradient? gradient;
   // Platinum's bevel in a coloured face's own light and shade, so the colour
   // runs to the outline instead of stopping at a grey line inside it.
@@ -612,11 +632,19 @@ class _Face extends StatelessWidget {
     final edge = slot((s) => s.sideColor);
     final side =
         slot((s) => s.side) ??
-        BorderSide(color: edge ?? c.control, width: theme.strokes.regular);
+        BorderSide(
+          color: edge ?? line ?? c.control,
+          width: theme.strokes.regular,
+        );
     // A coloured edge (an error, an app's own) stands in for Chisel's outer step.
     final chiselEdge = !chisel
         ? null
-        : retroDesktopChiselEdge(c, sunken: sunken, pressed: down && !sunken);
+        : retroDesktopChiselEdge(
+            c,
+            sunken: sunken,
+            pressed: down && !sunken,
+            line: line,
+          );
     final keepSide =
         slot((s) => s.side) != null || (edge != null && edge != c.control);
     final shape = theme.shapes
@@ -687,6 +715,8 @@ class _Face extends StatelessWidget {
         slot((s) => s.padding) ??
         theme.density.apply(padding, Directionality.of(context));
     final EdgeInsetsGeometry spacing;
+    // What the ring needs beyond the padding, from the room over and under the words.
+    var beyond = EdgeInsets.zero;
     if (inBox == 0) {
       spacing = given;
     } else {
@@ -697,6 +727,10 @@ class _Face extends StatelessWidget {
         less(g.top),
         less(g.right),
         less(g.bottom),
+      );
+      beyond = EdgeInsets.only(
+        top: math.max(0, inBox - g.top),
+        bottom: math.max(0, inBox - g.bottom),
       );
     }
     final textStyle = theme.textTheme.body
@@ -843,7 +877,16 @@ class _Face extends StatelessWidget {
                             ),
                             child: RetroDesktopInnerOutline(
                               outline: _inner(context, outline, spacing),
-                              child: _content(context, alignment, foreground),
+                              child: inBox == 0
+                                  ? _content(context, alignment, foreground)
+                                  : _Under(
+                                      beyond,
+                                      child: _content(
+                                        context,
+                                        alignment,
+                                        foreground,
+                                      ),
+                                    ),
                             ),
                           ),
                         ),
@@ -1007,6 +1050,79 @@ class _Face extends StatelessWidget {
       insideColor: theme.focus.dotted || fill == theme.focus.color ? ink : null,
       child: face,
     );
+  }
+}
+
+// Its child, which reaches [by] past it: a line of words has room over and under
+// its letters.
+class _Under extends SingleChildRenderObjectWidget {
+  const _Under(this.by, {required super.child});
+
+  final EdgeInsets by;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderUnder(by);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderUnder renderObject) =>
+      renderObject.by = by;
+}
+
+class _RenderUnder extends RenderShiftedBox {
+  _RenderUnder(this._by) : super(null);
+
+  EdgeInsets _by;
+  set by(EdgeInsets value) {
+    if (value == _by) return;
+    _by = value;
+    markNeedsLayout();
+  }
+
+  double _less(double height) => math.max(0, height - _by.vertical);
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      child!.getMinIntrinsicWidth(height + _by.vertical);
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      child!.getMaxIntrinsicWidth(height + _by.vertical);
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _less(child!.getMinIntrinsicHeight(width));
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _less(child!.getMaxIntrinsicHeight(width));
+
+  BoxConstraints _room(BoxConstraints constraints) => constraints.copyWith(
+    minHeight: constraints.minHeight + _by.vertical,
+    maxHeight: constraints.maxHeight + _by.vertical,
+  );
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final size = child!.getDryLayout(_room(constraints));
+    return constraints.constrain(Size(size.width, _less(size.height)));
+  }
+
+  @override
+  double? computeDryBaseline(
+    BoxConstraints constraints,
+    TextBaseline baseline,
+  ) => switch (child!.getDryBaseline(_room(constraints), baseline)) {
+    final from? => from - _by.top,
+    null => null,
+  };
+
+  @override
+  void performLayout() {
+    child!.layout(_room(constraints), parentUsesSize: true);
+    size = constraints.constrain(
+      Size(child!.size.width, _less(child!.size.height)),
+    );
+    (child!.parentData! as BoxParentData).offset = Offset(0, -_by.top);
   }
 }
 

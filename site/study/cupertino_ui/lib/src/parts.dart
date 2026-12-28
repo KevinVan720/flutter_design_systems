@@ -236,7 +236,7 @@ class _SearchKey extends StatelessWidget {
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
         child: Row(
           spacing: 6,
           children: [
@@ -457,7 +457,7 @@ class _Group extends StatelessWidget {
     ),
     child: ClipRRect(
       borderRadius: BorderRadius.circular(12),
-      child: Padding(padding: padding, child: child),
+      child: StintRoom(padding: padding, child: child),
     ),
   );
 }
@@ -638,12 +638,12 @@ class _Row extends StatelessWidget {
   final VoidCallback? onPressed, onHold;
 
   /// The room of what leads a row, so that all their words begin on one line.
-  static const _lead = 34.0;
+  static const lead = 34.0;
 
   @override
   Widget build(BuildContext context) {
     final ruled = _InRows.ruled(context), act = this.act;
-    final start = leading == null ? 16.0 : 16 + _lead + 12;
+    final start = leading == null ? 16.0 : 16 + lead + 12;
     final words = Padding(
       padding: EdgeInsetsDirectional.fromSTEB(16, 10, act == null ? 16 : 0, 10),
       child: ConstrainedBox(
@@ -653,7 +653,7 @@ class _Row extends StatelessWidget {
           children: [
             if (leading != null)
               ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: _lead),
+                constraints: const BoxConstraints(minWidth: lead),
                 child: Center(
                   widthFactor: 1,
                   child: onHold == null
@@ -682,7 +682,7 @@ class _Row extends StatelessWidget {
                       facts,
                       maxLines: factLines ?? 3,
                       overflow: TextOverflow.ellipsis,
-                      style: context.type(14).copyWith(color: context.quiet),
+                      style: context.type(15).copyWith(color: context.quiet),
                     ),
                 ],
               ),
@@ -701,7 +701,10 @@ class _Row extends StatelessWidget {
       control: act == null
           ? null
           : Padding(
-              padding: const EdgeInsetsDirectional.only(end: 10),
+              // In a window its dots end where the words would.
+              padding: EdgeInsetsDirectional.only(
+                end: context.isPhone ? 10 : .5,
+              ),
               child: act,
             ),
       row: onPressed == null
@@ -725,6 +728,86 @@ class _Row extends StatelessWidget {
     );
     if (ruled == null) return _Group(child: row);
     return ruled ? _Ruled(start: start, child: row) : row;
+  }
+}
+
+/// Something done, with what it was under it once it is unfolded.
+class _Fold extends StatefulWidget {
+  const _Fold({required this.title, required this.facts, required this.child});
+
+  final String title, facts;
+  final Widget child;
+
+  @override
+  State<_Fold> createState() => _FoldState();
+}
+
+class _FoldState extends State<_Fold> {
+  bool open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = context.still
+        ? Duration.zero
+        : const Duration(milliseconds: 200);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MergeSemantics(
+          child: Semantics(
+            expanded: open,
+            child: _Press(
+              radius: 6,
+              onPressed: () => setState(() => open = !open),
+              builder: (context, pressed) => Opacity(
+                opacity: pressed ? .4 : 1,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(
+                    spacing: 12,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 1,
+                          children: [
+                            Text(widget.title, style: context.type(17)),
+                            Text(
+                              widget.facts,
+                              style: context.kit.text(context).quiet,
+                            ),
+                          ],
+                        ),
+                      ),
+                      AnimatedRotation(
+                        turns: open ? .25 : 0,
+                        duration: duration,
+                        child: Icon(
+                          CupertinoIcons.chevron_forward,
+                          size: 16,
+                          color: context.quiet,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        AnimatedSize(
+          duration: duration,
+          curve: Curves.easeOut,
+          alignment: AlignmentDirectional.topStart,
+          child: open
+              ? Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: widget.child,
+                )
+              : const SizedBox.shrink(),
+        ),
+      ],
+    );
   }
 }
 
@@ -1015,7 +1098,7 @@ class _Labelled extends StatelessWidget {
               if (aside != null) TextSpan(text: '\u{2002}$aside'),
             ],
           ),
-          style: context.type(14).copyWith(color: context.quiet),
+          style: context.type(15).copyWith(color: context.quiet),
         ),
         child,
         if (error case final error?) _Wrong(error),
@@ -1127,7 +1210,7 @@ class _Segments<T extends Object> extends StatelessWidget {
                     maxLines: 1,
                     softWrap: false,
                     style: context.type(
-                      14,
+                      13,
                       option == value ? FontWeight.w600 : FontWeight.w500,
                     ),
                   ),
@@ -1484,7 +1567,7 @@ class _Days extends StatelessWidget {
                           name,
                           style: context
                               .type(
-                                12,
+                                13,
                                 i == lit ? FontWeight.w600 : FontWeight.w400,
                               )
                               .copyWith(

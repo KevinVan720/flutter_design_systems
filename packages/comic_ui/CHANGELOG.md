@@ -6,20 +6,33 @@
   days" or "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is
   marked. They stand beside the calendar, and on a phone in a row over it.
 
+### Added
+
+- `showComicMenu` takes an `align`: the menu of a control at the end of a page may end where the control does. It ran
+  past the page's edge.
+
 ### Changed
 
 - Needs ui_core 3.18.0, which has what `ComicTooltip` did by itself: a tooltip that repeats its control's name is heard
   once.
+- The count at the head of a `ComicBoard`'s column ends where its cards do. It stood 4 further out.
+- A mouse lays nothing under a name of a `ComicTabBar`, a `ComicSegmentedButton`, a `ComicNavigationBar` or a
+  `ComicNavigationRail`. A press and the keyboard's focus show as before.
 
 ### Fixed
 
 - On a phone `ComicCalendar` is as wide as the page. It left room at one side.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- A `ComicTabBar` with a `padding` of its own is measured with it: four tabs that fit a phone stand still there, where
+  they scrolled as if they kept Comic's 16.
+- An oval, a cloud and a shout hold what they say on any number of lines: the body squares its corners round the words,
+  which ran over its edge from the second line on. A short line is drawn as before.
 - A `ComicTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
 - A snack bar is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
   action.
+- The action of a snack bar is as large as its message. It was lettered larger than the words beside it.
 
 ## 5.8.0
 

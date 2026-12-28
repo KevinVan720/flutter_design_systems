@@ -15,6 +15,10 @@
   button's.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- `showFluent2Toast` stands over a `Fluent2NavigationBar` that an app places itself. It covered the bar.
+- The names of a phone's bar have their size where a `labelWidget` shows less than the `label` says, such as "Today"
+  for "Today, 3 questions". They shrank until the longer words would have fitted.
+- A toast is as wide as its words, and its action stands beside them. A short one was as wide as a long one.
 - A `Fluent2Tour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
 - On a computer a toast is as wide as its words and its action need, at most 292. A short one was as wide as a long one,

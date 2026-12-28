@@ -123,6 +123,12 @@ class _MaterialKit extends StudioKit {
   }) => _ProjectMark(project, small: small);
 
   @override
+  double get faceOverMarks => 24;
+
+  @override
+  double get signInset => 10;
+
+  @override
   Color? nameColor(BuildContext context, String who) => context.colors.primary;
 
   @override
@@ -266,7 +272,7 @@ class _MaterialKit extends StudioKit {
   }) => Padding(
     padding: EdgeInsets.only(bottom: last ? 0 : 12),
     child: Card(
-      child: Padding(padding: const EdgeInsets.all(16), child: child),
+      child: StintRoom(padding: const EdgeInsets.all(16), child: child),
     ),
   );
 
@@ -311,11 +317,25 @@ class _MaterialKit extends StudioKit {
     VoidCallback? onHold,
   }) {
     final colors = context.colors;
-    final end = [?trailing, if (act != null) StintRowKey(child: act)];
+    // How far its ground stands out round its words.
+    final out = context.isPhone ? 12.0 : 16.0;
+    // In a window its dots end where the words do, their button past them.
+    final past = context.isPhone ? 0.0 : out;
+    final end = [
+      ?trailing,
+      if (act != null)
+        Transform.translate(
+          offset: Offset(
+            Directionality.of(context) == TextDirection.rtl ? -past : past,
+            0,
+          ),
+          child: StintRowKey(child: act),
+        ),
+    ];
     final round = BorderRadius.circular(16);
     return StintRow(
       key: key,
-      reach: const EdgeInsets.symmetric(horizontal: 12),
+      reach: EdgeInsets.symmetric(horizontal: out),
       row: StintWholeRow(
         child: Material(
           type: MaterialType.transparency,
@@ -332,10 +352,7 @@ class _MaterialKit extends StudioKit {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 56),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
+                  padding: EdgeInsets.symmetric(horizontal: out, vertical: 10),
                   child: Row(
                     spacing: 12,
                     children: [
@@ -516,10 +533,13 @@ class _MaterialKit extends StudioKit {
     bool wide = false,
   }) {
     final colors = context.colors;
+    // In a line of words its own words begin where the line does.
+    final inWords = small && act == StudioAct.quiet;
     final style = ButtonStyle(
-      visualDensity: small ? VisualDensity.compact : null,
       padding: small
-          ? const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 16))
+          ? WidgetStatePropertyAll(
+              EdgeInsets.symmetric(horizontal: inWords ? 8 : 16),
+            )
           : null,
       backgroundColor: act == StudioAct.danger
           ? WidgetStatePropertyAll(colors.error)
@@ -551,6 +571,10 @@ class _MaterialKit extends StudioKit {
         label: words,
       ),
     };
+    if (inWords) {
+      final back = Directionality.of(context) == TextDirection.rtl ? 8.0 : -8.0;
+      return Transform.translate(offset: Offset(back, 0), child: button);
+    }
     return wide ? SizedBox(width: double.infinity, child: button) : button;
   }
 
@@ -684,7 +708,7 @@ class _MaterialKit extends StudioKit {
                   name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: context.type.labelLarge,
+                  style: context.type.bodyLarge,
                 ),
               ),
               Icon(
@@ -1571,12 +1595,30 @@ class _MaterialKit extends StudioKit {
     String text, {
     (String, VoidCallback)? act,
   }) {
-    final wide = MediaQuery.sizeOf(context).width >= 600;
+    double wide(String words, TextStyle? style) =>
+        widthOfAll(context, [TextSpan(text: words)], style!).ceilToDouble();
+    // Its words and its act, and what a snack bar leaves round them.
+    final need = math.min(
+      wide(text, context.type.bodyMedium) +
+          (act == null ? 32 : wide(act.$1, context.type.labelLarge) + 64),
+      560.0,
+    );
+    // It stands in the middle of the page, which begins after the rail.
+    final rail = context.isPhone ? 0.0 : _WorkspaceState.railWidth;
+    final room = MediaQuery.sizeOf(context).width - rail;
+    final side = math.max(16.0, (room - need) / 2);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          width: wide ? 480 : null,
+          margin: EdgeInsetsDirectional.fromSTEB(
+            rail + side,
+            5,
+            side,
+            _Foot.reachOf(context) + (context.isPhone ? 10 : 16),
+          ).resolve(Directionality.of(context)),
+          // The act goes under the words only where there is no room beside.
+          actionOverflowThreshold: need + 32 <= room ? 1 : null,
           persist: false,
           content: Text(text),
           action: act == null

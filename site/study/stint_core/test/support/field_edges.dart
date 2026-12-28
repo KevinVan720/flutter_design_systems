@@ -16,8 +16,9 @@ import 'screen.dart';
 Future<(double, double)> paintedRound(
   WidgetTester tester,
   Rect words,
-  Rect column,
-) async {
+  Rect column, {
+  double wider = 0,
+}) async {
   final view = tester.binding.renderViews.first, size = view.size;
   final wide = size.width.toInt(), y = words.center.dy.round();
   final data = await tester.runAsync(() async {
@@ -38,8 +39,9 @@ Future<(double, double)> paintedRound(
     ].any((step) => step >= 6);
   }
 
-  // Further out may stand what divides the talk from its neighbour.
-  const beyond = 10;
+  // Further out may stand what divides the talk from its neighbour. A field
+  // known to be [wider] begins there.
+  final beyond = 10 + wider.round();
   var left = column.left.round() - beyond;
   while (left < words.left && !changes(left)) {
     left++;
@@ -112,6 +114,7 @@ void checkFieldEdges(
           tester,
           tester.getRect(field),
           column,
+          wider: math.max(0, -by),
         );
         // Where nothing is drawn at its ends, its own place begins its line, and
         // the key beside it ends it.

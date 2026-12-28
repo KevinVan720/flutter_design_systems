@@ -776,6 +776,7 @@ class RetroDesktopPopover extends StatelessWidget {
     this.icon,
     this.anchorBuilder,
     this.width = 280,
+    this.align = RawPopoverAlign.start,
     this.semanticLabel,
   }) : assert(label != null || anchorBuilder != null);
 
@@ -794,6 +795,10 @@ class RetroDesktopPopover extends StatelessWidget {
 
   /// The panel's widest.
   final double width;
+
+  /// Which edge of the control it keeps to: the end for one at the end of a
+  /// page.
+  final RawPopoverAlign align;
 
   /// The panel's name for a screen reader.
   final String? semanticLabel;
@@ -820,7 +825,7 @@ class RetroDesktopPopover extends StatelessWidget {
   Widget _popover(BuildContext context) => RawPopover(
     semanticLabel: semanticLabel ?? retroDesktopPlainText(label),
     // The panel keeps its own width under a wide anchor.
-    placement: const RawPopoverPlacement(matchAnchorWidth: false),
+    placement: RawPopoverPlacement(align: align, matchAnchorWidth: false),
     anchorBuilder: (context, a) =>
         anchorBuilder?.call(context, a.toggle, a.isOpen) ??
         RetroDesktopButton(label!, wide: true, icon: icon, onPressed: a.toggle),

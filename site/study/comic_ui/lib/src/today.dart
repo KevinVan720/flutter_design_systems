@@ -1,335 +1,111 @@
 part of '../stint_comic.dart';
 
-/// Today as a comic page: a splash tier (the running timer beside the week),
-/// then a tier of two columns of panels (the plan, the day's blocks and the
-/// team; what comes later and what happened) that start and end on one line.
 extension _Today on _WorkspaceState {
+  /// The day as one page of the issue: the timer is its splash, then a panel for
+  /// each question that waits, and beside them the plan and who is at what.
   Widget today() {
-    final week = mondayOf(studyToday);
+    final phone = context.isPhone;
     return _Page(
-      topBar: ComicAppBar(
-        title: Text(w.today),
-        actions: [
-          // A phone's bar has no place for Settings.
-          if (onPhone)
-            icon(ComicGlyphs.settings, w.settings, () => go(Place.settings)),
-          KeyedSubtree(key: commandSpot, child: commands),
-        ],
-      ),
-      body: data(() {
-        final across = t.window != RawWindowSizeClass.compact;
-        final gutter = across ? 16.0 : 10.0;
-        // A desk gives the timer and the plan the wider share; a tablet halves.
-        final spans = t.desk ? const [7, 5] : const [1, 1];
-        final tasks = c.todayTasks;
-        // The plan in Maya's order: a row moves by its grip, a long press
-        // anywhere on it, or Alt and an arrow.
-        final plan = ComicPanel(
-          key: const ValueKey('today-plan-face'),
-          caption: Text(w.todaysPlan),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Tab walks the whole list, grips and rows, before the row
-              // under it.
-              FocusTraversalGroup(
-                key: const ValueKey('today-plan'),
-                child: tasks.isEmpty
-                    ? Padding(
-                        padding: const EdgeInsets.only(
-                          bottom: ComicSpace.close,
-                        ),
-                        child: Text(w.noTasksToday, style: t.type.body),
-                      )
-                    : StintGripList(
-                        builder: (row) => ComicReorderableListView<Task>(
-                          items: tasks,
-                          shrinkWrap: true,
-                          labelOf: (task) => w.text(task.title),
-                          onReorder: c.movePlan,
-                          itemBuilder: (_, task) => row(
-                            (beside) => _PlanRow(
-                              beside: beside,
-                              key: ValueKey('plan-${task.id}'),
-                              lead: ValueKey('today-plan-lead-${task.id}'),
-                              title: w.text(task.title),
-                              subtitle: c.projectName(task.project),
-                              done: task.done,
-                              // The list rules its rows itself.
-                              first: true,
-                              running: c.data.timer?.taskId == task.id
-                                  ? w.runningTimer
-                                  : null,
-                              onChanged: (done) =>
-                                  c.changeTasks([task.id], done: done),
-                            ),
-                          ),
-                        ),
-                      ),
-              ),
-
-              _PlanRow(
-                key: const ValueKey('today-view-tasks'),
-                lead: const ValueKey('today-plan-lead-all'),
-                title: w.viewTasks,
-                subtitle: tasks.isEmpty
-                    ? null
-                    : w.progress(
-                        tasks.where((t) => t.done).length,
-                        tasks.length,
-                      ),
-                first: tasks.isEmpty,
-                mark: ComicGlyphs.forward,
-                onPressed: () => go(Place.tasks),
-              ),
-            ],
-          ),
-        );
-        final people = ComicPanel(
-          key: const ValueKey('today-team'),
-          caption: Text(w.teamActivity),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (i, person) in team.indexed) _person(person, i == 0),
-            ],
-          ),
-        );
-        final blocks = ComicPanel(
-          key: const ValueKey('today-blocks'),
-          caption: Text(w.timeBlocks),
-          child: c.todayBlocks.isEmpty
-              ? Text(w.noBlocks, style: t.type.body)
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final (i, e) in c.todayBlocks.indexed)
-                      ComicListTile(
-                        key: ValueKey('block-${e.id}'),
-                        title: Text(w.text(e.note)),
-                        subtitle: Text(c.projectName(e.project)),
-                        trailing: Text(w.timeRange(e), style: t.type.data),
-                        semanticLabel:
-                            '${w.text(e.note)}, ${c.projectName(e.project)}, ${w.timeRange(e)}',
-                        isFirst: i == 0,
-                        leading: _lead(
-                          Icon(
-                            ComicGlyphs.time,
-                            key: ValueKey('today-blocks-lead-$i'),
-                            size: 22,
-                            color: t.colors.text,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-        );
-        final later = ComicPanel(
-          key: const ValueKey('today-later'),
-          caption: Text(w.laterThisWeek),
-          child: c.laterThisWeek.isEmpty
-              ? Text(w.allClear, style: t.type.body)
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final (i, task) in c.laterThisWeek.indexed)
-                      ComicListTile(
-                        key: ValueKey('later-${task.id}'),
-                        title: Text(w.text(task.title)),
-                        subtitle: Text(c.projectName(task.project)),
-                        trailing: Text(w.weekday(task.due), style: t.type.data),
-                        semanticLabel:
-                            '${w.text(task.title)}, ${c.projectName(task.project)}, ${w.weekday(task.due)}',
-                        isFirst: i == 0,
-                        leading: _lead(
-                          Icon(
-                            ComicGlyphs.calendar,
-                            key: ValueKey('today-later-lead-${task.id}'),
-                            size: 22,
-                            color: t.colors.text,
-                          ),
-                        ),
-                        onTap: () => open(task),
-                      ),
-                  ],
-                ),
-        );
-        // The team's last moves down a timeline, newest first.
-        final feed = ComicPanel(
-          caption: Text(w.recentActivity),
-          child: StreamBuilder<DateTime>(
-            stream: c.ticks(const Duration(minutes: 1)),
-            initialData: c.repository.now(),
-            builder: (_, now) => c.data.activity.isEmpty
-                ? Text(w.noActivity, style: t.type.body)
-                : ComicTimeline(
-                    key: const ValueKey('today-feed'),
-                    entries: [
-                      for (final e in c.data.activity)
-                        ComicTimelineEntry(
-                          Text(w.eventAction(e, c.personName(e.person))),
-                          time: Text(w.timeAgo(e.at, now.data!)),
-                          body: Text(w.text(e.subject)),
-                        ),
-                    ],
-                  ),
-          ),
-        );
-        return ComicColumn(
-          gap: gutter,
-          children: [
-            _greeting(),
-            ComicTier(
-              key: const ValueKey('today-hero'),
-              spans: spans,
-              phone: ComicTierLayout.stack,
-              children: [
-                KeyedSubtree(key: timerSpot, child: _timerPanel()),
-                KeyedSubtree(key: weekSpot, child: _weekPanel(week)),
-              ],
+      title: w.today,
+      acts: [
+        if (searchAct case final search?)
+          KeyedSubtree(key: commandSpot, child: search),
+        // A phone's bar has no place for New and for Settings.
+        if (phone) ...[
+          Builder(
+            builder: (anchor) => _IconAct(
+              icon: LucideIcons.plus,
+              label: w.startNew,
+              act: () => startNew(anchor),
             ),
-            // Below the splash, from 840 wide, two columns that start and end
-            // on one line: the day's plan, its blocks and the team; what comes
-            // later and what happened. The shorter column's last panel takes
-            // the few pixels between them. Narrower, two columns would wrap
-            // every row, so the panels stand in one: the day, then the rest.
-            if (t.window.index < RawWindowSizeClass.expanded.index)
-              ComicColumn(
-                gap: gutter,
-                children: [
-                  KeyedSubtree(key: planSpot, child: plan),
-                  blocks,
-                  later,
-                  people,
-                  feed,
-                ],
-              )
-            else
-              ComicTier(
-                spans: spans,
-                phone: ComicTierLayout.stack,
-                children: [
-                  ComicColumn(
-                    gap: gutter,
-                    children: [
-                      KeyedSubtree(key: planSpot, child: plan),
-                      blocks,
-                      ComicGrow(child: people),
-                    ],
-                  ),
-                  ComicColumn(
-                    gap: gutter,
-                    children: [
-                      later,
-                      ComicGrow(child: feed),
-                    ],
-                  ),
-                ],
-              ),
-          ],
-        );
-      }),
+          ),
+          _IconAct(
+            icon: LucideIcons.settings2,
+            label: w.settings,
+            act: () => go(Place.settings),
+          ),
+        ],
+      ],
+      body: WhenReady(
+        this,
+        builder: (context) => LayoutBuilder(
+          builder: (context, box) {
+            final wide =
+                box.maxWidth / MediaQuery.textScalerOf(context).scale(1) >= 840;
+            // A phone's tour points at the first question: all of them together
+            // are higher than the screen.
+            final needs = _Loose(
+              panels: true,
+              child: phone
+                  ? NeedsYou(spot: needsSpot)
+                  : KeyedSubtree(key: needsSpot, child: const NeedsYou()),
+            );
+            final plan = KeyedSubtree(key: planSpot, child: const _Plan());
+            const working = _Loose(child: AtWorkNow());
+            Widget column(List<Widget> children) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: phone ? ComicSpace.gap : ComicSpace.wide,
+              children: children,
+            );
+            return column([
+              KeyedSubtree(key: timerSpot, child: const _Splash()),
+              if (wide)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: ComicSpace.wide,
+                  children: [
+                    Expanded(flex: 7, child: PagePart(child: needs)),
+                    Expanded(
+                      flex: 5,
+                      child: PagePart(child: column([plan, working])),
+                    ),
+                  ],
+                )
+              else ...[
+                needs,
+                plan,
+                working,
+              ],
+            ]);
+          },
+        ),
+      ),
     );
   }
+}
 
-  /// The page opens on narration: the day in a caption, the greeting lettered
-  /// under it as the page's title. Nobody in the panel says it, so no
-  /// balloon. Arabic parts the day from the date with its own comma, as a dot
-  /// reads as its zero.
-  Widget _greeting() => Column(
-    key: const ValueKey('today-greeting'),
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: ComicSpace.close,
-    children: [
-      ComicCaption(
-        Text(
-          '${w.weekday(studyToday)}${w.dot}'
-          '${w.shortDate(studyToday)}',
-        ),
-        free: true,
-        tight: true,
-      ),
-      Semantics(header: true, child: Text(w.greeting, style: t.type.panel)),
-    ],
-  );
+/// The page's splash: the narrator says when, Maya says what she is at, and the
+/// clock is lettered as large as a cover's title. Stopped, it stays, with the
+/// task it would start.
+class _Splash extends StatelessWidget {
+  const _Splash();
 
-  Widget _timerPanel() {
-    final timer = c.data.timer, task = c.currentTask('maya');
-    final active = timer != null && task != null;
-    final choices = c.openTasks
-        .where((item) => item.id != timer?.taskId)
-        .toList();
+  @override
+  Widget build(BuildContext context) {
+    final host = context.host, c = context.crew.c, w = c.words;
+    final t = context.comicTheme, col = t.colors;
+    final running = c.data.timer;
+    final (:task, :choices, :next) = host.timer;
+    final active = running != null && task != null;
+    final shown = active ? task : next;
+
     void pick() => showComicCommand(
       context,
-      label: active ? w.switchTask : w.startTimer,
+      label: w.switchTask,
       hintText: w.search,
       commands: [
-        for (final item in choices)
+        for (final task in choices)
           RawCommand(
-            label: w.text(item.title),
-            group: c.projectName(item.project),
-            onPressed: () => c.track(item.id),
+            label: w.text(task.title),
+            group: c.projectName(task.project),
+            onPressed: () => active ? c.track(task.id) : host.queue(task.id),
           ),
       ],
     );
 
-    final info = Column(
-      key: const ValueKey('today-timer-title'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: ComicSpace.tight,
-      children: [
-        Text(
-          active ? w.text(task.title) : w.chooseTask,
-          style: active ? t.type.item : t.type.body,
-        ),
-        // Stopped, the project's line is held empty, so the panel and the
-        // page under it keep their height when the timer stops.
-        if (active)
-          Text(c.projectName(task.project), style: t.type.meta)
-        else
-          Visibility(
-            visible: choices.isEmpty,
-            maintainSize: true,
-            maintainAnimation: true,
-            maintainState: true,
-            child: Text(
-              w.noTimerTasks,
-              style: t.type.meta,
-              maxLines: choices.isEmpty ? null : 1,
-            ),
-          ),
-        if (active)
-          StreamBuilder<DateTime>(
-            stream: c.ticks(const Duration(minutes: 1)),
-            initialData: c.repository.now(),
-            builder: (_, time) => switch (c.estimateAt(time.data!)) {
-              final spent? => Padding(
-                padding: const EdgeInsets.only(top: ComicSpace.tight),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: ComicSpace.tight,
-                  children: [
-                    ComicLinearProgressIndicator(
-                      value: (spent.spent / spent.estimate).clamp(0.0, 1.0),
-                      semanticLabel: w.againstEstimate,
-                    ),
-                    Text(
-                      w.spentOfEstimate(spent.spent, spent.estimate),
-                      style: t.type.meta,
-                    ),
-                  ],
-                ),
-              ),
-              null => const SizedBox.shrink(),
-            },
-          ),
-      ],
-    );
-    // A running clock is lit in the narrator's fill, its ink the caption's.
-    final ink = active ? t.colors.onCaption : t.colors.text;
-    Widget reading(DateTime now) {
+    Widget reading(DateTime now, double size) {
       final value = w.elapsed(
-        timer == null ? Duration.zero : now.difference(timer.start),
+        running == null ? Duration.zero : now.difference(running.start),
       );
       return Semantics(
         identifier: 'stint-elapsed',
@@ -337,610 +113,331 @@ extension _Today on _WorkspaceState {
         excludeSemantics: true,
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          alignment: AlignmentDirectional.centerStart,
-          child: Text(
-            value,
-            key: const ValueKey('today-timer-digits'),
+          child: Row(
             textDirection: TextDirection.ltr,
-            style: t.type.hero.copyWith(
-              fontSize: t.desk ? 88 : 60,
-              color: ink,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-        ),
-      );
-    }
-
-    final well = ComicWell(
-      key: const ValueKey('today-timer-well'),
-      lamp: active,
-      padding: const EdgeInsets.fromLTRB(
-        ComicSpace.near,
-        ComicSpace.close,
-        ComicSpace.near,
-        ComicSpace.close,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _Inked(
-            taskId: task?.id,
-            child: timer == null
-                ? reading(c.repository.now())
-                : StreamBuilder<DateTime>(
-                    stream: c.ticks(const Duration(seconds: 1)),
-                    initialData: c.repository.now(),
-                    builder: (_, snapshot) => reading(snapshot.data!),
-                  ),
-          ),
-          Text(
-            timer == null ? w.notTracking : w.since(timer.start),
-            style: t.type.label.copyWith(color: ink),
-          ),
-        ],
-      ),
-    );
-    final buttons = [
-      if (active) ...[
-        ComicButton.filled(
-          key: const ValueKey('today-action-first'),
-          expand: true,
-          onPressed: c.stopTimer,
-          child: Text(w.stopTimer),
-        ),
-        ComicButton(
-          key: const ValueKey('today-action-last'),
-          expand: true,
-          onPressed: choices.isEmpty ? null : pick,
-          child: Text(w.switchTask),
-        ),
-      ] else ...[
-        ComicButton.filled(
-          key: const ValueKey('today-action-first'),
-          expand: true,
-          onPressed: choices.isEmpty ? null : pick,
-          child: Text(w.startTimer),
-        ),
-        // Stopped, time can still be logged by hand: the second key keeps
-        // the row two keys wide, as the look holds one key at its words.
-        ComicButton(
-          key: const ValueKey('today-action-last'),
-          expand: true,
-          onPressed: addTime,
-          child: Text(w.addEntry),
-        ),
-      ],
-    ];
-    // Two keys share the well's width while both words fit on one line; else
-    // they stack, each the well's width, so a row never holds two heights.
-    final keys = LayoutBuilder(
-      key: const ValueKey('timer-keys'),
-      builder: (ctx, box) {
-        final words = active
-            ? [w.stopTimer, w.switchTask]
-            : [w.startTimer, w.addEntry];
-        final widest = words
-            .map(
-              (word) => TextPainter.computeWidth(
-                text: TextSpan(text: word.toUpperCase(), style: t.type.button),
-                textDirection: Directionality.of(ctx),
-                textScaler: MediaQuery.textScalerOf(ctx),
-              ),
-            )
-            .fold(0.0, math.max);
-        final share =
-            (box.maxWidth - ComicSpace.near * (words.length - 1)) /
-            words.length;
-        if (widest + 2 * ComicSpace.room + 8 > share) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: ComicSpace.close,
-            children: buttons,
-          );
-        }
-        return Row(
-          spacing: ComicSpace.near,
-          children: [for (final b in buttons) Expanded(child: b)],
-        );
-      },
-    );
-    // The well opens the panel on the week's top line, the task's words
-    // under it; the keys close it on the chart's bottom line.
-    return ComicPanel(
-      key: const ValueKey('today-timer-card'),
-      caption: Text(active ? w.runningTimer : w.stoppedTimer),
-      child: ComicColumn(
-        gap: ComicSpace.near,
-        children: [
-          well,
-          info,
-          const ComicGrow(child: SizedBox.shrink()),
-          keys,
-        ],
-      ),
-    );
-  }
-
-  Widget _weekPanel(DateTime week) {
-    final readings = [
-      ('today-stat-tasks', w.openTasks, w.number(c.openTasks.length)),
-      ('today-stat-hours', w.hoursThisWeek, w.duration(c.totalMinutes(week))),
-    ];
-    final valueStyle = t.type.number(28);
-    // In large text the two tiles stack, each the chart's width, rather than
-    // wrap their words letter by letter: beside other panels always, on a
-    // phone where the words are too long for half the panel.
-    final scaler = MediaQuery.textScalerOf(context);
-    double span(String text, TextStyle style) => TextPainter.computeWidth(
-      text: TextSpan(text: text, style: style),
-      textDirection: Directionality.of(context),
-      textScaler: scaler,
-    );
-    final half = (MediaQuery.sizeOf(context).width - 100) / 2;
-    final stack =
-        scaler.scale(1) >= 1.5 &&
-        (t.window != RawWindowSizeClass.compact ||
-            readings.any(
-              (r) =>
-                  span(r.$2.toUpperCase(), t.type.label) > half ||
-                  span(r.$3, valueStyle) > half,
-            ));
-    // Two tiles of one width fill the chart's measure, the label at the top
-    // and the figure under it; a long figure wraps between its number-and-
-    // unit pairs inside its tile.
-    // Each slot is as tall as the taller of the two tiles' words in it, so
-    // both tiles stand one height and the figures on one line however the
-    // labels or a figure wrap, measured by the tiles' own layout.
-    Widget slot(
-      String own,
-      String Function((String, String, String)) of,
-      TextStyle style,
-    ) => Stack(
-      children: [
-        for (final other in readings)
-          if (!stack && of(other) != own)
-            Visibility(
-              visible: false,
-              maintainSize: true,
-              maintainAnimation: true,
-              maintainState: true,
-              child: Text(of(other), style: style),
-            ),
-        Text(own, style: style),
-      ],
-    );
-    Widget tile((String, String, String) reading) {
-      final (key, label, value) = reading;
-      return ComicWell(
-        key: ValueKey(key),
-        child: MergeSemantics(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: ComicSpace.fine,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              slot(
-                label.toUpperCase(),
-                (x) => x.$2.toUpperCase(),
-                t.type.label,
-              ),
-              slot(value, (x) => x.$3, valueStyle),
+              // Each sign on a cell of its own, so that the clock stands still
+              // as its figures change.
+              for (final sign in value.characters)
+                SizedBox(
+                  width: size * (sign == ':' ? .3 : .56),
+                  child: Center(
+                    child: ComicLettering(
+                      sign,
+                      size: size,
+                      lineHeight: 1,
+                      tracking: 0,
+                      fill: active ? col.caption : col.card,
+                      style: ComicLetteringStyle.logo,
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
       );
     }
 
-    return ComicPanel(
-      key: const ValueKey('today-week'),
-      caption: Text(w.workWeek),
-      child: ComicColumn(
-        gap: ComicSpace.near,
-        children: [
-          if (stack)
-            Column(
-              key: const ValueKey('today-stats'),
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: ComicSpace.near,
-              children: [for (final r in readings) tile(r)],
-            )
-          else
-            Row(
-              key: const ValueKey('today-stats'),
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: ComicSpace.near,
-              children: [for (final r in readings) Expanded(child: tile(r))],
-            ),
-          ComicGrow(child: _dayChart(week)),
-        ],
-      ),
-    );
-  }
+    Widget clock(double size) => running == null
+        ? reading(c.repository.now(), size)
+        : StreamBuilder<DateTime>(
+            stream: c.ticks(const Duration(seconds: 1)),
+            initialData: c.repository.now(),
+            builder: (_, now) => reading(now.data!, size),
+          );
 
-  /// Seven of the look's bars stood on end in a well, Monday to Sunday, each
-  /// day's name centred under its own bar: today's in solid ink, the rest
-  /// in dots, a day with nothing logged a bare track. Single letters (the
-  /// reader's) where the names would crowd.
-  Widget _dayChart(DateTime week) {
-    final minutes = c.dailyMinutes(week);
-    final whole = (minutes.fold(60, math.max) / 60).ceil() * 60;
-    final style = t.type.text(14, 1.2, weight: FontWeight.w700);
-    final scaler = MediaQuery.textScalerOf(context);
-    final days = [for (var i = 0; i < 7; i++) addDays(week, i)];
-    double measure(String text) => TextPainter.computeWidth(
-      text: TextSpan(text: text, style: style),
-      textDirection: Directionality.of(context),
-      textScaler: scaler,
-    ).ceilToDouble();
-    final line = (TextPainter(
-      text: TextSpan(text: w.weekdayShort(days.first), style: style),
-      textDirection: Directionality.of(context),
-      textScaler: scaler,
-    )..layout()).height.ceilToDouble();
-    return ComicWell(
-      key: const ValueKey('today-chart'),
-      child: Semantics(
-        image: true,
-        excludeSemantics: true,
-        label: [
-          w.logged,
-          for (var i = 0; i < 7; i++)
-            '${w.weekday(days[i])} ${w.duration(minutes[i])}',
-        ].join(', '),
-        child: _Least(
-          height: 120 + ComicSpace.close + line,
-          child: LayoutBuilder(
-            builder: (ctx, box) {
-              final slot = box.maxWidth / 7;
-              final short =
-                  days
-                          .map((d) => measure(w.weekdayShort(d)))
-                          .fold(0.0, math.max) +
-                      6 >
-                  slot;
-              final thick = slot >= 34 ? 22.0 : 18.0;
+    // Two boxes of the narrator's: when it is, and a word to the reader.
+    final when = Wrap(
+      children: [
+        ComicCaption(
+          Text([w.weekday(studyToday), w.shortDate(studyToday)].join(w.dot)),
+        ),
+        ComicCaption(Text(w.greeting), tone: ComicSpeaker.plain),
+      ],
+    );
+    final about = shown == null ? w.noTimerTasks : w.text(shown.title);
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: ComicSpace.tight,
+      children: [
+        Text(
+          about,
+          style: _lettered(
+            context,
+            about,
+            context.isPhone ? 20 : 24,
+          ).copyWith(color: col.onPaper, height: 1.1),
+        ),
+        StreamBuilder<DateTime>(
+          stream: c.ticks(const Duration(minutes: 1)),
+          initialData: c.repository.now(),
+          builder: (context, time) => Text(
+            [
+              if (active) ...[
+                c.projectName(task.project),
+                if (c.estimateAt(time.data!) case final spent?)
+                  w.spentOfEstimate(spent.spent, spent.estimate)
+                else
+                  w.since(running.start),
+              ] else
+                w.stoppedTimer,
+            ].join(w.dot),
+            style: t.type.small.copyWith(color: col.onPaperSecondary),
+          ),
+        ),
+      ],
+    );
+    // What she isn't at yet she only thinks of.
+    Widget said(ComicTail tail) => active
+        ? ComicBalloon(null, tail: tail, child: words)
+        : _Cloud(child: words);
+    final face = _Face('maya', size: context.isPhone ? 48 : 64);
+    // Large words need the whole width: they stand under her then.
+    final says = context.isPhone && largeText(context)
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [face, said(ComicTail.top)],
+          )
+        : Row(
+            spacing: ComicSpace.close,
+            children: [
+              face,
+              Expanded(child: said(ComicTail.side)),
+            ],
+          );
+    Widget start({required bool wide}) => ComicButton.filled(
+      icon: active ? const _StopSign() : const Icon(LucideIcons.play),
+      expand: wide,
+      onPressed: active
+          ? c.stopTimer
+          : next == null
+          ? null
+          : () => c.track(next.id),
+      child: Text(active ? w.stopTimer : w.startTimer),
+    );
+    Widget turn({required bool wide}) => ComicButton(
+      expand: wide,
+      onPressed: choices.isEmpty ? null : pick,
+      child: Text(w.switchTask),
+    );
+
+    return ComicPanel(
+      bleed: true,
+      child: _Print(
+        ruled: false,
+        color: active ? col.shade : col.track,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final width =
+                box.maxWidth / MediaQuery.textScalerOf(context).scale(1);
+            if (width >= 640) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: ComicSpace.close,
                 children: [
-                  Expanded(
+                  Align(alignment: AlignmentDirectional.topStart, child: when),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
                     child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: ComicSpace.tier,
                       children: [
-                        for (var i = 0; i < 7; i++)
-                          Expanded(
-                            child: Center(
-                              child: SizedBox(
-                                key: ValueKey('today-day-slot-$i'),
-                                width: thick,
-                                // The bar fills from its foot in either
-                                // reading direction.
-                                child: Directionality(
-                                  textDirection: TextDirection.ltr,
-                                  child: RotatedBox(
-                                    quarterTurns: 3,
-                                    child: ComicBar(
-                                      value: minutes[i],
-                                      of: whole,
-                                      height: thick,
-                                      fill: days[i] == studyToday
-                                          ? ComicBarFill.leading
-                                          : ComicBarFill.dots,
-                                    ),
-                                  ),
-                                ),
+                        Expanded(flex: 6, child: says),
+                        Expanded(
+                          flex: 5,
+                          child: Column(
+                            spacing: ComicSpace.gap,
+                            children: [
+                              clock(104),
+                              Wrap(
+                                alignment: WrapAlignment.center,
+                                spacing: ComicSpace.near,
+                                runSpacing: ComicSpace.near,
+                                children: [
+                                  start(wide: false),
+                                  turn(wide: false),
+                                ],
                               ),
-                            ),
+                            ],
                           ),
+                        ),
                       ],
                     ),
                   ),
-                  Row(
-                    children: [
-                      for (var i = 0; i < 7; i++)
-                        Expanded(
-                          child: Center(
-                            child: Text(
-                              short
-                                  ? w.weekdayNarrow(days[i])
-                                  : w.weekdayShort(days[i]),
-                              key: ValueKey('today-day-label-$i'),
-                              maxLines: 1,
-                              softWrap: false,
-                              style: style,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
                 ],
               );
-            },
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Every list's mark stands centred in the plan box's measure, so the words
-  /// of every panel in a column start on one line.
-  Widget _lead(Widget mark) => SizedBox(
-    width: _boxMeasure,
-    child: Center(child: mark),
-  );
-
-  Widget _person(Person person, bool first) {
-    final name = w.text(person.name), task = c.currentTask(person.id);
-    return ComicListTile(
-      key: ValueKey('person-${person.id}'),
-      title: Text(name),
-      subtitle: Text(task == null ? w.notTracking : w.text(task.title)),
-      isFirst: first,
-      leading: _lead(
-        ExcludeSemantics(
-          child: ComicPerson.seeded(
-            name,
-            key: ValueKey('today-team-lead-${person.id}'),
-            size: 30,
-            isCurrentUser: person.id == 'maya',
-          ),
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Align(alignment: AlignmentDirectional.topStart, child: when),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: ComicSpace.gap,
+                    children: [
+                      Center(child: clock(84)),
+                      says,
+                      StintPair(
+                        first: start(wide: true),
+                        second: turn(wide: true),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
   }
 }
 
-/// The width a [ComicCheckbox] draws at, which the plan's box column holds.
-const double _boxMeasure = 32;
+/// Stop, as solid as the sign on a recorder.
+class _StopSign extends StatelessWidget {
+  const _StopSign();
 
-/// A plan row: the whole row ticks its task, in a list tile's rhythm (2 above
-/// the first row, 11 round the rest) so it pairs with the roster beside it.
-/// With [mark] it opens a place instead, the mark centred in the box column.
-/// The task the timer runs on carries the timer's glyph at its end, and says
-/// so as [running].
-class _PlanRow extends StatelessWidget {
-  const _PlanRow({
-    super.key,
-    required this.lead,
-    required this.title,
-    this.subtitle,
-    required this.first,
-    this.done = false,
-    this.onChanged,
-    this.mark,
-    this.onPressed,
-    this.running,
-    this.beside,
-  });
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: 12,
+    child: ColoredBox(color: context.comicTheme.colors.onPrimary),
+  );
+}
 
-  /// The key on the leading mark: the box, or the place's glyph.
-  final Key lead;
-  final String title;
-  final String? subtitle;
-  final bool first, done;
-  final ValueChanged<bool>? onChanged;
-  final IconData? mark;
-  final VoidCallback? onPressed;
-
-  /// The running timer's name, when this row's task is the one it times.
-  final String? running;
-
-  /// In a list moved by grips, the width the list keeps beside the row: its
-  /// fill runs over it, under the grip.
-  final double? beside;
+/// The day's plan in Maya's order: a press checks a task off, its grip moves it,
+/// or a long press anywhere on it, or Alt and an arrow.
+class _Plan extends StatelessWidget {
+  const _Plan();
 
   @override
   Widget build(BuildContext context) {
-    final t = ComicTheme.of(context);
-    // The box drawn without a target of its own: the row is the control.
-    final box = RawTapTargetScope(
-      targets: const RawTapTargets(touch: Size.zero, pointer: Size.zero),
-      child: ExcludeFocus(
-        child: IgnorePointer(
-          child: ExcludeSemantics(
-            child: ComicCheckbox(
-              key: mark == null ? lead : null,
-              semanticLabel: title,
-              value: done,
-              onChanged: (_) {},
-            ),
-          ),
-        ),
+    final c = context.crew.c, w = c.words, tasks = c.todayTasks;
+    return _Loose(
+      child: _Section(
+        w.todaysPlan,
+        end: tasks.isEmpty
+            ? null
+            : Text(w.progress(tasks.where((t) => t.done).length, tasks.length)),
+        child: tasks.isEmpty
+            ? Padding(
+                padding: const EdgeInsets.symmetric(vertical: ComicSpace.close),
+                child: Text(
+                  w.noTasksToday,
+                  style: context.comicTheme.type.body,
+                ),
+              )
+            : // Tab walks the whole list before what is under it.
+              FocusTraversalGroup(
+                child: StintGripList(
+                  builder: (row) => ComicReorderableListView<Task>(
+                    shrinkWrap: true,
+                    items: tasks,
+                    labelOf: (task) => w.text(task.title),
+                    onReorder: c.movePlan,
+                    itemBuilder: (_, task) =>
+                        row((beside) => _PlanRow(task, beside: beside)),
+                  ),
+                ),
+              ),
       ),
     );
-    final leading = mark == null
-        ? box
-        : Stack(
-            alignment: Alignment.center,
-            children: [
-              Visibility(
-                visible: false,
-                maintainSize: true,
-                maintainAnimation: true,
-                maintainState: true,
-                child: box,
-              ),
-              Icon(mark, key: lead, size: 22, color: t.colors.text),
-            ],
-          );
-    final large = largeText(context);
-    // The task the timer runs on carries the timer's own caption: the
-    // narrator's yellow box, its words in ink, never more than a third of
-    // the row. Large text sets it under the project, so the title keeps the
-    // row.
-    final caption = running == null
-        ? null
-        : ConstrainedBox(
-            key: const ValueKey('today-plan-running'),
-            constraints: BoxConstraints(
-              maxWidth: large
-                  ? double.infinity
-                  : MediaQuery.sizeOf(context).width / 3,
-            ),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: ComicTag(
-                Text(running!),
-                tone: ComicSpeaker.narrator,
-                icon: Icon(ComicGlyphs.time),
-              ),
-            ),
-          );
-    // The list's own padding: its grip before the row, 12 after it, and 8
-    // above and under.
-    final reach = beside == null
-        ? null
-        : EdgeInsetsDirectional.fromSTEB(beside! - 12, 8, 12, 8);
-    final face = Padding(
-      padding: reach == null
-          ? EdgeInsets.only(top: first ? 2 : 11, bottom: 11)
-          : reach.add(const EdgeInsets.only(top: 6, bottom: 7)),
-      child: Row(
-        children: [
-          leading,
-          const SizedBox(width: ComicSpace.near),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+  }
+}
+
+class _PlanRow extends StatelessWidget {
+  const _PlanRow(this.task, {required this.beside});
+
+  final Task task;
+
+  /// The width the list keeps beside the row for its grip.
+  final double beside;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.comicTheme, c = context.crew.c, w = c.words;
+    final running = c.data.timer?.taskId == task.id;
+    // The list's own room: its grip before the row, 12 after it, and 8 above
+    // and under. The row's fill runs over all of it.
+    final reach = EdgeInsetsDirectional.fromSTEB(beside - 12, 8, 12, 8);
+    return StintRow(
+      reach: reach,
+      row: ComicPressable(
+        key: ValueKey('plan-${task.id}'),
+        onPressed: () => c.changeTasks([task.id], done: !task.done),
+        checked: task.done,
+        button: false,
+        semanticLabel: [
+          w.text(task.title),
+          c.projectName(task.project),
+          if (running) w.runningTimer,
+        ].join(w.listSeparator),
+        child: ExcludeSemantics(
+          child: Padding(
+            padding: reach.add(const EdgeInsets.symmetric(vertical: 6)),
+            child: Row(
               children: [
-                AnimatedDefaultTextStyle(
-                  duration: ComicMotion.of(context).state,
-                  style: t.type.title.copyWith(
-                    color: done ? t.colors.textSecondary : t.colors.text,
-                    decoration: done
-                        ? TextDecoration.lineThrough
-                        : TextDecoration.none,
-                    decorationThickness: 2,
+                _Tick(task.done),
+                // Its words stand over those of who is at work.
+                const SizedBox(width: 19.5),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: ComicSpace.fine,
+                    children: [
+                      Text(
+                        w.text(task.title),
+                        style: t.type.title.copyWith(
+                          color: task.done ? t.colors.textSecondary : null,
+                          decoration: task.done
+                              ? TextDecoration.lineThrough
+                              : null,
+                          decorationThickness: 2,
+                        ),
+                      ),
+                      Text(
+                        [
+                          c.projectName(task.project),
+                          if (running) w.runningTimer,
+                        ].join(w.dot),
+                        style: t.type.meta,
+                      ),
+                    ],
                   ),
-                  child: Text(title),
                 ),
-                if (subtitle case final line?) Text(line, style: t.type.meta),
-                if (large && caption != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: ComicSpace.close),
-                    child: caption,
-                  ),
               ],
             ),
           ),
-          if (!large && caption != null) ...[
-            const SizedBox(width: ComicSpace.close),
-            caption,
-          ],
-        ],
+        ),
       ),
     );
-    final row = ComicRuled(
-      rule: !first,
-      child: mark == null
-          ? ComicPressable(
-              button: false,
-              checked: done,
-              semanticLabel: [title, ?subtitle, ?running].join(', '),
-              onPressed: onChanged == null ? null : () => onChanged!(!done),
-              child: face,
-            )
-          : ComicPressable(
-              semanticLabel: title,
-              value: subtitle,
-              onPressed: onPressed,
-              child: face,
-            ),
-    );
-    return reach == null ? row : StintRow(reach: reach, row: row);
   }
 }
 
-/// A new task inks in: the digits press onto the page and settle, on the
-/// look's state motion; Reduce Motion cuts.
-class _Inked extends StatefulWidget {
-  const _Inked({required this.taskId, required this.child});
-  final String? taskId;
-  final Widget child;
-  @override
-  State<_Inked> createState() => _InkedState();
-}
+/// A task's box: what is done is stamped into it.
+class _Tick extends StatelessWidget {
+  const _Tick(this.done);
 
-class _InkedState extends State<_Inked> with SingleTickerProviderStateMixin {
-  late final ink = AnimationController(vsync: this, value: 1);
-
-  @override
-  void didUpdateWidget(_Inked old) {
-    super.didUpdateWidget(old);
-    final motion = ComicMotion.of(context);
-    if (widget.taskId != old.taskId && motion.raise > Duration.zero) {
-      ink
-        ..duration = motion.raise
-        ..forward(from: 0);
-    }
-  }
-
-  @override
-  void dispose() {
-    ink.dispose();
-    super.dispose();
-  }
+  final bool done;
 
   @override
   Widget build(BuildContext context) {
-    final curve = ComicMotion.of(context).enter;
-    return AnimatedBuilder(
-      animation: ink,
-      builder: (_, child) => Transform.scale(
-        scale: .82 + .18 * curve.transform(ink.value),
-        alignment: AlignmentDirectional.centerStart.resolve(
-          Directionality.of(context),
+    final c = context.comicTheme.colors;
+    return SizedBox.square(
+      dimension: 26,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: done ? c.caption : _fieldFill(context),
+          border: Border.fromBorderSide(_ink(context, 2.5)),
         ),
-        child: child,
+        child: ComicSwap<bool>(
+          value: done,
+          alignment: Alignment.center,
+          builder: (_, done) => done
+              ? Icon(LucideIcons.check, size: 18, color: c.onCaption)
+              : const SizedBox.square(dimension: 18),
+        ),
       ),
-      child: widget.child,
     );
-  }
-}
-
-/// Reports [height] as its own height, so a tier can measure a panel round
-/// a part that reads its width (a chart), then gives that part whatever
-/// height the tier settles on.
-class _Least extends SingleChildRenderObjectWidget {
-  const _Least({required this.height, required super.child});
-  final double height;
-  @override
-  RenderObject createRenderObject(BuildContext context) => _RenderLeast(height);
-  @override
-  void updateRenderObject(BuildContext context, _RenderLeast renderObject) =>
-      renderObject.least = height;
-}
-
-class _RenderLeast extends RenderProxyBox {
-  _RenderLeast(this._least);
-  double _least;
-  set least(double value) {
-    if (value == _least) return;
-    _least = value;
-    markNeedsLayout();
-  }
-
-  @override
-  double computeMinIntrinsicHeight(double width) => _least;
-  @override
-  double computeMaxIntrinsicHeight(double width) => _least;
-  @override
-  double computeMinIntrinsicWidth(double height) => 0;
-  @override
-  double computeMaxIntrinsicWidth(double height) => 0;
-  @override
-  Size computeDryLayout(BoxConstraints constraints) =>
-      constraints.constrain(Size(constraints.maxWidth, _least));
-
-  @override
-  void performLayout() {
-    child!.layout(
-      BoxConstraints.tightFor(
-        width: constraints.maxWidth,
-        height: constraints.constrainHeight(_least),
-      ),
-      parentUsesSize: true,
-    );
-    size = constraints.constrain(child!.size);
   }
 }

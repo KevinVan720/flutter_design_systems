@@ -86,6 +86,48 @@ const _short = [
 ];
 
 void main() {
+  testWidgets("a word of the app's own has its size, however much a screen "
+      'reader hears', (t) async {
+    t.view.physicalSize = const Size(390, 700);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    Future<double> high(String label) async {
+      await t.pumpWidget(
+        _host(
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Fluent2NavigationBar(
+              items: [
+                Fluent2NavItem(
+                  const Fluent2Icon(Fluent2Icons.home),
+                  label,
+                  null,
+                  null,
+                  const Text('Home'),
+                ),
+                ..._short.skip(1),
+              ],
+              selectedIndex: 1,
+              onDestinationSelected: (_) {},
+            ),
+          ),
+          1,
+        ),
+      );
+      await t.pumpAndSettle();
+      return _painted(
+        t.renderObject<RenderParagraph>(
+          find.descendant(
+            of: find.text('Home'),
+            matching: find.byType(RichText),
+          ),
+        ),
+      ).height;
+    }
+
+    expect(await high('Home, 3 new messages'), await high('Home'));
+  });
+
   for (final width in [320.0, 390.0]) {
     for (final scale in [1.0, 1.5, 2.0]) {
       final where = 'at $width, text $scale';

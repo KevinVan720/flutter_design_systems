@@ -277,7 +277,7 @@ TextScaler _placeNameScaler(BuildContext context) =>
     MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
 
 // A place in a bar or a rail: its glyph (a loop drawn round it when it is
-// the current place) over its name.
+// the current place) over its name. A mouse lays nothing under either.
 Widget _stackedPlace(
   BuildContext context,
   SketchDestination d,
@@ -315,7 +315,7 @@ Widget _stackedPlace(
                 stroke: pen?.width ?? 1.6,
                 overlay:
                     layered.overlayColor?.resolve(given) ??
-                    _placeWash(c, states),
+                    _placeWash(c, states.difference({WidgetState.hovered})),
               ),
               corners: const RawCorners.all(RawCorner.full),
               size: const Size(52, 32),

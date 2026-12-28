@@ -5,6 +5,13 @@
 - `namedRanges` on `PixelCalendar.range` and `PixelDateRangePicker`: ranges to choose by their names, "Last 7 days" or
   "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days chosen is marked.
   They stand beside the calendar, and on a phone in a row over it.
+- `PixelMenu.align` and `PixelPopover.align`: what a key at the end of a page opens may end where the key does. It ran
+  past the page's edge.
+
+### Changed
+
+- Under a mouse a tab of a `PixelTabBar` shows its name in full ink, and nothing is laid under it. A
+  `PixelSegmentedButton`, a `PixelNavigationBar` and a `PixelNavigationRail` stay as they are.
 
 ### Fixed
 
@@ -21,6 +28,15 @@
   gone, at once.
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its
   action.
+- On the web a page scrolls with less work: the graphics card draws the dither of a part with stepped corners. The
+  browser drew it anew for every place it scrolled to.
+- On a sharp screen, as every phone has, the value of a `PixelListTile` stands beside its title while there is room. It
+  went under it too soon.
+- A `PixelTabBar` whose tabs scroll is still heard as one bar of tabs. It lost its role, and its name with it.
+- `PixelTabBar.expand` may change while the bar shows, as a window is resized: its tabs keep their place. It failed an
+  assertion.
+- `PixelSlider.semanticFormatterCallback`: a slider says its value in your words, as `PixelRangeSlider` does. It could
+  only say a percentage.
 
 ## 5.5.0
 

@@ -44,8 +44,9 @@ Widget comicTabItem(
       mainAxisSize: MainAxisSize.min,
       children: [
         // The marks sit on the indicator, in its shape, not on the whole item.
+        // A mouse lays nothing under a sign; a press does.
         ComicHighlight(
-          states: states,
+          states: states.difference({WidgetState.hovered}),
           shape: t.shapes.small,
           tintColor: on ? c.onCaption : null,
           child: ComicStateDecoration.box(
@@ -200,7 +201,7 @@ Widget comicRailItem(
       children: [
         // The marks sit on the indicator, in its shape.
         ComicHighlight(
-          states: states,
+          states: states.difference({WidgetState.hovered}),
           shape: t.shapes.small,
           tintColor: on ? c.onCaption : null,
           child: Container(

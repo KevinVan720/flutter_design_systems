@@ -1323,11 +1323,13 @@ class _AnchorLayout extends SingleChildLayoutDelegate {
     this.direction, {
     this.tooltip = false,
     this.matchAnchorWidth = false,
+    this.align = RawPopoverAlign.start,
   });
   final Rect anchor;
   final TextDirection direction;
   final bool tooltip;
   final bool matchAnchorWidth;
+  final RawPopoverAlign align;
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
     final available = math.max(0.0, constraints.maxWidth - 16);
@@ -1341,9 +1343,9 @@ class _AnchorLayout extends SingleChildLayoutDelegate {
 
   @override
   Offset getPositionForChild(Size size, Size childSize) {
-    final x = tooltip
+    final x = tooltip || align == RawPopoverAlign.center
         ? anchor.center.dx - childSize.width / 2
-        : direction == TextDirection.rtl
+        : (direction == TextDirection.rtl) == (align == RawPopoverAlign.start)
         ? anchor.right - childSize.width
         : anchor.left;
     var y = anchor.bottom + 6;
@@ -1361,6 +1363,7 @@ class _AnchorLayout extends SingleChildLayoutDelegate {
       anchor != old.anchor ||
       direction != old.direction ||
       tooltip != old.tooltip ||
+      align != old.align ||
       matchAnchorWidth != old.matchAnchorWidth;
 }
 
@@ -1379,6 +1382,7 @@ bool _openedByKeys() =>
 
 /// Opens a menu beside a rectangle in global coordinates and returns its value.
 /// [matchAnchorWidth] gives a select menu the field's width, within the viewport.
+/// [align] says which edge of the rectangle the menu keeps to: the end for a control at the end of a page.
 /// The dismissal barrier is transparent; dialogs and sheets retain their scrims.
 ///
 /// ```dart
@@ -1394,6 +1398,7 @@ Future<T?> showComicMenu<T>(
   required Rect anchor,
   required List<ComicMenuItem<T>> items,
   bool matchAnchorWidth = false,
+  RawPopoverAlign align = RawPopoverAlign.start,
   bool useRootNavigator = true,
   String? closeLabel,
 }) {
@@ -1413,6 +1418,7 @@ Future<T?> showComicMenu<T>(
           local,
           Directionality.of(context),
           matchAnchorWidth: matchAnchorWidth,
+          align: align,
         ),
         // The menu scrolls inside its own rim when the window is short: its frame stays whole.
         child: ComicMenu<T>._raised(
@@ -2046,7 +2052,13 @@ class ComicSnackBar extends StatelessWidget {
       comicPartShape(t, surface, RawCorner.medium),
       rim.width + end,
     );
-    final actionStyle = ComicStyle(shape: WidgetStatePropertyAll(shape));
+    final actionStyle = ComicStyle(
+      shape: WidgetStatePropertyAll(shape),
+      // In one line with the words, it is as large as they are.
+      textStyle: WidgetStatePropertyAll(
+        TextStyle(fontSize: t.type.body.fontSize),
+      ),
+    );
     final actions = <Widget>[
       // The action is the act, as a Material SnackBarAction takes the accent; the dismiss stays a plain key.
       if (onAction != null && actionLabel != null)

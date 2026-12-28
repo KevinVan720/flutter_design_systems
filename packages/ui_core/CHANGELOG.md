@@ -45,6 +45,8 @@
   of the page.
 - A tooltip in a `RawTooltipPlacement` or round a `RawTooltipFocusTrigger` stays down while the menu or panel of its
   control is open, also where a screen reader pressed the control. It lay over the menu and took the first Escape.
+- `RawBesideOrUnder` measures words that are laid out in device pixels as large as they are drawn. On a sharp screen it
+  took a pixel font's words for two or three times as wide and put the end under them.
 - A field in a `RawTextEntryBox` stays the same field as its `hint` comes or goes. It was built anew, so a tag field lost
   its place in the text input as the first tag came.
 - `RawPopover`:

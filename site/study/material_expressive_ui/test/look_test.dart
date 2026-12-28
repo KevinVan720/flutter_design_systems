@@ -3,6 +3,7 @@ import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_material_expressive/stint_material_expressive.dart';
 
+import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Material 3 Expressive's own on the pages: a timer whose figure grows
@@ -14,6 +15,7 @@ void main() {
         StintMaterialExpressive(launch: launch, repository: repository),
     loadFonts: expressiveLoadFonts,
   );
+  checkEnds(studio);
 
   // The figures the page has, or is on its way to, the largest first.
   List<ExpressiveMaterialShape> figures(WidgetTester tester) {

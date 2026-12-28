@@ -29,15 +29,18 @@ class _TalkFrame extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(child: talk),
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  -over,
-                  6,
-                  -over,
-                  (context.isPhone ? 8 : 20) +
-                      (keyboard ? 0 : MediaQuery.paddingOf(context).bottom),
+              // What was done is said over the field, not on it.
+              RawToasterKeepClear(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    -over,
+                    6,
+                    -over,
+                    (context.isPhone ? 8 : 20) +
+                        (keyboard ? 0 : MediaQuery.paddingOf(context).bottom),
+                  ),
+                  child: field,
                 ),
-                child: field,
               ),
             ],
           ),
@@ -448,7 +451,7 @@ class _Bubble extends StatelessWidget {
         position == RawChatRunPosition.last;
     const round = Radius.circular(18), joined = Radius.circular(5);
     final ink = own ? context.onAccent : null;
-    final small = context.type(12).copyWith(color: context.quiet);
+    final small = context.type(13).copyWith(color: context.quiet);
     return Align(
       alignment: own
           ? AlignmentDirectional.centerEnd

@@ -198,7 +198,8 @@ class PixelDestination {
 }
 
 // A place in a bar or a rail: its glyph over its name. The current place's
-// glyph stands in a sunk plate lit by a lamp of the fill colour.
+// glyph stands in a sunk plate lit by a lamp of the fill colour. A mouse lays
+// nothing under either.
 Widget _stackedPlace(
   BuildContext context,
   PixelDestination d,
@@ -215,7 +216,6 @@ Widget _stackedPlace(
   });
   final off = states.contains(WidgetState.disabled);
   final pressed = states.contains(WidgetState.pressed);
-  final hovered = states.contains(WidgetState.hovered);
   final ink = off ? c.textFaint : look.words(current ? c.text : c.textMuted);
   final lamp = look.ramp(c.fill);
   return PixelFocusMark(
@@ -237,15 +237,8 @@ Widget _stackedPlace(
               h: 17,
             )
             ..rect(x + 4, 15, w - 8, 1, lamp.face);
-        } else if (!off && (pressed || hovered)) {
-          canvas.dither(
-            x,
-            1,
-            w,
-            17,
-            pressed ? c.well.band : c.well.light,
-            pressed ? 16 : 8,
-          );
+        } else if (!off && pressed) {
+          canvas.dither(x, 1, w, 17, c.well.band, 16);
         }
       },
       child: Padding(

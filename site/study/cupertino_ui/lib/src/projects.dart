@@ -76,7 +76,7 @@ class _ProjectGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     final crew = context.crew, c = crew.c, w = c.words, id = plan.project;
     final used = c.minutesOn(id), needs = crew.needsIn(id);
-    final quiet = context.type(14).copyWith(color: context.quiet);
+    final quiet = context.type(15).copyWith(color: context.quiet);
     final (_, hue) = _ProjectMark.of(context, id);
     return _Press(
       label: [

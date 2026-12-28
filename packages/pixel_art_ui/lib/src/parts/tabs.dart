@@ -91,7 +91,8 @@ class PixelTabSurface extends StatelessWidget {
     );
     final ink = disabled
         ? c.textFaint
-        : look.words(selected ? c.text : c.textMuted);
+        // Under a mouse the name takes full ink, and nothing is laid under it.
+        : look.words(selected || hovered ? c.text : c.textMuted);
     final room =
         look.artPadding(grid, Directionality.of(context)) ??
         pixelRoom(theme, (left: 6, top: 2, right: 6, bottom: 3));
@@ -128,12 +129,8 @@ class PixelTabSurface extends StatelessWidget {
               canvas
                 ..runs(s.outline(), c.well.edge)
                 ..rect(3, canvas.height - 3, canvas.width - 6, 1, bar.face);
-            } else if (hovered || pressed) {
-              canvas.ditherShape(
-                s,
-                pressed ? c.well.band : c.well.light,
-                pressed ? 16 : 8,
-              );
+            } else if (pressed) {
+              canvas.ditherShape(s, c.well.band, 16);
             }
             if (disabled) canvas.ditherShape(s, c.well.face, 8);
           },
@@ -231,6 +228,10 @@ class PixelTabBar extends StatefulWidget {
 
 class _PixelTabBarState extends State<PixelTabBar> {
   final ScrollController _scroll = ScrollController();
+
+  // The tray keeps its place in the scroll view as [PixelTabBar.expand] changes:
+  // two trays would hold the one controller for a frame.
+  final GlobalKey _tray = GlobalKey();
   List<GlobalKey> _keys = const [];
   double? _room;
 
@@ -328,6 +329,7 @@ class _PixelTabBarState extends State<PixelTabBar> {
     // The tabs in their tray, [least] wide or wider: past its width they
     // scroll.
     Widget tray(double least) => ClipRect(
+      key: _tray,
       clipper: _TrayEnds(
         scroll: _scroll,
         edge: grid.art(1),
@@ -352,28 +354,30 @@ class _PixelTabBarState extends State<PixelTabBar> {
                   grid.floorExtent(least - room.horizontal),
                 ),
               ),
-              child: _TabRow(
-                grid: grid,
-                children: [for (var i = 0; i < tabs.length; i++) tab(i)],
+              // Inside the scroll view, so that nothing stands between the bar
+              // and its tabs for a screen reader.
+              child: RawTabGroup<int>(
+                groupValue: widget.selectedIndex,
+                onChanged: change == null ? null : (i) => change(i),
+                semanticLabel: widget.semanticLabel,
+                child: _TabRow(
+                  grid: grid,
+                  children: [for (var i = 0; i < tabs.length; i++) tab(i)],
+                ),
               ),
             ),
           ),
         ),
       ),
     );
-    return RawTabGroup<int>(
-      groupValue: widget.selectedIndex,
-      onChanged: change == null ? null : (i) => change(i),
-      semanticLabel: widget.semanticLabel,
-      child: PixelPaint(
-        painter: (canvas) => canvas.well(colors: theme.colors, effects: relief),
-        child: widget.expand
-            ? LayoutBuilder(
-                builder: (context, bar) =>
-                    tray(bar.hasBoundedWidth ? bar.maxWidth : 0),
-              )
-            : tray(0),
-      ),
+    return PixelPaint(
+      painter: (canvas) => canvas.well(colors: theme.colors, effects: relief),
+      child: widget.expand
+          ? LayoutBuilder(
+              builder: (context, bar) =>
+                  tray(bar.hasBoundedWidth ? bar.maxWidth : 0),
+            )
+          : tray(0),
     );
   }
 }

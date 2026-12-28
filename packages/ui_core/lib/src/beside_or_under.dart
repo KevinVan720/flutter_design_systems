@@ -144,6 +144,8 @@ class RawBesideOrUnder extends StatelessWidget {
     final column = box is RenderFlex && box.direction == Axis.vertical;
     var widest = 0.0;
     var spared = 0.0;
+    var least = 0.0;
+    var count = 0;
     var first = true;
     box.visitChildren((child) {
       if (child is! RenderBox) return;
@@ -152,12 +154,18 @@ class RawBesideOrUnder extends StatelessWidget {
         title: title && (first || !column),
         under: under,
       );
+      least = child.getMinIntrinsicWidth(double.infinity);
       widest = math.max(widest, word);
-      spared += child.getMinIntrinsicWidth(double.infinity) - word;
+      spared += least - word;
+      count += 1;
       first = false;
     });
     if (column) return widest;
-    return math.max(widest, box.getMinIntrinsicWidth(double.infinity) - spared);
+    final own = box.getMinIntrinsicWidth(double.infinity);
+    // A box that asks for less than the one child in it draws it smaller, as one
+    // that sets type in device pixels does: so much smaller is the word too.
+    if (count == 1 && own < least) return widest * own / least;
+    return math.max(widest, own - spared);
   }
 
   static int _placeholders(InlineSpan text) {

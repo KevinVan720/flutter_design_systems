@@ -6,6 +6,8 @@
   "Last 7 days" or "This month", each a `RawNamedDateRange`. One press chooses both days, and the one with the days
   chosen is marked. They stand beside the calendar, and on a phone in a row over it.
 - `RetroDesktopDateRangePicker.currentDate` and `RetroDesktopDateRangeField.currentDate`: the day marked as today.
+- `showRetroDesktopMenu` and `RetroDesktopPopover` take an `align`: what a control at the end of a page opens may end
+  where the control does. It ran past the page's edge.
 
 ### Fixed
 
@@ -18,7 +20,11 @@
   fetched a font for them.
 - The heads and the rows of a `RetroDesktopDataTable` without boxes are 40 high under a finger, as those with boxes
   are. They were 36 and 38.
-- On a phone too, a notice is as wide as its words and its keys need. A short one spanned the screen.
+- On a phone and a tablet too, a notice is as wide as its words and its buttons need. On a phone a short one spanned the
+  screen, on a tablet every one was 520 wide.
+- A small default `RetroDesktopButton` is as high as a plain one beside it. It was 2 higher.
+- In dark mode an empty radio, and in the chisel appearance an empty `RetroDesktopCheckbox`, has a clear edge. On a page
+  it could hardly be told from what it stood on.
 
 ## 5.7.0
 

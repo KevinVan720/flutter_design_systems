@@ -1700,9 +1700,11 @@ class _AnchorLayout extends SingleChildLayoutDelegate {
     this.width,
     this.least,
     this.tooltip = false,
+    this.align = RawPopoverAlign.start,
   });
   final Rect anchor;
   final TextDirection direction;
+  final RawPopoverAlign align;
   final double? width;
   // The least width, when the menu may grow past it to [width].
   final double? least;
@@ -1735,9 +1737,9 @@ class _AnchorLayout extends SingleChildLayoutDelegate {
 
   @override
   Offset getPositionForChild(Size size, Size childSize) {
-    final left = tooltip
+    final left = tooltip || align == RawPopoverAlign.center
         ? anchor.center.dx - childSize.width / 2
-        : direction == TextDirection.rtl
+        : (direction == TextDirection.rtl) == (align == RawPopoverAlign.start)
         ? anchor.right - childSize.width
         : anchor.left;
     // A menu hangs from its button, touching it; a tooltip stands 4 off what it names. (The menu stood 4 below the
@@ -1764,6 +1766,7 @@ class _AnchorLayout extends SingleChildLayoutDelegate {
       direction != old.direction ||
       width != old.width ||
       least != old.least ||
+      align != old.align ||
       tooltip != old.tooltip;
 }
 
@@ -1772,6 +1775,8 @@ Widget _hugIf(bool hug, Widget child) =>
 
 /// Opens a menu beside a rectangle in global coordinates. [matchWidth] makes
 /// it a field's list: at least the anchor's width, on its leading edge.
+/// [align] says which edge of the rectangle the menu keeps to: the end for a
+/// control at the end of a page.
 ///
 /// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`,
 /// `side`, `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
@@ -1784,6 +1789,7 @@ Future<T?> showRetroDesktopMenu<T>(
   required List<RetroDesktopMenuItem<T>> items,
   double? width,
   bool matchWidth = false,
+  RawPopoverAlign align = RawPopoverAlign.start,
   bool useRootNavigator = true,
   String? label,
   String? closeLabel,
@@ -1827,6 +1833,7 @@ Future<T?> showRetroDesktopMenu<T>(
               direction,
               width: matchWidth ? math.max(anchor.width, 320) : width,
               least: matchWidth ? anchor.width : null,
+              align: align,
             ),
             child: _hugIf(
               matchWidth,

@@ -362,6 +362,10 @@ class _ComicTabBarState extends State<ComicTabBar>
     final wide = t.width >= 600;
     // A tab's own width: its words at the reader's text size, the face's padding, and the inset each side.
     final scaler = MediaQuery.textScalerOf(context);
+    final face =
+        (look.padding(Directionality.of(context)) ??
+                const EdgeInsets.symmetric(horizontal: ComicSpace.gap))
+            .horizontal;
     var widest = 0.0;
     for (final tab in widget.tabs) {
       final words = TextPainter(
@@ -370,7 +374,7 @@ class _ComicTabBarState extends State<ComicTabBar>
         maxLines: 1,
         textScaler: scaler,
       )..layout();
-      final own = words.width + 2 * (ComicSpace.gap + ComicTrack.inset);
+      final own = words.width + face + 2 * ComicTrack.inset;
       words.dispose();
       if (own > widest) widest = own;
     }
@@ -417,7 +421,8 @@ class _ComicTabBarState extends State<ComicTabBar>
                     child: SizedBox(
                       height: height,
                       child: ComicTrackCell(
-                        states: at.states,
+                        // A mouse lays nothing under a name; a press does.
+                        states: at.states.difference({WidgetState.hovered}),
                         shape: inner,
                         padding:
                             look.padding(Directionality.of(context)) ??

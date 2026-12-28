@@ -910,7 +910,9 @@ Iterable<String> _notice(
         if (said != act &&
             said.floats &&
             act.floats &&
-            _onOneLine(said.box, act.box))
+            _onOneLine(said.box, act.box) &&
+            // Another key of its own says nothing of what was done.
+            !page.keys.any((key) => key.words == said))
           said,
     ];
     if (words.isEmpty) continue;
@@ -929,12 +931,33 @@ Iterable<String> _notice(
     final middle = panes.isEmpty
         ? tester.binding.renderViews.first.size.width / 2
         : panes.first.center.dx;
-    final from = said.box.left < act.box.left ? said.box.left : act.box.left;
-    final to = said.box.right > act.box.right ? said.box.right : act.box.right;
+    var from = said.box.left < act.box.left ? said.box.left : act.box.left;
+    var to = said.box.right > act.box.right ? said.box.right : act.box.right;
+    // Its other keys, which close it, go on from there.
+    final own = <DrawnKey>{};
+    for (final key in page.keys) {
+      final beside = Rect.fromLTRB(from, act.box.top, to, act.box.bottom);
+      if (!key.floats ||
+          key.box.contains(act.box.center) ||
+          !_onOneLine(key.box, act.box) ||
+          key.box.overlaps(beside) ||
+          _between(key.box, beside) > 40) {
+        continue;
+      }
+      own.add(key);
+      // A sign that closes it stands over against the one at its start.
+      final words = key.words?.box;
+      if (words == null) continue;
+      if (words.left < from) from = words.left;
+      if (words.right > to) to = words.right;
+    }
     // What floats at the page's foot stays free.
     final place = Rect.fromLTRB(from, act.box.top - 6, to, act.box.bottom + 6);
     for (final key in page.keys) {
-      if (key.floats && key.label != act.words && key.box.overlaps(place)) {
+      if (key.floats &&
+          key.label != act.words &&
+          !own.contains(key) &&
+          key.box.overlaps(place)) {
         yield 'notice: "${said.words}" lies over "${key.label}"';
       }
     }

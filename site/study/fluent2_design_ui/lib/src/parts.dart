@@ -44,6 +44,18 @@ const _newHues = <Fluent2Hue>[
   Fluent2Hue.cranberry,
 ];
 
+/// The sign and the hue of a [project].
+(IconData, Fluent2Hue) _tileOf(BuildContext context, String project) {
+  final at = math.max(0, everyProject.indexWhere((p) => p.id == project));
+  return switch (context.crew.signOf(project)) {
+    (:final sign, :final hue)? => (
+      _newTiles[sign % _newTiles.length],
+      _newHues[hue % _newHues.length],
+    ),
+    null => _projectTiles[at % _projectTiles.length],
+  };
+}
+
 /// The full colour of a project's hue, for its mark alone.
 Color _strong(BuildContext context, Fluent2Hue hue) {
   final s = context.t.sharedColors;
@@ -141,17 +153,11 @@ class _ProjectMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final at = math.max(0, everyProject.indexWhere((p) => p.id == project));
-    final (icon, hue) = switch (context.crew.signOf(project)) {
-      (:final sign, :final hue)? => (
-        _newTiles[sign % _newTiles.length],
-        _newHues[hue % _newHues.length],
-      ),
-      null => _projectTiles[at % _projectTiles.length],
-    };
+    final (icon, hue) = _tileOf(context, project);
     return small
         ? Padding(
-            padding: const EdgeInsets.all(3),
+            // As wide as a small face, so that lists of both share their edges.
+            padding: const EdgeInsets.all(7),
             child: SizedBox.square(
               dimension: 10,
               child: DecoratedBox(
@@ -225,6 +231,34 @@ class _Act extends StatelessWidget {
     icon: sign == null ? null : ExcludeSemantics(child: sign),
     onPressed: onPressed,
     child: Text(label, textAlign: TextAlign.center),
+  );
+}
+
+/// A key in a line of words: it has their size, and starts where they do.
+class _WordKey extends StatelessWidget {
+  const _WordKey(this.label, this.onPressed);
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => Fluent2Pressable(
+    onPressed: onPressed,
+    radius: 2,
+    builder: (context, states) => Text(
+      label,
+      style: context.kit
+          .text(context)
+          .quiet
+          .copyWith(
+            color: onPressed == null
+                ? context.colors.neutralForegroundDisabled
+                : context.colors.brandForegroundLink,
+            decoration: states.contains(WidgetState.hovered)
+                ? TextDecoration.underline
+                : null,
+          ),
+    ),
   );
 }
 
@@ -308,7 +342,7 @@ class _Plate extends StatelessWidget {
         ),
         child: ClipRRect(
           borderRadius: radius,
-          child: Padding(padding: padding, child: child),
+          child: StintRoom(padding: padding, child: child),
         ),
       ),
     );
@@ -534,7 +568,10 @@ class _Row extends StatelessWidget {
         control: act == null
             ? null
             : Padding(
-                padding: const EdgeInsetsDirectional.only(end: 8),
+                // In a window its dots end where the words would.
+                padding: EdgeInsetsDirectional.only(
+                  end: context.isPhone ? 8 : 2.5,
+                ),
                 child: act,
               ),
         row: onPressed == null
@@ -748,7 +785,6 @@ class _WriteState extends State<_Write> {
     return Fluent2FormField(
       labelText: widget.label,
       validationMessage: widget.error,
-      size: _fieldOf(context),
       child: widget.lines > 1
           ? Fluent2TextArea(
               controller: controller,
@@ -796,11 +832,11 @@ class _Labelled extends StatelessWidget {
               if (aside != null)
                 TextSpan(
                   text: '\u{2002}$aside',
-                  style: context.kit.text(context).small,
+                  style: TextStyle(color: context.kit.text(context).faint),
                 ),
             ],
           ),
-          style: context.isPhone ? context.t.subtitle2 : context.t.body1,
+          style: context.t.body1,
         ),
         child,
         if (error case final error?)

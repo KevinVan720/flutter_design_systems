@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart' show RawToasterKeepClear;
 import '../parts/relief.dart';
 import '../chrome_metrics.dart';
 import '../localizations.dart';
+import '../parts/footer_band.dart';
 import '../parts/measure.dart';
 import '../parts/nav_faces.dart';
 import '../parts/well.dart';
@@ -133,49 +134,57 @@ class Fluent2NavigationBar extends StatelessWidget {
   Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final inset = MediaQuery.paddingOf(context).bottom;
-    final bar = Fluent2Acrylic(
-      solid: solid,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: t.colors.neutralStroke2)),
-        ),
-        child: Padding(
-          padding: EdgeInsets.only(bottom: inset),
-          child: LayoutBuilder(
-            builder: (context, box) {
-              // Every label whole, one size across the bar, 8 in from its
-              // tab's sides (so from the screen's edge): the reader's text
-              // size where all fit, else the largest at which they do (iOS
-              // and Fluent's iOS tab bar keep these words at their size as
-              // text grows; never an ellipsis). The bar grows by what that
-              // line grows.
-              final scale = fluent2FitScale(
-                context,
-                [for (final item in items) item.label],
-                t.caption1Strong,
-                box.maxWidth / math.max(1, items.length) -
-                    2 * Fluent2ChromeMetrics.tabLabelSide,
-              );
-              final size = t.caption1.fontSize ?? 12;
-              final grown = (scale - 1) * size * (t.caption1.height ?? 1);
-              return SizedBox(
-                height: Fluent2ChromeMetrics.tabBarHeight + math.max(0, grown),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final (i, item) in items.indexed)
-                      Expanded(
-                        child: _Tab(
-                          item: item,
-                          selected: i == selectedIndex,
-                          scale: scale,
-                          onTap: () => onDestinationSelected(i),
-                        ),
-                      ),
+    // A notice raised on the page stands over the bar, in an app's own frame as
+    // in the shell.
+    final bar = Fluent2BottomStand(
+      child: Fluent2Acrylic(
+        solid: solid,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: t.colors.neutralStroke2)),
+          ),
+          child: Padding(
+            padding: EdgeInsets.only(bottom: inset),
+            child: LayoutBuilder(
+              builder: (context, box) {
+                // Every label whole, one size across the bar, 8 in from its
+                // tab's sides (so from the screen's edge): the reader's text
+                // size where all fit, else the largest at which they do (iOS
+                // and Fluent's iOS tab bar keep these words at their size as
+                // text grows; never an ellipsis). The bar grows by what that
+                // line grows.
+                final scale = fluent2FitScale(
+                  context,
+                  [
+                    for (final item in items)
+                      fluent2PlainText(item.labelWidget) ?? item.label,
                   ],
-                ),
-              );
-            },
+                  t.caption1Strong,
+                  box.maxWidth / math.max(1, items.length) -
+                      2 * Fluent2ChromeMetrics.tabLabelSide,
+                );
+                final size = t.caption1.fontSize ?? 12;
+                final grown = (scale - 1) * size * (t.caption1.height ?? 1);
+                return SizedBox(
+                  height:
+                      Fluent2ChromeMetrics.tabBarHeight + math.max(0, grown),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (i, item) in items.indexed)
+                        Expanded(
+                          child: _Tab(
+                            item: item,
+                            selected: i == selectedIndex,
+                            scale: scale,
+                            onTap: () => onDestinationSelected(i),
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+              },
+            ),
           ),
         ),
       ),

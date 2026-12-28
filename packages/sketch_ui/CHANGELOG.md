@@ -7,6 +7,16 @@
   marked. They stand beside the calendar, and on a phone in a row over it.
 - `SketchChip.focusNode`.
 
+### Added
+
+- `SketchPopover.alignEnd`: what a key at the end of a page opens may end where the key does, as a `SketchMenu` may. It
+  ran past the page's edge.
+
+### Changed
+
+- Under a mouse a tab of a `SketchTabBar` shows its name in full ink, and nothing is laid under it. A
+  `SketchSegmentedButton`, a `SketchNavigationBar` and a `SketchNavigationRail` stay as they are.
+
 ### Fixed
 
 - On a phone `SketchCalendar` is as wide as the page. It left room at one side.
@@ -17,6 +27,7 @@
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
 - An empty `SketchTagInput` shows its whole hint. It was cut after a few letters.
+- A long `SketchTextField` hint ends in an ellipsis inside its box. In a field that grows with its text it ran on below.
 - A `SketchTour`'s card comes and goes as a popover does, and what dims the page fades. Both were there, and gone, at
   once.
 - A toast is as wide as its words and its action need. A short one was as wide as a long one, with a hole before its

@@ -90,7 +90,7 @@ class _ExpressiveKit extends StudioKit {
           )
         : _toneOf(context, everybody.indexOf(who));
     return SizedBox.square(
-      dimension: 40,
+      dimension: 36,
       child: DecoratedBox(
         decoration: ShapeDecoration(
           color: ground,
@@ -115,6 +115,12 @@ class _ExpressiveKit extends StudioKit {
     String project, {
     bool small = false,
   }) => _ProjectMark(project, small: small);
+
+  @override
+  double get faceOverMarks => 24;
+
+  @override
+  double get signInset => 16;
 
   @override
   Color? nameColor(BuildContext context, String who) =>
@@ -441,6 +447,24 @@ class _ExpressiveKit extends StudioKit {
         onPressed: onPressed,
         child: words,
       ),
+      // In a line of words its own words begin where the line does.
+      StudioAct.quiet when small => Transform.translate(
+        offset: Offset(
+          Directionality.of(context) == TextDirection.rtl ? 8 : -8,
+          0,
+        ),
+        child: ExpressiveTextButton(
+          style: const ExpressiveComponentThemeData(
+            padding: WidgetStatePropertyAll(
+              EdgeInsets.symmetric(horizontal: 8),
+            ),
+            minimumSize: WidgetStatePropertyAll(Size(0, 40)),
+          ),
+          icon: icon,
+          onPressed: onPressed,
+          child: words,
+        ),
+      ),
       StudioAct.quiet => ExpressiveTextButton(
         icon: icon,
         expand: wide,
@@ -575,7 +599,11 @@ class _ExpressiveKit extends StudioKit {
         semanticLabel: '$label: $name',
         trailingIcon: const ExpressiveIcon(ExpressiveSymbols.arrowDropDown),
         onPressed: menu.toggle,
-        child: Text(name),
+        // As large as the name of what it sets, beside it.
+        child: Text(
+          name,
+          style: context.type.bodyLarge.copyWith(height: 20 / 16),
+        ),
       ),
     );
   }
@@ -880,11 +908,18 @@ class _ExpressiveKit extends StudioKit {
     required String clear,
     required TextEditingController controller,
     required ValueChanged<String> onChanged,
-  }) => ExpressiveSearchField(
-    hintText: hint,
-    controller: controller,
-    onChanged: onChanged,
-  );
+  }) => context.isPhone
+      ? ExpressiveSearchField(
+          hintText: hint,
+          controller: controller,
+          onChanged: onChanged,
+        )
+      : _SearchPill(
+          hint: hint,
+          clear: clear,
+          controller: controller,
+          onChanged: onChanged,
+        );
 
   @override
   Widget panel(
@@ -1443,12 +1478,26 @@ class _ExpressiveKit extends StudioKit {
     BuildContext context,
     String text, {
     (String, VoidCallback)? act,
-  }) => showExpressiveSnackBar(
-    context,
-    text,
-    actionLabel: act?.$1,
-    onAction: act?.$2,
-  );
+  }) {
+    double wide(String words, TextStyle style) =>
+        widthOfAll(context, [TextSpan(text: words)], style).ceilToDouble();
+    // Its words and its act, and what a snack bar leaves round them.
+    final after = act == null
+        ? 0.0
+        : math.max(58.0, wide(act.$1, context.type.labelLarge) + 24);
+    final need = wide(text, context.type.bodyMedium) + after + 34;
+    showExpressiveSnackBar(
+      context,
+      text,
+      actionLabel: act?.$1,
+      onAction: act?.$2,
+      style: ExpressiveComponentThemeData(
+        maximumSize: WidgetStatePropertyAll(
+          Size(need.clamp(208, 600), double.infinity),
+        ),
+      ),
+    );
+  }
 
   @override
   Future<T?> menu<T>(
