@@ -1,4 +1,9 @@
-## 5.6.1
+## 5.7.0
+
+### Added
+
+- `ClayPopover.alignEnd`, as a `ClayMenu` has it: at the end of a page a popover can end where its button does. It always
+  began with it, and ran on past the page's edge.
 
 ### Fixed
 
@@ -18,8 +23,8 @@
   action. Its action is as large as its words, too.
 - With large text the names of a `ClayNavigationBar` and of a `ClayTabBar` stay one size. The widest alone was made
   smaller, beside others that had room.
-- `ClayPopover.alignEnd`, as a `ClayMenu` has it: at the end of a page a popover can end where its button does. It always
-  began with it, and ran on past the page's edge.
+- Under a mouse the tabs of a `ClayTabBar`, the segments of a `ClaySegmentedButton` and the places of a
+  `ClayNavigationBar` and a `ClayNavigationRail` lie still: no clay comes up under a name. A press shows as before.
 
 ## 5.6.0
 

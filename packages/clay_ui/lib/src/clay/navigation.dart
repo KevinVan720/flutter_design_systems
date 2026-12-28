@@ -407,7 +407,7 @@ class _DockFace extends StatelessWidget {
               clayStyledDecoration(
                 chosen
                     ? ClaySurfaceDecoration.raised(c, color: pill, radius: 22)
-                    : clayMound(c, states, radius: 22),
+                    : clayMound(c, clayStill(states), radius: 22),
                 theme,
                 layered,
                 RawCorner.full,
@@ -491,7 +491,7 @@ class _RailFace extends StatelessWidget {
                   color: layered.backgroundColor ?? c.risen,
                   radius: 18,
                 )
-              : clayMound(c, states, radius: 18),
+              : clayMound(c, clayStill(states), radius: 18),
           theme,
           layered,
           RawCorner.full,
@@ -1612,12 +1612,13 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
       child: SizedBox(
         height: height,
         // The chosen tab stands on the thumb; another's clay comes up
-        // under the pointer or the keys and sinks under a press. Focused,
+        // under the keys and sinks under a press, and lies still under a
+        // mouse. Focused,
         // its rim (the thumb's, when chosen) catches the focus glow.
         child: AnimatedClaySurface(
           decoration: clayMound(
             c,
-            chosen ? const {} : details.states,
+            chosen ? const {} : clayStill(details.states),
             ground: c.well,
             edge: theme.edge,
             radius: radius,
