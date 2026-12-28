@@ -23,6 +23,10 @@
 
 ### Changed
 
+- `RawToaster`: a toast is as wide as its words and its action need, up to the greatest width, and stands on the side of
+  the toaster's `alignment`. Every toast was as wide as the greatest width, a short one with a hole before its action.
+  `constraints: BoxConstraints(minWidth: double.infinity)` keeps a bar across the screen, `BoxConstraints.tightFor` one
+  width for all. A toast with a `LayoutBuilder` in it needs one of the two. A `stackBuilder` lays its toasts out as before.
 - `RawTagInput.onChanged` may be null, which disables the field. Code that calls it from the widget writes
   `input.onChanged?.call(tags)`. Code that only builds a `RawTagInput` stays as it is.
 

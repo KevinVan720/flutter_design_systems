@@ -4,6 +4,8 @@
 
 - `key_signs.dart` with `testKeySigns`: whatever shows ⌘ and its like has a font for them in a browser, in the design
   system's own typefaces and in an app's.
+- `toast.dart` with `testToast`: a toast is as wide as its words and its action need, on a phone and on a computer, and a
+  long one wraps its words at the greatest width.
 
 ### Changed
 

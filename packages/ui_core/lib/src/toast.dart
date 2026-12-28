@@ -272,7 +272,9 @@ class RawToaster extends StatefulWidget {
   /// Paints one toast.
   final RawToastBuilder toastBuilder;
 
-  /// Lays out the shown toasts; null stacks them in a column, oldest first.
+  /// Lays out the shown toasts, in the room [constraints] leave. Null: a
+  /// column, oldest first, each toast as wide as [constraints] say and all on
+  /// the side of [alignment].
   final RawToastStackBuilder? stackBuilder;
 
   /// How many show at once; 1 is a snackbar's queue.
@@ -285,7 +287,15 @@ class RawToaster extends StatefulWidget {
   /// or a bar along that edge that a [RawToasterKeepClear] keeps clear.
   final EdgeInsetsGeometry padding;
 
-  /// The stack's size limits.
+  /// How wide a toast may be. It is as wide as what it holds, a `Row` with an
+  /// `Expanded` too, and wraps its words at the greatest width. A least width
+  /// makes a short one wider: `BoxConstraints.tightFor(width: 360)` for toasts
+  /// all of one width, `BoxConstraints(minWidth: double.infinity)` for a bar
+  /// across the screen.
+  ///
+  /// The width is what the toast asks for, as an [IntrinsicWidth] reads it. A
+  /// toast that holds a [LayoutBuilder] can't say, and needs a width that is
+  /// given; a [Wrap] leaves its gaps out, a `RawWrap` counts them.
   final BoxConstraints constraints;
 
   /// Whether a pointer moved over the stack pauses every shown toast's time.
@@ -903,6 +913,8 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    final direction = Directionality.maybeOf(context);
+    final alignment = widget.alignment.resolve(direction);
     final toasts = [
       for (var i = 0; i < _shown.length; i++) _toast(context, _shown[i], i),
     ];
@@ -910,8 +922,23 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
         widget.stackBuilder?.call(context, toasts) ??
         Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: toasts,
+          crossAxisAlignment: switch (alignment.x) {
+            < 0 => CrossAxisAlignment.start,
+            > 0 => CrossAxisAlignment.end,
+            _ => CrossAxisAlignment.center,
+          },
+          // The alignment is resolved: its start is the left.
+          textDirection: TextDirection.ltr,
+          children: [
+            for (final toast in toasts)
+              ConstrainedBox(
+                key: toast.key,
+                constraints: BoxConstraints(
+                  minWidth: widget.constraints.minWidth,
+                ),
+                child: IntrinsicWidth(child: toast),
+              ),
+          ],
         );
     stack = Semantics(
       container: true,
@@ -976,7 +1003,6 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
     // Where the stack's box starts in the toaster, as the SafeArea and the
     // padding below inset it, so the parts kept clear (measured in the
     // toaster) read in the box's own space.
-    final direction = Directionality.maybeOf(context);
     final view = MediaQuery.paddingOf(context);
     final padding = widget.padding.resolve(direction);
     final origin = Offset(
@@ -995,7 +1021,7 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
             child: Padding(
               padding: widget.padding,
               child: _ToastPlace(
-                alignment: widget.alignment.resolve(direction),
+                alignment: alignment,
                 floating: [for (final r in _floating) r.shift(-origin)],
                 padding: padding,
                 child: ConstrainedBox(
@@ -1096,6 +1122,10 @@ class RawToasterKeepClear extends SingleChildRenderObjectWidget {
 
   /// The edge it stands along; null: the top or the bottom, read from where
   /// it stands.
+  ///
+  /// A list beside its page keeps the toasts on the page with
+  /// [RawKeepClearEdge.start]: they stand in the middle of what the list
+  /// leaves, not of the window.
   final RawKeepClearEdge? edge;
 
   @override
