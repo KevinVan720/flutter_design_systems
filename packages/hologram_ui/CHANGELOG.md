@@ -9,6 +9,8 @@
 
 ### Fixed
 
+- Two months side by side keep both arrows: the one with no month to go to is dim. In `HologramCalendar` it went away,
+  and came back as you turned.
 - On a phone `HologramCalendar` is as wide as the page. It left room at one side.
 - The band behind a range of days is one piece in each week. On many phones a fine seam showed between two days.
 - The keys of a segmented button, a toggle group and a button group never break inside a word: where the longest word is

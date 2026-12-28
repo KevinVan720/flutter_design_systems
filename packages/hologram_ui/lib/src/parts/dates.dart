@@ -294,6 +294,12 @@ class _CalendarView extends StatelessWidget {
     child: Builder(builder: _build),
   );
 
+  // The place of [month] among those that show.
+  int _placeOf(DateTime month) {
+    final first = controller.month;
+    return (month.year - first.year) * 12 + month.month - first.month;
+  }
+
   Widget _build(BuildContext context) {
     final theme = HologramTheme.of(context);
     final c = theme.colors;
@@ -327,17 +333,17 @@ class _CalendarView extends StatelessWidget {
                   ),
                 ),
               ),
-              // Months side by side turn from their outer keys: a key that
-              // does nothing there is left out, not shown off.
+              // Months side by side turn from their outer keys. One that
+              // leads nowhere is dim, and stays.
               _MonthKey(
-                shown: months == 1 || header.previous != null,
+                shown: _placeOf(header.month) == 0,
                 onPressed: header.previous,
                 label: words.previousMonthTooltip,
                 glyph: RawGlyph.chevronStart,
               ),
               if (months == 1) const SizedBox(width: 4),
               _MonthKey(
-                shown: months == 1 || header.next != null,
+                shown: _placeOf(header.month) == months - 1,
                 onPressed: header.next,
                 label: words.nextMonthTooltip,
                 glyph: RawGlyph.chevronEnd,
