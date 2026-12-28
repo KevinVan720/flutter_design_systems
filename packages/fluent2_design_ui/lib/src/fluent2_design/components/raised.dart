@@ -690,7 +690,8 @@ class Fluent2Popover extends StatelessWidget {
 
 /// Opens a [Fluent2Menu] of [items] under the control [context] belongs to (a
 /// [Builder] round it) over the whole app; [anchor] widens the box it drops
-/// from. Completes with the value chosen, or null when it is dismissed.
+/// from, and [align] says which of its edges the menu keeps to. Completes with
+/// the value chosen, or null when it is dismissed.
 ///
 /// ```dart
 /// final picked = await showFluent2Menu<String>(context, items: const [Fluent2MenuItem('rename', 'Rename')]);
@@ -699,12 +700,14 @@ Future<T?> showFluent2Menu<T>(
   BuildContext context, {
   required List<Fluent2MenuItem<T>> items,
   BuildContext? anchor,
+  RawPopoverAlign align = RawPopoverAlign.start,
   String? title,
   String? semanticLabel,
 }) => Fluent2Menu.show<T>(
   context,
   items: items,
   anchor: anchor,
+  align: align,
   title: title,
   semanticLabel: semanticLabel,
 );

@@ -1,5 +1,10 @@
 ## 5.6.1
 
+### Added
+
+- `showFluent2Menu` and `Fluent2Menu.show` take an `align`: the menu of a control at the end of a page may end where
+  the control does. It ran past the page's edge.
+
 ### Fixed
 
 - A screen reader hears the name of any control once where its `Fluent2Tooltip` says the same, not only an icon
