@@ -42,15 +42,6 @@ Future<void> openAt(
   );
 }
 
-/// Whether [anchor] stands in the second half of the window. What opens from it
-/// then ends where it does, so that it stays over the page.
-bool standsAtEnd(BuildContext anchor) {
-  final box = anchor.findRenderObject()! as RenderBox;
-  final middle = box.localToGlobal(box.size.center(Offset.zero)).dx;
-  return (middle > MediaQuery.sizeOf(anchor).width / 2) ==
-      (Directionality.of(anchor) == TextDirection.ltr);
-}
-
 class _AnchoredRoute extends PopupRoute<void> {
   _AnchoredRoute(this.at, {required this.label, required this.menu});
 
