@@ -1,0 +1,64 @@
+# Swipe actions: `NeumorphicSwipeActions`
+
+Swipe actions are commands that appear when a row is pulled aside.
+
+**Use them** on a phone, for one or two quick commands, such as archiving a message.
+
+**Use instead:**
+
+- [`showNeumorphicActionSheet`](action-sheet.md) for more commands, or longer names.
+- [`showNeumorphicMenu`](menu.md) for commands behind a button people can see.
+
+## How it is made
+
+`NeumorphicSwipeActions(…)`
+
+- `required Widget child`: The row.
+- `List<RawSwipeAction> startActions = const []`: Actions behind the row's start edge.
+- `List<RawSwipeAction> endActions = const []`: Actions behind its end edge.
+- `bool initiallyOpen = false`: Starts the row with its actions revealed.
+
+Used with it: [`NeumorphicButton`](button.md), [`NeumorphicListTile`](list-row.md).
+
+## Archive a note
+
+Reveal Archive from the trailing side of the Route note row. Archive it and use Restore note to bring it back.
+
+```dart
+import 'package:neumorphism_ui/neumorphism_ui.dart';
+
+class ArchiveNote extends StatefulWidget {
+  const ArchiveNote({super.key});
+  @override
+  State<ArchiveNote> createState() => _ArchiveNoteState();
+}
+
+class _ArchiveNoteState extends State<ArchiveNote> {
+  bool archived = false;
+  bool read = false;
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: archived
+        ? NeumorphicButton(
+            child: Text('Restore note'),
+            onPressed: () => setState(() {
+              archived = false;
+              read = false;
+            }),
+          )
+        : NeumorphicSwipeActions(
+            endActions: [
+              RawSwipeAction(
+                label: 'Archive',
+                onPressed: () => setState(() => archived = true),
+              ),
+            ],
+            child: NeumorphicListTile(
+              title: Text(read ? 'Route note, read' : 'Route note, unread'),
+              onPressed: () => setState(() => read = !read),
+            ),
+          ),
+  );
+}
+```
