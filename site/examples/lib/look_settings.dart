@@ -3,6 +3,7 @@ import 'package:brutal_ui/brutal_ui.dart' show BrutalThemeData;
 import 'package:civic_ui/civic_ui.dart' show CivicThemeData;
 import 'package:clay_ui/clay_ui.dart' show ClayThemeData;
 import 'package:comic_ui/comic_ui.dart' show ComicThemeData;
+import 'package:cyberdeck_ui/cyberdeck_ui.dart' show CyberdeckThemeData;
 import 'package:flutter/widgets.dart' show Brightness;
 import 'package:frosted_ui/frosted_ui.dart' show FrostedThemeData;
 import 'package:gloss_ui/gloss_ui.dart' show GlossThemeData;
@@ -35,6 +36,8 @@ import 'package:stint_core/stint_core.dart'
         LookSettings,
         LookSlider,
         LookSwitch;
+import 'package:stint_cyberdeck/design/settings.dart' as cyberdeck;
+import 'package:stint_cyberdeck/design/theme.dart' as cyberdeck;
 import 'package:stint_frosted/design/settings.dart' as frosted;
 import 'package:stint_frosted/design/theme.dart' as frosted;
 import 'package:stint_gloss/design/settings.dart' as gloss;
@@ -95,6 +98,11 @@ final lookSettings = <String, SiteLook>{
     comic.siteSettings,
     comic.siteStyles.keys,
     (style, brightness) => comic.siteTheme(style, null, brightness),
+  ),
+  'cyberdeck': SiteLook<CyberdeckThemeData>(
+    cyberdeck.siteSettings,
+    cyberdeck.siteStyles.keys,
+    (style, brightness) => cyberdeck.siteTheme(style, null, brightness),
   ),
   'frosted': SiteLook<FrostedThemeData>(
     frosted.siteSettings,
