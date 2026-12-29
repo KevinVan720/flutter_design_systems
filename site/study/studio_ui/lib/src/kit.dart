@@ -1678,10 +1678,21 @@ class _ClockLine extends StatelessWidget {
           semanticLabel: label,
           width: 280,
           alignEnd: true,
-          builder: (context, toggle, open) => StudioButton(
-            Text(time, semanticsLabel: '$label: $time'),
-            style: _DeskKit.small,
-            onPressed: toggle,
+          // Two lines of a form touch: the bezels of their keys don't, and
+          // all times are as wide.
+          builder: (context, toggle, open) => Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: StudioButton(
+              Text(
+                time,
+                semanticsLabel: '$label: $time',
+                style: const TextStyle(
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
+              ),
+              style: _DeskKit.small,
+              onPressed: toggle,
+            ),
           ),
           content: (context, close) => StudioTimePicker(
             semanticLabel: label,
