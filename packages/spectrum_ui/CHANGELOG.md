@@ -8,6 +8,8 @@
   `SpectrumCommandPalette`.
 - In an open list or menu one row at most is filled or ringed, the last one the pointer or an arrow key went to. After an
   arrow key the row under a resting pointer stayed filled.
+- The arrow of a `SpectrumTooltip` points at its control where the edge of the screen moved the box aside. It stood in the
+  middle of the box.
 
 ## 1.1.0
 
