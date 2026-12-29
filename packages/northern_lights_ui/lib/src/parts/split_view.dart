@@ -111,6 +111,7 @@ class AuroraSplitView extends StatelessWidget {
                     ? AuroraFlare(width: 1, height: across ? 26 : 8, white: 0.6)
                     : null,
               ),
+              rim: false,
               child: SizedBox(width: across ? 9 : 40, height: across ? 40 : 9),
             ),
           ],

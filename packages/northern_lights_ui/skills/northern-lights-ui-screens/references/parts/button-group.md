@@ -16,7 +16,7 @@ A button group joins a few buttons that act on the same thing.
 
 - `required List<AuroraButtonGroupItem> items`: The buttons, in reading order.
 - `bool iconsOnly = false`: Whether to show only the icons. A screen reader still reads the labels.
-- `bool expanded = false`: Whether the buttons share the whole width.
+- `bool expand = false`: Whether the buttons share the whole width.
 - `String? semanticLabel`: The name of the group, for a screen reader.
 
 ## Its pieces

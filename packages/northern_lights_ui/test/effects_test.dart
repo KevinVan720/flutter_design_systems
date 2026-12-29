@@ -60,7 +60,7 @@ final Map<String, _Part> _parts = {
       selected: const {1},
       onSelectionChanged: _any,
     ),
-    (theme, style) => theme.copyWith(toggleStyle: style),
+    (theme, style) => theme.copyWith(toggleGroupStyle: style),
   ),
   'split button': (
     (style) => AuroraSplitButton.primary(
@@ -82,7 +82,7 @@ final Map<String, _Part> _parts = {
   ),
   'pagination': (
     (style) =>
-        AuroraPagination(style: style, page: 2, count: 3, onChanged: _any),
+        AuroraPagination(style: style, page: 2, pageCount: 3, onChanged: _any),
     (theme, style) => theme.copyWith(paginationStyle: style),
   ),
   'page dots': (
@@ -98,9 +98,9 @@ final Map<String, _Part> _parts = {
     (style) => AuroraStepProgress(
       style: style,
       steps: const ['Account', 'Workspace', 'People'],
-      current: 1,
+      currentStep: 1,
     ),
-    (theme, style) => theme.copyWith(stepStyle: style),
+    (theme, style) => theme.copyWith(stepProgressStyle: style),
   ),
   'tabs': (
     (style) => AuroraTabBar(
@@ -139,7 +139,7 @@ final Map<String, _Part> _parts = {
   'checkbox group': (
     (style) => AuroraCheckboxGroup<int>(
       style: style,
-      legendText: 'Days',
+      labelText: 'Days',
       options: const [1, 2],
       labelOf: (day) => 'Day $day',
       value: const {1},

@@ -52,7 +52,7 @@ void main() => runApp(
 
 ## Turning the light down
 
-`AuroraEffects` holds the light's levers: how much of it there is, how far it reaches in from the edge, how high it
+`AuroraEffects` says what the light does: how much of it there is, how far it reaches in from the edge, how high it
 rises, how it falls off, how fast it drifts, and the curtain over a running panel. The same object goes in three
 places, and the nearest one wins, value by value:
 

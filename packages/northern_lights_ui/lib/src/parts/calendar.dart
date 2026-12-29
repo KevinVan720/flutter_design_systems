@@ -444,7 +444,7 @@ class AuroraMonths extends StatelessWidget {
               child: AuroraSurface(
                 states: part.states,
                 effects: part.effects,
-                face: part.face(face),
+                face: part.face(face, rim: false),
                 child: Center(
                   child: Text(
                     day.label,

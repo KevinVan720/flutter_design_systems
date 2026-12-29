@@ -305,6 +305,7 @@ class AuroraMenuRow extends StatelessWidget {
           opacity: here ? 1 : 0,
           line: part.isFocused ? 1 : 0,
         ),
+        rim: false,
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: part.height),
           child: Padding(

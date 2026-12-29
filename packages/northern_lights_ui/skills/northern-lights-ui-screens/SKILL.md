@@ -200,7 +200,7 @@ class _RendersPageState extends State<RendersPage> {
           AuroraField(
             labelText: 'Size',
             child: AuroraSegmentedButton<String>(
-              expanded: true,
+              expand: true,
               semanticLabel: 'Size',
               value: size,
               segments: const [

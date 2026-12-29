@@ -22,7 +22,7 @@ The app itself: the look in light and dark mode, page motion, toasts.
 - `AuroraThemeData? theme`: The light theme; `AuroraThemeData.light` when null.
 - `AuroraThemeData? darkTheme`: The dark theme; `AuroraThemeData.dark` when null.
 - `Brightness? brightness`: Light or dark; the system's when null.
-- `AuroraEffects? effects`: The levers of the light in both themes, in place of their own.
+- `AuroraEffects? effects`: What the light does in both themes, in place of their own settings.
 - `Locale? locale`: The language; the system's when null.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own words, before ui_core's.
 - `LocaleListResolutionCallback? localeListResolutionCallback`: As `WidgetsApp.localeListResolutionCallback`.

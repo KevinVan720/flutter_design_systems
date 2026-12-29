@@ -208,7 +208,8 @@ class _StripState extends State<_Strip> {
       );
 }
 
-/// The lit piece under what is chosen in a row or a column of places.
+/// The lit piece under what is chosen in a row or a column of places; without
+/// the [rim] of the style where they lie on a box that has it.
 Widget auroraLamp(
   BuildContext context,
   List<AuroraStyle?> layers, {
@@ -219,6 +220,7 @@ Widget auroraLamp(
     width: 0.34,
     height: 15,
   ),
+  bool rim = true,
 }) {
   final part = AuroraPart(context, layers, const {WidgetState.selected});
   final c = part.colors;
@@ -230,6 +232,7 @@ Widget auroraLamp(
         reach: 0,
         flare: part.isPlain ? null : flare,
       ),
+      rim: rim,
     ),
     effects: part.effects,
   );

@@ -2,7 +2,7 @@
 
 ## `AuroraEffects`
 
-The levers of the light: how much, how deep, how high.
+What the light does: how much of it, how deep, how high.
 
 `AuroraEffects(…)`
 
@@ -76,6 +76,8 @@ An icon in thin round lines.
 - `AuroraLights? lights`: Its colours, in place of the theme's.
 - `Color? edge`: The colour of the 1 px line while the piece is not lit, where a colour says something (what is wrong); null draws the `hairline`.
 - `bool bare = false`: Whether its light lies on what is behind the piece, with no `fill` under it: words with a line of light, as a link's.
+- `BorderSide? rim`: The line a style puts round the box, in place of the `hairline`.
+- `List<BoxShadow>? shadows`: The shadows a style gives, in place of the one its `lift` has.
 
 `AuroraIconData(path, …)`
 

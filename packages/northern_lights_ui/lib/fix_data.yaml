@@ -1,0 +1,235 @@
+# The names northern_lights_ui 1.0.0 changes, which `dart fix` moves an app to; the old ones are gone. test_fixes/ holds each
+# change before and after (`dart fix --compare-to-golden test_fixes`).
+version: 1
+transforms:
+  - title: "Rename to 'pageCount'"
+    date: 2026-12-28
+    element:
+      uris: ['northern_lights_ui.dart']
+      constructor: ''
+      inClass: 'AuroraPagination'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'count'
+        newName: 'pageCount'
+  - title: "Rename to 'pageCount'"
+    date: 2026-12-28
+    element:
+      uris: ['northern_lights_ui.dart']
+      getter: 'count'
+      inClass: 'AuroraPagination'
+    changes:
+      - kind: 'rename'
+        newName: 'pageCount'
+  - title: "Rename to 'currentStep'"
+    date: 2026-12-28
+    element:
+      uris: ['northern_lights_ui.dart']
+      constructor: ''
+      inClass: 'AuroraStepProgress'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'current'
+        newName: 'currentStep'
+  - title: "Rename to 'currentStep'"
+    date: 2026-12-28
+    element:
+      uris: ['northern_lights_ui.dart']
+      getter: 'current'
+      inClass: 'AuroraStepProgress'
+    changes:
+      - kind: 'rename'
+        newName: 'currentStep'
+  - title: "Rename to 'labelText'"
+    date: 2026-12-28
+    element:
+      uris: ['northern_lights_ui.dart']
+      constructor: ''
+      inClass: 'AuroraRadioGroup'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'legendText'
+        newName: 'labelText'
+  - title: "Rename to 'labelText'"
+    date: 2026-12-28
+    element:
+      uris: ['northern_lights_ui.dart']
+      getter: 'legendText'
+      inClass: 'AuroraRadioGroup'
+    changes:
+      - kind: 'rename'
+        newName: 'labelText'
+  - title: "Rename to 'labelText'"
+    date: 2026-12-28
+    element:
+      uris: ['northern_lights_ui.dart']
+      constructor: ''
+      inClass: 'AuroraCheckboxGroup'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'legendText'
+        newName: 'labelText'
+  - title: "Rename to 'labelText'"
+    date: 2026-12-28
+    element:
+      uris: ['northern_lights_ui.dart']
+      getter: 'legendText'
+      inClass: 'AuroraCheckboxGroup'
+    changes:
+      - kind: 'rename'
+        newName: 'labelText'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['northern_lights_ui.dart']
+      constructor: ''
+      inClass: 'AuroraSegmentedButton'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'expanded'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['northern_lights_ui.dart']
+      getter: 'expanded'
+      inClass: 'AuroraSegmentedButton'
+    changes:
+      - kind: 'rename'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['northern_lights_ui.dart']
+      constructor: ''
+      inClass: 'AuroraToggleGroup'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'expanded'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['northern_lights_ui.dart']
+      getter: 'expanded'
+      inClass: 'AuroraToggleGroup'
+    changes:
+      - kind: 'rename'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['northern_lights_ui.dart']
+      constructor: ''
+      inClass: 'AuroraButtonGroup'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'expanded'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['northern_lights_ui.dart']
+      getter: 'expanded'
+      inClass: 'AuroraButtonGroup'
+    changes:
+      - kind: 'rename'
+        newName: 'expand'
+  - title: "Rename to 'stepProgressStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['northern_lights_ui.dart']
+      constructor: ''
+      inClass: 'AuroraThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stepStyle'
+        newName: 'stepProgressStyle'
+  - title: "Rename to 'stepProgressStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['northern_lights_ui.dart']
+      constructor: 'dark'
+      inClass: 'AuroraThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stepStyle'
+        newName: 'stepProgressStyle'
+  - title: "Rename to 'stepProgressStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['northern_lights_ui.dart']
+      constructor: 'light'
+      inClass: 'AuroraThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stepStyle'
+        newName: 'stepProgressStyle'
+  - title: "Rename to 'stepProgressStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['northern_lights_ui.dart']
+      method: 'copyWith'
+      inClass: 'AuroraThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stepStyle'
+        newName: 'stepProgressStyle'
+  - title: "Rename to 'stepProgressStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['northern_lights_ui.dart']
+      getter: 'stepStyle'
+      inClass: 'AuroraThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'stepProgressStyle'
+  - title: "Rename to 'toggleGroupStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['northern_lights_ui.dart']
+      constructor: ''
+      inClass: 'AuroraThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'toggleStyle'
+        newName: 'toggleGroupStyle'
+  - title: "Rename to 'toggleGroupStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['northern_lights_ui.dart']
+      constructor: 'dark'
+      inClass: 'AuroraThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'toggleStyle'
+        newName: 'toggleGroupStyle'
+  - title: "Rename to 'toggleGroupStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['northern_lights_ui.dart']
+      constructor: 'light'
+      inClass: 'AuroraThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'toggleStyle'
+        newName: 'toggleGroupStyle'
+  - title: "Rename to 'toggleGroupStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['northern_lights_ui.dart']
+      method: 'copyWith'
+      inClass: 'AuroraThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'toggleStyle'
+        newName: 'toggleGroupStyle'
+  - title: "Rename to 'toggleGroupStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['northern_lights_ui.dart']
+      getter: 'toggleStyle'
+      inClass: 'AuroraThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'toggleGroupStyle'

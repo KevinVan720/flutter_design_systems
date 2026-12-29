@@ -19,12 +19,14 @@ Widget _tray(
   bool shown = true,
 }) => AuroraSurface(
   effects: part.effects,
-  face: AuroraFace(
-    fill: part.colors.tray,
-    hairline: 0.07,
-    opacity: shown ? 1 : 0,
-    radius: part.height / 2,
-    reach: 0,
+  face: part.rimmed(
+    AuroraFace(
+      fill: part.colors.tray,
+      hairline: 0.07,
+      opacity: shown ? 1 : 0,
+      radius: part.height / 2,
+      reach: 0,
+    ),
   ),
   child: Padding(
     // Over and under a piece the tray's rim is part of it, so that a finger
@@ -59,6 +61,7 @@ Widget _piece(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: part.surface(
         face,
+        rim: false,
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minHeight: part.height - 6,
@@ -144,7 +147,7 @@ class AuroraButtonGroup extends StatelessWidget {
     super.key,
     required this.items,
     this.iconsOnly = false,
-    this.expanded = false,
+    this.expand = false,
     this.semanticLabel,
     this.style,
   });
@@ -156,7 +159,7 @@ class AuroraButtonGroup extends StatelessWidget {
   final bool iconsOnly;
 
   /// Whether they share the whole width.
-  final bool expanded;
+  final bool expand;
 
   /// The group's name for a screen reader.
   final String? semanticLabel;
@@ -176,7 +179,7 @@ class AuroraButtonGroup extends StatelessWidget {
         AuroraPart(context, layers, const {}),
         // White on a grey tray is what a chosen segment looks like.
         shown: AuroraTheme.of(context).colors.isDark,
-        expanded: expanded,
+        expanded: expand,
         children: [
           for (final item in items)
             RawButton(
@@ -213,7 +216,7 @@ class AuroraButtonGroup extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('items', items.length))
-      ..add(FlagProperty('expanded', value: expanded, ifTrue: 'expanded'))
+      ..add(FlagProperty('expand', value: expand, ifTrue: 'expanded'))
       ..add(
         DiagnosticsProperty<AuroraStyle>('style', style, defaultValue: null),
       );
@@ -249,7 +252,7 @@ class AuroraToggleGroup<T> extends StatelessWidget {
     this.multiSelectionEnabled = true,
     this.emptySelectionAllowed = true,
     this.iconsOnly = false,
-    this.expanded = false,
+    this.expand = false,
     this.semanticLabel,
     this.style,
   });
@@ -273,18 +276,18 @@ class AuroraToggleGroup<T> extends StatelessWidget {
   final bool iconsOnly;
 
   /// Whether they share the whole width.
-  final bool expanded;
+  final bool expand;
 
   /// The group's name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [AuroraThemeData.toggleStyle]: the light, the faces, words
+  /// Its look over [AuroraThemeData.toggleGroupStyle]: the light, the faces, words
   /// and icons of the options, and the padding.
   final AuroraStyle? style;
 
   @override
   Widget build(BuildContext context) {
-    final layers = [style, AuroraTheme.of(context).toggleStyle];
+    final layers = [style, AuroraTheme.of(context).toggleGroupStyle];
     final byValue = {for (final option in options) option.value: option};
     return RawSegmentedButton<T>(
       options: [for (final option in options) option.value],
@@ -303,7 +306,7 @@ class AuroraToggleGroup<T> extends StatelessWidget {
       ),
       layoutBuilder: (context, items) => _tray(
         AuroraPart(context, layers, const {}),
-        expanded: expanded,
+        expanded: expand,
         children: items,
       ),
       itemBuilder: (context, value, states) {

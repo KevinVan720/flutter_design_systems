@@ -396,7 +396,7 @@ void main() {
 
   group('segments', () {
     Widget sizes({bool expanded = true}) => AuroraSegmentedButton<int>(
-      expanded: expanded,
+      expand: expanded,
       segments: const [
         AuroraSegment(value: 0, label: 'System'),
         AuroraSegment(value: 1, label: '100%'),

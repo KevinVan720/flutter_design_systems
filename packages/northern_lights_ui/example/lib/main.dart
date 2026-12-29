@@ -67,7 +67,7 @@ class _ExampleState extends State<Example> {
                         onChanged: (on) => setState(() => reminders = on),
                       ),
                       AuroraSegmentedButton<AuroraEffects>(
-                        expanded: true,
+                        expand: true,
                         semanticLabel: 'Light',
                         segments: const [
                           AuroraSegment(

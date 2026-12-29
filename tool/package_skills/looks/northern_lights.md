@@ -196,7 +196,7 @@ class _RendersPageState extends State<RendersPage> {
           AuroraField(
             labelText: 'Size',
             child: AuroraSegmentedButton<String>(
-              expanded: true,
+              expand: true,
               semanticLabel: 'Size',
               value: size,
               segments: const [
@@ -338,7 +338,7 @@ AuroraTheme.of(context)
 - AuroraDestination: One place of the app shell.
 
 ### Light
-- AuroraEffects: The levers of the light: how much, how deep, how high.
+- AuroraEffects: What the light does: how much of it, how deep, how high.
 - AuroraLights: The colours of the light; six sets come with the package.
 - AuroraSurface: Something of your own with light at its edge.
 - AuroraIcon: An icon in thin round lines.

@@ -111,7 +111,7 @@ final Map<String, Widget Function()> _quiet = {
     caption: Text('The harbour at dawn'),
   ),
   'status view': () => const AuroraStatusView(
-    icon: AuroraIcons.folder,
+    icon: AuroraIcon(AuroraIcons.folder),
     title: Text('No projects yet'),
     message: Text('Start one, or bring one in from a file.'),
     actions: [
@@ -214,7 +214,9 @@ void main() {
     });
   }
 
-  testWidgets('a part takes the levers from its own style', (tester) async {
+  testWidgets('a part takes the settings of its light from its own style', (
+    tester,
+  ) async {
     await show(
       tester,
       AuroraTag(
