@@ -4,6 +4,8 @@
 
 - An entry is drawn as given in an `ApplianceMenu`, an `ApplianceContextMenu` and an `ApplianceMenuBar`: its `leading`
   stands before its words, and its `labelWidget` in place of its label. Both were left out.
+- With less motion a page is there, and gone, within 100 ms. With an iPhone's Reduce Motion it faded for as long as it
+  otherwise moves, 340 ms.
 
 ## 5.9.0
 

@@ -213,7 +213,7 @@ class AppliancePage<T> extends Page<T> {
 /// ```dart
 /// Navigator.of(context).push(AppliancePageRoute<void>(builder: (context) => const ApplianceScreen(topBar: ApplianceAppBar(title: Text('Kettle')), body: Text('In stock'))))
 /// ```
-class AppliancePageRoute<T> extends PageRoute<T> {
+class AppliancePageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
   /// A route whose page [builder] builds.
   AppliancePageRoute({
     required this.builder,
@@ -236,10 +236,10 @@ class AppliancePageRoute<T> extends PageRoute<T> {
   bool get maintainState => true;
 
   @override
-  Duration get transitionDuration => _builder.transitionDuration;
+  Duration get motionDuration => _builder.transitionDuration;
 
   @override
-  Duration get reverseTransitionDuration => _builder.reverseTransitionDuration;
+  Duration get reverseMotionDuration => _builder.reverseTransitionDuration;
 
   @override
   Widget buildPage(
