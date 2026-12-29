@@ -620,7 +620,11 @@ class ComicBalloon extends StatelessWidget {
           look.backgroundColor ?? c.paper,
           rim.color,
           tail,
-          small ? 20 : 24,
+          // As round as the theme's scale lets a full corner be.
+          math.min(
+            small ? 20 : 24,
+            t.shapeScheme.corners.fullMaxRadius ?? double.infinity,
+          ),
           tailAt,
           rtl,
           reserveTailSpace,
