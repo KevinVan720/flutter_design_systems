@@ -688,6 +688,7 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ruled = _InRows.ruled(context), act = this.act;
+    final under = _Side.crowds(context);
     final start = leading == null ? 16.0 : 16 + lead + 12;
     final words = Padding(
       padding: EdgeInsetsDirectional.fromSTEB(16, 10, act == null ? 16 : 0, 10),
@@ -729,10 +730,11 @@ class _Row extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: context.type(15).copyWith(color: context.quiet),
                     ),
+                  if (under) ?trailing,
                 ],
               ),
             ),
-            ?trailing,
+            if (!under) ?trailing,
             // The control at its end is no part of the row: it stands over it.
             if (act != null)
               const StintRowSpace()
@@ -900,7 +902,7 @@ class _Terms extends StatelessWidget {
 }
 
 /// A name at the start of a line, at most a half of it, and what it holds up to
-/// its end.
+/// its end; under the name where the side list leaves little room.
 class _NamedLine extends StatelessWidget {
   const _NamedLine({required this.name, required this.value, this.after});
 
@@ -908,19 +910,33 @@ class _NamedLine extends StatelessWidget {
   final Widget? after;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) => Row(
-      spacing: 8,
-      children: [
-        ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: box.maxWidth * .5),
-          child: name,
-        ),
-        Expanded(child: value),
-        ?after,
-      ],
-    ),
-  );
+  Widget build(BuildContext context) => _Side.crowds(context)
+      ? Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            name,
+            Row(
+              spacing: 8,
+              children: [
+                Expanded(child: value),
+                ?after,
+              ],
+            ),
+          ],
+        )
+      : LayoutBuilder(
+          builder: (context, box) => Row(
+            spacing: 8,
+            children: [
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: box.maxWidth * .5),
+                child: name,
+              ),
+              Expanded(child: value),
+              ?after,
+            ],
+          ),
+        );
 }
 
 /// A cell of a form: its name at the start, and what it holds.

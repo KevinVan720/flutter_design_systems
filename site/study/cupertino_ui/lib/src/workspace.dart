@@ -323,6 +323,13 @@ class _Side extends StatelessWidget {
         MediaQuery.textScalerOf(context).scale(1).clamp(1, wide ? 1.2 : 1.1);
   }
 
+  /// Whether it leaves the page less room than a small phone has, with the text set
+  /// large. What stands at a row's end stands under its words then, as iOS has it.
+  static bool crowds(BuildContext context) =>
+      largeText(context) &&
+      !context.isPhone &&
+      MediaQuery.sizeOf(context).width - widthOf(context) < 375;
+
   /// What a tile counts.
   String? _counted(Place place) {
     final c = host.c, crew = host.crew, w = host.w;
