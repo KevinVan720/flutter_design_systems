@@ -138,6 +138,50 @@ void main() {
     }
   });
 
+  // "2h 30m3h" on a phone 360 wide.
+  testWidgets('the hours over the days keep apart', (tester) async {
+    for (final language in StintLanguage.values) {
+      for (final width in [360.0, 402.0, 834.0]) {
+        await studio.open(
+          tester,
+          'page=time&lang=${language.name}',
+          width: width,
+        );
+        final w = StintWords(language);
+        final c = tester
+            .widget<StudioScope>(find.byType(StudioScope).first)
+            .host
+            .currentState!
+            .crew
+            .c;
+        // Those of one line under each other's names.
+        final lines = <List<Rect>>[];
+        for (final minutes in {...c.dailyMinutes(c.week)}) {
+          if (minutes == 0) continue;
+          for (final text in [w.duration(minutes), w.hours(minutes)]) {
+            for (final at in find.text(text).evaluate()) {
+              final place = tester.getRect(find.byWidget(at.widget));
+              final line = lines.where(
+                (line) => (line.first.center.dy - place.center.dy).abs() < 4,
+              );
+              line.isEmpty ? lines.add([place]) : line.first.add(place);
+            }
+          }
+        }
+        final days = lines.reduce((a, b) => b.length > a.length ? b : a)
+          ..sort((a, b) => a.left.compareTo(b.left));
+        expect(days.length, greaterThan(2));
+        for (var i = 1; i < days.length; i++) {
+          expect(
+            days[i].left - days[i - 1].right,
+            greaterThanOrEqualTo(4),
+            reason: '${language.name} at $width',
+          );
+        }
+      }
+    }
+  });
+
   testWidgets('Enter sends what is written to an agent', (tester) async {
     await studio.open(tester, 'page=chat&id=quill', width: 1440);
     final field = find.byType(EditableText).last;

@@ -152,47 +152,67 @@ class _WeekTape extends StatelessWidget {
                 LayoutBuilder(
                   builder: (context, box) => MediaQuery.withClampedTextScaling(
                     maxScaleFactor: math.max(1, box.maxWidth / 7 / 46),
-                    child: CustomPaint(
-                      painter: lines,
-                      child: Row(
-                        children: [
-                          for (final (i, name) in names.indexed)
-                            Expanded(
-                              child: Semantics(
-                                label: '$name: ${w.duration(daily[i])}',
-                                excludeSemantics: true,
-                                child: Padding(
-                                  padding: const EdgeInsetsDirectional.only(
-                                    start: 3,
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      StintTitle(
-                                        name,
-                                        style: caption.copyWith(
-                                          color: addDays(week, i) == studyToday
-                                              ? ink.readoutLit
-                                              : null,
-                                          fontWeight: FontWeight.w600,
-                                        ),
+                    child: Builder(
+                      builder: (context) {
+                        // One way for the whole week: "2h 30m", or "2:30" where a
+                        // day is narrower than that.
+                        final room = box.maxWidth / 7 - 8;
+                        final short = daily.any(
+                          (minutes) =>
+                              widthOfAll(
+                                context,
+                                [TextSpan(text: w.duration(minutes))],
+                                DefaultTextStyle.of(context).style
+                                    .merge(caption),
+                              ) >
+                              room,
+                        );
+                        return CustomPaint(
+                          painter: lines,
+                          child: Row(
+                            children: [
+                              for (final (i, name) in names.indexed)
+                                Expanded(
+                                  child: Semantics(
+                                    label: '$name: ${w.duration(daily[i])}',
+                                    excludeSemantics: true,
+                                    child: Padding(
+                                      padding: const EdgeInsetsDirectional.only(
+                                        start: 3,
                                       ),
-                                      StintTitle(
-                                        daily[i] == 0
-                                            ? ' '
-                                            : w.duration(daily[i]),
-                                        style: caption.copyWith(
-                                          color: ink.onReadout,
-                                        ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          StintTitle(
+                                            name,
+                                            style: caption.copyWith(
+                                              color:
+                                                  addDays(week, i) == studyToday
+                                                  ? ink.readoutLit
+                                                  : null,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                          StintTitle(
+                                            daily[i] == 0
+                                                ? ' '
+                                                : short
+                                                ? w.hours(daily[i])
+                                                : w.duration(daily[i]),
+                                            style: caption.copyWith(
+                                              color: ink.onReadout,
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                    ],
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ),
-                        ],
-                      ),
+                            ],
+                          ),
+                        );
+                      },
                     ),
                   ),
                 ),
