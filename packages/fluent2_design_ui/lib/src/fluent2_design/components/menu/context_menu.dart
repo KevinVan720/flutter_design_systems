@@ -63,10 +63,11 @@ class Fluent2ContextMenu extends StatelessWidget {
         icon: entry.leading,
         icons: icons,
         secondary: entry.shortcut,
+        submenu: entry.isSubmenu,
         checks: menuOf(entry, entries).any((e) => e.checked != null),
         checked: entry.checked ?? false,
         danger: entry.isDestructiveAction,
-        states: {...states, if (entry.onPressed == null) WidgetState.disabled},
+        states: {...states, if (!entry.enabled) WidgetState.disabled},
         ring: true,
       ),
       dividerBuilder: (context) => Padding(

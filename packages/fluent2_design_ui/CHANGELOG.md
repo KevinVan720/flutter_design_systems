@@ -10,6 +10,8 @@
 
 - A `Fluent2ContextMenu` shows `RawMenuEntry.checked`: the check in Fluent's own check column, which every row of a menu with
   choices keeps, as in `Fluent2Menu`. It was left out.
+- An entry with a submenu has its arrow in a `Fluent2ContextMenu`. It had none, and it stood in the colour of one that
+  is switched off.
 
 ## 5.8.0
 
