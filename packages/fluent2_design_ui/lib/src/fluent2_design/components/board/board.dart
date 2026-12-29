@@ -97,6 +97,7 @@ class Fluent2Board<T extends Object> extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
     final c = t.colors;
+    final slot = _outline(t, _look(t, const {}));
     return RawBoard<T>(
       columns: columns,
       labelOf: labelOf,
@@ -121,10 +122,9 @@ class Fluent2Board<T extends Object> extends StatelessWidget {
         t.spacing.s,
       ),
       slotBuilder: (context) => DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: c.brandBackground2,
-          borderRadius: BorderRadius.circular(t.radiusMedium),
-          border: Border.all(color: c.brandStroke2),
+          shape: slot.copyWith(side: BorderSide(color: c.brandStroke2)),
         ),
       ),
       columnBuilder: (context, column, cards) => AnimatedContainer(
@@ -160,6 +160,14 @@ class Fluent2Board<T extends Object> extends StatelessWidget {
     );
   }
 
+  Fluent2StyleOf _look(Fluent2ThemeData t, Set<WidgetState> states) =>
+      Fluent2StyleOf([style, t.components.board, t.components.card], states);
+
+  // A card's outline, and that of the place that opens for it.
+  OutlinedBorder _outline(Fluent2ThemeData t, Fluent2StyleOf look) =>
+      look.outline(t, RawCorner.small) ??
+      t.shapeScheme.corners.border(RawCorner.small);
+
   // A card, which comes up over all of them while it is held.
   Widget _card(
     BuildContext context,
@@ -170,14 +178,8 @@ class Fluent2Board<T extends Object> extends StatelessWidget {
     final t = context.fluent2Theme;
     final c = t.colors;
     final states = details.states;
-    final look = Fluent2StyleOf([
-      style,
-      t.components.board,
-      t.components.card,
-    ], states);
-    final outline =
-        look.outline(t, RawCorner.small) ??
-        t.shapeScheme.corners.border(RawCorner.small);
+    final look = _look(t, states);
+    final outline = _outline(t, look);
     // Held, it is what it was; the board under it moves.
     final press = details.isDragged ? Fluent2Press.rest : states.press;
     final windows = fluent2OnWindows(t);
