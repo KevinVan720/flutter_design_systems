@@ -3,8 +3,6 @@
 /// lists scroll.
 library;
 
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
@@ -98,7 +96,7 @@ class RetroDesktopHost extends StatelessWidget {
         child: Builder(
           builder: (context) {
             final colors = RetroDesktopTheme.of(context).colors;
-            final ink = _deskInk(colors);
+            final ink = retroDesktopDeskInk(colors);
             return AnnotatedRegion<SystemUiOverlayStyle>(
               value: retroDesktopStatusBarOver(colors.desktop),
               child: RetroDesktopDesk(
@@ -119,18 +117,6 @@ class RetroDesktopHost extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  // The text's ink or the paper's, whichever stands further from the desk.
-  static Color _deskInk(RetroDesktopColors c) {
-    double ratio(Color a, Color b) {
-      final x = a.computeLuminance(), y = b.computeLuminance();
-      return (math.max(x, y) + .05) / (math.min(x, y) + .05);
-    }
-
-    return ratio(c.text, c.desktop) >= ratio(c.paper, c.desktop)
-        ? c.text
-        : c.paper;
   }
 
   RetroDesktopThemeData _built(Brightness brightness) {

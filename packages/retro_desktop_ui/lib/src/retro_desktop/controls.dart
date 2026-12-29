@@ -206,7 +206,7 @@ class RetroDesktopTriangleMark extends StatelessWidget {
   final double size;
   @override
   Widget build(BuildContext context) {
-    final c = RetroDesktopTheme.of(context).colors;
+    final c = retroDesktopThemeHere(context).colors;
     // On the middle of whatever room it is given, as an icon's glyph is: a
     // face's least size handed it a square larger than the mark, and the mark
     // stood in its top corner (the way back's ◂).
@@ -881,7 +881,7 @@ class _TextFieldState extends State<RetroDesktopTextField> {
         Widget? message;
         if (errorWords != null || helperWords != null) {
           final drawn = retroDesktopFieldNote(
-            t,
+            retroDesktopThemeHere(context),
             errorWords ?? helperWords!,
             error: failing,
           );
@@ -986,7 +986,7 @@ class _TextFieldState extends State<RetroDesktopTextField> {
                   excluding: label != null,
                   child: RetroDesktopSlotText(
                     labelWords,
-                    style: t.textTheme.body,
+                    style: retroDesktopThemeHere(context).textTheme.body,
                   ),
                 ),
               ),
@@ -1345,7 +1345,7 @@ class RetroDesktopCheckRow extends StatelessWidget {
   final ValueChanged<bool>? onChanged;
   @override
   Widget build(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     return RetroDesktopPressable(
       onPressed: onChanged == null ? null : () => onChanged!(!value),
       label: retroDesktopPlainText(label),
@@ -2015,7 +2015,7 @@ class RetroDesktopLinearProgressIndicator extends StatelessWidget {
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     T? slot<T>(WidgetStateProperty<T?>? Function(RetroDesktopStyle) get) =>
         RetroDesktopStyle.first([style, t.progressTheme], get, const {});
     // 14 high, or a style's sizes (as a button's: at least, at most, fixed).
@@ -2191,7 +2191,7 @@ class _DisclosureState extends State<RetroDesktopDisclosure> {
 
   @override
   Widget build(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final section = _RetroDesktopAccordionScope.maybeOf(context);
     final words = retroDesktopPlainText(widget.title);
@@ -3368,7 +3368,11 @@ class RetroDesktopGroupBox extends StatelessWidget {
           get,
           const {},
         );
-    final text = t.textTheme
+    // Its frame has no ground of its own, so its title lies on what it lies on.
+    final here = slot((s) => s.backgroundColor) == null
+        ? retroDesktopThemeHere(context)
+        : t;
+    final text = here.textTheme
         .pixel(16, 18)
         .merge(slot((s) => s.textStyle))
         .copyWith(color: slot((s) => s.foregroundColor));
@@ -3419,7 +3423,7 @@ class RetroDesktopGroupBox extends StatelessWidget {
                   retroDesktopGlyph(
                     icon,
                     size: slot((s) => s.iconSize) ?? 16,
-                    color: slot((s) => s.foregroundColor) ?? c.text,
+                    color: slot((s) => s.foregroundColor) ?? here.colors.text,
                   ),
                   const SizedBox(width: RetroDesktopSpacing.s8),
                 ],
@@ -3439,7 +3443,9 @@ class RetroDesktopGroupBox extends StatelessWidget {
                     // A count is a fact about the group, not a selection:
                     // quiet ink, the accent kept for what is chosen or now.
                     style: text.copyWith(
-                      color: slot((s) => s.foregroundColor) ?? c.textSecondary,
+                      color:
+                          slot((s) => s.foregroundColor) ??
+                          here.colors.textSecondary,
                     ),
                     maxLines: 1,
                   ),

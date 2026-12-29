@@ -364,7 +364,9 @@ class RetroDesktopMessageBubble extends StatelessWidget {
       topEnd: d.isOutgoing ? top : round,
       bottomEnd: d.isOutgoing ? bottom : round,
     );
-    final quiet = d.isFailed ? c.text : c.textSecondary;
+    // The name and the time stand beside the bubble, on what it lies on.
+    final here = retroDesktopThemeHere(context).colors;
+    final quiet = d.isFailed ? here.text : here.textSecondary;
     final glyph = switch (d.status) {
       RawChatStatus.sending => RawGlyph.clock,
       RawChatStatus.sent ||
@@ -398,7 +400,7 @@ class RetroDesktopMessageBubble extends StatelessWidget {
                   ),
                   child: Text(
                     name,
-                    style: type.caption.copyWith(color: c.textSecondary),
+                    style: type.caption.copyWith(color: here.textSecondary),
                   ),
                 ),
               DecoratedBox(
@@ -434,7 +436,7 @@ class RetroDesktopMessageBubble extends StatelessWidget {
                           glyph,
                           size: 14,
                           color: d.status == RawChatStatus.read
-                              ? c.text
+                              ? here.text
                               : quiet,
                         ),
                     ],

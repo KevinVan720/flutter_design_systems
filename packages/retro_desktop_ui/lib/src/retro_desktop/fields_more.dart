@@ -715,7 +715,7 @@ class _Labelled extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     // Under a pointer the box is drawn one line tall and its reach stands
     // around it, as a text field's does, so stacked fields keep one rhythm.
     final child = RetroDesktopReach.padsAcross(context)
@@ -1240,7 +1240,7 @@ class RetroDesktopFormField extends StatelessWidget {
   );
 
   Widget _bare(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     final c = t.colors;
     final decide = mergeSemantics == null;
     final requiredWords =

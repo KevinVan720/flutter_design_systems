@@ -10,6 +10,9 @@
 - `package:retro_desktop_ui/retro_desktop_ui.dart` exports ui_core's `RawCorner`, `RawCorners`, `RawForm`,
   `RawNamedPalette`, `RawPlatformScope`, `RawTapTargetScope`, `RawTextField` and `RawWidgetsLocalizations`, which the
   README and the docs tell a page to use. It had to import ui_core for them.
+- What draws no ground of its own can be read straight on the desk, with no window round it: rows, tasks, steps, a
+  timeline, a gauge's name, the names and notes of fields, a link. In light mode their words were black and grey on
+  its violet. They take the desk's ink there, white in light mode, and in a window the window's.
 
 ## 5.8.0
 

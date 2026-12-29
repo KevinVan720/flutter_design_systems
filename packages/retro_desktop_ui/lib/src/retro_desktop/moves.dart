@@ -480,7 +480,7 @@ class RetroDesktopStepProgress extends StatelessWidget {
   );
 
   Widget _bare(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     final localizations = RetroDesktopLocalizations.of(context);
     // A step is 7 high and shares the row; a style's height sets its height, a fixed width its width.
     final step = retroDesktopStyleSizes([style, t.progressTheme], const {});

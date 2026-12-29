@@ -626,8 +626,14 @@ class _Face extends StatelessWidget {
             : down
             ? c.platinumDark
             : c.platinumLight);
+    // With no fill of its own it lies on what is under it, and so do its words.
     final ink =
-        slot((s) => s.foregroundColor) ?? (selected ? c.onHighlight : c.text);
+        slot((s) => s.foregroundColor) ??
+        (selected
+            ? c.onHighlight
+            : fill.a == 0
+            ? retroDesktopThemeHere(context).colors.text
+            : c.text);
     final overlay = slot((s) => s.overlayColor);
     final edge = slot((s) => s.sideColor);
     final side =

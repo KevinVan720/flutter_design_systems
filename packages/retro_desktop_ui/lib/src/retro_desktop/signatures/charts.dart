@@ -434,7 +434,7 @@ class RetroDesktopMonthHead extends StatelessWidget {
   );
 
   Widget _bare(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     // The arrows show the small Today button's height, square: one top and
     // one bottom across the three (Chisel's small icon button stood shorter).

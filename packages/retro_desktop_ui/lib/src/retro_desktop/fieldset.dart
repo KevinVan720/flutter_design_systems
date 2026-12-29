@@ -58,7 +58,7 @@ class RetroDesktopFieldset extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     final gap = RetroDesktopSpacing.s8 * t.density.horizontal;
     return RawInputDecorator(
       labelText: labelText,

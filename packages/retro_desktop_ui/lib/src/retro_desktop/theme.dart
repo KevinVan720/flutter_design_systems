@@ -1,6 +1,8 @@
 // Retro Desktop's tokens: colours, type, motion and the theme. `RetroDesktopTheme.of(context)` is the only way in.
 // Greys are the machine, white wells are your content, the highlight means the act and now, and nothing else is
 // coloured.
+import 'dart:math' as math;
+
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/foundation.dart';
@@ -1761,6 +1763,29 @@ class RetroDesktopThemeData with Diagnosticable {
     );
   }
 
+  // The inks of what is written straight on the desk, in [ink].
+  RetroDesktopThemeData _onDesk(Color ink) {
+    final c = colors;
+    Color tone(double toDesk) => RawPalette.readableTone(
+      Color.lerp(ink, c.desktop, toDesk)!,
+      on: [c.desktop],
+      ratio: 4.5,
+    );
+    return RetroDesktopThemeData._(
+      id,
+      _palette,
+      c.copyWith(
+        text: ink,
+        textSecondary: tone(.12),
+        textTertiary: tone(.12),
+        divider: ink.withValues(alpha: .35),
+      ),
+      page,
+      width,
+      _o,
+    );
+  }
+
   /// Which desktop the parts draw: a bundle of the period's choices ([RetroDesktopAppearance.platinum], the late-90s
   /// desktop and the default, or [RetroDesktopAppearance.chisel], the mid-90s PC, or an app's own). Each choice it
   /// makes, the theme can override: [shapes], [bevel], [focus], [titleBar], [busy], [scrollArrows].
@@ -2617,6 +2642,31 @@ class RetroDesktopLitRow extends StatelessWidget {
     super.debugFillProperties(properties);
     properties.add(FlagProperty('lit', value: lit, ifTrue: 'lit'));
   }
+}
+
+/// Internal: the theme for the words of a part that draws no ground of its own. Straight on the desk, with no window
+/// round it, its inks are the desk's, as those of the app's own words are there; in a window they are the window's.
+///
+/// Only for what the part writes and rules itself: what it is given stands in the theme round it.
+RetroDesktopThemeData retroDesktopThemeHere(BuildContext context) {
+  final t = RetroDesktopTheme.of(context);
+  final c = t.colors;
+  final desk = retroDesktopDeskInk(c);
+  return desk == c.text || DefaultTextStyle.of(context).style.color != desk
+      ? t
+      : t._onDesk(desk);
+}
+
+/// Internal: the text's ink or the paper's, whichever stands further from the desk.
+Color retroDesktopDeskInk(RetroDesktopColors c) {
+  double ratio(Color a, Color b) {
+    final x = a.computeLuminance(), y = b.computeLuminance();
+    return (math.max(x, y) + .05) / (math.min(x, y) + .05);
+  }
+
+  return ratio(c.text, c.desktop) >= ratio(c.paper, c.desktop)
+      ? c.text
+      : c.paper;
 }
 
 /// Internal, not exported: [child] back in [data], the theme from outside a lit row, so a control in a chosen row keeps

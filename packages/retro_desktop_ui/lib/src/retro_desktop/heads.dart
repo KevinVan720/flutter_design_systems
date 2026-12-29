@@ -98,7 +98,7 @@ class RetroDesktopEyebrow extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     return Text(
       text,
       style: t.textTheme.caption.copyWith(color: t.colors.textTertiary),
@@ -125,7 +125,7 @@ class RetroDesktopHeadline extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) =>
-      Text(text, style: RetroDesktopTheme.of(context).textTheme.head);
+      Text(text, style: retroDesktopThemeHere(context).textTheme.head);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -177,7 +177,7 @@ class RetroDesktopSectionHeader extends StatelessWidget {
   );
 
   Widget _bare(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     final text = RetroDesktopColumn(
       gap: 2,
       children: [
@@ -269,7 +269,7 @@ class RetroDesktopPartHead extends StatelessWidget {
   );
 
   Widget _bare(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(
@@ -355,7 +355,7 @@ class RetroDesktopLabel extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) =>
-      Text(text, style: RetroDesktopTheme.of(context).textTheme.caption);
+      Text(text, style: retroDesktopThemeHere(context).textTheme.caption);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {

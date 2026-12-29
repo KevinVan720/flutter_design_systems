@@ -75,7 +75,7 @@ class RetroDesktopBreadcrumb extends StatelessWidget {
   );
 
   Widget _bare(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     final c = t.colors;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     // The places behind in the secondary ink; where you are in the words' own, so the trail ends on it.
@@ -828,6 +828,8 @@ class RetroDesktopFileUpload extends StatelessWidget {
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
     final words = RetroDesktopLocalizations.of(context);
+    // The files stand under the well, on what it lies on.
+    final here = retroDesktopThemeHere(context);
     return Semantics(
       container: true,
       label: semanticLabel,
@@ -899,13 +901,13 @@ class RetroDesktopFileUpload extends StatelessWidget {
                   Icon(
                     RetroDesktopGlyphs.fileText,
                     size: 16,
-                    color: c.textSecondary,
+                    color: here.colors.textSecondary,
                   ),
                   const SizedBox(width: RetroDesktopSpacing.s8),
                   Expanded(
                     child: Text(
                       files[i],
-                      style: t.textTheme.body,
+                      style: here.textTheme.body,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),

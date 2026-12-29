@@ -912,7 +912,7 @@ class RetroDesktopAmount extends StatelessWidget {
   );
 
   Widget _bare(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     return Semantics(
       label: retroDesktopPlainText(label),
       value:
@@ -1086,7 +1086,7 @@ class RetroDesktopMeter extends StatelessWidget {
         );
 
   Widget _buildParts(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     final c = t.colors;
     final given = style?.over(t.progressTheme) ?? t.progressTheme;
     final so = RawStyleOf([given], const {});
@@ -1286,7 +1286,7 @@ class _PartsLegend extends StatelessWidget {
   }
 
   Widget _row(BuildContext context, int i, RawMeterPartDetails part) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     final c = t.colors;
     final free = i == details.parts.length;
     final lit = details.active == i;
