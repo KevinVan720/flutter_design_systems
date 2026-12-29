@@ -178,7 +178,7 @@ void main() {
         await tester.tap(opener);
         await tester.pumpAndSettle();
         final panel = tester.getRect(find.byType(OneMenuPanel));
-          await pointer.moveTo(tester.getCenter(find.text('Lisbon')));
+        await pointer.moveTo(tester.getCenter(find.text('Lisbon')));
         await tester.pumpAndSettle();
         final before = await seen(tester);
         await pointer.moveTo(tester.getCenter(find.text('Lima')));
