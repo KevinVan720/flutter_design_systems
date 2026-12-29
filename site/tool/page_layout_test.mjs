@@ -13,7 +13,8 @@
 //   named only when it isn't 100%. A tablet stands in the middle, or is drawn smaller where the place is narrower. In a
 //   window under 700 px it is the phone's version, whatever width the address asks for, until Desktop or Tablet is
 //   chosen there, and starts within 160 px of the top.
-// - Stint's bar has the device, light and dark, each as a sign with its name, at every width, in one row down to 700 px.
+// - Stint's device, light and dark stand once: under the design system in the panel, or in the bar where the panel is
+//   folded away. The bar is one row down to 700 px.
 // - Stint's settings are one column: every control as wide as it, segments and palettes of equal width, no name cut.
 //   The three devices keep one line in text of twice the size.
 // - Copy page and the link beside it stand on one line and never take a line from the page's title. The button copies the
@@ -196,15 +197,19 @@ function readRows() {
     const {left, right} = box(element);
     // One row down to 700. Under it the design systems and Customise have a second.
     oneRow('.stint-bar', [...element.children].filter(e => !e.matches('.stint-tools') || innerWidth >= 700), {gap: 8, frame: {left, right}});
-    // What the app is seen on stands there at every width, named, as high as the bar's other controls, and nowhere twice.
-    const view = [...element.querySelectorAll('.view-bar :is([data-set="width"], [data-set="theme"])')];
-    if (view.length !== 2 || !view.every(seen)) problems.push('Stint: the bar has not the device, light and dark');
-    if (document.querySelector('#settings :is([data-set="width"], [data-set="theme"], [data-toggle="keyboard"])')) problems.push('Stint: Customise has them a second time');
-    for (const sign of element.querySelectorAll('.view-bar button')) if (!sign.title || !sign.textContent.trim()) problems.push(`Stint: ${sign.outerHTML.slice(0, 80)} has no name`);
-    const tall = [...element.querySelectorAll('.segc, .bar-toggle, .look-select select, .customise')].filter(seen).map(box);
-    if (tall.some(({height}) => Math.abs(height - tall[0].height) > .5)) problems.push('Stint: controls of ' + [...new Set(tall.map(b => b.height))].join(', ') + ' px in the bar');
-    const beside = [...element.querySelectorAll('.view-bar > *')].filter(seen).map(box);
-    if (beside.some(({top}) => Math.abs(top - beside[0].top) > .5)) problems.push('Stint: the controls of its bar stand at different heights');
+    // What the app is seen on stands under the design system where the settings are beside the app, else in the bar: once,
+    // named, and as high as the controls around it.
+    const [home, there] = innerWidth >= 1200 ? ['#settings .ds-slot', 'panel'] : ['.stint-bar', 'bar'];
+    for (const part of ['[data-set="width"]', '[data-set="theme"]', '[data-toggle="keyboard"]']) {
+      const found = [...document.querySelectorAll(part)];
+      if (found.length !== 1 || !found[0].closest(home)) problems.push(`Stint: ${part} is not once, and in the ${there}`);
+      else if (!seen(found[0]) && !part.includes('keyboard')) problems.push(`Stint: ${part} is not to be seen`);
+    }
+    for (const sign of document.querySelectorAll('.view-bar button')) if (!sign.title || !sign.textContent.trim()) problems.push(`Stint: ${sign.outerHTML.slice(0, 80)} has no name`);
+    const tall = [...document.querySelectorAll(home + ' :is(.segc, .bar-toggle, .look-select select, .customise)')].filter(seen).map(box);
+    if (tall.some(({height}) => Math.abs(height - tall[0].height) > .5)) problems.push('Stint: controls of ' + [...new Set(tall.map(b => b.height))].join(', ') + ` px in the ${there}`);
+    const beside = [...document.querySelectorAll('.view-bar > *')].filter(seen).map(box);
+    if (beside.some(({top}) => Math.abs(top - beside[0].top) > .5)) problems.push('Stint: the signs stand at different heights');
   }
 
   // Grids of choices: whole names, equal columns.
@@ -232,8 +237,8 @@ function readRows() {
   const settings = document.querySelector('#settings');
   if (settings && seen(settings)) {
     const column = box(settings.querySelector('.sg-head'));
-    for (const control of settings.querySelectorAll('.look-select, .chips, .segc, .toggles, .toggle')) {
-      if (!seen(control)) continue;
+    for (const control of settings.querySelectorAll('.look-select, .view-bar, .chips, .segc, .toggles, .toggle')) {
+      if (!seen(control) || control.matches('.view-bar .segc')) continue;
       const {left, right} = box(control);
       const inset = control.matches('.toggle') ? 1 : 0;
       if (Math.abs(left - column.left - inset) > 1 || Math.abs(right - column.right + inset) > 1) {
@@ -259,6 +264,7 @@ function readRows() {
       if (place.top > 160) problems.push(`Stint: the app starts at ${Math.round(place.top)} px`);
       if (Math.abs(innerHeight - place.bottom) > 1 || place.left > .5 || place.right < wide - .5) problems.push('Stint: the app doesn\'t reach the window\'s edges');
     } else {
+      if (Math.abs(place.top - 112) > 1) problems.push(`Stint: the app starts at ${place.top} px, not under one row`);
       const [room, depth] = [stage.clientWidth, stage.clientHeight];
       const drawn = Math.min(1, room / 820);
       const [across, down] = {

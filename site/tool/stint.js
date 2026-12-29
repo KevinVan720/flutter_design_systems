@@ -9,7 +9,7 @@ const scaleLabel = document.querySelector('.stint-bar .frame-size');
 const fullApp = document.querySelector('.stint-bar .open-preview');
 const settings = document.querySelector('#settings');
 const quickNote = settings.querySelector('#quick-note');
-// The device, light or dark and the phone's keyboard stand in the bar over the app, the rest among the settings.
+// The device, light or dark and the phone's keyboard, which placeSettings puts in the bar or in the panel.
 const view = document.querySelector('#view');
 const controls = selector => document.querySelectorAll('#settings ' + selector + ', #view ' + selector);
 const accentGroup = settings.querySelector('[data-set="accent"]');
@@ -459,23 +459,29 @@ for (const button of controls('[data-toggle]')) {
     choose(button.dataset.toggle, button.getAttribute('aria-pressed') === 'true' ? off : on);
   });
 }
-// At 1200 px and wider the settings sit beside the app, with the design-system menu at their
-// top. Below, that menu stands beside Customise, which opens the settings as a drawer over the page: the rest of the
-// page is inert while it is open, and Esc, the scrim, Close or a swipe to the right close it and return focus.
+// At 1200 px and wider the settings sit beside the app, with the design-system menu at their top and what the app is
+// seen on under it. Below, both stand in the bar, the menu beside Customise, which opens the settings as a drawer over
+// the page: the rest of the page is inert while it is open, and Esc, the scrim, Close or a swipe to the right close it
+// and return focus.
 const scrim = document.querySelector('#scrim');
 const customise = document.querySelector('#customise');
 const lookMenu = selector.closest('.look-select');
+const keyboardSwitch = view.querySelector('#phone-keyboard');
 const beside = matchMedia('(min-width: 1200px)');
 const outside = document.querySelectorAll('.skip, .mast, #sidebar, .stint-app');
 
 function placeSettings() {
   if (beside.matches) {
     closeSettings(false);
-    settings.querySelector('.ds-slot').append(lookMenu);
+    settings.querySelector('.ds-slot').append(lookMenu, view);
+    view.querySelector('[data-set="width"]').after(keyboardSwitch);
     settings.removeAttribute('role');
     settings.removeAttribute('aria-modal');
   } else {
     customise.before(lookMenu);
+    scaleLabel.before(view);
+    // Last, so that nothing beside it moves as it comes and goes.
+    view.append(keyboardSwitch);
     settings.setAttribute('role', 'dialog');
     settings.setAttribute('aria-modal', 'true');
   }

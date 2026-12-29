@@ -599,16 +599,16 @@ void renderStint() {
   );
 }
 
-/// What Stint is seen on, in the bar over it at every width: the device, light
-/// or dark, and the keyboard of the drawn phone. Each has a sign, and its words
-/// beside it where there is room (site.css).
+/// What Stint is seen on: the device, light or dark, and the keyboard of the
+/// drawn phone, each a sign with its name. They stand in the bar over the app,
+/// and in the panel where that is beside it (stint.js).
 String stintView() {
   String sign(String lines) =>
       '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">$lines</svg>';
   String choice(String set, String label, List<List<String>> options) =>
       '<div class="segc" role="radiogroup" aria-label="$label" data-set="$set">${[
         for (final (i, [value, name, lines]) in options.indexed)
-          '<button type="button" class="opt" role="radio" data-value="$value" aria-checked="false" tabindex="${i == 0 ? 0 : -1}" title="$name">${sign(lines)}<span class="lbl" data-t="$name">$name</span></button>',
+          '<button type="button" class="opt" role="radio" data-value="$value" aria-checked="false" tabindex="${i == 0 ? 0 : -1}" title="$name">${sign(lines)}<span class="sr-only">$name</span></button>',
       ].join()}</div>';
   return '<div class="view-bar" id="view">${choice('width', 'Device', [
     ['1440', 'Desktop', '<rect x="1.5" y="2.5" width="13" height="8.6" rx="1.4"/><path d="M5.5 13.8h5"/>'],
@@ -617,7 +617,7 @@ String stintView() {
   ])}${choice('theme', 'Theme', [
     ['day', 'Light', '<circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.3M8 13.2v1.3M1.5 8h1.3M13.2 8h1.3M3.4 3.4l.9.9M11.7 11.7l.9.9M3.4 12.6l.9-.9M11.7 4.3l.9-.9"/>'],
     ['night', 'Dark', '<path d="M13.6 9.7A5.9 5.9 0 0 1 6.3 2.4a5.9 5.9 0 1 0 7.3 7.3Z"/>'],
-  ])}<button type="button" class="bar-toggle" id="phone-keyboard" data-toggle="keyboard" aria-pressed="false" title="Keyboard" hidden>${sign('<rect x="1.4" y="3.8" width="13.2" height="8.4" rx="1.5"/><path d="M4 6.5h.01M6.7 6.5h.01M9.3 6.5h.01M12 6.5h.01M5.2 9.6h5.6"/>')}<span class="lbl" data-t="Keyboard">Keyboard</span></button></div>';
+  ])}<button type="button" class="bar-toggle" id="phone-keyboard" data-toggle="keyboard" aria-pressed="false" title="Keyboard" hidden>${sign('<rect x="1.4" y="3.8" width="13.2" height="8.4" rx="1.5"/><path d="M4 6.5h.01M6.7 6.5h.01M9.3 6.5h.01M12 6.5h.01M5.2 9.6h5.6"/>')}<span class="sr-only">Keyboard</span></button></div>';
 }
 
 /// The Stint page's settings, in one column: the design system, the style and
