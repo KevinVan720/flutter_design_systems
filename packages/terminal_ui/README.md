@@ -104,7 +104,8 @@ Terminal ships one palette, its own: `TermThemeData.dark()`, the dark screen wit
   list along a phone's foot, a rail from 600 wide and the side pane from 1100, with an optional `TermStatusLine` along
   the foot.
 - **Screens and rows.** A `TermScreen` is a title line (a `TermTopBar`, with a back key where its route can go back),
-  then its body, scrolling, at most `maxCols` cells wide.
+  then its body, scrolling, at most `maxCols` cells wide; both stand on one column in the middle of a wide window,
+  `alignment` elsewhere.
 - **Forms.** Terminal's fields don't join a Flutter `Form`: there is no `validator`, no `reset()` and no
   `autovalidateMode`.
 - **Questions and toasts.** `showTermConfirmDialog` asks a y/N question and completes with true for yes, false for no,
