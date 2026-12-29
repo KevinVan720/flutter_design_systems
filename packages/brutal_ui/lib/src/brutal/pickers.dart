@@ -739,6 +739,7 @@ class _PickerField extends StatelessWidget {
         final ink =
             layered.foregroundColor ?? (enabled ? c.foreground : c.disabled);
         final held = enabled && states.contains(WidgetState.pressed);
+        final cell = height - 2 * theme.borderWidth;
         // A value longer than the field at a large text size (a date at 200%
         // in a narrow column) takes a second line and the field grows with
         // it, rather than cutting the date short.
@@ -762,46 +763,53 @@ class _PickerField extends StatelessWidget {
               ),
             ),
             clipBehavior: Clip.antiAlias,
-            child: Row(
+            // The glyph's cell stands over the field's whole height, however
+            // tall its words make it.
+            child: Stack(
+              fit: StackFit.passthrough,
               children: [
-                Expanded(
-                  child: Padding(
-                    // A line's own height and a hair of room keep one line inside
-                    // the field's height, as a select's; a second line at a
-                    // large text size grows it.
-                    padding:
-                        layered.padding(Directionality.of(context)) ??
-                        const EdgeInsets.symmetric(
-                          horizontal: BrutalSpacing.medium,
-                          vertical: BrutalSpacing.tight,
-                        ),
-                    child: RawCapCenter(
-                      capHeightFactor: theme.capHeightFactor,
-                      child: Text(
-                        text ?? hint ?? '',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: layered
-                            .text(theme.textTheme.body)
-                            .copyWith(
-                              color: !enabled
-                                  ? c.disabled
-                                  : text == null
-                                  ? c.textMuted
-                                  : ink,
+                Row(
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        // A line's own height and a hair of room keep one line inside
+                        // the field's height, as a select's; a second line at a
+                        // large text size grows it.
+                        padding:
+                            layered.padding(Directionality.of(context)) ??
+                            const EdgeInsets.symmetric(
+                              horizontal: BrutalSpacing.medium,
+                              vertical: BrutalSpacing.tight,
                             ),
+                        child: RawCapCenter(
+                          capHeightFactor: theme.capHeightFactor,
+                          child: Text(
+                            text ?? hint ?? '',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: layered
+                                .text(theme.textTheme.body)
+                                .copyWith(
+                                  color: !enabled
+                                      ? c.disabled
+                                      : text == null
+                                      ? c.textMuted
+                                      : ink,
+                                ),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-                SizedBox(
-                  width: theme.borderWidth,
-                  child: ColoredBox(color: rule),
+                    SizedBox(width: cell + theme.borderWidth),
+                  ],
                 ),
                 // Held down, the glyph's cell turns over, as a cell does
                 // under a press.
-                SizedBox(
-                  width: height - 2 * theme.borderWidth,
+                PositionedDirectional(
+                  top: 0,
+                  bottom: 0,
+                  end: 0,
+                  width: cell,
                   child: ColoredBox(
                     color: held ? rule : rule.withValues(alpha: 0),
                     child: Center(

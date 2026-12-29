@@ -19,6 +19,8 @@
 - Under a round theme, what lies flush in a box takes its corners: the actions of a dialog, the held cells of a sheet,
   an action sheet, a toast, a select, a date and time field and a tag, the end cells of an input group, the colour
   picker's field, and a picture in its frame, an avatar, a card or a popover. They stood out square over the rule.
+- The calendar key of a `BrutalDatePicker` and a `BrutalDateRangePicker` turns over in the field's whole height while it
+  is held, as in a `BrutalDateTimePicker`. Only a strip behind the icon did.
 
 ## 5.7.0
 

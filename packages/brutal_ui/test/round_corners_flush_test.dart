@@ -340,6 +340,51 @@ List<_Case> _cases(ImageProvider picture) => [
     fill: (t) => t.colors.foreground,
     corners: _right,
   ),
+  for (final (name, width, scale) in const <(String, double, double)>[
+    ("a date field's held calendar cell", 240, 1),
+    ("a date field's held calendar cell beside a date on two lines", 180, 2),
+  ])
+    _Case(
+      name,
+      Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(scale)),
+          child: SizedBox(
+            width: width,
+            child: BrutalDatePicker(
+              value: _day,
+              onChanged: (_) {},
+              firstDate: DateTime(2026),
+              lastDate: DateTime(2027),
+              currentDate: _day,
+            ),
+          ),
+        ),
+      ),
+      press: () => find.byType(BrutalDatePicker),
+      box: () => _boxOf(BrutalDatePicker),
+      fill: (t) => t.colors.foreground,
+      corners: _right,
+    ),
+  _Case(
+    "a date range field's held calendar cell",
+    SizedBox(
+      width: 240,
+      child: BrutalDateRangePicker(
+        value: null,
+        hintText: 'Any dates',
+        onChanged: (_) {},
+        firstDate: DateTime(2026),
+        lastDate: DateTime(2027),
+        currentDate: _day,
+      ),
+    ),
+    press: () => find.byType(BrutalDateRangePicker),
+    box: () => _boxOf(BrutalDateRangePicker),
+    fill: (t) => t.colors.foreground,
+    corners: _right,
+  ),
   _Case(
     "a tag's held cross",
     SizedBox(
