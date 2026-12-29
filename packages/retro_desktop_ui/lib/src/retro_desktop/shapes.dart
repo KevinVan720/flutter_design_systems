@@ -372,7 +372,7 @@ enum RetroDesktopTitleControls {
 ///
 /// ```dart
 /// const RetroDesktopTitleBar(finish: RetroDesktopTitleFinish.gradient, centerTitle: false, controls: RetroDesktopTitleControls.buttons)
-/// const RetroDesktopTitleBar(finish: RetroDesktopTitleFinish.band, color: Color(0xFFB24D7A), inactiveColor: Color(0xFF6F7F8F))
+/// RetroDesktopTitleBar(finish: RetroDesktopTitleFinish.band, color: RetroDesktopTheme.of(context).colors.highlight)
 /// ```
 @immutable
 class RetroDesktopTitleBar with Diagnosticable {
