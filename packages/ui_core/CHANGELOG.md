@@ -16,6 +16,8 @@
 
 ### Fixed
 
+- On Flutter 3.47 a screen reader hears a toast that is shown as a whole page closes over the page it is on, and can press
+  what it offers. With a dialog, a sheet or a menu it did already.
 - Under a finger one row at most is marked in a list whose highlight follows the pointer, and in a command palette: the row
   that is held takes the highlight. It stayed on the first one, beside the held one.
 - A `RawCombobox` that is open shows its `options` as the page builds them now. It showed the ones it had as it opened, so
