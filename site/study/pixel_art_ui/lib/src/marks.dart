@@ -10,6 +10,14 @@ extension _Look on BuildContext {
       isPhone &&
       grid.floor(MediaQuery.sizeOf(this).width) / StintTextSize.of(this) < 150;
 
+  /// Whether a row's line is too short for what stands at its end: a phone's, or a
+  /// narrow window's in large type.
+  bool get isTight =>
+      isShort ||
+      largeText(this) &&
+          grid.floor(MediaQuery.sizeOf(this).width) / StintTextSize.of(this) <
+              200;
+
   /// The app round the page, as Pixel has it.
   _WorkspaceState get game => host as _WorkspaceState;
 }
@@ -634,7 +642,7 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // On a short line, what stands at the end goes under the words.
-    final under = trailing != null && context.isShort;
+    final under = trailing != null && context.isTight;
     final line = Padding(
       padding: EdgeInsets.symmetric(
         horizontal: context.grid.art(5),

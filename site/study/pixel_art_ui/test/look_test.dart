@@ -42,6 +42,22 @@ void main() {
     });
   }
 
+  // In Arabic at 800 the bar at the foot was 18 px too long.
+  testWidgets('the bar at the foot fits in every window', (tester) async {
+    for (final lang in ['en', 'ar', 'zh', 'es']) {
+      for (final scale in ['1', '1.5', '2']) {
+        for (var width = 600.0; width <= 1300; width += 25) {
+          await studio.open(
+            tester,
+            'page=today&lang=$lang&scale=$scale',
+            width: width,
+          );
+          fits(tester, '$lang, ${width.round()}, $scale');
+        }
+      }
+    }
+  });
+
   testWidgets('the timer stands in the status bar on every page', (
     tester,
   ) async {
