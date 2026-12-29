@@ -1,0 +1,55 @@
+# List row: `HologramListRow`
+
+A list row shows one item of a list: its name, and a second line where needed.
+
+**Use it** for items of the same kind, one below the other, such as messages.
+
+**Use instead:**
+
+- [`HologramCard`](card.md) for an item with more content and actions of its own.
+- [`HologramListGroup`](grouped-list.md) for rows that belong under one name.
+- [`HologramTable`](table.md) for comparing several facts of each item.
+
+## How it is made
+
+`HologramListRow(…)`
+
+- `required Widget title`: The first line.
+- `Widget? subtitle`: The second line.
+- `Widget? leading`: A glyph or picture at the start.
+- `Widget? trailing`: A value or control at the end.
+- `VoidCallback? onTap`: Called on a tap; null for a row that is not a target.
+- `bool selected = false`: Whether it is the chosen row: lit from its emitter.
+- `bool enabled = true`: Whether it can be tapped.
+- `EdgeInsetsGeometry? padding`: Room round its content (12 by 10 by default).
+
+## Read a message
+
+Activate the message row to mark it read. Activate it again to return it to Unread.
+
+```dart
+import 'package:hologram_ui/hologram_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+class ReadMessage extends StatefulWidget {
+  const ReadMessage({super.key});
+
+  @override
+  State<ReadMessage> createState() => _ReadMessageState();
+}
+
+class _ReadMessageState extends State<ReadMessage> {
+  bool read = false;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: HologramListRow(
+      leading: Icon(read ? LucideIcons.mailOpen : LucideIcons.mail),
+      title: const Text('Route change'),
+      subtitle: Text(read ? 'Read' : 'Unread'),
+      onTap: () => setState(() => read = !read),
+    ),
+  );
+}
+```

@@ -1,0 +1,253 @@
+# Chat bubble: `HologramChatBubble`
+
+A chat bubble holds one message of a conversation, on the side of the person who sent it.
+
+**Use it** for messages people write to each other, and for what a person and an assistant say.
+
+**Use instead:**
+
+- [`HologramListRow`](list-row.md) for a list of conversations.
+- [`HologramTimeline`](timeline.md) for events that are not messages.
+- [`HologramArrivingText`](arriving-text.md) for words that are still being written.
+
+## How it is made
+
+`HologramChatBubble(…)`
+
+- `required HologramChatSide side`: Whose it is: `HologramChatSide.incoming` or `outgoing`.
+- `required String text`: Its words.
+- `HologramChatRunPosition position = HologramChatRunPosition.single`: Where it stands in its sender's run; `RawChatMessage.runPositionsOf` works them out.
+- `String? sender`: Who sent it, over the first of their run.
+- `DateTime? time`: When it was sent, under the last of the run.
+- `HologramChatStatus? status`: How far it got: sent, delivered, read or failed.
+- `VoidCallback? onRetry`: Called by a failed message's try-again key.
+- `bool? alwaysUse24HourFormat`: Whether its time reads on the 24-hour clock; the platform's when null.
+
+## Its pieces
+
+`HologramContextMenu(…)`
+
+- `required List<RawMenuEntry> entries`: Its rows, dividers and submenus.
+- `required Widget child`: The region that opens it.
+- `String? semanticLabel`: What a screen reader calls the region.
+
+Used with it: [`HologramButton`](button.md), [`HologramIconButton`](icon-button.md).
+
+## Read a conversation
+
+Ana sends two messages, then you reply twice. Your first reply was read; the second was not sent and offers Try again. Long press or right click a message to open its menu: Copy, Reply, Delete, and Try again for the one that failed.
+
+```dart
+import 'package:flutter/services.dart';
+import 'package:hologram_ui/hologram_ui.dart';
+
+typedef _Message = ({
+  int id,
+  String? sender,
+  String text,
+  DateTime time,
+  HologramChatStatus? status,
+});
+
+class ReadConversation extends StatefulWidget {
+  const ReadConversation({super.key});
+
+  @override
+  State<ReadConversation> createState() => _ReadConversationState();
+}
+
+class _ReadConversationState extends State<ReadConversation> {
+  var _thread = <_Message>[
+    (
+      id: 1,
+      sender: 'Ana',
+      text: 'Are we still on for tonight?',
+      time: DateTime(2026, 12, 10, 17, 58),
+      status: null,
+    ),
+    (
+      id: 2,
+      sender: 'Ana',
+      text: 'I can bring the tent.',
+      time: DateTime(2026, 12, 10, 17, 59),
+      status: null,
+    ),
+    (
+      id: 3,
+      sender: null,
+      text: 'Yes! See you at six.',
+      time: DateTime(2026, 12, 10, 18, 2),
+      status: HologramChatStatus.read,
+    ),
+    (
+      id: 4,
+      sender: null,
+      text: "I'll bring the snacks.",
+      time: DateTime(2026, 12, 10, 18, 3),
+      status: HologramChatStatus.failed,
+    ),
+  ];
+
+  void _retry(_Message message) => setState(
+    () => _thread = [
+      for (final m in _thread)
+        m.id == message.id
+            ? (
+                id: m.id,
+                sender: m.sender,
+                text: m.text,
+                time: m.time,
+                status: HologramChatStatus.sent,
+              )
+            : m,
+    ],
+  );
+
+  void _delete(_Message message) => setState(
+    () => _thread = [
+      for (final m in _thread)
+        if (m.id != message.id) m,
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final positions = RawChatMessage.runPositionsOf(
+      _thread,
+      senderOf: (m) => m.sender,
+      timeOf: (m) => m.time,
+    );
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 480),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, message) in _thread.indexed)
+            HologramContextMenu(
+              key: ValueKey(message.id),
+              entries: [
+                RawMenuEntry(
+                  label: 'Copy',
+                  onPressed: () =>
+                      Clipboard.setData(ClipboardData(text: message.text)),
+                ),
+                RawMenuEntry(label: 'Reply', onPressed: () {}),
+                if (message.status == HologramChatStatus.failed)
+                  RawMenuEntry(
+                    label: 'Try again',
+                    onPressed: () => _retry(message),
+                  ),
+                RawMenuEntry(
+                  label: 'Delete',
+                  onPressed: () => _delete(message),
+                  isDestructiveAction: true,
+                ),
+              ],
+              child: HologramChatBubble(
+                side: message.sender == null
+                    ? HologramChatSide.outgoing
+                    : HologramChatSide.incoming,
+                text: message.text,
+                position: positions[i],
+                sender: message.sender,
+                time: message.time,
+                status: message.status,
+                onRetry: message.status == HologramChatStatus.failed
+                    ? () => _retry(message)
+                    : null,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+```
+
+## Compare answers
+
+An answer from an assistant keeps its earlier versions. Try again adds one and shows it, and the arrows under the message go between them. Your app decides what a version is; the row is a few buttons and a text.
+
+```dart
+import 'package:hologram_ui/hologram_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+class CompareAnswers extends StatefulWidget {
+  const CompareAnswers({super.key});
+
+  @override
+  State<CompareAnswers> createState() => _CompareAnswersState();
+}
+
+class _CompareAnswersState extends State<CompareAnswers> {
+  // Your app asks its assistant; here the next answer is ready.
+  static const _answers = [
+    'Take the 9:40 train. You are there by noon, with one change.',
+    'The 10:15 train is direct. It arrives at 12:30.',
+    'Leave at 8:55 for the quietest train. You arrive at 11:20.',
+  ];
+
+  // How many answers there are, and which one shows.
+  var count = 2;
+  var shown = 1;
+
+  void tryAgain() => setState(() => shown = count++);
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          HologramChatBubble(
+            side: HologramChatSide.outgoing,
+            text: 'Which train do I take on Friday?',
+            time: DateTime(2026, 11, 12, 18, 1),
+          ),
+          const SizedBox(height: 8),
+          HologramChatBubble(
+            side: HologramChatSide.incoming,
+            text: _answers[shown % _answers.length],
+            sender: 'Assistant',
+            time: DateTime(2026, 11, 12, 18, 2),
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              HologramIconButton(
+                icon: const Icon(LucideIcons.chevronLeftDir),
+                semanticLabel: 'Previous answer',
+                onPressed: shown == 0 ? null : () => setState(() => shown--),
+              ),
+              // A screen reader hears it whenever it changes.
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  '${shown + 1} of $count',
+                  semanticsLabel: 'Answer ${shown + 1} of $count',
+                ),
+              ),
+              HologramIconButton(
+                icon: const Icon(LucideIcons.chevronRightDir),
+                semanticLabel: 'Next answer',
+                onPressed: shown == count - 1
+                    ? null
+                    : () => setState(() => shown++),
+              ),
+              HologramButton.text(
+                onPressed: tryAgain,
+                child: const Text('Try again'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+}
+```

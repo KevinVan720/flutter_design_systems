@@ -1,0 +1,60 @@
+# Step progress: `HologramStepProgress`
+
+Step progress shows the steps of a task and which one people are at.
+
+**Use it** for a task of three to six steps in a fixed order, such as a checkout.
+
+**Use instead:**
+
+- [`HologramProgress`](linear-progress.md) for work the app does by itself.
+- [`HologramPageDots`](page-dots.md) for pages without names.
+- [`HologramTimeline`](timeline.md) for what has already happened.
+
+## How it is made
+
+`HologramStepProgress(…)`
+
+- `required List<String> steps`: The steps' names, in order.
+- `required int currentStep`: The step under way, from 0; the steps' length when all are done.
+
+Used with it: [`HologramButton`](button.md).
+
+## Review an order
+
+Start at Cart, continue to Address and Review, then start again. The current step and its name change together.
+
+```dart
+import 'package:hologram_ui/hologram_ui.dart';
+
+class ReviewOrder extends StatefulWidget {
+  const ReviewOrder({super.key});
+
+  @override
+  State<ReviewOrder> createState() => _ReviewOrderState();
+}
+
+class _ReviewOrderState extends State<ReviewOrder> {
+  static const steps = ['Cart', 'Address', 'Review'];
+  int step = 0;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 520),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          HologramStepProgress(steps: steps, currentStep: step),
+          const SizedBox(height: 12),
+          Text('Step ${step + 1}: ${steps[step]}'),
+          const SizedBox(height: 12),
+          HologramButton(
+            onPressed: () => setState(() => step = (step + 1) % steps.length),
+            child: Text(step == steps.length - 1 ? 'Start again' : 'Continue'),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+```

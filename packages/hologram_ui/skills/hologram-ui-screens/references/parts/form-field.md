@@ -1,0 +1,64 @@
+# Form field: `HologramField`
+
+A form field puts a label, a hint and an error message around one input.
+
+**Use it** around each input in a form.
+
+**Use instead:**
+
+- [`HologramCheckboxGroup`](checkbox-group.md) for several boxes under one question.
+- [`HologramTooltip`](tooltip.md) for a hint about a button.
+
+## How it is made
+
+`HologramField(…)`
+
+- `required Widget child`: The control.
+- `String? labelText`: The label over it.
+- `String? helperText`: Help under it.
+- `String? errorText`: The error under it, in place of the help.
+- `bool required = false`: Whether a value is required: a star after the label.
+- `bool enabled = true`: Whether the control can be used.
+- `FocusNode? focusNode`: The control's focus node, for the label's tap.
+- `bool? mergeSemantics`: Whether the label and the control are one node to a screen reader.
+- `Widget? counter`: What stands at the end of the line under it: a count of characters.
+
+Used with it: [`HologramTextField`](text-area.md).
+
+## Name a project
+
+Type a one-letter project name to see the validation message. Add a second letter to clear it.
+
+```dart
+import 'package:hologram_ui/hologram_ui.dart';
+
+class NameProject extends StatefulWidget {
+  const NameProject({super.key});
+
+  @override
+  State<NameProject> createState() => _NameProjectState();
+}
+
+class _NameProjectState extends State<NameProject> {
+  bool tooShort = false;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 400),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        HologramField(
+          labelText: 'Project name',
+          helperText: 'For example, Field notes.',
+          errorText: tooShort ? 'Use at least two letters.' : null,
+          child: HologramTextField(
+            onChanged: (value) =>
+                setState(() => tooShort = value.trim().length == 1),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+```
