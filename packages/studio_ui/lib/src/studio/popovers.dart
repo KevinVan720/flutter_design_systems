@@ -13,6 +13,7 @@ import 'parts/corners.dart';
 import 'button.dart';
 import 'overlays.dart';
 import 'parts/field_room.dart';
+import 'route_theme.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'lettering.dart';
@@ -393,6 +394,7 @@ Future<T?> showStudioSideSheet<T>({
 }) {
   final theme = StudioTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);
+  final dressed = studioRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       motion: RawMotion.spring(
@@ -404,14 +406,8 @@ Future<T?> showStudioSideSheet<T>({
       barrierColor: theme.colors.scrim,
       barrierLabel: words.modalBarrierDismissLabel,
       semanticLabel: title,
-      builder: (context, sheet) => StudioTheme(
-        data: theme,
-        child: _SidePanel(
-          title: title,
-          sheet: sheet,
-          builder: builder,
-          style: style,
-        ),
+      builder: (context, sheet) => dressed(
+        _SidePanel(title: title, sheet: sheet, builder: builder, style: style),
       ),
     ),
   );

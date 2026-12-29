@@ -11,6 +11,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'opening.dart';
+import 'route_theme.dart';
 import 'select.dart';
 import 'text_field.dart';
 
@@ -204,6 +205,7 @@ Future<void> showNothingCommandPalette(
   NothingStyle? style,
 }) async {
   final theme = NothingOverPage.themeOf(context);
+  final dressed = nothingRouteTheme(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<NothingCommand>(
         RawModalDialogRoute<NothingCommand>(
@@ -211,9 +213,8 @@ Future<void> showNothingCommandPalette(
           semanticLabel: RawWidgetsLocalizations.of(context)
               .commandPaletteLabel,
           barrierColor: theme.colors.scrim,
-          builder: (context, details) => NothingTheme(
-            data: theme,
-            child: RawAboveKeyboard(
+          builder: (context, details) => dressed(
+            RawAboveKeyboard(
               child: SafeArea(
                 child: _PalettePlace(
                   child: Padding(

@@ -1135,12 +1135,27 @@ class NothingTheme extends StatelessWidget {
   }
 }
 
+/// Where a route opened from [context] takes its themes: outside the part of the
+/// look [context] stands in. What a part makes of the theme round it, as for words on
+/// a fill, stays in the part. Not exported.
+BuildContext nothingThemesFrom(BuildContext context) {
+  var from = context;
+  context.visitAncestorElements((element) {
+    final scope = element.widget;
+    if (scope is! _NothingScope) return true;
+    if (scope.ofPart) from = element;
+    return scope.ofPart;
+  });
+  return from;
+}
+
 class _NothingScope extends InheritedTheme
     with RawRebuildWhenSystemFontsChangeMixin {
   const _NothingScope({
     required this.given,
     required this.page,
     required this.data,
+    this.ofPart = false,
     required super.child,
   });
 
@@ -1152,6 +1167,9 @@ class _NothingScope extends InheritedTheme
 
   // The same, or what it is on a filled piece.
   final NothingThemeData data;
+
+  // Whether a part put it round what stands on it.
+  final bool ofPart;
 
   @override
   Widget wrap(BuildContext context, Widget child) =>
@@ -1189,6 +1207,7 @@ class NothingOnFill extends StatelessWidget {
     final scope = context.dependOnInheritedWidgetOfExactType<_NothingScope>();
     final data = scope?.data ?? NothingTheme.of(context);
     return _NothingScope(
+      ofPart: true,
       given: scope?.given ?? data,
       page: scope?.page ?? data,
       data: switch (fill) {
@@ -1219,6 +1238,7 @@ class NothingOverPage extends StatelessWidget {
     final page = themeOf(context);
     final scope = context.dependOnInheritedWidgetOfExactType<_NothingScope>();
     return _NothingScope(
+      ofPart: true,
       given: scope?.given ?? page,
       page: page,
       data: page,

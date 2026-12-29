@@ -413,7 +413,8 @@ class RawPage<T> extends Page<T> {
 ///
 /// {@category Recipes}
 /// {@category Overlays & routes}
-class RawPageRoute<T> extends PageRoute<T> with _RawPageTransitions<T> {
+class RawPageRoute<T> extends PageRoute<T>
+    with RawPageRouteTimes<T>, _RawPageTransitions<T> {
   /// A route whose screen [builder] builds, played in by
   /// [transitionsBuilder].
   RawPageRoute({
@@ -447,7 +448,7 @@ class RawPageRoute<T> extends PageRoute<T> with _RawPageTransitions<T> {
 
 // RawPage's route: it reads the page it holds now.
 class _PageBasedRawPageRoute<T> extends PageRoute<T>
-    with _RawPageTransitions<T> {
+    with RawPageRouteTimes<T>, _RawPageTransitions<T> {
   _PageBasedRawPageRoute(RawPage<T> page)
     : super(settings: page, allowSnapshotting: page.allowSnapshotting);
 
@@ -469,22 +470,64 @@ class _PageBasedRawPageRoute<T> extends PageRoute<T>
   String get debugLabel => '${super.debugLabel}(${_page.name})';
 }
 
-// What RawPage's route and RawPageRoute share: the look's transition, with
-// the swipe back on iOS and a fade under Reduce Motion.
-mixin _RawPageTransitions<T> on PageRoute<T> {
-  PageTransitionsBuilder get transitionsBuilder;
+/// A page route that is there, and gone, within 100 ms under Reduce Motion,
+/// where a page only fades, however long it takes with motion.
+///
+/// For a route with a transition of its own; [RawPageRoute] and [RawPage]'s
+/// route do so by themselves. Give the times with motion as [motionDuration]
+/// and [reverseMotionDuration], in place of [transitionDuration] and
+/// [reverseTransitionDuration]. What the page looks like as it comes stays the
+/// route's own: under Reduce Motion ([rawReduceMotionOf]) a fade, nothing that
+/// moves. The setting is read as the page is pushed and as it is popped.
+///
+/// ```dart
+/// class NotesPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
+///   NotesPageRoute({required this.builder});
+///
+///   final WidgetBuilder builder;
+///
+///   @override
+///   Duration get motionDuration => const Duration(milliseconds: 320);
+///
+///   @override
+///   Color? get barrierColor => null;
+///
+///   @override
+///   String? get barrierLabel => null;
+///
+///   @override
+///   bool get maintainState => true;
+///
+///   @override
+///   Widget buildPage(BuildContext context, _, _) => builder(context);
+///
+///   @override
+///   Widget buildTransitions(
+///     BuildContext context,
+///     Animation<double> animation,
+///     _,
+///     Widget child,
+///   ) => rawReduceMotionOf(context)
+///       ? FadeTransition(opacity: animation, child: child)
+///       : ScaleTransition(scale: animation, child: child);
+/// }
+/// ```
+///
+/// {@category Overlays & routes}
+mixin RawPageRouteTimes<T> on PageRoute<T> {
+  /// How long the page takes to come, with motion.
+  Duration get motionDuration;
 
-  Widget _content(BuildContext context);
+  /// How long it takes to go, with motion; [motionDuration] by default.
+  Duration get reverseMotionDuration => motionDuration;
 
   @override
-  Duration get transitionDuration =>
-      _timeOf(transitionsBuilder.transitionDuration);
+  Duration get transitionDuration => _timeOf(motionDuration);
 
   @override
-  Duration get reverseTransitionDuration =>
-      _timeOf(transitionsBuilder.reverseTransitionDuration);
+  Duration get reverseTransitionDuration => _timeOf(reverseMotionDuration);
 
-  // [own], or under Reduce Motion, where the page fades, a short fade's time.
+  // [own], or under Reduce Motion a short fade's time.
   Duration _timeOf(Duration own) {
     final at = navigator?.context;
     if (at == null || !at.mounted) return own;
@@ -501,6 +544,21 @@ mixin _RawPageTransitions<T> on PageRoute<T> {
     controller?.reverseDuration = reverseTransitionDuration;
     return super.didPop(result);
   }
+}
+
+// What RawPage's route and RawPageRoute share: the look's transition, with
+// the swipe back on iOS and a fade under Reduce Motion.
+mixin _RawPageTransitions<T> on RawPageRouteTimes<T> {
+  PageTransitionsBuilder get transitionsBuilder;
+
+  Widget _content(BuildContext context);
+
+  @override
+  Duration get motionDuration => transitionsBuilder.transitionDuration;
+
+  @override
+  Duration get reverseMotionDuration =>
+      transitionsBuilder.reverseTransitionDuration;
 
   // A Material or Cupertino page under this one plays its exit only by the
   // transition this route hands it: the look's own, its secondary animation

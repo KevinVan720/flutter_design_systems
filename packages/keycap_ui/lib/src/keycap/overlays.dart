@@ -13,6 +13,7 @@ import 'cap.dart';
 import 'parts/backlight.dart';
 import 'parts/field_room.dart';
 import 'parts/spring_value.dart';
+import 'route_theme.dart';
 import 'theme.dart';
 
 /// A dialog: a panel of keycap plastic laid over the keyboard, with a
@@ -147,6 +148,7 @@ Future<T?> showKeycapDialog<T>({
   bool isAlert = false,
 }) {
   final theme = KeycapTheme.of(context);
+  final dressed = keycapRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
       motion: RawMotion.spring(
@@ -156,9 +158,8 @@ Future<T?> showKeycapDialog<T>({
       isAlert: isAlert,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
-      builder: (context, details) => KeycapTheme(
-        data: theme,
-        child: RawAboveKeyboard(
+      builder: (context, details) => dressed(
+        RawAboveKeyboard(
           child: SafeArea(
             child: Center(
               child: Padding(
@@ -489,6 +490,7 @@ Future<T?> showKeycapSheet<T>({
   double? dialogFrom = 600,
 }) {
   final theme = KeycapTheme.of(context);
+  final dressed = keycapRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       // Clear of a phone's status bar.
@@ -501,9 +503,8 @@ Future<T?> showKeycapSheet<T>({
       barrierColor: theme.colors.scrim,
       barrierDismissible: barrierDismissible,
       semanticLabel: semanticLabel,
-      builder: (context, details) => KeycapTheme(
-        data: theme,
-        child: _SheetScroll(
+      builder: (context, details) => dressed(
+        _SheetScroll(
           controller: details.scrollController,
           child: _AtTheFoot(
             onTap: barrierDismissible ? details.close : null,

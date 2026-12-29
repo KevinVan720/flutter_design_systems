@@ -14,6 +14,8 @@
   row on one line sets the lines side by side.
 - `TermCrt.phosphor` and `TermCrt.amber` glow at 0.3 in place of 0.5: the light also falls on the dark words of a filled
   button, which could hardly be read. An app's own `glow` is drawn as given.
+- The words in an open dialog or sheet and the veil behind it follow the app's theme when it changes. They kept the
+  colours of the one it was opened in.
 
 ## 5.9.0
 

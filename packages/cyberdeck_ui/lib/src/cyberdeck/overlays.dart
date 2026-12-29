@@ -21,6 +21,7 @@ import 'lists.dart' show CyberdeckHazard;
 
 export 'package:ui_core/ui_core.dart' show RawMenuEntry;
 
+import 'route_theme.dart';
 import 'theme.dart';
 
 /// A dialog: a panel cut 18 on a line of the fill text colour, a 10 px band of
@@ -366,15 +367,15 @@ Future<T?> cyberdeckRaise<T>({
   final theme = CyberdeckTheme.of(context);
   Widget place(Widget panel) =>
       steady ? RawSteadyAlign(child: panel) : Center(child: panel);
+  final dressed = cyberdeckRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
       motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1400),
       isAlert: isAlert,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
-      builder: (context, details) => CyberdeckTheme(
-        data: theme,
-        child: RawAboveKeyboard(
+      builder: (context, details) => dressed(
+        RawAboveKeyboard(
           child: SafeArea(
             child: place(
               Padding(
@@ -635,6 +636,7 @@ Future<T?> showCyberdeckBottomSheet<T>({
       ),
     );
   }
+  final dressed = cyberdeckRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       // Clear of a phone's status bar.
@@ -647,9 +649,8 @@ Future<T?> showCyberdeckBottomSheet<T>({
       initialSize: initialSize,
       sheetController: sheetController,
       enableDrag: enableDrag,
-      builder: (context, details) => CyberdeckTheme(
-        data: theme,
-        child: PrimaryScrollController(
+      builder: (context, details) => dressed(
+        PrimaryScrollController(
           controller: details.scrollController,
           child: CyberdeckSheet(
             title: title,
@@ -1139,6 +1140,7 @@ Future<T?> showCyberdeckSideSheet<T>({
   bool barrierDismissible = true,
 }) {
   final theme = CyberdeckTheme.of(context);
+  final dressed = cyberdeckRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1000),
@@ -1147,9 +1149,8 @@ Future<T?> showCyberdeckSideSheet<T>({
       barrierColor: theme.colors.scrim,
       barrierDismissible: barrierDismissible,
       semanticLabel: semanticLabel ?? cyberdeckSemanticLabelOf(title),
-      builder: (context, details) => CyberdeckTheme(
-        data: theme,
-        child: CyberdeckSideSheet(
+      builder: (context, details) => dressed(
+        CyberdeckSideSheet(
           title: title,
           footer: footer,
           style: style,

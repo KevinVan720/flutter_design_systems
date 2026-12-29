@@ -19,6 +19,7 @@ import 'overlays.dart' show PolariscopeTooltip;
 import 'choices.dart';
 import 'common.dart';
 import 'field.dart';
+import 'route_theme.dart';
 
 // An app bar's band, as tall as a bar with keys; a sidebar's name stands in
 // one as tall.
@@ -1525,6 +1526,7 @@ Future<void> showPolariscopeCommandPalette(
 }) async {
   final theme = PolariscopeTheme.of(context);
   final reduce = rawReduceMotionOf(context);
+  final dressed = polariscopeRouteTheme(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<PolariscopeCommand>(
         RawModalDialogRoute<PolariscopeCommand>(
@@ -1547,9 +1549,8 @@ Future<void> showPolariscopeCommandPalette(
                 child: palette,
               );
             }
-            return PolariscopeTheme(
-              data: theme,
-              child: RawAboveKeyboard(
+            return dressed(
+              RawAboveKeyboard(
                 child: SafeArea(
                   child: RawSteadyAlign(
                     alignment: const Alignment(0, -0.6),

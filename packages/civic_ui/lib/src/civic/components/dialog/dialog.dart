@@ -7,6 +7,7 @@ import '../../parts/content.dart';
 import '../../parts/corners.dart';
 import '../../parts/dialog_actions.dart';
 import '../../parts/paint.dart';
+import '../../parts/route_theme.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
@@ -40,6 +41,7 @@ Future<T?> showCivicDialog<T>({
   bool useRootNavigator = true,
 }) {
   final t = CivicTheme.of(context);
+  final dressed = civicRouteTheme(context, rootNavigator: useRootNavigator);
   return Navigator.of(context, rootNavigator: useRootNavigator).push(
     RawModalDialogRoute<T>(
       motion: RawMotion.spring(
@@ -55,10 +57,9 @@ Future<T?> showCivicDialog<T>({
           ? const Color(0xFF000000).withValues(alpha: 0.85)
           : const Color(0xFF0C1116).withValues(alpha: 0.6),
       builder: (context, _) => RawAboveKeyboard(
-        child: CivicTheme(
-          data: t,
+        child: dressed(
           // One that must be answered: neither Escape nor back closes it.
-          child: PopScope<T>(
+          PopScope<T>(
             canPop: barrierDismissible,
             child: Builder(builder: builder),
           ),

@@ -17,6 +17,7 @@ import 'button.dart';
 import 'finish.dart';
 import 'material.dart';
 import 'menus.dart';
+import 'route_theme.dart';
 import 'shared/corners.dart';
 import 'shared/field_room.dart';
 import 'shared/glyphs.dart';
@@ -262,6 +263,7 @@ Future<T?> showApplianceDialog<T>({
   bool isAlert = false,
 }) {
   final theme = ApplianceTheme.of(context);
+  final dressed = applianceRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
       motion: RawMotion.spring(
@@ -273,9 +275,8 @@ Future<T?> showApplianceDialog<T>({
       isAlert: isAlert,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
-      builder: (context, details) => ApplianceTheme(
-        data: theme,
-        child: RawAboveKeyboard(
+      builder: (context, details) => dressed(
+        RawAboveKeyboard(
           child: SafeArea(
             child: Center(
               child: Padding(
@@ -610,6 +611,7 @@ Future<T?> showApplianceSheet<T>({
   double? dialogFrom = 600,
 }) {
   final theme = ApplianceTheme.of(context);
+  final dressed = applianceRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       // Clear of a phone's status bar.
@@ -624,9 +626,8 @@ Future<T?> showApplianceSheet<T>({
       barrierColor: theme.colors.scrim,
       barrierDismissible: barrierDismissible,
       semanticLabel: semanticLabel,
-      builder: (context, details) => ApplianceTheme(
-        data: theme,
-        child: _SheetScroll(
+      builder: (context, details) => dressed(
+        _SheetScroll(
           controller: details.scrollController,
           child: _AtTheFoot(
             onTap: barrierDismissible ? details.close : null,
@@ -1124,6 +1125,7 @@ Future<T?> showApplianceSideSheet<T>({
   double width = 380,
 }) {
   final theme = ApplianceTheme.of(context);
+  final dressed = applianceRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       motion: RawMotion.spring(
@@ -1136,9 +1138,8 @@ Future<T?> showApplianceSideSheet<T>({
       width: width,
       barrierColor: theme.colors.scrim,
       semanticLabel: applianceTextOf(title),
-      builder: (context, sheet) => ApplianceTheme(
-        data: theme,
-        child: ApplianceSideSheet(
+      builder: (context, sheet) => dressed(
+        ApplianceSideSheet(
           title: title,
           footer: footer,
           side: sheet.side,
@@ -1410,6 +1411,7 @@ class ApplianceSheetPage<T> extends Page<T> {
   @override
   Route<T> createRoute(BuildContext context) {
     final theme = ApplianceTheme.of(context);
+    final dressed = applianceRouteTheme(context, rootNavigator: false);
     return RawBottomSheetRoute<T>(
       // Clear of a phone's status bar.
       useSafeArea: true,
@@ -1436,9 +1438,8 @@ class ApplianceSheetPage<T> extends Page<T> {
         final current = page is ApplianceSheetPage ? page.child : child;
         final media = MediaQuery.of(sheetContext);
         final width = math.min(media.size.width, ApplianceSheet.maxWidth);
-        return ApplianceTheme(
-          data: theme,
-          child: _AtTheFoot(
+        return dressed(
+          _AtTheFoot(
             onTap: details.close,
             fill: true,
             child: LayoutBuilder(
@@ -1449,9 +1450,13 @@ class ApplianceSheetPage<T> extends Page<T> {
                   borderRadius: size == ApplianceSheetSize.fullScreen
                       ? BorderRadius.zero
                       : details.isDialog
-                      ? BorderRadius.circular(theme.radiusLid)
+                      ? BorderRadius.circular(
+                          ApplianceTheme.of(context).radiusLid,
+                        )
                       : BorderRadius.vertical(
-                          top: Radius.circular(theme.radiusLid),
+                          top: Radius.circular(
+                            ApplianceTheme.of(context).radiusLid,
+                          ),
                         ),
                   child: MediaQuery(
                     data: media.copyWith(

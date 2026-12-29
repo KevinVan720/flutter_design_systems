@@ -11,6 +11,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
+import 'route_theme.dart';
 
 // The grip at a bottom sheet's top: lit while a finger or a pointer holds it.
 class _Grip extends StatelessWidget {
@@ -306,6 +307,7 @@ Future<T?> showAuroraBottomSheet<T>({
   AuroraStyle? style,
 }) {
   final theme = AuroraTheme.of(context);
+  final dressed = auroraRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       // Clear of a phone's status bar.
@@ -315,9 +317,8 @@ Future<T?> showAuroraBottomSheet<T>({
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel,
-      builder: (context, details) => AuroraTheme(
-        data: theme,
-        child: AuroraSheetPlace(
+      builder: (context, details) => dressed(
+        AuroraSheetPlace(
           child: Align(
             alignment: Alignment.bottomCenter,
             heightFactor: 1,
@@ -447,6 +448,7 @@ Future<T?> showAuroraSideSheet<T>({
   AuroraStyle? style,
 }) {
   final theme = AuroraTheme.of(context);
+  final dressed = auroraRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       edge: edge,
@@ -454,9 +456,8 @@ Future<T?> showAuroraSideSheet<T>({
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel,
-      builder: (context, sheet) => AuroraTheme(
-        data: theme,
-        child: RawAboveKeyboard(
+      builder: (context, sheet) => dressed(
+        RawAboveKeyboard(
           child: AuroraSideSheet(
             title: title,
             actions: actions,

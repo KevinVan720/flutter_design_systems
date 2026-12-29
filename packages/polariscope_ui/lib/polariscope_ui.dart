@@ -73,7 +73,7 @@ export 'src/theme/effects.dart';
 export 'src/theme/fonts.dart';
 export 'src/theme/motion.dart';
 export 'src/theme/style.dart';
-export 'src/theme/theme.dart';
+export 'src/theme/theme.dart' hide polariscopePartTheme, polariscopeThemesFrom;
 export 'src/parts/animated_rows.dart';
 export 'src/parts/arriving_text.dart';
 export 'src/parts/board.dart';

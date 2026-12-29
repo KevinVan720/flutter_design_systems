@@ -124,4 +124,4 @@ export 'src/theme/colors.dart';
 export 'src/theme/shape.dart';
 export 'src/theme/style.dart';
 export 'src/theme/text_theme.dart';
-export 'src/theme/theme.dart' hide WeOnFill, WeOverPage;
+export 'src/theme/theme.dart' hide WeOnFill, WeOverPage, weThemesFrom;

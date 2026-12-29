@@ -9,7 +9,7 @@ All in [page.md](parts/page.md).
 - `HologramApp`: The app itself: theme, dark theme, the room, toasts, page motion. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onUnknownRoute`, `navigatorObservers`, `builder` and 12 more.
 - `HologramPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `maintainState`.
 - `HologramFloatingButton`: The one act of an app on a phone, in its HologramScaffold. Needs `icon`, `onPressed`.
-- `HologramEffects`: How much of the light shows, for the app, for one kind of part or for one part. Takes `raster`, `bloom`, `rise`, `instability`, `depth`, `pitch`, `fill`.
+- `HologramEffects`: How much of the light shows, for the app, for one kind of part or for one part. Takes `raster`, `bloom`, `rise`, `instability`, `depth`, `pitch`, `fill`, `outline`.
 
 ## Forms
 

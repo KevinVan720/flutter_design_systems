@@ -14,6 +14,10 @@
 - A press on a `ComicMultiSelect` or a `ComicInputOtp` no longer reaches what lies behind it.
 - The words of a menu start at one edge as soon as one of its entries has an icon: `ComicMenu`, `ComicContextMenu`,
   `ComicMenuBar` and `ComicSplitButton`. Those without one started further out.
+- The words and icons in an open dialog or sheet follow the app's theme when it changes. They kept the colours of the
+  one it was opened in.
+- With less motion a page that closes is gone within 100 ms. With an iPhone's Reduce Motion it stood there unchanged for
+  110 ms.
 
 ## 5.10.0
 

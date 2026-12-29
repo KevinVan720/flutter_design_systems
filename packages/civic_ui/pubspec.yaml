@@ -31,7 +31,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.19.0
+  ui_core: ^3.20.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
   url_launcher: ^6.3.2
 
@@ -42,7 +42,7 @@ dev_dependencies:
   cupertino_ui: ^1.0.0
   leak_tracker_flutter_testing: any
   material_ui: ^1.9.0
-  ui_core_test: ^2.10.0
+  ui_core_test: ^2.11.0
 
 flutter:
   fonts:

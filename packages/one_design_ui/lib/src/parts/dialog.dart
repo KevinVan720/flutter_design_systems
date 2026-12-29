@@ -11,6 +11,7 @@ import '../theme/motion.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'route_theme.dart';
 
 /// A question or a small form over the page: a card just over the foot of a
 /// phone's screen, and beside what opened it in a wide window. Its buttons are
@@ -165,6 +166,7 @@ Future<T?> showOneDialog<T>({
 }) {
   final theme = OneTheme.of(context);
   final place = from ?? OnePressedPlace.now;
+  final dressed = oneRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     OneDialogRoute<T>(
       motion: OneMotion.dialog,
@@ -173,9 +175,8 @@ Future<T?> showOneDialog<T>({
       barrierDismissible: barrierDismissible,
       barrierBuilder: (context, animation) =>
           _Dark(animation: animation, color: theme.colors.scrim),
-      builder: (context, details) => OneTheme(
-        data: theme,
-        child: _Place(
+      builder: (context, details) => dressed(
+        _Place(
           animation: details.animation,
           from: place,
           child: Builder(builder: builder),

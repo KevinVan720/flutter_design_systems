@@ -460,14 +460,24 @@ class _Part extends StatelessWidget {
     // The key takes a tap over the frame's room above and below it, and a
     // key of a glyph alone is at least as wide as a finger's reach.
     final reach = RawTapTargets.of(context).sizeOn();
+    final shown = still ? lit.difference(const {WidgetState.hovered}) : lit;
+    final radius = math.max(0.0, theme.controlRadius - 3);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: HologramSurface(
         kind: HologramSurfaceKind.segment,
-        states: still ? lit.difference(const {WidgetState.hovered}) : lit,
+        states: shown,
         color: look.sideColor,
         effects: look.effects,
-        radius: math.max(0, theme.controlRadius - 3),
+        light: hologramSetIn(
+          theme,
+          HologramSurfaceKind.segment,
+          shown,
+          color: look.sideColor,
+          effects: look.effects,
+          radius: radius,
+        ),
+        radius: radius,
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minWidth: iconOnly

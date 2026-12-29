@@ -236,7 +236,8 @@ class LacquerPage<T> extends Page<T> {
 /// ```dart
 /// Navigator.of(context).push(LacquerPageRoute<void>(builder: (context) => const Text('Orlando')))
 /// ```
-class LacquerPageRoute<T> extends PageRoute<T> with _LacquerTransitions<T> {
+class LacquerPageRoute<T> extends PageRoute<T>
+    with RawPageRouteTimes<T>, _LacquerTransitions<T> {
   /// A page [builder] builds.
   LacquerPageRoute({
     required this.builder,
@@ -263,7 +264,8 @@ class LacquerPageRoute<T> extends PageRoute<T> with _LacquerTransitions<T> {
   );
 }
 
-class _LacquerPageRoute<T> extends PageRoute<T> with _LacquerTransitions<T> {
+class _LacquerPageRoute<T> extends PageRoute<T>
+    with RawPageRouteTimes<T>, _LacquerTransitions<T> {
   _LacquerPageRoute(LacquerPage<T> page) : super(settings: page);
 
   @override
@@ -282,7 +284,7 @@ class _LacquerPageRoute<T> extends PageRoute<T> with _LacquerTransitions<T> {
 }
 
 // Lacquer's page change, its timing and its barrier for a page route.
-mixin _LacquerTransitions<T> on PageRoute<T> {
+mixin _LacquerTransitions<T> on RawPageRouteTimes<T> {
   static const _builder = LacquerPageTransitionsBuilder();
 
   @override
@@ -292,10 +294,10 @@ mixin _LacquerTransitions<T> on PageRoute<T> {
   String? get barrierLabel => null;
 
   @override
-  Duration get transitionDuration => _builder.transitionDuration;
+  Duration get motionDuration => _builder.transitionDuration;
 
   @override
-  Duration get reverseTransitionDuration => _builder.reverseTransitionDuration;
+  Duration get reverseMotionDuration => _builder.reverseTransitionDuration;
 
   @override
   Widget buildTransitions(

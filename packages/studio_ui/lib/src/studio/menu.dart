@@ -15,6 +15,7 @@ import 'package:ui_core/ui_core.dart';
 import 'component_themes.dart';
 import 'parts/corners.dart';
 import 'parts/strip.dart';
+import 'route_theme.dart';
 import 'select.dart';
 import 'surface.dart';
 import 'text_field.dart';
@@ -645,6 +646,7 @@ Future<void> showStudioCommandPalette(
   StudioStyle? style,
 }) {
   final theme = StudioTheme.of(context);
+  final dressed = studioRouteTheme(context);
   return showRawCommandPalette(
     context: context,
     barrierColor: theme.colors.scrim,
@@ -655,9 +657,8 @@ Future<void> showStudioCommandPalette(
       style: style,
     )._body(run),
     // The theme round the button that opens it, as the look's dialogs take.
-    surfaceBuilder: (context, palette) => StudioTheme(
-      data: theme,
-      child: Padding(
+    surfaceBuilder: (context, palette) => dressed(
+      Padding(
         padding: const EdgeInsets.all(StudioSpacing.regular),
         child: Builder(builder: (context) => _panel(context, style, palette)),
       ),

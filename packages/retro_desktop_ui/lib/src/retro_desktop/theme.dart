@@ -2334,10 +2334,32 @@ RetroDesktopThemeData retroDesktopThemeWith(
   required RetroDesktopMotion motion,
 }) => theme.copyWith(motion: motion);
 
+/// Where a route opened from [context] takes its themes: outside the part of the
+/// look [context] stands in. What a part makes of the theme round it, as for the words
+/// of a lit row, stays in the part. Not exported.
+BuildContext retroDesktopThemesFrom(BuildContext context) {
+  var from = context;
+  context.visitAncestorElements((element) {
+    final scope = element.widget;
+    if (scope is! _RetroDesktopScope) return true;
+    if (scope.ofPart) from = element;
+    return scope.ofPart;
+  });
+  return from;
+}
+
 class _RetroDesktopScope extends InheritedTheme
     with RawRebuildWhenSystemFontsChangeMixin {
-  const _RetroDesktopScope({required this.data, required super.child});
+  const _RetroDesktopScope({
+    required this.data,
+    this.ofPart = false,
+    required super.child,
+  });
   final RetroDesktopThemeData data;
+
+  // Whether a part put it round what stands on it.
+  final bool ofPart;
+
   @override
   Widget wrap(BuildContext context, Widget child) =>
       _RetroDesktopScope(data: data, child: child);
@@ -2626,6 +2648,7 @@ class RetroDesktopLitRow extends StatelessWidget {
     final t = lit ? here.onHighlight : here;
     final ink = lit ? t.colors.text : null;
     return _RetroDesktopScope(
+      ofPart: true,
       data: t,
       child: DefaultTextStyle.merge(
         style: TextStyle(color: ink),
@@ -2686,6 +2709,7 @@ class RetroDesktopOffHighlight extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) => _RetroDesktopScope(
+    ofPart: true,
     data: data,
     child: DefaultTextStyle.merge(
       style: TextStyle(color: data.colors.text),

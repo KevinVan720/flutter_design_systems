@@ -7,9 +7,14 @@
 
 ### Fixed
 
+- `StreamlineShapes.bezel` sets how wide the chrome rims are, as it says: a card's, and every other rim in proportion.
+  It could be set and changed nothing. With the default, 3, everything looks the same.
 - `StreamlineMenu` shows an entry's `labelWidget`. It showed the label's words; the menu bar and the context menu had it.
 - A bottom sheet over a tab bar ends at the bar. Its frame, which runs on past the screen's edge, lay over the bar's top
   and cut its signs.
+- With less motion a page that closes is gone within 100 ms. With an iPhone's Reduce Motion it stood there unchanged for
+  320 ms.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
 
 ## 5.6.0
 

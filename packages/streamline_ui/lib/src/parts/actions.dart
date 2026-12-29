@@ -90,14 +90,15 @@ class StreamlineToolbar extends StatelessWidget {
     final dir = Directionality.of(context);
     final radius = radiusOf(look, dir) ?? _radius;
     final room = look.padding(dir) ?? const EdgeInsets.all(4);
+    final rim = Metal.of(context).rim(3);
     // The keys sit 7 in from the plate's edge: the bezel's 3, then 4 of
     // enamel. A line that scrolls runs out to the bezel, and its keys slide
     // under it.
     final Widget line = overflow == null
         ? Padding(
-            padding: EdgeInsets.all(framed ? 3 : 0),
+            padding: EdgeInsets.all(framed ? rim : 0),
             child: RimScroll(
-              radius: framed ? math.max(0, radius - 3) : 0,
+              radius: framed ? math.max(0, radius - rim) : 0,
               clip: framed,
               child: ScrollConfiguration(
                 behavior: ScrollConfiguration.of(context)
@@ -116,7 +117,7 @@ class StreamlineToolbar extends StatelessWidget {
             ),
           )
         : Padding(
-            padding: framed ? room + const EdgeInsets.all(3) : EdgeInsets.zero,
+            padding: framed ? room + EdgeInsets.all(rim) : EdgeInsets.zero,
             child: RawToolbarOverflow(
               direction: direction,
               spacing: 4,

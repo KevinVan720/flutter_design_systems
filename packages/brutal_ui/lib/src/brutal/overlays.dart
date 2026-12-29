@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'lists.dart';
+import 'route_theme.dart';
 import 'shared/field_room.dart';
 import 'shared/ruled_column.dart';
 import 'shared/pointer_rule.dart';
@@ -359,6 +360,7 @@ Future<T?> showBrutalDialog<T>({
   bool barrierDismissible = true,
 }) {
   final theme = BrutalTheme.of(context);
+  final dressed = brutalRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
       motion: RawMotion.spring(
@@ -369,9 +371,8 @@ Future<T?> showBrutalDialog<T>({
       barrierLabel: RawWidgetsLocalizations.of(context)
           .modalBarrierDismissLabel,
       barrierColor: theme.colors.scrim,
-      builder: (context, details) => BrutalTheme(
-        data: theme,
-        child: RawAboveKeyboard(
+      builder: (context, details) => dressed(
+        RawAboveKeyboard(
           child: SafeArea(
             child: Center(
               child: Padding(
@@ -485,16 +486,19 @@ Future<T?> showBrutalSheet<T>({
   final theme = BrutalTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);
   final navigator = Navigator.of(context, rootNavigator: true);
+  final dressed = brutalRouteTheme(context);
   return navigator.push<T>(
     _sheetRoute<T>(
       theme: theme,
       barrierLabel: words.modalBarrierDismissLabel,
       barrierDismissible: barrierDismissible,
       dialogFrom: dialogFrom,
-      builder: (context) => Align(
-        alignment: Alignment.bottomCenter,
-        heightFactor: 1,
-        child: Builder(builder: builder),
+      builder: (context) => dressed(
+        Align(
+          alignment: Alignment.bottomCenter,
+          heightFactor: 1,
+          child: Builder(builder: builder),
+        ),
       ),
     ),
   );
@@ -522,12 +526,9 @@ RawBottomSheetRoute<T> _sheetRoute<T>({
   barrierColor: theme.colors.scrim,
   barrierLabel: barrierLabel,
   barrierDismissible: barrierDismissible,
-  builder: (context, details) => BrutalTheme(
-    data: theme,
-    child: _SheetScroll(
-      controller: details.scrollController,
-      child: Builder(builder: builder),
-    ),
+  builder: (context, details) => _SheetScroll(
+    controller: details.scrollController,
+    child: Builder(builder: builder),
   ),
 );
 
@@ -595,21 +596,23 @@ class BrutalSheetPage<T> extends Page<T> {
       return page is BrutalSheetPage ? page.child : child;
     }
 
-    Widget scoped(Widget child) => BrutalTheme(
-      data: theme,
-      child: RawRoutePresentationScope(
+    final dressed = brutalRouteTheme(context, rootNavigator: false);
+    Widget scoped(Widget child) => dressed(
+      RawRoutePresentationScope(
         presentation: RawRoutePresentation.sheet,
         child: child,
       ),
     );
     if (fullScreen) {
-      return PageRouteBuilder<T>(
+      return _WholePageRoute<T>(
         settings: this,
-        fullscreenDialog: true,
-        transitionDuration: const Duration(milliseconds: 240),
-        reverseTransitionDuration: const Duration(milliseconds: 200),
         pageBuilder: (context, _, _) => scoped(
-          ColoredBox(color: theme.colors.paper, child: current(context)),
+          Builder(
+            builder: (context) => ColoredBox(
+              color: BrutalTheme.of(context).colors.paper,
+              child: current(context),
+            ),
+          ),
         ),
         transitionsBuilder: (context, animation, _, child) => _Arrive(
           animation: animation,
@@ -633,6 +636,21 @@ class BrutalSheetPage<T> extends Page<T> {
       ),
     );
   }
+}
+
+// A [BrutalSheetPage] that is raised as a whole page.
+class _WholePageRoute<T> extends PageRouteBuilder<T> with RawPageRouteTimes<T> {
+  _WholePageRoute({
+    required super.pageBuilder,
+    required super.transitionsBuilder,
+    super.settings,
+  }) : super(fullscreenDialog: true);
+
+  @override
+  Duration get motionDuration => const Duration(milliseconds: 240);
+
+  @override
+  Duration get reverseMotionDuration => const Duration(milliseconds: 200);
 }
 
 /// A sheet page's surface round its screen: the sheet's fill under a heavy

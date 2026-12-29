@@ -799,7 +799,7 @@ class StreamlineListGroup extends StatelessWidget {
           painter: _GroupPainter(m, theme.shapes.card),
           child: StreamlineSeat(
             child: Padding(
-              padding: const EdgeInsets.all(6),
+              padding: m.rimRoom(3) + const EdgeInsets.all(6),
               child: AppContent.partWords(
                 context,
                 RawStyleOf([style, theme.listGroupStyle], const {}),

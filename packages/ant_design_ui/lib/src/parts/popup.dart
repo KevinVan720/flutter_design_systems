@@ -9,6 +9,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'opening.dart';
+import 'route_theme.dart';
 
 /// A panel at a phone's foot, as wide as the window, with two round corners.
 /// [showAntPopup] shows one.
@@ -138,6 +139,7 @@ Future<T?> showAntPopup<T>({
   AntStyle? style,
 }) {
   final theme = AntTheme.of(context);
+  final dressed = antRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       motion: antPopupMotion,
@@ -147,8 +149,7 @@ Future<T?> showAntPopup<T>({
       semanticLabel: semanticLabel,
       coversNavigationBar: true,
       useSafeArea: true,
-      builder: (context, details) => antThemed(
-        theme,
+      builder: (context, details) => dressed(
         AntPopup(
           onClose: showCloseButton ? details.close : null,
           style: style,

@@ -9,6 +9,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'action_button.dart';
 import 'common.dart';
+import 'route_theme.dart';
 
 // A sheet comes up in a quarter of a second and leaves a little faster, on
 // Spectrum's curves. From where a finger lets it go a spring takes it on.
@@ -271,6 +272,7 @@ Future<T?> showSpectrumBottomSheet<T>({
   SpectrumStyle? style,
 }) {
   final theme = SpectrumTheme.of(context);
+  final dressed = spectrumRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       motion: _motion,
@@ -282,9 +284,8 @@ Future<T?> showSpectrumBottomSheet<T>({
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel,
-      builder: (context, details) => SpectrumTheme(
-        data: theme,
-        child: Align(
+      builder: (context, details) => dressed(
+        Align(
           alignment: Alignment.bottomCenter,
           heightFactor: 1,
           child: ConstrainedBox(
@@ -410,6 +411,7 @@ Future<T?> showSpectrumSideSheet<T>({
   SpectrumStyle? style,
 }) {
   final theme = SpectrumTheme.of(context);
+  final dressed = spectrumRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       motion: _motion,
@@ -419,9 +421,8 @@ Future<T?> showSpectrumSideSheet<T>({
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel,
-      builder: (context, sheet) => SpectrumTheme(
-        data: theme,
-        child: RawAboveKeyboard(
+      builder: (context, sheet) => dressed(
+        RawAboveKeyboard(
           child: SpectrumSideSheet(
             title: title,
             actions: actions,

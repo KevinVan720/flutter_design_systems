@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart';
 import 'button.dart';
 import 'cap.dart';
 import 'feedback.dart';
+import 'route_theme.dart';
 import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawViewerImage;
@@ -150,13 +151,7 @@ Future<int?> showKeycapImageViewer(
 }) {
   final theme = KeycapTheme.of(context);
   final navigator = Navigator.of(context, rootNavigator: true);
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
-  Widget dressed(Widget child) => themes.wrap(
-    KeycapTheme(
-      data: theme,
-      child: DefaultTextStyle(style: theme.textTheme.body, child: child),
-    ),
-  );
+  final dressed = keycapRouteTheme(context);
   return navigator.push(
     RawImageViewerRoute(
       images: images,

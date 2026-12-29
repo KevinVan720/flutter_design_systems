@@ -12,6 +12,7 @@ import 'cut.dart';
 import 'feedback.dart';
 import 'hud_marks.dart';
 import 'label.dart';
+import 'route_theme.dart';
 import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawViewerImage;
@@ -169,13 +170,7 @@ Future<int?> showCyberdeckImageViewer(
 }) {
   final theme = CyberdeckTheme.of(context);
   final navigator = Navigator.of(context, rootNavigator: true);
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
-  Widget dressed(Widget child) => themes.wrap(
-    CyberdeckTheme(
-      data: theme,
-      child: DefaultTextStyle(style: theme.textTheme.body, child: child),
-    ),
-  );
+  final dressed = cyberdeckRouteTheme(context);
   return navigator.push(
     RawImageViewerRoute(
       images: images,

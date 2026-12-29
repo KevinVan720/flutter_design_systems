@@ -20,6 +20,7 @@ import 'dialog.dart';
 import 'focus.dart';
 import 'kit.dart';
 import 'overlays.dart';
+import 'route_theme.dart';
 import 'select.dart';
 import 'text_field.dart';
 
@@ -2160,16 +2161,22 @@ Future<void> showPixelCommandPalette(
 }) async {
   final theme = PixelTheme.of(context);
   final l = RawWidgetsLocalizations.of(context);
+  final dressed = pixelRouteTheme(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<RawCommand>(
         RawModalDialogRoute<RawCommand>(
           motion: theme.motion.travel(4),
           semanticLabel: l.commandPaletteLabel,
-          barrierBuilder: (context, animation) =>
-              PixelScrim(animation: animation, theme: theme),
-          builder: (context, details) => PixelTheme(
-            data: theme,
-            child: RawAboveKeyboard(
+          barrierBuilder: (context, animation) => dressed(
+            Builder(
+              builder: (context) => PixelScrim(
+                animation: animation,
+                theme: PixelTheme.of(context),
+              ),
+            ),
+          ),
+          builder: (context, details) => dressed(
+            RawAboveKeyboard(
               child: SafeArea(
                 child: RawSteadyAlign(
                   alignment: const Alignment(0, -0.6),

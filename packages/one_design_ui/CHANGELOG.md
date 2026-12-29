@@ -1,3 +1,11 @@
+## 1.0.1
+
+### Fixed
+
+- With less motion a page is there, and gone, within 100 ms, one of `OnePageRoute.fade` too. With an iPhone's Reduce
+  Motion it faded for as long as it otherwise slides.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+
 ## 1.0.0
 
 The names stay as they are until 2.0. Some change once more before that, so that a part, a parameter or a style is called

@@ -11,6 +11,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'opening.dart';
+import 'route_theme.dart';
 import 'select.dart';
 import 'text_field.dart';
 
@@ -194,6 +195,7 @@ Future<void> showAuroraCommandPalette(
   AuroraStyle? style,
 }) async {
   final theme = AuroraTheme.of(context);
+  final dressed = auroraRouteTheme(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<AuroraCommand>(
         RawModalDialogRoute<AuroraCommand>(
@@ -201,9 +203,8 @@ Future<void> showAuroraCommandPalette(
           semanticLabel: RawWidgetsLocalizations.of(context)
               .commandPaletteLabel,
           barrierColor: theme.colors.scrim,
-          builder: (context, details) => AuroraTheme(
-            data: theme,
-            child: RawAboveKeyboard(
+          builder: (context, details) => dressed(
+            RawAboveKeyboard(
               child: SafeArea(
                 child: _PalettePlace(
                   child: Padding(

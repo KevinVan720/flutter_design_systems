@@ -165,7 +165,8 @@ class KeycapButton extends StatelessWidget {
   /// Called when the key is held.
   final VoidCallback? onLongPress;
 
-  /// The legend: usually a `Text`.
+  /// The legend: usually a `Text`, one line, or two where the key is narrower
+  /// than it is (three in large text), and an ellipsis past them.
   final Widget child;
 
   /// A glyph before the legend.
@@ -278,6 +279,15 @@ class KeycapButton extends StatelessWidget {
           textStyle: textStyle.copyWith(color: face.legend),
           color: face.legend,
           iconColor: layered.iconColor,
+          // The words' room over and under them on the cap's top face.
+          face:
+              layered.padding(dir) == null &&
+                  layered.alignment == null &&
+                  keycapLegendAlignment(theme, strength) == Alignment.center
+              ? height - walls.back - walls.front
+              : 0,
+          height:
+              keycapConstraints(layered).maxHeight - walls.back - walls.front,
           child: child,
         );
         final placed = layered.alignment;
@@ -344,24 +354,47 @@ class _Legend extends StatelessWidget {
     required this.color,
     required this.child,
     this.iconColor,
+    this.face = 0,
+    this.height = double.infinity,
   });
 
   final Widget? icon;
   final double iconSize;
   final TextStyle textStyle;
   final Color color;
+  // How high the face under the words is, when they stand in its middle.
+  final double face;
+  // The most a style's own size leaves the key.
+  final double height;
   // The glyph's ink when a style gives one ([RawStyle.iconColor]).
   final Color? iconColor;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final type = textStyle.merge(switch (child) {
+      final Text legend => legend.style,
+      _ => null,
+    });
+    final line = scaler.scale(type.fontSize ?? 15) * (type.height ?? 1.3);
+    // What a key does is worth a second line before an ellipsis, and a third in
+    // the large text a reader asked for. In a style's own height it takes as
+    // many as that holds.
+    final most = scaler.scale(16) > 20 ? 3 : 2;
     final words = DefaultTextStyle(
       style: textStyle,
-      maxLines: 1,
+      maxLines: height.isFinite ? (height / line).floor().clamp(1, most) : most,
       overflow: TextOverflow.ellipsis,
       textAlign: TextAlign.center,
-      child: RawCapCenter(child: child),
+      child: Padding(
+        // Two lines stand clear of the key's walls. One line keeps the height it
+        // had: this is the room it leaves in it.
+        padding: EdgeInsets.symmetric(
+          vertical: child is Text ? ((face - line) / 2).clamp(0, 6) : 0,
+        ),
+        child: RawCapCenter(child: child),
+      ),
     );
     // The glyph grows with the legend's words beside it.
     return IconTheme.merge(

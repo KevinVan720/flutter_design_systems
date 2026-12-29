@@ -18,6 +18,7 @@ import 'localizations.dart';
 import 'ornaments.dart';
 import 'raised.dart';
 import 'chrome_metrics.dart';
+import 'route_theme.dart';
 import 'theme.dart';
 import 'helpers/reach.dart' show neumorphicAtEnd;
 import 'helpers/cap_label.dart';
@@ -358,15 +359,19 @@ Future<T?> showNeumorphicSheet<T>(
   double width = 380,
   bool useRootNavigator = true,
 }) {
-  final t = NeumorphicTheme.of(context);
+  final dressed = neumorphicRouteTheme(
+    context,
+    rootNavigator: useRootNavigator,
+  );
   return Navigator.of(context, rootNavigator: useRootNavigator).push<T>(
     RawSideSheetRoute<T>(
       edge: edge,
       width: width,
-      barrierColor: neumorphicVeil(t.colors),
+      barrierBuilder: (context, animation) =>
+          dressed(NeumorphicVeil(animation: animation)),
       barrierLabel: NeumorphicLocalizations.of(context).close,
       builder: (inner, sheet) =>
-          NeumorphicTheme(data: t, child: builder(inner, sheet.close)),
+          dressed(Builder(builder: (inner) => builder(inner, sheet.close))),
     ),
   );
 }
@@ -554,17 +559,17 @@ Future<void> showNeumorphicCommand(
   required List<RawCommand> commands,
   String? hint,
 }) {
-  final t = NeumorphicTheme.of(context);
   final words = NeumorphicLocalizations.of(context);
+  final dressed = neumorphicRouteTheme(context);
   return showRawCommandPalette(
     context: context,
-    barrierColor: neumorphicVeil(t.colors),
+    barrierBuilder: (context, animation) =>
+        dressed(NeumorphicVeil(animation: animation)),
     barrierLabel: words.close,
     palette: (run) =>
         _palette(commands: commands, onRun: run, hint: hint ?? words.search),
-    surfaceBuilder: (context, palette) => NeumorphicTheme(
-      data: t,
-      child: ConstrainedBox(
+    surfaceBuilder: (context, palette) => dressed(
+      ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
         child: NeumorphicPanel(child: palette),
       ),

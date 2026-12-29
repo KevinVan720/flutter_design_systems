@@ -692,6 +692,18 @@ class _SeriesPainter extends CustomPainter {
   // The point read out (or the keys' place): lit, its label strong.
   final int? lit;
 
+  double _width(String s) {
+    final tp = TextPainter(
+      text: TextSpan(text: s, style: scale),
+      textDirection: direction,
+      textScaler: textScaler,
+      maxLines: 1,
+    )..layout();
+    final width = tp.width;
+    tp.dispose();
+    return width;
+  }
+
   void _text(
     Canvas canvas,
     String s,
@@ -740,11 +752,36 @@ class _SeriesPainter extends CustomPainter {
         align: rtl ? 0 : 1,
       );
     }
-    // The labels under it: every one that fits.
-    final every = math.max(
+    // The labels under it: as many as stand apart, evenly. One at an end is
+    // held inside the chart, which brings it nearer to its neighbour.
+    final widths = [for (final label in labels) _width(label)];
+    bool apart(int every) {
+      final ends = [
+        for (var i = 0; i < count; i += every)
+          () {
+            final left = (x(i) - widths[i] / 2).clamp(
+              0.0,
+              math.max(0.0, size.width - widths[i]),
+            );
+            return (left, left + widths[i]);
+          }(),
+      ];
+      if (rtl) ends.setAll(0, ends.reversed.toList());
+      for (var i = 1; i < ends.length; i++) {
+        if (ends[i].$1 - ends[i - 1].$2 < KeycapSpacing.small - 0.5) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    var every = math.max(
       1,
       (count * labelSpacing / math.max(plot.width, 1)).ceil(),
     );
+    while (every < count && !apart(every)) {
+      every++;
+    }
     final cursor = chart.active?.index;
     for (var i = 0; i < count; i += every) {
       _text(

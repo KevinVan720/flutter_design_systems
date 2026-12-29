@@ -57,7 +57,7 @@ Widget dressed(
         ? outer?.lamp
         : lamp ?? outer?.lamp,
     words: words,
-    child: StreamlineTheme(
+    child: streamlinePartTheme(
       data: layers.every((layer) => layer == null)
           ? app
           : _themeOf(
@@ -222,7 +222,10 @@ class AppContent extends StatelessWidget {
       app: part.app,
       lamp: part.lamp,
       words: part.words,
-      child: StreamlineTheme(data: StreamlineTheme.of(context), child: child),
+      child: streamlinePartTheme(
+        data: StreamlineTheme.of(context),
+        child: child,
+      ),
     );
   }
 
@@ -271,7 +274,7 @@ class AppContent extends StatelessWidget {
       app: null,
       lamp: null,
       words: null,
-      child: StreamlineTheme(
+      child: streamlinePartTheme(
         data: _lit
             ? app.copyWith(effects: StreamlineTheme.of(context).effects)
             : app,

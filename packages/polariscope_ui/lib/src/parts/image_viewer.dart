@@ -194,7 +194,10 @@ Future<int?> showPolariscopeImageViewer(
   ValueChanged<int>? onIndexChanged,
 }) {
   final navigator = Navigator.of(context, rootNavigator: true);
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
+  final themes = InheritedTheme.capture(
+    from: polariscopeThemesFrom(context),
+    to: navigator.context,
+  );
   final layers = [PolariscopeTheme.of(context).imageViewerStyle];
   Widget own(WidgetBuilder build) => themes.wrap(
     Builder(

@@ -28,7 +28,7 @@ import 'theme/theme.dart';
 /// ```
 ///
 /// {@category App}
-class OnePageRoute<T> extends PageRoute<T> {
+class OnePageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
   /// A page built by [builder].
   OnePageRoute({
     required this.builder,
@@ -65,11 +65,10 @@ class OnePageRoute<T> extends PageRoute<T> {
   String? get barrierLabel => null;
 
   @override
-  Duration get transitionDuration =>
-      fades ? OneMotion.pageFade : OneMotion.page;
+  Duration get motionDuration => fades ? OneMotion.pageFade : OneMotion.page;
 
   @override
-  Duration get reverseTransitionDuration =>
+  Duration get reverseMotionDuration =>
       fades ? OneMotion.pageFade : OneMotion.pageBack;
 
   @override

@@ -20,6 +20,8 @@
   with the panes' edge light, and in dark mode nothing else said where it was.
 - A `FrostedMenu` keeps the column of its ticks only where one of its items is checked or has a `hue`. A menu of plain
   words had an empty column before them, and in one with a `leading` on some of its items the words had two edges.
+- With less motion a page that closes is gone within 100 ms. With an iPhone's Reduce Motion it stood there unchanged for
+  250 ms.
 
 ## 5.10.1
 

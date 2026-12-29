@@ -99,7 +99,7 @@ class MinimalPageTransitions extends PageTransitionsBuilder {
 /// ```dart
 /// Navigator.of(context).push(MinimalFadeRoute<void>(builder: (_) => const InboxPage()))
 /// ```
-class MinimalFadeRoute<T> extends PageRoute<T> {
+class MinimalFadeRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
   /// A route that cross-fades to the page [builder] makes.
   MinimalFadeRoute({required this.builder, super.settings});
 
@@ -107,10 +107,10 @@ class MinimalFadeRoute<T> extends PageRoute<T> {
   final WidgetBuilder builder;
 
   @override
-  Duration get transitionDuration => MinimalChromeMetrics.fadeIn;
+  Duration get motionDuration => MinimalChromeMetrics.fadeIn;
 
   @override
-  Duration get reverseTransitionDuration => MinimalChromeMetrics.fadeOut;
+  Duration get reverseMotionDuration => MinimalChromeMetrics.fadeOut;
 
   @override
   Color? get barrierColor => null;

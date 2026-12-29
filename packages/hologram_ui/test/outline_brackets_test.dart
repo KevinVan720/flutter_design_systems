@@ -123,6 +123,63 @@ void main() {
     expect(cut(top.dx, top.dy), whole(top.dx, top.dy));
   });
 
+  for (final (name, part, words) in [
+    (
+      'the chosen half of a segmented control',
+      HologramSegmentedButton<int>(
+        options: const [
+          HologramToggleOption(value: 0, label: 'Chat'),
+          HologramToggleOption(value: 1, label: 'About'),
+        ],
+        value: 0,
+        onChanged: (_) {},
+      ),
+      'Chat',
+    ),
+    (
+      "a menu's row under the pointer",
+      const SizedBox(
+        width: 200,
+        child: HologramMenuRow(
+          label: Text('Rename'),
+          states: {WidgetState.hovered},
+        ),
+      ),
+      'Rename',
+    ),
+  ]) {
+    testWidgets('$name has its light and no brackets of its own', (
+      tester,
+    ) async {
+      final key = find
+          .ancestor(
+            of: find.text(words),
+            matching: find.byType(HologramSurface),
+          )
+          .first;
+      Future<(_Lit, Rect)> lit(HologramEffects effects) async {
+        final at = await _show(
+          tester,
+          effects,
+          part: UnconstrainedBox(child: part),
+        );
+        final origin = tester.getTopLeft(find.byKey(_shot));
+        return (at, tester.getRect(key).shift(-origin));
+      }
+
+      // On the line, just past the round of a corner, against the light inside it.
+      double line(_Lit at, Rect r) =>
+          at(r.left + 9, r.top) - at(r.left + 9, r.top + 3);
+      final (whole, own) = await lit(const HologramEffects(rise: 0));
+      expect(line(whole, own), greaterThan(.03));
+      final (cut, place) = await lit(
+        const HologramEffects(rise: 0, outline: 0),
+      );
+      expect(line(cut, place), closeTo(0, .01));
+      expect(cut(place.left + 9, place.top + 3), greaterThan(.03));
+    });
+  }
+
   testWidgets('focus burns the bottom edge between two brackets', (
     tester,
   ) async {

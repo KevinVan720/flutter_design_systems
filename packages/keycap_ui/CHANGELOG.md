@@ -2,9 +2,16 @@
 
 ### Fixed
 
+- A long label on a `KeycapButton` takes a second line before it is cut, and a third in large text, and the key grows
+  with it. At 200 % text it ended in an ellipsis after one line. A label that fits looks the same.
+- The labels under a line, an area and a bar chart stand apart to the end. The last one is held inside the chart, and it
+  could touch the one before it.
 - On a phone the key in a `KeycapScreen`'s footer is as wide as the page, as the keys in a sheet's footer are. It was as
   wide as its words, in the middle.
 - A screen reader hears the entry and the button of a sized `KeycapTextField` apart. It heard them as one.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+- With less motion a page is there, and gone, within 100 ms. With an iPhone's Reduce Motion it faded for as long as it
+  otherwise moves, 300 ms.
 
 ## 5.8.0
 

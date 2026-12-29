@@ -158,7 +158,10 @@ Future<int?> showWeImageViewer(
   ValueChanged<int>? onIndexChanged,
 }) {
   final navigator = Navigator.of(context, rootNavigator: true);
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
+  final themes = InheritedTheme.capture(
+    from: weThemesFrom(context),
+    to: navigator.context,
+  );
   Widget own(WidgetBuilder build) => themes.wrap(
     WeOnFill(
       fill: _black,

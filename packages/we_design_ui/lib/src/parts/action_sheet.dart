@@ -9,6 +9,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'opening.dart';
 import 'page.dart';
+import 'route_theme.dart';
 import 'select.dart';
 
 /// One choice of a [WeActionSheet].
@@ -269,6 +270,7 @@ Future<void> showWeActionSheet({
 }) async {
   final theme = WeOverPage.themeOf(context);
   final navigator = Navigator.of(context, rootNavigator: true);
+  final dressed = weRouteTheme(context);
   final chosen = await navigator.push<WeSheetAction>(
     weIsPhone(context)
         ? RawBottomSheetRoute<WeSheetAction>(
@@ -278,9 +280,8 @@ Future<void> showWeActionSheet({
             coversNavigationBar: true,
             barrierColor: theme.colors.scrim,
             semanticLabel: semanticLabel,
-            builder: (context, details) => WeTheme(
-              data: theme,
-              child: Align(
+            builder: (context, details) => dressed(
+              Align(
                 alignment: Alignment.bottomCenter,
                 heightFactor: 1,
                 child: WeActionSheet(
@@ -308,9 +309,8 @@ Future<void> showWeActionSheet({
             opaque: false,
             transitionDuration: Duration.zero,
             reverseTransitionDuration: Duration.zero,
-            pageBuilder: (context, _, _) => WeTheme(
-              data: theme,
-              child: _ActionMenu(
+            pageBuilder: (context, _, _) => dressed(
+              _ActionMenu(
                 actions: actions,
                 place: WePressPlace.of(context),
                 title: title,

@@ -38,7 +38,10 @@ class _Panel extends StatelessWidget {
     return InkPaint(
       painter: _PanelPainter(m, m.theme.shapes.card),
       child: StreamlineSeat(
-        child: Padding(padding: const EdgeInsets.all(7), child: child),
+        child: Padding(
+          padding: m.rimRoom(3) + const EdgeInsets.all(7),
+          child: child,
+        ),
       ),
     );
   }
@@ -760,7 +763,8 @@ class StreamlineMedia extends StatelessWidget {
     final c = theme.colors;
     final radius = porthole ? null : theme.shapes.card;
     final picture = child == null ? null : AppContent(child: child!);
-    final inner = radius == null ? null : math.max(0.0, radius - _rim);
+    final rim = m.rim(_rim);
+    final inner = radius == null ? null : math.max(0.0, radius - rim);
     Widget shown =
         picture ??
         ColoredBox(
@@ -775,7 +779,7 @@ class StreamlineMedia extends StatelessWidget {
     Widget frame = InkPaint(
       painter: _BezelPainter(m, radius),
       foregroundPainter: _GlassPainter(m, radius),
-      child: Padding(padding: const EdgeInsets.all(_rim), child: shown),
+      child: Padding(padding: EdgeInsets.all(rim), child: shown),
     );
     final ratio = porthole ? 1.0 : aspectRatio;
     if (ratio != null) frame = AspectRatio(aspectRatio: ratio, child: frame);
@@ -842,7 +846,7 @@ class _GlassPainter extends CustomPainter {
 
   @override
   void paint(Canvas c, Size s) {
-    final face = _outline(s, radius).deflate(StreamlineMedia._rim);
+    final face = _outline(s, radius).deflate(m.rim(StreamlineMedia._rim));
     final top = face.outerRect;
     c.rect(
       Rect.fromLTRB(top.left, top.top, top.right, top.top + top.height * 0.4),

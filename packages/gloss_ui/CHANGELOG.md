@@ -31,6 +31,9 @@
   `GlossMenuBar`. Those without one started further out.
 - The `leading` of a `GlossSplitAction` is drawn in the menu of a `GlossSplitButton`, and that of a `GlossMenuItem` in a
   `GlossMenuBar`. They were left out.
+- With less motion a page is there, and gone, within 100 ms, also a `GlossSheetPage` with `fullScreen`. With an iPhone's
+  Reduce Motion it faded for as long as it otherwise moves, 380 ms.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
 
 ## 5.7.0
 

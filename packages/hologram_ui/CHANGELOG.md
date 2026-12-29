@@ -4,7 +4,8 @@
 
 - `HologramEffects.outline`: how much of a part's outline stands between its corners. 1 is the whole line, as before; 0
   leaves a bracket at each corner, as a head-up display marks a thing. Panels, menus, dialogs, buttons, fields and what
-  is chosen in a bar have it; the main action, a chip, a tick box and a switch keep their whole line.
+  is chosen in a bar have it; the main action, a chip, a tick box and a switch keep their whole line. What stands close
+  inside another's frame, a segment that is chosen or a menu's row under the pointer, has its light and no brackets.
 
 ### Changed
 
@@ -20,6 +21,8 @@
   cut off in a line at each end.
 - An app with corners under 4 (`controlRadius`, `panelRadius`) can use the segmented control, the file upload, a panel
   and the text menu: what stands inside them has no corner below none, which couldn't be drawn.
+- With less motion a page is there, and gone, within 100 ms. With an iPhone's Reduce Motion it faded for 240 ms.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
 
 ## 5.6.0
 

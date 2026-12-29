@@ -13,6 +13,7 @@ import 'common.dart';
 import 'dialog.dart';
 import 'field_room.dart';
 import 'menu.dart';
+import 'route_theme.dart';
 
 /// A tip over a control: a small plate of light with a line of words,
 /// shown after a pointer rests on [child] half a second, on a long press,
@@ -665,6 +666,7 @@ Future<T?> _pushSheet<T>(
   List<double>? snapSizes,
 }) {
   final theme = HologramTheme.of(context);
+  final dressed = hologramRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       // Clear of a phone's status bar.
@@ -673,14 +675,19 @@ Future<T?> _pushSheet<T>(
       motion: theme.motion.travel,
       snapSizes: snapSizes,
       barrierDismissible: barrierDismissible,
-      barrierBuilder: (context, animation) =>
-          HologramScrim(animation: animation, theme: theme),
+      barrierBuilder: (context, animation) => dressed(
+        Builder(
+          builder: (context) => HologramScrim(
+            animation: animation,
+            theme: HologramTheme.of(context),
+          ),
+        ),
+      ),
       semanticLabel: semanticLabel,
       // The sheet's page is the window's width at the panel's height: a
       // press in it beside the panel is a press on the scrim.
-      builder: (context, details) => HologramTheme(
-        data: theme,
-        child: GestureDetector(
+      builder: (context, details) => dressed(
+        GestureDetector(
           behavior: HitTestBehavior.translucent,
           excludeFromSemantics: true,
           onTap: barrierDismissible ? details.close : null,
@@ -806,18 +813,24 @@ Future<T?> showHologramSideSheet<T>({
   bool barrierDismissible = true,
 }) {
   final theme = HologramTheme.of(context);
+  final dressed = hologramRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       motion: theme.motion.travel,
       edge: edge,
       width: width,
       barrierDismissible: barrierDismissible,
-      barrierBuilder: (context, animation) =>
-          HologramScrim(animation: animation, theme: theme),
+      barrierBuilder: (context, animation) => dressed(
+        Builder(
+          builder: (context) => HologramScrim(
+            animation: animation,
+            theme: HologramTheme.of(context),
+          ),
+        ),
+      ),
       semanticLabel: semanticLabel,
-      builder: (context, sheet) => HologramTheme(
-        data: theme,
-        child: HologramSideSheet(
+      builder: (context, sheet) => dressed(
+        HologramSideSheet(
           title: title,
           footer: footer,
           edge: edge,

@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart';
 import 'button.dart';
 import 'feedback.dart';
 import 'material.dart';
+import 'route_theme.dart';
 import 'shared/control_light.dart';
 import 'shared/corners.dart';
 import 'shared/glyphs.dart';
@@ -152,13 +153,7 @@ Future<int?> showApplianceImageViewer(
 }) {
   final theme = ApplianceTheme.of(context);
   final navigator = Navigator.of(context, rootNavigator: true);
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
-  Widget dressed(Widget child) => themes.wrap(
-    ApplianceTheme(
-      data: theme,
-      child: DefaultTextStyle(style: theme.textTheme.body, child: child),
-    ),
-  );
+  final dressed = applianceRouteTheme(context);
   return navigator.push(
     RawImageViewerRoute(
       images: images,

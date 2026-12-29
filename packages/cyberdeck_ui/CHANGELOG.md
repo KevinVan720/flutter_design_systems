@@ -22,6 +22,9 @@
 - The `leading` of a `RawSplitAction` is drawn in the menu of a `CyberdeckSplitButton`. It was left out.
 - A long label takes a second line before a `CyberdeckButton` cuts it, and a third in large text, and the button grows.
   It was cut after one. A label that fits looks as before, and a height the style sets keeps as many lines as it holds.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+- With less motion a page is there, and gone, within 100 ms. With an iPhone's Reduce Motion it faded for as long as it
+  is otherwise cut in, 220 ms.
 
 ## 5.10.0
 

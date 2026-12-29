@@ -13,6 +13,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field_room.dart';
+import 'route_theme.dart';
 
 /// A dialog's window: a double frame, [title], [content] and [actions] at
 /// its end, with the same room on every side.
@@ -182,17 +183,21 @@ Future<T?> showPixelDialog<T>({
   String? semanticLabel,
 }) {
   final theme = PixelTheme.of(context);
+  final dressed = pixelRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
       motion: theme.motion.travel(4),
       isAlert: isAlert,
       semanticLabel: semanticLabel,
       barrierDismissible: barrierDismissible,
-      barrierBuilder: (context, animation) =>
-          PixelScrim(animation: animation, theme: theme),
-      builder: (context, details) => PixelTheme(
-        data: theme,
-        child: RawAboveKeyboard(
+      barrierBuilder: (context, animation) => dressed(
+        Builder(
+          builder: (context) =>
+              PixelScrim(animation: animation, theme: PixelTheme.of(context)),
+        ),
+      ),
+      builder: (context, details) => dressed(
+        RawAboveKeyboard(
           child: SafeArea(
             child: Center(
               child: Padding(

@@ -4,6 +4,7 @@
 
 - The strokes of a date in `AuroraDateField` stand in the middle between its parts. On a phone the last one touched the
   year.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
 
 ## 1.0.0
 

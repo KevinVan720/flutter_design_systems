@@ -15,6 +15,7 @@
 - With the chiselled bevel, an empty checkbox or radio on the white of a list box or a `RetroDesktopWell` is closed all
   round: its light edge takes the bevel's grey there. White on white, only the upper left half of the box was seen.
 - A row held in a `RetroDesktopWell` shows it in dark mode, as in a list box. Its fill was the well's own colour.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
 
 ## 5.8.1
 

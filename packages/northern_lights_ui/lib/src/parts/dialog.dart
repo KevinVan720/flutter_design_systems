@@ -7,6 +7,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'opening.dart';
+import 'route_theme.dart';
 import 'select.dart';
 
 /// A question or a small form over the page: a grey panel with no light of its
@@ -146,6 +147,7 @@ Future<T?> showAuroraDialog<T>({
   String? semanticLabel,
 }) {
   final theme = AuroraTheme.of(context);
+  final dressed = auroraRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
       motion: auroraOpeningMotion,
@@ -153,9 +155,8 @@ Future<T?> showAuroraDialog<T>({
       semanticLabel: semanticLabel,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
-      builder: (context, details) => AuroraTheme(
-        data: theme,
-        child: _DialogScope(
+      builder: (context, details) => dressed(
+        _DialogScope(
           animation: details.animation,
           child: RawAboveKeyboard(
             child: SafeArea(

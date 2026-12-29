@@ -14,6 +14,7 @@ import 'action_button.dart';
 import 'button.dart';
 import 'common.dart';
 import 'opening.dart';
+import 'route_theme.dart';
 
 /// How wide a [SpectrumDialog] is.
 ///
@@ -502,14 +503,14 @@ Future<T?> _show<T>(
 }) {
   final theme = SpectrumTheme.of(context);
   late final SpectrumDialogRoute<T> route;
+  final dressed = spectrumRouteTheme(context);
   route = SpectrumDialogRoute<T>(
     isAlert: isAlert,
     semanticLabel: semanticLabel,
     barrierDismissible: barrierDismissible,
     scrim: theme.colors.scrim,
-    builder: (context, details) => SpectrumTheme(
-      data: theme,
-      child: _DialogScope(
+    builder: (context, details) => dressed(
+      _DialogScope(
         route: route,
         child: RawAboveKeyboard(
           child: SafeArea(

@@ -437,7 +437,7 @@ class StreamlineAvatar extends StatelessWidget {
         painter: _Rim(m, rim),
         foregroundPainter: _Glass(m, rim),
         child: Padding(
-          padding: EdgeInsets.all(rim),
+          padding: EdgeInsets.all(m.rim(rim)),
           child: ClipOval(
             child: SizedBox.expand(child: AppContent(child: picture)),
           ),
@@ -529,7 +529,7 @@ class _Glass extends CustomPainter {
 
   @override
   void paint(Canvas c, Size s) {
-    final face = stadium(Offset.zero & s).deflate(rim);
+    final face = stadium(Offset.zero & s).deflate(m.rim(rim));
     innerShadowAll(
       c,
       face,
@@ -1293,7 +1293,7 @@ class _Window extends StatelessWidget {
     final m = Metal.of(context);
     final seated = streamlineSeated(context, StreamlineCarousel);
     final r = m.theme.shapes.card;
-    final inset = seated ? 1.4 : StreamlineCarousel._rim;
+    final inset = seated ? 1.4 : m.rim(StreamlineCarousel._rim);
     return TweenAnimationBuilder<double>(
       tween: Tween(end: focused ? 1 : 0),
       duration: const Duration(milliseconds: 120),

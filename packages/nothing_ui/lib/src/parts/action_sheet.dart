@@ -7,6 +7,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'opening.dart';
+import 'route_theme.dart';
 
 /// One choice of a [NothingActionSheet].
 ///
@@ -266,6 +267,7 @@ Future<void> showNothingActionSheet({
   NothingStyle? style,
 }) async {
   final theme = NothingOverPage.themeOf(context);
+  final dressed = nothingRouteTheme(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<NothingSheetAction>(
         RawBottomSheetRoute<NothingSheetAction>(
@@ -274,9 +276,8 @@ Future<void> showNothingActionSheet({
           useSafeArea: true,
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,
-          builder: (context, details) => NothingTheme(
-            data: theme,
-            child: Align(
+          builder: (context, details) => dressed(
+            Align(
               alignment: Alignment.bottomCenter,
               heightFactor: 1,
               child: NothingActionSheet(

@@ -24,6 +24,9 @@
   thin line on all four sides, and so had every such field that is off.
 - The calendar's button in an `AntDatePicker`, an `AntDateRangePicker` and an `AntTimePicker` no longer takes the
   ground, the line and the shadow of the theme's `inputStyle`; they are the field's alone.
+- On a phone a screen reader hears which `AntDropdownItem` is `checked`: its row in the sheet is said to be selected. It
+  was only bold.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
 
 ## 1.0.0
 

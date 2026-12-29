@@ -127,6 +127,9 @@ back, and that a text field in it keeps its words, its cursor and the keyboard a
 `package:ui_core_test/swipe_back.dart` tests a design system's page route: `testSwipeBack` holds that an iPhone's swipe
 from the screen's start edge takes a page back, from either side, and that a page that may not be left stays.
 
+`package:ui_core_test/page_time.dart` tests the page route for a reader who asks for less motion: `testPageTime` holds
+that a page is there, and gone, within 100 ms.
+
 `package:ui_core_test/action_sheet.dart` tests an action sheet with more actions than a phone has room for:
 `testActionSheet` holds that it ends under the status bar and scrolls, and that its last row and its Cancel keep clear
 of the home bar, in text of 100 % and 200 %. `testMenuSheet` holds the same for a select whose choices come up as a
@@ -134,6 +137,10 @@ sheet.
 
 `package:ui_core_test/tooltip.dart` tests a tooltip: `testTooltip` holds that it shows while a mouse rests on its child,
 with a message, with a rich message and round a button of the same name, and that it goes when the mouse leaves.
+
+`package:ui_core_test/panel_theme.dart` tests what opens over a page: `testPanelTheme` holds that an open dialog, sheet or
+menu follows the app's theme from light to dark, by what it draws, and that one opened from a part of the page with a
+theme of its own wears that and keeps it.
 
 `package:ui_core_test/toast.dart` tests a toast: `testToast` holds that it is as wide as its words and its action need,
 with no hole between the two, and that long words wrap at the greatest width.

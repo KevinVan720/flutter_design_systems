@@ -17,6 +17,7 @@ import 'helpers/corners.dart';
 import 'helpers/beside.dart';
 import 'helpers/veil.dart';
 import 'component_themes.dart';
+import 'route_theme.dart';
 import 'styled.dart';
 import 'shapes.dart';
 import 'glyphs.dart';
@@ -84,16 +85,7 @@ class _Carried {
               textScaler: scaler,
               disableAnimations: disableAnimations,
             ),
-            child: NeumorphicTheme(
-              data: theme,
-              child: DefaultTextStyle(
-                style: theme.textTheme.body,
-                child: IconTheme(
-                  data: IconThemeData(color: theme.colors.text, size: 20),
-                  child: child,
-                ),
-              ),
-            ),
+            child: NeumorphicRouteDefaults(child: child),
           ),
         ),
       ),
@@ -186,8 +178,24 @@ class _RaisedRoute<T> extends PopupRoute<T> with _EscapeCloses<T> {
   @override
   String get barrierLabel => closeLabel;
   @override
-  Color? get barrierColor =>
-      kind == _RaisedKind.menu ? null : neumorphicVeil(carried.theme.colors);
+  Color? get barrierColor => null;
+  @override
+  Widget buildModalBarrier() {
+    final barrier = super.buildModalBarrier();
+    if (kind == _RaisedKind.menu) return barrier;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        IgnorePointer(
+          child: ExcludeSemantics(
+            child: carried.wrap(NeumorphicVeil(animation: animation!)),
+          ),
+        ),
+        barrier,
+      ],
+    );
+  }
+
   @override
   Duration get transitionDuration =>
       kind == _RaisedKind.menu ? carried.motion.state : carried.motion.raise;
@@ -270,7 +278,8 @@ Future<T?> showNeumorphicDialog<T>(
   final carried = _Carried(context, navigator.context);
   return navigator.push(
     _NeumorphicDialogRoute<T>(
-      barrierColor: neumorphicVeil(carried.theme.colors),
+      barrierBuilder: (context, animation) =>
+          carried.wrap(NeumorphicVeil(animation: animation)),
       barrierLabel: closeLabel ?? NeumorphicLocalizations.of(context).close,
       barrierDismissible: barrierDismissible,
       motion: RawMotion.spring(
@@ -299,7 +308,7 @@ class _NeumorphicDialogRoute<T> extends RawModalDialogRoute<T>
     with _EscapeCloses<T> {
   _NeumorphicDialogRoute({
     required super.builder,
-    required super.barrierColor,
+    required super.barrierBuilder,
     super.barrierLabel,
     super.barrierDismissible,
     super.motion,
@@ -535,7 +544,8 @@ class _SheetRoute<T> extends RawBottomSheetRoute<T> with _EscapeCloses<T> {
            dampingRatio: 1,
            stiffness: neumorphicRouteStiffness(carried.motion.leave),
          ),
-         barrierColor: neumorphicVeil(carried.theme.colors),
+         barrierBuilder: (context, animation) =>
+             carried.wrap(NeumorphicVeil(animation: animation)),
          builder: (context, details) => carried.wrap(
            FadeTransition(
              opacity: details.animation,

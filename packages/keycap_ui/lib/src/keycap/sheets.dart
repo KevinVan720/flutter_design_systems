@@ -11,6 +11,7 @@ import 'button.dart';
 import 'cap.dart';
 import 'overlays.dart';
 import 'parts/field_room.dart';
+import 'route_theme.dart';
 import 'select.dart';
 import 'theme.dart';
 
@@ -202,6 +203,7 @@ Future<T?> showKeycapSideSheet<T>({
   double width = 380,
 }) {
   final theme = KeycapTheme.of(context);
+  final dressed = keycapRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       motion: RawMotion.spring(
@@ -212,9 +214,8 @@ Future<T?> showKeycapSideSheet<T>({
       width: width,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel ?? keycapTextOf(title),
-      builder: (context, sheet) => KeycapTheme(
-        data: theme,
-        child: KeycapSideSheet(
+      builder: (context, sheet) => dressed(
+        KeycapSideSheet(
           title: title,
           semanticLabel: semanticLabel,
           footer: footer,

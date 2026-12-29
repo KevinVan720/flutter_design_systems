@@ -11,6 +11,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'menu.dart';
 import 'opening.dart';
+import 'route_theme.dart';
 import 'text_field.dart';
 
 /// One thing a [SpectrumCommandPalette] can do.
@@ -205,13 +206,13 @@ Future<void> showSpectrumCommandPalette(
 }) async {
   final theme = SpectrumTheme.of(context);
   late final SpectrumDialogRoute<SpectrumCommand> route;
+  final dressed = spectrumRouteTheme(context);
   route = SpectrumDialogRoute<SpectrumCommand>(
     semanticLabel: RawWidgetsLocalizations.of(context).commandPaletteLabel,
     scrim: theme.colors.scrim,
     waits: false,
-    builder: (context, details) => SpectrumTheme(
-      data: theme,
-      child: RawAboveKeyboard(
+    builder: (context, details) => dressed(
+      RawAboveKeyboard(
         child: SafeArea(
           child: _PalettePlace(
             child: Padding(

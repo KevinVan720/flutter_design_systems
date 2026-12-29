@@ -13,6 +13,7 @@ import 'actions.dart' show ClayLink;
 import 'button.dart';
 import 'fonts.dart';
 import 'localizations.dart';
+import 'route_theme.dart';
 import 'shared/glyph_slot.dart';
 import 'shared/corners.dart';
 import 'shared/entry_parts.dart';
@@ -135,7 +136,8 @@ List<int?> _pagesShown(int page, int count, {int siblings = 1}) {
 }
 
 /// Pages in a groove: the page the reader is on rises out of it, the
-/// others lie in it as figures; arrows either side turn a page.
+/// others lie in it as figures; arrows either side turn a page. [page] counts
+/// from 1, as the figures do.
 ///
 /// ```dart
 /// ClayPagination(page: 3, pageCount: 12, onPageChanged: (page) {})
@@ -1203,6 +1205,7 @@ Future<void> showClayCommandPalette(
   ClayStyle? style,
 }) {
   final theme = ClayTheme.of(context);
+  final dressed = clayRouteTheme(context);
   return showRawCommandPalette(
     context: context,
     barrierColor: theme.colors.scrim,
@@ -1212,9 +1215,8 @@ Future<void> showClayCommandPalette(
       autofocus: true,
       style: style,
     )._body(context, run),
-    surfaceBuilder: (context, palette) => ClayTheme(
-      data: theme,
-      child: Padding(
+    surfaceBuilder: (context, palette) => dressed(
+      Padding(
         padding: const EdgeInsets.all(ClaySpacing.regular),
         child: Builder(
           builder: (context) => _palettePanel(context, style, palette),

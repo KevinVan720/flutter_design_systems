@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart';
 import 'button.dart';
 import 'feedback.dart' show ClayProgressRing, ClaySpinner;
 import 'fonts.dart';
+import 'route_theme.dart';
 import 'shared/corners.dart';
 import 'shared/glyph_slot.dart';
 import 'shared/menu.dart';
@@ -163,13 +164,7 @@ Future<int?> showClayImageViewer(
 }) {
   final theme = ClayTheme.of(context);
   final navigator = Navigator.of(context, rootNavigator: true);
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
-  Widget dressed(Widget child) => themes.wrap(
-    DefaultTextStyle(
-      style: theme.textTheme.body.copyWith(color: theme.colors.text),
-      child: child,
-    ),
-  );
+  final dressed = clayRouteTheme(context);
   return navigator.push(
     RawImageViewerRoute(
       images: images,

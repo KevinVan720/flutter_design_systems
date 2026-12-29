@@ -9,6 +9,7 @@ import '../theme/style.dart';
 import 'common.dart';
 import 'field.dart' show streamlineFieldSpacing;
 import 'field_room.dart';
+import 'route_theme.dart';
 
 /// A card: an enamel panel in a chrome bezel. The parts on it are set into
 /// its enamel, each in a seat, rather than each in a bezel of its own.
@@ -62,8 +63,11 @@ class StreamlineCard extends StatelessWidget {
       painter: _CardPainter(m, m.theme.shapes.card),
       child: StreamlineSeat(
         child: Padding(
-          padding:
-              _padding ?? look.padding(Directionality.of(context)) ?? padding,
+          padding: m
+              .rimRoom(3)
+              .add(
+                _padding ?? look.padding(Directionality.of(context)) ?? padding,
+              ),
           child: AppContent.inked(context, look, child),
         ),
       ),
@@ -139,12 +143,15 @@ class StreamlineDialog extends StatelessWidget {
         painter: _DialogPainter(m, theme.shapes.dialog),
         child: StreamlineSeat(
           child: RawScrollingBody(
-            padding:
-                RawStyleOf([
-                  style,
-                  theme.dialogStyle,
-                ], const {}).padding(Directionality.of(context)) ??
-                const EdgeInsets.all(32),
+            padding: m
+                .rimRoom(5)
+                .add(
+                  RawStyleOf([
+                        style,
+                        theme.dialogStyle,
+                      ], const {}).padding(Directionality.of(context)) ??
+                      const EdgeInsets.all(32),
+                ),
             minChildHeight: streamlineFieldRoom(context),
             top: Column(
               mainAxisSize: MainAxisSize.min,
@@ -249,15 +256,15 @@ Future<T?> showStreamlineDialog<T>({
 }) {
   final theme = StreamlineTheme.of(context);
   final reduce = rawReduceMotionOf(context);
+  final dressed = streamlineRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
       isAlert: isAlert,
       semanticLabel: semanticLabel,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
-      builder: (context, details) => StreamlineTheme(
-        data: theme,
-        child: RawAboveKeyboard(
+      builder: (context, details) => dressed(
+        RawAboveKeyboard(
           child: SafeArea(
             child: Center(
               child: Padding(

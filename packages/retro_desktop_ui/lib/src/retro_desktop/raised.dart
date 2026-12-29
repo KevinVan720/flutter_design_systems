@@ -18,6 +18,7 @@ import 'acts.dart';
 import 'localizations.dart';
 import 'parts/layout.dart';
 import 'press.dart';
+import 'route_theme.dart';
 import 'theme.dart';
 import 'shapes.dart';
 import 'tone.dart';
@@ -68,8 +69,17 @@ class _Carried {
       shared = RawWidgetsLocalizations.of(context),
       locale = Localizations.maybeLocaleOf(context) ?? const Locale('en'),
       media = MediaQuery.of(context),
-      scroll = ScrollConfiguration.of(context),
-      themes = InheritedTheme.capture(from: context, to: destination);
+      scroll =
+          identical(
+            ScrollConfiguration.of(context),
+            ScrollConfiguration.of(destination),
+          )
+          ? null
+          : ScrollConfiguration.of(context),
+      themes = InheritedTheme.capture(
+        from: retroDesktopThemesFrom(context),
+        to: destination,
+      );
   final RetroDesktopThemeData theme;
   final RetroDesktopTimings motion;
   final TextDirection direction;
@@ -77,8 +87,14 @@ class _Carried {
   final RawWidgetsLocalizations shared;
   final Locale locale;
   final MediaQueryData media;
-  final ScrollBehavior scroll;
+  // The page's own, where it has one; else the app's, whose bars take the colours of its theme.
+  final ScrollBehavior? scroll;
   final CapturedThemes themes;
+
+  Widget _scrolling(Widget child) => switch (scroll) {
+    final own? => ScrollConfiguration(behavior: own, child: child),
+    null => child,
+  };
 
   Widget wrap(Widget child) => Builder(
     builder: (context) => MediaQuery(
@@ -94,12 +110,10 @@ class _Carried {
         onOffSwitchLabels: media.onOffSwitchLabels,
       ),
       child: themes.wrap(
-        ScrollConfiguration(
-          behavior: scroll,
-          child: Directionality(
+        _scrolling(
+          Directionality(
             textDirection: direction,
-            child: RetroDesktopTheme(
-              data: theme,
+            child: RetroDesktopRouteDefaults(
               child: Builder(
                 builder: (context) => Localizations.override(
                   context: context,

@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
+import 'route_theme.dart';
 import 'shared/corners.dart';
 import 'shared/field_room.dart';
 import 'surface.dart';
@@ -275,6 +276,7 @@ Future<T?> showClayDialog<T>({
   bool? barrierDismissible,
 }) {
   final theme = ClayTheme.of(context);
+  final dressed = clayRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
       motion: RawMotion.spring(
@@ -287,9 +289,8 @@ Future<T?> showClayDialog<T>({
       barrierLabel: RawWidgetsLocalizations.of(context)
           .modalBarrierDismissLabel,
       barrierBuilder: _scrim(theme.colors.scrim),
-      builder: (context, details) => ClayTheme(
-        data: theme,
-        child: _Inflate(
+      builder: (context, details) => dressed(
+        _Inflate(
           animation: details.animation,
           child: Builder(builder: builder),
         ),
@@ -325,6 +326,7 @@ Future<T?> showClayBottomSheet<T>({
 }) {
   final theme = ClayTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);
+  final dressed = clayRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     _SheetRoute<T>(
       dialogFrom: dialogFrom,
@@ -332,9 +334,8 @@ Future<T?> showClayBottomSheet<T>({
       barrierLabel: words.modalBarrierDismissLabel,
       barrierBuilder: _scrim(theme.colors.scrim),
       semanticLabel: title,
-      builder: (context, details) => ClayTheme(
-        data: theme,
-        child: _TapBeside(
+      builder: (context, details) => dressed(
+        _TapBeside(
           close: details.close,
           above: _overSlab(context),
           child: _Sheet(
@@ -626,9 +627,9 @@ class ClaySheetPage<T> extends Page<T> {
       return page is ClaySheetPage ? page.child : child;
     }
 
-    Widget scoped(Widget child) => ClayTheme(
-      data: theme,
-      child: RawRoutePresentationScope(
+    final dressed = clayRouteTheme(context, rootNavigator: false);
+    Widget scoped(Widget child) => dressed(
+      RawRoutePresentationScope(
         presentation: RawRoutePresentation.sheet,
         child: child,
       ),
@@ -639,16 +640,20 @@ class ClaySheetPage<T> extends Page<T> {
         begin: const Offset(0, 1),
         end: Offset.zero,
       ).chain(CurveTween(curve: Curves.easeOutCubic));
-      return PageRouteBuilder<T>(
+      return _WholePageRoute<T>(
         settings: this,
-        fullscreenDialog: true,
-        transitionDuration: const Duration(milliseconds: 380),
-        reverseTransitionDuration: const Duration(milliseconds: 300),
         pageBuilder: (context, _, _) => scoped(
-          ColoredBox(color: theme.colors.background, child: current(context)),
+          Builder(
+            builder: (context) => ColoredBox(
+              color: ClayTheme.of(context).colors.background,
+              child: current(context),
+            ),
+          ),
         ),
         transitionsBuilder: (context, animation, _, child) =>
-            SlideTransition(position: animation.drive(rise), child: child),
+            rawReduceMotionOf(context)
+            ? FadeTransition(opacity: animation, child: child)
+            : SlideTransition(position: animation.drive(rise), child: child),
       );
     }
     // A drawer stands at its content's height; a sheet rests at 88% of the
@@ -674,6 +679,21 @@ class ClaySheetPage<T> extends Page<T> {
       ),
     );
   }
+}
+
+// A [ClaySheetPage] that is raised as a whole page.
+class _WholePageRoute<T> extends PageRouteBuilder<T> with RawPageRouteTimes<T> {
+  _WholePageRoute({
+    required super.pageBuilder,
+    required super.transitionsBuilder,
+    super.settings,
+  }) : super(fullscreenDialog: true);
+
+  @override
+  Duration get motionDuration => const Duration(milliseconds: 380);
+
+  @override
+  Duration get reverseMotionDuration => const Duration(milliseconds: 300);
 }
 
 /// A [ClaySheetPage]'s slab: the grip and the screen under it, framed as
@@ -786,6 +806,7 @@ Future<T?> showClaySideSheet<T>({
   final theme = ClayTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);
   // Over the whole window (a sidebar included), as a sheet and a dialog are.
+  final dressed = clayRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     _SideSheetRoute<T>(
       spring: ClayTheme.of(context).motion.panelSpring,
@@ -794,9 +815,8 @@ Future<T?> showClaySideSheet<T>({
       barrierBuilder: _scrim(theme.colors.scrim),
       barrierLabel: words.modalBarrierDismissLabel,
       semanticLabel: title,
-      builder: (context, sheet) => ClayTheme(
-        data: theme,
-        child: _SidePanel(
+      builder: (context, sheet) => dressed(
+        _SidePanel(
           info: sheet,
           title: title,
           builder: builder,
@@ -983,6 +1003,7 @@ Future<T?> showClayActionSheet<T>({
 }) {
   final theme = ClayTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);
+  final dressed = clayRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     _SheetRoute<T>(
       dialogFrom: dialogFrom,
@@ -990,9 +1011,8 @@ Future<T?> showClayActionSheet<T>({
       barrierLabel: words.modalBarrierDismissLabel,
       barrierBuilder: _scrim(theme.colors.scrim),
       semanticLabel: title,
-      builder: (context, details) => ClayTheme(
-        data: theme,
-        child: _TapBeside(
+      builder: (context, details) => dressed(
+        _TapBeside(
           close: details.close,
           above: MediaQuery.paddingOf(context).top,
           child: _ActionSheet<T>(

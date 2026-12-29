@@ -7,6 +7,7 @@ import '../material/surface.dart';
 import '../theme/theme.dart';
 import '../theme/style.dart';
 import 'field_room.dart';
+import 'route_theme.dart';
 
 /// A dialog: a plate set down over the page. Its title, its words and its
 /// actions, the main one last.
@@ -141,15 +142,15 @@ Future<T?> showPolariscopeDialog<T>({
 }) {
   final theme = PolariscopeTheme.of(context);
   final reduce = rawReduceMotionOf(context);
+  final dressed = polariscopeRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
       isAlert: isAlert,
       semanticLabel: semanticLabel,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
-      builder: (context, details) => PolariscopeTheme(
-        data: theme,
-        child: RawAboveKeyboard(
+      builder: (context, details) => dressed(
+        RawAboveKeyboard(
           child: SafeArea(
             child: Center(
               child: Padding(

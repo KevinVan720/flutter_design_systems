@@ -168,8 +168,8 @@ class BrutalButton extends StatelessWidget {
   /// What a long press does, when anything.
   final VoidCallback? onLongPress;
 
-  /// What it shows, usually a [Text]: one line, cut short with an ellipsis
-  /// when the button is narrower than it is. A [Text] stands with its
+  /// What it shows, usually a [Text]: one line, or two where the button is
+  /// narrower than it is (three in large text), and an ellipsis past them. A [Text] stands with its
   /// capitals on the surface's middle; any other widget is laid out as given,
   /// in the surface's words style.
   final Widget child;
@@ -251,22 +251,44 @@ class BrutalButton extends StatelessWidget {
           least.width,
           brutalGrownHeight(context, least.height),
         );
+        // The face's words: the label's own colour is ink, which on
+        // signal in dark mode would be light words on orange.
+        final type = theme.textTheme.label
+            .copyWith(
+              color: held
+                  ? theme.colors.onColor(face.foreground)
+                  : face.foreground,
+            )
+            .merge(layered.textStyle);
+        final box = brutalBox(layered, minimum);
+        final room = _LabelRoom(
+          context,
+          type.merge(switch (child) {
+            final Text label => label.style,
+            _ => null,
+          }),
+          height: box.maxHeight - 2 * theme.borderWidth,
+        );
         final words = DefaultTextStyle.merge(
-          // The face's words: the label's own colour is ink, which on
-          // signal in dark mode would be light words on orange.
-          style: theme.textTheme.label
-              .copyWith(
-                color: held
-                    ? theme.colors.onColor(face.foreground)
-                    : face.foreground,
-              )
-              .merge(layered.textStyle),
-          maxLines: 1,
+          style: type,
+          maxLines: room.lines,
           overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
           child: child is Text
-              ? RawCapCenter(
-                  capHeightFactor: BrutalTheme.of(context).capHeightFactor,
-                  child: child,
+              ? Padding(
+                  padding: EdgeInsets.symmetric(
+                    // Two lines stand clear of the rule. One line keeps the
+                    // height it had: this is the room it leaves in it.
+                    vertical:
+                        text ||
+                            layered.padding(Directionality.of(context)) != null
+                        ? 0
+                        : room.spare(minimum.height - 2 * theme.borderWidth),
+                  ),
+                  child: RawCapCenter(
+                    capHeightFactor: BrutalTheme.of(context).capHeightFactor,
+                    child: child,
+                  ),
                 )
               : child,
         );
@@ -312,7 +334,7 @@ class BrutalButton extends StatelessWidget {
           context,
           layered,
           child: ConstrainedBox(
-            constraints: brutalBox(layered, minimum),
+            constraints: box,
             child: text
                 ? BrutalSurface(
                     decoration: face.copyWith(travel: 0),
@@ -365,6 +387,26 @@ class BrutalButton extends StatelessWidget {
         DiagnosticsProperty<BrutalStyle>('style', style, defaultValue: null),
       );
   }
+}
+
+/// The lines a button's words may take. What a button does is worth a second
+/// line before an ellipsis, and a third in the large text a reader asked for.
+class _LabelRoom {
+  _LabelRoom(BuildContext context, TextStyle type, {required double height}) {
+    final scaler = MediaQuery.textScalerOf(context);
+    line = scaler.scale(type.fontSize ?? 16) * (type.height ?? 1.25);
+    final most = scaler.scale(16) > 20 ? 3 : 2;
+    lines = height.isFinite ? (height / line).floor().clamp(1, most) : most;
+  }
+
+  /// One line's height.
+  late final double line;
+
+  /// How many lines there may be, in a style's own height as many as it holds.
+  late final int lines;
+
+  /// What one line leaves over and under it in [height], 6 at the most.
+  double spare(double height) => ((height - line) / 2).clamp(0, 6);
 }
 
 /// A button's style layers, nearest first: its own, the destructive slot

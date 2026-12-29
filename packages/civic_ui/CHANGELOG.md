@@ -12,6 +12,13 @@
   than the tab.
 - A `CivicTabBar` that is taken away before it was ever laid out, on a page that is gone in the next frame, goes without an
   error.
+- With less motion a page is there, and gone, within 100 ms. With an iPhone's Reduce Motion it faded for 240 ms.
+- With less motion the help in a `CivicDetails` has its height at once and fades in; shut, it is gone at once. It slid
+  open, and its words were cut on the way.
+- With less motion a `CivicActionBar` has its height at once and fades in, and the two panes of a `CivicSplitView` on a
+  phone fade in their place. The bar grew and the panes slid.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+- With less motion the arrow of a `CivicAccordion` points the other way at once. It turned.
 
 ## 5.8.0
 

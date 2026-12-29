@@ -11,10 +11,16 @@
 
 ### Fixed
 
+- A `MinimalNavigationRail` and a `MinimalNavigationDrawer` used on their own keep what they hold clear of a phone's
+  notch, status bar and home bar; their ground still runs to the screen's edges. Inside a `SafeArea` nothing changes.
 - In a round theme the box of a `MinimalCheckbox` keeps a square's corners, 5 at the most. With an extra small corner of
   8 it was a circle and read as a radio. Its own style still says otherwise.
 - A `MinimalSplitButton`'s menu shows `MinimalMenuItem.selected`, as `MinimalMenu` does, and a screen reader says that it is
   chosen. It was left out.
+- With less motion a page is gone within 100 ms as it closes. With an iPhone's Reduce Motion it stood there until the
+  time of its motion was over.
+- A side sheet opened from a part of the page with a theme of its own wears that theme, as a dialog does. It wore the
+  app's.
 
 ## 5.7.0
 

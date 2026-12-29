@@ -6,6 +6,7 @@ import '../light/face.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'route_theme.dart';
 import 'sheet.dart';
 
 /// One choice of an [AuroraActionSheet].
@@ -270,6 +271,7 @@ Future<void> showAuroraActionSheet({
   AuroraStyle? style,
 }) async {
   final theme = AuroraTheme.of(context);
+  final dressed = auroraRouteTheme(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<AuroraSheetAction>(
         RawBottomSheetRoute<AuroraSheetAction>(
@@ -278,9 +280,8 @@ Future<void> showAuroraActionSheet({
           dialogFrom: dialogFrom,
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,
-          builder: (context, details) => AuroraTheme(
-            data: theme,
-            child: AuroraSheetPlace(
+          builder: (context, details) => dressed(
+            AuroraSheetPlace(
               child: Align(
                 alignment: Alignment.bottomCenter,
                 heightFactor: 1,

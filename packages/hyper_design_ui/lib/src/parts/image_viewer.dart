@@ -14,6 +14,7 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 import 'progress.dart' show HyperSpinner;
+import 'route_theme.dart';
 import 'tooltip.dart';
 
 export 'package:ui_core/ui_core.dart' show RawViewerImage;
@@ -187,16 +188,11 @@ Future<int?> showHyperImageViewer(
   ValueChanged<int>? onIndexChanged,
 }) {
   final navigator = Navigator.of(context, rootNavigator: true);
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
-  Widget own(WidgetBuilder build) => themes.wrap(
+  final dressed = hyperRouteTheme(context);
+  Widget own(WidgetBuilder build) => dressed(
     HyperGround(
       kind: HyperGroundKind.page,
-      child: Builder(
-        builder: (context) => DefaultTextStyle(
-          style: HyperTheme.of(context).textTheme.body,
-          child: build(context),
-        ),
-      ),
+      child: Builder(builder: build),
     ),
   );
   final theme = HyperTheme.of(context);

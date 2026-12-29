@@ -65,3 +65,4 @@ How much of the light shows, for the app, for one kind of part or for one part.
 - `double depth = 1`: How far a dialog moves with the pointer, times the calm 1 to 4 px.
 - `double pitch = 3`: How far one scan line stands from the next, in logical pixels: 3 is a fine raster, 6 a coarse one.
 - `double fill = 1`: How much of its plane a part shows at rest: 0 leaves the outline alone, 1 is the calm projection's faint pane.
+- `double outline = 1`: How much of a part's outline stands between its corners: 1 is a whole line round it, 0 leaves a bracket at each corner.
