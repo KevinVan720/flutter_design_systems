@@ -35,6 +35,8 @@
 - `package:sketch_ui/sketch_ui.dart` exports ui_core's `RawCarouselController`, `RawCorner`, `RawForm`, `RawGlyph`,
   `RawGlyphs`, `RawNamedPalette`, `RawRangeValues`, `RawTextField` and `RawTypeface`, which the README and the docs tell
   a page to use. It had to import ui_core for them.
+- An iPhone's Reduce Motion reaches the page change, the spinner and the skeleton. They moved on; only Android's setting
+  and the web's reached them.
 
 ## 5.6.0
 
