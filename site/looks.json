@@ -538,7 +538,7 @@
     "group": "distinctive",
     "package": "civic_ui",
     "swatch": "#24784b",
-    "fontLoader": "civicLoadFonts",
+    "fontLoader": "loadCivicSiteFonts",
     "stintDensity": false,
     "theme": "CivicThemeData",
     "sheetOnBar": true,
@@ -546,9 +546,22 @@
       "default": "Default",
       "quayside": "Quayside",
       "archive": "Archive",
-      "transit": "Transit",
+      "wayfinding": "Wayfinding",
       "portal": "Portal",
       "kiosk": "Kiosk"
+    },
+    "renamedStyles": {
+      "transit": "wayfinding"
+    },
+    "styleFonts": {
+      "wayfinding": [
+        {
+          "family": "Overpass",
+          "sets": "words",
+          "file": "Overpass.ttf",
+          "licence": "Overpass-OFL.txt"
+        }
+      ]
     },
     "paletteOptions": [
       {
@@ -619,7 +632,7 @@
     "recipeSources": {
       "quayside": "quayside.dart",
       "archive": "archive.dart",
-      "transit": "transit.dart",
+      "wayfinding": "wayfinding.dart",
       "portal": "portal.dart",
       "kiosk": "kiosk.dart"
     }

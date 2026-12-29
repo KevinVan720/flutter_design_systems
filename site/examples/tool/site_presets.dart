@@ -123,6 +123,7 @@ const _facts = <String, List<_Fact>>{
     _Fact('shapeScheme.corners.medium', 'Corners', as: _As.px),
     _Fact('density.vertical', 'Controls', as: _As.density),
     _Fact('edge.depth', 'Button edge', as: _As.px),
+    _Fact('typeface.family', 'Type', as: _As.font),
     _Fact('underline.thickness', 'Link underline', as: _As.px),
     _Fact('tabForm', 'Tabs'),
     _Fact('tagForm', 'Tags'),

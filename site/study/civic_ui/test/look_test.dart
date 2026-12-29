@@ -1,6 +1,6 @@
-import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_civic/design/theme.dart';
+import 'package:stint_civic/fonts.dart';
 import 'package:stint_civic/stint_civic.dart';
 import 'package:stint_core/stint_core.dart';
 
@@ -13,7 +13,7 @@ void main() {
   const w = StintWords();
   final studio = StudioTester(
     (launch, repository) => StintCivic(launch: launch, repository: repository),
-    loadFonts: civicLoadFonts,
+    loadFonts: loadCivicSiteFonts,
   );
   final print = w.questionOn(CardKind.print);
   final names = w.questionOn(CardKind.names);
