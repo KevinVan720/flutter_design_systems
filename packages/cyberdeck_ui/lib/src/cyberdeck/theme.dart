@@ -820,6 +820,40 @@ class CyberdeckTextTheme with Diagnosticable {
     );
   }
 
+  /// These styles moved from [from]'s colours to [to]'s: a style in one of
+  /// [from]'s two text colours takes [to]'s; its size, weight, family and any
+  /// other colour stay.
+  CyberdeckTextTheme _recoloured(CyberdeckColors from, CyberdeckColors to) {
+    TextStyle on(TextStyle style, {bool quiet = false}) =>
+        switch (style.color) {
+          final c when c == from.text && !(quiet && c == from.textMuted) =>
+            style.copyWith(color: to.text),
+          final c when c == from.textMuted => style.copyWith(
+            color: to.textMuted,
+          ),
+          _ => style,
+        };
+    return CyberdeckTextTheme(
+      display: on(display),
+      title: on(title),
+      headline: on(headline),
+      figure: on(figure),
+      heading: on(heading),
+      body: on(body),
+      bodyStrong: on(bodyStrong),
+      secondary: on(secondary, quiet: true),
+      label: on(label),
+      labelSmall: on(labelSmall),
+      tab: on(tab),
+      caption: on(caption, quiet: true),
+      tag: on(tag),
+      nav: on(nav, quiet: true),
+      mono: on(mono, quiet: true),
+      typeface: typeface,
+      lettering: lettering,
+    );
+  }
+
   @override
   bool operator ==(Object other) =>
       other is CyberdeckTextTheme &&
@@ -2543,8 +2577,8 @@ class CyberdeckThemeData with Diagnosticable {
   ];
 
   /// This with the given settings changed. New [colors] without a
-  /// [textTheme] set the type again in them; a [cutStyle] sets
-  /// [shapeScheme]'s corner style.
+  /// [textTheme] recolour the text and keep its sizes, weights, typeface and
+  /// lettering; a [cutStyle] sets [shapeScheme]'s corner style.
   CyberdeckThemeData copyWith({
     CyberdeckColors? colors,
     CyberdeckTextTheme? textTheme,
@@ -2652,7 +2686,11 @@ class CyberdeckThemeData with Diagnosticable {
     CyberdeckStyle? boardStyle,
   }) => CyberdeckThemeData(
     colors: colors ?? this.colors,
-    textTheme: textTheme ?? (colors == null ? this.textTheme : null),
+    textTheme:
+        textTheme ??
+        (colors == null
+            ? this.textTheme
+            : this.textTheme._recoloured(this.colors, colors)),
     density: density ?? this.density,
     shapeScheme: shapeScheme ?? this.shapeScheme,
     cutStyle: cutStyle,
