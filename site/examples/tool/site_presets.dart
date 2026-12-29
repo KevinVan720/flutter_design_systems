@@ -16,6 +16,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart'
     show GlossGlaze, GlossPageTexture, GlossThemeData;
+import 'package:lacquer_ui/lacquer_ui.dart' show LacquerThemeData;
 import 'package:minimal_ui/minimal_ui.dart' show MinimalThemeData;
 import 'package:nothing_ui/nothing_ui.dart' show NothingThemeData;
 import 'package:stint_appliance/design/theme.dart' as appliance;
@@ -274,6 +275,8 @@ const _facts = <String, List<_Fact>>{
   ],
   'lacquer': [
     _Fact('shapeScheme.corners.medium', 'Corners', as: _As.px),
+    _Fact('headings', 'Headings', as: _As.font),
+    _Fact('type', 'Type', as: _As.font),
     _Fact('metrics.controlHeight', 'Button height', as: _As.px),
     _Fact(
       'ornament.frame',
@@ -596,6 +599,10 @@ Map<String, Object?> _untold(Object theme) => switch (theme) {
         ? 'plain'
         : 'dots',
   },
+  LacquerThemeData(:final textTheme) => {
+    'headings': textTheme.displayTypeface.family,
+    'type': textTheme.typeface.family,
+  },
   MinimalThemeData(:final colors, :final components) => {
     'headings': theme.text.h1.fontFamily,
     'mainButton':
@@ -739,6 +746,21 @@ void main() {
         ];
       }
     }
+    final all = jsonDecode(File('../looks.json').readAsStringSync()) as Map;
+    expect(
+      [
+        for (final MapEntry(key: look, value: its) in all.entries)
+          if ((its as Map)['styleFonts'] case final Map fonts)
+            for (final MapEntry(key: style, value: list) in fonts.entries)
+              for (final font in list as List)
+                if (!changes[look]![style]!.any(
+                  (line) => line.last == (font as Map)['family'],
+                ))
+                  '$look, $style: ${(font as Map)['family']}',
+      ],
+      isEmpty,
+      reason: 'a style names the typeface it brings among what it changes',
+    );
     expect(
       [
         for (final MapEntry(key: look, value: facts) in _facts.entries)
