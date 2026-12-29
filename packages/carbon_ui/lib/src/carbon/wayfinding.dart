@@ -1260,6 +1260,7 @@ class CarbonCommandPalette extends StatelessWidget {
     final box = [fieldStyle, theme.textFieldStyle];
     final typed = RawStyleOf(box, const {});
     return RawCommandPalette(
+      focusedByKeysOnly: true,
       mouseCursor: carbonCursor(layers),
       commands: [
         for (final command in commands)
@@ -1312,22 +1313,19 @@ class CarbonCommandPalette extends StatelessWidget {
       ),
       itemBuilder: (context, command, states) {
         final given = command.data! as CarbonCommand;
-        final highlighted = states.contains(WidgetState.focused);
-        // The row Enter runs keeps the press wash, and the focus rule under its
-        // words once a key has moved (the look's focus); a row under the
-        // pointer alone takes the lighter hover wash.
-        return _PaletteRow(
-          highlighted: highlighted,
-          builder: (context, shown) => CarbonMenuRow(
-            styles: layers,
-            label: given.label,
-            enabled: command.enabled,
-            leading: given.icon == null ? null : carbonIconSlot(given.icon!),
-            trailing: given.shortcut == null ? null : Text(given.shortcut!),
-            focused: shown,
-            highlighted: highlighted || states.contains(WidgetState.pressed),
-            hovered: states.contains(WidgetState.hovered),
-          ),
+        // The row Enter runs is filled as under the pointer, and has the focus
+        // rule in its place once an arrow key has moved to it.
+        return CarbonMenuRow(
+          styles: layers,
+          label: given.label,
+          enabled: command.enabled,
+          leading: given.icon == null ? null : carbonIconSlot(given.icon!),
+          trailing: given.shortcut == null ? null : Text(given.shortcut!),
+          focused: states.contains(WidgetState.focused),
+          isOption: true,
+          highlighted:
+              states.contains(WidgetState.hovered) ||
+              states.contains(WidgetState.pressed),
         );
       },
       groupBuilder: (context, group) => Padding(
@@ -1380,57 +1378,6 @@ class CarbonCommandPalette extends StatelessWidget {
       ..add(IntProperty('commands', commands.length))
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
   }
-}
-
-// A command palette's row, told whether its highlight shows as focus: the
-// highlighted row, once the last input was a key.
-class _PaletteRow extends StatefulWidget {
-  const _PaletteRow({required this.highlighted, required this.builder});
-
-  final bool highlighted;
-
-  final Widget Function(BuildContext context, bool shown) builder;
-
-  @override
-  State<_PaletteRow> createState() => _PaletteRowState();
-}
-
-class _PaletteRowState extends State<_PaletteRow> {
-  bool _shown = false;
-  bool _quiet = true;
-  late final RawFocusShown _watch = RawFocusShown((shown) {
-    if (_quiet) {
-      _shown = shown;
-    } else if (mounted && shown != _shown) {
-      setState(() => _shown = shown);
-    }
-  });
-
-  @override
-  void initState() {
-    super.initState();
-    _watch.onFocusChange(widget.highlighted);
-    _quiet = false;
-  }
-
-  @override
-  void didUpdateWidget(_PaletteRow old) {
-    super.didUpdateWidget(old);
-    if (old.highlighted == widget.highlighted) return;
-    _quiet = true;
-    _watch.onFocusChange(widget.highlighted);
-    _quiet = false;
-  }
-
-  @override
-  void dispose() {
-    _watch.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) =>
-      widget.builder(context, widget.highlighted && _shown);
 }
 
 Widget _palettePanel(CarbonStyle? style, Widget child) => Builder(

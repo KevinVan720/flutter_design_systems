@@ -1,3 +1,17 @@
+## 5.9.1
+
+### Fixed
+
+- The caret of a `CarbonPopover` and of a tooltip points at the middle of its button wherever the panel stands. It kept
+  to the panel's own middle.
+- An open list is as Carbon's own. It hangs from its field; a `CarbonSelect`'s stood 4 px off. The value has the focus
+  outline as the list opens, the pointer's row is filled, and the outline goes with the arrow keys. A `CarbonCombobox`
+  or a `CarbonTagInput` without a value marks no row until a key does, and Enter takes nothing before that.
+- A command palette and `CarbonMentions` mark one row, the pointer's or the keys'. They were two.
+- A date field and a select keep the focus outline while what they opened has the keys.
+- The words in a field stand in its middle with what is beside them, at 200 % text too. With several lines the button at
+  the end stays on the first one, as in Carbon's own chat field, and stands in the middle of that line.
+
 ## 5.9.0
 
 ### Added

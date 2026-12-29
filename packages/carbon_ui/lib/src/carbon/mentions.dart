@@ -90,7 +90,8 @@ class CarbonMentions extends StatelessWidget {
     );
     return RawMentions(
       triggers: triggers,
-      highlightFollowsPointer: false,
+      highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       pieceStyle: (mention) => TextStyle(
         color: switch (colorOf?.call(mention)) {
           null => c.tagColorBlue,
@@ -151,8 +152,8 @@ class CarbonMentions extends StatelessWidget {
               builder: (context, states, _) => CarbonMenuRow(
                 styles: layers,
                 label: words.retryButtonLabel,
-                highlighted: failure.focused,
-                hovered: states.contains(WidgetState.hovered),
+                highlighted:
+                    failure.focused || states.contains(WidgetState.hovered),
               ),
             ),
           ),
@@ -161,11 +162,9 @@ class CarbonMentions extends StatelessWidget {
       optionBuilder: (context, option, states) => CarbonMenuRow(
         styles: layers,
         label: option.title,
-        // The row the arrow keys are on; the pointer's is fainter.
-        highlighted:
-            states.contains(WidgetState.focused) ||
-            states.contains(WidgetState.selected),
-        hovered: states.contains(WidgetState.hovered),
+        focused: states.contains(WidgetState.focused),
+        isOption: true,
+        highlighted: states.contains(WidgetState.hovered),
         leading: option.leading,
         trailing: option.isList
             ? carbonGlyph(

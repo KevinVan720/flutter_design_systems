@@ -143,6 +143,7 @@ class CarbonMenuRow extends StatelessWidget {
     this.highlighted = false,
     this.hovered = false,
     this.focused = false,
+    this.isOption = false,
     this.selected = false,
     this.checked,
     this.isDestructiveAction = false,
@@ -171,6 +172,10 @@ class CarbonMenuRow extends StatelessWidget {
 
   /// Whether the keyboard's focus is on it: the focus rule under it.
   final bool focused;
+
+  /// Whether it is a row of a field's list: with the focus its words are in the
+  /// text-primary of Carbon's list box, where a menu's stay as they are.
+  final bool isOption;
 
   /// Whether it is the chosen one: a tick at its end.
   final bool selected;
@@ -217,17 +222,16 @@ class CarbonMenuRow extends StatelessWidget {
     // turns text-on-color there; a chosen one stands on layer-selected, on
     // layer-selected-hover under the pointer or the keys.
     final pointed = enabled && (highlighted || hovered);
+    final strong = pointed || selected || focused && isOption;
     final danger = isDestructiveAction && pointed;
     final ink = !enabled
         ? c.textDisabled
         : danger
         ? c.textOnColor
-        : layered.foregroundColor ??
-              (pointed || selected ? c.textPrimary : c.textSecondary);
+        : layered.foregroundColor ?? (strong ? c.textPrimary : c.textSecondary);
     final glyph = !enabled || danger
         ? ink
-        : layered.iconColor ??
-              (pointed || selected ? c.iconPrimary : c.iconSecondary);
+        : layered.iconColor ?? (strong ? c.iconPrimary : c.iconSecondary);
     final words = theme.textTheme.bodyCompact01
         .merge(layered.textStyle)
         .copyWith(color: ink);

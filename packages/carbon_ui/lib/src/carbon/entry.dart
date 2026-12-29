@@ -15,6 +15,7 @@ import 'button.dart';
 import 'icons.dart';
 import 'parts/words.dart';
 import 'parts/field_box.dart';
+import 'parts/list_keys.dart';
 import 'parts/menu.dart';
 import 'parts/styled.dart';
 import 'layer.dart';
@@ -1113,7 +1114,8 @@ class CarbonSelect<T> extends StatelessWidget {
           arrowKeyNavigation: true,
           semanticLabel: labelText ?? semanticLabel,
           placement: const RawPopoverPlacement(
-            gap: CarbonSpacing.spacing02,
+            // Carbon's list hangs from its field.
+            gap: 0,
             margin: CarbonSpacing.spacing03,
             maxWidth: 480,
           ),
@@ -1166,31 +1168,30 @@ class CarbonSelect<T> extends StatelessWidget {
                               info.close();
                               change?.call(item.value);
                             },
-                      autofocus: chosen == null
-                          ? identical(
-                              item,
-                              items.firstWhere(
-                                (i) => i.enabled,
-                                orElse: () => item,
-                              ),
-                            )
-                          : item.value == value,
+                      autofocus: item.value == value,
                       selected: item.value == value,
                       semanticSelected: item.value == value,
                       semanticLabel: item.label,
                       excludeSemantics: true,
                       mouseCursor: carbonCursor(menu),
-                      builder: (context, states, _) => CarbonMenuRow(
-                        styles: menu,
-                        label: item.label,
-                        enabled: item.enabled,
-                        content: item.child,
-                        selected: item.value == value,
-                        focused: states.contains(WidgetState.focused),
-                        highlighted:
-                            states.contains(WidgetState.focused) ||
-                            states.contains(WidgetState.hovered) ||
-                            states.contains(WidgetState.pressed),
+                      builder: (_, states, _) => Builder(
+                        builder: (context) => CarbonMenuRow(
+                          styles: menu,
+                          label: item.label,
+                          enabled: item.enabled,
+                          content: item.child,
+                          selected: item.value == value,
+                          // Carbon's outline stands on the value as the list
+                          // opens, with a press too, and goes with the keys;
+                          // the pointer's row fills by itself.
+                          focused: chosen == null
+                              ? states.contains(WidgetState.focused)
+                              : Focus.of(context).hasPrimaryFocus,
+                          isOption: true,
+                          highlighted:
+                              states.contains(WidgetState.hovered) ||
+                              states.contains(WidgetState.pressed),
+                        ),
                       ),
                     ),
                 ],
@@ -1319,6 +1320,7 @@ class CarbonCombobox<T extends Object> extends StatefulWidget {
 class _CarbonComboboxState<T extends Object> extends State<CarbonCombobox<T>> {
   // Whether a pointer rests on the field.
   bool _hovered = false;
+  final _keys = CarbonListKeys();
   FocusNode? _own;
   FocusNode get _focus =>
       widget.focusNode ?? (_own ??= FocusNode(debugLabel: 'CarbonCombobox'));
@@ -1391,15 +1393,20 @@ class _CarbonComboboxState<T extends Object> extends State<CarbonCombobox<T>> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: CarbonEditable(
-                        controller: field.controller,
-                        focusNode: field.focusNode,
-                        hintText: widget.hintText,
-                        hint: widget.hint,
-                        enabled: widget.enabled,
-                        onEditingComplete: field.submit,
-                        textStyle: rest.textStyle,
-                        color: rest.foregroundColor,
+                      child: _keys.line(
+                        field,
+                        hasValue: widget.value != null,
+                        onMoved: () => setState(() {}),
+                        builder: (submit) => CarbonEditable(
+                          controller: field.controller,
+                          focusNode: field.focusNode,
+                          hintText: widget.hintText,
+                          hint: widget.hint,
+                          enabled: widget.enabled,
+                          onEditingComplete: submit,
+                          textStyle: rest.textStyle,
+                          color: rest.foregroundColor,
+                        ),
                       ),
                     ),
                     // Carbon's `.cds--list-box__invalid-icon`: WarningFilled
@@ -1431,10 +1438,11 @@ class _CarbonComboboxState<T extends Object> extends State<CarbonCombobox<T>> {
             enabled: !states.contains(WidgetState.disabled),
             selected: option == widget.value,
             content: widget.optionBuilder?.call(context, option),
-            highlighted:
-                states.contains(WidgetState.focused) ||
-                states.contains(WidgetState.hovered) ||
-                states.contains(WidgetState.selected),
+            focused:
+                states.contains(WidgetState.focused) &&
+                _keys.isShown(hasValue: widget.value != null),
+            isOption: true,
+            highlighted: states.contains(WidgetState.hovered),
           ),
           surfaceBuilder: (context, list) =>
               CarbonPanel(style: panel, child: list),
@@ -1561,6 +1569,7 @@ class CarbonTagInput<T extends Object> extends StatefulWidget {
 class _CarbonTagInputState<T extends Object> extends State<CarbonTagInput<T>> {
   // Whether a pointer rests on the field.
   bool _hovered = false;
+  final _keys = CarbonListKeys();
   FocusNode? _own;
   FocusNode get _focus =>
       widget.focusNode ?? (_own ??= FocusNode(debugLabel: 'CarbonTagInput'));
@@ -1604,25 +1613,31 @@ class _CarbonTagInputState<T extends Object> extends State<CarbonTagInput<T>> {
             maxTags: widget.maxTags,
             focusNode: _focus,
             semanticLabel: widget.labelText,
-            fieldBuilder: (context, field) => CarbonEditable(
-              controller: field.controller,
-              focusNode: field.focusNode,
-              hintText: widget.values.isEmpty ? widget.hintText : null,
-              hint: widget.values.isEmpty ? widget.hint : null,
-              onEditingComplete: field.submit,
-              minHeight: 32,
-              textStyle: rest.textStyle,
-              color: rest.foregroundColor,
+            fieldBuilder: (context, field) => _keys.line(
+              field,
+              hasValue: false,
+              onMoved: () => setState(() {}),
+              builder: (submit) => CarbonEditable(
+                controller: field.controller,
+                focusNode: field.focusNode,
+                hintText: widget.values.isEmpty ? widget.hintText : null,
+                hint: widget.values.isEmpty ? widget.hint : null,
+                onEditingComplete: submit,
+                minHeight: 32,
+                textStyle: rest.textStyle,
+                color: rest.foregroundColor,
+              ),
             ),
             optionBuilder: (context, option, states) => CarbonMenuRow(
               styles: menu,
               label: widget.displayStringForOption(option),
               enabled: !states.contains(WidgetState.disabled),
               content: widget.optionBuilder?.call(context, option),
-              highlighted:
-                  states.contains(WidgetState.focused) ||
-                  states.contains(WidgetState.hovered) ||
-                  states.contains(WidgetState.selected),
+              focused:
+                  states.contains(WidgetState.focused) &&
+                  _keys.isShown(hasValue: false),
+              isOption: true,
+              highlighted: states.contains(WidgetState.hovered),
             ),
             surfaceBuilder: (context, list) =>
                 CarbonPanel(style: panel, child: list),
@@ -1651,13 +1666,16 @@ class _CarbonTagInputState<T extends Object> extends State<CarbonTagInput<T>> {
                     children: [
                       CarbonFocusBorder(
                         shown: tag.focused,
-                        child: Text(
-                          label,
-                          style: theme.textTheme.helperText01
-                              .merge(chip.textStyle)
-                              .copyWith(
-                                color: chip.foregroundColor ?? c.textPrimary,
-                              ),
+                        child: RawCapCenter(
+                          capHeightFactor: theme.textTheme.textCapHeightFactor,
+                          child: Text(
+                            label,
+                            style: theme.textTheme.helperText01
+                                .merge(chip.textStyle)
+                                .copyWith(
+                                  color: chip.foregroundColor ?? c.textPrimary,
+                                ),
+                          ),
                         ),
                       ),
                       RawButton(

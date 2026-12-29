@@ -235,7 +235,7 @@ class CarbonPickerBox extends StatelessWidget {
   /// Whether its value is wrong.
   final bool isError;
 
-  /// Whether its choice is open: the line in the text colour.
+  /// Whether its choice is open: it has the focus outline.
   final bool open;
 
   /// Its name for a screen reader.
@@ -300,8 +300,10 @@ class CarbonPickerBox extends StatelessWidget {
             enabled: enabled,
             // Held, the focus outline: Carbon's field draws it `:active`
             // (`.cds--text-input:active`), and a finger draws no hover.
-            focused: focused || held,
-            focusShown: focused || held,
+            // Open, too: Carbon's field keeps the focus while its list has the
+            // keys.
+            focused: focused || held || open,
+            focusShown: focused || held || open,
             hovered: states.contains(WidgetState.hovered),
             isError: wrong,
             corners: corners,
@@ -314,31 +316,34 @@ class CarbonPickerBox extends StatelessWidget {
                 Expanded(
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: text == null && hintWidget != null
-                        ? carbonText(
-                            hintWidget!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: words.copyWith(
-                              color: !enabled
-                                  ? c.textDisabled
-                                  : hintIsLabel
-                                  ? c.textPrimary
-                                  : c.textPlaceholder,
+                    child: RawCapCenter(
+                      capHeightFactor: theme.textTheme.textCapHeightFactor,
+                      child: text == null && hintWidget != null
+                          ? carbonText(
+                              hintWidget!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: words.copyWith(
+                                color: !enabled
+                                    ? c.textDisabled
+                                    : hintIsLabel
+                                    ? c.textPrimary
+                                    : c.textPlaceholder,
+                              ),
+                            )
+                          : Text(
+                              text ?? hint ?? '',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: words.copyWith(
+                                color: !enabled
+                                    ? c.textDisabled
+                                    : text == null && !hintIsLabel
+                                    ? c.textPlaceholder
+                                    : layered.foregroundColor ?? c.textPrimary,
+                              ),
                             ),
-                          )
-                        : Text(
-                            text ?? hint ?? '',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: words.copyWith(
-                              color: !enabled
-                                  ? c.textDisabled
-                                  : text == null && !hintIsLabel
-                                  ? c.textPlaceholder
-                                  : layered.foregroundColor ?? c.textPrimary,
-                            ),
-                          ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: CarbonSpacing.spacing03),
@@ -454,7 +459,7 @@ class CarbonEditable extends StatelessWidget {
     final placeholder = words.copyWith(
       color: enabled ? c.textPlaceholder : c.textDisabled,
     );
-    return RawTextEntryBox(
+    final entry = RawTextEntryBox(
       minHeight: minHeight,
       controller: controller,
       hint: hint != null
@@ -499,6 +504,10 @@ class CarbonEditable extends StatelessWidget {
         ),
         magnifierConfiguration: CarbonTextMagnifier.configuration,
       ),
+    );
+    return RawCapCenter(
+      capHeightFactor: theme.textTheme.textCapHeightFactor,
+      child: entry,
     );
   }
 }

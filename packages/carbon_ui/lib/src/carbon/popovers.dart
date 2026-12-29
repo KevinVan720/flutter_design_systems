@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'parts/caret.dart';
 import 'parts/words.dart';
 import 'parts/menu.dart';
 import 'parts/styled.dart';
@@ -330,8 +331,8 @@ class CarbonContextMenu extends StatelessWidget {
 
 // A floating plane holding [child]: Carbon's popover, on `$layer` with
 // corners of 2 and its drop shadow, as wide as what it holds up to 368 (or
-// [width], or the style's), its words in body-01. With [caret] (the side it
-// floats on), a 12 by 6 caret in its fill points back at the key.
+// [width], or the style's), its words in body-01. With [caret] (where it
+// floats), a 12 by 6 caret in its fill points back at the key.
 class _Card extends StatelessWidget {
   const _Card({
     required this.width,
@@ -343,7 +344,7 @@ class _Card extends StatelessWidget {
   final double? width;
   final RawStyleOf style;
   final Widget child;
-  final RawPopoverSide? caret;
+  final RawPopoverInfo? caret;
 
   @override
   Widget build(BuildContext context) {
@@ -392,22 +393,9 @@ class _Card extends StatelessWidget {
             constraints: carbonConstraints(style, maxWidth: 368),
             child: IntrinsicWidth(child: body),
           );
-    final side = caret;
-    if (side != RawPopoverSide.below && side != RawPopoverSide.above) {
-      return card;
-    }
-    final below = side == RawPopoverSide.below;
-    final tip = CustomPaint(
-      size: const Size(12, 6),
-      painter: _TipCaret(color: plane, up: below),
-    );
-    // The card takes the room the caret leaves, and is the same one when the
-    // popover turns to its trigger's other side: a field in it keeps its text.
-    final room = Flexible(key: const ValueKey('card'), child: card);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: below ? [tip, room] : [room, tip],
-    );
+    final place = caret;
+    if (place == null) return card;
+    return CarbonCaret.of(place, color: plane, child: card);
   }
 }
 
@@ -503,7 +491,7 @@ class CarbonPopover extends StatelessWidget {
           width: width,
           style: sheet,
           caret: side == RawPopoverSide.below || side == RawPopoverSide.above
-              ? info.side
+              ? info
               : null,
           // Taller than its room (long words, large text), what it holds
           // scrolls inside the plane.
@@ -897,40 +885,13 @@ class _Tip extends StatelessWidget {
         ),
       ),
     );
-    final below = RawTooltipPlacement.sideOf(context) == RawPopoverSide.below;
-    final caret = CustomPaint(
-      size: const Size(12, 6),
-      painter: _TipCaret(color: plane, up: below),
-    );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: below ? [caret, note] : [note, caret],
+    return CarbonCaret(
+      color: plane,
+      below: RawTooltipPlacement.sideOf(context) == RawPopoverSide.below,
+      at: RawTooltipPlacement.anchorOf(context),
+      child: note,
     );
   }
-}
-
-class _TipCaret extends CustomPainter {
-  const _TipCaret({required this.color, required this.up});
-
-  final Color color;
-  final bool up;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final path = up
-        ? (Path()
-            ..moveTo(0, size.height)
-            ..lineTo(size.width / 2, 0)
-            ..lineTo(size.width, size.height))
-        : (Path()
-            ..moveTo(0, 0)
-            ..lineTo(size.width / 2, size.height)
-            ..lineTo(size.width, 0));
-    canvas.drawPath(path..close(), Paint()..color = color);
-  }
-
-  @override
-  bool shouldRepaint(_TipCaret old) => old.color != color || old.up != up;
 }
 
 // ---------------------------------------------------------------------------
