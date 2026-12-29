@@ -985,7 +985,10 @@ class PolariscopeMenuItem extends StatelessWidget {
                       size: 16,
                     ),
                   ],
-                  if (chosen) theme.glyphs.build(context, RawGlyph.check),
+                  if (chosen) ...[
+                    const Gap(8),
+                    theme.glyphs.build(context, RawGlyph.check),
+                  ],
                 ],
               ),
             ),

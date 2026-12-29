@@ -1,4 +1,10 @@
-## 5.6.1
+## 5.7.0
+
+### Added
+
+- `PolariscopeMenuEntry.checked`: the choice in force has a check at the end of its row, in `PolariscopeMenu`,
+  `PolariscopeContextMenu` and `PolariscopeMenuBar`. The rows' words keep one edge, the keys start on it, and a screen
+  reader says that it is chosen.
 
 ### Fixed
 
