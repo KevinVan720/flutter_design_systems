@@ -131,7 +131,7 @@ class _Cell extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         AnimatedContainer(
-          duration: MediaQuery.disableAnimationsOf(context)
+          duration: rawReduceMotionOf(context)
               ? Duration.zero
               : const Duration(milliseconds: 160),
           color: theme.colors.paper,

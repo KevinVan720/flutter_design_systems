@@ -314,7 +314,7 @@ class _Fold extends StatelessWidget {
                   : Directionality.of(context) == TextDirection.ltr
                   ? .25
                   : -.25,
-              duration: MediaQuery.disableAnimationsOf(context)
+              duration: rawReduceMotionOf(context)
                   ? Duration.zero
                   : context.plaster.motion.press,
               child: Icon(
@@ -856,9 +856,7 @@ class _Appears extends StatelessWidget {
     final motion = context.plaster.motion;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: isNew ? 0 : 1, end: 1),
-      duration: MediaQuery.disableAnimationsOf(context)
-          ? Duration.zero
-          : motion.raise,
+      duration: rawReduceMotionOf(context) ? Duration.zero : motion.raise,
       curve: motion.enter,
       builder: (context, v, child) => Opacity(opacity: v, child: child),
       child: child,

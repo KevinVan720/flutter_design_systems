@@ -242,7 +242,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         ),
         // What is said stands over the bar.
         RawToasterKeepClear(
-          child: typing || MediaQuery.disableAnimationsOf(context)
+          child: typing || rawReduceMotionOf(context)
               ? foot
               : AnimatedSize(
                   duration: const Duration(milliseconds: 260),

@@ -137,7 +137,7 @@ class _Live extends StatelessWidget {
   Widget build(BuildContext context) {
     final moves =
         on &&
-        !MediaQuery.disableAnimationsOf(context) &&
+        !rawReduceMotionOf(context) &&
         TickerMode.valuesOf(context).enabled;
     return RepaintBoundary(
       child: moves

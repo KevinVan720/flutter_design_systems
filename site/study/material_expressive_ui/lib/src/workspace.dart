@@ -3,7 +3,7 @@ part of '../stint_material_expressive.dart';
 extension _Look on BuildContext {
   ExpressiveColorScheme get colors => expressiveTheme.colors;
   ExpressiveTextTheme get type => expressiveTheme.type;
-  bool get still => MediaQuery.disableAnimationsOf(this);
+  bool get still => rawReduceMotionOf(this);
 }
 
 /// The app on the window's tinted ground: the rail lies on it, and each page is a

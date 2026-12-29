@@ -281,7 +281,7 @@ class _Fold extends StatelessWidget {
                         : Directionality.of(context) == TextDirection.ltr
                         ? .25
                         : -.25,
-                    duration: MediaQuery.disableAnimationsOf(context)
+                    duration: rawReduceMotionOf(context)
                         ? Duration.zero
                         : const Duration(milliseconds: 150),
                     child: Icon(
@@ -650,7 +650,7 @@ class _Pressed extends StatelessWidget {
       builder: (context, states, _) {
         final c = context.clayTheme.colors;
         final focused = states.contains(WidgetState.focused);
-        final still = MediaQuery.disableAnimationsOf(context);
+        final still = rawReduceMotionOf(context);
         return RawTapTargetPadding(
           child: AnimatedClaySurface(
             decoration:
@@ -689,7 +689,7 @@ class _Appears extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
     tween: Tween(begin: isNew ? 0 : 1, end: 1),
-    duration: MediaQuery.disableAnimationsOf(context)
+    duration: rawReduceMotionOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 220),
     curve: Curves.easeOutCubic,

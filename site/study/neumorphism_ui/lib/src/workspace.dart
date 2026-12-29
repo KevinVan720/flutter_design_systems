@@ -222,7 +222,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
             child: page,
           ),
         ),
-        if (MediaQuery.disableAnimationsOf(context))
+        if (rawReduceMotionOf(context))
           foot
         else
           AnimatedSize(

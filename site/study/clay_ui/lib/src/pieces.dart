@@ -235,7 +235,7 @@ class _Board extends StatelessWidget {
       itemBuilder: (context, task, details) => AnimatedBuilder(
         animation: details.lift,
         builder: (context, child) {
-          final up = MediaQuery.disableAnimationsOf(context)
+          final up = rawReduceMotionOf(context)
               ? (details.isDragged ? 1.0 : 0.0)
               : details.lift.value.clamp(0.0, 1.0);
           final states = details.states;

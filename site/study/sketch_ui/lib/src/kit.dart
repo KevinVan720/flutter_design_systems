@@ -1094,7 +1094,7 @@ class _SketchKit extends StudioKit {
   Widget appear({required bool isNew, required Widget child}) => Builder(
     builder: (context) => TweenAnimationBuilder<double>(
       tween: Tween(begin: isNew ? 0 : 1, end: 1),
-      duration: MediaQuery.disableAnimationsOf(context)
+      duration: rawReduceMotionOf(context)
           ? Duration.zero
           : const Duration(milliseconds: 220),
       builder: (context, v, child) => Opacity(opacity: v, child: child),

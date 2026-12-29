@@ -3,7 +3,7 @@ part of '../stint_fluent2_design.dart';
 extension _Look on BuildContext {
   Fluent2ThemeData get t => fluent2Theme;
   Fluent2Colors get colors => fluent2Theme.colors;
-  bool get still => MediaQuery.disableAnimationsOf(this);
+  bool get still => rawReduceMotionOf(this);
 }
 
 /// The app in a window: its places at the side, one bar over every page with

@@ -149,7 +149,7 @@ class _AnswerKey extends StatelessWidget {
     final full = main || beside;
     final strength = full ? KeycapStrength.full : KeycapStrength.half;
     final corner = full && theme.legend != KeycapLegendPlacement.centred;
-    final quick = MediaQuery.disableAnimationsOf(context)
+    final quick = rawReduceMotionOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 160);
     return RawButton(

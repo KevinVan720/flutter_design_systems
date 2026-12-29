@@ -59,7 +59,7 @@ class _Piece extends StatelessWidget {
     final c = context.polar.colors;
     return TweenAnimationBuilder<double>(
       tween: Tween(end: focused ? 0 : load?.clamp(0, 1) ?? 0),
-      duration: MediaQuery.disableAnimationsOf(context)
+      duration: rawReduceMotionOf(context)
           ? Duration.zero
           : const Duration(milliseconds: 500),
       curve: Curves.easeOutCubic,

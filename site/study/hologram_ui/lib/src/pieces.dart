@@ -41,7 +41,7 @@ class _Light extends StatelessWidget {
       child: IgnorePointer(
         child: TweenAnimationBuilder<double>(
           tween: Tween(end: done.clamp(0, 1)),
-          duration: MediaQuery.disableAnimationsOf(context)
+          duration: rawReduceMotionOf(context)
               ? Duration.zero
               : const Duration(milliseconds: 420),
           curve: Curves.easeOutCubic,
