@@ -11,6 +11,8 @@
 - The bands a piece was cast with no longer depend on the graphics chip. One of them squared a number under 0 in a way
   that GPUs may each answer differently, so a phone could colour what is clear, or leave a hole. Where it came out right,
   nothing changes.
+- The strokes of a date in `PolariscopeDateField` stand in the middle between its parts. On a phone the last one touched
+  the year.
 
 ## 5.6.0
 
