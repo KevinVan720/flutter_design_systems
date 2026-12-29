@@ -277,8 +277,8 @@ class RenderAntSurface extends RenderProxyBox {
     final canvas = context.canvas;
     final box = f.boxIn(offset & size);
     if (!size.isEmpty) {
-      // Under a clear face a style's shadows would show through.
-      final cut = f.isRimmed && f.fill.a < 1 && f.shadows.isNotEmpty;
+      // Under a clear face they would show through.
+      final cut = f.fill.a < 1 && f.shadows.any((shadow) => shadow.color.a > 0);
       if (cut) {
         canvas
           ..save()

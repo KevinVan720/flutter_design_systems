@@ -8,6 +8,8 @@
 - In an `AntDropdown` one row at most is filled or ringed, the last one the pointer or an arrow key went to.
 - The arrow of an `AntTooltip` points at its control where the edge of the screen moved the box aside, and in the
   placements at one end of the control. It stood in the middle of the box.
+- What is clear is as even with a shadow as without: on an `AntSurface` whose `fill` lets the page through, its shadows
+  showed inside the box.
 
 ## 1.1.0
 
