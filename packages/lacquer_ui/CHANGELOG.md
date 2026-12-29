@@ -8,6 +8,9 @@
 - `LacquerCard` reads `shadows` from its style and from `LacquerThemeData.cardStyle`, a glow round a card for example. It
   has none unless given; a card inside another frame takes only its own. For one or two cards on a page, not for a list:
   a phone draws a blur along stepped corners anew in every frame.
+- `LacquerMenuItem.checked`: the choice in force has heavier text and a brass check at the end of its row, as a select's
+  chosen item, in `LacquerMenu`, `LacquerContextMenu` and `LacquerMenuBar`. The rows' texts keep one edge, and a screen
+  reader says that it is chosen.
 
 ### Changed
 
