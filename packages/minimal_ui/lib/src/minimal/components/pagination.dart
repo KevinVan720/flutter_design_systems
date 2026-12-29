@@ -55,7 +55,7 @@ List<int?> _pages(int page, int count, int siblings) {
 /// page stands on the surface inside the control edge, the rest are bare.
 /// Under 360 px it folds to "Page 3 of 12" between the two arrows.
 ///
-/// [page] counts from 0. Each control keeps the minimum tap target, and its press
+/// [page] counts from 0, the page shown as 1. Each control keeps the minimum tap target, and its press
 /// overlay and focus ring take its own square.
 ///
 /// ```dart

@@ -32,6 +32,46 @@ Widget _walk(BuildContext context, Widget child) => Shortcuts(
   ),
 );
 
+/// A column at a window's start edge: its ground runs to the screen's edges, and
+/// what it holds keeps clear of the notch, the status bar and the home bar. The
+/// room at the start edge comes on top of its width.
+class _SideColumn extends StatelessWidget {
+  const _SideColumn({
+    required this.constraints,
+    required this.decoration,
+    required this.padding,
+    required this.child,
+  });
+
+  final BoxConstraints constraints;
+  final Decoration decoration;
+  final EdgeInsets padding;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final screen = MediaQuery.paddingOf(context);
+    final edge = screen.copyWith(left: rtl ? 0 : null, right: rtl ? null : 0);
+    return Container(
+      constraints: constraints.copyWith(
+        minWidth: constraints.minWidth + edge.horizontal,
+        maxWidth: constraints.maxWidth + edge.horizontal,
+      ),
+      decoration: decoration,
+      padding: padding + edge,
+      child: MediaQuery.removePadding(
+        context: context,
+        removeLeft: !rtl,
+        removeTop: true,
+        removeRight: rtl,
+        removeBottom: true,
+        child: child,
+      ),
+    );
+  }
+}
+
 /// The app's top-level places as a narrow rail at a window's start edge —
 /// a tablet, a desktop window too narrow for a sidebar: each destination
 /// a glyph over its label in a 56 px cell, a hairline down its end. The
@@ -41,7 +81,8 @@ Widget _walk(BuildContext context, Widget child) => Shortcuts(
 /// a shell swaps one for the other as the window widens.
 ///
 /// [leading] stands above the destinations (the create action, the app's
-/// mark), [trailing] at the foot (the account). The arrow keys walk the
+/// mark), [trailing] at the foot (the account). They keep clear of a phone's
+/// notch and home bar; inside a [SafeArea] nothing is added. The arrow keys walk the
 /// destinations; each takes its whole cell as its target, and its press
 /// overlay and focus ring are the cell's shape.
 ///
@@ -104,7 +145,7 @@ class MinimalNavigationRail extends StatelessWidget {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final lead = leading;
     final trail = trailing;
-    return Container(
+    return _SideColumn(
       constraints: so.boxConstraints(
         BoxConstraints.tightFor(width: cellWidth + width - cell),
       ),
@@ -238,7 +279,8 @@ class MinimalNavigationSection {
 /// The app's places as a sidebar for a wide window, the way a desk tool
 /// lays them out: [header] on top (the workspace, a search), then
 /// [sections] of 32 px rows — a 16 px glyph and the label — inset from the
-/// sidebar's edges; [footer] at the foot. A hairline runs down its end. The
+/// sidebar's edges; [footer] at the foot. They keep clear of a phone's notch and
+/// home bar; inside a [SafeArea] nothing is added. A hairline runs down its end. The
 /// current row is said in type alone: its glyph and label in the full text colour,
 /// the label at medium weight, the rest in the muted text colour; nothing behind it.
 ///
@@ -339,7 +381,7 @@ class MinimalNavigationDrawer extends StatelessWidget {
         );
       }
     }
-    return Container(
+    return _SideColumn(
       constraints: so.boxConstraints(BoxConstraints.tightFor(width: width)),
       decoration: BoxDecoration(
         color: so.backgroundColor ?? t.card,
