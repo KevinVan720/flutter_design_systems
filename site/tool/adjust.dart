@@ -36,7 +36,7 @@ String _adjustedSample(Json look, String sample) {
   final changed = sample
       .replaceAllMapped(
         RegExp(
-          '\\b(light|dark|theme|darkTheme): ((?:themeFor|$theme\\.\\w+)$_call)',
+          '\\b(light|dark|theme|darkTheme): ((?:themeFor|(?:$theme|preset)\\.\\w+)$_call)',
         ),
         (m) => '${m[1]}: adjusted(${m[2]})',
       )
@@ -46,7 +46,7 @@ String _adjustedSample(Json look, String sample) {
       );
   if (!changed.contains('adjusted(')) {
     throw StateError(
-      '${look['name']}: its sample gives its app no theme to change',
+      '${look['name']}: its sample gives its app no theme to change:\n$sample',
     );
   }
   return changed.replaceFirst(
