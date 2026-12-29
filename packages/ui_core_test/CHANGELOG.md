@@ -10,6 +10,11 @@
   of a message field keeps to the last one.
 - `loadFontManifest(package: …)` loads the families of the package whose tests run under the names its text styles use.
   Without it a design system's own tests drew its words in the test's letters.
+- `DesignTabRoundCheck` goes through a page with Tab and names where it is caught: at a control that takes the focus
+  back, or in a part that sends it round. It names a control that has the focus out of view, too.
+- `DesignFocusMarkCheck` goes through a page with Tab and reads the pixels of each control with the focus and without. It
+  names one whose mark can't be seen (less than a 2 px line along its shorter side in 3:1), and a ring that is cut at a
+  side by the list it is in or the row beside it.
 
 ## 2.11.0
 

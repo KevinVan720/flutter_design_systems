@@ -253,6 +253,10 @@ What is drawn wrong, from the painted pixels where only they show it (each check
 - `DesignFocusInViewCheck` goes through a page with Tab, and back with Shift and Tab, scrolling it away from the focus
   before each press, and names a control that stays out of view, and a page that scrolls though the control was in
   sight.
+- `DesignTabRoundCheck` goes through a page with Tab until it comes round, and names a control or a part that Tab
+  doesn't leave.
+- `DesignFocusMarkCheck` goes through a page with Tab and names a control that hardly shows it has the focus, and a
+  focus ring that is cut at a side by the list it is in or the row beside it.
 - `DesignFillWidthCheck` lays a part without a width (a placeholder, a progress bar, a divider, a text field) out in a
   `Column` from its start, a list, an `Expanded` and, where it has a width of its own, a `Row`, and names one that
   throws, draws nothing or stands narrower than its room.
