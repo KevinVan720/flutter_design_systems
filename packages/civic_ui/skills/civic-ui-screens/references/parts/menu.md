@@ -30,6 +30,7 @@ A menu is a list of commands or choices that opens from a button.
 - `required String label`: What it does, in words.
 - `Widget? labelWidget`: What stands in place of `label`'s words (a label with a count, words in two styles); null shows `label`, which stays its name to a screen reader.
 - `Widget? icon`: A glyph before `label`; the text always say it.
+- `bool? checked`: Whether it is the choice in force: its words bold, with a tick at the row's end, and a screen reader says so.
 - `String? trailing`: Quieter words at its end: a shortcut ("Ctrl P"), a count.
 - `bool isDestructiveAction = false`: Whether it destroys something (Delete, Withdraw): its text in the error colour.
 - `bool enabled = true`: Whether it can be chosen.
