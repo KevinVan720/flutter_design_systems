@@ -61,6 +61,19 @@ void main() {
     }
   });
 
+  // The red alone comes to 2.9:1 on a dark card.
+  testWidgets('what is over its estimate can be read in the dark', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=today&theme=night');
+    final over = tester.widget<Text>(find.textContaining('over the').first);
+    double light(Color color) => color.computeLuminance() + .05;
+    expect(
+      light(over.style!.color!) / light(NothingColors.dark.card),
+      greaterThanOrEqualTo(4.5),
+    );
+  });
+
   testWidgets('on a phone the dial is as high as the card beside it', (
     tester,
   ) async {
