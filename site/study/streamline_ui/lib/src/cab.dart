@@ -495,7 +495,12 @@ class _Board extends StatelessWidget {
       end: ExcludeSemantics(child: Text(w.number(now.length))),
       // Black by day too, its letters lit.
       child: StreamlineTheme(
-        data: siteTheme(c.settings.preset, c.settings.accent, Brightness.dark),
+        data: siteThemeOn(
+          context,
+          c.settings.preset,
+          c.settings.accent,
+          Brightness.dark,
+        ),
         child: Builder(
           builder: (context) => DecoratedBox(
             decoration: BoxDecoration(

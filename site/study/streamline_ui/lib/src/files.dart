@@ -125,7 +125,7 @@ class _FileMark extends StatelessWidget {
         : SizedBox.square(
             dimension: _side,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(context.look.shapes.row - 2),
               child: AttachmentPicture(file, fallback: sign),
             ),
           );

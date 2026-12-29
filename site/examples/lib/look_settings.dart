@@ -68,10 +68,13 @@ import 'package:stint_retro_desktop/design/settings.dart' as retro_desktop;
 import 'package:stint_retro_desktop/design/theme.dart' as retro_desktop;
 import 'package:stint_sketch/design/settings.dart' as sketch;
 import 'package:stint_sketch/design/theme.dart' as sketch;
+import 'package:stint_streamline/design/settings.dart' as streamline;
+import 'package:stint_streamline/design/theme.dart' as streamline;
 import 'package:stint_studio/design/settings.dart' as studio;
 import 'package:stint_studio/design/theme.dart' as studio;
 import 'package:stint_terminal/design/settings.dart' as terminal;
 import 'package:stint_terminal/design/theme.dart' as terminal;
+import 'package:streamline_ui/streamline_ui.dart' show StreamlineThemeData;
 import 'package:studio_ui/studio_ui.dart' show StudioThemeData;
 import 'package:terminal_ui/terminal_ui.dart' show TermThemeData;
 
@@ -177,6 +180,11 @@ final lookSettings = <String, SiteLook>{
     sketch.siteSettings,
     sketch.siteStyles.keys,
     (style, brightness) => sketch.siteTheme(style, null, brightness),
+  ),
+  'streamline': SiteLook<StreamlineThemeData>(
+    streamline.siteSettings,
+    streamline.siteStyles.keys,
+    (style, brightness) => streamline.siteTheme(style, null, brightness),
   ),
   'studio': SiteLook<StudioThemeData>(
     studio.siteSettings,

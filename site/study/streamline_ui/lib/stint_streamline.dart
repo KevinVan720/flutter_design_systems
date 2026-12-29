@@ -65,7 +65,7 @@ class _StintStreamlineState extends State<StintStreamline> {
     builder: (context, _) {
       final prefs = model.settings;
       StreamlineThemeData themed(Brightness brightness) =>
-          _sized(siteTheme(prefs.preset, prefs.accent, brightness));
+          _sized(siteThemeOn(context, prefs.preset, prefs.accent, brightness));
       return StreamlineApp(
         theme: themed(Brightness.light),
         darkTheme: themed(Brightness.dark),
