@@ -1,0 +1,63 @@
+# Linear progress: `RetroDesktopLinearProgressIndicator`
+
+Linear progress shows how far a task has come, as a bar that fills.
+
+**Use it** when it is known how much is left, such as four files to upload.
+
+**Use instead:**
+
+- [`RetroDesktopCircularProgressIndicator`](circular-progress.md) for a wait of unknown length.
+- [`RetroDesktopStepProgress`](step-progress.md) for steps people take themselves.
+- [`RetroDesktopMeter`](meter.md) for an amount that isn’t a task.
+
+## How it is made
+
+`RetroDesktopLinearProgressIndicator(…)`
+
+- `double? value`: Completed files divided by the total.
+- `required Widget label`: Names the task the bar measures.
+- `bool quiet = false`: Selects a quieter progress treatment.
+
+Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
+
+## Track four uploads
+
+One of four files has finished. Complete another file to advance the indicator by a quarter. Start over after the fourth.
+
+```dart
+import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+
+class TrackUploads extends StatefulWidget {
+  const TrackUploads({super.key});
+  @override
+  State<TrackUploads> createState() => _TrackUploadsState();
+}
+
+class _TrackUploadsState extends State<TrackUploads> {
+  int completed = 1;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 320),
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RetroDesktopLinearProgressIndicator(
+            value: completed / 4,
+            label: Text('Uploading files'),
+          ),
+          const SizedBox(height: 12),
+          Text('Uploaded $completed of 4 files'),
+          const SizedBox(height: 12),
+          RetroDesktopButton(
+            Text(completed == 4 ? 'Start over' : 'Complete next file'),
+            onPressed: () =>
+                setState(() => completed = completed == 4 ? 1 : completed + 1),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+```

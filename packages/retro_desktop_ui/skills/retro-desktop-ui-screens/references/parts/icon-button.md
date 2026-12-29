@@ -1,0 +1,66 @@
+# Icon button: `RetroDesktopIconButton`
+
+An icon button is a button with a symbol in place of words.
+
+**Use it** for a familiar action in a bar or beside an item, such as search, close or delete.
+
+**Use instead:**
+
+- [`RetroDesktopButton`](button.md) when the symbol alone could be misread.
+- [`RetroDesktopToolbar`](toolbar.md) for a whole set of tools.
+
+## How it is made
+
+`RetroDesktopIconButton(icon, …)`
+
+- `Widget? icon`: Plus symbol for extending the loan.
+- `required String semanticLabel`: Accessible name for the icon-only action.
+- `VoidCallback? onPressed`: Adds one day to the current loan period.
+- `FocusNode? focusNode`
+- `bool autofocus = false`
+- `bool? selected`: Whether the part represents the current selection.
+- `String? badgeLabel`: An optional count or status announced with the action.
+- `RetroDesktopButtonSize size = RetroDesktopButtonSize.medium`: The size of the visible surface; minimum interactive reach is retained.
+
+`RetroDesktopIconButton.triangle(…)`: The direction of the triangular glyph. Also takes `AxisDirection triangle`. Without `icon`.
+
+## Its pieces
+
+`RetroDesktopButtonSize`: `small`, `medium`, `large`
+
+Used with it: [`RetroDesktopSurface`](page.md).
+
+## Add a day
+
+Activate the plus to extend a loan by one day. The number below it shows the new loan period.
+
+```dart
+import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+
+class AddADay extends StatefulWidget {
+  const AddADay({super.key});
+
+  @override
+  State<AddADay> createState() => _AddADayState();
+}
+
+class _AddADayState extends State<AddADay> {
+  int days = 7;
+
+  @override
+  Widget build(BuildContext context) => RetroDesktopSurface(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        RetroDesktopIconButton(
+          Icon(RetroDesktopGlyphs.plus),
+          semanticLabel: 'Add a day',
+          onPressed: () => setState(() => days++),
+        ),
+        const SizedBox(height: 12),
+        Text('Loan period: $days days'),
+      ],
+    ),
+  );
+}
+```
