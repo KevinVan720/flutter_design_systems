@@ -139,6 +139,52 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     });
   }
+
+  // As the docs of RetroDesktopApp say it.
+  testWidgets('on a surface, and on a ground of one\'s own that sets the '
+      'colour of its words, a row takes the ink of a window', (tester) async {
+    for (final (name, ground) in <(String, Widget Function(Widget))>[
+      ('surface', (row) => RetroDesktopSurface(child: row)),
+      (
+        'own ground',
+        (row) => Builder(
+          builder: (context) {
+            final c = context.retroDesktopTheme.colors;
+            return DefaultTextStyle.merge(
+              style: TextStyle(color: c.text),
+              child: ColoredBox(color: c.platinum, child: row),
+            );
+          },
+        ),
+      ),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(
+        RetroDesktopApp(
+          brightness: Brightness.light,
+          home: Center(
+            child: ground(
+              RetroDesktopListTile(
+                title: const Text('Passport'),
+                onPressed: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      final words = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.text('Passport'),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(
+        words.text.style!.color,
+        RetroDesktopThemeData.classic(Brightness.light).colors.text,
+        reason: name,
+      );
+    }
+  });
 }
 
 /// The words that are too near the colour they stand on, as they are drawn.
