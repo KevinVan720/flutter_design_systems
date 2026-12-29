@@ -450,7 +450,7 @@ class _Plan extends StatelessWidget {
                 ),
               ),
               // Tab walks the whole list before what is under it.
-              child: FocusTraversalGroup(
+              child: StintGroup(
                 child: NothingReorderableList<Task>(
                   items: tasks,
                   style: const NothingStyle(

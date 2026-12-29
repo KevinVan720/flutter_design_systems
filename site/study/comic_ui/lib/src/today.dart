@@ -328,7 +328,7 @@ class _Plan extends StatelessWidget {
                 ),
               )
             : // Tab walks the whole list before what is under it.
-              FocusTraversalGroup(
+              StintGroup(
                 child: StintGripList(
                   builder: (row) => ComicReorderableListView<Task>(
                     shrinkWrap: true,

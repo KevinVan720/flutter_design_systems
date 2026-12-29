@@ -276,7 +276,7 @@ class _Plan extends StatelessWidget {
               child: Text(w.noTasksToday, style: context.minimalTheme.body),
             )
           // Tab walks the whole list before what is under it.
-          : FocusTraversalGroup(
+          : StintGroup(
               child: StintGripList(
                 builder: (row) => MinimalReorderableListView<Task>(
                   items: tasks,

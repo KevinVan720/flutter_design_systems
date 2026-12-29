@@ -267,7 +267,7 @@ class _Plan extends StatelessWidget {
             load: tasks.where((t) => !t.done).length / tasks.length,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
             // Tab walks the whole list before what is under it.
-            child: FocusTraversalGroup(
+            child: StintGroup(
               child: RawReorderableList<Task>(
                 items: tasks,
                 keyOf: (task) => task.id,

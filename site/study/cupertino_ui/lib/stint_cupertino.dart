@@ -100,7 +100,14 @@ class _AppState extends State<StintCupertino> {
               child: StudioScope(
                 crew: model.crew,
                 host: workspace,
-                child: _Notices(child: child!),
+                // What Tab goes to comes into view whichever way it lies;
+                // Flutter's own way scrolls with the key alone.
+                child: FocusTraversalGroup(
+                  policy: ReadingOrderTraversalPolicy(
+                    requestFocusCallback: rawFocusInView,
+                  ),
+                  child: _Notices(child: child!),
+                ),
               ),
             ),
           ),

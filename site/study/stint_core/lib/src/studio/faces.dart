@@ -231,7 +231,7 @@ class PagePart extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     container: true,
     explicitChildNodes: true,
-    child: FocusTraversalGroup(child: child),
+    child: StintGroup(child: child),
   );
 }
 

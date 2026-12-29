@@ -244,7 +244,7 @@ class _Plan extends StatelessWidget {
           Text(w.noTasksToday, style: text.body)
         else
           // Tab walks the whole list before what is under it.
-          FocusTraversalGroup(
+          StintGroup(
             child: SpectrumReorderableList<Task>(
               // Its grips stand where the words over it begin.
               style: const SpectrumStyle(

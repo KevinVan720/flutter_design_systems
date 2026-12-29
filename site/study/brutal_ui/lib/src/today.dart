@@ -221,7 +221,7 @@ class _Plan extends StatelessWidget {
       context,
       heading,
       // Tab walks the whole list before what is under it.
-      FocusTraversalGroup(
+      StintGroup(
         child: RawReorderableList<Task>(
           items: tasks,
           keyOf: (task) => task.id,

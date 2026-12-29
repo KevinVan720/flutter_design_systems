@@ -97,7 +97,7 @@ class _Log extends StatelessWidget {
             ? _Well(padding: 6, child: KitText(w.noTasksToday))
             : _Well(
                 // Tab walks the whole list before what is under it.
-                child: FocusTraversalGroup(
+                child: StintGroup(
                   child: StintGripList(
                     builder: (row) => PixelReorderableList<Task>(
                       items: tasks,

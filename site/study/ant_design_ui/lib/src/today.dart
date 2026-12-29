@@ -239,7 +239,7 @@ class _Plan extends StatelessWidget {
       child: tasks.isEmpty
           ? Text(w.noTasksToday, style: text.body)
           // Tab walks the whole list before what is under it.
-          : FocusTraversalGroup(
+          : StintGroup(
               child: AntReorderableList<Task>(
                 // Its grips stand where the card's words begin.
                 style: const AntStyle(

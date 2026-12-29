@@ -418,7 +418,7 @@ class _Plan extends StatelessWidget {
       child: tasks.isEmpty
           ? Text(w.noTasksToday, style: context.sketchTheme.textTheme.body)
           : // Tab walks the whole list before what is under it.
-            FocusTraversalGroup(
+            StintGroup(
               child: StintGripList(
                 builder: (row) => SketchReorderableList<Task>(
                   items: tasks,

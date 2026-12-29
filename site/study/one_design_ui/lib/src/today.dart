@@ -464,7 +464,7 @@ class _Plan extends StatelessWidget {
                 ),
               ),
               // Tab walks the whole list before what is under it.
-              child: FocusTraversalGroup(
+              child: StintGroup(
                 child: StintGripList(
                   builder: (row) => OneReorderableList<Task>(
                     items: tasks,

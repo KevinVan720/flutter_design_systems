@@ -118,7 +118,7 @@ class _Tracks extends StatelessWidget {
                     math.max(most, math.max(task.estimate, recorded[task.id]!)),
               );
               // Tab walks the whole list before what is under it.
-              return FocusTraversalGroup(
+              return StintGroup(
                 child: _Glass(
                   child: RawReorderableList<Task>(
                     items: tasks,

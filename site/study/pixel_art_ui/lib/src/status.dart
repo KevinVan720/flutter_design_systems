@@ -14,7 +14,7 @@ class _Status extends StatelessWidget {
       child: Semantics(
         container: true,
         explicitChildNodes: true,
-        child: FocusTraversalGroup(
+        child: StintGroup(
           child: PixelPaint(
             painter: (canvas) => canvas
               ..rect(0, 0, canvas.width, canvas.height, c.surface.face)
