@@ -36,7 +36,7 @@ class TermCrt with Diagnosticable {
 
   /// A green phosphor's screen.
   static const phosphor = TermCrt(
-    glow: 0.5,
+    glow: 0.3,
     scanlines: 0.15,
     tint: Color(0xFF8CFFA8),
     vignette: 0.3,
@@ -44,13 +44,14 @@ class TermCrt with Diagnosticable {
 
   /// An amber phosphor's screen.
   static const amber = TermCrt(
-    glow: 0.5,
+    glow: 0.3,
     scanlines: 0.15,
     tint: Color(0xFFFFC870),
     vignette: 0.3,
   );
 
-  /// How strongly bright text bleed light round them, 0 to 1.
+  /// How strongly bright text and fills bleed light round them, 0 to 1. The light falls on dark words on a bright
+  /// fill as well: past 0.3 those on a filled button fade.
   final double glow;
 
   /// How far the glow reaches, in logical pixels.
