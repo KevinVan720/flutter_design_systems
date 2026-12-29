@@ -526,10 +526,11 @@ class _GlassChoiceState extends State<GlassChoice>
         last = room.middle(room.count - 1),
         a = math.min(first, last),
         b = math.max(first, last);
-    // A place is left once the middle of the lens leaves where it rests.
-    if ((x - room.middle(_going)).abs() >
+    // Apple's: the finger chooses, wherever it holds the lens. A place is left once the finger leaves where the lens rests on it.
+    final finger = room.along(at);
+    if ((finger - room.middle(_going)).abs() >
         room.lengthOf(room.restAt(room.middle(_going))) / 2) {
-      _turn(room.nearest(x));
+      _turn(room.nearest(finger));
     }
     // Past the ends it gives way a little.
     _motion.follow(
