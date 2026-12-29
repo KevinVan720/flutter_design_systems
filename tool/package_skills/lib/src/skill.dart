@@ -416,6 +416,14 @@ extension on LookPage {
     'app': app,
     'width': width,
     'fonts': systemTypeface ? _withRoboto(fontLoader) : fontLoader,
+    'widgetsImport': exportsWidgets
+        ? ''
+        : "\nimport 'package:flutter/widgets.dart';",
+    'widgets': exportsWidgets
+        ? '`package:$package/$package.dart` brings\n'
+              "  Flutter's widgets with it."
+        : "Flutter's widgets come from\n"
+              '  `package:flutter/widgets.dart`.',
     'description': description,
   };
 }
