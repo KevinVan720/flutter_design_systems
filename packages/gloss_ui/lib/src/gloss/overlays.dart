@@ -578,23 +578,29 @@ Future<T?> showGlossSheet<T>({
 }
 
 /// The scrim fades in over [ms], follows the panel while it is dragged,
-/// and fades out with the closing transition.
+/// and fades out with the closing transition. With less motion it comes and
+/// goes with its panel's short fade.
 RawBarrierBuilder _scrim(Color color, int ms) =>
-    (context, animation) => _Arrival(
-      animation: animation,
-      ms: ms,
-      builder: (context, clock, _) {
-        final share = clock != null
-            ? Curves.ease.transform(clock)
-            : animation.status == AnimationStatus.reverse
-            ? Curves.ease.transform(_fallClock(animation.value))
-            : Curves.easeIn.transform(animation.value);
-        return ColoredBox(
-          color: color.withValues(alpha: color.a * share),
-          child: const SizedBox.expand(),
-        );
-      },
-    );
+    (context, animation) => rawReduceMotionOf(context)
+    ? FadeTransition(
+        opacity: animation,
+        child: ColoredBox(color: color, child: const SizedBox.expand()),
+      )
+    : _Arrival(
+        animation: animation,
+        ms: ms,
+        builder: (context, clock, _) {
+          final share = clock != null
+              ? Curves.ease.transform(clock)
+              : animation.status == AnimationStatus.reverse
+              ? Curves.ease.transform(_fallClock(animation.value))
+              : Curves.easeIn.transform(animation.value);
+          return ColoredBox(
+            color: color.withValues(alpha: color.a * share),
+            child: const SizedBox.expand(),
+          );
+        },
+      );
 
 /// Supplies elapsed opening time to [builder]. While dragging or closing,
 /// the panel's position drives the scrim instead.

@@ -5,6 +5,8 @@
 - A `GlossMessageBubble` has the corners of the theme's `shapeScheme` (its `large` step, 18 by default). It kept 18
   whatever the theme said.
 - A `GlossSwitch` that is off takes the theme's finish, as the wells and the cards do. It stayed a cool grey on a warm page.
+- With less motion the page behind a dialog or a sheet darkens and lightens with it, in one short fade. It darkened after
+  the panel had come, and as the panel closed it stayed dark and was then bright at once.
 
 ## 5.7.0
 
