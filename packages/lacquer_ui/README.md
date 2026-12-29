@@ -25,6 +25,10 @@ reference](https://pub.dev/documentation/lacquer_ui/latest/)
 flutter pub add lacquer_ui
 ```
 
+The package carries a skill that tells a coding agent which part to use and what makes a screen look like Art Deco:
+`dart run skills@ get --skill lacquer-ui-screens` puts it in your app. In an app with no folder of your agent yet, add
+`--agent claude`, `cursor`, `codex` or another the command lists.
+
 ## A first app
 
 ```dart

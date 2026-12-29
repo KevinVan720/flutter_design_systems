@@ -1,0 +1,47 @@
+# Tooltip: `LacquerTooltip`
+
+A tooltip is a few words that show while someone points at a control or reaches it with the keyboard.
+
+**Use it** for the name of an icon button, or a hint people can do without.
+
+**Use instead:**
+
+- [`LacquerPopover`](popover.md) for a note that has to be read, or that holds a control.
+- [`LacquerTextField`](form-field.md) for help with filling in a field.
+
+## How it is made
+
+`LacquerTooltip(…)`
+
+- `String? message`: What it says.
+- `InlineSpan? richMessage`: What it says in spans of their own styles, in place of `message`; a screen reader hears its plain text.
+- `required Widget child`: What it is the tooltip of.
+
+Used with it: [`LacquerButton`](button.md).
+
+## Explain a bookmark
+
+Hover over Bookmark to reveal what saving the bookmark does. Try focusing it from the keyboard too. Activate the button to add the file, then activate it again to remove it.
+
+```dart
+import 'package:lacquer_ui/lacquer_ui.dart';
+
+class BookmarkHint extends StatefulWidget {
+  const BookmarkHint({super.key});
+  @override
+  State<BookmarkHint> createState() => _BookmarkHintState();
+}
+
+class _BookmarkHintState extends State<BookmarkHint> {
+  bool saved = false;
+
+  @override
+  Widget build(BuildContext context) => LacquerTooltip(
+    message: saved ? 'Remove from Saved files' : 'Keep in Saved files',
+    child: LacquerButton(
+      onPressed: () => setState(() => saved = !saved),
+      child: Text(saved ? 'Remove bookmark' : 'Bookmark'),
+    ),
+  );
+}
+```
