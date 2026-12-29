@@ -991,11 +991,7 @@ class FrostedSwitch extends StatelessWidget {
     if (s.foreground case final own?) {
       check = own;
     } else if (fill != null) {
-      final under = Color.alphaBlend(fill, t.colorScheme.background);
-      final words = t.colorScheme.textPrimary;
-      check = FrostedThemeData.contrast(words, under) >= 3
-          ? words
-          : frostedForegroundOn(t, under, preferred: words);
+      check = frostedCheckOn(t, fill);
     } else {
       check = inked ? t.colorScheme.onButton : t.colorScheme.textPrimary;
     }

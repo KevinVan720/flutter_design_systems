@@ -27,6 +27,16 @@ TextStyle frostedInkWord(FrostedThemeData t, TextStyle style) {
   );
 }
 
+/// The ink of a check on a [fill] of the app's own: the words', where it reads
+/// there, else the one that does.
+Color frostedCheckOn(FrostedThemeData t, Color fill) {
+  final under = Color.alphaBlend(fill, t.colorScheme.background);
+  final words = t.colorScheme.textPrimary;
+  return FrostedThemeData.contrast(words, under) >= 3
+      ? words
+      : frostedForegroundOn(t, under, preferred: words);
+}
+
 /// The text colour on an opaque [fill] (a count's words on the unread dot, a tone's
 /// glyph on its disc): whichever of [preferred], white and the theme's dark
 /// text colour reads best on it. Plumbing of the components.
