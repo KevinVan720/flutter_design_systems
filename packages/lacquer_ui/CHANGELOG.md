@@ -20,6 +20,8 @@
   as wide as its words, in the middle.
 - A `LacquerWorkMark` keeps its stepped corners with `LacquerStep.notch`. On so small a plate two corners cut square left a
   cross.
+- With less motion a page is there, and gone, within 100 ms. With an iPhone's Reduce Motion it faded for as long as it
+  otherwise moves, 300 ms.
 
 ## 5.9.0
 
