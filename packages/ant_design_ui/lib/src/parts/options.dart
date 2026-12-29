@@ -69,7 +69,7 @@ Widget antOptionsFailed(
           onTap: error.retry,
           child: AntRow(
             label: Text(words.retryButtonLabel),
-            states: {if (error.focused) WidgetState.focused},
+            states: {if (error.focused) WidgetState.hovered},
             style: style,
           ),
         ),

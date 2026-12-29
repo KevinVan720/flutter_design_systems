@@ -1,3 +1,29 @@
+## 1.1.1
+
+### Fixed
+
+- The rows of an open list have no ring, as Ant Design's own: the row that Enter takes is filled, as the one under the
+  pointer is, and it is one row. An `AntAutoComplete`, an `AntMultiSelect` and an `AntMentions` drew a blue ring round it
+  and filled a second one under the pointer; an `AntSelect` drew the ring after an arrow key.
+- In an `AntDropdown` one row at most is filled or ringed, the last one the pointer or an arrow key went to.
+- The arrow of an `AntTooltip` points at its control where the edge of the screen moved the box aside, and in the
+  placements at one end of the control. It stood in the middle of the box.
+- What is clear is as even with a shadow as without: on an `AntSurface` whose `fill` lets the page through, its shadows
+  showed inside the box.
+- The calendar's and the clock's button at the end of an `AntDatePicker`, `AntDateRangePicker` and `AntTimePicker` shows its
+  own ring alone when Tab reaches it. The field had its blue edge round it as well.
+- The pointer lights the edge of the one box of an `AntOtp` that it is on. All of them lit up.
+- The first row of an `AntCommandPalette` keeps off the line under the search by as much as the rows keep off the sides.
+  It touched the line.
+- Under a finger the button of an `AntSearch` stands on the field's line. It hung 4 px lower.
+- Round a square piece the ring of the focus, the wave of a press and the band of an open field are square. Their corners were
+  round.
+- A tooltip's line stands in the middle of its box on a phone. It stood 3 px above it.
+- The chosen one of an `AntRadioGroup.buttons` keeps its whole line while another is pressed.
+- The icon buttons and short choices of an `AntCompact` and of an `AntRadioGroup.buttons` touch under a finger too. They
+  stood 7 px apart, with the square ends of a joined row.
+- The focus ring round the first card of a column in an `AntBoard` is whole while the column scrolls. Its top was cut.
+
 ## 1.1.0
 
 ### Changed

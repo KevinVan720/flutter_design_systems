@@ -121,6 +121,7 @@ class AuroraCommandPalette extends StatelessWidget {
           child: RawCommandPalette(
             commands: raws,
             autofocus: true,
+            focusedByKeysOnly: true,
             maxHeight: 360,
             onSelected: chosen == null
                 ? null

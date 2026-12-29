@@ -657,9 +657,10 @@ class _Place extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 3),
       child: part.surface(
         SpectrumFace(
-          fill: c.gray[isOpen && part.isActive ? 200 : 100].withValues(
-            alpha: isOpen || part.isActive ? null : 0,
-          ),
+          // Under a pointer another place is paler than the open one.
+          fill: isOpen
+              ? c.gray[part.isActive ? 200 : 100]
+              : c.gray[75].withValues(alpha: part.isActive ? null : 0),
           radius: part.corners.control,
           focusGap: -2,
         ),

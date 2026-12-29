@@ -65,7 +65,7 @@ class _Mark extends StatelessWidget {
 }
 
 // A radio's ring, with its dot when it is chosen.
-Widget _ring(AuroraPart part, {required bool on}) => part.surface(
+Widget _radio(AuroraPart part, {required bool on}) => part.surface(
   auroraMarkFace(part, on: on, radius: 11),
   child: SizedBox.square(
     dimension: 22,
@@ -327,7 +327,7 @@ class AuroraRadio<T> extends StatelessWidget {
       mouseCursor: AuroraPart.cursor(layers, enabled: change != null),
       builder: (context, states, _) {
         final part = AuroraPart(context, layers, states);
-        return _labelled(part, label, size: 22, _ring(part, on: on));
+        return _labelled(part, label, size: 22, _radio(part, on: on));
       },
     );
   }
@@ -477,9 +477,24 @@ class _GroupRadio<T> extends StatefulWidget {
 
 class _GroupRadioState<T> extends State<_GroupRadio<T>> {
   final FocusNode _node = FocusNode();
+  late final RawFocusShown _ring;
+  bool _over = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _ring = RawFocusShown((_) {
+      if (mounted) setState(() {});
+    });
+    _node.addListener(_moved);
+  }
+
+  void _moved() => _ring.onFocusChange(_node.hasFocus);
 
   @override
   void dispose() {
+    _node.removeListener(_moved);
+    _ring.dispose();
     _node.dispose();
     super.dispose();
   }
@@ -506,7 +521,14 @@ class _GroupRadioState<T> extends State<_GroupRadio<T>> {
         enabled: widget.enabled && group != null,
         builder: (context, radio) {
           final part = AuroraPart(context, layers, {
-            ...radio.states,
+            // The line for the keyboard alone, and a pointer's light at once,
+            // also before the first click.
+            ...radio.states.difference(const {
+              WidgetState.hovered,
+              WidgetState.focused,
+            }),
+            if (_over && widget.enabled) WidgetState.hovered,
+            if (_ring.value) WidgetState.focused,
             if (radio.downPosition != null) WidgetState.pressed,
             if (widget.chosen) WidgetState.selected,
             if (wrong) WidgetState.error,
@@ -516,13 +538,15 @@ class _GroupRadioState<T> extends State<_GroupRadio<T>> {
                 ? SemanticsValidationResult.invalid
                 : SemanticsValidationResult.none,
             // The ring, its words and the room between them take the press.
-            child: MetaData(
-              behavior: HitTestBehavior.opaque,
+            child: MouseRegion(
+              onEnter: (_) => setState(() => _over = true),
+              onExit: (_) => setState(() => _over = false),
+              hitTestBehavior: HitTestBehavior.opaque,
               child: _labelled(
                 part,
                 widget.label,
                 size: 22,
-                _ring(part, on: widget.chosen),
+                _radio(part, on: widget.chosen),
               ),
             ),
           );

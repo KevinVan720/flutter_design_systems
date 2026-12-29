@@ -85,6 +85,7 @@ class AuroraMentions extends StatelessWidget {
     return RawMentions(
       triggers: triggers,
       highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       gap: 10,
       pieceStyle: (mention) => TextStyle(color: c.ink),
       piecePadding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),

@@ -90,7 +90,7 @@ class AntMentions extends StatelessWidget {
       optionBuilder: (context, option, states) => AntRow(
         label: Text(option.title, maxLines: 1, overflow: TextOverflow.ellipsis),
         description: option.subtitle,
-        states: states,
+        states: antOptionStates(states),
         style: style,
         leading: option.leading,
         trailing: option.isList

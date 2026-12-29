@@ -57,7 +57,8 @@ class AuroraSurface extends StatefulWidget {
   /// How it looks in its [states].
   final AuroraFace face;
 
-  /// Its states: hovered and pressed open its edge.
+  /// Its states: hovered and pressed open its edge, and focused draws the line of
+  /// keyboard focus, as [AuroraFace.line] does.
   final Set<WidgetState> states;
 
   /// How much of its light shows; the theme's when null.
@@ -157,7 +158,9 @@ class _AuroraSurfaceState extends State<AuroraSurface>
     final states = widget.states;
     final off = states.contains(WidgetState.disabled);
     final goal = AuroraGoal(
-      face: widget.face,
+      face: !off && states.contains(WidgetState.focused)
+          ? widget.face.copyWith(line: 1)
+          : widget.face,
       effects: auroraEffectsOf(context, own: widget.effects),
       hovered: !off && states.contains(WidgetState.hovered),
       pressed: !off && states.contains(WidgetState.pressed),
@@ -536,13 +539,17 @@ class RenderAuroraSurface extends RenderProxyBox {
     final sigma = _lift * 1.2;
     final rect = (_offset & _drawn).shift(Offset(0, _lift * 0.4));
     final program = AuroraProgram.programOrNull;
+    canvas.save();
+    _keepOutside(canvas, sigma * 3 + _lift);
     if (program == null) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(rect, Radius.circular(_corner)),
-        Paint()
-          ..color = Color.fromRGBO(0, 0, 0, a)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma),
-      );
+      canvas
+        ..drawRRect(
+          RRect.fromRectAndRadius(rect, Radius.circular(_corner)),
+          Paint()
+            ..color = Color.fromRGBO(0, 0, 0, a)
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma),
+        )
+        ..restore();
       return;
     }
     // The one program draws it too: a browser would need seven others for a
@@ -555,31 +562,41 @@ class RenderAuroraSurface extends RenderProxyBox {
       ..edges = 0
       ..rays = 0
       ..write(shader);
-    canvas.drawRect(
-      rect.inflate(sigma * 3),
-      Paint()
-        ..shader = shader
-        ..isAntiAlias = false,
+    canvas
+      ..drawRect(
+        rect.inflate(sigma * 3),
+        Paint()
+          ..shader = shader
+          ..isAntiAlias = false,
+      )
+      ..restore();
+  }
+
+  // Shadows that reach [reach] fall round the box alone where it lets its ground
+  // through.
+  void _keepOutside(Canvas canvas, double reach) {
+    if (_motion.alpha >= 0.995 && !_motion.goal.face.bare) return;
+    final box = _box;
+    canvas.clipPath(
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(box.outerRect.inflate(reach + 1))
+        ..addRRect(box),
     );
   }
 
-  // Those of a style, round the box alone where that lets its ground through.
   void _paintStyleShadows(Canvas canvas, List<BoxShadow> shadows) {
     final shown = _whole;
     if (shown <= 0.002 || shadows.isEmpty) return;
     final box = _box;
     canvas.save();
-    if (_motion.alpha < 0.995 || _motion.goal.face.bare) {
-      canvas.clipPath(
-        Path()
-          ..fillType = PathFillType.evenOdd
-          ..addRect(box.outerRect.inflate(_shadowReach + 1))
-          ..addRRect(box),
-      );
-    }
+    _keepOutside(canvas, _shadowReach);
     for (final shadow in shadows) {
       canvas.drawRRect(
-        box.shift(shadow.offset).inflate(shadow.spreadRadius),
+        RawCornerBorder.outsetRRect(
+          box.shift(shadow.offset),
+          shadow.spreadRadius,
+        ),
         shadow.toPaint()
           ..color = shadow.color.withValues(alpha: shadow.color.a * shown),
       );
@@ -674,22 +691,33 @@ class RenderAuroraSurface extends RenderProxyBox {
     if (_rim case final rim?) _paintRim(canvas, box, rim);
   }
 
+  // The line of focus, in 3 to 1 against a plain edge that it takes the place
+  // of; for Increase Contrast as strong as the ink. The shader has it too.
+  double get _focusInk =>
+      _strong ? (_isLight ? 0.07 : 0.93) : (_isLight ? 0.35 : 0.78);
+
+  // Whether the line of focus stands round the piece and not on its edge: on a
+  // face of the line's own shade it would not show, and an edge that is a line
+  // itself, with a colour, a style's or a strong hairline, keeps its own. A lit
+  // piece as small as a dot is all edge, and would lose its light.
+  bool get _focusOutside {
+    final m = _motion;
+    return _rim != null ||
+        _lit && _drawn.shortestSide < 12 ||
+        (m.goal.face.edge != null && !_lit) ||
+        m.goal.face.hairline >= 0.3 ||
+        m.alpha * m.opacity > 0.5 &&
+            ((m.red + m.green + m.blue) / 3 - _focusInk).abs() < 0.4;
+  }
+
   void _paintFocus(Canvas canvas, RRect box, double alpha) {
     final m = _motion;
     if (m.line * alpha <= 0.001) return;
-    // For Increase Contrast the line is twice as wide and as strong as the ink.
-    final ink = _strong ? (_isLight ? 0.07 : 0.93) : (_isLight ? 0.45 : 0.66);
-    // On a face of the ink's own shade the line would not show, and an edge
-    // with a colour or a style's line keeps it: the line stands round the piece
-    // instead.
-    final same =
-        _rim != null ||
-        (m.goal.face.edge != null && !_lit) ||
-        m.alpha * m.opacity > 0.5 &&
-            ((m.red + m.green + m.blue) / 3 - ink).abs() < 0.4;
+    final ink = _focusInk;
+    // For Increase Contrast the line is twice as wide.
     final width = _strong ? auroraFocusLine * 2 : auroraFocusLine;
-    final edge = same
-        ? box.inflate(_outer - width / 2)
+    final edge = _focusOutside
+        ? RawCornerBorder.outsetRRect(box, _outer - width / 2)
         : box.deflate(width / 2);
     _stroke(canvas, edge, width, ink, alpha * m.line);
   }
@@ -756,8 +784,10 @@ class RenderAuroraSurface extends RenderProxyBox {
       _paintFocus(canvas, _box, _shown);
     } else if (_lit) {
       _paintLight(canvas, rect);
-      // The program draws the line of focus as strong as the face.
-      if (!_motion.goal.face.bare && _alpha < 0.99 * _shown) {
+      // The program draws the line of focus on the edge, as strong as the face.
+      if (_focusOutside) {
+        _paintFocus(canvas, _box, _shown);
+      } else if (!_motion.goal.face.bare && _alpha < 0.99 * _shown) {
         _paintFocus(canvas, _box, _shown - _alpha);
       }
       if (_motion.goal.face.edge case final color?) {
@@ -785,7 +815,12 @@ class RenderAuroraSurface extends RenderProxyBox {
       ..box(rect.center.dx, rect.center.dy, w / 2, h / 2)
       ..shape(r, _dpr, bare ? _whole : _alpha, light: _isLight)
       ..fill(bare ? -1 : m.red, m.green, m.blue, m.light)
-      ..edge(ruled ? 0 : _hairline, ruled ? 0 : m.line, auroraFocusLine, m.open)
+      ..edge(
+        ruled ? 0 : _hairline,
+        _focusOutside ? 0 : m.line,
+        auroraFocusLine,
+        m.open,
+      )
       ..touch(
         m.follow.dx - w / 2,
         m.follow.dy - h / 2,

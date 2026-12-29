@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme/colors.dart';
 import '../theme/shape.dart';
+import '../theme/static_color.dart';
 import '../theme/theme.dart';
 import 'face.dart';
 
@@ -68,6 +69,27 @@ class SpectrumSurface extends StatefulWidget {
   }
 }
 
+/// The colour of the ring of keyboard focus round the pieces in [child], in
+/// place of the theme's: on a ground of a colour of its own the ring of a part
+/// is white or black, as the part is. Not exported.
+class SpectrumRing extends InheritedWidget {
+  /// Gives [child] a ring of [color].
+  const SpectrumRing({super.key, required this.color, required super.child});
+
+  /// [child] with a ring of [own] where that is given.
+  static Widget of(SpectrumStaticColor? own, Widget child) =>
+      own == null ? child : SpectrumRing(color: own[1000], child: child);
+
+  /// The ring's colour.
+  final Color color;
+
+  static Color? _of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<SpectrumRing>()?.color;
+
+  @override
+  bool updateShouldNotify(SpectrumRing old) => old.color != color;
+}
+
 class _SpectrumSurfaceState extends State<SpectrumSurface>
     with SingleTickerProviderStateMixin {
   // Made when a face first changes: most pieces never do.
@@ -124,6 +146,7 @@ class _SpectrumSurfaceState extends State<SpectrumSurface>
     shadowsFrom: _shadowsFrom,
     clock: _clock,
     colors: SpectrumTheme.of(context).colors,
+    ring: SpectrumRing._of(context),
     overhang: widget.overhang,
     direction: Directionality.of(context),
     child: widget.child,
@@ -154,6 +177,8 @@ List<_Shadow> _shadowsOf(SpectrumFace face) =>
       ],
     };
 
+bool _isSeen(_Shadow shadow) => shadow.$3 > 0;
+
 List<_Shadow> _lerpShadows(List<_Shadow> a, List<_Shadow> b, double t) {
   if (t >= 1) return b;
   if (t <= 0) return a;
@@ -171,6 +196,7 @@ class _Piece extends SingleChildRenderObjectWidget {
     required this.shadowsFrom,
     required this.clock,
     required this.colors,
+    required this.ring,
     required this.overhang,
     required this.direction,
     super.child,
@@ -180,6 +206,7 @@ class _Piece extends SingleChildRenderObjectWidget {
   final List<_Shadow> shadowsFrom;
   final Animation<double>? clock;
   final SpectrumColors colors;
+  final Color? ring;
   final EdgeInsets overhang;
   final TextDirection direction;
 
@@ -211,6 +238,7 @@ class RenderSpectrumSurface extends RenderProxyBox {
         was.to != piece.to ||
         was.clock != piece.clock ||
         was.colors != piece.colors ||
+        was.ring != piece.ring ||
         was.direction != piece.direction ||
         was.overhang != piece.overhang) {
       markNeedsPaint();
@@ -281,7 +309,7 @@ class RenderSpectrumSurface extends RenderProxyBox {
     if (line == null || line.a <= 0 || f.lineWidth <= 0) return;
     canvas.drawRRect(
       f.lineOutside
-          ? box.inflate(f.lineWidth / 2)
+          ? RawCornerBorder.outsetRRect(box, f.lineWidth / 2)
           : box.deflate(f.lineWidth / 2),
       Paint()
         ..style = PaintingStyle.stroke
@@ -297,6 +325,19 @@ class RenderSpectrumSurface extends RenderProxyBox {
     if (!size.isEmpty) {
       final box = f.boxIn(_drawn.shift(offset));
       final strength = _piece.colors.isDark ? 3 : 1;
+      final own = f.shadows ?? const <BoxShadow>[];
+      // Under a clear face they would show through.
+      final cut = f.fill.a < 1 && (own.isNotEmpty || _shadows.any(_isSeen));
+      if (cut) {
+        canvas
+          ..save()
+          ..clipPath(
+            Path()
+              ..fillType = PathFillType.evenOdd
+              ..addRect(paintBounds.shift(offset).inflate(1))
+              ..addRRect(box),
+          );
+      }
       for (final (y, sigma, alpha) in _shadows) {
         if (alpha <= 0) continue;
         canvas.drawRRect(
@@ -306,27 +347,16 @@ class RenderSpectrumSurface extends RenderProxyBox {
             ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma),
         );
       }
-      if (f.shadows case final shadows? when shadows.isNotEmpty) {
-        // Under a clear face they would show through.
-        final cut = f.fill.a < 1;
-        if (cut) {
-          canvas
-            ..save()
-            ..clipPath(
-              Path()
-                ..fillType = PathFillType.evenOdd
-                ..addRect(paintBounds.shift(offset).inflate(1))
-                ..addRRect(box),
-            );
-        }
-        for (final shadow in shadows) {
-          canvas.drawRRect(
-            box.shift(shadow.offset).inflate(shadow.spreadRadius),
-            shadow.toPaint(),
-          );
-        }
-        if (cut) canvas.restore();
+      for (final shadow in own) {
+        canvas.drawRRect(
+          RawCornerBorder.outsetRRect(
+            box.shift(shadow.offset),
+            shadow.spreadRadius,
+          ),
+          shadow.toPaint(),
+        );
       }
+      if (cut) canvas.restore();
       if (f.fill.a > 0) canvas.drawRRect(box, Paint()..color = f.fill);
       final gradient = f.gradient;
       if (gradient != null) {
@@ -349,11 +379,13 @@ class RenderSpectrumSurface extends RenderProxyBox {
       final box = f.boxIn(_drawn.shift(offset));
       final out = f.focusGap + _ring / 2;
       context.canvas.drawRRect(
-        out >= 0 ? box.inflate(out) : _inside(box.deflate(-out), 7),
+        out >= 0
+            ? RawCornerBorder.outsetRRect(box, out)
+            : _inside(box.deflate(-out), 7),
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = _ring
-          ..color = _piece.colors.focus,
+          ..color = _piece.ring ?? _piece.colors.focus,
       );
     }
   }

@@ -153,7 +153,7 @@ class AuroraOtpField extends StatelessWidget {
     });
     final c = part.colors;
     return AuroraSurface(
-      states: part.states,
+      states: part.states.difference(const {WidgetState.focused}),
       effects: part.effects,
       face: auroraWellFace(part),
       child: SizedBox.fromSize(

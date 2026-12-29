@@ -13,6 +13,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
+import 'joined.dart';
 import 'menu.dart';
 import 'opening.dart';
 
@@ -104,8 +105,7 @@ class SpectrumSplitButton extends StatelessWidget {
         maxWidth: spectrumMenuWidth,
       ),
       layoutBuilder: (context, main, arrow) => IntrinsicHeight(
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
+        child: SpectrumJoined(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           // The page shows between the two halves.
           spacing: outlined ? 0 : 1,

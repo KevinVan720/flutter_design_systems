@@ -127,7 +127,7 @@ class _RenderRing extends RenderProxyBox {
     }
     final box = _ring.corners.toRRect(offset & size).scaleRadii();
     context.canvas.drawDRRect(
-      box.inflate(6 * grown),
+      RawCornerBorder.outsetRRect(box, 6 * grown),
       box,
       Paint()
         ..color = _ring.color.withValues(

@@ -227,7 +227,7 @@ class AntSelect<T extends Object> extends StatelessWidget {
           leading: option?.icon,
           chosen: value == this.value,
           strongWhenChosen: true,
-          states: states,
+          states: antOptionStates(states),
           icons: icons,
           style: popupStyle,
         );
