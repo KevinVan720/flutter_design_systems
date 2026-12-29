@@ -14,6 +14,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawCorners;
 
 import '../example/lib/kit_gallery/apps/habits_app.dart';
 import '../example/lib/presets/minimal_presets.dart';
@@ -52,9 +53,6 @@ List<MinimalStyle?> _parts(MinimalThemeData t) {
     c.navigationBar,
   ];
 }
-
-bool _even(BorderRadiusGeometry corners) =>
-    corners is BorderRadius && corners == BorderRadius.all(corners.topLeft);
 
 Future<void> _pump(
   WidgetTester tester,
@@ -191,24 +189,22 @@ void main() {
         // A density step the look draws.
         expect(t.density.vertical, inInclusiveRange(-2, 2), reason: why);
         expect(t.density.horizontal, inInclusiveRange(-2, 2), reason: why);
-        // The same corner on every side: a part takes the scale's, one of
-        // its own that is even, a circle, a capsule or a line.
+        // The same corner on every side, and the scale's: a part takes its
+        // own step, or names another for all four, so that an app that
+        // changes the scale changes the part. A line is a shape of its own.
         for (final part in _parts(t)) {
           expect(part?.borderRadius, isNull, reason: why);
-          expect(part?.corners, isNull, reason: why);
+          final corners = part?.corners?.resolve(const {});
+          expect(
+            corners == null ||
+                corners.topStart != null &&
+                    corners == RawCorners.all(corners.topStart!),
+            isTrue,
+            reason: why,
+          );
           expect(
             part?.shape?.resolve(const {}),
-            anyOf(
-              isNull,
-              isA<StadiumBorder>(),
-              isA<LinearBorder>(),
-              isA<CircleBorder>(),
-              isA<RoundedRectangleBorder>().having(
-                (shape) => _even(shape.borderRadius),
-                'one corner on every side',
-                isTrue,
-              ),
-            ),
+            anyOf(isNull, isA<LinearBorder>()),
             reason: why,
           );
         }
