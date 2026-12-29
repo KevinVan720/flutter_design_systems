@@ -48,6 +48,7 @@ import 'package:flutter_test/flutter_test.dart'
 import 'package:ui_core/ui_core.dart';
 
 import 'internal/drawn_pixels.dart';
+import 'internal/drawn_shapes.dart';
 import 'internal/label_line.dart';
 
 part 'checks/blur_check.dart';
@@ -56,6 +57,7 @@ part 'checks/contrast_check.dart';
 part 'checks/cursor_check.dart';
 part 'checks/dialog_actions_check.dart';
 part 'checks/drag_cursor_check.dart';
+part 'checks/edge_shape_check.dart';
 part 'checks/face_inset_check.dart';
 part 'checks/field_nodes_check.dart';
 part 'checks/field_semantics_check.dart';
