@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/widgets.dart';
 
@@ -28,6 +29,14 @@ class FrostedStretch extends StatefulWidget {
 
   @override
   State<FrostedStretch> createState() => _FrostedStretchState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(EnumProperty<AxisDirection>('axisDirection', axisDirection))
+      ..add(EnumProperty<Clip>('clipBehavior', clipBehavior));
+  }
 }
 
 class _FrostedStretchState extends State<FrostedStretch>
