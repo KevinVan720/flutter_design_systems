@@ -1,3 +1,10 @@
+## 5.9.2
+
+### Fixed
+
+- Frames cost a phone's raster thread less than half of what they did. The shade right under each raised key was so
+  slightly blurred that Flutter's renderer took the long way for it, anew for every frame. It looks the same.
+
 ## 5.9.1
 
 ### Fixed

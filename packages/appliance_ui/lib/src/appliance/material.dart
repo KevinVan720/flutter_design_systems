@@ -707,6 +707,11 @@ class _FacePainter extends CustomPainter {
       old.moulding != moulding;
 }
 
+/// How soft the shade right under a raised part is, just over a half: Flutter's
+/// renderer takes half a pixel or less for no blur and then blurs it the long
+/// way, in passes of its own for every frame.
+const double _crisp = 0.51;
+
 /// Paints [decoration] filling [rect] on [canvas] in [colors]: what
 /// [ApplianceSurface] draws, for a part that paints its own (a switch's cap,
 /// a selector's block). Under high [contrast] the edges darken. A surface's own
@@ -782,7 +787,7 @@ void paintApplianceSurface(
         r.shift(const Offset(0, 1)),
         Paint()
           ..color = shade.withValues(alpha: (night ? 0.35 : 0.16) * raised)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.5),
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, _crisp),
       );
   }
 
@@ -994,7 +999,7 @@ void _paintShapedFace(
         shifted(1),
         Paint()
           ..color = shade.withValues(alpha: (night ? 0.35 : 0.16) * raised)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.5),
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, _crisp),
       );
   }
   // Focused, a raised key's light leaks softly from under it onto the
