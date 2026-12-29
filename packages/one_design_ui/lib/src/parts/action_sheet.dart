@@ -69,7 +69,7 @@ class OneActionSheet extends StatelessWidget {
   /// The words on Cancel; the reader's language's when null.
   final Widget? cancelLabel;
 
-  /// Its look over [OneThemeData.sheetStyle]: the levers, the
+  /// Its look over [OneThemeData.sheetStyle]: the feel, the
   /// face, the title's words, the corner and the padding.
   final OneStyle? style;
 

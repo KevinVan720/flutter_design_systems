@@ -38,7 +38,7 @@ class OneTag extends StatelessWidget {
   /// under them.
   final OneTone tone;
 
-  /// Its look over [OneThemeData.tagStyle]: the levers, the face, the words,
+  /// Its look over [OneThemeData.tagStyle]: the feel, the face, the words,
   /// the icon, the corner and the padding.
   final OneStyle? style;
 

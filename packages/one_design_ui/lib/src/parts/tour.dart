@@ -92,7 +92,7 @@ class OneTour extends StatelessWidget {
   /// Called when Skip is pressed.
   final VoidCallback? onSkip;
 
-  /// Its look over [OneThemeData.popoverStyle]: the levers, and the
+  /// Its look over [OneThemeData.popoverStyle]: the feel, and the
   /// card's face, words, corner and padding.
   final OneStyle? style;
 

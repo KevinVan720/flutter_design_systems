@@ -89,7 +89,7 @@ class OneListTile extends StatelessWidget {
   /// Its states when it is pressed, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [OneThemeData.listTileStyle]: the levers, the face, the
+  /// Its look over [OneThemeData.listTileStyle]: the feel, the face, the
   /// words, the icons, the corner, the padding, the least size and the cursor.
   final OneStyle? style;
 

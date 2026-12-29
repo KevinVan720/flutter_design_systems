@@ -48,7 +48,7 @@ class OnePagination extends StatelessWidget {
   /// Its name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.paginationStyle]: the levers, the pill and
+  /// Its look over [OneThemeData.paginationStyle]: the feel, the pill and
   /// the figures.
   final OneStyle? style;
 
@@ -237,7 +237,7 @@ class OnePageDots extends StatelessWidget {
   /// are.
   final String Function(int index, int count)? pageLabel;
 
-  /// Its look over [OneThemeData.pageDotsStyle]: the levers and the
+  /// Its look over [OneThemeData.pageDotsStyle]: the feel and the
   /// dots' face.
   final OneStyle? style;
 

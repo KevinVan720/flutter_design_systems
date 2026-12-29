@@ -56,7 +56,7 @@ class OnePickedPiece extends StatelessWidget {
   /// Where it stands in its chart's stack.
   final Rect rect;
 
-  /// The chart, with its levers.
+  /// The chart, with its feel.
   final OnePart part;
 
   /// Its face.

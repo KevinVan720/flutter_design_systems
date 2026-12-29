@@ -83,7 +83,7 @@ class OneSegmentedButton<T> extends StatelessWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.segmentedStyle]: the levers, the words
+  /// Its look over [OneThemeData.segmentedStyle]: the feel, the words
   /// and the cursor; [OneStyle.backgroundColor] in [WidgetState.selected] is
   /// the pill's colour.
   final OneStyle? style;

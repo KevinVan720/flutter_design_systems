@@ -111,7 +111,7 @@ class OneRulerPicker extends StatelessWidget {
   /// Called as a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Its look over [OneThemeData.pickerStyle]: the levers, the face, the
+  /// Its look over [OneThemeData.pickerStyle]: the feel, the face, the
   /// figures and the corner.
   final OneStyle? style;
 
@@ -317,7 +317,7 @@ class OneDialPicker extends StatelessWidget {
   /// Called as a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Its look over [OneThemeData.pickerStyle]: the levers, the knob and the
+  /// Its look over [OneThemeData.pickerStyle]: the feel, the knob and the
   /// figures.
   final OneStyle? style;
 
@@ -575,7 +575,7 @@ class OneWheelPicker extends StatelessWidget {
   /// Whether the first wheel takes the focus when it opens.
   final bool autofocus;
 
-  /// Its look over [OneThemeData.pickerStyle]: the levers and the words.
+  /// Its look over [OneThemeData.pickerStyle]: the feel and the words.
   final OneStyle? style;
 
   @override

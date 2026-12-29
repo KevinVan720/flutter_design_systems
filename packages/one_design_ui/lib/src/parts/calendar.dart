@@ -135,7 +135,7 @@ class OneCalendar extends StatefulWidget {
   /// the day that is chosen.
   final bool cells;
 
-  /// Its look over [OneThemeData.calendarStyle]: the levers, the chosen
+  /// Its look over [OneThemeData.calendarStyle]: the feel, the chosen
   /// day's face and the figures.
   final OneStyle? style;
 

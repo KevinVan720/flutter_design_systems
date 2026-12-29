@@ -56,7 +56,7 @@ class OneMentions extends StatelessWidget {
 
   /// The look of the list and the accent of the pieces over
   /// [OneThemeData.mentionsStyle], and that over
-  /// [OneThemeData.menuStyle]: the levers, the face, the words and the
+  /// [OneThemeData.menuStyle]: the feel, the face, the words and the
   /// icons.
   final OneStyle? style;
 

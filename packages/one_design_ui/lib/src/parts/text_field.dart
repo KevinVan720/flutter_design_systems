@@ -170,7 +170,7 @@ class OneTextField extends StatefulWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [OneThemeData.textFieldStyle]: the levers, the box, the
+  /// Its look over [OneThemeData.textFieldStyle]: the feel, the box, the
   /// text, the icons, the corner, the padding and the least size.
   final OneStyle? style;
 

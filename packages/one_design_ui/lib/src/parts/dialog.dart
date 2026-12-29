@@ -38,7 +38,7 @@ class OneDialog extends StatelessWidget {
   /// Its buttons, the main one last.
   final List<Widget> actions;
 
-  /// Its look over [OneThemeData.dialogStyle]: the levers, the face, the
+  /// Its look over [OneThemeData.dialogStyle]: the feel, the face, the
   /// title's words, the corner, the padding and the largest size.
   final OneStyle? style;
 

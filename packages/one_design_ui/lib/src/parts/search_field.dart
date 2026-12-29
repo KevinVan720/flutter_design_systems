@@ -87,7 +87,7 @@ class OneSearchField extends StatefulWidget {
   /// What stands at its end while it is empty: a [OneFieldButton] to speak.
   final Widget? trailing;
 
-  /// Its look over [OneThemeData.textFieldStyle]: the levers, the
+  /// Its look over [OneThemeData.textFieldStyle]: the feel, the
   /// face, the words, the corner and the padding.
   final OneStyle? style;
 

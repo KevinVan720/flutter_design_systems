@@ -385,7 +385,7 @@ class OneCheckbox extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [OneThemeData.checkboxStyle]: the levers, the box,
+  /// Its look over [OneThemeData.checkboxStyle]: the feel, the box,
   /// the tick ([OneStyle.iconColor]), the words and the cursor.
   final OneStyle? style;
 
@@ -479,7 +479,7 @@ class OneRadio<T> extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [OneThemeData.radioStyle]: the levers, the ring
+  /// Its look over [OneThemeData.radioStyle]: the feel, the ring
   /// ([OneStyle.iconColor]), the words and the cursor.
   final OneStyle? style;
 
@@ -743,7 +743,7 @@ class OneSwitch extends StatefulWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [OneThemeData.switchStyle]: the levers, the track, the
+  /// Its look over [OneThemeData.switchStyle]: the feel, the track, the
   /// knob ([OneStyle.iconColor]), the words and the cursor.
   final OneStyle? style;
 

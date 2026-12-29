@@ -47,7 +47,7 @@ class OneBadge extends StatelessWidget {
   /// without it.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.badgeStyle]: the levers, the
+  /// Its look over [OneThemeData.badgeStyle]: the feel, the
   /// face and the words.
   final OneStyle? style;
 

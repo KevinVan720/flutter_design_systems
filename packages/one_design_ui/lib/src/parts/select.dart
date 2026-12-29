@@ -104,7 +104,7 @@ class OneSelect<T extends Object> extends StatelessWidget {
   /// The field's states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// The field's look over [OneThemeData.selectStyle]: the levers, the
+  /// The field's look over [OneThemeData.selectStyle]: the feel, the
   /// box, the words, the arrows, the corner, the padding and the cursor.
   final OneStyle? style;
 
@@ -424,7 +424,7 @@ class OneMenu extends StatelessWidget {
   /// What a screen reader calls the menu.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.menuStyle]: the levers, the piece, the
+  /// Its look over [OneThemeData.menuStyle]: the feel, the piece, the
   /// words and the icons.
   final OneStyle? style;
 

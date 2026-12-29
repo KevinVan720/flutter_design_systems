@@ -90,7 +90,7 @@ class OneSlider extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [OneThemeData.sliderStyle]: the levers, the value's bar
+  /// Its look over [OneThemeData.sliderStyle]: the feel, the value's bar
   /// ([OneStyle.backgroundColor]) and the knob ([OneStyle.iconColor]).
   final OneStyle? style;
 

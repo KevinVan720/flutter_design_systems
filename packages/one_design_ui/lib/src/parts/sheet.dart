@@ -170,7 +170,7 @@ class OneSheet extends StatelessWidget {
   /// its top.
   final ScrollController? scrollController;
 
-  /// Its look over [OneThemeData.sheetStyle]: the levers, the
+  /// Its look over [OneThemeData.sheetStyle]: the feel, the
   /// face, the title's words, the corner and the padding.
   final OneStyle? style;
 

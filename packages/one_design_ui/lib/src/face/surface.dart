@@ -54,7 +54,7 @@ class OneSurface extends StatefulWidget {
   /// Its states: what a pointer, a press and the keyboard do to it.
   final Set<WidgetState> states;
 
-  /// Its levers; the theme's when null.
+  /// Its feel; the theme's when null.
   final OneFeel? feel;
 
   /// Whether a pointer and a press darken it.

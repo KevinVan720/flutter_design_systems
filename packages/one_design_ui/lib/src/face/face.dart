@@ -67,7 +67,7 @@ class OneFace with Diagnosticable {
   final double opacity;
 
   /// How much of what lies behind it comes through, blurred and more vivid, 0
-  /// to 1; the lever `OneFeel.glass` changes it.
+  /// to 1; `OneFeel.glass` changes it.
   final double through;
 
   /// The colour of the line on its edge; null for none.

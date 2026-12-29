@@ -78,7 +78,7 @@ class OneRangeSlider extends StatelessWidget {
   /// Called as a drag ends.
   final ValueChanged<OneRangeValues>? onChangeEnd;
 
-  /// Its look over [OneThemeData.sliderStyle]: the levers, the bar's and
+  /// Its look over [OneThemeData.sliderStyle]: the feel, the bar's and
   /// the knobs' colours.
   final OneStyle? style;
 

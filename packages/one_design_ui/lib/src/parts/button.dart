@@ -148,7 +148,7 @@ class OneButton extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [OneThemeData.buttonStyle]: the levers, the face, the
+  /// Its look over [OneThemeData.buttonStyle]: the feel, the face, the
   /// words, the icon, the corner, the padding, the least size and the cursor.
   final OneStyle? style;
 
@@ -503,7 +503,7 @@ class OneIconButton extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [OneThemeData.iconButtonStyle]: the levers, the face,
+  /// Its look over [OneThemeData.iconButtonStyle]: the feel, the face,
   /// the icon and its size, the corner, the least size and the cursor.
   final OneStyle? style;
 

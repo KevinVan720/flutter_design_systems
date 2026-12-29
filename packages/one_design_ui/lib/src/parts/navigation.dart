@@ -138,7 +138,7 @@ class OneScaffold extends StatefulWidget {
   /// ([OneScreen.glow]): in a wide window it lies behind the list at the side too.
   final OneGlow? glow;
 
-  /// The places' look over [OneThemeData.navigationStyle]: the levers, the
+  /// The places' look over [OneThemeData.navigationStyle]: the feel, the
   /// words, the icons and the cursor; [OneStyle.backgroundColor] in
   /// [WidgetState.selected] is what lies under the open place.
   final OneStyle? style;

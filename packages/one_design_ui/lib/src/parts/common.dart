@@ -16,7 +16,7 @@ import 'button.dart' show OneFootScope;
 
 // What every part shares. Not exported.
 
-/// One part at its states: its style, its levers and what its states say.
+/// One part at its states: its style, its feel and what its states say.
 class OnePart {
   /// The part whose styles are [layers] (the first wins), in [states].
   OnePart(BuildContext context, List<OneStyle?> layers, this.states)
@@ -53,7 +53,7 @@ class OnePart {
   /// through.
   double get opacity => isDisabled ? 0.4 : 1;
 
-  /// Its levers.
+  /// Its feel.
   late final OneFeel feel;
 
   /// A grey [fill] of a part that can't be used: half gone into its ground.
@@ -66,7 +66,7 @@ class OnePart {
   /// The look's colours.
   OneColors get colors => theme.colors;
 
-  /// Its accent: the lever's, or the theme's.
+  /// Its accent: the feel's, or the theme's.
   Color get accent => feel.accent ?? colors.accent;
 
   /// Words and icons on [accent].
@@ -144,7 +144,7 @@ class OnePart {
     );
   }
 
-  /// [own] with what the style and the levers give, with [rim] the style's line
+  /// [own] with what the style and the feel give, with [rim] the style's line
   /// and shadows too, and the outline of keyboard focus.
   OneFace face(OneFace own, {bool rim = true}) {
     final given = look.borderRadius?.resolve(direction).topLeft.x;

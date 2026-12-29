@@ -154,7 +154,7 @@ class OneButtonGroup extends StatelessWidget {
   /// The group's name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.buttonStyle]: the levers, the
+  /// Its look over [OneThemeData.buttonStyle]: the feel, the
   /// buttons' words and icons, and the padding.
   final OneStyle? style;
 
@@ -269,7 +269,7 @@ class OneToggleGroup<T> extends StatelessWidget {
   /// The group's name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.toggleGroupStyle]: the levers, the faces,
+  /// Its look over [OneThemeData.toggleGroupStyle]: the feel, the faces,
   /// words and icons of the options, and the padding.
   final OneStyle? style;
 

@@ -83,7 +83,7 @@ class OneAppBar extends StatelessWidget {
   final double? maxWidth;
 
   /// Its look over [OneThemeData.appBarStyle]: the name's words, the
-  /// levers and the padding; a face only where one is given.
+  /// feel and the padding; a face only where one is given.
   final OneStyle? style;
 
   @override
@@ -323,7 +323,7 @@ class OneSliverAppBar extends StatefulWidget {
   /// As [OneAppBar.maxWidth].
   final double? maxWidth;
 
-  /// Its look over [OneThemeData.appBarStyle]: the levers, the small name's
+  /// Its look over [OneThemeData.appBarStyle]: the feel, the small name's
   /// words and the padding.
   final OneStyle? style;
 

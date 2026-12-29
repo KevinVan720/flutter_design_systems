@@ -21,7 +21,7 @@ class OneToaster extends StatelessWidget {
   /// The app's pages.
   final Widget child;
 
-  /// Each toast's look over [OneThemeData.toastStyle]: the levers, the
+  /// Each toast's look over [OneThemeData.toastStyle]: the feel, the
   /// piece, the words, the button, the corner and the padding.
   final OneStyle? style;
 

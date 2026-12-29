@@ -114,7 +114,7 @@ class OneApp extends StatefulWidget {
   /// Light or dark; the system's when null.
   final Brightness? brightness;
 
-  /// The look's levers in both themes, in place of their own.
+  /// The look's feel in both themes, in place of their own.
   final OneFeel? feel;
 
   /// The language; the system's when null.

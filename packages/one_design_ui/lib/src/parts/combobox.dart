@@ -87,7 +87,7 @@ class OneCombobox<T extends Object> extends StatelessWidget {
   /// Its focus; its own when null.
   final FocusNode? focusNode;
 
-  /// Its look over [OneThemeData.textFieldStyle]: the levers, the
+  /// Its look over [OneThemeData.textFieldStyle]: the feel, the
   /// face, the words, the corner and the padding.
   final OneStyle? style;
 

@@ -37,7 +37,7 @@ class OneStepProgress extends StatelessWidget {
   /// done.
   final int currentStep;
 
-  /// Its look over [OneThemeData.stepProgressStyle]: the levers, the faces and the
+  /// Its look over [OneThemeData.stepProgressStyle]: the feel, the faces and the
   /// words.
   final OneStyle? style;
 

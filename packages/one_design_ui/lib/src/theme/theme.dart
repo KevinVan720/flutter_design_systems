@@ -34,7 +34,7 @@ enum OneBarPlace {
   fixed,
 }
 
-/// One UI's theme: its colours, its type, its levers, and one look for each
+/// One UI's theme: its colours, its type, its feel, and one look for each
 /// kind of part.
 ///
 /// ```dart
@@ -458,7 +458,7 @@ class OneThemeData with Diagnosticable {
   /// The type.
   final OneTextTheme textTheme;
 
-  /// The look's levers; a value left null is [OneFeel.standard]'s.
+  /// The look's feel; a value left null is [OneFeel.standard]'s.
   final OneFeel feel;
 
   /// How tight controls and rows stand.
