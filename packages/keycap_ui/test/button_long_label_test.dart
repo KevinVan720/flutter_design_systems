@@ -32,6 +32,23 @@ Future<void> _app(
   await tester.pumpAndSettle();
 }
 
+// A button held in a box, beside nothing.
+Widget _held(Widget button, {double? width, required double height}) =>
+    ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: width ?? double.infinity,
+        maxHeight: height,
+      ),
+      child: button,
+    );
+
+// How much of the label's lines stands in the button.
+double _lost(WidgetTester tester, String label) {
+  final words = tester.renderObject<RenderParagraph>(find.text(label));
+  final whole = words.getDryLayout(BoxConstraints(maxWidth: words.size.width));
+  return whole.height - words.size.height;
+}
+
 bool _cut(WidgetTester tester, String label) =>
     tester.renderObject<RenderParagraph>(find.text(label)).didExceedMaxLines;
 
@@ -70,6 +87,52 @@ void main() {
       await _app(tester, button(const Text(_long)), width: 230);
       expect(_cut(tester, _long), isFalse);
       expect(tester.getSize(find.text(_long)).height, 2 * one);
+    });
+
+    testWidgets('$name: held lower than it would stand, the room round the '
+        'words gives way first', (tester) async {
+      for (final (scale, height) in const [(1.0, 36.0), (2.0, 60.0)]) {
+        for (final icon in const [null, SizedBox.square(dimension: 18)]) {
+          await _app(
+            tester,
+            _held(button(const Text('Save'), icon: icon), height: height),
+            scale: scale,
+          );
+          expect(_lost(tester, 'Save'), 0, reason: '$height at $scale');
+        }
+      }
+    });
+
+    testWidgets('$name: in a low box a long label ends in an ellipsis after '
+        'the lines that stand there', (tester) async {
+      Future<void> show(double height) => _app(
+        tester,
+        _held(button(const Text(_long)), width: 230, height: height),
+      );
+      await show(44);
+      expect(_lost(tester, _long), 0);
+      expect(_cut(tester, _long), isTrue);
+      final one = tester.getSize(find.text(_long)).height;
+      // The box grows, and the second line comes back.
+      await show(200);
+      expect(_lost(tester, _long), 0);
+      expect(_cut(tester, _long), isFalse);
+      expect(tester.getSize(find.text(_long)).height, 2 * one);
+      await show(44);
+      expect(tester.getSize(find.text(_long)).height, one);
+      expect(_cut(tester, _long), isTrue);
+    });
+
+    testWidgets('$name: a row as high as its highest measures the button as it '
+        'stands', (tester) async {
+      await _app(tester, button(const Text(_long)), width: 230);
+      final alone = tester.getSize(find.byType(KeycapButton));
+      await _app(
+        tester,
+        IntrinsicHeight(child: button(const Text(_long))),
+        width: 230,
+      );
+      expect(tester.getSize(find.byType(KeycapButton)), alone);
     });
   }
 

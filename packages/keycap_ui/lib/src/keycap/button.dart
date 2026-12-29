@@ -17,6 +17,7 @@ import 'package:ui_core/ui_core.dart';
 import 'cap.dart';
 import 'parts/backlight.dart';
 import 'parts/spring_value.dart';
+import 'parts/words_room.dart';
 import 'theme.dart';
 
 enum _ButtonKind { alpha, modifier, accent, text }
@@ -286,8 +287,6 @@ class KeycapButton extends StatelessWidget {
                   keycapLegendAlignment(theme, strength) == Alignment.center
               ? height - walls.back - walls.front
               : 0,
-          height:
-              keycapConstraints(layered).maxHeight - walls.back - walls.front,
           child: child,
         );
         final placed = layered.alignment;
@@ -355,7 +354,6 @@ class _Legend extends StatelessWidget {
     required this.child,
     this.iconColor,
     this.face = 0,
-    this.height = double.infinity,
   });
 
   final Widget? icon;
@@ -364,8 +362,6 @@ class _Legend extends StatelessWidget {
   final Color color;
   // How high the face under the words is, when they stand in its middle.
   final double face;
-  // The most a style's own size leaves the key.
-  final double height;
   // The glyph's ink when a style gives one ([RawStyle.iconColor]).
   final Color? iconColor;
   final Widget child;
@@ -379,20 +375,22 @@ class _Legend extends StatelessWidget {
     });
     final line = scaler.scale(type.fontSize ?? 15) * (type.height ?? 1.3);
     // What a key does is worth a second line before an ellipsis, and a third in
-    // the large text a reader asked for. In a style's own height it takes as
-    // many as that holds.
+    // the large text a reader asked for.
     final most = scaler.scale(16) > 20 ? 3 : 2;
     final words = DefaultTextStyle(
       style: textStyle,
-      maxLines: height.isFinite ? (height / line).floor().clamp(1, most) : most,
+      maxLines: most,
       overflow: TextOverflow.ellipsis,
       textAlign: TextAlign.center,
-      child: Padding(
+      child: KeycapWordsRoom(
         // Two lines stand clear of the key's walls. One line keeps the height it
         // had: this is the room it leaves in it.
-        padding: EdgeInsets.symmetric(
-          vertical: child is Text ? ((face - line) / 2).clamp(0, 6) : 0,
-        ),
+        room: child is Text ? ((face - line) / 2).clamp(0, 6) : 0,
+        line: line,
+        lines: switch (child) {
+          Text(:final maxLines?) => maxLines,
+          _ => most,
+        },
         child: RawCapCenter(child: child),
       ),
     );
