@@ -1,5 +1,6 @@
 import 'package:appliance_ui/appliance_ui.dart' show ApplianceThemeData;
 import 'package:brutal_ui/brutal_ui.dart' show BrutalThemeData;
+import 'package:civic_ui/civic_ui.dart' show CivicThemeData;
 import 'package:clay_ui/clay_ui.dart' show ClayThemeData;
 import 'package:comic_ui/comic_ui.dart' show ComicThemeData;
 import 'package:flutter/widgets.dart' show Brightness;
@@ -17,6 +18,8 @@ import 'package:stint_appliance/design/settings.dart' as appliance;
 import 'package:stint_appliance/design/theme.dart' as appliance;
 import 'package:stint_brutal/design/settings.dart' as brutal;
 import 'package:stint_brutal/design/theme.dart' as brutal;
+import 'package:stint_civic/design/settings.dart' as civic;
+import 'package:stint_civic/design/theme.dart' as civic;
 import 'package:stint_clay/design/settings.dart' as clay;
 import 'package:stint_clay/design/theme.dart' as clay;
 import 'package:stint_comic/design/settings.dart' as comic;
@@ -70,6 +73,11 @@ final lookSettings = <String, SiteLook>{
     brutal.siteSettings,
     brutal.siteStyles.keys,
     (style, brightness) => brutal.siteTheme(style, null, brightness),
+  ),
+  'civic': SiteLook<CivicThemeData>(
+    civic.siteSettings,
+    civic.siteStyles.keys,
+    (style, brightness) => civic.siteTheme(style, null, brightness),
   ),
   'clay': SiteLook<ClayThemeData>(
     clay.siteSettings,

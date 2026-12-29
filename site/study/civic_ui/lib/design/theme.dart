@@ -2,6 +2,7 @@ import 'package:civic_ui/civic_ui.dart';
 
 import 'palettes.dart' as colors;
 import 'presets/presets.dart' as recipes;
+import 'settings.dart';
 
 final sitePalettes = <RawNamedPalette>[
   for (final entry in colors.civicPalettes) entry,
@@ -26,6 +27,14 @@ CivicThemeData siteTheme(
   final base = colors.civicPreset(palette!, brightness);
   return p == null ? base : p.style(base);
 }
+
+/// [siteTheme] with what the page round it has changed ([siteSettings]).
+CivicThemeData siteThemeOn(
+  BuildContext context,
+  String? style,
+  String? palette,
+  Brightness brightness,
+) => siteSettings.on(context, siteTheme(style, palette, brightness));
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the
 /// roles each palette's own swatches show, in their order.
