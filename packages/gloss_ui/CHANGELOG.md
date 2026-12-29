@@ -7,6 +7,11 @@
   `showGlossSheet`, `showGlossActionSheet` and `GlossSheetPage` sets the width; null keeps them at the foot of every
   window.
 
+### Fixed
+
+- New `colors` in `GlossThemeData.copyWith` change the text's colours alone. The sizes and weights you had set in the
+  `textTheme` went back to Gloss's own.
+
 ## 5.6.0
 
 ### Added
