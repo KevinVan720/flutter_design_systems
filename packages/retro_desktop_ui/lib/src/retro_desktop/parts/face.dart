@@ -13,6 +13,7 @@ import '../glyphs.dart';
 import '../theme.dart';
 import '../pixels.dart';
 import '../press.dart';
+import '../row_ground.dart';
 import '../shapes.dart';
 import '../tokens.dart';
 import 'box_step.dart';
@@ -494,14 +495,23 @@ void retroDesktopPaintChiselRect(
 
 /// The line round an empty checkbox or radio in dark mode, where nothing else
 /// tells it from a page: the control line itself. A [round] one is smoothed, and
-/// at one pixel a unit half its light is lost: it is lighter by as much. Null in
-/// light mode, whose line is black.
-Color? retroDesktopChoiceLine(RetroDesktopColors c, {bool round = false}) =>
-    c.brightness == Brightness.light
-    ? null
-    : round
-    ? Color.lerp(c.control, c.text, .5)
-    : c.control;
+/// at one pixel a unit half its light is lost: it is lighter by as much.
+///
+/// In light mode its line is black, or Chisel's bevel, whose light edge needs a
+/// ground it shows on: on the white paper of a list box or a well it takes the
+/// bevel's grey, or the box is open at its foot and its end. Null elsewhere.
+Color? retroDesktopChoiceLine(BuildContext context, {bool round = false}) {
+  final t = RetroDesktopTheme.of(context), c = t.colors;
+  if (c.brightness == Brightness.dark) {
+    return round ? Color.lerp(c.control, c.text, .5) : c.control;
+  }
+  final ground = t.chisel
+      ? RetroDesktopRowGround.maybeOf(context)?.color
+      : null;
+  if (ground == null) return null;
+  final light = c.bevelLight.computeLuminance() + .05;
+  return light / (ground.computeLuminance() + .05) < 1.2 ? c.bevelDark : null;
+}
 
 /// The two colours of each step of a Chisel bevel, outer step first:
 /// raised (light above and toward the start), sunken (a field) or pressed
