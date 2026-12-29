@@ -46,7 +46,7 @@ class ComicContextMenu extends StatelessWidget {
       semanticLabel: semanticLabel,
       menuChildren: entries,
       itemBuilder: (context, entry, level, states) =>
-          comicMenuEntryRow(entry, states),
+          comicMenuEntryRow(entry, entries, states),
       dividerBuilder: (context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: ComicSpace.tight),
         child: SizedBox(

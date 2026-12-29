@@ -560,7 +560,9 @@ class ComicSplitButton extends StatelessWidget {
           (states) => ComicMenuRowBox(
             states: states,
             label: action.labelWidget ?? Text(action.label),
-            icon: action.leading,
+            icon: comicIconColumn(action.leading, [
+              for (final other in actions) other.leading,
+            ]),
           ),
         ),
         surfaceBuilder: (context, info, items) =>

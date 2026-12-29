@@ -128,8 +128,9 @@ class ComicMenuBar extends StatelessWidget {
           if (level == RawMenuLevel.menu) {
             return comicMenuEntryRow(
               entry,
+              menus,
               states,
-              icon: _glyphOf(entry.data),
+              iconOf: (entry) => _glyphOf(entry.data),
               arrowSize: look.iconSize,
             );
           }

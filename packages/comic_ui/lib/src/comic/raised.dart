@@ -14,6 +14,7 @@ import 'package:flutter/widgets.dart';
 import 'balloons.dart';
 import 'controls.dart';
 import 'parts/menu_open.dart';
+import 'parts/menu_rows.dart' show comicIconColumn;
 import 'parts/pop.dart';
 import 'frames.dart';
 import 'localizations.dart';
@@ -1265,9 +1266,13 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
                             data: IconThemeData(color: ink),
                             child: Row(
                               children: [
-                                if (widget.items[i].icon != null) ...[
+                                if (comicIconColumn(widget.items[i].icon, [
+                                      for (final item in widget.items)
+                                        item.icon,
+                                    ])
+                                    case final icon?) ...[
                                   ComicGlyphBox(
-                                    widget.items[i].icon!,
+                                    icon,
                                     size: look.iconSize ?? 20,
                                   ),
                                   const SizedBox(width: ComicSpace.close),

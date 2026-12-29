@@ -24,19 +24,39 @@ Widget comicMenuRow(
   });
 }
 
-/// The row of [entry] in a menu bar's menu or a context menu, in [states]: its glyph ([icon] where it brings none of its
-/// own), its words, its check, and its submenu's arrow or its shortcut at the end.
+/// A row's [own] icon. Where it has none and another of its menu's [icons] is there, an empty place as wide, so that
+/// the words of a menu start at one edge.
+Widget? comicIconColumn(Widget? own, Iterable<Widget?> icons) =>
+    own ?? (icons.any((icon) => icon != null) ? const SizedBox.shrink() : null);
+
+/// The entries of the menu that [entry] stands in: [menu] or a submenu of it.
+List<RawMenuEntry> _menuOf(RawMenuEntry entry, List<RawMenuEntry> menu) {
+  if (menu.contains(entry)) return menu;
+  for (final other in menu) {
+    final found = _menuOf(entry, other.children ?? const []);
+    if (found.isNotEmpty) return found;
+  }
+  return const [];
+}
+
+/// The row of [entry] of [menu] or a submenu of it, a menu bar's or a context menu's, in [states]: its glyph ([iconOf]
+/// says what stands for one that brings none of its own), its words, its check, and its submenu's arrow or its shortcut
+/// at the end.
 Widget comicMenuEntryRow(
   RawMenuEntry entry,
+  List<RawMenuEntry> menu,
   Set<WidgetState> states, {
-  Widget? icon,
+  Widget? Function(RawMenuEntry entry)? iconOf,
   double? arrowSize,
 }) => comicMenuRow(
   states,
   (states) => ComicMenuRowBox(
     states: states,
     label: entry.labelWidget ?? Text(entry.label),
-    icon: entry.leading ?? icon,
+    icon: comicIconColumn(entry.leading ?? iconOf?.call(entry), [
+      for (final other in _menuOf(entry, menu))
+        other.leading ?? iconOf?.call(other),
+    ]),
     checked: entry.checked == true,
     isDestructiveAction: entry.isDestructiveAction,
     trailing: entry.isSubmenu
