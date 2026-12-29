@@ -5,7 +5,6 @@ import 'dart:ui' as ui;
 
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _statusBar = 50;
