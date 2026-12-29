@@ -2,6 +2,8 @@
 
 ### Fixed
 
+- In a `MinimalSegmentedButton` whose style gives it one corner all round, full for a pill, the chosen segment has it all
+  round, as with a `shape`. Its corners inside the strip kept Minimal's own, so a pill had two different ends.
 - The boxes of a `MinimalInputOtp` keep their width where the text fields' style gives a least height alone,
   `Size(0, 32)`. They were 0 wide.
 - In a theme without motion a field's error line and the side of a `MinimalAppShell` no longer report an error in a debug

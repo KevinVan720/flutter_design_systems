@@ -372,7 +372,8 @@ OutlinedBorder minimalHeldCell(
 /// segmented control's thumb, a menu bar's item): a key at either end takes
 /// the frame's corners on that end, every other corner the part's own
 /// [own], each shrunk by [inset] so the key stays concentric with the
-/// frame.
+/// frame. In a frame with one corner all round every key has that corner all
+/// round, as under a style's `shape`: a pill's keys are pills.
 OutlinedBorder minimalHeldKey(
   MinimalThemeData t,
   RawCorners held,
@@ -381,6 +382,18 @@ OutlinedBorder minimalHeldKey(
   required int count,
   double inset = 0,
 }) {
+  if (held
+      case RawCorners(
+        :final topStart?,
+        :final topEnd,
+        :final bottomStart,
+        :final bottomEnd,
+      )
+      when topStart == topEnd &&
+          topEnd == bottomStart &&
+          bottomStart == bottomEnd) {
+    own = topStart;
+  }
   final first = index == 0, last = index == count - 1;
   final key = RawCorners(
     topStart: first ? held.topStart : own,
