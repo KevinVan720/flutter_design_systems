@@ -949,7 +949,6 @@ class FrostedSwitch extends StatelessWidget {
     final inset =
         s.paddingIn(direction) ??
         const EdgeInsets.all(FrostedChromeMetrics.toggleInset);
-    final knobSide = math.max(0.0, height - inset.vertical);
     final startInset = direction == TextDirection.ltr
         ? inset.left
         : inset.right;
@@ -961,6 +960,10 @@ class FrostedSwitch extends StatelessWidget {
     final (edge, edges) = side == null
         ? (s.edge, const EdgeInsets.all(FrostedStrokes.regular))
         : s.edgeOf(null, FrostedStrokes.regular);
+    // An app's edge takes its own room inside the track (FrostedGlass): the
+    // knob and the tint stand within it.
+    final edged = edge == null ? 0.0 : edges.left;
+    final knobSide = math.max(0.0, height - 2 * edged - inset.vertical);
     // A token theme in dark mode draws a dark knob (made for a light track); on
     // the dark glass track it would vanish, so it takes the ink there. A
     // light knob stands as it is.
@@ -1000,7 +1003,7 @@ class FrostedSwitch extends StatelessWidget {
                 radius: BorderRadius.circular(knobSide / 2),
                 shape: cut == null
                     ? null
-                    : FrostedStyleLayers.around(cut, -inset.top),
+                    : FrostedStyleLayers.around(cut, -inset.top - edged),
                 // In dark mode an on knob is lit whole, a disc of light at the
                 // track's end; off, and in light mode, it is the glass's milk.
                 color: knob.withValues(
@@ -1014,22 +1017,29 @@ class FrostedSwitch extends StatelessWidget {
         ),
       ),
     );
-    final room = math.max(0.0, size.width - knobSide - inset.horizontal);
+    final room = math.max(
+      0.0,
+      size.width - 2 * edged - knobSide - inset.horizontal,
+    );
     // The act's tint lies on the glass inside the rim, so the lit hairline
-    // round the track is the same on and off.
+    // round the track is the same on and off. On an app's fill there is no
+    // rim: it reaches the app's edge.
+    final rim = fill == null
+        ? FrostedChromeMetrics.outline
+        : edge == null
+        ? edges.left
+        : 0.0;
     final tintShape =
-        FrostedStyleLayers.around(cut, -FrostedChromeMetrics.outline) ??
+        FrostedStyleLayers.around(cut, -edged - rim) ??
         RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(
-            math.max(0, radius - FrostedChromeMetrics.outline),
+            math.max(0, radius - edged - rim),
           ),
         );
     final tint = s.overlay == null
         ? Positioned.fill(
             child: Padding(
-              padding: fill != null || edge != null
-                  ? edges
-                  : const EdgeInsets.all(FrostedChromeMetrics.outline),
+              padding: EdgeInsets.all(rim),
               child: AnimatedOpacity(
                 opacity: value ? 1 : 0,
                 duration: duration,

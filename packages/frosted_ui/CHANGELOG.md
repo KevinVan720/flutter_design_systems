@@ -16,6 +16,9 @@
 
 - An entry is drawn as given in a `FrostedContextMenu` and a `FrostedMenuBar`: its `leading` stands before its words,
   and its `labelWidget` in place of its label. Both were left out.
+- A `FrostedCheckbox` that is on is a disc of ink as large as the empty one. In light mode it stood a pixel out all
+  round, with flat sides. A `FrostedSwitch` with an `edge` or a `side` of its own has a round knob again, and its
+  tint follows that line evenly.
 - An empty checkbox, radio, switch or field keeps its line in a theme whose `FrostedRim.strength` is under 1. It faded
   with the panes' edge light, and in dark mode nothing else said where it was.
 - A `FrostedMenu` keeps the column of its ticks only where one of its items is checked or has a `hue`. A menu of plain
