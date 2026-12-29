@@ -13,6 +13,8 @@
   `RawGlyph`, `RawGlyphs`, `RawInputDecorator`, `RawMotion`, `RawNamedPalette`, `RawTapTargetScope`, `RawTapTargets`,
   `RawTextField`, `RawTimeOfDay` and `RawTypeface`, which the README and the docs tell a page to use. It had to import
   ui_core for them.
+- What the image viewer says of a picture stands in a display of its own, as its place in the row does. Zoomed in, the
+  words lay on the picture and could not be read.
 
 ## 5.8.0
 
