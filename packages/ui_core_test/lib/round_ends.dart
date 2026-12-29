@@ -14,6 +14,8 @@
 /// ```
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -35,7 +37,9 @@ import 'src/internal/drawn_corners.dart';
 /// corners whatever the scale says.
 ///
 /// What each draws is read, not how it looks: a shape, its border and what it
-/// cuts its content to, all but what is less than 7 wide or high.
+/// cuts its content to, all but what is less than 7 wide or high. Of [ends],
+/// what is less than half as high as the whole control is left out too: a light
+/// that lies on it, a sign in it.
 void testRoundEnds({
   required Widget Function(double? fullMaxRadius, Widget home) app,
   required Map<String, Widget Function()> ends,
@@ -79,13 +83,16 @@ void testRoundEnds({
         reason: 'It has no round end to begin with.',
       );
       for (final most in [6.0, 0.0]) {
+        final drawn = await draw(tester, most, make);
+        final height = drawn.fold(0.0, (h, c) => math.max(h, c.rect.height));
         expect(
           [
-            for (final c in await draw(tester, most, make))
+            for (final c in drawn)
               // A path's corner is read to within 0.5. A border drawn outside
               // a round corner is rounder by its own width; outside a square
               // one it is square.
-              if (c.radius > (most == 0 ? 0 : most + c.border) + 1)
+              if (c.rect.height >= height / 2 &&
+                  c.radius > (most == 0 ? 0 : most + c.border) + 1)
                 '${c.rect.width.toStringAsFixed(1)} x '
                     '${c.rect.height.toStringAsFixed(1)}: '
                     '${c.radius.toStringAsFixed(1)}',
