@@ -121,6 +121,23 @@ void main() {
   checkEnds(studio);
   checkFacesAtEnds(studio);
 
+  // On a tablet the track ran over the whole page, with the two at its start.
+  testWidgets('a task\'s views fill the track they lie in', (tester) async {
+    for (final width in [402.0, 680.0, 834.0]) {
+      await studio.open(tester, 'page=detail', width: width);
+      final track = tester.getRect(find.byType(PixelTabBar));
+      final last = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(PixelTabBar),
+              matching: find.text(w.comments),
+            )
+            .first,
+      );
+      expect(last.right, greaterThan(track.center.dx + track.width / 8));
+    }
+  });
+
   testWidgets('a companion in the status bar opens their talk', (tester) async {
     await studio.open(tester, 'page=tasks', width: 1440);
     expect(words(tester), isNot(contains('Message Quill')));

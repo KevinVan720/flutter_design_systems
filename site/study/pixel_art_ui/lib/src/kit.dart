@@ -236,7 +236,7 @@ class _PixelKit extends StudioKit {
     }
     return PixelTabBar(
       semanticLabel: views.label,
-      expand: phone,
+      expand: phone || wide,
       style: close
           ? PixelStyle(
               padding: WidgetStatePropertyAll(
