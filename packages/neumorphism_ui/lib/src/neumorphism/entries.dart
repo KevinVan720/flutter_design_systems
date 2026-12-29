@@ -1236,7 +1236,7 @@ class NeumorphicCheckbox extends StatelessWidget {
       );
     }
     final t = NeumorphicTheme.of(context);
-    final mark = t.shapes.corner(6);
+    final mark = t.shapes.corner(t.shapes.least);
     // Its own error, or the error of a field round it.
     final wrong = isError || RawInputDecorator.isErrorOf(context);
     // Laid out at its target (RawTapTargetPadding), the mark on the start keyline unless its slot says otherwise: the
@@ -1363,7 +1363,7 @@ class _RoundCheck extends StatelessWidget {
           autofocus: autofocus,
           style: style,
           themeStyle: t.checkboxStyle,
-          shape: t.shapes.circle(28),
+          shape: neumorphicHeldKey(t) ?? t.shapes.circle(28),
           checked: value,
           semanticLabel: semanticLabel,
           button: false,
@@ -1381,7 +1381,8 @@ class _RoundCheck extends StatelessWidget {
                 if (value) WidgetState.selected,
               };
               final look = neumorphicStyleOf([style, t.checkboxStyle], states);
-              var border = look.shape ?? t.shapes.circle(28);
+              var border =
+                  look.shape ?? neumorphicHeldKey(t) ?? t.shapes.circle(28);
               if (border is NeumorphicBorder) {
                 border = border.fit(const Size.square(28));
               }

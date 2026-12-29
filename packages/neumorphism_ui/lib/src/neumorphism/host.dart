@@ -202,6 +202,8 @@ class NeumorphicSheetPage<T> extends Page<T> {
     Widget card(BuildContext sheetContext, {required bool desk}) {
       final media = MediaQuery.of(sheetContext);
       final now = NeumorphicTheme.of(sheetContext);
+      // A fifth rounder than a slab: 24 on the look's own 20.
+      final corner = now.shapes.slab * 1.2;
       return MediaQuery(
         data: media.copyWith(
           size: Size(
@@ -213,10 +215,8 @@ class NeumorphicSheetPage<T> extends Page<T> {
           presentation: RawRoutePresentation.sheet,
           child: ClipRRect(
             borderRadius: desk
-                ? BorderRadius.circular(now.shapes.corner(24).radius)
-                : BorderRadius.vertical(
-                    top: Radius.circular(now.shapes.corner(24).radius),
-                  ),
+                ? BorderRadius.circular(corner)
+                : BorderRadius.vertical(top: Radius.circular(corner)),
             child: ColoredBox(
               color: now.colors.background,
               child: current(sheetContext),

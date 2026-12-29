@@ -192,8 +192,8 @@ class NeumorphicKbd extends StatelessWidget {
       style: style,
       themeStyle: t.chipStyle,
       // A cap is a small square object: the theme's mark corner, never a pill.
-      shape: t.shapes.corner(6),
-      radius: 6,
+      shape: t.shapes.corner(t.shapes.least),
+      radius: t.shapes.least,
       outlined: true,
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       child: ConstrainedBox(

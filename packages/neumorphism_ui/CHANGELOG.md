@@ -1,3 +1,14 @@
+## 5.10.1
+
+### Fixed
+
+- A corner scale's `fullMaxRadius` under 24 holds round keys too: a `NeumorphicRoundButton`, filled or not, a composer's
+  send button, a round check, the knob of a `NeumorphicSlideToConfirm`. They stayed circles beside chips and tags that
+  followed it. The groove of a switch, a slider, a meter and a progress bar keeps its round ends, and is square only
+  where `fullMaxRadius` is 0.
+- The bubbles of a chat, the keys of a `NeumorphicKbd`, a mention, the outline round a link and the panel of a sheet take
+  their corners from the theme's scale. Their corners were the same in every theme.
+
 ## 5.10.0
 
 ### Fixed

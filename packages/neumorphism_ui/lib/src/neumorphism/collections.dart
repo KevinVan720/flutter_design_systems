@@ -485,13 +485,13 @@ class _RowChevron extends StatelessWidget {
                           c,
                           t.reliefDepth,
                           null,
-                          t.shapes.circle(36),
+                          neumorphicHeldKey(t) ?? t.shapes.circle(36),
                         )
                       : states.contains(WidgetState.hovered)
                       ? NeumorphicPanelRowRaise(
                           c,
                           t.reliefDepth,
-                          t.shapes.circle(36),
+                          neumorphicHeldKey(t) ?? t.shapes.circle(36),
                         )
                       : null,
                   child: Center(
@@ -693,7 +693,7 @@ class _NeumorphicScrollAreaState extends State<NeumorphicScrollArea> {
                 shape: neumorphicCut(
                   context,
                   own,
-                  t.shapes.capsule,
+                  neumorphicTrack(t),
                 ).copyWith(side: own.side),
                 shadows: own.shadows,
               ),
@@ -792,7 +792,7 @@ class NeumorphicResizable extends StatelessWidget {
         final look = neumorphicStyleOf([style, t.resizableStyle], states);
         // The groove and the knob take the style's face; its size is the knob's.
         final face = neumorphicSurfaceStyle([style, t.resizableStyle]);
-        final knob = neumorphicCut(context, look, t.shapes.capsule);
+        final knob = neumorphicCut(context, look, neumorphicTrack(t));
         final grip = neumorphicSizeOf(
           look,
           side ? const Size(14, 44) : const Size(44, 14),
@@ -977,6 +977,7 @@ class NeumorphicReorderableListView<T extends Object> extends StatelessWidget {
                               t.colors,
                               neumorphicElevation(t, look),
                               lift,
+                              t.shapes.chip,
                             ),
                       child: grip,
                     ),
@@ -1464,7 +1465,8 @@ class NeumorphicTreeView<T extends Object> extends StatelessWidget {
                                           c,
                                           t.reliefDepth,
                                           null,
-                                          t.shapes.circle(36),
+                                          neumorphicHeldKey(t) ??
+                                              t.shapes.circle(36),
                                         )
                                       : null,
                                   child: Center(
@@ -1550,11 +1552,11 @@ class NeumorphicTreeView<T extends Object> extends StatelessWidget {
 // A grip risen for the keyboard's focus: a small square of the wall round
 // its glyph lifts, its shadows a key's ([neumorphicPaintFocusLift]).
 class _GripLift extends CustomPainter {
-  const _GripLift(this.c, this.elevation, this.amount);
+  const _GripLift(this.c, this.elevation, this.amount, this.corner);
 
   final NeumorphicColors c;
   final NeumorphicReliefDepth elevation;
-  final double amount;
+  final double amount, corner;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1565,8 +1567,7 @@ class _GripLift extends CustomPainter {
     );
     neumorphicPaintFocusLift(
       canvas,
-      Path()
-        ..addRRect(RRect.fromRectAndRadius(face, const Radius.circular(10))),
+      Path()..addRRect(RRect.fromRectAndRadius(face, Radius.circular(corner))),
       c,
       amount: amount,
       reach: 0.6,
@@ -1576,5 +1577,8 @@ class _GripLift extends CustomPainter {
 
   @override
   bool shouldRepaint(_GripLift old) =>
-      old.c != c || old.elevation != elevation || old.amount != amount;
+      old.c != c ||
+      old.elevation != elevation ||
+      old.amount != amount ||
+      old.corner != corner;
 }

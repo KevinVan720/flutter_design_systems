@@ -1950,7 +1950,7 @@ class NeumorphicShareBars extends StatelessWidget {
       t.chartStyle,
     ], NeumorphicStatesScope.of(context));
     final groove = neumorphicSizeOf(look, const Size(double.infinity, 10));
-    final border = neumorphicCut(context, look, t.shapes.capsule);
+    final border = neumorphicCut(context, look, neumorphicTrack(t));
     final relief = neumorphicElevation(t, look);
     final side =
         look.side ?? (t.highContrast ? BorderSide(color: c.quiet) : null);

@@ -22,6 +22,7 @@ import '../chrome_metrics.dart';
 import '../theme.dart';
 import '../helpers/cap_label.dart';
 import '../helpers/cell_bank.dart' show NeumorphicChosenBand;
+import '../helpers/corners.dart' show neumorphicHeldKey;
 import '../shapes.dart' show NeumorphicShapes;
 
 double? _minutes(String hhmm) {
@@ -1081,6 +1082,7 @@ class NeumorphicPushGroup extends StatelessWidget {
                         ? NeumorphicSurfaceLevel.groove
                         : NeumorphicSurfaceLevel.part,
                     round: true,
+                    shape: neumorphicHeldKey(t),
                     live: p.selected,
                     child: Center(
                       child: neumorphicIconSlot(
