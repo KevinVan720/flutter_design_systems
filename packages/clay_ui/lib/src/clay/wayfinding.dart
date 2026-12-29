@@ -135,7 +135,8 @@ List<int?> _pagesShown(int page, int count, {int siblings = 1}) {
 }
 
 /// Pages in a groove: the page the reader is on rises out of it, the
-/// others lie in it as figures; arrows either side turn a page.
+/// others lie in it as figures; arrows either side turn a page. [page] counts
+/// from 1, as the figures do.
 ///
 /// ```dart
 /// ClayPagination(page: 3, pageCount: 12, onPageChanged: (page) {})
