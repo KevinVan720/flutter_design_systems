@@ -4,6 +4,8 @@
 
 - `RawTapTargetPadding(mergeSemantics: false)`: a tap target round something that holds several controls, a field with a
   button at its end. It has the size and takes the taps, and a screen reader hears each part by itself.
+- `RawSplitAction.checked`: a check on an action in a `RawSplitButton`'s menu, as `RawMenuEntry.checked` has it. A
+  screen reader hears it.
 
 ### Changed
 
