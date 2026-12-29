@@ -20,6 +20,8 @@
   ui_core for them.
 - What the image viewer says of a picture stands in a display of its own, as its place in the row does. Zoomed in, the
   words lay on the picture and could not be read.
+- An iPhone's Reduce Motion reaches the page change, the progress bar and ring, the skeleton and the change of theme. They
+  moved on; only Android's setting and the web's reached them.
 
 ## 5.8.0
 

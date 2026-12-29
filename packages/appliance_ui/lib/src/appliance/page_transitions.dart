@@ -137,7 +137,7 @@ class _PageSlideState extends State<_PageSlide> {
 
   @override
   Widget build(BuildContext context) {
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final still = rawReduceMotionOf(context);
     final end = Directionality.of(context) == TextDirection.rtl ? -1.0 : 1.0;
     return AnimatedBuilder(
       animation: Listenable.merge([_in, _under]),
