@@ -71,6 +71,8 @@ void main() {
           );
         }
         expect(find.byType(GlossBar), findsWidgets);
+        // And a phone's clock over them is light.
+        expect(SystemChrome.latestStyle!.statusBarBrightness, Brightness.dark);
       }
     },
   );

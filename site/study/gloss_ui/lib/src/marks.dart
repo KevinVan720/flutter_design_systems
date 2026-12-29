@@ -34,12 +34,16 @@ class _Barred extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => GlossTheme(
-    data: _sized(
+  Widget build(BuildContext context) {
+    final bar = _sized(
       siteBarTheme(context.host.c.settings.preset, context.glossTheme),
-    ),
-    child: child,
-  );
+    );
+    // A black bar stands under a phone's signs by day too.
+    return StintUnderSigns(
+      ground: bar.colors.page,
+      child: GlossTheme(data: bar, child: child),
+    );
+  }
 }
 
 /// What is small: a date, a count, the words of a chart.
