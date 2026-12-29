@@ -1,3 +1,11 @@
+## 1.1.0
+
+### Fixed
+
+- A `SpectrumPromptField` takes its corner from `SpectrumCorners.panel`, and the ring round it and its glow follow. Its
+  corners were fixed. In the usual theme it looks as before.
+- A `SpectrumSplitButton` takes its corners from `SpectrumCorners.button`. It had round ends whatever the theme said.
+
 ## 1.0.0
 
 The names stay as they are until 2.0. Some change once more before that, so that a part, a parameter or a style is called

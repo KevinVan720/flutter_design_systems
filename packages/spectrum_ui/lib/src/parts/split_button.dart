@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -163,7 +165,9 @@ class SpectrumSplitButton extends StatelessWidget {
       variant: variant,
       fillStyle: fillStyle,
     );
-    final round = Radius.circular(part.heightOf(context) / 2);
+    final round = Radius.circular(
+      math.min(part.corners.button, part.heightOf(context) / 2),
+    );
     final corners = BorderRadiusDirectional.horizontal(
       start: main ? round : Radius.zero,
       end: main ? Radius.zero : round,
