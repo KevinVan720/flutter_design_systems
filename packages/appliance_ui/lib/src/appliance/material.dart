@@ -299,7 +299,7 @@ class ApplianceSurfaceDecoration with Diagnosticable {
       RawCorner.medium => Radius.circular(scale.medium),
       RawCorner.large => Radius.circular(scale.large),
       RawCorner.extraLarge => Radius.circular(scale.extraLarge),
-      RawCorner.full => const Radius.circular(double.infinity),
+      RawCorner.full => Radius.circular(scale.fullMaxRadius ?? double.infinity),
     };
     return _withCorners(
       BorderRadiusDirectional.only(

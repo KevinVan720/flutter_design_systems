@@ -424,7 +424,10 @@ class _LineSign extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             border: Border.all(color: ink, width: 1.5),
-            borderRadius: BorderRadius.circular(sign == null ? 14 : 7),
+            // Round about a person, an agent's as round as its sign elsewhere.
+            borderRadius: BorderRadius.circular(
+              sign == null ? 14 : cornerWith(t.shapeScheme.corners, 7),
+            ),
           ),
           child: Center(
             child: sign != null

@@ -242,7 +242,9 @@ class _Box extends StatelessWidget {
                   color: ticked ? c.textMuted : c.text,
                   width: 1.5,
                 ),
-                borderRadius: BorderRadius.circular(3),
+                borderRadius: BorderRadius.circular(
+                  cornerWith(context.applianceTheme.shapeScheme.corners, 3),
+                ),
               ),
             ),
           ),

@@ -698,7 +698,9 @@ class ApplianceLink extends StatelessWidget {
           decoration: ApplianceSurfaceDecoration(
             top: c.surface.withValues(alpha: 0),
             bottom: c.surface.withValues(alpha: 0),
-            radius: BorderRadius.circular(ApplianceSpacing.tight),
+            radius: BorderRadius.circular(
+              applianceTightCorner(theme, ApplianceSpacing.tight),
+            ),
             foreground: ink,
             focus: states.contains(WidgetState.focused)
                 ? c.focus
