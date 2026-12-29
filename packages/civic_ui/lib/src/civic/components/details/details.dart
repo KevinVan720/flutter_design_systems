@@ -192,6 +192,9 @@ class _CivicDetailsState extends State<CivicDetails> {
         ),
       ),
     );
+    // With less motion the help has its height at once and fades in; shut, it
+    // is gone at once.
+    final still = rawReduceMotionOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -200,13 +203,16 @@ class _CivicDetailsState extends State<CivicDetails> {
         CivicSpringValue(
           value: _open ? 1 : 0,
           role: CivicMotionRole.panel,
+          effects: still,
           child: Padding(
             padding: const EdgeInsets.only(top: CivicSpacing.s8),
             child: CivicInset(child: widget.child),
           ),
           builder: (context, reveal, help) {
             final shown = reveal.clamp(0.0, 1.0);
-            if (!_open && shown < 0.001) return const SizedBox.shrink();
+            if (!_open && (still || shown < 0.001)) {
+              return const SizedBox.shrink();
+            }
             // Closing, the help is gone to a screen reader and the keys
             // at once; only its picture folds away.
             return ExcludeFocus(
@@ -216,8 +222,8 @@ class _CivicDetailsState extends State<CivicDetails> {
                 child: ClipRect(
                   child: Align(
                     alignment: AlignmentDirectional.topStart,
-                    heightFactor: shown,
-                    child: help,
+                    heightFactor: still ? 1 : shown,
+                    child: Opacity(opacity: still ? shown : 1, child: help),
                   ),
                 ),
               ),

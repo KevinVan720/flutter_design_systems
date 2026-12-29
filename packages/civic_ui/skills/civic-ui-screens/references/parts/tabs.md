@@ -1,0 +1,61 @@
+# Tabs: `CivicTabBar`
+
+Tabs switch between the sections of one page.
+
+**Use them** for sections people look at one at a time, each with content of its own.
+
+**Use instead:**
+
+- [`CivicSegmentedControl`](segmented-control.md) for another view of the same content.
+- [`CivicNavigationBar`](navigation-bar.md) for the main places of an app.
+- [`CivicAccordion`](accordion.md) for sections people read one below the other.
+
+## How it is made
+
+`CivicTabBar(…)`
+
+- `required List<CivicTab> tabs`: Tab labels in reading order.
+- `required int selectedIndex`: Index of the current section.
+- `required ValueChanged<int>? onTap`: Receives the chosen index.
+
+## Its pieces
+
+`CivicTab(…)`
+
+- `required Widget label`: Its name.
+- `Widget? icon`: A glyph before `label`: any widget.
+- `String? semanticLabel`: What a screen reader calls the tab; null: `label`'s words.
+
+## Switch sections
+
+Select Overview or Activity to change the content below the tab bar.
+
+```dart
+import 'package:civic_ui/civic_ui.dart';
+
+class DraftSections extends StatefulWidget {
+  const DraftSections({super.key});
+  @override
+  State<DraftSections> createState() => _DraftSectionsState();
+}
+
+class _DraftSectionsState extends State<DraftSections> {
+  int selected = 0;
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      CivicTabBar(
+        tabs: const [
+          CivicTab(label: Text('Overview')),
+          CivicTab(label: Text('Activity')),
+        ],
+        selectedIndex: selected,
+        onTap: (index) => setState(() => selected = index),
+      ),
+      const SizedBox(height: 16),
+      Text(selected == 0 ? 'Private draft' : 'Created today'),
+    ],
+  );
+}
+```

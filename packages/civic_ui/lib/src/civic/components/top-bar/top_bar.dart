@@ -14,7 +14,20 @@ import '../../parts/spring.dart';
 import '../../parts/style_slots.dart';
 import '../../parts/underline.dart';
 import '../../theme.dart';
+import '../button-group/button_group.dart' show CivicButtonGroup;
+import '../button/button.dart' show CivicButton;
 import '../icon-button/icon_button.dart';
+import '../split-button/split_button.dart' show CivicSplitButton;
+import '../tooltip/tooltip.dart' show CivicTooltip;
+
+// Whether [key] is drawn out to its own edge, as a key with words is: at the
+// bar's end it stands on the page's margin. A sign alone, and words without a
+// ground, keep clear room round themselves, which stands in the margin.
+bool _reachesItsEdge(Widget key) => switch (key) {
+  CivicButton() || CivicButtonGroup() || CivicSplitButton() => true,
+  CivicTooltip(:final child) => _reachesItsEdge(child),
+  _ => false,
+};
 
 /// The band across the top of every page: the [title] in bold white on a
 /// deep band of the action's hue (a navy for Civic's blue), an [emblem]
@@ -282,7 +295,9 @@ class CivicTopBar extends StatelessWidget {
             : hang
             ? 0
             : start - CivicSpacing.s12,
-        end: actions.isEmpty ? end : end - CivicSpacing.s12,
+        end: actions.isEmpty || _reachesItsEdge(actions.last)
+            ? end
+            : end - CivicSpacing.s12,
       );
     }
 

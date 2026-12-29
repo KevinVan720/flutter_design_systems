@@ -61,7 +61,7 @@ class OneLink extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [OneThemeData.linkStyle]: the levers, the words, the
+  /// Its look over [OneThemeData.linkStyle]: the feel, the words, the
   /// padding and the cursor.
   final OneStyle? style;
 
@@ -101,6 +101,7 @@ class OneLink extends StatelessWidget {
                 bottom: 0,
                 child: part.surface(
                   oneLinkFace(part),
+                  rim: false,
                   child: const SizedBox.expand(),
                 ),
               ),

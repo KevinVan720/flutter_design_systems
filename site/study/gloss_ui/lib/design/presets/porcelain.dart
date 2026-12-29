@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:ui_core/ui_core.dart';
+
+import 'grand_piano.dart';
 
 /// Loads the optional Instrument face from the example's assets before runApp.
 Future<void> loadPorcelainFonts({
@@ -9,7 +10,7 @@ Future<void> loadPorcelainFonts({
   await (FontLoader('IBM Plex Sans')..addFont(rootBundle.load(asset))).load();
 }
 
-/// The look as it ships, then five editions to copy, built from its public theme.
+/// The look as it ships, then the editions to copy, built from its public theme.
 const porcelainEditions = <String, GlossThemeData Function(Brightness)>{
   'jade': GlossThemeData.jade,
   'parlour': parlourEdition,
@@ -17,6 +18,7 @@ const porcelainEditions = <String, GlossThemeData Function(Brightness)>{
   'instrument': instrumentEdition,
   'tidepool': tidepoolEdition,
   'matte': matteEdition,
+  'grand_piano': grandPiano,
 };
 
 /// A front parlour: plum on cream, tall keys with a deep gloss and small corners.

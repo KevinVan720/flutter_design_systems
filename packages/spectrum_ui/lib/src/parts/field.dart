@@ -568,13 +568,15 @@ class _SpectrumFieldBoxState extends State<SpectrumFieldBox> {
           )
         : child;
     return SpectrumSurface(
-      face: SpectrumFace(
-        fill: part.look.backgroundColor ?? c.gray[25],
-        line: edge,
-        lineWidth: 2,
-        radius: widget.isPill ? part.corners.button : part.radius,
-        corners: part.look.borderRadius?.resolve(part.direction),
-        focus: _ring.value && _focused,
+      face: part.rimmed(
+        SpectrumFace(
+          fill: part.look.backgroundColor ?? c.gray[25],
+          line: edge,
+          lineWidth: 2,
+          radius: widget.isPill ? part.corners.button : part.radius,
+          corners: part.look.borderRadius?.resolve(part.direction),
+          focus: _ring.value && _focused,
+        ),
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(

@@ -9,6 +9,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'action_button.dart';
 import 'common.dart';
+import 'route_theme.dart';
 
 // A sheet comes up in a quarter of a second and leaves a little faster, on
 // Spectrum's curves. From where a finger lets it go a spring takes it on.
@@ -53,9 +54,11 @@ class _Grip extends StatelessWidget {
   );
 }
 
-// Whether a sheet stands clear of a wide window's foot, with all its corners
-// round, rather than on a phone's.
-bool _floats(BuildContext context) => MediaQuery.sizeOf(context).width >= 900;
+// Whether a sheet stands clear of the window's foot, with all its corners round:
+// in the middle, or over the foot of a wide window.
+bool _floats(BuildContext context) =>
+    RawBottomSheetRoute.isDialogOf(context) ||
+    MediaQuery.sizeOf(context).width >= 900;
 
 // A sheet's title and its button to close at the end: a sheet at the foot has
 // its title in the middle, one at the side at the start, as a dialog.
@@ -132,7 +135,7 @@ Widget _body(
 /// A sheet at the window's foot: a grip, a title, what the app puts on it and
 /// the buttons under that. [showSpectrumBottomSheet] shows one.
 ///
-/// On a wide window it floats a little over the foot.
+/// In the middle of a wide window it is a modal, with no grip.
 ///
 /// {@category Overlays}
 class SpectrumSheet extends StatelessWidget {
@@ -208,7 +211,8 @@ class SpectrumSheet extends StatelessWidget {
                 onClose: onClose,
                 actions: actions,
                 controller: scrollController,
-                centered: true,
+                // A tray's title is in its middle, a modal's at its start.
+                centered: !RawBottomSheetRoute.isDialogOf(context),
                 padding: padding.copyWith(bottom: 0),
                 child: child,
               ),
@@ -217,9 +221,13 @@ class SpectrumSheet extends StatelessWidget {
         ),
       ),
     );
-    return floats
-        ? Padding(padding: const EdgeInsets.only(bottom: 32), child: sheet)
-        : sheet;
+    return Padding(
+      // Round a dialog the route leaves the room.
+      padding: EdgeInsets.only(
+        bottom: floats && !RawBottomSheetRoute.isDialogOf(context) ? 32 : 0,
+      ),
+      child: sheet,
+    );
   }
 
   @override
@@ -235,6 +243,9 @@ class SpectrumSheet extends StatelessWidget {
 
 /// Shows what [builder] builds on a [SpectrumSheet] that rises from the
 /// window's foot. A drag moves it between [snapSizes], and down to close it.
+///
+/// Adobe keeps a tray for small screens: in a window [dialogFrom] wide it stands
+/// in the middle, as a modal; null keeps it at the foot there too.
 ///
 /// Its future ends with what `Navigator.pop` is given, or null.
 ///
@@ -257,22 +268,24 @@ Future<T?> showSpectrumBottomSheet<T>({
   bool showCloseButton = true,
   List<double>? snapSizes,
   double maxWidth = 560,
+  double? dialogFrom = 600,
   SpectrumStyle? style,
 }) {
   final theme = SpectrumTheme.of(context);
+  final dressed = spectrumRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       motion: _motion,
       closeMotion: _closeMotion,
       coversNavigationBar: true,
       useSafeArea: true,
+      dialogFrom: dialogFrom,
       snapSizes: snapSizes,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel,
-      builder: (context, details) => SpectrumTheme(
-        data: theme,
-        child: Align(
+      builder: (context, details) => dressed(
+        Align(
           alignment: Alignment.bottomCenter,
           heightFactor: 1,
           child: ConstrainedBox(
@@ -398,6 +411,7 @@ Future<T?> showSpectrumSideSheet<T>({
   SpectrumStyle? style,
 }) {
   final theme = SpectrumTheme.of(context);
+  final dressed = spectrumRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       motion: _motion,
@@ -407,9 +421,8 @@ Future<T?> showSpectrumSideSheet<T>({
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel,
-      builder: (context, sheet) => SpectrumTheme(
-        data: theme,
-        child: RawAboveKeyboard(
+      builder: (context, sheet) => dressed(
+        RawAboveKeyboard(
           child: SpectrumSideSheet(
             title: title,
             actions: actions,

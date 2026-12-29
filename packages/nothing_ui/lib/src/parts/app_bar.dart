@@ -284,6 +284,7 @@ class NothingBreadcrumb extends StatelessWidget {
         return NothingPressable(
           child: part.surface(
             nothingLinkFace(part),
+            rim: false,
             child: words(part, here: false),
           ),
         );

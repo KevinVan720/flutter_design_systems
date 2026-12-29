@@ -133,24 +133,25 @@ class _SpectrumSurfaceState extends State<SpectrumSurface>
 // One layer of shadow: how far down, how soft, how strong.
 typedef _Shadow = (double y, double sigma, double alpha);
 
-List<_Shadow> _shadowsOf(SpectrumFace face) => switch (face.elevation) {
-  SpectrumElevation.none => const [(2, 4, 0), (1, 2, 0), (0, 0.5, 0)],
-  SpectrumElevation.emphasized => const [
-    (2, 4, 0.08),
-    (1, 2, 0.04),
-    (0, 0.5, 0.08),
-  ],
-  SpectrumElevation.elevated => const [
-    (4, 6, 0.08),
-    (2, 3, 0.04),
-    (0, 1, 0.12),
-  ],
-  SpectrumElevation.dragged => const [
-    (12, 8, 0.08),
-    (6, 4, 0.04),
-    (0, 3, 0.16),
-  ],
-};
+List<_Shadow> _shadowsOf(SpectrumFace face) =>
+    switch (face.shadows == null ? face.elevation : SpectrumElevation.none) {
+      SpectrumElevation.none => const [(2, 4, 0), (1, 2, 0), (0, 0.5, 0)],
+      SpectrumElevation.emphasized => const [
+        (2, 4, 0.08),
+        (1, 2, 0.04),
+        (0, 0.5, 0.08),
+      ],
+      SpectrumElevation.elevated => const [
+        (4, 6, 0.08),
+        (2, 3, 0.04),
+        (0, 1, 0.12),
+      ],
+      SpectrumElevation.dragged => const [
+        (12, 8, 0.08),
+        (6, 4, 0.04),
+        (0, 3, 0.16),
+      ],
+    };
 
 List<_Shadow> _lerpShadows(List<_Shadow> a, List<_Shadow> b, double t) {
   if (t >= 1) return b;
@@ -251,7 +252,15 @@ class RenderSpectrumSurface extends RenderProxyBox {
     for (final (y, sigma, alpha) in _shadows) {
       if (alpha > 0) out = math.max(out, y + sigma * 3);
     }
-    return out > 0 ? _drawn.inflate(out) : _drawn;
+    var all = out > 0 ? _drawn.inflate(out) : _drawn;
+    for (final shadow in to.shadows ?? const <BoxShadow>[]) {
+      all = all.expandToInclude(
+        _drawn
+            .shift(shadow.offset)
+            .inflate(math.max(0, shadow.spreadRadius + shadow.blurSigma * 3)),
+      );
+    }
+    return all;
   }
 
   // A ring inside a row is round at every corner, also where the row is not.
@@ -263,6 +272,20 @@ class RenderSpectrumSurface extends RenderProxyBox {
       topRight: round(box.trRadius),
       bottomLeft: round(box.blRadius),
       bottomRight: round(box.brRadius),
+    );
+  }
+
+  static void _drawLine(Canvas canvas, SpectrumFace f, RRect box) {
+    final line = f.line;
+    if (line == null || line.a <= 0 || f.lineWidth <= 0) return;
+    canvas.drawRRect(
+      f.lineOutside
+          ? box.inflate(f.lineWidth / 2)
+          : box.deflate(f.lineWidth / 2),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = f.lineWidth
+        ..color = line,
     );
   }
 
@@ -282,6 +305,27 @@ class RenderSpectrumSurface extends RenderProxyBox {
             ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma),
         );
       }
+      if (f.shadows case final shadows? when shadows.isNotEmpty) {
+        // Under a clear face they would show through.
+        final cut = f.fill.a < 1;
+        if (cut) {
+          canvas
+            ..save()
+            ..clipPath(
+              Path()
+                ..fillType = PathFillType.evenOdd
+                ..addRect(paintBounds.shift(offset).inflate(1))
+                ..addRRect(box),
+            );
+        }
+        for (final shadow in shadows) {
+          canvas.drawRRect(
+            box.shift(shadow.offset).inflate(shadow.spreadRadius),
+            shadow.toPaint(),
+          );
+        }
+        if (cut) canvas.restore();
+      }
       if (f.fill.a > 0) canvas.drawRRect(box, Paint()..color = f.fill);
       final gradient = f.gradient;
       if (gradient != null) {
@@ -294,20 +338,12 @@ class RenderSpectrumSurface extends RenderProxyBox {
             ),
         );
       }
-      final line = f.line;
-      if (line != null && line.a > 0 && f.lineWidth > 0) {
-        canvas.drawRRect(
-          f.lineOutside
-              ? box.inflate(f.lineWidth / 2)
-              : box.deflate(f.lineWidth / 2),
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = f.lineWidth
-            ..color = line,
-        );
-      }
+      if (!f.isRimmed) _drawLine(canvas, f, box);
     }
     super.paint(context, offset);
+    if (f.isRimmed && !size.isEmpty) {
+      _drawLine(context.canvas, f, f.boxIn(_drawn.shift(offset)));
+    }
     if (f.focus && !size.isEmpty) {
       final box = f.boxIn(_drawn.shift(offset));
       final out = f.focusGap + _ring / 2;

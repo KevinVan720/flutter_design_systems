@@ -2,7 +2,7 @@
   "widget": "NothingPagination",
   "parameters": {
     "page": "The current page, counted from 0.",
-    "count": "The number of pages.",
+    "pageCount": "The number of pages.",
     "onChanged": "Called with the chosen page. Null disables the buttons.",
     "semanticLabel": "The name of the page buttons, for a screen reader."
   },

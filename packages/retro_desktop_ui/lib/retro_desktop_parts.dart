@@ -30,4 +30,4 @@ export 'src/retro_desktop/parts/take_key.dart';
 export 'src/retro_desktop/parts/words.dart';
 export 'src/retro_desktop/pixels.dart';
 export 'src/retro_desktop/press.dart';
-export 'src/retro_desktop/theme.dart';
+export 'src/retro_desktop/theme.dart' hide retroDesktopThemesFrom;

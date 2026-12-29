@@ -621,7 +621,7 @@ class _SpinnerState extends State<PolariscopeSpinner>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final still = rawReduceMotionOf(context);
     if (still) {
       _turn.stop();
     } else if (!_turn.isAnimating) {

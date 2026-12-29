@@ -165,12 +165,16 @@ class NothingChatBubble extends StatelessWidget {
               spacing: 6,
               children: [
                 if (details.isFailed)
-                  NothingIcon(NothingIcons.error, size: 18, color: c.danger),
+                  NothingIcon(
+                    NothingIcons.error,
+                    size: 18,
+                    color: c.dangerText,
+                  ),
                 if (about.isNotEmpty)
                   Text(
                     about,
                     style: type.caption.copyWith(
-                      color: details.isFailed ? c.danger : null,
+                      color: details.isFailed ? c.dangerText : null,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),

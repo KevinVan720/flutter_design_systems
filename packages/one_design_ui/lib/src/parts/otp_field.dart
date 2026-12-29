@@ -79,7 +79,7 @@ class OneOtpField extends StatelessWidget {
   /// Whether it takes the focus when the page opens.
   final bool autofocus;
 
-  /// Its look over [OneThemeData.textFieldStyle]: the levers, the faces,
+  /// Its look over [OneThemeData.textFieldStyle]: the feel, the faces,
   ///  the characters and the corner.
   final OneStyle? style;
 

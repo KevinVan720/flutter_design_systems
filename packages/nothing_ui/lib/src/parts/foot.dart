@@ -5,10 +5,10 @@ import 'button.dart';
 
 /// Whether [actions] stand under each other. Not exported.
 bool nothingStacks(List<Widget> actions) =>
-    actions.any((action) => action is NothingButton && action.wide);
+    actions.any((action) => action is NothingButton && action.expand);
 
 /// The buttons at the foot of a dialog or a sheet: at the end of a line, or
-/// under each other when they have no room or are [NothingButton.wide]. Null
+/// under each other when they have no room or are [NothingButton.expand]. Null
 /// when there are none. Not exported.
 Widget? nothingFoot(List<Widget> actions, {double gap = 22}) {
   if (actions.isEmpty) return null;

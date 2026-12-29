@@ -1,9 +1,9 @@
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:stint_core/stint_core.dart' show shownDensity;
-import 'package:ui_core/ui_core.dart';
 
 import 'palettes.dart' as colors;
 import 'presets/lacquer_presets.dart' as recipes;
+import 'presets/ocean_drive.dart';
 
 final sitePalettes = <RawNamedPalette>[
   for (final entry in colors.lacquerPalettes) entry,
@@ -14,11 +14,38 @@ final siteStyles = <String, String>{
   for (final MapEntry(key: id, value: p) in _styles.entries.skip(1)) id: p.name,
 };
 
+/// The palettes drawn for one style, by the style's id: they stand in place of
+/// [sitePalettes] there. The style's own colours come before them.
+final siteStylePalettes = <String, List<RawNamedPalette>>{
+  'ocean_drive': [
+    for (final hotel in OceanDrive.values.skip(1))
+      RawNamedPalette(
+        id: 'ocean_drive_${hotel.name}',
+        label: hotel.label,
+        swatches: colors.paletteSwatches(
+          oceanDrive(Brightness.light, hotel).colors,
+        ),
+        darkSwatches: colors.paletteSwatches(
+          oceanDrive(Brightness.dark, hotel).colors,
+        ),
+      ),
+  ],
+};
+
 LacquerThemeData siteTheme(
   String? style,
   String? palette,
   Brightness brightness,
 ) {
+  if (style == 'ocean_drive') {
+    return oceanDrive(
+      brightness,
+      OceanDrive.values.firstWhere(
+        (hotel) => palette == 'ocean_drive_${hotel.name}',
+        orElse: () => OceanDrive.flamingo,
+      ),
+    );
+  }
   final p = siteStyles.containsKey(style) ? _styles[style] : null;
   if (!sitePalettes.any((entry) => entry.id == palette)) {
     return p == null

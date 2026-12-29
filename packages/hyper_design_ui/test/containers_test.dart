@@ -111,7 +111,7 @@ final Map<String, Widget Function()> _quiet = {
     caption: Text('The harbour at dawn'),
   ),
   'status view': () => const HyperStatusView(
-    icon: HyperIcons.folder,
+    icon: HyperIcon(HyperIcons.folder),
     title: Text('No projects yet'),
     message: Text('Start one, or bring one in from a file.'),
     actions: [
@@ -132,8 +132,8 @@ final Map<String, Widget Function()> _quiet = {
 };
 
 final Map<String, Widget Function()> _busy = {
-  'badge': () => const HyperBadge(label: '3', active: true),
-  'tag': () => const HyperTag(label: Text('Running'), active: true),
+  'badge': () => const HyperBadge(label: '3', tone: HyperTone.accent),
+  'tag': () => const HyperTag(label: Text('Running'), tone: HyperTone.accent),
   'timeline': () => _timeline,
   'avatar group': () => const HyperAvatarGroup(
     max: 2,

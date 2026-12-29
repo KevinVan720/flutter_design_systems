@@ -1,3 +1,48 @@
+## 5.7.0
+
+### Added
+
+- `PolariscopeMenuEntry.checked`: the choice in force has a check at the end of its row, in `PolariscopeMenu`,
+  `PolariscopeContextMenu` and `PolariscopeMenuBar`. The rows' words keep one edge, the keys start on it, and a screen
+  reader says that it is chosen.
+
+### Fixed
+
+- The bands a piece was cast with no longer depend on the graphics chip. One of them squared a number under 0 in a way
+  that GPUs may each answer differently, so a phone could colour what is clear, or leave a hole. Where it came out right,
+  nothing changes.
+- The strokes of a date in `PolariscopeDateField` stand in the middle between its parts. On a phone the last one touched
+  the year.
+- With less motion a page that closes is gone within 100 ms. With an iPhone's Reduce Motion it stood there unchanged for
+  320 ms.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+
+## 5.6.0
+
+### Added
+
+- A skill for coding agents, `polariscope-ui-screens`: which part to use for what, their names and parameters, what
+  makes a screen Polariscope, and a checklist. `dart run skills@ get --skill polariscope-ui-screens` puts it in your
+  app.
+
+### Changed
+
+- In a window from 600 wide a bottom sheet and an action sheet stand in the middle, as a dialog does, with no grip.
+  They stood at the foot, far from what opened them. On a phone they rise from the foot as before. `dialogFrom` on
+  `showPolariscopeBottomSheet` and `showPolariscopeActionSheet` sets the width; null keeps them at the foot of every
+  window.
+
+### Fixed
+
+- New `colors` in `PolariscopeThemeData.copyWith` change the text's colours alone. The typeface, sizes and weights you had
+  set in the `textTheme` went back to Polariscope's own.
+- A `PolariscopeNumberField` takes a tap over its whole height. A tap over or under the number did nothing.
+- A key with words at the end of a page's bar stands on the page's margin; it stood 8 outside it.
+- `package:polariscope_ui/polariscope_ui.dart` exports ui_core's `RawRadioGroupTraversal`, `RawTapTargetScope` and
+  `RawTapTargets`, which the README and the docs tell a page to use. It had to import ui_core for them.
+- An iPhone's Reduce Motion reaches the page change, dialogs, the command palette, the spinner, the progress bar, the
+  switch and the light that follows a press. They moved on; only Android's setting and the web's reached them.
+
 ## 5.5.0
 
 ### Added

@@ -93,9 +93,13 @@ const _countStyle = NeumorphicStyle(
 /// A teammate. An agent at work stands out of the sheet and one with a question
 /// for Maya is a hollow in it. The others, and people, lie level with it.
 class _Face extends StatelessWidget {
-  const _Face(this.who, {this.size = 36});
+  const _Face(this.who, {this.size = 36}) : more = 0;
+
+  /// The face for [more] of a team, who have no room beside the others.
+  const _Face.more(this.more, {this.size = 36}) : who = '';
 
   final String who;
+  final int more;
   final double size;
 
   static _Relief reliefOf(StintCrew crew, String who) => agentOf(who) == null
@@ -109,7 +113,7 @@ class _Face extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.plaster, c = theme.colors, crew = context.crew;
-    final name = crew.c.personName(who), sign = _agentSigns[who];
+    final name = nameOnFace(context, who, more: more), sign = _agentSigns[who];
     final relief = reliefOf(crew, who);
     final ink = relief == _Relief.out ? c.text : c.textSecondary;
     final inside = Center(
@@ -314,7 +318,7 @@ class _Fold extends StatelessWidget {
                   : Directionality.of(context) == TextDirection.ltr
                   ? .25
                   : -.25,
-              duration: MediaQuery.disableAnimationsOf(context)
+              duration: rawReduceMotionOf(context)
                   ? Duration.zero
                   : context.plaster.motion.press,
               child: Icon(
@@ -856,9 +860,7 @@ class _Appears extends StatelessWidget {
     final motion = context.plaster.motion;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: isNew ? 0 : 1, end: 1),
-      duration: MediaQuery.disableAnimationsOf(context)
-          ? Duration.zero
-          : motion.raise,
+      duration: rawReduceMotionOf(context) ? Duration.zero : motion.raise,
       curve: motion.enter,
       builder: (context, v, child) => Opacity(opacity: v, child: child),
       child: child,

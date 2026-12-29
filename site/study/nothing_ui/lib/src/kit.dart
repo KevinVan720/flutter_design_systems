@@ -78,7 +78,7 @@ class _NothingKit extends StudioKit {
       faint: c.inkMuted,
       good: c.success,
       goodGround: c.success.withValues(alpha: .14),
-      bad: c.danger,
+      bad: c.dangerText,
     );
   }
 
@@ -228,7 +228,7 @@ class _NothingKit extends StudioKit {
             );
         final segments = NothingSegmentedButton<int>(
           semanticLabel: views.label,
-          expanded: wide && box.maxWidth < 640,
+          expand: wide && box.maxWidth < 640,
           style: fits
               ? const NothingStyle(
                   padding: WidgetStatePropertyAll(
@@ -558,7 +558,7 @@ class _NothingKit extends StudioKit {
     final button = switch (act) {
       StudioAct.main => NothingButton.primary(
         icon: icon,
-        wide: whole,
+        expand: whole,
         style: style,
         onPressed: onPressed,
         child: Text(label),
@@ -571,7 +571,7 @@ class _NothingKit extends StudioKit {
       ),
       _ => NothingButton(
         icon: icon,
-        wide: whole,
+        expand: whole,
         style: style,
         isDestructiveAction: act == StudioAct.danger,
         onPressed: onPressed,
@@ -737,7 +737,7 @@ class _NothingKit extends StudioKit {
           )
         : NothingSegmentedButton<T>(
             semanticLabel: label,
-            expanded: wide,
+            expand: wide,
             segments: segments,
             // Only a choice that clears may have none.
             value: value ?? options.first.$1,
@@ -866,7 +866,7 @@ class _NothingKit extends StudioKit {
     final names = {for (final (value, name) in options) value: name};
     if (open) {
       return NothingRadioGroup<T>(
-        legendText: label,
+        labelText: label,
         errorText: error,
         options: [...names.keys],
         labelOf: (value) => names[value]!,
@@ -912,7 +912,7 @@ class _NothingKit extends StudioKit {
     final names = {for (final (value, name) in options) value: name};
     return open
         ? NothingCheckboxGroup<T>(
-            legendText: label,
+            labelText: label,
             errorText: error,
             options: [...names.keys],
             labelOf: (value) => names[value]!,
@@ -1427,7 +1427,10 @@ class _NothingKit extends StudioKit {
     builder: (context, box) => NothingBoard<Task>(
       semanticLabel: label,
       columns: columns,
-      columnWidth: math.max(240, ((box.maxWidth - 36) / 4).floorToDouble()),
+      columnWidth: math.max(
+        leastStage(context),
+        ((box.maxWidth - 36) / 4).floorToDouble(),
+      ),
       keyOf: (task) => task.id,
       labelOf: (task) => context.words.text(task.title),
       canMove: canMove,

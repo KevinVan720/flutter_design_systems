@@ -1,0 +1,70 @@
+# Switch: `AntSwitch`
+
+A switch turns one setting on or off, at once.
+
+**Use it** for a setting that needs no Save button, such as reminders.
+
+**Use instead:**
+
+- [`AntCheckbox`](checkbox.md) for a choice in a form that is sent later.
+- [`AntRadioGroup`](radio-group.md) for a setting with more than two answers.
+
+## How it is made
+
+`AntSwitch(…)`
+
+- `required bool value`: Whether it is on.
+- `required ValueChanged<bool>? onChanged`: Called with the value a press asks for; null turns it off.
+- `Widget? checkedChild`: A short word or an icon in the track while it is on.
+- `Widget? uncheckedChild`: A short word or an icon in the track while it is off.
+- `AntSize size = AntSize.middle`: How large it is; there is no large one.
+- `bool loading = false`: Whether the change is still being made: a press does nothing.
+- `String? semanticLabel`: What a screen reader calls it.
+- `FocusNode? focusNode`: Its focus; its own when null.
+- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
+
+## Its pieces
+
+`AntSize`: `small`, `middle`, `large`
+
+## Set reminders
+
+Turn reminders on, then off. The message below the switch shows the current setting.
+
+```dart
+import 'package:ant_design_ui/ant_design_ui.dart';
+
+class SetReminders extends StatefulWidget {
+  const SetReminders({super.key});
+  @override
+  State<SetReminders> createState() => _SetRemindersState();
+}
+
+class _SetRemindersState extends State<SetReminders> {
+  bool reminders = false;
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 360),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 8,
+          children: [
+            const ExcludeSemantics(child: Text('Reminders')),
+            AntSwitch(
+              semanticLabel: 'Reminders',
+              value: reminders,
+              onChanged: (next) => setState(() => reminders = next),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text(reminders ? 'Reminders on' : 'Reminders off'),
+      ],
+    ),
+  );
+}
+```

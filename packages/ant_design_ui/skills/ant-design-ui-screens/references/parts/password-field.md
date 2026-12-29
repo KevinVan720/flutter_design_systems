@@ -1,0 +1,75 @@
+# Password field: `AntPassword`
+
+A password field hides what is typed into it, and shows it when asked.
+
+**Use it** for a password or another secret people keep.
+
+**Use instead:**
+
+- [`AntOtp`](one-time-code.md) for a code that is used once.
+- [`AntInput`](text-field.md) for anything that need not be hidden.
+
+## How it is made
+
+`AntPassword(…)`
+
+- `TextEditingController? controller`: Its text; its own when null.
+- `FocusNode? focusNode`: Its focus; its own when null.
+- `String? labelText`: Its name, over it.
+- `String? hintText`: What stands in it while it is empty.
+- `String? helperText`: A line of help under it.
+- `String? errorText`: What is wrong, in place of `helperText`.
+- `String? semanticLabel`: What a screen reader calls it when it has no `labelText`.
+- `Widget? prefix`: What stands before the text: an icon.
+- `ValueChanged<String>? onChanged`: Called with the text at each change.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the reader is done with it.
+- `TextInputAction? textInputAction`: The keyboard's action key.
+- `Iterable<String> autofillHints = const [AutofillHints.password]`: What a password manager can fill in; take `AutofillHints.newPassword` where an account is made.
+- `bool enabled = true`: Whether it can be used.
+- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `bool required = false`: Whether it has to be filled in.
+- `bool hideOnBlur = true`: Whether the letters are dots again when the field loses the focus.
+- `AntSize? size`: How large it is; its form's size when null, and the middle one outside one.
+- `AntFieldVariant? variant`: How its box looks; as its form says when null.
+
+## Its pieces
+
+`AntFieldVariant`: `outlined`, `filled`, `borderless`, `underlined`
+
+`AntSize`: `small`, `middle`, `large`
+
+## Check your typing
+
+Type a sample word, reveal it, then conceal it again. The message below confirms that the field contains text.
+
+```dart
+import 'package:ant_design_ui/ant_design_ui.dart';
+
+class CheckSecret extends StatefulWidget {
+  const CheckSecret({super.key});
+
+  @override
+  State<CheckSecret> createState() => _CheckSecretState();
+}
+
+class _CheckSecretState extends State<CheckSecret> {
+  bool entered = false;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 360),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AntPassword(
+          labelText: 'Sample password',
+          hintText: 'Any word',
+          onChanged: (value) => setState(() => entered = value.isNotEmpty),
+        ),
+        const SizedBox(height: 12),
+        Text(entered ? 'Sample entered' : 'Enter a sample word'),
+      ],
+    ),
+  );
+}
+```

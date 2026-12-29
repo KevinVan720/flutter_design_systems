@@ -111,6 +111,7 @@ class BrutalBlock extends StatelessWidget {
       final layered = RawStyleOf(layers, const {});
       return BrutalSurface(
         decoration: face(layered, const {}),
+        clipBehavior: Clip.antiAlias,
         child: inside(layered),
       );
     }
@@ -124,6 +125,7 @@ class BrutalBlock extends StatelessWidget {
         final layered = RawStyleOf(layers, states);
         return AnimatedBrutalSurface(
           decoration: face(layered, states),
+          clipBehavior: Clip.antiAlias,
           child: inside(layered),
         );
       },

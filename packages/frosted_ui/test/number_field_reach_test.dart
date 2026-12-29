@@ -46,7 +46,21 @@ void main() {
                 .byPredicate((node) => node.flagsCollection.isTextField)
                 .evaluate()
                 .single;
-            expect(_boxOf(node), rectMoreOrLessEquals(field, epsilon: .01));
+            // Alone, the figure joins the stepper's node, which reaches to the
+            // rounds, 12 off the box; with a unit the box is its own node.
+            final gap = unit == null ? 12.0 : 0.0;
+            expect(
+              _boxOf(node),
+              rectMoreOrLessEquals(
+                Rect.fromLTRB(
+                  field.left - gap,
+                  field.top,
+                  field.right + gap,
+                  field.bottom,
+                ),
+                epsilon: .01,
+              ),
+            );
 
             final entry = t.state<EditableTextState>(find.byType(EditableText));
             for (final at in [

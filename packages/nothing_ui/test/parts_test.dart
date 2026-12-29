@@ -209,7 +209,7 @@ void main() {
 
   group('segments', () {
     Widget sizes({bool expanded = true}) => NothingSegmentedButton<int>(
-      expanded: expanded,
+      expand: expanded,
       segments: const [
         NothingSegment(value: 0, label: 'System'),
         NothingSegment(value: 1, label: '100%'),

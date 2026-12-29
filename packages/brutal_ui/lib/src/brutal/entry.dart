@@ -867,6 +867,7 @@ class _BrutalInputGroupState extends State<BrutalInputGroup> {
                     : rule.withValues(alpha: 0),
               ),
             ),
+            clipBehavior: Clip.antiAlias,
             child: child,
           ),
         ),
@@ -2077,18 +2078,25 @@ class _Tag extends StatelessWidget {
                         bottom: over + theme.borderWidth,
                         end: theme.borderWidth,
                       ),
-                      child: Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: SizedBox.square(
-                          dimension: _face,
-                          child: ColoredBox(
-                            color: focused ? c.paper : c.foreground,
-                            child: Center(
-                              child: brutalGlyph(
-                                context,
-                                RawGlyph.close,
-                                size: 16,
-                                color: focused ? c.foreground : c.paper,
+                      child: _TagEnd.cut(
+                        theme,
+                        direction: Directionality.of(context),
+                        // Of the rule's ink it ends under the rule, so no
+                        // light shows between; on a focused tag beside it.
+                        under: focused ? 0 : theme.borderWidth / 2,
+                        child: Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: SizedBox.square(
+                            dimension: _face,
+                            child: ColoredBox(
+                              color: focused ? c.paper : c.foreground,
+                              child: Center(
+                                child: brutalGlyph(
+                                  context,
+                                  RawGlyph.close,
+                                  size: 16,
+                                  color: focused ? c.foreground : c.paper,
+                                ),
                               ),
                             ),
                           ),
@@ -2102,6 +2110,52 @@ class _Tag extends StatelessWidget {
       ),
     );
   }
+}
+
+// The end of a tag's outline inside its rule: what is drawn over a tag's end
+// takes its corners there. The start corners lie outside.
+class _TagEnd extends CustomClipper<Path> {
+  const _TagEnd(this.outline, this.under, this.direction);
+
+  // [child] cut to a tag's end under [theme]'s shape, reaching [under] the
+  // rule; as it stands when the tag is square.
+  static Widget cut(
+    BrutalThemeData theme, {
+    required TextDirection direction,
+    required double under,
+    required Widget child,
+  }) {
+    final outline = brutalNestedOutline(
+      theme.shape,
+      EdgeInsets.all(theme.borderWidth - under),
+    );
+    if (outline == null) return child;
+    return ClipPath(clipper: _TagEnd(outline, under, direction), child: child);
+  }
+
+  final OutlinedBorder outline;
+  final double under;
+  final TextDirection direction;
+
+  @override
+  Path getClip(Size size) {
+    final end = switch (direction) {
+      TextDirection.ltr => Rect.fromLTRB(
+        -size.width,
+        0,
+        size.width,
+        size.height,
+      ),
+      TextDirection.rtl => Rect.fromLTRB(0, 0, 2 * size.width, size.height),
+    };
+    return outline.getOuterPath(end.inflate(under), textDirection: direction);
+  }
+
+  @override
+  bool shouldReclip(_TagEnd old) =>
+      old.outline != outline ||
+      old.under != under ||
+      old.direction != direction;
 }
 
 /// A tag's target: its surface laid out [minSize] at least, as a

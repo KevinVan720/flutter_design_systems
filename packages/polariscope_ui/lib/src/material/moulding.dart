@@ -336,8 +336,7 @@ class _MouldingState extends State<Moulding>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _stress.motion = PolariscopeTheme.of(context).motion;
-    _stress.reduceMotion =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _stress.reduceMotion = rawReduceMotionOf(context);
   }
 
   static const Object _carried = #carried;

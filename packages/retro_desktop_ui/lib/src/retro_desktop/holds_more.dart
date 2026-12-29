@@ -1555,8 +1555,12 @@ class RetroDesktopTimeline extends StatelessWidget {
   );
 
   Widget _bare(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     final c = t.colors;
+    // Straight on the desk the line and an open mark are drawn on its colour.
+    final onDesk = !identical(t, RetroDesktopTheme.of(context));
+    final line = onDesk ? c.text : c.outline;
+    final open = onDesk ? c.desktop : c.paper;
     final markSize = MediaQuery.textScalerOf(context).scale(16);
     final rail = entries.any((entry) => entry.mark != null) ? markSize : 10.0;
     return Column(
@@ -1578,7 +1582,7 @@ class RetroDesktopTimeline extends StatelessWidget {
                         SizedBox(
                           width: 1,
                           height: entries[i].mark == null ? 6 : 3,
-                          child: i == 0 ? null : ColoredBox(color: c.outline),
+                          child: i == 0 ? null : ColoredBox(color: line),
                         ),
                         entries[i].mark ??
                             Container(
@@ -1589,7 +1593,7 @@ class RetroDesktopTimeline extends StatelessWidget {
                                     ? c.highlight
                                     : entries[i].done
                                     ? c.text
-                                    : c.paper,
+                                    : open,
                                 shape: t.shapes.small.copyWith(
                                   side: BorderSide(color: c.text),
                                 ),
@@ -1600,7 +1604,7 @@ class RetroDesktopTimeline extends StatelessWidget {
                             width: 1,
                             child: i == entries.length - 1
                                 ? null
-                                : ColoredBox(color: c.outline),
+                                : ColoredBox(color: line),
                           ),
                         ),
                       ],

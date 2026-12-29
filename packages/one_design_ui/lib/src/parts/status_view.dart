@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../icons/icons.dart';
+import '../icons/weight.dart';
 import '../theme/colors.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -12,7 +13,7 @@ import 'common.dart';
 ///
 /// ```dart
 /// OneStatusView(
-///   icon: OneIcons.folder,
+///   icon: const OneIcon(OneIcons.folder),
 ///   title: const Text('No projects yet'),
 ///   message: const Text('Start one, or bring one in from a file.'),
 ///   actions: [
@@ -42,7 +43,7 @@ class OneStatusView extends StatelessWidget {
   final Widget? message;
 
   /// The icon over it; the [tone]'s own when null, none for a neutral one.
-  final OneIconData? icon;
+  final Widget? icon;
 
   /// What it says has happened.
   final OneTone tone;
@@ -65,15 +66,14 @@ class OneStatusView extends StatelessWidget {
     ], const {});
     final c = part.colors;
     final type = part.theme.textTheme;
-    final glyph =
-        icon ??
-        switch (tone) {
-          OneTone.neutral => null,
-          OneTone.accent => OneIcons.info,
-          OneTone.success => OneIcons.success,
-          OneTone.warning => OneIcons.warning,
-          OneTone.danger => OneIcons.error,
-        };
+    final own = switch (tone) {
+      OneTone.neutral => null,
+      OneTone.accent => OneIcons.info,
+      OneTone.success => OneIcons.success,
+      OneTone.warning => OneIcons.warning,
+      OneTone.danger => OneIcons.error,
+    };
+    final glyph = icon ?? (own == null ? null : OneIcon(own));
     final more = message;
     return Center(
       heightFactor: 1,
@@ -85,14 +85,15 @@ class OneStatusView extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (glyph != null) ...[
-                OneIcon(
-                  glyph,
-                  size: part.look.iconSize ?? (compact ? 36 : 44),
-                  weight: 1.1,
-                  applyTextScaling: false,
-                  color: part.iconInk(
-                    tone == OneTone.neutral ? c.inkMuted : tone.of(c),
+                IconTheme.merge(
+                  data: IconThemeData(
+                    size: part.look.iconSize ?? (compact ? 36 : 44),
+                    applyTextScaling: false,
+                    color: part.iconInk(
+                      tone == OneTone.neutral ? c.inkMuted : tone.of(c),
+                    ),
                   ),
+                  child: OneIconWeight(weight: 1.1, child: glyph),
                 ),
                 SizedBox(height: compact ? 8 : 12),
               ],

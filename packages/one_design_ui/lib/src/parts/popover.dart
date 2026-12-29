@@ -129,7 +129,7 @@ class OnePopover extends StatelessWidget {
   /// where it stands at the end of a page.
   final RawPopoverAlign align;
 
-  /// Its look over [OneThemeData.popoverStyle]: the levers, the face, the
+  /// Its look over [OneThemeData.popoverStyle]: the feel, the face, the
   /// words, the corner and the padding.
   final OneStyle? style;
 

@@ -232,9 +232,12 @@ class _OnePaneState extends State<_OnePane> {
         Expanded(child: widget.second),
       ],
     );
+    // With less motion the panes fade in their place.
+    final slide = rawReduceMotionOf(context) ? 0.0 : CivicSpacing.s32;
     return CivicSpringValue(
       value: shownSecond ? 1 : 0,
       role: CivicMotionRole.panel,
+      effects: slide == 0,
       builder: (context, v, _) {
         // The pane coming in slides a little from the side it leads to,
         // the one going out fades toward the other.
@@ -264,8 +267,8 @@ class _OnePaneState extends State<_OnePane> {
         return Stack(
           fit: StackFit.expand,
           children: [
-            pane(widget.first, 1 - v, -CivicSpacing.s32 * v, !shownSecond),
-            pane(record, v, CivicSpacing.s32 * (1 - v), shownSecond),
+            pane(widget.first, 1 - v, -slide * v, !shownSecond),
+            pane(record, v, slide * (1 - v), shownSecond),
           ],
         );
       },

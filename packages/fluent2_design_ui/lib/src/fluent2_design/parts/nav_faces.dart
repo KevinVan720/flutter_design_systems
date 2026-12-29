@@ -17,6 +17,7 @@ import '../components/pressable/pressable.dart';
 import '../styled.dart';
 import '../theme.dart';
 import 'cap_label.dart';
+import 'chosen.dart';
 import 'windows.dart';
 import '../components/icon/icon.dart';
 import 'words.dart';
@@ -210,7 +211,7 @@ class Fluent2PaneItemSurface extends StatelessWidget {
     final ink = off
         ? t.colors.neutralForegroundDisabled
         : selected
-        ? t.colors.neutralForeground1
+        ? fluent2RowInk(t.colors, press, chosen: true)
         : press.pick(
             t.colors.neutralForeground2,
             t.colors.neutralForeground2Hover,

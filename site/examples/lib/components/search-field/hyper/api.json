@@ -10,6 +10,6 @@
     "onSubmitted": "Called when the search key on the keyboard is pressed.",
     "enabled": "Whether the field can be used.",
     "autofocus": "Whether it takes the focus when it appears.",
-    "style": "The levers for this field: `corners: 0` makes it square."
+    "style": "The feel for this field: `corners: 0` makes it square."
   }
 }

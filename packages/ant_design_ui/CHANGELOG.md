@@ -1,3 +1,92 @@
+## 1.1.0
+
+### Changed
+
+- `AntSider.dark` and `AntMenu.dark` may be left out. The side's ground then says whether its words are white: the
+  theme's `AntColors.sider`, or the one of its style. A menu in it is as dark as the side and stands on its ground. A
+  theme with a light `sider` had white words on it unless every side and every menu said `dark: false`. A menu that
+  gave no `dark` in a dark side was a white box in it; give `dark: false` for that one.
+- What stands in an `AntSider`'s `header` and `footer` has the colour of the menu's words, unless it has one of its
+  own.
+
+### Fixed
+
+- Under an open name of a dark `AntMenu`, and at the foot of an `AntSider` that can be drawn in, the ground is a darker
+  and a lighter step of the theme's `sider`. Both were deep blue on a side of any colour.
+- An `AntCollapse` on a phone has a style's `side` all round it, with its corners. It showed as two strokes, one over
+  it and one under it.
+- The button in a phone's message has the colour of the words over it, its line too. It took `AntColors.onSolid`, dark
+  on the dark notice where the main button has dark words, and the line of the theme's `buttonStyle`.
+- A field with `AntFieldVariant.borderless` has no box whatever the theme's `inputStyle` or `selectStyle` says: no
+  line, no ground, no shadow and no room at its edge. A `side` in the theme drew a box round it, on a phone too. The
+  words, the icons and the least height still come from the theme.
+- A field with `AntFieldVariant.underlined` has the theme's `side` as the line under it and none round it. It had a
+  thin line on all four sides, and so had every such field that is off.
+- The calendar's button in an `AntDatePicker`, an `AntDateRangePicker` and an `AntTimePicker` no longer takes the
+  ground, the line and the shadow of the theme's `inputStyle`; they are the field's alone.
+- On a phone a screen reader hears which `AntDropdownItem` is `checked`: its row in the sheet is said to be selected. It
+  was only bold.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+
+## 1.0.0
+
+The names stay as they are until 2.0. Some change once more before that, so that a part, a parameter or a style is called
+the same in every look.
+
+### Added
+
+- `AntLayout.branches`: each place of an app keeps the pages opened in it. One list of places gives the bar at a phone's
+  foot and the menu at a computer's side. On a computer an opened page has a way back at its head, unless it has an
+  `AntNavBar` or an `AntBreadcrumb`; `showBack` turns it off.
+
+### Fixed
+
+- A collapsed `AntMenu` shows an `AntBadge` given as `extra` on the icon, and a screen reader hears it. It showed only
+  in the open menu.
+- An `AntTooltip` goes at once as a menu or a dialog opens over its page, also when a screen reader pressed the button.
+- The hand no longer shows over an arrow of an `AntCarousel` that leads nowhere and is not there to see.
+
+### Moving from 0.x
+
+Set the constraint to `^1.0.0` and run `dart fix --apply`. It makes these changes:
+
+| 0.x | 1.0 |
+| --- | --- |
+| `AntPagination.count` | `pageCount` |
+| `AntSegment.showsLabel` | `showLabel` |
+| `AntKbd(label: '⌘K')` | `AntKbd('⌘K')` |
+
+These are yours to make; the analyzer names each place:
+
+| 0.x | 1.0 |
+| --- | --- |
+| `antDeep`, `RenderAntSurface` | not in the library any more: they had no use outside |
+
+## 0.2.0
+
+### Added
+
+- A skill for coding agents, `ant-design-ui-screens`: which part to use for what, their names and parameters, what
+  makes a screen Ant Design, and a checklist. `dart run skills@ get --skill ant-design-ui-screens` puts it in your
+  app.
+
+### Changed
+
+- In a window from 600 wide an action sheet stands in the middle; Ant Design has one on phones only. On a phone it
+  rises from the foot as before. `dialogFrom` on `showAntActionSheet` sets the width; null keeps it at the foot of
+  every window.
+
+### Fixed
+
+- A style's `side` and `shadows` are drawn: the width of the line round a button, a field, a card, a menu or a dialog,
+  and shadows of your own. Both had no effect. In a theme they leave out text and link buttons and the fields without a
+  box.
+- What fills `AntHoldToConfirm` while it is held stays inside the line round the button. It lay over the line, and the
+  red of a delete turned pale.
+- `package:ant_design_ui/ant_design_ui.dart` exports ui_core's `RawTapTargetScope` and `RawTapTargets`, which the README
+  and the docs tell a page to use. It had to import ui_core for them.
+- An `AntDropdown` opens at a control wider than 360: it threw, and no list came. The list is 360 wide there.
+
 ## 0.1.0
 
 The first release: Ant Design's parts for the computer and for the phone, in light, dark and compact.

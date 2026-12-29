@@ -6,7 +6,6 @@
 /// the reader's settings. English left to right, Arabic right to left.
 library;
 
-import 'package:ui_core/ui_core.dart';
 import 'package:civic_ui/civic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

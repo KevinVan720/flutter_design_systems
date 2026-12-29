@@ -137,7 +137,7 @@ class _Live extends StatelessWidget {
   Widget build(BuildContext context) {
     final moves =
         on &&
-        !MediaQuery.disableAnimationsOf(context) &&
+        !rawReduceMotionOf(context) &&
         TickerMode.valuesOf(context).enabled;
     return RepaintBoundary(
       child: moves
@@ -365,15 +365,19 @@ const _agentSigns = {
 
 /// A teammate's picture: people round, an agent a module with a lit sign.
 class _Face extends StatelessWidget {
-  const _Face(this.who, {this.size = 36});
+  const _Face(this.who, {this.size = 36}) : more = 0;
+
+  /// The face for [more] of a team, who have no room beside the others.
+  const _Face.more(this.more, {this.size = 36}) : who = '';
 
   final String who;
+  final int more;
   final double size;
 
   @override
   Widget build(BuildContext context) {
     final t = context.studioTheme;
-    final name = context.crew.c.personName(who), sign = _agentSigns[who];
+    final name = nameOnFace(context, who, more: more), sign = _agentSigns[who];
     if (sign == null) return StudioAvatar(name: name, size: size);
     return Semantics(
       image: true,
@@ -892,33 +896,31 @@ class _Pick<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.studioTheme;
     final name = options.firstWhere((o) => o.$1 == value).$2;
-    return _MenuOver<T>(
-      label: label,
-      value: value,
+    return StudioMenu(
+      semanticLabel: label,
+      alignEnd: true,
       items: [
         for (final (option, name) in options)
-          StudioMenuEntry(value: option, label: Text(name)),
+          StudioMenuItem(
+            label: Text(name),
+            checked: option == value,
+            onPressed: () => onChanged(option),
+          ),
       ],
-      onChosen: onChanged,
       // Its slot reaches past the line's end, where its arrow stands.
-      anchorBuilder: (context, anchor) => Transform.translate(
+      builder: (context, toggle, open) => Transform.translate(
         offset: Offset(
           Directionality.of(context) == TextDirection.rtl ? -10 : 10,
           0,
         ),
         child: RawButton(
-          onPressed: anchor.toggle,
+          onPressed: toggle,
           semanticLabel: '$label: $name',
           excludeSemantics: true,
-          expanded: anchor.isOpen,
+          expanded: open,
           builder: (context, states, _) => AnimatedStudioSurface(
             states: states,
-            decoration: _slot(
-              t,
-              states,
-              chosen: anchor.isOpen,
-              radius: t.radiusKey,
-            ),
+            decoration: _slot(t, states, chosen: open, radius: t.radiusKey),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
               child: Row(
@@ -940,68 +942,6 @@ class _Pick<T> extends StatelessWidget {
                   ),
                 ],
               ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Studio's menu, opened from [anchorBuilder].
-class _MenuOver<T> extends StatelessWidget {
-  const _MenuOver({
-    required this.label,
-    this.alignEnd = true,
-    this.value,
-    required this.items,
-    required this.onChosen,
-    required this.anchorBuilder,
-  });
-
-  final String label;
-  final T? value;
-  final List<StudioMenuEntry<T>> items;
-  final ValueChanged<T> onChosen;
-  final RawOverlayAnchorBuilder anchorBuilder;
-
-  /// Whether it ends where its key does, as a key at the end of a line needs.
-  final bool alignEnd;
-
-  @override
-  Widget build(BuildContext context) {
-    final spring = context.studioTheme.motion.overlay;
-    return RawPopover(
-      semanticLabel: label,
-      arrowKeyNavigation: true,
-      placement: RawPopoverPlacement(
-        align: alignEnd ? RawPopoverAlign.end : RawPopoverAlign.start,
-        gap: StudioSpacing.tight,
-        margin: StudioSpacing.small,
-        matchAnchorWidth: false,
-      ),
-      motion: RawMotion.spring(
-        dampingRatio: spring.dampingRatio,
-        stiffness: spring.stiffness,
-      ),
-      anchorBuilder: anchorBuilder,
-      overlayBuilder: (context, info) => FadeTransition(
-        opacity: info.animation,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: 200,
-            maxWidth: math.min(320, info.maxSize.width),
-            maxHeight: info.maxSize.height,
-          ),
-          child: IntrinsicWidth(
-            child: StudioMenuList<T>(
-              items: items,
-              value: value,
-              showLamps: value != null,
-              onChosen: (chosen) {
-                info.close();
-                onChosen(chosen);
-              },
             ),
           ),
         ),

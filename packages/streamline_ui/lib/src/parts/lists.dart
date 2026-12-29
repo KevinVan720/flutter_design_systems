@@ -420,7 +420,7 @@ class _Handle extends StatelessWidget {
       height: 40,
       child: TweenAnimationBuilder<double>(
         tween: Tween(end: shown ? 1 : 0),
-        duration: MediaQuery.disableAnimationsOf(context)
+        duration: rawReduceMotionOf(context)
             ? Duration.zero
             : m.theme.motion.release,
         curve: Curves.easeOut,
@@ -799,7 +799,7 @@ class StreamlineListGroup extends StatelessWidget {
           painter: _GroupPainter(m, theme.shapes.card),
           child: StreamlineSeat(
             child: Padding(
-              padding: const EdgeInsets.all(6),
+              padding: m.rimRoom(3) + const EdgeInsets.all(6),
               child: AppContent.partWords(
                 context,
                 RawStyleOf([style, theme.listGroupStyle], const {}),
@@ -939,7 +939,7 @@ class _TreeRow<T extends Object> extends StatelessWidget {
     final theme = m.theme;
     final c = theme.colors;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final reduce = rawReduceMotionOf(context);
     final icon = this.icon;
     return ConstrainedBox(
       constraints: BoxConstraints(

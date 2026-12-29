@@ -7,7 +7,6 @@
 // Terminal's gallery, every part on a page of its own, is lib/gallery.dart:
 // `flutter run -t lib/gallery.dart`.
 import 'package:terminal_ui/terminal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 void main() => runApp(ShelfApp(shelf: Shelf.sample()));
 

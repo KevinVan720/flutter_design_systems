@@ -47,6 +47,28 @@ KeycapThemeData siteThemeOn(
   );
 }
 
+/// [theme] with Stint's quiet keys. A page of an app has more to read than to
+/// press: its keys lie shallow in the colour of what they stand on, the main
+/// action alone is a full key, and tabs share one tray.
+KeycapThemeData quietKeys(KeycapThemeData theme) {
+  KeycapStyle keys(KeycapStrength strength, KeycapStyle? style) =>
+      KeycapButton.styleFrom(strength: strength).merge(style);
+  const half = KeycapStrength.half;
+  return theme.copyWith(
+    strength: KeycapStrength.low,
+    buttonStyle: keys(half, theme.buttonStyle),
+    modifierButtonStyle: keys(half, theme.modifierButtonStyle),
+    accentButtonStyle: keys(KeycapStrength.full, theme.accentButtonStyle),
+    iconButtonStyle: keys(half, theme.iconButtonStyle),
+    keyRowStyle: keys(half, theme.keyRowStyle),
+    navigationStyle: keys(half, theme.navigationStyle),
+    confirmStyle: keys(half, theme.confirmStyle),
+    sockets: false,
+    tabTray: true,
+    backlight: theme.backlight.copyWith(mainOnly: true),
+  );
+}
+
 /// The colours a Style or Palette chip draws for [style] on [palette]: the
 /// roles each palette's own swatches show, in their order.
 List<Color> siteSwatches(

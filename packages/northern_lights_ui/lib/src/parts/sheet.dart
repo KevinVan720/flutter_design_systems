@@ -11,6 +11,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
+import 'route_theme.dart';
 
 // The grip at a bottom sheet's top: lit while a finger or a pointer holds it.
 class _Grip extends StatelessWidget {
@@ -71,12 +72,14 @@ class AuroraSheetPlace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A dialog stands on nothing.
+    final dialog = RawBottomSheetRoute.isDialogOf(context);
     final view = View.of(context);
     final keyboard = view.viewInsets.bottom / view.devicePixelRatio;
     final height = MediaQuery.sizeOf(context).height;
     return LayoutBuilder(
       builder: (context, room) => _SheetPlace(
-        onBar: height - room.maxHeight > keyboard + 1,
+        onBar: !dialog && height - room.maxHeight > keyboard + 1,
         child: child,
       ),
     );
@@ -164,7 +167,8 @@ Widget _body(
 /// the buttons under that. [showAuroraBottomSheet] shows one.
 ///
 /// Over a phone's navigation bar it is a panel of its own, with the bar's
-/// margins and all its corners round.
+/// margins and all its corners round. So it is in the middle of a wide window,
+/// where it has no grip.
 ///
 /// Its grip is lit while it is held.
 ///
@@ -207,8 +211,15 @@ class AuroraSheet extends StatelessWidget {
     final part = AuroraPart(context, layers, const {});
     final padding = part.padding(const EdgeInsets.fromLTRB(20, 0, 20, 20));
     final onBar = AuroraSheetPlace.isOnBar(context);
+    final dialog = RawBottomSheetRoute.isDialogOf(context);
     final sheet = AuroraSurface(
-      overhang: EdgeInsets.only(bottom: onBar ? AuroraSheetPlace.overlap : 24),
+      overhang: EdgeInsets.only(
+        bottom: dialog
+            ? 0
+            : onBar
+            ? AuroraSheetPlace.overlap
+            : 24,
+      ),
       states: part.states,
       effects: part.effects,
       face: part.face(
@@ -232,7 +243,7 @@ class AuroraSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _Grip(layers: layers),
+            if (dialog) const SizedBox(height: 16) else _Grip(layers: layers),
             Flexible(
               child: _body(
                 context,
@@ -249,12 +260,10 @@ class AuroraSheet extends StatelessWidget {
         ),
       ),
     );
-    return onBar
-        ? Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: sheet,
-          )
-        : sheet;
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: onBar ? 14 : 0),
+      child: sheet,
+    );
   }
 
   @override
@@ -269,7 +278,9 @@ class AuroraSheet extends StatelessWidget {
 }
 
 /// Shows what [builder] builds on an [AuroraSheet] that rises from the
-/// window's foot. A drag moves it between [snapSizes], and down to close it.
+/// window's foot. A drag moves it between [snapSizes], and down to close it. In
+/// a window [dialogFrom] wide it stands in the middle, as a dialog; null keeps
+/// it at the foot there too.
 ///
 /// Its future ends with what `Navigator.pop` is given, or null.
 ///
@@ -292,20 +303,22 @@ Future<T?> showAuroraBottomSheet<T>({
   bool showCloseButton = true,
   List<double>? snapSizes,
   double maxWidth = 640,
+  double? dialogFrom = 600,
   AuroraStyle? style,
 }) {
   final theme = AuroraTheme.of(context);
+  final dressed = auroraRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       // Clear of a phone's status bar.
       useSafeArea: true,
+      dialogFrom: dialogFrom,
       snapSizes: snapSizes,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel,
-      builder: (context, details) => AuroraTheme(
-        data: theme,
-        child: AuroraSheetPlace(
+      builder: (context, details) => dressed(
+        AuroraSheetPlace(
           child: Align(
             alignment: Alignment.bottomCenter,
             heightFactor: 1,
@@ -435,6 +448,7 @@ Future<T?> showAuroraSideSheet<T>({
   AuroraStyle? style,
 }) {
   final theme = AuroraTheme.of(context);
+  final dressed = auroraRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       edge: edge,
@@ -442,9 +456,8 @@ Future<T?> showAuroraSideSheet<T>({
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel,
-      builder: (context, sheet) => AuroraTheme(
-        data: theme,
-        child: RawAboveKeyboard(
+      builder: (context, sheet) => dressed(
+        RawAboveKeyboard(
           child: AuroraSideSheet(
             title: title,
             actions: actions,

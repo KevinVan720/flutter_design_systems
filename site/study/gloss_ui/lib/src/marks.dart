@@ -16,8 +16,34 @@ GlossThemeData _sized(GlossThemeData theme) {
     ),
     iconButtonStyle: GlossIconButton.styleFrom(
       fixedSize: Size.square(theme.controlHeight),
-    ),
+    ).merge(theme.iconButtonStyle),
   );
+}
+
+extension on GlossThemeData {
+  /// The radius of a corner that is [drawn] in Gloss's own shapes: smaller by as
+  /// much as a style's corners are.
+  double corner(double drawn) =>
+      math.min(drawn, drawn * shapeScheme.corners.small / 12);
+}
+
+/// A bar of the window, in the theme the style has for its bars.
+class _Barred extends StatelessWidget {
+  const _Barred({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final bar = _sized(
+      siteBarTheme(context.host.c.settings.preset, context.glossTheme),
+    );
+    // A black bar stands under a phone's signs by day too.
+    return StintUnderSigns(
+      ground: bar.colors.page,
+      child: GlossTheme(data: bar, child: child),
+    );
+  }
 }
 
 /// What is small: a date, a count, the words of a chart.
@@ -59,7 +85,8 @@ class _RowFace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.glossTheme.colors;
+    final t = context.glossTheme, c = t.colors;
+    final radius = t.corner(this.radius);
     final on = states.contains(WidgetState.pressed)
         ? 1.0
         : states.contains(WidgetState.hovered)
@@ -95,7 +122,7 @@ GlossSurfaceDecoration _lit(
       : null,
 );
 
-/// How many wait, on a red bead.
+/// How many wait, on a bead: red, or in the colours of the theme's badges.
 class _Bead extends StatelessWidget {
   const _Bead(this.count, {this.on});
 
@@ -107,9 +134,14 @@ class _Bead extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.glossTheme, c = t.colors;
-    final face = on == null
-        ? GlossSurfaceDecoration.ruby(c, radius: 9).copyWith(lift: .4)
-        : GlossSurfaceDecoration.pearl(c, radius: 9).copyWith(lift: .3);
+    final fill = t.badgeStyle?.backgroundColor?.resolve(const {});
+    final ink = t.badgeStyle?.foregroundColor?.resolve(const {});
+    final red = GlossSurfaceDecoration.ruby(c, radius: 9).copyWith(lift: .4);
+    final face = on != null
+        ? GlossSurfaceDecoration.pearl(c, radius: 9).copyWith(lift: .3)
+        : fill == null
+        ? red
+        : red.glazed(fill);
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.3,
       child: GlossSurface(
@@ -126,7 +158,7 @@ class _Bead extends StatelessWidget {
                 style: _figure(t, strong: true).copyWith(
                   fontSize: 13,
                   height: 18 / 13,
-                  color: on ?? c.onDanger,
+                  color: on ?? ink ?? c.onDanger,
                 ),
               ),
             ),
@@ -146,14 +178,18 @@ const _agentSigns = {
 /// A teammate's picture: a person's initials on a pearl, an agent as an app's
 /// icon, its sign in the gel.
 class _Face extends StatelessWidget {
-  const _Face(this.who, {this.size = 36});
+  const _Face(this.who, {this.size = 36}) : more = 0;
+
+  /// The face for [more] of a team, who have no room beside the others.
+  const _Face.more(this.more, {this.size = 36}) : who = '';
 
   final String who;
+  final int more;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final name = context.crew.c.personName(who), sign = _agentSigns[who];
+    final name = nameOnFace(context, who, more: more), sign = _agentSigns[who];
     // It keeps its size beside words that grow.
     return sign == null
         ? MediaQuery.withNoTextScaling(
@@ -176,13 +212,13 @@ class _AppIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.glossTheme.colors;
+    final t = context.glossTheme, c = t.colors;
     return SizedBox.square(
       dimension: size,
       child: GlossSurface(
         decoration: GlossSurfaceDecoration.gel(
           c,
-          radius: size * .27,
+          radius: t.corner(size * .27),
         ).copyWith(lift: size > 30 ? .7 : .3),
         child: Icon(sign, size: size * .54, color: c.onJade),
       ),
@@ -243,7 +279,10 @@ class _ProjectMark extends StatelessWidget {
           : SizedBox.square(
               dimension: 40,
               child: GlossSurface(
-                decoration: GlossSurfaceDecoration.pearl(t.colors, radius: 11),
+                decoration: GlossSurfaceDecoration.pearl(
+                  t.colors,
+                  radius: t.corner(11),
+                ),
                 child: sign,
               ),
             ),
@@ -531,7 +570,7 @@ class _Well extends StatelessWidget {
   Widget build(BuildContext context) => GlossSurface(
     decoration: GlossSurfaceDecoration.well(
       context.glossTheme.colors,
-      radius: 14,
+      radius: context.glossTheme.corner(14),
     ),
     child: GlossGroundScope(
       ground: GlossGround.well,
@@ -739,27 +778,31 @@ class _Pick<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.glossTheme;
     final name = options.firstWhere((o) => o.$1 == value).$2;
-    return _MenuOver<T>(
-      label: label,
-      value: value,
+    return GlossMenu(
+      semanticLabel: label,
+      alignEnd: true,
       items: [
-        for (final (option, name) in options) (option, name, null, false),
+        for (final (option, name) in options)
+          GlossMenuItem(
+            label: Text(name),
+            checked: option == value,
+            onPressed: () => onChanged(option),
+          ),
       ],
-      onChosen: onChanged,
       // Its slot reaches past the line's end, where its arrow stands.
-      anchorBuilder: (context, anchor) => Transform.translate(
+      builder: (context, toggle, open) => Transform.translate(
         offset: Offset(
           Directionality.of(context) == TextDirection.rtl ? -10 : 10,
           0,
         ),
         child: RawButton(
-          onPressed: anchor.toggle,
+          onPressed: toggle,
           semanticLabel: '$label: $name',
           excludeSemantics: true,
-          expanded: anchor.isOpen,
+          expanded: open,
           builder: (context, states, _) => _RowFace(
             states,
-            chosen: anchor.isOpen,
+            chosen: open,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               child: Row(
@@ -787,76 +830,6 @@ class _Pick<T> extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Gloss's menu, opened from [anchorBuilder].
-class _MenuOver<T> extends StatelessWidget {
-  const _MenuOver({
-    required this.label,
-    this.alignEnd = true,
-    this.value,
-    required this.items,
-    required this.onChosen,
-    required this.anchorBuilder,
-  });
-
-  final String label;
-  final T? value;
-
-  /// Each with its words, what leads them, and whether it destroys something.
-  final List<(T, String, Widget?, bool)> items;
-  final ValueChanged<T> onChosen;
-  final RawOverlayAnchorBuilder anchorBuilder;
-
-  /// Whether it ends where its key does, as a key at the end of a line needs.
-  final bool alignEnd;
-
-  @override
-  Widget build(BuildContext context) => RawPopover(
-    semanticLabel: label,
-    arrowKeyNavigation: true,
-    placement: RawPopoverPlacement(
-      align: alignEnd ? RawPopoverAlign.end : RawPopoverAlign.start,
-      gap: GlossSpacing.tight,
-      margin: GlossSpacing.small,
-      matchAnchorWidth: false,
-    ),
-    motion: context.glossTheme.motion.panel,
-    anchorBuilder: anchorBuilder,
-    overlayBuilder: (context, info) => glossPanelArrival(
-      info,
-      ConstrainedBox(
-        constraints: BoxConstraints(
-          minWidth: 200,
-          maxWidth: math.min(320, info.maxSize.width),
-        ),
-        child: IntrinsicWidth(
-          child: GlossMenuPanel(
-            maxHeight: info.maxSize.height,
-            children: [
-              for (final (option, name, leading, danger) in items)
-                RawButton(
-                  checked: value == null ? null : option == value,
-                  semanticLabel: name,
-                  excludeSemantics: true,
-                  onPressed: () {
-                    info.close();
-                    onChosen(option);
-                  },
-                  builder: (context, states, _) => GlossMenuRow(
-                    label: Text(name),
-                    states: states,
-                    checked: value != null && option == value,
-                    isDestructiveAction: danger,
-                    icon: leading,
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
 }
 
 /// A field that starts with [value].

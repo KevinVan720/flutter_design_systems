@@ -19,7 +19,7 @@ import 'soft.dart';
 /// and have a slight shadow.
 ///
 /// ```dart
-/// OnePage(
+/// OneScreen(
 ///   glow: const OneGlow(),
 ///   appBar: const OneSliverAppBar(title: Text('Today'), isLarge: false),
 ///   slivers: [
@@ -198,7 +198,7 @@ class OneGroundLook {
 }
 
 /// The soft colour of a page behind [child], for a page an app lays out by
-/// itself; [OnePage] has one of its own.
+/// itself; [OneScreen] has one of its own.
 ///
 /// The parts on it are told what they stand on. Where the same colour lies
 /// behind the whole window already (`OneScaffold.glow`) it paints nothing.

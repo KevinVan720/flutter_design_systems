@@ -123,6 +123,10 @@ class SketchBoard<T extends Object> extends StatelessWidget {
           color: c.accent,
           stroke: theme.stroke,
           roughness: theme.effects.line,
+          radii: theme.radiiFor(
+            const RawCorners.all(RawCorner.medium),
+            const Size(248, 64),
+          ),
         ),
       ),
       columnBuilder: (context, column, cards) => SketchFrame(

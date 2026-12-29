@@ -193,10 +193,17 @@ class Fluent2ListItem extends StatelessWidget {
 
     Widget face(Fluent2Press state) {
       final look = Fluent2StyleOf(layers, statesOf(state));
+      // A chosen row keeps its fill under the pointer, and its words theirs.
+      final step = inert
+          ? Fluent2Press.disabled
+          : selected
+          ? Fluent2Press.rest
+          : state;
       final ink =
-          look.foregroundColor ?? (inert ? t.textDisabled : t.textPrimary);
-      final quiet = inert ? t.textDisabled : t.textSecondary;
-      final glyph = inert ? t.textDisabled : t.textSecondary;
+          look.foregroundColor ??
+          fluent2RowInk(t.colors, step, chosen: selected);
+      final quiet = fluent2RowQuietInk(t.colors, step, chosen: selected);
+      final glyph = quiet;
       final subtitle = this.subtitle;
       // At a large text size the words come first: the title runs on to
       // more lines and the value stands under it, as iOS lays out a row at

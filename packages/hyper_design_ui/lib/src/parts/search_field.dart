@@ -76,7 +76,7 @@ class HyperSearchField extends StatefulWidget {
   /// Whether a button that ends the search stands beside it while it is used.
   final bool showCancel;
 
-  /// Its look over [HyperThemeData.textFieldStyle]: the levers, the
+  /// Its look over [HyperThemeData.textFieldStyle]: the feel, the
   /// face, the words, the corner and the padding.
   final HyperStyle? style;
 

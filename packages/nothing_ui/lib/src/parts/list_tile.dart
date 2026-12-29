@@ -291,7 +291,15 @@ class NothingListTile extends StatelessWidget {
               start: math.max(0, 20 - spare),
               end: math.max(0, 16 - spare),
             ),
-            child: NothingOnFill(fill: chosen, ink: c.onMain, child: control),
+            child: NothingTurn(
+              part: part,
+              on: selected,
+              builder: (context, _, on) => NothingOnFill(
+                fill: on ? _chosenFill(context, layers) : null,
+                ink: c.onMain,
+                child: control,
+              ),
+            ),
           ),
         ],
       ),
@@ -314,21 +322,8 @@ class NothingListTile extends StatelessWidget {
     BorderRadius? corners,
   }) {
     final c = part.colors;
-    final type = part.type;
-    final first = isMain
-        ? c.onPlate
-        : selected
-        ? c.onMain
-        : c.ink;
-    final second = isMain || selected
-        ? first.withValues(alpha: 0.76)
-        : c.inkMuted;
-    final quiet = part.isDisabled
-        ? second.withValues(alpha: second.a * 0.38)
-        : second;
     final least = part.look.minimumSize;
     final two = subtitle != null;
-    final after = end ?? (corners == null ? trailing : null);
     final face = nothingRowFace(part, selected: selected);
     return part.surface(
       face.copyWith(
@@ -337,6 +332,7 @@ class NothingListTile extends StatelessWidget {
             corners ??
             NothingRowPlace.maybeOf(context)?.resolve(part.direction),
       ),
+      rim: false,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: least?.width ?? 0,
@@ -357,46 +353,67 @@ class NothingListTile extends StatelessWidget {
               vertical: two && !part.isCompact ? 14 : 9,
             ),
           ),
-          child: IconTheme.merge(
-            data: IconThemeData(
-              color: part.iconInk(first),
-              size: part.look.iconSize ?? part.iconSize,
-            ),
-            child: NothingOnFill(
-              fill: selected ? part.look.backgroundColor ?? c.main : null,
-              ink: part.look.foregroundColor ?? first,
-              child: NothingRowLayout(
-                lead: leading,
-                words: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    DefaultTextStyle(
-                      style: part.text(type.body, part.ink(first)),
-                      child: title,
-                    ),
-                    if (subtitle case final line?)
-                      Padding(
-                        padding: EdgeInsets.only(top: part.isCompact ? 1 : 2.5),
-                        child: DefaultTextStyle(
-                          style: type.secondary.copyWith(color: quiet),
-                          child: line,
-                        ),
-                      ),
-                  ],
-                ),
-                end: after == null
-                    ? null
-                    : DefaultTextStyle(
-                        style: type.secondary.copyWith(
-                          color: quiet,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                        child: after,
-                      ),
-              ),
-            ),
+          child: NothingTurn(
+            part: part,
+            on: selected,
+            builder: (context, part, on) =>
+                _content(part, on, end ?? (corners == null ? trailing : null)),
           ),
+        ),
+      ),
+    );
+  }
+
+  // The words and signs of a row that is chosen when [on].
+  Widget _content(NothingPart part, bool on, Widget? after) {
+    final c = part.colors;
+    final type = part.type;
+    final first = isMain
+        ? c.onPlate
+        : on
+        ? c.onMain
+        : c.ink;
+    final second = isMain || on ? first.withValues(alpha: 0.76) : part.quietInk;
+    final quiet = part.isDisabled
+        ? second.withValues(alpha: second.a * 0.38)
+        : second;
+    return IconTheme.merge(
+      data: IconThemeData(
+        color: part.iconInk(first),
+        size: part.look.iconSize ?? part.iconSize,
+      ),
+      child: NothingOnFill(
+        fill: on ? part.look.backgroundColor ?? c.main : null,
+        ink: part.look.foregroundColor ?? first,
+        child: NothingRowLayout(
+          lead: leading,
+          words: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              DefaultTextStyle(
+                style: part.text(type.body, part.ink(first)),
+                child: title,
+              ),
+              if (subtitle case final line?)
+                Padding(
+                  padding: EdgeInsets.only(top: part.isCompact ? 1 : 2.5),
+                  child: DefaultTextStyle(
+                    style: type.secondary.copyWith(color: quiet),
+                    child: line,
+                  ),
+                ),
+            ],
+          ),
+          end: after == null
+              ? null
+              : DefaultTextStyle(
+                  style: type.secondary.copyWith(
+                    color: quiet,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                  child: after,
+                ),
         ),
       ),
     );

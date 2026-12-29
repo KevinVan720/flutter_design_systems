@@ -6,6 +6,6 @@
     "iconOf": "The icon of an item. Null shows none.",
     "onActivate": "Called when an item is opened with Enter, or when an item without children is tapped.",
     "semanticLabel": "The name of the tree, for a screen reader.",
-    "style": "The levers for the rows: `press` is how dark one gets under a finger. Their text style, icons and least height can change too."
+    "style": "The feel for the rows: `press` is how dark one gets under a finger. Their text style, icons and least height can change too."
   }
 }

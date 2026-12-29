@@ -252,6 +252,10 @@ class _EntryDays extends StatelessWidget {
       expanded: c.openDays(week, all: !context.isPhone),
       onExpansionChanged: (days) => c.unfoldDays(week, days),
       style: AntStyle(
+        // A phone's days are in a card, which has the line round them.
+        side: context.isPhone
+            ? const WidgetStatePropertyAll(BorderSide.none)
+            : null,
         // The days' own grey, on white rather than on the grey of the page.
         backgroundColor: WidgetStatePropertyAll(
           context.isPhone
@@ -310,11 +314,15 @@ class _EntryDays extends StatelessWidget {
           ),
       ],
     );
-    // A phone's block has the corners of the cards over it.
     return context.isPhone
-        ? ClipRRect(
-            borderRadius: BorderRadius.circular(context.look.corners.lg),
-            child: days,
+        ? AntCard(
+            style: const AntStyle(
+              padding: WidgetStatePropertyAll(EdgeInsets.zero),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(context.look.corners.lg),
+              child: days,
+            ),
           )
         : days;
   }

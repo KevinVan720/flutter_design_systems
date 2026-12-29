@@ -76,6 +76,8 @@ class HyperRulerPicker extends StatelessWidget {
     this.semanticLabel,
     this.onChangeStart,
     this.onChangeEnd,
+    this.focusNode,
+    this.autofocus = false,
     this.style,
   });
 
@@ -110,7 +112,13 @@ class HyperRulerPicker extends StatelessWidget {
   /// Called as a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Its look over [HyperThemeData.pickerStyle]: the levers, the face, the
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
+
+  /// Whether it takes the focus when the page opens.
+  final bool autofocus;
+
+  /// Its look over [HyperThemeData.pickerStyle]: the feel, the face, the
   /// figures and the corner.
   final HyperStyle? style;
 
@@ -138,6 +146,8 @@ class HyperRulerPicker extends StatelessWidget {
       semanticLabel: semanticLabel,
       onChangeStart: onChangeStart,
       onChangeEnd: onChangeEnd,
+      focusNode: focusNode,
+      autofocus: autofocus,
       tickBuilder: (context, tick) => SizedBox(
         height: height,
         child: Column(
@@ -281,6 +291,8 @@ class HyperDialPicker extends StatelessWidget {
     this.semanticLabel,
     this.onChangeStart,
     this.onChangeEnd,
+    this.focusNode,
+    this.autofocus = false,
     this.style,
   });
 
@@ -319,7 +331,13 @@ class HyperDialPicker extends StatelessWidget {
   /// Called as a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Its look over [HyperThemeData.pickerStyle]: the levers, the knob and the
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
+
+  /// Whether it takes the focus when the page opens.
+  final bool autofocus;
+
+  /// Its look over [HyperThemeData.pickerStyle]: the feel, the knob and the
   /// figures.
   final HyperStyle? style;
 
@@ -337,6 +355,8 @@ class HyperDialPicker extends StatelessWidget {
       semanticLabel: semanticLabel,
       onChangeStart: onChangeStart,
       onChangeEnd: onChangeEnd,
+      focusNode: focusNode,
+      autofocus: autofocus,
       builder: (context, details) => _dial(
         context,
         HyperPart(context, layers, {
@@ -404,6 +424,7 @@ class HyperDialPicker extends StatelessWidget {
         minSize: Size.zero,
         child: part.surface(
           HyperFace(fill: c.card.withValues(alpha: 0), radius: size / 2),
+          rim: false,
           washes: false,
           child: Stack(
             children: [
@@ -644,7 +665,7 @@ class HyperWheelPicker extends StatelessWidget {
   /// Whether the first wheel takes the focus when it opens.
   final bool autofocus;
 
-  /// Its look over [HyperThemeData.pickerStyle]: the levers and the words.
+  /// Its look over [HyperThemeData.pickerStyle]: the feel and the words.
   final HyperStyle? style;
 
   @override
@@ -699,7 +720,7 @@ class HyperWheelPicker extends StatelessWidget {
               textScaler: scaler,
               style: rest.text(
                 isWords[item.column] ? words : text,
-                rest.isDisabled || !item.enabled ? c.inkOff : c.ink,
+                item.enabled ? rest.ink(c.ink) : c.inkOff,
               ),
             ),
           ),
@@ -735,7 +756,7 @@ class HyperWheelPicker extends StatelessWidget {
                               // Its dots stand in the middle of the figures.
                               height: 0.94,
                             ),
-                            rest.isDisabled ? c.inkOff : c.ink,
+                            rest.ink(c.ink),
                           ),
                         ),
                       ),
@@ -760,9 +781,7 @@ class HyperWheelPicker extends StatelessWidget {
                         head,
                         textAlign: TextAlign.center,
                         maxLines: 1,
-                        style: type.control.copyWith(
-                          color: rest.isDisabled ? c.inkOff : c.ink,
-                        ),
+                        style: type.control.copyWith(color: rest.ink(c.ink)),
                       ),
                     ),
                 ],
@@ -810,6 +829,7 @@ class HyperWheelPicker extends StatelessWidget {
               smooth: HyperFace.soft,
               lineGap: -2.5,
             ),
+            rim: false,
             washes: false,
             child: SizedBox(height: row - 2, width: double.infinity),
           ),

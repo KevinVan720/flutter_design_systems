@@ -78,7 +78,7 @@ class OneSplitButton extends StatefulWidget {
   /// How high it is.
   final OneButtonSize size;
 
-  /// Its look over [OneThemeData.buttonStyle]: the levers, the face, the
+  /// Its look over [OneThemeData.buttonStyle]: the feel, the face, the
   /// words, the icon, the corner and the padding.
   final OneStyle? style;
 

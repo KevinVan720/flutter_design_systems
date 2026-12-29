@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
@@ -21,6 +22,7 @@ void main() {
 
   checkEnds(studio);
   checkFacesAtEnds(studio);
+  checkBoard(studio);
 
   // Until all is still an agent would be through with its work.
   Future<void> moment(WidgetTester tester) async {
@@ -78,6 +80,78 @@ void main() {
       expect(tester.getCenter(train()).dy, moreOrLessEquals(to, epsilon: 1));
       expect(tester.takeException(), isNull);
       await tester.pump(const Duration(seconds: 10));
+    }
+  });
+
+  // In the side the red 3 lay on the T of Today.
+  testWidgets('a count in the side ends where the other counts do, clear of '
+      'the names', (tester) async {
+    for (final more in ['', '&lang=ar', '&lang=es', '&scale=2']) {
+      for (final width in [1024.0, 1440.0]) {
+        await studio.open(tester, 'page=today$more', width: width);
+        final side = find.byWidgetPredicate(
+          (w) => '${w.runtimeType}' == '_Counted',
+        );
+        final where = '$more at ${width.round()}';
+        expect(side, findsWidgets, reason: where);
+        for (final e in side.evaluate()) {
+          final badge = tester.getRect(
+            find.descendant(
+              of: find.byElementPredicate((it) => it == e),
+              matching: find.byType(StreamlineBadge),
+            ),
+          );
+          final row = find.ancestor(
+            of: find.byElementPredicate((it) => it == e),
+            matching: find.byType(Row),
+          );
+          final name = tester.renderObject<RenderParagraph>(
+            find
+                .descendant(of: row.first, matching: find.byType(RichText))
+                .last,
+          );
+          final rtl = more == '&lang=ar';
+          final box = name.localToGlobal(Offset.zero) & name.size;
+          final width = name.getMaxIntrinsicWidth(double.infinity);
+          final words = Rect.fromLTWH(
+            rtl ? box.right - width : box.left,
+            box.top,
+            width,
+            box.height,
+          );
+          expect(
+            rtl ? words.left - badge.right : badge.left - words.right,
+            greaterThan(8),
+            reason: where,
+          );
+          expect(
+            badge.center.dy,
+            moreOrLessEquals(words.center.dy, epsilon: 2),
+          );
+          // The unread of the chats end on the same line.
+          final unread = [
+            for (final it
+                in find
+                    .descendant(
+                      of: find.byWidgetPredicate(
+                        (w) => '${w.runtimeType}' == '_Link',
+                      ),
+                      matching: find.byType(Text),
+                    )
+                    .evaluate())
+              if (RegExp(r'^[\d٠-٩]+$')
+                  .hasMatch((it.widget as Text).data ?? ''))
+                tester.getRect(find.byElementPredicate((e) => e == it)),
+          ];
+          for (final other in unread) {
+            expect(
+              rtl ? badge.left : badge.right,
+              moreOrLessEquals(rtl ? other.left : other.right, epsilon: 1),
+              reason: where,
+            );
+          }
+        }
+      }
     }
   });
 

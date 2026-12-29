@@ -71,7 +71,11 @@ class _Dials extends StatelessWidget {
                     for (var j = i; j < i + across; j++)
                       Expanded(
                         child: j < running.length
-                            ? _ProjectDial(running[j], flat: across == 1)
+                            ? _ProjectDial(
+                                running[j],
+                                flat: across == 1,
+                                beside: room >= 640,
+                              )
                             : const SizedBox.shrink(),
                       ),
                   ],
@@ -93,12 +97,16 @@ class _Dials extends StatelessWidget {
 /// A project on a plate of its own: the dial with the hours it has used of its
 /// budget, who is on it and when it is due.
 class _ProjectDial extends StatelessWidget {
-  const _ProjectDial(this.plan, {required this.flat});
+  const _ProjectDial(this.plan, {required this.flat, required this.beside});
 
   final ProjectPlan plan;
 
   /// Whether the dial stands beside the words, over the width of a phone.
   final bool flat;
+
+  /// Whether who is on it has room beside the words of a flat one; otherwise it
+  /// stands under them.
+  final bool beside;
 
   @override
   Widget build(BuildContext context) {
@@ -136,17 +144,20 @@ class _ProjectDial extends StatelessWidget {
         ),
       ],
     );
-    final foot = Row(
+    // The day stands under them: beside them, the last of eight had no room.
+    final foot = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
       children: [
-        Expanded(
+        Semantics(
+          label: teamWords(context, id),
           child: ExcludeSemantics(
-            child: Wrap(
-              spacing: 4,
-              runSpacing: 4,
-              children: [
-                for (final who in ['maya', ...crew.roomOf(id).members])
-                  _Face(who, size: 26),
-              ],
+            child: TeamFaces(
+              ['maya', ...crew.roomOf(id).members],
+              size: 26,
+              gap: 4,
+              face: (who) => _Face(who, size: 26),
+              more: (count) => _Face.more(count, size: 26),
             ),
           ),
         ),
@@ -168,8 +179,17 @@ class _ProjectDial extends StatelessWidget {
                       spacing: 14,
                       children: [
                         SizedBox(width: 128, child: dial),
-                        Expanded(child: words),
-                        if (wide) SizedBox(width: 280, child: foot),
+                        Expanded(
+                          child: wide && !beside
+                              ? Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  spacing: 10,
+                                  children: [words, foot],
+                                )
+                              : words,
+                        ),
+                        if (wide && beside) SizedBox(width: 280, child: foot),
                       ],
                     )
                   : Column(

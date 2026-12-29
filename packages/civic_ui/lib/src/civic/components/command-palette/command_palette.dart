@@ -5,6 +5,7 @@ import 'package:ui_core/ui_core.dart';
 import '../../parts/corners.dart';
 import '../../parts/menu_row.dart';
 import '../../parts/paint.dart';
+import '../../parts/route_theme.dart';
 import '../../parts/words.dart';
 import '../../theme.dart';
 import '../text-field/text_field.dart';
@@ -56,6 +57,7 @@ Future<void> showCivicCommandPalette({
   CivicStyle? style,
 }) {
   final t = CivicTheme.of(context);
+  final dressed = civicRouteTheme(context);
   return showRawCommandPalette(
     context: context,
     barrierColor: t.isDark
@@ -134,10 +136,10 @@ Future<void> showCivicCommandPalette({
         ),
       ),
     ),
-    surfaceBuilder: (context, palette) => CivicTheme(
-      data: t,
-      child: Builder(
+    surfaceBuilder: (context, palette) => dressed(
+      Builder(
         builder: (context) {
+          final t = context.civicTheme;
           final so = RawStyleOf([style, t.commandPaletteStyle], const {});
           final shape = civicShape(t, so, RawCorner.medium);
           final top = (MediaQuery.sizeOf(context).height * 0.1).clamp(

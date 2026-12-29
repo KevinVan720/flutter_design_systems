@@ -8,7 +8,7 @@ import 'package:flutter/widgets.dart';
 /// The actions stand at the end of the text's line while the text fits beside them on one line, or while the actions
 /// take no more than [actionOverflowThreshold] of the width (the text then wraps beside them). Past that the actions
 /// stand on a line of their own under the text, [runGap] below them, as wide as the text. On the text's line the
-/// two stand [gap] apart, centred on each other.
+/// two stand [gap] apart, on one baseline; beside several lines of text the actions stand in their middle.
 class ComicMessageLine extends MultiChildRenderObjectWidget {
   /// Lays out [message] and [actions].
   ComicMessageLine({
@@ -138,20 +138,15 @@ class RenderComicMessageLine extends RenderBox
       );
       if (place) {
         final rtl = _textDirection == TextDirection.rtl;
+        final actionsTop = (height - actions.height) / 2;
         _at(
           _message,
           Offset(
             rtl ? size.width - message.width : 0,
-            (height - message.height) / 2,
+            _messageTop(height, actionsTop),
           ),
         );
-        _at(
-          _actions,
-          Offset(
-            rtl ? 0 : size.width - actions.width,
-            (height - actions.height) / 2,
-          ),
-        );
+        _at(_actions, Offset(rtl ? 0 : size.width - actions.width, actionsTop));
       }
       return size;
     }
@@ -167,6 +162,20 @@ class RenderComicMessageLine extends RenderBox
     return constraints.constrain(
       Size(width, message.height + _runGap + under.height),
     );
+  }
+
+  // Where the text stands beside actions at [actionsTop]: one line on their baseline, several in the middle.
+  double _messageTop(double height, double actionsTop) {
+    final room = height - _message.size.height;
+    if (_message.size.height >
+        _message.getMinIntrinsicHeight(double.infinity) + .01) {
+      return room / 2;
+    }
+    const base = TextBaseline.alphabetic;
+    final words = _message.getDistanceToBaseline(base, onlyReal: true);
+    final label = _actions.getDistanceToBaseline(base, onlyReal: true);
+    if (words == null || label == null) return room / 2;
+    return (actionsTop + label - words).clamp(0, room);
   }
 
   void _at(RenderBox child, Offset offset) =>

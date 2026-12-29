@@ -104,7 +104,7 @@ class OneSelect<T extends Object> extends StatelessWidget {
   /// The field's states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// The field's look over [OneThemeData.selectStyle]: the levers, the
+  /// The field's look over [OneThemeData.selectStyle]: the feel, the
   /// box, the words, the arrows, the corner, the padding and the cursor.
   final OneStyle? style;
 
@@ -424,7 +424,7 @@ class OneMenu extends StatelessWidget {
   /// What a screen reader calls the menu.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.menuStyle]: the levers, the piece, the
+  /// Its look over [OneThemeData.menuStyle]: the feel, the piece, the
   /// words and the icons.
   final OneStyle? style;
 
@@ -578,13 +578,25 @@ Widget oneChoiceField(
   );
   final c = part.colors;
   final least = part.look.minimumSize;
+  // A style's line goes round it, in place of the one under it.
+  final isBoxed = part.look.side != null || part.look.shadows != null;
+  final own = OneFace(
+    fill: c.wash.withValues(alpha: 0),
+    radius: part.isFocused || isBoxed ? 8 : 4,
+  );
   return OnePressable(
     child: part.surface(
-      OneFace(
-        fill: c.wash.withValues(alpha: 0),
-        radius: part.isFocused ? 8 : 4,
-      ),
+      isBoxed
+          ? part.rimmedField(
+              own,
+              says: part.isError ? c.danger : null,
+              width: 2,
+            )
+          : own,
+      rim: false,
       child: OneFieldLine(
+        isBoxed: isBoxed,
+        line: part.look.sideColor,
         part: OnePart(context, [
           for (final layer in layers) oneItemStyle(layer),
         ], states.difference(const {WidgetState.focused})),
@@ -594,7 +606,9 @@ Widget oneChoiceField(
             minHeight: least?.height ?? part.height(36),
           ),
           child: Padding(
-            padding: part.padding(const EdgeInsets.symmetric(vertical: 6)),
+            padding: part.padding(
+              EdgeInsets.symmetric(vertical: 6, horizontal: part.fieldInset),
+            ),
             child: Row(
               children: [
                 Expanded(

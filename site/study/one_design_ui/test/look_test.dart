@@ -19,6 +19,7 @@ void main() {
 
   checkEnds(studio);
   checkFacesAtEnds(studio);
+  checkBoard(studio);
 
   testWidgets("on a phone all that Today has to press starts under the page's "
       'upper third', (tester) async {

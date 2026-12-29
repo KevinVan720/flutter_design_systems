@@ -764,7 +764,8 @@ class _SheetRowReach extends StatelessWidget {
   );
 }
 
-/// Raises a [ComicActionSheet] and returns the chosen value, or null on cancel or dismissal.
+/// Raises a [ComicActionSheet] and returns the chosen value, or null on cancel or dismissal. In a window [dialogFrom]
+/// wide it stands in the middle.
 ///
 /// ```dart
 /// final choice = await showComicActionSheet<String>(context, title: Text('Issue 12'), actions: const [ComicSheetAction('Delete', value: 'delete', isDestructiveAction: true)]);
@@ -775,8 +776,10 @@ Future<T?> showComicActionSheet<T>(
   Widget? title,
   Widget? message,
   String? cancelLabel,
+  double? dialogFrom = 600,
 }) => showComicBottomSheet<T>(
   context,
+  dialogFrom: dialogFrom,
   builder: (context) => ComicActionSheet<T>(
     actions: actions,
     title: title,

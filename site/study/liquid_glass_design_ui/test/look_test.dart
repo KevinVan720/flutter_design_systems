@@ -18,6 +18,7 @@ void main() {
 
   checkEnds(studio);
   checkFacesAtEnds(studio);
+  checkBoard(studio);
 
   Future<void> sheet(WidgetTester tester) async {
     await studio.open(tester, 'page=today');
@@ -64,6 +65,19 @@ void main() {
     expect(kept.snapshot.tasks, hasLength(before + 1));
     expect(words(tester), contains(w.needsYou));
     expect(words(tester), isNot(contains(w.createTask)));
+  });
+
+  // On a computer the tick did nothing, and a second button stood under the form.
+  testWidgets('on a computer the tick of a new task is the only button for it, and makes it', (tester) async {
+    for (final width in [834.0, 1440.0]) {
+      final kept = await studio.open(tester, 'page=tasks', width: width);
+      final before = kept.snapshot.tasks.length;
+      await press(tester, w.newTask);
+      await write(tester, w.title, 'Sort the plates');
+      expect(control(w.createTask), findsOne, reason: 'at $width');
+      await press(tester, w.createTask);
+      expect(kept.snapshot.tasks, hasLength(before + 1), reason: 'at $width');
+    }
   });
 
   testWidgets('one that says something asks before it goes, and is thrown away when told to', (tester) async {

@@ -1,0 +1,77 @@
+# Timeline: `KeycapTimeline`
+
+A timeline lists events in the order they happened.
+
+**Use it** for what happened and when, such as the journey of a parcel.
+
+**Use instead:**
+
+- [`KeycapStepProgress`](step-progress.md) for the steps of a task still to be done.
+- [`KeycapLineChart`](line-chart.md) for a value that changes over time.
+
+## How it is made
+
+`KeycapTimeline(…)`
+
+- `required List<KeycapTimelineEntry> entries`: The entries, first to last.
+
+## Its pieces
+
+`KeycapTimelineEntry(…)`
+
+- `required Widget title`: What happened.
+- `Widget? detail`: More about it.
+- `Widget? time`: When.
+- `KeycapTimelineState state = KeycapTimelineState.done`: Where it stands.
+- `String? semanticLabel`: What a screen reader hears of it before its state: its `Text`s' text when null.
+- `Widget? mark`: A small mark on the rail in the tab's place, 20 across at the reader's normal text size: a `KeycapWorkMark`.
+
+Used with it: [`KeycapButton`](button.md).
+
+## Track a parcel
+
+Read the packing event, then record delivery. A second dated entry appears. Reset the example to return to the first event.
+
+```dart
+import 'package:keycap_ui/keycap_ui.dart';
+
+class TrackParcel extends StatefulWidget {
+  const TrackParcel({super.key});
+  @override
+  State<TrackParcel> createState() => _TrackParcelState();
+}
+
+class _TrackParcelState extends State<TrackParcel> {
+  bool delivered = false;
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          KeycapTimeline(
+            entries: [
+              const KeycapTimelineEntry(
+                title: Text('Packed'),
+                time: Text('10 am'),
+              ),
+              if (delivered)
+                const KeycapTimelineEntry(
+                  title: Text('Delivered'),
+                  time: Text('2 pm'),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          KeycapButton(
+            onPressed: () => setState(() => delivered = !delivered),
+            child: Text(delivered ? 'Reset' : 'Record delivery'),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+```

@@ -827,7 +827,7 @@ const Map<TargetPlatform, PageTransitionsBuilder> brutalPageTransitions = {
 /// ```dart
 /// Navigator.of(context).push(BrutalPageRoute<void>(builder: (context) => const BrutalScreen(topBar: BrutalAppBar(title: Text('Stoner')), body: Text('John Williams'))))
 /// ```
-class BrutalPageRoute<T> extends PageRoute<T> {
+class BrutalPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
   /// A route whose page [builder] builds.
   BrutalPageRoute({
     required this.builder,
@@ -844,10 +844,10 @@ class BrutalPageRoute<T> extends PageRoute<T> {
   static const _swipe = SwipeBackPageTransitionsBuilder(_change);
 
   @override
-  Duration get transitionDuration => _change.transitionDuration;
+  Duration get motionDuration => _change.transitionDuration;
 
   @override
-  Duration get reverseTransitionDuration => _change.reverseTransitionDuration;
+  Duration get reverseMotionDuration => _change.reverseTransitionDuration;
 
   @override
   Color? get barrierColor => null;

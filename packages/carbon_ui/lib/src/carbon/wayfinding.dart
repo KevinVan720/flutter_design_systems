@@ -17,6 +17,7 @@ import 'parts/spring.dart';
 import 'parts/styled.dart';
 import 'layer.dart';
 import 'popovers.dart' show CarbonMenu, CarbonMenuItem, CarbonTooltip;
+import 'route_theme.dart';
 import 'theme.dart';
 
 const double _key = 40;
@@ -173,7 +174,7 @@ const double _navKey = 48;
 /// current page reads semibold over a 16 x 4 `border-interactive` bar and
 /// is said as the current one; a run of pages left out folds into an
 /// overflow key that lists them. At most [itemsShown] keys stand between
-/// the carets (Carbon's 10).
+/// the carets (Carbon's 10). [page] counts from 1, as the keys do.
 ///
 /// ```dart
 /// CarbonPagination(page: page, pageCount: 12, onPageChanged: setPage)
@@ -1022,6 +1023,7 @@ class CarbonMenuBar extends StatelessWidget {
                   label: item.label,
                   onPressed: item.onPressed,
                   shortcut: item.shortcut,
+                  checked: item.checked,
                   isDestructiveAction: item.isDestructiveAction,
                   data: item,
                 ),
@@ -1063,7 +1065,15 @@ class CarbonMenuBar extends StatelessWidget {
       },
       itemBuilder: (context, entry, level, states) {
         if (level == RawMenuLevel.menu) {
-          return carbonMenuEntryRow(entry, states, styles: menu);
+          return carbonMenuEntryRow(
+            entry,
+            states,
+            items: [
+              for (final menu in menus)
+                if (menu.items.contains(entry.data)) ...menu.items,
+            ],
+            styles: menu,
+          );
         }
         final layered = RawStyleOf(layers, states);
         final open =
@@ -1467,6 +1477,7 @@ Future<void> showCarbonCommandPalette(
   CarbonStyle? fieldStyle,
 }) {
   final theme = CarbonTheme.of(context);
+  final dressed = carbonRouteTheme(context);
   return showRawCommandPalette(
     context: context,
     barrierColor: theme.colors.overlay,
@@ -1477,9 +1488,8 @@ Future<void> showCarbonCommandPalette(
       style: style,
       fieldStyle: fieldStyle,
     )._body(context, run),
-    surfaceBuilder: (context, palette) => CarbonTheme(
-      data: theme,
-      child: Padding(
+    surfaceBuilder: (context, palette) => dressed(
+      Padding(
         padding: const EdgeInsets.all(CarbonSpacing.spacing05),
         child: _palettePanel(style, palette),
       ),

@@ -40,7 +40,7 @@ class OneMenuBar extends StatelessWidget {
   /// The bar's name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.menuStyle]: the levers, the menus'
+  /// Its look over [OneThemeData.menuStyle]: the feel, the menus'
   /// faces and words, the corner and the padding.
   final OneStyle? style;
 

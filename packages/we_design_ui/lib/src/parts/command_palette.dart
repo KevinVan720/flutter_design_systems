@@ -13,6 +13,7 @@ import 'common.dart';
 import 'ground.dart';
 import 'opening.dart';
 import 'page.dart';
+import 'route_theme.dart';
 import 'select.dart';
 import 'search_field.dart';
 
@@ -127,13 +128,15 @@ class _WeCommandPaletteState extends State<WeCommandPalette> {
     return WeGround.card(
       child: WeOpening(
         animation: open?.animation,
-        face: WeFace(
-          fill: theme.colors.card,
-          radius: open == null
-              ? part.corners.card
-              : phone
-              ? 0
-              : part.corners.dialog,
+        face: part.rimmed(
+          WeFace(
+            fill: theme.colors.card,
+            radius: open == null
+                ? part.corners.card
+                : phone
+                ? 0
+                : part.corners.dialog,
+          ),
         ),
         child: Padding(
           padding: part.padding(EdgeInsets.zero),
@@ -303,6 +306,7 @@ Future<void> showWeCommandPalette(
   WeStyle? style,
 }) async {
   final theme = WeOverPage.themeOf(context);
+  final dressed = weRouteTheme(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<WeCommand>(
         RawModalDialogRoute<WeCommand>(
@@ -310,9 +314,8 @@ Future<void> showWeCommandPalette(
           semanticLabel: RawWidgetsLocalizations.of(context)
               .commandPaletteLabel,
           barrierColor: theme.colors.scrim,
-          builder: (context, details) => WeTheme(
-            data: theme,
-            child: RawAboveKeyboard(
+          builder: (context, details) => dressed(
+            RawAboveKeyboard(
               child: _OpenPalette(
                 animation: details.animation,
                 child: Builder(

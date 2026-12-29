@@ -19,7 +19,7 @@ import 'row_place.dart';
 /// It is 56 high with one line, and grey from edge to edge while it is held. In
 /// a [WeListGroup] it stands on the group's ground, by itself on none. The one
 /// that is [selected] of many stays a pale grey. A row that opens a page ends in
-/// an [arrow].
+/// an [showChevron].
 ///
 /// [WeListTile.toggle] is a row that switches something. A row that opens
 /// a page and has a switch as well has a thin line between the two: the words
@@ -30,7 +30,7 @@ import 'row_place.dart';
 ///   title: const Text('Proof the studio map'),
 ///   subtitle: const Text('Open studio'),
 ///   trailing: const Text('2h'),
-///   arrow: true,
+///   showChevron: true,
 ///   onTap: openTask,
 /// )
 /// ```
@@ -46,7 +46,7 @@ class WeListTile extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.onLongPress,
-    this.arrow = false,
+    this.showChevron = false,
     this.selected = false,
     this.enabled = true,
     this.semanticLabel,
@@ -81,7 +81,7 @@ class WeListTile extends StatelessWidget {
     this.style,
   }) : trailing = null,
        onLongPress = null,
-       arrow = false,
+       showChevron = false,
        selected = false,
        enabled = true;
 
@@ -110,7 +110,7 @@ class WeListTile extends StatelessWidget {
   final ValueChanged<bool>? onChanged;
 
   /// Whether an arrow at its end says that it leads on.
-  final bool arrow;
+  final bool showChevron;
 
   /// Whether it is the one chosen.
   final bool selected;
@@ -293,7 +293,7 @@ class WeListTile extends StatelessWidget {
     title: title,
     subtitle: subtitle,
     end: splits ? null : end ?? trailing,
-    arrow: arrow && !splits,
+    arrow: showChevron && !splits,
     selected: selected && !splits,
     corners: corners,
   );
@@ -303,7 +303,7 @@ class WeListTile extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(FlagProperty('value', value: value, ifTrue: 'on', ifFalse: 'off'))
-      ..add(FlagProperty('arrow', value: arrow, ifTrue: 'arrow'))
+      ..add(FlagProperty('showChevron', value: showChevron, ifTrue: 'chevron'))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
       ..add(ObjectFlagProperty<VoidCallback>.has('onTap', onTap))

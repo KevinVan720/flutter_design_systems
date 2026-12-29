@@ -3,7 +3,6 @@
 // Frosted words of its own. In English the same days show 18.
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 /// An app's own Frosted words in Arabic: its month names, the rest Frosted's English.

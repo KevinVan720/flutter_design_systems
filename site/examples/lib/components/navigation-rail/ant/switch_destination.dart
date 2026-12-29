@@ -19,7 +19,6 @@ class _SwitchDestinationState extends State<SwitchDestination> {
         AntSider(
           collapsed: true,
           child: AntMenu<String>(
-            dark: true,
             collapsed: true,
             value: selected,
             onChanged: (next) => setState(() => selected = next),

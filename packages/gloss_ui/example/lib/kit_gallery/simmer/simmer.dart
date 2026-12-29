@@ -4,7 +4,6 @@
 /// from 1024).
 library;
 
-import 'package:ui_core/ui_core.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

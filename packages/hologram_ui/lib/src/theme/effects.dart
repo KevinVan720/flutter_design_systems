@@ -22,7 +22,9 @@ import 'package:ui_core/ui_core.dart';
 ///   (parallax);
 /// * [pitch]: how far apart the scan lines stand, in logical pixels;
 /// * [fill]: how much of its plane a part shows at rest, down to its outline
-///   alone.
+///   alone;
+/// * [outline]: how much of its outline stands between its corners, down to
+///   four brackets, as a head-up display marks a thing.
 ///
 /// Each knob but [pitch] is 1 in the [calm] preset, the package default.
 /// [fullProjection]
@@ -52,13 +54,15 @@ class HologramEffects with Diagnosticable {
     this.depth = 1,
     this.pitch = 3,
     this.fill = 1,
+    this.outline = 1,
   }) : assert(raster >= 0),
        assert(bloom >= 0),
        assert(rise >= 0),
        assert(instability >= 0),
        assert(depth >= 0),
        assert(pitch > 0),
-       assert(fill >= 0);
+       assert(fill >= 0),
+       assert(outline >= 0 && outline <= 1);
 
   /// The calm projection, the default: a fine still raster, light rising
   /// from a base emitter, a soft bloom, one jitter on an error.
@@ -115,6 +119,13 @@ class HologramEffects with Diagnosticable {
   /// hover, a press and a choice still light a part from within.
   final double fill;
 
+  /// How much of a part's outline stands between its corners: 1 is a whole
+  /// line round it, 0 leaves a bracket at each corner. Panels, menus, dialogs,
+  /// buttons, fields and what is chosen in a bar have it; the main action, and
+  /// small parts whose outline is their shape (a chip, a tick box, a switch),
+  /// keep theirs whole. Keyboard focus still burns the bottom edge.
+  final double outline;
+
   /// Carries a part's own effects in its style ([asStyle]).
   static const RawStyleSlot<HologramEffects> slot =
       RawStyleSlot<HologramEffects>('hologram.effects', lerp: lerp);
@@ -154,6 +165,7 @@ class HologramEffects with Diagnosticable {
     double? depth,
     double? pitch,
     double? fill,
+    double? outline,
   }) => HologramEffects(
     raster: raster ?? this.raster,
     bloom: bloom ?? this.bloom,
@@ -162,6 +174,7 @@ class HologramEffects with Diagnosticable {
     depth: depth ?? this.depth,
     pitch: pitch ?? this.pitch,
     fill: fill ?? this.fill,
+    outline: outline ?? this.outline,
   );
 
   /// Between [a] and [b]; the [pitch] changes at the middle, so no lines
@@ -176,6 +189,7 @@ class HologramEffects with Diagnosticable {
       depth: l(a.depth, b.depth),
       pitch: t < 0.5 ? a.pitch : b.pitch,
       fill: l(a.fill, b.fill),
+      outline: l(a.outline, b.outline),
     );
   }
 
@@ -188,11 +202,20 @@ class HologramEffects with Diagnosticable {
       other.instability == instability &&
       other.depth == depth &&
       other.pitch == pitch &&
-      other.fill == fill;
+      other.fill == fill &&
+      other.outline == outline;
 
   @override
-  int get hashCode =>
-      Object.hash(raster, bloom, rise, instability, depth, pitch, fill);
+  int get hashCode => Object.hash(
+    raster,
+    bloom,
+    rise,
+    instability,
+    depth,
+    pitch,
+    fill,
+    outline,
+  );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -204,7 +227,8 @@ class HologramEffects with Diagnosticable {
       ..add(DoubleProperty('instability', instability, defaultValue: 1))
       ..add(DoubleProperty('depth', depth, defaultValue: 1))
       ..add(DoubleProperty('pitch', pitch, defaultValue: 3))
-      ..add(DoubleProperty('fill', fill, defaultValue: 1));
+      ..add(DoubleProperty('fill', fill, defaultValue: 1))
+      ..add(DoubleProperty('outline', outline, defaultValue: 1));
   }
 }
 

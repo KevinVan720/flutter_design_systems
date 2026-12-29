@@ -64,7 +64,7 @@ class OneReorderableList<T extends Object> extends StatelessWidget {
   /// Its scroll position.
   final ScrollController? controller;
 
-  /// Its look over [OneThemeData.reorderableListStyle]: the levers, the face
+  /// Its look over [OneThemeData.reorderableListStyle]: the feel, the face
   /// of the row that is held, the words, the handle's colour, the padding and
   /// the least height of a row, and the cursor.
   final OneStyle? style;
@@ -131,6 +131,7 @@ class OneReorderableList<T extends Object> extends StatelessWidget {
     return OnePressable(
       child: part.surface(
         oneRowFace(part, radius: 12).copyWith(lineGap: -2),
+        rim: false,
         child: SizedBox.square(
           dimension: 40,
           child: Center(

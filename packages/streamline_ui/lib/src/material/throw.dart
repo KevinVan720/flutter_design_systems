@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show rawReduceMotionOf;
 
 /// A switch's throw. [on] sets its lean: -1 off to 1 on in the reading
 /// direction ([rtl] mirrors a drag). A change of [on] throws it: it resists,
@@ -49,7 +50,7 @@ class _SwitchThrowState extends State<SwitchThrow>
   Curve _curve = const SnapCurve(0);
   bool _thrown = false;
 
-  bool get _still => MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  bool get _still => rawReduceMotionOf(context);
 
   @override
   void didUpdateWidget(SwitchThrow old) {

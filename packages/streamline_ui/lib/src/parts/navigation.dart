@@ -14,11 +14,22 @@ import '../material/touch.dart';
 import '../theme/theme.dart';
 import '../theme/style.dart';
 import 'button.dart';
+import 'overlays.dart' show StreamlineTooltip;
 import 'common.dart';
 import 'groups.dart';
 
 // An app bar's band; a side column's name stands in one as tall.
 const double _barHeight = 46;
+
+// Whether [key] is drawn out to its own edge, as a key with words is: at the
+// bar's end it stands on the page's margin. A sign alone, and words without a
+// ground, keep clear room round themselves, which stands in the margin.
+bool _reachesItsEdge(Widget key) => switch (key) {
+  StreamlineButton(:final isDrawnRound) => isDrawnRound,
+  StreamlineButtonGroup() || StreamlineSplitButton() => true,
+  StreamlineTooltip(:final child) => _reachesItsEdge(child),
+  _ => false,
+};
 
 /// A page's top bar: an enamel band with chrome speed lines along its top
 /// and a chrome rod along its foot. Its title is set in capitals; its keys
@@ -88,7 +99,9 @@ class StreamlineAppBar extends StatelessWidget {
           padding: EdgeInsetsDirectional.fromSTEB(
             back == null ? titleSpacing : 10,
             14 + MediaQuery.paddingOf(context).top,
-            12,
+            actions.isNotEmpty && _reachesItsEdge(actions.last)
+                ? titleSpacing
+                : 12,
             12,
           ),
           child: ConstrainedBox(

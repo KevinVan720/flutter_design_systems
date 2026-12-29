@@ -12,6 +12,7 @@ import '../theme/merge.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field_room.dart';
+import 'route_theme.dart';
 
 /// How far the raised surface below it has materialised: a dialog's or a
 /// sheet's route gives its animation here, and the surface's panel builds
@@ -186,6 +187,7 @@ Future<T?> showHologramDialog<T>({
   String? semanticLabel,
 }) {
   final theme = HologramTheme.of(context);
+  final dressed = hologramRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
       motion: theme.motion.materialize,
@@ -196,11 +198,16 @@ Future<T?> showHologramDialog<T>({
       isAlert: isAlert,
       semanticLabel: semanticLabel,
       barrierDismissible: barrierDismissible,
-      barrierBuilder: (context, animation) =>
-          HologramScrim(animation: animation, theme: theme),
-      builder: (context, details) => HologramTheme(
-        data: theme,
-        child: HologramMaterialize(
+      barrierBuilder: (context, animation) => dressed(
+        Builder(
+          builder: (context) => HologramScrim(
+            animation: animation,
+            theme: HologramTheme.of(context),
+          ),
+        ),
+      ),
+      builder: (context, details) => dressed(
+        HologramMaterialize(
           animation: details.animation,
           child: RawAboveKeyboard(
             child: SafeArea(

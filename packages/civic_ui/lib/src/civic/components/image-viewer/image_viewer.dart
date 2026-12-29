@@ -11,6 +11,7 @@ import 'package:ui_core/ui_core.dart';
 import '../../parts/corners.dart';
 import '../../parts/focus_frame.dart';
 import '../../parts/glyph_slot.dart';
+import '../../parts/route_theme.dart';
 import '../../parts/spring.dart';
 import '../../theme.dart';
 import '../button/button.dart';
@@ -177,13 +178,7 @@ Future<int?> showCivicImageViewer(
   final t = context.civicTheme;
   final text = context.civicText;
   final navigator = Navigator.of(context, rootNavigator: true);
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
-  Widget dressed(Widget child) => themes.wrap(
-    DefaultTextStyle(
-      style: text.body.copyWith(color: t.textPrimary),
-      child: child,
-    ),
-  );
+  final dressed = civicRouteTheme(context);
   final hasFoot =
       images.length > 1 || images.any((image) => image.caption != null);
   return navigator.push(

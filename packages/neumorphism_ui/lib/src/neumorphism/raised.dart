@@ -17,6 +17,7 @@ import 'helpers/corners.dart';
 import 'helpers/beside.dart';
 import 'helpers/veil.dart';
 import 'component_themes.dart';
+import 'route_theme.dart';
 import 'styled.dart';
 import 'shapes.dart';
 import 'glyphs.dart';
@@ -84,16 +85,7 @@ class _Carried {
               textScaler: scaler,
               disableAnimations: disableAnimations,
             ),
-            child: NeumorphicTheme(
-              data: theme,
-              child: DefaultTextStyle(
-                style: theme.textTheme.body,
-                child: IconTheme(
-                  data: IconThemeData(color: theme.colors.text, size: 20),
-                  child: child,
-                ),
-              ),
-            ),
+            child: NeumorphicRouteDefaults(child: child),
           ),
         ),
       ),
@@ -186,8 +178,24 @@ class _RaisedRoute<T> extends PopupRoute<T> with _EscapeCloses<T> {
   @override
   String get barrierLabel => closeLabel;
   @override
-  Color? get barrierColor =>
-      kind == _RaisedKind.menu ? null : neumorphicVeil(carried.theme.colors);
+  Color? get barrierColor => null;
+  @override
+  Widget buildModalBarrier() {
+    final barrier = super.buildModalBarrier();
+    if (kind == _RaisedKind.menu) return barrier;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        IgnorePointer(
+          child: ExcludeSemantics(
+            child: carried.wrap(NeumorphicVeil(animation: animation!)),
+          ),
+        ),
+        barrier,
+      ],
+    );
+  }
+
   @override
   Duration get transitionDuration =>
       kind == _RaisedKind.menu ? carried.motion.state : carried.motion.raise;
@@ -270,7 +278,8 @@ Future<T?> showNeumorphicDialog<T>(
   final carried = _Carried(context, navigator.context);
   return navigator.push(
     _NeumorphicDialogRoute<T>(
-      barrierColor: neumorphicVeil(carried.theme.colors),
+      barrierBuilder: (context, animation) =>
+          carried.wrap(NeumorphicVeil(animation: animation)),
       barrierLabel: closeLabel ?? NeumorphicLocalizations.of(context).close,
       barrierDismissible: barrierDismissible,
       motion: RawMotion.spring(
@@ -299,7 +308,7 @@ class _NeumorphicDialogRoute<T> extends RawModalDialogRoute<T>
     with _EscapeCloses<T> {
   _NeumorphicDialogRoute({
     required super.builder,
-    required super.barrierColor,
+    required super.barrierBuilder,
     super.barrierLabel,
     super.barrierDismissible,
     super.motion,
@@ -535,7 +544,8 @@ class _SheetRoute<T> extends RawBottomSheetRoute<T> with _EscapeCloses<T> {
            dampingRatio: 1,
            stiffness: neumorphicRouteStiffness(carried.motion.leave),
          ),
-         barrierColor: neumorphicVeil(carried.theme.colors),
+         barrierBuilder: (context, animation) =>
+             carried.wrap(NeumorphicVeil(animation: animation)),
          builder: (context, details) => carried.wrap(
            FadeTransition(
              opacity: details.animation,
@@ -941,7 +951,8 @@ class NeumorphicMenuItem<T> {
   /// Whether this item is selected.
   final bool selected;
 
-  /// Whether this entry represents a destructive action.
+  /// Whether this entry represents a destructive action: its text and glyph are in the danger colour, and one without a
+  /// glyph has the warning mark.
   final bool danger;
 
   /// Whether this entry is a noninteractive separator.
@@ -1179,6 +1190,17 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
           outlined: true,
           child: _MenuWidth(
             width: widget.width ?? 280,
+            // As wide as its words, unless a width is given or an entry is more than words: a drawn one may not say
+            // how wide it is.
+            hugs:
+                widget.width == null &&
+                widget.items.every(
+                  (item) =>
+                      item.divider ||
+                      neumorphicStringOf(item.label) != null &&
+                          (item.note == null ||
+                              neumorphicStringOf(item.note) != null),
+                ),
             // A field's list starts at the field's width and widens to fit its widest entry, the chosen one in bold
             // with its check: an option's words never break onto a second line.
             least: widget.textStart != null && widget.width != null,
@@ -1250,6 +1272,12 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                               // sinks only while the pointer moved last: once the keys move, theirs is the one row,
                               // wherever the pointer rests.
                               final chosen = widget.items[i].selected;
+                              // What destroys says so in red, its glyph and its words, while it can be used.
+                              final danger =
+                                  widget.items[i].danger &&
+                                      widget.items[i].enabled
+                                  ? t.colors.danger
+                                  : null;
                               final held =
                                   !chosen &&
                                   states.contains(WidgetState.pressed);
@@ -1326,14 +1354,17 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                                                     ? Icon(
                                                         NeumorphicGlyphs
                                                             .triangleAlert,
-                                                        color: look
-                                                            .foregroundColor,
+                                                        color:
+                                                            look.foregroundColor ??
+                                                            danger,
                                                         size: look.iconSize,
                                                       )
                                                     : null)
                                               : neumorphicIconSlot(
                                                   widget.items[i].icon!,
-                                                  color: look.foregroundColor,
+                                                  color:
+                                                      look.foregroundColor ??
+                                                      danger,
                                                   size: look.iconSize,
                                                 ),
                                         ),
@@ -1346,7 +1377,7 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                                             style: t.textTheme.body
                                                 .copyWith(
                                                   color: widget.items[i].enabled
-                                                      ? t.colors.text
+                                                      ? danger ?? t.colors.text
                                                       : t.colors.textTertiary,
                                                   fontWeight:
                                                       widget.items[i].selected
@@ -1366,6 +1397,7 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                                         neumorphicGlyph(
                                           context,
                                           RawGlyph.warning,
+                                          color: look.foregroundColor ?? danger,
                                           size: 16,
                                         ),
                                       ],
@@ -1469,17 +1501,19 @@ class _MenuRowRelief extends CustomPainter {
       old.border != border;
 }
 
-/// A menu's list width: [width] exactly, or, for a field's list ([least]), the field's width at the least and as wide
-/// as its widest entry needs.
+/// A menu's list width: [width] exactly; for a field's list ([least]), the field's width at the least and as wide as
+/// its widest entry needs; for a menu that [hugs] its words, as wide as they are, up to [width].
 class _MenuWidth extends StatelessWidget {
   const _MenuWidth({
     required this.width,
     required this.least,
+    required this.hugs,
     required this.inset,
     required this.child,
   });
   final double width;
   final bool least;
+  final bool hugs;
   final double inset;
   final Widget child;
 
@@ -1488,6 +1522,11 @@ class _MenuWidth extends StatelessWidget {
   Widget build(BuildContext context) => least
       ? ConstrainedBox(
           constraints: BoxConstraints(minWidth: math.max(0, width)),
+          child: IntrinsicWidth(child: child),
+        )
+      : hugs
+      ? ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: width + 2 * inset),
           child: IntrinsicWidth(child: child),
         )
       : SizedBox(width: width + 2 * inset, child: child);

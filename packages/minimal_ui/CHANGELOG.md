@@ -1,3 +1,64 @@
+## 5.8.0
+
+### Added
+
+- `MinimalElevation.withStrength`: the theme's shadows with one number, 0 for none, 1 as they are, 2 twice as dark.
+- A `side` for `WidgetState.selected` in `MinimalTabBar`'s style, where it is another than the strip's, is the colour and
+  width of the line under the current tab; `BorderSide.none` leaves the tab without one. The line always had the colour
+  of the tab's words.
+- Six more presets in the example, as code to copy: Swiss poster, Metro map, Pinboard, Control room, Data centre and
+  E-reader. Merge looks more like a code host.
+
+### Fixed
+
+- A `MinimalNavigationRail` and a `MinimalNavigationDrawer` used on their own keep what they hold clear of a phone's
+  notch, status bar and home bar; their ground still runs to the screen's edges. Inside a `SafeArea` nothing changes.
+- In a round theme the box of a `MinimalCheckbox` keeps a square's corners, 5 at the most. With an extra small corner of
+  8 it was a circle and read as a radio. Its own style still says otherwise.
+- A `MinimalSplitButton`'s menu shows `MinimalMenuItem.selected`, as `MinimalMenu` does, and a screen reader says that it is
+  chosen. It was left out.
+- With less motion a page is gone within 100 ms as it closes. With an iPhone's Reduce Motion it stood there until the
+  time of its motion was over.
+- A side sheet opened from a part of the page with a theme of its own wears that theme, as a dialog does. It wore the
+  app's.
+
+## 5.7.0
+
+### Added
+
+- A `backgroundColor` for `WidgetState.selected` in `MinimalComponentThemes.navigationDrawer`, `navigationRail` or
+  `navigationBar` sets the current place on a plate, in `MinimalNavigationDrawer`, `MinimalNavigationRail`,
+  `MinimalNavigationBar` and `MinimalAppShell`. `foregroundColor` and `shape` go with it. Without one the place says
+  itself in colour, as before. In the tab bar a plate that fills its tab runs down to the foot, the safe area included.
+- A `side` for `WidgetState.selected` in `MinimalSegmentedButton`'s style, where it is another than the strip's, is the
+  chosen segment's line: `BorderSide.none` leaves a filled segment without one.
+- `side` in a section header's style, or in `MinimalComponentThemes.sectionHeader` for all: a rule over the heading. The
+  header's own room stands between the two.
+- A skill for coding agents, `minimal-ui-screens`: which part to use for what, their names and parameters, what makes
+  a screen Minimal, and a checklist. `dart run skills@ get --skill minimal-ui-screens` puts it in your app.
+
+### Changed
+
+- In a window from 600 wide a bottom sheet and an action sheet stand in the middle, as a dialog does, with no grip.
+  They stood at the foot, far from what opened them. On a phone they rise from the foot as before. `dialogFrom` on
+  `showMinimalBottomSheet`, `showMinimalActionSheet`, `MinimalBottomSheet.pageRoute` and `MinimalSheetPage` sets the
+  width; null keeps them at the foot of every window.
+
+### Deprecated
+
+- `MinimalBottomSheet.centresAt` and `MinimalBottomSheet.centredRoute`: `pageRoute` stands in the middle by itself.
+
+### Fixed
+
+- `package:minimal_ui/minimal_ui.dart` exports ui_core's `RawCarouselController`, `RawFormField`, `RawGlyph`,
+  `RawGlyphs`, `RawPlatformScope`, `RawRadioGroupTraversal`, `RawStyle`, `RawTapTargets`, `RawTextField` and
+  `RawTypeface`, which the README and the docs tell a page to use. It had to import ui_core for them.
+- `MinimalAppShell`'s sidebar, rail and tab bar take the fill, rule, lift, space and size that
+  `MinimalComponentThemes.navigationDrawer`, `navigationRail` and `navigationBar` give, as `MinimalNavigationDrawer`,
+  `MinimalNavigationRail` and `MinimalNavigationBar` do. They kept Minimal's own.
+- The card `MinimalCommand.show` stands in takes the fill, edge, outline and shadow of `MinimalComponentThemes.dialog`. No
+  style could set them.
+
 ## 5.6.0
 
 ### Added

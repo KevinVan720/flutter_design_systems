@@ -8,7 +8,7 @@
     "divisions": "The number of steps. Null allows any value.",
     "semanticLabel": "The name of the slider, for a screen reader.",
     "label": "The value as text. It shows above the knob while you drag, and a screen reader reads it.",
-    "style": "The levers for this slider: `const HyperFeel(accent: Color(0xFFE8833A)).asStyle()` colours its track, and `corners: 0` makes track and knob square."
+    "style": "The feel for this slider: `const HyperFeel(accent: Color(0xFFE8833A)).asStyle()` colours its track, and `corners: 0` makes track and knob square."
   },
   "keyboardNote": "The track is coloured up to the knob."
 }

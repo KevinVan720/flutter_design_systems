@@ -104,7 +104,7 @@ class CivicSheetPage<T> extends Page<T> {
 ///
 /// A place switched in the app's frame (a tab, the side navigation) is no
 /// page change: it changes at once, in place.
-class CivicPageRoute<T> extends PageRoute<T> {
+class CivicPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
   /// A route to [builder]'s page.
   CivicPageRoute({
     required this.builder,
@@ -126,10 +126,10 @@ class CivicPageRoute<T> extends PageRoute<T> {
   static const Duration reverse = Duration(milliseconds: 200);
 
   @override
-  Duration get transitionDuration => forward;
+  Duration get motionDuration => forward;
 
   @override
-  Duration get reverseTransitionDuration => reverse;
+  Duration get reverseMotionDuration => reverse;
 
   @override
   Color? get barrierColor => null;

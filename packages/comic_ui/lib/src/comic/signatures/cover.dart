@@ -7,6 +7,7 @@ import '../component_themes.dart';
 
 import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show upperCaseFor;
 
@@ -21,6 +22,7 @@ import '../press.dart';
 import '../parts/lettering.dart'
     show ComicPrintBackground, comicLetteringScaler;
 import '../knobs.dart' show ComicSpace;
+import 'panels.dart' show ComicArtBand;
 
 /// The masthead keeps clear of the cover's figure, which stands at the end of the band: the figure's width and its gap.
 const double _mastheadClear = 110;
@@ -656,8 +658,10 @@ class ComicSplash extends StatelessWidget {
   /// Its short form, for a page where the job comes first: a band on a phone, a lower panel on a desktop.
   final bool compact;
 
-  /// A title's size on a desktop, if the text wants less than the hero's.
+  /// The title's size, if its text wants another than the hero's. On a phone a title that stands low is never larger
+  /// than the phone's hero, and the short band there keeps its own size.
   final double? heroSize;
+
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
@@ -686,6 +690,14 @@ class ComicSplash extends StatelessWidget {
             ),
     );
   }
+
+  /// What stands behind the title's letters: the colour the art itself is printed on.
+  Color _artGround(ComicThemeData t) => switch (art) {
+    ComicArtBand(child: null, :final background) => t.colors.artBackground(
+      background,
+    ),
+    _ => t.colors.sky,
+  };
 
   Widget _title(ComicThemeData t, double size) => ComicLettering(
     title,
@@ -724,7 +736,7 @@ class ComicSplash extends StatelessWidget {
                 ),
                 child: ComicPrintBackground(
                   art != null
-                      ? t.colors.sky
+                      ? _artGround(t)
                       : t.dark
                       ? t.colors.card
                       : t.colors.caption,
@@ -763,15 +775,20 @@ class ComicSplash extends StatelessWidget {
 
   Widget _low(BuildContext context, ComicThemeData t) {
     final desk = t.desk;
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        minHeight: desk ? (compact ? _compactDesk : 480) : 470,
-      ),
-      child: Stack(
-        fit: StackFit.passthrough,
-        children: [
-          Positioned.fill(child: art ?? ColoredBox(color: t.colors.sky)),
-          ComicColumn(
+    final hero = t.type.hero.fontSize!;
+    final asked = heroSize ?? hero;
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        Positioned.fill(child: art ?? ColoredBox(color: t.colors.sky)),
+        _LowSplash(
+          minHeight: desk ? (compact ? _compactDesk : 480) : 470,
+          slack: desk && compact ? 60 : 180,
+          sides: desk ? 30 : 14,
+          foot: desk ? 26 : 14,
+          burstEnd: desk ? 36 : 4,
+          burstTop: desk ? 26 : 70,
+          head: ComicColumn(
             children: [
               if (caption != null)
                 ComicCaption(Text(caption!), icon: captionIcon),
@@ -785,35 +802,24 @@ class ComicSplash extends StatelessWidget {
                   ),
                   child: ComicCaption(Text(note!), free: true),
                 ),
-              ComicGrow(child: SizedBox(height: desk && compact ? 60 : 180)),
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  desk ? 30 : 14,
-                  0,
-                  desk ? 30 : 14,
-                  desk ? 26 : 14,
-                ),
-                child: ComicPrintBackground(
-                  t.colors.sky,
-                  child: _title(t, t.type.hero.fontSize!),
-                ),
-              ),
             ],
           ),
-          if (burst != null)
-            PositionedDirectional(
-              end: desk ? 36 : 4,
-              top: desk ? 26 : 70,
-              child: ComicBurst(
-                number: burst!.number,
-                over: burst!.over,
-                under: burst!.under,
-                large: true,
-                seed: 8,
-              ),
-            ),
-        ],
-      ),
+          title: ComicPrintBackground(
+            _artGround(t),
+            // A size chosen for a desktop never makes a phone's title larger than its own.
+            child: _title(t, desk ? asked : math.min(asked, hero)),
+          ),
+          burst: burst == null
+              ? null
+              : ComicBurst(
+                  number: burst!.number,
+                  over: burst!.over,
+                  under: burst!.under,
+                  large: true,
+                  seed: 8,
+                ),
+        ),
+      ],
     );
   }
 
@@ -879,7 +885,12 @@ class ComicSplash extends StatelessWidget {
         if (burst != null)
           PositionedDirectional(
             end: desk ? 26 : 8,
-            top: desk ? 26 : -6,
+            // On a phone it stands under the words: it may touch a balloon's tail, never the title's last line.
+            top: desk
+                ? 26
+                : balloon == null
+                ? ComicSpace.near
+                : -6,
             child: ComicBurst(
               number: burst!.number,
               over: burst!.over,
@@ -975,5 +986,200 @@ class ComicSplash extends StatelessWidget {
         ),
       )
       ..add(DoubleProperty('heroSize', heroSize, defaultValue: null));
+  }
+}
+
+enum _LowPart { head, title, burst }
+
+/// A splash with its title low: [head] along the top, [title] on the foot and [burst] in the top end corner.
+///
+/// The title never lies under the burst. One that would reach up to it wraps beside it; where a word is too wide for
+/// that, or the panel would grow taller than with the title below, the title stands below the burst and the panel grows.
+class _LowSplash
+    extends SlottedMultiChildRenderObjectWidget<_LowPart, RenderBox> {
+  const _LowSplash({
+    required this.head,
+    required this.title,
+    required this.burst,
+    required this.minHeight,
+    required this.slack,
+    required this.sides,
+    required this.foot,
+    required this.burstEnd,
+    required this.burstTop,
+  });
+
+  final Widget head;
+  final Widget title;
+  final Widget? burst;
+
+  /// The least height of the whole.
+  final double minHeight;
+
+  /// The least room between the head and the title: the art shows in it.
+  final double slack;
+
+  /// The room at each side of the title, and under it.
+  final double sides, foot;
+
+  /// The burst's distance from the end and from the top.
+  final double burstEnd, burstTop;
+
+  @override
+  Iterable<_LowPart> get slots => _LowPart.values;
+
+  @override
+  Widget? childForSlot(_LowPart slot) => switch (slot) {
+    _LowPart.head => head,
+    _LowPart.title => title,
+    _LowPart.burst => burst,
+  };
+
+  @override
+  _RenderLowSplash createRenderObject(BuildContext context) =>
+      _RenderLowSplash(this, Directionality.of(context));
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderLowSplash renderObject,
+  ) => renderObject.update(this, Directionality.of(context));
+}
+
+class _RenderLowSplash extends RenderBox
+    with SlottedContainerRenderObjectMixin<_LowPart, RenderBox> {
+  _RenderLowSplash(this._w, this._dir);
+
+  _LowSplash _w;
+  TextDirection _dir;
+
+  void update(_LowSplash w, TextDirection dir) {
+    _w = w;
+    _dir = dir;
+    markNeedsLayout();
+  }
+
+  RenderBox get _head => childForSlot(_LowPart.head)!;
+  RenderBox get _title => childForSlot(_LowPart.title)!;
+  RenderBox? get _burst => childForSlot(_LowPart.burst);
+
+  /// The size of the whole, the title's width and the burst's, as [layout] measures or lays out the children.
+  ({Size size, double title, double burst}) _place(
+    BoxConstraints constraints,
+    ChildLayouter layout,
+  ) {
+    final width = constraints.maxWidth;
+    final least = math.max(constraints.minHeight, _w.minHeight);
+    final head = layout(_head, BoxConstraints.tightFor(width: width)).height;
+    double titleHeight(double wide) =>
+        layout(_title, BoxConstraints.tightFor(width: wide)).height;
+    double whole(double title) =>
+        math.max(least, head + _w.slack + title + _w.foot);
+
+    final full = math.max(0.0, width - 2 * _w.sides);
+    var wide = full;
+    var tall = titleHeight(full);
+    var height = whole(tall);
+    var burstWide = 0.0;
+    if (_burst case final burst?) {
+      final star = layout(burst, constraints.loosen());
+      burstWide = star.width;
+      final below = _w.burstTop + star.height + ComicSpace.near;
+      final beside =
+          width - _w.sides - _w.burstEnd - star.width - ComicSpace.near;
+      final lettering = _title as RenderComicLettering;
+      if (height - _w.foot - tall < below && lettering.widestLine > beside) {
+        final under = math.max(least, below + tall + _w.foot);
+        if (lettering.widestWord <= beside) {
+          tall = titleHeight(beside);
+          if (whole(tall) <= under) {
+            wide = beside;
+            height = whole(tall);
+          } else {
+            tall = titleHeight(full);
+            height = under;
+          }
+        } else {
+          height = under;
+        }
+      }
+    }
+    return (
+      size: constraints.constrain(Size(width, height)),
+      title: wide,
+      burst: burstWide,
+    );
+  }
+
+  @override
+  void performLayout() {
+    final placed = _place(constraints, ChildLayoutHelper.layoutChild);
+    size = placed.size;
+    final rtl = _dir == TextDirection.rtl;
+    void put(RenderBox child, double start, double wide, double top) =>
+        (child.parentData! as BoxParentData).offset = Offset(
+          rtl ? size.width - start - wide : start,
+          top,
+        );
+    put(_head, 0, size.width, 0);
+    put(
+      _title,
+      _w.sides,
+      placed.title,
+      size.height - _w.foot - _title.size.height,
+    );
+    if (_burst case final burst?) {
+      put(
+        burst,
+        size.width - _w.burstEnd - placed.burst,
+        placed.burst,
+        _w.burstTop,
+      );
+    }
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _place(constraints, ChildLayoutHelper.dryLayoutChild).size;
+
+  double _tall(double width) => width.isFinite
+      ? computeDryLayout(BoxConstraints.tightFor(width: width)).height
+      : _w.minHeight;
+
+  double _across(double Function(RenderBox child) of) =>
+      math.max(of(_head), of(_title) + 2 * _w.sides);
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      _across((child) => child.getMinIntrinsicWidth(double.infinity));
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _across((child) => child.getMaxIntrinsicWidth(double.infinity));
+  @override
+  double computeMinIntrinsicHeight(double width) => _tall(width);
+  @override
+  double computeMaxIntrinsicHeight(double width) => _tall(width);
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    for (final child in children) {
+      context.paintChild(
+        child,
+        offset + (child.parentData! as BoxParentData).offset,
+      );
+    }
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    for (final child in children.toList().reversed) {
+      final hit = result.addWithPaintOffset(
+        offset: (child.parentData! as BoxParentData).offset,
+        position: position,
+        hitTest: (result, at) => child.hitTest(result, position: at),
+      );
+      if (hit) return true;
+    }
+    return false;
   }
 }

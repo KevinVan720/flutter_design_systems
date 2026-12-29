@@ -2,6 +2,19 @@
 /// shadows and flat colour blocks.
 library;
 
+// ui_core's types a page gives the parts, so that it needs no other import.
+export 'package:ui_core/ui_core.dart'
+    show
+        RawCarouselController,
+        RawForm,
+        RawMotion,
+        RawNamedPalette,
+        RawRadioGroupTraversal,
+        RawStyle,
+        RawTapTargetScope,
+        RawTextField,
+        RawTypeface;
+
 export 'brutal/actions.dart';
 export 'brutal/animated_rows.dart';
 export 'brutal/app.dart';

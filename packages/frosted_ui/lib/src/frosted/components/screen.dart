@@ -10,6 +10,7 @@ import '../parts/face.dart';
 import '../parts/field_text.dart';
 import '../parts/footer_band.dart';
 import '../parts/grabber.dart';
+import '../parts/measure.dart' show frostedMeasureFrom;
 import '../parts/report_height.dart';
 import '../parts/side_inset.dart';
 import '../parts/styled.dart';
@@ -87,8 +88,10 @@ class FrostedScaffold extends StatefulWidget {
   /// Pinned above the bottom edge: a page's one act. Stands on the footer's
   /// band of the bar's glass, the safe-area inset in it, with the page
   /// passing under it; over the app shell's tab bar and at desktop width on
-  /// a slab of the tab bar's glass, the column's width (see above). From 600
-  /// wide a [FrostedButtonRow]'s acts stand at the column's end there.
+  /// a slab of the tab bar's glass, the column's width (see above). One
+  /// [FrostedButton] is as wide as the page on a phone; from 600 wide it is as
+  /// wide as its words, at the column's end, where a [FrostedButtonRow]'s acts
+  /// stand too.
   final Widget? footer;
 
   /// Wrap the page in a scroll view.
@@ -406,6 +409,18 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
       );
     }
 
+    // From 600 wide a footer's one act is as wide as its words, at the end; a
+    // row of acts takes the whole width still.
+    Widget foot(Widget footer) => FrostedFooterBand(
+      child: MediaQuery.sizeOf(context).width < frostedMeasureFrom
+          ? footer
+          : Align(
+              alignment: AlignmentDirectional.centerEnd,
+              heightFactor: 1,
+              child: footer,
+            ),
+    );
+
     // The footer stands over the page's foot on the bar's glass, as a phone's
     // bar over its head: the page passes under it, blurred, and rests a
     // margin over it (its measured height is the page's reserve).
@@ -426,7 +441,7 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
                   (wide ? room.right : FrostedScaffold.footerInsets.right),
               bottom: math.max(FrostedScaffold.footerInsets.bottom, safe),
             ),
-            child: FrostedFooterBand(child: footer),
+            child: foot(footer),
           ),
         ),
       ),
@@ -453,7 +468,7 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
                   (wide ? room.right : FrostedChromeMetrics.tabBarSide),
               bottom: slabFoot,
             ),
-            child: FrostedFootSlab(child: FrostedFooterBand(child: footer)),
+            child: FrostedFootSlab(child: foot(footer)),
           ),
         ),
       ),

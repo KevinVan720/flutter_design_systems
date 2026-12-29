@@ -401,6 +401,7 @@ Widget spectrumToolBox(
       radius: part.radius,
       corners: corners?.call(part.radius, part.direction),
     ),
+    rim: !quiet,
     child: !more
         ? face
         : Stack(

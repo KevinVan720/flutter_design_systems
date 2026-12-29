@@ -1,7 +1,6 @@
 // The large parts as Terminal draws them: they behave as in every design system,
 // and move from cell to cell.
 import 'package:terminal_ui/terminal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/large_parts.dart';
 
 void main() {
@@ -14,6 +13,7 @@ void main() {
         debugShowCheckedModeBanner: false,
         home: child,
       ),
+      slideFillInset: 4,
       slideToConfirm: (label, onConfirm) =>
           TermSlideToConfirm(label: label, onConfirm: onConfirm),
       holdToConfirm: (label, onConfirm) =>

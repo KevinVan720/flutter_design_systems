@@ -1,0 +1,86 @@
+# Menu bar: `PixelMenuBar`
+
+A menu bar holds all the commands of an app in a row of named menus.
+
+**Use it** on a desktop, for an app with many commands, such as an editor.
+
+**Use instead:**
+
+- [`PixelMenu`](menu.md) for the commands of one thing.
+- [`PixelToolbar`](toolbar.md) for the few tools people need all the time.
+- [`PixelCommandPalette`](command-palette.md) for finding a command by its name.
+
+## How it is made
+
+`PixelMenuBar(…)`
+
+- `required List<PixelMenuBarMenu> menus`: The menus, each a title and its commands.
+- `String? semanticLabel`: The bar's name, for a screen reader.
+
+## Its pieces
+
+`PixelMenuBarItem(…)`
+
+- `required String label`: Its name.
+- `required VoidCallback? onPressed`: Runs it; null turns it off.
+- `Widget? leading`: A glyph before its name.
+- `String? shortcut`: The keys that run it, written at its end.
+- `bool? checked`: Whether it is ticked, for a command that turns something on and off.
+- `bool isDestructiveAction = false`: Whether it destroys something: its words turn danger.
+
+`PixelMenuBarItem.divider(…)`: A dotted rule between groups of commands. Without `label`, `onPressed`, `leading`, `shortcut`, `checked`, `isDestructiveAction`.
+
+`PixelMenuBarMenu(…)`
+
+- `required String label`: Its title in the bar.
+- `required List<PixelMenuBarItem> items`: Its commands.
+
+Used with it: [`PixelGapY`](page.md).
+
+## Run an editing command
+
+Open Edit and choose Mark reviewed. Reopen Edit and choose Clear review to restore the draft.
+
+```dart
+import 'package:pixel_art_ui/pixel_art_ui.dart';
+
+class EditNote extends StatefulWidget {
+  const EditNote({super.key});
+
+  @override
+  State<EditNote> createState() => _EditNoteState();
+}
+
+class _EditNoteState extends State<EditNote> {
+  bool reviewed = false;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 460),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        PixelMenuBar(
+          menus: [
+            PixelMenuBarMenu(
+              label: 'Edit',
+              items: [
+                PixelMenuBarItem(
+                  label: 'Mark reviewed',
+                  onPressed: () => setState(() => reviewed = true),
+                ),
+                PixelMenuBarItem(
+                  label: 'Clear review',
+                  onPressed: () => setState(() => reviewed = false),
+                ),
+              ],
+            ),
+          ],
+        ),
+        const PixelGapY(6),
+        Text(reviewed ? 'Reviewed' : 'Draft'),
+      ],
+    ),
+  );
+}
+```

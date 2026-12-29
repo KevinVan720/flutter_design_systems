@@ -18,6 +18,7 @@ void main() {
   );
   checkEnds(studio);
   checkFacesAtEnds(studio);
+  checkBoard(studio);
 
   // The phone that the documentation draws, with its own island.
   const place = Rect.fromLTWH(138, 14, 126, 37);

@@ -1,0 +1,66 @@
+# Button group: `SketchButtonGroup`
+
+A button group joins a few buttons that act on the same thing.
+
+**Use it** for two to four actions that belong together, such as zooming in and out.
+
+**Use instead:**
+
+- [`SketchSegmentedButton`](toggle-group.md) for options that stay on.
+- [`SketchToolbar`](toolbar.md) for a longer set of tools.
+- [`SketchSplitButton`](split-button.md) for one main action and its variants.
+
+## How it is made
+
+`SketchButtonGroup(…)`
+
+- `required List<SketchButtonGroupItem> items`: The keys, in order.
+- `bool iconsOnly = false`: Whether the keys show their icons alone (each item needs an icon).
+
+## Its pieces
+
+`SketchButtonGroupItem(…)`
+
+- `required String label`: Its text; with `SketchButtonGroup.iconsOnly`, its name to a screen reader.
+- `required VoidCallback? onPressed`: What a press does; null turns it off.
+- `Widget? icon`: A glyph before its text.
+
+## Adjust zoom
+
+Use Out or In to change the zoom by ten percentage points. The current value appears below the controls.
+
+```dart
+import 'package:sketch_ui/sketch_ui.dart';
+
+class AdjustZoom extends StatefulWidget {
+  const AdjustZoom({super.key});
+
+  @override
+  State<AdjustZoom> createState() => _AdjustZoomState();
+}
+
+class _AdjustZoomState extends State<AdjustZoom> {
+  int zoom = 100;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      SketchButtonGroup(
+        items: [
+          SketchButtonGroupItem(
+            label: 'Out',
+            onPressed: zoom > 10 ? () => setState(() => zoom -= 10) : null,
+          ),
+          SketchButtonGroupItem(
+            label: 'In',
+            onPressed: () => setState(() => zoom += 10),
+          ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      Text('Zoom: $zoom%'),
+    ],
+  );
+}
+```

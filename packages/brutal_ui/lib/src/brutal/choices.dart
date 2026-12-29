@@ -193,6 +193,24 @@ class BrutalCheckbox extends StatelessWidget {
   }
 }
 
+// The theme's corners [radius] on a checkbox's box: [scale] of them, none
+// rounder than [most].
+BorderRadius _boxCorners(
+  BuildContext context,
+  BorderRadiusGeometry radius,
+  double scale,
+  double most,
+) {
+  final r = radius.resolve(Directionality.of(context)) * scale;
+  Radius held(Radius corner) => corner.clamp(maximum: Radius.circular(most));
+  return BorderRadius.only(
+    topLeft: held(r.topLeft),
+    topRight: held(r.topRight),
+    bottomLeft: held(r.bottomLeft),
+    bottomRight: held(r.bottomRight),
+  );
+}
+
 // A checkbox's box in its states: text colour with a paper check while
 // checked (a paper bar, mixed), turning over under a press; its rule red in
 // error; the inset focus rule under the keyboard. [target] gives it the
@@ -264,21 +282,42 @@ class _CheckFace extends StatelessWidget {
                       )
                     : c.foreground.withValues(alpha: 0),
                 // A box never reads as a radio: it takes the theme's corners
-                // at its own size against a control's, and a fully round
-                // theme shape rounds its corners only. Its own style's shape
-                // still wins.
-                shape: switch (theme.shape) {
-                  StadiumBorder() || CircleBorder() => RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(side / 4),
-                  ),
-                  final RoundedRectangleBorder s => s.copyWith(
-                    borderRadius: s.borderRadius * (side / theme.controlHeight),
-                  ),
-                  final BeveledRectangleBorder s => s.copyWith(
-                    borderRadius: s.borderRadius * (side / theme.controlHeight),
-                  ),
-                  _ => null,
-                },
+                // at its own size against a control's, to 5 in a box of 24,
+                // and a fully round theme shape rounds its corners only. Its
+                // own style's shape or corners still win.
+                shape: layered.corners != null
+                    ? null
+                    : switch (theme.shape) {
+                        StadiumBorder() ||
+                        CircleBorder() => RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(5 * side / 24),
+                        ),
+                        final RoundedRectangleBorder s => s.copyWith(
+                          borderRadius: _boxCorners(
+                            context,
+                            s.borderRadius,
+                            side / theme.controlHeight,
+                            5 * side / 24,
+                          ),
+                        ),
+                        final RoundedSuperellipseBorder s => s.copyWith(
+                          borderRadius: _boxCorners(
+                            context,
+                            s.borderRadius,
+                            side / theme.controlHeight,
+                            5 * side / 24,
+                          ),
+                        ),
+                        final BeveledRectangleBorder s => s.copyWith(
+                          borderRadius: _boxCorners(
+                            context,
+                            s.borderRadius,
+                            side / theme.controlHeight,
+                            5 * side / 24,
+                          ),
+                        ),
+                        _ => null,
+                      },
               ),
             ),
             child: _Spring(
@@ -1714,8 +1753,6 @@ class BrutalStepper extends StatelessWidget {
       child: ColoredBox(color: ruleColor),
     );
 
-    // The field's words, for ui_core's node (below).
-    var words = '';
     return Align(
       alignment: AlignmentDirectional.centerStart,
       widthFactor: 1,
@@ -1747,7 +1784,6 @@ class BrutalStepper extends StatelessWidget {
             semanticLabel: semanticLabel,
             buttonBuilder: (context, button) => cell(button),
             fieldBuilder: (context, field) {
-              words = field.controller.text;
               // The cell's ground: a press anywhere in it (over or under the
               // number) is the number's, as a text field's is.
               return MouseRegion(
@@ -1758,61 +1794,66 @@ class BrutalStepper extends StatelessWidget {
                   behavior: HitTestBehavior.opaque,
                   excludeFromSemantics: true,
                   onTap: off ? null : field.focusNode.requestFocus,
-                  child: SizedBox(
-                    width: numberWidth,
-                    child: CustomPaint(
-                      // The keys' bar, or under a pointer the rule a cell
-                      // of a ruled group takes, as the steppers beside it.
-                      foregroundPainter: brutalCellMark(
-                        off ? const {} : field.states,
-                        focus: c.foreground,
-                        ink: c.foreground,
-                      ),
-                      child: Center(
-                        child: RawCapCenter(
-                          capHeightFactor: theme.capHeightFactor,
-                          child: RawTextField(
-                            controller: field.controller,
-                            focusNode: field.focusNode,
-                            keyboardType: field.keyboardType,
-                            inputFormatters: field.inputFormatters,
-                            onEditingComplete: field.onEditingComplete,
-                            readOnly: off,
-                            enableInteractiveSelection: !off,
-                            textAlign: TextAlign.center,
-                            cursorColor: c.foreground,
-                            cursorWidth: 2,
-                            style: brutalFieldBaseStyle(theme)
-                                .merge(numberStyle),
-                            selectionColor: c.signal.withValues(alpha: 0.4),
-                            keyboardAppearance: c.brightness,
-                            contextMenuBuilder:
-                                BrutalTextSelectionMenu.editable,
-                            selectionControls:
-                                BrutalTextSelectionControls.forPlatform(
-                                  defaultTargetPlatform,
-                                ),
-                            magnifierConfiguration:
-                                BrutalTextMagnifier.configuration,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    // The rules beside the number are its own: a tap on them is
+                    // the number's, as a screen reader's outline takes them in.
+                    children: [
+                      rule(),
+                      SizedBox(
+                        width: numberWidth,
+                        child: CustomPaint(
+                          // The keys' bar, or under a pointer the rule a cell
+                          // of a ruled group takes, as the steppers beside it.
+                          foregroundPainter: brutalCellMark(
+                            off ? const {} : field.states,
+                            focus: c.foreground,
+                            ink: c.foreground,
+                          ),
+                          child: Center(
+                            child: RawCapCenter(
+                              capHeightFactor: theme.capHeightFactor,
+                              child: RawTextField(
+                                controller: field.controller,
+                                focusNode: field.focusNode,
+                                keyboardType: field.keyboardType,
+                                inputFormatters: field.inputFormatters,
+                                onEditingComplete: field.onEditingComplete,
+                                readOnly: off,
+                                enableInteractiveSelection: !off,
+                                textAlign: TextAlign.center,
+                                cursorColor: c.foreground,
+                                cursorWidth: 2,
+                                style: brutalFieldBaseStyle(theme)
+                                    .merge(numberStyle),
+                                selectionColor: c.signal.withValues(alpha: 0.4),
+                                keyboardAppearance: c.brightness,
+                                contextMenuBuilder:
+                                    BrutalTextSelectionMenu.editable,
+                                selectionControls:
+                                    BrutalTextSelectionControls.forPlatform(
+                                      defaultTargetPlatform,
+                                    ),
+                                magnifierConfiguration:
+                                    BrutalTextMagnifier.configuration,
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                      rule(),
+                    ],
                   ),
                 ),
               );
             },
-            // ui_core's node steps the number, so it says the number too,
-            // beside its next values. A Material text field and that node
-            // both say whether they are enabled, which Flutter does not
-            // merge: the field stands in a node of its own under it.
-            layoutBuilder: (context, field, decrement, increment) => Semantics(
-              value: words,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [decrement, rule(), field, rule(), increment],
-              ),
+            // The input joins ui_core's node, which takes its value from it: the
+            // number is heard once, with its name and its steps.
+            layoutBuilder: (context, field, decrement, increment) => Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [decrement, field, increment],
             ),
           ),
         ),

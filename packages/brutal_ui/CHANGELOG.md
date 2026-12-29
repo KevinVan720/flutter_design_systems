@@ -1,3 +1,50 @@
+## 5.8.0
+
+### Added
+
+- `BrutalMenuItem.checked`: the choice in force has bold text and a square mark at the end of its row, as a select's chosen
+  item, in `BrutalMenu`, `BrutalContextMenu`, `BrutalMenuBar` and a `BrutalSplitButton`'s menu. The rows' texts keep one
+  edge, and a screen reader says that it is chosen.
+
+### Fixed
+
+- A long label on a `BrutalButton` takes a second line before it is cut, and a third in large text, and the button grows
+  with it. At 200 % text it ended in an ellipsis after one line. A label that fits looks the same.
+- In a round theme the box of a `BrutalCheckbox` keeps a square's corners, 5 at the most. With a corner of 16 it was as
+  good as a circle and read as a radio. A `shape` or `corners` in its own style still says otherwise; `corners` was not
+  read in a theme with a `shape`.
+- With less motion a page that closes is gone within 100 ms, also a `BrutalSheetPage` with `fullScreen`. With an
+  iPhone's Reduce Motion it stood there unchanged for 200 ms.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+- Under a round theme, what lies flush in a box takes its corners: the actions of a dialog, the held cells of a sheet,
+  an action sheet, a toast, a select, a date and time field and a tag, the end cells of an input group, the colour
+  picker's field, and a picture in its frame, an avatar, a card or a popover. They stood out square over the rule.
+- The calendar key of a `BrutalDatePicker` and a `BrutalDateRangePicker` turns over in the field's whole height while it
+  is held, as in a `BrutalDateTimePicker`. Only a strip behind the icon did.
+
+## 5.7.0
+
+### Added
+
+- A skill for coding agents, `brutal-ui-screens`: which part to use for what, their names and parameters, what makes a
+  screen Brutalism, and a checklist. `dart run skills@ get --skill brutal-ui-screens` puts it in your app.
+
+### Changed
+
+- In a window from 600 wide a sheet and an action sheet stand in the middle, as a dialog does. They stood at the foot,
+  far from what opened them. On a phone they rise from the foot as before. `dialogFrom` on `showBrutalSheet`,
+  `showBrutalActionSheet` and `BrutalSheetPage` sets the width; null keeps them at the foot of every window.
+
+### Fixed
+
+- A screen reader hears the number of a `BrutalStepper` once, with its name. It heard it twice, and in a browser a
+  number typed into an emptied one was lost.
+- `BrutalSlideToConfirm` fills its track to the far side of the knob, and all of it once the knob is at the end. The
+  fill stopped half-way under the knob.
+- `package:brutal_ui/brutal_ui.dart` exports ui_core's `RawCarouselController`, `RawForm`, `RawMotion`,
+  `RawNamedPalette`, `RawRadioGroupTraversal`, `RawStyle`, `RawTapTargetScope`, `RawTextField` and `RawTypeface`, which
+  the README and the docs tell a page to use. It had to import ui_core for them.
+
 ## 5.6.0
 
 ### Added

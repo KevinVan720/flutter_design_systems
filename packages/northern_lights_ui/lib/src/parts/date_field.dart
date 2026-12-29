@@ -330,6 +330,8 @@ Widget auroraSegmentWell(
   final target = RawTapTargets.of(context).sizeOn().width;
   final room = first.length == 1 && !part.isTouch
       ? target - box
+      : first.length == 4
+      ? _besideTwo(context, part)
       : (math.max(target, box) - box) / 2;
   final double start = math.max(1, 11 - math.max(0, room));
   return AuroraWell(
@@ -403,28 +405,37 @@ Widget auroraDateSegment(
       !part.isTouch &&
       segment.type == RawDateSegmentType.hour &&
       segment.text.length == 1;
+  // The four figures of a year are as wide as a finger needs. They have the room
+  // two figures have beside them all the same, so that the strokes of a date
+  // stand in the middle between its parts.
+  final beside = segment.type == RawDateSegmentType.year
+      ? _besideTwo(context, part)
+      : 0.0;
   return RawTapTargetPadding(
     alignment: narrow ? Alignment.centerRight : Alignment.center,
-    child: AuroraWellSpot(
-      active: here,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: here ? c.chosenOver : null,
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: ConstrainedBox(
-          // One figure is as wide to hit as two.
-          constraints: BoxConstraints(minWidth: narrow ? 0 : 24),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
-            child: Center(
-              widthFactor: 1,
-              heightFactor: 1,
-              child: Text(
-                segment.text,
-                style: _segmentText(
-                  part,
-                  segment.isPlaceholder ? c.inkFaint : c.ink,
+    child: Padding(
+      padding: EdgeInsets.symmetric(horizontal: beside),
+      child: AuroraWellSpot(
+        active: here,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: here ? c.chosenOver : null,
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: ConstrainedBox(
+            // One figure is as wide to hit as two.
+            constraints: BoxConstraints(minWidth: narrow ? 0 : 24),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: Text(
+                  segment.text,
+                  style: _segmentText(
+                    part,
+                    segment.isPlaceholder ? c.inkFaint : c.ink,
+                  ),
                 ),
               ),
             ),
@@ -433,4 +444,21 @@ Widget auroraDateSegment(
       ),
     ),
   );
+}
+
+// The room either side of a part of two figures, in the width a finger or a
+// pointer needs.
+double _besideTwo(BuildContext context, AuroraPart part) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: RawWidgetsLocalizations.of(context).formatDecimal(0) * 2,
+      style: DefaultTextStyle.of(context).style
+          .merge(_segmentText(part, part.colors.ink)),
+    ),
+    textDirection: TextDirection.ltr,
+    textScaler: MediaQuery.textScalerOf(context),
+  )..layout();
+  final two = math.max(24, painter.width + 6);
+  painter.dispose();
+  return math.max(0, (RawTapTargets.of(context).sizeOn().width - two) / 2);
 }

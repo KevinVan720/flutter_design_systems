@@ -206,7 +206,7 @@ class RetroDesktopTriangleMark extends StatelessWidget {
   final double size;
   @override
   Widget build(BuildContext context) {
-    final c = RetroDesktopTheme.of(context).colors;
+    final c = retroDesktopThemeHere(context).colors;
     // On the middle of whatever room it is given, as an icon's glyph is: a
     // face's least size handed it a square larger than the mark, and the mark
     // stood in its top corner (the way back's ◂).
@@ -875,11 +875,13 @@ class _TextFieldState extends State<RetroDesktopTextField> {
         }
         // The field is a node of its own wherever it stands, as every control is: a box round it that is a node
         // (an alert, a group an app labels) keeps its words, and the field keeps its own name.
-        input = Semantics(container: true, child: input);
+        // It takes in all that is under it, so that it stays this node in a palette too, whose own node gives way to it,
+        // as a clear button comes beside it.
+        input = MergeSemantics(child: input);
         Widget? message;
         if (errorWords != null || helperWords != null) {
           final drawn = retroDesktopFieldNote(
-            t,
+            retroDesktopThemeHere(context),
             errorWords ?? helperWords!,
             error: failing,
           );
@@ -984,7 +986,7 @@ class _TextFieldState extends State<RetroDesktopTextField> {
                   excluding: label != null,
                   child: RetroDesktopSlotText(
                     labelWords,
-                    style: t.textTheme.body,
+                    style: retroDesktopThemeHere(context).textTheme.body,
                   ),
                 ),
               ),
@@ -1123,7 +1125,7 @@ Widget _checkFace(
     states: states,
     style: style,
     sunken: t.chisel,
-    line: retroDesktopChoiceLine(t.colors),
+    line: retroDesktopChoiceLine(context),
     defaultRing: states.contains(WidgetState.error),
     component: t.checkboxTheme.over(
       RetroDesktopStyle(
@@ -1343,7 +1345,7 @@ class RetroDesktopCheckRow extends StatelessWidget {
   final ValueChanged<bool>? onChanged;
   @override
   Widget build(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     return RetroDesktopPressable(
       onPressed: onChanged == null ? null : () => onChanged!(!value),
       label: retroDesktopPlainText(label),
@@ -2013,7 +2015,7 @@ class RetroDesktopLinearProgressIndicator extends StatelessWidget {
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     T? slot<T>(WidgetStateProperty<T?>? Function(RetroDesktopStyle) get) =>
         RetroDesktopStyle.first([style, t.progressTheme], get, const {});
     // 14 high, or a style's sizes (as a button's: at least, at most, fixed).
@@ -2189,7 +2191,7 @@ class _DisclosureState extends State<RetroDesktopDisclosure> {
 
   @override
   Widget build(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final section = _RetroDesktopAccordionScope.maybeOf(context);
     final words = retroDesktopPlainText(widget.title);
@@ -2918,23 +2920,14 @@ class _NumberFieldState extends State<RetroDesktopNumberField> {
         );
       },
       fieldBuilder: (context, input) => _box(context, t, input, faceHeight),
-      // The stepper's node says the number it steps, as the text reads while it is typed; the value's entry stands in
-      // a node of its own under it (_NumberInput), so a tap through the semantics tree on a step button lands on no
-      // node that takes it in the button's place.
-      layoutBuilder: (context, value, decrement, increment) =>
-          ValueListenableBuilder<TextEditingValue>(
-            valueListenable: _text,
-            builder: (context, text, row) =>
-                Semantics(value: text.text, child: row),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                decrement,
-                Flexible(child: value),
-                increment,
-              ],
-            ),
-          ),
+      layoutBuilder: (context, value, decrement, increment) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          decrement,
+          Flexible(child: value),
+          increment,
+        ],
+      ),
     );
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -3053,9 +3046,9 @@ class _NumberFieldState extends State<RetroDesktopNumberField> {
   }
 }
 
-// The number's own text input: an EditableText with the platform's selection gestures, as a text field's, in a node
-// of its own under the number field's, which says the value and steps it. Joined to the stepper's node, the entry's
-// tap took a tap through the semantics tree on either step button and put the keys in the box.
+// The number's own text input: an EditableText with the platform's selection gestures, as a text field's. It joins the
+// number field's node, which takes its value from it: the number is heard once, with its name and its steps. That node
+// leaves the step buttons out, so a tap through the semantics tree on one of them is the button's.
 class _NumberInput extends StatefulWidget {
   const _NumberInput({
     required this.input,
@@ -3101,10 +3094,8 @@ class _NumberInputState extends State<_NumberInput>
         cursor: widget.enabled
             ? SystemMouseCursors.text
             : SystemMouseCursors.basic,
-        // A screen reader's tap puts the keys in it, to type. Its node is the entry's reach, as a text field's: the box
-        // a press reaches and a screen reader outlines.
+        // A screen reader's tap puts the keys in it, to type.
         child: Semantics(
-          container: true,
           // Says whether it takes typing, as a text field's node does: on the web a text node that says nothing of it
           // is a disabled input, which the browser's focus passes by.
           enabled: widget.enabled,
@@ -3377,7 +3368,11 @@ class RetroDesktopGroupBox extends StatelessWidget {
           get,
           const {},
         );
-    final text = t.textTheme
+    // Its frame has no ground of its own, so its title lies on what it lies on.
+    final here = slot((s) => s.backgroundColor) == null
+        ? retroDesktopThemeHere(context)
+        : t;
+    final text = here.textTheme
         .pixel(16, 18)
         .merge(slot((s) => s.textStyle))
         .copyWith(color: slot((s) => s.foregroundColor));
@@ -3428,7 +3423,7 @@ class RetroDesktopGroupBox extends StatelessWidget {
                   retroDesktopGlyph(
                     icon,
                     size: slot((s) => s.iconSize) ?? 16,
-                    color: slot((s) => s.foregroundColor) ?? c.text,
+                    color: slot((s) => s.foregroundColor) ?? here.colors.text,
                   ),
                   const SizedBox(width: RetroDesktopSpacing.s8),
                 ],
@@ -3448,7 +3443,9 @@ class RetroDesktopGroupBox extends StatelessWidget {
                     // A count is a fact about the group, not a selection:
                     // quiet ink, the accent kept for what is chosen or now.
                     style: text.copyWith(
-                      color: slot((s) => s.foregroundColor) ?? c.textSecondary,
+                      color:
+                          slot((s) => s.foregroundColor) ??
+                          here.colors.textSecondary,
                     ),
                     maxLines: 1,
                   ),

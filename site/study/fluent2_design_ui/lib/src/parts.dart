@@ -93,15 +93,21 @@ Color _shadeOf(BuildContext context, int i) {
 /// A teammate's picture: a person is round, with initials; an agent is square,
 /// as an app is, with a sign, so that nobody takes one for the other.
 class _Face extends StatelessWidget {
-  const _Face(this.who, {this.size = 32});
+  const _Face(this.who, {this.size = 32}) : more = 0;
+
+  /// The face for [more] of a team, who have no room beside the others.
+  const _Face.more(this.more, {this.size = 32}) : who = '';
 
   final String who;
+  final int more;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final name = context.crew.c.personName(who), sign = _agentSigns[who];
-    final (ground, ink) = sign == null
+    final name = nameOnFace(context, who, more: more), sign = _agentSigns[who];
+    final (ground, ink) = more > 0
+        ? (context.colors.neutralBackground4, context.colors.neutralForeground3)
+        : sign == null
         ? _hues[math.max(0, everybody.indexOf(who)) % _hues.length].of(
             context.t,
           )
@@ -626,6 +632,18 @@ class _Views extends StatelessWidget {
         children: [if (counted) TextSpan(text: '\u{a0}${views.counts![i]}')],
       );
 
+  /// [t] without a line under a view at rest: Fluent has none there in high
+  /// contrast either, where its other quiet edges are drawn.
+  static Fluent2ThemeData _bare(Fluent2ThemeData t) =>
+      t.colors.transparentStroke.a == 0
+      ? t
+      : t.copyWith(
+          colors: Fluent2Colors.fromMap({
+            ...t.colors.toMap(),
+            'transparentStroke': const Color(0x00000000),
+          }),
+        );
+
   /// A view as it is heard: its name, and what is new in it.
   String _heard(BuildContext context, int i) =>
       [views.names[i], ?views.badges[i]?.$2].join(context.words.listSeparator);
@@ -680,19 +698,22 @@ class _Views extends StatelessWidget {
       }
       return SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: Fluent2TabList.items(
-          semanticLabel: views.label,
-          selectedIndex: views.open,
-          onChanged: (i) {
-            if (i != views.open) views.onChanged(i);
-          },
-          items: [
-            for (var i = 0; i < count; i++)
-              Fluent2Tab(
-                _heard(context, i),
-                labelWidget: _label(context, i, counted: counted),
-              ),
-          ],
+        child: Fluent2Theme(
+          data: _bare(context.t),
+          child: Fluent2TabList.items(
+            semanticLabel: views.label,
+            selectedIndex: views.open,
+            onChanged: (i) {
+              if (i != views.open) views.onChanged(i);
+            },
+            items: [
+              for (var i = 0; i < count; i++)
+                Fluent2Tab(
+                  _heard(context, i),
+                  labelWidget: _label(context, i, counted: counted),
+                ),
+            ],
+          ),
         ),
       );
     },

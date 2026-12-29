@@ -604,6 +604,35 @@ class SketchTextTheme with Diagnosticable {
     typeface,
   ];
 
+  /// These styles moved from [from]'s colours to [to]'s: a style in one of
+  /// [from]'s two text colours takes [to]'s; its size, weight, family and any
+  /// other colour stay.
+  SketchTextTheme _recoloured(SketchColors from, SketchColors to) {
+    TextStyle on(TextStyle style, {bool quiet = false}) =>
+        switch (style.color) {
+          final c when c == from.text && !(quiet && c == from.textMuted) =>
+            style.copyWith(color: to.text),
+          final c when c == from.textMuted => style.copyWith(
+            color: to.textMuted,
+          ),
+          _ => style,
+        };
+    return SketchTextTheme(
+      display: on(display),
+      headline: on(headline),
+      title: on(title),
+      section: on(section, quiet: true),
+      label: on(label),
+      labelSmall: on(labelSmall),
+      body: on(body),
+      bodySmall: on(bodySmall, quiet: true),
+      strong: on(strong),
+      figure: on(figure),
+      handTypeface: handTypeface,
+      typeface: typeface,
+    );
+  }
+
   @override
   bool operator ==(Object other) =>
       other is SketchTextTheme && listEquals(other._props, _props);
@@ -1674,7 +1703,8 @@ class SketchThemeData with Diagnosticable {
     );
   }
 
-  /// This with the settings given.
+  /// This with the settings given. New [colors] with no [textTheme] recolour
+  /// the text and keep its sizes, weights and hands.
   SketchThemeData copyWith({
     SketchColors? colors,
     SketchTextTheme? textTheme,
@@ -1779,7 +1809,11 @@ class SketchThemeData with Diagnosticable {
     SketchStyle? chartStyle,
   }) => SketchThemeData(
     colors: colors ?? this.colors,
-    textTheme: textTheme ?? (colors == null ? this.textTheme : null),
+    textTheme:
+        textTheme ??
+        (colors == null
+            ? this.textTheme
+            : this.textTheme._recoloured(this.colors, colors)),
     density: density ?? this.density,
     shapes: shapes ?? this.shapes,
     effects: effects ?? this.effects,

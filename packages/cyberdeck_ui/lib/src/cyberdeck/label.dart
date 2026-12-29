@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
+import 'words_room.dart';
 
 /// [child] in capitals when it is a [Text] and the theme's lettering sets
 /// capitals ([CyberdeckLettering.capitals]), in either reading direction (a
@@ -79,6 +80,12 @@ Widget cyberdeckEntryLabel(String label, Widget? own, {TextStyle? style}) =>
     ? Text(label, style: style)
     : DefaultTextStyle.merge(style: style, child: own);
 
+/// A menu row's [own] icon. Where it has none and another of its menu's [icons]
+/// is there, an empty place as wide, so that the words of a menu start at one
+/// edge.
+Widget? cyberdeckIconColumn(Widget? own, Iterable<Widget?> icons) =>
+    own ?? (icons.any((icon) => icon != null) ? const Icon(null) : null);
+
 /// [child] set in [style]: a [Text] of a string in the look's lettering
 /// (capitals when [caps] and [CyberdeckLettering.capitals]); any other widget
 /// laid out as given, [style] the default for any [Text] inside it. The
@@ -131,6 +138,31 @@ TextStyle cyberdeckLabelStyle(BuildContext context, TextStyle style) =>
     ? style.copyWith(letterSpacing: 0)
     : style;
 
+/// The lines a button's words may take: two before an ellipsis, and three in
+/// the large text a reader asked for.
+class CyberdeckLabelRoom {
+  /// The room of words in [type].
+  factory CyberdeckLabelRoom(BuildContext context, TextStyle type) {
+    final scaler = MediaQuery.textScalerOf(context);
+    return CyberdeckLabelRoom._(
+      scaler.scale(type.fontSize ?? 14) * (type.height ?? 1.25),
+      scaler.scale(16) > 20 ? 3 : 2,
+    );
+  }
+
+  const CyberdeckLabelRoom._(this.line, this.lines);
+
+  /// One line's height.
+  final double line;
+
+  /// How many lines there may be.
+  final int lines;
+
+  /// What one line leaves over and under it in a button [height] tall, 6 at
+  /// the most: the room more lines keep to the rim.
+  double spare(double height) => ((height - line) / 2).clamp(0, 6);
+}
+
 /// A glyph and words in [color], set in [style] (in capitals when [caps]),
 /// centred on the text's capitals.
 class CyberdeckLabel extends StatelessWidget {
@@ -146,7 +178,16 @@ class CyberdeckLabel extends StatelessWidget {
     this.iconColor,
     this.gap = CyberdeckSpacing.small,
     this.caps = true,
+    this.room,
+    this.air = 0,
   });
+
+  /// The lines the text may take before it is cut; null: one.
+  final CyberdeckLabelRoom? room;
+
+  /// The room over and under the text of more lines than one, which gives way
+  /// in a part held lower than it would stand.
+  final double air;
 
   /// The text's and glyph's text colour.
   final Color color;
@@ -178,15 +219,27 @@ class CyberdeckLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
+    final room = this.room;
+    final capitals = RawCapCenter(
+      capHeightFactor: theme.textTheme.typeface.capHeight,
+      child: caps ? cyberdeckCaps(context, child) : child,
+    );
     final words = DefaultTextStyle(
       style: cyberdeckLabelStyle(context, style).copyWith(color: color),
-      maxLines: 1,
+      maxLines: room?.lines ?? 1,
       overflow: TextOverflow.ellipsis,
       textAlign: TextAlign.center,
-      child: RawCapCenter(
-        capHeightFactor: theme.textTheme.typeface.capHeight,
-        child: caps ? cyberdeckCaps(context, child) : child,
-      ),
+      child: room == null
+          ? capitals
+          : CyberdeckWordsRoom(
+              room: air,
+              line: room.line,
+              lines: switch (child) {
+                Text(:final maxLines?) => maxLines,
+                _ => room.lines,
+              },
+              child: capitals,
+            ),
     );
     return IconTheme.merge(
       data: IconThemeData(

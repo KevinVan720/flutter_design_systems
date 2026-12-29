@@ -1,0 +1,88 @@
+# Form field: `AntInput`
+
+A form field puts a label, a hint and an error message around one input.
+
+**Use it** around each input in a form.
+
+**Use instead:**
+
+- [`AntCheckboxGroup`](checkbox-group.md) for several boxes under one question.
+- [`AntTooltip`](tooltip.md) for a hint about a button.
+
+## How it is made
+
+`AntInput(…)`
+
+- `TextEditingController? controller`: Its text; its own when null.
+- `FocusNode? focusNode`: Its focus; its own when null.
+- `String? labelText`: Its name, over it.
+- `String? hintText`: What stands in it while it is empty.
+- `String? helperText`: A line of help under it.
+- `String? errorText`: What is wrong, in place of `helperText`.
+- `String? semanticLabel`: What a screen reader calls it when it has no `labelText`.
+- `Widget? prefix`: What stands before the text and is not part of it: an icon, or words such as a currency.
+- `Widget? suffix`: What stands after the text and is not part of it: a unit, an icon.
+- `bool allowClear = false`: Whether a cross empties it once there is something in it.
+- `bool showCount = false`: Whether it shows how many characters are in it.
+- `AntSize? size`: How large it is; its form's size when null, and the middle one outside one.
+- `AntFieldVariant? variant`: How its box looks; as its form says when null.
+- `ValueChanged<String>? onChanged`: Called with the text at each change.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the reader is done with it.
+- `VoidCallback? onEditingComplete`: Called as `onSubmitted`, in place of moving the focus on.
+- `TextInputType? keyboardType`: The keyboard a phone shows.
+- `TextInputAction? textInputAction`: The keyboard's action key.
+- `TextCapitalization textCapitalization = TextCapitalization.none`: What the keyboard capitalises.
+- `bool obscureText = false`: Whether the text is hidden, as a password's.
+- `Iterable<String>? autofillHints`: What the platform can fill in.
+- `List<TextInputFormatter>? inputFormatters`: What may be typed.
+- `bool enabled = true`: Whether it can be used.
+- `bool readOnly = false`: Whether it can be read and copied but not changed.
+- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `int? maxLines = 1`: The most lines it shows; null grows with the text.
+- `int? minLines`: The least lines it shows.
+- `int? maxLength`: The most characters it takes.
+- `String? suggestion`: How the text could read: what it has beyond the text typed stands after the cursor in grey.
+- `EditableTextContextMenuBuilder? contextMenuBuilder = RawTextField.defaultContextMenuBuilder`: The menu over a selection.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
+- `FormFieldValidator<String>? validator`: Says what is wrong with the text, or null, in a `Form`.
+- `FormFieldSetter<String>? onSaved`: Called with the text when the `Form` is saved.
+- `AutovalidateMode? autovalidateMode`: When `validator` runs by itself.
+- `bool required = false`: Whether it has to be filled in.
+
+## Its pieces
+
+`AntFieldVariant`: `outlined`, `filled`, `borderless`, `underlined`
+
+`AntSize`: `small`, `middle`, `large`
+
+## Name a project
+
+Type a one-letter project name to see the validation message. Add a second letter to clear it.
+
+```dart
+import 'package:ant_design_ui/ant_design_ui.dart';
+
+class NameProject extends StatefulWidget {
+  const NameProject({super.key});
+  @override
+  State<NameProject> createState() => _NameProjectState();
+}
+
+class _NameProjectState extends State<NameProject> {
+  bool tooShort = false;
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 400),
+    child: SingleChildScrollView(
+      child: AntInput(
+        labelText: 'Project name',
+        hintText: 'Name the project',
+        helperText: 'For example, Field notes.',
+        errorText: tooShort ? 'Use at least two letters.' : null,
+        onChanged: (value) =>
+            setState(() => tooShort = value.trim().length == 1),
+      ),
+    ),
+  );
+}
+```

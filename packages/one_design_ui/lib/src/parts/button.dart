@@ -9,7 +9,7 @@ import '../face/ground.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
-import 'page.dart' show OnePage;
+import 'screen.dart' show OneScreen;
 
 enum _Kind { neutral, primary, text }
 
@@ -148,14 +148,20 @@ class OneButton extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [OneThemeData.buttonStyle]: the levers, the face, the
+  /// Its look over [OneThemeData.buttonStyle]: the feel, the face, the
   /// words, the icon, the corner, the padding, the least size and the cursor.
   final OneStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = OneTheme.of(context);
-    final layers = [style, theme.buttonStyle];
+    // At a dialog's foot every button is one of words alone.
+    final isBoxless =
+        _kind == _Kind.text || OneFootScope.maybeOf(context) != null;
+    final layers = [
+      style,
+      isBoxless ? oneBoxlessStyle(theme.buttonStyle) : theme.buttonStyle,
+    ];
     final press = onPressed;
     return RawButton(
       onPressed: press == null ? null : (loading ? () {} : press),
@@ -334,11 +340,11 @@ class OneButton extends StatelessWidget {
   }
 }
 
-/// The one or two buttons over the foot of a page, for [OnePage.foot]: one alone
+/// The one or two buttons over the foot of a page, for [OneScreen.foot]: one alone
 /// is a little wider than its words, two share the width of a phone.
 ///
 /// ```dart
-/// OnePage(
+/// OneScreen(
 ///   foot: OneFootButtons(
 ///     children: [
 ///       OneButton(onPressed: cancel, child: const Text('Cancel')),
@@ -497,14 +503,19 @@ class OneIconButton extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [OneThemeData.iconButtonStyle]: the levers, the face,
+  /// Its look over [OneThemeData.iconButtonStyle]: the feel, the face,
   /// the icon and its size, the corner, the least size and the cursor.
   final OneStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = OneTheme.of(context);
-    final layers = [style, theme.iconButtonStyle];
+    final layers = [
+      style,
+      _kind == _Kind.text
+          ? oneBoxlessStyle(theme.iconButtonStyle)
+          : theme.iconButtonStyle,
+    ];
     final press = onPressed;
     final on = isSelected ?? false;
     return RawButton(

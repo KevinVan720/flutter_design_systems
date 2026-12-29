@@ -56,7 +56,7 @@ class HyperMentions extends StatelessWidget {
 
   /// The look of the list and the accent of the pieces over
   /// [HyperThemeData.mentionsStyle], and that over
-  /// [HyperThemeData.menuStyle]: the levers, the face, the words and the
+  /// [HyperThemeData.menuStyle]: the feel, the face, the words and the
   /// icons.
   final HyperStyle? style;
 

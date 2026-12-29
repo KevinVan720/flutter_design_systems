@@ -22,6 +22,10 @@ void main() {
   setUpAll(loadComicFonts);
 
   testWidgets('a bottom sheet follows a drag down and goes', (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(402, 874);
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       comicApp(
         _opener(

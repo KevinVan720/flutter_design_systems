@@ -1,0 +1,59 @@
+# Wheel picker: `CyberdeckWheelPicker`
+
+A wheel picker turns through a list of values, one step at a time.
+
+**Use it** for a short list with an order people know, such as the days of the week.
+
+**Use instead:**
+
+- [`CyberdeckSelect`](select.md) for a list without such an order.
+- [`CyberdeckRulerPicker`](ruler-picker.md) for a number in a long range.
+- [`CyberdeckTimePicker`](time-picker.md) for a time of day.
+
+## How it is made
+
+`CyberdeckWheelPicker(…)`
+
+- `required List<Widget> items`: Display labels for each wheel row.
+- `required int selectedIndex`: Currently selected index.
+- `required ValueChanged<int>? onChanged`: Called when the selection settles; null disables interaction.
+- `String? semanticLabel`: Screen-reader name.
+
+## Choose a day with a wheel
+
+Choose a day in November. Most design systems show a wheel picker. Ledger uses a date wheel and Appliance uses a knob with stops.
+
+```dart
+import 'package:cyberdeck_ui/cyberdeck_ui.dart';
+
+class ChooseDay extends StatefulWidget {
+  const ChooseDay({super.key});
+  @override
+  State<ChooseDay> createState() => _ChooseDayState();
+}
+
+class _ChooseDayState extends State<ChooseDay> {
+  static const days = [10, 11, 12, 13, 14];
+  int day = 12;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 400),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CyberdeckWheelPicker(
+            semanticLabel: 'Day in November',
+            items: [for (final d in days) Text('$d')],
+            selectedIndex: days.indexOf(day),
+            onChanged: (next) => setState(() => day = days[next]),
+          ),
+          const SizedBox(height: 12),
+          Text('November $day'),
+        ],
+      ),
+    ),
+  );
+}
+```

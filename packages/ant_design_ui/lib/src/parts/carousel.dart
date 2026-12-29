@@ -291,7 +291,10 @@ class _Arrow extends StatelessWidget {
         semanticLabel: isNext
             ? words.nextPageTooltip
             : words.previousPageTooltip,
-        mouseCursor: SystemMouseCursors.click,
+        // One that leads nowhere is not there to see.
+        mouseCursor: press == null
+            ? MouseCursor.defer
+            : SystemMouseCursors.click,
         builder: (context, states, _) {
           final part = AntPart(context, const [], states);
           return AntPressable(

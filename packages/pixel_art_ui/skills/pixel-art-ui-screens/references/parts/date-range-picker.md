@@ -1,0 +1,145 @@
+# Date range picker: `PixelDateRangePicker`
+
+A date range picker takes a first and a last day.
+
+**Use it** for a stay, a holiday or any other days in a row.
+
+**Use instead:**
+
+- [`PixelDatePicker`](date-picker.md) for a single day.
+- [`PixelRangeSlider`](range-slider.md) for a lowest and a highest number.
+
+## How it is made
+
+`PixelDateRangePicker(…)`
+
+- `required PixelDateRange? value`: The days chosen; null shows hintText.
+- `required ValueChanged<PixelDateRange?>? onChanged`: Called with a whole span, or null when it is cleared; null turns the field off.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last.
+- `String? labelText`: What it asks for, over it.
+- `String? hintText`: Words shown while no span is chosen.
+- `String? helperText`: Help under it.
+- `String? errorText`: What is wrong, under it, in place of `helperText`.
+- `bool required = false`: Whether a span is required: a star after the label, and said.
+- `DateTime? currentDate`: Today; the clock's when null.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
+- `bool clearable = false`: Whether a Clear key stands under the calendar while a span is chosen.
+- `FocusNode? focusNode`: Its focus; null: its own.
+- `PixelStyle? calendarStyle`: Overrides for the calendar it opens, as `PixelCalendar.style` reads them; its window takes `PixelThemeData.popoverStyle`.
+
+## Its pieces
+
+`PixelDateRange(…)`
+
+- `required DateTime start`: The first day.
+- `required DateTime end`: The last day.
+
+Used with it: [`PixelGapY`](page.md).
+
+## Book a date range
+
+Choose the first and last days of a stay. Try another pair to replace the original booking.
+
+```dart
+import 'package:pixel_art_ui/pixel_art_parts.dart' show RawWidgetsLocalizations;
+import 'package:pixel_art_ui/pixel_art_ui.dart';
+
+class BookDates extends StatefulWidget {
+  const BookDates({super.key});
+  @override
+  State<BookDates> createState() => _BookDatesState();
+}
+
+class _BookDatesState extends State<BookDates> {
+  PixelDateRange? stay;
+
+  String bookingSummary(BuildContext context) {
+    final range = stay;
+    if (range == null) return 'Choose an arrival date';
+    final dates = RawWidgetsLocalizations.of(context);
+    return 'Stay: ${dates.formatMediumDate(range.start)} – ${dates.formatMediumDate(range.end)}';
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          PixelDateRangePicker(
+            labelText: 'Stay',
+            firstDate: DateTime(2026, 11),
+            lastDate: DateTime(2026, 12, 31),
+            currentDate: DateTime(2026, 11, 12),
+            value: stay,
+            onChanged: (next) => setState(() => stay = next),
+          ),
+          const PixelGapY(6),
+          Text(bookingSummary(context)),
+        ],
+      ),
+    ),
+  );
+}
+```
+
+## Choose a period by its name
+
+A report asks for the same few periods again and again. Press Last 7 days: both days are chosen at once. Choose other days by hand, and no name is marked. In a narrow window the names stand in a row over the days.
+
+```dart
+import 'package:pixel_art_ui/pixel_art_parts.dart' show RawWidgetsLocalizations;
+import 'package:pixel_art_ui/pixel_art_ui.dart';
+
+class NamedRanges extends StatefulWidget {
+  const NamedRanges({super.key});
+  @override
+  State<NamedRanges> createState() => _NamedRangesState();
+}
+
+class _NamedRangesState extends State<NamedRanges> {
+  // A set day for this page; an app has DateTime.now().
+  static final today = DateTime(2026, 11, 12);
+  static final ranges = [
+    const RawNamedDateRange.today('Today'),
+    RawNamedDateRange.lastDays(7, 'Last 7 days'),
+    RawNamedDateRange.lastDays(30, 'Last 30 days'),
+    const RawNamedDateRange.thisMonth('This month'),
+    const RawNamedDateRange.lastMonth('Last month'),
+  ];
+
+  PixelDateRange? period;
+
+  String shown(BuildContext context) {
+    final range = period;
+    if (range == null) return 'Choose a period';
+    final dates = RawWidgetsLocalizations.of(context);
+    return 'Shown: ${dates.formatMediumDate(range.start)} – ${dates.formatMediumDate(range.end)}';
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          PixelDateRangePicker(
+            labelText: 'Period',
+            firstDate: DateTime(2025),
+            lastDate: today,
+            currentDate: today,
+            value: period,
+            namedRanges: ranges,
+            onChanged: (next) => setState(() => period = next),
+          ),
+          const PixelGapY(6),
+          Text(shown(context)),
+        ],
+      ),
+    ),
+  );
+}
+```

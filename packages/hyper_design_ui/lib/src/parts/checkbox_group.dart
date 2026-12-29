@@ -14,7 +14,7 @@ import 'field.dart';
 ///
 /// ```dart
 /// HyperCheckboxGroup<String>(
-///   legendText: 'Send me',
+///   labelText: 'Send me',
 ///   options: const ['Comments', 'Reminders'],
 ///   labelOf: (option) => option,
 ///   value: chosen,
@@ -33,7 +33,7 @@ class HyperCheckboxGroup<T> extends StatelessWidget {
     required this.onChanged,
     this.isEnabled,
     this.direction = Axis.vertical,
-    this.legendText,
+    this.labelText,
     this.helperText,
     this.errorText,
     this.required = false,
@@ -60,7 +60,7 @@ class HyperCheckboxGroup<T> extends StatelessWidget {
   final Axis direction;
 
   /// The group's name.
-  final String? legendText;
+  final String? labelText;
 
   /// A line of help under it.
   final String? helperText;
@@ -79,7 +79,7 @@ class HyperCheckboxGroup<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => hyperField(
-    labelText: legendText,
+    labelText: labelText,
     helperText: helperText,
     errorText: errorText,
     required: required,
@@ -90,7 +90,7 @@ class HyperCheckboxGroup<T> extends StatelessWidget {
       value: value,
       onChanged: onChanged,
       isEnabled: isEnabled,
-      semanticLabel: legendText == null ? selectAllLabel : null,
+      semanticLabel: labelText == null ? selectAllLabel : null,
       builder: (context, group) {
         final boxes = RawChipGroup(
           direction: direction,
@@ -107,9 +107,9 @@ class HyperCheckboxGroup<T> extends StatelessWidget {
           ],
         );
         final all = selectAllLabel;
-        if (all == null) return hyperUnderName(legendText, boxes);
+        if (all == null) return hyperUnderName(labelText, boxes);
         return hyperUnderName(
-          legendText,
+          labelText,
           Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -139,7 +139,7 @@ class HyperCheckboxGroup<T> extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IterableProperty<T>('value', value))
-      ..add(StringProperty('legendText', legendText, defaultValue: null))
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(
         DiagnosticsProperty<HyperStyle>('style', style, defaultValue: null),

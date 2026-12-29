@@ -5,12 +5,12 @@ dithered light, pixel fonts and icons, in Pixel's palette or yours. Every art pi
 any density, text included, so nothing blurs: not on a 2.625× phone, not at 200% text, not while it scrolls.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/pixel_art_ui/screenshots/desktop_light.webp" width="72.7%" alt="Pixel on a 1024 × 768 desktop in light mode: questions from agents with pixel faces, the three agents and the running timer on a strip below.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/pixel_art_ui/screenshots/phone_light.webp" width="25.2%" alt="Pixel on a 375 × 812 phone in light mode: projects with bars of small blocks for their hours, and the faces of people and agents.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/pixel_art_ui/screenshots/desktop_light.webp" width="71.9%" alt="Pixel on a 1024 × 768 desktop in light mode: questions from agents with pixel faces, the three agents and the running timer on a strip below.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/pixel_art_ui/screenshots/phone_light.webp" width="26%" alt="Pixel on a 402 × 874 phone in light mode: projects with bars of small blocks for their hours, and the faces of people and agents.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/pixel_art_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Pixel on a 1024 × 768 desktop in dark mode: the week's hours as bars, today's in yellow, over a strip with three agents and the timer.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/pixel_art_ui/screenshots/phone_dark.webp" width="25.2%" alt="Pixel on a 375 × 812 phone in dark mode: questions from agents with pixel faces, over a strip with the running timer.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/pixel_art_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Pixel on a 1024 × 768 desktop in dark mode: the week's hours as bars, today's in yellow, over a strip with three agents and the timer.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/pixel_art_ui/screenshots/phone_dark.webp" width="26%" alt="Pixel on a 402 × 874 phone in dark mode: questions from agents with pixel faces, over a strip with the running timer.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art/) · [Try it in
@@ -24,6 +24,10 @@ flutter pub add pixel_art_ui
 ```
 
 The pixel faces and icons come with the package.
+
+The package carries a skill that tells a coding agent which part to use and what makes a screen look like Pixel:
+`dart run skills@ get --skill pixel-art-ui-screens` puts it in your app. In an app with no folder of your agent yet,
+add `--agent claude`, `cursor`, `codex` or another the command lists.
 
 ## A first app
 

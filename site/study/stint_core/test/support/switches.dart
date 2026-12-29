@@ -49,15 +49,16 @@ final _figure = RegExp(r'^[\d\s.,:/+%hm–-]+$');
 void checkSwitches(
   StudioTester studio, {
   Map<String, String> unless = const {},
+  List<(double, double)> windows = const [
+    (2560, 1100),
+    (1440, 1000),
+    (834, 1194),
+    (402, 874),
+  ],
 }) {
   const w = StintWords();
   Pattern tab(String name) => RegExp('^${RegExp.escape(name)}(\$|[,،]|\n)');
-  for (final (width, height) in [
-    (2560.0, 1100.0),
-    (1440.0, 1000.0),
-    (834.0, 1194.0),
-    (402.0, 874.0),
-  ]) {
+  for (final (width, height) in windows) {
     testWidgets('a switch changes only what stands under it at '
         '${width.round()}', (tester) async {
       await mouseOn(tester, width);

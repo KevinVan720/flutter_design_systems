@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -141,11 +143,13 @@ class AntSlideToConfirm extends StatelessWidget {
                 (failed ? _signRoom(context) : 0) >
             box.maxWidth - 2 * start;
         return AntSurface(
-          face: AntFace(
-            fill: Color.alphaBlend(c.fillTertiary, c.container),
-            line: failed ? hue.base : c.border,
-            radius: part.corners.base,
-            focus: part.isFocused,
+          face: part.rimmed(
+            AntFace(
+              fill: Color.alphaBlend(c.fillTertiary, c.container),
+              line: failed ? hue.base : c.border,
+              radius: part.corners.base,
+              focus: part.isFocused,
+            ),
           ),
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: height),
@@ -418,8 +422,17 @@ class AntHoldToConfirm extends StatelessWidget {
         builder: (context, held, child) => Stack(
           alignment: Alignment.center,
           children: [
+            // Inside the line on its edge.
             Positioned.fill(
-              child: _held(details.progress * held, hue.bgHover, part.radius),
+              left: 1,
+              top: 1,
+              right: 1,
+              bottom: 1,
+              child: _held(
+                details.progress * held,
+                hue.bgHover,
+                math.max(0, part.radius - 1),
+              ),
             ),
             child!,
           ],

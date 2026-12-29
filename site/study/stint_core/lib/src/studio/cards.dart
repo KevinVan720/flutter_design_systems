@@ -515,9 +515,7 @@ class HoursOf extends StatelessWidget {
             Expanded(child: Facts([w.ofBudget(budget)])),
             KitText(
               w.budgetLeft(left),
-              style: left >= 0
-                  ? text.quiet
-                  : text.quiet.copyWith(color: text.bad),
+              style: left >= 0 ? text.quiet : text.late(text.quiet),
             ),
           ],
         ),

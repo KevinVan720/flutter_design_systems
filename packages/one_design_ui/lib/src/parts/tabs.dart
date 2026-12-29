@@ -77,7 +77,7 @@ class OneTabBar extends StatelessWidget {
   /// What a screen reader calls the row.
   final String? semanticLabel;
 
-  /// Their look over [OneThemeData.tabStyle]: the levers, the words, the
+  /// Their look over [OneThemeData.tabStyle]: the feel, the words, the
   /// icons, the padding and the cursor; [OneStyle.backgroundColor] in
   /// [WidgetState.selected] is the chosen tab's face.
   final OneStyle? style;

@@ -170,7 +170,8 @@ class _CheckKey extends StatelessWidget {
     var face = layered.on(
       c.keyDecoration
           .copyWith(
-            radius: theme.radiusSmall,
+            // The theme's corner, to 5: rounder, a box reads as a radio.
+            radius: math.min(theme.radiusSmall, 5),
             travel: value || pressed ? 1 : 0,
             fill: disabled ? Color.lerp(c.key, c.panelLow, 0.5) : null,
             presence: disabled ? studioUnpowered : 1,

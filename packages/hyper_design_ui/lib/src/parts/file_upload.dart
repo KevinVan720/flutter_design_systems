@@ -77,7 +77,7 @@ class HyperFileUpload extends StatelessWidget {
   /// Whether a file is held over it.
   final bool dragging;
 
-  /// Its look over [HyperThemeData.fileUploadStyle]: the levers, the face,
+  /// Its look over [HyperThemeData.fileUploadStyle]: the feel, the face,
   ///  the corner and the padding.
   final HyperStyle? style;
 

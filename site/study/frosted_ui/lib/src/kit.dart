@@ -1134,22 +1134,25 @@ class _FrostedKit extends StudioKit {
   );
 
   @override
-  Widget appear({required bool isNew, required Widget child}) =>
-      TweenAnimationBuilder<double>(
-        tween: Tween(begin: isNew ? 0 : 1, end: 1),
-        duration: const Duration(milliseconds: 420),
-        curve: Curves.easeOutCubic,
-        // The glass forms with its own words; a blur under an Opacity turns
-        // grey.
-        builder: (context, v, child) => FrostedPresence(
-          value: v,
-          child: Transform.translate(
-            offset: Offset(0, 10 * (1 - v)),
-            child: child,
-          ),
+  Widget appear({required bool isNew, required Widget child}) => Builder(
+    builder: (context) => TweenAnimationBuilder<double>(
+      tween: Tween(begin: isNew ? 0 : 1, end: 1),
+      duration: rawReduceMotionOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 420),
+      curve: Curves.easeOutCubic,
+      // The glass forms with its own words; a blur under an Opacity turns
+      // grey.
+      builder: (context, v, child) => FrostedPresence(
+        value: v,
+        child: Transform.translate(
+          offset: Offset(0, 10 * (1 - v)),
+          child: child,
         ),
-        child: child,
-      );
+      ),
+      child: child,
+    ),
+  );
 
   // What a card shows.
 
@@ -1385,7 +1388,7 @@ class _FrostedKit extends StudioKit {
     builder: (context, box) => FrostedBoard<Task>(
       semanticLabel: label,
       onActivate: onOpen,
-      columnWidth: math.max(256, ((box.maxWidth - 36) / 4).floorToDouble()),
+      columnWidth: math.max(leastStage(context), ((box.maxWidth - 36) / 4).floorToDouble()),
       columns: columns,
       keyOf: (task) => task.id,
       labelOf: (task) => context.words.text(task.title),

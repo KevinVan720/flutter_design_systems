@@ -145,7 +145,10 @@ class NothingCodeBlock extends StatelessWidget {
         ),
         numberStyle: TextStyle(color: c.inkMuted),
         padding: padding,
-        rowColor: (change) => _toneOf(c, change).withValues(alpha: 0.1),
+        rowColor: (change) =>
+            (change == RawLineChange.added ? c.success : c.danger).withValues(
+              alpha: 0.1,
+            ),
         signColor: (change) => _toneOf(c, change),
         builder: (context, details, child) => part.surface(
           face.copyWith(focus: details.isFocused ? 1 : 0),
@@ -245,4 +248,4 @@ class NothingCodeBlock extends StatelessWidget {
 }
 
 Color _toneOf(NothingColors colors, RawLineChange change) =>
-    change == RawLineChange.added ? colors.success : colors.danger;
+    change == RawLineChange.added ? colors.success : colors.dangerText;

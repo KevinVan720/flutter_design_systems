@@ -259,26 +259,32 @@ class AntTableLook {
         (bordered
             ? BorderRadius.vertical(top: Radius.circular(part.corners.lg))
             : BorderRadius.vertical(top: Radius.circular(part.corners.lg)));
-    final ground = ClipRRect(
+    final edge = bordered || part.look.side != null
+        ? part.rimOr(part.colors.borderSecondary)
+        : BorderSide.none;
+    Widget ground = ClipRRect(
       borderRadius: corners,
       child: ColoredBox(
         color: part.look.backgroundColor ?? part.colors.container,
         child: Padding(
           padding: EdgeInsets.fromLTRB(
-            bordered ? 1 : 0,
-            bordered ? 1 : 0,
-            bordered ? 1 : 0,
-            0,
+            edge.width,
+            edge.width,
+            edge.width,
+            part.look.side == null ? 0 : edge.width,
           ),
           child: child,
         ),
       ),
     );
-    if (!bordered) return ground;
-    return CustomPaint(
-      foregroundPainter: _Edge(lineColor, corners),
-      child: ground,
-    );
+    if (part.look.shadows case final shadows?) {
+      ground = DecoratedBox(
+        decoration: BoxDecoration(borderRadius: corners, boxShadow: shadows),
+        child: ground,
+      );
+    }
+    if (edge.style == BorderStyle.none) return ground;
+    return CustomPaint(foregroundPainter: _Edge(edge, corners), child: ground);
   }
 }
 
@@ -309,22 +315,19 @@ class _Divider extends CustomPainter {
 }
 
 class _Edge extends CustomPainter {
-  const _Edge(this.color, this.corners);
+  const _Edge(this.side, this.corners);
 
-  final Color color;
+  final BorderSide side;
   final BorderRadius corners;
 
   @override
   void paint(Canvas canvas, Size size) => canvas.drawRRect(
-    corners.toRRect(Offset.zero & size).deflate(0.5),
-    Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1,
+    corners.toRRect(Offset.zero & size).deflate(side.width / 2),
+    side.toPaint(),
   );
 
   @override
-  bool shouldRepaint(_Edge old) => old.color != color || old.corners != corners;
+  bool shouldRepaint(_Edge old) => old.side != side || old.corners != corners;
 }
 
 /// As wide as what is in it asks for, and what is left is shared out by that.

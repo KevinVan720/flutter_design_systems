@@ -3,7 +3,7 @@
   "parameters": {
     "value": "The chosen value.",
     "onChanged": "Called with the chosen value. Null disables the control.",
-    "expanded": "Whether the segments share the whole width.",
+    "expand": "Whether the segments share the whole width.",
     "semanticLabel": "The name of the group, for a screen reader.",
     "segments": "The choices. Each `OneSegment` has a value and a label."
   },

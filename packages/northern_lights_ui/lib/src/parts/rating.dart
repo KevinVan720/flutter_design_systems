@@ -134,6 +134,7 @@ class AuroraRating extends StatelessWidget {
             ? const AuroraFlare(width: 1, height: 18)
             : null,
       ),
+      rim: false,
       child: box,
     );
   }

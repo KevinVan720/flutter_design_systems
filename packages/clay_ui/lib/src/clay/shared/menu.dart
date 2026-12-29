@@ -31,6 +31,7 @@ class ClayMenuEntry<T> {
     required this.label,
     this.leading,
     this.enabled = true,
+    this.checked,
     this.isDestructiveAction = false,
   });
 
@@ -45,6 +46,10 @@ class ClayMenuEntry<T> {
 
   /// Whether it can be chosen.
   final bool enabled;
+
+  /// Whether it is a menu's choice in force, marked as a select's; null where
+  /// the row is no choice, or the list's own value says it.
+  final bool? checked;
 
   /// Whether it destroys something: its text in the danger text colour.
   final bool isDestructiveAction;
@@ -209,7 +214,8 @@ class _ClayMenuListState<T> extends State<ClayMenuList<T>> {
     ClaySurfaceDecoration row,
     RawStyleOf layered,
   ) {
-    final isChosen = widget.hasChosen && e.value == widget.chosen;
+    final isValue = widget.hasChosen && e.value == widget.chosen;
+    final isChosen = e.checked ?? isValue;
     return MouseRegion(
       onEnter: (_) => _point(i),
       // Not a finger's hover: the web sends one as a finger lifts, and no
@@ -220,9 +226,10 @@ class _ClayMenuListState<T> extends State<ClayMenuList<T>> {
       child: RawButton(
         focusNode: _nodes[i],
         onPressed: e.enabled ? () => widget.onChosen(e.value) : null,
-        autofocus: isChosen,
-        selected: isChosen,
-        semanticSelected: widget.hasChosen ? isChosen : null,
+        autofocus: isValue,
+        selected: isValue,
+        semanticSelected: widget.hasChosen ? isValue : null,
+        checked: e.checked,
         semanticLabel: clayTextOf(e.label),
         excludeSemantics: clayTextOf(e.label) != null,
         builder: (context, states, _) {

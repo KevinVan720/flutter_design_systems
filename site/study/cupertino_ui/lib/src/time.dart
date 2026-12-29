@@ -69,8 +69,8 @@ extension _Time on _WorkspaceState {
             ),
           ),
         ),
-        turn(CupertinoIcons.chevron_back, w.previousWeek, -1),
-        turn(CupertinoIcons.chevron_forward, w.nextWeek, 1),
+        turn(CupertinoIcons.back, w.previousWeek, -1),
+        turn(CupertinoIcons.forward, w.nextWeek, 1),
       ],
     );
   }
@@ -201,12 +201,12 @@ class _EntryDays extends StatelessWidget {
                         ),
                       ),
                       AnimatedRotation(
-                        turns: details.isExpanded ? .25 : 0,
+                        turns: details.isExpanded ? context.down : 0,
                         duration: context.still
                             ? Duration.zero
                             : const Duration(milliseconds: 260),
                         child: Icon(
-                          CupertinoIcons.chevron_forward,
+                          CupertinoIcons.forward,
                           size: 16,
                           color: context.accent,
                         ),

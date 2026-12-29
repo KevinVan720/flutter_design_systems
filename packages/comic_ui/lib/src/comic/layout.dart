@@ -891,12 +891,28 @@ class _RenderComicFitRow extends RenderBox
       defaultComputeDistanceToFirstActualBaseline(baseline);
 
   @override
-  void performLayout() {
+  void performLayout() => size = _arrange(
+    constraints,
+    ChildLayoutHelper.layoutChild,
+    ChildLayoutHelper.getBaseline,
+    place: true,
+  );
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => _arrange(
+    constraints,
+    ChildLayoutHelper.dryLayoutChild,
+    ChildLayoutHelper.getDryBaseline,
+  );
+
+  Size _arrange(
+    BoxConstraints constraints,
+    ChildLayouter layoutChild,
+    ChildBaselineGetter baselineOf, {
+    bool place = false,
+  }) {
     final kids = _kids;
-    if (kids.isEmpty) {
-      size = constraints.smallest;
-      return;
-    }
+    if (kids.isEmpty) return constraints.smallest;
     final bounded = constraints.hasBoundedWidth;
     final total = constraints.maxWidth;
     final fillAt = _w.fill.clamp(0, kids.length - 1);
@@ -916,36 +932,35 @@ class _RenderComicFitRow extends RenderBox
           )
         : 0.0;
     final ws = List<double>.filled(kids.length, 0);
+    final sizes = List<Size>.filled(kids.length, Size.zero);
+    final given = List<BoxConstraints>.filled(
+      kids.length,
+      const BoxConstraints(),
+    );
     for (var i = kids.length - 1; i >= 0; i--) {
       if (i == fillAt) continue;
       final most = bounded ? math.max(room - reserve, 0.0) : double.infinity;
-      kids[i].layout(BoxConstraints(maxWidth: most), parentUsesSize: true);
-      ws[i] = kids[i].size.width;
+      given[i] = BoxConstraints(maxWidth: most);
+      sizes[i] = layoutChild(kids[i], given[i]);
+      ws[i] = sizes[i].width;
       if (bounded) room -= ws[i];
     }
     final left = bounded ? math.max(room, 0.0) : double.infinity;
-    kids[fillAt].layout(
-      _w.shrink || !bounded
-          ? BoxConstraints(maxWidth: left)
-          : BoxConstraints.tightFor(width: left),
-      parentUsesSize: true,
-    );
-    ws[fillAt] = kids[fillAt].size.width;
+    given[fillAt] = _w.shrink || !bounded
+        ? BoxConstraints(maxWidth: left)
+        : BoxConstraints.tightFor(width: left);
+    sizes[fillAt] = layoutChild(kids[fillAt], given[fillAt]);
+    ws[fillAt] = sizes[fillAt].width;
     final used = ws.fold(0.0, (a, b) => a + b) + _gaps();
     final w = _w.shrink || !bounded ? constraints.constrainWidth(used) : total;
     // Line them up.
     var above = 0.0, below = 0.0, tallest = 0.0;
     final ascents = List<double>.filled(kids.length, 0);
     for (var i = 0; i < kids.length; i++) {
-      final h = kids[i].size.height;
+      final h = sizes[i].height;
       tallest = math.max(tallest, h);
       if (_w.align == ComicFitAlign.baseline) {
-        final a =
-            kids[i].getDistanceToBaseline(
-              TextBaseline.alphabetic,
-              onlyReal: true,
-            ) ??
-            h;
+        final a = baselineOf(kids[i], given[i], TextBaseline.alphabetic) ?? h;
         ascents[i] = a;
         above = math.max(above, a);
         below = math.max(below, h - a);
@@ -954,9 +969,10 @@ class _RenderComicFitRow extends RenderBox
     final h = constraints.constrainHeight(
       _w.align == ComicFitAlign.baseline ? above + below : tallest,
     );
+    if (!place) return Size(w, h);
     var x = 0.0;
     for (var i = 0; i < kids.length; i++) {
-      final kh = kids[i].size.height;
+      final kh = sizes[i].height;
       final y = switch (_w.align) {
         ComicFitAlign.center => (h - kh) / 2,
         ComicFitAlign.bottom => h - kh,
@@ -968,7 +984,7 @@ class _RenderComicFitRow extends RenderBox
       );
       x += ws[i] + _w.gap;
     }
-    size = Size(w, h);
+    return Size(w, h);
   }
 
   @override

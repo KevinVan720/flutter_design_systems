@@ -367,10 +367,12 @@ enum RetroDesktopTitleControls {
 }
 
 /// A window's title bar: its [finish], whether its title stands centred ([centerTitle], as Flutter's `AppBar` says it)
-/// or at the start, and its [controls].
+/// or at the start, its [controls], and the colours of a filled one: [color] on the window in use, [inactiveColor] on
+/// one behind it.
 ///
 /// ```dart
 /// const RetroDesktopTitleBar(finish: RetroDesktopTitleFinish.gradient, centerTitle: false, controls: RetroDesktopTitleControls.buttons)
+/// RetroDesktopTitleBar(finish: RetroDesktopTitleFinish.band, color: RetroDesktopTheme.of(context).colors.highlight)
 /// ```
 @immutable
 class RetroDesktopTitleBar with Diagnosticable {
@@ -379,6 +381,10 @@ class RetroDesktopTitleBar with Diagnosticable {
     this.finish = RetroDesktopTitleFinish.pinstripes,
     this.centerTitle = true,
     this.controls = RetroDesktopTitleControls.boxes,
+    this.color,
+    this.inactiveColor,
+    this.textColor,
+    this.inactiveTextColor,
   });
 
   /// Platinum's: pinstripes, the title centred, the close box at the start.
@@ -400,7 +406,21 @@ class RetroDesktopTitleBar with Diagnosticable {
   /// The window's controls.
   final RetroDesktopTitleControls controls;
 
-  /// Whether the active bar is filled with the highlight, so its title takes the colour on the highlight.
+  /// The bar of the window in use, where its [finish] is a band or a gradient; null is the theme's highlight, which its
+  /// buttons and chosen rows have too. The other finishes are drawn on the window's own grey.
+  final Color? color;
+
+  /// The bar of a window behind the one in use, where its [finish] is a band or a gradient; null is the theme's dark
+  /// grey.
+  final Color? inactiveColor;
+
+  /// The title on [color]; null is the theme's light or dark ink, whichever reads there.
+  final Color? textColor;
+
+  /// The title on [inactiveColor]; null is the theme's quiet ink where it reads there, else its light or dark one.
+  final Color? inactiveTextColor;
+
+  /// Whether the active bar is filled, with [color] or the highlight, so its title takes the colour on that.
   bool get highlighted =>
       finish == RetroDesktopTitleFinish.band ||
       finish == RetroDesktopTitleFinish.gradient;
@@ -410,10 +430,18 @@ class RetroDesktopTitleBar with Diagnosticable {
     RetroDesktopTitleFinish? finish,
     bool? centerTitle,
     RetroDesktopTitleControls? controls,
+    Color? color,
+    Color? inactiveColor,
+    Color? textColor,
+    Color? inactiveTextColor,
   }) => RetroDesktopTitleBar(
     finish: finish ?? this.finish,
     centerTitle: centerTitle ?? this.centerTitle,
     controls: controls ?? this.controls,
+    color: color ?? this.color,
+    inactiveColor: inactiveColor ?? this.inactiveColor,
+    textColor: textColor ?? this.textColor,
+    inactiveTextColor: inactiveTextColor ?? this.inactiveTextColor,
   );
 
   @override
@@ -421,9 +449,21 @@ class RetroDesktopTitleBar with Diagnosticable {
       other is RetroDesktopTitleBar &&
       other.finish == finish &&
       other.centerTitle == centerTitle &&
-      other.controls == controls;
+      other.controls == controls &&
+      other.color == color &&
+      other.inactiveColor == inactiveColor &&
+      other.textColor == textColor &&
+      other.inactiveTextColor == inactiveTextColor;
   @override
-  int get hashCode => Object.hash(finish, centerTitle, controls);
+  int get hashCode => Object.hash(
+    finish,
+    centerTitle,
+    controls,
+    color,
+    inactiveColor,
+    textColor,
+    inactiveTextColor,
+  );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -438,7 +478,17 @@ class RetroDesktopTitleBar with Diagnosticable {
           ifFalse: 'at the start',
         ),
       )
-      ..add(EnumProperty<RetroDesktopTitleControls>('controls', controls));
+      ..add(EnumProperty<RetroDesktopTitleControls>('controls', controls))
+      ..add(ColorProperty('color', color, defaultValue: null))
+      ..add(ColorProperty('inactiveColor', inactiveColor, defaultValue: null))
+      ..add(ColorProperty('textColor', textColor, defaultValue: null))
+      ..add(
+        ColorProperty(
+          'inactiveTextColor',
+          inactiveTextColor,
+          defaultValue: null,
+        ),
+      );
   }
 }
 

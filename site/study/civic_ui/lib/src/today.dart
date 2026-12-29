@@ -57,6 +57,7 @@ class _Timer extends StatelessWidget {
 
     void pick() => showCivicCommandPalette(
       context: context.desk.context,
+      labelText: w.switchTask,
       hintText: w.search,
       commands: [
         for (final task in choices)

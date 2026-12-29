@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -117,8 +119,12 @@ class TermFollowEnd extends StatelessWidget {
                                   .x ==
                               0) &&
                       grid.widthOf(words) + grid.cols(4) <= room.maxWidth;
-                  return Align(
-                    alignment: details.alignment,
+                  return CustomSingleChildLayout(
+                    delegate: _OnCell(
+                      details.alignment.resolve(Directionality.of(context)),
+                      grid.cellWidth,
+                      Directionality.of(context),
+                    ),
                     child: RawSwap<bool>(
                       value: details.isFollowing,
                       motion:
@@ -192,4 +198,42 @@ class TermFollowEnd extends StatelessWidget {
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(DiagnosticsProperty<TermStyle>('style', style, defaultValue: null));
   }
+}
+
+// Where [alignment] says, moved to the start of the nearest cell: the button
+// then hides whole letters of a row, never half of one.
+class _OnCell extends SingleChildLayoutDelegate {
+  const _OnCell(this.alignment, this.cell, this.direction);
+
+  final Alignment alignment;
+  final double cell;
+  final TextDirection direction;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      constraints.loosen();
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final at = alignment.alongOffset(size - childSize as Offset);
+    final room = size.width - childSize.width;
+    double onCell(double x) {
+      final nearest = (x / cell).roundToDouble() * cell;
+      // The width of words can carry a hair more than whole cells.
+      return nearest <= room + .01 ? math.min(nearest, room) : nearest - cell;
+    }
+
+    return Offset(
+      direction == TextDirection.ltr
+          ? onCell(at.dx)
+          : room - onCell(room - at.dx),
+      at.dy,
+    );
+  }
+
+  @override
+  bool shouldRelayout(_OnCell old) =>
+      old.alignment != alignment ||
+      old.cell != cell ||
+      old.direction != direction;
 }

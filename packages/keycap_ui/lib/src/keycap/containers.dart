@@ -1639,7 +1639,7 @@ class KeycapRefresh extends StatelessWidget {
             size: cap,
             child: KeycapCap(
               decoration: face,
-              walls: theme.profile.walls(cap.height),
+              walls: keycapWalls(theme, cap.height),
               seated: false,
               child: Center(
                 child: KeycapSpinner(
@@ -1981,7 +1981,9 @@ class KeycapTimeline extends StatelessWidget {
                                 decoration: outline == null
                                     ? BoxDecoration(
                                         color: tab,
-                                        borderRadius: BorderRadius.circular(6),
+                                        borderRadius: BorderRadius.circular(
+                                          keycapSmallCorner(theme, mark.height),
+                                        ),
                                       )
                                     : ShapeDecoration(
                                         color: tab,
@@ -1995,12 +1997,16 @@ class KeycapTimeline extends StatelessWidget {
                                 ),
                               ),
                               KeycapTimelineState.current => KeycapWell(
-                                radius: BorderRadius.circular(6),
+                                radius: BorderRadius.circular(
+                                  keycapSmallCorner(theme, mark.height),
+                                ),
                                 style: well,
                                 borderColor: layered.sideColor ?? c.accentText,
                               ),
                               KeycapTimelineState.upcoming => KeycapWell(
-                                radius: BorderRadius.circular(6),
+                                radius: BorderRadius.circular(
+                                  keycapSmallCorner(theme, mark.height),
+                                ),
                                 style: well,
                               ),
                             },

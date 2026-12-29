@@ -126,10 +126,20 @@ export 'minimal/localizations.dart';
 
 export 'package:ui_core/ui_core.dart'
     show
+        RawCarouselController,
         RawCodeLine,
+        RawFormField,
+        RawGlyph,
+        RawGlyphs,
         RawLineChange,
         RawNamedPalette,
+        RawPlatformScope,
         RawPopoverAlign,
+        RawRadioGroupTraversal,
+        RawStyle,
+        RawTapTargets,
+        RawTextField,
+        RawTypeface,
         RawWorkState;
 
 export 'minimal/shapes.dart';

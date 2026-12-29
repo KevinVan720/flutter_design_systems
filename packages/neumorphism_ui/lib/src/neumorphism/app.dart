@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show
+        RawPageRouteTimes,
         RawPlatformScope,
         RawShapeScheme,
         RawWidgetsLocalizations,
@@ -568,7 +569,7 @@ class _NeumorphicAppState extends State<NeumorphicApp> {
 /// ```dart
 /// Navigator.of(context).push(NeumorphicPageRoute<void>(builder: (context) => const BooksPage()))
 /// ```
-class NeumorphicPageRoute<T> extends PageRoute<T> {
+class NeumorphicPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
   /// A route showing what [builder] builds.
   NeumorphicPageRoute({
     required this.builder,
@@ -596,25 +597,18 @@ class NeumorphicPageRoute<T> extends PageRoute<T> {
           .pageTransitionBuilders[RawPlatformScope.of(context)]!;
 
   @override
-  Duration get transitionDuration =>
-      _motion(navigator!.context).transitionDuration;
+  Duration get motionDuration => _motion(navigator!.context).transitionDuration;
 
   @override
-  Duration get reverseTransitionDuration =>
+  Duration get reverseMotionDuration =>
       _motion(navigator!.context).reverseTransitionDuration;
 
   // The controller is made once: a theme that changed since gives its
-  // durations here.
+  // duration here, and RawPageRouteTimes gives it the way back.
   @override
   TickerFuture didPush() {
     controller?.duration = transitionDuration;
     return super.didPush();
-  }
-
-  @override
-  bool didPop(T? result) {
-    controller?.reverseDuration = reverseTransitionDuration;
-    return super.didPop(result);
   }
 
   @override

@@ -18,6 +18,7 @@ import 'common.dart';
 import 'focus.dart';
 import 'overlays.dart' show PixelTooltip;
 import 'progress.dart' show PixelSpinner;
+import 'route_theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawViewerImage;
 
@@ -239,20 +240,9 @@ Future<int?> showPixelImageViewer(
   ValueChanged<int>? onIndexChanged,
 }) {
   final navigator = Navigator.of(context, rootNavigator: true);
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
   final theme = PixelTheme.of(context);
-  Widget own(WidgetBuilder build) => themes.wrap(
-    PixelTheme(
-      data: theme,
-      child: Builder(
-        builder: (context) => DefaultTextStyle(
-          style: PixelTheme.of(context).textTheme.body
-              .copyWith(color: theme.colors.text),
-          child: Builder(builder: build),
-        ),
-      ),
-    ),
-  );
+  final dressed = pixelRouteTheme(context);
+  Widget own(WidgetBuilder build) => dressed(Builder(builder: build));
   // What the viewer asks for outside its own drawing, with the page's sizes.
   final grid = PixelGrid.of(context);
   final bar = _barHeight(context, theme);

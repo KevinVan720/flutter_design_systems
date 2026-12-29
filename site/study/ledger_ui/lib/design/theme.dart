@@ -1,5 +1,5 @@
 import 'package:ledger_ui/ledger_ui.dart';
-import 'package:ui_core/ui_core.dart';
+import 'package:stint_core/stint_core.dart' show shownDensity;
 
 import 'palettes.dart' as colors;
 import 'presets/ledger_presets.dart' as recipes;
@@ -52,6 +52,25 @@ LedgerThemeData siteTheme(
       ? recipes.ledgerPresetPalette(palette!, brightness)
       : colors.ledgerPaletteTheme(palette!, brightness);
   return p == null ? base : p.style(base);
+}
+
+/// [siteTheme] with the density of the platform in force ([shownDensity]).
+LedgerThemeData siteThemeOn(
+  BuildContext context,
+  String? style,
+  String? palette,
+  Brightness brightness,
+) {
+  final theme = siteTheme(style, palette, brightness);
+  return theme.copyWith(
+    density: shownDensity(
+      context,
+      theme.density,
+      compact: LedgerDensity.compact,
+      standard: LedgerDensity.standard,
+      fixed: style == 'till',
+    ),
+  );
 }
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the

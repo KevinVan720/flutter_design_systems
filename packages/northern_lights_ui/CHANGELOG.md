@@ -1,3 +1,74 @@
+## 1.0.1
+
+### Fixed
+
+- The strokes of a date in `AuroraDateField` stand in the middle between its parts. On a phone the last one touched the
+  year.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+
+## 1.0.0
+
+The names stay as they are until 2.0. Some change once more before that, so that a part, a parameter or a style is called
+the same in every look.
+
+### Added
+
+- `clearable` on `AuroraDateTimePicker`: the calendar has a button that takes the day and the time away.
+- `AuroraThemeData.lerp`: a theme between two, for an animation from one to the other.
+
+### Fixed
+
+- A style's `side`, `sideColor` and `shadows` are drawn round the box of a part, under its light and in place of its own
+  line and shadow. They had no effect. A calendar, a table, a row and a link have no box and take none of them; in a
+  theme a button of words alone does not either.
+- A style's `foregroundColor` colours the names in `AuroraStepProgress`. They kept the look's own colour.
+- In the dark, light that lies on a picture or on a page, as in `AuroraImageViewer` and under an `AuroraLink`, leaves no
+  hole where it ends. It could where the page is drawn without a graphics chip, as in a test's picture.
+
+### Moving from 0.x
+
+Set the constraint to `^1.0.0` and run `dart fix --apply`. It makes these changes:
+
+| 0.x | 1.0 |
+| --- | --- |
+| `AuroraSegmentedButton.expanded`, `AuroraToggleGroup.expanded`, `AuroraButtonGroup.expanded` | `expand` |
+| `AuroraPagination.count` | `pageCount` |
+| `AuroraStepProgress.current` | `currentStep` |
+| `AuroraRadioGroup.legendText`, `AuroraCheckboxGroup.legendText` | `labelText` |
+| `AuroraThemeData.stepStyle` | `stepProgressStyle` |
+| `AuroraThemeData.toggleStyle` | `toggleGroupStyle` |
+
+These are yours to make; the analyzer names each place:
+
+| 0.x | 1.0 |
+| --- | --- |
+| `AuroraStatusView(icon: AuroraIcons.folder)` | `icon: const AuroraIcon(AuroraIcons.folder)`: any widget can be the icon |
+| `AuroraDateTimePicker.onChanged` with a `DateTime` | with a `DateTime?`: null when the day and the time are cleared |
+| `RenderAuroraSurface`, `auroraLinear` | not in the library any more: they had no use outside |
+
+## 0.4.0
+
+### Added
+
+- A skill for coding agents, `northern-lights-ui-screens`: which part to use for what, their names and parameters,
+  what makes a screen Northern Lights, and a checklist. `dart run skills@ get --skill northern-lights-ui-screens` puts
+  it in your app.
+
+### Changed
+
+- In a window from 600 wide a bottom sheet and an action sheet stand in the middle, as a dialog does, with no grip.
+  They stood at the foot, far from what opened them. On a phone they rise from the foot as before. `dialogFrom` on
+  `showAuroraBottomSheet` and `showAuroraActionSheet` sets the width; null keeps them at the foot of every window.
+
+### Fixed
+
+- An `AuroraNumberField` takes a tap over its whole height. A tap over or under the number did nothing.
+- A key with words at the end of a page's bar stands on the page's margin; it stood 10 outside it.
+- New `colors` in `AuroraThemeData.copyWith` colour the text too. It kept the old ones: dark words on a dark page. The
+  typeface, sizes, weights and colours you had set in the `textTheme` stay.
+- `package:northern_lights_ui/northern_lights_ui.dart` exports ui_core's `RawButton`, `RawTapTargetScope` and
+  `RawTapTargets`, which the README and the docs tell a page to use. It had to import ui_core for them.
+
 ## 0.3.0
 
 - `namedRanges` on `AuroraCalendar.range` and `AuroraDateRangePicker`: ranges to choose by their names, "Last 7 days"

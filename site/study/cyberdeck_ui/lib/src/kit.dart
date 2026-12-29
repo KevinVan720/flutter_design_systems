@@ -1523,7 +1523,7 @@ class _CyberKit extends StudioKit {
     builder: (context, box) => CyberdeckBoard<Task>(
       semanticLabel: label,
       columns: columns,
-      columnWidth: math.max(240, ((box.maxWidth - 48) / 4).floorToDouble()),
+      columnWidth: math.max(leastStage(context), ((box.maxWidth - 48) / 4).floorToDouble()),
       keyOf: (task) => task.id,
       labelOf: (task) => context.words.text(task.title),
       canMove: canMove,
@@ -1645,6 +1645,7 @@ class _CyberKit extends StudioKit {
     required List<StudioChoice<T>> choices,
   }) async {
     T? chosen;
+    final isChoice = choices.any((choice) => choice.chosen);
     await openAt(
       anchor,
       label: label,
@@ -1673,9 +1674,7 @@ class _CyberKit extends StudioKit {
                 ),
                 null => null,
               },
-              shortcut: choice.chosen
-                  ? Icon(LucideIcons.check, size: 16, color: context.lit)
-                  : null,
+              checked: isChoice ? choice.chosen : null,
               isDestructiveAction: choice.danger,
               onPressed: () => chosen = choice.value,
             ),

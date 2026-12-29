@@ -1,0 +1,47 @@
+// The names nothing_ui 1.0.0 changes. names_1_0.dart calls them as before `dart fix --apply`, names_1_0.dart.expect
+// as after.
+// ignore_for_file: avoid_print, missing_required_argument
+import 'package:nothing_ui/nothing_ui.dart';
+
+void calls(
+  NothingPagination nothingPagination,
+  NothingStepProgress nothingStepProgress,
+  NothingRadioGroup nothingRadioGroup,
+  NothingCheckboxGroup nothingCheckboxGroup,
+  NothingSegmentedButton nothingSegmentedButton,
+  NothingToggleGroup nothingToggleGroup,
+  NothingButtonGroup nothingButtonGroup,
+  NothingThemeData nothingThemeData,
+  NothingButton nothingButton,
+) {
+  print(NothingPagination(pageCount: 4));
+  print(nothingPagination.pageCount);
+  print(NothingStepProgress(currentStep: 1));
+  print(nothingStepProgress.currentStep);
+  print(NothingRadioGroup(labelText: 'Send me'));
+  print(nothingRadioGroup.labelText);
+  print(NothingCheckboxGroup(labelText: 'Send me'));
+  print(nothingCheckboxGroup.labelText);
+  print(NothingSegmentedButton(expand: true));
+  print(nothingSegmentedButton.expand);
+  print(NothingToggleGroup(expand: true));
+  print(nothingToggleGroup.expand);
+  print(NothingButtonGroup(expand: true));
+  print(nothingButtonGroup.expand);
+  print(NothingThemeData(stepProgressStyle: null));
+  print(NothingThemeData.dark(stepProgressStyle: null));
+  print(NothingThemeData.light(stepProgressStyle: null));
+  print(nothingThemeData.copyWith(stepProgressStyle: null));
+  print(nothingThemeData.stepProgressStyle);
+  print(NothingThemeData(toggleGroupStyle: null));
+  print(NothingThemeData.dark(toggleGroupStyle: null));
+  print(NothingThemeData.light(toggleGroupStyle: null));
+  print(nothingThemeData.copyWith(toggleGroupStyle: null));
+  print(nothingThemeData.toggleGroupStyle);
+  print(NothingButton(expand: true));
+  print(NothingButton.primary(expand: true));
+  print(NothingButton.accent(expand: true));
+  print(NothingButton.soft(expand: true));
+  print(NothingButton.text(expand: true));
+  print(nothingButton.expand);
+}

@@ -1,0 +1,71 @@
+# Floating action button: `WeFloatingActionButton`
+
+A floating action button stays within reach while the page scrolls.
+
+**Use it** for the one thing people most often start on this screen, such as a new note.
+
+**Use instead:**
+
+- [`WeButton`](button.md) for every other action.
+- [`WeAppBar`](app-bar.md) for an action on the page itself, such as saving it.
+
+## How it is made
+
+`WeFloatingActionButton(…)`
+
+- `required Widget icon`: The icon.
+- `required VoidCallback? onPressed`: Called on a press; null turns it off.
+- `Widget? label`: Words beside it.
+- `String? semanticLabel`: What a screen reader says for it.
+- `bool accent = false`: Whether it is green: the one thing that matters.
+- `FocusNode? focusNode`: Its focus; its own when null.
+- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
+
+Used with it: [`WeIcon`](page.md).
+
+## Create a note
+
+Add a note using the floating plus at the lower end of the preview. The count at the top changes each time.
+
+```dart
+import 'package:we_design_ui/we_design_ui.dart';
+
+class CreateNote extends StatefulWidget {
+  const CreateNote({super.key});
+
+  @override
+  State<CreateNote> createState() => _CreateNoteState();
+}
+
+class _CreateNoteState extends State<CreateNote> {
+  int notes = 0;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 420),
+    child: SizedBox(
+      height: 184,
+      child: Stack(
+        children: [
+          Align(
+            alignment: AlignmentDirectional.topStart,
+            child: Text('Notes: $notes'),
+          ),
+          Align(
+            alignment: AlignmentDirectional.bottomEnd,
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: WeFloatingActionButton(
+                icon: const WeIcon(WeIcons.add),
+                label: const Text('Add note'),
+                onPressed: () => setState(() => notes++),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+```

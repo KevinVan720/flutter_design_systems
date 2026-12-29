@@ -13,7 +13,7 @@ dependencies:
   liquid_glass_design_ui: ^1.0.0
   stint_core:
     path: ../stint_core
-  ui_core: ^3.18.0
+  ui_core: ^3.19.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

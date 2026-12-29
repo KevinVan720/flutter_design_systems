@@ -94,6 +94,14 @@ const docsUrl = 'https://wenkaifan0720.github.io/flutter_design_systems/docs/';
 /// sentence of its own.
 bool isReference(String id) => looks[id]!['reference'] != null;
 
+/// The fonts that [style] of [look] needs beside the package's own: each a
+/// family, its file and licence in the study's lib/assets/, and what it "sets",
+/// its headings where it doesn't say.
+List<Json> fontsOf(Json look, String style) => [
+  for (final font in (look['styleFonts'] as Json?)?[style] as List? ?? const [])
+    {'sets': 'headings', ...font as Json},
+];
+
 /// The build under docs/ that holds a look's previews and its Stint. A look
 /// that is only itself with WebAssembly has a build of its own.
 String examplesOf(Json look) =>
@@ -190,6 +198,39 @@ String? lookSetup(String package) {
       : null;
 }
 
+/// The skill for coding agents that a look's package carries, by name: `skills/<name>/SKILL.md` in the very version the
+/// site is built on. Null while that version has none.
+String? skillOf(String look) {
+  if (isReference(look)) return null;
+  final skills = Directory.fromUri(
+    packageRoots[looks[look]!['package']]!.resolve('skills/'),
+  );
+  if (!skills.existsSync()) return null;
+  return [
+    for (final folder in skills.listSync().whereType<Directory>())
+      if (File('${folder.path}/SKILL.md').existsSync())
+        folder.path.split(Platform.pathSeparator).last,
+  ].firstOrNull;
+}
+
+/// What a skill is good for, the command that gets it, and what an agent the command doesn't find needs.
+const skillWords =
+    'The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.';
+String skillCommand(String skill) => 'dart run skills@ get --skill $skill';
+const skillHint =
+    'If your app has no folder for your agent yet, add `--agent` with its name: `claude`, `cursor`, `codex` or another that the command lists.';
+
+/// A command to run, with the button that copies it (navigation.js).
+String commandBox(String html) =>
+    '<div class="pub-add"><code>$html</code><button type="button" class="copy">Copy</button></div>';
+
+/// [skillWords] on a page, with the [command] as the page marks it up.
+String skillHtml(String command) => '<p>$skillWords</p>${commandBox(command)}';
+
+/// A look's [name] with the ending that says something is its own: Minimal’s, Gloss’s, Northern Lights’.
+String ofLook(String name) =>
+    RegExp(r'[^sS]s$').hasMatch(name) ? '$name’' : '$name’s';
+
 String escape(String value) => const HtmlEscape().convert(value);
 String inlineCode(String value) => escape(
   value,
@@ -202,9 +243,45 @@ String html(String source) => markdown.markdownToHtml(
 
 /// What a look's page says of the look itself, where it has something to
 /// explain (`look_pages/<look>.md`): Markdown whose links lead from that page.
-String? lookWords(String id) {
+/// The words before its first heading go on from the package's own line at the
+/// top of the page ([lookOpening]); this is the rest.
+String? lookWords(String id) => _lookPage(id)?.$2;
+
+/// The last sentence of a package's line where it says whose design it isn't.
+final _notTheirs = RegExp(
+  r'(?<=\.) [^.]*\bnot affiliated\b[^.]*\.$',
+  caseSensitive: false,
+);
+
+/// The first paragraph of a look's page: the line its package has on pub.dev,
+/// then what only the page says, in two sentences at most.
+String? lookOpening(String id) => [
+  ?lookLine(id)?.replaceFirst(_notTheirs, ''),
+  ?_lookPage(id)?.$1,
+].join(' ').trimOrNull;
+
+/// Who made the design a look is after, once: in the package's own words where
+/// its line says so.
+String? lookNote(String id) => switch (lookLine(id)) {
+  final line? when line.contains('affiliated') =>
+    _notTheirs.stringMatch(line)?.trim(),
+  _ => looks[id]!['note'] as String?,
+};
+
+(String?, String?)? _lookPage(String id) {
   final file = File.fromUri(site.uri.resolve('look_pages/$id.md'));
-  return file.existsSync() ? named(file.readAsStringSync()).trim() : null;
+  if (!file.existsSync()) return null;
+  final text = named(file.readAsStringSync()).trim();
+  final first = RegExp('^## ', multiLine: true).firstMatch(text)?.start;
+  return (
+    text.substring(0, first ?? text.length).trimOrNull,
+    text.substring(first ?? text.length).trimOrNull,
+  );
+}
+
+extension on String {
+  /// This without the room round it, or null when that leaves nothing.
+  String? get trimOrNull => trim().isEmpty ? null : trim();
 }
 
 /// [lookWords] as the page shows them: a section for each heading, their Dart
@@ -550,6 +627,20 @@ void write(File file, String content) {
   file.writeAsStringSync(content);
 }
 
+/// The components with a field to type in.
+const _typedIn = {
+  'combobox',
+  'command-palette',
+  'input-group',
+  'mentions',
+  'multi-select',
+  'number-field',
+  'password-field',
+  'search-field',
+  'text-area',
+  'text-field',
+};
+
 /// Writes the example app's routes, for every look or for those of one build.
 void generateRoutes([String build = 'all']) {
   bool built(String id) => build == 'all' || examplesOf(looks[id]!) == build;
@@ -568,6 +659,14 @@ void generateRoutes([String build = 'all']) {
       '/// The looks whose phone is an Android one: "phone" in looks.json.',
       'const android = {${[for (final id in studyPackages.keys)
         if (looks[id]!['phone'] == 'android') "'$id'"].join(', ')}};',
+      '',
+      '/// The old names of styles that have a new one, by look: "renamedStyles" in',
+      '/// looks.json.',
+      'const renamedStyles = <String, Map<String, String>>{',
+      for (final id in studyPackages.keys)
+        if (looks[id]!['renamedStyles'] case final Json renamed)
+          "  '$id': {${[for (final e in renamed.entries) "'${e.key}': '${e.value}'"].join(', ')}},",
+      '};',
       '',
       'Future<Widget?> openStudy(String look, StintLaunch launch) async {',
       '  switch (look) {',
@@ -592,10 +691,16 @@ void generateRoutes([String build = 'all']) {
       );
     }
   }
+  // The examples a reader types in, for site/examples/test, which runs without a
+  // browser: what adds files needs one.
+  final typedImports = <String>[];
+  final typed = <String>[];
+  final fonts = <String>[];
   for (final MapEntry(key: id, value: look) in looks.entries) {
     if (!built(id)) continue;
     final exampleImports = <String>[];
     final builders = <String>[];
+    final typedBuilders = <String>[];
     for (final MapEntry(key: slug, value: component) in components.entries) {
       final config = component.api[id]!;
       if (config.containsKey('gap')) continue;
@@ -610,6 +715,13 @@ void generateRoutes([String build = 'all']) {
         builders.add(
           "    '$slug/$example': (_) => const $alias.${titleCase(example)}(),",
         );
+        if (_typedIn.contains(slug)) {
+          final own = '${id}_${builders.length}';
+          typedImports.add("import '../$path' as $own;");
+          typedBuilders.add(
+            "    '$slug/$example': (_) => const $own.${titleCase(example)}(),",
+          );
+        }
       }
     }
     // What PreviewLook has a default for, where this look differs.
@@ -635,6 +747,13 @@ void generateRoutes([String build = 'all']) {
         '',
       ].join('\n'),
     );
+    typedImports.add("import '../$id/theme.dart' as $id;");
+    typed.addAll([
+      "  '$id': PreviewLook('${look['name']}', $id.wrapLook, {",
+      ...typedBuilders,
+      '  }),',
+    ]);
+    fonts.add("  '$id': $id.${look['fontLoader']},");
     imports.add("import 'generated/$id.dart' deferred as $id;");
     loaders.add(
       "  '$id': () async {\n    await $id.loadLibrary();\n    return $id.load();\n  },",
@@ -663,7 +782,30 @@ void generateRoutes([String build = 'all']) {
       '',
     ].join('\n'),
   );
-  final names = {'studies.dart', for (final id in looks.keys) '$id.dart'};
+  write(
+    File.fromUri(libraries.uri.resolve('generated/typed.dart')),
+    [
+      '// Generated by site/tool/generate.dart.',
+      "import '../preview_look.dart';",
+      ...typedImports,
+      '',
+      '/// Each look with the examples of the components a reader types in.',
+      'final typedExamples = <String, PreviewLook>{',
+      ...typed,
+      '};',
+      '',
+      '/// What loads the fonts of each look before one of its previews is shown.',
+      'final fontLoaders = <String, Future<void> Function()>{',
+      ...fonts,
+      '};',
+      '',
+    ].join('\n'),
+  );
+  final names = {
+    'studies.dart',
+    'typed.dart',
+    for (final id in looks.keys) '$id.dart',
+  };
   final generated = Directory.fromUri(libraries.uri.resolve('generated/'));
   for (final file in generated.listSync().whereType<File>()) {
     if (!names.contains(file.uri.pathSegments.last) &&
@@ -831,11 +973,16 @@ String bodyFor(
     result.write('''
 <section class="reference" id="parameters${i == 0 ? '' : '-${i + 1}'}">
   <div class="section-title"><h2>${i == 0 ? 'Parameters' : 'Parameters of ${escape(widget)}'}</h2><a class="api" href="${escape(reference)}">$widget API ↗</a></div>
-  <dl>${params.entries.map((p) => '<div><dt><code>${escape(p.key)}</code></dt><dd>${inlineCode(p.value)}</dd></div>').join()}</dl>
+  <dl>${params.entries.map((p) => '<div><dt><code>${wordsApart(p.key)}</code></dt><dd>${inlineCode(p.value)}</dd></div>').join()}</dl>
 </section>''');
   }
   return result.toString();
 }
+
+/// A name in Dart that a narrow column breaks before a word of it, not inside
+/// one: onFollowing, Changed.
+String wordsApart(String name) =>
+    escape(name).replaceAll(RegExp('(?<=[a-z0-9])(?=[A-Z])'), '<wbr>');
 
 /// The look's note to [example]: its keyboardNote, one for every example or a
 /// map from an example to its own.
@@ -963,6 +1110,7 @@ void main(List<String> args) {
   renderDirectories();
   renderPresets();
   renderStint();
+  renderDiscontinued();
   renderNotFound();
   llmsText();
   stdout.writeln(

@@ -518,7 +518,7 @@ class RetroDesktopSuccessState extends StatelessWidget {
   );
 
   Widget _bare(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     return Semantics(
       liveRegion: true,
       child: Padding(
@@ -623,7 +623,7 @@ class RetroDesktopEmptyState extends StatelessWidget {
   );
 
   Widget _bare(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     return Padding(
       padding: const EdgeInsets.all(RetroDesktopSpacing.s24),
       child: Column(

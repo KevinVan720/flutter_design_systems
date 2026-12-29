@@ -1,3 +1,67 @@
+## 5.9.0
+
+### Added
+
+- `Fluent2SharedColors.copyWith`, `toMap` and `Fluent2SharedColors.fromMap`: Fluent's shared palette with a colour of
+  your own, without naming the other 149.
+- High contrast. While the system asks for more contrast, an app draws in Fluent's high-contrast colours by itself:
+  white words and lines on black, one bright blue for what is under the pointer or chosen, no shadows and no see-through
+  panels, in both flavours. `Fluent2ThemeData.highContrast` is that theme, to offer as a choice of the app's own. An app
+  that has its own puts a `MediaQuery` with `highContrast: false` above its `Fluent2App`.
+- In high contrast the full colours of the shared palette (`paletteTealBorderActive` and the others) keep their hues,
+  for the marks and the shares of a chart. A `Fluent2Avatar` with initials, a `Fluent2IconTile` and a `Fluent2DateBlock`
+  have a line round them there.
+
+### Changed
+
+- The button in a `Fluent2Scaffold`'s footer is as wide as the page on a phone; from 600 wide it is as wide as its
+  words, at the end of the page's column. It stood at the start, and on a phone it was as wide as its words. With
+  `expand` it is up to 320 wide from 600, at the end too.
+
+### Fixed
+
+- A `Fluent2ContextMenu` shows `RawMenuEntry.checked`: the check in Fluent's own check column, which every row of a menu with
+  choices keeps, as in `Fluent2Menu`. It was left out.
+- An entry with a submenu has its arrow in a `Fluent2ContextMenu`. It had none, and it stood in the colour of one that
+  is switched off.
+- An unchosen tab of a `Fluent2TabList` has its line only under the pointer, as Fluent's. At rest it drew one in
+  `transparentStroke`, seen in a theme that gives that token a colour.
+- The words and icons of a chosen row, and of the one under the pointer, take the colours a theme gives those states
+  (`neutralForeground1Selected`, `neutralForeground2Hover` and the others): in `Fluent2ListItem`,
+  `Fluent2NavigationDrawer`, `Fluent2Table`, `Fluent2DataGrid` and `Fluent2Pagination`. They kept the colours they have
+  at rest. In Fluent's own theme a row's second line and its icon are a step darker then, as in `Fluent2Tree`.
+- A date field, a select and any field with a panel open it over themselves where it has no room under them and has room
+  above, as Fluent turns one over. It opened under a low field, the last week out of sight. It keeps its side while it
+  is open.
+- A long label takes a second line before a `Fluent2Button`, a `Fluent2ToggleButton` or a `Fluent2MenuButton` cuts it,
+  and a third in large text, and the button grows. It was cut after one. A label that fits looks as before, and a height
+  the style sets keeps as many lines as it holds.
+
+## 5.8.0
+
+### Added
+
+- A skill for coding agents, `fluent2-design-ui-screens`: which part to use for what, their names and parameters, what
+  makes a screen Fluent, and a checklist. `dart run skills@ get --skill fluent2-design-ui-screens` puts it in your
+  app.
+
+### Changed
+
+- In a window from 600 wide an action sheet stands in the middle. It stood at the foot, 140 beside the middle. On a
+  phone it rises from the foot as before. `dialogFrom` on `showFluent2ActionSheet` sets the width; null keeps it at
+  the foot of every window.
+- What is typed in a bottom sheet stays when the window's width changes past 600.
+
+### Fixed
+
+- A screen reader hears the number of a `Fluent2SpinButton` once, on the field that has its name. It heard it twice, and
+  the field to type in had no name. One with a `format` says that over the number, as before.
+- The action of a toast stands on the line of its message, the first of several. It stood up to two pixels beside it.
+- `package:fluent2_design_ui/fluent2_design_ui.dart` exports ui_core's `RawCarouselController`, `RawFormField`,
+  `RawNamedPalette`, `RawRadioGroupTraversal`, `RawTapTargetScope`, `RawTapTargets`, `RawTextField` and
+  `RawWidgetsLocalizations`, which the README and the docs tell a page to use. It had to import ui_core for them.
+- With larger text a toast's glyph still stands in the middle of the first line. It stood at its top.
+
 ## 5.7.0
 
 ### Added

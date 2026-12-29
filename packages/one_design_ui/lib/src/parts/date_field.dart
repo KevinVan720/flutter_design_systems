@@ -289,10 +289,12 @@ Widget oneSegmentWell(
         ),
         if (icon != null) ...[
           const SizedBox(width: 8),
-          OneFieldButton(
-            icon: OneIcon(icon),
-            semanticLabel: iconLabel!,
-            onPressed: enabled ? onOpen : null,
+          OneFieldEnd(
+            child: OneFieldButton(
+              icon: OneIcon(icon),
+              semanticLabel: iconLabel!,
+              onPressed: enabled ? onOpen : null,
+            ),
           ),
         ],
       ],

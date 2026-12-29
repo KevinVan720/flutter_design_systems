@@ -103,6 +103,7 @@ class SpectrumThemeData with Diagnosticable {
     required this.colors,
     required this.textTheme,
     this.corners = const SpectrumCorners(),
+    this.outlinedButtons = const {},
     this.scale,
     RawGlyphs? glyphs,
     this.buttonStyle,
@@ -191,6 +192,7 @@ class SpectrumThemeData with Diagnosticable {
     RawTypeface? typeface,
     RawTypeface? codeTypeface,
     SpectrumCorners corners = const SpectrumCorners(),
+    Set<SpectrumButtonVariant> outlinedButtons = const {},
     SpectrumScale? scale,
     RawGlyphs? glyphs,
     SpectrumStyle? buttonStyle,
@@ -287,6 +289,7 @@ class SpectrumThemeData with Diagnosticable {
         scale: scale ?? SpectrumScale.medium,
       ),
       corners: corners,
+      outlinedButtons: outlinedButtons,
       scale: scale,
       glyphs: glyphs,
       buttonStyle: buttonStyle,
@@ -373,6 +376,7 @@ class SpectrumThemeData with Diagnosticable {
     RawTypeface? typeface,
     RawTypeface? codeTypeface,
     SpectrumCorners corners = const SpectrumCorners(),
+    Set<SpectrumButtonVariant> outlinedButtons = const {},
     SpectrumScale? scale,
     RawGlyphs? glyphs,
     SpectrumStyle? buttonStyle,
@@ -469,6 +473,7 @@ class SpectrumThemeData with Diagnosticable {
         scale: scale ?? SpectrumScale.medium,
       ),
       corners: corners,
+      outlinedButtons: outlinedButtons,
       scale: scale,
       glyphs: glyphs,
       buttonStyle: buttonStyle,
@@ -556,6 +561,21 @@ class SpectrumThemeData with Diagnosticable {
 
   /// The corners of the parts.
   final SpectrumCorners corners;
+
+  /// The variants of a [SpectrumButton] and a [SpectrumSplitButton] that have an
+  /// edge alone where a button gives no [SpectrumButton.fillStyle]; the others
+  /// are filled. The first Spectrum's:
+  ///
+  /// ```dart
+  /// SpectrumThemeData.light(
+  ///   outlinedButtons: const {
+  ///     SpectrumButtonVariant.primary,
+  ///     SpectrumButtonVariant.secondary,
+  ///     SpectrumButtonVariant.negative,
+  ///   },
+  /// )
+  /// ```
+  final Set<SpectrumButtonVariant> outlinedButtons;
 
   /// How large everything is drawn; [SpectrumScale.of] the device when null.
   final SpectrumScale? scale;
@@ -788,11 +808,13 @@ class SpectrumThemeData with Diagnosticable {
   /// Whether this is the dark look.
   bool get isDark => colors.isDark;
 
-  /// A copy with the values given changed.
+  /// A copy with the values given changed. New [colors] with no [textTheme]
+  /// recolour the text and keep its sizes, weights and typeface.
   SpectrumThemeData copyWith({
     SpectrumColors? colors,
     SpectrumTextTheme? textTheme,
     SpectrumCorners? corners,
+    Set<SpectrumButtonVariant>? outlinedButtons,
     SpectrumScale? scale,
     RawGlyphs? glyphs,
     SpectrumStyle? buttonStyle,
@@ -871,8 +893,13 @@ class SpectrumThemeData with Diagnosticable {
     SpectrumStyle? imageViewerStyle,
   }) => SpectrumThemeData(
     colors: colors ?? this.colors,
-    textTheme: textTheme ?? this.textTheme,
+    textTheme:
+        textTheme ??
+        (colors == null
+            ? this.textTheme
+            : spectrumRecolored(this.textTheme, this.colors, colors)),
     corners: corners ?? this.corners,
+    outlinedButtons: outlinedButtons ?? this.outlinedButtons,
     scale: scale ?? this.scale,
     glyphs: glyphs ?? this.glyphs,
     buttonStyle: buttonStyle ?? this.buttonStyle,
@@ -1051,10 +1078,15 @@ class SpectrumThemeData with Diagnosticable {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is SpectrumThemeData && listEquals(other._all, _all);
+      other is SpectrumThemeData &&
+          setEquals(other.outlinedButtons, outlinedButtons) &&
+          listEquals(other._all, _all);
 
   @override
-  int get hashCode => Object.hashAll(_all);
+  int get hashCode => Object.hash(
+    Object.hashAllUnordered(outlinedButtons),
+    Object.hashAll(_all),
+  );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -1062,6 +1094,13 @@ class SpectrumThemeData with Diagnosticable {
     properties
       ..add(DiagnosticsProperty<SpectrumColors>('colors', colors))
       ..add(DiagnosticsProperty<SpectrumCorners>('corners', corners))
+      ..add(
+        IterableProperty<SpectrumButtonVariant>(
+          'outlinedButtons',
+          outlinedButtons,
+          defaultValue: const <SpectrumButtonVariant>{},
+        ),
+      )
       ..add(EnumProperty<SpectrumScale>('scale', scale, defaultValue: null));
   }
 }

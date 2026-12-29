@@ -565,8 +565,8 @@ class FolioWords {
 
   /// Its helper.
   String get lacquerHelp => _pick(
-    'Each lacquer is set by day and by night.',
-    'لكل ورنيش ضبطٌ للنهار وآخر لليل.',
+    'Each lacquer has a light and a dark mode.',
+    'لكل ورنيش وضعٌ فاتح وآخر داكن.',
   );
 
   static const _lacquers = {

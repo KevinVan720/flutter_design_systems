@@ -284,9 +284,10 @@ class _Row extends StatelessWidget {
 /// runs; a tap on the scrim, a drag down, Escape or Cancel closes it with
 /// nothing done, and focus goes back to the control that raised it. It
 /// rises on a spring with no overshoot; the route is ui_core's
-/// ([RawBottomSheetRoute]). On a wide window it stands centred at a
-/// bottom sheet's width ([MinimalBottomSheet.widthCap]); a phone sees it
-/// span the screen inside its margins. [style] dresses the sheet as
+/// ([RawBottomSheetRoute]). In a window [dialogFrom] wide it stands in the
+/// middle, as a dialog, at a bottom sheet's width
+/// ([MinimalBottomSheet.centredWidth]); null keeps it at the foot there too. A
+/// phone sees it span the screen inside its margins. [style] dresses the sheet as
 /// [MinimalActionSheet.style] does.
 Future<void> showMinimalActionSheet(
   BuildContext context, {
@@ -294,12 +295,14 @@ Future<void> showMinimalActionSheet(
   Widget? title,
   Widget? message,
   MinimalStyle? style,
+  double? dialogFrom = 600,
 }) {
   final t = context.minimalTheme;
   final navigator = Navigator.of(context, rootNavigator: true);
   final themes = InheritedTheme.capture(from: context, to: navigator.context);
   return navigator.push<void>(
     RawBottomSheetRoute<void>(
+      dialogFrom: dialogFrom,
       motion: const RawMotion.spring(
         dampingRatio: MinimalChromeMetrics.routeDamping,
         stiffness: MinimalChromeMetrics.sheetStiffness,
@@ -316,14 +319,19 @@ Future<void> showMinimalActionSheet(
             alignment: Alignment.bottomCenter,
             heightFactor: 1,
             child: ConstrainedBox(
-              constraints: MinimalBottomSheet.widthCap(floating: true),
+              constraints: MinimalBottomSheet.widthCap(
+                floating: !details.isDialog,
+              ),
               child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  MinimalChromeMetrics.sheetInset,
-                  0,
-                  MinimalChromeMetrics.sheetInset,
-                  MinimalBottomSheet.bottomGap(sheet),
-                ),
+                // Round a dialog the route leaves the room.
+                padding: details.isDialog
+                    ? EdgeInsets.zero
+                    : EdgeInsets.fromLTRB(
+                        MinimalChromeMetrics.sheetInset,
+                        0,
+                        MinimalChromeMetrics.sheetInset,
+                        MinimalBottomSheet.bottomGap(sheet),
+                      ),
                 // The actions hand a drag at their top to the sheet.
                 child: PrimaryScrollController(
                   controller: details.scrollController,

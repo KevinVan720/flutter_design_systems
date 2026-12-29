@@ -18,9 +18,11 @@ Widget _tray(
   required List<Widget> children,
   required bool expanded,
 }) => NothingSurface(
-  face: NothingFace(
-    fill: NothingGround.isCard(context) ? part.colors.disc : part.colors.card,
-    radius: part.corners.control,
+  face: part.rimmed(
+    NothingFace(
+      fill: NothingGround.isCard(context) ? part.colors.disc : part.colors.card,
+      radius: part.corners.control,
+    ),
   ),
   child: Padding(
     // Over and under a piece the pill's rim is part of it, so that a finger
@@ -45,7 +47,8 @@ Widget _piece(
   required String label,
   required Widget? icon,
   required bool iconOnly,
-  required Color ink,
+  required Color Function(NothingPart part, bool on) ink,
+  bool on = false,
 }) {
   final alone = iconOnly && icon != null;
   final words = Text(label, textAlign: TextAlign.center);
@@ -55,6 +58,7 @@ Widget _piece(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: part.surface(
         face,
+        rim: false,
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minHeight: part.bankHeight - 4,
@@ -67,23 +71,28 @@ Widget _piece(
             child: Center(
               widthFactor: 1,
               heightFactor: 1,
-              child: NothingWords(
-                style: part.text(part.type.label, ink),
-                textAlign: TextAlign.center,
-                child: IconTheme.merge(
-                  data: IconThemeData(size: part.look.iconSize ?? 20),
-                  child: icon == null
-                      ? words
-                      : alone
-                      ? icon
-                      : Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            icon,
-                            const SizedBox(width: 7),
-                            Flexible(child: words),
-                          ],
-                        ),
+              child: NothingTurn(
+                part: part,
+                on: on,
+                builder: (context, part, on) => NothingWords(
+                  turnsAtOnce: part.isTurning,
+                  style: part.text(part.type.label, ink(part, on)),
+                  textAlign: TextAlign.center,
+                  child: IconTheme.merge(
+                    data: IconThemeData(size: part.look.iconSize ?? 20),
+                    child: icon == null
+                        ? words
+                        : alone
+                        ? icon
+                        : Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              icon,
+                              const SizedBox(width: 7),
+                              Flexible(child: words),
+                            ],
+                          ),
+                  ),
                 ),
               ),
             ),
@@ -140,7 +149,7 @@ class NothingButtonGroup extends StatelessWidget {
     super.key,
     required this.items,
     this.iconsOnly = false,
-    this.expanded = false,
+    this.expand = false,
     this.semanticLabel,
     this.style,
   });
@@ -152,7 +161,7 @@ class NothingButtonGroup extends StatelessWidget {
   final bool iconsOnly;
 
   /// Whether they share the whole width.
-  final bool expanded;
+  final bool expand;
 
   /// The group's name for a screen reader.
   final String? semanticLabel;
@@ -171,7 +180,7 @@ class NothingButtonGroup extends StatelessWidget {
       child: _tray(
         context,
         NothingPart(context, layers, const {}),
-        expanded: expanded,
+        expanded: expand,
         children: [
           for (final item in items)
             RawButton(
@@ -190,7 +199,7 @@ class NothingButtonGroup extends StatelessWidget {
                   label: item.label,
                   icon: item.icon,
                   iconOnly: iconsOnly,
-                  ink: part.ink(part.colors.ink),
+                  ink: (part, _) => part.ink(part.colors.ink),
                 );
               },
             ),
@@ -204,7 +213,7 @@ class NothingButtonGroup extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('items', items.length))
-      ..add(FlagProperty('expanded', value: expanded, ifTrue: 'expanded'))
+      ..add(FlagProperty('expand', value: expand, ifTrue: 'expand'))
       ..add(
         DiagnosticsProperty<NothingStyle>('style', style, defaultValue: null),
       );
@@ -240,7 +249,7 @@ class NothingToggleGroup<T> extends StatelessWidget {
     this.multiSelectionEnabled = true,
     this.emptySelectionAllowed = true,
     this.iconsOnly = false,
-    this.expanded = false,
+    this.expand = false,
     this.semanticLabel,
     this.style,
   });
@@ -264,19 +273,19 @@ class NothingToggleGroup<T> extends StatelessWidget {
   final bool iconsOnly;
 
   /// Whether they share the whole width.
-  final bool expanded;
+  final bool expand;
 
   /// The group's name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [NothingThemeData.toggleStyle]: the faces, words
+  /// Its look over [NothingThemeData.toggleGroupStyle]: the faces, words
   /// and icons of the options, the padding and, with
   /// [NothingStyle.minimumSize], how high it is.
   final NothingStyle? style;
 
   @override
   Widget build(BuildContext context) {
-    final layers = [style, NothingTheme.of(context).toggleStyle];
+    final layers = [style, NothingTheme.of(context).toggleGroupStyle];
     final byValue = {for (final option in options) option.value: option};
     return RawSegmentedButton<T>(
       options: [for (final option in options) option.value],
@@ -296,7 +305,7 @@ class NothingToggleGroup<T> extends StatelessWidget {
       layoutBuilder: (context, items) => _tray(
         context,
         NothingPart(context, layers, const {}),
-        expanded: expanded,
+        expanded: expand,
         children: items,
       ),
       itemBuilder: (context, value, states) {
@@ -309,12 +318,13 @@ class NothingToggleGroup<T> extends StatelessWidget {
           label: option.label,
           icon: option.icon,
           iconOnly: iconsOnly,
-          ink: part.ink(
+          on: on,
+          ink: (part, on) => part.ink(
             on
                 ? part.colors.onMain
                 : part.isOver
                 ? part.colors.ink
-                : part.colors.inkMuted,
+                : part.quietInk,
             solid: on,
           ),
         );

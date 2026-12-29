@@ -370,6 +370,12 @@ class Fluent2Toast extends StatelessWidget {
     final head = title;
     final label = actionLabel;
     final look = Fluent2StyleOf([style, t.toastTheme], const {});
+    final glyphSize = look.iconSize ?? Fluent2ChromeMetrics.toastGlyph;
+    // The glyph stands in the middle of the first line.
+    final first = t.body1Strong.merge(look.textStyle);
+    final lineHeight =
+        MediaQuery.textScalerOf(context).scale(first.fontSize!) *
+        (first.height ?? 1);
     return DefaultTextStyle(
       // What an app puts here reads Fluent 2's typeface.
       style: fluent2MaterialBodyStyle(context.fluent2Theme),
@@ -388,32 +394,41 @@ class Fluent2Toast extends StatelessWidget {
             const EdgeInsets.all(Fluent2ChromeMetrics.toastPadding),
         child: DefaultTextStyle(
           style: t.body1.merge(look.textStyle),
+          // The action stands on the line of the words.
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
             spacing: t.spacing.s,
             children: [
-              Padding(
-                padding: EdgeInsets.only(top: t.spacing.xxs),
-                child: Icon(
-                  glyph,
-                  size: look.iconSize ?? Fluent2ChromeMetrics.toastGlyph,
-                  color: ink,
-                ),
-              ),
               Expanded(
-                child: Column(
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: t.spacing.xs,
+                  spacing: t.spacing.s,
                   children: [
-                    if (head != null)
-                      fluent2Text(
-                        head,
-                        style: t.body1Strong.merge(look.textStyle),
+                    IgnoreBaseline(
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                          top: math.max(0, (lineHeight - glyphSize) / 2),
+                        ),
+                        child: Icon(glyph, size: glyphSize, color: ink),
                       ),
-                    fluent2Text(
-                      message,
-                      style: (head == null ? t.body1Strong : t.body1).merge(
-                        look.textStyle,
+                    ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: t.spacing.xs,
+                        children: [
+                          if (head != null)
+                            fluent2Text(
+                              head,
+                              style: t.body1Strong.merge(look.textStyle),
+                            ),
+                          fluent2Text(
+                            message,
+                            style: (head == null ? t.body1Strong : t.body1)
+                                .merge(look.textStyle),
+                          ),
+                        ],
                       ),
                     ),
                   ],

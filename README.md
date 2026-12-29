@@ -1,22 +1,22 @@
 # flutter_design_systems
 
-**[Demo site](https://wenkaifan0720.github.io/flutter_design_systems/docs/)**: every component in every look side by side, with Flutter's Material and Cupertino for comparison, and [Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/), one app built in each look.
+**[Demo site](https://wenkaifan0720.github.io/flutter_design_systems/docs/)**: every component in every design system side by side, with Flutter's Material and Cupertino for comparison, and [Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/), one app built in each of them.
 
-Design systems for Flutter, one package per look, all built on one shared foundation, `ui_core`. Every look
+Design systems for Flutter, one package each, all built on one shared foundation, `ui_core`. Every one of them
 works under a `MaterialApp`, a `CupertinoApp` or a `WidgetsApp`, at phone and desktop sizes, in light and dark mode.
 
-## The looks
+## The design systems
 
 ### General
 
 For apps that follow an established design language.
 
-| Look | Package | What it is |
+| Design system | Package | What it is |
 | --- | --- | --- |
 | Adobe Spectrum | [`spectrum_ui`](packages/spectrum_ui) | Flutter controls after Adobe's Spectrum 2: grey frames round white panels, black headings, pills that decide and boxes that work. Independent, not affiliated with or endorsed by Adobe. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/spectrum/) · [pub.dev](https://pub.dev/packages/spectrum_ui) |
 | Ant Design | [`ant_design_ui`](packages/ant_design_ui) | Ant Design for Flutter: white cards on pale grey, thin lines and one blue, with Ant Design Mobile's parts on a phone. Independent, not affiliated with or endorsed by Ant Group. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant/) · [pub.dev](https://pub.dev/packages/ant_design_ui) |
 | Fluent | [`fluent2_design_ui`](packages/fluent2_design_ui) | Fluent 2 widgets and themes for Flutter: forms, navigation, data grids and charts in Fluent's colours or your brand's, in light and dark mode, on acrylic with Fluent icons. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/) · [pub.dev](https://pub.dev/packages/fluent2_design_ui) |
-| Frosted Glass | [`frosted_ui`](packages/frosted_ui) | Frosted glass for Flutter: panes rimmed with light stand on a canvas lit by soft washes of colour, and one ink act carries each page, in light and dark mode. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted/) · [pub.dev](https://pub.dev/packages/frosted_ui) |
+| Frosted Glass | [`frosted_ui`](packages/frosted_ui) | Frosted Glass for Flutter: translucent panels with bright edges over a softly coloured background, and one solid button for the main action, in light and dark mode. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted/) · [pub.dev](https://pub.dev/packages/frosted_ui) |
 | HyperOS | [`hyper_design_ui`](packages/hyper_design_ui) | Flutter controls in white groups on pale grey, with one blue, large quiet titles and cards that give way under a finger. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hyper/) · [pub.dev](https://pub.dev/packages/hyper_design_ui) |
 | IBM Carbon | [`carbon_ui`](packages/carbon_ui) | An independent Flutter implementation of IBM's Carbon Design System: Carbon's four themes, layers, IBM Plex type, icons, sizes, focus and components. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon/) · [pub.dev](https://pub.dev/packages/carbon_ui) |
 | Liquid Glass | [`liquid_glass_design_ui`](packages/liquid_glass_design_ui) | A glass surface for Flutter that bends, scatters and lights the page behind it, with a whole app's parts on it: bars, menus, sheets, controls, fields, pickers, lists and charts. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/liquid_glass/) · [pub.dev](https://pub.dev/packages/liquid_glass_design_ui) |
@@ -30,16 +30,15 @@ For apps that follow an established design language.
 
 For apps that want to stand out.
 
-| Look | Package | What it is |
+| Design system | Package | What it is |
 | --- | --- | --- |
 | Appliance | [`appliance_ui`](packages/appliance_ui) | Flutter controls inspired by household appliances, with moulded keys, indicator lights, recessed displays and responsive navigation in light and dark themes. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance/) · [pub.dev](https://pub.dev/packages/appliance_ui) |
 | Art Deco | [`lacquer_ui`](packages/lacquer_ui) | Flutter controls in black lacquer inlaid with brass: Art Deco cards, inlaid focus lines and lacquers of your own, in light and dark mode. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/) · [pub.dev](https://pub.dev/packages/lacquer_ui) |
-| Backlit | [`backlit_ui`](packages/backlit_ui) | Flutter controls lit from behind: panels in front of a wall with a lamp behind them, and openings in the wall with the light inside. Dark and light, for phone, web and desktop. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/backlit/) · [pub.dev](https://pub.dev/packages/backlit_ui) |
 | Brutalism | [`brutal_ui`](packages/brutal_ui) | A neo-brutalist Flutter design system: heavy black rules, square corners, a hard shadow under what you can press and one flat colour block a screen. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal/) · [pub.dev](https://pub.dev/packages/brutal_ui) |
 | Civic | [`civic_ui`](packages/civic_ui) | A Flutter design system for public services: one thing per page, large type, a heavy yellow focus, errors said in words, answers checked before they are sent. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/) · [pub.dev](https://pub.dev/packages/civic_ui) |
 | Claymorphism | [`clay_ui`](packages/clay_ui) | Claymorphic widgets for Flutter: soft inflated controls, pastel colour, accessible forms, navigation and dialogs in coordinated light and dark themes. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay/) · [pub.dev](https://pub.dev/packages/clay_ui) |
 | Gloss | [`gloss_ui`](packages/gloss_ui) | Skeuomorphic widgets for Flutter with glazed controls, recessed panels, accessible forms, navigation, and charts in coordinated light and dark themes. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss/) · [pub.dev](https://pub.dev/packages/gloss_ui) |
-| Ledger | [`ledger_ui`](packages/ledger_ui) | A Flutter design system kept in ink: warm paper, ink rules where other looks draw boxes, dot leaders, engraved figures and mono amounts, in light and dark mode. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger/) · [pub.dev](https://pub.dev/packages/ledger_ui) |
+| Ledger | [`ledger_ui`](packages/ledger_ui) | A Flutter design system kept in ink: warm paper, ink rules where other design systems draw boxes, dot leaders, engraved figures and mono amounts, in light and dark mode. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger/) · [pub.dev](https://pub.dev/packages/ledger_ui) |
 | Neumorphism | [`neumorphism_ui`](packages/neumorphism_ui) | Neumorphism for Flutter: every part is moulded from one wall colour, raised or pressed in by paired light and shadow, with one pigment marking what acts. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism/) · [pub.dev](https://pub.dev/packages/neumorphism_ui) |
 | Northern Lights | [`northern_lights_ui`](packages/northern_lights_ui) | Flutter controls in neutral greys with coloured light at their edges: it follows the pointer and shows what is chosen, running or in use. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/northern_lights/) · [pub.dev](https://pub.dev/packages/northern_lights_ui) |
 
@@ -47,12 +46,12 @@ For apps that want to stand out.
 
 For apps with a creative or fun theme.
 
-| Look | Package | What it is |
+| Design system | Package | What it is |
 | --- | --- | --- |
 | Comic | [`comic_ui`](packages/comic_ui) | A Flutter design system drawn as a printed comic page: inked panels, speech balloons and Ben-Day dots in flat inks, every change of state a quick cut or pop. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic/) · [pub.dev](https://pub.dev/packages/comic_ui) |
-| Cyberpunk | [`cyberdeck_ui`](packages/cyberdeck_ui) | Flutter controls cut like a cyberdeck: flat boxes with 45° chamfered corners, condensed capitals and corner-pip focus, dark first, in its palette or yours. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck/) · [pub.dev](https://pub.dev/packages/cyberdeck_ui) |
+| Cyberpunk | [`cyberdeck_ui`](packages/cyberdeck_ui) | Cyberpunk for Flutter: flat boxes with corners cut at 45°, narrow capitals and small marks at the corners of what has the focus, dark at first, in its colours or yours. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck/) · [pub.dev](https://pub.dev/packages/cyberdeck_ui) |
 | Hologram | [`hologram_ui`](packages/hologram_ui) | Flutter controls drawn as projected light: one hue rising from emitter lines, lit edges over faint planes, a fine scan raster and crisp solid words, in dark or light mode. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram/) · [pub.dev](https://pub.dev/packages/hologram_ui) |
-| Keycap | [`keycap_ui`](packages/keycap_ui) | Flutter controls drawn as mechanical keyboard keycaps: sculpted keys that travel when pressed, latching choices and wells, in Keycap's classic colours or your own. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap/) · [pub.dev](https://pub.dev/packages/keycap_ui) |
+| Keycap | [`keycap_ui`](packages/keycap_ui) | Flutter controls drawn as the keys of a mechanical keyboard: they go down when pressed and stay down when chosen, and fields are set into the case, in classic colours or yours. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap/) · [pub.dev](https://pub.dev/packages/keycap_ui) |
 | Pixel | [`pixel_art_ui`](packages/pixel_art_ui) | Flutter controls drawn as pixel art: one chunky grid snapped to the device's pixels, stepped corners, hard bevels, dithered light, pixel fonts and icons, in its palette or yours. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art/) · [pub.dev](https://pub.dev/packages/pixel_art_ui) |
 | Polariscope | [`polariscope_ui`](packages/polariscope_ui) | Flutter controls moulded in clear plastic and seen between polarisers: stress shows as interference colours under each press, on a dark field or a light one. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope/) · [pub.dev](https://pub.dev/packages/polariscope_ui) |
 | Retro Desktop | [`retro_desktop_ui`](packages/retro_desktop_ui) | Retro Desktop for Flutter: the pixel-era desktop of square windows, one-pixel bevels and striped title bars, in two appearances, in light and dark mode, in your colours. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop/) · [pub.dev](https://pub.dev/packages/retro_desktop_ui) |
@@ -61,16 +60,21 @@ For apps with a creative or fun theme.
 | Studio | [`studio_ui`](packages/studio_ui) | Flutter controls for audio and media apps, with brushed studio panels, dimmable readouts, faders, transport keys, and coordinated light and dark themes. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio/) · [pub.dev](https://pub.dev/packages/studio_ui) |
 | Terminal | [`terminal_ui`](packages/terminal_ui) | Terminal widgets for Flutter: an app drawn on a character grid, with box-drawn panes, bracketed buttons, inverse selection and keys beside every action. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/) · [pub.dev](https://pub.dev/packages/terminal_ui) |
 
-Thirty-one looks are built on `ui_core`. The [demo site](https://wenkaifan0720.github.io/flutter_design_systems/docs/) shows each one's components side by side, with the Dart code
-behind them, and runs [Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/), a team planner, in every look.
+32 design systems are built on `ui_core`. The [demo site](https://wenkaifan0720.github.io/flutter_design_systems/docs/) shows each one's components side by side, with the Dart code
+behind them, and runs [Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/), a team planner, in every one.
 
-Fluent, IBM Carbon, Liquid Glass and Material 3 Expressive are independent Flutter implementations, not affiliated with
-or endorsed by Microsoft, IBM, Apple or Google. HyperOS, Nothing OS and One UI are independent looks after HyperOS 4,
-Nothing OS 5 and One UI 9, not affiliated with or endorsed by Xiaomi, Nothing Technology or Samsung.
+Most packages carry a skill that tells a coding agent which part to use and what makes a screen look right:
+`dart run skills@ get --skill frosted-ui-screens` puts Frosted Glass's in your app, and each package's README names its
+own.
+
+Ant Design, Fluent, IBM Carbon, Liquid Glass, Material 3 Expressive and WeUI are independent Flutter implementations,
+not affiliated with or endorsed by Ant Group, Microsoft, IBM, Apple, Google or Tencent. Adobe Spectrum, HyperOS,
+Nothing OS and One UI are independent designs after Spectrum 2, HyperOS 4, Nothing OS 5 and One UI 9, not affiliated with
+or endorsed by Adobe, Xiaomi, Nothing Technology or Samsung.
 
 ## For design-system authors
 
-Most apps add a look, which brings `ui_core` with it. To build a design system of your own:
+Most apps add one of the packages above, which brings `ui_core` with it. To build a design system of your own:
 
 | Package | What it is |
 | --- | --- |
@@ -79,7 +83,7 @@ Most apps add a look, which brings `ui_core` with it. To build a design system o
 
 ```yaml
 dependencies:
-  ui_core: ^3.7.0
+  ui_core: ^3.20.0
 ```
 
 `ui_core`'s README shows a button of your own, the behaviours, and who disposes what. The
@@ -88,8 +92,10 @@ agent.
 
 ## Feedback
 
-These are early releases, and feedback shapes the next ones: a component that's missing, a name that reads wrong, or a
-control that looks off at some size. Open an issue and say which package, which component, and the screen size.
+Most packages are at version 5, the newest at version 1: a name stays until the next whole number. Liquid Glass is at
+0.x, where a name can still change from one release to the next.
+If a component is missing, a name reads wrong or a control looks off at some size, open an issue and say which package,
+which component and the screen size.
 
 ## How the packages are made
 
@@ -116,7 +122,7 @@ for.
 
 ## Run the documentation site
 
-The [demo site](https://wenkaifan0720.github.io/flutter_design_systems/docs/) is built from `site/`, on the looks
+The [demo site](https://wenkaifan0720.github.io/flutter_design_systems/docs/) is built from `site/`, on the packages
 released on pub.dev. To build it and serve it at `http://127.0.0.1:8000/docs/`:
 
 ```sh

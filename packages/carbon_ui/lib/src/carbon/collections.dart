@@ -752,14 +752,18 @@ class CarbonDataTable<R> extends StatelessWidget {
 
   /// The width below which the columns scroll sideways: 160 for each, or less
   /// where their [CarbonDataColumn.flex] still leaves every column of words 160
-  /// and every column of numbers 88.
-  static double _leastWidth(List<RawDataColumn<Object?>> columns) {
-    int flex(RawDataColumn<Object?> c) => c is CarbonDataColumn ? c.flex : 1;
+  /// and every column of numbers 88. With [wordsOf], a column whose words are
+  /// shorter than that needs no more than they take.
+  static double _leastWidth<R>(
+    List<RawDataColumn<R>> columns, {
+    double Function(RawDataColumn<R> column)? wordsOf,
+  }) {
+    int flex(RawDataColumn<R> c) => c is CarbonDataColumn<R> ? c.flex : 1;
     final shares = columns.fold(0, (sum, c) => sum + flex(c));
-    final share = columns.fold(
-      0.0,
-      (most, c) => math.max(most, (c.numeric ? 88 : 160) / flex(c)),
-    );
+    final share = columns.fold(0.0, (most, c) {
+      final full = c.numeric ? 88.0 : 160.0;
+      return math.max(most, math.min(full, wordsOf?.call(c) ?? full) / flex(c));
+    });
     return math.min(160.0 * columns.length, share * shares);
   }
 
@@ -1013,6 +1017,35 @@ class CarbonDataTable<R> extends StatelessWidget {
         ],
       ),
     );
+    // What [column] takes with its heading and each of its cells on one line; a
+    // cell that isn't words may be as wide as it likes.
+    double wordsOf(RawDataColumn<R> column) {
+      double line(String text, TextStyle style) =>
+          TextPainter.computeMaxIntrinsicWidth(
+            text: TextSpan(text: text, style: style),
+            textDirection: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+          ).ceilToDouble();
+      var most =
+          line(column.label, t.label01) +
+          2 * CarbonSpacing.spacing04 +
+          (column.sortable
+              ? CarbonSpacing.spacing02 + (rest.iconSize ?? 16)
+              : 0);
+      for (final row in controller.pageRows) {
+        final (text, style) = switch (cellBuilder) {
+          null => (cell(row, column.id), body),
+          final build => switch (build(context, row, column.id)) {
+            final Text words => (carbonTextOf(words), body.merge(words.style)),
+            _ => (null, body),
+          },
+        };
+        if (text == null) return double.infinity;
+        most = math.max(most, line(text, style) + pad.horizontal);
+      }
+      return most;
+    }
+
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) => carbonSized(
@@ -1023,11 +1056,15 @@ class CarbonDataTable<R> extends StatelessWidget {
           children: [
             LayoutBuilder(
               builder: (context, constraints) {
-                final least = _leastWidth(controller.columns) + lead;
+                double leastAt({double Function(RawDataColumn<R>)? wordsOf}) =>
+                    _leastWidth(controller.columns, wordsOf: wordsOf) + lead;
                 if (!constraints.hasBoundedWidth ||
-                    constraints.maxWidth >= least) {
+                    constraints.maxWidth >= leastAt()) {
                   return tableAt();
                 }
+                // Only now are the words measured: short columns fit a phone.
+                final least = leastAt(wordsOf: wordsOf);
+                if (constraints.maxWidth >= least) return tableAt();
                 return SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: SizedBox(

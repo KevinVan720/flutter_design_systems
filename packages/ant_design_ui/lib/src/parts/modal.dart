@@ -16,6 +16,7 @@ import 'button.dart';
 import 'common.dart';
 import 'opening.dart';
 import 'popup.dart';
+import 'route_theme.dart';
 
 /// A panel over the page: a title, what it says or a form, and its buttons at
 /// the end of its foot, the main one last. On a phone it comes up from the
@@ -764,6 +765,7 @@ Future<T?> _raise<T>(
   required String? semanticLabel,
 }) {
   final theme = AntTheme.of(context);
+  final dressed = antRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       motion: antPopupMotion,
@@ -773,8 +775,7 @@ Future<T?> _raise<T>(
       semanticLabel: semanticLabel,
       coversNavigationBar: true,
       useSafeArea: true,
-      builder: (context, details) => antThemed(
-        theme,
+      builder: (context, details) => dressed(
         ConstrainedBox(
           constraints: BoxConstraints(
             maxHeight: MediaQuery.sizeOf(context).height * 0.9,
@@ -795,6 +796,7 @@ Future<T?> _push<T>(
 }) {
   final theme = AntTheme.of(context);
   final from = AntPressPlace.of(context);
+  final dressed = antRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
       motion: theme.isMobile ? antPhoneDialogMotion : antModalMotion,
@@ -805,8 +807,7 @@ Future<T?> _push<T>(
       semanticLabel: semanticLabel,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.mask,
-      builder: (context, details) => antThemed(
-        theme,
+      builder: (context, details) => dressed(
         _Zoom(
           animation: details.animation,
           from: from,

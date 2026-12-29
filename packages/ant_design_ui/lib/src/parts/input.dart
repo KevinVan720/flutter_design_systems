@@ -259,7 +259,11 @@ class _AntInputState extends State<AntInput> {
   ) {
     final size = AntFormScope.sizeOf(context, widget.size);
     final variant = AntFormScope.variantOf(context, widget.variant);
-    final layers = [widget.style, AntTheme.of(context).inputStyle];
+    final layers = antFieldLayers(
+      widget.style,
+      AntTheme.of(context).inputStyle,
+      variant,
+    );
     final part = AntPart(context, layers, {
       if (!widget.enabled) WidgetState.disabled,
     }, size: size);
@@ -595,13 +599,15 @@ class _AntEntryBoxState extends State<AntEntryBox> {
     return antPale(
       part,
       AntSurface(
-        face: AntFace(
-          fill: part.look.backgroundColor ?? c.container.withValues(alpha: 0),
-          line: part.look.sideColor,
-          radius: part.corners.base,
-          corners: part.look.borderRadius?.resolve(part.direction),
-          focus: _ring.value && _focused,
-          focusGap: 3,
+        face: part.rimmed(
+          AntFace(
+            fill: part.look.backgroundColor ?? c.container.withValues(alpha: 0),
+            line: part.look.sideColor,
+            radius: part.corners.base,
+            corners: part.look.borderRadius?.resolve(part.direction),
+            focus: _ring.value && _focused,
+            focusGap: 3,
+          ),
         ),
         child: Padding(
           padding: part.padding(EdgeInsets.zero),
@@ -912,11 +918,18 @@ class _AntSearchState extends State<AntSearch> {
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
     final size = AntFormScope.sizeOf(context, widget.size);
-    final layers = [widget.style, AntTheme.of(context).inputStyle];
+    final variant = AntFormScope.variantOf(context, null);
+    final theme = AntTheme.of(context);
+    final phone = theme.isMobile;
+    final layers = antFieldLayers(
+      widget.style,
+      theme.inputStyle,
+      // A phone's always has its box.
+      phone ? AntFieldVariant.outlined : variant,
+    );
     final part = AntPart(context, layers, {
       if (!widget.enabled) WidgetState.disabled,
     }, size: size);
-    final phone = part.isMobile;
     final joined = !phone && widget.showButton;
     final round = Radius.circular(part.radius);
     final style = phone
@@ -953,7 +966,7 @@ class _AntSearchState extends State<AntSearch> {
                 details: details,
                 layers: layers,
                 size: size,
-                variant: AntFormScope.variantOf(context, null),
+                variant: variant,
                 hintText: widget.hintText,
                 prefix: joined ? null : const AntIcon(AntIcons.searchOutlined),
                 onClear: widget.allowClear ? _clear : null,
@@ -1025,13 +1038,15 @@ class _AntSearchState extends State<AntSearch> {
     return antPale(
       part,
       AntSurface(
-        face: AntFace(
-          fill:
-              part.look.backgroundColor ??
-              (active ? c.container : c.fillTertiary),
-          line: part.look.sideColor ?? (active ? c.primary.base : null),
-          radius: 6,
-          corners: part.look.borderRadius?.resolve(part.direction),
+        face: part.rimmed(
+          AntFace(
+            fill:
+                part.look.backgroundColor ??
+                (active ? c.container : c.fillTertiary),
+            line: part.look.sideColor ?? (active ? c.primary.base : null),
+            radius: 6,
+            corners: part.look.borderRadius?.resolve(part.direction),
+          ),
         ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 32),

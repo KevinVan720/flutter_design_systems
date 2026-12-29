@@ -47,6 +47,17 @@ final List<_Option> _options = [
     ),
   (
     group: 'title bar',
+    name: 'band in its own colour',
+    apply: (t) => t.copyWith(
+      titleBar: const RetroDesktopTitleBar(
+        finish: RetroDesktopTitleFinish.band,
+        color: Color(0xFF8E3B63),
+        inactiveColor: Color(0xFF4A5C6E),
+      ),
+    ),
+  ),
+  (
+    group: 'title bar',
     name: 'title at start, buttons',
     apply: (t) => t.copyWith(
       titleBar: const RetroDesktopTitleBar(

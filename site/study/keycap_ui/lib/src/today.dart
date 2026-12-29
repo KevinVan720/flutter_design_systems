@@ -68,8 +68,8 @@ extension _Today on _WorkspaceState {
   }
 }
 
-/// Maya's timer: a small display and under it a space bar, held down and lit
-/// from under while the time runs.
+/// Maya's timer: a small display, which tells whether the time runs, and under it
+/// the key that stops or starts it and the one for another task.
 class _Timer extends StatelessWidget {
   const _Timer({this.titled = false});
 
@@ -165,16 +165,19 @@ class _Timer extends StatelessWidget {
         ),
       ),
     );
-    final bar = _SpaceBar(
-      active ? w.stopTimer : w.startTimer,
-      down: active,
+    final full = KeycapButton.styleFrom(strength: KeycapStrength.full);
+    final turn = KeycapButton(
+      style: full,
       onPressed: active
           ? c.stopTimer
           : next == null
           ? null
           : () => c.track(next.id),
+      icon: active ? const _StopSign() : const Icon(LucideIcons.play, size: 17),
+      child: Text(active ? w.stopTimer : w.startTimer),
     );
     final other = KeycapButton.modifier(
+      style: full,
       onPressed: choices.isEmpty ? null : pick,
       child: Text(w.switchTask),
     );
@@ -183,17 +186,7 @@ class _Timer extends StatelessWidget {
       spacing: KeycapSpacing.small,
       children: [
         display,
-        if (largeText(context)) ...[
-          bar,
-          other,
-        ] else
-          Row(
-            spacing: KeycapMetrics.keyGap,
-            children: [
-              Expanded(child: bar),
-              other,
-            ],
-          ),
+        StintPair(first: turn, second: other),
       ],
     );
     return titled
@@ -206,88 +199,16 @@ class _Timer extends StatelessWidget {
   }
 }
 
-/// The key that starts and stops the timer.
-class _SpaceBar extends StatelessWidget {
-  const _SpaceBar(this.label, {required this.down, required this.onPressed});
-
-  final String label;
-
-  /// Held down, while the time runs.
-  final bool down;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.keycapTheme, c = theme.colors;
-    return RawButton(
-      onPressed: onPressed,
-      semanticLabel: label,
-      excludeSemantics: true,
-      builder: (context, states, _) {
-        final face = keycapKeyDecoration(
-          theme,
-          KeycapKind.alpha,
-          states,
-          latched: down,
-        );
-        final ink = face.legend;
-        return KeycapLit(
-          lit: down,
-          color: c.accent.top,
-          shape: face.shape,
-          radius: BorderRadius.circular(face.radius),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: KeycapMetrics.grown(
-                context,
-                theme.controlHeight,
-                theme.textTheme.label,
-              ),
-            ),
-            child: AnimatedKeycapCap(
-              decoration: face,
-              walls: theme.profile.walls(theme.controlHeight),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: KeycapSpacing.medium,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: KeycapSpacing.small,
-                  children: [
-                    if (down)
-                      _StopSign(ink)
-                    else
-                      Icon(LucideIcons.play, size: 17, color: ink),
-                    Flexible(
-                      child: Text(
-                        label,
-                        style: theme.textTheme.label.copyWith(color: ink),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
 /// Stop, as on every player: a square, filled.
 class _StopSign extends StatelessWidget {
-  const _StopSign(this.color);
-
-  final Color color;
+  const _StopSign();
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
     dimension: 12,
     child: DecoratedBox(
       decoration: BoxDecoration(
-        color: color,
+        color: IconTheme.of(context).color,
         borderRadius: BorderRadius.circular(2.5),
       ),
     ),
@@ -330,7 +251,9 @@ class _Plan extends StatelessWidget {
                 onReorder: c.movePlan,
                 shrinkWrap: true,
                 proxyDecorator: (child, _, _) => KeycapPanel(
-                  radius: BorderRadius.circular(KeycapMetrics.keyRadius),
+                  radius: BorderRadius.circular(
+                    context.keycapTheme.radius(RawCorner.small),
+                  ),
                   child: child,
                 ),
                 itemBuilder: (context, task, place) => Stack(

@@ -1523,6 +1523,23 @@ class _ExpressiveTooltipState extends State<ExpressiveTooltip> {
     _listen();
   }
 
+  // Whether the page it is on is the one in front.
+  bool _pageInUse = true;
+
+  // It goes as a menu or a dialog opens over its page: a screen reader's press
+  // on the control brings no pointer down that would do it.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final inUse = ModalRoute.isCurrentOf(context) ?? true;
+    final covered = _pageInUse && !inUse;
+    _pageInUse = inUse;
+    if (!covered || widget.persistent) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_pageInUse) _presenter.hide();
+    }, debugLabel: 'ExpressiveTooltip.covered');
+  }
+
   @override
   void didUpdateWidget(ExpressiveTooltip oldWidget) {
     super.didUpdateWidget(oldWidget);

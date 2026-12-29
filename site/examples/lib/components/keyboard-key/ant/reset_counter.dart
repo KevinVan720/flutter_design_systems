@@ -27,10 +27,7 @@ class _ResetCounterState extends State<ResetCounter> {
           alignment: WrapAlignment.center,
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: 8,
-          children: const [
-            AntKbd(label: 'Esc'),
-            Text('Reset count'),
-          ],
+          children: const [AntKbd('Esc'), Text('Reset count')],
         ),
         const SizedBox(height: 12),
         Text('Count: $count'),

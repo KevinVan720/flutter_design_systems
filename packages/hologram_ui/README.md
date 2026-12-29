@@ -6,12 +6,12 @@ pooled under it and a little instability. Words stay crisp on top. Dark mode is 
 studio with the same light.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hologram_ui/screenshots/desktop_light.webp" width="72.7%" alt="Hologram on a 1024 × 768 desktop in light mode: the running timer on a pane of blue light with a thin lit edge, over questions from agents.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hologram_ui/screenshots/phone_light.webp" width="25.2%" alt="Hologram on a 375 × 812 phone in light mode: the week's hours as columns of light, today's the brightest.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hologram_ui/screenshots/desktop_light.webp" width="71.9%" alt="Hologram on a 1024 × 768 desktop in light mode: the running timer on a pane of blue light with a thin lit edge, over questions from agents.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hologram_ui/screenshots/phone_light.webp" width="26%" alt="Hologram on a 402 × 874 phone in light mode: the week's hours as columns of light, today's the brightest.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hologram_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Hologram on a 1024 × 768 desktop in dark mode: three projects as panes of light, filled up to the hours used, the one over its budget in red.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hologram_ui/screenshots/phone_dark.webp" width="25.2%" alt="Hologram on a 375 × 812 phone in dark mode: the running timer on a pane of light in the dark, over questions from agents.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hologram_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Hologram on a 1024 × 768 desktop in dark mode: three projects as panes of light, filled up to the hours used, the one over its budget in red.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hologram_ui/screenshots/phone_dark.webp" width="26%" alt="Hologram on a 402 × 874 phone in dark mode: the running timer on a pane of light in the dark, over questions from agents.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram/) · [Try it in
@@ -23,6 +23,10 @@ reference](https://pub.dev/documentation/hologram_ui/latest/)
 ```sh
 flutter pub add hologram_ui
 ```
+
+The package carries a skill that tells a coding agent which part to use and what makes a screen look like Hologram:
+`dart run skills@ get --skill hologram-ui-screens` puts it in your app. In an app with no folder of your agent yet, add
+`--agent claude`, `cursor`, `codex` or another the command lists.
 
 Sora, Azeret Mono for code, and Lucide's icons come with the package.
 
@@ -71,8 +75,9 @@ HologramMaterialize(animation: animation, child: HologramDialog(title: const Tex
 a faint ghost of each edge, a jitter on error and a dimmed raster row on press, more parallax); `HologramEffects.plain` turns them down to a flat panel with a
 lit edge. Reduce Motion stops every motion, and at rest nothing draws a frame.
 
-Two more change the drawing itself. `pitch` is how far apart the scan lines stand: 3 is fine, 6 is coarse. `fill` is how
+Three more change the drawing itself. `pitch` is how far apart the scan lines stand: 3 is fine, 6 is coarse. `fill` is how
 much of its plane a part shows at rest: at 0 only its outline is left, and a hover, a press and a choice still light it.
+`outline` is how much of that outline stands between the corners: at 0 a bracket is left at each, as in a head-up display.
 
 ```dart
 HologramApp(effects: HologramEffects.fullProjection, home: ...)

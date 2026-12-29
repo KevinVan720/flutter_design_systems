@@ -96,7 +96,8 @@ class StreamlineDonutChart extends StatelessWidget {
         formatValue?.call(value) ?? l.formatDecimal(value);
     final slot = (size * 0.15).clamp(14.0, 40.0);
     final bezel = math.min(4.2, size * 0.03);
-    final margin = bezel + math.max(5.0, size * 0.045);
+    final margin =
+        (seated ? bezel : m.rim(bezel)) + math.max(5.0, size * 0.045);
     final radius = size / 2 - margin;
     final dial = SizedBox.square(
       dimension: size,

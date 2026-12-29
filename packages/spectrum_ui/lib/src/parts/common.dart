@@ -140,13 +140,45 @@ class SpectrumPart {
       ? colors.heading
       : colors.body;
 
-  /// [own] with what the style gives and the ring of focus.
-  SpectrumFace face(SpectrumFace own) => own.copyWith(
-    fill: look.backgroundColor,
-    line: look.sideColor,
-    corners: look.borderRadius?.resolve(direction),
-    focus: isFocused && !isDisabled ? true : null,
+  /// The colour of the line the style draws round the part: its side's, or its
+  /// side colour.
+  Color? get rimColor => look.side?.color ?? look.sideColor;
+
+  /// How wide that line is; null where the style has no side.
+  double? get rimWidth => switch (look.side) {
+    null => null,
+    BorderSide(style: BorderStyle.none) => 0,
+    final side => side.width,
+  };
+
+  /// The line round the part in a border: the style's, or one of [width] in
+  /// [own].
+  BorderSide rimOr(Color own, {double width = 1}) => rimWidth == 0
+      ? BorderSide.none
+      : BorderSide(color: rimColor ?? own, width: rimWidth ?? width);
+
+  /// [own] with the side and the shadows of the style alone, where a part puts
+  /// the rest of it on by itself.
+  SpectrumFace rimmed(SpectrumFace own) => own.copyWith(
+    line: look.side?.color,
+    lineWidth: rimWidth,
+    // Round the box it would cover the shadows.
+    lineOutside: look.side == null ? null : false,
+    isRimmed: look.side == null ? null : true,
+    shadows: look.shadows,
   );
+
+  /// [own] with what the style gives, with [rim] its side and shadows too, and
+  /// the ring of focus.
+  SpectrumFace face(SpectrumFace own, {bool rim = true}) {
+    final face = own.copyWith(
+      fill: look.backgroundColor,
+      line: look.sideColor,
+      corners: look.borderRadius?.resolve(direction),
+      focus: isFocused && !isDisabled ? true : null,
+    );
+    return rim ? rimmed(face) : face;
+  }
 
   /// The words' colour: the style's, or [own].
   Color ink(Color own) => look.foregroundColor ?? own;
@@ -173,14 +205,20 @@ class SpectrumPart {
       (isLink && enabled ? SystemMouseCursors.click : SystemMouseCursors.basic);
 
   /// A piece with [own] as this part's face, which sinks under a press unless
-  /// it does not [sinks], and changes at once unless it [fades].
+  /// it does not [sinks], and changes at once unless it [fades]. Without the
+  /// [rim] on a piece of a box, and on one that has none.
   Widget surface(
     SpectrumFace own, {
     bool sinks = true,
     bool fades = true,
+    bool rim = true,
     Widget? child,
   }) {
-    final piece = SpectrumSurface(face: face(own), fades: fades, child: child);
+    final piece = SpectrumSurface(
+      face: face(own, rim: rim),
+      fades: fades,
+      child: child,
+    );
     return sinks
         ? SpectrumSink(pressed: isPressed && !isDisabled, child: piece)
         : piece;
@@ -436,7 +474,9 @@ SpectrumStyle spectrumInnerStyle(List<SpectrumStyle?> layers) =>
 SpectrumStyle? spectrumItemStyle(SpectrumStyle? style) => style?.copyWith(
   backgroundColor: const WidgetStatePropertyAll(null),
   sideColor: const WidgetStatePropertyAll(null),
+  side: const WidgetStatePropertyAll(null),
   borderRadius: const WidgetStatePropertyAll(null),
   padding: const WidgetStatePropertyAll(null),
   minimumSize: const WidgetStatePropertyAll(null),
+  shadows: const WidgetStatePropertyAll(null),
 );

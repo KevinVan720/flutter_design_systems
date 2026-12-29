@@ -1,0 +1,8 @@
+{
+  "backlit": {
+    "name": "Backlit",
+    "package": "backlit_ui",
+    "version": "0.3.1",
+    "presets": ["default", "quiet", "plain"]
+  }
+}

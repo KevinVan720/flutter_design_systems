@@ -139,7 +139,8 @@ NothingThemeData _sized(NothingThemeData look) {
     ).merge(look.iconButtonStyle),
     segmentedStyle: const NothingStyle(minimumSize: line)
         .merge(look.segmentedStyle),
-    toggleStyle: const NothingStyle(minimumSize: line).merge(look.toggleStyle),
+    toggleGroupStyle: const NothingStyle(minimumSize: line)
+        .merge(look.toggleGroupStyle),
   );
 }
 

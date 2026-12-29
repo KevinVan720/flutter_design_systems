@@ -110,6 +110,8 @@ class AuroraNumberField extends StatelessWidget {
     final theme = AuroraTheme.of(context);
     final layers = [style, theme.textFieldStyle];
     final enabled = onChanged != null;
+    // The number's node, for a tap on the box round it.
+    FocusNode? line;
     return auroraField(
       labelText: labelText,
       helperText: helperText,
@@ -130,45 +132,57 @@ class AuroraNumberField extends StatelessWidget {
         autofocus: autofocus,
         semanticLabel: semanticLabel,
         semanticFormatterCallback: semanticFormatterCallback,
-        fieldBuilder: (context, field) => AuroraEntry(
-          controller: field.controller,
-          focusNode: field.focusNode,
-          keyboardType: field.keyboardType,
-          inputFormatters: field.inputFormatters,
-          onEditingComplete: field.onEditingComplete,
-          hintText: hintText,
-          enabled: enabled,
-          layers: layers,
-        ),
+        fieldBuilder: (context, field) {
+          line = field.focusNode;
+          return AuroraEntry(
+            controller: field.controller,
+            focusNode: field.focusNode,
+            keyboardType: field.keyboardType,
+            inputFormatters: field.inputFormatters,
+            onEditingComplete: field.onEditingComplete,
+            hintText: hintText,
+            enabled: enabled,
+            layers: layers,
+          );
+        },
         buttonBuilder: (context, button) => auroraFieldKey(
           context,
           AuroraIcon(button.isIncrement ? AuroraIcons.add : AuroraIcons.remove),
           button.states,
         ),
-        layoutBuilder: (context, field, less, more) => AuroraWell(
-          layers: layers,
-          enabled: enabled,
-          isError: errorText != null,
-          padding: const EdgeInsetsDirectional.fromSTEB(14, 5, 6, 5),
-          child: Row(
-            children: [
-              Expanded(child: field),
-              if (suffixText case final words?) ...[
-                const SizedBox(width: 6),
-                Text(
-                  words,
-                  style: theme.textTheme.body.copyWith(
-                    color: enabled
-                        ? theme.colors.inkMuted
-                        : theme.colors.inkOff,
-                  ),
-                ),
-              ],
-              const SizedBox(width: 6),
-              less,
-              const SizedBox(width: 2),
-              more,
-            ],
+        layoutBuilder: (context, field, less, more) => MouseRegion(
+          cursor: enabled ? SystemMouseCursors.text : MouseCursor.defer,
+          // A tap beside, over or under the number is the number's.
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: enabled ? () => line?.requestFocus() : null,
+            child: AuroraWell(
+              layers: layers,
+              enabled: enabled,
+              isError: errorText != null,
+              padding: const EdgeInsetsDirectional.fromSTEB(14, 5, 6, 5),
+              child: Row(
+                children: [
+                  Expanded(child: field),
+                  if (suffixText case final words?) ...[
+                    const SizedBox(width: 6),
+                    Text(
+                      words,
+                      style: theme.textTheme.body.copyWith(
+                        color: enabled
+                            ? theme.colors.inkMuted
+                            : theme.colors.inkOff,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(width: 6),
+                  less,
+                  const SizedBox(width: 2),
+                  more,
+                ],
+              ),
+            ),
           ),
         ),
       ),

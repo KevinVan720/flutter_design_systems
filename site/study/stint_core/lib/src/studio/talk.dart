@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../stint_core.dart';
+import '../ends_in_action.dart';
 import 'cards.dart';
 import 'edges.dart';
 import 'faces.dart';
@@ -69,8 +70,10 @@ class _TalkViewState extends State<TalkView> {
 
   void _toEnd() => WidgetsBinding.instance.addPostFrameCallback((_) {
     if (!scroll.hasClients) return;
+    final end = scroll.position.maxScrollExtent;
+    if (rawReduceMotionOf(context)) return scroll.jumpTo(end);
     scroll.animateTo(
-      scroll.position.maxScrollExtent,
+      end,
       duration: const Duration(milliseconds: 320),
       curve: Curves.easeOutCubic,
     );
@@ -403,7 +406,12 @@ class VoiceBars extends StatefulWidget {
 class _VoiceBarsState extends State<VoiceBars>
     with SingleTickerProviderStateMixin {
   late final AnimationController play =
-      AnimationController(vsync: this, duration: widget.length)
+      AnimationController(
+          vsync: this,
+          duration: widget.length,
+          // With animations off it would play twenty times too fast.
+          animationBehavior: AnimationBehavior.preserve,
+        )
         ..addListener(() => setState(() {}))
         ..addStatusListener((status) {
           if (status == AnimationStatus.completed) play.value = 0;
@@ -427,8 +435,10 @@ class _VoiceBarsState extends State<VoiceBars>
     position: widget.length * play.value,
     length: widget.length,
     playing: play.isAnimating,
-    onPlay: () =>
-        setState(() => play.isAnimating ? play.stop() : play.forward()),
+    onPlay: () {
+      play.isAnimating ? play.stop() : play.forward();
+      setState(() {});
+    },
     onSeek: (at) => play.value =
         at.inMilliseconds / math.max(1, widget.length.inMilliseconds),
   );
@@ -643,19 +653,18 @@ class _WorkLineState extends State<_WorkLine> {
               onPressed: () => setState(() => open = !open),
             );
           }
-          return Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: kit.along(8),
-            children: stopped
-                ? [
-                    KitText(w.stopped, style: small),
-                    act(w.tryAgain, () => crew.start(widget.message)),
-                  ]
-                : [
-                    kit.state(RawWorkState.working, size: 18),
-                    KitText(w.atWork, style: small),
-                    act(w.stopTimer, () => crew.stop(widget.message)),
-                  ],
+          // No wider than its words: what stops it stands close behind them.
+          return IntrinsicWidth(
+            child: EndsInAction(
+              mark: stopped ? null : kit.state(RawWorkState.working, size: 18),
+              gap: kit.along(16),
+              spacing: kit.along(8),
+              frame: kit.actionFrame,
+              action: stopped
+                  ? act(w.tryAgain, () => crew.start(widget.message))
+                  : act(w.stopTimer, () => crew.stop(widget.message)),
+              child: KitText(stopped ? w.stopped : w.atWork, style: small),
+            ),
           );
         }),
         kit.rows<TeamText>(

@@ -1,8 +1,7 @@
 part of '../stint_keycap.dart';
 
-/// Stint's pages on a keyboard. What can be pressed is a key, what runs or is
-/// chosen is held down, and what one reads or writes lies in a well between the
-/// keys. One key of a page is in the colour: the one that does what the page is
+/// Stint's pages on a keyboard. What can be pressed is a key, what is chosen is
+/// held down, and what one reads or writes lies in a well between the keys. One key of a page is in the colour: the one that does what the page is
 /// for.
 class _KeycapKit extends StudioKit {
   const _KeycapKit();
@@ -86,7 +85,9 @@ class _KeycapKit extends StudioKit {
     child: DecoratedBox(
       decoration: BoxDecoration(
         color: _capOf(context, who),
-        borderRadius: BorderRadius.circular(3),
+        borderRadius: BorderRadius.circular(
+          keycapSmallCorner(context.keycapTheme, 12),
+        ),
       ),
     ),
   );
@@ -541,40 +542,70 @@ class _KeycapKit extends StudioKit {
     bool small = false,
     bool wide = false,
   }) {
-    final style = small ? _smallKey : null;
+    final key = _keyFor(
+      context,
+      label,
+      onPressed,
+      act: act,
+      sign: sign,
+      small: small,
+    );
+    return wide ? SizedBox(width: double.infinity, child: key) : key;
+  }
+
+  KeycapButton _keyFor(
+    BuildContext context,
+    String label,
+    VoidCallback? onPressed, {
+    StudioAct act = StudioAct.plain,
+    Widget? sign,
+    bool small = false,
+  }) {
     // The words say it.
     final icon = sign == null ? null : ExcludeSemantics(child: sign);
     final words = Text(label);
-    final button = switch (act) {
+    return switch (act) {
       StudioAct.main => KeycapButton.accent(
-        style: style,
         icon: icon,
         onPressed: onPressed,
         child: words,
       ),
+      // Its words begin and end where those over and under them do.
       StudioAct.quiet => KeycapButton.text(
-        style: small ? _inLine(text(context).quiet).merge(style) : null,
+        style: small
+            ? _inLine(text(context).quiet)
+                  .merge(KeycapButton.styleFrom(padding: EdgeInsets.zero))
+            : null,
+        icon: icon,
+        onPressed: onPressed,
+        child: words,
+      ),
+      StudioAct.plain when small => KeycapButton(
+        style: _small(context),
         icon: icon,
         onPressed: onPressed,
         child: words,
       ),
       _ => KeycapButton(
-        style: style,
         icon: icon,
         isDestructiveAction: act == StudioAct.danger,
         onPressed: onPressed,
         child: words,
       ),
     };
-    return _Socket(
-      child: wide ? SizedBox(width: double.infinity, child: button) : button,
-    );
   }
 
-  /// A key among a card's words.
-  static final _smallKey = KeycapButton.styleFrom(
-    padding: const EdgeInsets.symmetric(horizontal: 14),
-  );
+  /// A smaller key with normal letters, 12 from its edges: what an agent offers
+  /// to do.
+  static KeycapStyle _small(BuildContext context) {
+    final theme = context.keycapTheme;
+    final walls = keycapWalls(theme, theme.controlHeight, KeycapStrength.half);
+    return KeycapButton.styleFrom(
+      padding: EdgeInsets.symmetric(horizontal: math.max(4, 12 - walls.side)),
+      minimumSize: const Size(0, 36),
+      textStyle: const TextStyle(fontWeight: FontWeight.w400),
+    );
+  }
 
   @override
   Widget answers(BuildContext context, List<(String, VoidCallback)> answers) =>
@@ -626,22 +657,24 @@ class _KeycapKit extends StudioKit {
     required (String, VoidCallback) main,
   }) {
     final phone = context.isPhone;
-    final no = button(context, other.$1, other.$2, wide: phone);
-    final yes = button(
-      context,
-      main.$1,
-      main.$2,
-      act: StudioAct.main,
-      wide: phone,
+    final no = _keyFor(context, other.$1, other.$2);
+    final yes = _keyFor(context, main.$1, main.$2, act: StudioAct.main);
+    Widget whole(Widget key) => SizedBox(width: double.infinity, child: key);
+    return KeycapKeyLine(
+      keys: [no, yes],
+      child: phone
+          ? StintPair(
+              first: whole(no),
+              second: whole(yes),
+              spacing: KeycapSpacing.medium,
+            )
+          : Wrap(
+              alignment: WrapAlignment.end,
+              spacing: KeycapSpacing.medium,
+              runSpacing: KeycapSpacing.medium,
+              children: [no, yes],
+            ),
     );
-    return phone
-        ? StintPair(first: no, second: yes, spacing: KeycapSpacing.medium)
-        : Wrap(
-            alignment: WrapAlignment.end,
-            spacing: KeycapSpacing.medium,
-            runSpacing: KeycapSpacing.medium,
-            children: [no, yes],
-          );
   }
 
   @override
@@ -686,18 +719,21 @@ class _KeycapKit extends StudioKit {
         label: '$label: $name',
         onTap: anchor.toggle,
         excludeSemantics: true,
-        child: _Socket(
-          child: KeycapButton(
-            style: _smallKey,
-            onPressed: anchor.toggle,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: KeycapSpacing.small,
-              children: [
-                Flexible(child: PickName(name)),
-                const Icon(LucideIcons.chevronDown, size: 16),
-              ],
-            ),
+        child: KeycapButton(
+          style: KeycapButton.styleFrom(
+            strength: KeycapStrength.low,
+            padding: const EdgeInsetsDirectional.only(start: 12, end: 8),
+            minimumSize: const Size(0, 36),
+            textStyle: const TextStyle(fontWeight: FontWeight.w400),
+          ),
+          onPressed: anchor.toggle,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              Flexible(child: PickName(name)),
+              const Icon(LucideIcons.chevronDown, size: 16),
+            ],
           ),
         ),
       ),
@@ -795,7 +831,7 @@ class _KeycapKit extends StudioKit {
       onDeleted: act,
     ),
     null when on == null => KeycapButton(
-      style: _smallKey,
+      style: _small(context),
       onPressed: onPressed,
       child: Text(label),
     ),
@@ -912,6 +948,7 @@ class _KeycapKit extends StudioKit {
             onSelected: onChanged,
           )
         : KeycapSelect<T>(
+            well: true,
             labelText: label,
             hintText: hint,
             errorText: error,
@@ -963,6 +1000,7 @@ class _KeycapKit extends StudioKit {
     required DateTime value,
     required ValueChanged<DateTime> onChanged,
   }) => KeycapDatePicker(
+    well: true,
     labelText: label,
     value: value,
     firstDate: DateTime(2020),
@@ -980,6 +1018,7 @@ class _KeycapKit extends StudioKit {
     required DateTime last,
     required ValueChanged<RawDateRange> onChanged,
   }) => KeycapDateRangePicker(
+    well: true,
     labelText: label,
     value: value,
     firstDate: first,
@@ -995,6 +1034,7 @@ class _KeycapKit extends StudioKit {
     required int minute,
     required ValueChanged<int> onChanged,
   }) => KeycapTimePicker(
+    well: true,
     labelText: label,
     value: RawTimeOfDay(hour: minute ~/ 60, minute: minute % 60),
     onChanged: (time) => onChanged(time.hour * 60 + time.minute),
@@ -1023,10 +1063,12 @@ class _KeycapKit extends StudioKit {
     required String clear,
     required TextEditingController controller,
     required ValueChanged<String> onChanged,
-  }) => KeycapSearchField(
-    hintText: hint,
-    controller: controller,
-    onChanged: onChanged,
+  }) => _BesideKeys(
+    field: KeycapSearchField(
+      hintText: hint,
+      controller: controller,
+      onChanged: onChanged,
+    ),
   );
 
   @override
@@ -1175,7 +1217,6 @@ class _KeycapKit extends StudioKit {
               playing ? LucideIcons.pause : LucideIcons.play,
               label: playing ? w.pause : w.play,
               onPressed: onPlay,
-              down: playing,
             ),
             SizedBox(
               width: 160,
@@ -1314,7 +1355,11 @@ class _KeycapKit extends StudioKit {
       columns: [
         KeycapTableColumn(Text(w.name), flex: 2),
         for (final project in projects)
-          KeycapTableColumn(Text(c.projectName(project)), numeric: true),
+          // A name of two words may stand on two lines.
+          KeycapTableColumn(
+            Text(c.projectName(project), maxLines: 2, textAlign: TextAlign.end),
+            numeric: true,
+          ),
         KeycapTableColumn(Text(w.total), numeric: true),
       ],
       rows: [
@@ -1533,9 +1578,9 @@ class _KeycapKit extends StudioKit {
               // The words say it.
               leading: switch (choice.leading) {
                 final leading? => ExcludeSemantics(child: leading),
-                null when choice.chosen => const Icon(LucideIcons.check),
                 null => null,
               },
+              checked: choice.chosen ? true : null,
               isDestructiveAction: choice.danger,
               onPressed: () => chosen = choice.value,
             ),

@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawWorkState;
 
 import '../../stint_core.dart';
+import '../ends_in_action.dart';
 import 'kit.dart';
 import 'studio.dart';
 
@@ -110,23 +111,33 @@ class Settled extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kit = context.kit;
-    return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: kit.down(32)),
-      child: Row(
-        spacing: kit.along(8),
-        children: [
-          kit.state(RawWorkState.done, size: 18),
-          Flexible(child: KitText(text, style: kit.text(context).quiet)),
-          if (onUndo != null)
-            kit.button(
-              context,
-              context.words.undo,
-              onUndo,
-              act: StudioAct.quiet,
-              small: true,
-            ),
-        ],
+    final words = KitText(text, style: kit.text(context).quiet);
+    final mark = kit.state(RawWorkState.done, size: 18);
+    if (onUndo == null) {
+      return ConstrainedBox(
+        constraints: BoxConstraints(minHeight: kit.down(32)),
+        child: Row(
+          spacing: kit.along(8),
+          children: [
+            mark,
+            Flexible(child: words),
+          ],
+        ),
+      );
+    }
+    return EndsInAction(
+      mark: mark,
+      spacing: kit.along(8),
+      minHeight: kit.down(32),
+      frame: kit.actionFrame,
+      action: kit.button(
+        context,
+        context.words.undo,
+        onUndo,
+        act: StudioAct.quiet,
+        small: true,
       ),
+      child: words,
     );
   }
 }
@@ -247,6 +258,27 @@ double widestOf(
   ].reduce(math.max);
 }
 
+/// How wide a card for one of [figures] is at least, for the longest to stand on
+/// one line in [style]: at the text's own size, as [StintColumns] takes it.
+/// [around] is the room beside it, both sides together.
+double widestFigure(
+  BuildContext context,
+  List<StudioFigure> figures,
+  TextStyle style, {
+  required double around,
+}) =>
+    widestOf(
+          context,
+          [
+            for (final figure in figures)
+              figure.value ?? context.words.duration(figure.minutes!),
+          ],
+          style,
+          least: 0,
+        ) /
+        MediaQuery.textScalerOf(context).scale(1) +
+    around;
+
 /// How wide [spans] are one after the other in [style], at the reader's text
 /// size.
 double widthOfAll(
@@ -263,6 +295,23 @@ double widthOfAll(
         textScaler: MediaQuery.textScalerOf(context),
       ),
 );
+
+/// How wide a timer gets in [style], in the reader's digits: Arabic ones are
+/// wider than Latin ones in many faces.
+double widthOfTimer(BuildContext context, TextStyle style) => [
+  for (var digit = 0; digit < 10; digit++)
+    widthOfAll(context, [
+      TextSpan(
+        text: context.words.elapsed(
+          Duration(
+            hours: 11 * digit,
+            minutes: 11 * math.min(digit, 5),
+            seconds: 11 * math.min(digit, 5),
+          ),
+        ),
+      ),
+    ], style),
+].reduce(math.max);
 
 /// Names that share a row, each with as much room as the others. Where one has
 /// too little, all of them are set smaller, not that one alone.

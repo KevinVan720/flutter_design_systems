@@ -3,7 +3,11 @@ part of '../stint_minimal.dart';
 /// The list beside every page of a wide window, set like a table of contents:
 /// names alone on one edge, and at the end how much is new there.
 class _SideList extends StatelessWidget {
-  const _SideList();
+  const _SideList({this.barred = false});
+
+  /// Under a bar across the window, which has the name, the search, New and
+  /// the account.
+  final bool barred;
 
   static const _inset = MinimalSpacing.s12;
 
@@ -33,34 +37,36 @@ class _SideList extends StatelessWidget {
       width: 224 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.4),
       decoration: BoxDecoration(
         color: t.background,
-        border: BorderDirectional(end: t.rule),
+        border: BorderDirectional(end: _edge(t.components.navigationDrawer, t)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 8, 12),
-            // On the page title's line, the middle of its bar.
-            child: StintSideName(
-              middle: MinimalChromeMetrics.barHeight / 2,
-              child: Row(
-                children: [
-                  Expanded(child: Text('Stint', maxLines: 1, style: t.h2)),
-                  Builder(
-                    builder: (anchor) => _IconAct(
-                      icon: LucideIcons.plus,
-                      label: w.startNew,
-                      act: () => host.startNew(anchor),
+          if (!barred) ...[
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 8, 12),
+              // On the page title's line, the middle of its bar.
+              child: StintSideName(
+                middle: MinimalChromeMetrics.barHeight / 2,
+                child: Row(
+                  children: [
+                    Expanded(child: Text('Stint', maxLines: 1, style: t.h2)),
+                    Builder(
+                      builder: (anchor) => _IconAct(
+                        icon: LucideIcons.plus,
+                        label: w.startNew,
+                        act: () => host.startNew(anchor),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: _SearchLine(key: search.commandSpot),
-          ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: _SearchLine(key: search.commandSpot),
+            ),
+          ],
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(8, 8, 8, 16),
@@ -128,21 +134,19 @@ class _SideList extends StatelessWidget {
               ),
             ),
           ),
-          const _Rule(),
-          Padding(
-            padding: const EdgeInsets.all(8),
-            child: _SideRow(
-              c.personName('maya'),
-              spoken: '${w.settings}, ${c.personName('maya')}',
-              end: Icon(
-                LucideIcons.settings2,
-                size: 16,
-                color: t.mutedForeground,
+          if (!barred) ...[
+            const _Rule(),
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: _SideRow(
+                c.personName('maya'),
+                spoken: '${w.settings}, ${c.personName('maya')}',
+                end: const Icon(LucideIcons.settings2, size: 16),
+                selected: c.place == Place.settings,
+                onPressed: () => host.go(Place.settings),
               ),
-              selected: c.place == Place.settings,
-              onPressed: () => host.go(Place.settings),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -156,15 +160,22 @@ class _SearchLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme, w = context.words;
+    // It looks like the field it opens.
+    final field = t.components.searchField;
     return MinimalPressable(
       onPressed: context.minimal.openSearch,
+      radius: t.shapeScheme.corners.small,
       semanticLabel: w.searchOrAsk,
       child: ExcludeSemantics(
         child: Container(
           constraints: const BoxConstraints(minHeight: 36),
           padding: const EdgeInsets.symmetric(horizontal: _SideList._inset),
           decoration: BoxDecoration(
-            border: Border.all(color: t.borderStrong),
+            color: field?.backgroundColor?.resolve(const {}),
+            border: Border.fromBorderSide(
+              field?.side?.resolve(const {}) ??
+                  BorderSide(color: t.borderStrong),
+            ),
             borderRadius: BorderRadius.circular(t.shapeScheme.corners.small),
           ),
           child: Row(
@@ -221,6 +232,13 @@ class _SideRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    // The plate of the current place, and the words on it, where a style has
+    // its own.
+    const here = {WidgetState.selected};
+    final place = t.components.navigationDrawer;
+    final plate = place?.backgroundColor?.resolve(here) ?? t.muted;
+    final words = place?.foregroundColor?.resolve(here) ?? t.foreground;
+    final plated = place?.backgroundColor != null && plate.a > 0;
     final marked = switch (state) {
       RawWorkState.working ||
       RawWorkState.needsYou ||
@@ -231,6 +249,10 @@ class _SideRow extends StatelessWidget {
       onPressed: onPressed,
       selected: selected,
       radius: t.shapeScheme.corners.small,
+      style: switch (place?.overlayColor) {
+        final overlay? => MinimalStyle(overlayColor: overlay),
+        null => null,
+      },
       semanticLabel: [
         spoken ?? label,
         if (count > 0) ?counted,
@@ -245,7 +267,7 @@ class _SideRow extends StatelessWidget {
           ),
           decoration: selected
               ? BoxDecoration(
-                  color: t.muted,
+                  color: plate,
                   borderRadius: BorderRadius.circular(
                     t.shapeScheme.corners.small,
                   ),
@@ -260,24 +282,41 @@ class _SideRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: t.body.copyWith(
-                    color: quiet && !selected
+                    color: selected
+                        ? words
+                        : quiet
                         ? t.mutedForeground
                         : t.foreground,
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                   ),
                 ),
               ),
-              if (marked) MinimalStatusIcon.work(state!, size: 14),
-              if (count > 0)
+              if (marked)
+                MinimalStatusIcon.work(
+                  state!,
+                  size: 14,
+                  style: selected && plated
+                      ? MinimalStyle(iconColor: WidgetStatePropertyAll(words))
+                      : null,
+                ),
+              if (count > 0 && _boxed(context))
+                _Pill(context.words.number(count))
+              else if (count > 0)
                 MinimalCounter(
                   count,
                   format: context.words.number,
                   textStyle: t.mono.copyWith(
-                    color: t.primaryText,
+                    color: selected ? words : t.primaryText,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-              ?end,
+              if (end case final end?)
+                IconTheme.merge(
+                  data: IconThemeData(
+                    color: selected && plated ? words : t.mutedForeground,
+                  ),
+                  child: end,
+                ),
             ],
           ),
         ),

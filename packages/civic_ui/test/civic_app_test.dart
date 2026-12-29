@@ -5,7 +5,6 @@
 // MaterialApp with CivicHost in its builder still hosts Civic the same way.
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart';
 
 class _Permits extends StatelessWidget {
   const _Permits();

@@ -352,16 +352,19 @@ Widget _barPiece(
       // In the light look the bar is white, and a white piece would not show.
       fill: c.isDark ? null : c.tray,
       flare: const AuroraFlare(strength: 0.62, width: 0.5, height: 20),
+      rim: false,
     ),
     children: places,
   );
   return AuroraSurface(
-    face: AuroraFace(
-      fill: c.float,
-      hairline: 0.09,
-      radius: 22,
-      reach: 0,
-      lift: lift,
+    face: part.rimmed(
+      AuroraFace(
+        fill: c.float,
+        hairline: 0.09,
+        radius: 22,
+        reach: 0,
+        lift: lift,
+      ),
     ),
     effects: part.effects,
     child: Padding(
@@ -383,7 +386,7 @@ Widget _railPlaces(
   direction: Axis.vertical,
   expand: true,
   gap: 2,
-  lamp: auroraLamp(context, layers, radius: wide ? 11 : 17),
+  lamp: auroraLamp(context, layers, radius: wide ? 11 : 17, rim: false),
   children: places,
 );
 

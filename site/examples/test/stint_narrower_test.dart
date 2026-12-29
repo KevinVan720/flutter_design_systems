@@ -11,7 +11,6 @@ import 'package:stint_core/stint_core.dart';
 const looks = [
   'ant',
   'appliance',
-  'backlit',
   'brutal',
   'carbon',
   'civic',

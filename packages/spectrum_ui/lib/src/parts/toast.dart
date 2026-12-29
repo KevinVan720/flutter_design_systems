@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -93,6 +95,11 @@ class _Toast extends StatelessWidget {
       _ => SpectrumToastVariant.neutral,
     };
     final ink = part.ink(const Color(0xFFFFFFFF));
+    final words = part.text(part.words, ink);
+    final glyph = part.look.iconSize ?? part.px(20);
+    final line =
+        MediaQuery.textScalerOf(context).scale(words.fontSize!) *
+        (words.height ?? 1);
     final message = toast.messageWidget ?? Text(toast.message);
     final action =
         toast.actionWidget ??
@@ -118,9 +125,9 @@ class _Toast extends StatelessWidget {
             children: [
               Flexible(
                 child: SpectrumWords(
-                  style: part.text(part.words, ink),
+                  style: words,
                   icon: part.iconInk(ink),
-                  iconSize: part.look.iconSize ?? part.px(20),
+                  iconSize: glyph,
                   child: RawWrap(
                     spacing: 24,
                     runSpacing: 8,
@@ -135,7 +142,15 @@ class _Toast extends StatelessWidget {
                               spacing: 8,
                               children: [
                                 SpectrumIcon(sign),
-                                Flexible(child: message),
+                                // Its first line in the middle of the sign.
+                                Flexible(
+                                  child: Padding(
+                                    padding: EdgeInsets.only(
+                                      top: math.max(0, (glyph - line) / 2),
+                                    ),
+                                    child: message,
+                                  ),
+                                ),
                               ],
                             ),
                       if (action != null)

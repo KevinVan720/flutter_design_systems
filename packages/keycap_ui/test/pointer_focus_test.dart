@@ -10,7 +10,6 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
 import 'support/plain_page.dart';

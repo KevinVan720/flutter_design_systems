@@ -45,6 +45,7 @@ class OneDisclosure extends StatelessWidget {
     this.initiallyExpanded = false,
     this.onExpansionChanged,
     this.enabled = true,
+    this.headingLevel,
     this.maintainState = false,
     this.style,
   }) : _isSection = false;
@@ -61,6 +62,7 @@ class OneDisclosure extends StatelessWidget {
     this.initiallyExpanded = true,
     this.onExpansionChanged,
     this.enabled = true,
+    this.headingLevel,
     this.maintainState = false,
     this.style,
   }) : leading = null,
@@ -95,6 +97,9 @@ class OneDisclosure extends StatelessWidget {
   /// Whether it can be used.
   final bool enabled;
 
+  /// The level of the heading its row is, from 1 to 6; none is said when null.
+  final int? headingLevel;
+
   /// Whether what it opens keeps its state while it is closed.
   final bool maintainState;
 
@@ -113,6 +118,7 @@ class OneDisclosure extends StatelessWidget {
       onExpansionChanged: onExpansionChanged,
       enabled: enabled,
       heading: true,
+      headingLevel: headingLevel,
       maintainState: maintainState,
       motion: rawReduceMotionOf(context) ? RawMotion.none : OneMotion.fold,
       layoutBuilder: (context, header, body) => Column(
@@ -170,10 +176,13 @@ class OneDisclosure extends StatelessWidget {
         feel: part.feel,
         // The first and the last row of a card have its corners.
         corners: part.isFocused
-            ? OneCorners.all
+            ? OneRoundedCorners.all
             : OneRowPlace.of(context).corners,
         face: part
-            .face(OneFace(fill: c.card.withValues(alpha: 0), lineGap: -3))
+            .face(
+              OneFace(fill: c.card.withValues(alpha: 0), lineGap: -3),
+              rim: false,
+            )
             .copyWith(edgeWidth: 0),
         child: ConstrainedBox(
           constraints: BoxConstraints(
@@ -239,7 +248,9 @@ class OneDisclosure extends StatelessWidget {
                       OneIcons.chevronDown,
                       size: 24,
                       weight: 1.2,
-                      color: part.isDisabled ? c.inkOff : c.off,
+                      color: part.isDisabled
+                          ? c.inkOff
+                          : part.look.iconColor ?? c.off,
                       applyTextScaling: false,
                     ),
                   ),

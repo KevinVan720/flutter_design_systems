@@ -77,7 +77,7 @@ class OneFileUpload extends StatelessWidget {
   /// Whether a file is held over it.
   final bool dragging;
 
-  /// Its look over [OneThemeData.fileUploadStyle]: the levers, the face,
+  /// Its look over [OneThemeData.fileUploadStyle]: the feel, the face,
   ///  the corner and the padding.
   final OneStyle? style;
 

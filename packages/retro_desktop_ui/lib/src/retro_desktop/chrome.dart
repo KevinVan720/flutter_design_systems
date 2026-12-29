@@ -2374,7 +2374,7 @@ class RetroDesktopLoadingState extends StatelessWidget {
   );
 
   Widget _bare(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     final Widget name =
         title ?? Text(RawWidgetsLocalizations.of(context).loadingLabel);
     return Center(

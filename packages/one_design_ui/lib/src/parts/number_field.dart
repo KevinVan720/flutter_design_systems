@@ -104,7 +104,7 @@ class OneNumberField extends StatelessWidget {
   /// What a screen reader says for a number, such as "3 copies".
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Its look over [OneThemeData.textFieldStyle]: the levers, the
+  /// Its look over [OneThemeData.textFieldStyle]: the feel, the
   /// face, the words, the corner and the padding.
   final OneStyle? style;
 
@@ -165,13 +165,18 @@ class OneNumberField extends StatelessWidget {
                   ),
                 ),
         ),
-        buttonBuilder: (context, button) => oneFieldKey(
+        // Moved on in their boxes: the field takes a tap as far as it goes.
+        buttonBuilder: (context, button) => oneAtLineEnd(
           context,
-          OneIcon(
-            button.isIncrement ? OneIcons.add : OneIcons.remove,
-            applyTextScaling: false,
+          oneFieldKey(
+            context,
+            OneIcon(
+              button.isIncrement ? OneIcons.add : OneIcons.remove,
+              applyTextScaling: false,
+            ),
+            button.states,
           ),
-          button.states,
+          scales: false,
         ),
         layoutBuilder: (context, field, less, more) => OneWell(
           layers: layers,

@@ -646,6 +646,13 @@ class _ExpressiveKit extends StudioKit {
     required bool value,
     required ValueChanged<bool> onChanged,
   }) => ExpressiveSwitchRow(
+    // The switch says that it is on: its row isn't filled as a chosen one is.
+    style: ExpressiveComponentThemeData(
+      backgroundColor: const WidgetStatePropertyAll(Color(0x00000000)),
+      foregroundColor: WidgetStatePropertyAll(
+        context.expressiveTheme.colors.onSurface,
+      ),
+    ),
     label: Text(label),
     supportingText: stintText(note),
     contentPadding: EdgeInsets.zero,
@@ -1223,7 +1230,12 @@ class _ExpressiveKit extends StudioKit {
   Widget figures(BuildContext context, List<StudioFigure> figures) {
     final w = context.words;
     return StintColumns(
-      minWidth: 104,
+      minWidth: widestFigure(
+        context,
+        figures,
+        context.type.headlineSmallEmphasized,
+        around: 32,
+      ),
       spacing: 8,
       children: [
         for (final figure in figures)
@@ -1362,7 +1374,8 @@ class _ExpressiveKit extends StudioKit {
     required Widget Function(Task task) card,
   }) => LayoutBuilder(
     builder: (context, box) {
-      const least = 256.0, gaps = 36.0;
+      const gaps = 36.0;
+      final least = leastStage(context);
       // Where the stages don't all fit, they go on to the sheet's edges.
       final over = box.maxWidth >= 4 * least + gaps
           ? 0.0
@@ -1546,6 +1559,8 @@ class _ExpressiveKit extends StudioKit {
             ExpressiveMenuRadioItem(
               Text(choice.label),
               selected: true,
+              // After its words, which keep the others' edge.
+              check: false,
               icon: choice.leading,
               onSelected: () => chosen = choice.value,
             )

@@ -47,7 +47,7 @@ class _TurningState extends State<_Turning>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final calm = MediaQuery.disableAnimationsOf(context);
+    final calm = rawReduceMotionOf(context);
     if (calm) {
       _c.stop();
     } else if (!_c.isAnimating) {
@@ -66,7 +66,7 @@ class _TurningState extends State<_Turning>
     animation: _c,
     builder: (context, _) => widget.builder(
       context,
-      MediaQuery.disableAnimationsOf(context) ? widget.still : _c.value,
+      rawReduceMotionOf(context) ? widget.still : _c.value,
     ),
   );
 }
@@ -236,7 +236,7 @@ class KeycapProgressBar extends StatelessWidget {
               )
             : TweenAnimationBuilder<double>(
                 tween: Tween(end: v.clamp(0.0, 1.0)),
-                duration: MediaQuery.disableAnimationsOf(context)
+                duration: rawReduceMotionOf(context)
                     ? Duration.zero
                     : const Duration(milliseconds: 240),
                 curve: Curves.easeOutCubic,
@@ -850,11 +850,14 @@ class KeycapBanner extends StatelessWidget {
     );
     final acts = actions.isEmpty
         ? null
-        : Wrap(
-            spacing: KeycapSpacing.small,
-            runSpacing: KeycapSpacing.small,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: actions,
+        : KeycapKeyLine(
+            keys: actions,
+            child: Wrap(
+              spacing: KeycapSpacing.small,
+              runSpacing: KeycapSpacing.small,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: actions,
+            ),
           );
     return Semantics(
       container: true,
@@ -1022,7 +1025,7 @@ class KeycapStatusView extends StatelessWidget {
     final mark = SizedBox.square(
       dimension: 64,
       child: KeycapWell(
-        radius: BorderRadius.circular(theme.radius(RawCorner.large)),
+        radius: BorderRadius.circular(theme.radius(RawCorner.medium)),
         backgroundColor: layered.backgroundColor,
         child: Center(
           child: status == KeycapStatus.loading && icon == null
@@ -1057,11 +1060,14 @@ class KeycapStatusView extends StatelessWidget {
           ),
         if (action != null || secondaryAction != null) ...[
           const SizedBox(height: KeycapSpacing.large),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: KeycapSpacing.small,
-            runSpacing: KeycapSpacing.small,
-            children: [?action, ?secondaryAction],
+          KeycapKeyLine(
+            keys: [action, secondaryAction],
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: KeycapSpacing.small,
+              runSpacing: KeycapSpacing.small,
+              children: [?action, ?secondaryAction],
+            ),
           ),
         ],
       ],
@@ -1199,7 +1205,7 @@ class _PartKeys extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     return LayoutBuilder(
       builder: (context, box) {
-        final walls = theme.profile.walls(box.maxHeight);
+        final walls = keycapWalls(theme, box.maxHeight);
         final keys = <Widget>[];
         var from = 0.0;
         for (final (i, part) in details.parts.indexed) {
@@ -1243,7 +1249,9 @@ class _PartKeys extends StatelessWidget {
                 child: KeycapLit(
                   lit: details.active == details.parts.length,
                   light: KeycapLight.floor,
-                  radius: const BorderRadius.all(Radius.circular(4)),
+                  radius: BorderRadius.circular(
+                    keycapSmallCorner(theme, box.maxHeight),
+                  ),
                   child: const SizedBox.expand(),
                 ),
               ),
@@ -1308,7 +1316,9 @@ class _PartsLegend extends StatelessWidget {
                   dimension: MediaQuery.textScalerOf(context).scale(16),
                   child: i == details.parts.length
                       ? KeycapWell(
-                          radius: BorderRadius.circular(4),
+                          radius: BorderRadius.circular(
+                            keycapSmallCorner(theme, 16),
+                          ),
                           backgroundColor: c.well,
                         )
                       : _PartKey(

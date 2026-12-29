@@ -168,7 +168,8 @@ class LacquerCheckIndicator extends StatelessWidget {
               v: v,
               off: off,
               mixed: value == null,
-              radius: theme.shapeScheme.corners.extraSmall,
+              // The theme's corner, to 5: rounder, a box reads as a radio.
+              radius: math.min(theme.shapeScheme.corners.extraSmall, 5),
               outline: given
                   ? lacquerShape(
                       theme,

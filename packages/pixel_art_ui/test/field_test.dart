@@ -1,7 +1,6 @@
 // A field's frame: its label, help and error, what a screen reader hears,
 // and a form's checks.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pixel_art_ui/pixel_art_parts.dart';
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 
 Widget _host(Widget child) => PixelApp(

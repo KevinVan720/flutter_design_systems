@@ -717,7 +717,9 @@ class _DeviceKit extends StudioKit {
                     : Directionality.of(context) == TextDirection.rtl
                     ? .5
                     : 0,
-                duration: const Duration(milliseconds: 160),
+                duration: rawReduceMotionOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 160),
                 child: Icon(
                   LucideIcons.chevronRight,
                   size: 14,
@@ -1287,13 +1289,16 @@ class _DeviceKit extends StudioKit {
   );
 
   @override
-  Widget appear({required bool isNew, required Widget child}) =>
-      TweenAnimationBuilder<double>(
-        tween: Tween(begin: isNew ? 0 : 1, end: 1),
-        duration: const Duration(milliseconds: 220),
-        builder: (context, v, child) => Opacity(opacity: v, child: child),
-        child: child,
-      );
+  Widget appear({required bool isNew, required Widget child}) => Builder(
+    builder: (context) => TweenAnimationBuilder<double>(
+      tween: Tween(begin: isNew ? 0 : 1, end: 1),
+      duration: rawReduceMotionOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 220),
+      builder: (context, v, child) => Opacity(opacity: v, child: child),
+      child: child,
+    ),
+  );
 
   // What a card shows.
 
@@ -1348,9 +1353,11 @@ class _DeviceKit extends StudioKit {
       LayoutBuilder(
         builder: (context, box) {
           final w = context.words;
-          final across =
-              box.maxWidth / MediaQuery.textScalerOf(context).scale(1) >=
-              150 * figures.length;
+          final column =
+              (box.maxWidth - ApplianceSpacing.medium * (figures.length - 1)) /
+              figures.length;
+          // As wide as a change of hours and minutes with its arrow.
+          final across = column >= MediaQuery.textScalerOf(context).scale(156);
           Widget one(StudioFigure figure) => ApplianceStat(
             label: figure.label,
             value: figure.value ?? w.duration(figure.minutes!),

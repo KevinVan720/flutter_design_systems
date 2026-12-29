@@ -19,7 +19,6 @@ import 'package:comic_ui/src/comic/frames.dart';
 import 'package:comic_ui/src/comic/layout.dart';
 import 'package:comic_ui/src/comic/press.dart';
 import 'package:comic_ui/src/comic/styled.dart';
-import 'package:ui_core/ui_core.dart';
 
 import 'doc_examples.dart';
 

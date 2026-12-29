@@ -7,12 +7,12 @@ rather than a ring, across a full set of navigation, forms, lists, overlays and 
 in Laque noire or a lacquer of your own.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/lacquer_ui/screenshots/desktop_light.webp" width="72.7%" alt="Art Deco on a 1024 × 768 desktop in light mode: a clock and the running timer in a stepped brass frame, a red Stop button, and questions from agents.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/lacquer_ui/screenshots/phone_light.webp" width="25.2%" alt="Art Deco on a 375 × 812 phone in light mode: the week's hours as a skyline of brass towers, today's in red, in a stepped frame on cream.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/lacquer_ui/screenshots/desktop_light.webp" width="71.9%" alt="Art Deco on a 1024 × 768 desktop in light mode: a clock and the running timer in a stepped brass frame, a red Stop button, and questions from agents.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/lacquer_ui/screenshots/phone_light.webp" width="26%" alt="Art Deco on a 402 × 874 phone in light mode: the week's hours as a skyline of brass towers, today's in red, in a stepped frame on cream.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/lacquer_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Art Deco on a 1024 × 768 desktop in dark mode: three projects in brass frames on black, each with a fan that fills with the hours used.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/lacquer_ui/screenshots/phone_dark.webp" width="25.2%" alt="Art Deco on a 375 × 812 phone in dark mode: a clock and the running timer in a stepped brass frame on black, over a brass Stop button.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/lacquer_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Art Deco on a 1024 × 768 desktop in dark mode: three projects in brass frames on black, each with a fan that fills with the hours used.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/lacquer_ui/screenshots/phone_dark.webp" width="26%" alt="Art Deco on a 402 × 874 phone in dark mode: a clock and the running timer in a stepped brass frame on black, over a brass Stop button.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/) · [Try it in
@@ -24,6 +24,10 @@ reference](https://pub.dev/documentation/lacquer_ui/latest/)
 ```sh
 flutter pub add lacquer_ui
 ```
+
+The package carries a skill that tells a coding agent which part to use and what makes a screen look like Art Deco:
+`dart run skills@ get --skill lacquer-ui-screens` puts it in your app. In an app with no folder of your agent yet, add
+`--agent claude`, `cursor`, `codex` or another the command lists.
 
 ## A first app
 
@@ -131,8 +135,8 @@ LacquerGroundScope(
 - **The host.** `LacquerHost`, in the app's `builder` above the navigator, is the one mount.
 - **The shell.** `LacquerScaffold` puts its destinations (`LacquerDestination`s) at a phone's foot, in a rail from 600
   and in a side column from 1024.
-- **Pages and rows.** A `LacquerScreen` holds its top bar, its body (held to `maxWidth`; give a form's screen
-  `maxWidth: 640` on a desk) and its `footer`.
+- **Pages and rows.** A `LacquerScreen` holds its top bar, its body and its `footer` on one column, `maxWidth` wide
+  (give a form's screen `maxWidth: 640` on a desk), in the middle of a wide window; `alignment` stands it elsewhere.
 - **Row actions.** `LacquerSwipeRow` holds a row's actions behind it; confirm a removal in a dialog.
 - **Forms.** `LacquerTextField`, `LacquerTextArea`, `LacquerPasswordField` and `LacquerInputGroup` are form fields
   themselves and validate themselves.

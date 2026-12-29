@@ -2,6 +2,20 @@
 /// engraved serif figures, mono amounts and a green seal.
 library;
 
+// ui_core's types a page gives the parts, so that it needs no other import.
+export 'package:ui_core/ui_core.dart'
+    show
+        RawCarouselController,
+        RawDensity,
+        RawForm,
+        RawGlyph,
+        RawGlyphs,
+        RawMotionScope,
+        RawNamedPalette,
+        RawTextField,
+        RawTypeface,
+        RawWidgetsLocalizations;
+
 export 'ledger/components/animated-rows/animated_rows.dart';
 export 'ledger/components/arriving-text/arriving_text.dart';
 export 'ledger/components/code-block/code_block.dart';

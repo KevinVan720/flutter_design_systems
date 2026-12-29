@@ -321,7 +321,7 @@ class _StreamlineAppState extends State<StreamlineApp> {
 /// With Reduce Motion it is simply there.
 ///
 /// {@category Navigation}
-class StreamlinePageRoute<T> extends PageRoute<T> {
+class StreamlinePageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
   /// A route showing [builder]'s page.
   StreamlinePageRoute({
     required this.builder,
@@ -345,7 +345,7 @@ class StreamlinePageRoute<T> extends PageRoute<T> {
   bool get opaque => true;
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 320);
+  Duration get motionDuration => const Duration(milliseconds: 320);
 
   @override
   Widget buildPage(
@@ -391,7 +391,7 @@ class _StreamlinePageTransitions extends PageTransitionsBuilder {
       color: StreamlineTheme.of(context).colors.page,
       child: child,
     );
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return page;
+    if (rawReduceMotionOf(context)) return page;
     const ease = Cubic(0.2, 0.7, 0.25, 1);
     final direction = Directionality.of(context);
     return SlideTransition(

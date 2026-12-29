@@ -38,7 +38,7 @@ class NothingButton extends StatelessWidget {
     this.icon,
     this.isDestructiveAction = false,
     this.loading = false,
-    this.wide = false,
+    this.expand = false,
     this.focusNode,
     this.autofocus = false,
     this.semanticLabel,
@@ -55,7 +55,7 @@ class NothingButton extends StatelessWidget {
     this.icon,
     this.isDestructiveAction = false,
     this.loading = false,
-    this.wide = false,
+    this.expand = false,
     this.focusNode,
     this.autofocus = false,
     this.semanticLabel,
@@ -72,7 +72,7 @@ class NothingButton extends StatelessWidget {
     this.icon,
     this.isDestructiveAction = false,
     this.loading = false,
-    this.wide = false,
+    this.expand = false,
     this.focusNode,
     this.autofocus = false,
     this.semanticLabel,
@@ -80,7 +80,7 @@ class NothingButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.accent;
 
-  /// A quiet fill without an edge, for a [wide] button under another in a
+  /// A quiet fill without an edge, for a [expand] button under another in a
   /// dialog.
   const NothingButton.soft({
     super.key,
@@ -90,7 +90,7 @@ class NothingButton extends StatelessWidget {
     this.icon,
     this.isDestructiveAction = false,
     this.loading = false,
-    this.wide = false,
+    this.expand = false,
     this.focusNode,
     this.autofocus = false,
     this.semanticLabel,
@@ -107,7 +107,7 @@ class NothingButton extends StatelessWidget {
     this.icon,
     this.isDestructiveAction = false,
     this.loading = false,
-    this.wide = false,
+    this.expand = false,
     this.focusNode,
     this.autofocus = false,
     this.semanticLabel,
@@ -137,7 +137,7 @@ class NothingButton extends StatelessWidget {
 
   /// Whether it takes the whole width, a little higher, as under each other in
   /// a dialog.
-  final bool wide;
+  final bool expand;
 
   /// Its focus; its own when null.
   final FocusNode? focusNode;
@@ -157,7 +157,11 @@ class NothingButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final layers = [style, NothingTheme.of(context).buttonStyle];
+    final base = NothingTheme.of(context).buttonStyle;
+    final layers = [
+      style,
+      _kind == _Kind.text ? nothingBoxlessStyle(base) : base,
+    ];
     final press = onPressed;
     return RawButton(
       onPressed: press == null ? null : (loading ? () {} : press),
@@ -185,12 +189,18 @@ class NothingButton extends StatelessWidget {
     final ink = part.ink(switch (_kind) {
       _Kind.primary => isDestructiveAction ? const Color(0xFFFFFFFF) : c.onMain,
       _Kind.accent => c.onAccent,
-      _ => isDestructiveAction ? part.danger : c.ink,
+      // On a grey disc the red goes further still, or it can't be read.
+      _Kind.soft when isDestructiveAction && c.isDark => Color.lerp(
+        part.dangerText,
+        c.ink,
+        0.4,
+      )!,
+      _ => isDestructiveAction ? part.dangerText : c.ink,
     }, solid: solid);
-    final height = wide ? part.wideHeight : part.height;
+    final height = expand ? part.wideHeight : part.height;
     final least = part.look.minimumSize;
     final style = part.text(
-      wide
+      expand
           ? part.type.label.copyWith(
               fontSize:
                   part.type.label.fontSize! + (part.isCompact ? 0.5 : 1.4),
@@ -230,7 +240,7 @@ class NothingButton extends StatelessWidget {
         line: _kind == _Kind.outlined ? c.rim : null,
         radius: part.corners.control,
       ),
-      shrink: wide ? 0.97 : 0.9,
+      shrink: expand ? 0.97 : 0.9,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: least?.width ?? height,
@@ -241,7 +251,7 @@ class NothingButton extends StatelessWidget {
             EdgeInsetsDirectional.fromSTEB(glyph == null ? 17 : 13, 6, 17, 6),
           ),
           child: Center(
-            widthFactor: wide ? null : 1,
+            widthFactor: expand ? null : 1,
             heightFactor: 1,
             child: nothingWords(
               glyph == null
@@ -272,7 +282,7 @@ class NothingButton extends StatelessWidget {
       ..add(EnumProperty<_Kind>('kind', _kind))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(FlagProperty('loading', value: loading, ifTrue: 'loading'))
-      ..add(FlagProperty('wide', value: wide, ifTrue: 'wide'))
+      ..add(FlagProperty('expand', value: expand, ifTrue: 'expand'))
       ..add(
         FlagProperty(
           'isDestructiveAction',
@@ -392,7 +402,11 @@ class NothingIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final layers = [style, NothingTheme.of(context).iconButtonStyle];
+    final base = NothingTheme.of(context).iconButtonStyle;
+    final layers = [
+      style,
+      _kind == _Kind.text ? nothingBoxlessStyle(base) : base,
+    ];
     final press = onPressed;
     return RawButton(
       onPressed: press == null ? null : (loading ? () {} : press),
@@ -420,28 +434,21 @@ class NothingIconButton extends StatelessWidget {
     // On the page it is a small card, on a card a disc.
     final rest = onCard ? c.disc : c.card;
     final on = isSelected ?? false;
-    final (Color fill, Color ink) = switch (_kind) {
-      _Kind.accent => (
+    final fill = switch (_kind) {
+      _Kind.accent =>
         part.isOver
             ? Color.lerp(c.accent, const Color(0xFFFFFFFF), 0.22)!
             : c.accent,
-        c.onAccent,
-      ),
-      _ when on || _kind == _Kind.primary => (part.overSolid(c.main), c.onMain),
-      _Kind.text => (part.veil, c.ink),
-      _ => (
+      _ when on || _kind == _Kind.primary => part.overSolid(c.main),
+      _Kind.text => part.veil,
+      _ =>
         part.isPressed
             ? Color.lerp(rest, c.ink, 0.16)!
             : part.isHovered
             ? Color.lerp(rest, c.ink, 0.08)!
             : rest,
-        c.ink,
-      ),
     };
-    final solid = on || _kind == _Kind.primary || _kind == _Kind.accent;
-    final words = part.iconInk(ink, solid: solid);
     final size = part.look.minimumSize ?? Size.square(part.height);
-    final glyph = part.look.iconSize ?? part.iconSize;
     return part.surface(
       NothingFace(fill: fill, radius: part.corners.control),
       shrink: 0.9,
@@ -453,12 +460,27 @@ class NothingIconButton extends StatelessWidget {
         child: Center(
           widthFactor: 1,
           heightFactor: 1,
-          child: loading
-              ? NothingDotsAtWork(color: words)
-              : IconTheme.merge(
-                  data: IconThemeData(color: words, size: glyph),
-                  child: icon,
-                ),
+          child: NothingTurn(
+            part: part,
+            on: on,
+            builder: (context, part, on) {
+              final solid =
+                  on || _kind == _Kind.primary || _kind == _Kind.accent;
+              final ink = part.iconInk(switch (_kind) {
+                _Kind.accent => c.onAccent,
+                _ => solid ? c.onMain : c.ink,
+              }, solid: solid);
+              return loading
+                  ? NothingDotsAtWork(color: ink)
+                  : IconTheme.merge(
+                      data: IconThemeData(
+                        color: ink,
+                        size: part.look.iconSize ?? part.iconSize,
+                      ),
+                      child: icon,
+                    );
+            },
+          ),
         ),
       ),
     );

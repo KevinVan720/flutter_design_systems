@@ -1,9 +1,0 @@
-{
-  "widget": "BacklitAnimatedRows",
-  "parameters": {
-    "items": "The rows as they are now, in order.",
-    "itemBuilder": "Builds a row.",
-    "keyOf": "What tells one row from another, when the items themselves do not.",
-    "spacing": "The space between rows."
-  }
-}

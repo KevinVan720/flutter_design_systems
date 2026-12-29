@@ -14,6 +14,7 @@ import 'ink.dart';
 import 'knobs.dart' show ComicSpace;
 import 'parts/corners.dart';
 import 'parts/glyph.dart';
+import 'parts/route_theme.dart';
 import 'parts/style_guard.dart';
 import 'press.dart';
 import 'styled.dart';
@@ -165,13 +166,11 @@ Future<int?> showComicImageViewer(
 }) {
   final t = ComicTheme.of(context);
   final navigator = Navigator.of(context, rootNavigator: true);
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
-  Widget dressed(Widget child) => themes.wrap(
-    ComicTheme(
-      data: t,
-      child: DefaultTextStyle(style: t.type.body, child: child),
-    ),
+  final themes = InheritedTheme.capture(
+    from: comicThemesFrom(context),
+    to: navigator.context,
   );
+  Widget dressed(Widget child) => themes.wrap(ComicRouteDefaults(child: child));
   return navigator.push(
     RawImageViewerRoute(
       images: images,

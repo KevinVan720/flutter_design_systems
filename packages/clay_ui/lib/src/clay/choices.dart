@@ -457,7 +457,7 @@ class ClayCheckMark extends StatelessWidget {
               states: states,
               inset:
                   layered.padding(Directionality.of(context)) ??
-                  EdgeInsets.all(side * 0.13),
+                  _Cup.insetOf(theme, side),
               outer: face,
               child: CustomPaint(
                 painter: value == null
@@ -562,6 +562,14 @@ class _Cup extends StatelessWidget {
     required this.child,
   });
 
+  // The inset in a mark [side] wide: its deep rim, or a theme's line, which is
+  // rim enough.
+  static EdgeInsets insetOf(ClayThemeData theme, double side) =>
+      EdgeInsets.all(_lined(theme) ? theme.edge.width : side * 0.13);
+
+  static bool _lined(ClayThemeData theme) =>
+      theme.edge.style != BorderStyle.none && theme.edge.width > 0;
+
   final double show;
 
   // The control's states.
@@ -578,7 +586,8 @@ class _Cup extends StatelessWidget {
     final pressed = states.contains(WidgetState.pressed);
     final opacity = pressed ? 0.0 : show.clamp(0.0, 1.0);
     if (opacity < 0.01) return child;
-    final c = ClayTheme.of(context).colors;
+    final theme = ClayTheme.of(context);
+    final c = theme.colors;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -589,11 +598,13 @@ class _Cup extends StatelessWidget {
             child: AnimatedClaySurface(
               decoration: clayNestedIn(
                 states.contains(WidgetState.hovered)
-                    ? ClaySurfaceDecoration.flat(c).copyWith(lift: 0.6)
+                    // Within a theme's line it comes up level with it.
+                    ? ClaySurfaceDecoration.flat(c)
+                          .copyWith(lift: _lined(theme) ? 0 : 0.6)
                     : ClaySurfaceDecoration.well(c),
                 outer,
                 inset,
-              ),
+              ).copyWith(side: BorderSide.none),
             ),
           ),
         ),
@@ -858,7 +869,7 @@ class ClayRadioMark extends StatelessWidget {
                 return _Cup(
                   show: disabled ? 0 : 1 - t,
                   states: states,
-                  inset: pad ?? EdgeInsets.all(side * 0.13),
+                  inset: pad ?? _Cup.insetOf(theme, side),
                   outer: well,
                   child: const SizedBox.expand(),
                 );

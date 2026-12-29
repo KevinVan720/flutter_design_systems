@@ -45,31 +45,28 @@ class ChatList extends StatelessWidget {
         if (!(context.isPhone && kit.newBesideBar))
           kit.signButton(context, StudioSign.write, w.newChat, host.newChat),
       ],
-      body: Measured(
-        width: kit.chatsWidth,
-        child: chats.isEmpty
-            ? kit.empty(
-                context,
-                title: w.noChats,
-                body: w.noChatsHelp,
-                act: w.newChat,
-                sign: StudioSign.write,
-                onAct: host.newChat,
-              )
-            : kit.list(
-                context,
-                rows: [
-                  for (final talk in chats)
-                    kit.swipe(
-                      context,
-                      key: ObjectKey(talk),
-                      label: w.delete,
-                      onDelete: () => host.deleteChat(talk),
-                      child: _ChatRow(talk),
-                    ),
-                ],
-              ),
-      ),
+      body: chats.isEmpty
+          ? kit.empty(
+              context,
+              title: w.noChats,
+              body: w.noChatsHelp,
+              act: w.newChat,
+              sign: StudioSign.write,
+              onAct: host.newChat,
+            )
+          : kit.list(
+              context,
+              rows: [
+                for (final talk in chats)
+                  kit.swipe(
+                    context,
+                    key: ObjectKey(talk),
+                    label: w.delete,
+                    onDelete: () => host.deleteChat(talk),
+                    child: _ChatRow(talk),
+                  ),
+              ],
+            ),
     );
   }
 }
@@ -556,7 +553,8 @@ class TeamList extends StatelessWidget {
         w.metaLine([c.roleOf(who), w.weekHours(crew.weekOf(who))]),
         now,
       ].join('\n'),
-      factLines: 3,
+      // Two, and each may need a second on a small phone in wide letters.
+      factLines: 5,
       trailing: trailing,
       onPressed: onPressed,
     );

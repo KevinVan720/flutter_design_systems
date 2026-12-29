@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawPlatformScope;
+import 'package:ui_core/ui_core.dart' show RawPageRouteTimes, RawPlatformScope;
 
 import '../theme.dart';
 import 'page_motion.dart';
@@ -54,7 +54,8 @@ class FrostedPage<T> extends Page<T> {
 /// ```dart
 /// Navigator.of(context).push(FrostedPageRoute<void>(builder: (context) => const AccountPage()))
 /// ```
-class FrostedPageRoute<T> extends PageRoute<T> with _FrostedPush<T> {
+class FrostedPageRoute<T> extends PageRoute<T>
+    with RawPageRouteTimes<T>, _FrostedPush<T> {
   /// A route showing [builder]'s page.
   FrostedPageRoute({
     required this.builder,
@@ -82,7 +83,8 @@ class FrostedPageRoute<T> extends PageRoute<T> with _FrostedPush<T> {
 
 // A route that reads its page on every build, so a page updated in place
 // (same key, new child) shows its new content.
-class _FrostedPageRoute<T> extends PageRoute<T> with _FrostedPush<T> {
+class _FrostedPageRoute<T> extends PageRoute<T>
+    with RawPageRouteTimes<T>, _FrostedPush<T> {
   _FrostedPageRoute(FrostedPage<T> page) : super(settings: page);
 
   FrostedPage<T> get _page => settings as FrostedPage<T>;
@@ -106,7 +108,7 @@ class _FrostedPageRoute<T> extends PageRoute<T> with _FrostedPush<T> {
 // Frosted's page route: its content ([buildContent]) in a route scope for
 // screen readers, pushed by [frostedPageTransitions] for the platform in force
 // ([RawPlatformScope.of]).
-mixin _FrostedPush<T> on PageRoute<T> {
+mixin _FrostedPush<T> on RawPageRouteTimes<T> {
   /// The page, under its scaffold.
   Widget buildContent(BuildContext context);
 
@@ -141,17 +143,11 @@ mixin _FrostedPush<T> on PageRoute<T> {
       previousRoute is PageRoute && !fullscreenDialog;
 
   // The controller is made once: a push that changed with the platform takes
-  // its durations here.
+  // its duration here, and RawPageRouteTimes gives it the way back.
   @override
   TickerFuture didPush() {
     controller?.duration = transitionDuration;
     return super.didPush();
-  }
-
-  @override
-  bool didPop(T? result) {
-    controller?.reverseDuration = reverseTransitionDuration;
-    return super.didPop(result);
   }
 
   PageTransitionsBuilder _pushAt(BuildContext? context) =>
@@ -161,11 +157,10 @@ mixin _FrostedPush<T> on PageRoute<T> {
       const FrostedPageMotion();
 
   @override
-  Duration get transitionDuration =>
-      _pushAt(navigator?.context).transitionDuration;
+  Duration get motionDuration => _pushAt(navigator?.context).transitionDuration;
 
   @override
-  Duration get reverseTransitionDuration =>
+  Duration get reverseMotionDuration =>
       _pushAt(navigator?.context).reverseTransitionDuration;
 
   @override

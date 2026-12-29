@@ -1,0 +1,66 @@
+# Command palette: `CyberdeckCommandPalette`
+
+A command palette finds a command by its name and runs it.
+
+**Use it** for people who use an app every day and keep their hands on the keyboard.
+
+**Use instead:**
+
+- [`CyberdeckMenuBar`](menu-bar.md) for showing which commands there are.
+- [`CyberdeckSearchField`](search-field.md) for finding an item in a list.
+
+## How it is made
+
+`CyberdeckCommandPalette(…)`
+
+- `required List<RawCommand> commands`: Searchable commands.
+- `ValueChanged<RawCommand>? onSelected`: Called when a command is selected.
+- `String? hintText`: Search input placeholder.
+- `double maxHeight = 320`: Maximum list height.
+- `bool autofocus = false`: Whether the search box takes focus immediately.
+- `Widget? empty`: What shows when nothing matches: null for the reader's word for it (`RawWidgetsLocalizations.noResultsLabel`).
+
+Used with it: [`CyberdeckButton`](button.md).
+
+## Find a note command
+
+Open Commands and search for Review. Run Review note to change the note’s status. The Reset note command restores the draft.
+
+```dart
+import 'package:cyberdeck_ui/cyberdeck_ui.dart';
+
+class FindCommand extends StatefulWidget {
+  const FindCommand({super.key});
+  @override
+  State<FindCommand> createState() => _FindCommandState();
+}
+
+class _FindCommandState extends State<FindCommand> {
+  bool reviewed = false;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      CyberdeckButton(
+        onPressed: () => showCyberdeckCommandPalette(
+          context: context,
+          commands: [
+            RawCommand(
+              label: 'Review note',
+              onPressed: () => setState(() => reviewed = true),
+            ),
+            RawCommand(
+              label: 'Reset note',
+              onPressed: () => setState(() => reviewed = false),
+            ),
+          ],
+        ),
+        child: const Text('Commands'),
+      ),
+      const SizedBox(height: 12),
+      Text(reviewed ? 'Reviewed' : 'Draft'),
+    ],
+  );
+}
+```

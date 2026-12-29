@@ -9,30 +9,32 @@ import 'package:ui_core/ui_core.dart';
 import 'faces.dart';
 import 'support/plain_page.dart';
 
-Widget _row(RawInput input, double width, {String end = '4m'}) => WidgetsApp(
-  color: const Color(0xFF000000),
-  pageRouteBuilder: termPages,
-  home: TermTheme(
-    data: TermThemeData.dark(),
-    child: Builder(
-      builder: (context) => RawTapTargetScope(
-        targets: RawTapTargets.of(context).copyWith(input: input),
-        child: Align(
-          alignment: Alignment.topLeft,
-          child: SizedBox(
-            width: width,
-            child: TermListTile(
-              title: const Text('Middlemarch'),
-              subtitle: const Text('George Eliot'),
-              trailing: Text(end),
-              onTap: () {},
+Widget _row(RawInput input, double width, {String end = '4m', bool? stacked}) =>
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: termPages,
+      home: TermTheme(
+        data: TermThemeData.dark(),
+        child: Builder(
+          builder: (context) => RawTapTargetScope(
+            targets: RawTapTargets.of(context).copyWith(input: input),
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: width,
+                child: TermListTile(
+                  title: const Text('Middlemarch'),
+                  subtitle: const Text('George Eliot'),
+                  trailing: Text(end),
+                  stacked: stacked,
+                  onTap: () {},
+                ),
+              ),
             ),
           ),
         ),
       ),
-    ),
-  ),
-);
+    );
 
 void main() {
   setUpAll(loadFaces);
@@ -49,6 +51,33 @@ void main() {
     expect(
       tester.getTopLeft(find.text('George Eliot')).dy,
       greaterThan(tester.getBottomLeft(find.text('Middlemarch')).dy - 0.5),
+    );
+  });
+
+  testWidgets('a wide row that says so stacks its subtitle, its end at the '
+      'row\'s', (tester) async {
+    await tester.pumpWidget(_row(RawInput.pointer, 700, stacked: true));
+    final grid = TermThemeData.dark().grid;
+    final row = tester.getRect(find.byType(TermListTile));
+    expect(row.width, 700);
+    expect(row.height, closeTo(grid.lineHeight * 2, .5));
+    expect(
+      tester.getTopLeft(find.text('George Eliot')).dy,
+      greaterThan(tester.getBottomLeft(find.text('Middlemarch')).dy - .5),
+    );
+    expect(
+      row.right - tester.getRect(find.text('4m')).right,
+      closeTo(grid.cellWidth, .5),
+    );
+  });
+
+  testWidgets('a narrow row that says so keeps its subtitle beside', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_row(RawInput.pointer, 390, stacked: false));
+    expect(
+      tester.getCenter(find.text('George Eliot')).dy,
+      closeTo(tester.getCenter(find.text('Middlemarch')).dy, .5),
     );
   });
 

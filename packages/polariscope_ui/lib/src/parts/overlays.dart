@@ -16,6 +16,7 @@ import '../theme/style.dart';
 import 'button.dart';
 import 'common.dart';
 import 'field_room.dart';
+import 'route_theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawPopoverAlign;
 
@@ -579,7 +580,8 @@ Widget _sheetBody(
 }
 
 /// A bottom sheet's plate: it rises from the screen's foot, its grip at the
-/// top, then [title], the content and the [footer]'s keys. Show it with
+/// top, then [title], the content and the [footer]'s keys. In the middle of a
+/// wide window it is whole and has no grip. Show it with
 /// [showPolariscopeBottomSheet].
 ///
 /// {@category Overlays}
@@ -630,12 +632,15 @@ class PolariscopeSheet extends StatelessWidget {
       theme.shapes.dialog,
       Directionality.of(context),
     );
+    // How far the plate runs on past the screen's foot.
+    final dialog = RawBottomSheetRoute.isDialogOf(context);
+    final past = dialog ? 0.0 : r;
     return _Overhang(
-      overhang: EdgeInsets.only(bottom: r),
+      overhang: EdgeInsets.only(bottom: past),
       child: Moulding(
         mould: Mould(ground: theme.colors.raised, radius: r, plate: true),
         child: Padding(
-          padding: EdgeInsets.fromLTRB(20, 0, 20, r),
+          padding: EdgeInsets.fromLTRB(20, 0, 20, past),
           child: SafeArea(
             top: false,
             minimum: const EdgeInsets.only(bottom: 20),
@@ -646,7 +651,7 @@ class PolariscopeSheet extends StatelessWidget {
               onClose: onClose,
               footer: footer,
               scrollController: scrollController,
-              grip: true,
+              grip: !dialog,
             ),
           ),
         ),
@@ -656,7 +661,9 @@ class PolariscopeSheet extends StatelessWidget {
 }
 
 /// Shows [builder]'s content on a [PolariscopeSheet] rising from the
-/// screen's foot; it drags to its [snapSizes] and down to close.
+/// screen's foot; it drags to its [snapSizes] and down to close. In a window
+/// [dialogFrom] wide it stands in the middle, as a dialog; null keeps it at the
+/// foot there too.
 ///
 /// {@category Overlays}
 Future<T?> showPolariscopeBottomSheet<T>({
@@ -668,19 +675,21 @@ Future<T?> showPolariscopeBottomSheet<T>({
   bool barrierDismissible = true,
   List<double>? snapSizes,
   double maxWidth = 640,
+  double? dialogFrom = 600,
 }) {
   final theme = PolariscopeTheme.of(context);
+  final dressed = polariscopeRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       // Clear of a phone's status bar.
       useSafeArea: true,
+      dialogFrom: dialogFrom,
       snapSizes: snapSizes,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel,
-      builder: (context, details) => PolariscopeTheme(
-        data: theme,
-        child: Align(
+      builder: (context, details) => dressed(
+        Align(
           alignment: Alignment.bottomCenter,
           heightFactor: 1,
           child: ConstrainedBox(
@@ -800,6 +809,7 @@ Future<T?> showPolariscopeSideSheet<T>({
   bool barrierDismissible = true,
 }) {
   final theme = PolariscopeTheme.of(context);
+  final dressed = polariscopeRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       edge: edge,
@@ -807,9 +817,8 @@ Future<T?> showPolariscopeSideSheet<T>({
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel,
-      builder: (context, sheet) => PolariscopeTheme(
-        data: theme,
-        child: PolariscopeSideSheet(
+      builder: (context, sheet) => dressed(
+        PolariscopeSideSheet(
           title: title,
           footer: footer,
           edge: edge,
@@ -905,7 +914,8 @@ class PolariscopeActionSheet extends StatelessWidget {
     );
     return SafeArea(
       top: false,
-      minimum: const EdgeInsets.all(12),
+      // Room at the screen's foot; round a dialog the route leaves it.
+      minimum: EdgeInsets.all(RawBottomSheetRoute.isDialogOf(context) ? 0 : 12),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
         child: Column(
@@ -1044,8 +1054,9 @@ class _SheetRow extends StatelessWidget {
   }
 }
 
-/// Shows a [PolariscopeActionSheet] of [actions] at the screen's foot; the
-/// chosen action runs once the sheet has closed.
+/// Shows a [PolariscopeActionSheet] of [actions] at the screen's foot, and in
+/// the middle of a window [dialogFrom] wide; the chosen action runs once the
+/// sheet has closed.
 ///
 /// {@category Overlays}
 Future<void> showPolariscopeActionSheet({
@@ -1055,18 +1066,20 @@ Future<void> showPolariscopeActionSheet({
   Widget? message,
   Widget? cancelLabel,
   String? semanticLabel,
+  double? dialogFrom = 600,
 }) async {
   final theme = PolariscopeTheme.of(context);
+  final dressed = polariscopeRouteTheme(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<PolariscopeSheetAction>(
         RawBottomSheetRoute<PolariscopeSheetAction>(
           // Clear of a phone's status bar.
           useSafeArea: true,
+          dialogFrom: dialogFrom,
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,
-          builder: (context, details) => PolariscopeTheme(
-            data: theme,
-            child: Align(
+          builder: (context, details) => dressed(
+            Align(
               alignment: Alignment.bottomCenter,
               heightFactor: 1,
               // The choices hand a drag at their top to the sheet.

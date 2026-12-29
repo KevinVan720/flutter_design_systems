@@ -252,7 +252,7 @@ class _InTheMiddle extends StatelessWidget {
         // Until the list has all of the page again.
         return TweenAnimationBuilder<double>(
           tween: Tween(end: together ? 1 : 0),
-          duration: MediaQuery.disableAnimationsOf(context)
+          duration: rawReduceMotionOf(context)
               ? Duration.zero
               : const Duration(milliseconds: 320),
           builder: (context, at, child) => Padding(

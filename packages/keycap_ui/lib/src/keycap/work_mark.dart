@@ -75,6 +75,10 @@ class KeycapWorkMark extends StatelessWidget {
           radius: side * .24,
         ),
     };
+    // Among quieter keys what is done is a check without one.
+    if (keycapStrengthOf(theme, layered) != KeycapStrength.full) {
+      keys[RawWorkState.done] = keys[RawWorkState.done]!.printed();
+    }
     if (face != null) {
       for (final state in const [RawWorkState.waiting, RawWorkState.done]) {
         keys[state] = keys[state]!.copyWith(
@@ -139,7 +143,7 @@ class KeycapWorkMark extends StatelessWidget {
                           decoration: key.copyWith(
                             travel: math.max(key.travel, down),
                           ),
-                          walls: theme.profile.walls(side),
+                          walls: keycapWalls(theme, side),
                           child: CustomPaint(
                             painter: _SignPainter(
                               details,

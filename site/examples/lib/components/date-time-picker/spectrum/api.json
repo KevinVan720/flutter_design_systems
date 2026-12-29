@@ -11,7 +11,7 @@
     "currentDate": "The day marked as today. Null uses the device's date.",
     "selectableDayPredicate": "Decides which days can be chosen.",
     "alwaysUse24HourFormat": "Whether to use the 24-hour format. Null follows the device.",
-    "showsTime": "Set to true to choose a time with the day."
+    "showTime": "Set to true to choose a time with the day."
   },
   "keyboardNote": "The date and the time are typed in one field. The button at the end opens the calendar, with the time under it."
 }

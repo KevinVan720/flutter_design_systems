@@ -24,10 +24,16 @@ const double _height = 46;
 const double _rim = 3.6;
 const double _post = 3;
 
-/// The shape of key [i] of [n] across a shared face of height [h]: round
-/// at the face's ends, nearly square where a chrome post stands.
-RRect _keyShape(Rect r, int i, int n, double h, bool rtl) {
-  final end = Radius.circular(math.min(h / 2, keyCorner(h + 2 * _rim) - _rim));
+// The rim round the keys of a part of [kind]: a seat keeps its own.
+double _rimOf(BuildContext context, Type kind) =>
+    streamlineSeated(context, kind) ? _rim : Metal.of(context).rim(_rim);
+
+/// The shape of key [i] of [n] across a shared face of height [h] in a [rim]:
+/// round at the face's ends, nearly square where a chrome post stands.
+RRect _keyShape(Rect r, int i, int n, double h, double rim, bool rtl) {
+  final end = Radius.circular(
+    math.max(0, math.min(h / 2, keyCorner(h + 2 * rim) - rim)),
+  );
   const post = Radius.circular(3);
   final start = rtl ? i == n - 1 : i == 0;
   final last = rtl ? i == 0 : i == n - 1;
@@ -57,7 +63,10 @@ class _SharedBezel extends StatelessWidget {
       Metal.of(context),
       streamlineSeated(context, kind),
     ),
-    child: Padding(padding: const EdgeInsets.all(_rim), child: child),
+    child: Padding(
+      padding: EdgeInsets.all(_rimOf(context, kind)),
+      child: child,
+    ),
   );
 }
 
@@ -87,6 +96,7 @@ class _SharedBezelPainter extends CustomPainter {
 /// A catalin key in a slot of a shared face.
 class _SlotKey extends StatelessWidget {
   const _SlotKey({
+    required this.kind,
     required this.states,
     required this.index,
     required this.count,
@@ -94,6 +104,8 @@ class _SlotKey extends StatelessWidget {
     required this.child,
   });
 
+  // The part it is a key of.
+  final Type kind;
   final Set<WidgetState> states;
   final int index;
   final int count;
@@ -104,10 +116,18 @@ class _SlotKey extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = Metal.of(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    final rim = _rimOf(context, kind);
     return MetalPart(
       states: states,
       paint: (c, s, v) {
-        final key = _keyShape(Offset.zero & s, index, count, s.height, rtl);
+        final key = _keyShape(
+          Offset.zero & s,
+          index,
+          count,
+          s.height,
+          rim,
+          rtl,
+        );
         // Focus: the lamp behind lights the chrome round this key only.
         if (v.focus > 0) m.rimLamp(c, key.inflate(_post), key, v.focus);
         m.catalin(c, key, base, v);
@@ -266,6 +286,7 @@ class StreamlineButtonGroup extends StatelessWidget {
     final n = items.length;
     final icons = iconsOnly;
     final locale = Localizations.maybeLocaleOf(context);
+    final rim = _rimOf(context, StreamlineButtonGroup);
     final glyph = items.any((i) => i.icon != null) ? 26.0 : 0.0;
     final key = icons
         ? 52.0
@@ -281,7 +302,7 @@ class StreamlineButtonGroup extends StatelessWidget {
       label: semanticLabel,
       child: LayoutBuilder(
         builder: (context, box) {
-          final natural = key * n + _post * (n - 1) + 2 * _rim;
+          final natural = key * n + _post * (n - 1) + 2 * rim;
           final w = expanded && box.hasBoundedWidth
               ? box.maxWidth
               : math.min(natural, box.maxWidth);
@@ -291,7 +312,7 @@ class StreamlineButtonGroup extends StatelessWidget {
               : _fit(
                   context,
                   items.map((i) => i.label),
-                  (w - _post * (n - 1) - 2 * _rim) / n,
+                  (w - _post * (n - 1) - 2 * rim) / n,
                   2 * side + glyph,
                   look,
                 );
@@ -314,6 +335,7 @@ class StreamlineButtonGroup extends StatelessWidget {
                         excludeSemantics: icons && item.icon != null,
                         minimumSize: Size.zero,
                         builder: (context, states, _) => _SlotKey(
+                          kind: StreamlineButtonGroup,
                           states: states,
                           index: i,
                           count: n,
@@ -432,6 +454,7 @@ class StreamlineSplitButton extends StatelessWidget {
     final locale = Localizations.maybeLocaleOf(context);
     final look = RawStyleOf([style, theme.splitButtonStyle], const {});
     final beside = 2 * _side + (icon != null ? 26 : 0);
+    final rim = _rimOf(context, StreamlineSplitButton);
     final main = widestLabel(
       context,
       [theme.textTheme.caps(label, locale)],
@@ -455,13 +478,13 @@ class StreamlineSplitButton extends StatelessWidget {
       layoutBuilder: (context, mainKey, toggleKey) => LayoutBuilder(
         builder: (context, box) {
           const other = _toggle + _post;
-          final w = math.min(main + other + 2 * _rim, box.maxWidth);
+          final w = math.min(main + other + 2 * rim, box.maxWidth);
           return SizedBox(
             width: w,
             height: _fit(
               context,
               [label],
-              w - other - 2 * _rim,
+              w - other - 2 * rim,
               beside,
               look,
             ).height,
@@ -482,6 +505,7 @@ class StreamlineSplitButton extends StatelessWidget {
       buttonBuilder: (context, details) {
         final isMain = details.part == RawSplitPart.main;
         return _SlotKey(
+          kind: StreamlineSplitButton,
           states: details.states,
           index: isMain ? 0 : 1,
           count: 2,

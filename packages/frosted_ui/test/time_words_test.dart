@@ -4,7 +4,6 @@
 // so an app in German installs it and is not warned that its locale lacks a delegate.
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 class _Own extends FrostedLocalizationsEn {

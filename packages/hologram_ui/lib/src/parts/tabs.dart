@@ -129,7 +129,7 @@ class _HologramTabsState extends State<HologramTabs>
             states: {WidgetState.selected, if (!enabled) WidgetState.disabled},
             color: look.sideColor,
             effects: look.effects,
-            radius: 8,
+            radius: hologramCorner(theme, 8),
           );
         },
         tabBuilder: (context, tab, details) {
@@ -148,7 +148,7 @@ class _HologramTabsState extends State<HologramTabs>
               states: states,
               color: look.sideColor,
               effects: look.effects,
-              radius: 8,
+              radius: hologramCorner(theme, 8),
               child: RawControlBox(
                 minHeight: theme.density.height(44),
                 child: Padding(

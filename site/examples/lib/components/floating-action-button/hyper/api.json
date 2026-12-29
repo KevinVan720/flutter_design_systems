@@ -5,7 +5,7 @@
     "onPressed": "Called when the button is pressed. Null disables it.",
     "semanticLabel": "The name of the action for a screen reader, when there is no label.",
     "label": "The text beside the icon.",
-    "style": "The levers for this button: `accent` is its colour, `lift` how strong its shadow is, `corners` how round it is, and `give: HyperGive.none` keeps it still under a finger."
+    "style": "The feel for this button: `accent` is its colour, `lift` how strong its shadow is, `corners` how round it is, and `give: HyperGive.none` keeps it still under a finger."
   },
   "keyboardNote": "This is the main action of the page, so it has the accent. Beside a phone's floating bar in a `HyperScaffold` it is glass, as the bar is."
 }

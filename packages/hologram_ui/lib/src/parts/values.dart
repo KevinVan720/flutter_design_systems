@@ -782,7 +782,7 @@ class _PartsMeter extends StatelessWidget {
             if (picked && details.states.contains(WidgetState.focused))
               WidgetState.focused,
           },
-          radius: 8,
+          radius: hologramCorner(theme, 8),
           child: ConstrainedBox(
             constraints: BoxConstraints(
               minHeight: math.max(

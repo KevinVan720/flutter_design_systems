@@ -6,12 +6,12 @@ cursor as the keyboard's focus and the key beside every action, across navigatio
 in light and dark mode.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/desktop_light.webp" width="72.7%" alt="Terminal on a 1024 × 768 desktop in light mode: the running timer, questions from agents and a status line, in panes drawn with box lines.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/phone_light.webp" width="25.2%" alt="Terminal on a 375 × 812 phone in light mode: the week's hours as bars, dots for what is left, and the entries of each day in a pane.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/desktop_light.webp" width="71.9%" alt="Terminal on a 1024 × 768 desktop in light mode: the running timer, questions from agents and a status line, in panes drawn with box lines.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/phone_light.webp" width="26%" alt="Terminal on a 402 × 874 phone in light mode: the week's hours as bars, dots for what is left, and the entries of each day in a pane.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Terminal on a 1024 × 768 desktop in dark mode: a project's talk with times and names in columns, three pictures, and a box that asks before it sends.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/phone_dark.webp" width="25.2%" alt="Terminal on a 375 × 812 phone in dark mode: tasks in panes by week, each with a coloured mark for its project, over a bar of places.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Terminal on a 1024 × 768 desktop in dark mode: a project's talk with times and names in columns, three pictures, and a box that asks before it sends.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/phone_dark.webp" width="26%" alt="Terminal on a 402 × 874 phone in dark mode: tasks in panes by week, each with a coloured mark for its project, over a bar of places.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/) · [Try it in
@@ -23,6 +23,10 @@ reference](https://pub.dev/documentation/terminal_ui/latest/)
 ```sh
 flutter pub add terminal_ui
 ```
+
+The package carries a skill that tells a coding agent which part to use and what makes a screen look like Terminal:
+`dart run skills@ get --skill terminal-ui-screens` puts it in your app. In an app with no folder of your agent yet, add
+`--agent claude`, `cursor`, `codex` or another the command lists.
 
 ## A first app
 
@@ -80,11 +84,12 @@ Terminal ships one palette, its own: `TermThemeData.dark()`, the dark screen wit
   buttons and toggle bands, checks, radios, chips, switches and a control's cells), `cursor` (`TermCursor`: a block, a
   bar, an underline or an outline, blinking or steady), `spinner` (`TermSpinnerFrames.braille`, `.dots`, `.line` or
   `.pulse`), `bars` (`TermBarGlyphs.blocks`, `.shades`, `.ascii`, `.braille`, `.dots` or your own full and empty
-  cells) and `crt` (`TermCrt`: a tube's glow, scanlines, tint and shaded corners; `.off` is Terminal's own, `.subtle`
-  keeps the app's colours, `.phosphor` and `.amber` tint the screen).
+  cells), `crt` (`TermCrt`: a tube's glow, scanlines, tint and shaded corners; `.off` is Terminal's own, `.subtle`
+  keeps the app's colours, `.phosphor` and `.amber` tint the screen) and `pagePattern` (`TermPagePattern`: bars printed
+  across the page, as on a line printer's paper, that move with it as it scrolls; `.none` is Terminal's own).
 - **One part, or every part.** Every part takes a `style:` (a `TermStyle`) over its part theme in `TermThemeData`, one
   a part and one a kind of button (`filledButtonStyle`), over Terminal's own drawing.
-- **Parts of your own.** The painters the parts are drawn with (`TermFramePainter`, `TermBracketFace`, `TermCellFace`,
+- **Parts of your own.** The painters the parts are drawn with (`TermFramePainter`, `TermBracketLabel`, `TermCellLabel`,
   `TermMenuRow`, `TermSpring` and more) are public, for a part of your own in the look.
 - **Presets.** Five in the example (`example/lib/presets/`), each a style with no colours of its own over a theme in
   any palette, and its own colours in light and dark mode.
@@ -104,7 +109,8 @@ Terminal ships one palette, its own: `TermThemeData.dark()`, the dark screen wit
   list along a phone's foot, a rail from 600 wide and the side pane from 1100, with an optional `TermStatusLine` along
   the foot.
 - **Screens and rows.** A `TermScreen` is a title line (a `TermTopBar`, with a back key where its route can go back),
-  then its body, scrolling, at most `maxCols` cells wide.
+  then its body, scrolling, at most `maxCols` cells wide; both stand on one column in the middle of a wide window,
+  `alignment` elsewhere.
 - **Forms.** Terminal's fields don't join a Flutter `Form`: there is no `validator`, no `reset()` and no
   `autovalidateMode`.
 - **Questions and toasts.** `showTermConfirmDialog` asks a y/N question and completes with true for yes, false for no,

@@ -93,6 +93,51 @@ class _Press extends StatelessWidget {
   );
 }
 
+/// The clear button of a search field, on a semantics node of its own.
+/// Flutter's has none: as it comes, the field becomes another node, and a
+/// browser with a screen reader on takes that one for empty.
+class _Clearable extends StatelessWidget {
+  const _Clearable(this.text, this.onChanged, this.field);
+
+  final TextEditingController text;
+  final ValueChanged<String> onChanged;
+  final Widget Function(EdgeInsetsGeometry padding) field;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: text,
+    builder: (context, _) {
+      final size = MediaQuery.textScalerOf(context).scale(20);
+      final empty = text.text.isEmpty;
+      final end = empty ? 5.5 : 10.5 + size;
+      return Stack(
+        alignment: AlignmentDirectional.centerEnd,
+        children: [
+          field(EdgeInsetsDirectional.fromSTEB(5.5, 8, end, 8)),
+          if (!empty)
+            Semantics(
+              container: true,
+              label: context.words.clear,
+              child: CupertinoButton(
+                padding: const EdgeInsetsDirectional.only(end: 5),
+                minimumSize: Size.zero,
+                onPressed: () {
+                  text.clear();
+                  onChanged('');
+                },
+                child: Icon(
+                  CupertinoIcons.xmark_circle_fill,
+                  size: size,
+                  color: CupertinoColors.secondaryLabel.resolveFrom(context),
+                ),
+              ),
+            ),
+        ],
+      );
+    },
+  );
+}
+
 /// iOS's plain button. It tells a screen reader its name, what a press does and
 /// whether it is off as one thing.
 class _Plain extends StatelessWidget {
@@ -281,14 +326,18 @@ class _Tinted extends StatelessWidget {
 /// A teammate's picture: a person is a contact, round and grey with initials; an
 /// agent is an app, a rounded square in its colour.
 class _Face extends StatelessWidget {
-  const _Face(this.who, {this.size = 36});
+  const _Face(this.who, {this.size = 36}) : more = 0;
+
+  /// The face for [more] of a team, who have no room beside the others.
+  const _Face.more(this.more, {this.size = 36}) : who = '';
 
   final String who;
+  final int more;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final name = context.crew.c.personName(who);
+    final name = nameOnFace(context, who, more: more);
     return Semantics(
       image: true,
       label: name,
@@ -643,6 +692,7 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ruled = _InRows.ruled(context), act = this.act;
+    final under = _Side.crowds(context);
     final start = leading == null ? 16.0 : 16 + lead + 12;
     final words = Padding(
       padding: EdgeInsetsDirectional.fromSTEB(16, 10, act == null ? 16 : 0, 10),
@@ -684,10 +734,11 @@ class _Row extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: context.type(15).copyWith(color: context.quiet),
                     ),
+                  if (under) ?trailing,
                 ],
               ),
             ),
-            ?trailing,
+            if (!under) ?trailing,
             // The control at its end is no part of the row: it stands over it.
             if (act != null)
               const StintRowSpace()
@@ -785,10 +836,10 @@ class _FoldState extends State<_Fold> {
                         ),
                       ),
                       AnimatedRotation(
-                        turns: open ? .25 : 0,
+                        turns: open ? context.down : 0,
                         duration: duration,
                         child: Icon(
-                          CupertinoIcons.chevron_forward,
+                          CupertinoIcons.forward,
                           size: 16,
                           color: context.quiet,
                         ),
@@ -855,7 +906,7 @@ class _Terms extends StatelessWidget {
 }
 
 /// A name at the start of a line, at most a half of it, and what it holds up to
-/// its end.
+/// its end; under the name where the side list leaves little room.
 class _NamedLine extends StatelessWidget {
   const _NamedLine({required this.name, required this.value, this.after});
 
@@ -863,19 +914,33 @@ class _NamedLine extends StatelessWidget {
   final Widget? after;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) => Row(
-      spacing: 8,
-      children: [
-        ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: box.maxWidth * .5),
-          child: name,
-        ),
-        Expanded(child: value),
-        ?after,
-      ],
-    ),
-  );
+  Widget build(BuildContext context) => _Side.crowds(context)
+      ? Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            name,
+            Row(
+              spacing: 8,
+              children: [
+                Expanded(child: value),
+                ?after,
+              ],
+            ),
+          ],
+        )
+      : LayoutBuilder(
+          builder: (context, box) => Row(
+            spacing: 8,
+            children: [
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: box.maxWidth * .5),
+                child: name,
+              ),
+              Expanded(child: value),
+              ?after,
+            ],
+          ),
+        );
 }
 
 /// A cell of a form: its name at the start, and what it holds.
@@ -1902,7 +1967,8 @@ class _Board extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      const least = 232.0, gaps = 48.0;
+      const gaps = 48.0;
+      final least = leastStage(context);
       // Where the stages don't all fit, they go on to the window's edges.
       final over = box.maxWidth >= 4 * least + gaps
           ? 0.0

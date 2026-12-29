@@ -1027,7 +1027,7 @@ class _Typing extends InheritedWidget {
 }
 
 /// How long the parts take to move apart or together.
-Duration _apart(BuildContext context) => MediaQuery.disableAnimationsOf(context)
+Duration _apart(BuildContext context) => rawReduceMotionOf(context)
     ? Duration.zero
     : const Duration(milliseconds: 120);
 

@@ -1024,6 +1024,43 @@ class StudioTextTheme with Diagnosticable {
     );
   }
 
+  /// These styles moved from [from]'s colours to [to]'s: a style in one of
+  /// [from]'s text colours takes [to]'s for the same words; its size, weight,
+  /// family and any other colour stay.
+  StudioTextTheme _recoloured(StudioColors from, StudioColors to) {
+    Color onDisplay(StudioColors c) => c.onDisplay;
+    Color onDisplayMuted(StudioColors c) => c.onDisplayMuted;
+    Color legendInk(StudioColors c) => c.legend;
+    Color legendMuted(StudioColors c) => c.legendMuted;
+    Color readoutLit(StudioColors c) => c.readoutLit;
+    // Its own colour first: two of them may be the same.
+    TextStyle on(TextStyle style, Color Function(StudioColors c) own) {
+      for (final ink in [
+        own,
+        onDisplay,
+        onDisplayMuted,
+        legendInk,
+        legendMuted,
+        readoutLit,
+      ]) {
+        if (style.color == ink(from)) return style.copyWith(color: ink(to));
+      }
+      return style;
+    }
+
+    return StudioTextTheme(
+      display: on(display, onDisplay),
+      headline: on(headline, onDisplay),
+      title: on(title, legendInk),
+      body: on(body, onDisplay),
+      label: on(label, legendInk),
+      secondary: on(secondary, onDisplayMuted),
+      legend: on(legend, legendMuted),
+      readout: on(readout, readoutLit),
+      caption: on(caption, onDisplayMuted),
+    );
+  }
+
   @override
   bool operator ==(Object other) =>
       other is StudioTextTheme &&
@@ -1401,7 +1438,9 @@ class StudioThemeData with Diagnosticable {
   /// [RawCapCenter] then finds it).
   double? get capHeightFactor => typeface.capHeight;
 
-  /// A copy with the given fields replaced.
+  /// A copy with the given fields replaced. New [colors], or a new [display],
+  /// with no [textTheme] recolour the text and keep its sizes, weights and
+  /// typeface; a new [typeface] sets the type anew in it.
   StudioThemeData copyWith({
     StudioColors? colors,
     StudioTextTheme? textTheme,
@@ -1472,11 +1511,16 @@ class StudioThemeData with Diagnosticable {
       typeface: nextFace,
       textTheme:
           textTheme ??
-          (colors == null && typeface == null && display == null
-              ? this.textTheme
-              : StudioTextTheme.of(
+          (typeface != null
+              ? StudioTextTheme.of(
                   _behind(nextDisplay, nextColors),
                   typeface: nextFace,
+                )
+              : colors == null && display == null
+              ? this.textTheme
+              : this.textTheme._recoloured(
+                  this.colors,
+                  _behind(nextDisplay, nextColors),
                 )),
       density: density ?? this.density,
       textureStrength: textureStrength ?? this.textureStrength,
@@ -1776,9 +1820,7 @@ class _AnimatedStudioThemeState
 
   @override
   Widget build(BuildContext context) => StudioTheme(
-    data: MediaQuery.maybeDisableAnimationsOf(context) ?? false
-        ? widget.data
-        : _data!.evaluate(animation),
+    data: rawReduceMotionOf(context) ? widget.data : _data!.evaluate(animation),
     child: widget.child,
   );
 }

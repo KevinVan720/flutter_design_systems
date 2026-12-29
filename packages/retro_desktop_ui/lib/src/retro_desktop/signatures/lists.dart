@@ -2359,7 +2359,7 @@ class RetroDesktopChecklist extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     final done = items.where((i) => i.value).length;
     final share = items.isEmpty ? 0.0 : done / items.length;
     return RetroDesktopGroupBox(
@@ -2425,7 +2425,10 @@ class _CheckLine extends StatelessWidget {
   final RetroDesktopCheckItem item;
   @override
   Widget build(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    // The next step stands on a fill of its own.
+    final t = item.isCurrent
+        ? RetroDesktopTheme.of(context)
+        : retroDesktopThemeHere(context);
     final c = t.colors;
     final words = Text(
       item.text,

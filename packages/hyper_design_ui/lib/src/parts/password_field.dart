@@ -87,7 +87,7 @@ class HyperPasswordField extends StatefulWidget {
   /// Whether the letters are dots again when the field loses the focus.
   final bool hideOnBlur;
 
-  /// Its look over [HyperThemeData.textFieldStyle]: the levers, the
+  /// Its look over [HyperThemeData.textFieldStyle]: the feel, the
   /// face, the words, the corner and the padding.
   final HyperStyle? style;
 

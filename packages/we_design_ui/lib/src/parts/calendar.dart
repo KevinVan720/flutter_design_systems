@@ -483,6 +483,7 @@ class WeMonths extends StatelessWidget {
                       radius: part.corners.control,
                       focusGap: chosen ? 2 : -2,
                     ),
+                    rim: false,
                   ),
                   child: Center(child: Text(day.label, style: figure)),
                 ),

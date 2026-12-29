@@ -495,6 +495,7 @@ class _Toggle extends StatelessWidget {
     final so = RawStyleOf([style, t.accordionStyle], states);
     final held = states.contains(WidgetState.pressed);
     final over = held || states.contains(WidgetState.hovered);
+    final still = rawReduceMotionOf(context);
     return CivicSpringValue(
       value: over ? 1 : 0,
       role: CivicMotionRole.press,
@@ -519,8 +520,9 @@ class _Toggle extends StatelessWidget {
               CivicSpringValue(
                 value: open ? 1 : 0,
                 role: CivicMotionRole.state,
+                // With less motion the arrow points the other way at once.
                 builder: (context, turn, _) => Transform.rotate(
-                  angle: turn * math.pi,
+                  angle: (still ? (open ? 1 : 0) : turn) * math.pi,
                   child: CivicGlyph(
                     RawGlyph.expand,
                     size: 20,

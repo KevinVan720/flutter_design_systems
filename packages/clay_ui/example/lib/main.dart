@@ -8,7 +8,6 @@
 // a page of its own, is lib/gallery.dart: `flutter run -t lib/gallery.dart`.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:ui_core/ui_core.dart';
 
 void main() => runApp(ShelfApp(shelf: Shelf.sample()));
 

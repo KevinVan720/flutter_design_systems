@@ -66,7 +66,7 @@ class OneSplitView extends StatelessWidget {
   /// What a screen reader calls the line between them.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.splitViewStyle]: the levers and the
+  /// Its look over [OneThemeData.splitViewStyle]: the feel and the
   /// grip's face.
   final OneStyle? style;
 
@@ -100,6 +100,7 @@ class OneSplitView extends StatelessWidget {
             ),
             part.surface(
               OneFace(fill: held ? part.accent : c.grip, radius: 2),
+              rim: false,
               child: SizedBox(width: across ? 4 : 40, height: across ? 40 : 4),
             ),
           ],

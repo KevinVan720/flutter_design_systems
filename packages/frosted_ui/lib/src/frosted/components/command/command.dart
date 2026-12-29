@@ -19,6 +19,7 @@ import '../../parts/soft_routes.dart';
 import '../../theme.dart';
 import '../host.dart';
 import '../../parts/styled.dart';
+import '../../parts/words.dart' show frostedText;
 
 export 'package:ui_core/ui_core.dart' show RawCommand;
 export 'package:ui_core/ui_core.dart' show RawMenuEntry;
@@ -183,9 +184,10 @@ class FrostedMenuBar extends StatelessWidget {
               ),
               child: Center(
                 widthFactor: 1,
-                child: Text(
-                  entry.label,
-                  style: t.textTheme.labelLarge.c(
+                child: frostedText(
+                  context,
+                  entry.labelWidget ?? Text(entry.label),
+                  t.textTheme.labelLarge.c(
                     states.contains(WidgetState.disabled)
                         ? t.colorScheme.textTertiary
                         : t.colorScheme.textPrimary,
@@ -213,7 +215,12 @@ class FrostedMenuBar extends StatelessWidget {
             ),
           );
         }
-        return _menuRow(context, entry, states);
+        return _menuRow(
+          context,
+          entry,
+          states,
+          glyphs: _glyphsBeside(entry, menus),
+        );
       },
       dividerBuilder: _menuDivider,
       surfaceBuilder: _menuSurface,
@@ -233,23 +240,30 @@ class FrostedMenuBar extends StatelessWidget {
 }
 
 /// A row of a Frosted menu (the menu bar's, a context menu's): the panel's
-/// row, 240 wide with the panel's inset, its check, and its submenu's arrow
-/// or its shortcut at the end.
+/// row, 180 to 240 wide with the panel's inset, its check or its glyph, and its
+/// submenu's arrow or its shortcut at the end. Where one of the menu's rows
+/// has a glyph ([glyphs]) the others keep its column.
 Widget _menuRow(
   BuildContext context,
   RawMenuEntry entry,
-  Set<WidgetState> states,
-) {
+  Set<WidgetState> states, {
+  required bool glyphs,
+}) {
   final t = context.frostedTheme;
   final shortcut = entry.shortcut;
-  return SizedBox(
-    width: 240 - 2 * FrostedChromeMetrics.menuInset,
+  return ConstrainedBox(
+    constraints: const BoxConstraints(
+      minWidth:
+          FrostedChromeMetrics.menuLeast - 2 * FrostedChromeMetrics.menuInset,
+      maxWidth: 240 - 2 * FrostedChromeMetrics.menuInset,
+    ),
     child: FrostedPanelRow(
-      label: Text(entry.label),
+      label: entry.labelWidget ?? Text(entry.label),
+      leading: entry.leading,
       followsPointer: true,
       isDestructiveAction: entry.isDestructiveAction,
       states: {...states, if (entry.checked ?? false) WidgetState.selected},
-      checkable: entry.checked != null,
+      checkable: glyphs || entry.checked != null,
       trailing: entry.isSubmenu
           ? FrostedGlyph(
               RawGlyph.chevronEnd,
@@ -262,6 +276,13 @@ Widget _menuRow(
     ),
   );
 }
+
+// Whether a glyph stands in the menu of [entries], or of one of its submenus,
+// that [entry] is in.
+bool _glyphsBeside(RawMenuEntry entry, List<RawMenuEntry> entries) =>
+    entries.contains(entry)
+    ? entries.any((e) => e.leading != null)
+    : entries.any((e) => _glyphsBeside(entry, e.children ?? const []));
 
 /// A Frosted menu's divider: a hairline with 4 above and below.
 Widget _menuDivider(BuildContext context) => Padding(
@@ -362,7 +383,7 @@ class FrostedContextMenu extends StatelessWidget {
       highlightFollowsPointer: false,
       semanticLabel: semanticLabel,
       itemBuilder: (context, entry, level, states) =>
-          _menuRow(context, entry, states),
+          _menuRow(context, entry, states, glyphs: _glyphsBeside(entry, items)),
       dividerBuilder: _menuDivider,
       surfaceBuilder: _menuSurface,
       child: child,

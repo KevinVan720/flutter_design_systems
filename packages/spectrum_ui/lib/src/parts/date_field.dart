@@ -267,7 +267,7 @@ class SpectrumTimeField extends StatelessWidget {
 }
 
 /// A field for a day, typed or chosen from the calendar its key opens; with
-/// [showsTime] for a day and a time.
+/// [showTime] for a day and a time.
 ///
 /// ```dart
 /// SpectrumDatePicker(
@@ -288,7 +288,7 @@ class SpectrumDatePicker extends StatelessWidget {
     required this.onChanged,
     required this.firstDate,
     required this.lastDate,
-    this.showsTime = false,
+    this.showTime = false,
     this.alwaysUse24HourFormat,
     this.currentDate,
     this.selectableDayPredicate,
@@ -317,7 +317,7 @@ class SpectrumDatePicker extends StatelessWidget {
   final DateTime lastDate;
 
   /// Whether a time belongs to the day; it stands under the calendar.
-  final bool showsTime;
+  final bool showTime;
 
   /// Whether the hours go to 24; as the device has it when null.
   final bool? alwaysUse24HourFormat;
@@ -377,7 +377,7 @@ class SpectrumDatePicker extends StatelessWidget {
       change != null,
     );
     void take(DateTime? day) => change?.call(
-      day == null || !showsTime || when == null
+      day == null || !showTime || when == null
           ? day
           : at(day, SpectrumTimeOfDay.fromDateTime(when)),
     );
@@ -433,11 +433,11 @@ class SpectrumDatePicker extends StatelessWidget {
               onDateChanged: change == null
                   ? null
                   : (day) {
-                      if (!showsTime) close();
+                      if (!showTime) close();
                       take(day);
                     },
             ),
-            if (showsTime)
+            if (showTime)
               SpectrumTimeField(
                 labelText: RawWidgetsLocalizations.of(context)
                     .timePickerInputHelpText,
@@ -457,7 +457,7 @@ class SpectrumDatePicker extends StatelessWidget {
               ),
           ],
         ),
-        child: showsTime
+        child: showTime
             ? RawWrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
                 spacing: 6,
@@ -475,7 +475,7 @@ class SpectrumDatePicker extends StatelessWidget {
       ..add(
         ObjectFlagProperty<ValueChanged<DateTime?>>.has('onChanged', onChanged),
       )
-      ..add(FlagProperty('showsTime', value: showsTime, ifTrue: 'showsTime'))
+      ..add(FlagProperty('showTime', value: showTime, ifTrue: 'showTime'))
       ..add(IntProperty('months', months, defaultValue: null))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))

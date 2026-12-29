@@ -34,7 +34,13 @@ class _Status extends StatelessWidget {
                     key: context.game.timerSpot,
                     child: _Timer(room),
                   );
-                  if (phone || room < 380) {
+                  final some =
+                      room >= 380 &&
+                      _Party.facesWidthOf(context) +
+                              _Timer.widthOf(context, _Room.some) +
+                              grid.art(12) <=
+                          box.maxWidth;
+                  if (phone || !some) {
                     return Row(
                       children: [
                         if (!phone && room >= 280) ...[
@@ -48,7 +54,7 @@ class _Status extends StatelessWidget {
                   final roomy =
                       room >= 560 &&
                       _Party.widthOf(context) +
-                              _Timer.widthOf(context) +
+                              _Timer.widthOf(context, _Room.all) +
                               grid.art(12) <=
                           box.maxWidth;
                   return Row(
@@ -77,6 +83,10 @@ class _Party extends StatelessWidget {
 
   /// Whether there is room for their names, and for what they are at.
   final bool named;
+
+  /// How wide their faces are, each with its mark and the room beside it.
+  static double facesWidthOf(BuildContext context) =>
+      context.grid.art(agents.length * (29 + 2 * 5));
 
   /// How wide they are, named.
   static double widthOf(BuildContext context) {
@@ -196,13 +206,13 @@ class _Timer extends StatelessWidget {
 
   final _Room room;
 
-  /// How wide it is with all of its words.
-  static double widthOf(BuildContext context) =>
-      _wordsOf(context, 156) +
-      widthOfAll(context, const [
-        TextSpan(text: '00:00:00'),
-      ], context.px.textTheme.headline) +
+  /// How wide it is with the words it has in [room], all or some of them.
+  static double widthOf(BuildContext context, _Room room) =>
+      _wordsOf(context, _wordsIn(room)) +
+      widthOfTimer(context, context.px.textTheme.headline) +
       context.grid.art(16 + 18 + 4 + 18);
+
+  static int _wordsIn(_Room room) => room == _Room.all ? 156 : 100;
 
   static double _wordsOf(BuildContext context, int art) =>
       context.grid.art((art * StintTextSize.of(context)).round());
@@ -347,7 +357,7 @@ class _Timer extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
-          width: _wordsOf(context, roomy ? 156 : 100),
+          width: _wordsOf(context, _wordsIn(room)),
           child: spent(
             (bar, said) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

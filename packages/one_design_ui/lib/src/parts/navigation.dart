@@ -55,8 +55,16 @@ class OneDestination {
       badge == null ? label : '$label, ${badgeLabel ?? badge}';
 }
 
+/// What a [OneScaffold.branches] does on "back" at a place's first page.
+///
+/// {@category Navigation}
+typedef OneBackBehavior = RawBranchBackBehavior;
+
 /// An app's places round its pages: a floating bar on a phone, a list at the
 /// side of a wide window.
+///
+/// Give it the open page as [body], or let each place keep the pages opened in
+/// it: [OneScaffold.branches].
 ///
 /// The list can hide its names, and does so by itself in a window under 1100
 /// wide: a narrow row of icons is left.
@@ -90,7 +98,7 @@ class OneScaffold extends StatefulWidget {
     required this.destinations,
     required this.selectedIndex,
     required this.onDestinationSelected,
-    required this.body,
+    required Widget this.body,
     this.floatingAction,
     this.sideActions = const [],
     this.sideChildren = const [],
@@ -98,7 +106,42 @@ class OneScaffold extends StatefulWidget {
     this.bar,
     this.glow,
     this.style,
-  });
+  }) : branches = null,
+       navigatorKeys = null,
+       backBehavior = RawBranchBackBehavior.firstDestination,
+       hideBarOnPush = true;
+
+  /// The [destinations] round a navigator for each of them, which begins on
+  /// its page of [branches].
+  ///
+  /// ```dart
+  /// OneScaffold.branches(
+  ///   destinations: places,
+  ///   selectedIndex: place,
+  ///   onDestinationSelected: (index) => setState(() => place = index),
+  ///   branches: [
+  ///     (context) => const Today(),
+  ///     (context) => const Tasks(),
+  ///   ],
+  /// )
+  /// ```
+  const OneScaffold.branches({
+    super.key,
+    required this.destinations,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+    required List<WidgetBuilder> this.branches,
+    this.navigatorKeys,
+    this.backBehavior = RawBranchBackBehavior.firstDestination,
+    this.hideBarOnPush = true,
+    this.floatingAction,
+    this.sideActions = const [],
+    this.sideChildren = const [],
+    this.showNavigation = true,
+    this.bar,
+    this.glow,
+    this.style,
+  }) : body = null;
 
   /// The places, in order.
   final List<OneDestination> destinations;
@@ -110,10 +153,23 @@ class OneScaffold extends StatefulWidget {
   final ValueChanged<int> onDestinationSelected;
 
   /// The open page. Under a phone's bar it runs on, with the bar's height in
-  /// its [MediaQueryData.padding]. An `OnePage` stands over a phone's keyboard;
+  /// its [MediaQueryData.padding]. An `OneScreen` stands over a phone's keyboard;
   /// a page of another make has the keyboard's height in its
   /// [MediaQueryData.viewInsets].
-  final Widget body;
+  final Widget? body;
+
+  /// The first page of each place, each in a navigator of its own.
+  final List<WidgetBuilder>? branches;
+
+  /// The keys of the places' navigators, to open a page in one from outside.
+  final List<GlobalKey<NavigatorState>>? navigatorKeys;
+
+  /// What going back does at a place's first page.
+  final OneBackBehavior backBehavior;
+
+  /// Whether a phone's bar goes away while a place has a page open over its
+  /// first.
+  final bool hideBarOnPush;
 
   /// The app's main action, beside a phone's bar: a
   /// `OneFloatingActionButton`. A wide window has room for it on the page.
@@ -135,10 +191,10 @@ class OneScaffold extends StatefulWidget {
   final OneBarPlace? bar;
 
   /// The soft colour of the open place, for a place whose page has one
-  /// ([OnePage.glow]): in a wide window it lies behind the list at the side too.
+  /// ([OneScreen.glow]): in a wide window it lies behind the list at the side too.
   final OneGlow? glow;
 
-  /// The places' look over [OneThemeData.navigationStyle]: the levers, the
+  /// The places' look over [OneThemeData.navigationStyle]: the feel, the
   /// words, the icons and the cursor; [OneStyle.backgroundColor] in
   /// [WidgetState.selected] is what lies under the open place.
   final OneStyle? style;
@@ -152,6 +208,7 @@ class OneScaffold extends StatefulWidget {
     properties
       ..add(IntProperty('selectedIndex', selectedIndex))
       ..add(IntProperty('destinations', destinations.length))
+      ..add(IntProperty('branches', branches?.length, defaultValue: null))
       ..add(EnumProperty<OneBarPlace>('bar', bar, defaultValue: null))
       ..add(DiagnosticsProperty<OneGlow>('glow', glow, defaultValue: null))
       ..add(DiagnosticsProperty<OneStyle>('style', style, defaultValue: null));
@@ -178,36 +235,64 @@ class _OneScaffoldState extends State<OneScaffold> {
       builder: (context, box) {
         final wide = box.maxWidth >= oneWideWidth;
         final named = _named ?? box.maxWidth >= _roomy;
+        final mode = wide ? RawNavigationMode.sidebar : RawNavigationMode.bar;
+        final places = [
+          for (final d in widget.destinations)
+            RawNavigationDestination(label: d._spoken, icon: d.icon),
+        ];
+        Widget piece(
+          BuildContext context,
+          RawNavigationDestination _,
+          RawDestinationDetails details,
+        ) => _Place(
+          destination: widget.destinations[details.index],
+          names: widget.destinations.map((d) => d.label),
+          open: details.index == widget.selectedIndex,
+          wide: wide,
+          states: details.states,
+          layers: layers,
+        );
+        Widget navigation(BuildContext context, RawNavigationDetails details) =>
+            wide
+            ? _list(context, details, named: named)
+            : _dock(context, layers, details, place);
+        final cursor = OnePart.cursor(layers);
+        final pages = widget.branches;
         return ColoredBox(
           color: OneTheme.of(context).colors.page,
           child: OneGlowGround(
             // On a phone the page brings it along, and moves with it.
             glow: wide ? widget.glow : null,
-            child: RawAdaptiveShell(
-              mode: wide ? RawNavigationMode.sidebar : RawNavigationMode.bar,
-              showNavigation: widget.showNavigation,
-              navigationMotion: OneMotion.fold,
-              extendBody: !wide,
-              destinations: [
-                for (final d in widget.destinations)
-                  RawNavigationDestination(label: d._spoken, icon: d.icon),
-              ],
-              selectedIndex: widget.selectedIndex,
-              onDestinationSelected: widget.onDestinationSelected,
-              mouseCursor: OnePart.cursor(layers),
-              destinationBuilder: (context, _, details) => _Place(
-                destination: widget.destinations[details.index],
-                names: widget.destinations.map((d) => d.label),
-                open: details.index == widget.selectedIndex,
-                wide: wide,
-                states: details.states,
-                layers: layers,
-              ),
-              navigationBuilder: (context, details) => wide
-                  ? _list(context, details, named: named)
-                  : _dock(context, layers, details, place),
-              body: widget.body,
-            ),
+            child: pages == null
+                ? RawAdaptiveShell(
+                    mode: mode,
+                    showNavigation: widget.showNavigation,
+                    navigationMotion: OneMotion.fold,
+                    extendBody: !wide,
+                    destinations: places,
+                    selectedIndex: widget.selectedIndex,
+                    onDestinationSelected: widget.onDestinationSelected,
+                    mouseCursor: cursor,
+                    destinationBuilder: piece,
+                    navigationBuilder: navigation,
+                    body: widget.body!,
+                  )
+                : RawAdaptiveShell.branches(
+                    mode: mode,
+                    showNavigation: widget.showNavigation,
+                    navigationMotion: OneMotion.fold,
+                    extendBody: !wide,
+                    navigatorKeys: widget.navigatorKeys,
+                    backBehavior: widget.backBehavior,
+                    hideBarOnPush: widget.hideBarOnPush,
+                    destinations: places,
+                    selectedIndex: widget.selectedIndex,
+                    onDestinationSelected: widget.onDestinationSelected,
+                    mouseCursor: cursor,
+                    destinationBuilder: piece,
+                    navigationBuilder: navigation,
+                    branches: pages,
+                  ),
           ),
         );
       },

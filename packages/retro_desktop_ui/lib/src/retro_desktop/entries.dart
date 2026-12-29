@@ -45,7 +45,7 @@ Widget _labelled(
   bool said = false,
 }) {
   if (label == null && helper == null && error == null) return child;
-  final t = RetroDesktopTheme.of(context);
+  final t = retroDesktopThemeHere(context);
   return Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -441,6 +441,7 @@ Widget _pickedField(
     },
   );
   final above = retroDesktopTextOr(label, labelText);
+  final here = retroDesktopThemeHere(context);
   final note = errorWords ?? retroDesktopTextOr(helper, helperText);
   return Column(
     mainAxisSize: MainAxisSize.min,
@@ -451,7 +452,7 @@ Widget _pickedField(
         Padding(
           padding: const EdgeInsets.only(bottom: RetroDesktopSpacing.s6),
           child: ExcludeSemantics(
-            child: RetroDesktopSlotText(above, style: t.textTheme.body),
+            child: RetroDesktopSlotText(above, style: here.textTheme.body),
           ),
         ),
       press,
@@ -461,10 +462,10 @@ Widget _pickedField(
           child: errorWords != null
               ? Semantics(
                   liveRegion: true,
-                  child: retroDesktopFieldNote(t, errorWords, error: true),
+                  child: retroDesktopFieldNote(here, errorWords, error: true),
                 )
               : ExcludeSemantics(
-                  child: retroDesktopFieldNote(t, note, error: false),
+                  child: retroDesktopFieldNote(here, note, error: false),
                 ),
         ),
     ],
@@ -1578,10 +1579,11 @@ class _InputOtpState extends State<RetroDesktopInputOtp> {
         child: Semantics(hint: error ?? helper, child: field),
       );
     }
+    final here = retroDesktopThemeHere(context);
     Widget? message;
     if (errorWords != null || helperWords != null) {
       final drawn = retroDesktopFieldNote(
-        t,
+        here,
         errorWords ?? helperWords!,
         error: errorWords != null,
       );
@@ -1599,7 +1601,7 @@ class _InputOtpState extends State<RetroDesktopInputOtp> {
           child: ExcludeSemantics(
             child: RetroDesktopSlotText(
               widget.label ?? Text(widget.labelText),
-              style: t.textTheme.body,
+              style: here.textTheme.body,
             ),
           ),
         ),
@@ -2230,12 +2232,12 @@ class RetroDesktopSwitchRow extends StatelessWidget {
               children: [
                 RetroDesktopSlotText(
                   label,
-                  style: RetroDesktopTheme.of(context).textTheme.body,
+                  style: retroDesktopThemeHere(context).textTheme.body,
                 ),
                 if (subtitle != null)
                   Text(
                     subtitle!,
-                    style: RetroDesktopTheme.of(context).textTheme.meta,
+                    style: retroDesktopThemeHere(context).textTheme.meta,
                   ),
               ],
             ),
@@ -2698,7 +2700,7 @@ class _RadioOptionState<T> extends State<_RadioOption<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     final option = widget.option;
     final style = widget.style;
     // One node for the option: RawRadio's (checked, one of a group, its focus
@@ -2767,7 +2769,7 @@ class _RadioOptionState<T> extends State<_RadioOption<T>> {
                                   : states,
                               sunken: t.chisel,
                               line: retroDesktopChoiceLine(
-                                t.colors,
+                                context,
                                 round: true,
                               ),
                               component: t.radioTheme.over(
@@ -3509,7 +3511,7 @@ class _SliderState extends State<RetroDesktopSlider> {
 
   @override
   Widget build(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     // A style's text style on the label and the reading.
     final words = RetroDesktopStyle.first<TextStyle>(
       [widget.style, t.sliderTheme],

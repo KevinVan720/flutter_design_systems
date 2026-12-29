@@ -33,12 +33,13 @@ Packages are tested on their least Flutter version and on the latest stable.
 3. Merge it once CI passes. CI runs again on the push to `main`.
 4. On the latest stable Flutter, [pana](https://pub.dev/packages/pana), the tool behind pub.dev's points, gives every
    package that goes out its full points: `pana --exit-code-threshold 0 <dir>/<package>` on its stage.
-5. Once the run on `main` passes, the maintainer runs `tool/release.sh` on that commit. It releases every package whose
-   version pub.dev does not have yet: ui_core first, then ui_core_test, then the rest. For each it checks the version
-   and CHANGELOG, waits until pub.dev serves what the package needs from the same run, stages it, publishes the stage
-   and tags the commit `<package>-v<version>` (`ui_core-v3.1.0`). `tool/release.sh <package>...` releases only
-   those; `tool/release.sh --no-push` stages every package that would go, each beside the stages of the ones before
-   it, and publishes nothing.
+5. Once CI has passed on that commit, the maintainer runs `tool/release.sh` on it. The run on `main` counts, and so
+   does one started by hand on the same commit before it came to `main`, when it tested every package that goes out. It
+   releases every package whose version pub.dev does not have yet: ui_core first, then ui_core_test, then the rest. For
+   each it checks the version and CHANGELOG, waits until pub.dev serves what the package needs from the same run, stages
+   it, publishes the stage and tags the commit `<package>-v<version>` (`ui_core-v3.1.0`). `tool/release.sh <package>...`
+   releases only those; `tool/release.sh --no-push` stages every package that would go, each beside the stages of the
+   ones before it, and publishes nothing.
    The tags carry the committer's address: a release stops before it publishes anything unless that address is a
    GitHub noreply one (`git config user.email <id>+<login>@users.noreply.github.com`).
 

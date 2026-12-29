@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'weight.dart';
+
 /// An icon of One UI: round lines, or a filled shape, in a box 24 by 24 unless it
 /// says otherwise.
 ///
@@ -865,7 +867,7 @@ class OneIcon extends StatelessWidget {
     super.key,
     this.size,
     this.color,
-    this.weight = 1.75,
+    this.weight,
     this.semanticLabel,
     this.applyTextScaling,
   });
@@ -879,12 +881,14 @@ class OneIcon extends StatelessWidget {
   /// Its colour; the [IconTheme]'s when null.
   final Color? color;
 
-  /// How thick its lines are, in the units of its box.
-  final double weight;
+  /// How thick its lines are, in the units of its box; 1.75 when null, and finer
+  /// where a part shows it large.
+  final double? weight;
 
   /// What a screen reader hears.
   final String? semanticLabel;
 
+  /// Whether it grows with the reader's text size; the [IconTheme]'s when
   /// null (in One UI's own theme, it does).
   final bool? applyTextScaling;
 
@@ -901,7 +905,7 @@ class OneIcon extends StatelessWidget {
       painter: _IconPainter(
         oneIconPath(icon),
         color ?? theme.color ?? const Color(0xFF888888),
-        weight,
+        weight ?? OneIconWeight.of(context),
         box: icon.box,
         filled: icon.filled,
       ),

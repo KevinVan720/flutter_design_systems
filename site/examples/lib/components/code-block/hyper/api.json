@@ -8,7 +8,7 @@
     "textDirection": "The direction of the lines. By default from left to right, as code runs.",
     "copyable": "Whether to show the copy button.",
     "onCopy": "Called after the code was copied.",
-    "style": "The background, the corners and the padding of the block and the text style of the code. The lever `accent` colours the Copy button."
+    "style": "The background, the corners and the padding of the block and the text style of the code. The `accent` of its feel colours the Copy button."
   },
   "keyboardNote": "The code is set in Geist Mono, which comes with the package. A font family in `style` replaces it."
 }

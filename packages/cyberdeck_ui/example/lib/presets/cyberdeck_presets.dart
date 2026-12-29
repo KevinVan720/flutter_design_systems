@@ -64,8 +64,8 @@ const cyberdeckPresets = <CyberdeckPreset>[
     id: 'blueprint',
     name: 'Blueprint',
     description:
-        'A drawing office, its colours part of it: blueprint blue by night, '
-        'a whiteprint by day, the top corners cut on a fine grid.',
+        'A drawing office, its colours part of it: a whiteprint in light mode, '
+        'blueprint blue in dark mode, the top corners cut on a fine grid.',
     style: blueprintStyle,
     palette: blueprintPalette,
   ),

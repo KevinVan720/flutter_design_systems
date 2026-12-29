@@ -6,7 +6,6 @@
 // look's laws (words at 4.5:1, the focus ring at 3:1, the swatch, the tags,
 // the destructive key) as the default does. The docs site carries the same
 // five as code to copy.
-import 'package:ui_core/ui_core.dart' show RawNamedPalette;
 import 'package:studio_ui/studio_ui.dart';
 
 /// The six palettes' ids, Studio's own first.

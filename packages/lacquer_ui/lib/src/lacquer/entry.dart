@@ -887,75 +887,77 @@ class LacquerNumberField extends StatelessWidget {
         // The well: [width] by a control's height, taller as its figures grow,
         // or the style's size.
         final box = lacquerSizeOf(layered, Size(width, height));
-        // The field's node takes its value from here; the entry's own node is
-        // merged into the well, so it stands as tall as the well under a
-        // screen reader's finger as under a pointer.
+        final floor = layered.fixedSize == null && layered.maximumSize == null
+            ? Size.zero
+            : RawTapTargets.of(context).sizeOn();
+        // The entry joins the field's node, which takes its value from it: the
+        // number is heard once, with its name and its steps.
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: LacquerSpacing.small),
-          child: ListenableBuilder(
-            listenable: field.controller,
-            builder: (context, child) =>
-                Semantics(value: field.controller.text, child: child),
-            child: MouseRegion(
-              cursor: enabled
-                  ? SystemMouseCursors.text
-                  : SystemMouseCursors.basic,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                excludeFromSemantics: true,
-                onTap: enabled ? field.focusNode.requestFocus : null,
-                child: lacquerTarget(
-                  layered,
-                  SizedBox(
+          child: MouseRegion(
+            cursor: enabled
+                ? SystemMouseCursors.text
+                : SystemMouseCursors.basic,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onTap: enabled ? field.focusNode.requestFocus : null,
+              child: ConstrainedBox(
+                // A target's floor, as lacquerTarget keeps it, without the node
+                // that one makes.
+                constraints: BoxConstraints(
+                  minWidth: floor.width,
+                  minHeight: floor.height,
+                ),
+                child: Center(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: SizedBox(
                     width: box.width,
-                    child: MergeSemantics(
-                      child: LacquerSpringValue(
-                        value: focused && enabled ? 1 : 0,
-                        spring: LacquerMotion.of(context).focusSpring,
+                    child: LacquerSpringValue(
+                      value: focused && enabled ? 1 : 0,
+                      spring: LacquerMotion.of(context).focusSpring,
+                      spatial: false,
+                      builder: (context, focus, _) => LacquerSpringValue(
+                        value: hovered && enabled && !focused ? 1 : 0,
+                        spring: LacquerMotion.of(context).hoverSpring,
                         spatial: false,
-                        builder: (context, focus, _) => LacquerSpringValue(
-                          value: hovered && enabled && !focused ? 1 : 0,
-                          spring: LacquerMotion.of(context).hoverSpring,
-                          spatial: false,
-                          builder: (context, hover, _) => LacquerWell(
-                            focus: focus,
-                            hover: hover,
-                            error: field.states.contains(WidgetState.error),
-                            enabled: enabled,
-                            fill: layered.backgroundColor,
-                            corners: layered.corners,
-                            shape: layered.shape,
-                            borderRadius: layered.borderRadius,
-                            side: lacquerStateSide(layered, theme),
-                            minHeight: box.height,
-                            child: Padding(
-                              padding:
-                                  layered.padding(Directionality.of(context)) ??
-                                  const EdgeInsets.symmetric(
-                                    horizontal: LacquerSpacing.small,
-                                  ),
-                              child: RawCapCenter(
-                                capHeightFactor: lacquerCapHeightFactor,
-                                child: LacquerEntryText(
-                                  controller: field.controller,
-                                  focusNode: field.focusNode,
-                                  style: theme.textTheme.body
-                                      .copyWith(
-                                        color: enabled
-                                            ? c.text
-                                            : c.textDisabled,
-                                        fontFeatures: const [
-                                          FontFeature.tabularFigures(),
-                                        ],
-                                      )
-                                      .merge(layered.textStyle),
-                                  minHeight: box.height,
-                                  enabled: enabled,
-                                  keyboardType: field.keyboardType,
-                                  inputFormatters: field.inputFormatters,
-                                  onEditingComplete: field.onEditingComplete,
-                                  textAlign: TextAlign.center,
+                        builder: (context, hover, _) => LacquerWell(
+                          focus: focus,
+                          hover: hover,
+                          error: field.states.contains(WidgetState.error),
+                          enabled: enabled,
+                          fill: layered.backgroundColor,
+                          corners: layered.corners,
+                          shape: layered.shape,
+                          borderRadius: layered.borderRadius,
+                          side: lacquerStateSide(layered, theme),
+                          minHeight: box.height,
+                          child: Padding(
+                            padding:
+                                layered.padding(Directionality.of(context)) ??
+                                const EdgeInsets.symmetric(
+                                  horizontal: LacquerSpacing.small,
                                 ),
+                            child: RawCapCenter(
+                              capHeightFactor: lacquerCapHeightFactor,
+                              child: LacquerEntryText(
+                                controller: field.controller,
+                                focusNode: field.focusNode,
+                                style: theme.textTheme.body
+                                    .copyWith(
+                                      color: enabled ? c.text : c.textDisabled,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    )
+                                    .merge(layered.textStyle),
+                                minHeight: box.height,
+                                enabled: enabled,
+                                keyboardType: field.keyboardType,
+                                inputFormatters: field.inputFormatters,
+                                onEditingComplete: field.onEditingComplete,
+                                textAlign: TextAlign.center,
                               ),
                             ),
                           ),

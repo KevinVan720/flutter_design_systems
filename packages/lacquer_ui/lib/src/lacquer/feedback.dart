@@ -85,9 +85,7 @@ class _LacquerSpinnerState extends State<LacquerSpinner>
   }
 
   void _sync() {
-    final still =
-        widget.value != null ||
-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    final still = widget.value != null || rawReduceMotionOf(context);
     if (still) {
       _turn.stop();
     } else if (!_turn.isAnimating) {

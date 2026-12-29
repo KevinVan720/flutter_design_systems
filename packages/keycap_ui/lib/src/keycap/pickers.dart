@@ -787,7 +787,7 @@ class _TagCap extends StatelessWidget {
             height: h,
             child: AnimatedKeycapCap(
               decoration: face,
-              walls: theme.profile.walls(h),
+              walls: keycapWalls(theme, h),
               child: Padding(
                 padding: const EdgeInsetsDirectional.only(
                   start: KeycapSpacing.small + 2,
@@ -896,12 +896,15 @@ class KeycapChip extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     Widget cap(Set<WidgetState> states, {required bool latched}) {
       final layered = RawStyleOf([style, theme.tagStyle], states);
+      final strength = keycapStrengthOf(theme, layered);
       var face = keycapKeyDecoration(
         theme,
         KeycapKind.alpha,
         states,
         latched: latched,
         radius: theme.radius(RawCorner.extraSmall),
+        strength: strength,
+        ground: KeycapGroundScope.of(context),
       );
       face = layered.on(face, theme.shapeScheme.corners);
       final h = keycapControlSize(
@@ -922,7 +925,7 @@ class KeycapChip extends StatelessWidget {
           child: AnimatedKeycapCap(
             motion: layered.motion,
             decoration: face,
-            walls: theme.profile.walls(h),
+            walls: keycapWalls(theme, h, strength),
             child: Padding(
               padding:
                   layered.padding(Directionality.of(context)) ??
@@ -1324,7 +1327,12 @@ class KeycapColorPicker extends StatelessWidget {
       ),
       thumbBuilder: (context, states) {
         final face = RawStyleOf([style, theme.colorPickerStyle], states).on(
-          keycapKeyDecoration(theme, KeycapKind.alpha, states, radius: 5),
+          keycapKeyDecoration(
+            theme,
+            KeycapKind.alpha,
+            states,
+            radius: keycapSmallCorner(theme, 20),
+          ),
           theme.shapeScheme.corners,
           RawCorner.extraSmall,
         );
@@ -1337,7 +1345,7 @@ class KeycapColorPicker extends StatelessWidget {
           child: AnimatedKeycapCap(
             motion: RawStyleOf([style, theme.colorPickerStyle], states).motion,
             decoration: face,
-            walls: theme.profile.walls(thumb.height),
+            walls: keycapWalls(theme, thumb.height),
             seated: false,
             child: Center(
               child: SizedBox(

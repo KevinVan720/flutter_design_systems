@@ -21,6 +21,8 @@ class NothingFace with Diagnosticable {
     this.focus = 0,
     this.focusGap = 2,
     this.lift = 0,
+    this.rim,
+    this.shadows,
   });
 
   /// The colour. Its opacity is drawn too.
@@ -56,6 +58,14 @@ class NothingFace with Diagnosticable {
   /// its shadow.
   final double lift;
 
+  /// The line a style puts round the box, in place of [line]. It lies over what
+  /// stands on it.
+  final BorderSide? rim;
+
+  /// The shadows a style gives, in place of the look's own. Round a box that lets
+  /// its ground through they show round it alone.
+  final List<BoxShadow>? shadows;
+
   /// This with the values given changed.
   NothingFace copyWith({
     Color? fill,
@@ -68,6 +78,8 @@ class NothingFace with Diagnosticable {
     double? focus,
     double? focusGap,
     double? lift,
+    BorderSide? rim,
+    List<BoxShadow>? shadows,
   }) => NothingFace(
     fill: fill ?? this.fill,
     line: line ?? this.line,
@@ -79,6 +91,8 @@ class NothingFace with Diagnosticable {
     focus: focus ?? this.focus,
     focusGap: focusGap ?? this.focusGap,
     lift: lift ?? this.lift,
+    rim: rim ?? this.rim,
+    shadows: shadows ?? this.shadows,
   );
 
   /// The box of this face in [rect].
@@ -113,6 +127,12 @@ class NothingFace with Diagnosticable {
       focus: lerpDouble(a.focus, b.focus, t)!,
       focusGap: b.focusGap,
       lift: lerpDouble(a.lift, b.lift, t)!,
+      rim: a.rim == null || b.rim == null
+          ? b.rim
+          : BorderSide.lerp(a.rim!, b.rim!, t),
+      shadows: a.shadows == null || b.shadows == null
+          ? b.shadows
+          : BoxShadow.lerpList(a.shadows, b.shadows, t),
     );
   }
 
@@ -128,7 +148,9 @@ class NothingFace with Diagnosticable {
       other.opacity == opacity &&
       other.focus == focus &&
       other.focusGap == focusGap &&
-      other.lift == lift;
+      other.lift == lift &&
+      other.rim == rim &&
+      listEquals(other.shadows, shadows);
 
   @override
   int get hashCode => Object.hash(
@@ -142,6 +164,7 @@ class NothingFace with Diagnosticable {
     focus,
     focusGap,
     lift,
+    rim,
   );
 
   @override
@@ -150,6 +173,8 @@ class NothingFace with Diagnosticable {
     properties
       ..add(ColorProperty('fill', fill))
       ..add(ColorProperty('line', line, defaultValue: null))
+      ..add(DiagnosticsProperty<BorderSide>('rim', rim, defaultValue: null))
+      ..add(IterableProperty<BoxShadow>('shadows', shadows, defaultValue: null))
       ..add(ColorProperty('underline', underline, defaultValue: null))
       ..add(DoubleProperty('radius', radius))
       ..add(

@@ -865,6 +865,7 @@ class PixelAvatarGroup extends StatelessWidget {
           n,
           '+${RawWidgetsLocalizations.of(context).formatDecimal(rest)}',
           look.text(theme.textTheme.caption),
+          count: true,
         ).$2,
       );
     }

@@ -1,3 +1,50 @@
+## 5.7.0
+
+### Added
+
+- `StreamlineMenuEntry.checked`: the choice in force has a check at the end of its row. The keys start on it, and a screen
+  reader says that it is chosen.
+
+### Fixed
+
+- `StreamlineShapes.bezel` sets how wide the chrome rims are, as it says: a card's, and every other rim in proportion.
+  It could be set and changed nothing. With the default, 3, everything looks the same.
+- `StreamlineMenu` shows an entry's `labelWidget`. It showed the label's words; the menu bar and the context menu had it.
+- A bottom sheet over a tab bar ends at the bar. Its frame, which runs on past the screen's edge, lay over the bar's top
+  and cut its signs.
+- With less motion a page that closes is gone within 100 ms. With an iPhone's Reduce Motion it stood there unchanged for
+  320 ms.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+
+## 5.6.0
+
+### Added
+
+- A skill for coding agents, `streamline-ui-screens`: which part to use for what, their names and parameters, what
+  makes a screen Streamline, and a checklist. `dart run skills@ get --skill streamline-ui-screens` puts it in your
+  app.
+
+### Changed
+
+- In a window from 600 wide a bottom sheet and an action sheet stand in the middle, as a dialog does, with no grip.
+  They stood at the foot, far from what opened them. On a phone they rise from the foot as before. `dialogFrom` on
+  `showStreamlineBottomSheet` and `showStreamlineActionSheet` sets the width; null keeps them at the foot of every
+  window.
+
+### Fixed
+
+- `StreamlineSlideToConfirm` fills its track to the far side of the knob, and all of it once the knob is at the end.
+  The fill stopped half-way under the knob.
+- The action of a toast stands on the line of its message. It stood up to two pixels beside it. Beside several lines it
+  stands in their middle, as before.
+- New `colors` in `StreamlineThemeData.copyWith` change the text's colours alone. The sizes and weights you had set in the
+  `textTheme` went back to Streamline's own.
+- A key with words at the end of a page's bar stands on the page's margin; it stood 8 outside it.
+- `package:streamline_ui/streamline_ui.dart` exports ui_core's `RawTapTargetScope` and `RawTapTargets`, which the README
+  and the docs tell a page to use. It had to import ui_core for them.
+- An iPhone's Reduce Motion reaches the page change, dialogs, menus, the command palette, the spinner, the progress bar,
+  the gauge and the switch. They moved on; only Android's setting and the web's reached them.
+
 ## 5.5.0
 
 ### Added

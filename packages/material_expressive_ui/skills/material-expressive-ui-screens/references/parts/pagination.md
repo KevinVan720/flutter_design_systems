@@ -1,0 +1,56 @@
+# Pagination: `ExpressivePagination`
+
+Pagination divides a long list into numbered pages.
+
+**Use it** for results people go through in order, or come back to.
+
+**Use instead:**
+
+- [`ExpressivePageDots`](page-dots.md) for a few pages people swipe through.
+- [`ExpressiveScrollArea`](scroll-area.md) for a list that scrolls in its own part of the page.
+
+## How it is made
+
+`ExpressivePagination(…)`
+
+- `required int page`: Current page, counted from 1.
+- `required int pageCount`: Total number of result pages.
+- `required ValueChanged<int> onChanged`: Receives the requested page.
+- `int siblings = 1`: How many pages show on each side of the current one.
+- `String? semanticLabel`: What a screen reader calls the control; `Pagination` when null.
+
+## Browse result pages
+
+Move between three pages of notes. Each page contains a different title, shown with its page number.
+
+```dart
+import 'package:material_expressive_ui/material_expressive_ui.dart';
+
+class BrowseResults extends StatefulWidget {
+  const BrowseResults({super.key});
+  @override
+  State<BrowseResults> createState() => _BrowseResultsState();
+}
+
+class _BrowseResultsState extends State<BrowseResults> {
+  int page = 1;
+  static const titles = ['Field notes', 'Reading list', 'Trip plan'];
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 600),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ExpressivePagination(
+          pageCount: titles.length,
+          page: page,
+          onChanged: (next) => setState(() => page = next),
+        ),
+        const SizedBox(height: 12),
+        Text('Page $page · ${titles[page - 1]}'),
+      ],
+    ),
+  );
+}
+```

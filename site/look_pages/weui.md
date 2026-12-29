@@ -1,18 +1,4 @@
-## The idea
-
-WeUI is the look of the small programs people open inside a chat app. It wants to be left again quickly: white rows run from edge to edge on pale grey, words are large, and one green button in the middle says what the page is for.
-
-Little else has a colour. What is asked rises from the foot of the window, and a dark block says that something is done.
-
-## When to use it
-
-**Use it** for a short task on a phone, such as a booking, a payment, a form or a list to choose from, and for an app that should feel familiar to people who use such programs every day.
-
-**Use instead:**
-
-- [One UI](../one_ui/) for a phone app with large titles and round cards.
-- [Ant Design](../ant/) for a tool with many tables and forms on a computer.
-- [Minimal](../minimal/) for a quiet page with smaller words.
+White rows run from edge to edge, words are large, and one green button says what the page is for. It suits a short task on a phone, such as a booking, a payment or a form.
 
 ## Rows from edge to edge
 
@@ -58,7 +44,7 @@ A reader whose device asks for more contrast gets it without a switch.
 
 ## Another colour
 
-The main button, the open place and what is on are green. A colour of your own takes its place everywhere:
+The main button, the open tab and what is switched on are green. A colour of your own takes its place everywhere:
 
 ```dart
 WeThemeData.light(accent: const Color(0xFF1485EE))

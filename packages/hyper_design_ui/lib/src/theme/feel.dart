@@ -32,7 +32,7 @@ enum HyperGive {
   final bool tilts;
 }
 
-/// Hyper's levers: the accent, the corners, how a card gives way, how much a
+/// Hyper's feel: the accent, the corners, how a card gives way, how much a
 /// press darkens, how deep the shadows are and how clear the glass is.
 ///
 /// The same object goes in three places, and the nearest one wins, value by
@@ -55,7 +55,7 @@ enum HyperGive {
 /// {@category Theme}
 @immutable
 class HyperFeel with Diagnosticable {
-  /// The levers given; the rest are the next place's.
+  /// The feel given; the rest is the next place's.
   const HyperFeel({
     this.accent,
     this.onAccent,
@@ -80,7 +80,7 @@ class HyperFeel with Diagnosticable {
     glass: HyperGlass.full,
   );
 
-  /// The key a part's style gives its own levers under ([RawStyle.slots]).
+  /// The key a part's style gives its own feel under ([RawStyle.slots]).
   static const RawStyleSlot<HyperFeel> slot = RawStyleSlot<HyperFeel>(
     'hyper.feel',
     lerp: lerp,
@@ -210,7 +210,7 @@ class HyperFeel with Diagnosticable {
   }
 }
 
-/// The levers of a part whose style is [style], every value but the accent
+/// The feel of a part whose style is [style], every value but the accent
 /// set: its layers' own over the theme's over [HyperFeel.standard]. [own] is
 /// nearer than all of them. Someone who asks for more contrast gets no glass.
 /// Not exported.

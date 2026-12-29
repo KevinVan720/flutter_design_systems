@@ -6,7 +6,6 @@
 // A link opens a page in a given theme, direction and text size, the scheme every look's gallery reads:
 // /#/<page>?theme=dark&dir=rtl&text=200.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 import 'gallery_pages.dart';
 import 'kit_gallery/kit.dart';

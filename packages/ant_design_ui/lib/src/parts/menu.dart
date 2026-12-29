@@ -9,6 +9,7 @@ import '../surface/face.dart';
 import '../surface/surface.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'badge.dart';
 import 'common.dart';
 import 'opening.dart';
 
@@ -48,7 +49,8 @@ class AntMenuItem<T extends Object> {
   /// An icon before them.
   final Widget? icon;
 
-  /// What stands at the row's end, usually how many things are there.
+  /// What stands at the row's end, usually how many things are there. In a
+  /// collapsed menu an [AntBadge] stands on the icon.
   final Widget? extra;
 
   /// Whether it destroys something.
@@ -83,7 +85,7 @@ enum AntMenuMode {
 /// blue.
 ///
 /// Down the side it can be [collapsed] to its icons. A [dark] one stands on deep
-/// blue, in a light app too.
+/// blue, in a light app too; in an [AntSider] it is as dark as that is.
 ///
 /// On a phone take an [AntTabBar].
 ///
@@ -112,7 +114,7 @@ class AntMenu<T extends Object> extends StatefulWidget {
     required this.onChanged,
     this.mode = AntMenuMode.inline,
     this.collapsed = false,
-    this.dark = false,
+    this.dark,
     this.initiallyOpen,
     this.semanticLabel,
     this.style,
@@ -134,8 +136,9 @@ class AntMenu<T extends Object> extends StatefulWidget {
   /// beside it then.
   final bool collapsed;
 
-  /// Whether it stands on deep blue.
-  final bool dark;
+  /// Whether it has white words on [AntColors.sider]; when null, it is as the
+  /// [AntSider] round it, on the same ground, and light where there is none.
+  final bool? dark;
 
   /// The names whose places show at first; those over [value] when null.
   final Set<T>? initiallyOpen;
@@ -158,7 +161,7 @@ class AntMenu<T extends Object> extends StatefulWidget {
       ..add(DiagnosticsProperty<T>('value', value, defaultValue: null))
       ..add(EnumProperty<AntMenuMode>('mode', mode))
       ..add(FlagProperty('collapsed', value: collapsed, ifTrue: 'collapsed'))
-      ..add(FlagProperty('dark', value: dark, ifTrue: 'dark'))
+      ..add(FlagProperty('dark', value: dark, ifTrue: 'dark', ifFalse: 'light'))
       ..add(DiagnosticsProperty<AntStyle>('style', style, defaultValue: null));
   }
 }
@@ -193,6 +196,17 @@ class _AntMenuState<T extends Object> extends State<AntMenu<T>> {
 
   List<AntStyle?> get _layers => [widget.style, AntTheme.of(context).menuStyle];
 
+  bool get _dark => widget.dark ?? AntSideScope.maybeOf(context)?.dark ?? false;
+
+  // What it stands on: the side's own ground, as dark as that says.
+  Color get _ground {
+    final c = AntTheme.of(context).colors;
+    final side = widget.dark == null ? AntSideScope.maybeOf(context) : null;
+    return RawStyleOf(_layers, const {}).backgroundColor ??
+        side?.ground ??
+        (_dark ? c.sider : c.container);
+  }
+
   // The rows of [items], [depth] deep, those of closed names left out.
   List<Widget> _rows(List<AntMenuItem<T>> items, int depth) => [
     for (final (i, item) in items.indexed)
@@ -200,7 +214,7 @@ class _AntMenuState<T extends Object> extends State<AntMenu<T>> {
         // A name keeps as far from the row over it as two rows do.
         if (i > 0 && !_open.contains(items[i - 1].value))
           const SizedBox(height: 4),
-        _GroupName(item.label, depth: depth, dark: widget.dark),
+        _GroupName(item.label, depth: depth, dark: _dark),
         ..._rows(item.children!, depth),
       ] else if (item.children == null)
         _MenuRow<T>(
@@ -208,7 +222,7 @@ class _AntMenuState<T extends Object> extends State<AntMenu<T>> {
           item: item,
           depth: depth,
           chosen: item.value == widget.value,
-          dark: widget.dark,
+          dark: _dark,
           layers: _layers,
           onPressed: _press(item),
         )
@@ -220,7 +234,7 @@ class _AntMenuState<T extends Object> extends State<AntMenu<T>> {
           chosen: false,
           holds: item._holds(widget.value),
           isOpen: _open.contains(item.value),
-          dark: widget.dark,
+          dark: _dark,
           layers: _layers,
           onPressed: item.enabled ? () => _toggle(item.value!) : null,
         ),
@@ -229,8 +243,9 @@ class _AntMenuState<T extends Object> extends State<AntMenu<T>> {
           child: Padding(
             padding: const EdgeInsets.only(top: 4),
             child: ColoredBox(
-              color: widget.dark
-                  ? const Color(0xFF000C17)
+              // On the usual deep blue it is 000C17.
+              color: _dark
+                  ? Color.alphaBlend(const Color(0x70000000), _ground)
                   : AntTheme.of(context).colors.fillQuaternary,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -259,8 +274,7 @@ class _AntMenuState<T extends Object> extends State<AntMenu<T>> {
     final part = AntPart(context, _layers, const {});
     final c = part.colors;
     final flat = widget.mode == AntMenuMode.horizontal;
-    final ground =
-        part.look.backgroundColor ?? (widget.dark ? c.sider : c.container);
+    final ground = _ground;
     final Widget body;
     if (flat) {
       body = SingleChildScrollView(
@@ -273,7 +287,7 @@ class _AntMenuState<T extends Object> extends State<AntMenu<T>> {
                     ? _BarItem<T>(
                         item: own,
                         chosen: own.value == widget.value,
-                        dark: widget.dark,
+                        dark: _dark,
                         layers: _layers,
                         onPressed: _press(own),
                       )
@@ -289,7 +303,7 @@ class _AntMenuState<T extends Object> extends State<AntMenu<T>> {
           for (final (i, item) in widget.items.indexed) ...[
             if (item.isGroup) ...[
               if (i > 0) const SizedBox(height: 4),
-              _GroupName(item.label, collapsed: true, dark: widget.dark),
+              _GroupName(item.label, collapsed: true, dark: _dark),
             ],
             for (final own in item.isGroup ? item.children! : [item])
               own.children == null
@@ -299,7 +313,7 @@ class _AntMenuState<T extends Object> extends State<AntMenu<T>> {
                       depth: 0,
                       collapsed: true,
                       chosen: own.value == widget.value,
-                      dark: widget.dark,
+                      dark: _dark,
                       layers: _layers,
                       onPressed: _press(own),
                     )
@@ -332,7 +346,7 @@ class _AntMenuState<T extends Object> extends State<AntMenu<T>> {
           : null,
       decoration: BoxDecoration(color: ground),
       foregroundDecoration: BoxDecoration(
-        border: flat && !widget.dark
+        border: flat && !_dark
             ? Border(bottom: BorderSide(color: c.split))
             : null,
       ),
@@ -345,7 +359,8 @@ class _AntMenuState<T extends Object> extends State<AntMenu<T>> {
     item: item,
     flat: flat,
     chosen: widget.value,
-    dark: widget.dark,
+    dark: _dark,
+    ground: _ground,
     layers: _layers,
     onChanged: widget.onChanged,
   );
@@ -511,7 +526,10 @@ class _MenuRowState<T extends Object> extends State<_MenuRow<T>> {
         expanded: widget.isOpen,
         selected: widget.chosen,
         semanticSelected: widget.isOpen == null ? widget.chosen : null,
-        semanticLabel: widget.collapsed ? item.label : null,
+        semanticLabel: widget.collapsed
+            ? [item.label, ?antBadgeWords(context, item.extra)].join(', ')
+            : null,
+        excludeSemantics: widget.collapsed,
         onKeyEvent: widget.onKeyEvent,
         mouseCursor: AntPart.cursor(
           widget.layers,
@@ -540,12 +558,14 @@ class _MenuRowState<T extends Object> extends State<_MenuRow<T>> {
             body = Center(
               child: IconTheme.merge(
                 data: IconThemeData(size: part.type.large.fontSize),
-                child:
-                    icon ??
-                    Text(
-                      item.label.characters.first,
-                      style: TextStyle(fontSize: part.type.large.fontSize),
-                    ),
+                child: antBadged(
+                  icon ??
+                      Text(
+                        item.label.characters.first,
+                        style: TextStyle(fontSize: part.type.large.fontSize),
+                      ),
+                  item.extra,
+                ),
               ),
             );
           } else {
@@ -814,12 +834,16 @@ class _Opener<T extends Object> extends StatefulWidget {
     this.inPopup = false,
     required this.chosen,
     required this.dark,
+    required this.ground,
     required this.layers,
     required this.onChanged,
   });
 
   final AntMenuItem<T> item;
   final bool flat, inPopup, dark;
+
+  // What a dark one's places stand on, too.
+  final Color ground;
   final T? chosen;
   final List<AntStyle?> layers;
   final ValueChanged<T>? onChanged;
@@ -903,7 +927,7 @@ class _OpenerState<T extends Object> extends State<_Opener<T>> {
         child: AntFloating(
           info: info,
           layers: [antItemStyle(antInnerStyle(widget.layers))],
-          fill: widget.dark ? AntTheme.of(context).colors.sider : null,
+          fill: widget.dark ? widget.ground : null,
           child: ConstrainedBox(
             constraints: BoxConstraints(
               minWidth: 160,
@@ -947,6 +971,7 @@ class _OpenerState<T extends Object> extends State<_Opener<T>> {
           inPopup: true,
           chosen: widget.chosen,
           dark: widget.dark,
+          ground: widget.ground,
           layers: widget.layers,
           onChanged: (value) {
             info.closeFor(RawOpenChangeReason.itemPress);

@@ -98,7 +98,7 @@ class NothingStat extends StatelessWidget {
         final moved = s.signedChange;
         final tone = switch (s.sentiment) {
           RawStatSentiment.positive => c.success,
-          RawStatSentiment.negative => c.danger,
+          RawStatSentiment.negative => c.dangerText,
           RawStatSentiment.neutral => c.inkMuted,
         };
         final figure = part.text(text.headline, part.ink(c.ink));

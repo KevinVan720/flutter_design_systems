@@ -7,6 +7,7 @@ import 'package:stint_core/stint_core.dart';
 import 'package:stint_core/studio.dart';
 
 import 'design/theme.dart';
+import 'fonts.dart';
 
 part 'src/workspace.dart';
 part 'src/side.dart';
@@ -22,7 +23,7 @@ part 'src/time.dart';
 
 /// Loads the bundled look typography before a host app mounts its study.
 Future<Widget> openStintLacquer(StintLaunch launch) async {
-  await lacquerLoadFonts();
+  await loadLacquerSiteFonts();
   return StintLacquer(launch: launch);
 }
 
@@ -48,6 +49,7 @@ class _AppState extends State<StintLacquer> {
     widget.repository ?? widget.launch.createRepository(),
     launch: widget.launch,
     palettes: _palettes,
+    stylePalettes: _stylePalettes,
   )..refresh();
   final workspace = GlobalKey<_WorkspaceState>();
 
@@ -145,7 +147,12 @@ class _Workspace extends StatefulWidget {
   State<_Workspace> createState() => _WorkspaceState();
 }
 
-final _palettes = [
-  for (final palette in sitePalettes)
+List<StintPalette> _offered(List<RawNamedPalette> palettes) => [
+  for (final palette in palettes)
     StintPalette(palette.id, palette.swatches.first, label: palette.label),
 ];
+final _palettes = _offered(sitePalettes);
+final _stylePalettes = {
+  for (final MapEntry(key: style, value: palettes) in siteStylePalettes.entries)
+    style: _offered(palettes),
+};

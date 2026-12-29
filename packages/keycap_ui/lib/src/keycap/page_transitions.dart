@@ -134,7 +134,7 @@ class _PageSettleState extends State<_PageSettle> {
 
   @override
   Widget build(BuildContext context) {
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final still = rawReduceMotionOf(context);
     final end = Directionality.of(context) == TextDirection.rtl ? -1.0 : 1.0;
     return AnimatedBuilder(
       animation: Listenable.merge([_in, _under]),
@@ -224,7 +224,7 @@ class KeycapPage<T> extends Page<T> {
 /// ```dart
 /// Navigator.of(context).push(KeycapPageRoute<void>(builder: (context) => const NotePage()))
 /// ```
-class KeycapPageRoute<T> extends PageRoute<T> {
+class KeycapPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
   /// A route for the page [builder] builds.
   KeycapPageRoute({
     required this.builder,
@@ -247,10 +247,10 @@ class KeycapPageRoute<T> extends PageRoute<T> {
   bool get maintainState => true;
 
   @override
-  Duration get transitionDuration => _change.transitionDuration;
+  Duration get motionDuration => _change.transitionDuration;
 
   @override
-  Duration get reverseTransitionDuration => _change.reverseTransitionDuration;
+  Duration get reverseMotionDuration => _change.reverseTransitionDuration;
 
   @override
   bool canTransitionTo(TransitionRoute<dynamic> nextRoute) =>

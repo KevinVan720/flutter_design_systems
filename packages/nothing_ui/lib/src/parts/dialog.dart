@@ -11,9 +11,10 @@ import 'common.dart';
 import 'foot.dart';
 import 'ground.dart';
 import 'opening.dart';
+import 'route_theme.dart';
 
 /// A question or a small form over the page: its title, what it says, and one
-/// or two buttons at the end of its foot. Buttons that are [NothingButton.wide]
+/// or two buttons at the end of its foot. Buttons that are [NothingButton.expand]
 /// stand under each other, and the words over them in the middle.
 ///
 /// A field in it is a line under its words rather than a box, unless its style
@@ -174,6 +175,7 @@ Future<T?> showNothingDialog<T>({
   String? semanticLabel,
 }) {
   final theme = NothingOverPage.themeOf(context);
+  final dressed = nothingRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
       motion: nothingDialogMotion,
@@ -181,9 +183,8 @@ Future<T?> showNothingDialog<T>({
       semanticLabel: semanticLabel,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
-      builder: (context, details) => NothingTheme(
-        data: theme,
-        child: _DialogScope(
+      builder: (context, details) => dressed(
+        _DialogScope(
           animation: details.animation,
           child: RawAboveKeyboard(
             child: SafeArea(

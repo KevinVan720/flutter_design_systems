@@ -71,7 +71,11 @@ class _Corridor extends StatelessWidget {
                     for (var j = i; j < i + across; j++)
                       Expanded(
                         child: j < running.length
-                            ? _Door(running[j], flat: across == 1)
+                            ? _Door(
+                                running[j],
+                                flat: across == 1,
+                                beside: room >= 640,
+                              )
                             : const SizedBox.shrink(),
                       ),
                   ],
@@ -93,12 +97,16 @@ class _Corridor extends StatelessWidget {
 /// A project's door. The rays of the window over it are lit as far as its budget
 /// is used; on it stands whose it is, who is on it and when it is due.
 class _Door extends StatelessWidget {
-  const _Door(this.plan, {required this.flat});
+  const _Door(this.plan, {required this.flat, required this.beside});
 
   final ProjectPlan plan;
 
   /// Whether the window stands beside the words, over the width of a phone.
   final bool flat;
+
+  /// Whether who is on it has room beside the words of a flat one; otherwise it
+  /// stands under them.
+  final bool beside;
 
   @override
   Widget build(BuildContext context) {
@@ -144,15 +152,20 @@ class _Door extends StatelessWidget {
         ),
       ],
     );
-    final people = ExcludeSemantics(
-      child: Wrap(
-        spacing: 5,
-        runSpacing: 5,
-        alignment: flat ? WrapAlignment.start : WrapAlignment.center,
-        children: [
-          for (final who in ['maya', ...crew.roomOf(id).members])
-            _Face(who, size: 28),
-        ],
+    final people = Semantics(
+      label: teamWords(context, id),
+      child: ExcludeSemantics(
+        child: Align(
+          alignment: flat ? AlignmentDirectional.centerStart : Alignment.center,
+          heightFactor: 1,
+          child: TeamFaces(
+            ['maya', ...crew.roomOf(id).members],
+            size: 28,
+            gap: 5,
+            face: (who) => _Face(who, size: 28),
+            more: (count) => _Face.more(count, size: 28),
+          ),
+        ),
       ),
     );
     final due = Text(
@@ -180,8 +193,16 @@ class _Door extends StatelessWidget {
                       spacing: 18,
                       children: [
                         window,
-                        Expanded(child: words),
-                        if (wide)
+                        Expanded(
+                          child: wide && !beside
+                              ? Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  spacing: 8,
+                                  children: [words, people, due],
+                                )
+                              : words,
+                        ),
+                        if (wide && beside)
                           SizedBox(
                             width: 268,
                             child: Column(

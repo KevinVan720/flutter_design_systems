@@ -25,6 +25,8 @@ export 'package:flutter/services.dart'
         TextInputAction,
         TextInputType;
 export 'package:flutter/widgets.dart';
+// ui_core's types a page gives the parts, so that it needs no other import.
+export 'package:ui_core/ui_core.dart' show RawTapTargetScope, RawTapTargets;
 
 export 'src/app.dart' show StreamlineApp, StreamlineHost, StreamlinePageRoute;
 export 'src/icons.dart'
@@ -71,7 +73,7 @@ export 'src/theme/fonts.dart';
 export 'src/theme/merge.dart';
 export 'src/theme/motion.dart';
 export 'src/theme/style.dart';
-export 'src/theme/theme.dart';
+export 'src/theme/theme.dart' hide streamlinePartTheme, streamlineThemesFrom;
 export 'src/parts/animated_rows.dart';
 export 'src/parts/arriving_text.dart';
 export 'src/parts/code_block.dart';

@@ -11,7 +11,7 @@ transforms:
     changes:
       - kind: 'replacedBy'
         newElement:
-          uris: ['brutal_parts.dart']
+          uris: ['brutal_ui.dart', 'brutal_parts.dart']
           class: 'RawTypeface'
 
   - title: "Rename to 'capHeight'"

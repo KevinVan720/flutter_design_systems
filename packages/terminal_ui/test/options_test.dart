@@ -82,6 +82,12 @@ final List<_Option> _options = [
     ('amber', TermCrt.amber),
   ])
     (group: 'screen', name: name, apply: (t) => t.copyWith(crt: crt)),
+  (
+    group: 'page',
+    name: 'bars',
+    apply: (t) =>
+        t.copyWith(pagePattern: TermPagePattern(color: t.surface, gap: 1)),
+  ),
   for (final (name, glyphs) in [
     ('standard', TermGlyphs.standard),
     (

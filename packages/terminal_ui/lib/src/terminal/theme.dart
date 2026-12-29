@@ -13,6 +13,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'fonts.dart';
 import 'grid.dart';
+import 'page_pattern.dart';
 import 'palette.dart';
 import 'style.dart';
 import 'box_set.dart';
@@ -151,6 +152,7 @@ class TermThemeData with Diagnosticable {
     this.spinner = TermSpinnerFrames.braille,
     this.bars = TermBarGlyphs.blocks,
     this.crt = TermCrt.off,
+    this.pagePattern = TermPagePattern.none,
     this.glyphs = TermGlyphs.standard,
     this.motion = TermMotion.standard,
     this.extensions = RawThemeExtensions.empty,
@@ -421,6 +423,10 @@ class TermThemeData with Diagnosticable {
   /// [TermApp] draw it): off by default.
   final TermCrt crt;
 
+  /// The bars printed across the page, under what stands on it and moving
+  /// with it as it scrolls ([TermPageGround] draws them): none by default.
+  final TermPagePattern pagePattern;
+
   /// The characters the parts draw by role: a check, a cross, a chevron, a
   /// disclosure's state ([TermGlyphs]).
   final TermGlyphs glyphs;
@@ -506,6 +512,7 @@ class TermThemeData with Diagnosticable {
     TermSpinnerFrames? spinner,
     TermBarGlyphs? bars,
     TermCrt? crt,
+    TermPagePattern? pagePattern,
     TermGlyphs? glyphs,
     TermMotion? motion,
     RawThemeExtensions? extensions,
@@ -606,6 +613,7 @@ class TermThemeData with Diagnosticable {
     spinner: spinner ?? this.spinner,
     bars: bars ?? this.bars,
     crt: crt ?? this.crt,
+    pagePattern: pagePattern ?? this.pagePattern,
     glyphs: glyphs ?? this.glyphs,
     motion: motion ?? this.motion,
     extensions: extensions ?? this.extensions,
@@ -715,6 +723,7 @@ class TermThemeData with Diagnosticable {
       spinner: t < 0.5 ? a.spinner : b.spinner,
       bars: t < 0.5 ? a.bars : b.bars,
       crt: TermCrt.lerp(a.crt, b.crt, t),
+      pagePattern: TermPagePattern.lerp(a.pagePattern, b.pagePattern, t),
       glyphs: t < 0.5 ? a.glyphs : b.glyphs,
       motion: t < 0.5 ? a.motion : b.motion,
       extensions: RawThemeExtensions.lerp(a.extensions, b.extensions, t),
@@ -749,6 +758,7 @@ class TermThemeData with Diagnosticable {
       other.spinner == spinner &&
       other.bars == bars &&
       other.crt == crt &&
+      other.pagePattern == pagePattern &&
       other.glyphs == glyphs &&
       other.motion == motion &&
       other.extensions == extensions &&
@@ -780,6 +790,7 @@ class TermThemeData with Diagnosticable {
     spinner,
     bars,
     crt,
+    pagePattern,
     glyphs,
     motion,
     extensions,
@@ -856,6 +867,13 @@ class TermThemeData with Diagnosticable {
         ),
       )
       ..add(DiagnosticsProperty<TermCrt>('crt', crt, defaultValue: TermCrt.off))
+      ..add(
+        DiagnosticsProperty<TermPagePattern>(
+          'pagePattern',
+          pagePattern,
+          defaultValue: TermPagePattern.none,
+        ),
+      )
       ..add(
         DiagnosticsProperty<TermGlyphs>(
           'glyphs',

@@ -278,6 +278,8 @@ class _AuroraSurfaceState extends State<AuroraSurface>
       isLight: !theme.colors.isDark,
       radius: widget.face.radius,
       lift: widget.face.lift,
+      rim: widget.face.rim,
+      shadows: widget.face.shadows,
       seed: widget.seed,
       opacity: widget.opacity,
       overhang: widget.overhang,
@@ -296,6 +298,8 @@ class _Piece extends SingleChildRenderObjectWidget {
     required this.isLight,
     required this.radius,
     required this.lift,
+    required this.rim,
+    required this.shadows,
     required this.seed,
     required this.opacity,
     required this.overhang,
@@ -310,6 +314,8 @@ class _Piece extends SingleChildRenderObjectWidget {
   final bool isLight;
   final double radius;
   final double lift;
+  final BorderSide? rim;
+  final List<BoxShadow>? shadows;
   final double? seed;
   final Animation<double>? opacity;
   final EdgeInsets overhang;
@@ -339,6 +345,8 @@ class RenderAuroraSurface extends RenderProxyBox {
   bool _isLight = false;
   double _radius = 0;
   double _lift = 0;
+  BorderSide? _rim;
+  List<BoxShadow>? _shadows;
   double? _seed;
   Animation<double>? _opacity;
   EdgeInsets _overhang = EdgeInsets.zero;
@@ -361,6 +369,8 @@ class RenderAuroraSurface extends RenderProxyBox {
         piece.isLight == _isLight &&
         piece.radius == _radius &&
         piece.lift == _lift &&
+        piece.rim == _rim &&
+        listEquals(piece.shadows, _shadows) &&
         piece.seed == _seed &&
         piece.devicePixelRatio == _dpr &&
         piece.highContrast == _strong &&
@@ -371,6 +381,8 @@ class RenderAuroraSurface extends RenderProxyBox {
     _isLight = piece.isLight;
     _radius = piece.radius;
     _lift = piece.lift;
+    _rim = piece.rim;
+    _shadows = piece.shadows;
     if (piece.seed != _seed) _own = null;
     _seed = piece.seed;
     _dpr = piece.devicePixelRatio;
@@ -462,8 +474,15 @@ class RenderAuroraSurface extends RenderProxyBox {
   }
 
   @override
-  Rect get paintBounds =>
-      (-_overhang.topLeft & _drawn).inflate(math.max(_lift * 3, _outer));
+  Rect get paintBounds => (-_overhang.topLeft & _drawn).inflate(
+    math.max(_shadows == null ? _lift * 3 : _shadowReach, _outer),
+  );
+
+  // How far the shadows of a style reach.
+  double get _shadowReach => [
+    for (final shadow in _shadows ?? const <BoxShadow>[])
+      shadow.offset.distance + shadow.spreadRadius + shadow.blurRadius * 2,
+  ].fold(0, math.max);
 
   // The box as it is drawn.
   Size get _drawn => _overhang.inflateSize(size);
@@ -478,7 +497,11 @@ class RenderAuroraSurface extends RenderProxyBox {
           if (program != null) lightMoved();
         });
       }
-      if (_lift > 0) _paintShadow(context.canvas);
+      if (_shadows case final own?) {
+        _paintStyleShadows(context.canvas, own);
+      } else if (_lift > 0) {
+        _paintShadow(context.canvas);
+      }
       if (_apart) {
         final layer = _picture = PictureLayer(paintBounds.shift(offset));
         layer.picture = _record();
@@ -540,6 +563,30 @@ class RenderAuroraSurface extends RenderProxyBox {
     );
   }
 
+  // Those of a style, round the box alone where that lets its ground through.
+  void _paintStyleShadows(Canvas canvas, List<BoxShadow> shadows) {
+    final shown = _whole;
+    if (shown <= 0.002 || shadows.isEmpty) return;
+    final box = _box;
+    canvas.save();
+    if (_motion.alpha < 0.995 || _motion.goal.face.bare) {
+      canvas.clipPath(
+        Path()
+          ..fillType = PathFillType.evenOdd
+          ..addRect(box.outerRect.inflate(_shadowReach + 1))
+          ..addRRect(box),
+      );
+    }
+    for (final shadow in shadows) {
+      canvas.drawRRect(
+        box.shift(shadow.offset).inflate(shadow.spreadRadius),
+        shadow.toPaint()
+          ..color = shadow.color.withValues(alpha: shadow.color.a * shown),
+      );
+    }
+    canvas.restore();
+  }
+
   RRect get _box =>
       RRect.fromRectAndRadius(_offset & _drawn, Radius.circular(_corner));
 
@@ -570,12 +617,36 @@ class RenderAuroraSurface extends RenderProxyBox {
       ..color = color.withValues(alpha: color.a * _alpha),
   );
 
+  // The line of a style, under the light; what is wrong colours it.
+  void _paintRim(Canvas canvas, RRect box, BorderSide rim) {
+    final says = _motion.goal.face.edge;
+    final none = rim.style == BorderStyle.none;
+    if (none && says == null) return;
+    final color = says ?? rim.color;
+    final width = none ? 1.0 : rim.width;
+    canvas.drawRRect(
+      box.deflate(width / 2),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = width
+        ..color = color.withValues(alpha: color.a * _whole),
+    );
+  }
+
   // The piece without light: a rounded box, its hairline and the line of
   // focus.
   void _paintBox(Canvas canvas) {
     final m = _motion;
-    final a = _alpha;
     final box = _box;
+    _paintGround(canvas, box);
+    if (m.busy > 0.003) _paintRunner(canvas, box, _whole * m.busy);
+    _paintFocus(canvas, box, _shown);
+  }
+
+  // The grey of the box and the line on its edge.
+  void _paintGround(Canvas canvas, RRect box) {
+    final m = _motion;
+    final a = _alpha;
     if (a > 0.002) {
       canvas.drawRRect(
         box,
@@ -587,7 +658,9 @@ class RenderAuroraSurface extends RenderProxyBox {
             blue: m.blue,
           ),
       );
-      if (m.goal.face.edge case final color?) {
+      if (_rim != null) {
+        // Drawn below: a clear box has it too.
+      } else if (m.goal.face.edge case final color?) {
         _paintEdge(canvas, box, color);
       } else if (_hairline > 0.001) {
         // White over the grey by just the share that adds the hairline to it.
@@ -598,8 +671,7 @@ class RenderAuroraSurface extends RenderProxyBox {
         _stroke(canvas, box.deflate(0.5), 1, _isLight ? 0.05 : 1, a * share);
       }
     }
-    if (m.busy > 0.003) _paintRunner(canvas, box, _whole * m.busy);
-    _paintFocus(canvas, box, _shown);
+    if (_rim case final rim?) _paintRim(canvas, box, rim);
   }
 
   void _paintFocus(Canvas canvas, RRect box, double alpha) {
@@ -608,8 +680,10 @@ class RenderAuroraSurface extends RenderProxyBox {
     // For Increase Contrast the line is twice as wide and as strong as the ink.
     final ink = _strong ? (_isLight ? 0.07 : 0.93) : (_isLight ? 0.45 : 0.66);
     // On a face of the ink's own shade the line would not show, and an edge
-    // with a colour keeps it: the line stands round the piece instead.
+    // with a colour or a style's line keeps it: the line stands round the piece
+    // instead.
     final same =
+        _rim != null ||
         (m.goal.face.edge != null && !_lit) ||
         m.alpha * m.opacity > 0.5 &&
             ((m.red + m.green + m.blue) / 3 - ink).abs() < 0.4;
@@ -670,7 +744,17 @@ class RenderAuroraSurface extends RenderProxyBox {
     final recorder = ui.PictureRecorder();
     final rect = _offset & _drawn;
     final canvas = Canvas(recorder);
-    if (_lit) {
+    if (_lit && _rim != null) {
+      // The program draws the box and its light as one: under a style's line the
+      // box is plain paint, and the light lies on both.
+      if (_motion.goal.face.bare) {
+        _paintRim(canvas, _box, _rim!);
+      } else {
+        _paintGround(canvas, _box);
+      }
+      _paintLight(canvas, rect);
+      _paintFocus(canvas, _box, _shown);
+    } else if (_lit) {
       _paintLight(canvas, rect);
       // The program draws the line of focus as strong as the face.
       if (!_motion.goal.face.bare && _alpha < 0.99 * _shown) {
@@ -695,12 +779,13 @@ class RenderAuroraSurface extends RenderProxyBox {
     final rise = effects.rise!;
     final set = auroraLinear(_lights);
     final seed = _own ??= _seed ?? _placeSeed();
-    final bare = m.goal.face.bare;
+    final ruled = _rim != null;
+    final bare = m.goal.face.bare || ruled;
     n
       ..box(rect.center.dx, rect.center.dy, w / 2, h / 2)
       ..shape(r, _dpr, bare ? _whole : _alpha, light: _isLight)
       ..fill(bare ? -1 : m.red, m.green, m.blue, m.light)
-      ..edge(_hairline, m.line, auroraFocusLine, m.open)
+      ..edge(ruled ? 0 : _hairline, ruled ? 0 : m.line, auroraFocusLine, m.open)
       ..touch(
         m.follow.dx - w / 2,
         m.follow.dy - h / 2,

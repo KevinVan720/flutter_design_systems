@@ -7,8 +7,8 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  hologram_ui: ^5.5.0
-  ui_core: ^3.18.0
+  hologram_ui: ^5.6.0
+  ui_core: ^3.19.0
   stint_core:
     path: ../stint_core
   lucide_icons_flutter: '>=3.1.25 <5.0.0'
@@ -18,3 +18,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    # In lib, so that they have one path here and in the app that embeds it.
+    - packages/stint_hologram/assets/B612.ttf
+    - packages/stint_hologram/assets/B612-OFL.txt

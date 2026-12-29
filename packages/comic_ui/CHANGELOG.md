@@ -1,3 +1,56 @@
+## 5.11.0
+
+### Changed
+
+- On a tablet the button in a `ComicScaffold`'s footer stands at the end of the page, as it does on a computer. It stood
+  at the start.
+- A menu `showComicMenu` or a `ComicMenuAnchor` opens is as wide as its words, from 180 to 320. It was always 320. A
+  list that opens from a field is as wide as the field, as before, and `ComicMenu.style` sizes a menu as before.
+
+### Fixed
+
+- An entry is drawn as given in a `ComicContextMenu` and a `ComicMenuBar`: in the bar its `leading` and its
+  `labelWidget`, in the context menu its check and the arrow of a submenu. They were left out.
+- A press on a `ComicMultiSelect` or a `ComicInputOtp` no longer reaches what lies behind it.
+- The words of a menu start at one edge as soon as one of its entries has an icon: `ComicMenu`, `ComicContextMenu`,
+  `ComicMenuBar` and `ComicSplitButton`. Those without one started further out.
+- The words and icons in an open dialog or sheet follow the app's theme when it changes. They kept the colours of the
+  one it was opened in.
+- With less motion a page that closes is gone within 100 ms. With an iPhone's Reduce Motion it stood there unchanged for
+  110 ms.
+
+## 5.10.0
+
+### Added
+
+- A skill for coding agents, `comic-ui-screens`: which part to use for what, their names and parameters, what makes a
+  screen Comic, and a checklist. `dart run skills@ get --skill comic-ui-screens` puts it in your app.
+
+### Changed
+
+- In a window from 600 wide a bottom sheet and an action sheet stand in the middle, as a dialog does, with no grip.
+  They stood at the foot, far from what opened them. On a phone they rise from the foot as before. `dialogFrom` on
+  `showComicBottomSheet`, `showComicActionSheet` and `ComicBottomSheetRoute` sets the width; null keeps them at the
+  foot of every window.
+
+### Fixed
+
+- `ComicSlideToConfirm` fills its track to the far side of the knob, and all of it once the knob is at the end. The
+  fill stopped half-way under the knob.
+- `ComicSplash` with its title low keeps the title clear of the burst: a long one wraps beside it, or stands below it
+  in a taller panel. It ran under the burst.
+- `heroSize` sizes a title that stands low too. It sized only one that stands high.
+- In dark mode the title of a `ComicSplash` stands on the colour of its `ComicArtBand`. A darker box lay behind it.
+- `package:comic_ui/comic_ui.dart` exports ui_core's `RawCarouselController`, `RawRadioGroupTraversal` and
+  `RawTextField`, which the README and the docs tell a page to use. It had to import ui_core for them.
+- A `ComicBurst` stays a burst when a change of the window's width builds the page's other layout. It turned into a small
+  stamp and stayed one.
+- The count of a `ComicBoard`'s column stands on a clear ground while a card is over the column. The dots ran through
+  it.
+- The action of a `ComicSnackBar` stands on the line of its message, two pixels higher than it did. Beside several lines
+  it stands in their middle, and so does the mark, which stood at the first.
+- A `ComicSnackBar` with a title and an action no longer throws while it is laid out in a debug build.
+
 ## 5.9.0
 
 ### Added

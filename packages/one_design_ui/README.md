@@ -7,12 +7,12 @@ An independent Flutter look after One UI 9, not affiliated with or endorsed by S
 icons or typefaces.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/desktop_light.webp" width="72.7%" alt="The One UI look on a 1024 × 768 desktop in light mode: projects with their hours on the left, the talk of the open one on the right, on pale grey.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/phone_light.webp" width="25.2%" alt="The One UI look on a 375 × 812 phone in light mode: the running timer in the upper third, the buttons within reach of the thumb.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/desktop_light.webp" width="71.9%" alt="The One UI look on a 1024 × 768 desktop in light mode: projects with their hours on the left, the talk of the open one on the right, on pale grey.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/phone_light.webp" width="26%" alt="The One UI look on a 402 × 874 phone in light mode: the running timer in the upper third, the buttons within reach of the thumb.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/desktop_dark.webp" width="72.7%" alt="The One UI look on a 1024 × 768 desktop in dark mode: the running timer, the week's hours as bars, and questions from agents on dark cards.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/phone_dark.webp" width="25.2%" alt="The One UI look on a 375 × 812 phone in dark mode: the week's total alone in the upper third, the days as bars under it, and a floating bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/desktop_dark.webp" width="71.9%" alt="The One UI look on a 1024 × 768 desktop in dark mode: the running timer, the week's hours as bars, and questions from agents on dark cards.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/phone_dark.webp" width="26%" alt="The One UI look on a 402 × 874 phone in dark mode: the week's total alone in the upper third, the days as bars under it, and a floating bar.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/one_ui/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=one_ui) · [API reference](https://pub.dev/documentation/one_design_ui/latest/)
@@ -25,6 +25,10 @@ flutter pub add one_design_ui
 
 The typefaces come with the package: Figtree, and Geist Mono for code.
 
+The package carries a skill that tells a coding agent which part to use and what makes a screen look like One UI:
+`dart run skills@ get --skill one-design-ui-screens` puts it in your app. In an app with no folder of your agent yet,
+add `--agent claude`, `cursor`, `codex` or another the command lists.
+
 ## A first app
 
 ```dart
@@ -33,7 +37,7 @@ import 'package:one_design_ui/one_design_ui.dart';
 void main() => runApp(
   OneApp(
     title: 'Hello',
-    home: OnePage(
+    home: OneScreen(
       appBar: const OneSliverAppBar(title: Text('Today')),
       slivers: [
         OneSliverListGroup(
@@ -86,12 +90,23 @@ The theme has three more settings: `bar` puts a phone's bar at its foot in place
 beside it. From 760 wide they are icons at the side, and from 1100 a list with names. A dialog opens near what was
 pressed there, and at the foot of a phone.
 
-A page doesn't run over a wide window: `OnePage` keeps its content 1200 wide in the middle of the room, and
-`maxWidth: OnePage.forms` makes it 760 for a form or settings. Any other width goes too.
+`OneScaffold.branches` keeps a navigator for each place. A page opens with `OnePageRoute`, or as a `OnePage` in a
+router's list. In an app that stands on another app widget, one `OneHost` goes round every page:
+
+```dart
+MaterialApp(
+  localizationsDelegates: RawWidgetsLocalizations.delegates,
+  builder: (context, page) => OneHost(child: page!),
+  home: const Today(),
+)
+```
+
+A page doesn't run over a wide window: `OneScreen` keeps its content 1200 wide in the middle of the room, and
+`maxWidth: OneScreen.forms` makes it 760 for a form or settings. Any other width goes too.
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.18.0.
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.19.0.
 
 ## Licence
 

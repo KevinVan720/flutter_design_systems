@@ -2,6 +2,7 @@ import 'package:flutter/services.dart' show PredictiveBackEvent, SwipeEdge;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'parts/way_back.dart';
 import 'surface/sight.dart';
 import 'surface/surface.dart';
 import 'theme/colors.dart';
@@ -24,7 +25,9 @@ class AntPageRoute<T> extends RawPageRoute<T> {
     super.allowSnapshotting,
     super.requestFocus,
   }) : super(
-         builder: (context) => AntSight(child: builder(context)),
+         builder: (context) => AntSight(
+           child: AntWayBack(child: Builder(builder: builder)),
+         ),
          transitionsBuilder: const AntPageTransitionsBuilder(),
        );
 }
@@ -59,7 +62,7 @@ class AntPage<T> extends RawPage<T> {
   }) : super(transitionsBuilder: const AntPageTransitionsBuilder());
 
   @override
-  Widget get child => AntSight(child: super.child);
+  Widget get child => AntSight(child: AntWayBack(child: super.child));
 }
 
 /// The transition of a [AntPageRoute], for a page a router makes

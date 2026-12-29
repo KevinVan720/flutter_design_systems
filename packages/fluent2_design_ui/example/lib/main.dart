@@ -5,7 +5,6 @@
 // two palettes, Fluent 2's own and one of Shelf's. Copy it, rename it, and
 // grow it.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 void main() => runApp(ShelfApp());
 

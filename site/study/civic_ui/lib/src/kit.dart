@@ -458,16 +458,14 @@ class _CivicKit extends StudioKit {
     Widget? sign,
     bool small = false,
     bool wide = false,
-  }) {
-    final button = _Act(
-      label,
-      onPressed: onPressed,
-      act: act,
-      sign: sign,
-      small: small,
-    );
-    return wide ? SizedBox(width: double.infinity, child: button) : button;
-  }
+  }) => _Act(
+    label,
+    onPressed: onPressed,
+    act: act,
+    sign: sign,
+    small: small,
+    wide: wide,
+  );
 
   @override
   Widget run(List<Widget> buttons) => Wrap(
@@ -1205,11 +1203,24 @@ class _CivicKit extends StudioKit {
   @override
   Widget figures(BuildContext context, List<StudioFigure> figures) {
     final w = context.words;
+    // Beside each other where the longest has room at its full size: they are
+    // all of one size.
+    final gap = context.isPhone ? CivicSpacing.s16 : gutter;
+    final least = widestOf(
+      context,
+      [
+        for (final figure in figures)
+          figure.value ?? w.duration(figure.minutes!),
+      ],
+      context.civicText.headingXL,
+      least: 160 - 2 * _inset(context),
+    );
     return LayoutBuilder(
       builder: (context, box) => _Grid(
         across:
-            box.maxWidth / MediaQuery.textScalerOf(context).scale(1) >=
-                160 * figures.length
+            box.maxWidth >=
+                (least + 2 * _inset(context)) * figures.length +
+                    gap * (figures.length - 1)
             ? figures.length
             : 1,
         [
@@ -1480,9 +1491,9 @@ class _CivicKit extends StudioKit {
               // The words say it.
               icon: switch (choice.leading) {
                 final leading? => ExcludeSemantics(child: leading),
-                null when choice.chosen => const Icon(LucideIcons.check),
                 null => null,
               },
+              checked: choice.chosen ? true : null,
               isDestructiveAction: choice.danger,
             ),
         ],

@@ -170,7 +170,7 @@ class AuroraApp extends StatefulWidget {
   /// Light or dark; the system's when null.
   final Brightness? brightness;
 
-  /// The levers of the light in both themes, in place of their own.
+  /// What the light does in both themes, in place of their own settings.
   final AuroraEffects? effects;
 
   /// The language; the system's when null.
@@ -372,7 +372,7 @@ class AuroraHost extends StatefulWidget {
   /// Light or dark; the system's when null.
   final Brightness? brightness;
 
-  /// The levers of the light in both themes, in place of their own.
+  /// What the light does in both themes, in place of their own settings.
   final AuroraEffects? effects;
 
   /// How the scroll views in it scroll.

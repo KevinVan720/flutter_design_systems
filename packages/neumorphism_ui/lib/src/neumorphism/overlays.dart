@@ -18,6 +18,7 @@ import 'localizations.dart';
 import 'ornaments.dart';
 import 'raised.dart';
 import 'chrome_metrics.dart';
+import 'route_theme.dart';
 import 'theme.dart';
 import 'helpers/reach.dart' show neumorphicAtEnd;
 import 'helpers/cap_label.dart';
@@ -358,15 +359,19 @@ Future<T?> showNeumorphicSheet<T>(
   double width = 380,
   bool useRootNavigator = true,
 }) {
-  final t = NeumorphicTheme.of(context);
+  final dressed = neumorphicRouteTheme(
+    context,
+    rootNavigator: useRootNavigator,
+  );
   return Navigator.of(context, rootNavigator: useRootNavigator).push<T>(
     RawSideSheetRoute<T>(
       edge: edge,
       width: width,
-      barrierColor: neumorphicVeil(t.colors),
+      barrierBuilder: (context, animation) =>
+          dressed(NeumorphicVeil(animation: animation)),
       barrierLabel: NeumorphicLocalizations.of(context).close,
       builder: (inner, sheet) =>
-          NeumorphicTheme(data: t, child: builder(inner, sheet.close)),
+          dressed(Builder(builder: (inner) => builder(inner, sheet.close))),
     ),
   );
 }
@@ -554,17 +559,17 @@ Future<void> showNeumorphicCommand(
   required List<RawCommand> commands,
   String? hint,
 }) {
-  final t = NeumorphicTheme.of(context);
   final words = NeumorphicLocalizations.of(context);
+  final dressed = neumorphicRouteTheme(context);
   return showRawCommandPalette(
     context: context,
-    barrierColor: neumorphicVeil(t.colors),
+    barrierBuilder: (context, animation) =>
+        dressed(NeumorphicVeil(animation: animation)),
     barrierLabel: words.close,
     palette: (run) =>
         _palette(commands: commands, onRun: run, hint: hint ?? words.search),
-    surfaceBuilder: (context, palette) => NeumorphicTheme(
-      data: t,
-      child: ConstrainedBox(
+    surfaceBuilder: (context, palette) => dressed(
+      ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
         child: NeumorphicPanel(child: palette),
       ),
@@ -621,7 +626,7 @@ class NeumorphicMenuBar extends StatelessWidget {
       ),
       dividerBuilder: _menuDivider,
       surfaceBuilder: (context, info, items) =>
-          _menuPanel(context, info, items, style: style),
+          _menuPanel(context, info, items, menus, style: style),
       itemBuilder: (context, entry, level, states) {
         if (level == RawMenuLevel.menu) {
           return _menuRow(entry, states, style: style);
@@ -669,8 +674,8 @@ class NeumorphicMenuBar extends StatelessWidget {
                     vertical: 8,
                   ),
                   child: neumorphicLabel(
-                    Text(
-                      entry.label,
+                    neumorphicText(
+                      entry.labelWidget ?? Text(entry.label),
                       style: t.textTheme.body
                           .copyWith(
                             color: entry.enabled ? c.text : c.textTertiary,
@@ -712,38 +717,61 @@ Widget _menuDivider(BuildContext context) => const Padding(
 );
 
 // The raised panel round a menu's rows. One lit row (the keys' or the pointer's, whichever moved last), sunk in the
-// panel, which keeps a tight even inset round its flat rows, inside the scroll.
+// panel, which keeps a tight even inset round its flat rows, inside the scroll. It is as wide as its words, from 180 to
+// 284, or 284 where one of the menu's [entries] is drawn, which may not say how wide it is.
 Widget _menuPanel(
   BuildContext context,
   RawPopoverInfo info,
-  List<Widget> items, {
+  List<Widget> items,
+  List<RawMenuEntry> entries, {
   NeumorphicStyle? style,
-}) => NeumorphicPanel(
-  style: style,
-  presence: info.animation,
-  side: info.side,
-  width: math.min(284, info.maxSize.width),
-  maxHeight: info.maxSize.height,
-  padding: EdgeInsets.zero,
-  menu: true,
-  child: SingleChildScrollView(
+}) {
+  final most = math.min(284.0, info.maxSize.width);
+  final hugs = _onlyWords(entries);
+  final rows = SingleChildScrollView(
     padding: const EdgeInsets.all(neumorphicMenuInset),
     child: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: items,
     ),
-  ),
+  );
+  return NeumorphicPanel(
+    style: style,
+    presence: info.animation,
+    side: info.side,
+    width: hugs ? null : most,
+    maxHeight: info.maxSize.height,
+    padding: EdgeInsets.zero,
+    menu: true,
+    child: hugs
+        ? ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: math.min(180, most),
+              maxWidth: most,
+            ),
+            child: IntrinsicWidth(child: rows),
+          )
+        : rows,
+  );
+}
+
+bool _onlyWords(List<RawMenuEntry> entries) => entries.every(
+  (entry) =>
+      (entry.labelWidget == null ||
+          neumorphicStringOf(entry.labelWidget) != null) &&
+      _onlyWords(entry.children ?? const []),
 );
 
-// One row of a menu: its words (in the danger ink for one that destroys something), its keys at the end, its check
-// or its submenu's chevron.
+// One row of a menu: its glyph, its words (in the danger ink for one that destroys something), its keys at the end, its
+// check or its submenu's chevron.
 Widget _menuRow(
   RawMenuEntry entry,
   Set<WidgetState> states, {
   NeumorphicStyle? style,
 }) => NeumorphicPanelRow(
   style: style,
+  icon: entry.leading,
   label: entry.labelWidget ?? Text(entry.label),
   states: {...states, if (!entry.enabled) WidgetState.disabled},
   trailing: neumorphicTextOf(entry.shortcut),
@@ -816,7 +844,7 @@ class NeumorphicContextMenu extends StatelessWidget {
     onOpenChanged: onOpenChanged,
     dividerBuilder: _menuDivider,
     surfaceBuilder: (context, info, items) =>
-        _menuPanel(context, info, items, style: style),
+        _menuPanel(context, info, items, menuChildren, style: style),
     itemBuilder: (context, entry, level, states) =>
         _menuRow(entry, states, style: style),
     child: child,

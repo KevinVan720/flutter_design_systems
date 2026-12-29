@@ -26,12 +26,18 @@ class ClayMenuItem {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.checked,
     this.shortcut,
     this.isDestructiveAction = false,
   });
 
   /// Its text.
   final Widget label;
+
+  /// Whether it is the choice in force: its text in the accent's colour with a
+  /// check at the row's end, as a select's chosen item, and a screen reader says
+  /// so. Null where the item is no choice.
+  final bool? checked;
 
   /// What it does; null shows it off.
   final VoidCallback? onPressed;
@@ -147,6 +153,7 @@ class ClayMenu extends StatelessWidget {
                     label: item.label,
                     leading: item.icon,
                     enabled: item.onPressed != null,
+                    checked: item.checked,
                     isDestructiveAction: item.isDestructiveAction,
                   ),
               ],
@@ -224,6 +231,7 @@ class ClayContextMenu extends StatelessWidget {
             label: clayTextOf(item.label) ?? '',
             onPressed: item.onPressed,
             shortcut: item.shortcut,
+            checked: item.checked,
             isDestructiveAction: item.isDestructiveAction,
             data: item,
           ),
@@ -234,6 +242,7 @@ class ClayContextMenu extends StatelessWidget {
           label: item?.label ?? Text(entry.label),
           leading: item?.icon,
           isDestructiveAction: entry.isDestructiveAction,
+          chosen: entry.checked ?? false,
           states: states,
           trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
           style: layered,

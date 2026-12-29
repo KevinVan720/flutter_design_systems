@@ -1,6 +1,5 @@
 // Hyper's own figures, in a language with digits of its own.
 import 'package:hyper_design_ui/hyper_design_ui.dart';
-import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/figures.dart';
 
 import 'every_part.dart';

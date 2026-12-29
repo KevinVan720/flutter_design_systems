@@ -21,7 +21,7 @@ A stat tile shows one figure with its name, and often its change.
 - `RawStatTrend? trend`: Which way it moved: up, down or flat.
 - `bool increaseIsPositive = true`: Whether a rise is good; false for Refunds, so its fall shows as good.
 - `String? comparison`: The period it is compared with: vs last month.
-- `List<double>? history`: Recent values, drawn as a sparkline in the look's spectrum under the figure; the tile says the figure, not the history.
+- `List<double>? history`: Recent values, drawn as a sparkline in the design system's spectrum under the figure; the tile says the figure, not the history.
 - `String? historySummary`: The history's gist for a screen reader: Rising over six months.
 - `String? footnote`: A line under it all ("Updated 5 min ago").
 - `Widget? icon`: A glyph before the label.

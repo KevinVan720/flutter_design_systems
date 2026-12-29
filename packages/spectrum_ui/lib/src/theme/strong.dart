@@ -1,6 +1,8 @@
 import 'package:flutter/painting.dart';
 
+import 'colors.dart';
 import 'scale.dart';
+import 'text_theme.dart';
 import 'theme.dart';
 
 // Not exported.
@@ -25,18 +27,39 @@ SpectrumThemeData spectrumAt(SpectrumThemeData data, SpectrumScale scale) {
 SpectrumThemeData spectrumStrong(SpectrumThemeData data) {
   final known = _strong[data];
   if (known != null) return known;
-  final was = data.colors;
-  final colors = was.strong;
-  TextStyle inked(TextStyle style) => style.color == was.body
-      ? style.copyWith(color: colors.body)
-      : style.color == was.heading
-      ? style.copyWith(color: colors.heading)
-      : style.color == was.detail
-      ? style.copyWith(color: colors.detail)
-      : style;
-  final strong = colors == was
-      ? data
-      : data.copyWith(colors: colors, textTheme: data.textTheme.map(inked));
+  final now = data.colors.strong;
+  final strong = now == data.colors ? data : data.copyWith(colors: now);
   _strong[strong] = strong;
   return _strong[data] = strong;
+}
+
+/// [text] with the inks of [was] turned into those of [now]; a colour the app
+/// set stays.
+SpectrumTextTheme spectrumRecolored(
+  SpectrumTextTheme text,
+  SpectrumColors was,
+  SpectrumColors now,
+) {
+  Color body(SpectrumColors c) => c.body;
+  Color heading(SpectrumColors c) => c.heading;
+  Color detail(SpectrumColors c) => c.detail;
+  // Its own ink first: two of them may be the same.
+  SpectrumTypeSizes inked(
+    SpectrumTypeSizes sizes,
+    Color Function(SpectrumColors c) own,
+  ) => sizes.map((style) {
+    for (final ink in [own, body, heading, detail]) {
+      if (style.color == ink(was)) return style.copyWith(color: ink(now));
+    }
+    return style;
+  });
+
+  return text.copyWith(
+    ui: inked(text.ui, body),
+    body: inked(text.body, body),
+    title: inked(text.title, heading),
+    heading: inked(text.heading, heading),
+    detail: inked(text.detail, detail),
+    code: inked(text.code, body),
+  );
 }

@@ -162,6 +162,7 @@ class ComicSheetPage<T> extends Page<T> {
     // A sheet on a desktop is a phone-wide panel, so its parts lay out as they do on a phone: one column, phone type.
     Widget card(BuildContext sheetContext) {
       final media = MediaQuery.of(sheetContext);
+      final t = ComicTheme.of(sheetContext);
       return MediaQuery(
         data: media.copyWith(
           size: Size(
@@ -169,24 +170,21 @@ class ComicSheetPage<T> extends Page<T> {
             media.size.height,
           ),
         ),
-        child: ComicTheme(
-          data: t,
-          child: RawRoutePresentationScope(
-            presentation: RawRoutePresentation.sheet,
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                color: t.colors.card,
-                shape: t.shapes.large.copyWith(
-                  side: BorderSide(
-                    color: t.colors.darkModeLine,
-                    width: t.borderWidth(3),
-                  ),
+        child: RawRoutePresentationScope(
+          presentation: RawRoutePresentation.sheet,
+          child: DecoratedBox(
+            decoration: ShapeDecoration(
+              color: t.colors.card,
+              shape: t.shapes.large.copyWith(
+                side: BorderSide(
+                  color: t.colors.darkModeLine,
+                  width: t.borderWidth(3),
                 ),
               ),
-              child: DefaultTextStyle(
-                style: comicSheetTextStyle(t),
-                child: current(sheetContext),
-              ),
+            ),
+            child: DefaultTextStyle(
+              style: comicSheetTextStyle(t),
+              child: current(sheetContext),
             ),
           ),
         ),

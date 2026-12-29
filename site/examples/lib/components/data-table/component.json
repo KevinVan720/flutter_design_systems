@@ -3,11 +3,6 @@
   "group": "Containers",
   "title": "Data table",
   "phonePreviewHeight": 280,
-  "lookPreviewHeights": {
-    "backlit": {
-      "phonePreviewHeight": 300
-    }
-  },
   "examplePreviewHeights": {
     "liquid_glass/open-order": {
       "previewHeight": 304,

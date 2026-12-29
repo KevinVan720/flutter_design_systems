@@ -10,6 +10,14 @@ extension _Look on BuildContext {
       isPhone &&
       grid.floor(MediaQuery.sizeOf(this).width) / StintTextSize.of(this) < 150;
 
+  /// Whether a row's line is too short for what stands at its end: a phone's, or a
+  /// narrow window's in large type.
+  bool get isTight =>
+      isShort ||
+      largeText(this) &&
+          grid.floor(MediaQuery.sizeOf(this).width) / StintTextSize.of(this) <
+              200;
+
   /// The app round the page, as Pixel has it.
   _WorkspaceState get game => host as _WorkspaceState;
 }
@@ -189,14 +197,18 @@ TextStyle _small(BuildContext context, TextStyle style) {
 /// A teammate. A person has their letters on a disc, an agent is a companion: a
 /// creature with a face of its own.
 class _Face extends StatelessWidget {
-  const _Face(this.who, {this.size = 36});
+  const _Face(this.who, {this.size = 36}) : more = 0;
+
+  /// The face for [more] of a team, who have no room beside the others.
+  const _Face.more(this.more, {this.size = 36}) : who = '';
 
   final String who;
+  final int more;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final name = context.crew.c.personName(who);
+    final name = nameOnFace(context, who, more: more);
     // A grid of larger pixels has fewer of them for the same face.
     final art = context.grid.round(size);
     return Semantics(
@@ -213,6 +225,13 @@ class _Face extends StatelessWidget {
                   textStyle: WidgetStatePropertyAll(
                     _small(context, context.px.textTheme.label),
                   ),
+                  // Those left over have no colour of their own.
+                  slots: {
+                    if (more > 0)
+                      PixelStyleSlots.ramp: WidgetStatePropertyAll(
+                        context.px.colors.key,
+                      ),
+                  },
                 ),
               )
             : _Companion(who, art: art),
@@ -634,7 +653,7 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // On a short line, what stands at the end goes under the words.
-    final under = trailing != null && context.isShort;
+    final under = trailing != null && context.isTight;
     final line = Padding(
       padding: EdgeInsets.symmetric(
         horizontal: context.grid.art(5),

@@ -239,6 +239,7 @@ class _Act extends StatelessWidget {
     this.act = StudioAct.plain,
     this.sign,
     this.small = false,
+    this.wide = false,
   });
 
   final String label;
@@ -246,6 +247,9 @@ class _Act extends StatelessWidget {
   final StudioAct act;
   final Widget? sign;
   final bool small;
+
+  /// Whether it is as wide as what it stands in.
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
@@ -257,7 +261,7 @@ class _Act extends StatelessWidget {
     return switch (act) {
       StudioAct.main => CivicButton(
         icon: icon,
-        expand: false,
+        expand: wide,
         onPressed: onPressed,
         child: Text(label),
       ),
@@ -270,7 +274,7 @@ class _Act extends StatelessWidget {
       ),
       _ => CivicButton.secondary(
         icon: icon,
-        expand: false,
+        expand: wide,
         isDestructiveAction: act == StudioAct.danger,
         onPressed: onPressed,
         child: Text(label),
@@ -507,7 +511,7 @@ class _Fold extends StatelessWidget {
                         : Directionality.of(context) == TextDirection.ltr
                         ? .25
                         : -.25,
-                    duration: MediaQuery.disableAnimationsOf(context)
+                    duration: rawReduceMotionOf(context)
                         ? Duration.zero
                         : const Duration(milliseconds: 150),
                     child: Icon(
@@ -1154,7 +1158,7 @@ class _Appears extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
     tween: Tween(begin: isNew ? 0 : 1, end: 1),
-    duration: MediaQuery.disableAnimationsOf(context)
+    duration: rawReduceMotionOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 120),
     builder: (context, v, child) => Opacity(

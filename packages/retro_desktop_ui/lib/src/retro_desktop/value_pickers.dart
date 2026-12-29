@@ -168,7 +168,7 @@ class RetroDesktopRulerPicker extends StatelessWidget {
                   if (label != null)
                     Text(
                       label,
-                      style: ink.caption,
+                      style: ink.label,
                       textAlign: TextAlign.center,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

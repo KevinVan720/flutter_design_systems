@@ -798,30 +798,26 @@ class CyberdeckDataFrame extends StatelessWidget {
                   inset: 1,
                 )
               : null,
-          child: ClipPath(
-            clipper: ShapeBorderClipper(shape: border, textDirection: dir),
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                color: layered.backgroundColor ?? c.surface,
-                shape: cyberdeckEdged(
-                  border,
-                  layered.side,
-                  color: layered.sideColor ?? c.edge.withValues(alpha: 0.7),
-                  width: theme.stroke,
-                ),
-              ),
-              child: Padding(
-                padding: pad,
-                child: cyberdeckShaped(layered)
-                    ? CyberdeckNest(
-                        outline: cyberdeckInset(
-                          border,
-                          EdgeInsets.all(math.max(pad.left, pad.right)),
-                        ),
-                        child: rows,
-                      )
-                    : rows,
-              ),
+          child: cyberdeckRowsPanel(
+            context,
+            color: layered.backgroundColor ?? c.surface,
+            shape: cyberdeckEdged(
+              border,
+              layered.side,
+              color: layered.sideColor ?? c.edge.withValues(alpha: 0.7),
+              width: theme.stroke,
+            ),
+            child: Padding(
+              padding: pad,
+              child: cyberdeckShaped(layered)
+                  ? CyberdeckNest(
+                      outline: cyberdeckInset(
+                        border,
+                        EdgeInsets.all(math.max(pad.left, pad.right)),
+                      ),
+                      child: rows,
+                    )
+                  : rows,
             ),
           ),
         ),

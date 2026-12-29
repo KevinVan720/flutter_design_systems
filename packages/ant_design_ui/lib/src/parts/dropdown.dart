@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -231,7 +233,8 @@ class AntDropdownList extends StatelessWidget {
       layers: [style, AntTheme.of(context).dropdownStyle],
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          minWidth: minWidth,
+          // As wide as what opened it, up to the widest a list gets.
+          minWidth: math.min(minWidth, antDropdownWidth),
           maxWidth: antDropdownWidth,
           maxHeight: info.maxSize.height,
         ),

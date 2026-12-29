@@ -91,6 +91,7 @@ class AuroraTree<T extends Object> extends StatelessWidget {
       child: AuroraTouch(
         child: part.surface(
           auroraRowFace(part, selected: item.selected, radius: 11),
+          rim: false,
           child: ConstrainedBox(
             constraints: BoxConstraints(
               minHeight: part.look.minimumSize?.height ?? part.height,

@@ -91,7 +91,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       NothingApp(
-        theme: NothingThemeData.light(density: NothingDensity.comfortable),
+        theme: NothingThemeData.light(density: NothingDensity.standard),
         home: const CustomScrollView(
           slivers: [
             NothingSliverAppBar(title: 'Settings'),
@@ -110,7 +110,7 @@ void main() {
     // With a way back the bar is lower.
     await tester.pumpWidget(
       NothingApp(
-        theme: NothingThemeData.light(density: NothingDensity.comfortable),
+        theme: NothingThemeData.light(density: NothingDensity.standard),
         home: const CustomScrollView(
           slivers: [
             NothingSliverAppBar(

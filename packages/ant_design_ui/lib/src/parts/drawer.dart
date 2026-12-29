@@ -9,7 +9,7 @@ import '../theme/shape.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
-import 'opening.dart';
+import 'route_theme.dart';
 
 /// The edge of the window a drawer comes from.
 ///
@@ -226,6 +226,7 @@ Future<T?> showAntDrawer<T>({
   AntStyle? style,
 }) {
   final theme = AntTheme.of(context);
+  final dressed = antRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     _DrawerRoute<T>(
       motion: const RawMotion.timed(
@@ -240,8 +241,7 @@ Future<T?> showAntDrawer<T>({
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.mask,
       semanticLabel: semanticLabel,
-      builder: (context, sheet) => antThemed(
-        theme,
+      builder: (context, sheet) => dressed(
         RawAboveKeyboard(
           child: AntDrawer(
             title: title,

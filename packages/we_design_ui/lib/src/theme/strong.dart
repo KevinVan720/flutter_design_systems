@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 
 import 'colors.dart';
-import 'on_fill.dart';
 import 'theme.dart';
 
 // Not exported.
@@ -14,7 +13,8 @@ final Expando<WeThemeData> _care = Expando<WeThemeData>();
 WeThemeData weCare(WeThemeData data) {
   final known = _care[data];
   if (known != null) return known;
-  final care = weRecolored(data, data.colors.care);
+  final now = data.colors.care;
+  final care = now == data.colors ? data : data.copyWith(colors: now);
   _care[care] = care;
   return _care[data] = care;
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show rawReduceMotionOf;
 
 import '../../stint_core.dart';
 import '../kept_place.dart';
@@ -38,7 +39,7 @@ class _StagesState extends State<Stages> {
   }
 
   void _turnTo(int page) {
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (rawReduceMotionOf(context)) {
       pages.jumpToPage(page);
     } else {
       pages.animateToPage(

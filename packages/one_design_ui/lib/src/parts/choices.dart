@@ -385,7 +385,7 @@ class OneCheckbox extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [OneThemeData.checkboxStyle]: the levers, the box,
+  /// Its look over [OneThemeData.checkboxStyle]: the feel, the box,
   /// the tick ([OneStyle.iconColor]), the words and the cursor.
   final OneStyle? style;
 
@@ -479,7 +479,7 @@ class OneRadio<T> extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [OneThemeData.radioStyle]: the levers, the ring
+  /// Its look over [OneThemeData.radioStyle]: the feel, the ring
   /// ([OneStyle.iconColor]), the words and the cursor.
   final OneStyle? style;
 
@@ -532,7 +532,7 @@ class OneRadioGroup<T> extends StatelessWidget {
     this.itemBuilder,
     this.isEnabled,
     this.direction = Axis.vertical,
-    this.legendText,
+    this.labelText,
     this.helperText,
     this.errorText,
     this.semanticLabel,
@@ -561,7 +561,7 @@ class OneRadioGroup<T> extends StatelessWidget {
   final Axis direction;
 
   /// The group's name over it.
-  final String? legendText;
+  final String? labelText;
 
   /// A line under it.
   final String? helperText;
@@ -569,7 +569,7 @@ class OneRadioGroup<T> extends StatelessWidget {
   /// What is wrong, under it in place of [helperText].
   final String? errorText;
 
-  /// What a screen reader calls it; [legendText] when null.
+  /// What a screen reader calls it; [labelText] when null.
   final String? semanticLabel;
 
   /// Each choice's look over [OneThemeData.radioStyle].
@@ -602,7 +602,7 @@ class OneRadioGroup<T> extends StatelessWidget {
       ),
     );
     return oneField(
-      labelText: legendText,
+      labelText: labelText,
       helperText: helperText,
       errorText: errorText,
       enabled: change != null,
@@ -743,7 +743,7 @@ class OneSwitch extends StatefulWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [OneThemeData.switchStyle]: the levers, the track, the
+  /// Its look over [OneThemeData.switchStyle]: the feel, the track, the
   /// knob ([OneStyle.iconColor]), the words and the cursor.
   final OneStyle? style;
 

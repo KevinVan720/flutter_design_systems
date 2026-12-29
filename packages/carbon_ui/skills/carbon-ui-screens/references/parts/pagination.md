@@ -1,0 +1,56 @@
+# Pagination: `CarbonPagination`
+
+Pagination divides a long list into numbered pages.
+
+**Use it** for results people go through in order, or come back to.
+
+**Use instead:**
+
+- [`CarbonPageDots`](page-dots.md) for a few pages people swipe through.
+- [`CarbonScrollArea`](scroll-area.md) for a list that scrolls in its own part of the page.
+
+## How it is made
+
+`CarbonPagination(…)`
+
+- `required int page`: The current page, from 1.
+- `required int pageCount`: How many pages there are.
+- `required ValueChanged<int>? onPageChanged`: A page chosen; null turns the keys off.
+- `int itemsShown = 10`: The most page keys between the carets, overflow keys among them.
+
+## Browse result pages
+
+Move between three pages of notes. Each page contains a different title, shown with its page number.
+
+```dart
+import 'package:carbon_ui/carbon_ui.dart';
+
+class BrowseResults extends StatefulWidget {
+  const BrowseResults({super.key});
+  @override
+  State<BrowseResults> createState() => _BrowseResultsState();
+}
+
+class _BrowseResultsState extends State<BrowseResults> {
+  // Carbon numbers its pages from 1, as its PaginationNav does.
+  int page = 1;
+  static const titles = ['Field notes', 'Reading list', 'Trip plan'];
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 600),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        CarbonPagination(
+          pageCount: titles.length,
+          page: page,
+          onPageChanged: (next) => setState(() => page = next),
+        ),
+        const SizedBox(height: 12),
+        Text('Page $page · ${titles[page - 1]}'),
+      ],
+    ),
+  );
+}
+```

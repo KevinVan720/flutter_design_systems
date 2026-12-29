@@ -107,7 +107,7 @@ void main() {
       ),
       'number field': () => SpectrumNumberField(value: 12, onChanged: (_) {}),
       'pagination': () =>
-          SpectrumPagination(page: 2, count: 12, onChanged: (_) {}),
+          SpectrumPagination(page: 2, pageCount: 12, onChanged: (_) {}),
       'range slider': () => SpectrumRangeSlider(
         values: const SpectrumRangeValues(.2, .6),
         onChanged: (_) {},
@@ -130,14 +130,14 @@ void main() {
         value: DateTime(2026, 6, 18, 9, 15),
         firstDate: DateTime(2026),
         lastDate: DateTime(2027),
-        showsTime: true,
+        showTime: true,
         onChanged: (_) {},
       ),
       'progress bar': () =>
           const SpectrumProgressBar(value: .4, labelText: 'Storage'),
       'step progress': () => const SpectrumStepProgress(
         steps: ['Plan', 'Build', 'Ship'],
-        current: 1,
+        currentStep: 1,
       ),
     },
   );

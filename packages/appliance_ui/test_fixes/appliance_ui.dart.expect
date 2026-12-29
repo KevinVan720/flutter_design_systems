@@ -1,7 +1,7 @@
 // Each name appliance_ui renamed or moved since 0.3.0, used once; dart fix makes the change
 // (appliance_ui.dart.expect). 0.3.0's label, hint, helper and error on the fields are not here: from 2.0.0 those
 // names are the fields' widget slots.
-import 'package:appliance_ui/appliance_parts.dart';
+import 'package:appliance_ui/appliance_ui.dart';
 
 dynamic any;
 

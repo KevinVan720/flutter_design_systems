@@ -62,11 +62,8 @@ class _AppState extends State<StintKeycap> {
       final prefs = model.settings;
       Widget home(BuildContext _) => _Workspace(key: workspace, model: model);
       KeycapThemeData themed(Brightness brightness) {
-        final theme = siteThemeOn(
-          context,
-          prefs.preset,
-          prefs.accent,
-          brightness,
+        final theme = quietKeys(
+          siteThemeOn(context, prefs.preset, prefs.accent, brightness),
         );
         // For a finger all that is pressed is 44 high, for a pointer 40.
         return switch (theme.density) {

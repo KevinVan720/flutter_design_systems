@@ -82,7 +82,8 @@ class SpectrumBreadcrumbs extends StatelessWidget {
         final from = _first(context, part, room.maxWidth);
         final gap = part.px(size == SpectrumSize.l ? 9 : 6);
         return Padding(
-          padding: EdgeInsetsDirectional.only(start: gap),
+          // The menu's button starts at the row's edge.
+          padding: EdgeInsetsDirectional.only(start: from > 0 ? 0 : gap),
           child: SizedBox(
             height: part.heightOf(context),
             child: Row(
@@ -160,8 +161,8 @@ class SpectrumBreadcrumbs extends StatelessWidget {
   );
 
   Widget _menu(BuildContext context, SpectrumPart part, int from, double gap) =>
-      Transform.translate(
-        offset: Offset(part.direction == TextDirection.ltr ? -gap : gap, 0),
+      Padding(
+        padding: EdgeInsetsDirectional.only(end: gap),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

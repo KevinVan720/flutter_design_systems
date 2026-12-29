@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 import 'package:stint_core/stint_core.dart';
@@ -41,6 +42,46 @@ void main() {
       }
     });
   }
+
+  // In Arabic at 800 the bar at the foot was 18 px too long.
+  // "Now: Edit the walking ro…"
+  testWidgets('what everybody does now is read whole on a small phone', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=team', width: 360, height: 1800);
+    final now = find.textContaining('Now: ');
+    expect(now, findsWidgets);
+    for (final facts in now.evaluate()) {
+      final words = tester.renderObject<RenderParagraph>(
+        find
+            .descendant(
+              of: find.byWidget(facts.widget),
+              matching: find.byType(RichText),
+            )
+            .first,
+      );
+      expect(
+        words.didExceedMaxLines,
+        isFalse,
+        reason: words.text.toPlainText(),
+      );
+    }
+  });
+
+  testWidgets('the bar at the foot fits in every window', (tester) async {
+    for (final lang in ['en', 'ar', 'zh', 'es']) {
+      for (final scale in ['1', '1.5', '2']) {
+        for (var width = 600.0; width <= 1300; width += 25) {
+          await studio.open(
+            tester,
+            'page=today&lang=$lang&scale=$scale',
+            width: width,
+          );
+          fits(tester, '$lang, ${width.round()}, $scale');
+        }
+      }
+    }
+  });
 
   testWidgets('the timer stands in the status bar on every page', (
     tester,
@@ -104,6 +145,24 @@ void main() {
 
   checkEnds(studio);
   checkFacesAtEnds(studio);
+  checkBoard(studio);
+
+  // On a tablet the track ran over the whole page, with the two at its start.
+  testWidgets('a task\'s views fill the track they lie in', (tester) async {
+    for (final width in [402.0, 680.0, 834.0]) {
+      await studio.open(tester, 'page=detail', width: width);
+      final track = tester.getRect(find.byType(PixelTabBar));
+      final last = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(PixelTabBar),
+              matching: find.text(w.comments),
+            )
+            .first,
+      );
+      expect(last.right, greaterThan(track.center.dx + track.width / 8));
+    }
+  });
 
   testWidgets('a companion in the status bar opens their talk', (tester) async {
     await studio.open(tester, 'page=tasks', width: 1440);

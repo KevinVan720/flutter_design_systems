@@ -8,6 +8,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'opening.dart';
+import 'route_theme.dart';
 
 /// One choice of an [AntActionSheet].
 ///
@@ -78,9 +79,14 @@ class AntActionSheet extends StatelessWidget {
     final layers = [style, AntTheme.of(context).actionSheetStyle];
     final part = AntPart(context, layers, const {});
     final c = part.colors;
+    final corner = Radius.circular(part.corners.lg);
     final face = AntFace(
       fill: c.container,
-      corners: BorderRadius.vertical(top: Radius.circular(part.corners.lg)),
+      // All round in the middle of a window.
+      corners: BorderRadius.vertical(
+        top: corner,
+        bottom: RawBottomSheetRoute.isDialogOf(context) ? corner : Radius.zero,
+      ),
     );
     final about = extra;
     return part.surface(
@@ -177,6 +183,7 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) => RawButton(
     onPressed: onPressed,
     selected: strong,
+    semanticSelected: strong ? true : null,
     mouseCursor: AntPart.cursor(layers, enabled: onPressed != null),
     builder: (context, states, _) {
       final part = AntPart(context, [antInnerStyle(layers)], states);
@@ -230,8 +237,9 @@ class _Row extends StatelessWidget {
   );
 }
 
-/// Shows an [AntActionSheet] of [actions] at the window's foot. The one chosen
-/// is done once the sheet has closed.
+/// Shows an [AntActionSheet] of [actions] at a phone's foot, and in the middle of
+/// a window [dialogFrom] wide (null: at the foot there too). The one chosen is
+/// done once the sheet has closed.
 ///
 /// ```dart
 /// showAntActionSheet(
@@ -251,9 +259,11 @@ Future<void> showAntActionSheet({
   Widget? extra,
   Widget? cancelLabel,
   String? semanticLabel,
+  double? dialogFrom = 600,
   AntStyle? style,
 }) async {
   final theme = AntTheme.of(context);
+  final dressed = antRouteTheme(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<AntAction>(
         RawBottomSheetRoute<AntAction>(
@@ -266,8 +276,8 @@ Future<void> showAntActionSheet({
           semanticLabel: semanticLabel,
           coversNavigationBar: true,
           useSafeArea: true,
-          builder: (context, details) => antThemed(
-            theme,
+          dialogFrom: dialogFrom,
+          builder: (context, details) => dressed(
             Align(
               alignment: Alignment.bottomCenter,
               heightFactor: 1,

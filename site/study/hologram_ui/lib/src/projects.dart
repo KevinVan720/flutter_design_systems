@@ -79,7 +79,7 @@ class _ProjectPanels extends StatelessWidget {
                   (w.stageName(plan.stage), text.row),
                   ('${w.due} ${w.shortDate(plan.end)}', text.quiet),
                 ],
-                end: _Hands.of(context, plan.project).widthIn(context),
+                end: _handsOf(context, plan.project).widthFor(4),
               ),
           ],
         );
@@ -131,6 +131,14 @@ class _ProjectPanel extends StatelessWidget {
     final crew = context.crew, c = crew.c, w = c.words, id = plan.project;
     final used = c.minutesOn(id), needs = crew.needsIn(id);
     final over = used > plan.budget;
+    final stage = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(w.stageName(plan.stage), style: text.row),
+        Text('${w.due} ${w.shortDate(plan.end)}', style: text.quiet),
+      ],
+    );
     return RawButton(
       onPressed: () => context.host.openRoom(id),
       semanticLabel: [
@@ -140,6 +148,7 @@ class _ProjectPanel extends StatelessWidget {
         w.stageName(plan.stage),
         '${w.due} ${w.shortDate(plan.end)}',
         if (needs > 0) w.waitingForYou(needs),
+        teamWords(context, id),
       ].join(w.listSeparator),
       excludeSemantics: true,
       builder: (context, states, _) => _Pressed(
@@ -176,35 +185,20 @@ class _ProjectPanel extends StatelessWidget {
                   if (needs > 0) _Count(needs),
                 ],
               ),
-              const SizedBox(height: 72),
+              // Room for the light to rise in; a line over the card needs none.
+              SizedBox(height: context.holo.openCards ? 20 : 72),
               Text(
                 w.usedOfBudget(used, plan.budget),
                 style: text.quiet.copyWith(color: over ? colors.danger : null),
               ),
               const SizedBox(height: 20),
-              Flex(
-                direction: beside ? Axis.horizontal : Axis.vertical,
-                mainAxisSize: beside ? MainAxisSize.max : MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: beside
-                    ? CrossAxisAlignment.center
-                    : CrossAxisAlignment.start,
-                spacing: 12,
-                children: [
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(w.stageName(plan.stage), style: text.row),
-                      Text(
-                        '${w.due} ${w.shortDate(plan.end)}',
-                        style: text.quiet,
-                      ),
-                    ],
-                  ),
-                  _Hands.of(context, id),
-                ],
-              ),
+              if (beside)
+                WordsAndTeam(words: stage, team: _handsOf(context, id))
+              else ...[
+                stage,
+                const SizedBox(height: 12),
+                _handsOf(context, id),
+              ],
             ],
           ),
         ),
@@ -213,42 +207,11 @@ class _ProjectPanel extends StatelessWidget {
   }
 }
 
-/// The people and agents on something, side by side; of many, the first few and
-/// how many more.
-class _Hands extends StatelessWidget {
-  const _Hands(this.who);
-
-  /// Who works on [project].
-  factory _Hands.of(BuildContext context, String project) =>
-      _Hands(['maya', ...context.crew.roomOf(project).members]);
-
-  final List<String> who;
-
-  static const _most = 4, _size = 28.0, _gap = 6.0;
-
-  int get _shown => who.length > _most ? _most - 1 : who.length;
-
-  String _more(BuildContext context) =>
-      '+${context.words.number(who.length - _shown)}';
-
-  double widthIn(BuildContext context) =>
-      _shown * (_size + _gap) -
-      _gap +
-      (who.length == _shown
-          ? 0
-          : _gap +
-                widthOfAll(context, [
-                  TextSpan(text: _more(context)),
-                ], context.kit.text(context).small));
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    spacing: _gap,
-    children: [
-      for (final one in who.take(_shown)) _Face(one, size: _size),
-      if (who.length > _shown)
-        Text(_more(context), style: context.kit.text(context).small),
-    ],
-  );
-}
+/// Who works on [project].
+TeamFaces _handsOf(BuildContext context, String project) => TeamFaces(
+  ['maya', ...context.crew.roomOf(project).members],
+  size: 28,
+  gap: 6,
+  face: (who) => _Face(who, size: 28),
+  more: (count) => _Face.more(count, size: 28),
+);

@@ -1,3 +1,69 @@
+## 5.10.0
+
+### Added
+
+- `LacquerColors.shagreen` and `LacquerColors.focusOverlay` can be set, in the constructor and in `copyWith`: the colour of
+  a switch that is on, and the polish of a field that is typed in. Both were the look's own green and gold in every
+  lacquer.
+- `LacquerCard` reads `shadows` from its style and from `LacquerThemeData.cardStyle`, a glow round a card for example. It
+  has none unless given; a card inside another frame takes only its own. For one or two cards on a page, not for a list:
+  a phone draws a blur along stepped corners anew in every frame.
+- `LacquerMenuItem.checked`: the choice in force has heavier text and a brass check at the end of its row, as a select's
+  chosen item, in `LacquerMenu`, `LacquerContextMenu` and `LacquerMenuBar`. The rows' texts keep one edge, and a screen
+  reader says that it is chosen.
+
+### Fixed
+
+- In a round theme the box of a `LacquerCheckbox` keeps a square's corners, 5 at the most. It became a circle and read
+  as a radio. Its own style still says otherwise.
+- On a phone the button in a `LacquerScreen`'s footer is as wide as the page, as the buttons in a sheet's footer are. It was
+  as wide as its words, in the middle.
+- A `LacquerWorkMark` keeps its stepped corners with `LacquerStep.notch`. On so small a plate two corners cut square left a
+  cross.
+- With less motion a page is there, and gone, within 100 ms. With an iPhone's Reduce Motion it faded for as long as it
+  otherwise moves, 300 ms.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+- In a `LacquerDataTable` with checkboxes the one over the rows stands over theirs, and a heading over its cells. They
+  stood 2 and 4 further in. In a round theme what is under the pointer no longer covers the line at a corner.
+
+## 5.9.0
+
+### Added
+
+- A skill for coding agents, `lacquer-ui-screens`: which part to use for what, their names and parameters, what makes
+  a screen Art Deco, and a checklist. `dart run skills@ get --skill lacquer-ui-screens` puts it in your app.
+
+### Changed
+
+- In a window from 600 wide a bottom sheet and an action sheet stand in the middle, with no grip. The bottom sheet did
+  so from 1024, as a dialog of its own; the action sheet stood at the foot. What is typed in one stays when the
+  window's width changes. On a phone they rise from the foot as before. `dialogFrom` on `showLacquerBottomSheet` and
+  `showLacquerActionSheet` sets the width; null keeps them at the foot of every window.
+- A `LacquerScreen` stands in the middle of a wide window, with its bar and its footer. It stood at the start.
+  `alignment` stands it elsewhere: `AlignmentDirectional.topStart` where it was.
+
+### Fixed
+
+- A screen reader hears the number of a `LacquerNumberField` once, on the field that has its name. It heard it twice, and the
+  field to type in had no name.
+- `LacquerSlideToConfirm` fills its track to the far side of the knob, and all of it once the knob is at the end. The
+  fill stopped half-way under the knob.
+- The action of a toast stands on the line of its message. It stood up to two pixels beside it. Beside several lines it
+  stands in their middle, as before.
+- New `colors` in `LacquerThemeData.copyWith` change the text's colours alone. The sizes and weights you had set in the
+  `textTheme` went back to Lacquer's own.
+- A key with words at the end of a page's bar stands on the page's margin; it stood 8 outside it.
+- `package:lacquer_ui/lacquer_ui.dart` exports ui_core's `RawCarouselController`, `RawForm`, `RawGlyph`, `RawGlyphs`,
+  `RawMotion`, `RawNamedPalette`, `RawStyle`, `RawTextField`, `RawThemeExtension`, `RawThemeExtensions` and
+  `RawTypeface`, which the README and the docs tell a page to use. It had to import ui_core for them.
+- The line inlaid in the chosen place of a `LacquerNavigationBar`, a rail and a side column goes all the way round. It was
+  open at the foot, as on a tab, which stands on a line of its own, and the tile looked cut off. In the bar and the rail
+  it runs along an outline of your own, as it does in the side column.
+- Keyboard focus on the chosen place of a side column can be seen: its two lines stand further in. They lay on the line
+  inlaid in the tile.
+- An iPhone's Reduce Motion reaches the page change, the spinner, the skeleton and a tree's arrows. They moved on; only
+  Android's setting and the web's reached them.
+
 ## 5.8.0
 
 ### Added

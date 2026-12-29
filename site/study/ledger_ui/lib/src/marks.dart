@@ -27,12 +27,12 @@ LedgerThemeData _sized(LedgerThemeData t) {
       // Its ring stands 2 round it.
       segmentedControl: words(16)
           .merge(
-            const LedgerStyle(
-              minimumSize: WidgetStatePropertyAll(Size(0, _keyHeight - 4)),
+            LedgerStyle(
+              minimumSize: WidgetStatePropertyAll(Size(0, _keyHeight(t) - 4)),
             ),
           )
           .merge(parts.segmentedControl),
-      toggleGroup: words(16).merge(_asHighAsAKey).merge(parts.toggleGroup),
+      toggleGroup: words(16).merge(_asHighAsAKey(t)).merge(parts.toggleGroup),
       textField: key.merge(parts.textField),
       select: key.merge(parts.select),
       tabs: words(20).merge(parts.tabs),
@@ -61,12 +61,11 @@ LedgerStyle _rowWords(LedgerThemeData t, double line) => LedgerStyle(
   ),
 );
 
-/// How high every key stands, and a field with a frame.
-const _keyHeight = 40.0;
+/// How high every key stands, and a field with a frame: lower on a computer.
+double _keyHeight(LedgerThemeData t) => t.density.height(40);
 
-const _asHighAsAKey = LedgerStyle(
-  minimumSize: WidgetStatePropertyAll(Size(0, _keyHeight)),
-);
+LedgerStyle _asHighAsAKey(LedgerThemeData t) =>
+    LedgerStyle(minimumSize: WidgetStatePropertyAll(Size(0, _keyHeight(t))));
 
 /// What the marks of a list take: the words after them begin on one line. On Today
 /// they are the faces of who asks, who is at work, and the plan's rings.
@@ -183,15 +182,19 @@ int _whole(int minutes) => (minutes / 60).round() * 60;
 /// A teammate's picture. People are round with their initials in ink, agents a
 /// square stamp in their own ink.
 class _Face extends StatelessWidget {
-  const _Face(this.who, {this.size = 36});
+  const _Face(this.who, {this.size = 36}) : more = 0;
+
+  /// The face for [more] of a team, who have no room beside the others.
+  const _Face.more(this.more, {this.size = 36}) : who = '';
 
   final String who;
+  final int more;
   final double size;
 
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    final name = context.crew.c.personName(who), sign = _agentSigns[who];
+    final name = nameOnFace(context, who, more: more), sign = _agentSigns[who];
     final ink = sign == null ? t.textPrimary : _agentInk(t);
     return Semantics(
       image: true,
@@ -478,20 +481,36 @@ class _Tabs extends StatelessWidget {
     ],
   );
 
+  double _widthOf(BuildContext context, int i, List<int?>? counts) {
+    final t = context.ledgerTheme;
+    final count = counts?[i];
+    return (widthOfAll(context, [_name(context, i)], t.rowTitle) +
+            (count == null
+                ? 0
+                : 6 +
+                      widthOfAll(context, [
+                        TextSpan(text: context.words.number(count)),
+                      ], t.meta)))
+        .ceilToDouble();
+  }
+
+  /// The counts, where a phone has room for them after the names: every name is
+  /// read in full first.
+  List<int?>? _countsIn(BuildContext context, double room) {
+    if (!context.isPhone) return counts;
+    var all = _gap * (names.length - 1);
+    for (final (i, _) in names.indexed) {
+      all += _widthOf(context, i, counts);
+    }
+    return all <= room ? counts : null;
+  }
+
   /// The least width of a tab with which all of them fill [room]: the ones with
   /// longer names keep their own.
-  double _leastIn(BuildContext context, double room) {
-    final t = context.ledgerTheme;
-    double widthOf(int i) =>
-        widthOfAll(context, [_name(context, i)], t.rowTitle) +
-        (counts?[i] == null
-            ? 0
-            : 6 +
-                  widthOfAll(context, [
-                    TextSpan(text: context.words.number(counts![i]!)),
-                  ], t.meta));
-    final own = [for (final (i, _) in names.indexed) widthOf(i).ceilToDouble()]
-      ..sort((a, b) => b.compareTo(a));
+  double _leastIn(BuildContext context, double room, List<int?>? counts) {
+    final own = [
+      for (final (i, _) in names.indexed) _widthOf(context, i, counts),
+    ]..sort((a, b) => b.compareTo(a));
     var left = room - _gap * (names.length - 1);
     for (final (i, width) in own.indexed) {
       final each = left / (own.length - i);
@@ -503,19 +522,24 @@ class _Tabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) => LedgerTabs(
-      selectedIndex: open,
-      onSelected: onChanged,
-      counts: counts,
-      style: context.isPhone
-          ? LedgerStyle(
-              minimumSize: WidgetStatePropertyAll(
-                Size(_leastIn(context, box.maxWidth), 44),
-              ),
-            )
-          : null,
-      tabs: [for (final (i, _) in names.indexed) Text.rich(_name(context, i))],
-    ),
+    builder: (context, box) {
+      final counts = _countsIn(context, box.maxWidth);
+      return LedgerTabs(
+        selectedIndex: open,
+        onSelected: onChanged,
+        counts: counts,
+        style: context.isPhone
+            ? LedgerStyle(
+                minimumSize: WidgetStatePropertyAll(
+                  Size(_leastIn(context, box.maxWidth, counts), 44),
+                ),
+              )
+            : null,
+        tabs: [
+          for (final (i, _) in names.indexed) Text.rich(_name(context, i)),
+        ],
+      );
+    },
   );
 }
 

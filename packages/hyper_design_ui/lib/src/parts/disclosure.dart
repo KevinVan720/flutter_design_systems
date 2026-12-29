@@ -42,6 +42,7 @@ class HyperDisclosure extends StatelessWidget {
     this.initiallyExpanded = false,
     this.onExpansionChanged,
     this.enabled = true,
+    this.headingLevel,
     this.maintainState = false,
     this.style,
   });
@@ -73,6 +74,9 @@ class HyperDisclosure extends StatelessWidget {
   /// Whether it can be used.
   final bool enabled;
 
+  /// The level of the heading its row is, from 1 to 6; none is said when null.
+  final int? headingLevel;
+
   /// Whether what it opens keeps its state while it is closed.
   final bool maintainState;
 
@@ -91,6 +95,7 @@ class HyperDisclosure extends StatelessWidget {
       onExpansionChanged: onExpansionChanged,
       enabled: enabled,
       heading: true,
+      headingLevel: headingLevel,
       maintainState: maintainState,
       motion: rawReduceMotionOf(context) ? RawMotion.none : HyperMotion.fold,
       layoutBuilder: (context, header, body) => Column(
@@ -144,10 +149,13 @@ class HyperDisclosure extends StatelessWidget {
         feel: part.feel,
         // The first and the last row of a card have its corners.
         corners: part.isFocused
-            ? HyperCorners.all
+            ? HyperRoundedCorners.all
             : HyperRowPlace.of(context).corners,
         face: part
-            .face(HyperFace(fill: c.card.withValues(alpha: 0), lineGap: -5))
+            .face(
+              HyperFace(fill: c.card.withValues(alpha: 0), lineGap: -5),
+              rim: false,
+            )
             .copyWith(edgeWidth: 0),
         child: ConstrainedBox(
           constraints: BoxConstraints(
@@ -187,7 +195,9 @@ class HyperDisclosure extends StatelessWidget {
                     child: HyperIcon(
                       HyperIcons.chevronDown,
                       size: 18,
-                      color: part.isDisabled ? c.inkOff : c.mark,
+                      color: part.isDisabled
+                          ? c.inkOff
+                          : part.look.iconColor ?? c.mark,
                       applyTextScaling: false,
                     ),
                   ),

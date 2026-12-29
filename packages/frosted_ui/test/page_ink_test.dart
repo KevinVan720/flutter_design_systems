@@ -204,12 +204,6 @@ void main() {
   testWidgets(
     "over a light picture by night, the page's words take the day's ink",
     (tester) async {
-      // The picture leaves the cache with the test.
-      addTearDown(() {
-        imageCache
-          ..clear()
-          ..clearLiveImages();
-      });
       final picture = await _lightPicture(tester);
       final words = await _show(
         tester,
@@ -225,6 +219,13 @@ void main() {
           reason: '$word stands in a dark ink',
         );
       }
+      // The picture leaves the cache with the test: the cache lets go of it
+      // after the next frame, so there has to be one.
+      await tester.pumpWidget(const SizedBox.shrink());
+      imageCache
+        ..clear()
+        ..clearLiveImages();
+      await tester.pump();
     },
   );
 

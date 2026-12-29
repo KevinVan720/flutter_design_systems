@@ -3,6 +3,8 @@
 /// held.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -161,6 +163,9 @@ class SketchSlideToConfirm extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, box) {
             final at = (box.maxWidth - height) * details.progress;
+            // What is hatched goes round the knob, to its far side; it grows from
+            // the start as the knob leaves it.
+            final reach = at + height * math.min(1, details.progress / .08);
             final armed = details.isArmed;
             final atEnd =
                 done ||
@@ -177,23 +182,13 @@ class SketchSlideToConfirm extends StatelessWidget {
             return SketchSpringValue(
               value: done ? 1 : 0,
               spring: theme.motion.stateSpring,
-              // Done, the rest of the track is hatched as well.
+              // Done, all of the track is hatched.
               builder: (context, all, child) => SketchHatching(
                 decoration: track,
                 color: ink,
                 seed: seed,
-                share: details.progress <= 0
-                    ? 0
-                    : _between(
-                        SketchHatching.shareAt(
-                          at + height,
-                          Size(box.maxWidth, height),
-                        ),
-                        1,
-                        all,
-                      ),
-                // No stroke gets past the knob that lays it.
-                end: _between(at + height / 2, box.maxWidth, all),
+                share: details.progress <= 0 ? 0 : 1,
+                end: _between(reach, box.maxWidth, all),
                 child: child,
               ),
               child: Stack(

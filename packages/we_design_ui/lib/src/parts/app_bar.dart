@@ -234,6 +234,7 @@ class WeBreadcrumb extends StatelessWidget {
         return WePressable(
           child: part.surface(
             weLinkFace(part),
+            rim: false,
             child: words(part, here: false),
           ),
         );

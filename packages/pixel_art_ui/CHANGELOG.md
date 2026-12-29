@@ -1,3 +1,37 @@
+## 5.7.1
+
+### Fixed
+
+- Avatars of one size have as many letters, whoever they are. A small one had one letter for most and kept two for a
+  narrow pair: M, S, N and IP in one list.
+- With less motion a page that closes is gone within 100 ms. With an iPhone's Reduce Motion it stood there unchanged for
+  all four of its frames, a third of a second.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+
+## 5.7.0
+
+### Added
+
+- A skill for coding agents, `pixel-art-ui-screens`: which part to use for what, their names and parameters, what
+  makes a screen Pixel, and a checklist. `dart run skills@ get --skill pixel-art-ui-screens` puts it in your app.
+
+### Changed
+
+- In a window from 600 wide a bottom sheet and an action sheet stand in the middle, as a dialog does, with no grip.
+  They stood at the foot, far from what opened them. On a phone they rise from the foot as before. `dialogFrom` on
+  `showPixelBottomSheet` and `showPixelActionSheet` sets the width; null keeps them at the foot of every window.
+
+### Fixed
+
+- On the web with a screen reader on, a `PixelSearchField` keeps what is typed. Each letter was lost as the clear button
+  came. The same goes for a `PixelTextField` with a `semanticLabel` and a `trailing` that comes and goes.
+- `PixelSlideToConfirm` fills its track to the far side of the knob, and all of it once the knob is at the end. The
+  fill stopped half-way under the knob.
+- The action of a toast stands on the line of its message. It stood one dot over it. Beside several lines it stands in
+  their middle, as before.
+- `package:pixel_art_ui/pixel_art_ui.dart` exports ui_core's `RawForm`, `RawTapTargetScope`, `RawTapTargets` and
+  `RawTextField`, which the README and the docs tell a page to use. It had to import ui_core for them.
+
 ## 5.6.0
 
 ### Added

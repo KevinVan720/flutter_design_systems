@@ -35,7 +35,7 @@ void main() {
     return (Offset at) => colorAt(tester, picture, at);
   }
 
-  Widget page([OneGlow? glow = const OneGlow()]) => OnePage(
+  Widget page([OneGlow? glow = const OneGlow()]) => OneScreen(
     glow: glow,
     slivers: const [
       SliverToBoxAdapter(child: SizedBox(height: 580)),

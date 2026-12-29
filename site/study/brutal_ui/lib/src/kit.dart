@@ -25,10 +25,6 @@ class _BrutalKit extends StudioKit {
 
   @override
   double get gutter => cut ? BrutalSpacing.regular : 0;
-
-  // The rules of its rows run to the edges of the sheet, as in every list.
-  @override
-  double get chatsWidth => double.infinity;
   @override
   double apart(double gap) => cut ? super.apart(gap) : 0;
   @override
@@ -1731,9 +1727,9 @@ class _BrutalKit extends StudioKit {
               // The words say it.
               icon: switch (choice.leading) {
                 final leading? => ExcludeSemantics(child: leading),
-                null when choice.chosen => const Icon(LucideIcons.check),
                 null => null,
               },
+              checked: choice.chosen ? true : null,
               isDestructiveAction: choice.danger,
               onPressed: () => chosen = choice.value,
             ),

@@ -50,7 +50,7 @@ class HyperBreadcrumb extends StatelessWidget {
   /// Its name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [HyperThemeData.linkStyle]: the levers, the words and the
+  /// Its look over [HyperThemeData.linkStyle]: the feel, the words and the
   /// padding.
   final HyperStyle? style;
 
@@ -132,6 +132,7 @@ class HyperBreadcrumb extends StatelessWidget {
         return HyperPressable(
           child: part.surface(
             hyperLinkFace(part),
+            rim: false,
             child: words(part, here: false),
           ),
         );

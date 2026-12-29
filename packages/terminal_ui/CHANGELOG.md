@@ -1,3 +1,52 @@
+## 5.10.0
+
+### Added
+
+- `TermThemeData.pagePattern` (`TermPagePattern`): bars printed across the page in a colour of their own, as on a line
+  printer's paper. They stand under the page's words and what opens over it, and move with it as it scrolls. None by
+  default. `TermPageGround` draws them for a page of your own that is neither a `TermScreen` nor in a `TermScaffold`.
+- `TermListTile.stacked`: the subtitle stands under the title on a wide row too, or beside it on a narrow one. Without it
+  the row's width decides, as before.
+
+### Fixed
+
+- On the bar of a chosen row a `TermAvatar`, and a sign in a colour of the palette, stand in a tone that reads there. In
+  a `TermMenu` a sign before the words kept the page's colours: dark blue on black in light mode.
+- A line break in a `TermListTile`'s `subtitle` stays one beside a `trailing`; the second line was lost without a sign. A
+  row on one line sets the lines side by side.
+- `TermCrt.phosphor` and `TermCrt.amber` glow at 0.3 in place of 0.5: the light also falls on the dark words of a filled
+  button, which could hardly be read. An app's own `glow` is drawn as given.
+- The words in an open dialog or sheet and the veil behind it follow the app's theme when it changes. They kept the
+  colours of the one it was opened in.
+
+## 5.9.0
+
+### Added
+
+- A skill for coding agents, `terminal-ui-screens`: which part to use for what, their names and parameters, what makes
+  a screen Terminal, and a checklist. `dart run skills@ get --skill terminal-ui-screens` puts it in your app.
+
+### Changed
+
+- In a window from 600 wide a bottom sheet and an action sheet stand in the middle, as a dialog does, with no grip.
+  They stood at the foot, far from what opened them. On a phone they rise from the foot as before. `dialogFrom` on
+  `showTermSheet` and `showTermActionSheet` sets the width; null keeps them at the foot of every window.
+- A `TermScreen` with `maxCols` stands in the middle of a wide window, with its title line, on whole cells. It stood
+  at the start. `alignment` stands it elsewhere: `AlignmentDirectional.topStart` where it was.
+
+### Fixed
+
+- On the web with a screen reader on, a `TermTextField` whose `suffix` comes and goes, such as a clear button, keeps
+  what is typed. Each letter was lost.
+- With a screen reader on, a field that has the focus keeps its text there too when the theme changes its style.
+- `package:terminal_ui/terminal_ui.dart` exports ui_core's `RawCommand`, `RawCommandShortcut`, `RawMenuEntry`,
+  `RawNamedPalette`, `RawRadioGroupTraversal`, `RawRangeValues`, `RawSplitAction`, `RawTextField` and
+  `RawWidgetsLocalizations`, which the README and the docs tell a page to use. It had to import ui_core for them.
+- The list of `TermMentions` stays inside its field's frame; it was wider than a phone's field and lay over the frame.
+- The button of `TermFollowEnd` begins on a whole cell and hides whole letters of a row, never half of one.
+- An iPhone's Reduce Motion reaches the scroll that makes room for the calendar of a date field. It ran; only Android's
+  setting and the web's reached it.
+
 ## 5.8.0
 
 ### Added

@@ -7,7 +7,11 @@ export 'package:flutter/services.dart'
     show TextCapitalization, TextInputAction, TextInputType;
 export 'package:flutter/widgets.dart';
 export 'package:ui_core/ui_core.dart'
-    show RawNamedDateRange, RawWidgetsLocalizations;
+    show
+        RawNamedDateRange,
+        RawTapTargetScope,
+        RawTapTargets,
+        RawWidgetsLocalizations;
 
 export 'src/app.dart';
 export 'src/icons/icons.dart' show AntIcon, AntIconData, AntIcons;
@@ -19,7 +23,7 @@ export 'src/parts/animated_rows.dart';
 export 'src/parts/arriving_text.dart';
 export 'src/parts/auto_complete.dart';
 export 'src/parts/avatar.dart';
-export 'src/parts/badge.dart';
+export 'src/parts/badge.dart' hide antBadgeWords, antBadged;
 export 'src/parts/board.dart';
 export 'src/parts/breadcrumb.dart';
 export 'src/parts/button.dart';
@@ -96,7 +100,7 @@ export 'src/parts/status.dart' show AntStatus;
 export 'src/parts/steps.dart' show AntStep, AntStepStatus, AntSteps;
 export 'src/parts/swap.dart';
 export 'src/parts/swipe_action.dart';
-export 'src/parts/tab_bar.dart';
+export 'src/parts/tab_bar.dart' show AntTabBar, AntTabBarItem;
 export 'src/parts/table.dart' show AntTable, AntTableColumn;
 export 'src/parts/tabs.dart';
 export 'src/parts/tag.dart';
@@ -109,10 +113,10 @@ export 'src/parts/upload.dart';
 export 'src/parts/value_pickers.dart';
 export 'src/parts/work_mark.dart';
 export 'src/surface/face.dart';
-export 'src/surface/surface.dart' show AntSurface, RenderAntSurface;
+export 'src/surface/surface.dart' show AntSurface;
 export 'src/theme/colors.dart';
 export 'src/theme/metrics.dart';
-export 'src/theme/palette.dart' hide antClear, antMix;
+export 'src/theme/palette.dart' hide antClear, antDeep, antMix;
 export 'src/theme/shape.dart';
 export 'src/theme/style.dart';
 export 'src/theme/text_theme.dart';

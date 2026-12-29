@@ -1,7 +1,6 @@
 // What an app can change: for all of it, for one kind of part, for one part.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nothing_ui/nothing_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawTypeface;
 
 import 'support.dart';
 
@@ -111,7 +110,7 @@ void main() {
 
     expect(
       await height(NothingDensity.compact),
-      lessThan(await height(NothingDensity.comfortable)),
+      lessThan(await height(NothingDensity.standard)),
     );
   });
 }

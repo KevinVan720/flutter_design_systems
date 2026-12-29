@@ -20,12 +20,13 @@
 // - The Presets page has six pictures on a line from 1200 px up and two on a phone, each the whole of a phone's screen in
 //   the drawn phone, whose proportions it keeps; its filter, its search (a kit's name too) and its Dark switch change what it shows, and the address keeps them.
 //   Copy code on a preset's page copies that preset's file, and its preview is drawn whole in the page: on the drawn
-//   phone, or a desktop's, from one to the other without starting again.
+//   phone, or a desktop's, from one to the other without starting again. A preset's old name leads to the preset.
 // - A look's page has its two apps on two drawn phones, side by side and whole, and each phone hears its own app alone.
 //   Its pictures of a phone, where it has some, stand in the drawn phone.
 // - The phone on the Stint page, its keyboard and its island (phone_test.mjs).
 // - The home page shows Stint in the look that is picked, and its sample, like a look's page's, has no line
-//   too long for it.
+//   too long for it. Its command for the skill is the picked look's.
+// - Copy beside a command stays in the command's box and copies the whole of it.
 //
 //   npm --prefix site/tool install
 //   npx --prefix site/tool playwright-core install chromium-headless-shell
@@ -71,6 +72,9 @@ const PAGES = Object.entries({
   preset: 'presets/minimal/bento/',
   'preset-long': 'presets/hologram/full_projection/?theme=night',
   'preset-dark': 'presets/carbon/g100/',
+  'preset-arcade': 'presets/keycap/arcade/',
+  'preset-piano': 'presets/gloss/grand_piano/',
+  'preset-credit': 'presets/fluent2/high_contrast/',
   missing: 'no/such/page/',
 }).filter(([name]) => !args.pages || args.pages.split(',').includes(name));
 
@@ -88,8 +92,10 @@ function readRows() {
     problems.push(`the page is ${document.documentElement.scrollWidth} px wide in a ${wide} px window`);
   }
 
-  // The words of [element] stand on one line and none of them is cut.
+  // The words of [element] stand on one line and none of them is cut. Only the command for a skill, longer than a phone is
+  // wide, scrolls in its box.
   function oneLine(element, where) {
+    const scrolls = element.matches('.pub-add code') && element.textContent.startsWith('dart run skills@');
     const walk = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
     const lines = [];
     for (let node = walk.nextNode(); node; node = walk.nextNode()) {
@@ -99,11 +105,11 @@ function readRows() {
       const rects = [...range.getClientRects()].filter(r => r.width > 1);
       lines.push(...rects);
       const own = node.parentElement;
-      if (own.scrollWidth > own.clientWidth + 1 && getComputedStyle(own).overflowX !== 'visible') {
+      if (!scrolls && own.scrollWidth > own.clientWidth + 1 && getComputedStyle(own).overflowX !== 'visible') {
         problems.push(`${where}: ${named(own)} is cut`);
       }
       const outer = box(element);
-      if (rects.some(r => r.left < outer.left - 1 || r.right > outer.right + 1)) {
+      if (!scrolls && rects.some(r => r.left < outer.left - 1 || r.right > outer.right + 1)) {
         problems.push(`${where}: ${named(element)} runs past its box`);
       }
     }
@@ -259,6 +265,22 @@ function readRows() {
     }
     if (innerWidth >= 1200 && Math.abs(link.right - place.right) > 1) problems.push('Stint: the full-app link is off the app\'s right edge');
   }
+  // An empty field says in full what it is for.
+  const pen = document.createElement('canvas').getContext('2d');
+  for (const field of all('input[placeholder]')) {
+    const {font, paddingLeft, paddingRight} = getComputedStyle(field);
+    pen.font = font;
+    const [words, room] = [pen.measureText(field.placeholder).width, field.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)];
+    if (words > room) problems.push(`"${field.placeholder}" is cut: ${Math.round(words)} px in ${Math.round(room)}`);
+  }
+  // The arrow of a link that leads away stands beside its last word.
+  for (const arrow of all('a > span[aria-hidden="true"]')) {
+    if (arrow.textContent !== '↗' || arrow.previousSibling?.nodeType !== Node.TEXT_NODE) continue;
+    const words = document.createRange();
+    words.selectNodeContents(arrow.previousSibling);
+    const last = [...words.getClientRects()].filter(r => r.width > 1).at(-1);
+    if (last && box(arrow).top >= last.bottom - 2) problems.push(`the arrow of ${named(arrow.parentElement)} stands on a line of its own`);
+  }
   for (const sample of all('pre.setup, .look-facts > pre')) {
     if (sample.scrollWidth > sample.clientWidth) problems.push('the sample scrolls sideways');
   }
@@ -376,11 +398,40 @@ for (const [name, path] of PAGES) {
           const picture = document.querySelector('.study-card img');
           return picture.src.includes('stint-' + look) && picture.naturalWidth > 0;
         }, other, {timeout: 15000}).then(() => true, () => false);
-        check(name, width, [...(follows ? [] : ['the picture is not of the picked look']), ...await tab.evaluate(readRows)]);
+        const skill = await tab.evaluate(look => {
+          const step = document.querySelector('#start-skill');
+          const {skill} = document.querySelector(`[data-look="${look}"]`).dataset;
+          return skill ? !step.hidden && step.querySelector('code').textContent.endsWith(' ' + skill) : step.hidden;
+        }, other);
+        check(name, width, [
+          ...(follows ? [] : ['the picture is not of the picked look']),
+          ...(skill ? [] : ['the command for the skill is not the picked look\'s']),
+          ...await tab.evaluate(readRows),
+        ]);
+      }
+
+      // The commands, as the pages offer them.
+      for (const command of await tab.locator('.pub-add:visible').all()) {
+        const line = await command.locator('code').textContent();
+        await command.locator('.copy').click();
+        const copied = await tab.waitForFunction(text => window.copiedText === text, line, {timeout: 5000}).then(() => true, () => false);
+        const inside = await command.evaluate(box => {
+          const [frame, copy] = [box, box.querySelector('.copy')].map(e => e.getBoundingClientRect());
+          return copy.left >= frame.left && copy.right <= frame.right && frame.right <= innerWidth;
+        });
+        check(name, width, [
+          ...(copied ? [] : [`Copy does not copy "${line}"`]),
+          ...(inside ? [] : [`Copy runs out of the box of "${line}"`]),
+        ]);
       }
 
       if (name === 'presets') check(name, width, await presetsPage(tab, width));
       if (name.startsWith('preset-') || name === 'preset') check(name, width, await presetPage(tab));
+      // Dark in light mode too, or at the foot alone: the phone's home bar is light on it.
+      if (name === 'preset-arcade' || name === 'preset-piano') {
+        check(name, width, await tab.evaluate(() =>
+          getComputedStyle(document.querySelector('.phone-home')).fill === 'rgb(255, 255, 255)' ? [] : ['the home bar is dark on a dark foot']));
+      }
       if (name === 'look' || name === 'look-long') check(name, width, await lookPhones(tab));
       if (name === 'look-pictures') check(name, width, await tab.evaluate(phonePictures));
 
@@ -553,6 +604,25 @@ async function presetPage(tab) {
   await tab.click('.preset-code [data-copy-preset]');
   if (await tab.evaluate(() => window.copiedText) !== code) problems.push('Copy code does not copy ' + file);
   return problems;
+}
+
+// A preset's old name ("renamedStyles" in looks.json) still leads to it: its page, and a link to a page that shows it.
+for (const [look, about] of Object.entries(JSON.parse(fs.readFileSync(new URL('../looks.json', import.meta.url))))) {
+  if (args.pages && !args.pages.split(',').includes('preset')) break;
+  for (const [old, now] of Object.entries(about.renamedStyles ?? {})) {
+    const tab = await browser.newPage({viewport: {width: 1440, height: 900}});
+    const problems = [];
+    await tab.goto(`${base}presets/${look}/${old}/?theme=night`);
+    await tab.waitForURL(`**/presets/${look}/${now}/?theme=night`, {timeout: 15000})
+      .catch(() => problems.push('its old page stays at ' + tab.url()));
+    for (const path of [`stint/?look=${look}&preset=${old}`, `looks/${look}/?preset=${old}`, `button/?look=${look}&preset=${old}`]) {
+      await tab.goto(base + path);
+      await tab.waitForFunction(now => document.querySelector('[data-set="preset"] [aria-checked="true"]')?.dataset.value === now,
+        now, {timeout: 60000}).catch(() => problems.push(path + ' does not choose ' + now));
+    }
+    check(`${look}'s ${old}, now ${now}`, 1440, problems);
+    await tab.close();
+  }
 }
 
 if (!args.pages || args.pages.split(',').includes('phone')) {

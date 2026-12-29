@@ -97,7 +97,7 @@ class HyperTagInput<T extends Object> extends StatefulWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// Its look over [HyperThemeData.textFieldStyle]: the levers, the
+  /// Its look over [HyperThemeData.textFieldStyle]: the feel, the
   /// face, the words, the corner and the padding.
   final HyperStyle? style;
 

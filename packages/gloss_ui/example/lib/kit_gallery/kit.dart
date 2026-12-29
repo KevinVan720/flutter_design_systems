@@ -3,7 +3,6 @@
 /// laid out with.
 library;
 
-import 'package:ui_core/ui_core.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 import 'theme.dart';

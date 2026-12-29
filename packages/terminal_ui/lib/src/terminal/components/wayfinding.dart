@@ -23,6 +23,7 @@ import '../localizations.dart';
 import 'button.dart';
 import 'key_hint.dart';
 import 'navigation.dart';
+import 'page_ground.dart';
 import 'pane.dart';
 
 /// One step of a [TermBreadcrumb]: its text, and where pressing it goes
@@ -1273,7 +1274,6 @@ class TermScaffold extends StatelessWidget {
   }
 
   Widget _shell(BuildContext context, double width) {
-    final theme = TermTheme.of(context);
     final grid = context.termGrid;
     // Along the screen's foot the status line is a bar, as a phone's window
     // list is: the toasts stand above it (a line clear, the toaster's
@@ -1286,8 +1286,7 @@ class TermScaffold extends StatelessWidget {
       'a shell of branches has a destination for each',
     );
     if (destinations.isEmpty) {
-      return ColoredBox(
-        color: theme.background,
+      return TermPageGround(
         child: RawAboveKeyboard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1405,8 +1404,7 @@ class TermScaffold extends StatelessWidget {
         if (!bar) ?footLine,
       ],
     );
-    return ColoredBox(
-      color: theme.background,
+    return TermPageGround(
       // A phone's keyboard covers the window list. A status line at the
       // screen's foot stands over it with the page.
       child: bar || statusLine == null ? frame : RawAboveKeyboard(child: frame),

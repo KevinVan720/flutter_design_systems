@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 import 'package:polariscope_ui/src/material/moulding.dart';
 import 'package:polariscope_ui/src/material/surface.dart';
-import 'package:ui_core/ui_core.dart';
 
 import 'support.dart';
 

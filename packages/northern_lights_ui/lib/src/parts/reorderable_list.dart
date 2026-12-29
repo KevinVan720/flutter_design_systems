@@ -147,6 +147,7 @@ class AuroraReorderableList<T extends Object> extends StatelessWidget {
       child: part.surface(
         // The row it belongs to is what is lit.
         auroraRowFace(part, radius: 10).copyWith(reach: 0),
+        rim: false,
         child: SizedBox.square(
           dimension: 34,
           child: Center(

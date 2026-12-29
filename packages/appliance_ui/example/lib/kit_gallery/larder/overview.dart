@@ -59,7 +59,7 @@ class _LarderOverviewState extends State<LarderOverview> {
         Text(
           'Warm-white moulded plastic in three depths under one light, '
           'crisp parting lines, one signal orange, lamps that say what is on, '
-          'and selectors you can feel. By night, the same objects in a dim '
+          'and selectors you can feel. In dark mode, the same objects in a dim '
           'room.',
           style: t.body.copyWith(color: c.textMuted),
         ),

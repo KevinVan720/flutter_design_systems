@@ -104,6 +104,7 @@ class _ProjectCard extends StatelessWidget {
         w.stageName(plan.stage),
         w.usedOfBudget(used, plan.budget),
         if (needs > 0) w.waitingForYou(needs),
+        teamWords(context, id),
       ].join(w.listSeparator),
       shape: _round(28),
       pressed: _round(16),
@@ -148,13 +149,12 @@ class _ProjectCard extends StatelessWidget {
             Text(w.usedOfBudget(used, plan.budget), style: text.small),
             const Spacer(),
             const SizedBox(height: 20),
-            Wrap(
-              spacing: 4,
-              runSpacing: 4,
-              children: [
-                for (final who in ['maya', ...crew.roomOf(id).members])
-                  _Face(who, size: 32),
-              ],
+            TeamFaces(
+              ['maya', ...crew.roomOf(id).members],
+              size: 32,
+              gap: 4,
+              face: (who) => _Face(who, size: 32),
+              more: (count) => _Face.more(count, size: 32),
             ),
           ],
         ),

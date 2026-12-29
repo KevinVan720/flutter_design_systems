@@ -592,12 +592,12 @@ class _CupertinoKit extends StudioKit {
             children: [
               Flexible(child: Text(label, style: text(context).quiet)),
               AnimatedRotation(
-                turns: open ? .25 : 0,
+                turns: open ? context.down : 0,
                 duration: context.still
                     ? Duration.zero
                     : const Duration(milliseconds: 200),
                 child: Icon(
-                  CupertinoIcons.chevron_forward,
+                  CupertinoIcons.forward,
                   size: 13,
                   color: context.quiet,
                 ),
@@ -1017,12 +1017,18 @@ class _CupertinoKit extends StudioKit {
     required String clear,
     required TextEditingController controller,
     required ValueChanged<String> onChanged,
-  }) => CupertinoSearchTextField(
-    controller: controller,
-    placeholder: hint,
-    // In a window it is as high as the buttons beside it.
-    style: context.type(context.isPhone ? 17 : 15),
-    onChanged: onChanged,
+  }) => _Clearable(
+    controller,
+    onChanged,
+    (padding) => CupertinoSearchTextField(
+      controller: controller,
+      placeholder: hint,
+      // In a window it is as high as the buttons beside it.
+      style: context.type(context.isPhone ? 17 : 15),
+      suffixMode: OverlayVisibilityMode.never,
+      padding: padding,
+      onChanged: onChanged,
+    ),
   );
 
   @override
@@ -1328,7 +1334,12 @@ class _CupertinoKit extends StudioKit {
   Widget figures(BuildContext context, List<StudioFigure> figures) {
     final w = context.words;
     return StintColumns(
-      minWidth: 104,
+      minWidth: widestFigure(
+        context,
+        figures,
+        context.type(22, FontWeight.w600),
+        around: 32,
+      ),
       spacing: 12,
       children: [
         for (final figure in figures)

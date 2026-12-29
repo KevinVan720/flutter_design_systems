@@ -375,7 +375,7 @@ class _ProjectorKit extends StudioKit {
     required EdgeInsets padding,
   }) => HologramSurface(
     kind: HologramSurfaceKind.control,
-    radius: 10,
+    radius: context.holo.corner(10),
     child: Padding(padding: padding, child: child),
   );
 
@@ -582,7 +582,7 @@ class _ProjectorKit extends StudioKit {
             : states.contains(WidgetState.focused)
             ? 1.1
             : 1,
-        duration: MediaQuery.disableAnimationsOf(context)
+        duration: rawReduceMotionOf(context)
             ? Duration.zero
             : const Duration(milliseconds: 90),
         child: child,
@@ -1232,7 +1232,19 @@ class _ProjectorKit extends StudioKit {
           footnote: figure.change == 0 ? figure.note : null,
         ),
     ];
-    return StintColumns(minWidth: 190, spacing: 20, children: pieces);
+    return StintColumns(
+      minWidth: math.max(
+        190,
+        widestFigure(
+          context,
+          figures,
+          context.holo.textTheme.figure,
+          around: 40,
+        ),
+      ),
+      spacing: 20,
+      children: pieces,
+    );
   }
 
   @override
@@ -1390,7 +1402,7 @@ class _ProjectorKit extends StudioKit {
       kind: HologramSurfaceKind.control,
       states: {if (over) WidgetState.selected, if (shut) WidgetState.disabled},
       raised: true,
-      radius: 12,
+      radius: context.holo.corner(12),
       child: Center(
         child: Text(
           label,

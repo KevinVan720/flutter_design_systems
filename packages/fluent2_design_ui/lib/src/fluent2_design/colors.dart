@@ -3836,6 +3836,759 @@ final class Fluent2SharedColors with Diagnosticable {
       );
   }
 
+  /// These colours with the given ones changed, as in
+  /// `shared.copyWith(paletteMarigoldBackground3: gold)`.
+  Fluent2SharedColors copyWith({
+    Color? paletteRedBackground1,
+    Color? paletteRedBackground2,
+    Color? paletteRedBackground3,
+    Color? paletteRedForeground1,
+    Color? paletteRedForeground2,
+    Color? paletteRedForeground3,
+    Color? paletteRedBorderActive,
+    Color? paletteRedBorder1,
+    Color? paletteRedBorder2,
+    Color? paletteGreenBackground1,
+    Color? paletteGreenBackground2,
+    Color? paletteGreenBackground3,
+    Color? paletteGreenForeground1,
+    Color? paletteGreenForeground2,
+    Color? paletteGreenForeground3,
+    Color? paletteGreenBorderActive,
+    Color? paletteGreenBorder1,
+    Color? paletteGreenBorder2,
+    Color? paletteDarkOrangeBackground1,
+    Color? paletteDarkOrangeBackground2,
+    Color? paletteDarkOrangeBackground3,
+    Color? paletteDarkOrangeForeground1,
+    Color? paletteDarkOrangeForeground2,
+    Color? paletteDarkOrangeForeground3,
+    Color? paletteDarkOrangeBorderActive,
+    Color? paletteDarkOrangeBorder1,
+    Color? paletteDarkOrangeBorder2,
+    Color? paletteYellowBackground1,
+    Color? paletteYellowBackground2,
+    Color? paletteYellowBackground3,
+    Color? paletteYellowForeground1,
+    Color? paletteYellowForeground2,
+    Color? paletteYellowForeground3,
+    Color? paletteYellowBorderActive,
+    Color? paletteYellowBorder1,
+    Color? paletteYellowBorder2,
+    Color? paletteBerryBackground1,
+    Color? paletteBerryBackground2,
+    Color? paletteBerryBackground3,
+    Color? paletteBerryForeground1,
+    Color? paletteBerryForeground2,
+    Color? paletteBerryForeground3,
+    Color? paletteBerryBorderActive,
+    Color? paletteBerryBorder1,
+    Color? paletteBerryBorder2,
+    Color? paletteLightGreenBackground1,
+    Color? paletteLightGreenBackground2,
+    Color? paletteLightGreenBackground3,
+    Color? paletteLightGreenForeground1,
+    Color? paletteLightGreenForeground2,
+    Color? paletteLightGreenForeground3,
+    Color? paletteLightGreenBorderActive,
+    Color? paletteLightGreenBorder1,
+    Color? paletteLightGreenBorder2,
+    Color? paletteMarigoldBackground1,
+    Color? paletteMarigoldBackground2,
+    Color? paletteMarigoldBackground3,
+    Color? paletteMarigoldForeground1,
+    Color? paletteMarigoldForeground2,
+    Color? paletteMarigoldForeground3,
+    Color? paletteMarigoldBorderActive,
+    Color? paletteMarigoldBorder1,
+    Color? paletteMarigoldBorder2,
+    Color? paletteRedForegroundInverted,
+    Color? paletteGreenForegroundInverted,
+    Color? paletteYellowForegroundInverted,
+    Color? paletteDarkRedBackground2,
+    Color? paletteDarkRedForeground2,
+    Color? paletteDarkRedBorderActive,
+    Color? paletteCranberryBackground2,
+    Color? paletteCranberryForeground2,
+    Color? paletteCranberryBorderActive,
+    Color? palettePumpkinBackground2,
+    Color? palettePumpkinForeground2,
+    Color? palettePumpkinBorderActive,
+    Color? palettePeachBackground2,
+    Color? palettePeachForeground2,
+    Color? palettePeachBorderActive,
+    Color? paletteGoldBackground2,
+    Color? paletteGoldForeground2,
+    Color? paletteGoldBorderActive,
+    Color? paletteBrassBackground2,
+    Color? paletteBrassForeground2,
+    Color? paletteBrassBorderActive,
+    Color? paletteBrownBackground2,
+    Color? paletteBrownForeground2,
+    Color? paletteBrownBorderActive,
+    Color? paletteForestBackground2,
+    Color? paletteForestForeground2,
+    Color? paletteForestBorderActive,
+    Color? paletteSeafoamBackground2,
+    Color? paletteSeafoamForeground2,
+    Color? paletteSeafoamBorderActive,
+    Color? paletteDarkGreenBackground2,
+    Color? paletteDarkGreenForeground2,
+    Color? paletteDarkGreenBorderActive,
+    Color? paletteLightTealBackground2,
+    Color? paletteLightTealForeground2,
+    Color? paletteLightTealBorderActive,
+    Color? paletteTealBackground2,
+    Color? paletteTealForeground2,
+    Color? paletteTealBorderActive,
+    Color? paletteSteelBackground2,
+    Color? paletteSteelForeground2,
+    Color? paletteSteelBorderActive,
+    Color? paletteBlueBackground2,
+    Color? paletteBlueForeground2,
+    Color? paletteBlueBorderActive,
+    Color? paletteRoyalBlueBackground2,
+    Color? paletteRoyalBlueForeground2,
+    Color? paletteRoyalBlueBorderActive,
+    Color? paletteCornflowerBackground2,
+    Color? paletteCornflowerForeground2,
+    Color? paletteCornflowerBorderActive,
+    Color? paletteNavyBackground2,
+    Color? paletteNavyForeground2,
+    Color? paletteNavyBorderActive,
+    Color? paletteLavenderBackground2,
+    Color? paletteLavenderForeground2,
+    Color? paletteLavenderBorderActive,
+    Color? palettePurpleBackground2,
+    Color? palettePurpleForeground2,
+    Color? palettePurpleBorderActive,
+    Color? paletteGrapeBackground2,
+    Color? paletteGrapeForeground2,
+    Color? paletteGrapeBorderActive,
+    Color? paletteLilacBackground2,
+    Color? paletteLilacForeground2,
+    Color? paletteLilacBorderActive,
+    Color? palettePinkBackground2,
+    Color? palettePinkForeground2,
+    Color? palettePinkBorderActive,
+    Color? paletteMagentaBackground2,
+    Color? paletteMagentaForeground2,
+    Color? paletteMagentaBorderActive,
+    Color? palettePlumBackground2,
+    Color? palettePlumForeground2,
+    Color? palettePlumBorderActive,
+    Color? paletteBeigeBackground2,
+    Color? paletteBeigeForeground2,
+    Color? paletteBeigeBorderActive,
+    Color? paletteMinkBackground2,
+    Color? paletteMinkForeground2,
+    Color? paletteMinkBorderActive,
+    Color? palettePlatinumBackground2,
+    Color? palettePlatinumForeground2,
+    Color? palettePlatinumBorderActive,
+    Color? paletteAnchorBackground2,
+    Color? paletteAnchorForeground2,
+    Color? paletteAnchorBorderActive,
+  }) => Fluent2SharedColors(
+    paletteRedBackground1: paletteRedBackground1 ?? this.paletteRedBackground1,
+    paletteRedBackground2: paletteRedBackground2 ?? this.paletteRedBackground2,
+    paletteRedBackground3: paletteRedBackground3 ?? this.paletteRedBackground3,
+    paletteRedForeground1: paletteRedForeground1 ?? this.paletteRedForeground1,
+    paletteRedForeground2: paletteRedForeground2 ?? this.paletteRedForeground2,
+    paletteRedForeground3: paletteRedForeground3 ?? this.paletteRedForeground3,
+    paletteRedBorderActive:
+        paletteRedBorderActive ?? this.paletteRedBorderActive,
+    paletteRedBorder1: paletteRedBorder1 ?? this.paletteRedBorder1,
+    paletteRedBorder2: paletteRedBorder2 ?? this.paletteRedBorder2,
+    paletteGreenBackground1:
+        paletteGreenBackground1 ?? this.paletteGreenBackground1,
+    paletteGreenBackground2:
+        paletteGreenBackground2 ?? this.paletteGreenBackground2,
+    paletteGreenBackground3:
+        paletteGreenBackground3 ?? this.paletteGreenBackground3,
+    paletteGreenForeground1:
+        paletteGreenForeground1 ?? this.paletteGreenForeground1,
+    paletteGreenForeground2:
+        paletteGreenForeground2 ?? this.paletteGreenForeground2,
+    paletteGreenForeground3:
+        paletteGreenForeground3 ?? this.paletteGreenForeground3,
+    paletteGreenBorderActive:
+        paletteGreenBorderActive ?? this.paletteGreenBorderActive,
+    paletteGreenBorder1: paletteGreenBorder1 ?? this.paletteGreenBorder1,
+    paletteGreenBorder2: paletteGreenBorder2 ?? this.paletteGreenBorder2,
+    paletteDarkOrangeBackground1:
+        paletteDarkOrangeBackground1 ?? this.paletteDarkOrangeBackground1,
+    paletteDarkOrangeBackground2:
+        paletteDarkOrangeBackground2 ?? this.paletteDarkOrangeBackground2,
+    paletteDarkOrangeBackground3:
+        paletteDarkOrangeBackground3 ?? this.paletteDarkOrangeBackground3,
+    paletteDarkOrangeForeground1:
+        paletteDarkOrangeForeground1 ?? this.paletteDarkOrangeForeground1,
+    paletteDarkOrangeForeground2:
+        paletteDarkOrangeForeground2 ?? this.paletteDarkOrangeForeground2,
+    paletteDarkOrangeForeground3:
+        paletteDarkOrangeForeground3 ?? this.paletteDarkOrangeForeground3,
+    paletteDarkOrangeBorderActive:
+        paletteDarkOrangeBorderActive ?? this.paletteDarkOrangeBorderActive,
+    paletteDarkOrangeBorder1:
+        paletteDarkOrangeBorder1 ?? this.paletteDarkOrangeBorder1,
+    paletteDarkOrangeBorder2:
+        paletteDarkOrangeBorder2 ?? this.paletteDarkOrangeBorder2,
+    paletteYellowBackground1:
+        paletteYellowBackground1 ?? this.paletteYellowBackground1,
+    paletteYellowBackground2:
+        paletteYellowBackground2 ?? this.paletteYellowBackground2,
+    paletteYellowBackground3:
+        paletteYellowBackground3 ?? this.paletteYellowBackground3,
+    paletteYellowForeground1:
+        paletteYellowForeground1 ?? this.paletteYellowForeground1,
+    paletteYellowForeground2:
+        paletteYellowForeground2 ?? this.paletteYellowForeground2,
+    paletteYellowForeground3:
+        paletteYellowForeground3 ?? this.paletteYellowForeground3,
+    paletteYellowBorderActive:
+        paletteYellowBorderActive ?? this.paletteYellowBorderActive,
+    paletteYellowBorder1: paletteYellowBorder1 ?? this.paletteYellowBorder1,
+    paletteYellowBorder2: paletteYellowBorder2 ?? this.paletteYellowBorder2,
+    paletteBerryBackground1:
+        paletteBerryBackground1 ?? this.paletteBerryBackground1,
+    paletteBerryBackground2:
+        paletteBerryBackground2 ?? this.paletteBerryBackground2,
+    paletteBerryBackground3:
+        paletteBerryBackground3 ?? this.paletteBerryBackground3,
+    paletteBerryForeground1:
+        paletteBerryForeground1 ?? this.paletteBerryForeground1,
+    paletteBerryForeground2:
+        paletteBerryForeground2 ?? this.paletteBerryForeground2,
+    paletteBerryForeground3:
+        paletteBerryForeground3 ?? this.paletteBerryForeground3,
+    paletteBerryBorderActive:
+        paletteBerryBorderActive ?? this.paletteBerryBorderActive,
+    paletteBerryBorder1: paletteBerryBorder1 ?? this.paletteBerryBorder1,
+    paletteBerryBorder2: paletteBerryBorder2 ?? this.paletteBerryBorder2,
+    paletteLightGreenBackground1:
+        paletteLightGreenBackground1 ?? this.paletteLightGreenBackground1,
+    paletteLightGreenBackground2:
+        paletteLightGreenBackground2 ?? this.paletteLightGreenBackground2,
+    paletteLightGreenBackground3:
+        paletteLightGreenBackground3 ?? this.paletteLightGreenBackground3,
+    paletteLightGreenForeground1:
+        paletteLightGreenForeground1 ?? this.paletteLightGreenForeground1,
+    paletteLightGreenForeground2:
+        paletteLightGreenForeground2 ?? this.paletteLightGreenForeground2,
+    paletteLightGreenForeground3:
+        paletteLightGreenForeground3 ?? this.paletteLightGreenForeground3,
+    paletteLightGreenBorderActive:
+        paletteLightGreenBorderActive ?? this.paletteLightGreenBorderActive,
+    paletteLightGreenBorder1:
+        paletteLightGreenBorder1 ?? this.paletteLightGreenBorder1,
+    paletteLightGreenBorder2:
+        paletteLightGreenBorder2 ?? this.paletteLightGreenBorder2,
+    paletteMarigoldBackground1:
+        paletteMarigoldBackground1 ?? this.paletteMarigoldBackground1,
+    paletteMarigoldBackground2:
+        paletteMarigoldBackground2 ?? this.paletteMarigoldBackground2,
+    paletteMarigoldBackground3:
+        paletteMarigoldBackground3 ?? this.paletteMarigoldBackground3,
+    paletteMarigoldForeground1:
+        paletteMarigoldForeground1 ?? this.paletteMarigoldForeground1,
+    paletteMarigoldForeground2:
+        paletteMarigoldForeground2 ?? this.paletteMarigoldForeground2,
+    paletteMarigoldForeground3:
+        paletteMarigoldForeground3 ?? this.paletteMarigoldForeground3,
+    paletteMarigoldBorderActive:
+        paletteMarigoldBorderActive ?? this.paletteMarigoldBorderActive,
+    paletteMarigoldBorder1:
+        paletteMarigoldBorder1 ?? this.paletteMarigoldBorder1,
+    paletteMarigoldBorder2:
+        paletteMarigoldBorder2 ?? this.paletteMarigoldBorder2,
+    paletteRedForegroundInverted:
+        paletteRedForegroundInverted ?? this.paletteRedForegroundInverted,
+    paletteGreenForegroundInverted:
+        paletteGreenForegroundInverted ?? this.paletteGreenForegroundInverted,
+    paletteYellowForegroundInverted:
+        paletteYellowForegroundInverted ?? this.paletteYellowForegroundInverted,
+    paletteDarkRedBackground2:
+        paletteDarkRedBackground2 ?? this.paletteDarkRedBackground2,
+    paletteDarkRedForeground2:
+        paletteDarkRedForeground2 ?? this.paletteDarkRedForeground2,
+    paletteDarkRedBorderActive:
+        paletteDarkRedBorderActive ?? this.paletteDarkRedBorderActive,
+    paletteCranberryBackground2:
+        paletteCranberryBackground2 ?? this.paletteCranberryBackground2,
+    paletteCranberryForeground2:
+        paletteCranberryForeground2 ?? this.paletteCranberryForeground2,
+    paletteCranberryBorderActive:
+        paletteCranberryBorderActive ?? this.paletteCranberryBorderActive,
+    palettePumpkinBackground2:
+        palettePumpkinBackground2 ?? this.palettePumpkinBackground2,
+    palettePumpkinForeground2:
+        palettePumpkinForeground2 ?? this.palettePumpkinForeground2,
+    palettePumpkinBorderActive:
+        palettePumpkinBorderActive ?? this.palettePumpkinBorderActive,
+    palettePeachBackground2:
+        palettePeachBackground2 ?? this.palettePeachBackground2,
+    palettePeachForeground2:
+        palettePeachForeground2 ?? this.palettePeachForeground2,
+    palettePeachBorderActive:
+        palettePeachBorderActive ?? this.palettePeachBorderActive,
+    paletteGoldBackground2:
+        paletteGoldBackground2 ?? this.paletteGoldBackground2,
+    paletteGoldForeground2:
+        paletteGoldForeground2 ?? this.paletteGoldForeground2,
+    paletteGoldBorderActive:
+        paletteGoldBorderActive ?? this.paletteGoldBorderActive,
+    paletteBrassBackground2:
+        paletteBrassBackground2 ?? this.paletteBrassBackground2,
+    paletteBrassForeground2:
+        paletteBrassForeground2 ?? this.paletteBrassForeground2,
+    paletteBrassBorderActive:
+        paletteBrassBorderActive ?? this.paletteBrassBorderActive,
+    paletteBrownBackground2:
+        paletteBrownBackground2 ?? this.paletteBrownBackground2,
+    paletteBrownForeground2:
+        paletteBrownForeground2 ?? this.paletteBrownForeground2,
+    paletteBrownBorderActive:
+        paletteBrownBorderActive ?? this.paletteBrownBorderActive,
+    paletteForestBackground2:
+        paletteForestBackground2 ?? this.paletteForestBackground2,
+    paletteForestForeground2:
+        paletteForestForeground2 ?? this.paletteForestForeground2,
+    paletteForestBorderActive:
+        paletteForestBorderActive ?? this.paletteForestBorderActive,
+    paletteSeafoamBackground2:
+        paletteSeafoamBackground2 ?? this.paletteSeafoamBackground2,
+    paletteSeafoamForeground2:
+        paletteSeafoamForeground2 ?? this.paletteSeafoamForeground2,
+    paletteSeafoamBorderActive:
+        paletteSeafoamBorderActive ?? this.paletteSeafoamBorderActive,
+    paletteDarkGreenBackground2:
+        paletteDarkGreenBackground2 ?? this.paletteDarkGreenBackground2,
+    paletteDarkGreenForeground2:
+        paletteDarkGreenForeground2 ?? this.paletteDarkGreenForeground2,
+    paletteDarkGreenBorderActive:
+        paletteDarkGreenBorderActive ?? this.paletteDarkGreenBorderActive,
+    paletteLightTealBackground2:
+        paletteLightTealBackground2 ?? this.paletteLightTealBackground2,
+    paletteLightTealForeground2:
+        paletteLightTealForeground2 ?? this.paletteLightTealForeground2,
+    paletteLightTealBorderActive:
+        paletteLightTealBorderActive ?? this.paletteLightTealBorderActive,
+    paletteTealBackground2:
+        paletteTealBackground2 ?? this.paletteTealBackground2,
+    paletteTealForeground2:
+        paletteTealForeground2 ?? this.paletteTealForeground2,
+    paletteTealBorderActive:
+        paletteTealBorderActive ?? this.paletteTealBorderActive,
+    paletteSteelBackground2:
+        paletteSteelBackground2 ?? this.paletteSteelBackground2,
+    paletteSteelForeground2:
+        paletteSteelForeground2 ?? this.paletteSteelForeground2,
+    paletteSteelBorderActive:
+        paletteSteelBorderActive ?? this.paletteSteelBorderActive,
+    paletteBlueBackground2:
+        paletteBlueBackground2 ?? this.paletteBlueBackground2,
+    paletteBlueForeground2:
+        paletteBlueForeground2 ?? this.paletteBlueForeground2,
+    paletteBlueBorderActive:
+        paletteBlueBorderActive ?? this.paletteBlueBorderActive,
+    paletteRoyalBlueBackground2:
+        paletteRoyalBlueBackground2 ?? this.paletteRoyalBlueBackground2,
+    paletteRoyalBlueForeground2:
+        paletteRoyalBlueForeground2 ?? this.paletteRoyalBlueForeground2,
+    paletteRoyalBlueBorderActive:
+        paletteRoyalBlueBorderActive ?? this.paletteRoyalBlueBorderActive,
+    paletteCornflowerBackground2:
+        paletteCornflowerBackground2 ?? this.paletteCornflowerBackground2,
+    paletteCornflowerForeground2:
+        paletteCornflowerForeground2 ?? this.paletteCornflowerForeground2,
+    paletteCornflowerBorderActive:
+        paletteCornflowerBorderActive ?? this.paletteCornflowerBorderActive,
+    paletteNavyBackground2:
+        paletteNavyBackground2 ?? this.paletteNavyBackground2,
+    paletteNavyForeground2:
+        paletteNavyForeground2 ?? this.paletteNavyForeground2,
+    paletteNavyBorderActive:
+        paletteNavyBorderActive ?? this.paletteNavyBorderActive,
+    paletteLavenderBackground2:
+        paletteLavenderBackground2 ?? this.paletteLavenderBackground2,
+    paletteLavenderForeground2:
+        paletteLavenderForeground2 ?? this.paletteLavenderForeground2,
+    paletteLavenderBorderActive:
+        paletteLavenderBorderActive ?? this.paletteLavenderBorderActive,
+    palettePurpleBackground2:
+        palettePurpleBackground2 ?? this.palettePurpleBackground2,
+    palettePurpleForeground2:
+        palettePurpleForeground2 ?? this.palettePurpleForeground2,
+    palettePurpleBorderActive:
+        palettePurpleBorderActive ?? this.palettePurpleBorderActive,
+    paletteGrapeBackground2:
+        paletteGrapeBackground2 ?? this.paletteGrapeBackground2,
+    paletteGrapeForeground2:
+        paletteGrapeForeground2 ?? this.paletteGrapeForeground2,
+    paletteGrapeBorderActive:
+        paletteGrapeBorderActive ?? this.paletteGrapeBorderActive,
+    paletteLilacBackground2:
+        paletteLilacBackground2 ?? this.paletteLilacBackground2,
+    paletteLilacForeground2:
+        paletteLilacForeground2 ?? this.paletteLilacForeground2,
+    paletteLilacBorderActive:
+        paletteLilacBorderActive ?? this.paletteLilacBorderActive,
+    palettePinkBackground2:
+        palettePinkBackground2 ?? this.palettePinkBackground2,
+    palettePinkForeground2:
+        palettePinkForeground2 ?? this.palettePinkForeground2,
+    palettePinkBorderActive:
+        palettePinkBorderActive ?? this.palettePinkBorderActive,
+    paletteMagentaBackground2:
+        paletteMagentaBackground2 ?? this.paletteMagentaBackground2,
+    paletteMagentaForeground2:
+        paletteMagentaForeground2 ?? this.paletteMagentaForeground2,
+    paletteMagentaBorderActive:
+        paletteMagentaBorderActive ?? this.paletteMagentaBorderActive,
+    palettePlumBackground2:
+        palettePlumBackground2 ?? this.palettePlumBackground2,
+    palettePlumForeground2:
+        palettePlumForeground2 ?? this.palettePlumForeground2,
+    palettePlumBorderActive:
+        palettePlumBorderActive ?? this.palettePlumBorderActive,
+    paletteBeigeBackground2:
+        paletteBeigeBackground2 ?? this.paletteBeigeBackground2,
+    paletteBeigeForeground2:
+        paletteBeigeForeground2 ?? this.paletteBeigeForeground2,
+    paletteBeigeBorderActive:
+        paletteBeigeBorderActive ?? this.paletteBeigeBorderActive,
+    paletteMinkBackground2:
+        paletteMinkBackground2 ?? this.paletteMinkBackground2,
+    paletteMinkForeground2:
+        paletteMinkForeground2 ?? this.paletteMinkForeground2,
+    paletteMinkBorderActive:
+        paletteMinkBorderActive ?? this.paletteMinkBorderActive,
+    palettePlatinumBackground2:
+        palettePlatinumBackground2 ?? this.palettePlatinumBackground2,
+    palettePlatinumForeground2:
+        palettePlatinumForeground2 ?? this.palettePlatinumForeground2,
+    palettePlatinumBorderActive:
+        palettePlatinumBorderActive ?? this.palettePlatinumBorderActive,
+    paletteAnchorBackground2:
+        paletteAnchorBackground2 ?? this.paletteAnchorBackground2,
+    paletteAnchorForeground2:
+        paletteAnchorForeground2 ?? this.paletteAnchorForeground2,
+    paletteAnchorBorderActive:
+        paletteAnchorBorderActive ?? this.paletteAnchorBorderActive,
+  );
+
+  /// Every colour by its field name, for a set built from another
+  /// ([Fluent2SharedColors.fromMap]) and for an app's own tools.
+  Map<String, Color> toMap() => {
+    'paletteRedBackground1': paletteRedBackground1,
+    'paletteRedBackground2': paletteRedBackground2,
+    'paletteRedBackground3': paletteRedBackground3,
+    'paletteRedForeground1': paletteRedForeground1,
+    'paletteRedForeground2': paletteRedForeground2,
+    'paletteRedForeground3': paletteRedForeground3,
+    'paletteRedBorderActive': paletteRedBorderActive,
+    'paletteRedBorder1': paletteRedBorder1,
+    'paletteRedBorder2': paletteRedBorder2,
+    'paletteGreenBackground1': paletteGreenBackground1,
+    'paletteGreenBackground2': paletteGreenBackground2,
+    'paletteGreenBackground3': paletteGreenBackground3,
+    'paletteGreenForeground1': paletteGreenForeground1,
+    'paletteGreenForeground2': paletteGreenForeground2,
+    'paletteGreenForeground3': paletteGreenForeground3,
+    'paletteGreenBorderActive': paletteGreenBorderActive,
+    'paletteGreenBorder1': paletteGreenBorder1,
+    'paletteGreenBorder2': paletteGreenBorder2,
+    'paletteDarkOrangeBackground1': paletteDarkOrangeBackground1,
+    'paletteDarkOrangeBackground2': paletteDarkOrangeBackground2,
+    'paletteDarkOrangeBackground3': paletteDarkOrangeBackground3,
+    'paletteDarkOrangeForeground1': paletteDarkOrangeForeground1,
+    'paletteDarkOrangeForeground2': paletteDarkOrangeForeground2,
+    'paletteDarkOrangeForeground3': paletteDarkOrangeForeground3,
+    'paletteDarkOrangeBorderActive': paletteDarkOrangeBorderActive,
+    'paletteDarkOrangeBorder1': paletteDarkOrangeBorder1,
+    'paletteDarkOrangeBorder2': paletteDarkOrangeBorder2,
+    'paletteYellowBackground1': paletteYellowBackground1,
+    'paletteYellowBackground2': paletteYellowBackground2,
+    'paletteYellowBackground3': paletteYellowBackground3,
+    'paletteYellowForeground1': paletteYellowForeground1,
+    'paletteYellowForeground2': paletteYellowForeground2,
+    'paletteYellowForeground3': paletteYellowForeground3,
+    'paletteYellowBorderActive': paletteYellowBorderActive,
+    'paletteYellowBorder1': paletteYellowBorder1,
+    'paletteYellowBorder2': paletteYellowBorder2,
+    'paletteBerryBackground1': paletteBerryBackground1,
+    'paletteBerryBackground2': paletteBerryBackground2,
+    'paletteBerryBackground3': paletteBerryBackground3,
+    'paletteBerryForeground1': paletteBerryForeground1,
+    'paletteBerryForeground2': paletteBerryForeground2,
+    'paletteBerryForeground3': paletteBerryForeground3,
+    'paletteBerryBorderActive': paletteBerryBorderActive,
+    'paletteBerryBorder1': paletteBerryBorder1,
+    'paletteBerryBorder2': paletteBerryBorder2,
+    'paletteLightGreenBackground1': paletteLightGreenBackground1,
+    'paletteLightGreenBackground2': paletteLightGreenBackground2,
+    'paletteLightGreenBackground3': paletteLightGreenBackground3,
+    'paletteLightGreenForeground1': paletteLightGreenForeground1,
+    'paletteLightGreenForeground2': paletteLightGreenForeground2,
+    'paletteLightGreenForeground3': paletteLightGreenForeground3,
+    'paletteLightGreenBorderActive': paletteLightGreenBorderActive,
+    'paletteLightGreenBorder1': paletteLightGreenBorder1,
+    'paletteLightGreenBorder2': paletteLightGreenBorder2,
+    'paletteMarigoldBackground1': paletteMarigoldBackground1,
+    'paletteMarigoldBackground2': paletteMarigoldBackground2,
+    'paletteMarigoldBackground3': paletteMarigoldBackground3,
+    'paletteMarigoldForeground1': paletteMarigoldForeground1,
+    'paletteMarigoldForeground2': paletteMarigoldForeground2,
+    'paletteMarigoldForeground3': paletteMarigoldForeground3,
+    'paletteMarigoldBorderActive': paletteMarigoldBorderActive,
+    'paletteMarigoldBorder1': paletteMarigoldBorder1,
+    'paletteMarigoldBorder2': paletteMarigoldBorder2,
+    'paletteRedForegroundInverted': paletteRedForegroundInverted,
+    'paletteGreenForegroundInverted': paletteGreenForegroundInverted,
+    'paletteYellowForegroundInverted': paletteYellowForegroundInverted,
+    'paletteDarkRedBackground2': paletteDarkRedBackground2,
+    'paletteDarkRedForeground2': paletteDarkRedForeground2,
+    'paletteDarkRedBorderActive': paletteDarkRedBorderActive,
+    'paletteCranberryBackground2': paletteCranberryBackground2,
+    'paletteCranberryForeground2': paletteCranberryForeground2,
+    'paletteCranberryBorderActive': paletteCranberryBorderActive,
+    'palettePumpkinBackground2': palettePumpkinBackground2,
+    'palettePumpkinForeground2': palettePumpkinForeground2,
+    'palettePumpkinBorderActive': palettePumpkinBorderActive,
+    'palettePeachBackground2': palettePeachBackground2,
+    'palettePeachForeground2': palettePeachForeground2,
+    'palettePeachBorderActive': palettePeachBorderActive,
+    'paletteGoldBackground2': paletteGoldBackground2,
+    'paletteGoldForeground2': paletteGoldForeground2,
+    'paletteGoldBorderActive': paletteGoldBorderActive,
+    'paletteBrassBackground2': paletteBrassBackground2,
+    'paletteBrassForeground2': paletteBrassForeground2,
+    'paletteBrassBorderActive': paletteBrassBorderActive,
+    'paletteBrownBackground2': paletteBrownBackground2,
+    'paletteBrownForeground2': paletteBrownForeground2,
+    'paletteBrownBorderActive': paletteBrownBorderActive,
+    'paletteForestBackground2': paletteForestBackground2,
+    'paletteForestForeground2': paletteForestForeground2,
+    'paletteForestBorderActive': paletteForestBorderActive,
+    'paletteSeafoamBackground2': paletteSeafoamBackground2,
+    'paletteSeafoamForeground2': paletteSeafoamForeground2,
+    'paletteSeafoamBorderActive': paletteSeafoamBorderActive,
+    'paletteDarkGreenBackground2': paletteDarkGreenBackground2,
+    'paletteDarkGreenForeground2': paletteDarkGreenForeground2,
+    'paletteDarkGreenBorderActive': paletteDarkGreenBorderActive,
+    'paletteLightTealBackground2': paletteLightTealBackground2,
+    'paletteLightTealForeground2': paletteLightTealForeground2,
+    'paletteLightTealBorderActive': paletteLightTealBorderActive,
+    'paletteTealBackground2': paletteTealBackground2,
+    'paletteTealForeground2': paletteTealForeground2,
+    'paletteTealBorderActive': paletteTealBorderActive,
+    'paletteSteelBackground2': paletteSteelBackground2,
+    'paletteSteelForeground2': paletteSteelForeground2,
+    'paletteSteelBorderActive': paletteSteelBorderActive,
+    'paletteBlueBackground2': paletteBlueBackground2,
+    'paletteBlueForeground2': paletteBlueForeground2,
+    'paletteBlueBorderActive': paletteBlueBorderActive,
+    'paletteRoyalBlueBackground2': paletteRoyalBlueBackground2,
+    'paletteRoyalBlueForeground2': paletteRoyalBlueForeground2,
+    'paletteRoyalBlueBorderActive': paletteRoyalBlueBorderActive,
+    'paletteCornflowerBackground2': paletteCornflowerBackground2,
+    'paletteCornflowerForeground2': paletteCornflowerForeground2,
+    'paletteCornflowerBorderActive': paletteCornflowerBorderActive,
+    'paletteNavyBackground2': paletteNavyBackground2,
+    'paletteNavyForeground2': paletteNavyForeground2,
+    'paletteNavyBorderActive': paletteNavyBorderActive,
+    'paletteLavenderBackground2': paletteLavenderBackground2,
+    'paletteLavenderForeground2': paletteLavenderForeground2,
+    'paletteLavenderBorderActive': paletteLavenderBorderActive,
+    'palettePurpleBackground2': palettePurpleBackground2,
+    'palettePurpleForeground2': palettePurpleForeground2,
+    'palettePurpleBorderActive': palettePurpleBorderActive,
+    'paletteGrapeBackground2': paletteGrapeBackground2,
+    'paletteGrapeForeground2': paletteGrapeForeground2,
+    'paletteGrapeBorderActive': paletteGrapeBorderActive,
+    'paletteLilacBackground2': paletteLilacBackground2,
+    'paletteLilacForeground2': paletteLilacForeground2,
+    'paletteLilacBorderActive': paletteLilacBorderActive,
+    'palettePinkBackground2': palettePinkBackground2,
+    'palettePinkForeground2': palettePinkForeground2,
+    'palettePinkBorderActive': palettePinkBorderActive,
+    'paletteMagentaBackground2': paletteMagentaBackground2,
+    'paletteMagentaForeground2': paletteMagentaForeground2,
+    'paletteMagentaBorderActive': paletteMagentaBorderActive,
+    'palettePlumBackground2': palettePlumBackground2,
+    'palettePlumForeground2': palettePlumForeground2,
+    'palettePlumBorderActive': palettePlumBorderActive,
+    'paletteBeigeBackground2': paletteBeigeBackground2,
+    'paletteBeigeForeground2': paletteBeigeForeground2,
+    'paletteBeigeBorderActive': paletteBeigeBorderActive,
+    'paletteMinkBackground2': paletteMinkBackground2,
+    'paletteMinkForeground2': paletteMinkForeground2,
+    'paletteMinkBorderActive': paletteMinkBorderActive,
+    'palettePlatinumBackground2': palettePlatinumBackground2,
+    'palettePlatinumForeground2': palettePlatinumForeground2,
+    'palettePlatinumBorderActive': palettePlatinumBorderActive,
+    'paletteAnchorBackground2': paletteAnchorBackground2,
+    'paletteAnchorForeground2': paletteAnchorForeground2,
+    'paletteAnchorBorderActive': paletteAnchorBorderActive,
+  };
+
+  /// The colours [map] names, every field required, each used as given.
+  factory Fluent2SharedColors.fromMap(Map<String, Color> map) =>
+      Fluent2SharedColors(
+        paletteRedBackground1: map['paletteRedBackground1']!,
+        paletteRedBackground2: map['paletteRedBackground2']!,
+        paletteRedBackground3: map['paletteRedBackground3']!,
+        paletteRedForeground1: map['paletteRedForeground1']!,
+        paletteRedForeground2: map['paletteRedForeground2']!,
+        paletteRedForeground3: map['paletteRedForeground3']!,
+        paletteRedBorderActive: map['paletteRedBorderActive']!,
+        paletteRedBorder1: map['paletteRedBorder1']!,
+        paletteRedBorder2: map['paletteRedBorder2']!,
+        paletteGreenBackground1: map['paletteGreenBackground1']!,
+        paletteGreenBackground2: map['paletteGreenBackground2']!,
+        paletteGreenBackground3: map['paletteGreenBackground3']!,
+        paletteGreenForeground1: map['paletteGreenForeground1']!,
+        paletteGreenForeground2: map['paletteGreenForeground2']!,
+        paletteGreenForeground3: map['paletteGreenForeground3']!,
+        paletteGreenBorderActive: map['paletteGreenBorderActive']!,
+        paletteGreenBorder1: map['paletteGreenBorder1']!,
+        paletteGreenBorder2: map['paletteGreenBorder2']!,
+        paletteDarkOrangeBackground1: map['paletteDarkOrangeBackground1']!,
+        paletteDarkOrangeBackground2: map['paletteDarkOrangeBackground2']!,
+        paletteDarkOrangeBackground3: map['paletteDarkOrangeBackground3']!,
+        paletteDarkOrangeForeground1: map['paletteDarkOrangeForeground1']!,
+        paletteDarkOrangeForeground2: map['paletteDarkOrangeForeground2']!,
+        paletteDarkOrangeForeground3: map['paletteDarkOrangeForeground3']!,
+        paletteDarkOrangeBorderActive: map['paletteDarkOrangeBorderActive']!,
+        paletteDarkOrangeBorder1: map['paletteDarkOrangeBorder1']!,
+        paletteDarkOrangeBorder2: map['paletteDarkOrangeBorder2']!,
+        paletteYellowBackground1: map['paletteYellowBackground1']!,
+        paletteYellowBackground2: map['paletteYellowBackground2']!,
+        paletteYellowBackground3: map['paletteYellowBackground3']!,
+        paletteYellowForeground1: map['paletteYellowForeground1']!,
+        paletteYellowForeground2: map['paletteYellowForeground2']!,
+        paletteYellowForeground3: map['paletteYellowForeground3']!,
+        paletteYellowBorderActive: map['paletteYellowBorderActive']!,
+        paletteYellowBorder1: map['paletteYellowBorder1']!,
+        paletteYellowBorder2: map['paletteYellowBorder2']!,
+        paletteBerryBackground1: map['paletteBerryBackground1']!,
+        paletteBerryBackground2: map['paletteBerryBackground2']!,
+        paletteBerryBackground3: map['paletteBerryBackground3']!,
+        paletteBerryForeground1: map['paletteBerryForeground1']!,
+        paletteBerryForeground2: map['paletteBerryForeground2']!,
+        paletteBerryForeground3: map['paletteBerryForeground3']!,
+        paletteBerryBorderActive: map['paletteBerryBorderActive']!,
+        paletteBerryBorder1: map['paletteBerryBorder1']!,
+        paletteBerryBorder2: map['paletteBerryBorder2']!,
+        paletteLightGreenBackground1: map['paletteLightGreenBackground1']!,
+        paletteLightGreenBackground2: map['paletteLightGreenBackground2']!,
+        paletteLightGreenBackground3: map['paletteLightGreenBackground3']!,
+        paletteLightGreenForeground1: map['paletteLightGreenForeground1']!,
+        paletteLightGreenForeground2: map['paletteLightGreenForeground2']!,
+        paletteLightGreenForeground3: map['paletteLightGreenForeground3']!,
+        paletteLightGreenBorderActive: map['paletteLightGreenBorderActive']!,
+        paletteLightGreenBorder1: map['paletteLightGreenBorder1']!,
+        paletteLightGreenBorder2: map['paletteLightGreenBorder2']!,
+        paletteMarigoldBackground1: map['paletteMarigoldBackground1']!,
+        paletteMarigoldBackground2: map['paletteMarigoldBackground2']!,
+        paletteMarigoldBackground3: map['paletteMarigoldBackground3']!,
+        paletteMarigoldForeground1: map['paletteMarigoldForeground1']!,
+        paletteMarigoldForeground2: map['paletteMarigoldForeground2']!,
+        paletteMarigoldForeground3: map['paletteMarigoldForeground3']!,
+        paletteMarigoldBorderActive: map['paletteMarigoldBorderActive']!,
+        paletteMarigoldBorder1: map['paletteMarigoldBorder1']!,
+        paletteMarigoldBorder2: map['paletteMarigoldBorder2']!,
+        paletteRedForegroundInverted: map['paletteRedForegroundInverted']!,
+        paletteGreenForegroundInverted: map['paletteGreenForegroundInverted']!,
+        paletteYellowForegroundInverted:
+            map['paletteYellowForegroundInverted']!,
+        paletteDarkRedBackground2: map['paletteDarkRedBackground2']!,
+        paletteDarkRedForeground2: map['paletteDarkRedForeground2']!,
+        paletteDarkRedBorderActive: map['paletteDarkRedBorderActive']!,
+        paletteCranberryBackground2: map['paletteCranberryBackground2']!,
+        paletteCranberryForeground2: map['paletteCranberryForeground2']!,
+        paletteCranberryBorderActive: map['paletteCranberryBorderActive']!,
+        palettePumpkinBackground2: map['palettePumpkinBackground2']!,
+        palettePumpkinForeground2: map['palettePumpkinForeground2']!,
+        palettePumpkinBorderActive: map['palettePumpkinBorderActive']!,
+        palettePeachBackground2: map['palettePeachBackground2']!,
+        palettePeachForeground2: map['palettePeachForeground2']!,
+        palettePeachBorderActive: map['palettePeachBorderActive']!,
+        paletteGoldBackground2: map['paletteGoldBackground2']!,
+        paletteGoldForeground2: map['paletteGoldForeground2']!,
+        paletteGoldBorderActive: map['paletteGoldBorderActive']!,
+        paletteBrassBackground2: map['paletteBrassBackground2']!,
+        paletteBrassForeground2: map['paletteBrassForeground2']!,
+        paletteBrassBorderActive: map['paletteBrassBorderActive']!,
+        paletteBrownBackground2: map['paletteBrownBackground2']!,
+        paletteBrownForeground2: map['paletteBrownForeground2']!,
+        paletteBrownBorderActive: map['paletteBrownBorderActive']!,
+        paletteForestBackground2: map['paletteForestBackground2']!,
+        paletteForestForeground2: map['paletteForestForeground2']!,
+        paletteForestBorderActive: map['paletteForestBorderActive']!,
+        paletteSeafoamBackground2: map['paletteSeafoamBackground2']!,
+        paletteSeafoamForeground2: map['paletteSeafoamForeground2']!,
+        paletteSeafoamBorderActive: map['paletteSeafoamBorderActive']!,
+        paletteDarkGreenBackground2: map['paletteDarkGreenBackground2']!,
+        paletteDarkGreenForeground2: map['paletteDarkGreenForeground2']!,
+        paletteDarkGreenBorderActive: map['paletteDarkGreenBorderActive']!,
+        paletteLightTealBackground2: map['paletteLightTealBackground2']!,
+        paletteLightTealForeground2: map['paletteLightTealForeground2']!,
+        paletteLightTealBorderActive: map['paletteLightTealBorderActive']!,
+        paletteTealBackground2: map['paletteTealBackground2']!,
+        paletteTealForeground2: map['paletteTealForeground2']!,
+        paletteTealBorderActive: map['paletteTealBorderActive']!,
+        paletteSteelBackground2: map['paletteSteelBackground2']!,
+        paletteSteelForeground2: map['paletteSteelForeground2']!,
+        paletteSteelBorderActive: map['paletteSteelBorderActive']!,
+        paletteBlueBackground2: map['paletteBlueBackground2']!,
+        paletteBlueForeground2: map['paletteBlueForeground2']!,
+        paletteBlueBorderActive: map['paletteBlueBorderActive']!,
+        paletteRoyalBlueBackground2: map['paletteRoyalBlueBackground2']!,
+        paletteRoyalBlueForeground2: map['paletteRoyalBlueForeground2']!,
+        paletteRoyalBlueBorderActive: map['paletteRoyalBlueBorderActive']!,
+        paletteCornflowerBackground2: map['paletteCornflowerBackground2']!,
+        paletteCornflowerForeground2: map['paletteCornflowerForeground2']!,
+        paletteCornflowerBorderActive: map['paletteCornflowerBorderActive']!,
+        paletteNavyBackground2: map['paletteNavyBackground2']!,
+        paletteNavyForeground2: map['paletteNavyForeground2']!,
+        paletteNavyBorderActive: map['paletteNavyBorderActive']!,
+        paletteLavenderBackground2: map['paletteLavenderBackground2']!,
+        paletteLavenderForeground2: map['paletteLavenderForeground2']!,
+        paletteLavenderBorderActive: map['paletteLavenderBorderActive']!,
+        palettePurpleBackground2: map['palettePurpleBackground2']!,
+        palettePurpleForeground2: map['palettePurpleForeground2']!,
+        palettePurpleBorderActive: map['palettePurpleBorderActive']!,
+        paletteGrapeBackground2: map['paletteGrapeBackground2']!,
+        paletteGrapeForeground2: map['paletteGrapeForeground2']!,
+        paletteGrapeBorderActive: map['paletteGrapeBorderActive']!,
+        paletteLilacBackground2: map['paletteLilacBackground2']!,
+        paletteLilacForeground2: map['paletteLilacForeground2']!,
+        paletteLilacBorderActive: map['paletteLilacBorderActive']!,
+        palettePinkBackground2: map['palettePinkBackground2']!,
+        palettePinkForeground2: map['palettePinkForeground2']!,
+        palettePinkBorderActive: map['palettePinkBorderActive']!,
+        paletteMagentaBackground2: map['paletteMagentaBackground2']!,
+        paletteMagentaForeground2: map['paletteMagentaForeground2']!,
+        paletteMagentaBorderActive: map['paletteMagentaBorderActive']!,
+        palettePlumBackground2: map['palettePlumBackground2']!,
+        palettePlumForeground2: map['palettePlumForeground2']!,
+        palettePlumBorderActive: map['palettePlumBorderActive']!,
+        paletteBeigeBackground2: map['paletteBeigeBackground2']!,
+        paletteBeigeForeground2: map['paletteBeigeForeground2']!,
+        paletteBeigeBorderActive: map['paletteBeigeBorderActive']!,
+        paletteMinkBackground2: map['paletteMinkBackground2']!,
+        paletteMinkForeground2: map['paletteMinkForeground2']!,
+        paletteMinkBorderActive: map['paletteMinkBorderActive']!,
+        palettePlatinumBackground2: map['palettePlatinumBackground2']!,
+        palettePlatinumForeground2: map['palettePlatinumForeground2']!,
+        palettePlatinumBorderActive: map['palettePlatinumBorderActive']!,
+        paletteAnchorBackground2: map['paletteAnchorBackground2']!,
+        paletteAnchorForeground2: map['paletteAnchorForeground2']!,
+        paletteAnchorBorderActive: map['paletteAnchorBorderActive']!,
+      );
+
   /// Each colour of [a] blended toward [b]'s at [t], as `ColorScheme.lerp` blends
   /// Material's.
   static Fluent2SharedColors lerp(

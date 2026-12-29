@@ -1,3 +1,85 @@
+## 1.0.1
+
+### Fixed
+
+- With less motion a page is there, and gone, within 100 ms. With an iPhone's Reduce Motion it faded for as long as it
+  otherwise slides, 500 ms.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+
+## 1.0.0
+
+The names stay as they are until 2.0. Some change once more before that, so that a part, a parameter or a style is called
+the same in every look.
+
+### Added
+
+- `clearable` on `HyperDateTimePicker`: the calendar has a button that takes the day and the time away.
+- `HyperScaffold.branches` keeps a navigator for each place: a page opened in one is still there when you come back. A
+  press on the open place goes back to its first page. On a phone the pages of two places go past side by side.
+- `HyperHost` gives a `MaterialApp`, a `CupertinoApp` or a `WidgetsApp` the theme, the toasts and the page's colour, in its
+  `builder`.
+- `HyperPage` is a page in a router's list. It comes and goes as a `HyperPageRoute` does.
+- `HyperApp` takes `onGenerateTitle`, `color`, `onGenerateInitialRoutes`, `onNavigationNotification`,
+  `localeListResolutionCallback`, `localeResolutionCallback`, `showPerformanceOverlay` and `showSemanticsDebugger`.
+  `HyperApp.router` also takes the parts of a router one by one.
+- `headingLevel` on `HyperDisclosure`, `focusNode` and `autofocus` on `HyperDialPicker` and `HyperRulerPicker`.
+- `HyperThemeData.lerp`: a theme between two, for an animation from one to the other.
+
+### Fixed
+
+- A style's `side`, `sideColor` and `shadows` are drawn round the box of a part, in place of its own line and shadow.
+  They had no effect. A calendar, a table, a row and a link have no box and take none of them; in a theme a button of
+  words alone does not either.
+- A style's `foregroundColor` colours the names in `HyperStepProgress`, the words of `HyperWheelPicker` and the large
+  title of `HyperSliverAppBar`, and its `iconColor` the arrow of `HyperDisclosure`. They kept the look's own colour.
+- With less motion a light stands still under a finger that holds a place of the bar, or other glass. Nothing showed that
+  it was held.
+
+### Moving from 0.x
+
+Set the constraint to `^1.0.0` and run `dart fix --apply`. It makes these changes:
+
+| 0.x | 1.0 |
+| --- | --- |
+| `HyperSegmentedButton.expanded`, `HyperToggleGroup.expanded`, `HyperButtonGroup.expanded` | `expand` |
+| `HyperPagination.count` | `pageCount` |
+| `HyperStepProgress.current` | `currentStep` |
+| `HyperRadioGroup.legendText`, `HyperCheckboxGroup.legendText` | `labelText` |
+| `HyperListTile.showArrow` | `showChevron` |
+| `HyperBadge(active: true)`, `HyperTag(active: true)` | `tone: HyperTone.accent` |
+| `HyperCorners` | `HyperRoundedCorners` |
+| `HyperThemeData.stepStyle` | `stepProgressStyle` |
+| `HyperThemeData.toggleStyle` | `toggleGroupStyle` |
+
+These are yours to make; the analyzer names each place:
+
+| 0.x | 1.0 |
+| --- | --- |
+| `HyperStatusView(icon: HyperIcons.folder)` | `icon: const HyperIcon(HyperIcons.folder)`: any widget can be the icon |
+| `HyperDateTimePicker.onChanged` with a `DateTime` | with a `DateTime?`: null when the day and the time are cleared |
+| `RenderHyperSurface` | not in the library any more: it had no use outside |
+
+## 0.4.0
+
+### Added
+
+- A skill for coding agents, `hyper-design-ui-screens`: which part to use for what, their names and parameters, what
+  makes a screen HyperOS, and a checklist. `dart run skills@ get --skill hyper-design-ui-screens` puts it in your app.
+
+### Changed
+
+- In a window from 600 wide an action sheet stands in the middle, as HyperOS's dialogs do on a large screen. On a
+  phone it rises from the foot as before. `dialogFrom` on `showHyperActionSheet` sets the width; null keeps it at the
+  foot of every window.
+
+### Fixed
+
+- A toast leaves as much room after its action as before its message. It left 4 more.
+- New `colors` in `HyperThemeData.copyWith` colour the text too. It kept the old ones: dark words on a dark page. The
+  typeface, sizes, weights and colours you had set in the `textTheme` stay.
+- `package:hyper_design_ui/hyper_design_ui.dart` exports ui_core's `RawButton`, `RawTapTargetScope` and `RawTapTargets`,
+  which the README and the docs tell a page to use. It had to import ui_core for them.
+
 ## 0.3.0
 
 - `namedRanges` on `HyperCalendar.range` and `HyperDateRangePicker`: ranges to choose by their names, "Last 7 days" or

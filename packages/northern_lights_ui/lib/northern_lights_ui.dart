@@ -5,15 +5,20 @@ export 'package:flutter/services.dart'
     show TextCapitalization, TextInputAction, TextInputType;
 export 'package:flutter/widgets.dart';
 export 'package:ui_core/ui_core.dart'
-    show RawNamedDateRange, RawWidgetsLocalizations;
+    show
+        RawButton,
+        RawNamedDateRange,
+        RawTapTargetScope,
+        RawTapTargets,
+        RawWidgetsLocalizations;
 
 export 'src/app.dart';
 export 'src/icons/icons.dart' show AuroraIcon, AuroraIconData, AuroraIcons;
 export 'src/light/caret.dart';
 export 'src/light/face.dart';
-export 'src/light/lights.dart';
+export 'src/light/lights.dart' show AuroraLights;
 export 'src/light/program.dart' show AuroraProgram, warmUpNorthernLights;
-export 'src/light/surface.dart' show AuroraSurface, RenderAuroraSurface;
+export 'src/light/surface.dart' show AuroraSurface;
 export 'src/light/touch.dart';
 export 'src/parts/accordion.dart';
 export 'src/parts/action_sheet.dart';

@@ -148,8 +148,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                   final count => _Counted(
                     _placeIcons[place]!,
                     count: count,
-                    // At the side its name follows at once.
-                    out: wide ? 5 : 7,
+                    atEnd: wide,
                   ),
                 },
                 label: w.nameOf(place),

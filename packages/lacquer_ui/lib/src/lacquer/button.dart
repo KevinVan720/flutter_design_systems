@@ -77,6 +77,11 @@ class LacquerButton extends StatelessWidget {
 
   final LacquerButtonKind _kind;
 
+  /// Whether it is drawn round, out to its own edge, where [LacquerButton.text]
+  /// keeps clear room round its words.
+  @internal
+  bool get isDrawnRound => _kind != LacquerButtonKind.text;
+
   /// What a press does; null, the button is off.
   final VoidCallback? onPressed;
 

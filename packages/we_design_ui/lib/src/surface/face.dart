@@ -23,6 +23,8 @@ class WeFace with Diagnosticable {
     this.focus = false,
     this.focusGap = 2,
     this.lift = 0,
+    this.rim,
+    this.shadows,
   });
 
   /// The colour. Its opacity is drawn too.
@@ -62,6 +64,14 @@ class WeFace with Diagnosticable {
   /// 2, twice as soft, under a toast.
   final double lift;
 
+  /// The line a style puts round the box, in place of [line]. It lies over what
+  /// stands on it.
+  final BorderSide? rim;
+
+  /// The shadows a style gives, in place of the look's own. Round a box that lets
+  /// its ground through they show round it alone.
+  final List<BoxShadow>? shadows;
+
   /// This with the values given changed.
   WeFace copyWith({
     Color? fill,
@@ -75,6 +85,8 @@ class WeFace with Diagnosticable {
     bool? focus,
     double? focusGap,
     double? lift,
+    BorderSide? rim,
+    List<BoxShadow>? shadows,
   }) => WeFace(
     fill: fill ?? this.fill,
     veil: veil ?? this.veil,
@@ -87,6 +99,8 @@ class WeFace with Diagnosticable {
     focus: focus ?? this.focus,
     focusGap: focusGap ?? this.focusGap,
     lift: lift ?? this.lift,
+    rim: rim ?? this.rim,
+    shadows: shadows ?? this.shadows,
   );
 
   /// The box of this face in [rect].
@@ -131,6 +145,12 @@ class WeFace with Diagnosticable {
       focus: b.focus,
       focusGap: b.focusGap,
       lift: lerpDouble(a.lift, b.lift, t)!,
+      rim: a.rim == null || b.rim == null
+          ? b.rim
+          : BorderSide.lerp(a.rim!, b.rim!, t),
+      shadows: a.shadows == null || b.shadows == null
+          ? b.shadows
+          : BoxShadow.lerpList(a.shadows, b.shadows, t),
     );
   }
 
@@ -146,11 +166,15 @@ class WeFace with Diagnosticable {
     focus,
     focusGap,
     lift,
+    rim,
   ];
 
   @override
   bool operator ==(Object other) =>
-      identical(this, other) || other is WeFace && listEquals(other._all, _all);
+      identical(this, other) ||
+      other is WeFace &&
+          listEquals(other._all, _all) &&
+          listEquals(other.shadows, shadows);
 
   @override
   int get hashCode => Object.hashAll(_all);
@@ -162,6 +186,8 @@ class WeFace with Diagnosticable {
       ..add(ColorProperty('fill', fill))
       ..add(ColorProperty('veil', veil, defaultValue: null))
       ..add(ColorProperty('line', line, defaultValue: null))
+      ..add(DiagnosticsProperty<BorderSide>('rim', rim, defaultValue: null))
+      ..add(IterableProperty<BoxShadow>('shadows', shadows, defaultValue: null))
       ..add(ColorProperty('underline', underline, defaultValue: null))
       ..add(DoubleProperty('radius', radius))
       ..add(FlagProperty('focus', value: focus, ifTrue: 'focus'));

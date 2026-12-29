@@ -4,7 +4,7 @@
     "context": "A context inside the app, below its navigator.",
     "commands": "The commands. Each `HyperCommand` has a label and `onPressed`, and can have a group, keywords and a shortcut.",
     "hintText": "The hint in the search field.",
-    "style": "The levers for this palette: `corners` is how round it is, and `glass` changes it over a picture."
+    "style": "The feel for this palette: `corners` is how round it is, and `glass` changes it over a picture."
   },
   "keyboardNote": "Type to filter the commands, move with the arrow keys and press Enter to run one. The palette closes first."
 }

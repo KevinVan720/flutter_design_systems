@@ -84,6 +84,7 @@ class _ProjectGroup extends StatelessWidget {
         w.stageName(plan.stage),
         w.usedOfBudget(used, plan.budget),
         if (needs > 0) w.waitingForYou(needs),
+        teamWords(context, id),
       ].join(w.listSeparator),
       onPressed: () => context.host.openRoom(id),
       builder: (context, pressed) => _Group(
@@ -136,13 +137,12 @@ class _ProjectGroup extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            Wrap(
-              spacing: 4,
-              runSpacing: 4,
-              children: [
-                for (final who in ['maya', ...crew.roomOf(id).members])
-                  _Face(who, size: 28),
-              ],
+            TeamFaces(
+              ['maya', ...crew.roomOf(id).members],
+              size: 28,
+              gap: 4,
+              face: (who) => _Face(who, size: 28),
+              more: (count) => _Face.more(count, size: 28),
             ),
           ],
         ),

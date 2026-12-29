@@ -71,7 +71,12 @@ class _AppState extends State<StintLedger> {
     builder: (context, _) {
       final prefs = model.settings;
       LedgerThemeData themed(Brightness brightness) {
-        final theme = siteTheme(prefs.preset, prefs.accent, brightness);
+        final theme = siteThemeOn(
+          context,
+          prefs.preset,
+          prefs.accent,
+          brightness,
+        );
         return _sized(
           prefs.compact ? theme.copyWith(density: RawDensity.compact) : theme,
         );

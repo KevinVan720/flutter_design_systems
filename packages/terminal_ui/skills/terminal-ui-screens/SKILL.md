@@ -1,0 +1,349 @@
+---
+name: terminal-ui-screens
+description: >-
+  Builds, changes and checks Flutter screens with the terminal_ui package, the Terminal design system: which part to use for what, its exact names and parameters, how a page is put together on a phone and a desktop, in light and dark, and a checklist to finish with. Use it whenever a Flutter app depends on terminal_ui or imports package:terminal_ui/terminal_ui.dart and any screen, form, list, settings page, dialog, menu, chart, dashboard, navigation or theme is to be made, changed or reviewed.
+metadata:
+  install-from: package
+---
+
+# Screens with terminal_ui
+
+Terminal is a well-made terminal program: everything stands on a grid of characters, frames are drawn in lines with their
+names cut into the top one, buttons stand in brackets, the chosen row is turned inside out, and every act shows its key.
+
+## The order of work
+
+1. **Set up** the app once (below).
+2. **List what the screen holds**, region by region, before any code. Find each region's part in
+   [references/parts.md](references/parts.md), then read that part's file in `references/parts/`: its constructors, its
+   parameters and code that runs. The names there are this version's. Write no name from memory, and read the file of a
+   part you add later too: the list alone does not say how a part is written.
+3. **Frame** the page: the app's places, then the page with its title and its one main act.
+4. **Fill** it with the parts, at first on a phone, 360 wide. Wire every control to real state. Give each region its
+   empty, loading and failed state.
+5. **Widen** it to 1440: what stood in one column stands in two, and text and fields keep a readable width.
+6. **Check** it with the list at the end. Mend what fails and run the list again, until every line passes.
+
+## Set up
+
+```sh
+flutter pub add terminal_ui
+```
+
+```dart
+import 'package:flutter/services.dart';
+import 'package:terminal_ui/terminal_ui.dart';
+
+void main() => runApp(
+  const TermApp(
+    title: 'backups',
+    debugShowCheckedModeBanner: false,
+    home: BackupsPage(),
+  ),
+);
+```
+
+`TermApp` is the whole app: a dark screen or paper after the device, the change of screens, toasts, the words of every part.
+Put no other app widget around it. A brand's colour is the one accent: `TermThemeData.dark(accent: …)` as `darkTheme:` and
+`TermThemeData.light(accent: …)` as `theme:`.
+
+A glyph is a character in a `Text`, such as `Text('≡')`; no icon package is needed.
+
+## A page
+
+```dart
+class BackupsPage extends StatefulWidget {
+  const BackupsPage({super.key});
+
+  @override
+  State<BackupsPage> createState() => _BackupsPageState();
+}
+
+class _BackupsPageState extends State<BackupsPage> {
+  final runs = [
+    ('today 04:00', '4.2 gb in 6 min', true),
+    ('yesterday 04:00', '3.9 gb in 5 min', true),
+    ('friday 04:00', 'the disk was full', false),
+    ('thursday 04:00', '4.0 gb in 6 min', true),
+  ];
+
+  bool running = false;
+
+  void _run() => setState(() => running = true);
+
+  Future<void> _delete(int i) async {
+    final run = runs[i];
+    final sure = await showTermConfirmDialog(
+      context: context,
+      title: const Text('delete backup'),
+      message: Text('“${run.$1}” is gone for good.'),
+      confirmLabel: 'delete',
+      cancelLabel: 'keep',
+      isDestructiveAction: true,
+    );
+    if (sure != true || !mounted) return;
+    setState(() => runs.remove(run));
+    showTermToast(context, message: 'backup deleted', tone: TermTone.success);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final grid = context.termGrid;
+    final disk = TermPane(
+      title: const Text('disk'),
+      trailing: const Text('nas-01'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TermMeter(
+            value: .72,
+            label: const Text('used'),
+            reading: const Text('720 of 1000 gb'),
+          ),
+          SizedBox(height: grid.lines(1)),
+          Text(
+            running ? 'next: running now' : 'next: tomorrow 04:00',
+            style: context.termTheme.dimStyle,
+          ),
+        ],
+      ),
+    );
+    final list = TermPane.list(
+      title: const Text('last runs'),
+      children: [
+        for (final (i, (time, note, good)) in runs.indexed)
+          TermListTile(
+            leading: Text(good ? '✓' : '✗'),
+            title: Text(time),
+            subtitle: Text(note),
+            action: TermIconButton(
+              glyph: const Text('×'),
+              semanticLabel: 'delete the backup of $time',
+              onPressed: () => _delete(i),
+            ),
+          ),
+      ],
+    );
+    const week = TermPane(
+      title: Text('size'),
+      child: TermBarChart(
+        unit: 'gb',
+        semanticLabel: 'Size of each backup of this week in gigabytes',
+        bars: [
+          ('mon', 3.8),
+          ('tue', 4.1),
+          ('wed', 4),
+          ('thu', 4),
+          ('sat', 3.9),
+        ],
+      ),
+    );
+    // A button shows its key; the page makes the key work.
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.keyR): () {
+          if (!running) _run();
+        },
+      },
+      child: Focus(
+        autofocus: true,
+        includeSemantics: false,
+        child: TermScaffold(
+          statusLine: TermStatusLine(
+            mode: Text(running ? 'RUNNING' : 'IDLE'),
+            segments: [TermStatusSegment('${runs.length} backups')],
+            keys: const [(keys: 'r', label: 'run now')],
+          ),
+          body: TermScreen(
+            title: const Text('backups'),
+            maxCols: 132,
+            actions: [
+              TermButton.filled(
+                label: const Text('run now'),
+                shortcut: const SingleActivator(LogicalKeyboardKey.keyR),
+                onPressed: running ? null : _run,
+              ),
+            ],
+            body: MediaQuery.sizeOf(context).width >= 1024
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            disk,
+                            SizedBox(height: grid.lines(1)),
+                            week,
+                          ],
+                        ),
+                      ),
+                      SizedBox(width: grid.cols(2)),
+                      Expanded(child: list),
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      disk,
+                      SizedBox(height: grid.lines(1)),
+                      list,
+                      SizedBox(height: grid.lines(1)),
+                      week,
+                    ],
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+```
+
+- The body scrolls by itself: put no `ListView` or `SingleChildScrollView` round it. For hundreds of rows make the
+  `body:` of `TermScaffold` a `Column` of a `TermTopBar` and an `Expanded` `ListView.builder`.
+- Because the body scrolls, its height has no end: a `Row` in it keeps `crossAxisAlignment: CrossAxisAlignment.start`.
+- The act of a screen is a `TermButton.filled` in the `actions:` of `TermScreen`, with its `shortcut:`, and its key in the
+  `TermStatusLine`. A form has it under its last field. Nothing floats over the text.
+- Two to five main places: `TermScaffold.branches` with a screen for each. It is a line of windows on a phone, a rail from
+  600 and a pane down the side from 1100.
+- Another screen: `Navigator.of(context).push(TermPageRoute<void>(builder: (context) => const BackupsPage()))`. The title line
+  shows its way back by itself.
+- A form is checked when it is sent, not while someone types: the button looks at the answers and gives `TermTextField`
+  its `errorText:`; the next edit takes it away.
+
+## Which part
+
+| You need | Use | Not |
+| --- | --- | --- |
+| One of 2 to 5 short values that change what is shown (week, month, year) | `TermToggleGroup` | `TermTabBar`: each tab is a section of its own |
+| Two or more sections of one page | `TermTabBar` | `TermToggleGroup` |
+| The app's 2 to 5 main places | `TermScaffold` | `TermTabBar`, or a `TermNavigationBar` and a `TermSideBar` joined by hand |
+| One of a few options in a form, each worth reading | `TermRadio` | `TermSelect`: it hides them |
+| One of about 5 to 15 fixed options in a form | `TermSelect` | `TermMenu`: it runs commands and keeps no value |
+| One of many options, or one that is looked up | `TermCombobox` | `TermSelect`: too long to scan |
+| Several options of a list | `TermCheckboxGroup`, or `TermTagInput` when there are many | a column of `TermSwitch` |
+| A setting that takes effect at once | `TermSwitch` | `TermCheckbox` |
+| A yes or no that is sent with a form | `TermCheckbox` | `TermSwitch` |
+| A condition that narrows a list, on or off | `TermChip` | `TermTabBar`, `TermButton` |
+| Items of one kind, one under the other | `TermListTile` in a `TermPane` | a `TermPane` for each item |
+| One subject with its own content and acts | `TermPane` | a `TermPane` in a `TermPane` |
+| The facts of one record | `TermDescriptionList` | `TermTable` |
+| The same facts of several records | `TermTable`; `TermDataTable` to sort, choose or page | rows spaced into columns by hand |
+| A figure that changes while it is read | `TermCounter` | a text that jumps |
+| A headline figure | `TermStat` | large text in a `TermPane` |
+| Commands on one thing | `TermMenu` from its button; `showTermActionSheet` on a phone | `TermSelect`, or a row of buttons on every item |
+| An answer that is needed before going on (delete, discard) | `TermDialog` | `TermSheet`, `showTermToast` |
+| A short task or form that leaves the page in place | `TermSheet` | `TermDialog`: it is for one question |
+| Details of an item beside the page, on a desktop | `TermSideSheet` | `TermDialog` |
+| A few words or one small control beside what they explain | `TermPopover` | `TermDialog` |
+| The name of an icon | `TermTooltip` | `TermPopover` |
+| "Saved", "Deleted" with an Undo | `showTermToast` | `TermDialog`; `TermBanner` |
+| An answer where the act was made (Copy to Copied) | `TermSwap` in the button | `showTermToast` |
+| Something that stays true for now (offline, unpaid) | `TermBanner` | `showTermToast`: it is gone in seconds |
+| What is wrong with a field | the field's own error text | `showTermToast`, `TermDialog` |
+| Rows that come and go while the list is open | `TermAnimatedRows` | rows that jump |
+| A chat, a log or a feed that grows at its end | `TermFollowEnd` round the list | scrolling to the end by hand |
+| Words that come in pieces | `TermArrivingText` | a new text at every piece |
+| A list with nothing in it yet | `TermEmptyState`, with the first act on it | a blank space |
+| A region that is loading or has failed | `TermStatusView`, or `TermSkeleton` in the shape of what comes | `TermSpinner` alone |
+| How far a task has come | `TermProgressBar` | `TermMeter` |
+| How each of several pieces of work stands (a step, an upload) | `TermWorkMark` in its row or its `TermTimeline` | a `TermSpinner` in every row |
+| How much of a limit is used | `TermMeter`, `TermGauge` | `TermProgressBar` |
+| Values over time | `TermLineChart`; `TermAreaChart` for a running total | `TermBarChart` with 30 bars |
+| Amounts side by side | `TermBarChart` | pie or donut chart |
+| A trend inside a row or a tile | `TermSparkline` | `TermLineChart` |
+| Something set apart | `TermPane` with its `title:` | a heading over plain text |
+| Rows | `TermPane.list` with `TermListTile` | `TermPane` with a `Column` of texts |
+| A share or a level | `TermMeter`, with its figure as `reading:` | `TermGauge` |
+| Values of a week | `TermBarChart`; `TermSparkline` in one line | `TermLineChart` for five numbers |
+| Can this really go? | `showTermConfirmDialog`: a y/N question | `TermDialog` with buttons of your own |
+| Fields of a form | `TermTextField.inline`: name and answer on one line, as in a config file; `TermFieldset` round others | `TermTextField` in several columns |
+| Where am I and what works here | `TermStatusLine` | a line of small text under the title |
+| What someone may do from the keyboard | `TermCommandPalette` | a page of buttons |
+
+Every part, by group, is in [references/parts.md](references/parts.md). A part missing there is missing in the package:
+build it from the parts that exist, in the theme's colours and text styles.
+
+## On every screen
+
+- **Width.** On a wide window the content is at most 1200 wide and stands in the middle, a form at most 760.
+  Nothing is stretched to fill the room that is left.
+- **One line, one height.** A field, a select and a button beside each other have the same size.
+- **A dialog** stands in the middle of a computer's window. What rises from the foot is for a phone.
+- **A phone's edges.** No word and no control lies under the clock or the home bar, or behind the keyboard: the page's
+  bars see to it, and a page without them stands in a `SafeArea`.
+- **Languages.** Name the languages the app speaks in `supportedLocales:` of `TermApp`. The parts' own words and the
+  direction of reading then follow the device; without it a reader of Arabic gets the page from left to right.
+- **The hand.** A mouse shows it over everything that can be pressed. The parts do so by themselves; over a press area
+  of your own set `SystemMouseCursors.click`.
+- **The app's own colours** (a brand's, a project's, a person's) stay as they are given: not tinted, not darkened.
+
+## What makes a screen Terminal
+
+Each rule has a way to check it.
+
+1. **Everything on the grid.** Widths are `grid.cols(…)`, heights `grid.lines(…)`, from `context.termGrid`. *Check: no
+   number of pixels in a `SizedBox`, a `Padding` or a `Row`.*
+2. **One size of type.** Weight, dimness and turning inside out say what matters: `theme.textStyle`, `theme.boldStyle`,
+   `theme.dimStyle`; `theme.displayStyle` for one large figure at most. *Check: no `TextStyle(`, no `fontSize:`.*
+3. **Small letters.** Names, buttons and messages are in small letters and short; capitals are for the `mode:` of
+   `TermStatusLine`. *Check: read the buttons; none begins with a capital.*
+4. **Every act has a key.** `shortcut:` on a `TermButton` shows the key and the `keys:` of `TermStatusLine` name it,
+   written as the button writes it (`^S` for Ctrl and S); what makes it work is a `CallbackShortcuts` round the screen,
+   as above. A letter alone is a key only where nothing is typed: beside a field take Ctrl. *Check: do the screen's act
+   without the mouse.*
+5. **One filled button.** `TermButton.filled` is the screen's act; every other is `TermButton` in its brackets.
+   *Check: at most one can be seen; an open question counts as a screen of its own.*
+6. **Never by colour alone.** A state has its sign: `✓`, `✗`, `!`, `i`. A `TermTone` on `TermTag`, `TermBanner` and
+   `showTermToast` brings it. *Check: turn the screen grey in your mind; it still reads.*
+7. **One frame, not two.** No `TermPane` stands in a `TermPane`. *Check: follow each frame down.*
+8. **Nothing slides.** Structure appears and goes in one step. *Check: no `AnimatedContainer`, no slide of your own, no
+   floating button, no carousel.*
+9. **A width for reading.** `maxCols: 132` on `TermScreen` for a screen of several panes, `maxCols: TermScreen.formCols` for
+   a form, settings or one list. *Check at 1440 and 2560: no line of words runs across the whole window.*
+
+## Never
+
+- No Material and no Cupertino: no import of `material.dart`, `cupertino.dart`, `material_ui` or `cupertino_ui`, so no
+  `Scaffold`, `Card`, `ListTile`, `Icons`, `Colors` or `showDialog`. `package:terminal_ui/terminal_ui.dart` brings
+  Flutter's widgets with it. `DateUtils`, `TimeOfDay` and `showDatePicker` are Material's as well: a day without its
+  time is `DateTime(day.year, day.month, day.day)`.
+- No class of your own called `Category`, `Visibility`, `Action` or `Page`: Flutter has these names already, and the code
+  no longer compiles. `ExpenseCategory` is clear as well.
+- No copy by hand of a part that exists: no `GestureDetector` or `Container` made into a button, a chip, a card, a tag or
+  a bar. The part brings the keyboard, the screen reader, the states and the touch size; the copy brings none.
+- No colour, shadow, gradient, corner, font size or font weight of your own where the theme has one.
+- No round corners, no shadows, no icons drawn in curves, no pictures as decoration.
+- No green rain, no typing effect on text people wait for, no tube glow without being asked for one.
+
+## Check until every line passes
+
+Run these, and look at the pictures the test draws:
+
+```sh
+dart format lib test
+flutter analyze
+grep -rnE "material\.dart|cupertino\.dart|material_ui|cupertino_ui" lib
+grep -rnE "Color\(0x|Color\.from|Colors\.|BoxShadow|BackdropFilter|Gradient\(|TextStyle\(|fontSize:|fontWeight:" lib
+flutter test test/screens_test.dart
+```
+
+`test/screens_test.dart` is [assets/screens_test.dart](assets/screens_test.dart), copied into the app with your screens
+listed in it. It draws each one at 360 and 1440 wide, in light and dark, left to right and right to left, with text at
+100 % and 200 %, fails when something overflows, and saves the pictures in `build/screens/`.
+
+- [ ] `flutter analyze` prints "No issues found".
+- [ ] Both searches print nothing. (One colour is fine: the brand's, given to the theme.)
+- [ ] The test passes for every screen, and for every sheet and dialog of your own.
+- [ ] Light and dark: every word and every icon can be read.
+- [ ] 200 %: no word is cut, no button or field covers another.
+- [ ] Right to left: rows, icons and margins are mirrored. No `left:`, `right:`, `centerLeft` or `EdgeInsets.fromLTRB`
+      with two different sides; use `EdgeInsetsDirectional`, `AlignmentDirectional` and `PositionedDirectional`.
+- [ ] 360 wide: nothing scrolls sideways that shouldn't. 1440 wide: no field, no row and no button runs the whole
+      window's width.
+- [ ] Keyboard: Tab reaches every control in reading order, Enter or Space works it, Escape closes what opened.
+- [ ] Every icon alone on a button has its name in `semanticLabel`.
+- [ ] The nine rules above, each by its own check.
+
+Tell the user what you built, which data is made up, and any line of this list that does not pass.

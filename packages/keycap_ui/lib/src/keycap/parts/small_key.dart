@@ -66,7 +66,9 @@ class KeycapSmallKey extends StatelessWidget {
             width: width ?? side,
             child: AnimatedKeycapCap(
               decoration: face,
-              walls: KeycapMetrics.walls(side),
+              walls: theme.strength == KeycapStrength.full
+                  ? KeycapMetrics.walls(side)
+                  : keycapWalls(theme, side),
               child: Center(
                 child: IconTheme.merge(
                   data: IconThemeData(size: 16, color: face.legend),

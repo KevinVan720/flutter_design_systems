@@ -1094,7 +1094,7 @@ class _SketchKit extends StudioKit {
   Widget appear({required bool isNew, required Widget child}) => Builder(
     builder: (context) => TweenAnimationBuilder<double>(
       tween: Tween(begin: isNew ? 0 : 1, end: 1),
-      duration: MediaQuery.disableAnimationsOf(context)
+      duration: rawReduceMotionOf(context)
           ? Duration.zero
           : const Duration(milliseconds: 220),
       builder: (context, v, child) => Opacity(opacity: v, child: child),
@@ -1331,6 +1331,7 @@ class _SketchKit extends StudioKit {
         stroke: t.stroke,
         roughness: t.effects.line,
         fill: over ? SketchColors.mix(c.accent, .15, c.surface) : c.surface,
+        radii: _sheetCornersOf(context),
       ),
       child: Center(
         child: Text(
@@ -1422,9 +1423,9 @@ class _SketchKit extends StudioKit {
               // The words say it.
               icon: switch (choice.leading) {
                 final leading? => ExcludeSemantics(child: leading),
-                null when choice.chosen => const SketchIcon(LucideIcons.check),
                 null => null,
               },
+              checked: choice.chosen ? true : null,
               isDestructiveAction: choice.danger,
               onPressed: () => chosen = choice.value,
             ),

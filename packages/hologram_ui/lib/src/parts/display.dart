@@ -999,7 +999,7 @@ class HologramChatBubble extends StatelessWidget {
                 states,
                 colors: c,
                 effects: look.effects ?? theme.effects,
-                radius: 16,
+                radius: hologramCorner(theme, 16),
               )
             : null;
         final bubble = HologramSurface(
@@ -1012,7 +1012,7 @@ class HologramChatBubble extends StatelessWidget {
             fill: sent.fill * 2.2,
             bloom: sent.bloom + 0.08,
           ),
-          radius: 16,
+          radius: hologramCorner(theme, 16),
           child: Padding(
             padding:
                 look.padding(Directionality.of(context)) ??

@@ -164,9 +164,8 @@ class MinimalSheetFooter extends StatelessWidget {
 ///
 /// `floating: true` is the modal card's register (inset from the screen by
 /// [MinimalChromeMetrics.sheetInset], rounded on every corner); the default is
-/// the edge-attached drawer, full width and rounded at the top. Raised from
-/// the bottom of a wide window, either stands centred, at most
-/// [centredWidth] wide ([widthCap]).
+/// the edge-attached drawer, full width and rounded at the top. In a wide
+/// window either stands in the middle, at most [centredWidth] wide.
 ///
 /// [style] dresses one card, `components.bottomSheet` every one: fill, edge
 /// or side and shape (else `shapes.large`; the drawer keeps its top
@@ -361,7 +360,9 @@ class MinimalBottomSheet extends StatelessWidget {
   /// [MinimalScaffold], whose derived bar
   /// prints the card's header and whose close pops this route. The card
   /// rides as low as the page is tall, up to [cap], and no wider than
-  /// [widthCap], centred. It is ui_core's route ([RawBottomSheetRoute]):
+  /// [widthCap], centred; in a window [dialogFrom] wide it stands in the middle,
+  /// as a dialog (null keeps it at the foot there too). It is ui_core's route
+  /// ([RawBottomSheetRoute]):
   /// it rises on a spring, a drag moves it with the finger and, let go low
   /// enough or flung down, closes it, and the keyboard lifts it.
   /// Model-authored code presents its own pickers with
@@ -371,6 +372,7 @@ class MinimalBottomSheet extends StatelessWidget {
     required WidgetBuilder builder,
     RouteSettings? settings,
     bool floating = true,
+    double? dialogFrom = 600,
   }) {
     final t = context.minimalTheme;
     // Measured on the presenting screen, not inside the route.
@@ -379,6 +381,7 @@ class MinimalBottomSheet extends StatelessWidget {
     return RawBottomSheetRoute<T>(
       // Clear of a phone's status bar.
       useSafeArea: true,
+      dialogFrom: dialogFrom,
       motion: const RawMotion.spring(
         dampingRatio: MinimalChromeMetrics.routeDamping,
         stiffness: MinimalChromeMetrics.sheetStiffness,
@@ -388,10 +391,14 @@ class MinimalBottomSheet extends StatelessWidget {
       barrierLabel: MinimalLocalizations.of(context).dismiss,
       builder: (sheetContext, details) => _rising(
         floating: floating,
+        dialog: details.isDialog,
         gap: gap,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: maxHeight),
-          child: _PageCard(floating: floating, child: builder(sheetContext)),
+          child: _PageCard(
+            floating: floating || details.isDialog,
+            child: builder(sheetContext),
+          ),
         ),
       ),
     );
@@ -399,30 +406,31 @@ class MinimalBottomSheet extends StatelessWidget {
 
   /// [child], a card rising from the bottom edge, where it stands: inset
   /// from the screen's sides and [gap] above its foot when [floating], and
-  /// centred under [widthCap] on a wide window.
+  /// centred under [widthCap] on a wide window. Round a [dialog] the route leaves
+  /// the room.
   static Widget _rising({
     required bool floating,
+    required bool dialog,
     required double gap,
     required Widget child,
   }) => Align(
     alignment: Alignment.bottomCenter,
     heightFactor: 1,
     child: ConstrainedBox(
-      constraints: widthCap(floating: floating),
+      constraints: widthCap(floating: floating && !dialog),
       child: Padding(
         padding: EdgeInsets.only(
-          left: floating ? MinimalChromeMetrics.sheetInset : 0,
-          right: floating ? MinimalChromeMetrics.sheetInset : 0,
-          bottom: gap,
+          left: floating && !dialog ? MinimalChromeMetrics.sheetInset : 0,
+          right: floating && !dialog ? MinimalChromeMetrics.sheetInset : 0,
+          bottom: dialog ? 0 : gap,
         ),
         child: child,
       ),
     ),
   );
 
-  /// The widest a sheet card stands: a sheet page centred in a wide window
-  /// ([centredRoute]), and a sheet rising from the bottom of one
-  /// ([widthCap]). A dialog (340) and a side sheet (380) stay narrower; a
+  /// The widest a sheet card stands: in the middle of a wide window, and rising
+  /// from the bottom of one ([widthCap]). A dialog (340) and a side sheet (380) stay narrower; a
   /// sheet carries a form.
   static const double centredWidth = 560;
 
@@ -435,10 +443,9 @@ class MinimalBottomSheet extends StatelessWidget {
         centredWidth + (floating ? 2 * MinimalChromeMetrics.sheetInset : 0),
   );
 
-  /// Whether a sheet page raised in a window [width] wide stands as a
-  /// centred card rather than rising from the bottom edge: from
-  /// [MinimalLayout.expanded], where the shell stands its places in a
-  /// sidebar.
+  /// Whether a window is [MinimalLayout.expanded] wide, where the shell stands
+  /// its places in a sidebar.
+  @Deprecated('pageRoute stands in the middle by itself, from dialogFrom.')
   static bool centresAt(double width) => width >= MinimalLayout.expanded;
 
   /// The route a declared sheet page rides in a wide window: [pageRoute]'s
@@ -446,8 +453,8 @@ class MinimalBottomSheet extends StatelessWidget {
   /// [centredWidth] wide, fading in and out as a dialog does (a short fade
   /// under Reduce Motion). The scrim and Escape dismiss it; focus stays
   /// inside it and goes back to what raised it as it closes. It is
-  /// ui_core's dialog route ([RawModalDialogRoute]). A [MinimalSheetPage]
-  /// takes it by itself where [centresAt] says so.
+  /// ui_core's dialog route ([RawModalDialogRoute]).
+  @Deprecated('pageRoute stands in the middle by itself, from dialogFrom.')
   static Route<T> centredRoute<T>({
     required BuildContext context,
     required WidgetBuilder builder,
@@ -606,9 +613,9 @@ class MinimalBottomSheet extends StatelessWidget {
 /// The card rises from the bottom on a spring with no overshoot (settling
 /// in about [MinimalChromeMetrics.sheetIn]) over a dimmed page, rides as
 /// low as its content is tall, and lifts with the keyboard so a sheet that
-/// edits never hides its own field. On a window wider than
-/// [MinimalBottomSheet.centredWidth] it stands centred at that width, as a
-/// dialog does, rather than spanning the window. A drag moves it with the
+/// edits never hides its own field. In a window [dialogFrom] wide it stands in
+/// the middle, as a dialog, [MinimalBottomSheet.centredWidth] wide at most; null
+/// keeps it at the foot there too. A drag moves it with the
 /// finger (its content, scrolled to its top, hands the drag on), and let go
 /// low enough or flung down it closes; a tap on the scrim or Escape closes
 /// it too, and focus goes back to the control that raised it.
@@ -627,6 +634,7 @@ Future<T?> showMinimalBottomSheet<T>(
   MinimalSheetAction? leading,
   MinimalSheetAction? trailing,
   Widget? accessory,
+  double? dialogFrom = 600,
 }) {
   final t = context.minimalTheme;
   final gap = floating ? MinimalBottomSheet.bottomGap(context) : 0.0;
@@ -639,6 +647,7 @@ Future<T?> showMinimalBottomSheet<T>(
     RawBottomSheetRoute<T>(
       // Clear of a phone's status bar.
       useSafeArea: true,
+      dialogFrom: dialogFrom,
       motion: const RawMotion.spring(
         dampingRatio: MinimalChromeMetrics.routeDamping,
         stiffness: MinimalChromeMetrics.sheetStiffness,
@@ -654,6 +663,7 @@ Future<T?> showMinimalBottomSheet<T>(
       builder: (sheetContext, details) => themes.wrap(
         MinimalBottomSheet._rising(
           floating: floating,
+          dialog: details.isDialog,
           gap: gap,
           child: ConstrainedBox(
             constraints: BoxConstraints(maxHeight: maxHeight),
@@ -665,8 +675,8 @@ Future<T?> showMinimalBottomSheet<T>(
                 leading: leading,
                 trailing: trailing,
                 accessory: accessory,
-                floating: floating,
-                safe: !floating,
+                floating: floating || details.isDialog,
+                safe: !floating && !details.isDialog,
                 child: builder(sheetContext),
               ),
             ),

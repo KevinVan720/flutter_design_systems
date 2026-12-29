@@ -1,0 +1,48 @@
+# Tooltip: `HologramTooltip`
+
+A tooltip is a few words that show while someone points at a control or reaches it with the keyboard.
+
+**Use it** for the name of an icon button, or a hint people can do without.
+
+**Use instead:**
+
+- [`HologramPopover`](popover.md) for a note that has to be read, or that holds a control.
+- [`HologramField`](form-field.md) for help with filling in a field.
+
+## How it is made
+
+`HologramTooltip(…)`
+
+- `String? message`: What it says; a screen reader hears it with the control.
+- `Widget? richMessage`: What it shows in place of the message.
+- `required Widget child`: The control it explains.
+
+Used with it: [`HologramButton`](button.md).
+
+## Explain a bookmark
+
+Hover over Bookmark to reveal what saving the bookmark does. Try focusing it from the keyboard too. Activate the button to add the file, then activate it again to remove it.
+
+```dart
+import 'package:hologram_ui/hologram_ui.dart';
+
+class BookmarkHint extends StatefulWidget {
+  const BookmarkHint({super.key});
+
+  @override
+  State<BookmarkHint> createState() => _BookmarkHintState();
+}
+
+class _BookmarkHintState extends State<BookmarkHint> {
+  bool saved = false;
+
+  @override
+  Widget build(BuildContext context) => HologramTooltip(
+    message: saved ? 'Remove from Saved files' : 'Keep in Saved files',
+    child: HologramButton(
+      onPressed: () => setState(() => saved = !saved),
+      child: Text(saved ? 'Remove bookmark' : 'Bookmark'),
+    ),
+  );
+}
+```

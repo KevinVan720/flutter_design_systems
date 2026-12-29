@@ -9,7 +9,6 @@
 /// depends on.
 library;
 
-import 'package:ui_core/ui_core.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:retro_desktop_ui/retro_desktop_parts.dart'
     show RetroDesktopColumn;

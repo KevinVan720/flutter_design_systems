@@ -7,8 +7,8 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  lacquer_ui: ^5.8.0
-  ui_core: ^3.18.0
+  lacquer_ui: ^5.9.0
+  ui_core: ^3.19.0
   stint_core:
     path: ../stint_core
   lucide_icons_flutter: '>=3.1.25 <5.0.0'
@@ -18,3 +18,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - packages/stint_lacquer/assets/PlayfairDisplay.ttf
+    - packages/stint_lacquer/assets/PlayfairDisplay-OFL.txt
+    - packages/stint_lacquer/assets/Inter.ttf
+    - packages/stint_lacquer/assets/Inter-OFL.txt
+    - packages/stint_lacquer/assets/PoiretOne.ttf
+    - packages/stint_lacquer/assets/PoiretOne-OFL.txt

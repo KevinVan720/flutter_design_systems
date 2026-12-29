@@ -58,8 +58,11 @@ void main() {
             await tester.tap(find.text(w.questionOn(CardKind.names)));
             await settle();
           }
-          // What else the width does to the page, other checks see.
-          tester.takeException();
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: '${language.name}, $width',
+          );
           final all = shown();
           expect(all.keys, containsAll(names), reason: 'at $width');
           for (final MapEntry(key: name, value: words) in all.entries) {

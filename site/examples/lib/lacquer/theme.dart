@@ -1,6 +1,6 @@
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:stint_lacquer/design/theme.dart';
-export 'package:lacquer_ui/lacquer_ui.dart' show lacquerLoadFonts;
+export 'package:stint_lacquer/fonts.dart' show loadLacquerSiteFonts;
 
 Widget wrapLook(
   Brightness brightness,

@@ -6,12 +6,12 @@ of navigation, forms, lists, overlays and charts, in Keycap's classic colourway 
 mode.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/desktop_light.webp" width="72.7%" alt="Keycap on a 1024 × 768 desktop in light mode: the week's hours as stacks of keycaps, today's in blue, beside the entries of each day.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/phone_light.webp" width="25.2%" alt="Keycap on a 375 × 812 phone in light mode: the running timer in a well, a wide Stop key lit in blue, and questions from agents.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/desktop_light.webp" width="71.9%" alt="Keycap on a 1024 × 768 desktop in light mode: the week's hours as stacks of keycaps, today's in blue, beside the entries of each day.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/phone_light.webp" width="26%" alt="Keycap on a 402 × 874 phone in light mode: the running timer in a well, a wide Stop key lit in blue, and questions from agents.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Keycap on a 1024 × 768 desktop in dark mode: questions from agents on raised plates, the running timer in a well, and a key for each answer.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/phone_dark.webp" width="25.2%" alt="Keycap on a 375 × 812 phone in dark mode: projects on raised plates with bars for their hours, under two keys for Projects and Team.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Keycap on a 1024 × 768 desktop in dark mode: questions from agents on raised plates, the running timer in a well, and a key for each answer.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/keycap_ui/screenshots/phone_dark.webp" width="26%" alt="Keycap on a 402 × 874 phone in dark mode: projects on raised plates with bars for their hours, under two keys for Projects and Team.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap/) · [Try it in
@@ -23,6 +23,10 @@ reference](https://pub.dev/documentation/keycap_ui/latest/)
 ```sh
 flutter pub add keycap_ui lucide_icons_flutter
 ```
+
+The package carries a skill that tells a coding agent which part to use and what makes a screen look like Keycap:
+`dart run skills@ get --skill keycap-ui-screens` puts it in your app. In an app with no folder of your agent yet, add
+`--agent claude`, `cursor`, `codex` or another the command lists.
 
 ## A first app
 
@@ -90,6 +94,10 @@ Every value Keycap draws is open.
 - **Density.** `RawDensity.standard` (48 px keys), `.comfortable` (44) and `.compact` (40); `KeycapDensity` is the
   same type under Keycap's name.
 - **Profile.** `profile:` sets every cap's walls and top.
+- **Strength.** `strength:` sets how much of a key shows: `KeycapStrength.full` (the default), `.half` (shallower, in the
+  colour of what it stands on) or `.low` (the flattest, for rows of small keys). Set it for the whole app, for one kind
+  of key or for one key. Keys side by side share the strongest one's: Keycap's own rows do, and `KeycapKeyLine` does it
+  for a row of yours.
 - **Legends.** `legend:` prints a key button's text `KeycapLegendPlacement.centred` (the default), `.topStart` (as a
   keyboard's letters are) or `.bottomStart` (as its modifiers are).
 - **Finish.** `finish:` sets the plastic on every cap's top: `KeycapFinish.smooth` (the default), `.pbt` (a fine matte
@@ -97,7 +105,11 @@ Every value Keycap draws is open.
 - **Wells.** `wellDepth:` sets how deep the fields, the cards and the slots are cut into the case, 2 px by default.
 - **Backlight.** `backlight:` lights `KeycapBacklight.accent` (the accent key's foot in dark mode, the default), `.off`,
   `.under` (every key's foot) or `.legends` (through every legend), in the colourway's light or any `color`, at any
-  `strength`.
+  `strength`. With `mainOnly:` it lights the foot of the main action and of what is chosen, and no other.
+- **Tabs.** `tabTray:` lays tabs and segmented buttons in one tray, the chosen one a key and the others words. `tray:` on
+  the row sets it for one.
+- **Cards and forms.** With `sockets: false` a key lies on a card, not in a socket cut into it. `well:` on a select or a
+  date or time picker draws it as the form's text fields are.
 - **Corners.** `shapeScheme:` gives every cap, well and panel its corners.
 - **Your own typeface.** `KeycapThemeData.from(typeface: RawTypeface(family:, package:, capHeight:, fallback:))` sets
   the type in an app's typeface (`KeycapTextTheme.rubik` is Keycap's own).
@@ -123,8 +135,8 @@ Every value Keycap draws is open.
 - **The shell.** `KeycapScaffold` puts its destinations (`KeycapDestination`s) in a row of keys at a phone's foot, in
   a rail down the start from 600 wide and in a side column from 1024, with the app's `header` at its head
   (`KeycapScaffold.modeFor` says which).
-- **Pages and rows.** A `KeycapScreen` is a top bar, a body in the page's margins as wide as `maxWidth` at most, and
-  an optional `footer` of keys on the body's column.
+- **Pages and rows.** A `KeycapScreen` is a top bar, a body in the page's margins and an optional `footer` of keys, on
+  one column as wide as `maxWidth` at most, in the middle of a wide window; `alignment` stands it elsewhere.
 - **Keys.** `KeycapButton` is a light key for a neutral action, `.modifier` a darker key for a secondary one,
   `.accent` the coloured key for the screen's main action, `.text` a label printed on the case with no key under them,
   and `KeycapIconButton` a square key that latches when `isSelected`.

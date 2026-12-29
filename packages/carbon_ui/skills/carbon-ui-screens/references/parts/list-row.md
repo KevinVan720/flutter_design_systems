@@ -1,0 +1,52 @@
+# List row: `CarbonListTile`
+
+A list row shows one item of a list: its name, and a second line where needed.
+
+**Use it** for items of the same kind, one below the other, such as messages.
+
+**Use instead:**
+
+- [`CarbonCard`](card.md) for an item with more content and actions of its own.
+- [`CarbonListGroup`](grouped-list.md) for rows that belong under one name.
+- [`CarbonTable`](table.md) for comparing several facts of each item.
+
+## How it is made
+
+`CarbonListTile(…)`
+
+- `required Widget title`: What the row is.
+- `Widget? subtitle`: A line under it.
+- `Widget? leading`: An icon (or a small picture) at its start.
+- `Widget? trailing`: A widget at its end.
+- `String? value`: Text at its end, before the chevron ("Daily").
+- `VoidCallback? onTap`: Called on a press; the row is a key when given.
+- `bool selected = false`: Whether it is the chosen row.
+- `bool enabled = true`: Whether it takes presses.
+- `bool? showChevron`: Whether a chevron sits at its end; a row that opens a page shows one by default.
+
+## Read a message
+
+Activate the message row to mark it read. Activate it again to return it to Unread.
+
+```dart
+import 'package:carbon_ui/carbon_ui.dart';
+
+class ReadMessage extends StatefulWidget {
+  const ReadMessage({super.key});
+  @override
+  State<ReadMessage> createState() => _ReadMessageState();
+}
+
+class _ReadMessageState extends State<ReadMessage> {
+  bool read = false;
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: CarbonListTile(
+      title: Text('Route change'),
+      subtitle: Text(read ? 'Read' : 'Unread'),
+      onTap: () => setState(() => read = !read),
+    ),
+  );
+}
+```

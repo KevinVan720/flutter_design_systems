@@ -14,7 +14,6 @@ const references = {'material': 'Material', 'cupertino': 'Cupertino'};
 const designSystems = [
   'ant',
   'appliance',
-  'backlit',
   'brutal',
   'carbon',
   'civic',
@@ -58,7 +57,8 @@ const designSystems = [
 /// loads its scripts, styles and icon with the version of their content and,
 /// once the example apps are built, names that build, whose apps share one
 /// CanvasKit. Every page but Stint has
-/// its text, with the page's own code and links that lead somewhere.
+/// its text, with the page's own code and links that lead somewhere, and a look
+/// whose package carries a skill for coding agents says how to get it.
 ///
 ///   dart tool/check_site_looks.dart [built docs directory]
 void main(List<String> args) {
@@ -101,6 +101,20 @@ void main(List<String> args) {
   };
   for (final MapEntry(key: name, value: members) in grouped.entries) {
     if (members.isEmpty) problems.add('no look is in the group $name');
+  }
+  for (final id in ours) {
+    final styles = looks[id]!['styles'] as Map;
+    for (final MapEntry(key: old, value: now)
+        in ((looks[id]!['renamedStyles'] as Map?) ?? const {}).entries) {
+      if (styles.containsKey(old)) {
+        problems.add('looks.json renames $id’s $old, which is a style still');
+      }
+      if (!styles.containsKey(now)) {
+        problems.add(
+          'looks.json renames $id’s $old to $now, which is no style',
+        );
+      }
+    }
   }
   problems.addAll(readmeGroups(site.parent, looks, groups));
   final expected = [...ours, ...references.keys];
@@ -177,6 +191,12 @@ void main(List<String> args) {
     };
     for (final id in expected) {
       read('looks/$id/index.html');
+      for (final MapEntry(key: old, value: now)
+          in ((looks[id]!['renamedStyles'] as Map?) ?? const {}).entries) {
+        if (!read('presets/$id/$old/index.html').contains("'../$now/'")) {
+          problems.add('presets/$id/$old/ does not lead to $now');
+        }
+      }
       if (!home.contains('href="./looks/$id/"')) {
         problems.add('the home page does not list $id');
       }
@@ -207,7 +227,8 @@ void main(List<String> args) {
     problems
       ..addAll(staleAddresses(Directory(docs)))
       ..addAll(wrongEngines(Directory(docs)))
-      ..addAll(texts(Directory(docs), expected, components));
+      ..addAll(texts(Directory(docs), expected, components))
+      ..addAll(skills(Directory(docs), site, looks));
   }
   if (problems.isNotEmpty) {
     for (final problem in problems.take(40)) {
@@ -360,10 +381,9 @@ List<String> wrongGaps(
   return problems;
 }
 
-/// The public names of [package]: what its library exports from its own files.
-/// The package is the one the site is built on, or the repository's own before
-/// the site's packages are resolved.
-Set<String> exports(Directory site, String package) {
+/// The folder of [package]: the one the site is built on, or the repository's own
+/// before the site's packages are resolved.
+Uri packageFolder(Directory site, String package) {
   final config = File.fromUri(
     site.uri.resolve('.dart_tool/package_config.json'),
   );
@@ -376,6 +396,12 @@ Set<String> exports(Directory site, String package) {
       }
     }
   }
+  return root;
+}
+
+/// The public names of [package]: what its library exports from its own files.
+Set<String> exports(Directory site, String package) {
+  final root = packageFolder(site, package);
   final export = RegExp(r"^export\s+'([^']+)'([^;]*);", multiLine: true);
   final declared = RegExp(
     r'^(?:(?:abstract|base|final|interface|sealed|mixin) )*(?:class|enum|typedef|mixin|extension type) (\w+)'
@@ -445,6 +471,47 @@ List<String> readmeGroups(
   ];
 }
 
+/// What is wrong with the skills for coding agents: a look whose package carries
+/// one says on its page, in its text and on the home page how to get it, by its
+/// name, and a look whose package has none says nothing of one.
+List<String> skills(Directory docs, Directory site, Map<String, Map> looks) {
+  final problems = <String>[];
+  final command = RegExp(r'dart run skills@ get --skill ([\w-]+)');
+  final home = File('${docs.path}/index.html').readAsStringSync();
+  for (final MapEntry(key: id, value: look) in looks.entries) {
+    final folder = Directory.fromUri(
+      packageFolder(site, look['package'] as String).resolve('skills/'),
+    );
+    final carried = [
+      if (look['reference'] == null && folder.existsSync())
+        for (final skill in folder.listSync())
+          if (File('${skill.path}/SKILL.md').existsSync())
+            skill.uri.pathSegments.where((part) => part.isNotEmpty).last,
+    ];
+    final offered = RegExp('data-look="$id"[^>]* data-skill="([^"]*)"')
+        .firstMatch(home)?[1];
+    if (look['reference'] == null && offered != carried.join()) {
+      problems.add(
+        'the home page offers $id the skill "$offered", not "${carried.join()}"',
+      );
+    }
+    for (final path in ['looks/$id/index.html', 'looks/$id.md']) {
+      final told = [
+        for (final m in command.allMatches(
+          File('${docs.path}/$path').readAsStringSync(),
+        ))
+          m[1]!,
+      ];
+      if (told.join() != carried.join()) {
+        problems.add(
+          '$path tells of the skill "${told.join()}", not "${carried.join()}"',
+        );
+      }
+    }
+  }
+  return problems;
+}
+
 /// What is wrong with the pages' texts in [docs]: a page without one, a link to
 /// a page of this site that the build does not have, and code that is not the
 /// page's own.
@@ -479,6 +546,23 @@ List<String> texts(
     dotAll: true,
   );
   final block = RegExp(r'```dart\n(.*?)\n```', dotAll: true);
+  // A word said twice, and a name in the plural with an ending too many.
+  final code = RegExp(r'```.*?```', dotAll: true);
+  final slip = RegExp(r'\b([A-Za-z]+) \1\b|\w+[^\WsS]s’s\b');
+  for (final file in docs.listSync(recursive: true).whereType<File>()) {
+    if (!file.path.endsWith('.md')) continue;
+    final slips = {
+      for (final m in slip.allMatches(
+        file.readAsStringSync().replaceAll(code, ''),
+      ))
+        m[0]!,
+    };
+    for (final words in slips) {
+      problems.add(
+        '${file.path.substring(docs.path.length + 1)} says "$words"',
+      );
+    }
+  }
   final llms = read('llms.txt');
   read('index.md');
   read('looks.md');

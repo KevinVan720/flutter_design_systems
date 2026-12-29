@@ -133,8 +133,8 @@ void _view(BuildContext context, List<Attachment> files, int first, {required Va
   Navigator.of(context, rootNavigator: true).push(
     PageRouteBuilder<void>(
       fullscreenDialog: true,
-      transitionDuration: Duration(milliseconds: calm ? 200 : 450),
-      reverseTransitionDuration: Duration(milliseconds: calm ? 200 : 350),
+      transitionDuration: Duration(milliseconds: calm ? 100 : 450),
+      reverseTransitionDuration: Duration(milliseconds: calm ? 100 : 350),
       pageBuilder: (_, _, _) => _Viewer(c: c, files: files, start: first, onRemove: onRemove),
       transitionsBuilder: (context, animation, _, child) => calm
           ? FadeTransition(opacity: animation, child: child)

@@ -1,0 +1,5 @@
+# test_fixes/ is an analysis root of its own: the package's options leave it out, as its files use names that are gone, and
+# `dart fix --compare-to-golden test_fixes` needs it analysed to offer the fixes. No lint, so the comparison applies the
+# renames' fixes alone.
+linter:
+  rules: []

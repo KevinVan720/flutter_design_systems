@@ -277,6 +277,10 @@ class AntColors with Diagnosticable {
   ///
   /// The main colour of a dark page is a little lighter than on a light one;
   /// give [success], [warning] and [error] for an app's own.
+  ///
+  /// The four fills, [fill] to [fillQuaternary], are greys of their own, not
+  /// shares of the ink as a computer's: an app whose page has another colour
+  /// gives them with [copyWith] too.
   factory AntColors.mobile({
     bool dark = false,
     Color primary = daybreak,

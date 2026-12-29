@@ -306,6 +306,7 @@ class SpectrumPromptGlow extends StatefulWidget {
     required this.light,
     required this.isBusy,
     required this.hasRing,
+    required this.radius,
     this.outline,
     required this.child,
   });
@@ -319,6 +320,9 @@ class SpectrumPromptGlow extends StatefulWidget {
   /// Whether a ring of 6 stands round it and it glows far out: the larger
   /// field.
   final bool hasRing;
+
+  /// The field's corner; the ring round it and what glows under it follow.
+  final double radius;
 
   /// The colour of a ring on its edge; null for none.
   final Color? outline;
@@ -342,14 +346,14 @@ class _SpectrumPromptGlowState extends State<SpectrumPromptGlow>
   @override
   Widget build(BuildContext context) {
     final still = rawReduceMotionOf(context);
-    final hasRing = widget.hasRing;
+    final hasRing = widget.hasRing, radius = widget.radius;
     return TweenAnimationBuilder<SpectrumPromptLight>(
       tween: _LightTween(end: widget.light),
       duration: still ? Duration.zero : const Duration(milliseconds: 700),
       curve: const Cubic(0.32, 0.72, 0, 1),
       child: widget.child,
       builder: (context, light, child) => CustomPaint(
-        painter: _GroundPainter(light, hasRing: hasRing),
+        painter: _GroundPainter(light, hasRing: hasRing, radius: radius),
         child: Padding(
           padding: EdgeInsets.all(hasRing ? 6 : 0),
           child: Stack(
@@ -358,7 +362,7 @@ class _SpectrumPromptGlowState extends State<SpectrumPromptGlow>
                 Positioned.fill(
                   child: RepaintBoundary(
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(hasRing ? 24 : 16),
+                      clipper: _FieldClipper(radius),
                       child: CustomPaint(
                         painter: _CloudPainter(
                           light,
@@ -373,7 +377,7 @@ class _SpectrumPromptGlowState extends State<SpectrumPromptGlow>
                   child: CustomPaint(
                     painter: _EdgePainter(
                       light,
-                      hasRing: hasRing,
+                      radius: radius,
                       outline: widget.outline,
                     ),
                   ),
@@ -388,8 +392,23 @@ class _SpectrumPromptGlowState extends State<SpectrumPromptGlow>
   }
 }
 
-RRect _fieldIn(Rect rect, {required bool hasRing}) =>
-    RRect.fromRectAndRadius(rect, Radius.circular(hasRing ? 24 : 16));
+// Round ends at most, however large [radius] is.
+RRect _rounded(Rect rect, double radius) => RRect.fromRectAndRadius(
+  rect,
+  Radius.circular(math.min(radius, rect.shortestSide / 2)),
+);
+
+class _FieldClipper extends CustomClipper<RRect> {
+  const _FieldClipper(this.radius);
+
+  final double radius;
+
+  @override
+  RRect getClip(Size size) => _rounded(Offset.zero & size, radius);
+
+  @override
+  bool shouldReclip(_FieldClipper old) => old.radius != radius;
+}
 
 // A shadow of [box] outside it, as a style sheet draws one: moved down by
 // [down], as soft as [blur], larger by [grow].
@@ -442,16 +461,21 @@ void _inset(
 
 // The shadows, the ring and the ground.
 class _GroundPainter extends CustomPainter {
-  const _GroundPainter(this.light, {required this.hasRing});
+  const _GroundPainter(
+    this.light, {
+    required this.hasRing,
+    required this.radius,
+  });
 
   final SpectrumPromptLight light;
   final bool hasRing;
+  final double radius;
 
   @override
   void paint(Canvas canvas, Size size) {
     final whole = Offset.zero & size;
     if (hasRing) {
-      final ring = RRect.fromRectAndRadius(whole, const Radius.circular(30));
+      final ring = _rounded(whole, radius + 6);
       _shadow(canvas, ring, light.ringGlow, down: 6, blur: 16, grow: -10);
       _shadow(canvas, ring, light.ringShadow, down: 2, blur: 4);
       canvas.drawRRect(
@@ -464,7 +488,7 @@ class _GroundPainter extends CustomPainter {
       );
     }
     final rect = whole.deflate(hasRing ? 6 : 0);
-    final field = _fieldIn(rect, hasRing: hasRing);
+    final field = _rounded(rect, radius);
     if (hasRing) _shadow(canvas, field, light.spread, down: 6, blur: 83);
     _shadow(canvas, field, light.drop, down: 3, blur: 10, grow: 1);
     _shadow(canvas, field, light.under, down: 20, blur: 20, grow: -24);
@@ -484,7 +508,7 @@ class _GroundPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_GroundPainter old) =>
-      old.light != light || old.hasRing != hasRing;
+      old.light != light || old.hasRing != hasRing || old.radius != radius;
 }
 
 // Three soft clouds at the foot, which drift while an answer is written.
@@ -557,16 +581,16 @@ class _CloudPainter extends CustomPainter {
 
 // The veil over the clouds, what shines in from the edge, and the line on it.
 class _EdgePainter extends CustomPainter {
-  const _EdgePainter(this.light, {required this.hasRing, this.outline});
+  const _EdgePainter(this.light, {required this.radius, this.outline});
 
   final SpectrumPromptLight light;
-  final bool hasRing;
+  final double radius;
   final Color? outline;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    final field = _fieldIn(rect, hasRing: hasRing);
+    final field = _rounded(rect, radius);
     canvas
       ..save()
       ..clipRRect(field)
@@ -604,5 +628,5 @@ class _EdgePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_EdgePainter old) =>
-      old.light != light || old.hasRing != hasRing || old.outline != outline;
+      old.light != light || old.radius != radius || old.outline != outline;
 }

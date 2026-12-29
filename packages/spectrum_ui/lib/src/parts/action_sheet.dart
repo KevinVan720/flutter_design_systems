@@ -37,7 +37,9 @@ class SpectrumSheetAction {
   final bool isDestructiveAction;
 }
 
-/// Opens a sheet at a phone's foot with a few [actions] on what is under it.
+/// Opens a sheet at a phone's foot with a few [actions] on what is under it, and
+/// a modal in the middle of a window [dialogFrom] wide (null: at the foot there
+/// too).
 ///
 /// In a window with room open a `SpectrumMenu` at the control instead.
 ///
@@ -63,12 +65,14 @@ Future<void> showSpectrumActionSheet({
   Widget? title,
   Widget? message,
   String? semanticLabel,
+  double? dialogFrom = 600,
   SpectrumStyle? style,
 }) async {
   final chosen = await showSpectrumBottomSheet<SpectrumSheetAction>(
     context: context,
     title: title,
     semanticLabel: semanticLabel,
+    dialogFrom: dialogFrom,
     style: style,
     maxWidth: 480,
     builder: (context) {

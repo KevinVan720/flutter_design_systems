@@ -1,3 +1,55 @@
+## 5.9.0
+
+### Added
+
+- `ClayMenuItem.checked`: the choice in force has its text in the accent's colour and a check at the end of its row, as a
+  select's chosen item, in `ClayMenu`, `ClayContextMenu` and `ClayMenuBar`. The rows' texts keep one edge, and a screen
+  reader says that it is chosen.
+
+### Fixed
+
+- `ClayThemeData.edge` is a line round what is clay. It was drawn too round what has none at rest: a row of a list, a
+  plain icon. It comes there with the clay, under a pointer, the keyboard or a press.
+- With an `edge` in the theme an empty checkbox and an empty radio have that one line. They had it twice, round their rim
+  and inside it.
+- With less motion a page is there, and gone, within 100 ms. With an iPhone's Reduce Motion it faded for as long as it
+  otherwise moves, 340 ms.
+- With less motion a `ClaySheetPage` with `fullScreen` fades in its place. It rose from the foot of the screen.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+- In a `ClayDataTable` the checkbox over the rows stands over theirs, and in one without checkboxes a heading over its
+  cells. They stood 2 and 4 further out, and under the pointer their clay reached over the slab's round corner.
+
+## 5.8.0
+
+### Added
+
+- A skill for coding agents, `clay-ui-screens`: which part to use for what, their names and parameters, what makes a
+  screen Claymorphism, and a checklist. `dart run skills@ get --skill clay-ui-screens` puts it in your app.
+
+### Changed
+
+- In a window from 600 wide a bottom sheet and an action sheet stand in the middle, as a dialog does, with no grip.
+  They stood at the foot, far from what opened them. On a phone they rise from the foot as before. `dialogFrom` on
+  `showClayBottomSheet`, `showClayActionSheet` and `ClaySheetPage` sets the width; null keeps them at the foot of
+  every window.
+
+### Fixed
+
+- A screen reader hears the number of a `ClayNumberField` once, on the field that has its name. It heard it twice, and the
+  field to type in had no name.
+- A `ClayScreen` that comes back as far down as it was left, on the page of a tab for example, fades under its bar from
+  the first frame. The fade came one frame late.
+- A light neutral of your own, between Clay's white and its background, casts the neutral's soft shade
+  (`ClayColors.shadeOf`). It was taken for a colour and shaded in violet.
+- New `colors` in `ClayThemeData.copyWith` colour the text too. It kept the old ones: dark words on a dark page. The
+  typeface, sizes, weights and colours you had set in the `textTheme` stay.
+- `package:clay_ui/clay_ui.dart` exports ui_core's `RawCarouselController`, `RawCornerStyle`, `RawForm`, `RawFormField`,
+  `RawGlyph`, `RawGlyphs`, `RawMotion`, `RawNamedPalette`, `RawRadioGroupTraversal`, `RawTapTargets`, `RawTextField`,
+  `RawTypeface` and `RawWidgetsLocalizations`, which the README and the docs tell a page to use. It had to import
+  ui_core for them.
+- An iPhone's Reduce Motion reaches the page change, dialogs and sheets, the skeleton, a tree's arrows and the change of
+  theme. They moved on; only Android's setting and the web's reached them.
+
 ## 5.7.0
 
 ### Added

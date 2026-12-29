@@ -5,7 +5,6 @@
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 import 'support/plain_page.dart';
 
@@ -65,8 +64,8 @@ void main() {
     // The desk's colour stands under the pages.
     expect(
       tester
-          .widgetList<ColoredBox>(find.byType(ColoredBox))
-          .any((b) => b.color == own.colors.desktop),
+          .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+          .any((b) => b.decoration == BoxDecoration(color: own.colors.desktop)),
       isTrue,
     );
   });

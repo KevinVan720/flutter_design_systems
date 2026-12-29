@@ -6,9 +6,9 @@ import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 
-/// The levers of the light: how much of it there is, how deep and how high
-/// its colours go, how they fall off, how they drift, and the
-/// curtain over what runs.
+/// What the light does: how much of it there is, how deep and how high its
+/// colours go, how they fall off, how they drift, and the curtain over what
+/// runs.
 ///
 /// The same object goes in three places, and the nearest one wins, value by
 /// value:

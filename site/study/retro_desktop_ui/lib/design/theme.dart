@@ -1,6 +1,5 @@
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:stint_core/stint_core.dart' show shownDensity;
-import 'package:ui_core/ui_core.dart';
 
 import 'palettes.dart' as colors;
 import 'presets/presets.dart' as recipes;

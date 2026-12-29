@@ -98,7 +98,7 @@ void main() {
 
       Navigator.of(page, rootNavigator: true).pop();
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 40));
+      await tester.pump(const Duration(milliseconds: 20));
       expect(await light(), inExclusiveRange(there * 0.15, there * 0.95));
       await tester.pumpAndSettle();
       expect(await light(), 0);
@@ -106,7 +106,7 @@ void main() {
       open(page);
       await tester.pump();
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 40));
+      await tester.pump(const Duration(milliseconds: 20));
       expect(await light(), inExclusiveRange(there * 0.1, there * 0.95));
       await tester.pumpAndSettle();
       expect(await light(), there);

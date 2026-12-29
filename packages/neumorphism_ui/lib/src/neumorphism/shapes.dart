@@ -74,8 +74,9 @@ abstract class NeumorphicBorder extends OutlinedBorder {
       );
     }
     if (a is NeumorphicStadiumBorder && b is NeumorphicStadiumBorder) {
-      return NeumorphicStadiumBorder(
+      return NeumorphicStadiumBorder._(
         maxRadius: lerpDouble(a.maxRadius, b.maxRadius, t)!,
+        end: lerpDouble(a._end, b._end, t),
         side: side,
       );
     }
@@ -196,14 +197,30 @@ class NeumorphicRoundedBorder extends NeumorphicBorder {
 class NeumorphicStadiumBorder extends NeumorphicBorder {
   /// Caps the ends of a pill at [maxRadius].
   const NeumorphicStadiumBorder({super.side, this.maxRadius = 24})
-    : assert(maxRadius >= 0);
+    : _given = null,
+      assert(maxRadius >= 0);
+
+  const NeumorphicStadiumBorder._({
+    super.side,
+    required this.maxRadius,
+    required double? end,
+  }) : _given = end;
+
+  // The theme's own pill, whose words keep clear of the end one line has: 24 at most, half of a control's height. The
+  // cap is for enlarged text, and a scale made rounder raises it, but no pill is bigger for that.
+  const NeumorphicStadiumBorder._ofTheme(this.maxRadius)
+    : _given = maxRadius < 24 ? maxRadius : 24;
 
   /// The greatest end radius; used to reserve the content's safe inset.
   final double maxRadius;
 
+  // The end the content keeps clear of, where it isn't [maxRadius].
+  final double? _given;
+  double get _end => _given ?? maxRadius;
+
   @override
   EdgeInsetsGeometry get dimensions =>
-      EdgeInsets.all(_cut(maxRadius) + side.strokeInset);
+      EdgeInsets.all(_cut(_end) + side.strokeInset);
 
   @override
   RRect _outline(Rect rect, [TextDirection? textDirection]) =>
@@ -214,25 +231,28 @@ class NeumorphicStadiumBorder extends NeumorphicBorder {
 
   @override
   NeumorphicStadiumBorder copyWith({BorderSide? side, double? maxRadius}) =>
-      NeumorphicStadiumBorder(
+      NeumorphicStadiumBorder._(
         side: side ?? this.side,
         maxRadius: maxRadius ?? this.maxRadius,
+        end: maxRadius == null ? _given : null,
       );
 
   @override
-  NeumorphicStadiumBorder scale(double t) => NeumorphicStadiumBorder(
+  NeumorphicStadiumBorder scale(double t) => NeumorphicStadiumBorder._(
     side: side.scale(t),
     maxRadius: maxRadius * math.max(0, t),
+    end: _given == null ? null : _given * math.max(0, t),
   );
 
   @override
   bool operator ==(Object other) =>
       other is NeumorphicStadiumBorder &&
       other.side == side &&
-      other.maxRadius == maxRadius;
+      other.maxRadius == maxRadius &&
+      other._end == _end;
 
   @override
-  int get hashCode => Object.hash(side, maxRadius);
+  int get hashCode => Object.hash(side, maxRadius, _end);
 }
 
 /// A circle for square marks only. Use [fit] with the final mark size before
@@ -525,7 +545,7 @@ class NeumorphicShapes {
 
   /// A one-line track, chip or badge, capped for enlarged text.
   OutlinedBorder get capsule =>
-      NeumorphicStadiumBorder(maxRadius: corners.fullMaxRadius ?? 24);
+      NeumorphicStadiumBorder._ofTheme(corners.fullMaxRadius ?? 24);
 
   @override
   bool operator ==(Object other) =>
@@ -564,7 +584,13 @@ class NeumorphicShapes {
     if (border is NeumorphicStadiumBorder) {
       return border.maxRadius == 0
           ? border
-          : border.copyWith(maxRadius: _least(border.maxRadius, inset, least));
+          : NeumorphicStadiumBorder._(
+              side: border.side,
+              maxRadius: _least(border.maxRadius, inset, least),
+              end: border._given == null
+                  ? null
+                  : _least(border._given, inset, least),
+            );
     }
     if (border is NeumorphicCircleBorder) {
       return border.copyWith(

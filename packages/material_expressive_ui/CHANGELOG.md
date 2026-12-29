@@ -1,3 +1,30 @@
+## 5.6.2
+
+### Fixed
+
+- A `listTileTheme` that fills the chosen rows of a list no longer fills every row whose switch or checkbox is on. Those
+  are settings, not choices; a radio's row is one and keeps the fill. A row's own `style` still sees
+  `WidgetState.selected`.
+- A tooltip goes as a menu, a dialog or another page opens over its page, also when a screen reader pressed the button. A
+  persistent one stays.
+- With less motion a page fades in its place, within 100 ms, and the one under it stands still. With an iPhone's Reduce
+  Motion both still slid.
+
+## 5.6.1
+
+### Added
+
+- A skill for coding agents, `material-expressive-ui-screens`: which part to use for what, their names and parameters,
+  what makes a screen Material 3 Expressive, and a checklist. `dart run skills@ get --skill
+  material-expressive-ui-screens` puts it in your app.
+
+### Fixed
+
+- The knob of `ExpressiveSlideToConfirm`, held at the end, stays clear of the round track: its corners stood on the
+  track's edge.
+- `package:material_expressive_ui/material_expressive_ui.dart` exports ui_core's `RawCornerScale`, `RawPlatformScope`
+  and `RawTextField`, which the README and the docs tell a page to use. It had to import ui_core for them.
+
 ## 5.6.0
 
 ### Added

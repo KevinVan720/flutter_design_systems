@@ -312,7 +312,7 @@ void main() {
     expect(fill(), rest);
   });
 
-  testWidgets('under Reduce Motion a state change settles within 150 ms', (
+  testWidgets('under Reduce Motion a state change settles within 100 ms', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -327,7 +327,7 @@ void main() {
       kind: PointerDeviceKind.mouse,
     );
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pump(const Duration(milliseconds: 100));
     final face = tester
         .widget<TendSurface>(
           find.descendant(of: save, matching: find.byType(TendSurface)),

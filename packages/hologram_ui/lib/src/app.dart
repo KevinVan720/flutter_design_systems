@@ -477,7 +477,7 @@ class HologramScrollBehavior extends ScrollBehavior {
 /// Reduce Motion a short crossfade.
 ///
 /// {@category App}
-class HologramPageRoute<T> extends PageRoute<T> {
+class HologramPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
   /// A page of [builder].
   HologramPageRoute({
     required this.builder,
@@ -501,10 +501,10 @@ class HologramPageRoute<T> extends PageRoute<T> {
   bool get opaque => true;
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 240);
+  Duration get motionDuration => const Duration(milliseconds: 240);
 
   @override
-  Duration get reverseTransitionDuration => const Duration(milliseconds: 180);
+  Duration get reverseMotionDuration => const Duration(milliseconds: 180);
 
   @override
   Widget buildPage(

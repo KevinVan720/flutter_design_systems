@@ -1881,7 +1881,7 @@ class _ClaySkeletonState extends State<ClaySkeleton>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final still = rawReduceMotionOf(context);
     if (still) {
       _breath.value = 0.5;
       _breath.stop();

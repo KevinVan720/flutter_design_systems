@@ -108,6 +108,24 @@ extension CrewWords on StintWords {
     '$n 项等你答复',
     n == 1 ? '1 pendiente de ti' : '$n pendientes de ti',
   );
+
+  /// How many are on a project: the people, then the agents.
+  String teamCount(int people, int agents) => [
+    if (people > 0)
+      _w(
+        people == 1 ? '1 person' : '$people people',
+        _counted(people, 'شخص واحد', 'شخصان', 'أشخاص', 'شخصًا'),
+        '$people 人',
+        people == 1 ? '1 persona' : '$people personas',
+      ),
+    if (agents > 0)
+      _w(
+        agents == 1 ? '1 agent' : '$agents agents',
+        _counted(agents, 'وكيل واحد', 'وكيلان', 'وكلاء', 'وكيلًا'),
+        '$agents 个助手',
+        agents == 1 ? '1 agente' : '$agents agentes',
+      ),
+  ].join(listSeparator);
   String get openTheTalk =>
       _w('Open the talk', 'فتح المحادثة', '打开对话', 'Abrir la conversación');
   String openTheTalkIn(String title) => _w(

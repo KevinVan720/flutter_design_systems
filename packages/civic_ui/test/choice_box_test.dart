@@ -2,7 +2,6 @@
 // on the box's middle at every size and text size; 40 is one line away.
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart';
 
 import 'screens_matrix.dart' show loadScreenFonts;
 

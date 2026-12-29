@@ -100,7 +100,8 @@ class StreamlineGauge extends StatelessWidget {
     final m = Metal.of(context);
     final seated = streamlineSeated(context, StreamlineGauge);
     final words = label;
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final still = rawReduceMotionOf(context);
+    final arc = _Arc(size, m, seated: seated);
     return SizedBox.square(
       dimension: size,
       child: RawGauge(
@@ -128,7 +129,7 @@ class StreamlineGauge extends StatelessWidget {
                     : const Duration(milliseconds: 600),
                 curve: Curves.easeOut,
                 builder: (context, fraction, _) =>
-                    InkPaint(painter: _Fill(m, d, fraction)),
+                    InkPaint(painter: _Fill(m, d, fraction, seated: seated)),
               ),
             ),
             Positioned.fill(
@@ -138,8 +139,8 @@ class StreamlineGauge extends StatelessWidget {
                   // A reading too long for the room inside the ticks is set
                   // smaller, not run over them.
                   child: SizedBox(
-                    width: _Arc(size).inside * 1.64,
-                    height: _Arc(size).inside * 1.16,
+                    width: arc.inside * 1.64,
+                    height: arc.inside * 1.16,
                     child: ExcludeSemantics(
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
@@ -196,10 +197,11 @@ class StreamlineGauge extends StatelessWidget {
 
 /// Where the parts of a gauge [size] across stand.
 class _Arc {
-  _Arc(this.size)
+  _Arc(this.size, Metal m, {required bool seated})
     : bezel = math.min(4.2, size * 0.03),
       slot = (size * 0.085).clamp(8.0, 18.0) {
-    radius = size / 2 - bezel - math.max(5, size * 0.045) - slot / 2;
+    final rim = seated ? bezel : m.rim(bezel);
+    radius = size / 2 - rim - math.max(5, size * 0.045) - slot / 2;
   }
 
   final double size;
@@ -235,7 +237,7 @@ class _Dial extends CustomPainter {
 
   @override
   void paint(Canvas c, Size s) {
-    final arc = _Arc(s.width);
+    final arc = _Arc(s.width, m, seated: seated);
     chartDial(c, m, Offset.zero & s, arc.bezel, PV.rest, seated);
     arcSlot(c, m, arc.ring, arc.slot, start: d.startAngle, sweep: d.sweepAngle);
     for (final (from, to) in _poor(d)) {
@@ -301,16 +303,17 @@ List<(double, double)> _poor(RawGaugeDetails d) {
 /// The glass in the slot, lit from behind, up to [fraction] of the scale. At
 /// the least value there is none: the slot stands empty.
 class _Fill extends CustomPainter {
-  _Fill(this.m, this.d, this.fraction);
+  _Fill(this.m, this.d, this.fraction, {required this.seated});
 
   final Metal m;
   final RawGaugeDetails d;
   final double fraction;
+  final bool seated;
 
   @override
   void paint(Canvas c, Size s) {
     if (fraction <= 0) return;
-    final arc = _Arc(s.width);
+    final arc = _Arc(s.width, m, seated: seated);
     final glass = switch (d.zone) {
       RawMeterZone.optimum => seriesGlass(m, 0),
       RawMeterZone.suboptimal => seriesGlass(m, 1),

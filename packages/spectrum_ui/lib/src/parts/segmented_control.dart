@@ -19,7 +19,7 @@ class SpectrumSegment<T> {
     required this.value,
     required this.label,
     this.icon,
-    this.showsLabel = true,
+    this.showLabel = true,
     this.enabled = true,
   });
 
@@ -33,7 +33,7 @@ class SpectrumSegment<T> {
   final Widget? icon;
 
   /// Whether the words show beside the [icon].
-  final bool showsLabel;
+  final bool showLabel;
 
   /// Whether it can be chosen.
   final bool enabled;
@@ -114,10 +114,12 @@ class SpectrumSegmentedControl<T> extends StatelessWidget {
       itemBuilder: (context, v, states) =>
           _Segment<T>(segment: byValue[v]!, states: states, layers: layers),
       layoutBuilder: (context, items) => SpectrumSurface(
-        face: SpectrumFace(
-          fill: part.look.backgroundColor ?? c.gray[100],
-          radius: part.radius,
-          corners: part.look.borderRadius?.resolve(part.direction),
+        face: part.rimmed(
+          SpectrumFace(
+            fill: part.look.backgroundColor ?? c.gray[100],
+            radius: part.radius,
+            corners: part.look.borderRadius?.resolve(part.direction),
+          ),
         ),
         child: SpectrumGlideRow(
           index: index,
@@ -125,12 +127,14 @@ class SpectrumSegmentedControl<T> extends StatelessWidget {
           stacks: true,
           gap: 4,
           piece: SpectrumSurface(
-            face: SpectrumFace(
-              fill: chosen.look.backgroundColor ?? c.gray[25],
-              line: chosen.look.sideColor ?? (off ? c.disabled : c.gray[900]),
-              lineWidth: 2,
-              radius: part.corners.card,
-              corners: chosen.look.borderRadius?.resolve(part.direction),
+            face: chosen.rimmed(
+              SpectrumFace(
+                fill: chosen.look.backgroundColor ?? c.gray[25],
+                line: chosen.look.sideColor ?? (off ? c.disabled : c.gray[900]),
+                lineWidth: 2,
+                radius: part.corners.card,
+                corners: chosen.look.borderRadius?.resolve(part.direction),
+              ),
             ),
           ),
           children: items,
@@ -177,7 +181,7 @@ class _Segment<T> extends StatelessWidget {
           : c.subdued,
     );
     final icon = segment.icon;
-    final words = segment.showsLabel || icon == null;
+    final words = segment.showLabel || icon == null;
     final bare = icon != null && !words;
     return part.surface(
       SpectrumFace(

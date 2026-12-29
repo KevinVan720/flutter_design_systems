@@ -841,6 +841,30 @@ class GlossTextTheme with Diagnosticable {
     );
   }
 
+  /// These styles moved from [from]'s colours to [to]'s: a style in one of
+  /// [from]'s two text colours takes [to]'s; its size, weight, family and any
+  /// other colour stay.
+  GlossTextTheme _recoloured(GlossColors from, GlossColors to) {
+    TextStyle on(TextStyle style, {bool quiet = false}) =>
+        switch (style.color) {
+          final c when c == from.text && !(quiet && c == from.textSecondary) =>
+            style.copyWith(color: to.text),
+          final c when c == from.textSecondary => style.copyWith(
+            color: to.textSecondary,
+          ),
+          _ => style,
+        };
+    return GlossTextTheme(
+      display: on(display),
+      headline: on(headline),
+      title: on(title),
+      body: on(body),
+      label: on(label),
+      secondary: on(secondary, quiet: true),
+      caption: on(caption),
+    );
+  }
+
   @override
   bool operator ==(Object other) =>
       other is GlossTextTheme &&
@@ -1545,8 +1569,9 @@ class GlossThemeData with Diagnosticable {
   /// A list row's least height at this [density].
   double get rowHeight => density.height(GlossMetrics.rowHeight);
 
-  /// A copy with the given fields replaced. New [colors] reset the text
-  /// theme's text colours unless a [textTheme] is given too.
+  /// A copy with the given fields replaced. New [colors] with no [textTheme]
+  /// recolour the text and keep its sizes, weights and typeface; a new
+  /// [typeface] sets the type anew in it.
   GlossThemeData copyWith({
     GlossColors? colors,
     GlossTextTheme? textTheme,
@@ -1682,12 +1707,11 @@ class GlossThemeData with Diagnosticable {
     colors: colors ?? this.colors,
     textTheme:
         textTheme ??
-        (colors == null && typeface == null
+        (typeface != null
+            ? GlossTextTheme.from(colors ?? this.colors, typeface: typeface)
+            : colors == null
             ? this.textTheme
-            : GlossTextTheme.from(
-                colors ?? this.colors,
-                typeface: typeface ?? this.typeface,
-              )),
+            : this.textTheme._recoloured(this.colors, colors)),
     density: density ?? this.density,
     shapeScheme: shapeScheme ?? this.shapeScheme,
     glaze: glaze ?? this.glaze,
@@ -2510,9 +2534,7 @@ class _AnimatedGlossThemeState
 
   @override
   Widget build(BuildContext context) => GlossTheme(
-    data: MediaQuery.maybeDisableAnimationsOf(context) ?? false
-        ? widget.data
-        : _data!.evaluate(animation),
+    data: rawReduceMotionOf(context) ? widget.data : _data!.evaluate(animation),
     child: widget.child,
   );
 }

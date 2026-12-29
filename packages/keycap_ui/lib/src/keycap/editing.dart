@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'select.dart';
+import 'cap.dart' show keycapSmallCorner;
 import 'theme.dart';
 
 /// The menu over a selection in a Keycap field: Cut, Copy, Paste, Select
@@ -166,7 +167,7 @@ final RawTextSelectionControls _hanging = RawTextSelectionControls(
   handleSize: (lineHeight) => const Size(_reach, _stem + _knob + 2),
   handleAnchor: (type, lineHeight) => const Offset(_reach / 2, 0),
   handleBuilder: (context, type, lineHeight) => CustomPaint(
-    painter: _Handle(colors: KeycapTheme.of(context).colors, knobAtTop: false),
+    painter: _Handle(theme: KeycapTheme.of(context), knobAtTop: false),
   ),
 );
 
@@ -192,7 +193,7 @@ final RawTextSelectionControls _bars = _UntappedHandles(
   },
   handleBuilder: (context, type, lineHeight) {
     final Widget bar = CustomPaint(
-      painter: _Handle(colors: KeycapTheme.of(context).colors, knobAtTop: true),
+      painter: _Handle(theme: KeycapTheme.of(context), knobAtTop: true),
     );
     return switch (type) {
       TextSelectionHandleType.left => bar,
@@ -206,9 +207,9 @@ final RawTextSelectionControls _bars = _UntappedHandles(
 // A key on a stem, in the accent plastic: the stem, the key's front (its
 // lower edge, darker) and its top over it, as Keycap's keys are drawn.
 class _Handle extends CustomPainter {
-  const _Handle({required this.colors, required this.knobAtTop});
+  const _Handle({required this.theme, required this.knobAtTop});
 
-  final KeycapColors colors;
+  final KeycapThemeData theme;
   final bool knobAtTop;
 
   @override
@@ -221,7 +222,7 @@ class _Handle extends CustomPainter {
     final knob = Rect.fromCenter(center: centre, width: _knob, height: _knob);
     final stemFrom = Offset(mid, knobAtTop ? centre.dy : 0);
     final stemTo = Offset(mid, knobAtTop ? size.height : centre.dy);
-    final accent = colors.accent;
+    final accent = theme.colors.accent;
     canvas.drawLine(
       stemFrom,
       stemTo,
@@ -229,7 +230,7 @@ class _Handle extends CustomPainter {
         ..color = accent.top
         ..strokeWidth = 2,
     );
-    const corner = Radius.circular(3);
+    final corner = Radius.circular(keycapSmallCorner(theme, _knob));
     canvas
       ..drawRRect(
         RRect.fromRectAndRadius(knob, corner),
@@ -246,7 +247,7 @@ class _Handle extends CustomPainter {
 
   @override
   bool shouldRepaint(_Handle old) =>
-      old.colors != colors || old.knobAtTop != knobAtTop;
+      old.theme != theme || old.knobAtTop != knobAtTop;
 }
 
 // iOS's handles take a drag, not a tap. There a drag that starts in the
@@ -324,8 +325,8 @@ abstract final class KeycapTextMagnifier {
                 controller: controller,
                 decoration: MagnifierDecoration(
                   shape: RoundedRectangleBorder(
-                    borderRadius: const BorderRadius.all(
-                      Radius.circular(KeycapMenuPanel.radius),
+                    borderRadius: BorderRadius.circular(
+                      KeycapMenuPanel.radiusOf(KeycapTheme.of(context)),
                     ),
                     side: BorderSide(color: c.edge),
                   ),

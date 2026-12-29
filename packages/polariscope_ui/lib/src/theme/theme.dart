@@ -109,6 +109,31 @@ class PolariscopeTextTheme with Diagnosticable {
   /// Captions and axis labels.
   final TextStyle caption;
 
+  /// These styles moved from [from]'s colours to [to]'s: a style in one of
+  /// [from]'s two text colours takes [to]'s; its size, weight, family and any
+  /// other colour stay.
+  PolariscopeTextTheme _recoloured(
+    PolariscopeColors from,
+    PolariscopeColors to,
+  ) {
+    TextStyle on(TextStyle style, {bool quiet = false}) =>
+        switch (style.color) {
+          final c when c == from.ink && !(quiet && c == from.inkSoft) =>
+            style.copyWith(color: to.ink),
+          final c when c == from.inkSoft => style.copyWith(color: to.inkSoft),
+          _ => style,
+        };
+    return PolariscopeTextTheme(
+      display: on(display),
+      title: on(title),
+      heading: on(heading),
+      body: on(body),
+      label: on(label),
+      small: on(small, quiet: true),
+      caption: on(caption, quiet: true),
+    );
+  }
+
   @override
   bool operator ==(Object other) =>
       other is PolariscopeTextTheme &&
@@ -734,7 +759,8 @@ class PolariscopeThemeData with Diagnosticable {
   Brightness get brightness => colors.brightness;
 
   /// A copy with the given parts replaced. A new [dye] brings its key ink
-  /// unless [colors] are given too.
+  /// unless [colors] are given too. New [colors] with no [textTheme] recolour
+  /// the text and keep its sizes, weights and typeface.
   PolariscopeThemeData copyWith({
     PolariscopeColors? colors,
     PolariscopeTextTheme? textTheme,
@@ -853,7 +879,7 @@ class PolariscopeThemeData with Diagnosticable {
       textTheme:
           textTheme ??
           (palette != null && palette != this.colors
-              ? PolariscopeTextTheme.from(palette)
+              ? this.textTheme._recoloured(this.colors, palette)
               : this.textTheme),
       shapes: shapes ?? this.shapes,
       effects: effects ?? this.effects,
@@ -1138,16 +1164,43 @@ class PolariscopeThemeData with Diagnosticable {
   }
 }
 
+/// [child] in [data], what a part makes of the theme round it. Not exported.
+Widget polariscopePartTheme({
+  required PolariscopeThemeData data,
+  required Widget child,
+}) => PolariscopeTheme._ofPart(data: data, child: child);
+
+/// Where a route opened from [context] takes its themes: outside the part of the
+/// look [context] stands in. What a part makes of the theme round it, as for the
+/// words on a plate, stays in the part. Not exported.
+BuildContext polariscopeThemesFrom(BuildContext context) {
+  var from = context;
+  context.visitAncestorElements((element) {
+    final scope = element.widget;
+    if (scope is! PolariscopeTheme) return true;
+    if (scope._ofPart) from = element;
+    return scope._ofPart;
+  });
+  return from;
+}
+
 /// Gives the parts below it a [PolariscopeThemeData].
 ///
 /// {@category Theme}
 class PolariscopeTheme extends InheritedTheme
     with RawRebuildWhenSystemFontsChangeMixin {
   /// Gives [data] to [child].
-  const PolariscopeTheme({super.key, required this.data, required super.child});
+  const PolariscopeTheme({super.key, required this.data, required super.child})
+    : _ofPart = false;
+
+  const PolariscopeTheme._ofPart({required this.data, required super.child})
+    : _ofPart = true;
 
   /// The theme.
   final PolariscopeThemeData data;
+
+  // Whether a part put it round what is in it.
+  final bool _ofPart;
 
   /// Polariscope's minimum tap targets: 32 by 32 for a finger, the height of its small button and its chips, and
   /// 24 by 24 for a pointer. A part drawn smaller (a checkbox's box, a page

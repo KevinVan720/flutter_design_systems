@@ -1,4 +1,7 @@
 {
   "widget": "SpectrumKbd",
-  "parameters": {}
+  "parameters": {
+    "label": "What is on the key.",
+    "semanticLabel": "What a screen reader says in its place."
+  }
 }

@@ -1,5 +1,4 @@
 import 'package:ledger_ui/ledger_ui.dart';
-import 'package:stint_core/stint_core.dart' show shownDensity;
 import 'package:stint_ledger/design/theme.dart';
 export 'package:ledger_ui/ledger_ui.dart' show ledgerLoadFonts;
 
@@ -13,20 +12,7 @@ Widget wrapLook(
 ) {
   return Builder(
     builder: (context) {
-      final own = siteTheme(preset, palette, brightness);
-      // Ledger's own book has one density on every device.
-      final book =
-          (preset ?? 'default') == 'default' &&
-          (palette ?? 'preset') == 'preset';
-      final theme = own.copyWith(
-        density: shownDensity(
-          context,
-          own.density,
-          compact: LedgerDensity.compact,
-          standard: LedgerDensity.standard,
-          fixed: preset == 'till' || book,
-        ),
-      );
+      final theme = siteThemeOn(context, preset, palette, brightness);
       return LedgerApp(
         currency: 'USD',
         theme: theme,

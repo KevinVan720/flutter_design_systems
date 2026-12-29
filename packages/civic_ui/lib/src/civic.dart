@@ -5,6 +5,19 @@
 /// are sent.
 library;
 
+// ui_core's types a page gives the parts, so that it needs no other import.
+export 'package:ui_core/ui_core.dart'
+    show
+        RawCarouselController,
+        RawDensity,
+        RawGlyph,
+        RawGlyphs,
+        RawNamedPalette,
+        RawPlatformScope,
+        RawTextField,
+        RawTypeface,
+        RawWidgetsLocalizations;
+
 export 'civic/chrome_metrics.dart';
 export 'civic/components/accordion/accordion.dart';
 export 'civic/components/action-bar/action_bar.dart';

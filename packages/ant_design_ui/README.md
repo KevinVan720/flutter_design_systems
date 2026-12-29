@@ -6,12 +6,12 @@ wide window gets Ant Design's parts, a phone gets Ant Design Mobile's.
 An independent Flutter version of the open-source Ant Design, not affiliated with or endorsed by Ant Group.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ant_design_ui/screenshots/desktop_light.webp" width="72.7%" alt="Ant Design on a 1024 × 768 desktop in light mode: a board of tasks in four grey columns of white cards, beside a deep blue side menu.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ant_design_ui/screenshots/phone_light.webp" width="25.2%" alt="Ant Design on a 375 × 812 phone in light mode: the week's total on a round gauge, and the hours of each day as blue bars.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ant_design_ui/screenshots/desktop_light.webp" width="71.9%" alt="Ant Design on a 1024 × 768 desktop in light mode: a board of tasks in four grey columns of white cards, beside a deep blue side menu.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ant_design_ui/screenshots/phone_light.webp" width="26%" alt="Ant Design on a 402 × 874 phone in light mode: the week's total on a round gauge, and the hours of each day as blue bars.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ant_design_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Ant Design on a 1024 × 768 desktop in dark mode: questions from agents on dark cards, with one blue button each, beside the side menu.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ant_design_ui/screenshots/phone_dark.webp" width="25.2%" alt="Ant Design on a 375 × 812 phone in dark mode: projects on cards with a tag for the stage, bars for their hours, people and agents.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ant_design_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Ant Design on a 1024 × 768 desktop in dark mode: questions from agents on dark cards, with one blue button each, beside the side menu.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/ant_design_ui/screenshots/phone_dark.webp" width="26%" alt="Ant Design on a 402 × 874 phone in dark mode: projects on cards with a tag for the stage, bars for their hours, people and agents.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant/) · [Try it in
@@ -23,6 +23,10 @@ reference](https://pub.dev/documentation/ant_design_ui/latest/)
 ```sh
 flutter pub add ant_design_ui
 ```
+
+The package carries a skill that tells a coding agent which part to use and what makes a screen look like Ant Design:
+`dart run skills@ get --skill ant-design-ui-screens` puts it in your app. In an app with no folder of your agent yet, add
+`--agent claude`, `cursor`, `codex` or another the command lists.
 
 The words are in the device's own typeface, as Ant Design's are. 563 of its icons come with the package.
 
@@ -86,7 +90,8 @@ AntCard(
 ## Pages
 
 `AntApp` is the whole app, and `AntApp.router` takes a router. `AntLayout` puts the app's places in a side menu and a
-header, and on a phone in a bar at the foot. A page opens with `AntPageRoute`, or as an `AntPage` in a router's list.
+header, and on a phone in a bar at the foot. `AntLayout.branches` makes both from one list and keeps the pages opened in
+each place. A page opens with `AntPageRoute`, or as an `AntPage` in a router's list.
 
 In an app that stands on another app widget, one `AntHost` goes round every page:
 

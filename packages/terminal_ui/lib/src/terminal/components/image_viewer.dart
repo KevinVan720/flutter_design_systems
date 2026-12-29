@@ -15,6 +15,7 @@ import '../theme.dart';
 import 'button.dart';
 import 'containers.dart' show termRowShade;
 import 'feedback.dart';
+import 'route_theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawViewerImage;
 
@@ -191,7 +192,7 @@ Future<int?> showTermImageViewer(
 }) {
   final theme = TermTheme.of(context);
   final navigator = Navigator.of(context, rootNavigator: true);
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
+  final dressed = termRouteTheme(context);
   return navigator.push(
     RawImageViewerRoute(
       images: images,
@@ -217,18 +218,14 @@ Future<int?> showTermImageViewer(
               bottom: grid.lines(foot.lines + 1),
             );
       },
-      loadingBuilder: (context, progress) => _Loading(progress: progress),
-      errorBuilder: (context, retry) => _Failed(retry: retry),
-      layoutBuilder: (context, details, pictures) => themes.wrap(
-        Builder(
-          builder: (context) => DefaultTextStyle(
-            style: TermTheme.of(context).textStyle,
-            child: _Layout(
-              details: details,
-              pictures: pictures,
-              actionsBuilder: actionsBuilder,
-            ),
-          ),
+      loadingBuilder: (context, progress) =>
+          dressed(_Loading(progress: progress)),
+      errorBuilder: (context, retry) => dressed(_Failed(retry: retry)),
+      layoutBuilder: (context, details, pictures) => dressed(
+        _Layout(
+          details: details,
+          pictures: pictures,
+          actionsBuilder: actionsBuilder,
         ),
       ),
     ),

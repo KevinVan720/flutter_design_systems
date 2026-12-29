@@ -1,9 +1,0 @@
-{
-  "widget": "BacklitButtonGroup",
-  "parameters": {
-    "items": "The buttons, in reading order.",
-    "iconsOnly": "Whether the buttons show only their icons (each heard by its label).",
-    "expanded": "Whether it fills the width it is given, the buttons sharing it.",
-    "semanticLabel": "What a screen reader calls the group."
-  }
-}

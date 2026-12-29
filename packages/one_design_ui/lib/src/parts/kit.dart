@@ -131,7 +131,7 @@ class OneAvatar extends StatelessWidget {
   /// Their name for a screen reader, where it does not stand beside it.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.avatarStyle]: the levers, the face and the
+  /// Its look over [OneThemeData.avatarStyle]: the feel, the face and the
   /// letters.
   final OneStyle? style;
 

@@ -1214,11 +1214,7 @@ class _StudioTabBarState extends State<StudioTabBar>
                               ),
                               child: TweenAnimationBuilder<Color?>(
                                 tween: ColorTween(end: ink),
-                                duration:
-                                    MediaQuery.maybeDisableAnimationsOf(
-                                          context,
-                                        ) ??
-                                        false
+                                duration: rawReduceMotionOf(context)
                                     ? Duration.zero
                                     : const Duration(milliseconds: 140),
                                 builder: (context, color, _) {

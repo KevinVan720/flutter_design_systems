@@ -910,7 +910,7 @@ class GlossPage<T> extends Page<T> {
 /// ```dart
 /// Navigator.of(context).push(GlossPageRoute<void>(builder: (context) => const RecipePage()))
 /// ```
-class GlossPageRoute<T> extends PageRoute<T> {
+class GlossPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
   /// A route for the page [builder] builds.
   GlossPageRoute({
     required this.builder,
@@ -927,10 +927,10 @@ class GlossPageRoute<T> extends PageRoute<T> {
   static const _swipe = SwipeBackPageTransitionsBuilder(_change);
 
   @override
-  Duration get transitionDuration => _change.transitionDuration;
+  Duration get motionDuration => _change.transitionDuration;
 
   @override
-  Duration get reverseTransitionDuration => _change.reverseTransitionDuration;
+  Duration get reverseMotionDuration => _change.reverseTransitionDuration;
 
   @override
   Color? get barrierColor => null;

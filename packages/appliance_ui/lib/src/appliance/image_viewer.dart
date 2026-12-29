@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart';
 import 'button.dart';
 import 'feedback.dart';
 import 'material.dart';
+import 'route_theme.dart';
 import 'shared/control_light.dart';
 import 'shared/corners.dart';
 import 'shared/glyphs.dart';
@@ -136,8 +137,8 @@ class ApplianceThumbnail extends StatelessWidget {
 /// or the wheel, put away with a pull, Escape, Space or its button. Completes
 /// with the index of the image shown last.
 ///
-/// The picture lies on the housing, with what it shows printed under it and its
-/// place in the row in a display.
+/// The picture lies on the housing, with what it shows and its place in the row
+/// each in a display under it.
 /// [actionsBuilder] adds buttons to the bar (share, delete) for the image shown.
 ///
 /// ```dart
@@ -152,13 +153,7 @@ Future<int?> showApplianceImageViewer(
 }) {
   final theme = ApplianceTheme.of(context);
   final navigator = Navigator.of(context, rootNavigator: true);
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
-  Widget dressed(Widget child) => themes.wrap(
-    ApplianceTheme(
-      data: theme,
-      child: DefaultTextStyle(style: theme.textTheme.body, child: child),
-    ),
-  );
+  final dressed = applianceRouteTheme(context);
   return navigator.push(
     RawImageViewerRoute(
       images: images,
@@ -357,30 +352,48 @@ class _Said extends StatelessWidget {
             spacing: ApplianceSpacing.regular,
             children: [
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: ApplianceSpacing.tight,
-                  children: [
-                    if (title != null)
-                      Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.label
-                            .copyWith(color: layered.foregroundColor ?? c.text)
-                            .merge(layered.textStyle),
-                      ),
-                    if (caption != null)
-                      Text(
-                        caption,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.secondary.copyWith(
-                          color: c.textMuted,
+                child: title == null && caption == null
+                    ? const SizedBox.shrink()
+                    : Align(
+                        alignment: AlignmentDirectional.topStart,
+                        // On glass of its own: a picture zoomed in lies under it.
+                        child: applianceGlass(
+                          theme,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: ApplianceSpacing.medium,
+                            vertical: ApplianceSpacing.tight,
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: ApplianceSpacing.tight,
+                            children: [
+                              if (title != null)
+                                Text(
+                                  title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.label
+                                      .copyWith(
+                                        color:
+                                            layered.foregroundColor ??
+                                            c.onDisplay,
+                                      )
+                                      .merge(layered.textStyle),
+                                ),
+                              if (caption != null)
+                                Text(
+                                  caption,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.secondary.copyWith(
+                                    color: applianceDisplayFaint(c, .8),
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
-                  ],
-                ),
               ),
               if (details.count > 1)
                 applianceGlass(

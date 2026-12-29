@@ -215,7 +215,8 @@ class MinimalComponentThemes with Diagnosticable {
   /// `MinimalListSection`'s grouped frame.
   final MinimalStyle? listSection;
 
-  /// `MinimalDialog`.
+  /// `MinimalDialog`, and the card `MinimalCommand.show` stands in: its fill,
+  /// edge, outline and shadow.
   final MinimalStyle? dialog;
 
   /// `MinimalBottomSheet`.
@@ -230,7 +231,7 @@ class MinimalComponentThemes with Diagnosticable {
   /// `MinimalSnackBar`.
   final MinimalStyle? snackBar;
 
-  /// `MinimalCommand`'s palette.
+  /// `MinimalCommand`'s result rows.
   final MinimalStyle? command;
 
   /// `MinimalAvatar`.
@@ -254,17 +255,19 @@ class MinimalComponentThemes with Diagnosticable {
   final MinimalStyle? appBar;
 
   /// `MinimalNavigationBar` and the app shell's bottom bar: the bar's background,
-  /// rule, lift, padding and height, and each place's colour, glyph and type.
+  /// rule, lift, padding and height, and each place's colour, glyph and type (a
+  /// `fill` for `selected`: the current place's plate).
   final MinimalStyle? navigationBar;
 
   /// `MinimalNavigationRail` and the app shell's rail: the rail's background, rule,
   /// lift, padding and width, its places' outline, and each place's colour, glyph
-  /// and type.
+  /// and type (a `fill` for `selected`: the current place's plate).
   final MinimalStyle? navigationRail;
 
   /// `MinimalNavigationDrawer` and the app shell's sidebar: the sidebar's
   /// background, rule, lift, padding and width, its rows' outline, and each row's
-  /// colour, glyph and type.
+  /// colour, glyph and type (a `fill` for `selected`: the current place's
+  /// plate).
   final MinimalStyle? navigationDrawer;
 
   /// `MinimalTabBar`: the strip's background, rule, lift, inset and height, the
@@ -364,8 +367,8 @@ class MinimalComponentThemes with Diagnosticable {
   /// cell's filter).
   final MinimalStyle? stat;
 
-  /// `MinimalSectionHeader`: the band's space and height, the label's colour and
-  /// type, the chevron and tap target.
+  /// `MinimalSectionHeader`: the band's space and height, a rule over it, the
+  /// label's colour and type, the chevron and tap target.
   final MinimalStyle? sectionHeader;
 
   /// `MinimalFormSection`: the title's colour and text style, the rule over the rows and

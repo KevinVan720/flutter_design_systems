@@ -6,7 +6,14 @@
     "footer": "What stands under it on a computer.",
     "navBar": "What stands over the page on a phone: an `AntNavBar`.",
     "tabBar": "What stands under it on a phone: an `AntTabBar`.",
-    "child": "The page."
+    "child": "The page.",
+    "items": "With `AntLayout.branches`: the places, for the bar of a phone and the menu at the side.",
+    "selectedIndex": "With `AntLayout.branches`: the index of the place that shows.",
+    "onChanged": "With `AntLayout.branches`: called with the index of the chosen place.",
+    "branches": "With `AntLayout.branches`: the first page of each place. Each place keeps the pages opened in it while another shows.",
+    "backBehavior": "With `AntLayout.branches`: what going back does on the first page of a place. By default it goes to the first place.",
+    "hideBarOnPush": "With `AntLayout.branches`: whether the bar of a phone hides while a place has a second page open.",
+    "showBack": "With `AntLayout.branches`: whether a second page has a way back at its head on a computer. An `AntNavBar` or an `AntBreadcrumb` on the page takes its place."
   },
   "keyboardNote": "In a wide window it has the header and the list at its side, on a phone the two bars.",
   "also": [
@@ -17,7 +24,7 @@
         "collapsed": "Whether it is drawn in.",
         "onCollapsed": "Called with whether it is to be drawn in: a bar at its foot when given.",
         "width": "How wide it is.",
-        "dark": "Whether it is dark, in a light app too.",
+        "dark": "Whether its words are white, in a light app too. When null, its ground says it.",
         "header": "What stands over the menu and does not scroll: the app's sign.",
         "footer": "What stands under the menu and does not scroll."
       }

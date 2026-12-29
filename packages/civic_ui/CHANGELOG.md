@@ -1,3 +1,51 @@
+## 5.9.0
+
+### Added
+
+- `CivicMenuItem.checked`: the choice in force has bold words and a tick at the end of its row, as a select's chosen
+  answer. The rows' words keep one edge, and a screen reader says that it is chosen.
+
+### Fixed
+
+- `CivicContextMenu` shows which entry is `checked`; only a screen reader told.
+- A boxed tab (`CivicTabForm.boxed`) has its name in the middle of its box; it stood high where the lettering is lower
+  than the tab.
+- A `CivicTabBar` that is taken away before it was ever laid out, on a page that is gone in the next frame, goes without an
+  error.
+- With less motion a page is there, and gone, within 100 ms. With an iPhone's Reduce Motion it faded for 240 ms.
+- With less motion the help in a `CivicDetails` has its height at once and fades in; shut, it is gone at once. It slid
+  open, and its words were cut on the way.
+- With less motion a `CivicActionBar` has its height at once and fades in, and the two panes of a `CivicSplitView` on a
+  phone fade in their place. The bar grew and the panes slid.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+- With less motion the arrow of a `CivicAccordion` points the other way at once. It turned.
+- In a theme with rounder corners the line round a `CivicMenu`, a `CivicContextMenu` and the list of a `CivicSelect`, a
+  `CivicCombobox` or a `CivicMultiSelect` is whole. Their rows covered it at the four corners.
+
+## 5.8.0
+
+### Added
+
+- A skill for coding agents, `civic-ui-screens`: which part to use for what, their names and parameters, what makes a
+  screen Civic, and a checklist. `dart run skills@ get --skill civic-ui-screens` puts it in your app.
+
+### Changed
+
+- In a window from 600 wide a bottom sheet and an action sheet stand in the middle, as a dialog does, with no grip.
+  They stood at the foot, far from what opened them. On a phone they rise from the foot as before. `dialogFrom` on
+  `showCivicBottomSheet` and `showCivicActionSheet` sets the width; null keeps them at the foot of every window.
+
+### Fixed
+
+- A screen reader hears the number of a `CivicNumberField` once, with its name. It heard it twice, and in a browser a
+  number typed into an emptied one was lost.
+- `CivicSlideToConfirm` fills its track to the far side of the knob, and all of it once the knob is at the end. The
+  fill stopped half-way under the knob.
+- A key with words at the end of a page's bar stands on the page's margin; it stood 12 outside it.
+- `package:civic_ui/civic_ui.dart` exports ui_core's `RawCarouselController`, `RawDensity`, `RawGlyph`, `RawGlyphs`,
+  `RawNamedPalette`, `RawPlatformScope`, `RawTextField`, `RawTypeface` and `RawWidgetsLocalizations`, which the README
+  and the docs tell a page to use. It had to import ui_core for them.
+
 ## 5.7.0
 
 ### Added

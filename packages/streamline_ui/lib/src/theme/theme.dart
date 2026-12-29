@@ -101,12 +101,6 @@ class StreamlineTextTheme with Diagnosticable {
     );
   }
 
-  // The typeface an app set, or null for Streamline's.
-  String? get _ownFace =>
-      body.fontFamily == 'packages/$streamlineFontPackage/$streamlineFontFamily'
-      ? null
-      : body.fontFamily;
-
   /// Hero numbers and page names, in capitals.
   final TextStyle display;
 
@@ -164,6 +158,30 @@ class StreamlineTextTheme with Diagnosticable {
     legend: legend ?? this.legend,
     capitals: capitals ?? this.capitals,
   );
+
+  /// These styles moved from [from]'s colours to [to]'s: a style in one of
+  /// [from]'s two text colours takes [to]'s; its size, weight, family and any
+  /// other colour stay.
+  StreamlineTextTheme _recoloured(StreamlineColors from, StreamlineColors to) {
+    TextStyle on(TextStyle style, {bool quiet = false}) =>
+        switch (style.color) {
+          final c when c == from.ink && !(quiet && c == from.inkSoft) =>
+            style.copyWith(color: to.ink),
+          final c when c == from.inkSoft => style.copyWith(color: to.inkSoft),
+          _ => style,
+        };
+    return StreamlineTextTheme(
+      display: on(display),
+      title: on(title),
+      heading: on(heading),
+      body: on(body),
+      label: on(label),
+      small: on(small, quiet: true),
+      overline: on(overline, quiet: true),
+      legend: on(legend),
+      capitals: capitals,
+    );
+  }
 
   @override
   bool operator ==(Object other) =>
@@ -223,7 +241,10 @@ class StreamlineShapes with Diagnosticable {
   /// A dialog's chrome frame.
   final double dialog;
 
-  /// The width of a card's chrome bezel; keys and fields scale from it.
+  /// The width of a card's chrome bezel. Every other rim scales from it: a
+  /// dialog's, a key's, a field's, a picture's. What a card, a menu or a dialog
+  /// holds moves in with a wider one, and a small part keeps at least half its
+  /// width for its face. A part set in a seat has no bezel of its own.
   final double bezel;
 
   /// A copy with the given values replaced.
@@ -787,8 +808,8 @@ class StreamlineThemeData with Diagnosticable {
   /// Light or dark.
   Brightness get brightness => colors.brightness;
 
-  /// A copy with the given parts replaced. New [colors] bring the type's inks,
-  /// in the typeface it is set in, unless [textTheme] is given too.
+  /// A copy with the given parts replaced. New [colors] with no [textTheme]
+  /// recolour the text and keep its sizes, weights and typeface.
   StreamlineThemeData copyWith({
     StreamlineColors? colors,
     StreamlineTextTheme? textTheme,
@@ -904,10 +925,7 @@ class StreamlineThemeData with Diagnosticable {
     textTheme:
         textTheme ??
         (colors != null && colors != this.colors
-            ? StreamlineTextTheme.from(
-                colors,
-                fontFamily: this.textTheme._ownFace,
-              ).copyWith(capitals: this.textTheme.capitals)
+            ? this.textTheme._recoloured(this.colors, colors)
             : this.textTheme),
     shapes: shapes ?? this.shapes,
     effects: effects ?? this.effects,
@@ -1274,16 +1292,43 @@ class StreamlineThemeData with Diagnosticable {
   }
 }
 
+/// [child] in [data], what a part makes of the theme round it. Not exported.
+Widget streamlinePartTheme({
+  required StreamlineThemeData data,
+  required Widget child,
+}) => StreamlineTheme._ofPart(data: data, child: child);
+
+/// Where a route opened from [context] takes its themes: outside the part of the
+/// look [context] stands in. What a part makes of the theme round it, as for the
+/// words on a plate, stays in the part. Not exported.
+BuildContext streamlineThemesFrom(BuildContext context) {
+  var from = context;
+  context.visitAncestorElements((element) {
+    final scope = element.widget;
+    if (scope is! StreamlineTheme) return true;
+    if (scope._ofPart) from = element;
+    return scope._ofPart;
+  });
+  return from;
+}
+
 /// Gives the parts below it a [StreamlineThemeData].
 ///
 /// {@category Theme}
 class StreamlineTheme extends InheritedTheme
     with RawRebuildWhenSystemFontsChangeMixin {
   /// Gives [data] to [child].
-  const StreamlineTheme({super.key, required this.data, required super.child});
+  const StreamlineTheme({super.key, required this.data, required super.child})
+    : _ofPart = false;
+
+  const StreamlineTheme._ofPart({required this.data, required super.child})
+    : _ofPart = true;
 
   /// The theme.
   final StreamlineThemeData data;
+
+  // Whether a part put it round what is in it.
+  final bool _ofPart;
 
   /// Streamline's minimum tap targets: 36 by 36 for a finger, the height of its small button and its chips, and
   /// 24 by 24 for a pointer. A part drawn smaller (a checkbox's box, a page

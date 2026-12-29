@@ -18,9 +18,11 @@ class SpectrumFace with Diagnosticable {
     this.line,
     this.lineWidth = 1,
     this.lineOutside = false,
+    this.isRimmed = false,
     this.radius = 8,
     this.corners,
     this.elevation = SpectrumElevation.none,
+    this.shadows,
     this.focus = false,
     this.focusGap = 2,
   });
@@ -40,6 +42,9 @@ class SpectrumFace with Diagnosticable {
   /// Whether that line is round the box, not in it.
   final bool lineOutside;
 
+  /// Whether [line] comes from a style: it then lies over what is on the face.
+  final bool isRimmed;
+
   /// The radius of all four corners, half the shorter side at most:
   /// [double.infinity] for round ends.
   final double radius;
@@ -49,6 +54,10 @@ class SpectrumFace with Diagnosticable {
 
   /// How far it stands over the page.
   final SpectrumElevation elevation;
+
+  /// Shadows in place of those of [elevation], drawn as given. They show round
+  /// the face, not through it.
+  final List<BoxShadow>? shadows;
 
   /// Whether the ring of keyboard focus is round it.
   final bool focus;
@@ -64,9 +73,11 @@ class SpectrumFace with Diagnosticable {
     Color? line,
     double? lineWidth,
     bool? lineOutside,
+    bool? isRimmed,
     double? radius,
     BorderRadius? corners,
     SpectrumElevation? elevation,
+    List<BoxShadow>? shadows,
     bool? focus,
     double? focusGap,
   }) => SpectrumFace(
@@ -75,9 +86,11 @@ class SpectrumFace with Diagnosticable {
     line: line ?? this.line,
     lineWidth: lineWidth ?? this.lineWidth,
     lineOutside: lineOutside ?? this.lineOutside,
+    isRimmed: isRimmed ?? this.isRimmed,
     radius: radius ?? this.radius,
     corners: corners ?? this.corners,
     elevation: elevation ?? this.elevation,
+    shadows: shadows ?? this.shadows,
     focus: focus ?? this.focus,
     focusGap: focusGap ?? this.focusGap,
   );
@@ -113,6 +126,7 @@ class SpectrumFace with Diagnosticable {
             ),
       lineWidth: lerpDouble(a.lineWidth, b.lineWidth, t)!,
       lineOutside: b.lineOutside,
+      isRimmed: b.isRimmed,
       radius: a.radius.isFinite && b.radius.isFinite
           ? lerpDouble(a.radius, b.radius, t)!
           : b.radius,
@@ -120,6 +134,9 @@ class SpectrumFace with Diagnosticable {
           ? b.corners
           : BorderRadius.lerp(a.corners, b.corners, t),
       elevation: b.elevation,
+      shadows: a.shadows == null && b.shadows == null
+          ? null
+          : BoxShadow.lerpList(a.shadows ?? const [], b.shadows ?? const [], t),
       focus: b.focus,
       focusGap: b.focusGap,
     );
@@ -134,9 +151,11 @@ class SpectrumFace with Diagnosticable {
           other.line == line &&
           other.lineWidth == lineWidth &&
           other.lineOutside == lineOutside &&
+          other.isRimmed == isRimmed &&
           other.radius == radius &&
           other.corners == corners &&
           other.elevation == elevation &&
+          listEquals(other.shadows, shadows) &&
           other.focus == focus &&
           other.focusGap == focusGap;
 
@@ -147,9 +166,11 @@ class SpectrumFace with Diagnosticable {
     line,
     lineWidth,
     lineOutside,
+    isRimmed,
     radius,
     corners,
     elevation,
+    shadows == null ? null : Object.hashAll(shadows!),
     focus,
     focusGap,
   );

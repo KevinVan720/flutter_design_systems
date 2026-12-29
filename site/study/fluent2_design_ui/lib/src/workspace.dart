@@ -3,7 +3,10 @@ part of '../stint_fluent2_design.dart';
 extension _Look on BuildContext {
   Fluent2ThemeData get t => fluent2Theme;
   Fluent2Colors get colors => fluent2Theme.colors;
-  bool get still => MediaQuery.disableAnimationsOf(this);
+  bool get still => rawReduceMotionOf(this);
+
+  /// Whether a quiet key has an outline, as in high contrast.
+  bool get boxed => fluent2Theme.colors.transparentStroke.a > 0;
 }
 
 /// The app in a window: its places at the side, one bar over every page with
@@ -251,8 +254,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // What was done is said over the page, not over the places.
-                RawToasterKeepClear(
-                  edge: RawKeepClearEdge.start,
+                StintSide(
                   child: MediaQuery.withClampedTextScaling(
                     maxScaleFactor: 1.3,
                     child: _places(),
@@ -615,8 +617,15 @@ class _Commands extends StatelessWidget {
                         () => _more(anchor, all.skip(shown).toList()),
                       ),
                     ),
-                  const Spacer(),
-                  if (runs) _Running(host),
+                  // The timer has all the room that is left for its task's name.
+                  Expanded(
+                    child: runs
+                        ? Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: _Running(host),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
                 ],
               );
             },
@@ -665,8 +674,7 @@ class _Running extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: 4,
       children: [
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 186),
+        Flexible(
           child: _Told(
             label: [w.runningTimer, w.text(task.title)].join(w.listSeparator),
             onTap: () => host.showTimer(),
@@ -1018,35 +1026,23 @@ class _PageState extends State<_Page> {
     final margin = _Page.marginOf(context), phone = context.isPhone;
     // A chat on its own is as wide as its talk, its bar's words too.
     final column = PageColumn.widthOf(context);
+    // All views of a project take one column, in the middle of the room that
+    // they have without the pane beside the talk, so that nothing over them moves
+    // from view to view. The talk takes of it what that pane leaves.
+    final shared =
+        column == null &&
+        context.findAncestorWidgetOfExactType<_Panes>() != null &&
+        context.findAncestorWidgetOfExactType<_Workbench>()?.side != null;
     final widest = column == null
-        ? _Page.widestOf(context)
+        ? _Page.widestOf(context, alone: shared)
         : column - 2 * margin;
-    final centred = math.max(
-      margin,
-      ((box.maxWidth - widest) / 2).floorToDouble(),
-    );
+    final room = box.maxWidth + (shared ? _Workbench.width : 0);
+    final centred = math.max(margin, ((room - widest) / 2).floorToDouble());
     // A list that makes room for the task that opens beside it keeps its start,
     // so its rows stay where they were pressed.
     final list = StintPane.of(context) == StintPaneKind.list && !phone;
-    // The other views of a project have no pane beside them: its name stands
-    // here where it does over those.
-    final project =
-        context.findAncestorWidgetOfExactType<_Panes>() != null &&
-        context.findAncestorWidgetOfExactType<_Workbench>()?.side != null;
-    final alone =
-        (box.maxWidth +
-            _Workbench.width -
-            _Page.widestOf(context, alone: true)) /
-        2;
-    final start = list
-        ? _listStart(context, margin)
-        : project
-        ? math.max(
-            margin,
-            math.min(alone, box.maxWidth - widest - margin).floorToDouble(),
-          )
-        : centred;
-    final end = list || project
+    final start = list ? _listStart(context, margin) : centred;
+    final end = list || shared
         ? math.max(margin, box.maxWidth - start - widest)
         : centred;
     final edges = EdgeInsetsDirectional.only(start: start, end: end);
@@ -1257,7 +1253,7 @@ class _Head extends StatelessWidget {
                 const SizedBox(width: 8),
                 Row(
                   mainAxisSize: MainAxisSize.min,
-                  spacing: phone ? 0 : 8,
+                  spacing: phone && !context.boxed ? 0 : 8,
                   children: acts,
                 ),
               ],

@@ -2168,13 +2168,20 @@ class ComicTheme extends InheritedTheme
     with RawRebuildWhenSystemFontsChangeMixin {
   /// Scopes [data] over [child].
   ComicTheme({super.key, required this.data, required Widget child})
-    : super(
+    : _ofPart = false,
+      super(
         child: _ComicInstall(data: data, child: child),
       );
-  const ComicTheme._scope({required this.data, required super.child});
+  const ComicTheme._scope({required this.data, required super.child})
+    : _ofPart = false;
+  const ComicTheme._part({required this.data, required super.child})
+    : _ofPart = true;
 
   /// The theme for what is under it.
   final ComicThemeData data;
+
+  // Whether a part put it round what stands on it.
+  final bool _ofPart;
 
   /// The theme in scope at [context]: the nearest [ComicTheme], `ComicDotsScope` or `ComicLetteringScope`, else
   /// Comic's default ([ComicThemeData.offset] in light mode), as `Theme.of` gives Material's. `context.comicTheme` is the
@@ -2651,6 +2658,20 @@ class ComicScrollBehavior extends ScrollBehavior {
       oldDelegate.thumb != thumb;
 }
 
+/// Where a route opened from [context] takes its themes: outside the part of the
+/// look [context] stands in. What a part makes of the theme round it, as for the words
+/// on a lamp panel, stays in the part. Not exported.
+BuildContext comicThemesFrom(BuildContext context) {
+  var from = context;
+  context.visitAncestorElements((element) {
+    final scope = element.widget;
+    if (scope is! ComicTheme) return true;
+    if (scope._ofPart) from = element;
+    return scope._ofPart;
+  });
+  return from;
+}
+
 /// A tween between two Comic themes, through [ComicThemeData.lerp].
 class ComicThemeDataTween extends Tween<ComicThemeData> {
   /// From [begin] to [end].
@@ -2673,7 +2694,7 @@ class ComicDotsScope extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) =>
-      ComicTheme._scope(data: ComicTheme.of(context).dotted, child: child);
+      ComicTheme._part(data: ComicTheme.of(context).dotted, child: child);
 }
 
 /// Re-scopes everything under it for words on a filled background: every colour answers with [letters].
@@ -2694,7 +2715,7 @@ class ComicLetteringScope extends StatelessWidget {
   Widget build(BuildContext context) {
     final around = ComicTheme.of(context);
     final t = around.lettersOn(letters);
-    return ComicTheme._scope(
+    return ComicTheme._part(
       data: t,
       child: DefaultTextStyle.merge(
         style: TextStyle(color: letters),

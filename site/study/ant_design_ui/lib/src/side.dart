@@ -65,9 +65,10 @@ class _Side extends StatelessWidget {
     return AntSider(
       collapsed: narrow,
       width: 232 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.4),
+      dark: context.sideIsDark,
       header: SafeArea(bottom: false, child: _Name(narrow: narrow)),
       child: AntMenu<_Way>(
-        dark: true,
+        dark: context.sideIsDark,
         collapsed: narrow,
         semanticLabel: w.goTo,
         value: open,
@@ -130,7 +131,9 @@ class _Name extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const white = Color(0xFFFFFFFF);
+    final ink = context.sideIsDark
+        ? const Color(0xFFFFFFFF)
+        : context.colors.text;
     return SizedBox(
       height: 64,
       child: Padding(
@@ -141,7 +144,7 @@ class _Name extends StatelessWidget {
               : MainAxisAlignment.start,
           spacing: 12,
           children: [
-            const AntIcon(AntIcons.blockOutlined, size: 22, color: white),
+            AntIcon(AntIcons.blockOutlined, size: 22, color: ink),
             if (!narrow)
               Expanded(
                 child: Text(
@@ -152,7 +155,7 @@ class _Name extends StatelessWidget {
                   style: context.type.base.copyWith(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
-                    color: white,
+                    color: ink,
                   ),
                 ),
               ),

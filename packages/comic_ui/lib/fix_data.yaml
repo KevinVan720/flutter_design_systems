@@ -3792,7 +3792,7 @@ transforms:
     changes:
       - kind: 'replacedBy'
         newElement:
-          uris: ['comic_parts.dart', 'package:ui_core/ui_core.dart']
+          uris: ['comic_ui.dart', 'comic_parts.dart', 'package:ui_core/ui_core.dart']
           field: 'widgetsDelegate'
           inClass: 'RawWidgetsLocalizations'
   - title: "Replace with 'RawWidgetsLocalizations.widgetsDelegate'"
@@ -3803,7 +3803,7 @@ transforms:
     changes:
       - kind: 'replacedBy'
         newElement:
-          uris: ['comic_parts.dart', 'package:ui_core/ui_core.dart']
+          uris: ['comic_ui.dart', 'comic_parts.dart', 'package:ui_core/ui_core.dart']
           field: 'widgetsDelegate'
           inClass: 'RawWidgetsLocalizations'
   - title: "Rename to 'comicTextStyle'"

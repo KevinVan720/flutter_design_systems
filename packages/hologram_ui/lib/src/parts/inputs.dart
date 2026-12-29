@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -41,7 +43,7 @@ class _GlyphKeyFace extends StatelessWidget {
       states: states,
       color: look.sideColor,
       effects: look.effects,
-      radius: 6,
+      radius: hologramCorner(HologramTheme.of(context), 6),
       child: SizedBox.square(
         dimension: side,
         child: Center(
@@ -941,7 +943,7 @@ class HologramFileUpload extends StatelessWidget {
                 all,
                 colors: c,
                 effects: look.effects ?? theme.effects,
-                radius: theme.panelRadius - 4,
+                radius: math.max(0, theme.panelRadius - 4),
               );
               return HologramSurface(
                 // The dashes are the zone's one outline: the plane's own
@@ -951,7 +953,7 @@ class HologramFileUpload extends StatelessWidget {
                   edge: 0,
                 ),
                 states: all,
-                radius: theme.panelRadius - 4,
+                radius: math.max(0, theme.panelRadius - 4),
                 child: CustomPaint(
                   // The dashes are the zone's edge: a pointer or a press
                   // brings them up, as it does a field's edge.
@@ -971,7 +973,7 @@ class HologramFileUpload extends StatelessWidget {
                             all.contains(WidgetState.pressed)
                         ? 2
                         : 1.5,
-                    radius: theme.panelRadius - 4,
+                    radius: math.max(0, theme.panelRadius - 4),
                   ),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(minHeight: min?.height ?? 96),

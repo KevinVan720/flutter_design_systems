@@ -8,7 +8,7 @@
     "icon": "The sign on the disc. An arrow by default.",
     "isDestructiveAction": "Draws it in red, for an action that destroys something.",
     "onError": "Hears what the action failed with.",
-    "style": "The levers for this slide: `accent` is the disc and what follows it, and `corners: 0` makes it square. `backgroundColor` is the track."
+    "style": "The feel for this slide: `accent` is the disc and what follows it, and `corners: 0` makes it square. `backgroundColor` is the track."
   },
   "also": [
     {
@@ -21,7 +21,7 @@
         "isDestructiveAction": "Draws it in red, for an action that destroys something.",
         "onError": "Hears what the action failed with.",
         "duration": "How long to hold.",
-        "style": "The levers for this button: `accent` is what it fills with, and `corners` is how round it is."
+        "style": "The feel for this button: `accent` is what it fills with, and `corners` is how round it is."
       }
     }
   ]

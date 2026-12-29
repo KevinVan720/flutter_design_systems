@@ -163,7 +163,12 @@ class Fluent2Host extends StatelessWidget {
         duration: Fluent2Motion.of(context, t.motion.normal),
         curve: t.motion.easyEase,
         child: AnnotatedRegion<SystemUiOverlayStyle>(
-          value: systemBarsOf(t),
+          // In high contrast the page is black in light mode too.
+          value: systemBarsOf(
+            MediaQuery.maybeHighContrastOf(context) ?? false
+                ? t.highContrast
+                : t,
+          ),
           // Fluent's tap targets: its own 24 by 24 for a finger and a
           // pointer (Fluent2Layout.tapTargets) unless the theme raises them;
           // each control lays out at least that big (RawTapTargetPadding).

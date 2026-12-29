@@ -610,6 +610,7 @@ WeFace weWellFace(
           corners: place,
           focusGap: place != null ? -2 : 2,
         ),
+        rim: place == null,
       )
       .copyWith(focus: line && !part.isDisabled);
 }

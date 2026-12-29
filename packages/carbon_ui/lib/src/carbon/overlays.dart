@@ -18,6 +18,7 @@ import 'layer.dart';
 import 'feedback.dart' show CarbonTone;
 import 'parts/field_room.dart';
 import 'parts/notification.dart';
+import 'route_theme.dart';
 import 'theme.dart';
 
 /// Carbon's modal sizes (`Modal`'s `size`).
@@ -538,6 +539,7 @@ Future<T?> showCarbonDialog<T>({
   final spring =
       carbonSpring(RawStyleOf([theme.dialogStyle], const {})) ??
       CarbonMotion.of(context).panelSpring;
+  final dressed = carbonRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
       motion: RawMotion.spring(
@@ -547,9 +549,8 @@ Future<T?> showCarbonDialog<T>({
       isAlert: isAlert,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.overlay,
-      builder: (context, details) => CarbonTheme(
-        data: theme,
-        child: RawAboveKeyboard(
+      builder: (context, details) => dressed(
+        RawAboveKeyboard(
           child: SafeArea(
             child: Center(
               child: _LaidDown(
@@ -696,11 +697,13 @@ class CarbonSheet extends StatelessWidget {
     final media = MediaQuery.of(context);
     final words = RawWidgetsLocalizations.of(context);
     const box = Size(400, 300);
-    const corners = RawCorners(
+    final dialog = RawBottomSheetRoute.isDialogOf(context);
+    final foot = dialog ? RawCorner.large : RawCorner.none;
+    final corners = RawCorners(
       topStart: RawCorner.large,
       topEnd: RawCorner.large,
-      bottomStart: RawCorner.none,
-      bottomEnd: RawCorner.none,
+      bottomStart: foot,
+      bottomEnd: foot,
     );
     return ConstrainedBox(
       constraints: carbonConstraints(
@@ -740,53 +743,58 @@ class CarbonSheet extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const SizedBox(height: CarbonSpacing.spacing05),
-                          Padding(
-                            padding: const EdgeInsetsDirectional.fromSTEB(
-                              CarbonSpacing.spacing06,
-                              CarbonSpacing.spacing03,
-                              CarbonSpacing.spacing05,
-                              0,
-                            ),
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                minHeight: RawTapTargets.of(context)
-                                    .touch
-                                    .height,
+                          // Room for the grip.
+                          if (!dialog)
+                            const SizedBox(height: CarbonSpacing.spacing05),
+                          if (title != null || onClose != null)
+                            Padding(
+                              padding: EdgeInsetsDirectional.fromSTEB(
+                                CarbonSpacing.spacing06,
+                                dialog
+                                    ? CarbonSpacing.spacing05
+                                    : CarbonSpacing.spacing03,
+                                CarbonSpacing.spacing05,
+                                0,
                               ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: title == null
-                                        ? const SizedBox()
-                                        : Semantics(
-                                            header: true,
-                                            child: carbonText(
-                                              title!,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: theme.textTheme.heading03
-                                                  .merge(layered.textStyle)
-                                                  .copyWith(
-                                                    color:
-                                                        layered.foregroundColor,
-                                                  ),
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  minHeight: RawTapTargets.of(context)
+                                      .touch
+                                      .height,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: title == null
+                                          ? const SizedBox()
+                                          : Semantics(
+                                              header: true,
+                                              child: carbonText(
+                                                title!,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: theme.textTheme.heading03
+                                                    .merge(layered.textStyle)
+                                                    .copyWith(
+                                                      color: layered
+                                                          .foregroundColor,
+                                                    ),
+                                              ),
                                             ),
-                                          ),
-                                  ),
-                                  if (onClose != null)
-                                    CarbonIconButton(
-                                      icon: carbonGlyph(
-                                        context,
-                                        RawGlyph.close,
-                                      ),
-                                      semanticLabel: words.closeButtonLabel,
-                                      onPressed: onClose,
                                     ),
-                                ],
+                                    if (onClose != null)
+                                      CarbonIconButton(
+                                        icon: carbonGlyph(
+                                          context,
+                                          RawGlyph.close,
+                                        ),
+                                        semanticLabel: words.closeButtonLabel,
+                                        onPressed: onClose,
+                                      ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
                         ],
                       ),
                       bottom: footer.isNotEmpty
@@ -886,10 +894,12 @@ class _GripPainter extends CustomPainter {
 
 // Slides [builder]'s sheet up from the screen's foot on the app's root
 // navigator: the page dims; a tap on the dim (unless [barrierDismissible]
-// is false), Escape or a drag down closes it.
+// is false), Escape or a drag down closes it. In a window [dialogFrom] wide it
+// stands in the middle.
 Future<T?> _showSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
+  required double? dialogFrom,
   bool barrierDismissible = true,
   String? semanticLabel,
 }) {
@@ -897,10 +907,12 @@ Future<T?> _showSheet<T>({
   final spring =
       carbonSpring(RawStyleOf([theme.sheetStyle], const {})) ??
       CarbonMotion.of(context).sheetSpring;
+  final dressed = carbonRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       // Clear of a phone's status bar.
       useSafeArea: true,
+      dialogFrom: dialogFrom,
       motion: RawMotion.spring(
         dampingRatio: spring.dampingRatio,
         stiffness: spring.stiffness,
@@ -908,9 +920,8 @@ Future<T?> _showSheet<T>({
       barrierColor: theme.colors.overlay,
       barrierDismissible: barrierDismissible,
       semanticLabel: semanticLabel,
-      builder: (context, details) => CarbonTheme(
-        data: theme,
-        child: _SheetScroll(
+      builder: (context, details) => dressed(
+        _SheetScroll(
           controller: details.scrollController,
           child: _AtTheFoot(
             onTap: barrierDismissible ? details.close : null,
@@ -922,8 +933,8 @@ Future<T?> _showSheet<T>({
   );
 }
 
-/// The width from which a window is a desk: there a bottom sheet shows as
-/// a dialog, and a scaffold's places stand in a side column.
+/// The width from which a window is a desk: there a scaffold's places stand in
+/// a side column.
 ///
 /// {@category Overlays}
 const double carbonDeskWidth = 1024;
@@ -931,10 +942,9 @@ const double carbonDeskWidth = 1024;
 /// A [CarbonSheet] round [builder]'s content, named [title], with a close
 /// key and [footer] keys, sliding up from the screen's foot on the app's
 /// root navigator: the page dims; a tap on the dim (unless
-/// [barrierDismissible] is false), Escape or a drag down closes it. On a
-/// desk (from [carbonDeskWidth]) the same content shows as a
-/// [CarbonDialog] in the window's middle instead, [footer] its keys (or
-/// a close key); with [dialogOnDesk] false it stays a sheet there too.
+/// [barrierDismissible] is false), Escape or a drag down closes it. In a window
+/// [dialogFrom] wide it stands in the middle, as a dialog; null keeps it at the
+/// foot there too.
 ///
 /// ```dart
 /// showCarbonBottomSheet(context: context, title: const Text('Sort by'), builder: (context) => choices)
@@ -947,30 +957,12 @@ Future<T?> showCarbonBottomSheet<T>({
   Widget? title,
   List<Widget> footer = const [],
   bool barrierDismissible = true,
-  bool dialogOnDesk = true,
+  double? dialogFrom = 600,
+  @Deprecated('Use dialogFrom: null.') bool dialogOnDesk = true,
 }) {
-  if (dialogOnDesk && MediaQuery.sizeOf(context).width >= carbonDeskWidth) {
-    return showCarbonDialog<T>(
-      context: context,
-      barrierDismissible: barrierDismissible,
-      builder: (context) => CarbonDialog(
-        title: title,
-        content: Builder(builder: builder),
-        actions: footer.isNotEmpty
-            ? footer
-            : [
-                CarbonButton.text(
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  child: Text(
-                    RawWidgetsLocalizations.of(context).closeButtonLabel,
-                  ),
-                ),
-              ],
-      ),
-    );
-  }
   return _showSheet<T>(
     context: context,
+    dialogFrom: dialogOnDesk ? dialogFrom : null,
     barrierDismissible: barrierDismissible,
     semanticLabel: carbonTextOf(title),
     builder: (context) => CarbonSheet(
@@ -1011,6 +1003,7 @@ Future<T?> showCarbonSideSheet<T>({
   final spring =
       carbonSpring(RawStyleOf([theme.sheetStyle], const {})) ??
       CarbonMotion.of(context).sheetSpring;
+  final dressed = carbonRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       motion: RawMotion.spring(
@@ -1022,9 +1015,8 @@ Future<T?> showCarbonSideSheet<T>({
       barrierColor: theme.colors.overlay,
       barrierLabel: words.modalBarrierDismissLabel,
       semanticLabel: carbonTextOf(title),
-      builder: (context, details) => CarbonTheme(
-        data: theme,
-        child: _SidePanel(
+      builder: (context, details) => dressed(
+        _SidePanel(
           details: details,
           title: title,
           footer: footer,
@@ -1219,10 +1211,12 @@ Future<T?> showCarbonActionSheet<T>({
   Widget? message,
   String? cancelLabel,
   CarbonStyle? style,
+  double? dialogFrom = 600,
 }) {
   final words = RawWidgetsLocalizations.of(context);
   return _showSheet<T>(
     context: context,
+    dialogFrom: dialogFrom,
     semanticLabel: carbonTextOf(title),
     builder: (context) => _ActionSheet<T>(
       title: title,

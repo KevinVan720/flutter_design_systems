@@ -1,7 +1,7 @@
 name: terminal_ui
 description: >-
   Terminal widgets for Flutter: an app drawn on a character grid, with box-drawn panes, bracketed buttons, inverse selection and keys beside every action.
-version: 5.8.0
+version: 5.10.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/terminal/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/terminal_ui
@@ -15,11 +15,11 @@ topics:
 screenshots:
   - description: "Terminal on a 1024 × 768 desktop in light mode: the running timer, questions from agents and a status line, in panes drawn with box lines."
     path: screenshots/desktop_light.webp
-  - description: "Terminal on a 375 × 812 phone in light mode: the week's hours as bars, dots for what is left, and the entries of each day in a pane."
+  - description: "Terminal on a 402 × 874 phone in light mode: the week's hours as bars, dots for what is left, and the entries of each day in a pane."
     path: screenshots/phone_light.webp
   - description: "Terminal on a 1024 × 768 desktop in dark mode: a project's talk with times and names in columns, three pictures, and a box that asks before it sends."
     path: screenshots/desktop_dark.webp
-  - description: "Terminal on a 375 × 812 phone in dark mode: tasks in panes by week, each with a coloured mark for its project, over a bar of places."
+  - description: "Terminal on a 402 × 874 phone in dark mode: tasks in panes by week, each with a coloured mark for its project, over a bar of places."
     path: screenshots/phone_dark.webp
 
 environment:
@@ -31,7 +31,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.18.0
+  ui_core: ^3.19.0
 
 dev_dependencies:
   # The tests of an app that keeps Material or Cupertino widgets beside the look.
@@ -41,7 +41,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  ui_core_test: ^2.9.0
+  ui_core_test: ^2.11.0
 
 flutter:
   fonts:

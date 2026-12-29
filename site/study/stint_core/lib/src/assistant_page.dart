@@ -1255,7 +1255,7 @@ class _ComingRowsState extends State<_ComingRows>
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_come > 0) return;
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (rawReduceMotionOf(context)) {
       _come = widget.card.rows.length + 1;
     } else {
       _come = 1;

@@ -1,0 +1,48 @@
+// The names we_design_ui 1.0.0 changes. names_1_0.dart calls them as before `dart fix --apply`, names_1_0.dart.expect
+// as after.
+// ignore_for_file: avoid_print, missing_required_argument
+import 'package:we_design_ui/we_design_ui.dart';
+
+void calls(
+  WePagination wePagination,
+  WeStepProgress weStepProgress,
+  WeRadioGroup weRadioGroup,
+  WeCheckboxGroup weCheckboxGroup,
+  WeSegmentedButton weSegmentedButton,
+  WeToggleGroup weToggleGroup,
+  WeButtonGroup weButtonGroup,
+  WeButton weButton,
+  WeThemeData weThemeData,
+  WeListTile weListTile,
+) {
+  print(WePagination(pageCount: 4));
+  print(wePagination.pageCount);
+  print(WeStepProgress(currentStep: 1));
+  print(weStepProgress.currentStep);
+  print(WeRadioGroup(labelText: 'Send me'));
+  print(weRadioGroup.labelText);
+  print(WeCheckboxGroup(labelText: 'Send me'));
+  print(weCheckboxGroup.labelText);
+  print(WeSegmentedButton(expand: true));
+  print(weSegmentedButton.expand);
+  print(WeToggleGroup(expand: true));
+  print(weToggleGroup.expand);
+  print(WeButtonGroup(expand: true));
+  print(weButtonGroup.expand);
+  print(WeButton(expand: true));
+  print(WeButton.primary(expand: true));
+  print(WeButton.text(expand: true));
+  print(weButton.expand);
+  print(WeThemeData(stepProgressStyle: null));
+  print(WeThemeData.dark(stepProgressStyle: null));
+  print(WeThemeData.light(stepProgressStyle: null));
+  print(weThemeData.copyWith(stepProgressStyle: null));
+  print(weThemeData.stepProgressStyle);
+  print(WeThemeData(toggleGroupStyle: null));
+  print(WeThemeData.dark(toggleGroupStyle: null));
+  print(WeThemeData.light(toggleGroupStyle: null));
+  print(weThemeData.copyWith(toggleGroupStyle: null));
+  print(weThemeData.toggleGroupStyle);
+  print(WeListTile(showChevron: true));
+  print(weListTile.showChevron);
+}

@@ -13,6 +13,7 @@ import 'cap.dart';
 import 'parts/backlight.dart';
 import 'parts/field_room.dart';
 import 'parts/spring_value.dart';
+import 'route_theme.dart';
 import 'theme.dart';
 
 /// A dialog: a panel of keycap plastic laid over the keyboard, with a
@@ -102,11 +103,14 @@ class KeycapDialog extends StatelessWidget {
                 ? null
                 : Padding(
                     padding: const EdgeInsets.only(top: KeycapSpacing.large),
-                    child: RawActionBar(
-                      spacing: KeycapSpacing.small,
-                      overflowSpacing: KeycapSpacing.small,
-                      expanded: narrow,
-                      children: actions,
+                    child: KeycapKeyLine(
+                      keys: actions,
+                      child: RawActionBar(
+                        spacing: KeycapSpacing.small,
+                        overflowSpacing: KeycapSpacing.small,
+                        expanded: narrow,
+                        children: actions,
+                      ),
                     ),
                   ),
             child: DefaultTextStyle.merge(
@@ -144,6 +148,7 @@ Future<T?> showKeycapDialog<T>({
   bool isAlert = false,
 }) {
   final theme = KeycapTheme.of(context);
+  final dressed = keycapRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
       motion: RawMotion.spring(
@@ -153,9 +158,8 @@ Future<T?> showKeycapDialog<T>({
       isAlert: isAlert,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
-      builder: (context, details) => KeycapTheme(
-        data: theme,
-        child: RawAboveKeyboard(
+      builder: (context, details) => dressed(
+        RawAboveKeyboard(
           child: SafeArea(
             child: Center(
               child: Padding(
@@ -197,6 +201,17 @@ class _SetDown extends StatelessWidget {
       );
     },
   );
+}
+
+/// The corners of a sheet: its top ones at the screen's foot, and all of them in
+/// the middle of a wide window.
+BorderRadius keycapSheetRadius(BuildContext context) {
+  final corner = Radius.circular(
+    KeycapTheme.of(context).radius(RawCorner.medium),
+  );
+  return RawBottomSheetRoute.isDialogOf(context)
+      ? BorderRadius.all(corner)
+      : BorderRadius.vertical(top: corner);
 }
 
 /// The scroll controller of the sheet round [context], for what scrolls on it:
@@ -242,7 +257,8 @@ class _AtTheFoot extends StatelessWidget {
 
 /// A sheet: a panel sliding up from the keyboard's front edge, a grip at
 /// its top (pressed, or Down on it, closes the sheet), a [title], a close
-/// key, its [child] scrolling, and [footer] keys sharing its foot.
+/// key, its [child] scrolling, and [footer] keys sharing its foot. In the middle
+/// of a wide window all its corners are round and it has no grip.
 ///
 /// ```dart
 /// showKeycapSheet(context: context, builder: (context) => KeycapSheet(title: const Text('Move to folder'), child: folders))
@@ -286,7 +302,6 @@ class KeycapSheet extends StatelessWidget {
     final layered = RawStyleOf([style, theme.dialogStyle], const {});
     final media = MediaQuery.of(context);
     final words = RawWidgetsLocalizations.of(context);
-    final top = Radius.circular(theme.radius(RawCorner.large));
     return ConstrainedBox(
       constraints: keycapConstraints(
         layered,
@@ -297,7 +312,7 @@ class KeycapSheet extends StatelessWidget {
         explicitChildNodes: true,
         child: KeycapPanel(
           color: layered.backgroundColor,
-          radius: BorderRadius.only(topLeft: top, topRight: top),
+          radius: keycapSheetRadius(context),
           child: Padding(
             padding: EdgeInsets.only(bottom: media.padding.bottom),
             child: Stack(
@@ -309,12 +324,15 @@ class KeycapSheet extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const SizedBox(height: KeycapSpacing.regular),
+                      if (!RawBottomSheetRoute.isDialogOf(context))
+                        const SizedBox(height: KeycapSpacing.regular),
                       Padding(
                         // The close key ends on the content's edge.
-                        padding: const EdgeInsetsDirectional.fromSTEB(
+                        padding: EdgeInsetsDirectional.fromSTEB(
                           KeycapSpacing.large,
-                          KeycapSpacing.small,
+                          RawBottomSheetRoute.isDialogOf(context)
+                              ? KeycapSpacing.regular
+                              : KeycapSpacing.small,
                           KeycapSpacing.large,
                           0,
                         ),
@@ -372,11 +390,14 @@ class KeycapSheet extends StatelessWidget {
                           ),
                           // Sharing the foot while they fit, else stacked, the
                           // main key on top.
-                          child: RawActionBar(
-                            spacing: KeycapSpacing.small,
-                            overflowSpacing: KeycapSpacing.small,
-                            expanded: true,
-                            children: footer,
+                          child: KeycapKeyLine(
+                            keys: footer,
+                            child: RawActionBar(
+                              spacing: KeycapSpacing.small,
+                              overflowSpacing: KeycapSpacing.small,
+                              expanded: true,
+                              children: footer,
+                            ),
                           ),
                         )
                       : null,
@@ -454,7 +475,9 @@ class KeycapSheet extends StatelessWidget {
 
 /// Slides [builder]'s sheet up from the screen's foot on the app's root
 /// navigator: the keyboard dims, a tap on the dim (unless
-/// [barrierDismissible] is false), Escape or a drag down closes it.
+/// [barrierDismissible] is false), Escape or a drag down closes it. In a window
+/// [dialogFrom] wide it stands in the middle, as a dialog; null keeps it at the
+/// foot there too.
 ///
 /// ```dart
 /// showKeycapSheet(context: context, builder: (context) => KeycapSheet(title: const Text('Move'), child: list))
@@ -464,12 +487,15 @@ Future<T?> showKeycapSheet<T>({
   required WidgetBuilder builder,
   bool barrierDismissible = true,
   String? semanticLabel,
+  double? dialogFrom = 600,
 }) {
   final theme = KeycapTheme.of(context);
+  final dressed = keycapRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       // Clear of a phone's status bar.
       useSafeArea: true,
+      dialogFrom: dialogFrom,
       motion: RawMotion.spring(
         dampingRatio: KeycapTheme.of(context).motion.sheetSpring.dampingRatio,
         stiffness: KeycapTheme.of(context).motion.sheetSpring.stiffness,
@@ -477,9 +503,8 @@ Future<T?> showKeycapSheet<T>({
       barrierColor: theme.colors.scrim,
       barrierDismissible: barrierDismissible,
       semanticLabel: semanticLabel,
-      builder: (context, details) => KeycapTheme(
-        data: theme,
-        child: _SheetScroll(
+      builder: (context, details) => dressed(
+        _SheetScroll(
           controller: details.scrollController,
           child: _AtTheFoot(
             onTap: barrierDismissible ? details.close : null,
@@ -504,8 +529,10 @@ Future<T?> showKeycapBottomSheet<T>({
   String? semanticLabel,
   List<Widget> footer = const [],
   bool barrierDismissible = true,
+  double? dialogFrom = 600,
 }) => showKeycapSheet<T>(
   context: context,
+  dialogFrom: dialogFrom,
   barrierDismissible: barrierDismissible,
   semanticLabel: semanticLabel ?? keycapTextOf(title),
   builder: (context) => KeycapSheet(

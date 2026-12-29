@@ -161,15 +161,18 @@ class AntButton extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [AntThemeData.buttonStyle]: the face, its line, the words,
-  /// the icon, the corner, the padding, the least size and the cursor.
+  /// Its look over [AntThemeData.buttonStyle]: the face, its line, the shadows,
+  /// the words, the icon, the corner, the padding, the least size and the
+  /// cursor. The theme's side and shadows leave out the types without a box,
+  /// [AntButtonType.text] and [AntButtonType.link].
   final AntStyle? style;
 
   bool get _isBare => type == AntButtonType.text || type == AntButtonType.link;
 
   @override
   Widget build(BuildContext context) {
-    final layers = [style, AntTheme.of(context).buttonStyle];
+    final common = AntTheme.of(context).buttonStyle;
+    final layers = [style, _isBare ? antBoxlessStyle(common) : common];
     final press = onPressed;
     return AntWave(
       builder: (context, wave) => RawButton(
@@ -241,7 +244,7 @@ class AntButton extends StatelessWidget {
       : antPale(part, child);
 
   Color _waveColour(AntPart part, AntFace face) {
-    final line = part.look.sideColor ?? face.line;
+    final line = part.rimColor ?? face.line;
     return line != null && line.a > 0
         ? line
         : part.look.backgroundColor ?? face.fill;

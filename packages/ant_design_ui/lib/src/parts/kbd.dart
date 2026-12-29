@@ -7,13 +7,13 @@ import '../theme/theme.dart';
 /// give the shortcut to the row instead.
 ///
 /// ```dart
-/// const AntKbd(label: '⌘K')
+/// const AntKbd('⌘K')
 /// ```
 ///
 /// {@category Containers}
 class AntKbd extends StatelessWidget {
   /// The key [label].
-  const AntKbd({super.key, required this.label, this.semanticLabel});
+  const AntKbd(this.label, {super.key, this.semanticLabel});
 
   /// What is on the key.
   final String label;

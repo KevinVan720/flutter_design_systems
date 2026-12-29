@@ -1,0 +1,106 @@
+# Toolbar: `AntToolbar`
+
+A toolbar gathers the tools that work on one thing in a single strip.
+
+**Use it** for commands people need again and again, such as formatting a note.
+
+**Use instead:**
+
+- [`AntCompact`](button-group.md) for two to four buttons.
+- [`AntMenuBar`](menu-bar.md) for all the commands of a desktop app.
+- [`AntNavBar`](app-bar.md) for the title and the actions of a page.
+
+## How it is made
+
+`AntToolbar(…)`
+
+- `required List<Widget> children`: The tools.
+- `String? semanticLabel`: The bar's name for a screen reader.
+- `Axis direction = Axis.horizontal`: Along the page, or down it.
+- `RawToolbarOverflowBuilder? overflowBuilder`: Builds what holds the tools that have left the row, given their places in `children`.
+- `bool framed = true`: Whether it stands on a piece of its own, or on the page.
+
+## Its pieces
+
+`AntButtonType`: `standard`, `primary`, `dashed`, `filled`, `text`, `link`
+
+`AntIcon(icon, …)`
+
+- `AntIconData icon`: The icon.
+- `double? size`: Its size; the `IconTheme`'s when null.
+- `Color? color`: Its colour; the `IconTheme`'s when null.
+- `String? semanticLabel`: What a screen reader hears.
+- `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in Ant Design's own theme, it does).
+
+`AntToolbarDivider(…)`
+
+- `Axis direction = Axis.horizontal`: The way the bar runs.
+
+Used with it: [`AntButton`](icon-button.md).
+
+## Format a note
+
+Turn on Bold and Italic: the note below changes as you go. Clear formatting turns every style off.
+
+```dart
+import 'package:ant_design_ui/ant_design_ui.dart';
+
+class FormatNote extends StatefulWidget {
+  const FormatNote({super.key});
+
+  @override
+  State<FormatNote> createState() => _FormatNoteState();
+}
+
+class _FormatNoteState extends State<FormatNote> {
+  bool bold = false;
+  bool italic = false;
+  bool underline = false;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      AntToolbar(
+        semanticLabel: 'Text formatting',
+        children: [
+          AntButton.icon(
+            type: bold ? AntButtonType.primary : AntButtonType.text,
+            icon: const AntIcon(AntIcons.boldOutlined),
+            semanticLabel: 'Bold',
+            onPressed: () => setState(() => bold = !bold),
+          ),
+          AntButton.icon(
+            type: italic ? AntButtonType.primary : AntButtonType.text,
+            icon: const AntIcon(AntIcons.italicOutlined),
+            semanticLabel: 'Italic',
+            onPressed: () => setState(() => italic = !italic),
+          ),
+          AntButton.icon(
+            type: underline ? AntButtonType.primary : AntButtonType.text,
+            icon: const AntIcon(AntIcons.underlineOutlined),
+            semanticLabel: 'Underline',
+            onPressed: () => setState(() => underline = !underline),
+          ),
+          const AntToolbarDivider(),
+          AntButton(
+            type: AntButtonType.text,
+            onPressed: () => setState(() => bold = italic = underline = false),
+            child: const Text('Clear formatting'),
+          ),
+        ],
+      ),
+      const SizedBox(height: 16),
+      Text(
+        'Pack the tent before Friday.',
+        style: TextStyle(
+          fontWeight: bold ? FontWeight.w700 : null,
+          fontStyle: italic ? FontStyle.italic : null,
+          decoration: underline ? TextDecoration.underline : null,
+        ),
+      ),
+    ],
+  );
+}
+```

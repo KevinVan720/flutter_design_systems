@@ -541,7 +541,7 @@ class _LedgerKit extends StudioKit {
           size: small && (sign is _Face || _Offers.around(context))
               ? LedgerButtonSize.small
               : LedgerButtonSize.medium,
-          style: _asHighAsAKey,
+          style: _asHighAsAKey(context.ledgerTheme),
           expand: wide,
           isDestructiveAction: act == StudioAct.danger,
           onPressed: onPressed,
@@ -767,7 +767,8 @@ class _LedgerKit extends StudioKit {
     (String, VoidCallback)? remove,
   }) {
     // As large and as high as the other choices.
-    final style = _rowWords(context.ledgerTheme, 16).merge(_asHighAsAKey);
+    final t = context.ledgerTheme;
+    final style = _rowWords(t, 16).merge(_asHighAsAKey(t));
     if (remove == null) {
       return LedgerChip(
         Text(label),
@@ -980,7 +981,9 @@ class _LedgerKit extends StudioKit {
     mode: LedgerDatePickerMode.time,
     use24hFormat: true,
     style: LedgerStyle(
-      minimumSize: const WidgetStatePropertyAll(Size(0, _keyHeight)),
+      minimumSize: WidgetStatePropertyAll(
+        Size(0, _keyHeight(context.ledgerTheme)),
+      ),
       textStyle: WidgetStatePropertyAll(
         TextStyle(fontSize: context.ledgerTheme.rowTitle.fontSize),
       ),
@@ -1034,7 +1037,10 @@ class _LedgerKit extends StudioKit {
     style: LedgerStyle(
       fixedSize: WidgetStatePropertyAll(
         Size.fromHeight(
-          math.max(_keyHeight, MediaQuery.textScalerOf(context).scale(26)),
+          math.max(
+            _keyHeight(context.ledgerTheme),
+            MediaQuery.textScalerOf(context).scale(26),
+          ),
         ),
       ),
     ),
@@ -1487,7 +1493,7 @@ class _LedgerKit extends StudioKit {
             ),
           ),
       ],
-      columnWidth: math.max(240, ((box.maxWidth - 60) / 4).floorToDouble()),
+      columnWidth: math.max(leastStage(context), ((box.maxWidth - 60) / 4).floorToDouble()),
       keyOf: (task) => task.id,
       labelOf: (task) => context.words.text(task.title),
       canMove: canMove,

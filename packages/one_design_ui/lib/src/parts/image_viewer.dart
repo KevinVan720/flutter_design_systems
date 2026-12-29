@@ -79,7 +79,7 @@ class OneThumbnail extends StatelessWidget {
   /// Whether it takes the focus when the page opens.
   final bool autofocus;
 
-  /// Its look over [OneThemeData.mediaStyle]: the levers and the corner.
+  /// Its look over [OneThemeData.mediaStyle]: the feel and the corner.
   final OneStyle? style;
 
   @override

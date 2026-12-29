@@ -9,6 +9,7 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 import 'list_tile.dart';
+import 'route_theme.dart';
 
 /// One choice of an [OneActionSheet].
 ///
@@ -69,7 +70,7 @@ class OneActionSheet extends StatelessWidget {
   /// The words on Cancel; the reader's language's when null.
   final Widget? cancelLabel;
 
-  /// Its look over [OneThemeData.sheetStyle]: the levers, the
+  /// Its look over [OneThemeData.sheetStyle]: the feel, the
   /// face, the title's words, the corner and the padding.
   final OneStyle? style;
 
@@ -85,7 +86,10 @@ class OneActionSheet extends StatelessWidget {
     final room = part.padding(const EdgeInsets.symmetric(horizontal: 24));
     return SafeArea(
       top: false,
-      minimum: const EdgeInsets.fromLTRB(10, 0, 10, 22),
+      // Round a dialog the route leaves the room.
+      minimum: RawBottomSheetRoute.isDialogOf(context)
+          ? EdgeInsets.zero
+          : const EdgeInsets.fromLTRB(10, 0, 10, 22),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
         child: OneGround(
@@ -181,8 +185,9 @@ class OneActionSheet extends StatelessWidget {
   }
 }
 
-/// Shows an [OneActionSheet] of [actions] at the window's foot. The one
-/// chosen is done once the sheet has closed.
+/// Shows an [OneActionSheet] of [actions] at a phone's foot, and in the middle of
+/// a window [dialogFrom] wide (null: at the foot there too). The one chosen is
+/// done once the sheet has closed.
 ///
 /// ```dart
 /// showOneActionSheet(
@@ -207,18 +212,20 @@ Future<void> showOneActionSheet({
   Widget? message,
   Widget? cancelLabel,
   String? semanticLabel,
+  double? dialogFrom = 600,
   OneStyle? style,
 }) async {
   final theme = OneTheme.of(context);
+  final dressed = oneRouteTheme(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<OneSheetAction>(
         OneBottomRoute<OneSheetAction>(
           useSafeArea: true,
+          dialogFrom: dialogFrom,
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,
-          builder: (context, details) => OneTheme(
-            data: theme,
-            child: Align(
+          builder: (context, details) => dressed(
+            Align(
               alignment: Alignment.bottomCenter,
               heightFactor: 1,
               child: OneActionSheet(

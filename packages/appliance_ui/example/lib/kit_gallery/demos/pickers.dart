@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:ui_core/ui_core.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 import '../kit.dart';

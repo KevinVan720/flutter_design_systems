@@ -7,7 +7,7 @@
     "overflowBuilder": "Builds a More button for the buttons that do not fit. Without it the row scrolls.",
     "framed": "Whether the tools stand on a bar of their own. Over a picture that bar is glass.",
     "isFloating": "Whether the bar floats over the page, with a shadow and frosted glass, as a phone's bar of places does.",
-    "style": "The levers for this toolbar: `corners` is how round it is, and `glass` changes it over a picture."
+    "style": "The feel for this toolbar: `corners` is how round it is, and `glass` changes it over a picture."
   },
   "keyboardNote": "Each toggle is a `HyperIconButton` with `isSelected`. One that is on has the accent."
 }

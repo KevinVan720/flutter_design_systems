@@ -115,21 +115,18 @@ class NothingCorners with Diagnosticable {
 /// {@category Theme}
 enum NothingDensity {
   /// A phone's and a tablet's sizes: rows 52 high with words of 18.
-  comfortable,
+  standard,
 
   /// A desktop's: rows 44 high with words of 15.
   compact;
 
   /// The one a window gets when a theme names none: compact on a desktop that
   /// is at least 900 wide.
-  static NothingDensity of(BuildContext context) =>
-      switch (defaultTargetPlatform) {
-        TargetPlatform.macOS ||
-        TargetPlatform.windows ||
-        TargetPlatform.linux =>
-          (MediaQuery.maybeSizeOf(context)?.width ?? 0) >= 900
-              ? compact
-              : comfortable,
-        _ => comfortable,
-      };
+  static NothingDensity of(
+    BuildContext context,
+  ) => switch (defaultTargetPlatform) {
+    TargetPlatform.macOS || TargetPlatform.windows || TargetPlatform.linux =>
+      (MediaQuery.maybeSizeOf(context)?.width ?? 0) >= 900 ? compact : standard,
+    _ => standard,
+  };
 }

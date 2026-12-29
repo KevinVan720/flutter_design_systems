@@ -77,7 +77,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         return SafeArea(
           child: Center(
             child: AuroraStatusView(
-              icon: AuroraIcons.user,
+              icon: const AuroraIcon(AuroraIcons.user),
               title: Text(w.signedOut),
               actions: [
                 AuroraButton.primary(
@@ -154,10 +154,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // What is said at the foot stands in the middle of the page.
-          const RawToasterKeepClear(
-            edge: RawKeepClearEdge.start,
-            child: _SideList(),
-          ),
+          const StintSide(child: _SideList()),
           Expanded(child: page),
         ],
       );
@@ -189,24 +186,22 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!opened)
-            RawToasterKeepClear(
-              edge: RawKeepClearEdge.start,
-              child: SafeArea(
-                right: false,
-                left: false,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(12, 16, 12, 16),
-                  child: AuroraNavigationRail(
-                    style: dark,
-                    header: Center(child: _startNew),
-                    destinations: items,
-                    selectedIndex: open,
-                    onDestinationSelected: (i) => go(places[i]),
-                  ),
+          StintSide(
+            child: SafeArea(
+              right: false,
+              left: false,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(12, 16, 12, 16),
+                child: AuroraNavigationRail(
+                  style: dark,
+                  header: Center(child: _startNew),
+                  destinations: items,
+                  selectedIndex: open,
+                  onDestinationSelected: (i) => go(places[i]),
                 ),
               ),
             ),
+          ),
           Expanded(child: page),
         ],
       );
@@ -247,7 +242,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         ),
         // What is said stands over the bar.
         RawToasterKeepClear(
-          child: typing || MediaQuery.disableAnimationsOf(context)
+          child: typing || rawReduceMotionOf(context)
               ? foot
               : AnimatedSize(
                   duration: const Duration(milliseconds: 260),

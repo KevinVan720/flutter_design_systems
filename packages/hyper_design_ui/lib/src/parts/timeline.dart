@@ -92,7 +92,7 @@ class HyperTimeline extends StatelessWidget {
   /// What happens, from the top.
   final List<HyperTimelineEntry> entries;
 
-  /// Its look over [HyperThemeData.timelineStyle]: the levers and the
+  /// Its look over [HyperThemeData.timelineStyle]: the feel and the
   /// titles' words.
   final HyperStyle? style;
 

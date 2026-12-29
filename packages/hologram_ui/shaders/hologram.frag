@@ -33,6 +33,7 @@ uniform vec4 uD;      // pulse (< 0 off), build (1 whole), build direction, jitt
 uniform vec4 uE;      // pool (the cone dial), fringe, raster phase, banding phase
 uniform vec4 uF;      // dropout depth, dropout row, ink by day (0 or 1), emitter half width
 uniform vec4 uG;      // the panel under a raised surface: rgb, and how much it blanks
+uniform vec2 uH;      // the outline between the corners (1 whole), a bracket's arm
 
 out vec4 fragColor;
 
@@ -140,16 +141,28 @@ void main() {
   float beamFill = beam * inside * pow(yN, 1.5) * 0.10
       * (1.0 - 0.5 * smoothstep(sx, hb.x, ax)) * (1.0 - clamp(fill0 * 2.2, 0.0, 0.8));
 
-  float by = bot - 1.0;
-  float base = baseK * (1.0 - smoothstep(sx - 2.0, sx + 1.0, ax)) * exp(-abs(p.y - by) / 0.6);
-  base += baseK * 0.25 * (1.0 - smoothstep(sx, sx + 8.0, ax)) * exp(-abs(p.y - by) / 3.0);
-  // The pool: light under the edge, a few pixels deep, deeper on a raised
-  // plane in the full projection (the cone dial).
-  float under = step(bot, p.y) * exp(-max(p.y - bot, 0.0) / (2.5 + coneK))
-      * (1.0 - smoothstep(sx - 2.0, sx + 2.0, ax));
-  float cone = max(baseK * (0.5 + 0.15 * min(coneK, 3.0)), beam * 0.6) * under;
+  // How much of the outline stands here: whole at each corner, as far as a
+  // bracket's arm goes along either side, and uH.x of it between two arms. The
+  // glow ends softly where the line ends sharply.
+  vec2 q = hb - abs(p - c);
+  float along = max(q.x, q.y);
+  float cornered = mix(uH.x, 1.0, 1.0 - smoothstep(uH.y - 0.5, uH.y + 0.5, along));
+  float corneredGlow = mix(uH.x, 1.0, 1.0 - smoothstep(0.2 * uH.y, uH.y + 10.0, along));
 
-  float sw = sideW(p);
+  float by = bot - 1.0;
+  float base = baseK * cornered * (1.0 - smoothstep(sx - 2.0, sx + 1.0, ax)) * exp(-abs(p.y - by) / 0.6);
+  base += baseK * corneredGlow * 0.25 * (1.0 - smoothstep(sx, sx + 8.0, ax)) * exp(-abs(p.y - by) / 3.0);
+  // The pool: light under the edge, a few pixels deep, deeper on a raised
+  // plane in the full projection (the cone dial). The deeper it is, the softer
+  // it ends to either side, or it would be cut off in a line.
+  float ends = min(2.0 + 9.0 * coneK, 0.5 * sx);
+  float under = step(bot, p.y) * exp(-max(p.y - bot, 0.0) / (2.5 + coneK))
+      * (1.0 - smoothstep(sx - ends, sx + 2.0, ax));
+  float cone = max(baseK * corneredGlow * (0.5 + 0.15 * min(coneK, 3.0)), beam * 0.6) * under;
+
+  float side = sideW(p);
+  float sw = side * cornered;
+  float swGlow = side * corneredGlow;
   float rastB = 1.0 - min(raster * (1.0 + 0.35 * beam), 0.95) * (1.0 - lit);
   float pool = baseK * 0.17 * yN * yN;   // a column of light rising from its emitter
   float fill = (fill0 + beamFill + pool) * inside * rastB * band * drop * grad;
@@ -166,10 +179,10 @@ void main() {
       * (1.0 - smoothstep(0.45 * margin, 0.92 * margin, d))
       * (1.0 + 0.3 * rise * above - 0.4 * rise * below);
   float bi = exp(min(d, 0.0) / (0.6 * bloomR)) * inside;
-  float bloomO = bloomK * sw * 0.55 * bo;
+  float bloomO = bloomK * swGlow * 0.55 * bo;
   // The raster stays off the last pixels inside the edge, so the side
   // edges read as one line, not a dashed one.
-  float bloomI = bloomK * sw * 0.45 * bi * mix(1.0, rastB, smoothstep(1.0, 4.0, -d));
+  float bloomI = bloomK * swGlow * 0.45 * bi * mix(1.0, rastB, smoothstep(1.0, 4.0, -d));
 
   float pulse = 0.0;
   if (pulseAt >= 0.0) {

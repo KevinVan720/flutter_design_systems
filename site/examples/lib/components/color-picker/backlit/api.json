@@ -1,8 +1,0 @@
-{
-  "widget": "BacklitColorPicker",
-  "parameters": {
-    "value": "The colour.",
-    "onChanged": "Called with each new colour.",
-    "showAlpha": "Whether it offers an opacity strip."
-  }
-}

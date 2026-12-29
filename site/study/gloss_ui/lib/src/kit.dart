@@ -93,7 +93,10 @@ class _GlossKit extends StudioKit {
     return SizedBox.square(
       dimension: 40,
       child: GlossSurface(
-        decoration: GlossSurfaceDecoration.pearl(t.colors, radius: 11),
+        decoration: GlossSurfaceDecoration.pearl(
+          t.colors,
+          radius: t.corner(11),
+        ),
         child: Icon(_signs[sign], size: 20, color: t.colors.jadeText),
       ),
     );
@@ -463,7 +466,7 @@ class _GlossKit extends StudioKit {
     return GlossSurface(
       decoration: GlossSurfaceDecoration.well(
         context.glossTheme.colors,
-        radius: 12,
+        radius: context.glossTheme.corner(12),
       ),
       child: Padding(
         padding: padding,
@@ -694,7 +697,9 @@ class _GlossKit extends StudioKit {
                     : Directionality.of(context) == TextDirection.rtl
                     ? .5
                     : 0,
-                duration: const Duration(milliseconds: 160),
+                duration: rawReduceMotionOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 160),
                 child: Icon(
                   LucideIcons.chevronRight,
                   size: 14,
@@ -1248,13 +1253,16 @@ class _GlossKit extends StudioKit {
       GlossArrivingText.rich(span, done: true, isNew: isNew, textStyle: style);
 
   @override
-  Widget appear({required bool isNew, required Widget child}) =>
-      TweenAnimationBuilder<double>(
-        tween: Tween(begin: isNew ? 0 : 1, end: 1),
-        duration: const Duration(milliseconds: 220),
-        builder: (context, v, child) => Opacity(opacity: v, child: child),
-        child: child,
-      );
+  Widget appear({required bool isNew, required Widget child}) => Builder(
+    builder: (context) => TweenAnimationBuilder<double>(
+      tween: Tween(begin: isNew ? 0 : 1, end: 1),
+      duration: rawReduceMotionOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 220),
+      builder: (context, v, child) => Opacity(opacity: v, child: child),
+      child: child,
+    ),
+  );
 
   // What a card shows.
 
@@ -1479,7 +1487,7 @@ class _GlossKit extends StudioKit {
   Widget lifted(BuildContext context, Widget child) {
     final t = context.glossTheme;
     return GlossSurface(
-      decoration: GlossSurfaceDecoration.pearl(t.colors, radius: 14),
+      decoration: GlossSurfaceDecoration.pearl(t.colors, radius: t.corner(14)),
       child: Padding(padding: const EdgeInsets.all(14), child: child),
     );
   }
@@ -1491,13 +1499,13 @@ class _GlossKit extends StudioKit {
     required bool over,
     required bool shut,
   }) {
-    final t = context.glossTheme, c = t.colors;
+    final t = context.glossTheme, c = t.colors, radius = t.corner(12);
     return AnimatedGlossSurface(
       decoration: shut
-          ? GlossSurfaceDecoration.well(c, radius: 12)
+          ? GlossSurfaceDecoration.well(c, radius: radius)
           : over
-          ? GlossSurfaceDecoration.gel(c, radius: 12)
-          : GlossSurfaceDecoration.pearl(c, radius: 12),
+          ? GlossSurfaceDecoration.gel(c, radius: radius)
+          : GlossSurfaceDecoration.pearl(c, radius: radius),
       child: Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -1583,22 +1591,36 @@ class _GlossKit extends StudioKit {
   }) async {
     T? chosen;
     final atEnd = standsAtEnd(anchor);
+    final isChoice = choices.any((choice) => choice.chosen);
     await openAt(
       anchor,
       label: label,
-      menu: (context, builder) => _MenuOver<int>(
-        label: label,
+      menu: (context, builder) => GlossMenu(
         alignEnd: atEnd,
-        value: switch (choices.indexWhere((choice) => choice.chosen)) {
-          -1 => null,
-          final i => i,
-        },
+        semanticLabel: label,
         items: [
-          for (final (i, choice) in choices.indexed)
-            (i, choice.label, choice.leading, choice.danger),
+          for (final choice in choices)
+            GlossMenuItem(
+              label: Text(choice.label),
+              // The words say it.
+              icon: choice.leading == null
+                  ? null
+                  : ExcludeSemantics(child: choice.leading),
+              checked: isChoice ? choice.chosen : null,
+              isDestructiveAction: choice.danger,
+              onPressed: () => chosen = choice.value,
+            ),
         ],
-        onChosen: (i) => chosen = choices[i].value,
-        anchorBuilder: builder,
+        builder: (context, toggle, open) => builder(
+          context,
+          RawOverlayAnchor(
+            controller: MenuController(),
+            isOpen: open,
+            open: toggle,
+            close: toggle,
+            toggle: toggle,
+          ),
+        ),
       ),
     );
     return chosen;
@@ -1883,7 +1905,7 @@ class _Filter extends StatelessWidget {
       builder: (context, states, _) => AnimatedGlossSurface(
         decoration: _lit(
           t.colors,
-          GlossSurfaceDecoration.pearl(t.colors, radius: 16),
+          GlossSurfaceDecoration.pearl(t.colors, radius: t.corner(16)),
           states,
         ),
         child: Padding(

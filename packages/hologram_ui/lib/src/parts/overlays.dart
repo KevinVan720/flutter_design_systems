@@ -13,6 +13,7 @@ import 'common.dart';
 import 'dialog.dart';
 import 'field_room.dart';
 import 'menu.dart';
+import 'route_theme.dart';
 
 /// A tip over a control: a small plate of light with a line of words,
 /// shown after a pointer rests on [child] half a second, on a long press,
@@ -74,7 +75,7 @@ class HologramTooltip extends StatelessWidget {
               kind: HologramSurfaceKind.float,
               color: look.sideColor,
               effects: look.effects,
-              radius: 8,
+              radius: hologramCorner(theme, 8),
               build: animation,
               child: Padding(
                 padding: const EdgeInsets.symmetric(
@@ -363,12 +364,14 @@ class HologramContextMenu extends StatelessWidget {
 class _OpenEdgeClip extends CustomClipper<Rect> {
   const _OpenEdgeClip(this.edge);
 
-  final AxisDirection edge;
+  /// Null: none of its sides is at the window's.
+  final AxisDirection? edge;
 
   @override
   Rect getClip(Size size) {
     const far = 1e4;
     return switch (edge) {
+      null => Rect.fromLTRB(-far, -far, size.width + far, size.height + far),
       AxisDirection.down => Rect.fromLTRB(
         -far,
         -far,
@@ -400,7 +403,8 @@ class _OpenEdgeClip extends CustomClipper<Rect> {
   bool shouldReclip(_OpenEdgeClip old) => old.edge != edge;
 }
 
-// A sheet's panel of light, its [edge] side running past the window.
+// A sheet's panel of light, its [edge] side running past the window; whole
+// without one.
 class _SheetLight extends StatelessWidget {
   const _SheetLight({
     required this.edge,
@@ -409,7 +413,7 @@ class _SheetLight extends StatelessWidget {
     this.animation,
   });
 
-  final AxisDirection edge;
+  final AxisDirection? edge;
   final RawStyleOf look;
   final Animation<double>? animation;
   final Widget child;
@@ -430,7 +434,9 @@ class _SheetLight extends StatelessWidget {
             top: 0,
             bottom: edge == AxisDirection.down ? -past : 0,
             child: HologramSurface(
-              kind: HologramSurfaceKind.sheet,
+              kind: edge == null
+                  ? HologramSurfaceKind.float
+                  : HologramSurfaceKind.sheet,
               color: look.sideColor,
               effects: look.effects,
               radius: radius,
@@ -521,7 +527,8 @@ class _PanelHeading extends StatelessWidget {
 
 /// A panel that rises from the foot of the window over a dimmed page: a
 /// grip to drag it, a [title] with a close key, what it holds, and keys in
-/// its [footer]. Open it with [showHologramBottomSheet].
+/// its [footer]. In the middle of a wide window it is whole and has no grip.
+/// Open it with [showHologramBottomSheet].
 ///
 /// {@category Overlays}
 class HologramSheet extends StatelessWidget {
@@ -568,8 +575,9 @@ class HologramSheet extends StatelessWidget {
         look.padding(Directionality.of(context)) ??
         const EdgeInsets.fromLTRB(20, 0, 20, 20);
     final heading = title != null || onClose != null;
+    final dialog = RawBottomSheetRoute.isDialogOf(context);
     return _SheetLight(
-      edge: AxisDirection.down,
+      edge: dialog ? null : AxisDirection.down,
       look: look,
       animation: animation,
       child: SafeArea(
@@ -582,7 +590,10 @@ class HologramSheet extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Center(child: _Grip(effects: look.effects)),
+              if (dialog)
+                SizedBox(height: room.bottom)
+              else
+                Center(child: _Grip(effects: look.effects)),
               if (heading)
                 _PanelHeading(title: title, onClose: onClose, look: look),
             ],
@@ -614,7 +625,8 @@ class HologramSheet extends StatelessWidget {
 /// Opens a [HologramSheet] of [builder]'s content from the foot of the
 /// window, over the dialog's scrim. A drag down, a tap on the scrim,
 /// Escape or the close key shuts it; [snapSizes] give it heights to rest
-/// at, as fractions of the window.
+/// at, as fractions of the window. In a window [dialogFrom] wide it stands in
+/// the middle, as a dialog; null keeps it at the foot there too.
 ///
 /// {@category Overlays}
 Future<T?> showHologramBottomSheet<T>({
@@ -626,8 +638,10 @@ Future<T?> showHologramBottomSheet<T>({
   bool barrierDismissible = true,
   List<double>? snapSizes,
   double maxWidth = 640,
+  double? dialogFrom = 600,
 }) => _pushSheet<T>(
   context,
+  dialogFrom: dialogFrom,
   barrierDismissible: barrierDismissible,
   semanticLabel: semanticLabel,
   snapSizes: snapSizes,
@@ -648,24 +662,32 @@ Future<T?> _pushSheet<T>(
   required bool barrierDismissible,
   required String? semanticLabel,
   required double maxWidth,
+  required double? dialogFrom,
   List<double>? snapSizes,
 }) {
   final theme = HologramTheme.of(context);
+  final dressed = hologramRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       // Clear of a phone's status bar.
       useSafeArea: true,
+      dialogFrom: dialogFrom,
       motion: theme.motion.travel,
       snapSizes: snapSizes,
       barrierDismissible: barrierDismissible,
-      barrierBuilder: (context, animation) =>
-          HologramScrim(animation: animation, theme: theme),
+      barrierBuilder: (context, animation) => dressed(
+        Builder(
+          builder: (context) => HologramScrim(
+            animation: animation,
+            theme: HologramTheme.of(context),
+          ),
+        ),
+      ),
       semanticLabel: semanticLabel,
       // The sheet's page is the window's width at the panel's height: a
       // press in it beside the panel is a press on the scrim.
-      builder: (context, details) => HologramTheme(
-        data: theme,
-        child: GestureDetector(
+      builder: (context, details) => dressed(
+        GestureDetector(
           behavior: HitTestBehavior.translucent,
           excludeFromSemantics: true,
           onTap: barrierDismissible ? details.close : null,
@@ -791,18 +813,24 @@ Future<T?> showHologramSideSheet<T>({
   bool barrierDismissible = true,
 }) {
   final theme = HologramTheme.of(context);
+  final dressed = hologramRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       motion: theme.motion.travel,
       edge: edge,
       width: width,
       barrierDismissible: barrierDismissible,
-      barrierBuilder: (context, animation) =>
-          HologramScrim(animation: animation, theme: theme),
+      barrierBuilder: (context, animation) => dressed(
+        Builder(
+          builder: (context) => HologramScrim(
+            animation: animation,
+            theme: HologramTheme.of(context),
+          ),
+        ),
+      ),
       semanticLabel: semanticLabel,
-      builder: (context, sheet) => HologramTheme(
-        data: theme,
-        child: HologramSideSheet(
+      builder: (context, sheet) => dressed(
+        HologramSideSheet(
           title: title,
           footer: footer,
           edge: edge,
@@ -895,7 +923,10 @@ class HologramActionSheet extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        // Room at the window's foot; round a dialog the route leaves it.
+        padding: EdgeInsets.all(
+          RawBottomSheetRoute.isDialogOf(context) ? 0 : 12,
+        ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 440),
           child: Column(
@@ -1004,9 +1035,9 @@ class HologramActionSheet extends StatelessWidget {
   }
 }
 
-/// Opens a [HologramActionSheet] of [actions] from the foot of the window.
-/// A choice closes it, then runs; Cancel, a tap on the scrim or Escape
-/// closes it.
+/// Opens a [HologramActionSheet] of [actions] from the foot of the window, and
+/// in the middle of one [dialogFrom] wide. A choice closes it, then runs;
+/// Cancel, a tap on the scrim or Escape closes it.
 ///
 /// {@category Overlays}
 Future<void> showHologramActionSheet({
@@ -1016,8 +1047,10 @@ Future<void> showHologramActionSheet({
   Widget? message,
   Widget? cancelLabel,
   String? semanticLabel,
+  double? dialogFrom = 600,
 }) => _pushSheet<void>(
   context,
+  dialogFrom: dialogFrom,
   barrierDismissible: true,
   semanticLabel: semanticLabel,
   maxWidth: 464,
@@ -1147,7 +1180,7 @@ class HologramTour extends StatelessWidget {
               maxWidth: 320,
             ),
             padding: const EdgeInsets.all(6),
-            radius: 12,
+            radius: hologramCorner(theme, 12),
             targetInteractive: s.targetInteractive,
           ),
       ],

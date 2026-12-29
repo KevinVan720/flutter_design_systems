@@ -152,7 +152,7 @@ transforms:
     changes:
       - kind: 'replacedBy'
         newElement:
-          uris: ['appliance_parts.dart']
+          uris: ['appliance_ui.dart', 'appliance_parts.dart']
           class: 'RawTimeOfDay'
   - title: "Migrate to 'RawTimeOfDay'"
     date: 2026-11-23

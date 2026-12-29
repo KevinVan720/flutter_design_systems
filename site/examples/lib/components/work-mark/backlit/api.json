@@ -1,9 +1,0 @@
-{
-  "widget": "BacklitWorkMark",
-  "parameters": {
-    "state": "Waiting, working, needs you, paused, done or failed.",
-    "size": "The width and height of the mark.",
-    "semanticLabel": "What a screen reader says in place of the state; empty: nothing."
-  },
-  "keyboardNote": "A light runs round the mark that is working. The others are told apart by their shape."
-}

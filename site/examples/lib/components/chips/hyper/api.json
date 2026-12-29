@@ -5,6 +5,6 @@
     "selected": "Whether the chip is on. A chip that is on has the accent.",
     "onSelected": "Called with the new value when the chip is pressed.",
     "icon": "An icon before the text.",
-    "style": "The levers for this chip: `accent` colours it when it is selected, `corners` is how round it is, and `press` how dark it gets under a finger."
+    "style": "The feel for this chip: `accent` colours it when it is selected, `corners` is how round it is, and `press` how dark it gets under a finger."
   }
 }

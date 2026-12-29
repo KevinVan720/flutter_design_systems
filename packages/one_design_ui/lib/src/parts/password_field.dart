@@ -87,7 +87,7 @@ class OnePasswordField extends StatefulWidget {
   /// Whether the letters are dots again when the field loses the focus.
   final bool hideOnBlur;
 
-  /// Its look over [OneThemeData.textFieldStyle]: the levers, the
+  /// Its look over [OneThemeData.textFieldStyle]: the feel, the
   /// face, the words, the corner and the padding.
   final OneStyle? style;
 

@@ -45,7 +45,7 @@ void main() {
         title: const Text('Sign out?'),
         actions: [
           NothingButton.primary(
-            wide: true,
+            expand: true,
             onPressed: () {},
             child: const Text('Sign out'),
           ),
