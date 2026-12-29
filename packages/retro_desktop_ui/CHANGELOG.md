@@ -2,8 +2,9 @@
 
 ### Fixed
 
-- The steps still to come in a `RetroDesktopStepProgress` have an edge in a palette where their grey is the colour of
-  what they stand on, as in one of two colours. Only the steps already taken were seen.
+- The steps still to come in a `RetroDesktopStepProgress` have the line a list box has where their grey can hardly be
+  told from what they stand on: in a list box in dark mode, on a desk of nearly the same grey, and in a palette of two
+  colours. Only the steps already taken were seen.
 
 ## 5.9.0
 

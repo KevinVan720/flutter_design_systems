@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPalette;
 
 import 'places.dart' show RetroDesktopNavItem;
 import 'component_themes.dart';
@@ -487,18 +488,19 @@ class RetroDesktopStepProgress extends StatelessWidget {
     final step = retroDesktopStyleSizes([style, t.progressTheme], const {});
     final stepHeight = step.constrainHeight(7);
     final stepWidth = step.hasTightWidth ? step.maxWidth : null;
-    // A step still to come is a fill alone. In a palette where that is the
-    // colour of what it stands on (one of two colours has no third), an edge
-    // shows it: the outline, or on the desk and on a lit row the words' ink.
+    // A step still to come is a fill alone. Where that can hardly be told from
+    // what it stands on (dark mode's greys on a list box, a palette of two
+    // colours), it has the line a well has round it.
     final c = t.colors;
-    final onDesk = !identical(t, RetroDesktopTheme.of(context));
-    final ground = onDesk
-        ? c.desktop
-        : RetroDesktopRowGround.maybeOf(context)?.color ?? c.platinumLight;
+    final lit = c.platinum != t.page.platinum;
+    final bare = RetroDesktopInnerOutline.maybeOf(context) == null;
+    final ground =
+        (lit ? null : RetroDesktopRowGround.maybeOf(context)?.color) ??
+        (bare && !lit ? c.desktop : c.platinum);
     final toCome = t.shapes.full.copyWith(
-      side: c.platinumDark == ground
+      side: RawPalette.contrastRatio(c.platinumDark, ground) < 1.13
           ? BorderSide(
-              color: onDesk || c.outline == ground ? c.text : c.outline,
+              color: c.control,
               width: t.strokes.regular == 0 ? 1 : t.strokes.regular,
             )
           : null,
