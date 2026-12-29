@@ -1,5 +1,10 @@
 ## 3.20.0
 
+### Added
+
+- `RawTapTargetPadding(mergeSemantics: false)`: a tap target round something that holds several controls, a field with a
+  button at its end. It has the size and takes the taps, and a screen reader hears each part by itself.
+
 ### Changed
 
 - With less motion a `RawDisclosure`, alone or in a `RawAccordion`, has its height at once and what is in it fades in
