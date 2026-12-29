@@ -6,6 +6,7 @@
   stands before its words, and its `labelWidget` in place of its label. Both were left out.
 - With less motion a page is there, and gone, within 100 ms. With an iPhone's Reduce Motion it faded for as long as it
   otherwise moves, 340 ms.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
 
 ## 5.9.0
 

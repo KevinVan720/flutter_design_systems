@@ -14,6 +14,7 @@ import 'finish.dart' show ApplianceLampForm;
 import 'localizations.dart';
 import 'material.dart';
 import 'menus.dart';
+import 'route_theme.dart';
 import 'shared/backlight.dart';
 import 'shared/bare_field.dart';
 import 'shared/control_light.dart';
@@ -1169,6 +1170,7 @@ Future<void> showApplianceCommandPalette({
   String? hint,
 }) {
   final theme = ApplianceTheme.of(context);
+  final dressed = applianceRouteTheme(context);
   return showRawCommandPalette(
     context: context,
     barrierColor: theme.colors.scrim,
@@ -1207,22 +1209,23 @@ Future<void> showApplianceCommandPalette({
       layoutBuilder: _paletteLayout,
     ),
     // The theme round the button that opens it, as the look's dialogs take.
-    surfaceBuilder: (context, palette) => ApplianceTheme(
-      data: theme,
-      child: ConstrainedBox(
+    surfaceBuilder: (context, palette) => dressed(
+      ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: ApplianceSpacing.regular,
           ),
-          child: ApplianceSurface(
-            decoration: ApplianceSurfaceDecoration.plate(
-              theme.colors,
-              radius: theme.radiusPanel,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(ApplianceSpacing.medium),
-              child: palette,
+          child: Builder(
+            builder: (context) => ApplianceSurface(
+              decoration: ApplianceSurfaceDecoration.plate(
+                ApplianceTheme.of(context).colors,
+                radius: ApplianceTheme.of(context).radiusPanel,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(ApplianceSpacing.medium),
+                child: palette,
+              ),
             ),
           ),
         ),
