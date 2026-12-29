@@ -315,20 +315,29 @@ class OpenSignal extends ChangeNotifier {
   void speak() => notifyListeners();
 }
 
-/// Tells the glass inside it that something has opened out of it.
+/// Tells the glass inside it that something has opened out of it, or that it goes itself: the light of the press on it goes out.
 class Opener extends InheritedWidget {
   /// Tells it whenever [opened] says so.
-  const Opener({super.key, required this.opened, required super.child});
+  const Opener({
+    super.key,
+    required this.opened,
+    this.atOnce = false,
+    required super.child,
+  });
 
   /// Speaks up when something opens.
   final Listenable opened;
 
+  /// Whether the light is out in the next frame. Otherwise it goes out as fast as it came.
+  final bool atOnce;
+
   /// The one around [context], if any.
-  static Listenable? of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<Opener>()?.opened;
+  static Opener? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<Opener>();
 
   @override
-  bool updateShouldNotify(Opener old) => old.opened != opened;
+  bool updateShouldNotify(Opener old) =>
+      old.opened != opened || old.atOnce != atOnce;
 }
 
 class _Value {
@@ -491,6 +500,7 @@ class GlassMotion extends ChangeNotifier {
 
   ScrollPosition? _list;
   Listenable? _opener;
+  bool _atOnce = false;
 
   TouchLaws _lawsNow() => switch (_glows) {
     final glows? => MouseLaws(_size, glows: glows),
@@ -503,9 +513,10 @@ class GlassMotion extends ChangeNotifier {
     _bar = inGlassBar(context);
     _steady = GlassSteady.of(context);
     final opener = Opener.of(context);
-    if (!identical(opener, _opener)) {
-      _opener?.removeListener(quiet);
-      _opener = opener?..addListener(quiet);
+    _atOnce = opener?.atOnce ?? false;
+    if (!identical(opener?.opened, _opener)) {
+      _opener?.removeListener(_opened);
+      _opener = opener?.opened?..addListener(_opened);
     }
     final list = Scrollable.maybeOf(context)?.position;
     if (identical(list, _list)) return;
@@ -532,6 +543,12 @@ class GlassMotion extends ChangeNotifier {
   void darken() {
     _lit.put(0);
     _raised.put(0);
+  }
+
+  void _opened() {
+    if (!_atOnce) return quiet();
+    darken();
+    _start();
   }
 
   /// The light around the finger goes out as fast as it came, as something has opened under it. What is left of its answer runs out as usual.
@@ -766,7 +783,7 @@ class GlassMotion extends ChangeNotifier {
   @override
   void dispose() {
     _list?.removeListener(release);
-    _opener?.removeListener(quiet);
+    _opener?.removeListener(_opened);
     _ticker.dispose();
     super.dispose();
   }
