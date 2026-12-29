@@ -3,9 +3,6 @@
 // see-through panel. It is black in light mode too: who needs it needs it in every light.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
-/// High contrast, the same in both brightnesses. The shared palette stays as it
-/// was: its colours tell people and the parts of a chart apart.
-Fluent2ThemeData highContrastTheme([Brightness? _]) {
-  final base = Fluent2ThemeData.lapis(Brightness.dark);
-  return base.highContrast.copyWith(sharedColors: base.sharedColors);
-}
+/// High contrast, the same in both brightnesses.
+Fluent2ThemeData highContrastTheme([Brightness? _]) =>
+    Fluent2ThemeData.lapis(Brightness.dark).highContrast;
