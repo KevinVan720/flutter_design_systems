@@ -453,9 +453,8 @@ void main() {
     );
   }, variant: _mac);
 
-  testWidgets('the ring of a column that sorts is clear of its name', (
-    tester,
-  ) async {
+  testWidgets('the ring of a column that sorts is clear of its name and of the '
+      'line under it', (tester) async {
     final table = NothingDataTableController<String>(
       rows: const ['Ink', 'Paper'],
       rowKey: (row) => row,
@@ -482,6 +481,21 @@ void main() {
         )
         .inflate(face.focusGap);
     expect(tester.getRect(words).left - ring.left, greaterThanOrEqualTo(4));
+    final heads = tester.getRect(
+      find
+          .ancestor(
+            of: words,
+            matching: find.byWidgetPredicate(
+              (widget) =>
+                  widget is DecoratedBox &&
+                  widget.decoration is BoxDecoration &&
+                  (widget.decoration as BoxDecoration).border != null,
+            ),
+          )
+          .first,
+    );
+    // The ring is 2 wide, and the line 1.
+    expect(heads.bottom - 1 - ring.bottom - 2, greaterThanOrEqualTo(3));
   }, variant: _mac);
 
   for (final theme in [NothingThemeData.light(), NothingThemeData.dark()]) {

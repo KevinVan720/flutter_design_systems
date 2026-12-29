@@ -177,7 +177,7 @@ class OneChatBubble extends StatelessWidget {
                 if (about.isNotEmpty)
                   Text(
                     about,
-                    style: oneWeight(type.caption, 400).copyWith(
+                    style: type.caption.copyWith(
                       color: details.isFailed ? c.danger : c.inkMuted,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
