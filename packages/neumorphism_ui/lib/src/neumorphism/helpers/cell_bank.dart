@@ -5,7 +5,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorners;
+import 'package:ui_core/ui_core.dart' show RawStyleOf;
 
 import '../chrome_metrics.dart';
 import '../frames.dart';
@@ -36,6 +36,15 @@ class NeumorphicCellScope extends InheritedWidget {
   /// The cell [context] stands in.
   static NeumorphicCellScope of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<NeumorphicCellScope>()!;
+
+  /// Whether [shape] is the outline of the cell [context] stands in: its bank has the style's shape already, and the cell
+  /// keeps its place in it.
+  static bool isCell(BuildContext context, OutlinedBorder? shape) =>
+      shape is NeumorphicCellBorder &&
+      shape ==
+          context
+              .dependOnInheritedWidgetOfExactType<NeumorphicCellScope>()
+              ?.border;
 
   @override
   bool updateShouldNotify(NeumorphicCellScope old) =>
@@ -102,18 +111,13 @@ class NeumorphicCellBank extends StatelessWidget {
     this.group,
     this.count,
     this.strip,
-    this.corners,
-    this.shape,
+    this.look,
     this.cell,
   }) : assert(strip == null || (scroll && count != null));
 
-  /// The steps an app gives the bank's corners, from a style (`NeumorphicStyle.corners`): the bank's outer corners
-  /// take them, and the cells on its ends with them, concentric; the seams between cells stay.
-  final RawCorners? corners;
-
-  /// The bank's outline an app gives, from a style (`NeumorphicStyle.shape`); its cells nest in it. Null: the look's
-  /// capsule, or its rounded frame when the bank wraps.
-  final OutlinedBorder? shape;
+  /// The style whose `shape`, `borderRadius` or `corners` the bank's outline takes, its cells nested in it, concentric; the
+  /// seams between cells stay. Null, or with none of them: the look's capsule, or its rounded frame when the bank wraps.
+  final RawStyleOf? look;
 
   /// A cell's size an app gives, from a style's `fixedSize`, `minimumSize` and `maximumSize`
   /// (neumorphicSizeConstraints), as Material's segmented button gives each segment its button style's sizes. A row
@@ -229,14 +233,13 @@ class NeumorphicCellBank extends StatelessWidget {
         // A capsule holds one line in one row. When a label wraps or the bank breaks into rows, the bank takes the
         // theme's rounded frame instead, as every pill does (inlineRoleShape).
         final wraps = rows > 1 || content > contentHeight(double.infinity) + .5;
-        final bankShape = neumorphicCornered(
-          context,
-          shape ??
-              (wraps && t.shapes.capsule is NeumorphicStadiumBorder
-                  ? t.shapes.corner(t.shapes.control)
-                  : t.shapes.capsule),
-          corners,
-        );
+        final own = wraps && t.shapes.capsule is NeumorphicStadiumBorder
+            ? t.shapes.corner(t.shapes.control)
+            : t.shapes.capsule;
+        final bankShape = switch (look) {
+          final look? => neumorphicCut(context, look, own),
+          null => own,
+        };
         // The rim the bank prints inside its outline: the cells' faces start inside it.
         final rim =
             side?.width ??

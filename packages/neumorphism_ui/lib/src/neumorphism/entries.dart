@@ -2390,8 +2390,7 @@ class NeumorphicSegmentedButton<T> extends StatelessWidget {
             minCellWidth: least,
             side: bankLook.side,
             edge: bankLook.sideColor,
-            corners: bankLook.corners,
-            shape: bankLook.shape,
+            look: bankLook,
             cell: neumorphicGivenSize(bankLook),
             // In a row with no bound the bank takes the look's 104 a choice, its total whatever the labels; cells
             // whose widest word won't fit that wrap to a second row rather than squeeze it.

@@ -252,7 +252,7 @@ class _NeumorphicTabBarState extends State<NeumorphicTabBar>
       },
     );
     return NeumorphicCellBank(
-      shape: barLook.shape,
+      look: barLook,
       cell: neumorphicGivenSize(barLook),
       // Out of use the whole bar goes quiet: its groove and the chosen tab with the words.
       group: (bank) => NeumorphicOutOfUse(off: off, child: bank),

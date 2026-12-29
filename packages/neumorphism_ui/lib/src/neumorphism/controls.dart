@@ -639,11 +639,14 @@ class NeumorphicTapSurface extends StatelessWidget {
     final motion = NeumorphicMotion.of(context);
     final look = neumorphicStyleOf([style, themeStyle], states);
     return AnimatedNeumorphicShape(
-      shape: neumorphicCut(
-        context,
-        look,
-        shape ?? (round ? theme.shapes.circle() : theme.shapes.corner(radius)),
-      ),
+      shape: NeumorphicCellScope.isCell(context, shape)
+          ? shape!
+          : neumorphicCut(
+              context,
+              look,
+              shape ??
+                  (round ? theme.shapes.circle() : theme.shapes.corner(radius)),
+            ),
       builder: (context, border) {
         final faceSize = focusSize == null
             ? null
@@ -3805,7 +3808,7 @@ class NeumorphicLatchGroup extends StatelessWidget {
         minCellWidth: need,
         side: bank.side,
         edge: bank.sideColor,
-        corners: bank.corners,
+        look: bank,
         naturalWidth: 390,
         // The tallest label at the cell's width: a label that wraps makes its row taller.
         contentHeight: (cellWidth) {
