@@ -153,9 +153,11 @@ void main() {
   float base = baseK * cornered * (1.0 - smoothstep(sx - 2.0, sx + 1.0, ax)) * exp(-abs(p.y - by) / 0.6);
   base += baseK * corneredGlow * 0.25 * (1.0 - smoothstep(sx, sx + 8.0, ax)) * exp(-abs(p.y - by) / 3.0);
   // The pool: light under the edge, a few pixels deep, deeper on a raised
-  // plane in the full projection (the cone dial).
+  // plane in the full projection (the cone dial). The deeper it is, the softer
+  // it ends to either side, or it would be cut off in a line.
+  float ends = min(2.0 + 9.0 * coneK, 0.5 * sx);
   float under = step(bot, p.y) * exp(-max(p.y - bot, 0.0) / (2.5 + coneK))
-      * (1.0 - smoothstep(sx - 2.0, sx + 2.0, ax));
+      * (1.0 - smoothstep(sx - ends, sx + 2.0, ax));
   float cone = max(baseK * corneredGlow * (0.5 + 0.15 * min(coneK, 3.0)), beam * 0.6) * under;
 
   float side = sideW(p);

@@ -16,6 +16,8 @@
 
 - With less motion the tick of a `HologramCheckbox` and the point of a radio are there with the choice. They were drawn
   over the whole time of the move.
+- With a `HologramEffects.rise` over 1 the light under a card, a panel or a dialog ends softly to either side. It was
+  cut off in a line at each end.
 - An app with corners under 4 (`controlRadius`, `panelRadius`) can use the segmented control, the file upload, a panel
   and the text menu: what stands inside them has no corner below none, which couldn't be drawn.
 

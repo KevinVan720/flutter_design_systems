@@ -82,20 +82,50 @@ class GlossPageTexture {
   final Decoration? _decoration;
 
   /// Paint over [color] beneath the page content.
-  Widget page(Color color, Widget child) => ColoredBox(
-    color: color,
-    child: _decoration == null
-        ? child
-        : DecoratedBox(decoration: _decoration, child: child),
-  );
+  Widget page(Color color, Widget child) {
+    final decoration = switch (_decoration) {
+      final _Grain grain => grain.on(color),
+      final other => other,
+    };
+    return ColoredBox(
+      color: color,
+      child: decoration == null
+          ? child
+          : DecoratedBox(decoration: decoration, child: child),
+    );
+  }
 }
 
 enum _Texture { stripes, brushed, linen }
 
 class _Grain extends Decoration {
-  const _Grain(this.kind, this.spacing, this.opacity);
+  const _Grain(this.kind, this.spacing, this.opacity, {this.light = false});
   final _Texture kind;
   final double spacing, opacity;
+
+  /// Whether the stripes are lines of light: dark ones don't show on a dark page.
+  /// Metal and linen have both.
+  final bool light;
+
+  /// This texture on a page of [color].
+  _Grain on(Color color) => _Grain(
+    kind,
+    spacing,
+    opacity,
+    light: kind == _Texture.stripes && color.computeLuminance() < .18,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is _Grain &&
+      other.kind == kind &&
+      other.spacing == spacing &&
+      other.opacity == opacity &&
+      other.light == light;
+
+  @override
+  int get hashCode => Object.hash(kind, spacing, opacity, light);
+
   @override
   BoxPainter createBoxPainter([VoidCallback? onChanged]) => _GrainPainter(this);
 }
@@ -112,7 +142,9 @@ class _GrainPainter extends BoxPainter {
     canvas.clipRect(rect);
     var row = 0;
     for (var y = rect.top; y < rect.bottom; y += texture.spacing, row++) {
-      paint.color = Color.fromRGBO(0, 0, 0, texture.opacity.clamp(0, 1));
+      paint.color =
+          (texture.light ? const Color(0xFFFFFFFF) : const Color(0xFF000000))
+              .withValues(alpha: texture.opacity.clamp(0, 1));
       if (texture.kind == _Texture.brushed) {
         for (
           var x = rect.left - 30 + (row * 17) % 23;
