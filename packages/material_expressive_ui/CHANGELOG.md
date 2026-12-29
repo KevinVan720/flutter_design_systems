@@ -5,6 +5,8 @@
 - A `listTileTheme` that fills the chosen rows of a list no longer fills every row whose switch or checkbox is on. Those
   are settings, not choices; a radio's row is one and keeps the fill. A row's own `style` still sees
   `WidgetState.selected`.
+- A tooltip goes as a menu, a dialog or another page opens over its page, also when a screen reader pressed the button. A
+  persistent one stays.
 
 ## 5.6.1
 

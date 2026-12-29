@@ -1,13 +1,10 @@
 ## 5.10.0
 
-### Changed
+### Fixed
 
 - The button in a `NeumorphicScaffold`'s footer is as wide as the page on a phone; from 600 wide it is as wide as its
   words, at the end of the page's column. It needs no `wide` for that. Without it the button stood at
   the start, and with it a tablet's was as wide as the page.
-
-### Fixed
-
 - A menu is as wide as its words, from 180: `showNeumorphicMenu`, a `NeumorphicMenu` in place, a `NeumorphicContextMenu`
   and a `NeumorphicMenuBar`. It was about 290 whatever stood in it, twice as wide as "Delete chat". A `width` given is
   kept.

@@ -7,7 +7,7 @@
   so the rows' texts keep one edge; a menu without choices is as it was. A screen reader says which is chosen.
   `CarbonMenuRow.checked` draws the same in a menu of your own.
 
-### Changed
+### Fixed
 
 - On a phone the one key in a `CarbonScreen`'s footer is as wide as the page, as the keys in a sheet's footer are. It was as
   wide as its words. Two keys in a `Wrap` stand at the end as before.

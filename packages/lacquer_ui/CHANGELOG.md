@@ -12,13 +12,10 @@
   chosen item, in `LacquerMenu`, `LacquerContextMenu` and `LacquerMenuBar`. The rows' texts keep one edge, and a screen
   reader says that it is chosen.
 
-### Changed
+### Fixed
 
 - On a phone the button in a `LacquerScreen`'s footer is as wide as the page, as the buttons in a sheet's footer are. It was
   as wide as its words, in the middle.
-
-### Fixed
-
 - A `LacquerWorkMark` keeps its stepped corners with `LacquerStep.notch`. On so small a plate two corners cut square left a
   cross.
 
