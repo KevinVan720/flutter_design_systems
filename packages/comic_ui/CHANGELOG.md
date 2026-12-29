@@ -19,6 +19,8 @@
   `RawTextField`, which the README and the docs tell a page to use. It had to import ui_core for them.
 - A `ComicBurst` stays a burst when a change of the window's width builds the page's other layout. It turned into a small
   stamp and stayed one.
+- The count of a `ComicBoard`'s column stands on a clear ground while a card is over the column. The dots ran through
+  it.
 
 ## 5.9.0
 

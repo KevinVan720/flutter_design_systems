@@ -306,9 +306,11 @@ class _Column extends StatelessWidget {
                     padding: EdgeInsetsDirectional.fromSTEB(
                       ComicSpace.near,
                       ComicSpace.close,
-                      column.trailing == null
+                      column.trailing != null
+                          ? ComicSpace.close
+                          : column.labelWidget != null
                           ? ComicSpace.near
-                          : ComicSpace.close,
+                          : ComicSpace.near - ComicSpace.tight,
                       ComicSpace.close,
                     ),
                     child: Row(
@@ -334,10 +336,19 @@ class _Column extends StatelessWidget {
                           ),
                         ),
                         if (column.labelWidget == null)
-                          Text(
-                            RawWidgetsLocalizations.of(context)
-                                .formatDecimal(details.count),
-                            style: t.type.title.tabular,
+                          // On the panel's own colour, clear of the dots.
+                          ColoredBox(
+                            color: c.inset,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: ComicSpace.tight,
+                              ),
+                              child: Text(
+                                RawWidgetsLocalizations.of(context)
+                                    .formatDecimal(details.count),
+                                style: t.type.title.tabular,
+                              ),
+                            ),
                           ),
                         ?column.trailing,
                       ],
