@@ -184,7 +184,7 @@ void main() {
     });
 
     testWidgets('reduced: a move keeps its time without overshoot; an '
-        'effect ends within 150 ms', (tester) async {
+        'effect ends within 100 ms', (tester) async {
       final c = _controller(tester);
       const bouncy = RawMotion.timed(
         duration: Duration(milliseconds: 400),
@@ -204,7 +204,7 @@ void main() {
         bouncy.drive(fade, 1, mode: RawMotionMode.reduced, effects: true),
       );
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 150));
+      await tester.pump(const Duration(milliseconds: 100));
       expect(fade.value, 1);
       // In full, the elastic curve overshoots.
       final full = _controller(tester);
@@ -368,7 +368,7 @@ void main() {
     });
 
     test('a timed token gives its duration and curve; reduced, an effect '
-        'ends within 150 ms and a move does not overshoot', () {
+        'ends within 100 ms and a move does not overshoot', () {
       const fade = RawMotion.timed(
         duration: Duration(milliseconds: 300),
         curve: Curves.easeOutBack,
@@ -386,7 +386,7 @@ void main() {
       );
       expect(
         RawMotion.durationOf(fade, mode: RawMotionMode.reduced, effects: true),
-        const Duration(milliseconds: 150),
+        const Duration(milliseconds: 100),
       );
       expect(
         RawMotion.curveOf(fade, mode: RawMotionMode.reduced, effects: true),

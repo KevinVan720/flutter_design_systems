@@ -11,6 +11,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
 import 'internal/gesture_focus.dart';
+import 'internal/route_spring.dart';
 import 'motion.dart';
 import 'platform.dart';
 
@@ -476,11 +477,30 @@ mixin _RawPageTransitions<T> on PageRoute<T> {
   Widget _content(BuildContext context);
 
   @override
-  Duration get transitionDuration => transitionsBuilder.transitionDuration;
+  Duration get transitionDuration =>
+      _timeOf(transitionsBuilder.transitionDuration);
 
   @override
   Duration get reverseTransitionDuration =>
-      transitionsBuilder.reverseTransitionDuration;
+      _timeOf(transitionsBuilder.reverseTransitionDuration);
+
+  // [own], or under Reduce Motion, where the page fades, a short fade's time.
+  Duration _timeOf(Duration own) {
+    final at = navigator?.context;
+    if (at == null || !at.mounted) return own;
+    return RawMotion.durationOf(
+      RawMotion.timed(duration: own),
+      mode: motionModeNow(at),
+      effects: true,
+    );
+  }
+
+  @override
+  bool didPop(T? result) {
+    // The reader may have turned Reduce Motion on or off since it came.
+    controller?.reverseDuration = reverseTransitionDuration;
+    return super.didPop(result);
+  }
 
   // A Material or Cupertino page under this one plays its exit only by the
   // transition this route hands it: the look's own, its secondary animation

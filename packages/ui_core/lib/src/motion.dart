@@ -58,7 +58,7 @@ enum RawMotionMode {
   /// Reduced, as a reader's Reduce Motion asks: a spatial spring is
   /// critically damped (nothing overshoots), a timed one keeps its time on a
   /// curve that does not overshoot, an effects motion (a fade, a colour)
-  /// ends within 150 ms; parts that hold still under Reduce Motion (a
+  /// ends within 100 ms; parts that hold still under Reduce Motion (a
   /// carousel, a page transition) hold still.
   reduced,
 
@@ -201,7 +201,7 @@ SpringDescription rawSpring({
 /// bounces and it still arrives on the token's timescale. EFFECTS springs
 /// (opacity, colour) become a short fade: critically damped at no less than
 /// [reducedEffectsStiffness], so a fade or a colour change settles within
-/// 150 ms and nothing lingers, without being cut to an instant change (an
+/// 100 ms and nothing lingers, without being cut to an instant change (an
 /// instant change reads as a flash). A token already faster keeps its
 /// stiffness. With motion off ([RawMotionMode.off]) both give a spring that
 /// lands at once: [rawSpringSimulation] (and so [RawSpringDrive.springTo])
@@ -249,9 +249,9 @@ class RawMotionPolicy {
   };
 
   /// The least stiffness an effects spring runs at under reduced motion:
-  /// critically damped at k = 3800 (Material's fastest effects token), a
-  /// spring settles within [rawSpringTolerance] in 150 ms.
-  static const double reducedEffectsStiffness = 3800;
+  /// critically damped at k = 8600, a spring settles within
+  /// [rawSpringTolerance] in 100 ms.
+  static const double reducedEffectsStiffness = 8600;
 
   /// The spring an effects token (ζ, k) runs under this policy: the token's
   /// own, under reduced motion a short fade, critically damped (ζ = 1) at k
@@ -533,7 +533,7 @@ sealed class RawMotion with Diagnosticable {
   /// travel across the controller's range and its share for part of one
   /// (as `AnimationController.animateTo` does); reduced, a move keeps its
   /// time on a curve that does not overshoot ([Curves.easeInOut] in place of
-  /// one that does) and an effect ends within 150 ms. [none], or [mode]
+  /// one that does) and an effect ends within 100 ms. [none], or [mode]
   /// [RawMotionMode.off], sets the controller to [target] at once. A travel
   /// down runs as `animateBack` does, so the controller ends dismissed at
   /// its lower bound. A controller at rest on [target] stays there, its
@@ -581,7 +581,7 @@ sealed class RawMotion with Diagnosticable {
     }
   }
 
-  static const Duration _reducedEffects = Duration(milliseconds: 150);
+  static const Duration _reducedEffects = Duration(milliseconds: 100);
 
   static TickerFuture _land(AnimationController controller, double target) {
     controller.value = target;
@@ -642,7 +642,7 @@ sealed class RawMotion with Diagnosticable {
   /// through a whole travel.
   ///
   /// A timed token gives its duration (reduced, an effect's is at most
-  /// 150 ms). A spring gives its settling time: how long [drive] runs it
+  /// 100 ms). A spring gives its settling time: how long [drive] runs it
   /// from rest across a whole travel, under the spring [RawMotionPolicy]
   /// gives for [mode], until it is within [rawSpringTolerance] of its end
   /// (to a millisecond; at most a minute). [none], or [mode]
@@ -846,7 +846,7 @@ final class RawTimedMotion extends RawMotion {
   /// Set it to follow an original's curve. When a finger or a new target
   /// turns the movement on its way, it goes on from there on the spring, at
   /// the speed it has. Under Reduce Motion it runs as [drive] says: a fade ends
-  /// within 150 ms.
+  /// within 100 ms.
   final bool exact;
 
   // The time and the curve of a whole travel, there or [back], under [mode].

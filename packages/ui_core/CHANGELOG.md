@@ -4,6 +4,9 @@
 
 - With less motion a popover, a menu, a list, a hover card and a toast are gone in the time of a short fade, as a dialog
   and a sheet are. They ran on the design system's own spring, without its swing, and so took longer than with motion.
+- With less motion every fade ends within 100 ms: `RawMotionPolicy.reducedEffectsStiffness` is 8600, and
+  `RawMotion.drive` and `durationOf` give an effect 100 ms at most. It was 150. The page of a `RawPageRoute` or a
+  `RawPage` fades in that time too; on an iPhone it took as long as the design system's own transition.
 
 ## 3.19.0
 

@@ -247,10 +247,8 @@ void main() {
           expect(find.byKey(_surface), findsOneWidget);
           _close();
           await tester.pump();
-          await tester.pump(const Duration(milliseconds: 100));
-          if (find.byKey(_surface).evaluate().isNotEmpty) {
-            expect(_animation.value, lessThan(.05));
-          }
+          await tester.pump(const Duration(milliseconds: 40));
+          expect(_animation.value, inExclusiveRange(.01, .9));
           await tester.pump(const Duration(milliseconds: 60));
           await tester.pump();
           expect(find.byKey(_surface), findsNothing);

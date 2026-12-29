@@ -104,7 +104,7 @@ void main() {
     });
 
     test('under Reduce Motion an effects spring is a short fade: no '
-        'overshoot, settled within 150 ms', () {
+        'overshoot, settled within 100 ms', () {
       const policy = RawMotionPolicy(mode: RawMotionMode.reduced);
       for (final (ratio, stiffness) in [
         ..._tokens,
@@ -120,10 +120,10 @@ void main() {
         expect(effects.stiffness, k, reason: '$ratio/$stiffness');
         expect(effects.damping, 2 * math.sqrt(k), reason: 'ζ = 1');
         final fade = rawSpringSimulation(effects, from: 0, to: 1);
-        for (var t = 0.0; t < .15; t += .005) {
+        for (var t = 0.0; t < .1; t += .005) {
           expect(fade.x(t), lessThanOrEqualTo(1), reason: 'no overshoot');
         }
-        expect(fade.isDone(.15), isTrue, reason: '$ratio/$stiffness at 150 ms');
+        expect(fade.isDone(.1), isTrue, reason: '$ratio/$stiffness at 100 ms');
         // Not cut to an instant: one 120 Hz frame in, it is not half way.
         expect(fade.x(1 / 120), lessThan(.5), reason: 'a fade, not a cut');
       }
