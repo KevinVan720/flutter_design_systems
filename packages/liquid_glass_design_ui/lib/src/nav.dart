@@ -56,6 +56,7 @@ import 'ground.dart';
 import 'change.dart' show ColumnGlass, GlassFromBar, GlassPanel;
 import 'dim.dart';
 import 'enter.dart' show hearKeys;
+import 'faint.dart' show Strength;
 import 'button.dart' show GlassButton;
 import 'choice.dart' show GlassChoice;
 import 'menu.dart' show GlassMenu;
@@ -67,6 +68,7 @@ import 'on_glass.dart';
 import 'menu_item.dart';
 import 'ring.dart';
 import 'row_exit.dart';
+import 'row_picture.dart';
 import 'run.dart';
 import 'sheet.dart';
 import 'sizes.dart';
@@ -1095,15 +1097,12 @@ class _ActionState extends State<_Action> with TickerProviderStateMixin {
   }
 }
 
-// Apple's page dots: dots of 8 points, 17.67 apart, in a capsule 25.67 tall with 10 on either side; at most eight at a time, the outer two
-// shrinking to 6 and 3.67 where more pages lie beyond them.
-const _dot = 8.0,
-    _pitch = 53 / 3,
-    _side = 10.0,
-    _dotsTall = 77 / 3,
-    _most = 8,
-    _small = 11 / 3,
-    _smaller = 6.0;
+// Apple's page dots: dots of 8 points, 17.67 apart, in a capsule 25.67 tall with 10 on either side, and 18 apart and 26 tall on an iPad,
+// whose points have two pixels: up to the next whole one; at most eight at a time, the outer two shrinking to 6 and 3.67 where more pages lie
+// beyond them.
+double _pitchOn(double density) => (17.6 * density).ceilToDouble() / density;
+double _tallOn(double density) => (25.6 * density).ceilToDouble() / density;
+const _dot = 8.0, _side = 10.0, _most = 8, _small = 11 / 3, _smaller = 6.0;
 
 // Off the platter the dots are white at .45 (141, 166, 235 over 47, 93, 219), the current one white; on it, black at .25 in light (121, 140,
 // 191 over 162, 186, 255) and white at .25 in dark (93, 113, 165 over 41, 63, 134).
@@ -1252,6 +1251,7 @@ class _GlassPageDotsState extends State<GlassPageDots>
   bool _scrubbing = false, _focused = false;
   int _from = 0;
   double _travel = 0, _held = 0;
+  double _pitch = _pitchOn(3), _tall = _tallOn(3);
   Duration _fade = _tapFade;
 
   bool get _on => widget.onChanged != null && widget.count > 1;
@@ -1353,7 +1353,10 @@ class _GlassPageDotsState extends State<GlassPageDots>
   @override
   Widget build(BuildContext context) {
     final n = widget.count, words = RawWidgetsLocalizations.of(context);
-    final size = Size(_shown * _pitch + 2 * _side, _dotsTall);
+    final density = MediaQuery.devicePixelRatioOf(context);
+    _pitch = _pitchOn(density);
+    _tall = _tallOn(density);
+    final size = Size(_shown * _pitch + 2 * _side, _tall);
     Widget dots = TonesChange(
       brightness: widget.brightness,
       builder: (context, dark, strong) => AnimatedBuilder(
@@ -1500,7 +1503,7 @@ class _GlassPageDotsState extends State<GlassPageDots>
       start: _side + place * _pitch,
       top: 0,
       width: _pitch,
-      height: _dotsTall,
+      height: _tall,
       child: Center(
         child: SizedBox.square(dimension: d, child: dot),
       ),
@@ -1603,7 +1606,7 @@ class _Platter extends StatelessWidget {
     }
     m.addAll([0, 0, 0, 1, 0]);
     return ClipRSuperellipse(
-      borderRadius: const BorderRadius.all(Radius.circular(_dotsTall / 2)),
+      borderRadius: const BorderRadius.all(Radius.circular(13)),
       child: BackdropFilter(
         filter: ImageFilter.compose(
           outer: ColorFilter.matrix(m),
@@ -2147,16 +2150,18 @@ class _SideRows {
     this.iconMid = false,
     this.heading = 54,
     this.headingWords = 17,
+    this.headingWeight = FontWeight.w600,
     this.headingLine = 22,
     this.headingStart = 32,
-    this.headingFoot = 13,
+    this.headingFoot = 12,
     this.headingUnder = .5,
     this.badge = 17,
     this.badgeWeight = FontWeight.w400,
-  });
+    double? insetEnd,
+  }) : insetEnd = insetEnd ?? inset;
 
-  /// The least height of a place, and how far its chosen fill keeps from the sidebar's sides.
-  final double tall, inset;
+  /// The least height of a place, and how far its chosen fill keeps from the sidebar's start and from its end.
+  final double tall, inset, insetEnd;
 
   /// The room in a place before its icon, between that and the words, after the words, and above and below them.
   final double start, gap, end, above;
@@ -2196,6 +2201,9 @@ class _SideRows {
       headingFoot,
       headingUnder;
 
+  /// The weight of a heading's words.
+  final FontWeight headingWeight;
+
   /// The size and weight of a count at a place's end.
   final double badge;
   final FontWeight badgeWeight;
@@ -2218,6 +2226,8 @@ const _splitRows = _SideRows(
   gap: 10.5,
   end: 16,
   above: 11,
+  chosen: FontWeight.w500,
+  headingWeight: FontWeight.w500,
 );
 
 // How much larger than usual words of [size] are: for 17, .94 at the second accessibility size and 2.12 at the largest.
@@ -2233,26 +2243,29 @@ double _sideAt(double grown, double usual, double second, double largest) =>
     : second + (largest - second) * math.min(1.0, (grown - .94) / 1.18);
 
 // A tab view's sidebar is denser (iPad Pro 13-inch, iPadOS 27.2, a TabView with .sidebarAdaptable): 280 wide whatever else shows, the
-// places 44 apart from 73 below the top, each capsule 20 in from both sides, its icon's middle 30 into it and its words 55 (icons 38 to 62,
-// words from 75). The buttons of its head are circles of glass 44 across, 8 under the top and 10 from the end, 12 apart (More… and Hide
-// Sidebar framed 36 across at 174 and 230, 12 under the status bar, their glass 4 larger all round), Hide Sidebar last, with the top bar's
-// symbol on it.
+// places 44 apart from 73 below the top, each capsule 20 in from the start and 16 from the end (an 11-inch), its icon's middle 30 into it and
+// its words 55 (icons 38 to 62, words from 75). The buttons of its head are circles of glass 44 across, 8 under the status bar, or 10 from the
+// top of a screen without one, and 10 from the end, 12 apart (More… and Hide Sidebar framed 36 across at 174 and 230, their glass 4 larger all
+// round), Hide Sidebar last, with the top bar's symbol on it.
 const _tabsWide = 280.0,
     _tabsTop = 73.0,
     _tabsKey = 44.0,
     _tabsButton = 8.0,
+    _tabsBare = 10.0,
     _tabsEnd = 10.0,
     _tabsGap = 12.0;
 // Its headings' words, and a header's, 36 in: 16 into the capsules.
 const _tabRows = _SideRows(
   tall: 44,
   inset: 20,
+  insetEnd: 16,
   start: 18,
   gap: 13,
   end: 16,
   above: 11,
   chosen: FontWeight.w500,
   headingStart: 36,
+  headingWeight: FontWeight.w500,
 );
 
 // A Mac's sidebar (Mail, macOS 27): places 32 high without a gap, the first 6 under the head's buttons, the chosen one 10 in from both sides
@@ -2687,21 +2700,24 @@ class GlassSidebar<T> extends StatelessWidget {
                       child: Semantics(
                         header: true,
                         child: DefaultTextStyle.merge(
-                          // The secondary tone, a step from the column's glass under it.
+                          // In a tab view's sidebar and on a Mac the secondary tone, a step from the column's glass under it; in an iPad's
+                          // split view the plain grey, which takes no colour from the page.
                           style:
                               TextStyle(
                                 fontSize: shape.headingWords,
                                 fontWeight: shape.weigh(
                                   context,
-                                  FontWeight.w600,
+                                  shape.headingWeight,
                                 ),
                                 height: 1.2,
                               ).merge(
-                                glassTextStyle(
-                                  GlassTextTone.secondary,
-                                  dark,
-                                  strong,
-                                ),
+                                _tabs || desk
+                                    ? glassTextStyle(
+                                        GlassTextTone.secondary,
+                                        dark,
+                                        strong,
+                                      )
+                                    : TextStyle(color: _name.at(dark, strong)),
                               ),
                           maxLines: 1,
                           child: heading,
@@ -2734,7 +2750,9 @@ class GlassSidebar<T> extends StatelessWidget {
           return UnfoldColumn(
             child: Stack(
               // Growing out of a strip, its glass lies where the strip's did, out of its own place.
-              clipBehavior: morph == null ? Clip.hardEdge : Clip.none,
+              clipBehavior: morph == null || morph.whole
+                  ? Clip.hardEdge
+                  : Clip.none,
               children: [
                 // No corners and no rim where it meets the screen's edges: the glass goes on past them.
                 if (morph == null)
@@ -2836,7 +2854,9 @@ class GlassSidebar<T> extends StatelessWidget {
                                               (desk
                                                   ? _sideButton +
                                                         (_tabsKey - key) / 2
-                                                  : _tabsButton),
+                                                  : safe.top > 0
+                                                  ? _tabsButton
+                                                  : _tabsBare),
                                           end: _tabsEnd,
                                         ),
                                         // Read in the sidebar's direction, whatever the app's around it: the buttons first, Hide Sidebar last.
@@ -3067,7 +3087,7 @@ class _SidebarRow<T> extends StatefulWidget {
 }
 
 class _SidebarRowState<T> extends State<_SidebarRow<T>> {
-  bool _focused = false;
+  bool _focused = false, _held = false;
   late final _node = FocusNode(
     debugLabel: 'GlassSidebar place',
     skipTraversal: !widget.traversable,
@@ -3092,6 +3112,10 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
     super.dispose();
   }
 
+  void _hold(bool on) {
+    if (on != _held) setState(() => _held = on);
+  }
+
   // Chosen by a tap, a key or a screen reader; over the page the sidebar goes back with it.
   void _choose() {
     widget.onChosen?.call();
@@ -3103,6 +3127,7 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
     final item = widget.item,
         chosen = widget.chosen,
         on = widget.onChosen != null,
+        fades = on && widget.tabs && !GlassSizes.isDesktopOf(context),
         tint = controlTone(context, widget.dark, widget.strong);
     final fillTint = accentUnderWhite(context, widget.dark, widget.strong);
     // In another column than the one in use the chosen place is grey; with more contrast the accent is Apple's darker blue.
@@ -3138,17 +3163,26 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
             // The room an icon has and what it is drawn at, against an iPad's of 24.
             icon =
             widget.shape.icon / 24;
-    final rows = widget.shape, round = rows.round(scaler);
+    final rows = widget.shape,
+        round = rows.round(scaler),
+        desk = GlassSizes.isDesktopOf(context);
     // On the accent Apple's count is white at half; ours is easier to read.
     final badgeTone = lit
         ? TextStyle(
             color: Color.fromRGBO(255, 255, 255, .8 + .2 * widget.strong),
           )
-        : glassTextStyle(
+        : widget.tabs || desk
+        ? glassTextStyle(
             GlassTextTone.secondary,
             widget.dark,
             widget.strong,
             opacity: item.enabled ? 1 : .3,
+          )
+        // An iPad's split view has it in half of the places' own ink.
+        : TextStyle(
+            color: widget.ink.withValues(
+              alpha: (.5 + .2 * widget.strong) * (item.enabled ? 1 : .3),
+            ),
           );
     final iconColor = lit
         ? const Color(0xFFFFFFFF)
@@ -3175,6 +3209,9 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
           },
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
+            onTapDown: fades ? (_) => _hold(true) : null,
+            onTapUp: fades ? (_) => _hold(false) : null,
+            onTapCancel: fades ? () => _hold(false) : null,
             onTap: !on
                 ? null
                 : () {
@@ -3189,7 +3226,10 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: rows.tall),
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: rows.inset),
+                padding: EdgeInsetsDirectional.only(
+                  start: rows.inset,
+                  end: rows.insetEnd,
+                ),
                 // A tab view's sidebar shows the keyboard by its accent alone (no ring on a place).
                 child: Ring(
                   shown: _focused && !widget.tabs,
@@ -3210,87 +3250,95 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
                       child: Align(
                         alignment: AlignmentDirectional.centerStart,
                         heightFactor: 1,
-                        child: Row(
-                          crossAxisAlignment: wraps
-                              ? CrossAxisAlignment.start
-                              : CrossAxisAlignment.center,
-                          children: [
-                            // The symbol stands by the first line.
-                            SizedBox(
-                              width: _sideAt(grown, 24, 43.5, 59.5) * icon,
-                              height: line,
-                              child: OverflowBox(
-                                minWidth: 0,
-                                minHeight: 0,
-                                maxHeight: rows.iconMid
-                                    ? double.infinity
-                                    : null,
-                                child: IconTheme.merge(
-                                  data: IconThemeData(
-                                    size: _sideAt(grown, 24, 36.5, 40.3) * icon,
-                                    color: iconColor,
-                                  ),
-                                  child: ExcludeSemantics(child: item.icon),
-                                ),
-                              ),
-                            ),
-                            SizedBox(
-                              width: _sideAt(
-                                grown,
-                                rows.gap,
-                                rows.gap,
-                                rows.gap + 8,
-                              ),
-                            ),
-                            Expanded(
-                              child: DefaultTextStyle.merge(
-                                // A tab view's chosen place is named heavier than the others, as an iPad names it in semibold ("Tasks" covers 34.5
-                                // % of its box chosen and 30 % not). Roboto's semibold covers 40 % and its medium comes nearest Apple's.
-                                style: TextStyle(
-                                  fontSize: size,
-                                  fontWeight: rows.weigh(
-                                    context,
-                                    chosen ? rows.chosen : rows.weight,
-                                  ),
-                                  height: rows.line,
-                                  color: color,
-                                  decoration: TextDecoration.none,
-                                ),
-                                // At the accessibility sizes the words go on to more lines (Flagged and Archive on two); smaller, one line.
-                                maxLines: wraps ? null : 1,
-                                overflow: wraps
-                                    ? TextOverflow.clip
-                                    : TextOverflow.ellipsis,
-                                child: item.label,
-                              ),
-                            ),
-                            // By the first line, as the symbol is.
-                            if (item.badge case final badge?)
-                              Padding(
-                                padding: const EdgeInsetsDirectional.only(
-                                  start: 8,
-                                ),
-                                child: SizedBox(
-                                  height: line,
-                                  child: Center(
-                                    widthFactor: 1,
-                                    child: DefaultTextStyle.merge(
-                                      style: TextStyle(
-                                        fontSize: rows.badge,
-                                        fontWeight: rows.weigh(
-                                          context,
-                                          rows.badgeWeight,
-                                        ),
-                                        height: 1.2,
-                                        decoration: TextDecoration.none,
-                                      ).merge(badgeTone),
-                                      maxLines: 1,
-                                      child: badge,
+                        child: _Fading(
+                          held: _held && fades,
+                          child: Row(
+                            crossAxisAlignment: wraps
+                                ? CrossAxisAlignment.start
+                                : CrossAxisAlignment.center,
+                            children: [
+                              // The symbol stands by the first line.
+                              SizedBox(
+                                width: _sideAt(grown, 24, 43.5, 59.5) * icon,
+                                height: line,
+                                child: OverflowBox(
+                                  minWidth: 0,
+                                  minHeight: 0,
+                                  // One taller than the line starts at its top.
+                                  alignment: rows.iconMid
+                                      ? Alignment.center
+                                      : Alignment.topCenter,
+                                  maxHeight: double.infinity,
+                                  child: IconTheme.merge(
+                                    data: IconThemeData(
+                                      size:
+                                          _sideAt(grown, 24, 36.5, 40.3) * icon,
+                                      color: iconColor,
+                                    ),
+                                    child: ExcludeSemantics(
+                                      child: RowPicture(child: item.icon),
                                     ),
                                   ),
                                 ),
                               ),
-                          ],
+                              SizedBox(
+                                width: _sideAt(
+                                  grown,
+                                  rows.gap,
+                                  rows.gap,
+                                  rows.gap + 8,
+                                ),
+                              ),
+                              Expanded(
+                                child: DefaultTextStyle.merge(
+                                  // A tab view's chosen place is named heavier than the others, as an iPad names it in semibold ("Tasks" covers 34.5
+                                  // % of its box chosen and 30 % not). Roboto's semibold covers 40 % and its medium comes nearest Apple's.
+                                  style: TextStyle(
+                                    fontSize: size,
+                                    fontWeight: rows.weigh(
+                                      context,
+                                      chosen ? rows.chosen : rows.weight,
+                                    ),
+                                    height: rows.line,
+                                    color: color,
+                                    decoration: TextDecoration.none,
+                                  ),
+                                  // At the accessibility sizes the words go on to more lines (Flagged and Archive on two); smaller, one line.
+                                  maxLines: wraps ? null : 1,
+                                  overflow: wraps
+                                      ? TextOverflow.clip
+                                      : TextOverflow.ellipsis,
+                                  child: item.label,
+                                ),
+                              ),
+                              // By the first line, as the symbol is.
+                              if (item.badge case final badge?)
+                                Padding(
+                                  padding: const EdgeInsetsDirectional.only(
+                                    start: 8,
+                                  ),
+                                  child: SizedBox(
+                                    height: line,
+                                    child: Center(
+                                      widthFactor: 1,
+                                      child: DefaultTextStyle.merge(
+                                        style: TextStyle(
+                                          fontSize: rows.badge,
+                                          fontWeight: rows.weigh(
+                                            context,
+                                            rows.badgeWeight,
+                                          ),
+                                          height: 1.2,
+                                          decoration: TextDecoration.none,
+                                        ).merge(badgeTone),
+                                        maxLines: 1,
+                                        child: badge,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -3303,6 +3351,23 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
       ),
     );
   }
+}
+
+// What is on a place of a tab view's sidebar on an iPad: faint while a finger is on it.
+class _Fading extends StatelessWidget {
+  const _Fading({required this.held, required this.child});
+
+  final bool held;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Eased(
+    to: held ? .3 : 1,
+    seconds: Moves.of(context) == Moves.none ? 0 : (held ? .1 : .25),
+    curve: Curves.easeOut,
+    builder: (context, share, child) => Strength(strength: share, child: child),
+    child: child,
+  );
 }
 
 // The top bar's symbol, on Hide Sidebar in a tab view's sidebar (a window 25 by 19.5 points across its ink, a line 10.5 long 3.4 under
@@ -4454,7 +4519,7 @@ class _GlassSplitViewState extends State<GlassSplitView>
     // The strip's glass in the sidebar's place; with no strip there, Show Sidebar's circle at the start of a bar.
     var from = Rect.fromLTWH(
       rtl ? wide - _tabsEnd - _tabsKey : _tabsEnd,
-      media.padding.top + _tabsButton,
+      media.padding.top + (media.padding.top > 0 ? _tabsButton : _tabsBare),
       _tabsKey,
       _tabsKey,
     );
@@ -4506,6 +4571,7 @@ class _GlassSplitViewState extends State<GlassSplitView>
     final named = (1 - slide / .95).clamp(0.0, 1.0),
         places = Curves.easeOut.transform(((foot - .1) / .65).clamp(0.0, 1.0));
     return _Morph(
+      slide: slide,
       from: from,
       glass: Rect.lerp(slid, whole, foot)!,
       round: from.height / 2 * (1 - foot),
@@ -4957,16 +5023,15 @@ class _GlassSplitViewState extends State<GlassSplitView>
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: hide,
-                        child: ColoredBox(
-                          color: Color.fromRGBO(
-                            0,
-                            0,
-                            0,
-                            (media.platformBrightness == Brightness.dark
-                                    ? .48
-                                    : .2) *
-                                at.shade,
+                        child: CustomPaint(
+                          painter: _PageShade(
+                            media.platformBrightness == Brightness.dark
+                                ? (page: .48, side: .48)
+                                : (page: .2, side: .09),
+                            at,
+                            left: rtl ? media.size.width - sideWide : 0,
                           ),
+                          child: const SizedBox.expand(),
                         ),
                       ),
                     ),
@@ -5170,6 +5235,7 @@ class GlassSplitPage extends StatelessWidget {
 // far that has moved aside.
 class _Morph {
   const _Morph({
+    required this.slide,
     required this.from,
     required this.glass,
     required this.round,
@@ -5184,10 +5250,13 @@ class _Morph {
   });
 
   final Rect from, glass;
-  final double round, tone, shade, head, places, blur, named, namesBlur;
+  final double slide, round, tone, shade, head, places, blur, named, namesBlur;
 
   // How far the page has moved aside, beside it.
   final double page;
+
+  // Whether it stands at the screen's side from top to foot. Its edge has no rim there.
+  bool get whole => slide >= 1 && tone >= 1;
 }
 
 // How far a sidebar of tabs over the page has grown out of its strip, with a picture of the strip's names; none beside the page.
@@ -5208,6 +5277,42 @@ class _SideMorph extends InheritedWidget {
   @override
   bool updateShouldNotify(_SideMorph old) =>
       old.morph != morph || old.words != words || old.strip != strip;
+}
+
+// The shade on the page under a sidebar over it. In light the glass of the sidebar sees a page with half of it, as Apple's.
+class _PageShade extends CustomPainter {
+  _PageShade(this.share, this.at, {required this.left});
+
+  final ({double page, double side}) share;
+  final _Morph at;
+  // Where the sidebar's box starts.
+  final double left;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final under = share.page + (share.side - share.page) * at.tone;
+    Paint black(double share) =>
+        Paint()..color = Color.fromRGBO(0, 0, 0, share * at.shade);
+    if (under == share.page) {
+      canvas.drawRect(Offset.zero & size, black(share.page));
+      return;
+    }
+    final glass = RRect.fromRectAndRadius(
+      at.glass.translate(left, 0).intersect(Offset.zero & size),
+      Radius.circular(at.round),
+    );
+    canvas
+      ..drawDRRect(
+        RRect.fromRectAndRadius(Offset.zero & size, Radius.zero),
+        glass,
+        black(share.page),
+      )
+      ..drawRRect(glass, black(under));
+  }
+
+  @override
+  bool shouldRepaint(_PageShade old) =>
+      old.share != share || old.at != at || old.left != left;
 }
 
 // A part of a sidebar growing out of its strip or going back into it, its head or its places, as much of it as shows now.

@@ -26,9 +26,11 @@ import 'hover.dart' show presentsAsDesktop;
 import 'laws.dart';
 import 'line.dart';
 import 'mac_bezel.dart';
+import 'menu_panels.dart' show wideMenus;
 import 'motion.dart';
 import 'over_all.dart' show navigatorOver;
 import 'ring.dart';
+import 'row_picture.dart';
 import 'run.dart';
 import 'scroll_edge.dart';
 import 'search_tokens.dart' show TokenText;
@@ -1630,7 +1632,18 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
                                               ),
                                             );
                                           },
-                                          child: Text(hint),
+                                          child: Text(
+                                            hint,
+                                            // Stronger in the bar of an iPad.
+                                            style:
+                                                !desk &&
+                                                    inGlassBar(context) &&
+                                                    wideMenus(context)
+                                                ? const TextStyle(
+                                                    fontWeight: FontWeight.w500,
+                                                  )
+                                                : null,
+                                          ),
                                         ),
                                       ),
                                     ),
@@ -4012,7 +4025,9 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
                                           color: color,
                                           applyTextScaling: true,
                                         ),
-                                        child: Center(child: c.icon),
+                                        child: Center(
+                                          child: RowPicture(child: c.icon!),
+                                        ),
                                       ),
                               ),
                             Expanded(

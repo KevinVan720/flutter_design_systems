@@ -28,11 +28,13 @@ import 'laws.dart' show GlassKind;
 import 'lifted.dart';
 import 'menu.dart' show GlassMenu, MenuCheck, MenuPlaces, MenuWords;
 import 'nav.dart' show offWordsAt;
+import 'opened_by.dart' show openedByKeys;
 import 'over_all.dart';
 import 'resize.dart';
 import 'menu_item.dart';
 import 'menu_panels.dart';
 import 'ring.dart';
+import 'row_picture.dart';
 import 'rows.dart';
 import 'run.dart';
 import 'sizes.dart';
@@ -356,7 +358,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
     if (deskMenuFor(context, null)) {
       return _openDesk(
         below: box.localToGlobal(Offset.zero) & box.size,
-        keys: true,
+        keys: openedByKeys(trigger),
       );
     }
     final rtl = Directionality.of(trigger) == TextDirection.rtl;
@@ -1613,7 +1615,12 @@ class MenuRow extends StatelessWidget {
                       ),
                       child: SizedBox(
                         width: places.icon(size / 17),
-                        child: Center(child: icon),
+                        child: Center(
+                          child: switch (icon) {
+                            final icon? => RowPicture(child: icon),
+                            null => null,
+                          },
+                        ),
                       ),
                     ),
                   ),

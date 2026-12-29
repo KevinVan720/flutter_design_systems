@@ -15,11 +15,12 @@ const _trough = Tones(
   Color(0x663C3C43),
   Color(0x33EBEBF5),
 );
-// A half held down: darker in the light; in the dark its grey goes, to the black of the page. With more contrast it darkens in both: light
-// 169 to 148 on 242, dark 47 to 26 on black (mapped onto our stills).
+// A half held down: 20 levels darker whatever lies under it, on a white page (238 to 218) as over a photograph, in the dark down to the
+// page itself on black (18 to 0). With more contrast it darkens in both: light 169 to 148 on 242, dark 47 to 26 on black (mapped onto our
+// stills).
 const _held = Tones(
-  Color(0x343C3C43),
-  Color(0x00EBEBF5),
+  Color(0x26000000),
+  Color(0x14000000),
   Color(0x843C3C43),
   Color(0x1CEBEBF5),
 );

@@ -13,6 +13,7 @@ import 'glass.dart';
 import 'ground.dart';
 import 'hand.dart';
 import 'moving_page.dart';
+import 'opened_by.dart' show MouseHeard;
 import 'over_all.dart' show HostLook;
 import 'page_beneath.dart';
 import 'page_zoom.dart';
@@ -126,6 +127,7 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    MouseHeard.release();
     _dim.dispose();
     super.dispose();
   }
@@ -133,6 +135,7 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    MouseHeard.hold();
     GlassPrograms.awaited = true;
     GlassPrograms.load(anyway: widget.glassWithoutWasm);
   }

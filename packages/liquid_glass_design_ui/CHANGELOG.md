@@ -8,6 +8,18 @@
 - **A `GlassButtonGroup` of clear glass without its glass shows its words with Increase Contrast.** They were white on a white page.
 - **A tap on an iPhone's status bar takes the list in front to its top**: a page's list that has no controller, the one that is a
   `GlassNavigationBar`'s `controller`, and, while a `GlassSheet` is open, the list on it.
+- **A `GlassPopover` from a button in a bar grows out of the button's glass and lies over it**, as a menu does. It hung under the button by a
+  tail. On a page it points at its button as before.
+- **A picture before a row's words keeps its proportions** in menus, sidebars, trees, command palettes and suggestions. A square one was
+  squashed.
+- **A Mac's menu opened with a click marks no row** until the pointer or a key goes to one, also with a screen reader on and from a button
+  that shows a `GlassContextMenu`.
+- **On an iPad** the sidebar of tabs that lies over the page is lighter in light mode, ends in a clean edge without a shadow on the page, and
+  a place in it goes faint under a finger. In the sidebar of a `GlassSplitView` the chosen place is named heavier, and the headings and
+  counts are plain grey. A `GlassConfirmationDialog` is wider, a form sheet's shadow is lighter, and page dots, the word in a search field in
+  a bar and a menu from a bar are as Apple's.
+- **Segments that are as wide as their words, and tabs along the top, are as wide as Apple's.**
+- **The half of a `GlassStepper` under a finger shows on a photograph too.**
 
 ## 1.0.0
 

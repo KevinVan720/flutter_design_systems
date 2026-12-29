@@ -141,7 +141,7 @@ void main() {
   }
 
   testWidgets(
-    'it is 280 wide, its places 44 apart from 73, each 20 in, the icon\'s middle 30 into it and the words 55; Hide Sidebar a circle of 44, 8 from the top and 10 from the end',
+    'it is 280 wide, its places 44 apart from 73, each 20 in, the icon\'s middle 30 into it and the words 55; Hide Sidebar a circle of 44, 10 from the top without a status bar and 10 from the end',
     (t) async {
       await pad(t, app());
       expect(t.getSize(find.byType(GlassSidebar<int>)).width, 280);
@@ -153,7 +153,7 @@ void main() {
       }
       expect(
         t.getRect(find.bySemanticsLabel('Hide Sidebar')),
-        const Rect.fromLTWH(226, 8, 44, 44),
+        const Rect.fromLTWH(226, 10, 44, 44),
       );
       // The page starts after it, as a safe area does.
       expect(t.getTopLeft(find.text('Page')).dx, greaterThan(280));
@@ -457,26 +457,26 @@ void main() {
     final keys = ['More', 'Hide Sidebar'];
 
     testWidgets(
-      'is a circle of glass 44 across, 12 before it, both 8 from the top and the pair 10 from the end',
+      'is a circle of glass 44 across, 12 before it, both 10 from the top without a status bar and the pair 10 from the end',
       (t) async {
         await pad(t, app(buttons: [more()]));
         expect(
           t.getRect(find.bySemanticsLabel('More')),
-          const Rect.fromLTWH(170, 8, 44, 44),
+          const Rect.fromLTWH(170, 10, 44, 44),
         );
         expect(
           t.getRect(find.bySemanticsLabel('Hide Sidebar')),
-          const Rect.fromLTWH(226, 8, 44, 44),
+          const Rect.fromLTWH(226, 10, 44, 44),
         );
         // Their glass: the menu's unfolds out of a circle of 44, Hide Sidebar's is one.
         expect(
           t.getRect(find.byType(GlassUnfold)),
-          const Rect.fromLTWH(170, 8, 44, 44),
+          const Rect.fromLTWH(170, 10, 44, 44),
         );
         expect([
           for (final glass in find.byType(Glass).evaluate())
             t.getRect(find.byWidget(glass.widget)),
-        ], contains(const Rect.fromLTWH(226, 8, 44, 44)));
+        ], contains(const Rect.fromLTWH(226, 10, 44, 44)));
         // The places stay where they were.
         expect(t.getRect(row('Today')).top, 73);
       },
@@ -489,11 +489,11 @@ void main() {
         const left = 1376.0 - 280;
         expect(
           t.getRect(find.bySemanticsLabel('Hide Sidebar')),
-          const Rect.fromLTWH(left + 10, 8, 44, 44),
+          const Rect.fromLTWH(left + 10, 10, 44, 44),
         );
         expect(
           t.getRect(find.bySemanticsLabel('More')),
-          const Rect.fromLTWH(left + 66, 8, 44, 44),
+          const Rect.fromLTWH(left + 66, 10, 44, 44),
         );
       },
     );
@@ -514,7 +514,7 @@ void main() {
                 .first,
           );
           // Level with the button's top, 224 wide, from 8 to 232 points from the screen's side the sidebar is on.
-          expect(glass.top, 8, reason: '$way');
+          expect(glass.top, 10, reason: '$way');
           expect(glass.width, 224, reason: '$way');
           expect(
             way == TextDirection.ltr ? glass.left : 1376 - glass.right,
@@ -637,11 +637,11 @@ void main() {
         expect(t.takeException(), isNull);
         expect(
           t.getRect(find.bySemanticsLabel('More')),
-          const Rect.fromLTWH(170, 8, 44, 44),
+          const Rect.fromLTWH(170, 10, 44, 44),
         );
         expect(
           t.getRect(find.bySemanticsLabel('Hide Sidebar')),
-          const Rect.fromLTWH(226, 8, 44, 44),
+          const Rect.fromLTWH(226, 10, 44, 44),
         );
         // Their icons grow, no more than a bar's words: 21 for 17.
         final icon = t.widget<RichText>(

@@ -21,6 +21,7 @@ import 'glass.dart';
 import 'laws.dart';
 import 'menu_item.dart';
 import 'menu_panels.dart';
+import 'opened_by.dart' show clicked;
 import 'over_all.dart';
 import 'resize.dart';
 import 'rows.dart';
@@ -226,7 +227,11 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
     // Open already, from the press of the click that asks.
     if (open && _deskAt != null) return;
     if (open && !_open && deskMenuFor(context, kind)) {
-      return _openDesk(keys: widget.shown == null ? kind == null : widget.keys);
+      return _openDesk(
+        keys: widget.shown == null
+            ? kind == null && !clicked(context)
+            : widget.keys,
+      );
     }
     if (open == _open) return;
     setState(() {
@@ -399,12 +404,12 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
       bare: !widget.glass || widget.button && bareInBar(context),
       framed: widget.framed,
       below: widget.below,
-      // Measured on Apple's, two phones: past the button by 1.7 at the start and 3.7 at the end.
+      // Measured on Apple's, two phones: past the button by 1.7 at the start and 3.7 at the end. On an iPad 2 at its sides and 1.5 over it.
       past: !inGlassBar(context)
           ? null
           : wide
-          ? (start: 0, end: 0)
-          : (start: 1.7, end: 3.7),
+          ? (start: 2, end: 2, over: 1.5)
+          : (start: 1.7, end: 3.7, over: 0),
       side: _side,
       back: subs.isEmpty
           ? 1

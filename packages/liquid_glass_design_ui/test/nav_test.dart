@@ -452,6 +452,7 @@ void main() {
       GlassPageDotsBackground background = GlassPageDotsBackground.automatic,
       TextDirection way = TextDirection.ltr,
       bool autofocus = false,
+      double pixels = 3,
     }) async {
       final turned = <int>[];
       var at = page;
@@ -459,7 +460,10 @@ void main() {
         Directionality(
           textDirection: way,
           child: MediaQuery(
-            data: const MediaQueryData(size: Size(440, 956)),
+            data: MediaQueryData(
+              size: const Size(440, 956),
+              devicePixelRatio: pixels,
+            ),
             child: StatefulBuilder(
               builder: (context, set) => Align(
                 alignment: Alignment.topLeft,
@@ -551,6 +555,15 @@ void main() {
       expect(colorOf(t, 0), const Color(0x73FFFFFF));
       expect(platter(t), isFalse);
     });
+
+    testWidgets(
+      'with two pixels a point, as an iPad has, 18 apart and 26 high',
+      (t) async {
+        await dots(t, pixels: 2);
+        expect(t.getSize(find.byType(GlassPageDots)), const Size(110, 26));
+        expect(rects(t).map((e) => e.center.dx), [19, 37, 55, 73, 91]);
+      },
+    );
 
     testWidgets(
       'thirty pages show eight, shrinking at the ends with more beyond',

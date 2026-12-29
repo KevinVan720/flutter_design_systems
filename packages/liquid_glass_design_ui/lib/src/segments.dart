@@ -208,11 +208,14 @@ class _GlassSegmentedControlState<T extends Object>
           style: TextStyle(
             fontSize: kind.words,
             // Apple's letters stand closer here than anywhere else at this size.
-            letterSpacing: kind == _Look.page && !desk && inSystemFont(context)
+            letterSpacing: kind.closer > 0 && !desk && inSystemFont(context)
                 ? systemLetterSpacing(
-                        MediaQuery.textScalerOf(context).scale(kind.words),
+                        kind == _Look.bar
+                            ? kind.words
+                            : MediaQuery.textScalerOf(context)
+                                  .scale(kind.words),
                       ) -
-                      .22
+                      kind.closer
                 : null,
             color: ink,
             decoration: TextDecoration.none,
@@ -321,8 +324,8 @@ class _GlassSegmentedControlState<T extends Object>
 
 // How it is drawn: in a page, on a bar's glass, in a page as a Mac's that sets a value, and on the glass of a Mac's bar.
 enum _Look {
-  page(beside: 8, inset: 2, words: 13, chosen: FontWeight.w600),
-  bar(beside: 10, inset: 4, words: 15),
+  page(beside: 9, inset: 2, words: 13, chosen: FontWeight.w600, closer: .22),
+  bar(beside: 8.75, inset: 4, words: 15, closer: .16),
   mac(beside: 14, inset: 0, words: 13, others: FontWeight.w400),
   macBar(beside: 11.5, inset: 4, words: 13);
 
@@ -332,6 +335,7 @@ enum _Look {
     required this.words,
     FontWeight? chosen,
     this.others = FontWeight.w500,
+    this.closer = 0,
   }) : chosen = chosen ?? others;
 
   // Room beside the words of a place, and how far inside its place the chosen one's mark stays.
@@ -339,4 +343,6 @@ enum _Look {
   // How large the words are, and how strong: the chosen one's and the others'.
   final double words;
   final FontWeight chosen, others;
+  // How much closer the letters stand than the system's font has them.
+  final double closer;
 }

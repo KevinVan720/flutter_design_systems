@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import 'change.dart' show ReadGlass;
 import 'glass.dart';
+import 'row_picture.dart';
 import 'sizes.dart';
 import 'tones.dart';
 
@@ -177,7 +178,12 @@ class SuggestionRow extends StatelessWidget {
         width: scaler.scale(box),
         child: IconTheme.merge(
           data: IconThemeData(size: size, color: color, applyTextScaling: true),
-          child: Center(child: icon ?? const SizedBox.shrink()),
+          child: Center(
+            child: switch (icon) {
+              final icon? => RowPicture(child: icon),
+              null => null,
+            },
+          ),
         ),
       );
 

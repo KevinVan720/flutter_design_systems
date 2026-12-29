@@ -142,7 +142,7 @@ void main() {
       await t.tapAt(from.center);
       await t.pumpAndSettle();
       final to = dialog(t);
-      expect(to.width, 240);
+      expect(to.width, size.shortestSide >= 600 ? 288 : 240);
       if (leading || way < 0) {
         expect(to.left, 10);
       } else {

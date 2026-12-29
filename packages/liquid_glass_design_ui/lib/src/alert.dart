@@ -19,6 +19,7 @@ import 'change.dart' show GlassPanel;
 import 'dim.dart';
 import 'glass.dart';
 import 'hover.dart' show hoverShown;
+import 'menu_panels.dart' show wideMenus;
 import 'motion.dart';
 import 'nav.dart' show PlainPress, offWordsAt;
 import 'over_all.dart' show navigatorOver;
@@ -1019,7 +1020,7 @@ class _Grows extends StatelessWidget {
 /// dialog on a phone. From a button in a [GlassNavigationBar] or a [GlassToolbar] it grows out of the button's own glass instead, as a menu
 /// does, and lies over it.
 ///
-/// It is 240 wide: the title 22 from the top and 30 from the sides, the message 7 under it, the answers 20
+/// It is 240 wide, and 288 on an iPad: the title 22 from the top and 30 from the sides, the message 7 under it, the answers 20
 /// under that (16 from the top when there is neither; a title alone is in the middle), 16 from the sides and the foot, 48 high and 8 apart,
 /// one to a line. It comes and goes as a [GlassPopover] does, and so do the keyboard and a screen reader in it. The answer that
 /// [GlassAlertAction.cancel]s is not shown: a tap beside it, Escape or the system's back put it away and run that one.
@@ -1090,11 +1091,14 @@ class GlassConfirmationDialog extends StatelessWidget {
       builder: (context, dark, strong) {
         final measures = _Measures.of(context),
             beside = 2 * measures.words,
+            usual = wideMenus(context) && !GlassSizes.isDesktopOf(context)
+                ? 288.0
+                : 240.0,
             shown = [
               for (final a in actions)
                 if (!a.cancel) a,
             ];
-        // 240 wide while every word fits its line; else as wide as an alert at accessibility sizes, 19 from the sides of the screen, so
+        // As wide as that while every word fits its line; else as wide as an alert at accessibility sizes, 19 from the sides of the screen, so
         // that words stay whole (402, as "Duplicate" no longer fits). Apple's keeps 240 for its title's long words and hyphenates them
         // ("pho-tographs"); Flutter does not hyphenate.
         final ink = _ink.at(dark, strong);
@@ -1105,19 +1109,19 @@ class GlassConfirmationDialog extends StatelessWidget {
                       title!,
                       _titleStyle(context, ink, alone: message == null),
                     ) >
-                    240 - beside) ||
+                    usual - beside) ||
             (message != null &&
                 _widestWord(context, message!, _messageStyle(context, ink)) >
-                    240 - beside) ||
+                    usual - beside) ||
             shown.any(
               (a) =>
                   _widestWord(context, a.label, _answerStyle(context, ink)) >
-                  240 - 64,
+                  usual - 64,
             );
         return SizedBox(
           width: wide
               ? math.min(measures.large, MediaQuery.sizeOf(context).width - 38)
-              : 240,
+              : usual,
           // When it is taller than the screen leaves, all of it scrolls.
           child: _Room(
             room: _dialogRoom(_sizeAt(context).phone),

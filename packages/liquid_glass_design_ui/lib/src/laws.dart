@@ -902,8 +902,9 @@ class GlassLaws {
   }
 
   /// Amount, blur and drop of the shadow.
-  // A Mac's menu, 181 by 141 points, casts one darker, wider and lower than a phone's glass of that size.
-  List<double> get shadow => kind == GlassKind.clear
+  // A Mac's menu, 181 by 141 points, casts one darker, wider and lower than a phone's glass of that size. A column casts none on the page
+  // beside it.
+  List<double> get shadow => kind == GlassKind.clear || column
       ? const [0, 1, 0]
       : read
       ? [(dark ? .24 : .21) * light, 17, 10]

@@ -11,6 +11,7 @@ import 'package:ui_core/ui_core.dart'
 import 'float.dart' show MenuChevron;
 import 'glass.dart';
 import 'lists.dart' show TreeListRow;
+import 'row_picture.dart';
 import 'run.dart' show Moves;
 import 'sizes.dart';
 import 'tones.dart';
@@ -545,7 +546,7 @@ class _DeskRowState extends State<_DeskRow>
                                           alpha: dark > .5 ? .55 : .5,
                                         ),
                                 ),
-                                child: icon,
+                                child: RowPicture(child: icon),
                               ),
                             ),
                     ),

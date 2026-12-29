@@ -201,7 +201,8 @@ GlassShape popoverShapeAt(BuildContext context) =>
     GlassShape.rounded(GlassSizes.isDesktopOf(context) ? 20 : 34);
 
 /// Glass that comes out of [child], which it points at with its tail, and goes back into it. With [place] its caller puts it, and it has no
-/// tail.
+/// tail. From a button in a [GlassNavigationBar] or a [GlassToolbar] it grows out of the button's own glass instead, as a menu does, and lies
+/// over it.
 ///
 /// It lies over it in the nearest [Overlay], which has to be inside the same [GlassScope]; under it or beside it where there is no room. While
 /// it is open the keyboard stays in it, Escape closes it, a tap beside it anywhere only closes it, and a screen reader reaches only it; the
@@ -233,7 +234,7 @@ class GlassPopover extends StatefulWidget {
     required this.content,
     required this.child,
   }) : greysTint = true,
-       flows = false;
+       flows = true;
 
   /// The same, with what only this package's own parts set.
   @internal
@@ -274,10 +275,11 @@ class GlassPopover extends StatefulWidget {
 
   /// Where it goes, when its caller decides that rather than the popover: given the box of [child], the size of the glass and the room there
   /// is inside [margin], all in one space, it says where the glass's top left corner goes and where it grows from. It stays in that room. A
-  /// popover placed so has no tail. When null it lies over [child], under it or beside it, and grows out of its tail.
+  /// popover placed so has no tail. When null it lies over [child], under it or beside it, and grows out of its tail, or out of the glass of
+  /// a bar's button.
   final GlassPopoverPlace? place;
 
-  /// How it comes and goes.
+  /// How it comes and goes. Out of a bar's button it moves as a menu does.
   final GlassPopoverFeel feel;
 
   /// What a screen reader calls it.
@@ -429,6 +431,7 @@ class _GlassPopoverState extends State<GlassPopover>
     if (widget.open && _gone) {
       _source =
           widget.flows &&
+              widget.place == null &&
               inGlassBar(context) &&
               !GlassSizes.isDesktopOf(context)
           ? loneGlassUnder(_anchor.context)
@@ -660,18 +663,23 @@ class _GlassPopoverState extends State<GlassPopover>
   GlassChange? _change;
   GlassLook? _look;
 
-  // Over the middle of what it comes out of, 10 from the sides of the safe area and as far up or down as that goes.
+  // Over the middle of what it comes out of, 10 from the sides of the safe area and as far up or down as that goes, but no higher than the
+  // top of what it comes out of in the upper half of the screen (Apple's on an iPad without a status bar: both from 10 on).
   static const _beside = EdgeInsets.symmetric(horizontal: 10);
-  static Offset _over(Rect from, Size glass, Rect room) => Offset(
-    (from.center.dx - glass.width / 2).clamp(
-      room.left,
-      math.max(room.left, room.right - glass.width),
-    ),
-    (from.center.dy - glass.height / 2).clamp(
-      room.top,
-      math.max(room.top, room.bottom - glass.height),
-    ),
-  );
+  static Offset _over(Rect from, Size glass, Rect room) {
+    final least = from.center.dy < room.center.dy
+        ? math.max(room.top, from.top)
+        : room.top;
+    return Offset(
+      (from.center.dx - glass.width / 2).clamp(
+        room.left,
+        math.max(room.left, room.right - glass.width),
+      ),
+      math
+          .max(from.center.dy - glass.height / 2, least)
+          .clamp(room.top, math.max(room.top, room.bottom - glass.height)),
+    );
+  }
 
   Widget _poured(BuildContext context) {
     final flow = _flow!,

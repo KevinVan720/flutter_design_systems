@@ -2001,6 +2001,12 @@ class _GlassSheetState extends State<GlassSheet>
                                                     : page,
                                                 words: fades ? page : 1.0,
                                               ),
+                                            // An opaque card on an iPad has no rim and no shadow of glass: they go as the last of the glass does.
+                                            _ when card && !desk => (
+                                              glass: ((1 - _motion.opaque) * 10)
+                                                  .clamp(0.0, 1.0),
+                                              words: 1.0,
+                                            ),
                                             _ => null,
                                           },
                                           child: CustomPaint(
@@ -2035,6 +2041,7 @@ class _GlassSheetState extends State<GlassSheet>
                                                   _motion,
                                                   shape,
                                                   there: _thereNow,
+                                                  desk: desk,
                                                 ),
                                                 child: pane,
                                               )
@@ -2349,13 +2356,15 @@ class _Opaque extends CustomPainter {
       old.motion != motion;
 }
 
-// An opaque card casts a wide shadow all round, beside what its glass casts, and outside it only (over grey: as dark for some 30 points
-// out, half that 57 points out: 13 % black spread 57 points past its outline, blurred by 29, not offset).
+// An opaque card casts a wide shadow all round and outside it only, not offset: on an iPad 7 % black at its edge, half that 45 points out and
+// nothing past 120. On a Mac it is darker, and stands beside what its glass casts.
 class _Lifted extends CustomPainter {
-  _Lifted(this.motion, this.shape, {required this.there})
+  _Lifted(this.motion, this.shape, {required this.there, required this.desk})
     : super(repaint: motion);
 
-  static const _spread = 57.0, _blur = 29.0;
+  final bool desk;
+  double get _spread => desk ? 57 : 42;
+  double get _blur => desk ? 29 : 34;
 
   final SheetMotion motion;
   final GlassShape shape;
@@ -2380,15 +2389,18 @@ class _Lifted extends CustomPainter {
       ..drawRRect(
         shape.cornersOn(wide.size).toRRect(wide).scaleRadii(),
         Paint()
-          ..color = Color.fromRGBO(0, 0, 0, .132 * share)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, _blur),
+          ..color = Color.fromRGBO(0, 0, 0, (desk ? .132 : .08) * share)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, _blur),
       )
       ..restore();
   }
 
   @override
   bool shouldRepaint(_Lifted old) =>
-      old.shape != shape || old.there != there || old.motion != motion;
+      old.shape != shape ||
+      old.there != there ||
+      old.desk != desk ||
+      old.motion != motion;
 }
 
 /// Puts its child where the sheet is.

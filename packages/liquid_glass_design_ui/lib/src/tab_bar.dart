@@ -343,6 +343,9 @@ class GlassTabBar extends StatelessWidget {
         most: 104.0,
       );
 
+  // A strip's names, but for the chosen one's.
+  static const _stripWeight = FontWeight.w500;
+
   // A rail's name under its icon, read at arm's length.
   static const _railName = TextStyle(
     fontSize: 12,
@@ -452,15 +455,43 @@ class GlassTabBar extends StatelessWidget {
           padding: EdgeInsets.symmetric(
             horizontal: GlassSizes.isDesktopOf(context) ? 14 : 16,
           ),
+          // Its place is as wide as its name in the weight of the others, as Apple's: chosen, the bolder one reaches a little over that.
           child: WholeWords(
-            child: Text(
-              tab.label,
-              maxLines: 1,
-              style: TextStyle(
-                fontSize: name,
-                fontWeight: chosen ? FontWeight.w600 : FontWeight.w500,
-                color: ink,
-              ),
+            child: Stack(
+              alignment: Alignment.center,
+              clipBehavior: Clip.none,
+              children: [
+                Visibility.maintain(
+                  visible: !chosen,
+                  child: ExcludeSemantics(
+                    excluding: chosen,
+                    child: Text(
+                      tab.label,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: name,
+                        fontWeight: _stripWeight,
+                        color: ink,
+                      ),
+                    ),
+                  ),
+                ),
+                if (chosen)
+                  Positioned.fill(
+                    child: OverflowBox(
+                      maxWidth: double.infinity,
+                      child: Text(
+                        tab.label,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: name,
+                          fontWeight: FontWeight.w600,
+                          color: ink,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
         ),
@@ -626,15 +657,13 @@ class GlassTabBar extends StatelessWidget {
                     return _Pages(
                       chosen: at,
                       widths: [
-                        for (final (i, tab) in tabs.indexed)
+                        for (final tab in tabs)
                           _nameWidth(
                                 tab.label,
                                 words.merge(
                                   TextStyle(
                                     fontSize: name,
-                                    fontWeight: i == at
-                                        ? FontWeight.w600
-                                        : FontWeight.w500,
+                                    fontWeight: _stripWeight,
                                   ),
                                 ),
                                 Directionality.of(context),

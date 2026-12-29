@@ -20,6 +20,7 @@ import 'float.dart' show MenuChevron;
 import 'fonts.dart';
 import 'glass.dart';
 import 'key_cap.dart' show shortcutSign, signPen;
+import 'row_picture.dart';
 import 'sizes.dart' show GlassSizes;
 import 'tones.dart';
 import 'menu_item.dart';
@@ -982,7 +983,12 @@ class _Row extends StatelessWidget {
                                   data: IconThemeData(size: side, color: main),
                                   child: SizedBox(
                                     width: side,
-                                    child: Center(child: entry.icon),
+                                    child: Center(
+                                      child: switch (entry.icon) {
+                                        final icon? => RowPicture(child: icon),
+                                        null => null,
+                                      },
+                                    ),
                                   ),
                                 ),
                               ),

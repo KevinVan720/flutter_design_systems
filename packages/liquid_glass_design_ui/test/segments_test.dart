@@ -315,7 +315,7 @@ void main() {
       closeTo(
         3 *
             (words.map((w) => w.size.width).reduce((a, b) => a > b ? a : b) +
-                16),
+                18),
         .1,
       ),
     );
@@ -330,9 +330,9 @@ void main() {
       return t.getSize(it).width;
     }
 
-    // The longest one's eight letters, an em wide each in the test font, and 8 beside them.
+    // The longest one's eight letters, an em wide each in the test font, and 9 beside them.
     final own = await wide((it) => Center(child: it));
-    expect(own, inInclusiveRange(3 * (8 * 13 + 16.0), 3 * (8 * 13 + 17.0)));
+    expect(own, inInclusiveRange(3 * (8 * 13 + 18.0), 3 * (8 * 13 + 19.0)));
     // At that width its words are as large as anywhere.
     for (final w in t.allRenderObjects.whereType<RenderWholeWords>()) {
       expect(w.child!.getTransformTo(w).getMaxScaleOnAxis(), 1);

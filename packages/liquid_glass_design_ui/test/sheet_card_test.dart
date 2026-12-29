@@ -174,8 +174,13 @@ void main() {
         expect(color(t), dark ? 0xFF141912 : 0xFFF3F4F2);
         // A rounded box: another outline takes the renderer passes of their own to blur, in every frame.
         final shadow = drawn(t, lifted, #drawRRect)!;
-        expect(shadow.color.a, closeTo(.132, .002));
-        expect(shadow.maskFilter, const MaskFilter.blur(BlurStyle.normal, 29));
+        expect(shadow.color.a, closeTo(.08, .002));
+        expect(shadow.maskFilter, const MaskFilter.blur(BlurStyle.normal, 34));
+        // No rim and no shadow of glass beside it.
+        expect(
+          t.widget<GlassPane>(find.byType(GlassPane).first).share?.glass,
+          0,
+        );
         await t.pumpWidget(const SizedBox());
       }
     },
