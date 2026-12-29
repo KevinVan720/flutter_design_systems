@@ -2,6 +2,7 @@
 
 - **Clear glass is as light as Apple's under white words too.** In the dark it got darker under them over a bright picture. Where white words
   lie over one, lay a dark layer between the picture and the glass, black at 35 percent as Apple's guidelines ask.
+- **A button in the app's accent that is off keeps a trace of its colour**, and in the dark it is a little lighter, as on an iPhone.
 - Closer to Apple's by a point or less: the words in a bordered `GlassTextField` and in a `GlassSegmentedControl`, the place of a
   `GlassConfirmationDialog` beside the edge of the screen, and the room round a narrow sign in a bar. A sign much narrower than high can have a
   button as narrow as an iPhone's: see `GlassBarItem.icon`.

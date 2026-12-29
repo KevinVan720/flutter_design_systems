@@ -156,6 +156,7 @@ simulator.
 | Declaration | Captures |
 | --- | --- |
 | `_GlassButtonState._darker` | f_ot |
+| `_GlassButtonState._faded` for the page's accent: a mid grey with .03 of its hue, at .25 in the dark and .23 in the light | rest10 on an iPhone Air (iOS 27.2 simulator): SwiftUI's `.glassProminent` that is off, at its foot, away from the light of a coloured button beside it: 54, 56, 57 over black and 223, 223.5, 224 over white; over a photograph as light as plain glass in the dark |
 | `_GlassButtonState._content` | t_badgebar |
 | `_GlassButtonState._bordered` | bordered, bordered_held2 (iOS 27.2); SwiftUI's and AppKit's buttons drawn offscreen (macOS 27.3) |
 | `_Platter` | hover_all, tb_lone |

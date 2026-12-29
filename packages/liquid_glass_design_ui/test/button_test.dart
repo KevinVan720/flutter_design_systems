@@ -503,7 +503,7 @@ void main() {
   });
 
   testWidgets(
-    'off, a tinted button keeps a grey as dark as its tint, as Apple\'s in the light; light tints and the accent keep the plain grey',
+    'off, a tinted button keeps a grey as dark as its tint, as Apple\'s in the light; light tints keep the plain grey, and the accent nearly so',
     (t) async {
       await ready(t);
       Future<double> fill(
@@ -545,8 +545,8 @@ void main() {
       final plain = await fill(const Color(0xFFFFCC00));
       expect(plain, closeTo(219, 1));
       expect(await fill(const Color(0xFF34C759)), plain);
-      // The page's accent keeps the plain grey, as Apple's accent does; the same blue as a brand colour on a page with another accent doesn't.
-      expect(await fill(const Color(0xFF0088FF)), plain);
+      // The page's accent keeps nearly the plain grey, 215 on Apple's; the same blue as a brand colour on a page with another accent doesn't.
+      expect(await fill(const Color(0xFF0088FF)), closeTo(215, 1.5));
       expect(
         await fill(
           const Color(0xFF0088FF),

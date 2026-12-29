@@ -278,7 +278,26 @@ class _GlassButtonState extends State<GlassButton>
 
   // The grey an off button keeps of its tint. In the light it gets [darker] levels darker than the plain grey: first the grey goes down,
   // then, where that is not enough, it gets stronger (fitted to the glass's own tint law).
-  static Color _faded(Color tint, {required bool dark, double darker = 0}) {
+  //
+  // The page's accent off is a thin layer of mid grey with a trace of its own hue left: over a page of any brightness.
+  static Color _faded(
+    Color tint, {
+    required bool dark,
+    double darker = 0,
+    bool accent = false,
+  }) {
+    if (accent) {
+      final own = .2126 * tint.r + .7152 * tint.g + .0722 * tint.b,
+          grey = dark ? own : .5;
+      double trace(double channel) =>
+          (grey + .03 * (channel - own)).clamp(0.0, 1.0);
+      return Color.from(
+        alpha: (dark ? .25 : .23) * tint.a,
+        red: trace(tint.r),
+        green: trace(tint.g),
+        blue: trace(tint.b),
+      );
+    }
     final v = dark
         ? .2126 * tint.r + .7152 * tint.g + .0722 * tint.b
         : math.max(.5 - darker / 91, 0.0);
@@ -472,7 +491,12 @@ class _GlassButtonState extends State<GlassButton>
       tint: tint == null
           ? null
           : off
-          ? _faded(tint, dark: dark, darker: darker)
+          ? _faded(
+              tint,
+              dark: dark,
+              darker: darker,
+              accent: tint == GlassScope.accentOf(context),
+            )
           : contrast
           ? strongTint(tint, ink)
           : tint,
