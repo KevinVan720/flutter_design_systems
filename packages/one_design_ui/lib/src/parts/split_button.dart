@@ -155,6 +155,8 @@ class _OneSplitButtonState extends State<OneSplitButton> {
             onPointerCancel: (_) => _set(down: false),
             child: part.surface(
               _face(part),
+              // The half that the pointer is on answers, not both.
+              washes: false,
               child: IntrinsicHeight(
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -212,7 +214,7 @@ class _OneSplitButtonState extends State<OneSplitButton> {
       face: OneFace(
         fill: ink.withValues(alpha: details.isOpen && !main ? 0.08 : 0),
         radius: 100,
-        lineGap: widget._primary ? 2.5 : -2,
+        lineGap: oneInside,
         line: part.isFocused ? 1 : 0,
       ),
       child: ConstrainedBox(

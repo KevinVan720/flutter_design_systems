@@ -74,44 +74,46 @@ class OnePagination extends StatelessWidget {
     final wide = math.max(height, widest.width + 18);
     final tall = math.max(height, widest.height + 8);
     widest.dispose();
-    return LayoutBuilder(
-      builder: (context, box) => RawPagination(
-        page: page,
-        count: pageCount,
-        onChanged: onChanged,
-        semanticLabel: semanticLabel,
-        window: _windowFor(box.maxWidth, wide, tall),
-        itemBuilder: (context, details) {
-          final item = details.item;
-          if (item.isGap) {
-            return SizedBox(
-              width: height,
-              height: tall,
-              child: Center(
-                child: Text(
-                  '…',
-                  style: figures.copyWith(color: part.colors.inkMuted),
+    return OneTight(
+      child: LayoutBuilder(
+        builder: (context, box) => RawPagination(
+          page: page,
+          count: pageCount,
+          onChanged: onChanged,
+          semanticLabel: semanticLabel,
+          window: _windowFor(box.maxWidth, wide, tall),
+          itemBuilder: (context, details) {
+            final item = details.item;
+            if (item.isGap) {
+              return SizedBox(
+                width: height,
+                height: tall,
+                child: Center(
+                  child: Text(
+                    '…',
+                    style: figures.copyWith(color: part.colors.inkMuted),
+                  ),
                 ),
-              ),
+              );
+            }
+            return _number(
+              OnePart(context, layers, details.states),
+              figures,
+              words.formatDecimal(item.first + 1),
+              open: details.current,
+              size: Size(wide, tall),
             );
-          }
-          return _number(
+          },
+          stepBuilder: (context, details) => _arrow(
             OnePart(context, layers, details.states),
-            figures,
-            words.formatDecimal(item.first + 1),
-            open: details.current,
-            size: Size(wide, tall),
-          );
-        },
-        stepBuilder: (context, details) => _arrow(
-          OnePart(context, layers, details.states),
-          details.step,
-          tall,
-        ),
-        layoutBuilder: (context, parts) => Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: _gap,
-          children: [?parts.previous, ...parts.items, ?parts.next],
+            details.step,
+            tall,
+          ),
+          layoutBuilder: (context, parts) => Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: _gap,
+            children: [?parts.previous, ...parts.items, ?parts.next],
+          ),
         ),
       ),
     );
@@ -134,6 +136,7 @@ class OnePagination extends StatelessWidget {
               : c.wash.withValues(alpha: 0),
           radius: size.height / 2,
         ),
+        isQuiet: !open,
         child: SizedBox.fromSize(
           size: size,
           child: Center(

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -143,8 +145,11 @@ class OneSlider extends StatelessWidget {
           return OneSprung(
             value: _isHeld(part) ? 0 : 1,
             motion: OneMotion.grow,
-            builder: (context, shows, child) =>
-                Transform.scale(scale: shows.clamp(0.0, 1.0), child: child),
+            // The last of it would be a dark point on the bar.
+            builder: (context, shows, child) => Transform.scale(
+              scale: shows < 0.1 ? 0 : math.min(shows, 1),
+              child: child,
+            ),
             child: OneRingKnob(part: part, size: knob, halo: false),
           );
         },
@@ -245,7 +250,8 @@ class _Readout extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = OneTheme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      // Over the line round the knob.
+      padding: const EdgeInsets.only(bottom: 8),
       child: OneSurface(
         face: OneFace(fill: theme.colors.toast, radius: 100),
         child: Padding(

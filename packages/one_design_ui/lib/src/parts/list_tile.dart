@@ -170,7 +170,7 @@ class _Row extends StatelessWidget {
         .face(
           OneFace(
             fill: tile.selected ? c.chosen : c.card.withValues(alpha: 0),
-            lineGap: -3,
+            lineGap: oneInside,
           ),
           rim: false,
         )
@@ -179,13 +179,14 @@ class _Row extends StatelessWidget {
     final row = OneSurface(
       states: part.states,
       feel: part.feel,
+      isQuiet: place.apart && !tile.selected,
       corners: part.isFocused || place.apart
           ? OneRoundedCorners.all
           : place.corners,
       face: part.isFocused
           ? face.copyWith(radius: 14, smooth: 0)
           : place.apart
-          ? face.copyWith(radius: 9 * part.feel.corners!, smooth: 0)
+          ? face.copyWith(radius: 14 * part.feel.corners!, smooth: 0)
           : face,
       child: ConstrainedBox(
         constraints: BoxConstraints(

@@ -108,36 +108,38 @@ class OneToolbar extends StatelessWidget {
     return RawToolbar(
       orientation: direction,
       semanticLabel: semanticLabel,
-      child: isFloating
-          ? OneFloatingPiece(
-              part: part,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: part.height(52)),
-                child: Padding(
-                  padding: part.padding(EdgeInsets.zero),
-                  // Its words stop growing where two of them still stand side
-                  // by side on a phone, as the names in a bar of places do.
-                  child: MediaQuery.withClampedTextScaling(
-                    maxScaleFactor: 1.3,
-                    child: OneFootScope(floats: true, child: line),
+      child: OneTight(
+        child: isFloating
+            ? OneFloatingPiece(
+                part: part,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: part.height(52)),
+                  child: Padding(
+                    padding: part.padding(EdgeInsets.zero),
+                    // Its words stop growing where two of them still stand side
+                    // by side on a phone, as the names in a bar of places do.
+                    child: MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 1.3,
+                      child: OneFootScope(floats: true, child: line),
+                    ),
                   ),
                 ),
-              ),
-            )
-          : framed
-          ? part.surface(
-              OneFace(
-                fill: part.ground.isPage
-                    ? part.colors.card
-                    : part.ground.fillColor(part.colors),
-                radius: 100,
-              ),
-              child: Padding(
-                padding: part.padding(const EdgeInsets.all(4)),
-                child: line,
-              ),
-            )
-          : line,
+              )
+            : framed
+            ? part.surface(
+                OneFace(
+                  fill: part.ground.isPage
+                      ? part.colors.card
+                      : part.ground.fillColor(part.colors),
+                  radius: 100,
+                ),
+                child: Padding(
+                  padding: part.padding(const EdgeInsets.all(4)),
+                  child: line,
+                ),
+              )
+            : line,
+      ),
     );
   }
 

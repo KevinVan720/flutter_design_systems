@@ -230,10 +230,12 @@ class _Tab extends StatelessWidget {
         child: OneSurface(
           states: part.states,
           feel: part.feel,
+          isQuiet: !chosen,
           face: OneFace(
             fill: c.card.withValues(alpha: 0),
             radius: part.feel.corners == 0 ? 0 : 100,
             line: part.isFocused ? 1 : 0,
+            lineGap: oneInside,
           ),
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: part.height(32)),
