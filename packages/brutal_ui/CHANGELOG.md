@@ -1,3 +1,13 @@
+## 5.8.1
+
+### Fixed
+
+- The value in the list of a `BrutalCombobox` and a `BrutalTagInput` is marked as in a `BrutalSelect`'s.
+- An open list and a command palette mark one row, and the focus ring comes with the first arrow key. It was there as
+  soon as they opened.
+- With several lines in a `BrutalTextField` the `suffix` keeps to the last one, and the words stand in the middle of the
+  field. The `suffix` stayed on the first.
+
 ## 5.8.0
 
 ### Added
