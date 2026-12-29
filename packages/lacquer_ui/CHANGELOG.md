@@ -25,6 +25,8 @@
 - The line inlaid in the chosen place of a `LacquerNavigationBar`, a rail and a side column goes all the way round. It was
   open at the foot, as on a tab, which stands on a line of its own, and the tile looked cut off. In the bar and the rail
   it runs along an outline of your own, as it does in the side column.
+- Keyboard focus on the chosen place of a side column can be seen: its two lines stand further in. They lay on the line
+  inlaid in the tile.
 
 ## 5.8.0
 

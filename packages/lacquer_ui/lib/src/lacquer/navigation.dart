@@ -421,7 +421,9 @@ Widget _row(
               ),
               lines: Color.lerp(c.accent, c.onLacquer, t)!,
               linesT: v.focus,
-              linesInset: 4,
+              // Clear of the line inlaid in the chosen one, where a button's
+              // lines stand.
+              linesInset: theme.trim.filet ? 4 + 4 * t : 4,
               stroke: theme.stroke,
               trim: theme.trim,
               trimColor: c.lineOnLacquer.withValues(alpha: t),

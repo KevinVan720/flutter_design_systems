@@ -1,9 +1,8 @@
 // The chosen place of a bar, a rail or a side column stands on nothing: the line inlaid in its tile goes all the way
 // round. A chosen tab stands on its bar's rule, and its line is open at the foot.
 // ignore_for_file: avoid_relative_lib_imports
-import 'dart:typed_data';
-
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -52,6 +51,7 @@ class _Picture {
     LacquerThemeData theme,
     Widget part, {
     TextDirection direction = TextDirection.ltr,
+    Future<void> Function()? then,
   }) async {
     tester.view.physicalSize = const Size(402, 500);
     tester.view.devicePixelRatio = 1;
@@ -74,6 +74,7 @@ class _Picture {
       ),
     );
     await tester.pumpAndSettle();
+    await then?.call();
     final box = tester.renderObject<RenderRepaintBoundary>(find.byKey(_frame));
     return (await tester.runAsync(() async {
       final image = await box.toImage();
@@ -98,6 +99,10 @@ class _Picture {
         (pixels[i + 2] - c.b * 255).abs();
     return off <= 24;
   }
+
+  /// The colour at [x], [y].
+  int at(int x, int y) =>
+      ByteData.sublistView(pixels).getUint32((y * width + x) * 4);
 
   /// The box of the tile.
   Rect get tile {
@@ -192,6 +197,70 @@ void main() {
       final foot = (tile.right.round() - 1, tile.bottom.round() - 1);
       expect(picture.line(head, (1, 1)), inInclusiveRange(1, 3));
       expect(picture.line(foot, (-1, -1)), inInclusiveRange(1, 3));
+    });
+  }
+
+  for (final MapEntry(key: name, value: part) in _parts.entries) {
+    testWidgets('$name: focus stands clear of the line', (tester) async {
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTraditional;
+      addTearDown(
+        () => FocusManager.instance.highlightStrategy =
+            FocusHighlightStrategy.automatic,
+      );
+      for (final preset in lacquerPresets) {
+        for (final brightness in Brightness.values) {
+          final theme = preset.theme(brightness);
+          final reason = '${preset.id}, ${brightness.name}';
+          final picture = await _Picture.of(
+            tester,
+            theme,
+            part(null),
+            then: () async {
+              final words = tester.getCenter(find.text('Readers'));
+              for (var i = 0; i < 4; i++) {
+                await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+                await tester.pumpAndSettle();
+                if (primaryFocus!.rect.contains(words)) return;
+              }
+              fail('$reason: the chosen place takes no focus');
+            },
+          );
+          await tester.pumpWidget(const SizedBox());
+          final tile = picture.tile;
+          // Off the middle, where a rich line has a stud.
+          final y = tile.center.dy.round() - 6;
+          if (name == 'side column') {
+            // The marks in the tile's first twelve pixels, each with where it
+            // begins and where it ends.
+            final marks = <(int, int)>[];
+            for (var i = 1; i < 12; i++) {
+              if (picture.red(tile.left.round() + i, y)) continue;
+              if (marks.isNotEmpty && marks.last.$2 == i - 1) {
+                marks.last = (marks.last.$1, i);
+              } else {
+                marks.add((i, i));
+              }
+            }
+            expect(marks, hasLength(theme.trim.filet ? 2 : 1), reason: reason);
+            if (theme.trim.filet) {
+              expect(marks[1].$1 - marks[0].$2, greaterThan(2), reason: reason);
+            }
+          } else {
+            // Beside the tile, over the bar's ground.
+            final ground = picture.at(tile.left.round() - 3, y);
+            expect(picture.at(tile.left.round() - 12, y), ground);
+            expect(
+              [
+                for (var i = 4; i < 12; i++)
+                  picture.at(tile.left.round() - i, y),
+              ],
+              contains(isNot(ground)),
+              reason: reason,
+            );
+          }
+        }
+      }
     });
   }
 
