@@ -436,7 +436,10 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
             end: widget.trailing == null ? (desk ? 12 : 16) : (desk ? 4 : 6.33),
           )
         : bordered
-        ? EdgeInsets.symmetric(horizontal: 8, vertical: single ? 0 : 3.2)
+        ? EdgeInsets.symmetric(
+            horizontal: desk ? 8 : 7,
+            vertical: single ? 0 : 3.2,
+          )
         : EdgeInsets.symmetric(
             horizontal: plain ? sizes.inset : (desk ? 12 : 16),
             vertical: single

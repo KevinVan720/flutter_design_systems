@@ -1008,6 +1008,8 @@ class GlassConfirmationDialog extends StatelessWidget {
     },
     shape: _Measures.of(context).shape,
     brightness: brightness,
+    // Apple's: 10 from the side of the screen, where the button that asked is near it.
+    margin: 10,
     semanticLabel: title,
     flows: true,
     content: (context) => TonesChange(
