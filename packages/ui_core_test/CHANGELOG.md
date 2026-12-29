@@ -32,6 +32,8 @@
   high as each other, with a button, a tag or a cross in them as without, at a finger's sizes as at a pointer's, at 200 %
   text size too. What lies in a field stands 4 px or more from its edge; `onEdge` names the fields in which it is joined
   to it.
+- `testSheetOverBar` in `sheet.dart`: on a phone a sheet and an action sheet cover the design system's navigation bar.
+  They stand where they do without a bar, clear of the home bar, with no line along the bottom of the screen.
 
 ### Changed
 
