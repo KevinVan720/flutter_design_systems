@@ -101,12 +101,6 @@ class StreamlineTextTheme with Diagnosticable {
     );
   }
 
-  // The typeface an app set, or null for Streamline's.
-  String? get _ownFace =>
-      body.fontFamily == 'packages/$streamlineFontPackage/$streamlineFontFamily'
-      ? null
-      : body.fontFamily;
-
   /// Hero numbers and page names, in capitals.
   final TextStyle display;
 
@@ -164,6 +158,30 @@ class StreamlineTextTheme with Diagnosticable {
     legend: legend ?? this.legend,
     capitals: capitals ?? this.capitals,
   );
+
+  /// These styles moved from [from]'s colours to [to]'s: a style in one of
+  /// [from]'s two text colours takes [to]'s; its size, weight, family and any
+  /// other colour stay.
+  StreamlineTextTheme _recoloured(StreamlineColors from, StreamlineColors to) {
+    TextStyle on(TextStyle style, {bool quiet = false}) =>
+        switch (style.color) {
+          final c when c == from.ink && !(quiet && c == from.inkSoft) =>
+            style.copyWith(color: to.ink),
+          final c when c == from.inkSoft => style.copyWith(color: to.inkSoft),
+          _ => style,
+        };
+    return StreamlineTextTheme(
+      display: on(display),
+      title: on(title),
+      heading: on(heading),
+      body: on(body),
+      label: on(label),
+      small: on(small, quiet: true),
+      overline: on(overline, quiet: true),
+      legend: on(legend),
+      capitals: capitals,
+    );
+  }
 
   @override
   bool operator ==(Object other) =>
@@ -787,8 +805,8 @@ class StreamlineThemeData with Diagnosticable {
   /// Light or dark.
   Brightness get brightness => colors.brightness;
 
-  /// A copy with the given parts replaced. New [colors] bring the type's inks,
-  /// in the typeface it is set in, unless [textTheme] is given too.
+  /// A copy with the given parts replaced. New [colors] with no [textTheme]
+  /// recolour the text and keep its sizes, weights and typeface.
   StreamlineThemeData copyWith({
     StreamlineColors? colors,
     StreamlineTextTheme? textTheme,
@@ -904,10 +922,7 @@ class StreamlineThemeData with Diagnosticable {
     textTheme:
         textTheme ??
         (colors != null && colors != this.colors
-            ? StreamlineTextTheme.from(
-                colors,
-                fontFamily: this.textTheme._ownFace,
-              ).copyWith(capitals: this.textTheme.capitals)
+            ? this.textTheme._recoloured(this.colors, colors)
             : this.textTheme),
     shapes: shapes ?? this.shapes,
     effects: effects ?? this.effects,
