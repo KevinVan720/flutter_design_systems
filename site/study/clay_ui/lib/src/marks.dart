@@ -126,7 +126,7 @@ class _Face extends StatelessWidget {
           decoration: ClaySurfaceDecoration.raised(
             c,
             color: fill,
-            radius: size * .3,
+            radius: context.cornerOf(size * .3),
           ),
           child: Center(
             child: Icon(sign, size: size * .52, color: c.onColor(fill)),
@@ -663,7 +663,7 @@ class _Pressed extends StatelessWidget {
                 ClaySurfaceDecoration.flat(
                   c,
                   color: c.clay.withValues(alpha: 0),
-                  radius: 100,
+                  radius: context.corners.fullMaxRadius ?? 100,
                 ).copyWith(
                   shadowOpacity: 0,
                   lightOpacity: 0,

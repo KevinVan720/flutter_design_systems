@@ -1167,7 +1167,7 @@ class _ClayKit extends StudioKit {
     children: [
       Expanded(
         child: ClayWell(
-          radius: ClayMetrics.controlHeight / 2,
+          radius: context.cornerOf(ClayMetrics.controlHeight / 2),
           child: Row(
             spacing: ClaySpacing.small,
             children: [
