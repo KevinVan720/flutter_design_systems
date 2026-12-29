@@ -8,6 +8,8 @@
 
 ### Fixed
 
+- A long label on a `BrutalButton` takes a second line before it is cut, and a third in large text, and the button grows
+  with it. At 200 % text it ended in an ellipsis after one line. A label that fits looks the same.
 - In a round theme the box of a `BrutalCheckbox` keeps a square's corners, 5 at the most. With a corner of 16 it was as
   good as a circle and read as a radio. A `shape` or `corners` in its own style still says otherwise; `corners` was not
   read in a theme with a `shape`.
