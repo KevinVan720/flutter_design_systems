@@ -249,7 +249,7 @@ class _Plan extends StatelessWidget {
         else
           _Plate(
             // Tab walks the whole list before what is under it.
-            child: FocusTraversalGroup(
+            child: StintGroup(
               child: RawReorderableList<Task>(
                 items: tasks,
                 shrinkWrap: true,

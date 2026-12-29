@@ -5,7 +5,7 @@ part of '../stint_neumorphism.dart';
 /// is [level].
 enum _Relief { out, level, hollow }
 
-class _Shaped extends StatelessWidget {
+class _Shaped extends StatefulWidget {
   const _Shaped(
     this.relief, {
     this.padding = EdgeInsets.zero,
@@ -29,27 +29,46 @@ class _Shaped extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => switch (relief) {
-    _Relief.level => StintRoom(padding: padding, child: child),
-    _Relief.out => NeumorphicSurface(
-      cast: high ? NeumorphicSurfaceLevel.casting : NeumorphicSurfaceLevel.slab,
-      radius: radius,
-      states: states,
-      // Close together their shades would run into each other.
-      style: low && !high
-          ? const NeumorphicReliefStyle(distance: .55, blur: .8).asStyle()
-          : null,
-      padding: EdgeInsets.zero,
-      child: StintRoom(padding: padding, child: child),
-    ),
-    _Relief.hollow => NeumorphicSurface(
-      cast: NeumorphicSurfaceLevel.well,
-      radius: radius,
-      states: states,
-      padding: EdgeInsets.zero,
-      child: StintRoom(padding: padding, child: child),
-    ),
-  };
+  State<_Shaped> createState() => _ShapedState();
+}
+
+class _ShapedState extends State<_Shaped> {
+  // What is in it stays itself as the relief changes. A card swells while it
+  // has the focus: built anew as Tab went on to the person on it, that lost the
+  // focus to the card again, and Tab never left the board.
+  final _inside = GlobalKey();
+
+  @override
+  Widget build(BuildContext context) {
+    final inside = StintRoom(
+      key: _inside,
+      padding: widget.padding,
+      child: widget.child,
+    );
+    return switch (widget.relief) {
+      _Relief.level => inside,
+      _Relief.out => NeumorphicSurface(
+        cast: widget.high
+            ? NeumorphicSurfaceLevel.casting
+            : NeumorphicSurfaceLevel.slab,
+        radius: widget.radius,
+        states: widget.states,
+        // Close together their shades would run into each other.
+        style: widget.low && !widget.high
+            ? const NeumorphicReliefStyle(distance: .55, blur: .8).asStyle()
+            : null,
+        padding: EdgeInsets.zero,
+        child: inside,
+      ),
+      _Relief.hollow => NeumorphicSurface(
+        cast: NeumorphicSurfaceLevel.well,
+        radius: widget.radius,
+        states: widget.states,
+        padding: EdgeInsets.zero,
+        child: inside,
+      ),
+    };
+  }
 }
 
 /// The rows under it run: each stands out of the sheet.

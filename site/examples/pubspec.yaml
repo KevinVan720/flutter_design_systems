@@ -124,6 +124,7 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  ui_core_test: ^2.12.0
 
 flutter:
   uses-material-design: true

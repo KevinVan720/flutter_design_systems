@@ -100,7 +100,7 @@ class _Plan extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     // Tab walks the whole list before what is under it.
-                    FocusTraversalGroup(
+                    StintGroup(
                       child: RawReorderableList<Task>(
                         items: tasks,
                         shrinkWrap: true,

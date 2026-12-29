@@ -446,29 +446,33 @@ class _NewChatState extends State<NewChat> {
         scroll: false,
         body: kit.formOverField(
           context,
-          form: TalkColumn(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: kit.between(20),
-              children: [
-                kit.chooseSeveral<String>(
-                  context,
-                  label: w.to,
-                  hint: w.toHint,
-                  error: missing ? w.toMissing : null,
-                  values: to,
-                  options: [
-                    for (final id in everybodyElse) (id, c.personName(id)),
-                  ],
-                  onChanged: (ids) => setState(() {
-                    to = ids;
-                    missing = false;
-                  }),
-                ),
-                if (to.isEmpty)
-                  for (final agent in agents) _AgentOffer(agent),
-                const SizedBox.shrink(),
-              ],
+          // Tab goes through it before the field: what the field covers would
+          // come after it.
+          form: StintGroup(
+            child: TalkColumn(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: kit.between(20),
+                children: [
+                  kit.chooseSeveral<String>(
+                    context,
+                    label: w.to,
+                    hint: w.toHint,
+                    error: missing ? w.toMissing : null,
+                    values: to,
+                    options: [
+                      for (final id in everybodyElse) (id, c.personName(id)),
+                    ],
+                    onChanged: (ids) => setState(() {
+                      to = ids;
+                      missing = false;
+                    }),
+                  ),
+                  if (to.isEmpty)
+                    for (final agent in agents) _AgentOffer(agent),
+                  const SizedBox.shrink(),
+                ],
+              ),
             ),
           ),
           field: TalkColumn(

@@ -234,7 +234,7 @@ class _Plan extends StatelessWidget {
                 child: Text(w.noTasksToday, style: context.desk.textTheme.body),
               )
             : // Tab walks the whole list before what is under it.
-              FocusTraversalGroup(
+              StintGroup(
                 child: StintGripList(
                   builder: (row) => RetroDesktopReorderableListView<Task>(
                     items: tasks,
@@ -264,8 +264,8 @@ class _PlanRow extends StatelessWidget {
     final t = context.desk, c = context.crew.c, w = c.words;
     final running = c.data.timer?.taskId == task.id;
     // The list's own room: 12 before the row, and its grip after it. The press
-    // is as wide as both.
-    final reach = EdgeInsetsDirectional.only(start: 12, end: beside - 12);
+    // is as wide as both, inside the list's frame, 2 at each side.
+    final reach = EdgeInsetsDirectional.only(start: 12, end: beside - 16);
     return StintRow(
       reach: reach,
       row: RetroDesktopPressable(

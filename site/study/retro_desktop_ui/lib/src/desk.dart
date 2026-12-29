@@ -111,7 +111,7 @@ class _DeskState extends State<_Desk> {
               child: _Hug(
                 most: desk.height - 2 * edge,
                 // Tab goes through it in one piece.
-                child: FocusTraversalGroup(child: const _SideList()),
+                child: StintGroup(child: const _SideList()),
               ),
             ),
             _Placed(

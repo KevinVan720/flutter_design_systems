@@ -250,6 +250,9 @@ class _SideRow extends StatelessWidget {
       child: MinimalPressable(
         onPressed: onPressed,
         selected: selected,
+        // The rows touch: round one, the ring would lie under the next one's
+        // plate.
+        focusInside: true,
         radius: t.shapeScheme.corners.small,
         style: switch (place?.overlayColor) {
           final overlay? => MinimalStyle(overlayColor: overlay),
