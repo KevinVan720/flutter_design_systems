@@ -28,7 +28,9 @@ class TalkView extends StatefulWidget {
 }
 
 class _TalkViewState extends State<TalkView> {
-  final scroll = ScrollController();
+  // It opens at its end, in its first frame: from beyond it, the list comes back
+  // to it as it is laid out.
+  final scroll = ScrollController(initialScrollOffset: 1e6);
   final focus = FocusNode();
   RawMentionsController get field => context.host.wordsFor(widget.talk.id);
   int seen = 0;
