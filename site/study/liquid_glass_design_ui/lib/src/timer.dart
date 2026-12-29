@@ -135,8 +135,8 @@ class _Playing extends StatelessWidget {
                   if (spent != null) w.spentOfEstimate(spent.spent, spent.estimate),
                 ].join(w.listSeparator),
                 mouseCursor: SystemMouseCursors.click,
-                builder: (context, states, _) => Opacity(
-                  opacity: states.contains(WidgetState.pressed) ? .5 : 1,
+                builder: (context, states, _) => _Paler(
+                  states.contains(WidgetState.pressed) ? .5 : 1,
                   child: Row(
                     spacing: 9,
                     children: [
@@ -216,8 +216,8 @@ class _BarKey extends StatelessWidget {
       child: SizedBox(
         width: GlassSizes.isDesktopOf(context) ? 28 : 40,
         height: GlassSizes.isDesktopOf(context) ? 28 : 44,
-        child: Opacity(
-          opacity: onPressed == null
+        child: _Paler(
+          onPressed == null
               ? .3
               : states.contains(WidgetState.pressed)
               ? .4

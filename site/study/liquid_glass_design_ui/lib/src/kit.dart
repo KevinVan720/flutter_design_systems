@@ -354,8 +354,8 @@ class _GlassKit extends StudioKit {
         child: GlassFocusRing(
           shown: states.contains(WidgetState.focused),
           shape: const GlassShape.capsule(),
-          child: AnimatedOpacity(
-            opacity: states.contains(WidgetState.pressed) ? .5 : 1,
+          child: _Paler(
+            states.contains(WidgetState.pressed) ? .5 : 1,
             duration: const Duration(milliseconds: 100),
             child: child,
           ),

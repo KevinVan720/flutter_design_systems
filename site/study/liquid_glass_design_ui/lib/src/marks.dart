@@ -240,8 +240,8 @@ class _PlainKey extends StatelessWidget {
     builder: (context, states, _) => GlassFocusRing(
       shown: states.contains(WidgetState.focused),
       shape: const GlassShape.capsule(),
-      child: AnimatedOpacity(
-        opacity: onPressed == null
+      child: _Paler(
+        onPressed == null
             ? .3
             : states.contains(WidgetState.pressed)
             ? .45
@@ -258,6 +258,68 @@ class _PlainKey extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// [child] at [share] of its strength, paler while it is held or off. Flutter's own fades keep a layer at full strength too, and one in every row
+/// cuts the picture of a list into as many pieces as it has rows; this one has a layer only while it shows.
+class _Paler extends ImplicitlyAnimatedWidget {
+  const _Paler(this.share, {super.duration = Duration.zero, required this.child});
+
+  final double share;
+  final Widget child;
+
+  @override
+  AnimatedWidgetBaseState<_Paler> createState() => _PalerState();
+}
+
+class _PalerState extends AnimatedWidgetBaseState<_Paler> {
+  Tween<double>? _share;
+
+  @override
+  void forEachTween(TweenVisitor<dynamic> visitor) =>
+      _share = visitor(_share, widget.share, (value) => Tween<double>(begin: value as double)) as Tween<double>?;
+
+  @override
+  Widget build(BuildContext context) => _Pale(_share!.evaluate(animation), child: widget.child);
+}
+
+class _Pale extends SingleChildRenderObjectWidget {
+  const _Pale(this.share, {required super.child});
+
+  final double share;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderPale(share);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderPale renderObject) => renderObject.share = share;
+}
+
+class _RenderPale extends RenderProxyBox {
+  _RenderPale(this._share);
+
+  double _share;
+
+  set share(double value) {
+    if (value == _share) return;
+    final layered = alwaysNeedsCompositing;
+    _share = value;
+    if (layered != alwaysNeedsCompositing) markNeedsCompositingBitsUpdate();
+    markNeedsPaint();
+  }
+
+  @override
+  bool get alwaysNeedsCompositing => child != null && _share < 1;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (_share >= 1) {
+      layer = null;
+      super.paint(context, offset);
+    } else {
+      layer = context.pushOpacity(offset, (255 * _share).round(), super.paint, oldLayer: layer as OpacityLayer?);
+    }
+  }
 }
 
 /// A switch as wide as its words; on a line of its own in the middle of it, where every page has its own.
@@ -302,8 +364,8 @@ class _Fold extends StatelessWidget {
           builder: (context, states, _) => GlassFocusRing(
             shown: states.contains(WidgetState.focused),
             shape: const GlassShape.capsule(),
-            child: Opacity(
-              opacity: states.contains(WidgetState.pressed) ? .5 : 1,
+            child: _Paler(
+              states.contains(WidgetState.pressed) ? .5 : 1,
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Row(
