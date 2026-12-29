@@ -34,10 +34,33 @@ String _wholePreset(String id, Json look, String style) {
     '// Add the package first: flutter pub add $package',
     if (font != null)
       '// Its headings are set in ${font['family']}: ${docsUrl}looks/$id/code/assets/fonts/${font['file']}',
-    taken.imports,
+    taken.imports(_coreNamesOf(package)),
     '',
     taken.code,
   ].join('\n');
+}
+
+/// The names of ui_core that [package]'s library hands on to an app.
+Set<String> _coreNamesOf(String package) {
+  final names = <String>{}, seen = <Uri>{};
+  void read(Uri library) {
+    if (!seen.add(library)) return;
+    final unit = parseString(content: File.fromUri(library).readAsStringSync())
+        .unit;
+    for (final export in unit.directives.whereType<ExportDirective>()) {
+      final from = export.uri.stringValue!;
+      if (from == 'package:ui_core/ui_core.dart') {
+        for (final shown in export.combinators.whereType<ShowCombinator>()) {
+          names.addAll([for (final name in shown.shownNames) name.name]);
+        }
+      } else if (!from.contains(':')) {
+        read(library.resolve(from));
+      }
+    }
+  }
+
+  read(packageRoots[package]!.resolve('lib/$package.dart'));
+  return names;
 }
 
 /// What one file declares at its top level and takes from others.
@@ -187,14 +210,16 @@ class _Taken {
         _text(file, part),
   ].join('\n\n');
 
-  /// The packages the pieces' files take, without those no piece names.
-  String get imports {
+  /// The packages the pieces' files take, without those no piece names and
+  /// without ui_core where the look's library hands on all they name of it,
+  /// [given].
+  String imports(Set<String> given) {
     final text = code;
     // What tells that a piece uses a package: a name only it gives.
     bool used(String line) => switch (line) {
       _ when line.contains('package:ui_core/') => RegExp(
-        r'\bRaw[A-Z]',
-      ).hasMatch(text),
+        r'\bRaw[A-Z]\w*',
+      ).allMatches(text).any((name) => !given.contains(name[0])),
       _ when line.contains('package:flutter/services.dart') => RegExp(
         r'\b(FontLoader|rootBundle|SystemChrome)\b',
       ).hasMatch(text),
