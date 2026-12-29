@@ -26,7 +26,7 @@ import 'theme/theme.dart';
 /// ```
 ///
 /// {@category App}
-class HyperPageRoute<T> extends PageRoute<T> {
+class HyperPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
   /// A page built by [builder].
   HyperPageRoute({
     required this.builder,
@@ -50,7 +50,7 @@ class HyperPageRoute<T> extends PageRoute<T> {
   String? get barrierLabel => null;
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 500);
+  Duration get motionDuration => const Duration(milliseconds: 500);
 
   // The place it is open in, over the place's first page.
   HyperPlaceScope? _place;
