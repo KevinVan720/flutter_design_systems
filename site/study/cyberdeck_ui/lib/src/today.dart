@@ -185,19 +185,16 @@ class _NetList extends StatelessWidget {
         for (final now in crew.atWork)
           if (c.data.tasks.where((t) => t.id == now.task).firstOrNull
               case final task?)
-            SaysHowFar(
-              task.id,
-              builder: (context) => kit.row(
-                context,
-                leading: kit.face(context, now.who),
-                title: w.text(task.title),
-                facts: [
-                  crew.shortName(now.who),
-                  c.projectName(task.project),
-                  if (now.of case final of?) w.countOf(now.done!, of),
-                ].join(w.dot),
-                onPressed: () => context.host.open(task),
-              ),
+            kit.row(
+              context,
+              leading: kit.face(context, now.who),
+              title: w.text(task.title),
+              facts: [
+                crew.shortName(now.who),
+                c.projectName(task.project),
+                if (now.of case final of?) w.countOf(now.done!, of),
+              ].join(w.dot),
+              onPressed: () => context.host.open(task),
             ),
       ],
     );

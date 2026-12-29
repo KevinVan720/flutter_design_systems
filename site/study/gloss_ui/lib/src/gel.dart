@@ -297,28 +297,24 @@ class _AtWork extends StatelessWidget {
                       child: _Face(now.who, size: _markWidth),
                     ),
                     onPressed: () => context.host.open(task),
-                    words: SaysHowFar(
-                      task.id,
-                      builder: (context) => Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(w.text(task.title), style: _name(t)),
-                          Text(
-                            [
-                              crew.shortName(now.who),
-                              c.projectName(task.project),
-                              if (now.of case final of?)
-                                w.countOf(now.done!, of),
-                            ].join(w.dot),
-                            style: t.textTheme.secondary,
+                    words: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(w.text(task.title), style: _name(t)),
+                        Text(
+                          [
+                            crew.shortName(now.who),
+                            c.projectName(task.project),
+                            if (now.of case final of?) w.countOf(now.done!, of),
+                          ].join(w.dot),
+                          style: t.textTheme.secondary,
+                        ),
+                        if (now.of case final of?)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 5, bottom: 2),
+                            child: _Tube(now.done!, of, height: 9),
                           ),
-                          if (now.of case final of?)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 5, bottom: 2),
-                              child: _Tube(now.done!, of, height: 9),
-                            ),
-                        ],
-                      ),
+                      ],
                     ),
                     trailing: ValueListenableBuilder(
                       valueListenable: crew.seconds,

@@ -388,32 +388,29 @@ class _AtWork extends StatelessWidget {
           across: largeText(context) ? 1 : (box.maxWidth ~/ 168).clamp(2, 4),
           children: [
             for (final (now, task) in all)
-              SaysHowFar(
-                task.id,
-                builder: (context) => _Tile(
-                  picture: kit.face(context, now.who, size: 44),
-                  corner: ValueListenableBuilder(
-                    valueListenable: crew.seconds,
-                    builder: (context, _, _) => Text(
-                      since(now.since),
-                      style: NothingTextTheme.sized(type.figure, 20),
-                    ),
-                  ),
-                  title: w.text(task.title),
-                  facts: [
-                    crew.shortName(now.who),
-                    if (now.of case final of?)
-                      w.countOf(now.done!, of)
-                    else
-                      c.projectName(task.project),
-                  ].join(w.dot),
-                  label: [
-                    c.personName(now.who),
-                    w.text(task.title),
+              _Tile(
+                picture: kit.face(context, now.who, size: 44),
+                corner: ValueListenableBuilder(
+                  valueListenable: crew.seconds,
+                  builder: (context, _, _) => Text(
                     since(now.since),
-                  ].join(w.listSeparator),
-                  onPressed: () => context.host.open(task),
+                    style: NothingTextTheme.sized(type.figure, 20),
+                  ),
                 ),
+                title: w.text(task.title),
+                facts: [
+                  crew.shortName(now.who),
+                  if (now.of case final of?)
+                    w.countOf(now.done!, of)
+                  else
+                    c.projectName(task.project),
+                ].join(w.dot),
+                label: [
+                  c.personName(now.who),
+                  w.text(task.title),
+                  since(now.since),
+                ].join(w.listSeparator),
+                onPressed: () => context.host.open(task),
               ),
           ],
         ),

@@ -265,44 +265,41 @@ class _AtWork extends StatelessWidget {
         onPressed: onPressed,
         builder: (context, states, _) => _Pressed(
           states,
-          child: SaysHowFar(
-            task?.id ?? '',
-            builder: (context) => _Pane(
-              done: task == null ? 0 : _doneOf(context, task),
-              states: states,
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                spacing: 20,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 2,
-                    children: [
-                      Text(
-                        title,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.name,
+          child: _Pane(
+            done: task == null ? 0 : _doneOf(context, task),
+            states: states,
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              spacing: 20,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 2,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.name,
+                    ),
+                    Text(facts, style: text.quiet),
+                  ],
+                ),
+                Row(
+                  spacing: 8,
+                  children: [
+                    _Quiet(child: _Face(who, size: 28)),
+                    Expanded(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: time,
                       ),
-                      Text(facts, style: text.quiet),
-                    ],
-                  ),
-                  Row(
-                    spacing: 8,
-                    children: [
-                      _Quiet(child: _Face(who, size: 28)),
-                      Expanded(
-                        child: Align(
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: time,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ),
@@ -533,15 +530,12 @@ class _Board extends StatelessWidget {
                       child: _Quiet(child: card(task)),
                     ),
                   );
-                  final pane = SaysHowFar(
-                    task.id,
-                    builder: (context) => _Pane(
-                      done: _doneOf(context, task),
-                      floats: details.isDragged,
-                      padding: EdgeInsets.zero,
-                      states: details.states,
-                      child: inside,
-                    ),
+                  final pane = _Pane(
+                    done: _doneOf(context, task),
+                    floats: details.isDragged,
+                    padding: EdgeInsets.zero,
+                    states: details.states,
+                    child: inside,
                   );
                   final touched =
                       details.isDragged ||

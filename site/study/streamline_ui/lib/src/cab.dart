@@ -559,18 +559,15 @@ class _BoardRow extends StatelessWidget {
         [crew.shortName(at.who), c.projectName(task.project)].join(w.dot),
         style: type.small.copyWith(color: const Color(0xFFAEB8C4)),
       ),
-      trailing: SaysHowFar(
-        at.task,
-        builder: (context) => _Ticks(
-          builder: (now) => Text(
-            at.of == null
-                ? w.duration(math.max(1, now.difference(at.since).inMinutes))
-                : w.countOf(at.done!, at.of!),
-            style: type.body.copyWith(
-              color: const Color(0xFFFFC163),
-              fontWeight: FontWeight.w500,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
+      trailing: _Ticks(
+        builder: (now) => Text(
+          at.of == null
+              ? w.duration(math.max(1, now.difference(at.since).inMinutes))
+              : w.countOf(at.done!, at.of!),
+          style: type.body.copyWith(
+            color: const Color(0xFFFFC163),
+            fontWeight: FontWeight.w500,
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
       ),

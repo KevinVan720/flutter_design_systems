@@ -354,22 +354,19 @@ class _AgentsCard extends StatelessWidget {
           for (final now in _Island.agents(crew))
             if (c.data.tasks.where((t) => t.id == now.task).firstOrNull
                 case final task?)
-              SaysHowFar(
-                task.id,
-                builder: (context) => kit.atWork(
-                  context,
-                  who: now.who,
-                  title: w.text(task.title),
-                  facts: [
-                    crew.shortName(now.who),
-                    if (now.of case final of?) w.countOf(now.done!, of),
-                  ].join(w.dot),
-                  time: _AtWork.since(context, now),
-                  onPressed: () {
-                    close();
-                    host.open(task);
-                  },
-                ),
+              kit.atWork(
+                context,
+                who: now.who,
+                title: w.text(task.title),
+                facts: [
+                  crew.shortName(now.who),
+                  if (now.of case final of?) w.countOf(now.done!, of),
+                ].join(w.dot),
+                time: _AtWork.since(context, now),
+                onPressed: () {
+                  close();
+                  host.open(task);
+                },
               ),
         ],
       );
