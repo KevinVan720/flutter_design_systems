@@ -1,5 +1,7 @@
 ## 0.6.3
 
+- **A page of cards is far less work to draw as it scrolls.** The soft shadow under a `GlassCard`, and under a pane that isn't glass, as a
+  search field in a page has, was blurred anew in every frame. It looks as before.
 - **Clear glass is as light as Apple's under white words too.** In the dark it got darker under them over a bright picture. Where white words
   lie over one, lay a dark layer between the picture and the glass, black at 35 percent as Apple's guidelines ask.
 - **A slider keeps up with a value that the app moves**, a song's place, say: the knob is there in the next frame. It ran after it on a spring.

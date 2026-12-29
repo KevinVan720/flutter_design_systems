@@ -218,10 +218,12 @@ class _Surface extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final outline = shape.path(Offset.zero & size);
+    final rect = Offset.zero & size, outline = shape.path(rect);
     if (shadow) {
-      canvas.drawPath(
-        outline.shift(_drop),
+      // Of a rounded box, for whose blur the renderer has a shader of its own: that of another outline takes it passes in every frame. In a blur
+      // no one tells the corners apart.
+      canvas.drawRRect(
+        shape.cornersOn(size).toRRect(rect.shift(_drop)).scaleRadii(),
         Paint()
           ..color = _shadow
           ..maskFilter = MaskFilter.blur(

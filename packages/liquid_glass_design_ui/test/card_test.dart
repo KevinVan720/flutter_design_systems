@@ -13,6 +13,36 @@ import 'scene.dart';
 
 void main() {
   SceneBinding.instance;
+
+  testWidgets(
+    "its shadow is a rounded box's, which every phone blurs at once",
+    (t) async {
+      await ready(t);
+      await t.pumpWidget(
+        stage(
+          const SizedBox(
+            width: 300,
+            child: GlassCard(child: Text('Ridge path')),
+          ),
+        ),
+      );
+      // The blur of another outline is made anew in every frame, in passes of its own.
+      expect(
+        find.byType(GlassCard),
+        paints..rrect(color: const Color(0x22000000)),
+      );
+      expect(
+        find.byType(GlassCard),
+        isNot(
+          paints..something(
+            (method, arguments) =>
+                method == #drawPath &&
+                (arguments[1] as Paint).maskFilter != null,
+          ),
+        ),
+      );
+    },
+  );
   const page = Color(0xFFF2F2F7);
   Widget trail({
     VoidCallback? onPressed,
