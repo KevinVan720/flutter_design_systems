@@ -4,6 +4,8 @@
 
 - Avatars of one size have as many letters, whoever they are. A small one had one letter for most and kept two for a
   narrow pair: M, S, N and IP in one list.
+- With less motion a page that closes is gone within 100 ms. With an iPhone's Reduce Motion it stood there unchanged for
+  all four of its frames, a third of a second.
 
 ## 5.7.0
 
