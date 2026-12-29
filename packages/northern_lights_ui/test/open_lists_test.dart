@@ -74,6 +74,21 @@ void main() {
       onSelected: (_) {},
     ),
   }.entries) {
+    testWidgets('$name points its arrow up while it is open', (tester) async {
+      Set<AuroraIconData> drawn() => {
+        for (final icon in tester.widgetList<AuroraIcon>(
+          find.byType(AuroraIcon),
+        ))
+          icon.icon,
+      };
+      await show(tester, list);
+      expect(drawn(), contains(AuroraIcons.chevronDown));
+      await tester.tap(find.text('Lyon'));
+      await tester.pumpAndSettle();
+      expect(drawn(), contains(AuroraIcons.chevronUp));
+      expect(drawn(), isNot(contains(AuroraIcons.chevronDown)));
+    });
+
     testWidgets('$name with a choice', (tester) async {
       final pointer = await mouse(tester);
       await show(tester, list);

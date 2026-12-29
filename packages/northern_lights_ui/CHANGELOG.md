@@ -9,6 +9,7 @@
 - The place of the keyboard shows wherever it is: an `AuroraSurface` that is told it has the focus draws its line, and a
   piece whose edge is a line already, as the chosen part of an `AuroraSegmentedButton` without the light, has it round it.
   There was nothing to see on some of them.
+- The arrow of an open `AuroraSelect` points up, as an `AuroraCombobox`'s does.
 - The first arrow key in the open list of an `AuroraSelect` goes to the row beside the chosen one. It went to the chosen
   one, where nothing moved.
 

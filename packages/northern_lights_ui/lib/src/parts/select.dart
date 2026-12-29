@@ -159,6 +159,7 @@ class AuroraSelect<T extends Object> extends StatelessWidget {
           states,
           shown: field.label,
           hintText: hintText,
+          icon: field.isOpen ? AuroraIcons.chevronUp : AuroraIcons.chevronDown,
         ),
       ),
       optionBuilder: (context, option, states) => AuroraMenuRow(
