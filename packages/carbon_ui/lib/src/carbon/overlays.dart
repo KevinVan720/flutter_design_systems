@@ -18,6 +18,7 @@ import 'layer.dart';
 import 'feedback.dart' show CarbonTone;
 import 'parts/field_room.dart';
 import 'parts/notification.dart';
+import 'route_theme.dart';
 import 'theme.dart';
 
 /// Carbon's modal sizes (`Modal`'s `size`).
@@ -538,6 +539,7 @@ Future<T?> showCarbonDialog<T>({
   final spring =
       carbonSpring(RawStyleOf([theme.dialogStyle], const {})) ??
       CarbonMotion.of(context).panelSpring;
+  final dressed = carbonRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
       motion: RawMotion.spring(
@@ -547,9 +549,8 @@ Future<T?> showCarbonDialog<T>({
       isAlert: isAlert,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.overlay,
-      builder: (context, details) => CarbonTheme(
-        data: theme,
-        child: RawAboveKeyboard(
+      builder: (context, details) => dressed(
+        RawAboveKeyboard(
           child: SafeArea(
             child: Center(
               child: _LaidDown(
@@ -906,6 +907,7 @@ Future<T?> _showSheet<T>({
   final spring =
       carbonSpring(RawStyleOf([theme.sheetStyle], const {})) ??
       CarbonMotion.of(context).sheetSpring;
+  final dressed = carbonRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       // Clear of a phone's status bar.
@@ -918,9 +920,8 @@ Future<T?> _showSheet<T>({
       barrierColor: theme.colors.overlay,
       barrierDismissible: barrierDismissible,
       semanticLabel: semanticLabel,
-      builder: (context, details) => CarbonTheme(
-        data: theme,
-        child: _SheetScroll(
+      builder: (context, details) => dressed(
+        _SheetScroll(
           controller: details.scrollController,
           child: _AtTheFoot(
             onTap: barrierDismissible ? details.close : null,
@@ -1002,6 +1003,7 @@ Future<T?> showCarbonSideSheet<T>({
   final spring =
       carbonSpring(RawStyleOf([theme.sheetStyle], const {})) ??
       CarbonMotion.of(context).sheetSpring;
+  final dressed = carbonRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       motion: RawMotion.spring(
@@ -1013,9 +1015,8 @@ Future<T?> showCarbonSideSheet<T>({
       barrierColor: theme.colors.overlay,
       barrierLabel: words.modalBarrierDismissLabel,
       semanticLabel: carbonTextOf(title),
-      builder: (context, details) => CarbonTheme(
-        data: theme,
-        child: _SidePanel(
+      builder: (context, details) => dressed(
+        _SidePanel(
           details: details,
           title: title,
           footer: footer,

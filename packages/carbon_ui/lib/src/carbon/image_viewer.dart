@@ -13,6 +13,7 @@ import 'display.dart' show CarbonSpinner;
 import 'icons.dart';
 import 'layer.dart';
 import 'parts/styled.dart';
+import 'route_theme.dart';
 import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawViewerImage;
@@ -178,16 +179,8 @@ Future<int?> showCarbonImageViewer(
 }) {
   final theme = CarbonTheme.of(context);
   final navigator = Navigator.of(context, rootNavigator: true);
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
-  Widget dressed(Widget child) => themes.wrap(
-    CarbonLayer(
-      level: 0,
-      child: DefaultTextStyle(
-        style: theme.textTheme.body01.copyWith(color: theme.colors.textPrimary),
-        child: child,
-      ),
-    ),
-  );
+  final themed = carbonRouteTheme(context);
+  Widget dressed(Widget child) => themed(CarbonLayer(level: 0, child: child));
   return navigator.push(
     RawImageViewerRoute(
       images: images,
