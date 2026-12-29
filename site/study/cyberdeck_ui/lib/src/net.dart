@@ -664,11 +664,7 @@ class _Node extends StatelessWidget {
             ),
             shape: _cut(context, 8).copyWith(
               side: BorderSide(
-                color: states.contains(WidgetState.focused)
-                    ? c.focusMark
-                    : lit
-                    ? color
-                    : c.rule,
+                color: lit ? color : c.rule,
                 width: lit ? 1.5 : 1,
               ),
             ),
@@ -695,9 +691,13 @@ class _Node extends StatelessWidget {
             ),
           ),
         );
-        return needs == 0
-            ? plate
-            : _Counted(w.number(needs), out: 5, child: plate);
+        return _Pips(
+          states,
+          legs: 8,
+          child: needs == 0
+              ? plate
+              : _Counted(w.number(needs), out: 5, child: plate),
+        );
       },
     );
   }

@@ -9,8 +9,11 @@ import 'package:cyberdeck_ui/cyberdeck_parts.dart'
     show
         CyberdeckCheckIndicator,
         CyberdeckOnFill,
+        CyberdeckPipSpec,
+        CyberdeckPips,
         cyberdeckBorder,
         cyberdeckCut,
+        cyberdeckFocusColorOn,
         cyberdeckLabelStyle;
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
