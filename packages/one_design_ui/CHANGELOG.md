@@ -1,3 +1,10 @@
+## 1.0.2
+
+### Fixed
+
+- `OneScaffold`'s bar and the action beside it blur the page behind them once between them. Each blurred it for itself,
+  in every frame.
+
 ## 1.0.1
 
 ### Fixed
