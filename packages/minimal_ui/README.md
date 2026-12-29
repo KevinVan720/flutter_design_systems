@@ -149,9 +149,11 @@ Widget saveButton(VoidCallback onSave) => MinimalButton(
   child: const Text('Save'),
 );
 ```
-- **Presets.** `example/lib/presets/minimal_presets.dart` builds seven from the public API, as code to copy:
-  Console, Paper, Bento, Magazine, Flip phone, Dairy and Merge. Magazine and Dairy set their headings in a font of their own: copy it from
-  `example/assets/fonts` and list it under `fonts:` in your app's `pubspec.yaml`.
+- **Presets.** `example/lib/presets/minimal_presets.dart` builds thirteen from the public API, as code to copy:
+  Console, Paper, Bento, Magazine, Flip phone, Dairy, Merge, Swiss poster, Metro map, Pinboard, Control room, Data
+  centre and E-reader. Seven come with a font of their own: copy it from `example/assets/fonts` and list it under
+  `fonts:` in your app's `pubspec.yaml`. Merge, Swiss poster and Control room have a second theme for the sidebar and
+  the tab bar, Data centre one for a bar across the window: wrap those parts in a `MinimalTheme` with it.
 
 ## Good to know
 

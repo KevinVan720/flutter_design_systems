@@ -29,7 +29,7 @@ dev_dependencies:
     sdk: flutter
 
 flutter:
-  # The headings of two of the presets (lib/presets/minimal_presets.dart).
+  # What seven of the presets set words in (lib/presets/minimal_presets.dart).
   fonts:
     - family: Bodoni Moda
       fonts:
@@ -37,3 +37,18 @@ flutter:
     - family: Outfit
       fonts:
         - asset: assets/fonts/Outfit.ttf
+    - family: Inter Tight
+      fonts:
+        - asset: assets/fonts/InterTight.ttf
+    - family: Cabin
+      fonts:
+        - asset: assets/fonts/Cabin.ttf
+    - family: Plus Jakarta Sans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans.ttf
+    - family: Open Sans
+      fonts:
+        - asset: assets/fonts/OpenSans.ttf
+    - family: Literata
+      fonts:
+        - asset: assets/fonts/Literata.ttf
