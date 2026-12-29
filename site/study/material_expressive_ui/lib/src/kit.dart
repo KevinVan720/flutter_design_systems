@@ -1223,7 +1223,12 @@ class _ExpressiveKit extends StudioKit {
   Widget figures(BuildContext context, List<StudioFigure> figures) {
     final w = context.words;
     return StintColumns(
-      minWidth: 104,
+      minWidth: widestFigure(
+        context,
+        figures,
+        context.type.headlineSmallEmphasized,
+        around: 32,
+      ),
       spacing: 8,
       children: [
         for (final figure in figures)

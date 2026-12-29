@@ -1348,9 +1348,11 @@ class _DeviceKit extends StudioKit {
       LayoutBuilder(
         builder: (context, box) {
           final w = context.words;
-          final across =
-              box.maxWidth / MediaQuery.textScalerOf(context).scale(1) >=
-              150 * figures.length;
+          final column =
+              (box.maxWidth - ApplianceSpacing.medium * (figures.length - 1)) /
+              figures.length;
+          // As wide as a change of hours and minutes with its arrow.
+          final across = column >= MediaQuery.textScalerOf(context).scale(156);
           Widget one(StudioFigure figure) => ApplianceStat(
             label: figure.label,
             value: figure.value ?? w.duration(figure.minutes!),

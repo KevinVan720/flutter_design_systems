@@ -1355,7 +1355,11 @@ class _KeycapKit extends StudioKit {
       columns: [
         KeycapTableColumn(Text(w.name), flex: 2),
         for (final project in projects)
-          KeycapTableColumn(Text(c.projectName(project)), numeric: true),
+          // A name of two words may stand on two lines.
+          KeycapTableColumn(
+            Text(c.projectName(project), maxLines: 2, textAlign: TextAlign.end),
+            numeric: true,
+          ),
         KeycapTableColumn(Text(w.total), numeric: true),
       ],
       rows: [

@@ -1353,7 +1353,12 @@ class _MaterialKit extends StudioKit {
   Widget figures(BuildContext context, List<StudioFigure> figures) {
     final w = context.words;
     return StintColumns(
-      minWidth: 104,
+      minWidth: widestFigure(
+        context,
+        figures,
+        context.type.headlineSmall!,
+        around: 32,
+      ),
       spacing: 12,
       children: [
         for (final figure in figures)

@@ -167,6 +167,8 @@ class HoursTableWords {
     required this.strong,
     required this.cell,
     this.around = 0,
+    this.wraps = false,
+    this.even = false,
   });
 
   /// The columns' names, the cells, and the sums.
@@ -177,6 +179,12 @@ class HoursTableWords {
 
   /// The room beside the table that is not its own, such as a card's edges.
   final double around;
+
+  /// Whether a column's name may stand on two lines.
+  final bool wraps;
+
+  /// Whether the columns are of one width, that of the people twice as wide.
+  final bool even;
 }
 
 /// A figure of the report: what it counts, and its [value] or its [minutes].
@@ -1207,10 +1215,20 @@ abstract class StudioKit {
   /// The report's figures, side by side.
   Widget figures(BuildContext context, List<StudioFigure> figures);
 
-  /// What [hoursTable] is set in, for a look whose table squeezes its words where
-  /// they have no room: the report is the list a phone has there. Null for a table
-  /// that keeps them whole and scrolls sideways; the report sees that by itself.
-  HoursTableWords? hoursTableWords(BuildContext context) => null;
+  /// What [hoursTable] is set in. The report measures the table by it: where a
+  /// figure would break or lie out of sight, it is the list a phone has.
+  HoursTableWords hoursTableWords(BuildContext context) {
+    final row = text(context).row;
+    return HoursTableWords(
+      head: row,
+      body: row,
+      strong: row.copyWith(fontWeight: FontWeight.w700),
+      cell: 32,
+      around: 40,
+      wraps: true,
+      even: true,
+    );
+  }
 
   /// A line for each teammate, a column for each of the [projects] with the
   /// minutes on it, and what all of it comes to at the end and at the foot.

@@ -258,6 +258,27 @@ double widestOf(
   ].reduce(math.max);
 }
 
+/// How wide a card for one of [figures] is at least, for the longest to stand on
+/// one line in [style]: at the text's own size, as [StintColumns] takes it.
+/// [around] is the room beside it, both sides together.
+double widestFigure(
+  BuildContext context,
+  List<StudioFigure> figures,
+  TextStyle style, {
+  required double around,
+}) =>
+    widestOf(
+          context,
+          [
+            for (final figure in figures)
+              figure.value ?? context.words.duration(figure.minutes!),
+          ],
+          style,
+          least: 0,
+        ) /
+        MediaQuery.textScalerOf(context).scale(1) +
+    around;
+
 /// How wide [spans] are one after the other in [style], at the reader's text
 /// size.
 double widthOfAll(

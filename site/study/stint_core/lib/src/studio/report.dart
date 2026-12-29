@@ -68,30 +68,13 @@ TextStyle _strong(BuildContext context) {
 }
 
 /// A line for each teammate and a column for each project.
-class _WhoAndWhat extends StatefulWidget {
+class _WhoAndWhat extends StatelessWidget {
   const _WhoAndWhat(this.week);
 
   final DateTime week;
 
   @override
-  State<_WhoAndWhat> createState() => _WhoAndWhatState();
-}
-
-class _WhoAndWhatState extends State<_WhoAndWhat> {
-  /// How wide the look's table is where the page is narrower, once it has been
-  /// seen; it is as wide as long as its words and their size stay [_set].
-  double? _needs;
-  Object? _set;
-
-  @override
-  void didUpdateWidget(_WhoAndWhat old) {
-    super.didUpdateWidget(old);
-    if (old.week != widget.week) _needs = null;
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final week = widget.week;
     final kit = context.kit, crew = context.crew, c = crew.c, w = c.words;
     final minutesOf = {
       for (final who in everybody)
@@ -116,8 +99,10 @@ class _WhoAndWhatState extends State<_WhoAndWhat> {
             title: c.personName(who),
             titleLines: 1,
             facts: [
+              // The hours and the minutes stay on one line.
               for (final MapEntry(key: project, value: minutes) in by.entries)
-                '${c.projectName(project)} ${w.duration(minutes)}',
+                '${c.projectName(project)} '
+                    '${w.duration(minutes).replaceAll(' ', '\u{a0}')}',
             ].join('\n'),
             factLines: 6,
             trailing: KitText(
@@ -143,36 +128,14 @@ class _WhoAndWhatState extends State<_WhoAndWhat> {
       ),
     );
     final set = kit.hoursTableWords(context);
-    if (set == null) {
-      final now = (
-        w.language,
-        MediaQuery.textScalerOf(context),
-        kit.text(context).row,
-      );
-      if (_set != now) {
-        _set = now;
-        _needs = null;
-      }
-      return LayoutBuilder(
-        builder: (context, box) => switch (_needs) {
-          final needs? when box.maxWidth < needs => list(),
-          // A table that has to be pulled along shows no total: it says so
-          // itself, and a list as on a phone takes its place.
-          _ => NotificationListener<ScrollMetricsNotification>(
-            onNotification: (scroll) {
-              final hidden = scroll.metrics.maxScrollExtent;
-              if (scroll.metrics.axis == Axis.horizontal && hidden > .5) {
-                setState(() => _needs = box.maxWidth + hidden);
-              }
-              return false;
-            },
-            child: table(),
-          ),
-        },
-      );
-    }
     double column(String name, Iterable<int> minutes, Iterable<int> sums) => [
-      widestOf(context, [name], set.head, least: 0, gap: set.cell),
+      widestOf(
+        context,
+        set.wraps ? name.split(' ') : [name],
+        set.head,
+        least: 0,
+        gap: set.cell,
+      ),
       widestOf(
         context,
         minutes.map(w.duration),
@@ -201,9 +164,7 @@ class _WhoAndWhatState extends State<_WhoAndWhat> {
       widestOf(context, [w.name], set.head, least: 0, gap: set.cell),
       widestOf(context, [w.everybody], set.strong, least: 0, gap: set.cell),
     ].reduce(math.max);
-    final needs = [
-      set.around,
-      names,
+    final columns = [
       for (final project in worked)
         column(
           c.projectName(project),
@@ -211,7 +172,13 @@ class _WhoAndWhatState extends State<_WhoAndWhat> {
           [sum(minutesOf.values.map((by) => by[project] ?? 0))],
         ),
       column(w.total, const [], [...sums, sum(sums)]),
-    ].reduce((a, b) => a + b);
+    ];
+    final widest = [names / 2, ...columns].reduce(math.max);
+    final needs =
+        set.around +
+        (set.even
+            ? widest * (columns.length + 2)
+            : columns.fold(names, (all, column) => all + column));
     return LayoutBuilder(
       builder: (context, box) => box.maxWidth >= needs ? table() : list(),
     );

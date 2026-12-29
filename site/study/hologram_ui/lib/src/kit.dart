@@ -1232,7 +1232,19 @@ class _ProjectorKit extends StudioKit {
           footnote: figure.change == 0 ? figure.note : null,
         ),
     ];
-    return StintColumns(minWidth: 190, spacing: 20, children: pieces);
+    return StintColumns(
+      minWidth: math.max(
+        190,
+        widestFigure(
+          context,
+          figures,
+          context.holo.textTheme.figure,
+          around: 40,
+        ),
+      ),
+      spacing: 20,
+      children: pieces,
+    );
   }
 
   @override

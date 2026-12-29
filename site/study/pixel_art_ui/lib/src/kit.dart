@@ -1183,8 +1183,12 @@ class _PixelKit extends StudioKit {
     final t = context.px.textTheme, w = context.words;
     return LayoutBuilder(
       builder: (context, box) {
-        final wide =
-            box.maxWidth / StintTextSize.of(context) >= 200 * figures.length;
+        final room = box.maxWidth / StintTextSize.of(context);
+        double widest(TextStyle style) =>
+            widestFigure(context, figures, style, around: grid.art(2 * 7 + 8));
+        final wide = room >= math.max(200, widest(t.headline)) * figures.length;
+        // The longest hours in Chinese are wider than the narrowest phone.
+        final style = widest(t.headline) <= room ? t.headline : t.title;
         final plates = [
           for (final figure in figures)
             MergeSemantics(
@@ -1195,10 +1199,7 @@ class _PixelKit extends StudioKit {
                   children: [
                     KitText(figure.label, style: text(context).quiet),
                     const PixelGapY(3),
-                    _set(
-                      figure.value ?? w.duration(figure.minutes!),
-                      t.headline,
-                    ),
+                    _set(figure.value ?? w.duration(figure.minutes!), style),
                     const PixelGapY(3),
                     if (figure.change != 0)
                       Facts([
