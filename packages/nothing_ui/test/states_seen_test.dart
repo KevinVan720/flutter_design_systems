@@ -483,4 +483,23 @@ void main() {
         .inflate(face.focusGap);
     expect(tester.getRect(words).left - ring.left, greaterThanOrEqualTo(4));
   }, variant: _mac);
+
+  for (final theme in [NothingThemeData.light(), NothingThemeData.dark()]) {
+    testWidgets('the cross of what failed is seen on its disc, '
+        '${theme.colors.brightness.name}', (tester) async {
+      await show(
+        tester,
+        theme: theme,
+        const NothingWorkMark(state: NothingWorkState.failed, size: 60),
+      );
+      final mark = tester.getRect(find.byType(NothingWorkMark));
+      final cross = _light(await pixel(tester, mark.center));
+      final disc = _light(
+        await pixel(tester, mark.center + const Offset(0, 22)),
+      );
+      final most = cross > disc ? cross : disc;
+      final least = cross > disc ? disc : cross;
+      expect((most + 0.05) / (least + 0.05), greaterThan(3));
+    });
+  }
 }

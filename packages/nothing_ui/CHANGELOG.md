@@ -26,6 +26,7 @@
 - In a theme with smaller corners every part follows them, small pieces too: the chosen row of a short list, a day, a
   tip, a message, a picture. They stayed round in a square theme.
 - A letter in place of an icon takes the icon's colour in a button that is on. It was black on black.
+- The red cross of failed work is seen in the dark. It was dim on its grey disc.
 
 ## 1.0.1
 
