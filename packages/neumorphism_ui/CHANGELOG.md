@@ -6,6 +6,11 @@
   Each kind of light and shade in its cells is blurred once and kept as a picture; they were all blurred anew for every
   frame. On the web it is drawn as before.
 
+### Fixed
+
+- A `NeumorphicRoundButton` is drawn as large as its style's `fixedSize` says, filled or not. The style gave it the room,
+  and the disc stood in its corner, 44 across.
+
 ## 5.10.0
 
 ### Fixed
