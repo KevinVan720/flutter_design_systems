@@ -26,6 +26,8 @@
 - **`GlassPageDots` can be reached with the keyboard while a screen reader is on**, on the web too, and show it.
 - **A `GlassTree` on a section's card** has room over its first and under its last row with a Mac's sizes. The chosen row's colour ended at the
   card's edge.
+- **Tab goes on from a `GlassSearchField` with an `onClose`**, to its round button and past it. The button went away as the focus came to it
+  and gave the focus back, so that Tab never left the field.
 
 ## 1.0.0
 

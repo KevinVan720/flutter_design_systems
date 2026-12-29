@@ -1198,57 +1198,67 @@ class _GlassSearchFieldState extends State<GlassSearchField> {
           width: double.infinity,
           height: high,
           child: RepaintBoundary(
-            child: GlassGroup.internal(
-              // Apple's: 12 points between the field and its round button. Its button comes out of it without leaning it: Apple's search bar
-              // moves its field one way only.
-              spacing: widget.apart,
-              lean: false,
-              child: Row(
-                children: [
-                  Expanded(child: _field(high)),
-                  if (close != null)
-                    // The field gives up room as the round button comes out of it; the glass is drawn by the group, so nothing here clips it.
-                    Eased(
-                      to: _used ? 1 : 0,
-                      seconds: Moves.of(context) == Moves.none ? 0 : _roomTime,
-                      curve: Curves.easeOutCubic,
-                      builder: (context, t, child) => SizedBox(
-                        width: t * (high + widget.apart),
-                        height: high,
-                        child: OverflowBox(
-                          alignment: AlignmentDirectional.centerEnd,
-                          minWidth: high + widget.apart,
-                          maxWidth: high + widget.apart,
-                          child: child,
+            // Its button is a part of it: were it done with as the keyboard goes on to the button, the button would go and give the focus back,
+            // and Tab would never leave the field.
+            child: Focus(
+              canRequestFocus: false,
+              skipTraversal: true,
+              includeSemantics: false,
+              onFocusChange: _focusChanged,
+              child: GlassGroup.internal(
+                // Apple's: 12 points between the field and its round button. Its button comes out of it without leaning it: Apple's search bar
+                // moves its field one way only.
+                spacing: widget.apart,
+                lean: false,
+                child: Row(
+                  children: [
+                    Expanded(child: _field(high)),
+                    if (close != null)
+                      // The field gives up room as the round button comes out of it; the glass is drawn by the group, so nothing here clips it.
+                      Eased(
+                        to: _used ? 1 : 0,
+                        seconds: Moves.of(context) == Moves.none
+                            ? 0
+                            : _roomTime,
+                        curve: Curves.easeOutCubic,
+                        builder: (context, t, child) => SizedBox(
+                          width: t * (high + widget.apart),
+                          height: high,
+                          child: OverflowBox(
+                            alignment: AlignmentDirectional.centerEnd,
+                            minWidth: high + widget.apart,
+                            maxWidth: high + widget.apart,
+                            child: child,
+                          ),
                         ),
-                      ),
-                      child: Padding(
-                        padding: EdgeInsetsDirectional.only(
-                          start: widget.apart,
-                        ),
-                        child: GlassButton.round(
-                          onPressed: widget.enabled ? _close : null,
-                          diameter: high,
-                          kind: widget.kind,
-                          brightness: widget.brightness,
-                          shown: _used,
-                          semanticLabel:
-                              widget.closeLabel ??
-                              RawWidgetsLocalizations.of(context)
-                                  .closeButtonLabel,
-                          icon: Builder(
-                            builder: (context) => _glyph(
-                              _Glyph.cross,
-                              IconTheme.of(context).color ?? _black,
-                              GlassSizes.isDesktopOf(context)
-                                  ? 24 * high / 44
-                                  : 24,
+                        child: Padding(
+                          padding: EdgeInsetsDirectional.only(
+                            start: widget.apart,
+                          ),
+                          child: GlassButton.round(
+                            onPressed: widget.enabled ? _close : null,
+                            diameter: high,
+                            kind: widget.kind,
+                            brightness: widget.brightness,
+                            shown: _used,
+                            semanticLabel:
+                                widget.closeLabel ??
+                                RawWidgetsLocalizations.of(context)
+                                    .closeButtonLabel,
+                            icon: Builder(
+                              builder: (context) => _glyph(
+                                _Glyph.cross,
+                                IconTheme.of(context).color ?? _black,
+                                GlassSizes.isDesktopOf(context)
+                                    ? 24 * high / 44
+                                    : 24,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -1269,7 +1279,6 @@ class _GlassSearchFieldState extends State<GlassSearchField> {
     brightness: widget.brightness,
     onChanged: widget.onChanged,
     onSubmitted: widget.onSubmitted,
-    onFocusChange: _focusChanged,
     onEscape: widget.onClose == null ? null : _close,
   );
 }
