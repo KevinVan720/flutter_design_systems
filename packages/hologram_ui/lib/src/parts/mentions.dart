@@ -71,7 +71,9 @@ class HologramMentions extends StatelessWidget {
       ),
       pieceDecoration: (mention) => BoxDecoration(
         color: colour(mention).withValues(alpha: theme.isDark ? 0.16 : 0.12),
-        borderRadius: const BorderRadius.all(Radius.circular(4)),
+        borderRadius: BorderRadius.all(
+          Radius.circular(hologramCorner(theme, 4)),
+        ),
         // Its own emitter: the light rises from its foot.
         border: Border(
           bottom: BorderSide(color: colour(mention).withValues(alpha: 0.7)),

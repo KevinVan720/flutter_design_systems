@@ -41,7 +41,7 @@ class _GlyphKeyFace extends StatelessWidget {
       states: states,
       color: look.sideColor,
       effects: look.effects,
-      radius: 6,
+      radius: hologramCorner(HologramTheme.of(context), 6),
       child: SizedBox.square(
         dimension: side,
         child: Center(

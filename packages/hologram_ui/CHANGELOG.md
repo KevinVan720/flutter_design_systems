@@ -1,3 +1,11 @@
+## 5.7.0
+
+### Changed
+
+- `HologramThemeData.controlRadius` reaches the small parts too: a menu's rows, tabs, the places of a bar, tick boxes, a
+  field's keys and a message's bubble keep their corners in proportion to it. They kept their own, round among square
+  controls. At the default of 10 everything is as it was.
+
 ## 5.6.0
 
 ### Added

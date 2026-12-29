@@ -360,7 +360,7 @@ class HologramDataTable<R> extends StatelessWidget {
             painter: (canvas, rect, pen) {
               final box = RRect.fromRectAndRadius(
                 rect.deflate(1),
-                const Radius.circular(4),
+                Radius.circular(hologramCorner(theme, 4)),
               );
               if (on) {
                 pen.plane(
@@ -707,7 +707,7 @@ class _RowChevronState extends State<_RowChevron> {
                     if (pointed) WidgetState.hovered,
                     if (_pressed) WidgetState.pressed,
                   },
-                  radius: 6,
+                  radius: hologramCorner(theme, 6),
                   child: SizedBox.square(
                     dimension: 24,
                     child: AnimatedRotation(

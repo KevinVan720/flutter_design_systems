@@ -74,7 +74,7 @@ class HologramTooltip extends StatelessWidget {
               kind: HologramSurfaceKind.float,
               color: look.sideColor,
               effects: look.effects,
-              radius: 8,
+              radius: hologramCorner(theme, 8),
               build: animation,
               child: Padding(
                 padding: const EdgeInsets.symmetric(
@@ -1167,7 +1167,7 @@ class HologramTour extends StatelessWidget {
               maxWidth: 320,
             ),
             padding: const EdgeInsets.all(6),
-            radius: 12,
+            radius: hologramCorner(theme, 12),
             targetInteractive: s.targetInteractive,
           ),
       ],

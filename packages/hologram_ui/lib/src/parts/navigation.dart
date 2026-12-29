@@ -241,7 +241,7 @@ class _StackedPlace extends StatelessWidget {
       states: lit.difference(const {WidgetState.hovered}),
       color: look.sideColor,
       effects: look.effects,
-      radius: 12,
+      radius: hologramCorner(theme, 12),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 54),
         child: Padding(
@@ -315,7 +315,7 @@ class _RowPlace extends StatelessWidget {
       states: lit,
       color: look.sideColor,
       effects: look.effects,
-      radius: 10,
+      radius: theme.controlRadius,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minHeight: theme.density.height(theme.controlHeight),

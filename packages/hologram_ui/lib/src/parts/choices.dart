@@ -203,7 +203,7 @@ class HologramCheckIndicator extends StatelessWidget {
       states: lit,
       color: color,
       effects: effects,
-      radius: size * 0.26,
+      radius: hologramCorner(theme, size * 0.26),
       child: SizedBox.square(
         dimension: size,
         child: TweenAnimationBuilder<double>(

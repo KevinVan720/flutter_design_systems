@@ -120,7 +120,7 @@ class HologramMenuRow extends StatelessWidget {
         states: lit,
         color: isDestructiveAction ? c.danger : look.sideColor,
         effects: look.effects,
-        radius: 8,
+        radius: hologramCorner(theme, 8),
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: theme.density.height(40)),
           child: Padding(
