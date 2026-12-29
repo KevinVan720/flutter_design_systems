@@ -428,8 +428,10 @@ class _VoiceBarsState extends State<VoiceBars>
     position: widget.length * play.value,
     length: widget.length,
     playing: play.isAnimating,
-    onPlay: () =>
-        setState(() => play.isAnimating ? play.stop() : play.forward()),
+    onPlay: () {
+      play.isAnimating ? play.stop() : play.forward();
+      setState(() {});
+    },
     onSeek: (at) => play.value =
         at.inMilliseconds / math.max(1, widget.length.inMilliseconds),
   );
