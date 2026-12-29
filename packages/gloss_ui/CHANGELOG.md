@@ -12,6 +12,9 @@
 
 ### Fixed
 
+- In a round theme the socket of a `GlossCheckbox` keeps a square's corners, 7 at the most, as in Gloss's own theme, and
+  so do the ticks of a `GlossDataTable`. They became circles and read as radios. A checkbox's own style still says
+  otherwise.
 - A `GlossMessageBubble` has the corners of the theme's `shapeScheme` (its `large` step, 18 by default). It kept 18
   whatever the theme said.
 - A `GlossSwitch` that is off takes the theme's finish, as the wells and the cards do. It stayed a cool grey on a warm page.

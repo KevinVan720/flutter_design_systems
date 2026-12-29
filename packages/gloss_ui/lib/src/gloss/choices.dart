@@ -216,7 +216,9 @@ Widget _checkFace(
           theme: theme,
           rtl: Directionality.of(context) == TextDirection.rtl,
           colors: c,
-          corner: glossCorner(GlossTheme.of(context), RawCorner.extraSmall),
+          // The theme's corner, to Gloss's own 7: rounder, a box reads as a
+          // radio.
+          corner: math.min(glossCorner(theme, RawCorner.extraSmall), 7),
           // An app's corners for the socket, the insert concentric.
           corners: glossCornersOf(
             theme,

@@ -67,11 +67,15 @@ Widget _tick(
 }) => SizedBox.square(
   dimension: 20,
   child: AnimatedGlossSurface(
+    // To Gloss's own 6, as a checkbox holds its corner.
     decoration: on || some
-        ? GlossSurfaceDecoration.gel(c, radius: corner).copyWith(lift: 0.4)
+        ? GlossSurfaceDecoration.gel(
+            c,
+            radius: math.min(corner, 6),
+          ).copyWith(lift: 0.4)
         : GlossSurfaceDecoration.well(
             c,
-            radius: corner,
+            radius: math.min(corner, 6),
           ).copyWith(edge: glossSocketBorderColor(c)),
     child: on
         ? GlossRoleIcon(LucideIcons.check, size: 14, color: c.onJade)
