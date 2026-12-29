@@ -1,5 +1,6 @@
-// A ring round a square piece is square, one round a round piece is round, and
-// none lies on the piece beside it.
+// A ring round a square piece is square and one round a round piece is round. It
+// keeps off the piece beside it, or lies on it where they are joined, and has a
+// colour that shows on the ground.
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectrum_ui/spectrum_ui.dart';
@@ -77,4 +78,103 @@ void main() {
     expect(await at(1), 1, reason: 'the ring');
     expect(await at(3), 0, reason: 'before the star beside it');
   });
+
+  final first = find.byType(SpectrumSurface).first;
+
+  for (final (name, group) in [
+    (
+      'joined tools',
+      const SpectrumActionButtonGroup(
+        density: SpectrumGroupDensity.compact,
+        children: [
+          SpectrumActionButton(onPressed: _nothing, child: Text('Cut')),
+          SpectrumActionButton(onPressed: _nothing, child: Text('Copy')),
+        ],
+      ),
+    ),
+    (
+      'joined choices',
+      SpectrumToggleButtonGroup<int>(
+        density: SpectrumGroupDensity.compact,
+        options: const [
+          SpectrumToggleOption(value: 1, label: 'Day'),
+          SpectrumToggleOption(value: 2, label: 'Week'),
+        ],
+        selected: const {},
+        onSelectionChanged: (_) {},
+      ),
+    ),
+    (
+      'the halves of a split button',
+      const SpectrumSplitButton(
+        label: 'Save',
+        onPressed: _nothing,
+        actions: [SpectrumSplitAction(label: 'Save as', onPressed: _nothing)],
+      ),
+    ),
+  ]) {
+    testWidgets('round the first of $name it lies on the next', (tester) async {
+      await show(tester, group);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      final box = tester.getRect(first);
+      expect(
+        await pixel(tester, box.centerRight + const Offset(3, 0)),
+        await pixel(tester, box.centerLeft - const Offset(3, 0)),
+      );
+    });
+  }
+
+  for (final (name, part) in [
+    (
+      'a button',
+      const SpectrumButton(
+        onPressed: _nothing,
+        staticColor: SpectrumStaticColor.white,
+        child: Text('Watch'),
+      ),
+    ),
+    (
+      'a tool',
+      const SpectrumActionButton(
+        onPressed: _nothing,
+        staticColor: SpectrumStaticColor.white,
+        child: Text('Cut'),
+      ),
+    ),
+    (
+      'a link',
+      const SpectrumLink(
+        onPressed: _nothing,
+        staticColor: SpectrumStaticColor.white,
+        child: Text('More'),
+      ),
+    ),
+    (
+      'the cross of a filled alert',
+      const SpectrumInlineAlert(
+        fillStyle: SpectrumAlertFill.bold,
+        onDismiss: _nothing,
+        message: Text('Saved'),
+      ),
+    ),
+  ]) {
+    testWidgets('round $name on a dark ground it is white', (tester) async {
+      await show(
+        tester,
+        Padding(padding: const EdgeInsets.all(8), child: part),
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      final box = tester.getRect(
+        find.byWidgetPredicate((w) => w is SpectrumSurface && w.face.focus),
+      );
+      expect(
+        await pixel(tester, box.topCenter - const Offset(0, 3)),
+        const Color(0xFFFFFFFF),
+      );
+    });
+  }
 }
+
+void _nothing() {}
