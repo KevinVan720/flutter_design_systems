@@ -295,6 +295,12 @@ class DrawnPage {
         if (face case final drawn?) {
           final alone = own == null
               ? drawn.$2 - drawn.$1 <= 22 ||
+                    // The hour of a time, over its field's line.
+                    inside.any(
+                      (said) =>
+                          _figure.hasMatch(said.words) &&
+                          drawn.$1 > said.box.top - 2,
+                    ) ||
                     signs.any(
                       (sign) =>
                           sign.inflate(1).contains(box.center) &&
