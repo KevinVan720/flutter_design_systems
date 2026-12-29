@@ -1,3 +1,10 @@
+## 5.7.1
+
+### Fixed
+
+- A toast leaves as much room after its action as before its mark. It left 10 more.
+  `LedgerChromeMetrics.toastActionPadding` is 10 for that, and was 14.
+
 ## 5.7.0
 
 ### Added

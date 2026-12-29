@@ -344,7 +344,7 @@ abstract final class LedgerChromeMetrics {
 
   /// A toast: at least 56 tall, padded 10 (14 at its start), its parts 12
   /// apart; its glyph's ring 28 round, the glyph 15; its action 36 tall, padded
-  /// 14.
+  /// 10, and then 4 at its end.
   static const double toastMinHeight = 56;
 
   /// The toast's padding.
@@ -366,7 +366,7 @@ abstract final class LedgerChromeMetrics {
   static const double toastAction = 36;
 
   /// The toast action's padding.
-  static const double toastActionPadding = 14;
+  static const double toastActionPadding = 10;
 
   /// How long a toast stays: 4 s, long enough to read a line twice; it
   /// rises 12 as it comes.
