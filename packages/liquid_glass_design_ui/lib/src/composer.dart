@@ -4,7 +4,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawButton, RawTapTargetPadding, RawTapTargets, RawWidgetsLocalizations;
+    show
+        RawButton,
+        RawTapTargetPadding,
+        RawTapTargets,
+        RawWidgetsLocalizations,
+        rawReduceMotionOf;
 
 import 'bar.dart' show GlassBarPlace;
 import 'built_in_words.dart';
@@ -247,7 +252,7 @@ class _GlassComposerState extends State<GlassComposer> {
   Widget build(BuildContext context) {
     final desk = GlassSizes.isDesktopOf(context),
         words = BuiltInWords.of(context),
-        still = MediaQuery.disableAnimationsOf(context);
+        still = rawReduceMotionOf(context);
     // A phone's: 28 points from the sides of the screen, inside its corners, and while the keyboard is up as far as a page's cards, 16 on a
     // screen under 414 points wide and 20 from there; an iPad's the same (ours: not measured). A Mac's: its inset at the sides, and room above
     // and below for the ring that lies round its keys and its field.
@@ -437,7 +442,7 @@ class _SendKeyState extends State<_SendKey>
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!_in.isDismissed) return;
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (rawReduceMotionOf(context)) {
       _in.value = 1;
     } else {
       _in.forward();

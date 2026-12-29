@@ -23,7 +23,7 @@ class _Photograph extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
     tween: Tween(end: _dark(context) ? 1 : 0),
-    duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
+    duration: rawReduceMotionOf(context) ? Duration.zero : const Duration(milliseconds: 200),
     builder: (context, evening, photograph) => DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(

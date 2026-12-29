@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCombobox, RawComboboxField;
+import 'package:ui_core/ui_core.dart'
+    show RawCombobox, RawComboboxField, rawReduceMotionOf;
 
 import 'fields.dart' show GlassTextField, GlassTextFieldStyle, fieldStyleOf;
 import 'float.dart' show MenuChevron;
@@ -234,7 +235,7 @@ class _Chevron extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final desk = GlassSizes.isDesktopOf(context),
-        still = MediaQuery.disableAnimationsOf(context);
+        still = rawReduceMotionOf(context);
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) {

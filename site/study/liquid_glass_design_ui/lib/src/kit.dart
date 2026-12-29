@@ -678,7 +678,7 @@ class _GlassKit extends StudioKit {
   Widget appear({required bool isNew, required Widget child}) => Builder(
     builder: (context) => TweenAnimationBuilder<double>(
       tween: Tween(begin: isNew ? 0 : 1, end: 1),
-      duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 250),
+      duration: rawReduceMotionOf(context) ? Duration.zero : const Duration(milliseconds: 250),
       curve: Curves.easeOut,
       builder: (context, shown, child) => Opacity(opacity: shown, child: child),
       child: child,

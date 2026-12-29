@@ -322,7 +322,7 @@ class _OpensState extends State<_Opens> {
             child: _Wrong(error),
           ),
         AnimatedSize(
-          duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 280),
+          duration: rawReduceMotionOf(context) ? Duration.zero : const Duration(milliseconds: 280),
           curve: Curves.easeOutCubic,
           alignment: Alignment.topCenter,
           child: open ? widget.child : const SizedBox(width: double.infinity),

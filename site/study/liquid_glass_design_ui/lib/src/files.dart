@@ -128,7 +128,7 @@ class _FileTreeState extends State<_FileTree> {
 
 /// Opens [files] over the whole window as Quick Look opens: up from the foot, or with Reduce Motion fading in.
 void _view(BuildContext context, List<Attachment> files, int first, {required ValueChanged<Attachment> onRemove}) {
-  final c = context.crew.c, calm = MediaQuery.disableAnimationsOf(context);
+  final c = context.crew.c, calm = rawReduceMotionOf(context);
   Navigator.of(context, rootNavigator: true).push(
     PageRouteBuilder<void>(
       fullscreenDialog: true,
@@ -221,7 +221,7 @@ class _ViewerState extends State<_Viewer> {
   Widget build(BuildContext context) {
     final c = widget.c, w = c.words, files = widget.files;
     final wide = MediaQuery.sizeOf(context).shortestSide >= 600;
-    final fade = Duration(milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : 250);
+    final fade = Duration(milliseconds: rawReduceMotionOf(context) ? 0 : 250);
     void close() => Navigator.pop(context);
     // Escape closes it: round the keys' own focus, so that it is heard wherever the focus is in the viewer.
     return CallbackShortcuts(

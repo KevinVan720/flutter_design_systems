@@ -236,7 +236,7 @@ class _PageState extends State<_Page> {
     return _Width(
       sides: sides,
       child: AnimatedContainer(
-        duration: media.disableAnimations ? Duration.zero : const Duration(milliseconds: 200),
+        duration: rawReduceMotionOf(context) ? Duration.zero : const Duration(milliseconds: 200),
         color: _ground.at(context),
         child: Stack(
           clipBehavior: Clip.none,

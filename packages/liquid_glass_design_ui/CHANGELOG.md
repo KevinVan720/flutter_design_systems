@@ -7,6 +7,7 @@
 - **A card on a sheet's or a column's glass stands off from it as an iPhone's does**, over any page: by the same step, darker in the light and
   lighter in the dark. Over a dark page in the light it was too pale.
 - **A button in the app's accent that is off keeps a trace of its colour**, and in the dark it is a little lighter, as on an iPhone.
+- An iPhone's Reduce Motion reaches `GlassComposer`, `GlassPasswordField`, `GlassComboBox` and `GlassTagInput` too.
 - The buttons of a `GlassRadioGroup` follow its `brightness` too, not only its question.
 - Closer to Apple's by a point or less: the words in a bordered `GlassTextField` and in a `GlassSegmentedControl`, the place of a
   `GlassConfirmationDialog` beside the edge of the screen, and the room round a narrow sign in a bar. A sign much narrower than high can have a

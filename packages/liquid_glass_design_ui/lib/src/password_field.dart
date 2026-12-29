@@ -10,7 +10,8 @@ import 'package:ui_core/ui_core.dart'
         RawInputDecorator,
         RawPasswordController,
         RawPasswordReveal,
-        RawTapTargetPadding;
+        RawTapTargetPadding,
+        rawReduceMotionOf;
 
 import 'faint.dart';
 import 'fields.dart' show GlassTextField, GlassTextFieldStyle, fieldStyleOf;
@@ -320,7 +321,7 @@ class _EyeState extends State<_Eye> {
     final sizes = Sizes.of(context),
         size = MediaQuery.textScalerOf(context).scale(sizes.body),
         desk = GlassSizes.isDesktopOf(context),
-        still = MediaQuery.disableAnimationsOf(context),
+        still = rawReduceMotionOf(context),
         on = widget.onPressed != null;
     final mark = Size(size * 1.3, size * .88);
     return RawTapTargetPadding(

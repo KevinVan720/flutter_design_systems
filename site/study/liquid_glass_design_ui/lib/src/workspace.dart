@@ -251,7 +251,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
 
   /// The page shown, and over it what stays as pages change: the places along the top, the timer.
   Widget _pages(BuildContext context) {
-    final frame = frameOf(context), top = GlassNavigationBar.topOf(context), still = MediaQuery.disableAnimationsOf(context);
+    final frame = frameOf(context), top = GlassNavigationBar.topOf(context), still = rawReduceMotionOf(context);
     final under = context.isPhone ? _underKey() : null;
     final page = KeyedSubtree(
       key: _pane,

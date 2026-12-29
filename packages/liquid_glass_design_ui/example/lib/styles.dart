@@ -567,7 +567,7 @@ class _DropState extends State<_Drop> with SingleTickerProviderStateMixin {
   void _pull(DragUpdateDetails d) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     _to = _kept(_to + Offset(rtl ? -d.delta.dx : d.delta.dx, d.delta.dy));
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (RawMotionScope.of(context) != RawMotionMode.full) {
       setState(() => _at = _to);
     } else if (!_ticker.isActive) {
       _ticker.start();

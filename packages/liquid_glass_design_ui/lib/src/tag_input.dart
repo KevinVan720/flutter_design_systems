@@ -6,7 +6,7 @@ import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawComboboxField, RawTagDetails, RawTagInput;
+    show RawComboboxField, RawTagDetails, RawTagInput, rawReduceMotionOf;
 
 import 'fields.dart' show GlassTextField, GlassTextFieldStyle, fieldStyleOf;
 import 'glass.dart';
@@ -396,7 +396,7 @@ class _TagState extends State<_Tag> {
           position.maxScrollExtent,
         );
         if (to == position.pixels) return;
-        if (MediaQuery.disableAnimationsOf(context)) {
+        if (rawReduceMotionOf(context)) {
           position.jumpTo(to);
         } else {
           position.animateTo(
