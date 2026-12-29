@@ -1,3 +1,4 @@
+import 'package:appliance_ui/appliance_ui.dart' show ApplianceThemeData;
 import 'package:brutal_ui/brutal_ui.dart' show BrutalThemeData;
 import 'package:clay_ui/clay_ui.dart' show ClayThemeData;
 import 'package:comic_ui/comic_ui.dart' show ComicThemeData;
@@ -12,6 +13,8 @@ import 'package:neumorphism_ui/neumorphism_ui.dart' show NeumorphicThemeData;
 import 'package:pixel_art_ui/pixel_art_ui.dart' show PixelThemeData;
 import 'package:polariscope_ui/polariscope_ui.dart' show PolariscopeThemeData;
 import 'package:sketch_ui/sketch_ui.dart' show SketchThemeData;
+import 'package:stint_appliance/design/settings.dart' as appliance;
+import 'package:stint_appliance/design/theme.dart' as appliance;
 import 'package:stint_brutal/design/settings.dart' as brutal;
 import 'package:stint_brutal/design/theme.dart' as brutal;
 import 'package:stint_clay/design/settings.dart' as clay;
@@ -55,6 +58,11 @@ import 'package:terminal_ui/terminal_ui.dart' show TermThemeData;
 /// The design systems whose settings the documentation offers under Adjust, by
 /// id: each its settings, its styles and what a style gives its app.
 final lookSettings = <String, SiteLook>{
+  'appliance': SiteLook<ApplianceThemeData>(
+    appliance.siteSettings,
+    appliance.siteStyles.keys,
+    (style, brightness) => appliance.siteTheme(style, null, brightness),
+  ),
   'brutal': SiteLook<BrutalThemeData>(
     brutal.siteSettings,
     brutal.siteStyles.keys,
