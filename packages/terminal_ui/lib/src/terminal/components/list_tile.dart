@@ -43,12 +43,11 @@ import 'pane.dart';
 /// another widget there counts as one cell. In a narrow row a [title] or
 /// [subtitle] of plain `Text` longer than its line wraps at whole words, a
 /// line more for each, and keeps its line breaks, as Material's `ListTile`
-/// does; a word longer than
+/// does (on a row of one line, two cells between them); a word longer than
 /// the line is cut after its last whole letter, with `…`, and a screen
 /// reader hears the text whole. Where the text wraps, [trailing] stands at
 /// the end of their last line if it fits there, else on a line of its own.
-/// The
-/// row runs from edge to edge (put rows in a [TermPane.list]) and keeps a
+/// The row runs from edge to edge (put rows in a [TermPane.list]) and keeps a
 /// one-cell gutter at each end. The keyboard's focus is the cursor over the
 /// whole row, a pair of brackets cut out of its gutters (on a chosen row,
 /// hollow). [selected] draws the row in inverse video, and a screen reader
@@ -515,7 +514,7 @@ class TermListTile extends StatelessWidget {
                       ? Row(
                           children: [
                             ...lead,
-                            Expanded(child: slot(title, words)),
+                            Expanded(child: slot(_onOneLine(title), words)),
                             ...endIn(width),
                           ],
                         )
@@ -532,12 +531,16 @@ class TermListTile extends StatelessWidget {
                                   child: Row(
                                     children: [
                                       ...lead,
-                                      Expanded(child: slot(title, words)),
+                                      Expanded(
+                                        child: slot(_onOneLine(title), words),
+                                      ),
                                     ],
                                   ),
                                 ),
                                 SizedBox(width: cw),
-                                Expanded(child: slot(subtitle!, faint)),
+                                Expanded(
+                                  child: slot(_onOneLine(subtitle!), faint),
+                                ),
                                 ...endIn(
                                   width,
                                   room: c.maxWidth - grid.cols(start) - 2 * cw,
@@ -700,11 +703,14 @@ class TermListTile extends StatelessWidget {
         lines: beside ? 1 : t + (alone ? ending?.length ?? 1 : 0),
       );
     }
-    final own = _endOwnLine(context, grid, width);
+    final breaks = more is Text && (more.data?.contains('\n') ?? false);
+    final own =
+        _endOwnLine(context, grid, width) ||
+        breaks && _endOf(context, grid) != null;
     // Beside the words at the end the subtitle fits whole (or keeps its one
     // line, as it did, where their width isn't read); else it wraps, and
     // its last line takes the end's words where they fit.
-    final subtitles = trailing != null && !own
+    final subtitles = trailing != null && !own && !breaks
         ? null
         : _wrapped(grid, more, room);
     final endOwn =
@@ -747,6 +753,22 @@ class TermListTile extends StatelessWidget {
       lines.addAll(_wrappedLine(grid, given, room));
     }
     return lines.isEmpty ? null : lines;
+  }
+
+  // [words] for a row that is one line: where plain `Text` has line breaks,
+  // its lines side by side, two cells apart, so none is lost under the first.
+  static Widget _onOneLine(Widget words) {
+    if (words is! Text) return words;
+    final text = words.data;
+    if (text == null || !text.contains('\n')) return words;
+    return Text(
+      text.split('\n').join('  '),
+      style: words.style,
+      textAlign: words.textAlign,
+      textDirection: words.textDirection,
+      locale: words.locale,
+      semanticsLabel: words.semanticsLabel ?? text,
+    );
   }
 
   // One line of words [text] broken between words to lines [room] wide; in a

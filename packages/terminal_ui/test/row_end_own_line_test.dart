@@ -177,4 +177,76 @@ void main() {
     }
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('a line break in the subtitle stays one beside an end that '
+      'both lines together would fit', (tester) async {
+    await _list(tester, 1, rows: const [('Fri', '4h 30m\nguide', '2h')]);
+    final lines = _lines(tester);
+    expect(lines.map((l) => l.$1), ['Fri', '4h 30m', 'guide', '2h']);
+    expect(lines[2].$2.top, closeTo(lines[1].$2.bottom, 0.5));
+    // The end after the last of them, as after words that wrap.
+    expect(lines[3].$2.center.dy, closeTo(lines[2].$2.center.dy, 0.5));
+    expect(
+      tester.getRect(find.byType(TermListTile)).height,
+      closeTo(3 * TermThemeData.dark().grid.lineHeight, 0.5),
+    );
+  });
+
+  testWidgets('beside an end whose width is not read, too', (tester) async {
+    await tester.pumpWidget(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: termPages,
+        home: TermTheme(
+          data: TermThemeData.dark(),
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 390,
+              child: TermListTile(
+                title: const Text('Fri'),
+                subtitle: const Text('4h 30m\nguide'),
+                trailing: Builder(builder: (context) => const Text('2h')),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final lines = _lines(tester);
+    expect(lines.map((l) => l.$1), ['Fri', '4h 30m', 'guide', '2h']);
+    expect(lines[3].$2.center.dy, closeTo(lines[2].$2.center.dy, 0.5));
+  });
+
+  testWidgets('a row on one line sets the lines side by side', (tester) async {
+    await tester.pumpWidget(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: termPages,
+        home: TermTheme(
+          data: TermThemeData.dark(),
+          child: const Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 780,
+              child: TermListTile(
+                title: Text('Fri'),
+                subtitle: Text('4h 30m\nguide'),
+                trailing: Text('2h'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final lines = _lines(tester);
+    expect(lines.map((l) => l.$1), ['Fri', '4h 30m  guide', '2h']);
+    for (final (words, at) in lines) {
+      expect(
+        at.center.dy,
+        closeTo(lines.first.$2.center.dy, 0.5),
+        reason: words,
+      );
+    }
+  });
 }

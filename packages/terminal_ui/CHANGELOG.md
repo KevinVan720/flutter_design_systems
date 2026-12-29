@@ -4,6 +4,8 @@
 
 - On the bar of a chosen row a `TermAvatar`, and a sign in a colour of the palette, stand in a tone that reads there. In
   a `TermMenu` a sign before the words kept the page's colours: dark blue on black in light mode.
+- A line break in a `TermListTile`'s `subtitle` stays one beside a `trailing`; the second line was lost without a sign. A
+  row on one line sets the lines side by side.
 
 ## 5.9.0
 
