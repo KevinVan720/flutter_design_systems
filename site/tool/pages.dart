@@ -638,12 +638,16 @@ String studyPanel(String first) {
 }
 
 /// The addresses of a look that has no new versions (site/discontinued.json):
-/// its page says so, and those of its presets lead there.
+/// its page says so, and those of its presets lead there. A component's page in
+/// it leads to the component's own, where every other look is a choice away.
+/// Each has its text, too.
 void renderDiscontinued() {
   final gone = readJson(site.uri.resolve('discontinued.json'))
       .cast<String, Json>();
   for (final MapEntry(key: look, :value) in gone.entries) {
     final name = escape(value['name']), package = value['package'];
+    final said =
+        '${value['name']} is discontinued. Version ${value['version']} stays on [pub.dev](https://pub.dev/packages/$package) and gets no new versions.';
     pageFile(
       'looks/$look/index.html',
       root: '../../',
@@ -658,25 +662,50 @@ void renderDiscontinued() {
       <p class="lead">Version ${value['version']} stays on <a href="https://pub.dev/packages/$package">pub.dev</a> and gets no new versions.</p>
       ${actions(['<a class="primary-link" href="../">All design systems</a>'])}''',
     );
-    for (final preset in value['presets'] as List) {
-      write(
-        File.fromUri(output.uri.resolve('presets/$look/$preset/index.html')),
-        '''
+    // Its own, and the home page's with it picked.
+    for (final slug in ['looks', 'index']) {
+      textFile(textPath(slug, look), [
+        '# ${value['name']} is discontinued',
+        said,
+        textLink('All design systems', 'looks.md'),
+      ]);
+    }
+    void leadOn(String path, String to, String title) => write(
+      File.fromUri(output.uri.resolve('$path/index.html')),
+      '''
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>$name is discontinued</title>
+<title>${escape(title)}</title>
 <meta name="robots" content="noindex">
-<meta http-equiv="refresh" content="0; url=../../../looks/$look/">
+<meta http-equiv="refresh" content="0; url=$to">
 </head>
 <body>
-<p><a href="../../../looks/$look/">$name is discontinued</a></p>
+<p><a href="$to">${escape(title)}</a></p>
 </body>
 </html>
 ''',
+    );
+    for (final preset in value['presets'] as List) {
+      leadOn(
+        'presets/$look/$preset',
+        '../../../looks/$look/',
+        '${value['name']} is discontinued',
       );
+      textFile('presets/$look/$preset.md', [
+        '# ${value['name']} is discontinued',
+        said,
+      ]);
+    }
+    for (final MapEntry(key: slug, value: component) in components.entries) {
+      leadOn('$slug/$look', '../', component.title);
+      textFile(textPath(slug, look), [
+        '# ${component.title} in ${value['name']}',
+        said,
+        'In every other design system: ${textLink(component.title, textPath(slug))}.',
+      ]);
     }
   }
 }

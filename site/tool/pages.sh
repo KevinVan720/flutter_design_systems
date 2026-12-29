@@ -8,6 +8,9 @@
 # for ten minutes, and a tab stays open for longer, so the live build's folders stay beside the new ones: without them,
 # a reader who came before the push finds empty previews. The folders of the build before the live one go. The drawing
 # engine that the live build's apps load, docs/canvaskit/<id>/, stays with them; most builds share one.
+# Every other address that answers today does so afterwards. The new build writes the pages and their texts, also those of
+# a discontinued look; a picture, a part of a page or a code file that it no longer has stays as it is, for the tabs that
+# ask for it. When a page or a text would be gone, this stops and names it.
 # Outside docs/ nothing changes but <look>/, the address a package gives as its home page: a look that has none yet gets a
 # page there that leads to its page in the docs.
 set -euo pipefail
@@ -74,12 +77,25 @@ for app in examples examples-wasm; do
   fi
 done
 
+# The live files outside the apps' folders, of those the ones the new site lacks.
+lacking() {
+  git ls-files >"$stage/new"
+  git ls-tree -r "$live" | grep -vE '	docs/(examples|examples-wasm|canvaskit)/' |
+    awk -F'\t' 'NR == FNR { have[$0]; next } !($2 in have)' "$stage/new" -
+}
+kept=$(lacking | awk -F'\t' '$2 ~ /^docs\/.*\// && ($2 ~ /\/parts\// || $2 !~ /\.(html|md)$/)')
+if [[ -n "$kept" ]]; then
+  git update-index --index-info <<<"$kept"
+  echo "$(wc -l <<<"$kept" | tr -d ' ') files of the live docs stay for open tabs"
+fi
+gone=$(lacking | cut -f2)
+[[ -z "$gone" ]] || stop "answer today and would not any more:"$'\n'"$gone"
+echo "all $(git ls-tree -r --name-only "$live" | grep -cvE '^docs/(examples|examples-wasm|canvaskit)/') live addresses outside the apps stay"
+
 tree=$(git write-tree)
 bytes=$(git ls-tree -r -l "$tree" | awk '{ sum += $4 } END { printf "%.0f", sum }')
 echo "the site is $((bytes / 1000000)) MB"
 ((bytes < 1000000000)) || stop "GitHub Pages takes a site of up to 1 GB"
 commit=$(git commit-tree "$tree" -p "$live" -F "$message")
-gone=$(git diff --no-renames --diff-filter=D --name-only "$live" "$commit" -- 'docs/*.html')
-[[ -z "$gone" ]] || printf 'pages that are gone:\n%s\n' "$gone"
 git update-ref refs/heads/gh-pages "$commit"
 echo "to put it live: git push origin $commit:gh-pages"
