@@ -64,7 +64,11 @@ export 'cyberdeck/lists.dart';
 export 'cyberdeck/mentions.dart';
 export 'cyberdeck/navigation.dart' hide CyberdeckTabSurface;
 export 'cyberdeck/overlays.dart'
-    hide cyberdeckMenuRowColors, cyberdeckMenuSide, cyberdeckRaise;
+    hide
+        cyberdeckMenuEntryRow,
+        cyberdeckMenuRowColors,
+        cyberdeckMenuSide,
+        cyberdeckRaise;
 export 'cyberdeck/page_transitions.dart';
 export 'cyberdeck/pickers.dart';
 export 'cyberdeck/ruler_picker.dart';

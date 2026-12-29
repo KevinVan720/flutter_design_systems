@@ -1,3 +1,10 @@
+## 5.11.0
+
+### Fixed
+
+- An entry is drawn as given in a `CyberdeckContextMenu` and a `CyberdeckMenuBar`: its `leading` stands before its words
+  and its check at the end, and in the bar one that destroys something is in the danger colour. They were left out.
+
 ## 5.10.0
 
 ### Added

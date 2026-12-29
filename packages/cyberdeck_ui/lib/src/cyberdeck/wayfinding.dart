@@ -12,7 +12,7 @@ import 'actions.dart' show CyberdeckKbd;
 import 'button.dart';
 import 'cut.dart';
 import 'label.dart';
-import 'overlays.dart' show cyberdeckRaise;
+import 'overlays.dart' show cyberdeckMenuEntryRow, cyberdeckRaise;
 import 'text_field.dart';
 import 'theme.dart';
 import 'touched.dart';
@@ -765,6 +765,14 @@ class CyberdeckMenuBar extends StatelessWidget {
         ),
       ),
       itemBuilder: (context, entry, level, states) {
+        if (level == RawMenuLevel.menu) {
+          return cyberdeckMenuEntryRow(
+            context,
+            entry,
+            states,
+            style: menuStyle,
+          );
+        }
         final off = states.contains(WidgetState.disabled);
         final active =
             !off &&
@@ -772,14 +780,8 @@ class CyberdeckMenuBar extends StatelessWidget {
                 states.contains(WidgetState.focused) ||
                 states.contains(WidgetState.selected) ||
                 states.contains(WidgetState.pressed));
-        final top = level == RawMenuLevel.bar;
-        final own = RawStyleOf(
-          top ? [style, theme.menuBarStyle] : [menuStyle, theme.menuStyle],
-          states,
-        );
-        final rest = top
-            ? (own.backgroundColor ?? c.surface)
-            : (own.backgroundColor ?? c.raised);
+        final own = RawStyleOf([style, theme.menuBarStyle], states);
+        final rest = own.backgroundColor ?? c.surface;
         final fill = cyberdeckStateFill(
           own,
           states,
@@ -792,67 +794,29 @@ class CyberdeckMenuBar extends StatelessWidget {
             : active && !overlaid
             ? c.onFill
             : own.foregroundColor ?? c.text;
-        if (top) {
-          return RawTapTargetPadding(
-            child: CyberdeckSurface(
-              fill: fill,
-              edge: active && !overlaid ? c.fillEdge : rest,
-              foreground: ink,
-              border: border,
-              builder: (context, fg) => Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: CyberdeckSpacing.medium,
-                  vertical: CyberdeckSpacing.small,
-                ),
-                child: DefaultTextStyle(
-                  style: cyberdeckTextOf(
-                    cyberdeckLabelStyle(
-                      context,
-                      theme.textTheme.caption.copyWith(color: fg),
-                    ),
-                    own.textStyle,
-                  ),
-                  child: cyberdeckCaps(
-                    context,
-                    entry.labelWidget ?? Text(entry.label),
-                  ),
-                ),
+        return RawTapTargetPadding(
+          child: CyberdeckSurface(
+            fill: fill,
+            edge: active && !overlaid ? c.fillEdge : rest,
+            foreground: ink,
+            border: border,
+            builder: (context, fg) => Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: CyberdeckSpacing.medium,
+                vertical: CyberdeckSpacing.small,
               ),
-            ),
-          );
-        }
-        return ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 40),
-          child: ColoredBox(
-            color: fill,
-            child: Padding(
-              padding:
-                  own.padding(dir) ??
-                  const EdgeInsets.symmetric(
-                    horizontal: CyberdeckSpacing.regular,
-                    vertical: CyberdeckSpacing.small,
+              child: DefaultTextStyle(
+                style: cyberdeckTextOf(
+                  cyberdeckLabelStyle(
+                    context,
+                    theme.textTheme.caption.copyWith(color: fg),
                   ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: cyberdeckEntryLabel(
-                      entry.label,
-                      entry.labelWidget,
-                      style: cyberdeckTextOf(
-                        theme.textTheme.body.copyWith(color: ink),
-                        own.textStyle,
-                      ),
-                    ),
-                  ),
-                  if (entry.shortcut != null)
-                    Text(
-                      entry.shortcut!,
-                      style: theme.textTheme.mono.copyWith(
-                        fontSize: 11,
-                        color: active ? ink : c.textMuted,
-                      ),
-                    ),
-                ],
+                  own.textStyle,
+                ),
+                child: cyberdeckCaps(
+                  context,
+                  entry.labelWidget ?? Text(entry.label),
+                ),
               ),
             ),
           ),
