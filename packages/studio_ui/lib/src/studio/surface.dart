@@ -721,27 +721,36 @@ class _Outline {
   const _Outline.rrect(RRect this.rrect)
     : shape = null,
       box = null,
-      direction = null;
+      direction = null,
+      out = 0;
 
-  const _Outline.shape(ShapeBorder this.shape, Rect this.box, this.direction)
-    : rrect = null;
+  const _Outline.shape(
+    ShapeBorder this.shape,
+    Rect this.box,
+    this.direction, [
+    this.out = 0,
+  ]) : rrect = null;
 
   final RRect? rrect;
   final ShapeBorder? shape;
   final Rect? box;
   final TextDirection? direction;
 
-  Rect get outerRect => rrect?.outerRect ?? box!;
+  // How far outside [box] it runs; inside, below 0.
+  final double out;
+
+  Rect get outerRect => rrect?.outerRect ?? box!.inflate(out);
 
   double get height => outerRect.height;
 
   _Outline shift(Offset by) => rrect != null
       ? _Outline.rrect(rrect!.shift(by))
-      : _Outline.shape(shape!, box!.shift(by), direction);
+      : _Outline.shape(shape!, box!.shift(by), direction, out);
 
+  // Round a corner it has that corner's own shape: square round a square one.
   _Outline inflate(double by) => rrect != null
-      ? _Outline.rrect(rrect!.inflate(by))
-      : _Outline.shape(shape!, box!.inflate(by), direction);
+      ? _Outline.rrect(RawCornerBorder.outsetRRect(rrect!, by))
+      : _Outline.shape(shape!, box!, direction, out + by);
 
   _Outline deflate(double by) => inflate(-by);
 
@@ -764,9 +773,16 @@ class _Outline {
     ].reduce(math.max);
   }
 
-  Path get path => rrect != null
-      ? (Path()..addRRect(rrect!))
-      : shape!.getOuterPath(box!, textDirection: direction);
+  Path get path => rrect != null ? (Path()..addRRect(rrect!)) : _shapePath;
+
+  Path get _shapePath {
+    final corners = out == 0 ? null : RawCornerBorder.maybeFrom(shape);
+    return corners == null
+        ? shape!.getOuterPath(outerRect, textDirection: direction)
+        : corners
+              .outset(EdgeInsets.all(out))
+              .getOuterPath(outerRect, textDirection: direction);
+  }
 
   void draw(Canvas canvas, Paint paint) => rrect != null
       ? canvas.drawRRect(rrect!, paint)
