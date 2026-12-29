@@ -110,7 +110,18 @@ class CivicTabBar extends StatefulWidget {
 
 class _CivicTabBarState extends State<CivicTabBar>
     with TickerProviderStateMixin {
-  late RawTabController _controller = _make();
+  late RawTabController _controller;
+  bool _made = false;
+
+  // Made as the bar comes, not when it is first laid out: a bar taken away
+  // before that would make it as it goes, where no theme can be read.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_made) return;
+    _controller = _make();
+    _made = true;
+  }
 
   RawTabController _make() => RawTabController(
     motion: RawMotion.spring(

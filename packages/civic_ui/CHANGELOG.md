@@ -1,3 +1,10 @@
+## 5.8.1
+
+### Fixed
+
+- A `CivicTabBar` that is taken away before it was ever laid out, on a page that is gone in the next frame, goes without an
+  error.
+
 ## 5.8.0
 
 ### Added
