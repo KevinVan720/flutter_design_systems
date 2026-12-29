@@ -70,12 +70,12 @@ class AuroraThemeData with Diagnosticable {
     this.avatarStyle,
     this.floatingActionButtonStyle,
     this.linkStyle,
-    this.toggleStyle,
+    this.toggleGroupStyle,
     this.toolbarStyle,
     this.appBarStyle,
     this.paginationStyle,
     this.pageDotsStyle,
-    this.stepStyle,
+    this.stepProgressStyle,
     this.tooltipStyle,
     this.popoverStyle,
     this.sheetStyle,
@@ -149,12 +149,12 @@ class AuroraThemeData with Diagnosticable {
     AuroraStyle? avatarStyle,
     AuroraStyle? floatingActionButtonStyle,
     AuroraStyle? linkStyle,
-    AuroraStyle? toggleStyle,
+    AuroraStyle? toggleGroupStyle,
     AuroraStyle? toolbarStyle,
     AuroraStyle? appBarStyle,
     AuroraStyle? paginationStyle,
     AuroraStyle? pageDotsStyle,
-    AuroraStyle? stepStyle,
+    AuroraStyle? stepProgressStyle,
     AuroraStyle? tooltipStyle,
     AuroraStyle? popoverStyle,
     AuroraStyle? sheetStyle,
@@ -226,12 +226,12 @@ class AuroraThemeData with Diagnosticable {
     avatarStyle: avatarStyle,
     floatingActionButtonStyle: floatingActionButtonStyle,
     linkStyle: linkStyle,
-    toggleStyle: toggleStyle,
+    toggleGroupStyle: toggleGroupStyle,
     toolbarStyle: toolbarStyle,
     appBarStyle: appBarStyle,
     paginationStyle: paginationStyle,
     pageDotsStyle: pageDotsStyle,
-    stepStyle: stepStyle,
+    stepProgressStyle: stepProgressStyle,
     tooltipStyle: tooltipStyle,
     popoverStyle: popoverStyle,
     sheetStyle: sheetStyle,
@@ -305,12 +305,12 @@ class AuroraThemeData with Diagnosticable {
     AuroraStyle? avatarStyle,
     AuroraStyle? floatingActionButtonStyle,
     AuroraStyle? linkStyle,
-    AuroraStyle? toggleStyle,
+    AuroraStyle? toggleGroupStyle,
     AuroraStyle? toolbarStyle,
     AuroraStyle? appBarStyle,
     AuroraStyle? paginationStyle,
     AuroraStyle? pageDotsStyle,
-    AuroraStyle? stepStyle,
+    AuroraStyle? stepProgressStyle,
     AuroraStyle? tooltipStyle,
     AuroraStyle? popoverStyle,
     AuroraStyle? sheetStyle,
@@ -382,12 +382,12 @@ class AuroraThemeData with Diagnosticable {
     avatarStyle: avatarStyle,
     floatingActionButtonStyle: floatingActionButtonStyle,
     linkStyle: linkStyle,
-    toggleStyle: toggleStyle,
+    toggleGroupStyle: toggleGroupStyle,
     toolbarStyle: toolbarStyle,
     appBarStyle: appBarStyle,
     paginationStyle: paginationStyle,
     pageDotsStyle: pageDotsStyle,
-    stepStyle: stepStyle,
+    stepProgressStyle: stepProgressStyle,
     tooltipStyle: tooltipStyle,
     popoverStyle: popoverStyle,
     sheetStyle: sheetStyle,
@@ -443,7 +443,7 @@ class AuroraThemeData with Diagnosticable {
   /// The eight colours that live in every edge.
   final AuroraLights lights;
 
-  /// The levers of the light; a value left null is [AuroraEffects.full]'s.
+  /// What the light does; a value left null is [AuroraEffects.full]'s.
   final AuroraEffects effects;
 
   /// The glyphs ui_core's parts draw.
@@ -620,7 +620,7 @@ class AuroraThemeData with Diagnosticable {
   final AuroraStyle? linkStyle;
 
   /// Every [AuroraToggleGroup]'s look.
-  final AuroraStyle? toggleStyle;
+  final AuroraStyle? toggleGroupStyle;
 
   /// Every [AuroraToolbar]'s bar.
   final AuroraStyle? toolbarStyle;
@@ -635,7 +635,7 @@ class AuroraThemeData with Diagnosticable {
   final AuroraStyle? pageDotsStyle;
 
   /// Every [AuroraStepProgress]' look.
-  final AuroraStyle? stepStyle;
+  final AuroraStyle? stepProgressStyle;
 
   /// Every [AuroraTooltip]'s look.
   final AuroraStyle? tooltipStyle;
@@ -699,12 +699,12 @@ class AuroraThemeData with Diagnosticable {
     AuroraStyle? avatarStyle,
     AuroraStyle? floatingActionButtonStyle,
     AuroraStyle? linkStyle,
-    AuroraStyle? toggleStyle,
+    AuroraStyle? toggleGroupStyle,
     AuroraStyle? toolbarStyle,
     AuroraStyle? appBarStyle,
     AuroraStyle? paginationStyle,
     AuroraStyle? pageDotsStyle,
-    AuroraStyle? stepStyle,
+    AuroraStyle? stepProgressStyle,
     AuroraStyle? tooltipStyle,
     AuroraStyle? popoverStyle,
     AuroraStyle? sheetStyle,
@@ -816,12 +816,12 @@ class AuroraThemeData with Diagnosticable {
     floatingActionButtonStyle:
         floatingActionButtonStyle ?? this.floatingActionButtonStyle,
     linkStyle: linkStyle ?? this.linkStyle,
-    toggleStyle: toggleStyle ?? this.toggleStyle,
+    toggleGroupStyle: toggleGroupStyle ?? this.toggleGroupStyle,
     toolbarStyle: toolbarStyle ?? this.toolbarStyle,
     appBarStyle: appBarStyle ?? this.appBarStyle,
     paginationStyle: paginationStyle ?? this.paginationStyle,
     pageDotsStyle: pageDotsStyle ?? this.pageDotsStyle,
-    stepStyle: stepStyle ?? this.stepStyle,
+    stepProgressStyle: stepProgressStyle ?? this.stepProgressStyle,
     tooltipStyle: tooltipStyle ?? this.tooltipStyle,
     popoverStyle: popoverStyle ?? this.popoverStyle,
     sheetStyle: sheetStyle ?? this.sheetStyle,
@@ -860,12 +860,12 @@ class AuroraThemeData with Diagnosticable {
     avatarStyle,
     floatingActionButtonStyle,
     linkStyle,
-    toggleStyle,
+    toggleGroupStyle,
     toolbarStyle,
     appBarStyle,
     paginationStyle,
     pageDotsStyle,
-    stepStyle,
+    stepProgressStyle,
     tooltipStyle,
     popoverStyle,
     sheetStyle,

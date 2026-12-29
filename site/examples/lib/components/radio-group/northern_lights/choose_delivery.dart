@@ -18,7 +18,7 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AuroraRadioGroup<String>(
-          legendText: 'Delivery method',
+          labelText: 'Delivery method',
           options: const ['Pickup', 'Courier'],
           groupValue: delivery,
           labelOf: (name) => name,

@@ -13,7 +13,7 @@ import 'common.dart';
 ///
 /// ```dart
 /// AuroraStatusView(
-///   icon: AuroraIcons.folder,
+///   icon: const AuroraIcon(AuroraIcons.folder),
 ///   title: const Text('No projects yet'),
 ///   message: const Text('Start one, or bring one in from a file.'),
 ///   actions: [
@@ -43,7 +43,7 @@ class AuroraStatusView extends StatelessWidget {
   final Widget? message;
 
   /// The icon over it; the [tone]'s own when null, none for a neutral one.
-  final AuroraIconData? icon;
+  final Widget? icon;
 
   /// What it says has happened.
   final AuroraTone tone;
@@ -66,14 +66,13 @@ class AuroraStatusView extends StatelessWidget {
     ], const {});
     final c = part.colors;
     final type = part.theme.textTheme;
-    final glyph =
-        icon ??
-        switch (tone) {
-          AuroraTone.neutral => null,
-          AuroraTone.success => AuroraIcons.success,
-          AuroraTone.warning => AuroraIcons.warning,
-          AuroraTone.danger => AuroraIcons.error,
-        };
+    final own = switch (tone) {
+      AuroraTone.neutral => null,
+      AuroraTone.success => AuroraIcons.success,
+      AuroraTone.warning => AuroraIcons.warning,
+      AuroraTone.danger => AuroraIcons.error,
+    };
+    final glyph = icon ?? (own == null ? null : AuroraIcon(own));
     final size = compact ? 40.0 : 52.0;
     final more = message;
     // A node of its own: heard with what is round it, its words would change
@@ -103,15 +102,17 @@ class AuroraStatusView extends StatelessWidget {
                     child: SizedBox.square(
                       dimension: size,
                       child: Center(
-                        child: AuroraIcon(
-                          glyph,
-                          size: part.look.iconSize ?? (compact ? 18 : 22),
-                          applyTextScaling: false,
-                          color: part.iconInk(
-                            tone == AuroraTone.neutral
-                                ? c.inkMuted
-                                : tone.of(c),
+                        child: IconTheme.merge(
+                          data: IconThemeData(
+                            size: part.look.iconSize ?? (compact ? 18 : 22),
+                            applyTextScaling: false,
+                            color: part.iconInk(
+                              tone == AuroraTone.neutral
+                                  ? c.inkMuted
+                                  : tone.of(c),
+                            ),
                           ),
+                          child: glyph,
                         ),
                       ),
                     ),

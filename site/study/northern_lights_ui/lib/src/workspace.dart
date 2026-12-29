@@ -77,7 +77,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         return SafeArea(
           child: Center(
             child: AuroraStatusView(
-              icon: AuroraIcons.user,
+              icon: const AuroraIcon(AuroraIcons.user),
               title: Text(w.signedOut),
               actions: [
                 AuroraButton.primary(

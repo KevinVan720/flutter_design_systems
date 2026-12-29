@@ -26,7 +26,7 @@ class _StartListState extends State<StartList> {
               ],
             )
           : AuroraStatusView(
-              icon: AuroraIcons.folder,
+              icon: const AuroraIcon(AuroraIcons.folder),
               title: const Text('No books yet'),
               message: const Text('Books you save will appear here.'),
               actions: [

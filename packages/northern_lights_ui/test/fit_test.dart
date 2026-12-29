@@ -291,8 +291,8 @@ void main() {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const AuroraStepProgress(steps: ['A', 'B', 'C'], current: 0),
-              const AuroraPagination(page: 0, count: 5, onChanged: any),
+              const AuroraStepProgress(steps: ['A', 'B', 'C'], currentStep: 0),
+              const AuroraPagination(page: 0, pageCount: 5, onChanged: any),
               AuroraAvatarGroup(
                 max: 1,
                 children: [
@@ -445,7 +445,7 @@ void main() {
           child: SizedBox(
             width: 380,
             child: AuroraSegmentedButton<int>(
-              expanded: true,
+              expand: true,
               segments: const [
                 AuroraSegment(value: 0, label: 'Follow system'),
                 AuroraSegment(value: 1, label: '100%'),

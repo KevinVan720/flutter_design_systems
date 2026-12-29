@@ -41,7 +41,7 @@ class AuroraLitPiece extends StatelessWidget {
   /// Where it stands in its chart's stack.
   final Rect rect;
 
-  /// The chart, with its levers.
+  /// The chart, with its light.
   final AuroraPart part;
 
   /// Its face.
