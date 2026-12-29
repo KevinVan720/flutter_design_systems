@@ -552,7 +552,10 @@ class SketchHost extends StatelessWidget {
       child: Builder(
         builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
           value: _statusBarOver(SketchTheme.of(context).colors.paper),
-          child: SketchToaster(child: child),
+          child: ColoredBox(
+            color: SketchTheme.of(context).colors.paper,
+            child: SketchToaster(child: child),
+          ),
         ),
       ),
     );

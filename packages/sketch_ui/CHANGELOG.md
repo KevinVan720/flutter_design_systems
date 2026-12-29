@@ -16,6 +16,8 @@
 
 ### Fixed
 
+- `SketchApp` and `SketchHost` paint Sketch's paper under every page, also where the device asks for less motion.
+  There an app's page without a `SketchScreen` had none, and on the web the light words of dark mode stood on white.
 - `SketchSlideToConfirm` fills its track to the far side of the knob, and all of it once the knob is at the end. The
   fill stopped half-way under the knob.
 - The action of a toast stands on the line of its message. It stood up to two pixels beside it. Beside several lines it
