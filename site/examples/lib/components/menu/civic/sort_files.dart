@@ -16,9 +16,9 @@ class _SortFilesState extends State<SortFiles> {
     children: [
       CivicMenu<String>(
         semanticLabel: 'Sort order',
-        items: const [
-          CivicMenuItem(value: 'Name', label: 'Name'),
-          CivicMenuItem(value: 'Date', label: 'Date'),
+        items: [
+          for (final sort in ['Name', 'Date'])
+            CivicMenuItem(value: sort, label: sort, checked: order == sort),
         ],
         onSelected: (next) => setState(() => order = next),
         builder: (context, anchor) => CivicButton.secondary(

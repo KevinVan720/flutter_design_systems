@@ -552,9 +552,8 @@ class _SpectrumKit extends StudioKit {
         StudioAct.danger => SpectrumButtonVariant.negative,
         _ => SpectrumButtonVariant.secondary,
       },
-      fillStyle: act == StudioAct.quiet
-          ? SpectrumFillStyle.outline
-          : SpectrumFillStyle.fill,
+      // The theme says how the others are drawn.
+      fillStyle: act == StudioAct.quiet ? SpectrumFillStyle.outline : null,
       // One height for all of them on a page.
       size: SpectrumSize.m,
       // The words say it.

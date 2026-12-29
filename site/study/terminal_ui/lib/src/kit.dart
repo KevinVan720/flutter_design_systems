@@ -305,18 +305,8 @@ class _TerminalKit extends StudioKit {
       final oneLine = cols >= TermListTile.besideCols;
       // A person's or an agent's: a short name, and longer facts.
       final several = facts?.contains('\n') ?? false;
-      // The tile reads how wide plain words at its end are. Where two short lines
-      // of facts would fit beside them as one, it shows the first alone: a wider
-      // end keeps them under each other.
+      // The tile reads how wide plain words at its end are.
       final end = switch (trailing) {
-        KitText(:final data?, :final style) when several => Text(
-          data.padLeft(
-            math.min(cols, TermListTile.besideCols - 1) - 7 - facts!.length,
-            '\u{a0}',
-          ),
-          semanticsLabel: data,
-          style: style,
-        ),
         KitText(:final data?, :final style) => Text(data, style: style),
         _ => trailing,
       };
@@ -390,6 +380,7 @@ class _TerminalKit extends StudioKit {
             ? [title, ?facts].join(context.words.listSeparator)
             : null,
         titleCols: titleCols,
+        stacked: under ? true : null,
         trailing: end,
         action: act,
         selected: selected,
@@ -400,16 +391,6 @@ class _TerminalKit extends StudioKit {
         onTap: onPressed,
       );
       // Its words a cell in, as in a frame.
-      if (under) {
-        return Align(
-          alignment: AlignmentDirectional.centerStart,
-          heightFactor: 1,
-          child: SizedBox(
-            width: grid.cols(TermListTile.besideCols - 1),
-            child: row,
-          ),
-        );
-      }
       return pane != null
           ? row
           : Padding(

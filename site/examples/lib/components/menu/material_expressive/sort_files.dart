@@ -21,9 +21,10 @@ class _SortFilesState extends State<SortFiles> {
         ),
         entries: [
           for (final sort in ['Name', 'Date'])
-            ExpressiveMenuItem(
+            ExpressiveMenuRadioItem(
               Text(sort),
-              onPressed: () => setState(() => order = sort),
+              selected: order == sort,
+              onSelected: () => setState(() => order = sort),
             ),
         ],
       ),
