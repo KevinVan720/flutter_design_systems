@@ -211,6 +211,10 @@ class LookAdjustments extends InheritedWidget {
 /// end of its range in [ranges]; one above [step] never stays under it, and one
 /// that is past its range already stays. [extraSmall] is that step's end where
 /// its range's would make a tick box round.
+///
+/// Round ends go along: from [step]'s own value on a pill is a pill, under it
+/// its corner shrinks as the others do, from 24, half of the tallest usual
+/// control, so that the first step down changes nothing abruptly.
 RawCornerScale cornersAt(
   RawCornerScale own,
   double value, {
@@ -236,6 +240,9 @@ RawCornerScale cornersAt(
   }
 
   return own.copyWith(
+    fullMaxRadius: value < from
+        ? (own.fullMaxRadius ?? 24) * value / from
+        : null,
     extraSmall: at(RawCorner.extraSmall, extraSmall ?? ranges.extraSmall.max),
     small: at(RawCorner.small, ranges.small.max),
     medium: at(RawCorner.medium, ranges.medium.max),
