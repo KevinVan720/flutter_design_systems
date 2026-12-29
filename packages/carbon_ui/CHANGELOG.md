@@ -9,6 +9,8 @@
 
 ### Fixed
 
+- In a round theme the box of a `CarbonCheckbox` keeps a square's corners, 5 at the most. It became a circle and read as
+  a radio button. Its own style still says otherwise.
 - On a phone the one key in a `CarbonScreen`'s footer is as wide as the page, as the keys in a sheet's footer are. It was as
   wide as its words. Two keys in a `Wrap` stand at the end as before.
 
