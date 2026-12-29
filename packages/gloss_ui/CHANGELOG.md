@@ -1,3 +1,11 @@
+## 5.7.1
+
+### Fixed
+
+- A `GlossMessageBubble` has the corners of the theme's `shapeScheme` (its `large` step, 18 by default). It kept 18
+  whatever the theme said.
+- A `GlossSwitch` that is off takes the theme's finish, as the wells and the cards do. It stayed a cool grey on a warm page.
+
 ## 5.7.0
 
 ### Added

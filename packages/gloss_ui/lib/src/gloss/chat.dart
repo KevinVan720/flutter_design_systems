@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
+import 'parts/corners.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -94,14 +95,15 @@ class GlossMessageBubble extends StatelessWidget {
       final c = theme.colors;
       final type = theme.textTheme;
       final layered = RawStyleOf([style], const {});
+      final corner = glossCorner(theme, RawCorner.large);
       // A message that could not be sent is set in the ruby gel, the
       // look's error in its own material; no rim round it.
       final bead =
           (d.isFailed
-                  ? GlossSurfaceDecoration.ruby(c, radius: 18)
+                  ? GlossSurfaceDecoration.ruby(c, radius: corner)
                   : d.isOutgoing
-                  ? GlossSurfaceDecoration.gel(c, radius: 18)
-                  : GlossSurfaceDecoration.pearl(c, radius: 18))
+                  ? GlossSurfaceDecoration.gel(c, radius: corner)
+                  : GlossSurfaceDecoration.pearl(c, radius: corner))
               .copyWith(side: layered.side);
       final ink = layered.foregroundColor ?? bead.foreground;
       final quiet = type.caption.copyWith(color: c.textSecondary);
