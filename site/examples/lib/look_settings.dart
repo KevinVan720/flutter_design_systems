@@ -61,6 +61,10 @@ import 'package:stint_ledger/design/settings.dart' as ledger;
 import 'package:stint_ledger/design/theme.dart' as ledger;
 import 'package:stint_liquid_glass_design/design/settings.dart' as liquid_glass;
 import 'package:stint_liquid_glass_design/design/theme.dart' as liquid_glass;
+import 'package:stint_material_expressive/design/settings.dart'
+    as material_expressive;
+import 'package:stint_material_expressive/design/theme.dart'
+    as material_expressive;
 import 'package:stint_minimal/design/settings.dart' as minimal;
 import 'package:stint_minimal/design/theme.dart' as minimal;
 import 'package:stint_neumorphism/design/settings.dart' as neumorphism;
@@ -164,6 +168,12 @@ final lookSettings = <String, SiteLook>{
     liquid_glass.siteSettings,
     liquid_glass.siteStyles.keys,
     (style, _) => (style: liquid_glass.siteGlassStyle(style), tint: 0),
+  ),
+  'material_expressive': SiteLook<material_expressive.SiteExpressive>(
+    material_expressive.siteSettings,
+    material_expressive.siteStyles.keys,
+    (style, brightness) =>
+        material_expressive.siteExpressive(style, null, brightness),
   ),
   'minimal': SiteLook<MinimalThemeData>(
     minimal.siteSettings,

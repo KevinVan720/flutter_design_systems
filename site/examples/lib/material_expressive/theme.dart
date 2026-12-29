@@ -14,7 +14,7 @@ Widget wrapLook(
 ) {
   return Builder(
     builder: (context) {
-      final own = siteTheme(preset, palette, brightness);
+      final own = siteThemeOn(context, preset, palette, brightness);
       final theme = own.copyWith(
         density: shownDensity(
           context,

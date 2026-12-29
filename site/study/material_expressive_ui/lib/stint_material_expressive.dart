@@ -68,7 +68,7 @@ class _AppState extends State<StintMaterialExpressive> {
       // Standard unless the reader picks Compact: left to the platform, a Mac or
       // a PC would be compact with the switch off.
       ExpressiveThemeData themed(Brightness brightness) =>
-          siteTheme(prefs.preset, prefs.accent, brightness).copyWith(
+          siteThemeOn(context, prefs.preset, prefs.accent, brightness).copyWith(
             density: prefs.compact
                 ? ExpressiveDensity.compact
                 : ExpressiveDensity.standard,
