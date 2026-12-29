@@ -5,7 +5,12 @@ import 'package:ui_core/ui_core.dart';
 
 /// `standard`: Terminal's own, [TermThemeData.defaultPalette] (the paper and
 /// dark screens with a cyan accent).
-const RawNamedPalette standard = TermThemeData.defaultPalette;
+const RawNamedPalette standard = RawNamedPalette(
+  id: 'standard',
+  label: 'Standard',
+  swatches: [Color(0xFF0B6870), Color(0xFFF6F3EB)],
+  darkSwatches: [Color(0xFF6CCFD8), Color(0xFF0E1013)],
+);
 
 /// `harbor`: a navy screen with a blue accent.
 const RawNamedPalette harbor = RawNamedPalette(
@@ -65,6 +70,7 @@ TermThemeData termPaletteTheme(RawNamedPalette palette, Brightness brightness) {
   TermThemeData of(TermPalette screen, TermAnsi accent) =>
       TermThemeData.from(screen, brightness: brightness, accentSlot: accent);
   return switch (palette.id) {
+    'standard' => TermThemeData.of(brightness),
     'harbor' => of(
       _screen(
         own,
