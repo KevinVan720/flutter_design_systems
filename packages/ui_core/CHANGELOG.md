@@ -4,6 +4,7 @@
 
 - With less motion a chosen tab is there at once: the marker under it, the page and the strip that scrolls to it.
   `RawTabController.animateTo` took only the bounce out, and the marker went all the way.
+- With less motion a `RawChart` and a `RawPieChart` draw new values at once. Their bars and lines moved for 300 ms.
 
 ## 3.20.0
 
