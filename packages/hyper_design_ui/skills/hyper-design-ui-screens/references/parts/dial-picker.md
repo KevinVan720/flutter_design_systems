@@ -25,6 +25,8 @@ A dial picker sets a number by turning a knob, as on a thermostat.
 - `String? semanticLabel`: The name of the dial, for a screen reader.
 - `ValueChanged<double>? onChangeStart`: Called when a drag starts.
 - `ValueChanged<double>? onChangeEnd`: Called when a drag ends.
+- `FocusNode? focusNode`: The focus node of the dial.
+- `bool autofocus = false`: Whether it takes the focus when the page opens.
 
 ## Set the thermostat
 

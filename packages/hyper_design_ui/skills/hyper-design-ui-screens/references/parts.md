@@ -6,9 +6,11 @@ Find the part, then read its file: how it is made, what each parameter does, cod
 
 All in [page.md](parts/page.md).
 
-- `HyperApp`: The app itself: theme, dark theme, toasts, page motion. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onUnknownRoute`, `navigatorObservers`, `builder` and 13 more.
+- `HyperApp`: The app itself: theme, dark theme, toasts, page motion. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 21 more.
 - `HyperSliverPage`: What a page holds under its bar: the margins, the width, room for what floats. Needs `sliver`. Takes `maxWidth`, `padding`.
-- `HyperPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `fullscreenDialog`, `maintainState`.
+- `HyperPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `fullscreenDialog`, `allowSnapshotting`, `requestFocus`, `maintainState`.
+- `HyperPage`: A page in a router's list. Needs `child`. Takes `maintainState`, `fullscreenDialog`, `allowSnapshotting`, `canPop`, `onPopInvoked`, `name`, `arguments`.
+- `HyperHost`: The look in a MaterialApp or another app widget, in its builder. Needs `child`. Takes `theme`, `darkTheme`, `brightness`, `feel`, `scrollBehavior`.
 - `HyperScene`: A page on a picture; all parts on it are glass. Needs `backdrop`, `child`.
 - `HyperBackdrop`: The picture and the deep colour of a HyperScene. Takes `shade`, `picture`.
 - `HyperFeel`: The accent, the corners, the press, the shadows and the glass, for the app or for one part. Takes `accent`, `onAccent`, `corners`, `smooth`, `give`, `press`, `lift`, `glass`.
@@ -95,7 +97,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [List row](parts/list-row.md), `HyperListTile`: A list row shows one item of a list: its name, and a second line where needed. Use it for items of the same kind, one below the other, such as messages. Needs `title`. Takes `subtitle`, `leading`, `trailing`, `onTap`, `onLongPress`, `showChevron`, `selected`, `enabled` and 1 more.
 - [Grouped list](parts/grouped-list.md), `HyperListGroup`: A grouped list puts rows that belong together under one name. Use it for settings and other short lists. Needs `children`. Takes `header`, `footer`, `divided`.
 - [Section header](parts/section-header.md), `HyperSectionHeader`: A section header names the part of the page below it. Use it where a page has several parts, such as the days of an agenda. Needs `title`. Takes `trailing`, `capitals`.
-- [Disclosure](parts/disclosure.md), `HyperDisclosure`: A disclosure hides a detail under a line that opens it. Use it for something only some people need, such as pickup instructions. Needs `title`, `child`. Takes `leading`, `trailing`, `value`, `expanded`, `initiallyExpanded`, `onExpansionChanged`, `enabled`, `maintainState`.
+- [Disclosure](parts/disclosure.md), `HyperDisclosure`: A disclosure hides a detail under a line that opens it. Use it for something only some people need, such as pickup instructions. Needs `title`, `child`. Takes `leading`, `trailing`, `value`, `expanded`, `initiallyExpanded`, `onExpansionChanged`, `enabled`, `headingLevel` and 1 more.
 - [Accordion](parts/accordion.md), `HyperAccordion`: An accordion is a stack of headings that each open their own text. Use it for questions and answers, or groups of settings. Needs `children`. Takes `expanded`, `initiallyExpanded`, `onExpansionChanged`, `multiple`, `collapsible`, `framed`.
 - [Table](parts/table.md), `HyperTable`: A table sets the same facts of several items side by side. Use it for comparing a few items, such as the prices of three plans. Needs `columns`, `rows`. Takes `striped`.
 - [Data table](parts/data-table.md), `HyperDataTable`: A data table is a table whose rows people can sort. Use it for records people work with, such as stock or invoices. Needs `controller`, `cellBuilder`. Takes `selectable`, `onActivate`, `detailBuilder`, `flexOf`, `selectAllLabel`.

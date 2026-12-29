@@ -22,6 +22,7 @@ A disclosure hides a detail under a line that opens it.
 - `bool initiallyExpanded = false`: Whether it is open at first.
 - `ValueChanged<bool>? onExpansionChanged`: Called with true when it opens and false when it closes.
 - `bool enabled = true`: Whether the heading can be pressed.
+- `int? headingLevel`: The level of the heading for a screen reader, from 1 to 6.
 - `bool maintainState = false`: Whether the content keeps its state while it is closed.
 
 Used with it: [`HyperListGroup`](grouped-list.md).

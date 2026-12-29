@@ -11,24 +11,32 @@ The app itself: theme, dark theme, toasts, page motion.
 - `Map<String, Widget Function(BuildContext)> routes = const {}`: The pages by name.
 - `String? initialRoute`: The name of the first page.
 - `RouteFactory? onGenerateRoute`: As `WidgetsApp.onGenerateRoute`.
+- `InitialRouteListFactory? onGenerateInitialRoutes`: As `WidgetsApp.onGenerateInitialRoutes`.
 - `RouteFactory? onUnknownRoute`: As `WidgetsApp.onUnknownRoute`.
+- `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`: As `WidgetsApp.onNavigationNotification`.
 - `List<NavigatorObserver> navigatorObservers = const []`: As `WidgetsApp.navigatorObservers`.
 - `TransitionBuilder? builder`: Builds what stands round every page, inside the theme.
 - `String title = ''`: The app's name, for the system.
+- `GenerateAppTitle? onGenerateTitle`: The app's name in the reader's language, in place of `title`.
+- `Color? color`: The app's colour for the system; the look's blue when null.
 - `HyperThemeData? theme`: The light theme; `HyperThemeData.light` when null.
 - `HyperThemeData? darkTheme`: The dark theme; `HyperThemeData.dark` when null.
 - `Brightness? brightness`: Light or dark; the system's when null.
-- `HyperFeel? feel`: The look's levers in both themes, in place of their own.
+- `HyperFeel? feel`: The look's feel in both themes, in place of their own.
 - `Locale? locale`: The language; the system's when null.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own words, before ui_core's.
+- `LocaleListResolutionCallback? localeListResolutionCallback`: As `WidgetsApp.localeListResolutionCallback`.
+- `LocaleResolutionCallback? localeResolutionCallback`: As `WidgetsApp.localeResolutionCallback`.
 - `Iterable<Locale> supportedLocales = const [Locale('en', 'US')]`: The languages the app has.
+- `bool showPerformanceOverlay = false`: As `WidgetsApp.showPerformanceOverlay`.
+- `bool showSemanticsDebugger = false`: As `WidgetsApp.showSemanticsDebugger`.
 - `bool debugShowCheckedModeBanner = true`: As `WidgetsApp.debugShowCheckedModeBanner`.
 - `Map<ShortcutActivator, Intent>? shortcuts`: As `WidgetsApp.shortcuts`.
 - `Map<Type, Action<Intent>>? actions`: As `WidgetsApp.actions`.
 - `String? restorationScopeId`: As `WidgetsApp.restorationScopeId`.
 - `ScrollBehavior scrollBehavior = const HyperScrollBehavior()`: How the app's scroll views scroll.
 
-`HyperApp.router(…)`: An app whose pages a router chooses. Also takes `required RouterConfig<Object> routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onUnknownRoute`, `navigatorObservers`.
+`HyperApp.router(…)`: An app whose pages a router chooses: `routerConfig`, or a `routerDelegate` with what it needs. Also takes `RouterConfig<Object>? routerConfig`, `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
 
 ## `HyperSliverPage`
 
@@ -49,7 +57,37 @@ Pushes a page.
 - `required WidgetBuilder builder`: Builds the page.
 - `RouteSettings? settings`
 - `bool fullscreenDialog = false`: Whether this page route is a full-screen dialog.
+- `bool allowSnapshotting = true`
+- `bool? requestFocus`
 - `bool maintainState = true`
+
+## `HyperPage`
+
+A page in a router's list.
+
+`HyperPage<T>(…)`
+
+- `required Widget child`: What it shows.
+- `bool maintainState = true`: As `ModalRoute.maintainState`.
+- `bool fullscreenDialog = false`: As `PageRoute.fullscreenDialog`.
+- `bool allowSnapshotting = true`: As `TransitionRoute.allowSnapshotting`.
+- `bool canPop = true`: When false, blocks the associated route from being popped.
+- `PopInvokedWithResultCallback<T> onPopInvoked = _defaultPopInvokedHandler`: Called after a pop on the associated route was handled.
+- `String? name`: The name of the route (e.g., "/settings").
+- `Object? arguments`: The arguments passed to this route.
+
+## `HyperHost`
+
+The look in a MaterialApp or another app widget, in its builder.
+
+`HyperHost(…)`
+
+- `required Widget child`: The app's pages.
+- `HyperThemeData? theme`: The light theme; `HyperThemeData.light` when null.
+- `HyperThemeData? darkTheme`: The dark theme; `HyperThemeData.dark` when null.
+- `Brightness? brightness`: Light or dark; the system's when null.
+- `HyperFeel? feel`: The look's feel in both themes, in place of their own.
+- `ScrollBehavior scrollBehavior = const HyperScrollBehavior()`: How the scroll views in it scroll.
 
 ## `HyperScene`
 

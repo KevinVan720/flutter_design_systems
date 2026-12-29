@@ -43,8 +43,8 @@ void main() => runApp(
 ```
 
 `HyperApp` is the whole app: light and dark after the device, page motion, toasts, the words of every part. Put no other app
-widget around it. For a brand give it `HyperThemeData.light(feel: const HyperFeel(accent: …))` as `theme:` and
-`HyperThemeData.dark` with the same `feel:` as `darkTheme:`: the accent takes the blue's place, the greys stay.
+widget around it; an app that has to keep its own puts `HyperHost` in its `builder:`. For a brand give it
+`HyperThemeData.light(feel: const HyperFeel(accent: …))` as `theme:` and `HyperThemeData.dark` with the same `feel:` as `darkTheme:`: the accent takes the blue's place, the greys stay.
 
 `HyperFeel` also holds `corners:`, `press:`, `lift:` and `glass:`: how round the corners are, how much a press darkens, how
 deep the shadows of what floats are, and the glass. By `asStyle()` it goes to one kind of part in the theme or to one part
@@ -196,7 +196,8 @@ class _SleepPageState extends State<SleepPage> {
 
 - `HyperScaffold` is the app's frame: its places stand in a bar that floats over a phone's foot, with `floatingAction:` beside
   it. From 760 wide they stand in a small bar at the head, from 1180 in a list at the side, and `floatingAction:` is not
-  drawn: the same act goes in the page's bar, as above.
+  drawn: the same act goes in the page's bar, as above. `HyperScaffold.branches` takes a first page for each place in place
+  of `body:`, and each place keeps the pages opened in it.
 - Every page is a `CustomScrollView`: first a `HyperSliverAppBar`, whose large name shrinks into the bar, then one
   `HyperSliverPage` with all the rest. That keeps the margins, at most 1200 wide, and leaves room for what floats. A page
   that is one form takes `maxWidth: 760` on both. A long list is a `SliverList.builder` as its `sliver:`.

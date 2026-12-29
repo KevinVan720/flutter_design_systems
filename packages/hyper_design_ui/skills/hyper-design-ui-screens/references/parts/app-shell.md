@@ -25,6 +25,8 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `HyperBarPlace? bar`: Whether a phone's bar floats over the page (`HyperBarPlace.floating`) or stands at its foot from side to side (`HyperBarPlace.fixed`).
 - `HyperBackdrop? backdrop`: A picture behind the page. The bar, the cards and the list at the side are glass over it.
 
+`HyperScaffold.branches(…)`: The `destinations` round a navigator for each of them, which begins on its page of `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `HyperBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
+
 ## Its pieces
 
 `HyperBarPlace`: `floating`, `fixed`

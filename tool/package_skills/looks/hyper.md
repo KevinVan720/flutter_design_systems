@@ -38,8 +38,8 @@ void main() => runApp(
 ```
 
 `HyperApp` is the whole app: light and dark after the device, page motion, toasts, the words of every part. Put no other app
-widget around it; an app that has to keep its own puts `HyperHost` in its `builder:`. For a brand give it `HyperThemeData.light(feel: const HyperFeel(accent: …))` as `theme:` and
-`HyperThemeData.dark` with the same `feel:` as `darkTheme:`: the accent takes the blue's place, the greys stay.
+widget around it; an app that has to keep its own puts `HyperHost` in its `builder:`. For a brand give it
+`HyperThemeData.light(feel: const HyperFeel(accent: …))` as `theme:` and `HyperThemeData.dark` with the same `feel:` as `darkTheme:`: the accent takes the blue's place, the greys stay.
 
 `HyperFeel` also holds `corners:`, `press:`, `lift:` and `glass:`: how round the corners are, how much a press darkens, how
 deep the shadows of what floats are, and the glass. By `asStyle()` it goes to one kind of part in the theme or to one part
