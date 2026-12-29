@@ -212,7 +212,7 @@ class HyperButton extends StatelessWidget {
         }
         return HyperPressable(
           child: part.surface(
-            _face(part),
+            HyperToolbarScope.faceOf(context, _face(part)),
             wash: _kind == _Kind.primary ? const Color(0xFF000000) : null,
             child: ConstrainedBox(
               constraints: BoxConstraints(
@@ -457,7 +457,7 @@ class HyperIconButton extends StatelessWidget {
             Size.square(_kind == _Kind.neutral ? part.height(40) : 44);
         return HyperPressable(
           child: part.surface(
-            face,
+            HyperToolbarScope.faceOf(context, face),
             wash: _kind == _Kind.primary || on ? const Color(0xFF000000) : null,
             child: ConstrainedBox(
               constraints: BoxConstraints(
@@ -474,7 +474,11 @@ class HyperIconButton extends StatelessWidget {
                           color: ink,
                           size: part.look.iconSize ?? 24,
                         ),
-                        child: icon,
+                        // A letter for an icon is in its colour too.
+                        child: DefaultTextStyle.merge(
+                          style: TextStyle(color: ink),
+                          child: icon,
+                        ),
                       ),
               ),
             ),

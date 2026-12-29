@@ -133,6 +133,11 @@ class HyperBreadcrumb extends StatelessWidget {
           child: part.surface(
             hyperLinkFace(part),
             rim: false,
+            // As far before the first words as after them.
+            overhang: !first || part.look.padding(part.direction) != null
+                ? EdgeInsets.zero
+                : const EdgeInsetsDirectional.only(start: 3)
+                      .resolve(part.direction),
             child: words(part, here: false),
           ),
         );

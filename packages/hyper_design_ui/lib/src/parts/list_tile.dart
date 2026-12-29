@@ -12,6 +12,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'growing.dart' show HyperMenuOpened;
+import 'row_face.dart' show hyperRowChosen, hyperRowHover;
 import 'row_layout.dart';
 
 /// A row of a list: something before it, a line or two of words and something
@@ -248,6 +249,7 @@ class _Row extends StatelessWidget {
       feel: part.feel,
       // Under a finger a row gets darker than one whose choice is open.
       pressBy: opened?.isOpen ?? false ? 1 : 1.55,
+      hoverBy: hint ? 1 : hyperRowHover,
       corners: part.isFocused || hint ? HyperRoundedCorners.all : place.corners,
       face: part
           .face(
@@ -263,9 +265,12 @@ class _Row extends StatelessWidget {
                       _ => part.ground.fillColor(c),
                     }
                   : tile.selected
-                  ? Color.alphaBlend(c.wash.withValues(alpha: 0.06), c.card)
+                  ? Color.alphaBlend(
+                      c.wash.withValues(alpha: hyperRowChosen),
+                      c.card,
+                    )
                   : c.card.withValues(alpha: 0),
-              lineGap: -5,
+              lineGap: -2.5,
             ),
             rim: false,
           )

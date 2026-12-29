@@ -88,6 +88,7 @@ class HyperTree<T extends Object> extends StatelessWidget {
         child: part.surface(
           hyperRowFace(part, selected: item.selected, radius: 14),
           rim: false,
+          hoverBy: hyperRowHover,
           child: ConstrainedBox(
             constraints: BoxConstraints(
               minHeight: part.look.minimumSize?.height ?? part.height(48),

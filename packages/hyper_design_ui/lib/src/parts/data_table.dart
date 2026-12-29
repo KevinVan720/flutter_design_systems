@@ -209,6 +209,7 @@ class HyperDataTable<R> extends StatelessWidget {
                 child: part.surface(
                   hyperRowFace(part, selected: row.selected, radius: 14),
                   rim: false,
+                  hoverBy: hyperRowHover,
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
                       minHeight: least ?? part.height(52),
@@ -350,6 +351,7 @@ class HyperDataTable<R> extends StatelessWidget {
             ? part.surface(
                 hyperRowFace(part, radius: 10),
                 rim: false,
+                hoverBy: hyperRowHover,
                 child: words,
               )
             : words,

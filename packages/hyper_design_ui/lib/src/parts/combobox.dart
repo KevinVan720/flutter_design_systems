@@ -103,6 +103,8 @@ class HyperCombobox<T extends Object> extends StatelessWidget {
       onSelected: onSelected,
       displayStringForOption: displayStringForOption,
       requireSelection: requireSelection,
+      highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       isOptionEnabled: isOptionEnabled,
       controller: controller,
       focusNode: focusNode,
@@ -127,17 +129,21 @@ class HyperCombobox<T extends Object> extends StatelessWidget {
         label: Text(displayStringForOption(option)),
         states: states,
         chosen: option == value,
+        underField: true,
         style: menuStyle,
       ),
       surfaceBuilder: (context, list) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: HyperMenuPanel(
           style: menuStyle,
-          child: Padding(padding: const EdgeInsets.all(6), child: list),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+            child: list,
+          ),
         ),
       ),
       emptyBuilder: (context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
         child: Text(
           RawWidgetsLocalizations.of(context).noResultsLabel,
           style: theme.textTheme.body.copyWith(color: theme.colors.inkMuted),

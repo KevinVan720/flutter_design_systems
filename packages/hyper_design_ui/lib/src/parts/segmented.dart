@@ -10,6 +10,7 @@ import '../theme/theme.dart';
 import 'button.dart' show HyperBarScope;
 import 'common.dart';
 import 'pill_row.dart';
+import 'row_face.dart' show hyperRowHover;
 
 /// One choice of a [HyperSegmentedButton].
 ///
@@ -213,6 +214,7 @@ class HyperSegmentedButton<T> extends StatelessWidget {
         states: states,
         feel: part.feel,
         washes: !part.isSelected,
+        hoverBy: hyperRowHover,
         face: HyperFace(
           fill: c.card.withValues(alpha: 0),
           radius: part.feel.corners == 0 ? 0 : 100,

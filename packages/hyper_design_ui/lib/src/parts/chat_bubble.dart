@@ -186,7 +186,10 @@ class HyperChatBubble extends StatelessWidget {
                 if (about.isNotEmpty)
                   Text(
                     about,
-                    style: type.caption.copyWith(
+                    // As small as the name over the message, and quieter.
+                    style: type.secondary.copyWith(
+                      fontSize: type.caption.fontSize,
+                      height: type.caption.height,
                       color: details.isFailed ? c.danger : null,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),

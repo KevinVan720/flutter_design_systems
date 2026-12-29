@@ -93,6 +93,7 @@ class HyperDateField extends StatelessWidget {
       required: required,
       enabled: enabled,
       child: HyperChooser(
+        spreads: true,
         title: labelText ?? semanticLabel ?? words.datePickerHelpText,
         builder: (context, close) => HyperCalendar(
           firstDate: firstDate ?? DateTime(1900),
@@ -223,6 +224,7 @@ class HyperTimeField extends StatelessWidget {
       required: required,
       enabled: enabled,
       child: HyperChooser(
+        spreads: true,
         title: labelText ?? semanticLabel ?? words.timePickerDialHelpText,
         builder: (context, close) => HyperTimeWheels(
           initialValue: value,
