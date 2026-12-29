@@ -91,14 +91,18 @@ class _Tile extends StatelessWidget {
 /// A teammate's picture, as a chat app has them: a person's initials on a square
 /// with small corners, an agent's sign in a circle, as its small programs have.
 class _Face extends StatelessWidget {
-  const _Face(this.who, {this.size = 36});
+  const _Face(this.who, {this.size = 36}) : more = 0;
+
+  /// The face for [more] of a team, who have no room beside the others.
+  const _Face.more(this.more, {this.size = 36}) : who = '';
 
   final String who;
+  final int more;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final name = context.crew.c.personName(who), icon = _agentIcons[who];
+    final name = nameOnFace(context, who, more: more), icon = _agentIcons[who];
     if (icon != null) {
       return Semantics(
         label: name,
@@ -113,8 +117,12 @@ class _Face extends StatelessWidget {
       semanticLabel: name,
       initials: initialsOf(context.words.avatarName(name)),
       style: WeStyle(
-        backgroundColor: WidgetStatePropertyAll(_tints[who]),
-        foregroundColor: const WidgetStatePropertyAll(_white),
+        backgroundColor: WidgetStatePropertyAll(
+          _tints[who] ?? context.colors.fill,
+        ),
+        foregroundColor: WidgetStatePropertyAll(
+          more > 0 ? context.colors.inkHalf : _white,
+        ),
         borderRadius: WidgetStatePropertyAll(BorderRadius.circular(size / 9)),
       ),
     );

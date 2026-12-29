@@ -220,14 +220,18 @@ const _agentSigns = {
 /// A teammate's picture: a person's initials in a brass ring, an agent's sign in
 /// the wax its letters are sealed with.
 class _Face extends StatelessWidget {
-  const _Face(this.who, {this.size = 36});
+  const _Face(this.who, {this.size = 36}) : more = 0;
+
+  /// The face for [more] of a team, who have no room beside the others.
+  const _Face.more(this.more, {this.size = 36}) : who = '';
 
   final String who;
+  final int more;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final name = context.crew.c.personName(who), sign = _agentSigns[who];
+    final name = nameOnFace(context, who, more: more), sign = _agentSigns[who];
     // It keeps its size beside words that grow.
     return sign == null
         ? MediaQuery.withNoTextScaling(

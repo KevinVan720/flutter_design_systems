@@ -221,12 +221,13 @@ class _ProjectLine extends StatelessWidget {
               ),
             ),
             Text(w.shortDate(plan.end)),
-            Wrap(
-              spacing: grid.cellWidth,
-              children: [
-                for (final who in ['maya', ...crew.roomOf(id).members])
-                  _Face(who),
-              ],
+            TeamFaces(
+              ['maya', ...crew.roomOf(id).members],
+              size: grid.cols(_Face.cols),
+              height: grid.lineHeight,
+              gap: grid.cellWidth,
+              face: (who) => _Face(who),
+              more: (count) => _Face.more(count),
             ),
           ]),
         );

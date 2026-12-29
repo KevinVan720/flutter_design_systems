@@ -110,9 +110,13 @@ Color _projectInk(BuildContext context, String? project) {
 /// brackets, an agent a block with its first letters, so that nobody takes one
 /// for the other.
 class _Face extends StatelessWidget {
-  const _Face(this.who);
+  const _Face(this.who) : more = 0;
+
+  /// The face for [more] of a team, who have no room beside the others.
+  const _Face.more(this.more) : who = '';
 
   final String who;
+  final int more;
 
   static const cols = 4;
 
@@ -123,7 +127,7 @@ class _Face extends StatelessWidget {
     final color = agent == null
         ? _readable(context, _inkOf(context, who))
         : _inkOf(context, who);
-    final name = context.crew.c.personName(who);
+    final name = nameOnFace(context, who, more: more);
     // An agent's letters take the darker or the lighter of the two grounds.
     final style = ink.boldStyle.copyWith(
       color: agent == null

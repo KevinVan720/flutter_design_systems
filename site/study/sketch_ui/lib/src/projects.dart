@@ -157,13 +157,12 @@ class _ProjectCard extends StatelessWidget {
                 ),
               ],
             ),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final who in ['maya', ...crew.roomOf(id).members])
-                  _Face(who, size: 28),
-              ],
+            TeamFaces(
+              ['maya', ...crew.roomOf(id).members],
+              size: 28,
+              gap: 6,
+              face: (who) => _Face(who, size: 28),
+              more: (count) => _Face.more(count, size: 28),
             ),
           ],
         ),

@@ -93,15 +93,21 @@ Color _shadeOf(BuildContext context, int i) {
 /// A teammate's picture: a person is round, with initials; an agent is square,
 /// as an app is, with a sign, so that nobody takes one for the other.
 class _Face extends StatelessWidget {
-  const _Face(this.who, {this.size = 32});
+  const _Face(this.who, {this.size = 32}) : more = 0;
+
+  /// The face for [more] of a team, who have no room beside the others.
+  const _Face.more(this.more, {this.size = 32}) : who = '';
 
   final String who;
+  final int more;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final name = context.crew.c.personName(who), sign = _agentSigns[who];
-    final (ground, ink) = sign == null
+    final name = nameOnFace(context, who, more: more), sign = _agentSigns[who];
+    final (ground, ink) = more > 0
+        ? (context.colors.neutralBackground4, context.colors.neutralForeground3)
+        : sign == null
         ? _hues[math.max(0, everybody.indexOf(who)) % _hues.length].of(
             context.t,
           )

@@ -182,13 +182,12 @@ class _Level extends StatelessWidget {
             over ? text.quiet.copyWith(color: text.bad) : text.quiet,
           ),
           const PixelGapY(8),
-          Wrap(
-            spacing: grid.art(2),
-            runSpacing: grid.art(2),
-            children: [
-              for (final who in ['maya', ...crew.roomOf(id).members])
-                _Face(who, size: grid.art(18)),
-            ],
+          TeamFaces(
+            ['maya', ...crew.roomOf(id).members],
+            size: grid.art(18),
+            gap: grid.art(2),
+            face: (who) => _Face(who, size: grid.art(18)),
+            more: (count) => _Face.more(count, size: grid.art(18)),
           ),
         ],
       ),

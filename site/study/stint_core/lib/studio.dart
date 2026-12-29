@@ -25,3 +25,4 @@ export 'src/studio/studio.dart';
 export 'src/studio/talk.dart';
 export 'src/studio/task.dart';
 export 'src/studio/tasks.dart';
+export 'src/studio/team_faces.dart';

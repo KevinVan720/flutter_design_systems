@@ -145,19 +145,21 @@ class _ProjectCell extends StatelessWidget {
                   color: colors.foreground,
                 ),
                 const SizedBox(height: BrutalSpacing.regular),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                WordsAndTeam(
+                  words: Text(
+                    '${w.stageName(plan.stage)}\n'
+                    '${w.due} ${w.shortDate(plan.end)}',
+                    style: text.quiet,
+                  ),
                   spacing: BrutalSpacing.medium,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '${w.stageName(plan.stage)}\n'
-                        '${w.due} ${w.shortDate(plan.end)}',
-                        style: text.quiet,
-                      ),
-                    ),
-                    _Hands(['maya', ...crew.roomOf(id).members]),
-                  ],
+                  atFoot: true,
+                  team: TeamFaces(
+                    ['maya', ...crew.roomOf(id).members],
+                    size: 28,
+                    gap: -2,
+                    face: (who) => _Face(who, size: 28),
+                    more: (count) => _Face.more(count, size: 28),
+                  ),
                 ),
               ],
             ),
@@ -177,49 +179,5 @@ class _ProjectCell extends StatelessWidget {
             child: cell,
           )
         : cell;
-  }
-}
-
-/// The people and agents on something, one after the other; of many, the first
-/// few and how many more.
-class _Hands extends StatelessWidget {
-  const _Hands(this.who);
-
-  final List<String> who;
-
-  static const _size = 28.0, _step = 26.0, _most = 5;
-
-  @override
-  Widget build(BuildContext context) {
-    final shown = who.length > _most ? who.take(_most - 1).toList() : who;
-    final more = who.length - shown.length;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 6,
-      children: [
-        SizedBox(
-          width: _size + _step * (shown.length - 1),
-          height: _size,
-          child: Stack(
-            children: [
-              // The first lies over the next.
-              for (final (i, one) in shown.indexed.toList().reversed)
-                PositionedDirectional(
-                  start: i * _step,
-                  child: _Face(one, size: _size),
-                ),
-            ],
-          ),
-        ),
-        if (more > 0)
-          Text(
-            '+${context.words.number(more)}',
-            style: context.kit
-                .text(context)
-                .small
-                .copyWith(color: DefaultTextStyle.of(context).style.color),
-          ),
-      ],
-    );
   }
 }

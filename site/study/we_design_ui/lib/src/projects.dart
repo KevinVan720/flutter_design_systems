@@ -166,45 +166,22 @@ class _ProjectCard extends StatelessWidget {
                     )
                   : null,
             ),
-            Row(
-              spacing: 12,
-              children: [
-                Expanded(
-                  child: Facts([
-                    w.stageName(plan.stage),
-                    w.usedOfBudget(used, plan.budget),
-                  ]),
-                ),
-                _Members(['maya', ...crew.roomOf(id).members]),
-              ],
+            WordsAndTeam(
+              words: Facts([
+                w.stageName(plan.stage),
+                w.usedOfBudget(used, plan.budget),
+              ]),
+              team: TeamFaces(
+                ['maya', ...crew.roomOf(id).members],
+                size: 20,
+                gap: 3,
+                face: (who) => _Face(who, size: 20),
+                more: (count) => _Face.more(count, size: 20),
+              ),
             ),
           ],
         ),
       ),
-    );
-  }
-}
-
-/// Who is on a project: small pictures side by side, and how many more.
-class _Members extends StatelessWidget {
-  const _Members(this.members);
-
-  final List<String> members;
-
-  @override
-  Widget build(BuildContext context) {
-    final more = members.length - 5;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 3,
-      children: [
-        for (final who in members.take(5)) _Face(who, size: 20),
-        if (more > 0)
-          Text(
-            '+${context.words.number(more)}',
-            style: context.kit.text(context).small,
-          ),
-      ],
     );
   }
 }

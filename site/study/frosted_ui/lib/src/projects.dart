@@ -199,12 +199,12 @@ class _Crowd extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: Wrap(
-      spacing: 6,
-      runSpacing: 6,
-      children: [
-        for (final id in ['maya', ...members]) _Face(id, size: 28),
-      ],
+    child: TeamFaces(
+      ['maya', ...members],
+      size: 28,
+      gap: 6,
+      face: (who) => _Face(who, size: 28),
+      more: (count) => _Face.more(count, size: 28),
     ),
   );
 }

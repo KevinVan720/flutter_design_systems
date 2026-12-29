@@ -76,15 +76,19 @@ IconData _signOf(BuildContext context, String project) => switch (context.crew
 
 /// A teammate in a round pane. It is lit while an agent is at work.
 class _Face extends StatelessWidget {
-  const _Face(this.who, {this.size = 36});
+  const _Face(this.who, {this.size = 36}) : more = 0;
+
+  /// The face for [more] of a team, who have no room beside the others.
+  const _Face.more(this.more, {this.size = 36}) : who = '';
 
   final String who;
+  final int more;
   final double size;
 
   @override
   Widget build(BuildContext context) {
     final theme = context.holo, c = theme.colors, crew = context.crew;
-    final name = crew.c.personName(who), sign = _agentSigns[who];
+    final name = nameOnFace(context, who, more: more), sign = _agentSigns[who];
     // Beside what was said the face says who, not what goes on now.
     final work =
         sign != null &&

@@ -326,14 +326,18 @@ class _Tinted extends StatelessWidget {
 /// A teammate's picture: a person is a contact, round and grey with initials; an
 /// agent is an app, a rounded square in its colour.
 class _Face extends StatelessWidget {
-  const _Face(this.who, {this.size = 36});
+  const _Face(this.who, {this.size = 36}) : more = 0;
+
+  /// The face for [more] of a team, who have no room beside the others.
+  const _Face.more(this.more, {this.size = 36}) : who = '';
 
   final String who;
+  final int more;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final name = context.crew.c.personName(who);
+    final name = nameOnFace(context, who, more: more);
     return Semantics(
       image: true,
       label: name,

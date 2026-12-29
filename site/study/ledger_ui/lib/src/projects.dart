@@ -265,13 +265,12 @@ class _AccountLine extends StatelessWidget {
               ),
               Text(w.stageName(plan.stage), style: t.body),
               Text(w.shortDate(plan.end), style: t.body),
-              Wrap(
-                spacing: LedgerSpacing.s4,
-                runSpacing: LedgerSpacing.s4,
-                children: [
-                  for (final who in ['maya', ...crew.roomOf(id).members])
-                    _Face(who, size: _markWidth),
-                ],
+              TeamFaces(
+                ['maya', ...crew.roomOf(id).members],
+                size: _markWidth,
+                gap: LedgerSpacing.s4,
+                face: (who) => _Face(who, size: _markWidth),
+                more: (count) => _Face.more(count, size: _markWidth),
               ),
             ],
             figures: [
