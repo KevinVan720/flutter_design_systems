@@ -210,7 +210,7 @@ function remember(changes) {
     if (key === 'theme') address.searchParams.set('brightness', value);
   }
   if ('lang' in changes) address.searchParams.delete('dir');
-  history.replaceState(history.state, '', address);
+  history.replaceState(history.state, '', lightOrDark(address));
   fullApp.href = frameUrl(selector.value);
 }
 
@@ -265,7 +265,7 @@ addEventListener('message', event => {
   address.searchParams.set('preset', next.preset || 'default');
   address.searchParams.set('palette', next.accent);
   address.searchParams.set('brightness', next.theme);
-  history.replaceState(history.state, '', address);
+  history.replaceState(history.state, '', lightOrDark(address));
   setLook(selector.value, {}, false);
   const palettes = [...data.palettes];
   // The edition can answer before it names its palettes.

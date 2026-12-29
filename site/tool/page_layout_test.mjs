@@ -594,7 +594,7 @@ async function presetsPage(tab, width) {
   await tab.fill('#find-preset', '');
   await tab.click('.light-switch [data-value="night"]');
   const dark = await read();
-  if (dark.dark < dark.names.length - 4 || !dark.search.includes('theme=night')) problems.push('Dark leaves pictures light');
+  if (dark.dark < dark.names.length - 4 || !dark.search.includes('theme=dark')) problems.push('Dark leaves pictures light');
   await tab.click('.light-switch [data-value="day"]');
   return problems;
 }
@@ -668,6 +668,22 @@ for (const [look, about] of Object.entries(JSON.parse(fs.readFileSync(new URL('.
       [`it opens on ${shows[0]}, which looks like the default`] : []),
     ...(shows[1] === own ? [] : [`its first phone is called "${shows[1]}", not "${own}"`]),
   ]);
+  await tab.close();
+}
+
+// An address says light and dark, and an old one that says day and night opens the same.
+for (const [path, held] of [['button/?look=minimal&theme=night', '#look'], ['looks/minimal/?brightness=dark', '#look-directory'],
+  ['stint/?look=minimal&brightness=night', '#look'], ['presets/?theme=dark', '.light-switch'], ['presets/minimal/bento/?theme=night', '.light-switch']]) {
+  if (args.pages && !args.pages.split(',').includes('address')) break;
+  const tab = await browser.newPage({viewport: {width: 1440, height: 900}});
+  await tab.goto(base + path);
+  await tab.waitForSelector(held);
+  await tab.waitForTimeout(path.startsWith('stint') ? 6000 : 800);
+  const [search, dark] = await tab.evaluate(() => [location.search + [...document.querySelectorAll('main a[href*="theme="], main a[href*="brightness="]')]
+    .map(link => link.href).filter(href => !href.includes('/examples')).join(' '),
+  document.querySelector('[aria-checked="true"][data-value="night"], [data-setting="theme"][aria-pressed="true"]') !== null]);
+  check(path, 1440, [...(dark ? [] : ['it does not open dark']),
+    ...(!path.startsWith('presets/minimal') && /=(day|night)\b/.test(search) ? ['it says day or night: ' + search.slice(0, 160)] : [])]);
   await tab.close();
 }
 
