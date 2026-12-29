@@ -90,6 +90,38 @@ void main() {
     }
   });
 
+  // "Fieldwork · 478h…", where the row has a count at its end.
+  testWidgets('beside a short name the facts of a row are read whole', (
+    tester,
+  ) async {
+    final all = <String>[];
+    for (final page in ['projects', 'report', 'time']) {
+      for (final width in [
+        360.0,
+        402.0,
+        540.0,
+        600.0,
+        640.0,
+        700.0,
+        760.0,
+        834.0,
+      ]) {
+        await studio.open(tester, 'page=$page', width: width);
+        all.addAll([
+          for (final line in tester.renderObjectList<RenderParagraph>(
+            find.descendant(
+              of: find.byType(TermListTile),
+              matching: find.byType(RichText),
+            ),
+          ))
+            if (line.didExceedMaxLines)
+              '$page at $width: ${line.text.toPlainText()}',
+        ]);
+      }
+    }
+    expect(all, isEmpty);
+  });
+
   testWidgets('a room is a log: when, who and what in three columns', (
     tester,
   ) async {

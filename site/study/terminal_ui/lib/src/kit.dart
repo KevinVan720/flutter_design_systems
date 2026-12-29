@@ -305,6 +305,36 @@ class _TerminalKit extends StudioKit {
       final oneLine = cols >= TermListTile.besideCols;
       // A person's or an agent's: a short name, and longer facts.
       final several = facts?.contains('\n') ?? false;
+      // The tile reads how wide plain words at its end are. Where two short lines
+      // of facts would fit beside them as one, it shows the first alone: a wider
+      // end keeps them under each other.
+      final end = switch (trailing) {
+        KitText(:final data?, :final style) when several => Text(
+          data.padLeft(
+            math.min(cols, TermListTile.besideCols - 1) - 7 - facts!.length,
+            '\u{a0}',
+          ),
+          semanticsLabel: data,
+          style: style,
+        ),
+        KitText(:final data?, :final style) => Text(data, style: style),
+        _ => trailing,
+      };
+      // What a short name takes with its sign, and what the facts have beside it.
+      const short = 25;
+      final besideShort =
+          grid.widthOf(title) + (leading == null ? 0 : grid.cols(2)) <=
+              grid.cols(short) &&
+          facts != null &&
+          !several &&
+          grid.widthOf(facts) <=
+              grid.cols(cols - short - 3) -
+                  switch (end) {
+                    null => 0,
+                    Text(:final data?) => grid.widthOf(data) + grid.cellWidth,
+                    // A face or a count, and the cell before it.
+                    _ => grid.cols(5),
+                  };
       // Facts begin in one column down a list, near the titles.
       final titleCols = several && cols >= 72
           ? 18
@@ -312,6 +342,8 @@ class _TerminalKit extends StudioKit {
           ? 56
           : cols >= 72
           ? 40
+          : besideShort
+          ? short
           : null;
       // On half a page there is no room for longer ones beside the title: they
       // stand under it. So do several, all rows alike, where the longest
@@ -322,8 +354,9 @@ class _TerminalKit extends StudioKit {
           (several
               ? cols < 104
               : cols < 72 &&
+                    !besideShort &&
                     grid.widthOf(facts) > box.maxWidth * .4 - grid.cols(6)) &&
-          trailing == null &&
+          (end == null || several && end is Text) &&
           act == null;
       // Beside the task it opened a list is there to find the next one by: its
       // rows keep to one line, so that the one that was pressed stays.
@@ -355,7 +388,7 @@ class _TerminalKit extends StudioKit {
             ? [title, ?facts].join(context.words.listSeparator)
             : null,
         titleCols: titleCols,
-        trailing: trailing,
+        trailing: end,
         action: act,
         selected: selected,
         // Under other things in a frame it has the frame's own inset.
