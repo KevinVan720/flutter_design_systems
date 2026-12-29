@@ -20,6 +20,12 @@
   a bar and a menu from a bar are as Apple's.
 - **Segments that are as wide as their words, and tabs along the top, are as wide as Apple's.**
 - **The half of a `GlassStepper` under a finger shows on a photograph too.**
+- **The keyboard's ring on a row lies within the row**, with a Mac's sizes: in a list, a table, a sidebar and a `GlassTabBar.rail` it lay on the
+  rows beside it, or was cut off by them. In a `GlassBreadcrumb` it touches neither the word nor the chevron, on a `GlassHoverCard`'s link not
+  the words, and on a `GlassFileDrop` it takes the place of the dashes.
+- **`GlassPageDots` can be reached with the keyboard while a screen reader is on**, on the web too, and show it.
+- **A `GlassTree` on a section's card** has room over its first and under its last row with a Mac's sizes. The chosen row's colour ended at the
+  card's edge.
 
 ## 1.0.0
 

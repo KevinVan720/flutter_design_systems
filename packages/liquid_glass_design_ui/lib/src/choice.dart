@@ -430,18 +430,22 @@ class _GlassChoiceState extends State<GlassChoice>
     widget._own ? setState(() => _going = place) : _going = place;
   }
 
-  // Round the lens the keyboard's ring lies on, or round another place if the app doesn't follow the keys.
-  Path? _ringed(int? place) {
+  // Round the lens the keyboard's ring lies on, or round another place if the app doesn't follow the keys. One over the other the places touch:
+  // there a Mac's ring lies within its place, off the next one's name.
+  Path? _ringed(int? place, {required bool round}) {
     final room = _motion.room;
     if (room == null || place == null) return null;
-    if (place == _going) return Path()..addRSuperellipse(_motion.outline);
+    final lap = round && widget._axis == Axis.vertical ? Ring.wide : 0.0;
+    if (place == _going) {
+      return Path()..addRSuperellipse(_motion.outline.deflate(lap));
+    }
     final x = room.middle(place), rest = room.restAt(x);
     return const GlassShape.capsule().path(
       Rect.fromCenter(
         center: room.centre(x),
         width: rest.width,
         height: rest.height,
-      ),
+      ).deflate(lap),
     );
   }
 
@@ -769,7 +773,8 @@ class _GlassChoiceState extends State<GlassChoice>
                     valueListenable: _ring,
                     builder: (context, place, child) => Ring.along(
                       shown: place != null,
-                      outline: (size, {required round}) => _ringed(place),
+                      outline: (size, {required round}) =>
+                          _ringed(place, round: round),
                       follows: _motion,
                       child: child,
                     ),

@@ -1409,9 +1409,11 @@ class _GlassPageDotsState extends State<GlassPageDots>
         },
       ),
     );
+    dots = ExcludeSemantics(child: dots);
     if (_on) {
       dots = RawGestureDetector(
         behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
         gestures: {
           TapGestureRecognizer:
               GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
@@ -1446,6 +1448,7 @@ class _GlassPageDotsState extends State<GlassPageDots>
         },
         child: dots,
       );
+      // Its focus is a screen reader's too: on the web keys reach only what the reader's tree holds.
       dots = FocusableActionDetector(
         focusNode: widget.focusNode,
         autofocus: widget.autofocus,
@@ -1481,7 +1484,7 @@ class _GlassPageDotsState extends State<GlassPageDots>
           ? () => _turn(widget.index - 1, _tapFade)
           : null,
       // Its motion repaints only itself: the page around it, which glass elsewhere sees, stays as it is.
-      child: ExcludeSemantics(child: RepaintBoundary(child: dots)),
+      child: RepaintBoundary(child: dots),
     );
   }
 
@@ -3228,6 +3231,8 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
                 // A tab view's sidebar shows the keyboard by its accent alone (no ring on a place).
                 child: Ring(
                   shown: _focused && !widget.tabs,
+                  // Within the row: round it, it would lie on the rows beside it.
+                  lap: Ring.wide,
                   shape: GlassShape.rounded(round),
                   child: _Capsule(
                     vibrant: vibrant ? _vibrant(widget.dark) : null,
@@ -3772,6 +3777,7 @@ class _ColumnRowState<T> extends State<_ColumnRow<T>> {
                 child: Ring(
                   shown: _focused,
                   shape: GlassShape.rounded(rows.round),
+                  lap: Ring.wide,
                   child: DecoratedBox(
                     decoration: ShapeDecoration(
                       color: fill,
@@ -6106,6 +6112,8 @@ class _PathPlace extends StatelessWidget {
             Ring(
               shown: states.contains(WidgetState.focused),
               shape: const GlassShape.rounded(5),
+              // Between the word and the chevron, touching neither.
+              lap: 1,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: _pathPad),
                 child: Text(

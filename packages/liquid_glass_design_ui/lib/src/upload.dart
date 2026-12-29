@@ -168,7 +168,10 @@ class _GlassFileDropState extends State<GlassFileDrop> {
                   shape: GlassShape.rounded(corner),
                   child: CustomPaint(
                     painter: _Dashed(
-                      Color.lerp(_edge.at(dark, strong), accent, over)!,
+                      // The keyboard's ring takes the place of the dashes.
+                      _states.contains(WidgetState.focused)
+                          ? const Color(0x00000000)
+                          : Color.lerp(_edge.at(dark, strong), accent, over)!,
                       accent.withValues(alpha: .07 * over + .05 * press),
                       corner,
                     ),

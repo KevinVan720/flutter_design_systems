@@ -10,7 +10,7 @@ import 'package:ui_core/ui_core.dart'
 
 import 'float.dart' show MenuChevron;
 import 'glass.dart';
-import 'lists.dart' show TreeListRow;
+import 'lists.dart' show TreeListRow, treeRoomOf;
 import 'row_picture.dart';
 import 'run.dart' show Moves;
 import 'sizes.dart';
@@ -255,7 +255,7 @@ class _GlassTreeState<T extends Object> extends State<GlassTree<T>>
   Widget build(BuildContext context) {
     final desk = GlassSizes.isDesktopOf(context), c = widget.controller;
     _still = Moves.of(context) == Moves.none;
-    return Focus(
+    final tree = Focus(
       canRequestFocus: false,
       skipTraversal: true,
       includeSemantics: false,
@@ -302,6 +302,7 @@ class _GlassTreeState<T extends Object> extends State<GlassTree<T>>
         },
       ),
     );
+    return desk ? Padding(padding: treeRoomOf(context), child: tree) : tree;
   }
 }
 
