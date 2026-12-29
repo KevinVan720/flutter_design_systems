@@ -196,9 +196,20 @@ final class LookGround<T> extends LookSetting<T> {
 }
 
 /// An object in the code of a [LookSetting] that is made anew, because its
-/// class has no `copyWith`: how it is called, and what it is given beside what
-/// was changed.
-typedef LookObject = ({String call, Map<String, String> given});
+/// class has no `copyWith`.
+@immutable
+class LookObject {
+  const LookObject(this.call, {this.given = const {}, this.after = ''});
+
+  /// How it is called: `GlassStyle`, `ExpressiveThemeData.from`.
+  final String call;
+
+  /// What it is given beside what was changed, by the parameters' names.
+  final Map<String, String> given;
+
+  /// What the theme takes of it, where that isn't all: `.colors`.
+  final String after;
+}
 
 /// The settings of a design system the documentation offers.
 @immutable

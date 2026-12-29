@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart' show BuildContext;
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart' show GlassFeel, GlassOptics, GlassStyle;
-import 'package:stint_core/stint_core.dart' show LookAdjustments, LookGround, LookSettings, LookSlider, shortNumber;
+import 'package:stint_core/stint_core.dart' show LookAdjustments, LookGround, LookObject, LookSettings, LookSlider, shortNumber;
 
 /// What Liquid Glass's app takes: the style and how tinted the glass is.
 typedef SiteGlass = ({GlassStyle style, double tint});
@@ -75,9 +75,9 @@ final siteSettings = LookSettings<SiteGlass>(
   objects: (glass) {
     final named = _named[glass.style];
     return {
-      '': (call: 'GlassApp', given: {'style': ?named}),
-      'style': (call: 'GlassStyle', given: named == null ? const {} : {'optics': '$named.optics', 'feel': '$named.feel'}),
-      'style.optics': (call: 'GlassOptics', given: _written(glass.style.optics)),
+      '': LookObject('GlassApp', given: {'style': ?named}),
+      'style': LookObject('GlassStyle', given: named == null ? const {} : {'optics': '$named.optics', 'feel': '$named.feel'}),
+      'style.optics': LookObject('GlassOptics', given: _written(glass.style.optics)),
     };
   },
 );

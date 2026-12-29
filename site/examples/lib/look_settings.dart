@@ -120,7 +120,11 @@ class SiteLook<T> {
                   in (settings.objects?.call(theme(style, Brightness.light)) ??
                           const {})
                       .entries)
-                path: {'call': object.call, 'given': object.given},
+                path: {
+                  'call': object.call,
+                  'given': object.given,
+                  if (object.after.isNotEmpty) 'after': object.after,
+                },
             },
           },
       },

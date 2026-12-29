@@ -323,6 +323,7 @@ function changedCall(path, changes, objects) {
   return {
     call: made?.call || ['theme', path, 'copyWith'].filter(Boolean).join('.'),
     given: [...given].map(([name, code]) => ({...code, name})),
+    after: made?.after || '',
   };
 }
 
@@ -344,12 +345,13 @@ function codeOf(text) {
   return {call: call[1], given: given.map(part => part.trim()).filter(Boolean).map(codeOf)};
 }
 
-// As dart format sets it: on one line of 80 where it fits, else each argument on its own.
-function setCode(code, indent, column, after) {
-  const name = code.name ? code.name + ': ' : '';
-  const short = code.text ?? code.call + '(' + code.given.map(part => setCode(part, 0, -Infinity, 0)).join(', ') + ')';
-  if (code.text !== undefined || column + name.length + short.length + after <= 80) return name + short;
+// As dart format sets it: on one line of 80 where it fits, else each argument on its own. [room] is what the line needs
+// after it.
+function setCode(code, indent, column, room) {
+  const name = code.name ? code.name + ': ' : '', end = ')' + (code.after || '');
+  const short = code.text ?? code.call + '(' + code.given.map(part => setCode(part, 0, -Infinity, 0)).join(', ') + end;
+  if (code.text !== undefined || column + name.length + short.length + room <= 80) return name + short;
   const inner = ' '.repeat(indent + 2);
   return name + code.call + '(\n' + code.given.map(part => inner + setCode(part, indent + 2, indent + 2, 1) + ',\n').join('') +
-    ' '.repeat(indent) + ')';
+    ' '.repeat(indent) + end;
 }
