@@ -23,6 +23,10 @@ reference](https://pub.dev/documentation/gloss_ui/latest/)
 flutter pub add gloss_ui lucide_icons_flutter
 ```
 
+The package carries a skill that tells a coding agent which part to use and what makes a screen look like Gloss:
+`dart run skills@ get --skill gloss-ui-screens` puts it in your app. In an app with no folder of your agent yet, add
+`--agent claude`, `cursor`, `codex` or another the command lists.
+
 ## A first app
 
 ```dart

@@ -1,0 +1,61 @@
+# Toast or snackbar: `showGlossToast`
+
+A toast says that something is done, and goes away by itself.
+
+**Use it** for news people can miss, such as a saved draft.
+
+**Use instead:**
+
+- [`GlossBanner`](banner.md) for a message that stays.
+- [`GlossDialog`](dialog.md) for a question that has to be answered.
+- [`GlossSwap`](swap.md) for an answer of a word or two, where it was made.
+
+## How it is made
+
+`showGlossToast(context, message, …)` gives `RawToastController`: Shows `message` in a toast at the foot of the screen for `duration` with an `actionLabel` key that runs `onAction`.
+
+- `BuildContext context`
+- `Widget message`: The confirmation shown after a save.
+- `Widget? title`: Optional heading for the notice.
+- `Widget? actionLabel`: Text for an optional action.
+- `VoidCallback? onAction`: Handles that action.
+- `Duration? duration`: How long a confirmation remains visible.
+
+## Its pieces
+
+`GlossToaster(…)`
+
+- `required Widget child`: The app.
+
+Used with it: [`GlossButton`](button.md).
+
+## Confirm a save
+
+Press Save draft twice. Each confirmation includes its revision number, so you can see whether this look stacks, queues or replaces a message.
+
+```dart
+import 'package:gloss_ui/gloss_ui.dart';
+
+class ConfirmSave extends StatefulWidget {
+  const ConfirmSave({super.key});
+  @override
+  State<ConfirmSave> createState() => _ConfirmSaveState();
+}
+
+class _ConfirmSaveState extends State<ConfirmSave> {
+  int revision = 0;
+
+  @override
+  Widget build(BuildContext context) => GlossToaster(
+    child: Center(
+      child: Builder(
+        builder: (context) => GlossButton(
+          child: Text('Save draft'),
+          onPressed: () =>
+              showGlossToast(context, Text('Revision ${++revision} saved')),
+        ),
+      ),
+    ),
+  );
+}
+```
