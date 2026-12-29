@@ -958,7 +958,9 @@ final class LedgerThemeData with Diagnosticable {
     Brightness brightness,
   ) {
     if (palette == defaultPalette) {
-      return brightness == Brightness.dark ? _ledgerDark : _ledgerLight;
+      return brightness == Brightness.dark
+          ? LedgerThemeData.dark()
+          : LedgerThemeData.light();
     }
     final day = palette.swatches, night = palette.darkSwatches;
     final quire = _ledgerLight;
