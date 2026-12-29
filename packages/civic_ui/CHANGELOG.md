@@ -1,3 +1,11 @@
+## 5.9.1
+
+### Fixed
+
+- Under a pointer the thick line of a link stands clear of the letters' feet. It covered them, and "pay" read as "pav".
+  The same goes for a `CivicAccordion`, a `CivicDetails` and the title of a `CivicTopBar`. The thin line at rest is as
+  it was.
+
 ## 5.9.0
 
 ### Added
