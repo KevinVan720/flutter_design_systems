@@ -1,3 +1,13 @@
+## 5.9.1
+
+### Fixed
+
+- A `Fluent2Combobox` whose page builds its options anew each time it builds marks the chosen one, and the keys start on
+  it. No row had a tick, and Enter on a list just opened took the first option. A `Fluent2MultiSelect` no longer offers
+  what it already holds there. Two `Fluent2Option`s of the same value and label are equal now.
+- A field's message comes, changes and goes without an error in the log where the theme has no motion
+  (`Fluent2MotionTokens.none`).
+
 ## 5.9.0
 
 ### Added
