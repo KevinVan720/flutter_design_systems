@@ -1,3 +1,16 @@
+## 2.12.0
+
+### Added
+
+- `select_beside_combobox.dart` with `testSelectBesideCombobox`: the open list of a combobox marks its value, the
+  pointer's row and the keys' row as the list of a select does, and hangs as far from its field, over it and under it. So
+  does a tag input's. In a menu and a command palette one row at most is marked. It needs ui_core 3.21.0.
+- `field_line.dart` with `testFieldLine`: one line of words stands in the middle of its field, and what stands beside it
+  on that line has the same middle, within half a pixel, at 200 % text size too. With more lines, what stands at the end
+  of a message field keeps to the last one.
+- `loadFontManifest(package: …)` loads the families of the package whose tests run under the names its text styles use.
+  Without it a design system's own tests drew its words in the test's letters.
+
 ## 2.11.0
 
 ### Added

@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/action_sheet.dart';
 import 'package:ui_core_test/avatar_group.dart';
+import 'package:ui_core_test/field_line.dart';
 import 'package:ui_core_test/figures.dart';
 import 'package:ui_core_test/guidelines.dart';
 import 'package:ui_core_test/hint.dart';
@@ -19,6 +20,7 @@ import 'package:ui_core_test/named_date_ranges.dart';
 import 'package:ui_core_test/page_keyboard.dart';
 import 'package:ui_core_test/page_time.dart';
 import 'package:ui_core_test/panel_theme.dart';
+import 'package:ui_core_test/select_beside_combobox.dart';
 import 'package:ui_core_test/sheet.dart';
 import 'package:ui_core_test/small_parts.dart';
 import 'package:ui_core_test/status_bar.dart';
@@ -481,6 +483,7 @@ Future<void> _settleImages(WidgetTester tester) async {
 // loadFontManifest's example.
 void _fontManifest() {
   setUpAll(loadFontManifest);
+  setUpAll(() => loadFontManifest(package: 'planner_ui'));
 }
 
 /// [DesignTextFieldNameCheck]'s example.
@@ -919,17 +922,105 @@ class PlannerSelect extends StatelessWidget {
   const PlannerSelect({
     super.key,
     required this.options,
+    this.value,
     required this.onChanged,
   });
 
   /// Its choices.
   final List<String> options;
 
+  /// The one chosen.
+  final String? value;
+
   /// Told of the one chosen.
   final ValueChanged<String> onChanged;
 
   @override
-  Widget build(BuildContext context) => Text(options.first);
+  Widget build(BuildContext context) => Text(value ?? options.first);
+}
+
+/// A field that finds one of its options as one types.
+class PlannerCombobox extends StatelessWidget {
+  /// A combobox.
+  const PlannerCombobox({
+    super.key,
+    required this.options,
+    this.value,
+    required this.onSelected,
+  });
+
+  /// Its choices.
+  final List<String> options;
+
+  /// The one chosen.
+  final String? value;
+
+  /// Told of the one chosen.
+  final ValueChanged<String> onSelected;
+
+  @override
+  Widget build(BuildContext context) => Text(value ?? '');
+}
+
+/// A field that holds several of its options.
+class PlannerTagInput extends StatelessWidget {
+  /// A tag input.
+  const PlannerTagInput({
+    super.key,
+    required this.options,
+    required this.values,
+    required this.onChanged,
+  });
+
+  /// Its choices.
+  final List<String> options;
+
+  /// The ones chosen.
+  final List<String> values;
+
+  /// Told of the ones chosen.
+  final ValueChanged<List<String>> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Text(values.join(', '));
+}
+
+/// The select_beside_combobox library's example.
+void _selectBesideCombobox() {
+  testSelectBesideCombobox(
+    app: (brightness, home) => PlannerApp(brightness: brightness, home: home),
+    select: (options, value) =>
+        PlannerSelect(options: options, value: value, onChanged: (_) {}),
+    combobox: (options, value) =>
+        PlannerCombobox(options: options, value: value, onSelected: (_) {}),
+    tagInput: (options) =>
+        PlannerTagInput(options: options, values: const [], onChanged: (_) {}),
+  );
+}
+
+/// The field_line library's example.
+void _fieldLine() {
+  testFieldLine(
+    loadFonts: () => loadFontManifest(package: 'planner_ui'),
+    app: (child) => PlannerApp(home: child),
+    fields: {
+      'text field': (words, mark) =>
+          PlannerTextField(controller: words, trailing: mark),
+      'select': (words, mark) => PlannerSelect(
+        options: [words.text],
+        value: words.text,
+        onChanged: (_) {},
+      ),
+    },
+    messageFields: {
+      'message field': (words, mark) => PlannerTextField(
+        controller: words,
+        minLines: 1,
+        maxLines: 6,
+        trailing: mark,
+      ),
+    },
+  );
 }
 
 /// testMenuSheet's example.
@@ -1097,19 +1188,28 @@ class PlannerTextField extends StatelessWidget {
   /// A field with [hintText] while it is empty.
   const PlannerTextField({
     super.key,
+    this.controller,
     this.hintText,
     this.minLines,
     this.maxLines = 1,
+    this.trailing,
   });
+
+  /// What is typed in it.
+  final TextEditingController? controller;
 
   /// What an empty field shows.
   final String? hintText;
+
+  /// What stands at its end.
+  final Widget? trailing;
 
   /// The least and the most lines it shows.
   final int? minLines, maxLines;
 
   @override
   Widget build(BuildContext context) => RawTextField(
+    controller: controller,
     hintText: hintText,
     minLines: minLines,
     maxLines: maxLines,
@@ -1207,6 +1307,8 @@ void main() {
     expect(_swipeBack, isNotNull);
     expect(_actionSheet, isNotNull);
     expect(_menuSheet, isNotNull);
+    expect(_selectBesideCombobox, isNotNull);
+    expect(_fieldLine, isNotNull);
     expect(_panelTheme, isNotNull);
     expect(_toast, isNotNull);
     expect(_hint, isNotNull);

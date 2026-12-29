@@ -138,6 +138,14 @@ sheet.
 `package:ui_core_test/tooltip.dart` tests a tooltip: `testTooltip` holds that it shows while a mouse rests on its child,
 with a message, with a rich message and round a button of the same name, and that it goes when the mouse leaves.
 
+`package:ui_core_test/select_beside_combobox.dart` tests open lists: `testSelectBesideCombobox` holds that a combobox and
+a tag input mark their value, the row under the pointer and the row the keyboard is on as the select does, at the same
+distance from the field, and that a menu and a command palette mark one row at most.
+
+`package:ui_core_test/field_line.dart` tests every part that holds words in a field: `testFieldLine` holds that one line
+stands in the middle of its field, that a button beside it has the same middle, and that in a message field of several
+lines it keeps to the last one, at 100 % and at 200 % text size.
+
 `package:ui_core_test/panel_theme.dart` tests what opens over a page: `testPanelTheme` holds that an open dialog, sheet or
 menu follows the app's theme from light to dark, by what it draws, and that one opened from a part of the page with a
 theme of its own wears that and keeps it.
