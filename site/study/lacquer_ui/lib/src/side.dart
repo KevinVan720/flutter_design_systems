@@ -77,13 +77,13 @@ class _PlaceKeys extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.lacquerTheme.colors;
-    final line = BorderSide(color: c.metal.withValues(alpha: .5));
+    final t = context.lacquerTheme;
+    final line = BorderSide(color: t.colors.metal.withValues(alpha: .5));
     return rail
         ? Container(
             width: railWidth,
             decoration: BoxDecoration(
-              color: c.background,
+              color: t.placesGround,
               border: BorderDirectional(end: line),
             ),
             child: SafeArea(
@@ -102,7 +102,7 @@ class _PlaceKeys extends StatelessWidget {
           )
         : DecoratedBox(
             decoration: BoxDecoration(
-              color: c.background,
+              color: t.placesGround,
               border: Border(top: line),
             ),
             child: SafeArea(
@@ -156,7 +156,7 @@ class _Rack extends StatelessWidget {
     return Container(
       width: widthIn(context),
       decoration: BoxDecoration(
-        color: t.colors.background,
+        color: t.placesGround,
         border: BorderDirectional(
           end: BorderSide(color: t.colors.metal.withValues(alpha: .5)),
         ),

@@ -137,7 +137,7 @@ class _Live extends StatelessWidget {
   Widget build(BuildContext context) {
     final moves =
         on &&
-        !MediaQuery.disableAnimationsOf(context) &&
+        !rawReduceMotionOf(context) &&
         TickerMode.valuesOf(context).enabled;
     return RepaintBoundary(
       child: moves
@@ -365,15 +365,19 @@ const _agentSigns = {
 
 /// A teammate's picture: people round, an agent a module with a lit sign.
 class _Face extends StatelessWidget {
-  const _Face(this.who, {this.size = 36});
+  const _Face(this.who, {this.size = 36}) : more = 0;
+
+  /// The face for [more] of a team, who have no room beside the others.
+  const _Face.more(this.more, {this.size = 36}) : who = '';
 
   final String who;
+  final int more;
   final double size;
 
   @override
   Widget build(BuildContext context) {
     final t = context.studioTheme;
-    final name = context.crew.c.personName(who), sign = _agentSigns[who];
+    final name = nameOnFace(context, who, more: more), sign = _agentSigns[who];
     if (sign == null) return StudioAvatar(name: name, size: size);
     return Semantics(
       image: true,

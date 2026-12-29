@@ -21,7 +21,7 @@ Used with it: [`SketchAvatar`](avatar.md), [`SketchButton`](button.md).
 
 ## Invite a reviewer
 
-Start with Ana and Jo. Invite Kim to see how the look fits a third reviewer, then remove Kim.
+Start with Ana and Jo. Invite Kim to see how the design system fits a third reviewer, then remove Kim.
 
 ```dart
 import 'package:sketch_ui/sketch_ui.dart';

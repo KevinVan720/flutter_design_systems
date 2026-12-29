@@ -172,4 +172,15 @@ void main() {
       'Proyectos',
     );
   });
+
+  test('a card ends with how many are on its project', () {
+    String said(StintLanguage language, int people, int agents) =>
+        StintWords(language).teamCount(people, agents);
+    expect(said(StintLanguage.en, 5, 3), '5 people, 3 agents');
+    expect(said(StintLanguage.en, 1, 1), '1 person, 1 agent');
+    expect(said(StintLanguage.en, 3, 0), '3 people');
+    expect(said(StintLanguage.es, 5, 1), '5 personas, 1 agente');
+    expect(said(StintLanguage.zh, 5, 3), '5 人、3 个助手');
+    expect(said(StintLanguage.ar, 2, 3), 'شخصان، ٣ وكلاء');
+  });
 }

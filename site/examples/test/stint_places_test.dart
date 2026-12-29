@@ -91,8 +91,13 @@ Future<StudioHost> _open(
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   if (still) {
+    // An iPhone's setting is one of its own.
+    final phone = size.width < 600;
     tester.platformDispatcher.accessibilityFeaturesTestValue =
-        const FakeAccessibilityFeatures(disableAnimations: true);
+        FakeAccessibilityFeatures(
+          disableAnimations: !phone,
+          reduceMotion: phone,
+        );
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
   }
   final app = await tester.runAsync(() => studies.openStudy(look, launch));

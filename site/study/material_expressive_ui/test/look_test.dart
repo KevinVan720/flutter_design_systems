@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:stint_material_expressive/design/theme.dart';
 import 'package:stint_material_expressive/stint_material_expressive.dart';
 
 import '../../stint_core/test/support/ends.dart';
@@ -17,6 +18,7 @@ void main() {
   );
   checkEnds(studio);
   checkFacesAtEnds(studio);
+  checkBoard(studio);
 
   // The figures the page has, or is on its way to, the largest first.
   List<ExpressiveMaterialShape> figures(WidgetTester tester) {
@@ -40,6 +42,61 @@ void main() {
       await press(tester, w.startTimer);
       expect(figures(tester).first, ExpressiveMaterialShape.cookie4Sided);
     }
+  });
+
+  // Monochrome fills what is chosen with ink. A row whose switch was on was a
+  // black bar.
+  testWidgets('a row with its switch on is no chosen row', (tester) async {
+    for (final style in siteStyles.keys) {
+      await studio.open(tester, 'page=settings&preset=$style', height: 1600);
+      Color ink(String words) => tester
+          .widget<RichText>(
+            find
+                .descendant(
+                  of: find.textContaining(words).first,
+                  matching: find.byType(RichText),
+                )
+                .first,
+          )
+          .text
+          .style!
+          .color!;
+      expect(
+        ink('An agent has a question'),
+        ink('The day is over'),
+        reason:
+            'the words of a switch that is on and of one that is off, $style',
+      );
+    }
+  });
+
+  // "Done" was a sliver at the edge.
+  testWidgets('the four stages of the tasks fit on a small phone', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=tasks', width: 360);
+    final stages = find.byType(ExpressiveSegmentedButton<int>);
+    final line = tester.getRect(stages);
+    final done = tester.getRect(
+      find.descendant(of: stages, matching: find.textContaining(w.done)),
+    );
+    expect(line.width, moreOrLessEquals(360 - 2 * line.left, epsilon: 3));
+    expect(done.right, lessThan(line.right));
+  });
+
+  // It lay over the bar's middle: Tasks, Projects and Chats were gone while it
+  // showed.
+  testWidgets("on a phone what was done is said over the bar's places", (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=today', height: 1600);
+    await press(tester, w.keep);
+    await tester.pump(const Duration(seconds: 1));
+    final said = tester.getRect(find.byType(ExpressiveSnackBar));
+    final bar = tester.getRect(find.byType(ExpressiveNavigationBar));
+    expect(said.bottom, lessThanOrEqualTo(bar.top));
+    final begin = tester.getRect(find.byType(ExpressiveFabMenu));
+    expect(said.overlaps(begin), isFalse);
   });
 
   testWidgets('a task that is checked off opens into a flower', (tester) async {

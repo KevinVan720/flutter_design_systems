@@ -161,7 +161,7 @@ class _SearchWell extends StatelessWidget {
       builder: (context, states, _) => HologramSurface(
         kind: HologramSurfaceKind.control,
         states: states,
-        radius: 10,
+        radius: context.holo.corner(10),
         child: ConstrainedBox(
           // As high as the search of a page.
           constraints: BoxConstraints(
@@ -276,7 +276,7 @@ class _SideRow extends StatelessWidget {
         child: HologramSurface(
           kind: HologramSurfaceKind.segment,
           states: {...states, if (open) WidgetState.selected},
-          radius: 10,
+          radius: context.holo.corner(10),
           child: row,
         ),
       ),

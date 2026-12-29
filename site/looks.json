@@ -8,9 +8,26 @@
     "theme": "AntThemeData",
     "sheetOnBar": true,
     "note": "An independent Flutter version of the open-source Ant Design, not affiliated with or endorsed by Ant Group.",
-    "version": "0.1.0",
     "styles": {
-      "default": "Default"
+      "default": "Default",
+      "picture_book": "Picture book"
+    },
+    "styleCredits": {
+      "picture_book": {
+        "after": "Ant Design’s Illustration theme",
+        "url": "https://ant.design",
+        "licence": "MIT"
+      }
+    },
+    "styleFonts": {
+      "picture_book": [
+        {
+          "family": "Nunito",
+          "sets": "words",
+          "file": "Nunito.ttf",
+          "licence": "Nunito-OFL.txt"
+        }
+      ]
     },
     "shipsPalettes": true,
     "paletteOptions": [
@@ -118,7 +135,9 @@
       "AntStyle": "ant_design_ui/AntStyle-class.html",
       "AntUploadPictures": "ant_design_ui/AntUploadPictures-class.html"
     },
-    "recipeSources": {}
+    "recipeSources": {
+      "picture_book": "ant_presets.dart#pictureBook"
+    }
   },
   "appliance": {
     "name": "Appliance",
@@ -539,7 +558,7 @@
     "group": "distinctive",
     "package": "civic_ui",
     "swatch": "#24784b",
-    "fontLoader": "civicLoadFonts",
+    "fontLoader": "loadCivicSiteFonts",
     "stintDensity": false,
     "theme": "CivicThemeData",
     "sheetOnBar": true,
@@ -547,9 +566,22 @@
       "default": "Default",
       "quayside": "Quayside",
       "archive": "Archive",
-      "transit": "Transit",
+      "wayfinding": "Wayfinding",
       "portal": "Portal",
       "kiosk": "Kiosk"
+    },
+    "renamedStyles": {
+      "transit": "wayfinding"
+    },
+    "styleFonts": {
+      "wayfinding": [
+        {
+          "family": "Overpass",
+          "sets": "words",
+          "file": "Overpass.ttf",
+          "licence": "Overpass-OFL.txt"
+        }
+      ]
     },
     "paletteOptions": [
       {
@@ -620,7 +652,7 @@
     "recipeSources": {
       "quayside": "quayside.dart",
       "archive": "archive.dart",
-      "transit": "transit.dart",
+      "wayfinding": "wayfinding.dart",
       "portal": "portal.dart",
       "kiosk": "kiosk.dart"
     }
@@ -1016,14 +1048,35 @@
       "portal": "Brand portal",
       "desk": "Data desk",
       "editorial": "Editorial",
-      "square": "Square"
+      "square": "Square",
+      "high_contrast": "High contrast"
+    },
+    "stylesAlike": [
+      "square"
+    ],
+    "styleCredits": {
+      "high_contrast": {
+        "after": "Fluent’s high-contrast theme",
+        "url": "https://github.com/microsoft/fluentui",
+        "licence": "MIT"
+      }
+    },
+    "stylePairs": {
+      "high_contrast": [
+        "night",
+        "default"
+      ]
     },
     "styleLines": {
       "desktop": "At home on Windows: its own typeface, a deeper blue, tighter corners and compact controls.",
       "portal": "A customer’s portal in the brand’s green: corners twice as round, roomy controls and filled icons.",
       "desk": "Tables all day: indigo, compact controls, small corners, a flat page and no motion.",
       "editorial": "For long reading: larger type, more space, smooth corners and one deep red.",
-      "square": "A hard-edged tool: no rounding anywhere, heavier lines, plum and filled icons."
+      "square": "A hard-edged tool: no rounding anywhere, heavier lines, plum and filled icons.",
+      "high_contrast": "For people with low vision: white lines and words on black, bright blue for what is chosen, yellow links and no shadow."
+    },
+    "stylePalettes": {
+      "high_contrast": []
     },
     "paletteOptions": [
       {
@@ -1108,7 +1161,8 @@
       "portal": "fluent2_presets.dart#portalTheme",
       "desk": "fluent2_presets.dart#deskTheme",
       "editorial": "fluent2_presets.dart#editorialTheme",
-      "square": "fluent2_presets.dart#squareTheme"
+      "square": "fluent2_presets.dart#squareTheme",
+      "high_contrast": "high_contrast.dart#highContrastTheme"
     },
     "tapFloor": "Fluent’s own"
   },
@@ -1229,15 +1283,26 @@
       "toybox": "Toybox",
       "instrument": "Instrument",
       "tidepool": "Tidepool",
-      "matte": "Matte"
+      "matte": "Matte",
+      "grand_piano": "Grand piano"
     },
     "styleLines": {
       "parlour": "A front parlour: plum on cream, smaller corners and a deeper relief.",
       "toybox": "A toy box: raspberry candy, the tallest and roundest keys, heavy words.",
       "instrument": "A measuring instrument: steel blue on brushed metal, low keys and tight corners.",
       "tidepool": "A tide pool: clear blue candy with full corners on a pinstriped page.",
-      "matte": "Unglazed clay: a dull warm brown on linen, a low relief and lighter words."
+      "matte": "Unglazed clay: a dull warm brown on linen, a low relief and lighter words.",
+      "grand_piano": "A concert grand: black lacquer and ivory keys, a narrow light on tight corners, brass, and red felt for what deletes."
     },
+    "stylePalettes": {
+      "grand_piano": []
+    },
+    "styleSides": {
+      "grand_piano": "grandPianoCase"
+    },
+    "stylesDarkFoot": [
+      "grand_piano"
+    ],
     "paletteOptions": [
       {
         "id": "jade",
@@ -1321,7 +1386,8 @@
       "toybox": "porcelain.dart#toyboxEdition",
       "instrument": "porcelain.dart#instrumentEdition",
       "tidepool": "porcelain.dart#tidepoolEdition",
-      "matte": "porcelain.dart#matteEdition"
+      "matte": "porcelain.dart#matteEdition",
+      "grand_piano": "grand_piano.dart#grandPiano"
     }
   },
   "hologram": {
@@ -1335,9 +1401,24 @@
     "styles": {
       "default": "Default",
       "full_projection": "Full projection",
-      "plain": "Plain"
+      "plain": "Plain",
+      "head_up": "Head-up display"
+    },
+    "styleLines": {
+      "head_up": "A pilot’s instruments on the windscreen: one thin green line, square corners and nothing filled."
+    },
+    "styleFonts": {
+      "head_up": [
+        {
+          "family": "B612",
+          "sets": "everything",
+          "file": "B612.ttf",
+          "licence": "B612-OFL.txt"
+        }
+      ]
     },
     "stylesAlike": [
+      "full_projection",
       "plain"
     ],
     "paletteOptions": [
@@ -1432,7 +1513,8 @@
     },
     "recipeSources": {
       "full_projection": "hologram_presets.dart",
-      "plain": "hologram_presets.dart"
+      "plain": "hologram_presets.dart",
+      "head_up": "head_up_display.dart#headUpDisplay"
     }
   },
   "hyper": {
@@ -1444,7 +1526,7 @@
     "phone": "android",
     "theme": "HyperThemeData",
     "sheetOnBar": true,
-    "note": "An independent Flutter look after HyperOS 4, not affiliated with or endorsed by Xiaomi.",
+    "note": "An independent Flutter design system after HyperOS 4, not affiliated with or endorsed by Xiaomi.",
     "presetView": "page=tasks",
     "styles": {
       "default": "Default",
@@ -1681,7 +1763,43 @@
       "salon": "Salon",
       "brand_house": "Brand house",
       "deco_office": "Deco office",
-      "silver": "Silver"
+      "silver": "Silver",
+      "ocean_drive": "Ocean Drive"
+    },
+    "styleLines": {
+      "ocean_drive": "The hotels at the beach of Miami: pastel walls and awnings by day, the same stepped lines in neon by night."
+    },
+    "stylePalettes": {
+      "ocean_drive": [
+        {
+          "id": "ocean_drive_lemon",
+          "name": "Lemon",
+          "day": [
+            "#cfe1f1",
+            "#3d6ca6",
+            "#f6c64b"
+          ],
+          "night": [
+            "#0e060e",
+            "#ff5ca2",
+            "#a5215f"
+          ]
+        },
+        {
+          "id": "ocean_drive_lilac",
+          "name": "Lilac",
+          "day": [
+            "#d2ecd9",
+            "#6b59a6",
+            "#ba9de3"
+          ],
+          "night": [
+            "#060810",
+            "#4ac6ff",
+            "#17598a"
+          ]
+        }
+      ]
     },
     "styleFonts": {
       "salon": [
@@ -1710,6 +1828,14 @@
           "sets": "words",
           "file": "Inter.ttf",
           "licence": "Inter-OFL.txt"
+        }
+      ],
+      "ocean_drive": [
+        {
+          "family": "Poiret One",
+          "sets": "titles and figures",
+          "file": "PoiretOne.ttf",
+          "licence": "PoiretOne-OFL.txt"
         }
       ]
     },
@@ -1807,7 +1933,8 @@
       "salon": "lacquer_presets.dart#salon",
       "brand_house": "lacquer_presets.dart#brandHouse",
       "deco_office": "lacquer_presets.dart#decoOffice",
-      "silver": "lacquer_presets.dart#silver"
+      "silver": "lacquer_presets.dart#silver",
+      "ocean_drive": "ocean_drive.dart#oceanDrive"
     }
   },
   "ledger": {
@@ -1955,7 +2082,7 @@
     "fontLoader": "loadGlass",
     "theme": "GlassApp",
     "wasm": true,
-    "note": "An independent Flutter look in the manner of Apple’s Liquid Glass, not affiliated with or endorsed by Apple.",
+    "note": "An independent Flutter design system in the manner of Apple’s Liquid Glass, not affiliated with or endorsed by Apple.",
     "styles": {
       "default": "Default",
       "ice": "Ice",
@@ -2183,7 +2310,11 @@
       "dairy": "Dairy",
       "merge": "Merge",
       "swiss_poster": "Swiss poster",
-      "metro_map": "Metro map"
+      "metro_map": "Metro map",
+      "pinboard": "Pinboard",
+      "control_room": "Control room",
+      "data_centre": "Data centre",
+      "e_reader": "E-reader"
     },
     "styleCredits": {
       "bento": {
@@ -2214,6 +2345,21 @@
       "metro_map": {
         "after": "Grommet",
         "url": "https://grommet.io",
+        "licence": "Apache-2.0"
+      },
+      "pinboard": {
+        "after": "Gestalt",
+        "url": "https://gestalt.pinterest.systems",
+        "licence": "Apache-2.0"
+      },
+      "control_room": {
+        "after": "Blueprint",
+        "url": "https://blueprintjs.com",
+        "licence": "Apache-2.0"
+      },
+      "data_centre": {
+        "after": "Cloudscape",
+        "url": "https://cloudscape.design",
         "licence": "Apache-2.0"
       }
     },
@@ -2247,11 +2393,47 @@
           "licence": "Cabin-OFL.txt",
           "sets": "everything"
         }
+      ],
+      "pinboard": [
+        {
+          "family": "Plus Jakarta Sans",
+          "file": "PlusJakartaSans.ttf",
+          "licence": "PlusJakartaSans-OFL.txt",
+          "sets": "everything"
+        }
+      ],
+      "data_centre": [
+        {
+          "family": "Open Sans",
+          "file": "OpenSans.ttf",
+          "licence": "OpenSans-OFL.txt",
+          "sets": "everything"
+        }
+      ],
+      "e_reader": [
+        {
+          "family": "Literata",
+          "file": "Literata.ttf",
+          "licence": "Literata-OFL.txt",
+          "sets": "everything"
+        }
       ]
     },
-    "styleSides": {
-      "swiss_poster": "swissPosterSide"
+    "styleNotes": {
+      "merge": "Stint adds the grey head rows, the pills round its counts and the green New button.",
+      "e_reader": "Stint adds the bold, underlined words and the thicker bar where something is late."
     },
+    "styleSides": {
+      "merge": "mergeSide",
+      "swiss_poster": "swissPosterSide",
+      "control_room": "controlRoomSide"
+    },
+    "styleBars": {
+      "data_centre": "dataCentreBar"
+    },
+    "stylesDarkFoot": [
+      "control_room"
+    ],
     "paletteOptions": [
       {
         "id": "standard",
@@ -2534,6 +2716,110 @@
             "#1c1612"
           ]
         }
+      ],
+      "pinboard": [
+        {
+          "id": "pinboard_blue",
+          "name": "Blue",
+          "day": [
+            "#0a5fd6",
+            "#ffffff"
+          ],
+          "night": [
+            "#1f71e6",
+            "#000000"
+          ]
+        },
+        {
+          "id": "pinboard_green",
+          "name": "Green",
+          "day": [
+            "#006b4f",
+            "#ffffff"
+          ],
+          "night": [
+            "#00875f",
+            "#000000"
+          ]
+        }
+      ],
+      "control_room": [
+        {
+          "id": "control_room_teal",
+          "name": "Teal",
+          "day": [
+            "#007067",
+            "#edeff2"
+          ],
+          "night": [
+            "#00837a",
+            "#15181d"
+          ]
+        },
+        {
+          "id": "control_room_indigo",
+          "name": "Indigo",
+          "day": [
+            "#634dbf",
+            "#edeff2"
+          ],
+          "night": [
+            "#7961db",
+            "#15181d"
+          ]
+        }
+      ],
+      "data_centre": [
+        {
+          "id": "data_centre_violet",
+          "name": "Violet",
+          "day": [
+            "#7300e5",
+            "#ffffff"
+          ],
+          "night": [
+            "#bf80ff",
+            "#161d26"
+          ]
+        },
+        {
+          "id": "data_centre_green",
+          "name": "Green",
+          "day": [
+            "#00802f",
+            "#ffffff"
+          ],
+          "night": [
+            "#2bb534",
+            "#161d26"
+          ]
+        }
+      ],
+      "e_reader": [
+        {
+          "id": "e_reader_lamp",
+          "name": "Warm lamp",
+          "day": [
+            "#2a1f12",
+            "#ebdcbb"
+          ],
+          "night": [
+            "#ebcf9a",
+            "#1c150c"
+          ]
+        },
+        {
+          "id": "e_reader_white",
+          "name": "White",
+          "day": [
+            "#000000",
+            "#ffffff"
+          ],
+          "night": [
+            "#ffffff",
+            "#000000"
+          ]
+        }
       ]
     },
     "parts": {
@@ -2549,7 +2835,11 @@
       "dairy": "minimal_presets.dart#dairyStyle",
       "merge": "minimal_presets.dart#mergeStyle",
       "swiss_poster": "minimal_presets.dart#swissPosterStyle",
-      "metro_map": "minimal_presets.dart#metroMapStyle"
+      "metro_map": "minimal_presets.dart#metroMapStyle",
+      "pinboard": "minimal_presets.dart#pinboardStyle",
+      "control_room": "minimal_presets.dart#controlRoomStyle",
+      "data_centre": "minimal_presets.dart#dataCentreStyle",
+      "e_reader": "minimal_presets.dart#eReaderStyle"
     }
   },
   "neumorphism": {
@@ -2790,7 +3080,7 @@
     "phone": "android",
     "theme": "NothingThemeData",
     "sheetOnBar": true,
-    "note": "An independent Flutter look after Nothing OS 5, not affiliated with or endorsed by Nothing Technology.",
+    "note": "An independent Flutter design system after Nothing OS 5, not affiliated with or endorsed by Nothing Technology.",
     "styles": {
       "default": "Dots and slab",
       "plain": "Plain",
@@ -2925,7 +3215,7 @@
     "phone": "android",
     "theme": "OneThemeData",
     "sheetOnBar": true,
-    "note": "An independent Flutter look after One UI 9, not affiliated with or endorsed by Samsung.",
+    "note": "An independent Flutter design system after One UI 9, not affiliated with or endorsed by Samsung.",
     "styles": {
       "default": "Default",
       "compact": "Compact"
@@ -3305,6 +3595,13 @@
       "workstation": "Workstation",
       "paper": "Paper"
     },
+    "styleCredits": {
+      "workstation": {
+        "after": "CDE",
+        "url": "https://sourceforge.net/projects/cdesktopenv/",
+        "licence": "LGPL-2.0"
+      }
+    },
     "paletteOptions": [
       {
         "id": "classic",
@@ -3570,10 +3867,17 @@
     "theme": "SpectrumThemeData",
     "sheetOnBar": true,
     "stintDensity": false,
-    "note": "An independent Flutter look after Adobe's Spectrum, not affiliated with or endorsed by Adobe.",
-    "version": "0.1.0",
+    "note": "An independent Flutter design system after Adobe's Spectrum, not affiliated with or endorsed by Adobe.",
     "styles": {
-      "default": "Default"
+      "default": "Default",
+      "editing_suite": "Editing suite"
+    },
+    "styleCredits": {
+      "editing_suite": {
+        "after": "the first Spectrum",
+        "url": "https://github.com/adobe/spectrum-css",
+        "licence": "Apache-2.0"
+      }
     },
     "shipsPalettes": true,
     "paletteOptions": [
@@ -3682,7 +3986,9 @@
       "SpectrumStatusLight": "spectrum_ui/SpectrumStatusLight-class.html",
       "SpectrumStyle": "spectrum_ui/SpectrumStyle-class.html"
     },
-    "recipeSources": {}
+    "recipeSources": {
+      "editing_suite": "spectrum_presets.dart#editingSuite"
+    }
   },
   "streamline": {
     "name": "Streamline",
@@ -3915,10 +4221,29 @@
     "styles": {
       "default": "Default",
       "soft_shell": "Soft shell",
-      "mainframe": "Mainframe",
+      "phosphor": "Phosphor",
       "operator": "Operator",
       "bbs": "BBS",
       "modern_tui": "Modern TUI"
+    },
+    "renamedStyles": {
+      "mainframe": "phosphor"
+    },
+    "stylePalettes": {
+      "phosphor": [
+        {
+          "id": "phosphor_green",
+          "name": "Green",
+          "day": [
+            "#17452a",
+            "#c9e2c3"
+          ],
+          "night": [
+            "#3be070",
+            "#06120a"
+          ]
+        }
+      ]
     },
     "paletteOptions": [
       {
@@ -4000,7 +4325,7 @@
     },
     "recipeSources": {
       "soft_shell": "soft_shell.dart",
-      "mainframe": "mainframe.dart",
+      "phosphor": "phosphor.dart",
       "operator": "operator.dart",
       "bbs": "bbs.dart",
       "modern_tui": "modern_tui.dart"
@@ -4038,7 +4363,6 @@
     ],
     "stintDensity": false,
     "note": "An independent Flutter version of the open-source WeUI, not affiliated with or endorsed by Tencent.",
-    "version": "0.1.0",
     "styles": {
       "default": "Default",
       "care": "Care mode"

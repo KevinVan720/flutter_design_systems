@@ -15,6 +15,7 @@ void main() => checkPages(
     '"The new names stay" stands -20': 'the notice itself stands in the middle; the key that closes it comes after its words',
     '("Attachments")':
         'the place to drop files is a field, and its words stand inside it',
+    '("Day") and': 'the parts of a date have no edge in their field: the check finds the colours of its film',
     for (final at in [
       '35.5 ("All',
       '38 ("Tally',

@@ -41,15 +41,19 @@ Color _shadeOf(BuildContext context, int i) {
 /// A teammate's picture. People are round with their initials in grey, agents a
 /// square of ink with a sign, so that nobody takes one for the other.
 class _Face extends StatelessWidget {
-  const _Face(this.who, {this.size = 36});
+  const _Face(this.who, {this.size = 36}) : more = 0;
+
+  /// The face for [more] of a team, who have no room beside the others.
+  const _Face.more(this.more, {this.size = 36}) : who = '';
 
   final String who;
+  final int more;
   final double size;
 
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    final name = context.crew.c.personName(who), sign = _agentSigns[who];
+    final name = nameOnFace(context, who, more: more), sign = _agentSigns[who];
     return Semantics(
       image: true,
       label: name,
@@ -190,6 +194,186 @@ class _Group extends StatelessWidget {
         );
 }
 
+/// Whether the style in force stands every group in a box, its heading in a row
+/// of its own at the top.
+bool _boxed(BuildContext context) =>
+    siteHeadRows(context.crew.c.settings.preset);
+
+/// The button that makes something new, the main one of its page in a style that
+/// has one on every page.
+MinimalButtonVariant _newAct(BuildContext context) => _boxed(context)
+    ? MinimalButtonVariant.primary
+    : MinimalButtonVariant.secondary;
+
+/// A group under its heading: over it, or in the head row of its box.
+class _Titled extends StatelessWidget {
+  const _Titled({
+    required this.title,
+    this.count,
+    this.end,
+    this.space = MinimalSpacing.s4,
+    required this.child,
+  });
+
+  final String title;
+
+  /// How many there are.
+  final String? count;
+
+  /// What stands at the end of the heading in place of a [count].
+  final Widget? end;
+
+  /// The room over and under [child] in its card.
+  final double space;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final count = this.count;
+    if (!_boxed(context) || MinimalCard.contains(context)) {
+      return MinimalSection(
+        title: title,
+        count: end ?? stintText(count),
+        child: _Group(space: space, child: child),
+      );
+    }
+    final t = context.minimalTheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: MinimalSpacing.s16),
+      child: _Boxed(
+        space: space,
+        head: Row(
+          spacing: MinimalSpacing.s8,
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  style: t.body.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
+            ?end,
+            if (count != null) _Pill(count),
+          ],
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// A box with a frame, its [head] on a quiet ground over [child].
+class _Boxed extends StatelessWidget {
+  const _Boxed({
+    required this.head,
+    this.space = MinimalSpacing.s4,
+    required this.child,
+  });
+
+  final Widget head;
+  final double space;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.minimalTheme;
+    final corner = Radius.circular(t.shapeScheme.corners.medium - 1);
+    return MinimalCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.vertical(top: corner),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: t.sunken,
+                border: Border(bottom: BorderSide(color: t.border)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: MinimalSpacing.s16,
+                  vertical: MinimalSpacing.s8,
+                ),
+                child: head,
+              ),
+            ),
+          ),
+          // A card of its own to the rows, so they keep to its inset.
+          MinimalCard(
+            padding: EdgeInsets.symmetric(
+              horizontal: MinimalSpacing.s16,
+              vertical: space,
+            ),
+            style: MinimalStyle(
+              side: const WidgetStatePropertyAll(BorderSide.none),
+              backgroundColor: WidgetStatePropertyAll(
+                t.card.withValues(alpha: 0),
+              ),
+            ),
+            child: child,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A figure on a pill.
+class _Pill extends StatelessWidget {
+  const _Pill(this.figure);
+
+  final String figure;
+
+  /// The room at either side of the figure.
+  static const inset = 7.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.minimalTheme;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        shape: const StadiumBorder(),
+        color: t.borderStrong.withValues(alpha: .2),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: inset, vertical: 1),
+        child: Text(
+          figure,
+          maxLines: 1,
+          style: t.caption.copyWith(
+            color: t.foreground,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A page's own bar on a phone, in the theme of the bar across the window where
+/// a style has one.
+class _InBar extends StatelessWidget {
+  const _InBar({required this.child});
+
+  final Widget child;
+
+  static MinimalThemeData? themeOf(BuildContext context) {
+    if (!context.isPhone) return null;
+    final prefs = context.crew.c.settings;
+    return siteBarTheme(prefs.preset, prefs.accent, context.minimalTheme);
+  }
+
+  @override
+  Widget build(BuildContext context) => switch (themeOf(context)) {
+    final theme? => MinimalTheme(data: theme, child: child),
+    null => child,
+  };
+}
+
 /// A page's head. Beside the app's own list a page stands on its place, and has a
 /// way back only where the page itself gives one.
 class _Head extends StatelessWidget {
@@ -210,25 +394,27 @@ class _Head extends StatelessWidget {
     final pushed =
         back == null &&
         (ModalRoute.of(context)?.impliesAppBarDismissal ?? false);
-    return MinimalAppBar(
-      title: title,
-      subtitle: facts,
-      large: false,
-      leading: pushed ? const SizedBox.shrink() : back,
-      // The bar leaves a gap after what leads it, and after nothing too.
-      style: pushed
-          ? const MinimalStyle(
-              padding: WidgetStatePropertyAll(
-                EdgeInsetsDirectional.only(
-                  start:
-                      MinimalChromeMetrics.gutter -
-                      MinimalChromeMetrics.barCrumbGap,
-                  end: MinimalChromeMetrics.gutter,
+    return _InBar(
+      child: MinimalAppBar(
+        title: title,
+        subtitle: facts,
+        large: false,
+        leading: pushed ? const SizedBox.shrink() : back,
+        // The bar leaves a gap after what leads it, and after nothing too.
+        style: pushed
+            ? const MinimalStyle(
+                padding: WidgetStatePropertyAll(
+                  EdgeInsetsDirectional.only(
+                    start:
+                        MinimalChromeMetrics.gutter -
+                        MinimalChromeMetrics.barCrumbGap,
+                    end: MinimalChromeMetrics.gutter,
+                  ),
                 ),
-              ),
-            )
-          : null,
-      actions: acts,
+              )
+            : null,
+        actions: acts,
+      ),
     );
   }
 }
@@ -480,35 +666,81 @@ class _Page extends StatelessWidget {
     return WidePage(
       builder: (context, beside, width) => KeyedSubtree(
         key: context.scrollKey,
-        child: MinimalScaffold(
-          topBar: switch (topBar) {
-            final bar? => InsidePage(child: bar),
-            null => null,
-          },
-          scroll: scroll,
-          maxWidth: whole
-              // Never null: the bar would be laid out in another way, and its
-              // tabs be made anew.
-              ? column ?? width
-              : math.min(column ?? measure, width),
-          padding: MinimalInsets.gutter.copyWith(
-            top: above,
-            bottom: MinimalSpacing.s32,
-          ),
-          footer: footer,
-          body: InsidePage(
-            child: scroll
-                ? body
-                : _PageRoom(
-                    width: width + beside.horizontal,
-                    child: Padding(
-                      padding: MinimalInsets.gutter.copyWith(top: above),
-                      child: body,
+        child: _UnderStatus(
+          child: MinimalScaffold(
+            topBar: switch (topBar) {
+              final bar? => InsidePage(child: bar),
+              null => null,
+            },
+            scroll: scroll,
+            maxWidth: whole
+                // Never null: the bar would be laid out in another way, and its
+                // tabs be made anew.
+                ? column ?? width
+                : math.min(column ?? measure, width),
+            padding: MinimalInsets.gutter.copyWith(
+              top: above,
+              bottom: MinimalSpacing.s32,
+            ),
+            footer: footer,
+            body: InsidePage(
+              child: scroll
+                  ? body
+                  : _PageRoom(
+                      width: width + beside.horizontal,
+                      child: Padding(
+                        padding: MinimalInsets.gutter.copyWith(top: above),
+                        child: body,
+                      ),
                     ),
-                  ),
+            ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// A phone's page under the clock and the battery: their ground is the page's,
+/// or that of its bar where a style prints the bar in another colour.
+class _UnderStatus extends StatelessWidget {
+  const _UnderStatus({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final bar =
+        _InBar.themeOf(context)?.background ??
+        context.minimalTheme.components.appBar?.backgroundColor?.resolve(
+          const {},
+        );
+    final top = MediaQuery.paddingOf(context).top;
+    if (bar == null || !context.isPhone || top == 0) return child;
+    return Stack(
+      children: [
+        Positioned.fill(
+          top: top,
+          child: MediaQuery.removePadding(
+            context: context,
+            removeTop: true,
+            child: child,
+          ),
+        ),
+        // A pixel over the bar's edge, which may fall between two of the screen's.
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: top + 1,
+          child: IgnorePointer(
+            child: StintUnderSigns(
+              ground: bar,
+              child: ColoredBox(color: bar),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -525,6 +757,12 @@ class _PageRoom extends InheritedWidget {
 
   @override
   bool updateShouldNotify(_PageRoom old) => width != old.width;
+}
+
+/// What a style has to say that something is late or wrong.
+extension _Reds on MinimalThemeData {
+  /// Whether it has a colour for it. Without one, weight and form say it.
+  bool get hasRed => destructiveText != foreground;
 }
 
 /// Durations on one line of Geist Mono. The face draws every space as wide as

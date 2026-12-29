@@ -16,7 +16,7 @@ A followed list stays at its newest row while rows come in, and lets go as soon 
 
 - `required ScrollController controller`: The controller `child` scrolls on.
 - `required Widget child`: Any vertical scroll view on `controller`, its newest row last.
-- `GlobalKey<State<StatefulWidget>>? keepInView`: The key of the row that following doesn't push out of the view, the last question of a chat; the next question's key follows anew. Null: the list always follows its end, as a log or a feed does.
+- `GlobalKey<State<StatefulWidget>>? keepInView`: The key of a row that stays in view, such as the last question of a chat: the list stops following when that row is at the top, and follows again with the key of the next question. Null: the list always follows its end, as a log or a feed does.
 - `AlignmentGeometry alignment = Alignment.bottomCenter`: Where the button stands over the list, as far from every edge. At `AlignmentDirectional.bottomEnd` it leaves the middle free, for rows with buttons of their own.
 - `int newCount = 0`: How many rows came since the reader let go of the end (`onFollowingChanged`); 0 shows no count.
 - `ValueChanged<bool>? onFollowingChanged`: Told when the list lets go of its end, and when it follows again.

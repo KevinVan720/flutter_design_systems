@@ -124,7 +124,9 @@ function same(key, a, b) {
 
 function showChoices() {
   const state = {keyboard: '1', ...chosen, ...effective, width: shownWidth()};
-  phone.night = isDark(appearanceOptions(selector.selectedOptions[0], lookAppearances), state.preset, state.theme);
+  const appearance = appearanceOptions(selector.selectedOptions[0], lookAppearances);
+  phone.night = isDark(appearance, state.preset, state.theme);
+  phone.darkFoot = appearance.darkFoot.includes(state.preset);
   keyboard.language = state.lang;
   showPalettes(offered, state.theme, state.preset);
   for (const group of settings.querySelectorAll('[data-set]')) {
@@ -312,6 +314,8 @@ function showStudy() {
   const appearance = appearanceOptions(option, lookAppearances);
   const styles = appearance.styles;
   if (!styles.length && appearance.colors.length && 'preset' in chosen) forget('preset');
+  const now = styleNow(appearance, chosen.preset);
+  if (now !== chosen.preset) remember({preset: now});
   if (chosen.theme) {
     const preset = pairedStyle(appearance, chosen.preset || 'default', chosen.theme);
     if (preset !== (chosen.preset || 'default')) remember({preset});

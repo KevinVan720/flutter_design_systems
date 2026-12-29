@@ -24,7 +24,10 @@ void runStudy(String look) {
   // long press, as the app would, instead of the browser's.
   if (kIsWeb) BrowserContextMenu.disableContextMenu().ignore();
   answerModalFocus();
-  final launch = StintLaunch.fromUri(Uri.base);
+  final launch = StintLaunch.fromUri(
+    Uri.base,
+    renamed: studies.renamedStyles[look] ?? const {},
+  );
   final fragment = Uri.tryParse(Uri.base.fragment);
   final asked = {...Uri.base.queryParameters, ...?fragment?.queryParameters};
   final phone = StudyPhone(asked, const _PhonePage());

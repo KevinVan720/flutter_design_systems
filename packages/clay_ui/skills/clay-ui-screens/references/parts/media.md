@@ -24,7 +24,7 @@ Used with it: [`ClayButton`](button.md), [`ClaySlider`](slider.md).
 
 ## Resize a missing cover
 
-A route guide has no cover image. Switch between a wide and a square frame to see how the look draws its fallback at each size.
+A route guide has no cover image. Switch between a wide and a square frame to see how the design system draws its fallback at each size.
 
 ```dart
 import 'package:clay_ui/clay_ui.dart';

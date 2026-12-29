@@ -182,7 +182,7 @@ class _Board extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: over),
       semanticLabel: label,
       columns: columns,
-      columnWidth: math.max(248, ((box.maxWidth - 36) / 4).floorToDouble()),
+      columnWidth: math.max(leastStage(context), ((box.maxWidth - 36) / 4).floorToDouble()),
       keyOf: (task) => task.id,
       labelOf: (task) => context.words.text(task.title),
       canMove: canMove,
@@ -235,7 +235,7 @@ class _Board extends StatelessWidget {
       itemBuilder: (context, task, details) => AnimatedBuilder(
         animation: details.lift,
         builder: (context, child) {
-          final up = MediaQuery.disableAnimationsOf(context)
+          final up = rawReduceMotionOf(context)
               ? (details.isDragged ? 1.0 : 0.0)
               : details.lift.value.clamp(0.0, 1.0);
           final states = details.states;

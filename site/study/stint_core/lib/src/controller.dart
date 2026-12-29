@@ -48,7 +48,13 @@ class StintLaunch {
     this.photograph = false,
     this.settings,
   });
-  factory StintLaunch.fromUri(Uri uri) {
+
+  /// The app [uri] asks for. [renamed] gives a preset's new name by an old one
+  /// a link may still have.
+  factory StintLaunch.fromUri(
+    Uri uri, {
+    Map<String, String> renamed = const {},
+  }) {
     final fragment = Uri.tryParse(uri.fragment);
     final p = {...uri.queryParameters, ...?fragment?.queryParameters};
     final page =
@@ -87,7 +93,7 @@ class StintLaunch {
           : null,
       compact: p['density'] == 'compact',
       accent: p['palette'] ?? p['accent'],
-      preset: p['preset'],
+      preset: renamed[p['preset']] ?? p['preset'],
       scenario: p['state'] ?? '',
       semantics: p['a11y'] == '1',
       photograph: p['photo'] == '1',

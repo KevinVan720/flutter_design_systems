@@ -144,18 +144,20 @@ class _ProjectDial extends StatelessWidget {
         ),
       ],
     );
-    final foot = Row(
-      spacing: 12,
+    // The day stands under them: beside them, the last of eight had no room.
+    final foot = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
       children: [
-        Expanded(
+        Semantics(
+          label: teamWords(context, id),
           child: ExcludeSemantics(
-            child: Wrap(
-              spacing: 4,
-              runSpacing: 4,
-              children: [
-                for (final who in ['maya', ...crew.roomOf(id).members])
-                  _Face(who, size: 26),
-              ],
+            child: TeamFaces(
+              ['maya', ...crew.roomOf(id).members],
+              size: 26,
+              gap: 4,
+              face: (who) => _Face(who, size: 26),
+              more: (count) => _Face.more(count, size: 26),
             ),
           ),
         ),

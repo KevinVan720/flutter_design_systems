@@ -248,7 +248,7 @@ class _Board extends StatelessWidget {
   final ValueChanged<Task> onOpen;
   final Widget Function(Task task) card;
 
-  static const _least = 260.0, _side = 16.0, _foot = 24.0;
+  static const _side = 16.0, _foot = 24.0;
 
   @override
   Widget build(BuildContext context) {
@@ -257,7 +257,8 @@ class _Board extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final wide = box.maxWidth + 2 * _side;
-        final fits = wide >= 4 * _least;
+        final least = leastStage(context) + 2 * _side;
+        final fits = wide >= 4 * least;
         // Where the stages don't all fit, they go on to the window's edges.
         final over = fits ? _side : _Page.marginOf(context);
         return Stack(
@@ -274,7 +275,7 @@ class _Board extends StatelessWidget {
                 semanticLabel: label,
                 columns: columns,
                 columnSpacing: 0,
-                columnWidth: math.max(_least, (wide / 4).floorToDouble()),
+                columnWidth: math.max(least, (wide / 4).floorToDouble()),
                 itemSpacing: 12,
                 keyOf: (task) => task.id,
                 labelOf: (task) => context.words.text(task.title),

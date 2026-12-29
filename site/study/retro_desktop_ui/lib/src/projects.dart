@@ -56,7 +56,7 @@ class _Folders extends StatelessWidget {
     final delivered = plans.where((plan) => plan.delivered).toList();
     return LayoutBuilder(
       builder: (context, box) {
-        final width = box.maxWidth / MediaQuery.textScalerOf(context).scale(1);
+        final width = _Page.roomOf(context, box);
         final across = math.min(
           under.length,
           width >= 780
@@ -178,14 +178,15 @@ class _Folder extends StatelessWidget {
                 ),
               ],
             ),
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 4,
-              runSpacing: 4,
-              children: [
-                for (final who in ['maya', ...crew.roomOf(id).members])
-                  _Face(who, size: 26),
-              ],
+            Center(
+              heightFactor: 1,
+              child: TeamFaces(
+                ['maya', ...crew.roomOf(id).members],
+                size: 26,
+                gap: 4,
+                face: (who) => _Face(who, size: 26),
+                more: (count) => _Face.more(count, size: 26),
+              ),
             ),
           ],
         ),
@@ -199,6 +200,7 @@ class _Folder extends StatelessWidget {
         w.stageName(plan.stage),
         w.usedOfBudget(used, plan.budget),
         if (needs > 0) w.waitingForYou(needs),
+        teamWords(context, id),
       ].join(w.listSeparator),
       builder: (_, states) => ExcludeSemantics(
         child: states.contains(WidgetState.pressed)

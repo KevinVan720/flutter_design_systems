@@ -225,6 +225,7 @@ class StudioText {
     required this.good,
     required this.goodGround,
     required this.bad,
+    this.lateForm,
   });
 
   /// A section's title, and a figure as large.
@@ -253,6 +254,13 @@ class StudioText {
 
   /// What is gone, what is new, the ground under it, and what is late.
   final Color faint, good, goodGround, bad;
+
+  /// The weight and the line of what is late, where a style has no colour that
+  /// says it.
+  final TextStyle? lateForm;
+
+  /// [style] for what is late, or over what was planned.
+  TextStyle late(TextStyle style) => style.copyWith(color: bad).merge(lateForm);
 }
 
 /// The [minutes] of a total's parts in whole hours that come to the total's own

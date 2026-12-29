@@ -1,7 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawChatRunPosition;
+import 'package:ui_core/ui_core.dart'
+    show RawChatRunPosition, rawReduceMotionOf;
 
 import 'controller.dart';
 import 'models.dart';
@@ -64,7 +65,7 @@ class _TaskThreadState extends State<TaskThread> {
         Scrollable.ensureVisible(
           comment,
           alignment: 1,
-          duration: MediaQuery.disableAnimationsOf(comment)
+          duration: rawReduceMotionOf(comment)
               ? Duration.zero
               : const Duration(milliseconds: 240),
         );

@@ -13,10 +13,10 @@ say() {
 }
 
 # Every package but the two the looks are built and tested with.
-looks=$(for d in packages/*/; do basename "$d"; done | grep -vxE 'ui_core|ui_core_test')
+looks=$(for f in packages/*/pubspec.yaml; do basename "$(dirname "$f")"; done | grep -vxE 'ui_core|ui_core_test')
 count=$(echo "$looks" | wc -l | tr -d ' ')
-said=$(sed -nE 's/^([^ ]+) looks are built on .*/\1/p' README.md)
-[ "$said" = "$count" ] || say "it says \"$said looks\"; packages/ holds $count"
+said=$(sed -nE 's/^([^ ]+) design systems are built on .*/\1/p' README.md)
+[ "$said" = "$count" ] || say "it says \"$said design systems\"; packages/ holds $count"
 
 for look in $looks; do
   rows=$(grep -cF "| [\`$look\`](packages/$look) |" README.md || true)

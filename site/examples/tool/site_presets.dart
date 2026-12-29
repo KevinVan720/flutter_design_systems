@@ -11,13 +11,22 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:ant_design_ui/ant_design_ui.dart' show AntThemeData;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart'
     show GlossGlaze, GlossPageTexture, GlossThemeData;
-import 'package:minimal_ui/minimal_ui.dart' show MinimalThemeData;
+import 'package:hologram_ui/hologram_ui.dart' show HologramThemeData;
+import 'package:lacquer_ui/lacquer_ui.dart' show LacquerThemeData;
+import 'package:minimal_ui/minimal_ui.dart'
+    show
+        MinimalCardTreatment,
+        MinimalComponentThemes,
+        MinimalStyle,
+        MinimalThemeData;
 import 'package:nothing_ui/nothing_ui.dart' show NothingThemeData;
+import 'package:stint_ant_design/design/theme.dart' as ant;
 import 'package:stint_appliance/design/theme.dart' as appliance;
 import 'package:stint_brutal/design/theme.dart' as brutal;
 import 'package:stint_carbon/design/theme.dart' as carbon;
@@ -44,6 +53,7 @@ import 'package:stint_pixel_art/design/theme.dart' as pixel_art;
 import 'package:stint_polariscope/design/theme.dart' as polariscope;
 import 'package:stint_retro_desktop/design/theme.dart' as retro_desktop;
 import 'package:stint_sketch/design/theme.dart' as sketch;
+import 'package:stint_spectrum/design/theme.dart' as spectrum;
 import 'package:stint_streamline/design/theme.dart' as streamline;
 import 'package:stint_studio/design/theme.dart' as studio;
 import 'package:stint_terminal/design/theme.dart' as terminal;
@@ -81,6 +91,19 @@ class _Fact {
 }
 
 const _facts = <String, List<_Fact>>{
+  'ant': [
+    _Fact('pen', 'Lines', as: _As.px),
+    _Fact('shadow', 'Card shadow'),
+    _Fact('desktop.corners.base', 'Corners', as: _As.px),
+    _Fact('desktop.metrics.controlHeight', 'Button height', as: _As.px),
+    _Fact(
+      'desktop.textTheme.typeface.family',
+      'Type',
+      as: _As.font,
+      or: 'the system’s',
+    ),
+    _Fact('desktop.colors.layout', 'Page', as: _As.colour),
+  ],
   'appliance': [
     _Fact('shapeScheme.corners.medium', 'Corners', as: _As.px),
     _Fact('density.vertical', 'Controls', as: _As.density),
@@ -121,6 +144,7 @@ const _facts = <String, List<_Fact>>{
     _Fact('shapeScheme.corners.medium', 'Corners', as: _As.px),
     _Fact('density.vertical', 'Controls', as: _As.density),
     _Fact('edge.depth', 'Button edge', as: _As.px),
+    _Fact('typeface.family', 'Type', as: _As.font),
     _Fact('underline.thickness', 'Link underline', as: _As.px),
     _Fact('tabForm', 'Tabs'),
     _Fact('tagForm', 'Tags'),
@@ -234,6 +258,7 @@ const _facts = <String, List<_Fact>>{
     _Fact('family', 'Type', as: _As.font),
   ],
   'hologram': [
+    _Fact('type', 'Type', as: _As.font),
     _Fact('effects.raster', 'Raster', as: _As.percent),
     _Fact('effects.bloom', 'Glow', as: _As.percent),
     _Fact('effects.depth', 'Depth', as: _As.percent),
@@ -274,6 +299,8 @@ const _facts = <String, List<_Fact>>{
   ],
   'lacquer': [
     _Fact('shapeScheme.corners.medium', 'Corners', as: _As.px),
+    _Fact('headings', 'Headings', as: _As.font),
+    _Fact('type', 'Type', as: _As.font),
     _Fact('metrics.controlHeight', 'Button height', as: _As.px),
     _Fact(
       'ornament.frame',
@@ -283,8 +310,10 @@ const _facts = <String, List<_Fact>>{
         'LacquerFrame.meander': 'Greek key',
         'LacquerFrame.stepped': 'stepped',
         'LacquerFrame.plain': 'plain',
+        'LacquerFrame.custom': 'three strips',
       },
     ),
+    _Fact('shapeScheme.stroke', 'Lines', as: _As.px),
     _Fact('ornament.step', 'Corner cut'),
     _Fact('ornament.rule', 'Rules', words: {'speedLines': 'speed lines'}),
     _Fact('metrics.checkbox', 'Checkboxes', as: _As.px),
@@ -310,7 +339,7 @@ const _facts = <String, List<_Fact>>{
   ],
   'minimal': [
     _Fact('hairline', 'Lines', as: _As.px),
-    _Fact('cardTreatment', 'Cards', words: {'inset': 'set in'}),
+    _Fact('cards', 'Cards', words: {'inset': 'set in'}),
     _Fact('shapeScheme.corners.small', 'Corners', as: _As.px),
     _Fact('mainButton', 'Main button'),
     _Fact('deleteButton', 'Delete button'),
@@ -405,6 +434,13 @@ const _facts = <String, List<_Fact>>{
     _Fact('metrics.buttonHeight', 'Button height', as: _As.px),
     _Fact('effects.overshoot', 'Lines past a corner', as: _As.percent),
   ],
+  'spectrum': [
+    _Fact('corners.control', 'Corners', as: _As.px),
+    _Fact('corners.panel', 'Panels', as: _As.px),
+    _Fact('colors.layer1', 'Frame', as: _As.colour),
+    _Fact('colors.base', 'Page', as: _As.colour),
+    _Fact('colors.accent', 'Accent', as: _As.colour),
+  ],
   'streamline': [
     _Fact('effects.finish', 'Chrome'),
     _Fact('effects.reflection', 'Reflection', as: _As.percent),
@@ -449,6 +485,10 @@ const _facts = <String, List<_Fact>>{
 typedef _Theme = Object Function(String? style, Brightness brightness);
 
 final _looks = <String, ({Map<String, String> styles, _Theme theme})>{
+  'ant': (
+    styles: ant.siteStyles,
+    theme: (style, brightness) => ant.siteTheme(style, null, brightness),
+  ),
   'appliance': (
     styles: appliance.siteStyles,
     theme: (style, brightness) => appliance.siteTheme(style, null, brightness),
@@ -554,6 +594,10 @@ final _looks = <String, ({Map<String, String> styles, _Theme theme})>{
     styles: sketch.siteStyles,
     theme: (style, brightness) => sketch.siteTheme(style, null, brightness),
   ),
+  'spectrum': (
+    styles: spectrum.siteStyles,
+    theme: (style, brightness) => spectrum.siteTheme(style, null, brightness),
+  ),
   'streamline': (
     styles: streamline.siteStyles,
     theme: (style, brightness) => streamline.siteTheme(style, null, brightness),
@@ -570,13 +614,19 @@ final _looks = <String, ({Map<String, String> styles, _Theme theme})>{
 
 /// What a theme leaves out of its own description.
 Map<String, Object?> _untold(Object theme) => switch (theme) {
+  AntThemeData(:final cardStyle) => {
+    'pen': cardStyle?.side?.resolve(const {})?.width ?? 1,
+    'shadow': (cardStyle?.shadows?.resolve(const {}) ?? const []).isEmpty
+        ? 'none'
+        : 'hard',
+  },
   GlossThemeData() => {
     'glaze': switch (theme.glaze) {
       GlossGlaze.glossy => 'glossy',
       GlossGlaze.candy => 'candy',
       GlossGlaze.satin => 'satin',
       GlossGlaze.matte => 'matte',
-      _ => 'its own',
+      _ => 'lacquer',
     },
     'pageTexture': switch (theme.pageTexture) {
       GlossPageTexture.plain => 'plain',
@@ -596,11 +646,30 @@ Map<String, Object?> _untold(Object theme) => switch (theme) {
         ? 'plain'
         : 'dots',
   },
+  HologramThemeData(:final textTheme) => {'type': textTheme.body.fontFamily},
+  LacquerThemeData(:final textTheme) => {
+    'headings': textTheme.displayTypeface.family,
+    'type': textTheme.typeface.family,
+  },
   MinimalThemeData(:final colors, :final components) => {
     'headings': theme.text.h1.fontFamily,
+    // A raised card shows what its style and the shadows make of it.
+    'cards': switch (theme.cardTreatment) {
+      MinimalCardTreatment.raised => switch (components.card) {
+        MinimalStyle(:final side?)
+            when (side.resolve(const {})?.width ?? 0) > 0 =>
+          'outlined',
+        final card
+            when (card?.shadows?.resolve(const {}) ?? theme.shadowSm).isEmpty =>
+          'filled',
+        _ => 'raised',
+      },
+      final its => its.name,
+    },
     'mainButton':
-        components.primaryButton?.backgroundColor?.resolve(const {}) ==
-            colors.success
+        colors.success != colors.foreground &&
+            components.primaryButton?.backgroundColor?.resolve(const {}) ==
+                colors.success
         ? 'green'
         : 'the accent',
     'deleteButton':
@@ -721,8 +790,13 @@ void main() {
         entry.theme(entry.styles.keys.first, Brightness.light),
       );
       for (final style in entry.styles.keys.skip(1)) {
-        // Carbon's two dark themes are themselves in dark mode only.
-        final dark = look == 'carbon' && style != 'g10';
+        // Carbon's two dark themes are themselves in dark mode only, and a
+        // tube glows in the dark.
+        final dark = switch (look) {
+          'carbon' => style != 'g10',
+          'terminal' => style == 'phosphor',
+          _ => false,
+        };
         final its = _told(
           look,
           entry.theme(style, dark ? Brightness.dark : Brightness.light),
@@ -737,6 +811,48 @@ void main() {
         (changes[look] ??= {})[style] = [
           for (final (_, line) in differ.take(6)) line,
         ];
+      }
+    }
+    final all = jsonDecode(File('../looks.json').readAsStringSync()) as Map;
+    expect(
+      [
+        for (final MapEntry(key: look, value: its) in all.entries)
+          if ((its as Map)['styleFonts'] case final Map fonts)
+            for (final MapEntry(key: style, value: list) in fonts.entries)
+              for (final font in list as List)
+                if (!changes[look]![style]!.any(
+                  (line) => line.last == (font as Map)['family'],
+                ))
+                  '$look, $style: ${(font as Map)['family']}',
+      ],
+      isEmpty,
+      reason: 'a style names the typeface it brings among what it changes',
+    );
+    // What a page says of a preset is what its picture shows.
+    expect(
+      [
+        for (final MapEntry(key: look, value: its) in changes.entries)
+          for (final MapEntry(key: style, value: lines) in its.entries)
+            if (lines.any((line) => line.last == 'its own')) '$look, $style',
+      ],
+      isEmpty,
+      reason: '"its own" says nothing',
+    );
+    for (final MapEntry(key: style, value: lines)
+        in changes['minimal']!.entries) {
+      final theme =
+          _looks['minimal']!.theme(style, Brightness.light) as MinimalThemeData;
+      final MinimalComponentThemes(:card, :primaryButton) = theme.components;
+      if (lines.any((line) => line.last == 'green')) {
+        final key = primaryButton!.backgroundColor!.resolve(const {})!;
+        expect(
+          HSVColor.fromColor(key).saturation,
+          greaterThan(.3),
+          reason: style,
+        );
+      }
+      if (lines.any((line) => line.first == 'Cards' && line.last == 'raised')) {
+        expect(card?.side?.resolve(const {})?.width ?? 0, 0, reason: style);
       }
     }
     expect(

@@ -16,6 +16,6 @@ Read today’s agenda, then switch to the other day. The heading and the appoint
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the day switch and activate it. The section title and its content are read together in document order.
-- **Screen readers.** Read the day followed by its appointment. After switching days, check the new title in the same place.
-- **Direction and type.** The heading follows the reading direction. Larger type shows how much room the title leaves for its content.
+- **Keyboard and focus.** The heading takes no focus. An action beside it is a Tab stop.
+- **Screen readers.** It is read as a heading, so people can go from section to section.
+- **Direction and type.** The heading stands at the reading start and an action at the end.

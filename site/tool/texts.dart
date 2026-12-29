@@ -71,7 +71,7 @@ void componentText(
     useText(words, own ? id : null),
     own
         ? 'Package: [`$package`](https://pub.dev/packages/$package), added with `flutter pub add $package`. Setup, styles and palettes: ${textLink(name, textPath('looks', id))}.'
-        : 'The code and the parameters below are those of ${textLink(name, textPath('looks', id))}, package [`$package`](https://pub.dev/packages/$package), added with `flutter pub add $package`. The same page in another look: $others.',
+        : 'The code and the parameters below are those of ${textLink(name, textPath('looks', id))}, package [`$package`](https://pub.dev/packages/$package), added with `flutter pub add $package`. The same page in another design system: $others.',
     if (entry['gap'] case final String reason) ...[
       '## ${component.examples.values.first}',
       gapWords(id, reason),
@@ -153,9 +153,9 @@ void lookText(String id) {
       files.map((file) => '[`$file`]($code$file)').join(', ');
   textFile(textPath('looks', id), [
     '# $name',
-    lookLine(id),
+    lookOpening(id),
     '${group.name}: ${group.line[0].toLowerCase()}${group.line.substring(1)}',
-    look['note'] as String?,
+    lookNote(id),
     lookWordsText(id),
     [
       '- Package: [`$package`](https://pub.dev/packages/$package)',
@@ -172,7 +172,7 @@ void lookText(String id) {
         : codeBlock(lookSetups[id]!),
     if (preset != null) ...[
       '## Style presets',
-      '${styles.values.first} is the package’s own.${recipes.isEmpty ? '' : ' The others are Dart recipes to copy into the app, all in ${recipeLinks({for (final recipe in recipes.values) 'presets/${recipe.split('#').first}'})}, each alone behind its link.'}',
+      '${styles.values.first} is the package’s own.${recipes.isEmpty ? '' : ' The others are Dart code to copy into the app: ${recipeLinks({for (final recipe in recipes.values) 'presets/${recipe.split('#').first}'})}. Each link leads to one of them.'}',
       [
         for (final style in styles.keys.cast<String>())
           if (Preset(id, style) case final own)
@@ -198,7 +198,7 @@ void lookText(String id) {
           ? ' The others come with the package too.'
           : palettes.length > 1 && File.fromUri(folder.uri.resolve('palettes.dart')).existsSync()
           ? ' The others are in ${recipeLinks(['palettes.dart'])}, to copy into the app.'
-          : ''}${stylesWithPalettes(look).isEmpty ? '' : ' ${listed(stylesWithPalettes(look))} have palettes of their own instead, in the same file as the style.'}',
+          : ''}${ownPalettesNote(look)}',
     ],
     if (palettes.length > 1) ...[
       '${palettes[1]['name']}, as an example:',
@@ -236,8 +236,8 @@ void homeText(String intro, String id, {required bool own}) {
   textFile(textPath('index', own ? id : null), [
     '# Flutter Design Systems',
     intro,
-    'All looks and components, a link to the text of each: ${docsUrl}llms.txt',
-    '## 1. Pick a look',
+    'All design systems and components, a link to the text of each: ${docsUrl}llms.txt',
+    '## 1. Pick a design system',
     ...looksList(level: 3),
     '## 2. Add its package',
     codeBlock('flutter pub add $package', 'sh'),
@@ -258,8 +258,8 @@ void homeText(String intro, String id, {required bool own}) {
 void llmsText() {
   textFile('llms.txt', [
     '# Flutter Design Systems',
-    '> ${numberWord([for (final group in lookGroups) ...group.looks].length)} design systems for Flutter, one package per look, all built on one foundation, `ui_core`. '
-        'Each link leads to a page as text; a component’s code in a look is at `$docsUrl<component>/<look>.md`, such as ${docsUrl}button/frosted.md.',
+    '> ${numberWord([for (final group in lookGroups) ...group.looks].length)} design systems for Flutter, one package each, all built on one foundation, `ui_core`. '
+        'Each link leads to a page as text; a component’s code in a design system is at `$docsUrl<component>/<design system>.md`, such as ${docsUrl}button/frosted.md.',
     ...looksList(level: 2),
     if (lookGroups
             .expand((group) => group.looks)
@@ -267,9 +267,9 @@ void llmsText() {
             .nonNulls
             .firstOrNull
         case final skill?)
-      'A look’s package carries a skill that tells a coding agent which part to use and what keeps a screen in the look: `${skillCommand(skill)}`, for one. The text of each look says how to get its own.',
+      'A package carries a skill that tells a coding agent which part to use and what makes a screen look right: `${skillCommand(skill)}`, for one. The text of each design system says how to get its own.',
     '## Presets',
-    '- ${textLink('Presets', textPath('presets'))}: every style of every look, each with its whole code to copy into an app.',
+    '- ${textLink('Presets', textPath('presets'))}: every style of every design system, each with its whole code to copy into an app.',
     '## Components',
     [
       for (final component in components.values)

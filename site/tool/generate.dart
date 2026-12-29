@@ -215,10 +215,10 @@ String? skillOf(String look) {
 
 /// What a skill is good for, the command that gets it, and what an agent the command doesn't find needs.
 const skillWords =
-    'The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.';
+    'The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.';
 String skillCommand(String skill) => 'dart run skills@ get --skill $skill';
 const skillHint =
-    'In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.';
+    'If your app has no folder for your agent yet, add `--agent` with its name: `claude`, `cursor`, `codex` or another that the command lists.';
 
 /// A command to run, with the button that copies it (navigation.js).
 String commandBox(String html) =>
@@ -243,9 +243,45 @@ String html(String source) => markdown.markdownToHtml(
 
 /// What a look's page says of the look itself, where it has something to
 /// explain (`look_pages/<look>.md`): Markdown whose links lead from that page.
-String? lookWords(String id) {
+/// The words before its first heading go on from the package's own line at the
+/// top of the page ([lookOpening]); this is the rest.
+String? lookWords(String id) => _lookPage(id)?.$2;
+
+/// The last sentence of a package's line where it says whose design it isn't.
+final _notTheirs = RegExp(
+  r'(?<=\.) [^.]*\bnot affiliated\b[^.]*\.$',
+  caseSensitive: false,
+);
+
+/// The first paragraph of a look's page: the line its package has on pub.dev,
+/// then what only the page says, in two sentences at most.
+String? lookOpening(String id) => [
+  ?lookLine(id)?.replaceFirst(_notTheirs, ''),
+  ?_lookPage(id)?.$1,
+].join(' ').trimOrNull;
+
+/// Who made the design a look is after, once: in the package's own words where
+/// its line says so.
+String? lookNote(String id) => switch (lookLine(id)) {
+  final line? when line.contains('affiliated') =>
+    _notTheirs.stringMatch(line)?.trim(),
+  _ => looks[id]!['note'] as String?,
+};
+
+(String?, String?)? _lookPage(String id) {
   final file = File.fromUri(site.uri.resolve('look_pages/$id.md'));
-  return file.existsSync() ? named(file.readAsStringSync()).trim() : null;
+  if (!file.existsSync()) return null;
+  final text = named(file.readAsStringSync()).trim();
+  final first = RegExp('^## ', multiLine: true).firstMatch(text)?.start;
+  return (
+    text.substring(0, first ?? text.length).trimOrNull,
+    text.substring(first ?? text.length).trimOrNull,
+  );
+}
+
+extension on String {
+  /// This without the room round it, or null when that leaves nothing.
+  String? get trimOrNull => trim().isEmpty ? null : trim();
 }
 
 /// [lookWords] as the page shows them: a section for each heading, their Dart
@@ -624,6 +660,14 @@ void generateRoutes([String build = 'all']) {
       'const android = {${[for (final id in studyPackages.keys)
         if (looks[id]!['phone'] == 'android') "'$id'"].join(', ')}};',
       '',
+      '/// The old names of styles that have a new one, by look: "renamedStyles" in',
+      '/// looks.json.',
+      'const renamedStyles = <String, Map<String, String>>{',
+      for (final id in studyPackages.keys)
+        if (looks[id]!['renamedStyles'] case final Json renamed)
+          "  '$id': {${[for (final e in renamed.entries) "'${e.key}': '${e.value}'"].join(', ')}},",
+      '};',
+      '',
       'Future<Widget?> openStudy(String look, StintLaunch launch) async {',
       '  switch (look) {',
       for (final MapEntry(key: id, value: package) in studyPackages.entries)
@@ -929,11 +973,16 @@ String bodyFor(
     result.write('''
 <section class="reference" id="parameters${i == 0 ? '' : '-${i + 1}'}">
   <div class="section-title"><h2>${i == 0 ? 'Parameters' : 'Parameters of ${escape(widget)}'}</h2><a class="api" href="${escape(reference)}">$widget API ↗</a></div>
-  <dl>${params.entries.map((p) => '<div><dt><code>${escape(p.key)}</code></dt><dd>${inlineCode(p.value)}</dd></div>').join()}</dl>
+  <dl>${params.entries.map((p) => '<div><dt><code>${wordsApart(p.key)}</code></dt><dd>${inlineCode(p.value)}</dd></div>').join()}</dl>
 </section>''');
   }
   return result.toString();
 }
+
+/// A name in Dart that a narrow column breaks before a word of it, not inside
+/// one: onFollowing, Changed.
+String wordsApart(String name) =>
+    escape(name).replaceAll(RegExp('(?<=[a-z0-9])(?=[A-Z])'), '<wbr>');
 
 /// The look's note to [example]: its keyboardNote, one for every example or a
 /// map from an example to its own.

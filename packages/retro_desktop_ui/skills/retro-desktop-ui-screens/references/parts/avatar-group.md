@@ -20,7 +20,7 @@ Used with it: [`RetroDesktopAvatar`](avatar.md), [`RetroDesktopButton`](button.m
 
 ## Invite a reviewer
 
-Start with Ana and Jo. Invite Kim to see how the look fits a third reviewer, then remove Kim.
+Start with Ana and Jo. Invite Kim to see how the design system fits a third reviewer, then remove Kim.
 
 ```dart
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';

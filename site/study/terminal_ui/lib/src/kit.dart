@@ -303,19 +303,26 @@ class _TerminalKit extends StudioKit {
     builder: (context, box) {
       final cols = grid.colsIn(box.maxWidth);
       final oneLine = cols >= TermListTile.besideCols;
+      // A person's or an agent's: a short name, and longer facts.
+      final several = facts?.contains('\n') ?? false;
       // Facts begin in one column down a list, near the titles.
-      final titleCols = cols >= 100
+      final titleCols = several && cols >= 72
+          ? 18
+          : cols >= 100
           ? 56
           : cols >= 72
           ? 40
           : null;
       // On half a page there is no room for longer ones beside the title: they
-      // stand under it.
+      // stand under it. So do several, all rows alike, where the longest
+      // wouldn't fit.
       final under =
           oneLine &&
-          cols < 72 &&
           facts != null &&
-          grid.widthOf(facts) > box.maxWidth * .4 - grid.cols(6) &&
+          (several
+              ? cols < 104
+              : cols < 72 &&
+                    grid.widthOf(facts) > box.maxWidth * .4 - grid.cols(6)) &&
           trailing == null &&
           act == null;
       // Beside the task it opened a list is there to find the next one by: its
@@ -1362,7 +1369,8 @@ class _TerminalKit extends StudioKit {
   }) => TermBoard<Task>(
     semanticLabel: label,
     columns: columns,
-    columnCols: 28,
+    // All four stand in a laptop's window.
+    columnCols: 24,
     keyOf: (task) => task.id,
     labelOf: (task) => context.words.text(task.title),
     canMove: canMove,

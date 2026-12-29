@@ -26,7 +26,7 @@ Used with it: [`PixelGapY`](page.md).
 
 ## Set a reminder time
 
-Move the reminder from 09:30 to another time. Some looks present the hour and minute inline, while others open a picker from the displayed time.
+Move the reminder from 09:30 to another time. Some design systems present the hour and minute inline, while others open a picker from the displayed time.
 
 ```dart
 import 'package:pixel_art_ui/pixel_art_ui.dart';

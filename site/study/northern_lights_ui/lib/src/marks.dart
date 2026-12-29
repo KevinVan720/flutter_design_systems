@@ -67,15 +67,19 @@ AuroraIconData _signOf(BuildContext context, String project) => switch (context
 
 /// A teammate. While an agent is at work its sky comes up in its round.
 class _Face extends StatelessWidget {
-  const _Face(this.who, {this.size = 36});
+  const _Face(this.who, {this.size = 36}) : more = 0;
+
+  /// The face for [more] of a team, who have no room beside the others.
+  const _Face.more(this.more, {this.size = 36}) : who = '';
 
   final String who;
+  final int more;
   final double size;
 
   @override
   Widget build(BuildContext context) {
     final theme = context.aurora, c = theme.colors, crew = context.crew;
-    final name = crew.c.personName(who), sign = _agentSigns[who];
+    final name = nameOnFace(context, who, more: more), sign = _agentSigns[who];
     // Beside what was said the face says who, not what goes on now.
     final work =
         sign != null &&
@@ -138,7 +142,7 @@ class _Pressed extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AnimatedScale(
     scale: states.contains(WidgetState.pressed) ? .985 : 1,
-    duration: MediaQuery.disableAnimationsOf(context)
+    duration: rawReduceMotionOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 90),
     child: child,
@@ -449,7 +453,7 @@ class _Fold extends StatelessWidget {
                         : Directionality.of(context) == TextDirection.ltr
                         ? .25
                         : -.25,
-                    duration: MediaQuery.disableAnimationsOf(context)
+                    duration: rawReduceMotionOf(context)
                         ? Duration.zero
                         : const Duration(milliseconds: 150),
                     child: AuroraIcon(
@@ -834,7 +838,7 @@ class _Appears extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
     tween: Tween(begin: isNew ? 0 : 1, end: 1),
-    duration: MediaQuery.disableAnimationsOf(context)
+    duration: rawReduceMotionOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 260),
     curve: Curves.easeOutCubic,

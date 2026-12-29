@@ -162,15 +162,19 @@ Color _inkOn(BuildContext context, Color ground) {
 /// A teammate: a person is their initials on a tile, an agent its sign on a
 /// dark one.
 class _Face extends StatelessWidget {
-  const _Face(this.who, {this.size = 36});
+  const _Face(this.who, {this.size = 36}) : more = 0;
+
+  /// The face for [more] of a team, who have no room beside the others.
+  const _Face.more(this.more, {this.size = 36}) : who = '';
 
   final String who;
+  final int more;
   final double size;
 
   @override
   Widget build(BuildContext context) {
     final c = context.keycapTheme.colors;
-    final name = context.crew.c.personName(who), sign = _agentSigns[who];
+    final name = nameOnFace(context, who, more: more), sign = _agentSigns[who];
     return sign == null
         ? KeycapAvatar(name: context.words.avatarName(name), size: size)
         : Semantics(
@@ -379,7 +383,7 @@ class _Fold extends StatelessWidget {
                         : Directionality.of(context) == TextDirection.ltr
                         ? .25
                         : -.25,
-                    duration: MediaQuery.disableAnimationsOf(context)
+                    duration: rawReduceMotionOf(context)
                         ? Duration.zero
                         : const Duration(milliseconds: 150),
                     child: Icon(
@@ -824,7 +828,7 @@ class _Pressed extends StatelessWidget {
           ),
           child: AnimatedScale(
             scale: states.contains(WidgetState.pressed) ? .94 : 1,
-            duration: MediaQuery.disableAnimationsOf(context)
+            duration: rawReduceMotionOf(context)
                 ? Duration.zero
                 : const Duration(milliseconds: 90),
             child: child,
@@ -845,7 +849,7 @@ class _Appears extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
     tween: Tween(begin: isNew ? 0 : 1, end: 1),
-    duration: MediaQuery.disableAnimationsOf(context)
+    duration: rawReduceMotionOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 180),
     curve: Curves.easeOutCubic,

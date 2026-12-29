@@ -27,6 +27,8 @@ Map<String, Object> lookAppearance(String id) {
     'styleColours': ?colours?['styles'],
     'stylePairs': ?look['stylePairs'],
     'stylesDark': ?look['stylesDark'],
+    'stylesDarkFoot': ?look['stylesDarkFoot'],
+    'renamedStyles': ?look['renamedStyles'],
   };
 }
 
@@ -143,7 +145,7 @@ String actions(List<String> links) =>
 
 /// A link that leaves the docs, marked with an arrow.
 String external(String href, String text) =>
-    '<a href="$href">$text <span aria-hidden="true">↗</span></a>';
+    '<a href="$href">$text&nbsp;<span aria-hidden="true">↗</span></a>';
 
 /// [n], below a hundred, in words that start a sentence: Nine, Twenty-one.
 String numberWord(int n) {
@@ -275,7 +277,7 @@ void renderDirectories() {
       )
       .join();
   final intro =
-      '${numberWord(ours.length)} design systems for Flutter, one package per look, all built on one foundation, ui_core. Try each one’s components side by side, then add it to your app.';
+      '${numberWord(ours.length)} design systems for Flutter, one package each, all built on one foundation, ui_core. Try each one’s components side by side, then add it to your app.';
   pageFile(
     'index.html',
     root: './',
@@ -286,15 +288,15 @@ void renderDirectories() {
     content:
         '''
       <div class="page-head"><h1>Flutter Design Systems</h1>${pageText('./', textPath('index'))}
-      <p class="lead">${numberWord(ours.length)} design systems for Flutter, one package per look, all built on one foundation, <code>ui_core</code>. Start with the look’s app widget and its default palette. Explore its style presets or bring your own colours, in light and dark themes.</p></div>
+      <p class="lead">${numberWord(ours.length)} design systems for Flutter, one package each, all built on one foundation, <code>ui_core</code>. Start with a design system’s app widget and its default palette. Explore its style presets or bring your own colours, in light and dark themes.</p></div>
       ${actions(['<a class="primary-link" href="#components">Browse components <span aria-hidden="true">↓</span></a>', '<a class="second-link" data-follow-look href="stint/">Try Stint <span aria-hidden="true">→</span></a>'])}
       <div id="start" data-start="$start">
-        <section class="step" id="looks"><div class="step-head"><h2 data-step="1">Pick one of ${ours.length} looks</h2><a href="looks/">All design systems <span aria-hidden="true">→</span></a></div><div class="picks">$picks</div>${lookSelect('id="start-look" aria-label="Design system"', options, swatchId: 'start-swatch', selected: start)}</section>
+        <section class="step" id="looks"><div class="step-head"><h2 data-step="1">Pick one of ${ours.length} design systems</h2><a href="looks/">All design systems <span aria-hidden="true">→</span></a></div><div class="picks">$picks</div>${lookSelect('id="start-look" aria-label="Design system"', options, swatchId: 'start-swatch', selected: start)}</section>
         <div class="home-pair">
-          <a class="study-card" data-follow-look href="stint/"><img src="${versioned(picture(start))}" width="1200" height="800" alt="Stint’s Today page in $startName"><span><strong>Stint in <span data-start-name>$startName</span></strong><small>A team planner, built in every look</small><i aria-hidden="true">→</i></span></a>
+          <a class="study-card" data-follow-look href="stint/"><img src="${versioned(picture(start))}" width="1200" height="800" alt="Stint’s Today page in $startName"><span><strong>Stint in <span data-start-name>$startName</span></strong><small>A team planner, built in every design system</small><i aria-hidden="true">→</i></span></a>
           <div class="steps">
             <section class="step"><h2 data-step="2">Add its package</h2>${commandBox('flutter pub add <span data-start-package>$startPackage</span>')}</section>
-            <section class="step"><h2 data-step="3">Build with its widgets</h2><p data-start-note${setups[start] == null ? '' : ' hidden'}>Start with the look’s app widget as its README shows, then use its components:</p>$setupBlocks<p><a data-start-readme href="https://pub.dev/packages/$startPackage">$startName on pub.dev</a> · <a data-start-page href="looks/$start/">$startName components</a></p></section>
+            <section class="step"><h2 data-step="3">Build with its widgets</h2><p data-start-note${setups[start] == null ? '' : ' hidden'}>Start with the design system’s app widget as its README shows, then use its components:</p>$setupBlocks<p><a data-start-readme href="https://pub.dev/packages/$startPackage">$startName on pub.dev</a> · <a data-start-page href="looks/$start/">$startName components</a></p></section>
             <section class="step" id="start-skill"${startSkill == null ? ' hidden' : ''}><h2 data-step="4">Give its skill to a coding agent</h2>${skillHtml(skillCommand('<span>${startSkill ?? ''}</span>'))}</section>
           </div>
         </div>
@@ -326,7 +328,7 @@ void renderDirectories() {
       referenceGroup,
     ].firstWhere((group) => group.looks.any((look) => look.key == id));
     final lead = reference == null
-        ? 'Explore the controls in $name and the Dart code behind them.'
+        ? inlineCode(lookOpening(id)!)
         : 'Flutter’s own $reference library, <code>$package</code>, shown beside the design systems for comparison. Each component page shows the $reference widget a Flutter developer would reach for, or says that $reference has none.';
     lookText(id);
     pageFile(
@@ -344,7 +346,7 @@ void renderDirectories() {
           '''
       <div class="breadcrumb"><a href="../">Design systems</a> <span aria-hidden="true">/</span> ${escape(group.name)}</div>
       <div class="page-head"><h1>$name</h1>${pageText('../../', textPath('looks', id))}
-      <p class="lead">$lead</p>${e.value['note'] == null ? '' : '\n      <p class="look-note">${escape(e.value['note'])}</p>'}</div>
+      <p class="lead">$lead</p>${lookNote(id) == null ? '' : '\n      <p class="look-note">${escape(lookNote(id)!)}</p>'}</div>
       <div class="look-bar"><div class="look-pick">${lookPicker('look-directory', selected: id)}</div></div>
       ${actions(['<a class="primary-link" data-follow-look href="../../stint/?look=$id">${studyPackages.containsKey(id) ? 'Try Stint' : 'Explore Stint'} <span aria-hidden="true">→</span></a>', '<div class="look-links">${external('https://pub.dev/packages/$package', 'On pub.dev')}${reference == null ? external('$repository/tree/main/packages/$package', 'Source on GitHub') : ''}</div>'])}
       ${lookWordsHtml(id)}
@@ -360,10 +362,27 @@ String addHtml(String package, String? skill) =>
     '<section class="look-facts" id="add"><h2>Add it to your app</h2>${commandBox('flutter pub add $package')}${skill == null ? '' : '${skillHtml(skillCommand(skill))}<p>${inlineCode(skillHint)}</p>'}</section>';
 
 /// The names of the styles that offer palettes of their own.
-List<String> stylesWithPalettes(Json look) => [
-  for (final style in ((look['stylePalettes'] as Json?) ?? const {}).keys)
-    look['styles'][style] as String,
+List<String> stylesWithPalettes(Json look) =>
+    _stylesWhosePalettes(look, (palettes) => palettes.isNotEmpty);
+
+List<String> _stylesWhosePalettes(Json look, bool Function(List own) fit) => [
+  for (final MapEntry(key: style, value: own)
+      in ((look['stylePalettes'] as Json?) ?? const {}).entries)
+    if (fit(own as List)) look['styles'][style] as String,
 ];
+
+/// The styles that don't take [look]'s palettes, in a sentence or two after a
+/// space; empty where all of them do.
+String ownPalettesNote(Json look) {
+  final own = stylesWithPalettes(look);
+  final fixed = _stylesWhosePalettes(look, (palettes) => palettes.isEmpty);
+  return [
+    if (own.isNotEmpty)
+      ' ${listed(own)} ${own.length == 1 ? 'has palettes of its' : 'have palettes of their'} own instead, in the same file as the style.',
+    if (fixed.isNotEmpty)
+      ' ${listed(fixed)} ${fixed.length == 1 ? 'keeps to its' : 'keep to their'} own colours.',
+  ].join();
+}
 
 /// Names in a sentence: "Paper, Bento and Dairy".
 String listed(List<String> names) => names.length < 2
@@ -495,8 +514,8 @@ String lookFacts(String id, Json look) {
   final palettesNote = shipped
       ? 'All ${numberWord(palettes.length).toLowerCase()} come with the package.'
       : presets
-      ? '$name ships its default palette. These ${numberWord(palettes.length - 1).toLowerCase()} additional palettes use the package’s public API.'
-      : '${palettes.first} is ${ofLook(name)} own palette. The ${numberWord(palettes.length - 1).toLowerCase()} others use the package’s public API.';
+      ? '$name comes with its own palette. The ${numberWord(palettes.length - 1).toLowerCase()} others are Dart code to copy into your app.'
+      : '${palettes.first} is ${ofLook(name)} own palette. The ${numberWord(palettes.length - 1).toLowerCase()} others are Dart code to copy into your app.';
   // What the theme can be given, each with what a person sees of it, where a look tells it.
   final settings = look['settings'] as Map?;
   final themeSettings = settings == null
@@ -509,10 +528,7 @@ String lookFacts(String id, Json look) {
   String app(String title) =>
       '<div class="mini-place"><div class="mini-app"$opensOn aria-busy="true"><div class="frame"><iframe title="$title"></iframe></div></div></div>';
   // The styles with palettes of their own, which stand in place of the look's.
-  final own = stylesWithPalettes(look);
-  final ownPalettes = own.isEmpty
-      ? ''
-      : ' ${listed(own)} have palettes of their own instead, in the same file as the style.';
+  final ownPalettes = ownPalettesNote(look);
   // The styles' pictures side by side, in light and in dark mode, where a look has something to say about them.
   final caption = look['stylesCaption'] as String?;
   final sideBySide = caption == null
@@ -522,7 +538,7 @@ String lookFacts(String id, Json look) {
         ].join()}<figcaption>${escape(caption)}</figcaption></figure>\n';
   return '''
 <section class="look-facts" id="styles"><h2>${presets ? 'Style presets' : 'Palettes'}</h2>
-<p>${presets ? 'Compare the same Stint workspace in ${ofLook(name)} default style and a preset. ${own.isEmpty ? 'Choose a palette for both, or keep each preset’s own colours.' : 'Choose a palette, or keep each preset’s own colours.'}' : 'The Stint workspace in $name. Choose a palette and a brightness.'}</p>
+<p>${presets ? 'Compare Stint, a team planner, in ${ofLook(name)} default style and in a preset. ${ownPalettes.isEmpty ? 'Choose a palette for both, or keep each preset’s own colours.' : 'Choose a palette, or keep each preset’s own colours.'}' : 'Stint, a team planner, in $name. Choose a palette and a brightness.'}</p>
 $sideBySide<div class="rows gallery-rows">${chipRow('label-gallery-style', 'Style', 'preset', link: presetLink('../../'))}${chipRow('label-gallery-palette', 'Palette', 'palette')}<div class="prow"><span class="prow-label" id="label-brightness">Brightness</span><div>${segment('brightness', 'label-brightness', [
     ['day', 'Light'],
     ['night', 'Dark'],
@@ -530,8 +546,8 @@ $sideBySide<div class="rows gallery-rows">${chipRow('label-gallery-style', 'Styl
 <div class="preset-pair">${presets ? '<figure><figcaption>Default</figcaption>${app('Default Stint workspace')}</figure>\n' : ''}<figure><figcaption id="preset-name"${presets ? '' : ' hidden'}></figcaption>${app(presets ? 'Selected preset in Stint' : 'Stint workspace')}</figure></div>
 ${styleCreditsHtml(id, look)}<p><a class="second-link" id="gallery-stint" href="../../stint/?look=$id">Open this ${presets ? 'style' : 'palette'} in Stint →</a></p>
 <h3>Use this ${presets ? 'preset' : 'palette'}</h3><pre tabindex="0"><code id="preset-code"></code></pre>$sampleTemplates
-<details id="style-recipe"><summary>See the selected style’s Dart recipe</summary><pre tabindex="0"><code id="selected-recipe"></code></pre></details>$recipeTemplates
-${shipped ? '' : '<details><summary>Download the Dart recipes</summary><ul>$recipeLinks</ul>$fontDownloads</details>'}
+<details id="style-recipe"><summary>See the style’s Dart code</summary><pre tabindex="0"><code id="selected-recipe"></code></pre></details>$recipeTemplates
+${shipped ? '' : '<details><summary>Download the Dart files</summary><ul>$recipeLinks</ul>$fontDownloads</details>'}
 ${look['corners'] == null ? '' : '<p>${escape(look['corners'])}</p>'}
 ${presets ? '</section>\n<section class="look-facts" id="palettes"><h2>Palettes</h2><p>' : '<p id="palettes">'}$palettesNote$ownPalettes Select a swatch to preview it above.</p>
 <div id="palette-swatches" class="swatch-grid"></div>
@@ -556,7 +572,7 @@ void renderStint() {
     content:
         '''
       <div class="stint-app">
-        <div class="stint-bar"><h1>Stint</h1><p class="lead">One team planner, built in every look</p>
+        <div class="stint-bar"><h1>Stint</h1><p class="lead">One team planner, built in every design system</p>
           <span class="frame-size" hidden></span><a class="open-preview" href="../examples/?stint=$first" target="_blank" rel="noopener">Open full app <span aria-hidden="true">↗</span></a>
           <div class="stint-tools">${lookSelect(
           'id="look" aria-label="Design system"',
@@ -612,8 +628,8 @@ String studyPanel(String first) {
   return '<section class="settings" id="settings" aria-labelledby="settings-title">'
       '<div class="s-head"><h2 id="settings-title" tabindex="-1">Customise</h2>'
       '<button type="button" class="drawer-close" aria-label="Close">×</button></div>'
-      '<div class="sgroup"><div class="sg-head"><span class="sg-title"><span class="label">Design system</span><span class="look-name"></span></span>'
-      '<a id="look-details" href="../looks/$first/">About this look</a></div><div class="ds-slot"></div></div>'
+      '<div class="sgroup"><div class="sg-head"><span class="sg-title" id="stint-look"><span class="label">Design system</span><span class="look-name"></span></span>'
+      '<a id="look-details" aria-describedby="stint-look" href="../looks/$first/">About it</a></div><div class="ds-slot"></div></div>'
       '<div class="settings-body">'
       '${chips('label-style', 'Style', 'preset')}'
       '${chips('label-palette', 'Palette', 'accent')}'
@@ -728,7 +744,8 @@ void renderNotFound() {
     title: 'Page not found',
     description: 'Find a component, design system or the Stint app in the documentation.',
     // Static hosts serve this same document at the missing URL, at any depth.
-    base: '''
+    base:
+        '''
       <meta name="robots" content="noindex">
       <script>
         const path = location.pathname.split('/');

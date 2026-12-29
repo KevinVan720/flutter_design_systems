@@ -33,7 +33,7 @@ Used with it: [`WeButton`](button.md), [`WeSlider`](slider.md).
 
 ## Resize a missing cover
 
-A route guide has no cover image. Switch between a wide and a square frame to see how the look draws its fallback at each size.
+A route guide has no cover image. Switch between a wide and a square frame to see how the design system draws its fallback at each size.
 
 ```dart
 import 'package:we_design_ui/we_design_ui.dart';

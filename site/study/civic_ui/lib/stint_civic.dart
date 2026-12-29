@@ -8,6 +8,7 @@ import 'package:stint_core/stint_core.dart';
 import 'package:stint_core/studio.dart';
 
 import 'design/theme.dart';
+import 'fonts.dart';
 
 part 'src/workspace.dart';
 part 'src/side.dart';
@@ -22,7 +23,7 @@ part 'src/time.dart';
 
 /// Loads Civic's typeface before a host app mounts its study.
 Future<Widget> openStintCivic(StintLaunch launch) async {
-  await civicLoadFonts();
+  await loadCivicSiteFonts();
   return StintCivic(launch: launch);
 }
 

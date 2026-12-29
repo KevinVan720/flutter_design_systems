@@ -3,12 +3,13 @@ import 'package:lacquer_ui/lacquer_ui.dart' show lacquerLoadFonts;
 
 Future<void>? _fonts;
 
-/// Loads Art Deco's own faces and the two its presets set words in. An app that
-/// copies a preset lists its files under `fonts:` in its pubspec instead.
+/// Loads Art Deco's own faces and the three its presets set words in. An app
+/// that copies a preset lists its files under `fonts:` in its pubspec instead.
 Future<void> loadLacquerSiteFonts() => _fonts ??= Future.wait([
   lacquerLoadFonts(),
   _load('Playfair Display', 'PlayfairDisplay.ttf'),
   _load('Inter', 'Inter.ttf'),
+  _load('Poiret One', 'PoiretOne.ttf'),
 ]).then((_) {});
 
 Future<void> _load(String family, String file) => (FontLoader(

@@ -39,15 +39,19 @@ const _agentSigns = <String, IconData>{
 /// A teammate's face: a person's in a circle of their own colour, an agent's in
 /// dashes, as everything of theirs is.
 class _Face extends StatelessWidget {
-  const _Face(this.who, {this.size = 36});
+  const _Face(this.who, {this.size = 36}) : more = 0;
+
+  /// The face for [more] of a team, who have no room beside the others.
+  const _Face.more(this.more, {this.size = 36}) : who = '';
 
   final String who;
+  final int more;
   final double size;
 
   @override
   Widget build(BuildContext context) {
     final t = context.sketchTheme, c = t.colors;
-    final name = context.crew.c.personName(who), sign = _agentSigns[who];
+    final name = nameOnFace(context, who, more: more), sign = _agentSigns[who];
     final pencil = _pencilOf(context, who);
     return Semantics(
       image: true,

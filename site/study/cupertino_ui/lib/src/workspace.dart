@@ -1,7 +1,10 @@
 part of '../stint_cupertino.dart';
 
 extension _Look on BuildContext {
-  bool get still => MediaQuery.disableAnimationsOf(this);
+  bool get still => rawReduceMotionOf(this);
+
+  /// The quarter turn that brings a sign from the way one reads to down.
+  double get down => Directionality.of(this) == TextDirection.rtl ? -.25 : .25;
   bool get isDark => CupertinoTheme.brightnessOf(this) == Brightness.dark;
   Color ios(Color color) => CupertinoDynamicColor.resolve(color, this);
   Color get accent => CupertinoTheme.of(this).primaryColor;

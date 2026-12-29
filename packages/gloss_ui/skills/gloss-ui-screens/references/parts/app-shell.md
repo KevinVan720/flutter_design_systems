@@ -40,7 +40,7 @@ Used with it: [`GlossBrand`](page.md), [`GlossScreen`](page.md), [`GlossTopBar`]
 
 ## Navigate a workspace
 
-Choose Search, then switch between phone and desktop. Observe where the look places navigation and whether the current page stays selected.
+Choose Search, then switch between phone and desktop. See where the design system puts the navigation, and that the page stays open.
 
 ```dart
 import 'package:gloss_ui/gloss_ui.dart';

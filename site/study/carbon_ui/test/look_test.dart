@@ -19,6 +19,7 @@ void main() {
 
   checkEnds(studio);
   checkFacesAtEnds(studio);
+  checkBoard(studio);
 
   double start(WidgetTester tester, String words) =>
       tester.getTopLeft(find.text(words).first).dx;

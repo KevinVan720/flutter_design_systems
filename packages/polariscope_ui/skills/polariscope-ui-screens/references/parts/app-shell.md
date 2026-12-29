@@ -30,7 +30,7 @@ Used with it: [`PolariscopeDestination`](page.md), [`PolariscopeIcon`](plastic.m
 
 ## Navigate a workspace
 
-Choose Search, then switch between phone and desktop. Observe where the look places navigation and whether the current page stays selected.
+Choose Search, then switch between phone and desktop. See where the design system puts the navigation, and that the page stays open.
 
 ```dart
 import 'package:polariscope_ui/polariscope_ui.dart';

@@ -6,29 +6,32 @@ extension _Today on _WorkspaceState {
   Widget today() {
     final phone = context.isPhone;
     return _Page(
-      topBar: MinimalAppBar(
-        title: w.today,
-        subtitle: '${w.weekday(studyToday)}${w.dot}${w.shortDate(studyToday)}',
-        large: false,
-        actions: [
-          if (searchAct case final search?)
-            KeyedSubtree(key: commandSpot, child: search),
-          // A phone's bar has no place for New and for Settings.
-          if (phone) ...[
-            Builder(
-              builder: (anchor) => _IconAct(
-                icon: LucideIcons.plus,
-                label: w.startNew,
-                act: () => startNew(anchor),
+      topBar: _InBar(
+        child: MinimalAppBar(
+          title: w.today,
+          subtitle:
+              '${w.weekday(studyToday)}${w.dot}${w.shortDate(studyToday)}',
+          large: false,
+          actions: [
+            if (searchAct case final search?)
+              KeyedSubtree(key: commandSpot, child: search),
+            // A phone's bar has no place for New and for Settings.
+            if (phone) ...[
+              Builder(
+                builder: (anchor) => _IconAct(
+                  icon: LucideIcons.plus,
+                  label: w.startNew,
+                  act: () => startNew(anchor),
+                ),
               ),
-            ),
-            _IconAct(
-              icon: LucideIcons.settings2,
-              label: w.settings,
-              act: () => go(Place.settings),
-            ),
+              _IconAct(
+                icon: LucideIcons.settings2,
+                label: w.settings,
+                act: () => go(Place.settings),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
       body: WhenReady(
         this,
@@ -262,27 +265,25 @@ class _Plan extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.crew.c, w = c.words, tasks = c.todayTasks;
-    return MinimalSection(
+    return _Titled(
       title: w.todaysPlan,
       count: tasks.isEmpty
           ? null
-          : Text(w.progress(tasks.where((t) => t.done).length, tasks.length)),
+          : w.progress(tasks.where((t) => t.done).length, tasks.length),
       child: tasks.isEmpty
           ? Padding(
               padding: const EdgeInsets.symmetric(vertical: MinimalSpacing.s8),
               child: Text(w.noTasksToday, style: context.minimalTheme.body),
             )
-          : _Group(
-              // Tab walks the whole list before what is under it.
-              child: FocusTraversalGroup(
-                child: StintGripList(
-                  builder: (row) => MinimalReorderableListView<Task>(
-                    items: tasks,
-                    labelOf: (task) => w.text(task.title),
-                    onReorder: c.movePlan,
-                    itemBuilder: (_, task) =>
-                        row((beside) => _PlanRow(task, beside: beside)),
-                  ),
+          // Tab walks the whole list before what is under it.
+          : FocusTraversalGroup(
+              child: StintGripList(
+                builder: (row) => MinimalReorderableListView<Task>(
+                  items: tasks,
+                  labelOf: (task) => w.text(task.title),
+                  onReorder: c.movePlan,
+                  itemBuilder: (_, task) =>
+                      row((beside) => _PlanRow(task, beside: beside)),
                 ),
               ),
             ),

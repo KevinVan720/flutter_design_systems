@@ -2,6 +2,7 @@ import 'package:ant_design_ui/ant_design_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'palettes.dart';
+import 'presets/ant_presets.dart';
 
 final sitePalettes = <RawNamedPalette>[
   for (final (hue, label) in antPrimaries)
@@ -13,9 +14,10 @@ final sitePalettes = <RawNamedPalette>[
     ),
 ];
 
-/// Ant Design has one style; what an app chooses is its colour, its corners and
-/// how close things stand.
-const siteStyles = <String, String>{'default': 'Default'};
+final siteStyles = <String, String>{
+  'default': 'Default',
+  for (final preset in antPresets) preset.id: preset.name,
+};
 
 AntThemeData siteTheme(
   String? style,
@@ -23,9 +25,15 @@ AntThemeData siteTheme(
   Brightness brightness, {
   AntDensity density = AntDensity.standard,
 }) {
-  final hue =
-      antPrimaries.where((entry) => entry.$1.name == palette).firstOrNull?.$1 ??
-      AntHue.blue;
+  final chosen = antPrimaries
+      .where((entry) => entry.$1.name == palette)
+      .firstOrNull
+      ?.$1;
+  final preset = antPresets.where((entry) => entry.id == style).firstOrNull;
+  if (preset != null) {
+    return preset.theme(brightness, primary: chosen?.color, density: density);
+  }
+  final hue = chosen ?? AntHue.blue;
   return brightness == Brightness.dark
       ? AntThemeData.dark(primary: hue.color, density: density)
       : AntThemeData.light(primary: hue.color, density: density);

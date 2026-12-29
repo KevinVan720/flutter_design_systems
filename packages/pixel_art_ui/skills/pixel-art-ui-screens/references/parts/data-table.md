@@ -24,7 +24,7 @@ Used with it: [`PixelGapY`](page.md), [`PixelPagination`](pagination.md), [`Pixe
 
 ## Sort the stock list
 
-Sort by Units to put the smallest quantity first, then reverse the order. Select a row or move to the next page to inspect the remaining record.
+Sort by Units to put the smallest quantity first, then reverse the order. Select a row, or go to the next page for the last record.
 
 ```dart
 import 'package:pixel_art_ui/pixel_art_ui.dart';

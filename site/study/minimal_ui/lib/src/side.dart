@@ -3,7 +3,11 @@ part of '../stint_minimal.dart';
 /// The list beside every page of a wide window, set like a table of contents:
 /// names alone on one edge, and at the end how much is new there.
 class _SideList extends StatelessWidget {
-  const _SideList();
+  const _SideList({this.barred = false});
+
+  /// Under a bar across the window, which has the name, the search, New and
+  /// the account.
+  final bool barred;
 
   static const _inset = MinimalSpacing.s12;
 
@@ -38,29 +42,31 @@ class _SideList extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 8, 12),
-            // On the page title's line, the middle of its bar.
-            child: StintSideName(
-              middle: MinimalChromeMetrics.barHeight / 2,
-              child: Row(
-                children: [
-                  Expanded(child: Text('Stint', maxLines: 1, style: t.h2)),
-                  Builder(
-                    builder: (anchor) => _IconAct(
-                      icon: LucideIcons.plus,
-                      label: w.startNew,
-                      act: () => host.startNew(anchor),
+          if (!barred) ...[
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 8, 12),
+              // On the page title's line, the middle of its bar.
+              child: StintSideName(
+                middle: MinimalChromeMetrics.barHeight / 2,
+                child: Row(
+                  children: [
+                    Expanded(child: Text('Stint', maxLines: 1, style: t.h2)),
+                    Builder(
+                      builder: (anchor) => _IconAct(
+                        icon: LucideIcons.plus,
+                        label: w.startNew,
+                        act: () => host.startNew(anchor),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: _SearchLine(key: search.commandSpot),
-          ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: _SearchLine(key: search.commandSpot),
+            ),
+          ],
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(8, 8, 8, 16),
@@ -128,17 +134,19 @@ class _SideList extends StatelessWidget {
               ),
             ),
           ),
-          const _Rule(),
-          Padding(
-            padding: const EdgeInsets.all(8),
-            child: _SideRow(
-              c.personName('maya'),
-              spoken: '${w.settings}, ${c.personName('maya')}',
-              end: const Icon(LucideIcons.settings2, size: 16),
-              selected: c.place == Place.settings,
-              onPressed: () => host.go(Place.settings),
+          if (!barred) ...[
+            const _Rule(),
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: _SideRow(
+                c.personName('maya'),
+                spoken: '${w.settings}, ${c.personName('maya')}',
+                end: const Icon(LucideIcons.settings2, size: 16),
+                selected: c.place == Place.settings,
+                onPressed: () => host.go(Place.settings),
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -230,6 +238,7 @@ class _SideRow extends StatelessWidget {
     final place = t.components.navigationDrawer;
     final plate = place?.backgroundColor?.resolve(here) ?? t.muted;
     final words = place?.foregroundColor?.resolve(here) ?? t.foreground;
+    final plated = place?.backgroundColor != null && plate.a > 0;
     final marked = switch (state) {
       RawWorkState.working ||
       RawWorkState.needsYou ||
@@ -286,11 +295,13 @@ class _SideRow extends StatelessWidget {
                 MinimalStatusIcon.work(
                   state!,
                   size: 14,
-                  style: selected && place?.backgroundColor != null
+                  style: selected && plated
                       ? MinimalStyle(iconColor: WidgetStatePropertyAll(words))
                       : null,
                 ),
-              if (count > 0)
+              if (count > 0 && _boxed(context))
+                _Pill(context.words.number(count))
+              else if (count > 0)
                 MinimalCounter(
                   count,
                   format: context.words.number,
@@ -302,9 +313,7 @@ class _SideRow extends StatelessWidget {
               if (end case final end?)
                 IconTheme.merge(
                   data: IconThemeData(
-                    color: selected && place?.backgroundColor != null
-                        ? words
-                        : t.mutedForeground,
+                    color: selected && plated ? words : t.mutedForeground,
                   ),
                   child: end,
                 ),

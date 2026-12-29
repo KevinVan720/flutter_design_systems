@@ -24,7 +24,7 @@ Used with it: [`NeumorphicButton`](button.md), [`NeumorphicSheet`](over-the-page
 
 ## Inspect a file
 
-Open File details, read the owner and last edit, then close the panel. Switch to RTL and open it again to see which edge it uses.
+Open File details, read the owner and last edit, then close the panel. Switch to right-to-left text and open it again to see which edge it uses.
 
 ```dart
 import 'package:neumorphism_ui/neumorphism_ui.dart';

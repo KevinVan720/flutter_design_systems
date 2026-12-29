@@ -31,7 +31,7 @@ Used with it: [`StudioButton`](button.md).
 
 ## Confirm a save
 
-Press Save draft twice. Each confirmation includes its revision number, so you can see whether this look stacks, queues or replaces a message.
+Press Save draft twice. Each confirmation includes its revision number, so you can see whether this design system stacks, queues or replaces a message.
 
 ```dart
 import 'package:studio_ui/studio_ui.dart';

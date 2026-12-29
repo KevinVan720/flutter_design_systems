@@ -21,15 +21,18 @@ List<String> palettesOf(Json look, String style) => [
 // Each sample imports the same public recipe as the live preview. A recipe
 // may take a colour set, a complete theme, or just a brightness.
 String presetSample(String id, Json look, String style, String palette) {
-  if ((look['styleSides'] as Map?)?[style] case final String side) {
-    return sideSample(look, style, side, palette);
+  final side = (look['styleSides'] as Map?)?[style] as String?;
+  final bar = (look['styleBars'] as Map?)?[style] as String?;
+  if (id == 'gloss' && side != null) return glossSideSample(look, style, side);
+  if (side != null || bar != null) {
+    return partThemeSample(look, style, palette, side: side, bar: bar);
   }
   if (palette != 'preset' &&
       ((look['stylePalettes'] as Map?)?.containsKey(style) ?? false)) {
     return stylePaletteSample(id, look, style, palette);
   }
   if (id == 'carbon') return carbonSample(look, style, palette);
-  if (id == 'ant') return antSample(look, palette);
+  if (id == 'ant') return antSample(look, style, palette);
   if (recipeStyles[id]?.contains(style) ?? false) {
     return recipeStyleSample(look, style, palette);
   }
@@ -37,7 +40,7 @@ String presetSample(String id, Json look, String style, String palette) {
   if (id == 'nothing') return nothingSample(look, style, palette);
   if (id == 'one_ui') return oneSample(style, palette);
   if (id == 'hyper') return hyperSample(style, palette);
-  if (id == 'spectrum') return spectrumSample(look, palette);
+  if (id == 'spectrum') return spectrumSample(look, style, palette);
   if (id == 'weui') return weuiSample(look, style, palette);
   if (id == 'pixel_art') return pixelArtSample(look, style, palette);
   if (id == 'hologram') return hologramSample(look, style, palette);
@@ -144,8 +147,20 @@ String stylePaletteSample(String id, Json look, String style, String palette) {
   final theme = look['theme'] as String;
   final name = theme.replaceAll('ThemeData', '');
   final word = '${name[0].toLowerCase()}${name.substring(1)}';
-  final [file, symbol] = ((look['recipeSources'] as Map)[style] as String)
-      .split('#');
+  final source = (look['recipeSources'] as Map)[style] as String;
+  final file = source.split('#').first;
+  String camel(String id) =>
+      id.replaceAllMapped(RegExp('_(.)'), (m) => m[1]!.toUpperCase());
+  // A recipe that takes its palette, or one that takes the palette's colours.
+  final made = switch (id) {
+    'terminal' =>
+      '${camel(style)}.theme(brightness, palette: preset.${camel(palette)})',
+    // The hotels of Ocean Drive.
+    'lacquer' =>
+      'oceanDrive(brightness, preset.OceanDrive.${palette.split('_').last})',
+    _ =>
+      "${source.split('#').last}(preset.${word}PresetPalette('$palette', brightness))",
+  };
   final (light, dark) = id == 'minimal'
       ? ('light', 'dark')
       : ('theme', 'darkTheme');
@@ -153,7 +168,7 @@ String stylePaletteSample(String id, Json look, String style, String palette) {
 import 'presets/$file' as preset;
 
 $theme themeFor(Brightness brightness) =>
-    preset.$symbol(preset.${word}PresetPalette('$palette', brightness));
+    preset.$made;
 
 void main() => runApp(
   ${name}App(
@@ -164,9 +179,15 @@ ${id == 'ledger' ? "    currency: 'USD',\n" : ''}    home: const Center(child: T
 );''';
 }
 
-// A style whose sidebar and tab bar stand in a theme of their own ("styleSides"
-// in looks.json): the shell takes that one, and the page inside it the other.
-String sideSample(Json look, String style, String side, String palette) {
+// A style whose sidebar and tab bar ("styleSides" in looks.json) or whose bar
+// across the window ("styleBars") stands in a theme of its own.
+String partThemeSample(
+  Json look,
+  String style,
+  String palette, {
+  String? side,
+  String? bar,
+}) {
   final package = look['package'] as String;
   final name = (look['theme'] as String).replaceAll('ThemeData', '');
   final word = '${name[0].toLowerCase()}${name.substring(1)}';
@@ -204,7 +225,12 @@ ${wide ? '    final width = MediaQuery.sizeOf(context).width;\n' : ''}    return
   }
 }
 
-/// The sidebar and the tab bar have a theme of their own, the page the app's.
+${side != null ? _sideHome(name, side) : _barHome(name, bar!)}''';
+}
+
+// The shell takes the side's theme, and the page inside it the app's.
+String _sideHome(String name, String side) =>
+    '''/// The sidebar and the tab bar have a theme of their own, the page the app's.
 class Home extends StatelessWidget {
   const Home({super.key});
 
@@ -226,6 +252,108 @@ class Home extends StatelessWidget {
             body: Text('Good morning, Maya', style: page.text.display),
           ),
         ),
+      ),
+    );
+  }
+}''';
+
+// The bar takes its theme, and all that is under it the app's.
+String _barHome(String name, String bar) =>
+    '''/// The bar across the window has a theme of its own, the rest the app's.
+class Home extends StatelessWidget {
+  const Home({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final page = ${name}Theme.of(context);
+    final bar = preset.$bar(colorsFor(page.brightness));
+    return Column(
+      children: [
+        ${name}Theme(
+          data: bar,
+          child: ColoredBox(
+            color: bar.background,
+            child: const SafeArea(
+              bottom: false,
+              child: ${name}AppBar(title: 'Studio', large: false),
+            ),
+          ),
+        ),
+        Expanded(
+          child: MediaQuery.removePadding(
+            context: context,
+            removeTop: true,
+            child: ${name}AppShell(
+              destinations: const [
+                ${name}NavItem(Icon(LucideIcons.calendar), 'Today'),
+                ${name}NavItem(Icon(LucideIcons.folder), 'Projects'),
+              ],
+              selectedIndex: 0,
+              onDestinationSelected: (index) {},
+              body: ${name}Scaffold(
+                body: Text('Good morning, Maya', style: page.text.display),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}''';
+
+// A style of Gloss whose bars stand in a theme of their own.
+String glossSideSample(Json look, String style, String side) {
+  final [file, symbol] = ((look['recipeSources'] as Map)[style] as String)
+      .split('#');
+  return '''import 'package:gloss_ui/gloss_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'presets/$file' as preset;
+
+void main() => runApp(
+  GlossApp(
+    theme: preset.$symbol(Brightness.light),
+    darkTheme: preset.$symbol(Brightness.dark),
+    home: const Home(),
+  ),
+);
+
+/// The bars have a theme of their own, the page the app's.
+class Home extends StatelessWidget {
+  const Home({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final page = GlossTheme.of(context);
+    final bars = preset.$side(page);
+    return GlossTheme(
+      data: bars,
+      child: GlossAppShell(
+        destinations: const [
+          GlossDestination(
+            icon: Icon(LucideIcons.calendar),
+            label: Text('Today'),
+          ),
+          GlossDestination(
+            icon: Icon(LucideIcons.folder),
+            label: Text('Projects'),
+          ),
+        ],
+        branches: [
+          for (final (title, words) in const [
+            ('Today', 'Good morning, Maya'),
+            ('Projects', 'Field guide'),
+          ])
+            (context) => GlossTheme(
+              data: page,
+              child: GlossScreen(
+                topBar: GlossTheme(
+                  data: bars,
+                  child: GlossTopBar(title: Text(title)),
+                ),
+                body: Text(words),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -388,6 +516,10 @@ void main() => runApp(
 // Hologram's styles are how much of the projection shows (its effects); a
 // palette gives the light its hue and chroma.
 String hologramSample(Json look, String style, String palette) {
+  final source = (look['recipeSources'] as Map)[style] as String?;
+  if (source?.split('#') case [final file, final theme]) {
+    return hologramThemeSample(file, theme, palette);
+  }
   final first = ((look['paletteOptions'] as List).first as Map)['id'];
   final named = palette != 'preset' && palette != first;
   final arguments = [
@@ -405,6 +537,32 @@ HologramThemeData themeFor(Brightness brightness) =>
     brightness == Brightness.dark
     ? HologramThemeData.dark($arguments)
     : HologramThemeData.light($arguments);
+
+void main() => runApp(
+  HologramApp(
+    theme: themeFor(Brightness.light),
+    darkTheme: themeFor(Brightness.dark),
+    home: const Center(child: Text('Hello')),
+  ),
+);''';
+}
+
+// A style of Hologram with a theme of its own: in its own colours, or in a
+// palette's.
+String hologramThemeSample(String file, String theme, String palette) {
+  final named = palette != 'preset';
+  final imports = [
+    "import 'package:hologram_ui/hologram_ui.dart';",
+    if (named) "import 'palettes.dart' as palettes;",
+    "import 'presets/$file' as preset;",
+  ].join('\n');
+  final arguments = named
+      ? "\n      brightness,\n      colors: palettes.hologramPaletteColors('$palette', brightness),\n    "
+      : 'brightness';
+  return '''$imports
+
+HologramThemeData themeFor(Brightness brightness) =>
+    preset.$theme($arguments);
 
 void main() => runApp(
   HologramApp(
@@ -606,8 +764,25 @@ void main() => runApp(
 }
 
 // Spectrum: a site palette is one of its hues, as the accent.
-String spectrumSample(Json look, String palette) {
+String spectrumSample(Json look, String style, String palette) {
   final first = ((look['paletteOptions'] as List).first as Map)['id'];
+  if ((look['recipeSources'] as Map)[style] case final String source) {
+    final [file, symbol] = source.split('#');
+    final accent = palette == 'preset' ? '' : ', accent: SpectrumHue.$palette';
+    return '''import 'package:spectrum_ui/spectrum_ui.dart';
+import 'presets/$file' as preset;
+
+SpectrumThemeData themeFor(Brightness brightness) =>
+    preset.$symbol(brightness$accent);
+
+void main() => runApp(
+  SpectrumApp(
+    theme: themeFor(Brightness.light),
+    darkTheme: themeFor(Brightness.dark),
+    home: const Center(child: Text('Hello')),
+  ),
+);''';
+  }
   final given = palette == 'preset' || palette == first
       ? '()'
       : '(accent: SpectrumHue.$palette)';
@@ -665,8 +840,27 @@ void main() => runApp(
 }
 
 // Ant Design: a site palette is one of its hues, as the main colour.
-String antSample(Json look, String palette) {
+String antSample(Json look, String style, String palette) {
   final first = ((look['paletteOptions'] as List).first as Map)['id'];
+  if ((look['recipeSources'] as Map)[style] case final String source) {
+    final [file, symbol] = source.split('#');
+    final primary = palette == 'preset'
+        ? ''
+        : ', primary: AntHue.$palette.color';
+    return '''import 'package:ant_design_ui/ant_design_ui.dart';
+import 'presets/$file' as preset;
+
+AntThemeData themeFor(Brightness brightness) =>
+    preset.$symbol(brightness$primary);
+
+void main() => runApp(
+  AntApp(
+    theme: themeFor(Brightness.light),
+    darkTheme: themeFor(Brightness.dark),
+    home: const Center(child: Text('Hello')),
+  ),
+);''';
+  }
   final given = palette == 'preset' || palette == first
       ? '()'
       : '(primary: AntHue.$palette.color)';

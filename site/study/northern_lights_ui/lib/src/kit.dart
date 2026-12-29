@@ -600,7 +600,7 @@ class _OfficeKit extends StudioKit {
             : states.contains(WidgetState.focused)
             ? 1.1
             : 1,
-        duration: MediaQuery.disableAnimationsOf(context)
+        duration: rawReduceMotionOf(context)
             ? Duration.zero
             : const Duration(milliseconds: 90),
         child: child,

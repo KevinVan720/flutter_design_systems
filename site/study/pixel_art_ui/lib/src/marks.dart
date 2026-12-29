@@ -197,14 +197,18 @@ TextStyle _small(BuildContext context, TextStyle style) {
 /// A teammate. A person has their letters on a disc, an agent is a companion: a
 /// creature with a face of its own.
 class _Face extends StatelessWidget {
-  const _Face(this.who, {this.size = 36});
+  const _Face(this.who, {this.size = 36}) : more = 0;
+
+  /// The face for [more] of a team, who have no room beside the others.
+  const _Face.more(this.more, {this.size = 36}) : who = '';
 
   final String who;
+  final int more;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final name = context.crew.c.personName(who);
+    final name = nameOnFace(context, who, more: more);
     // A grid of larger pixels has fewer of them for the same face.
     final art = context.grid.round(size);
     return Semantics(
@@ -221,6 +225,13 @@ class _Face extends StatelessWidget {
                   textStyle: WidgetStatePropertyAll(
                     _small(context, context.px.textTheme.label),
                   ),
+                  // Those left over have no colour of their own.
+                  slots: {
+                    if (more > 0)
+                      PixelStyleSlots.ramp: WidgetStatePropertyAll(
+                        context.px.colors.key,
+                      ),
+                  },
                 ),
               )
             : _Companion(who, art: art),

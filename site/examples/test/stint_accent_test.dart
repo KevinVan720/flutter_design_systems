@@ -124,15 +124,20 @@ final paletteIds = <String, List<String>>{
   'cupertino': ['look', for (final a in StintAccent.values) a.name],
 };
 
-/// The palettes drawn for one style alone, by look and style.
+/// The palettes drawn for one style alone, by look and style; none for a style
+/// that keeps to its own colours.
 final stylePalettes = <String, Map<String, List<RawNamedPalette>>>{
   'appliance': appliance.siteStylePalettes,
   'brutal': brutal.siteStylePalettes,
   'clay': clay.siteStylePalettes,
+  'fluent2': fluent2.siteStylePalettes,
+  'gloss': gloss.siteStylePalettes,
+  'lacquer': lacquer.siteStylePalettes,
   'ledger': ledger.siteStylePalettes,
   'minimal': minimal.siteStylePalettes,
   'pixel_art': pixel_art.siteStylePalettes,
   'sketch': sketch.siteStylePalettes,
+  'terminal': terminal.siteStylePalettes,
 };
 
 /// The palette ids [look] offers in [style], after the style's own colours.

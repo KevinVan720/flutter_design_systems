@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
@@ -19,6 +20,7 @@ void main() {
   );
 
   checkFacesAtEnds(studio);
+  checkBoard(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {
@@ -61,6 +63,29 @@ void main() {
           expect((pane.left - left) % 9, 0, reason: '$page: $pane');
           expect((right - pane.right) % 9, 0, reason: '$page: $pane');
         }
+      }
+    }
+  });
+
+  // The names took 56 cells, so the ends of the facts were cut on every width.
+  testWidgets('what everybody does now is read whole on the team page', (
+    tester,
+  ) async {
+    for (final width in [1024.0, 1366.0, 2560.0]) {
+      await studio.open(tester, 'page=team', width: width);
+      final now = find.textContaining('Now: ');
+      expect(now, findsWidgets);
+      for (final facts in now.evaluate()) {
+        final lines = find.descendant(
+          of: find.byWidget(facts.widget),
+          matching: find.byType(RichText),
+        );
+        final paragraph = tester.renderObject<RenderParagraph>(lines.first);
+        expect(
+          paragraph.didExceedMaxLines,
+          isFalse,
+          reason: '${paragraph.text.toPlainText()} at $width',
+        );
       }
     }
   });

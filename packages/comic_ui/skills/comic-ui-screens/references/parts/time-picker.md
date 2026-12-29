@@ -31,7 +31,7 @@ A time picker takes a time of day.
 
 ## Set a reminder time
 
-Move the reminder from 09:30 to another time. Some looks present the hour and minute inline, while others open a picker from the displayed time.
+Move the reminder from 09:30 to another time. Some design systems present the hour and minute inline, while others open a picker from the displayed time.
 
 ```dart
 import 'package:comic_ui/comic_ui.dart';

@@ -29,7 +29,7 @@ Used with it: [`AuroraDestination`](page.md), [`AuroraIcon`](light.md).
 
 ## Navigate a workspace
 
-Choose Search, then switch between phone and desktop. Observe where the look places navigation and whether the current page stays selected.
+Choose Search, then switch between phone and desktop. See where the design system puts the navigation, and that the page stays open.
 
 ```dart
 import 'package:northern_lights_ui/northern_lights_ui.dart';

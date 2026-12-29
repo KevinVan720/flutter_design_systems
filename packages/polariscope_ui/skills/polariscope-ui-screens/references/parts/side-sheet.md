@@ -27,7 +27,7 @@ Used with it: [`PolariscopeButton`](button.md).
 
 ## Inspect a file
 
-Open File details, read the owner and last edit, then close the panel. Switch to RTL and open it again to see which edge it uses.
+Open File details, read the owner and last edit, then close the panel. Switch to right-to-left text and open it again to see which edge it uses.
 
 ```dart
 import 'package:polariscope_ui/polariscope_ui.dart';

@@ -11,10 +11,10 @@ A time picker takes a time of day.
 
 ## Set a reminder time
 
-Move the reminder from 09:30 to another time. Some looks present the hour and minute inline, while others open a picker from the displayed time.
+Move the reminder from 09:30 to another time. Some design systems present the hour and minute inline, while others open a picker from the displayed time.
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Focus the hour or minute control and change its value. Use any confirmation action offered by the picker to apply the new time.
-- **Screen readers.** Inspect the names of the hour and minute controls and read the reminder’s time below them.
-- **Direction and type.** In RTL, check the order of the controls and read the time as a single value. Scroll the page when larger type needs more height.
+- **Keyboard and focus.** In a field each part of the time is a Tab stop: type its digits, or step it with Up and Down. On a wheel or a dial the arrow keys move it.
+- **Screen readers.** The hour and the minutes are read with their names and values.
+- **Direction and type.** The clock has 12 or 24 hours, as the reader’s device or language has it.

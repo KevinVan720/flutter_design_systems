@@ -24,12 +24,14 @@ String _wholePreset(String id, Json look, String style) {
     ..take(sample, 'main')
     ..rest(sample);
   final credit = (look['styleCredits'] as Json?)?[style] as Json?;
+  final note = (look['styleNotes'] as Json?)?[style] as String?;
   final name = look['styles'][style] as String;
   return [
     if (style == (look['styles'] as Map).keys.first)
       '// ${look['name']} as it ships.'
     else
       '// $name, a preset of ${look['name']}${credit == null ? '' : ' after ${credit['after']} (${credit['licence']})'}.',
+    if (note != null) '// $note',
     '// Add the package first: flutter pub add $package',
     for (final font in fontsOf(look, style))
       '// It sets ${fontUse(font)} in ${font['family']}: ${docsUrl}looks/$id/code/assets/fonts/${font['file']}',

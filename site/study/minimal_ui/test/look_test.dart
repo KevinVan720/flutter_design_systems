@@ -1,4 +1,5 @@
 import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:stint_core/stint_core.dart';
@@ -20,6 +21,7 @@ void main() {
   );
 
   checkFacesAtEnds(studio);
+  checkBoard(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {
@@ -94,6 +96,32 @@ void main() {
           gap,
           inInclusiveRange(0, 17),
           reason: '$style at ${width.round()}',
+        );
+      }
+    }
+  });
+
+  testWidgets("a phone's own signs stand out from the bar under them", (
+    tester,
+  ) async {
+    tester.view.padding = const FakeViewPadding(top: 59);
+    addTearDown(tester.view.reset);
+    for (final style in siteStyles.keys) {
+      for (final theme in ['light', 'dark']) {
+        await studio.open(
+          tester,
+          'page=today&preset=$style&theme=$theme',
+          width: 402,
+        );
+        final layer = tester.binding.renderViews.first.debugLayer!;
+        final signs = layer.find<SystemUiOverlayStyle>(const Offset(60, 30));
+        final page = tester.element(find.byType(MinimalAppBar)).minimalTheme;
+        expect(
+          signs?.statusBarIconBrightness,
+          page.brightness == Brightness.dark
+              ? Brightness.light
+              : Brightness.dark,
+          reason: '$style, $theme',
         );
       }
     }

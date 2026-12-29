@@ -21,7 +21,7 @@ A checkbox group is one question with several answers, any number of which can b
 - `ValueChanged<Set<T>>? onChanged`: Called with the checked options after a press.
 - `String? labelText`: The legend: the question the boxes answer.
 - `String? helperText`: Says what to choose.
-- `String? errorText`: Says what to fix on the look's error line, in place of the help; every check sinks into its error state.
+- `String? errorText`: Says what to fix on the design system's error line, in place of the help; every check sinks into its error state.
 - `bool required = false`: Whether an answer is required.
 - `bool Function(T)? isEnabled`: Whether an option takes a press; null: all do.
 - `String? selectAllLabel`: Adds a parent box that checks or clears them all, mixed while some are checked.

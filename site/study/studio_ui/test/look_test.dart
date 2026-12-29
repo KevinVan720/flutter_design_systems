@@ -5,7 +5,8 @@ import 'package:stint_core/stint_core.dart';
 import 'package:stint_core/studio.dart';
 import 'package:stint_studio/design/theme.dart';
 import 'package:stint_studio/stint_studio.dart';
-import 'package:studio_ui/studio_ui.dart' show StudioMeter, studioLoadFonts;
+import 'package:studio_ui/studio_ui.dart'
+    show StudioButton, StudioMeter, studioLoadFonts;
 
 import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
@@ -22,6 +23,7 @@ void main() {
 
   checkEnds(studio);
   checkFacesAtEnds(studio);
+  checkBoard(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {
@@ -98,6 +100,22 @@ void main() {
           if (now.of case final of?) now.done! / of,
       ],
     );
+  });
+
+  // Their bezels touched, and 10:00 was narrower than 09:00.
+  testWidgets('the times of an entry are two keys of one width, apart', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=time', height: 1200);
+    await press(tester, w.addEntry);
+    Rect key(String time) => tester.getRect(
+      find.ancestor(of: find.text(time), matching: find.byType(StudioButton)),
+    );
+    final starts = key('09:00');
+    final ends = key('10:00');
+    expect(ends.top - starts.bottom, greaterThanOrEqualTo(6));
+    expect(ends.left, moreOrLessEquals(starts.left, epsilon: .5));
+    expect(ends.width, moreOrLessEquals(starts.width, epsilon: .5));
   });
 
   testWidgets('Enter sends what is written to an agent', (tester) async {

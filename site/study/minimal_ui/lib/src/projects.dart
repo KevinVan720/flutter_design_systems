@@ -7,25 +7,27 @@ extension _Projects on _WorkspaceState {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        MinimalAppBar(
-          title: w.projects,
-          large: false,
-          actions: [
-            if (context.isPhone)
-              _IconAct(
-                icon: LucideIcons.plus,
-                label: w.newProject,
-                act: newProject,
-              )
-            else
-              MinimalButton(
-                variant: MinimalButtonVariant.secondary,
-                icon: const Icon(LucideIcons.plus),
-                onPressed: newProject,
-                child: Text(w.newProject),
-              ),
-            ?searchAct,
-          ],
+        _InBar(
+          child: MinimalAppBar(
+            title: w.projects,
+            large: false,
+            actions: [
+              if (context.isPhone)
+                _IconAct(
+                  icon: LucideIcons.plus,
+                  label: w.newProject,
+                  act: newProject,
+                )
+              else
+                MinimalButton(
+                  variant: _newAct(context),
+                  icon: const Icon(LucideIcons.plus),
+                  onPressed: newProject,
+                  child: Text(w.newProject),
+                ),
+              ?searchAct,
+            ],
+          ),
         ),
         _BarTabs(
           key: projectTabs,
@@ -70,34 +72,24 @@ class _ProjectTable extends StatelessWidget {
       builder: (context, box) {
         final columns =
             box.maxWidth / MediaQuery.textScalerOf(context).scale(1) >= 760;
+        final names = ExcludeSemantics(
+          child: _Columns([
+            for (final name in [w.name, w.stage, w.hoursSeries, w.due, w.team])
+              Text(name, maxLines: 1, style: kit.text(context).quiet),
+          ], room: _boxed(context) ? 0 : MinimalSpacing.s8),
+        );
+        final lines = _Ruled([for (final plan in under) _ProjectLine(plan)]);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: MinimalSpacing.s32,
           children: [
-            if (columns)
+            if (columns && _boxed(context))
+              _Boxed(head: names, child: lines)
+            else if (columns)
               _Group(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    ExcludeSemantics(
-                      child: _Columns([
-                        for (final name in [
-                          w.name,
-                          w.stage,
-                          w.hoursSeries,
-                          w.due,
-                          w.team,
-                        ])
-                          Text(
-                            name,
-                            maxLines: 1,
-                            style: kit.text(context).quiet,
-                          ),
-                      ]),
-                    ),
-                    const _Rule(),
-                    _Ruled([for (final plan in under) _ProjectLine(plan)]),
-                  ],
+                  children: [names, const _Rule(), lines],
                 ),
               )
             else
@@ -120,15 +112,18 @@ class _ProjectTable extends StatelessWidget {
 
 /// The five columns of the projects' table.
 class _Columns extends StatelessWidget {
-  const _Columns(this.cells);
+  const _Columns(this.cells, {this.room = MinimalSpacing.s8});
 
   final List<Widget> cells;
+
+  /// The room over and under them.
+  final double room;
 
   static const _flex = [32, 18, 26, 12, 24];
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: MinimalSpacing.s8),
+    padding: EdgeInsets.symmetric(vertical: room),
     child: Row(
       spacing: MinimalSpacing.s24,
       children: [
@@ -157,6 +152,7 @@ class _ProjectLine extends StatelessWidget {
     final t = context.minimalTheme, text = context.kit.text(context);
     final crew = context.crew, c = crew.c, w = c.words, id = plan.project;
     final used = c.minutesOn(id), needs = crew.needsIn(id);
+    final over = used > plan.budget;
     final share = plan.budget == 0 ? 0.0 : (used / plan.budget).clamp(0.0, 1.0);
     return StintRow(
       reach: const EdgeInsets.symmetric(horizontal: MinimalSpacing.s12),
@@ -167,6 +163,7 @@ class _ProjectLine extends StatelessWidget {
           w.stageName(plan.stage),
           w.usedOfBudget(used, plan.budget),
           if (needs > 0) w.waitingForYou(needs),
+          teamWords(context, id),
         ].join(w.listSeparator),
         child: ExcludeSemantics(
           child: Padding(
@@ -197,17 +194,25 @@ class _ProjectLine extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: MinimalSpacing.s8,
                 children: [
-                  Text(w.usedOfBudget(used, plan.budget), style: text.small),
+                  Text(
+                    w.usedOfBudget(used, plan.budget),
+                    style: over && !t.hasRed
+                        ? text.late(text.small)
+                        : text.small,
+                  ),
                   SizedBox(
-                    height: 3,
+                    // Without a red, what is over is a thicker bar.
+                    height: over && !t.hasRed ? 8 : 3,
                     child: ColoredBox(
                       color: t.border,
                       child: FractionallySizedBox(
                         alignment: AlignmentDirectional.centerStart,
                         widthFactor: share,
                         child: ColoredBox(
-                          color: used > plan.budget
+                          color: over
                               ? t.destructive
+                              : _boxed(context)
+                              ? t.colors.success
                               : t.foreground,
                         ),
                       ),
@@ -216,13 +221,12 @@ class _ProjectLine extends StatelessWidget {
                 ],
               ),
               Text(w.shortDate(plan.end), style: text.reading),
-              Wrap(
-                spacing: MinimalSpacing.s4,
-                runSpacing: MinimalSpacing.s4,
-                children: [
-                  for (final who in ['maya', ...crew.roomOf(id).members])
-                    _Face(who, size: 24),
-                ],
+              TeamFaces(
+                ['maya', ...crew.roomOf(id).members],
+                size: 24,
+                gap: MinimalSpacing.s4,
+                face: (who) => _Face(who, size: 24),
+                more: (count) => _Face.more(count, size: 24),
               ),
             ]),
           ),

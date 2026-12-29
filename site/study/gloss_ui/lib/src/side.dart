@@ -387,7 +387,7 @@ class _SearchKey extends StatelessWidget {
         builder: (context, box) => AnimatedGlossSurface(
           decoration: _lit(
             t.colors,
-            GlossSurfaceDecoration.well(t.colors, radius: 18),
+            GlossSurfaceDecoration.well(t.colors, radius: t.corner(18)),
             states,
           ),
           child: ConstrainedBox(
@@ -638,7 +638,10 @@ class _Source extends StatelessWidget {
             ? AnimatedGlossSurface(
                 decoration: _lit(
                   c,
-                  GlossSurfaceDecoration.gel(c, radius: 9).copyWith(lift: .15),
+                  GlossSurfaceDecoration.gel(
+                    c,
+                    radius: context.glossTheme.corner(9),
+                  ).copyWith(lift: .15),
                   states,
                 ),
                 child: line,

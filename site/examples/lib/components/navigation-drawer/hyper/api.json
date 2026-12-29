@@ -9,5 +9,5 @@
     "footer": "Content at the bottom of the drawer.",
     "style": "The feel for the destinations: `corners: 0` makes the background of the current one square, and `backgroundColor` for the selected state is its colour."
   },
-  "keyboardNote": "In this look the drawer is the navigation rail with `extended: true`. `HyperScaffold` shows it in a wide window."
+  "keyboardNote": "In this design system the drawer is the navigation rail with `extended: true`. `HyperScaffold` shows it in a wide window."
 }

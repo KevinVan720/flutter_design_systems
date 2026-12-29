@@ -1,5 +1,5 @@
-import 'package:civic_ui/civic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:stint_civic/fonts.dart';
 import 'package:stint_civic/stint_civic.dart';
 
 import '../../stint_core/test/support/pages.dart';
@@ -7,7 +7,7 @@ import '../../stint_core/test/support/pages.dart';
 void main() => checkPages(
   app: (launch, repository) =>
       StintCivic(launch: launch, repository: repository),
-  loadFonts: civicLoadFonts,
+  loadFonts: loadCivicSiteFonts,
   switchesUnless: {
     // The tick is a letter of the font of signs.
     '"${String.fromCharCode(LucideIcons.check.codePoint)}" moves':

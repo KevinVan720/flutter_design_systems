@@ -21,7 +21,7 @@ Used with it: [`BrutalAvatar`](avatar.md), [`BrutalButton`](button.md).
 
 ## Invite a reviewer
 
-Start with Ana and Jo. Invite Kim to see how the look fits a third reviewer, then remove Kim.
+Start with Ana and Jo. Invite Kim to see how the design system fits a third reviewer, then remove Kim.
 
 ```dart
 import 'package:brutal_ui/brutal_ui.dart';

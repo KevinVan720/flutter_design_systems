@@ -326,14 +326,18 @@ class _Tinted extends StatelessWidget {
 /// A teammate's picture: a person is a contact, round and grey with initials; an
 /// agent is an app, a rounded square in its colour.
 class _Face extends StatelessWidget {
-  const _Face(this.who, {this.size = 36});
+  const _Face(this.who, {this.size = 36}) : more = 0;
+
+  /// The face for [more] of a team, who have no room beside the others.
+  const _Face.more(this.more, {this.size = 36}) : who = '';
 
   final String who;
+  final int more;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final name = context.crew.c.personName(who);
+    final name = nameOnFace(context, who, more: more);
     return Semantics(
       image: true,
       label: name,
@@ -832,10 +836,10 @@ class _FoldState extends State<_Fold> {
                         ),
                       ),
                       AnimatedRotation(
-                        turns: open ? .25 : 0,
+                        turns: open ? context.down : 0,
                         duration: duration,
                         child: Icon(
-                          CupertinoIcons.chevron_forward,
+                          CupertinoIcons.forward,
                           size: 16,
                           color: context.quiet,
                         ),
@@ -1963,7 +1967,8 @@ class _Board extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      const least = 232.0, gaps = 48.0;
+      const gaps = 48.0;
+      final least = leastStage(context);
       // Where the stages don't all fit, they go on to the window's edges.
       final over = box.maxWidth >= 4 * least + gaps
           ? 0.0

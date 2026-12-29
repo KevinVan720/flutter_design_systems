@@ -1337,7 +1337,8 @@ class _DeskKit extends StudioKit {
     builder: (context, box) => RetroDesktopBoard<Task>(
       semanticLabel: label,
       columns: columns,
-      columnWidth: math.max(256, ((box.maxWidth - 3 * 12) / 4).floorToDouble()),
+      // All four stand side by side in a window of 1,280.
+      columnWidth: math.max(leastStage(context), ((box.maxWidth - 3 * 12) / 4).floorToDouble()),
       keyOf: (task) => task.id,
       labelOf: (task) => context.words.text(task.title),
       canMove: canMove,

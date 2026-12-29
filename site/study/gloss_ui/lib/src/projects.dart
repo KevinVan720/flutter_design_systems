@@ -147,15 +147,20 @@ class _Project extends StatelessWidget {
         ),
       ],
     );
-    final people = ExcludeSemantics(
-      child: Wrap(
-        spacing: 5,
-        runSpacing: 5,
-        alignment: flat ? WrapAlignment.start : WrapAlignment.center,
-        children: [
-          for (final who in ['maya', ...crew.roomOf(id).members])
-            _Face(who, size: 28),
-        ],
+    final people = Semantics(
+      label: teamWords(context, id),
+      child: ExcludeSemantics(
+        child: Align(
+          alignment: flat ? AlignmentDirectional.centerStart : Alignment.center,
+          heightFactor: 1,
+          child: TeamFaces(
+            ['maya', ...crew.roomOf(id).members],
+            size: 28,
+            gap: 5,
+            face: (who) => _Face(who, size: 28),
+            more: (count) => _Face.more(count, size: 28),
+          ),
+        ),
       ),
     );
     final due = Text(

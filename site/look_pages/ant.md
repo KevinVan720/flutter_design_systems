@@ -1,18 +1,4 @@
-## The idea
-
-Ant Design is made for the tools people work with all day. A page is white cards on pale grey, parted by thin lines. Type is small and close, so that much fits in a window, and one blue marks what is chosen and the one thing to do next.
-
-A press sends a wave out from the button. Everything else moves little and quickly.
-
-## When to use it
-
-**Use it** for an admin panel, a dashboard, a back office or any app with many lists, forms and tables.
-
-**Use instead:**
-
-- [IBM Carbon](../carbon/) for dense pages of data with square corners and layers of grey.
-- [Fluent](../fluent2/) for an app that should feel at home on Windows.
-- [Minimal](../minimal/) for a quieter page with fewer lines and no cards.
+It is made for tools people work with all day, such as an admin panel or a back office: white cards on pale grey, small close type, and one blue for what is chosen and the next thing to do. A press sends a wave out from the button, and everything else moves little and quickly.
 
 ## A computer and a phone
 
@@ -68,7 +54,7 @@ AntLayout(
 )
 ```
 
-`AntLayout.branches` makes the side and the bar from one list of places. Each place keeps the pages opened in it while another shows:
+`AntLayout.branches` makes the side and the bar from one list of the app's main pages. Each keeps what was opened in it while another shows:
 
 ```dart
 AntLayout.branches(

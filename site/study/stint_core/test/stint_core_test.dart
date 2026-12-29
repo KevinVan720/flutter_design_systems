@@ -251,6 +251,16 @@ void main() {
     expect(model.place, Place.today);
     model.dispose();
   });
+  test('a link with a preset\'s old name opens the preset', () {
+    String? preset(String query) => StintLaunch.fromUri(
+      Uri.parse('https://example.test/?$query'),
+      renamed: const {'before': 'after'},
+    ).preset;
+    expect(preset('preset=before'), 'after');
+    expect(preset('preset=after'), 'after');
+    expect(preset('preset=other'), 'other');
+    expect(preset('page=today'), isNull);
+  });
   test('a link lays a photograph under the chats, for a host too', () {
     final link = StintLaunch.fromUri(
       Uri.parse('https://example.test/?page=chats&photo=1'),

@@ -70,8 +70,10 @@ class _TalkViewState extends State<TalkView> {
 
   void _toEnd() => WidgetsBinding.instance.addPostFrameCallback((_) {
     if (!scroll.hasClients) return;
+    final end = scroll.position.maxScrollExtent;
+    if (rawReduceMotionOf(context)) return scroll.jumpTo(end);
     scroll.animateTo(
-      scroll.position.maxScrollExtent,
+      end,
       duration: const Duration(milliseconds: 320),
       curve: Curves.easeOutCubic,
     );
@@ -404,7 +406,12 @@ class VoiceBars extends StatefulWidget {
 class _VoiceBarsState extends State<VoiceBars>
     with SingleTickerProviderStateMixin {
   late final AnimationController play =
-      AnimationController(vsync: this, duration: widget.length)
+      AnimationController(
+          vsync: this,
+          duration: widget.length,
+          // With animations off it would play twenty times too fast.
+          animationBehavior: AnimationBehavior.preserve,
+        )
         ..addListener(() => setState(() {}))
         ..addStatusListener((status) {
           if (status == AnimationStatus.completed) play.value = 0;
@@ -428,8 +435,10 @@ class _VoiceBarsState extends State<VoiceBars>
     position: widget.length * play.value,
     length: widget.length,
     playing: play.isAnimating,
-    onPlay: () =>
-        setState(() => play.isAnimating ? play.stop() : play.forward()),
+    onPlay: () {
+      play.isAnimating ? play.stop() : play.forward();
+      setState(() {});
+    },
     onSeek: (at) => play.value =
         at.inMilliseconds / math.max(1, widget.length.inMilliseconds),
   );

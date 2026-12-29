@@ -21,6 +21,7 @@ void main() {
 
   checkEnds(studio);
   checkFacesAtEnds(studio);
+  checkBoard(studio);
   checkHoursTable(studio);
 
   testWidgets('the places stand beside the page, and are drawn in', (
@@ -108,6 +109,49 @@ void main() {
           siteTheme(null, palette.id, brightness).colors.primary.base,
         );
       }
+    }
+  });
+
+  testWidgets('by night what Picture book fills is lighter than its page', (
+    tester,
+  ) async {
+    for (final (width, place) in [(402.0, AntTabBar), (1440.0, AntSider)]) {
+      await studio.open(
+        tester,
+        'page=today&preset=picture_book&theme=dark',
+        width: width,
+      );
+      final colors = AntTheme.of(tester.element(find.byType(place))).colors;
+      final page = colors.container;
+      for (final fill in [
+        colors.fill,
+        colors.fillSecondary,
+        colors.fillTertiary,
+        colors.fillQuaternary,
+      ]) {
+        expect(
+          Color.alphaBlend(fill, page).computeLuminance(),
+          greaterThan(page.computeLuminance()),
+          reason: '$fill at $width',
+        );
+      }
+    }
+  });
+
+  testWidgets('the button in a phone’s notice can be read in Picture book', (
+    tester,
+  ) async {
+    for (final theme in ['light', 'dark']) {
+      await studio.open(
+        tester,
+        'page=chat&id=quill&preset=picture_book&theme=$theme',
+      );
+      await press(tester, w.more);
+      await press(tester, w.deleteChat);
+      final word = tester.widget<RichText>(
+        find.descendant(of: find.text(w.undo), matching: find.byType(RichText)),
+      );
+      expect(word.text.style!.color!.computeLuminance(), greaterThan(.7));
     }
   });
 

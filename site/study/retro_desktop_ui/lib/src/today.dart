@@ -34,8 +34,7 @@ extension _Today on _WorkspaceState {
         this,
         builder: (context) => LayoutBuilder(
           builder: (context, box) {
-            final wide =
-                box.maxWidth / MediaQuery.textScalerOf(context).scale(1) >= 840;
+            final wide = _Page.roomOf(context, box) >= 840;
             // A phone's tour points at the first question: all of them together
             // are higher than the screen.
             final needs = _Ground(

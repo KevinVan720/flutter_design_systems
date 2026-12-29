@@ -109,8 +109,7 @@ class _PanesState extends State<_Panes> with SingleTickerProviderStateMixin {
     final room = _beside ? 1.0 : 0.0;
     // The list makes room as a task opens or closes beside it. The board that
     // takes its place, or a window that grew, finds the page as it is.
-    if (old.sideBySide != widget.sideBySide ||
-        MediaQuery.disableAnimationsOf(context)) {
+    if (old.sideBySide != widget.sideBySide || rawReduceMotionOf(context)) {
       _room.value = room;
     } else {
       _room.animateTo(room, curve: Curves.easeOutCubic);
@@ -768,7 +767,7 @@ class TaskCard extends StatelessWidget {
                 task.due == studyToday && !task.done
                     ? w.today
                     : w.shortDate(task.due),
-                style: text.small.copyWith(color: late ? text.bad : null),
+                style: late ? text.late(text.small) : text.small,
               ),
             ),
             still

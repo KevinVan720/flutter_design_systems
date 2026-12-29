@@ -64,9 +64,12 @@ class _FileMark extends StatelessWidget {
           AspectRatio(
             aspectRatio: 4 / 3,
             child: GlossSurface(
-              decoration: GlossSurfaceDecoration.well(t.colors, radius: 7),
+              decoration: GlossSurfaceDecoration.well(
+                t.colors,
+                radius: t.corner(7),
+              ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(7),
+                borderRadius: BorderRadius.circular(t.corner(7)),
                 child: AttachmentPicture(
                   file,
                   fallback: Center(

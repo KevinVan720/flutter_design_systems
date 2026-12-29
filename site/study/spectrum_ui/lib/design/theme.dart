@@ -2,6 +2,7 @@ import 'package:spectrum_ui/spectrum_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'palettes.dart';
+import 'presets/spectrum_presets.dart';
 
 final sitePalettes = <RawNamedPalette>[
   for (final (hue, label) in spectrumAccents)
@@ -13,8 +14,10 @@ final sitePalettes = <RawNamedPalette>[
     ),
 ];
 
-/// Spectrum has one style; what an app chooses is its accent.
-const siteStyles = <String, String>{'default': 'Default'};
+final siteStyles = <String, String>{
+  'default': 'Default',
+  for (final preset in spectrumPresets) preset.id: preset.name,
+};
 
 SpectrumThemeData siteTheme(
   String? style,
@@ -25,6 +28,10 @@ SpectrumThemeData siteTheme(
       .where((entry) => entry.$1.name == palette)
       .firstOrNull
       ?.$1;
+  final preset = spectrumPresets
+      .where((entry) => entry.id == style)
+      .firstOrNull;
+  if (preset != null) return preset.theme(brightness, accent: accent);
   return brightness == Brightness.dark
       ? SpectrumThemeData.dark(accent: accent)
       : SpectrumThemeData.light(accent: accent);
