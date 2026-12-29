@@ -174,6 +174,9 @@ class AdjustSection {
     shown.setAttribute('aria-hidden', 'true');
     const slider = element('input');
     Object.assign(slider, {type: 'range', min: 0, max: setting.values.length - 1, step: 1});
+    // Of one scale each step has its name, and the line a mark for it.
+    if (setting.names) slider.style.setProperty('--steps', setting.values.length - 1);
+    slider.classList.toggle('steps', Boolean(setting.names));
     slider.dataset.setting = setting.id;
     slider.setAttribute('aria-label', setting.name);
     slider.addEventListener('input', () => this.set(setting, setting.values[slider.value], true));
@@ -264,6 +267,7 @@ class AdjustSection {
   }
 
   words(setting, value) {
+    if (setting.names) return setting.names[setting.values.indexOf(value)];
     if (value === setting.values[0] && setting.first) return setting.first;
     if (value === setting.values.at(-1) && setting.last) return setting.last;
     return value + (setting.unit || '');
@@ -288,11 +292,11 @@ class AdjustSection {
       if (setting.kind === 'switch') {
         control.setAttribute('aria-pressed', value === 'on');
       } else if (setting.kind === 'slider') {
-        // A style's own value may lie between two stops.
-        const stops = setting.values.map(Number);
-        const nearest = stops.reduce((best, stop, i) => Math.abs(stop - value) < Math.abs(stops[best] - value) ? i : best, 0);
+        // A style's own number may lie between two stops.
+        const nearest = setting.names ? setting.values.indexOf(value) :
+          setting.values.reduce((best, stop, i, stops) => Math.abs(stop - value) < Math.abs(stops[best] - value) ? i : best, 0);
         control.value = nearest;
-        control.style.setProperty('--at', nearest / (stops.length - 1));
+        control.style.setProperty('--at', nearest / (setting.values.length - 1));
         const words = this.words(setting, value);
         control.setAttribute('aria-valuetext', words);
         row.querySelector('.adjust-value').textContent = words;

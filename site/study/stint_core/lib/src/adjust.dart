@@ -144,6 +144,7 @@ final class LookChoice<T> extends LookSetting<T> {
     required this._read,
     required this._set,
     required this._code,
+    this.inOrder = false,
     super.note,
     super.where,
     super.goneWith,
@@ -151,6 +152,10 @@ final class LookChoice<T> extends LookSetting<T> {
 
   /// Each value, in letters alone, with its name as a person reads it.
   final Map<String, String> options;
+
+  /// Whether [options] go from the least to the most of one thing: they are the
+  /// stops of a slider then, each by its name.
+  final bool inOrder;
 
   final String Function(T theme) _read;
   final T Function(T theme, String value) _set;

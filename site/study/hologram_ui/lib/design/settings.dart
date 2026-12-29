@@ -23,6 +23,7 @@ final siteSettings = LookSettings<HologramThemeData>([
   LookChoice(
     id: 'lines',
     name: 'Light lines',
+    inOrder: true,
     options: const {
       'off': 'Off',
       'fine': 'Fine',

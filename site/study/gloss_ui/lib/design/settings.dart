@@ -16,6 +16,7 @@ final siteSettings = LookSettings<GlossThemeData>([
   LookChoice(
     id: 'shine',
     name: 'Shine',
+    inOrder: true,
     options: const {
       'matte': 'Matte',
       'satin': 'Satin',

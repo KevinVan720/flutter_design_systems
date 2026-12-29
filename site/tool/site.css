@@ -215,6 +215,9 @@ main:focus { outline: 0; }
 .adjust-slider input { grid-column: 1/-1; appearance: none; width: 100%; height: 26px; margin: 0; background: transparent; cursor: pointer; --at: 0; }
 .adjust-slider input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) calc(8px + (100% - 16px)*var(--at)), var(--edge) 0); }
 .adjust-slider input::-moz-range-track { height: 4px; border-radius: 2px; background: var(--edge); }
+.adjust-slider input.steps { --marks: linear-gradient(to right, var(--paper) 2px, transparent 0) 7px 0/calc((100% - 16px)/var(--steps)) 100% repeat-x; }
+.adjust-slider input.steps::-webkit-slider-runnable-track { background: var(--marks), linear-gradient(to right, var(--accent) calc(8px + (100% - 16px)*var(--at)), var(--edge) 0); }
+.adjust-slider input.steps::-moz-range-track { background: var(--marks), var(--edge); }
 .adjust-slider input::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
 .adjust-slider input::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; margin-top: -6px; border: 1px solid var(--accent); border-radius: 50%; background: #fff; box-shadow: 0 1px 2px #0003; }
 .adjust-slider input::-moz-range-thumb { box-sizing: border-box; width: 16px; height: 16px; border: 1px solid var(--accent); border-radius: 50%; background: #fff; box-shadow: 0 1px 2px #0003; }
@@ -648,7 +651,7 @@ html.locked { overflow: hidden; }
   /* One line each, so that many stand in the dock. */
   .docked .adjust-rows { flex-wrap: nowrap; flex-direction: column; align-items: stretch; gap: 0; }
   .docked .adjust-row { flex: none; padding: 0; }
-  .docked .adjust-slider { grid-template-columns: 8.5em minmax(0,1fr) 3.4em; align-items: center; min-height: 36px; }
+  .docked .adjust-slider { grid-template-columns: 8.5em minmax(0,1fr) 4.5em; align-items: center; min-height: 36px; }
   .docked .adjust-slider input { grid-area: 1/2; height: 36px; }
   .docked .adjust-row > small { margin-top: -5px; }
   .docked .adjust-value { text-align: end; }

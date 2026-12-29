@@ -36,6 +36,7 @@ final siteSettings = LookSettings<SiteExpressive>(
     LookChoice(
       id: 'contrast',
       name: 'Contrast',
+      inOrder: true,
       options: const {
         'standard': 'Standard',
         'medium': 'Medium',

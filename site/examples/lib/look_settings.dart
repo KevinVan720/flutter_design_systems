@@ -264,7 +264,7 @@ class SiteLook<T> {
         for (final s in settings.all)
           {
             'kind': switch (s) {
-              LookSlider() => 'slider',
+              LookSlider() || LookChoice(inOrder: true) => 'slider',
               LookSwitch() => 'switch',
               LookChoice() => 'choice',
             },

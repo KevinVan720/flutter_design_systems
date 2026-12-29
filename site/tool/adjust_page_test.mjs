@@ -102,6 +102,18 @@ await check('Stint: a setting goes away with the value that leaves it nothing to
   assert.equal(await slider(page, 'height').isVisible(), true);
 });
 
+await check('Stint: what goes from less to more by name stands on a slider', 'stint/?look=gloss', {}, async page => {
+  await told(page, '');
+  assert.equal(await slider(page, 'shine').getAttribute('type'), 'range');
+  assert.equal(await words(page, 'shine'), 'Glossy');
+  await press(page, 'shine', 'Home');
+  assert.equal(await page.locator('#adjust .adjust-row:has([data-setting="shine"]) .adjust-value').textContent(), 'Matte');
+  await press(page, 'shine', 'ArrowRight');
+  assert.equal(await words(page, 'shine'), 'Satin');
+  await told(page, 'shine-satin');
+  assert.match(await copied(page), /glaze: GlossGlaze\.satin/);
+});
+
 await check('Stint: in Liquid Glass one sets how tinted the glass is, and nothing else', 'stint/?look=liquid_glass&preset=ice&adjust=bend-200_tint-20_behind-photo', {}, async page => {
   await told(page, 'tint-20');
   assert.equal(adjusted(page), 'tint-20', 'the settings it doesn’t have are dropped');

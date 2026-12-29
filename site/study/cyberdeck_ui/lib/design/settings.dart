@@ -42,7 +42,8 @@ final siteSettings = LookSettings<CyberdeckThemeData>([
   LookChoice(
     id: 'decoration',
     name: 'Decoration',
-    options: const {'full': 'Full', 'quiet': 'Quiet', 'plain': 'Plain'},
+    inOrder: true,
+    options: const {'plain': 'Plain', 'quiet': 'Quiet', 'full': 'Full'},
     read: _decoration,
     set: (theme, value) => value == _decoration(theme)
         ? theme

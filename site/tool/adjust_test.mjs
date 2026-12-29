@@ -30,7 +30,7 @@ for (const file of readdirSync(join(docs, 'adjust')).filter(name => !name.endsWi
   for (const [key, program] of Object.entries(programs)) {
     const [style, palette] = key.split('/');
     write(key + '_own', program.own + '\n');
-    const ends = data.settings.flatMap(setting => (setting.kind === 'slider' ? [setting.values[0], setting.values.at(-1)] : setting.values).map(value => [setting, value]))
+    const ends = data.settings.flatMap(setting => (setting.kind === 'slider' && !setting.names ? [setting.values[0], setting.values.at(-1)] : setting.values).map(value => [setting, value]))
       .filter(([setting, value]) => value !== data.styles[style].values[setting.id]);
     const cases = palette === 'preset' ? ends.map(end => [end]) : [];
     for (const at of [0, 1]) cases.push(ends.filter((_, i) => i % 2 === at));
