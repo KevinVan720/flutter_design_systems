@@ -17,6 +17,7 @@ import 'localizations.dart';
 import 'frames.dart';
 import 'helpers/geometry.dart';
 import 'heads.dart';
+import 'helpers/page_foot.dart';
 import 'helpers/part_layout.dart';
 import 'ornaments.dart';
 import 'chrome_metrics.dart';
@@ -1573,8 +1574,8 @@ class NeumorphicScaffold extends StatelessWidget {
   /// Usually `NeumorphicAppBar`: a pushed page's way back and title, a root's page head.
   final Widget? topBar;
 
-  /// What stands fixed at a pushed page's foot (the one action): on a phone and in a sheet as wide as the page, from 600
-  /// wide its own width, at the end of the page's column.
+  /// What stands fixed at a pushed page's foot (the one action). A [NeumorphicButton] there is as wide as the page on a
+  /// phone; from 600 wide it is as wide as its words, at the end of the page's column.
   final Widget? footer;
 
   /// False: [body] takes the height left and scrolls itself.
@@ -1816,34 +1817,35 @@ class NeumorphicScaffold extends StatelessWidget {
               ),
               child: SafeArea(
                 top: false,
-                // From a tablet on its acts end where the page's words end, a key as wide as its words; a phone's and a
-                // sheet's take the width.
-                child: MediaQuery.widthOf(context) >= 600 && !sheet
+                // From a tablet on its acts end where the page's words end, a key as wide as its words and a row of
+                // them at most 360, as a slab's keys stand at its end; across a phone they take the width.
+                child: MediaQuery.widthOf(context) >= 600
                     ? onMeasure(
                         Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            inset.left,
-                            12,
-                            inset.right,
-                            12,
-                          ),
+                          padding: sheet
+                              ? const EdgeInsets.fromLTRB(20, 12, 20, 12)
+                              : EdgeInsets.fromLTRB(
+                                  inset.left,
+                                  12,
+                                  inset.right,
+                                  12,
+                                ),
                           child: Align(
                             alignment: AlignmentDirectional.centerEnd,
                             heightFactor: 1,
-                            child: t.desk
-                                ? ConstrainedBox(
-                                    constraints: const BoxConstraints(
-                                      maxWidth: 360,
-                                    ),
-                                    child: footer,
-                                  )
-                                : footer,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 360),
+                              child: NeumorphicPageFoot(
+                                whole: false,
+                                child: footer!,
+                              ),
+                            ),
                           ),
                         ),
                       )
                     : Padding(
                         padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-                        child: footer!,
+                        child: NeumorphicPageFoot(whole: true, child: footer!),
                       ),
               ),
             ),

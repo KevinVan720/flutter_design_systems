@@ -2,8 +2,9 @@
 
 ### Changed
 
-- From 600 wide a button in a `NeumorphicScaffold`'s footer is as wide as its words, at the end of the page's column. It
-  was as wide as the page on a tablet and 360 on a desktop. On a phone and in a sheet it takes the width as before.
+- The button in a `NeumorphicScaffold`'s footer is as wide as the page on a phone; from 600 wide it is as wide as its
+  words, at the end of the page's column. It needs no `wide` for that. Without it the button stood at
+  the start, and with it a tablet's was as wide as the page.
 
 ### Fixed
 

@@ -34,7 +34,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `Widget? note`: Supporting text displayed with the primary content.
 - `bool enabled = true`: Whether the control accepts user interaction.
 - `bool selected = false`: Whether this item is selected.
-- `bool danger = false`: Whether this entry represents a destructive action.
+- `bool danger = false`: Whether this entry represents a destructive action: its text and glyph are in the danger colour, and one without a glyph has the warning mark.
 
 `NeumorphicMenuItem<T>.divider(…)`: Creates a divider between two choices. Without `value`, `label`, `icon`, `note`, `enabled`, `selected`, `danger`.
 
