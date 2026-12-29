@@ -245,11 +245,7 @@ class CyberdeckButton extends StatelessWidget {
                   (_kind == _Kind.text ? 12 : 18) + theme.density.paddingDelta,
             );
         final type = theme.textTheme.label.merge(layered.textStyle);
-        final room = CyberdeckLabelRoom(
-          context,
-          type,
-          height: cyberdeckConstraints(layered).maxHeight,
-        );
+        final room = CyberdeckLabelRoom(context, type);
         final pressed = states.contains(WidgetState.pressed);
         final disabled = states.contains(WidgetState.disabled);
         final isPrimary = _kind == _Kind.primary;
@@ -322,7 +318,7 @@ class CyberdeckButton extends StatelessWidget {
                       iconColor: layered.iconColor,
                       color: fg,
                       style: type,
-                      maxLines: room.lines,
+                      room: room,
                       // One line keeps the height it had, more lines keep
                       // clear of the rim.
                       air:
