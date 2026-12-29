@@ -4,6 +4,9 @@
 
 - A picture or rows flush in a `SketchCard`, with `padding: EdgeInsets.zero`, stand inside its drawn line and take its
   corners. They covered the line, and in a theme with round corners stood out past them.
+- Charts and `SketchMeter.parts` fill their series in the theme's `SketchHatch.pattern`, as a progress bar and a tag do:
+  crossed, in a zigzag, dotted, dashed or flat. They were hatched whatever the theme said. Each series still differs
+  from the others without its colour. With `SketchHatchPattern.hachure` nothing changes.
 
 ## 5.8.0
 
