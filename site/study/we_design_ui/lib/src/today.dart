@@ -196,20 +196,11 @@ class _TimerBar extends StatelessWidget {
           style: context.type.body,
         ),
         if (shown != null)
-          Wrap(
-            spacing: 6,
-            children: [
-              _Elapsed(context.type.secondary),
-              if (active)
-                const _Spent()
-              else
-                Facts([c.projectName(shown.project)]),
-            ],
-          ),
+          _ClockLine(active ? null : c.projectName(shown.project)),
       ],
     );
     return Row(
-      spacing: 12,
+      spacing: 10,
       children: [
         if (shown != null)
           ExcludeSemantics(child: kit.projectMark(context, shown.project)),
@@ -256,6 +247,67 @@ class _TimerBar extends StatelessWidget {
           child: Text(active ? w.stopTimer : w.startTimer),
         ),
       ],
+    );
+  }
+}
+
+/// The clock and, after a dot, what is said of the task: [words], or how much of
+/// its estimate is used. What has no room beside the clock is one line under it.
+class _ClockLine extends StatelessWidget {
+  const _ClockLine(this.words);
+
+  final String? words;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.crew.c, w = c.words, style = context.type.secondary;
+    double wide(String text, [TextStyle? own]) =>
+        widthOfAll(context, [TextSpan(text: text)], own ?? style);
+    return StreamBuilder<DateTime>(
+      stream: c.ticks(const Duration(minutes: 1)),
+      initialData: c.repository.now(),
+      builder: (context, now) {
+        final said = switch (c.estimateAt(now.data!)) {
+          _ when words != null => words!,
+          (:final spent, :final estimate)? => w.spentOfEstimate(
+            spent,
+            estimate,
+          ),
+          null => '',
+        };
+        final clock = _Elapsed(style);
+        if (said.isEmpty) return clock;
+        final line = Text(said, maxLines: 1, softWrap: false, style: style);
+        // Its digits are as wide as each other.
+        final needs =
+            wide(
+              w.elapsed(Duration.zero),
+              style.copyWith(
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ) +
+            wide(w.dot) +
+            wide(said) +
+            1;
+        return LayoutBuilder(
+          builder: (context, box) => needs <= box.maxWidth
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    clock,
+                    ExcludeSemantics(child: Text(w.dot, style: style)),
+                    Flexible(child: line),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    clock,
+                    FittedBox(fit: BoxFit.scaleDown, child: line),
+                  ],
+                ),
+        );
+      },
     );
   }
 }
