@@ -27,6 +27,10 @@ flutter pub add nothing_ui
 The typefaces come with the package: Geist for words, Geist Mono for clocks and code, one face of dots for figures and
 one slab serif for the names of pages.
 
+The package carries a skill that tells a coding agent which part to use and what makes a screen look like Nothing OS:
+`dart run skills@ get --skill nothing-ui-screens` puts it in your app. In an app with no folder of your agent yet, add
+`--agent claude`, `cursor`, `codex` or another the command lists.
+
 ## A first app
 
 ```dart
