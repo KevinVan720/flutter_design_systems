@@ -1,3 +1,10 @@
+## 5.8.1
+
+### Fixed
+
+- A picture or rows flush in a `SketchCard`, with `padding: EdgeInsets.zero`, stand inside its drawn line and take its
+  corners. They covered the line, and in a theme with round corners stood out past them.
+
 ## 5.8.0
 
 ### Added
