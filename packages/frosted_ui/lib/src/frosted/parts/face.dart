@@ -936,12 +936,17 @@ class FrostedGlass extends StatelessWidget {
     this.padding = EdgeInsets.zero,
     this.clipChild = false,
     this.merge,
+    this.extendBelow = 0,
     this.child,
     super.key,
-  });
+  }) : assert(extendBelow >= 0);
 
   /// What the surface is made of.
   final FrostedMaterial material;
+
+  /// How far it is drawn on below its box. A panel at the bottom of the screen
+  /// runs off it, and shows no edge there. Defaults to 0.
+  final double extendBelow;
 
   /// Whether, on glass ([FrostedOnGlass]), it is raised a step on it
   /// ([FrostedMerge.merge]) or stands as on the page, blurring what is behind
@@ -1023,6 +1028,7 @@ class FrostedGlass extends StatelessWidget {
     properties.add(
       EnumProperty<FrostedMerge>('merge', merge, defaultValue: null),
     );
+    properties.add(DoubleProperty('extendBelow', extendBelow, defaultValue: 0));
   }
 
   @override
@@ -1080,6 +1086,7 @@ class FrostedGlass extends StatelessWidget {
       padding: p.padding ?? padding,
       clipChild: clipChild,
       merge: merge,
+      extendBelow: extendBelow,
       child: child,
     );
   }
@@ -1238,6 +1245,7 @@ class FrostedGlass extends StatelessWidget {
       litFromAbove: litFromAbove,
       rim: knob,
       textDirection: direction,
+      extendBelow: extendBelow,
       duration: motion.fast,
       curve: motion.curve,
       child: inside ?? SizedBox(width: room.horizontal, height: room.vertical),
@@ -1537,6 +1545,7 @@ class _FacePaint extends ImplicitlyAnimatedWidget {
     required this.litFromAbove,
     required this.rim,
     required this.textDirection,
+    required this.extendBelow,
     required this.child,
     required super.duration,
     super.curve,
@@ -1550,6 +1559,7 @@ class _FacePaint extends ImplicitlyAnimatedWidget {
   final bool litFromAbove;
   final FrostedRim rim;
   final TextDirection? textDirection;
+  final double extendBelow;
   final Widget child;
 
   @override
@@ -1590,6 +1600,7 @@ class _FacePaintState extends AnimatedWidgetBaseState<_FacePaint> {
         rim: widget.rim,
         textDirection: widget.textDirection,
         pixels: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
+        extendBelow: widget.extendBelow,
       ),
       child: widget.child,
     );
@@ -1615,6 +1626,7 @@ class _FacePainter extends CustomPainter {
     required this.rim,
     required this.textDirection,
     required this.pixels,
+    required this.extendBelow,
   });
 
   // Device pixels per point.
@@ -1622,6 +1634,7 @@ class _FacePainter extends CustomPainter {
 
   final BorderRadius radius;
   final OutlinedBorder? path;
+  final double extendBelow;
   final Color? base;
   final Color? color;
   final List<Gradient> gradients;
@@ -1681,6 +1694,7 @@ class _FacePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    size = Size(size.width, size.height + extendBelow);
     final cut = path;
     if (cut != null) return _paintPath(canvas, Offset.zero & size, cut);
     final rect = Offset.zero & size;
@@ -1904,7 +1918,8 @@ class _FacePainter extends CustomPainter {
       old.textDirection != textDirection ||
       old.litFromAbove != litFromAbove ||
       old.pixels != pixels ||
-      old.rim != rim;
+      old.rim != rim ||
+      old.extendBelow != extendBelow;
 
   static bool _same<T>(List<T> a, List<T> b) {
     if (identical(a, b)) return true;
