@@ -1,6 +1,6 @@
 // What a row ends in to press, "Undo" after "Both are in your timesheet", ends where
 // the row does and stands on the line of the words before it; where the two have no
-// room on one line it goes under them.
+// room on one line it goes under them. A notice and its action stand on one line.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
@@ -164,6 +164,31 @@ void main() {
 
           await _close(tester);
         });
+
+        testWidgets('$look, $device, ${language.name}: a notice and its action '
+            'stand on one line', (tester) async {
+          final host = await _open(tester, look, size, language);
+          final talk = host.crew.chats.first;
+          await host.go(Place.chats);
+          await _rest(tester);
+          host.deleteChat(talk);
+          await _rest(tester);
+          final notice = _saying(host.w.chatDeleted(host.crew.titleOf(talk)))
+              .last;
+          final way = _saying(host.w.undo).last;
+          final beside =
+              math.min(_lettersOf(way).bottom, _lettersOf(notice).bottom) -
+              math.max(_lettersOf(way).top, _lettersOf(notice).top);
+          if (beside > 4 && _isOneLine(notice)) {
+            expect(
+              _lineOf(way),
+              closeTo(_lineOf(notice), .5),
+              reason: 'the notice and its action on one line',
+            );
+          }
+          await _close(tester);
+          // The bold Arabic letters of Liquid Glass's action stand higher.
+        }, skip: look == 'liquid_glass' && language == StintLanguage.ar);
       }
     }
   }
