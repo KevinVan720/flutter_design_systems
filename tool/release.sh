@@ -141,16 +141,33 @@ if [[ $push == 0 ]]; then
   exit 0
 fi
 
-# 4. CI on the commit: the push to main's run of ci.yaml, finished and green.
+# 4. CI on the commit, finished and green: a run of ci.yaml started by hand before the commit came to main, if it tested
+# every package that goes out, or else the push to main's own.
 echo "== waiting for ci.yaml on $sha"
+tested_all() {
+  local jobs package
+  jobs="$(gh run view "$1" --json jobs --jq '.jobs[] | select(.conclusion == "success") | .name')"
+  for package in "${release[@]}"; do
+    grep -qE "^$package( \([0-9]+/[0-9]+\))?$" <<<"$jobs" || return 1
+  done
+}
 run=""
-for _ in $(seq 1 60); do
-  run="$(gh run list --workflow ci.yaml --commit "$sha" --event push --json databaseId --jq '.[0].databaseId // empty')"
-  [[ -n "$run" ]] && break
-  sleep 10
+by_hand="$(gh run list --workflow ci.yaml --commit "$sha" --event workflow_dispatch --status success --json databaseId --jq '.[].databaseId')"
+for id in $by_hand; do
+  if tested_all "$id"; then
+    run="$id"
+    break
+  fi
 done
-[[ -n "$run" ]] || fail "no ci.yaml run for $sha"
-gh run watch "$run" --exit-status --interval 60 >/dev/null || fail "ci.yaml run $run did not pass"
+if [[ -z "$run" ]]; then
+  for _ in $(seq 1 60); do
+    run="$(gh run list --workflow ci.yaml --commit "$sha" --event push --json databaseId --jq '.[0].databaseId // empty')"
+    [[ -n "$run" ]] && break
+    sleep 10
+  done
+  [[ -n "$run" ]] || fail "no ci.yaml run for $sha"
+  gh run watch "$run" --exit-status --interval 60 >/dev/null || fail "ci.yaml run $run did not pass"
+fi
 echo "ci.yaml run $run passed"
 
 # The packages this run has published that packages/$1's pubspec.yaml, or its example's, names.
