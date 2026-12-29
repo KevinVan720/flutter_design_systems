@@ -16,6 +16,8 @@
 - The first row of an `AntCommandPalette` keeps off the line under the search by as much as the rows keep off the sides.
   It touched the line.
 - Under a finger the button of an `AntSearch` stands on the field's line. It hung 4 px lower.
+- Round a square piece the ring of the focus, the wave of a press and the band of an open field are square. Their corners were
+  round.
 
 ## 1.1.0
 

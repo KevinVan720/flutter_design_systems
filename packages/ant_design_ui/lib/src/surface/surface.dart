@@ -292,13 +292,20 @@ class RenderAntSurface extends RenderProxyBox {
       for (final shadow in f.shadows) {
         if (shadow.color.a <= 0) continue;
         canvas.drawRRect(
-          box.shift(shadow.offset).inflate(shadow.spreadRadius),
+          RawCornerBorder.outsetRRect(
+            box.shift(shadow.offset),
+            shadow.spreadRadius,
+          ),
           shadow.toPaint(),
         );
       }
       if (cut) canvas.restore();
       if (f.glow case final glow? when glow.a > 0) {
-        canvas.drawDRRect(box.inflate(_band), box, Paint()..color = glow);
+        canvas.drawDRRect(
+          RawCornerBorder.outsetRRect(box, _band),
+          box,
+          Paint()..color = glow,
+        );
       }
       if (f.fill.a > 0) canvas.drawRRect(box, Paint()..color = f.fill);
       if (!f.isRimmed) _drawLine(canvas, f, box);
@@ -312,7 +319,9 @@ class RenderAntSurface extends RenderProxyBox {
     if (f.focus) {
       final out = f.focusGap + _ring / 2;
       context.canvas.drawRRect(
-        out >= 0 ? box.inflate(out) : _inside(box.deflate(-out), 4),
+        out >= 0
+            ? RawCornerBorder.outsetRRect(box, out)
+            : _inside(box.deflate(-out), 4),
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = _ring
