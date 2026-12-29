@@ -1,3 +1,10 @@
+## 5.11.0
+
+### Fixed
+
+- An entry is drawn as given in a `FrostedContextMenu` and a `FrostedMenuBar`: its `leading` stands before its words,
+  and its `labelWidget` in place of its label. Both were left out.
+
 ## 5.10.1
 
 ### Fixed
