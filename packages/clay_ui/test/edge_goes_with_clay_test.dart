@@ -1,6 +1,7 @@
 // A theme's edge is a line round a piece of clay. What has no clay at rest, a row
 // of a list or a plain icon, has no line either; it comes with the clay under a
 // pointer. Every row and every plain icon stood in a ring.
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:clay_ui/clay_ui.dart';
@@ -11,9 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   const line = Color(0xFFFF0000);
 
-  /// How many points of [child] have the line's colour, at rest or under the
-  /// mouse.
-  Future<int> points(
+  /// What [child] paints, 260 by 90, at rest or under the mouse.
+  Future<Uint8List> pixels(
     WidgetTester tester,
     Widget child, {
     bool hovered = false,
@@ -53,12 +53,36 @@ void main() {
         format: ui.ImageByteFormat.rawRgba,
       ))!.buffer.asUint8List();
       image.dispose();
-      var found = 0;
-      for (var i = 0; i < bytes.length; i += 4) {
-        if (bytes[i] > 200 && bytes[i + 1] < 90 && bytes[i + 2] < 90) found++;
-      }
-      return found;
+      return bytes;
     }))!;
+  }
+
+  /// How many points of [child] have the line's colour.
+  Future<int> points(
+    WidgetTester tester,
+    Widget child, {
+    bool hovered = false,
+  }) async {
+    final bytes = await pixels(tester, child, hovered: hovered);
+    var found = 0;
+    for (var i = 0; i < bytes.length; i += 4) {
+      if (bytes[i] > 200 && bytes[i + 1] < 90 && bytes[i + 2] < 90) found++;
+    }
+    return found;
+  }
+
+  /// How often the line stands on the way through the middle of [child].
+  Future<int> crossings(WidgetTester tester, Widget child) async {
+    final bytes = await pixels(tester, child);
+    var found = 0;
+    var inside = false;
+    for (var x = 0; x < 260; x++) {
+      final i = (45 * 260 + x) * 4;
+      final red = bytes[i] > 180 && bytes[i + 1] < 110 && bytes[i + 2] < 110;
+      if (red && !inside) found++;
+      inside = red;
+    }
+    return found;
   }
 
   final row = ClayListTile(title: const Text('Order paper'), onTap: () {});
@@ -82,5 +106,27 @@ void main() {
       greaterThan(200),
     );
     expect(await points(tester, row, hovered: true), greaterThan(200));
+  });
+
+  testWidgets('an empty box and an empty ring have one line', (tester) async {
+    expect(
+      await crossings(
+        tester,
+        ClayCheckbox(value: false, onChanged: (_) {}, semanticLabel: 'Done'),
+      ),
+      2,
+    );
+    expect(
+      await crossings(
+        tester,
+        ClayRadio<int>(
+          value: 1,
+          groupValue: 0,
+          onChanged: (_) {},
+          semanticLabel: 'Morning',
+        ),
+      ),
+      2,
+    );
   });
 }
