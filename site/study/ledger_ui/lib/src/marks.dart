@@ -477,20 +477,36 @@ class _Tabs extends StatelessWidget {
     ],
   );
 
+  double _widthOf(BuildContext context, int i, List<int?>? counts) {
+    final t = context.ledgerTheme;
+    final count = counts?[i];
+    return (widthOfAll(context, [_name(context, i)], t.rowTitle) +
+            (count == null
+                ? 0
+                : 6 +
+                      widthOfAll(context, [
+                        TextSpan(text: context.words.number(count)),
+                      ], t.meta)))
+        .ceilToDouble();
+  }
+
+  /// The counts, where a phone has room for them after the names: every name is
+  /// read in full first.
+  List<int?>? _countsIn(BuildContext context, double room) {
+    if (!context.isPhone) return counts;
+    var all = _gap * (names.length - 1);
+    for (final (i, _) in names.indexed) {
+      all += _widthOf(context, i, counts);
+    }
+    return all <= room ? counts : null;
+  }
+
   /// The least width of a tab with which all of them fill [room]: the ones with
   /// longer names keep their own.
-  double _leastIn(BuildContext context, double room) {
-    final t = context.ledgerTheme;
-    double widthOf(int i) =>
-        widthOfAll(context, [_name(context, i)], t.rowTitle) +
-        (counts?[i] == null
-            ? 0
-            : 6 +
-                  widthOfAll(context, [
-                    TextSpan(text: context.words.number(counts![i]!)),
-                  ], t.meta));
-    final own = [for (final (i, _) in names.indexed) widthOf(i).ceilToDouble()]
-      ..sort((a, b) => b.compareTo(a));
+  double _leastIn(BuildContext context, double room, List<int?>? counts) {
+    final own = [
+      for (final (i, _) in names.indexed) _widthOf(context, i, counts),
+    ]..sort((a, b) => b.compareTo(a));
     var left = room - _gap * (names.length - 1);
     for (final (i, width) in own.indexed) {
       final each = left / (own.length - i);
@@ -502,19 +518,24 @@ class _Tabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) => LedgerTabs(
-      selectedIndex: open,
-      onSelected: onChanged,
-      counts: counts,
-      style: context.isPhone
-          ? LedgerStyle(
-              minimumSize: WidgetStatePropertyAll(
-                Size(_leastIn(context, box.maxWidth), 44),
-              ),
-            )
-          : null,
-      tabs: [for (final (i, _) in names.indexed) Text.rich(_name(context, i))],
-    ),
+    builder: (context, box) {
+      final counts = _countsIn(context, box.maxWidth);
+      return LedgerTabs(
+        selectedIndex: open,
+        onSelected: onChanged,
+        counts: counts,
+        style: context.isPhone
+            ? LedgerStyle(
+                minimumSize: WidgetStatePropertyAll(
+                  Size(_leastIn(context, box.maxWidth, counts), 44),
+                ),
+              )
+            : null,
+        tabs: [
+          for (final (i, _) in names.indexed) Text.rich(_name(context, i)),
+        ],
+      );
+    },
   );
 }
 
