@@ -8,7 +8,7 @@ class ScheduleCall extends StatefulWidget {
 }
 
 class _ScheduleCallState extends State<ScheduleCall> {
-  var starts = DateTime(2026, 11, 12, 9);
+  DateTime? starts = DateTime(2026, 11, 12, 9);
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(

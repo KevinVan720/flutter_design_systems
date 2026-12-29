@@ -122,7 +122,7 @@ class _TablePageState extends State<TablePage> {
                 WeListTile(
                   title: const Text('Day'),
                   trailing: Text(day),
-                  arrow: true,
+                  showChevron: true,
                   onTap: () => _ask('Which day?', [
                     'Friday',
                     'Saturday',
@@ -132,7 +132,7 @@ class _TablePageState extends State<TablePage> {
                 WeListTile(
                   title: const Text('Place'),
                   trailing: Text(place),
-                  arrow: true,
+                  showChevron: true,
                   onTap: () => _ask('Where would you like to sit?', [
                     'By the window',
                     'In the garden',
@@ -236,7 +236,7 @@ class _TablePageState extends State<TablePage> {
 | Amounts side by side | `WeBarChart` | `WeDonutChart` |
 | Shares of a whole, up to 6 | `WeDonutChart` | `WeDonutChart` with more: use `WeBarChart` |
 | A trend inside a row or a tile | `WeSparkline` | `WeLineChart` |
-| A row that opens something | `WeListTile` with its answer as `trailing:` and `arrow: true` | a button at the end of the row |
+| A row that opens something | `WeListTile` with its answer as `trailing:` and `showChevron: true` | a button at the end of the row |
 | One of a few things to do with one thing | `showWeActionSheet`: from the foot of a phone, a menu in a wide window | `WeMenu` on a phone |
 | One of many values that lie in a row (a year, a size) | `WeWheelPicker` in `showWeBottomSheet` | a `WeSelect` with forty items |
 | It went well | `showWeToast` with an `icon:` and one or two words | `WeBanner` |

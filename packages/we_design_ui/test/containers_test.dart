@@ -110,7 +110,7 @@ final Map<String, Widget Function()> _quiet = {
     caption: Text('The harbour at dawn'),
   ),
   'status view': () => const WeStatusView(
-    icon: WeIcons.folder,
+    icon: WeIcon(WeIcons.folder),
     title: Text('No projects yet'),
     message: Text('Start one, or bring one in from a file.'),
     actions: [

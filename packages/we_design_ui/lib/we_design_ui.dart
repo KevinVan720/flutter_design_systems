@@ -21,7 +21,7 @@ export 'src/page_route.dart';
 export 'src/icons/icon_data.dart';
 export 'src/icons/icons.dart' show WeIcon;
 export 'src/surface/face.dart';
-export 'src/surface/surface.dart' show WeSurface, RenderWeSurface;
+export 'src/surface/surface.dart' show WeSurface;
 export 'src/parts/accordion.dart';
 export 'src/parts/action_sheet.dart';
 export 'src/parts/animated_rows.dart';

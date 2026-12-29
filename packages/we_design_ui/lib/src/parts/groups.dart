@@ -53,7 +53,7 @@ class WeButtonGroup extends StatelessWidget {
     super.key,
     required this.items,
     this.iconsOnly = false,
-    this.expanded = false,
+    this.expand = false,
     this.semanticLabel,
     this.style,
   });
@@ -65,7 +65,7 @@ class WeButtonGroup extends StatelessWidget {
   final bool iconsOnly;
 
   /// Whether they share the whole width.
-  final bool expanded;
+  final bool expand;
 
   /// The group's name for a screen reader.
   final String? semanticLabel;
@@ -84,7 +84,7 @@ class WeButtonGroup extends StatelessWidget {
       child: weTray(
         context,
         WePart(context, layers, const {}),
-        expanded: expanded,
+        expanded: expand,
         iconsOnly: iconsOnly,
         children: [
           for (final item in items)
@@ -99,7 +99,7 @@ class WeButtonGroup extends StatelessWidget {
               builder: (context, states, _) => weTrayPiece(
                 WePart(context, layers, states),
                 on: false,
-                expanded: expanded,
+                expanded: expand,
                 label: item.label,
                 icon: item.icon,
                 iconOnly: iconsOnly,
@@ -115,7 +115,7 @@ class WeButtonGroup extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('items', items.length))
-      ..add(FlagProperty('expanded', value: expanded, ifTrue: 'expanded'))
+      ..add(FlagProperty('expand', value: expand, ifTrue: 'expand'))
       ..add(DiagnosticsProperty<WeStyle>('style', style, defaultValue: null));
   }
 }
@@ -148,7 +148,7 @@ class WeToggleGroup<T> extends StatelessWidget {
     this.multiSelectionEnabled = true,
     this.emptySelectionAllowed = true,
     this.iconsOnly = false,
-    this.expanded = false,
+    this.expand = false,
     this.semanticLabel,
     this.style,
   });
@@ -172,18 +172,18 @@ class WeToggleGroup<T> extends StatelessWidget {
   final bool iconsOnly;
 
   /// Whether they share the whole width.
-  final bool expanded;
+  final bool expand;
 
   /// The group's name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [WeThemeData.toggleStyle]: the grounds, the lines, the
+  /// Its look over [WeThemeData.toggleGroupStyle]: the grounds, the lines, the
   /// words, the icons and the padding.
   final WeStyle? style;
 
   @override
   Widget build(BuildContext context) {
-    final layers = [style, WeTheme.of(context).toggleStyle];
+    final layers = [style, WeTheme.of(context).toggleGroupStyle];
     final byValue = {for (final option in options) option.value: option};
     return RawSegmentedButton<T>(
       options: [for (final option in options) option.value],
@@ -200,7 +200,7 @@ class WeToggleGroup<T> extends StatelessWidget {
       layoutBuilder: (context, items) => weTray(
         context,
         WePart(context, layers, const {}),
-        expanded: expanded,
+        expanded: expand,
         iconsOnly: iconsOnly,
         children: items,
       ),
@@ -209,7 +209,7 @@ class WeToggleGroup<T> extends StatelessWidget {
         return weTrayPiece(
           WePart(context, layers, states),
           on: states.contains(WidgetState.selected),
-          expanded: expanded,
+          expanded: expand,
           label: option.label,
           icon: option.icon,
           iconOnly: iconsOnly,

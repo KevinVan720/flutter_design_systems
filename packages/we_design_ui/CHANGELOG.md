@@ -1,3 +1,35 @@
+## 1.0.0
+
+The names stay as they are until 2.0. Some change once more before that, so that a part, a parameter or a style is called
+the same in every look.
+
+### Added
+
+- `clearable` on `WeDateTimePicker`: the calendar has a button that takes the day and the time away.
+
+### Moving from 0.x
+
+Set the constraint to `^1.0.0` and run `dart fix --apply`. It makes these changes:
+
+| 0.x | 1.0 |
+| --- | --- |
+| `WeButton.wide` | `expand` |
+| `WeSegmentedButton.expanded`, `WeToggleGroup.expanded`, `WeButtonGroup.expanded` | `expand` |
+| `WePagination.count` | `pageCount` |
+| `WeStepProgress.current` | `currentStep` |
+| `WeRadioGroup.legendText`, `WeCheckboxGroup.legendText` | `labelText` |
+| `WeListTile.arrow` | `showChevron` |
+| `WeThemeData.stepStyle` | `stepProgressStyle` |
+| `WeThemeData.toggleStyle` | `toggleGroupStyle` |
+
+These are yours to make; the analyzer names each place:
+
+| 0.x | 1.0 |
+| --- | --- |
+| `WeStatusView(icon: WeIcons.folder)` | `icon: const WeIcon(WeIcons.folder)`: any widget can be the icon |
+| `WeDateTimePicker.onChanged` with a `DateTime` | with a `DateTime?`: null when the day and the time are cleared |
+| `RenderWeSurface` | not in the library any more: it had no use outside |
+
 ## 0.1.1
 
 ### Added

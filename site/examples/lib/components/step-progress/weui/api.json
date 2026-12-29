@@ -2,7 +2,7 @@
   "widget": "WeStepProgress",
   "parameters": {
     "steps": "The steps' names.",
-    "current": "The step under way; the first is 0. As many as there are steps: all are done."
+    "currentStep": "The step under way; the first is 0. As many as there are steps: all are done."
   },
   "keyboardNote": "The dots are green as far as the step that is under way."
 }

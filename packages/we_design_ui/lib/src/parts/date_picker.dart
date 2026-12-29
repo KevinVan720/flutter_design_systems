@@ -362,6 +362,7 @@ class WeDateTimePicker extends StatelessWidget {
     this.currentDate,
     this.selectableDayPredicate,
     this.alwaysUse24HourFormat,
+    this.clearable = false,
     this.focusNode,
     this.style,
     this.calendarStyle,
@@ -370,8 +371,9 @@ class WeDateTimePicker extends StatelessWidget {
   /// The day and the time; null while there is none.
   final DateTime? value;
 
-  /// Called with both when they are taken; null turns the field off.
-  final ValueChanged<DateTime>? onChanged;
+  /// Called with both when they are taken, or null when they are cleared; null
+  /// turns the field off.
+  final ValueChanged<DateTime?>? onChanged;
 
   /// The first day that can be chosen.
   final DateTime firstDate;
@@ -402,6 +404,9 @@ class WeDateTimePicker extends StatelessWidget {
 
   /// Whether the hours go to 24; as the device has it when null.
   final bool? alwaysUse24HourFormat;
+
+  /// Whether the calendar has a button that takes the day and the time away.
+  final bool clearable;
 
   /// Its focus; its own when null.
   final FocusNode? focusNode;
@@ -498,15 +503,25 @@ class WeDateTimePicker extends StatelessWidget {
                       weDateSegment(context, [theme.textFieldStyle], segment),
                 ),
                 const SizedBox(height: 12),
+                if (clearable && when != null)
+                  Center(
+                    child: WeButton.text(
+                      onPressed: () {
+                        close();
+                        change?.call(null);
+                      },
+                      child: Text(words.clearButtonTooltip),
+                    ),
+                  ),
                 weFootAcross(
                   WeButton(
                     onPressed: picker.cancel,
-                    wide: true,
+                    expand: true,
                     child: Text(words.cancelButtonLabel),
                   ),
                   WeButton.primary(
                     onPressed: picker.commit,
-                    wide: true,
+                    expand: true,
                     child: Text(words.okButtonLabel),
                   ),
                 ),

@@ -20,14 +20,14 @@ A list row shows one item of a list: its name, and a second line where needed.
 - `Widget? trailing`: What stands after them.
 - `VoidCallback? onTap`: Called on a press; null for a row that is not pressed.
 - `VoidCallback? onLongPress`: Called on a long press.
-- `bool arrow = false`: Whether an arrow at its end says that it leads on.
+- `bool showChevron = false`: Whether an arrow at its end says that it leads on.
 - `bool selected = false`: Whether it is the one chosen.
 - `bool enabled = true`: Whether it can be used.
 - `String? semanticLabel`: What a screen reader says in place of its words.
 - `FocusNode? focusNode`: Its focus when it is pressed; its own when null.
 - `WidgetStatesController? statesController`: Its states when it is pressed, to read or to set.
 
-`WeListTile.toggle(…)`: A row with a switch at `value`. Also takes `required bool value`, `required ValueChanged<bool>? onChanged`. Without `trailing`, `onLongPress`, `arrow`, `selected`, `enabled`.
+`WeListTile.toggle(…)`: A row with a switch at `value`. Also takes `required bool value`, `required ValueChanged<bool>? onChanged`. Without `trailing`, `onLongPress`, `showChevron`, `selected`, `enabled`.
 
 Used with it: [`WeListGroup`](grouped-list.md).
 

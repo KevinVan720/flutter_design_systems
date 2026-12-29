@@ -18,7 +18,7 @@ import 'row_place.dart';
 ///
 /// ```dart
 /// WeCheckboxGroup<String>(
-///   legendText: 'Send me',
+///   labelText: 'Send me',
 ///   options: const ['Comments', 'Reminders'],
 ///   labelOf: (option) => option,
 ///   value: chosen,
@@ -37,7 +37,7 @@ class WeCheckboxGroup<T> extends StatelessWidget {
     required this.onChanged,
     this.isEnabled,
     this.direction = Axis.vertical,
-    this.legendText,
+    this.labelText,
     this.helperText,
     this.errorText,
     this.required = false,
@@ -64,7 +64,7 @@ class WeCheckboxGroup<T> extends StatelessWidget {
   final Axis direction;
 
   /// The group's name.
-  final String? legendText;
+  final String? labelText;
 
   /// A line of help under it.
   final String? helperText;
@@ -83,7 +83,7 @@ class WeCheckboxGroup<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => weField(
-    labelText: legendText,
+    labelText: labelText,
     helperText: helperText,
     errorText: errorText,
     required: required,
@@ -94,7 +94,7 @@ class WeCheckboxGroup<T> extends StatelessWidget {
       value: value,
       onChanged: onChanged,
       isEnabled: isEnabled,
-      semanticLabel: legendText == null ? selectAllLabel : null,
+      semanticLabel: labelText == null ? selectAllLabel : null,
       builder: (context, group) {
         final part = WePart(context, [
           WeTheme.of(context).listGroupStyle,
@@ -158,7 +158,7 @@ class WeCheckboxGroup<T> extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IterableProperty<T>('value', value))
-      ..add(StringProperty('legendText', legendText, defaultValue: null))
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(DiagnosticsProperty<WeStyle>('style', style, defaultValue: null));
   }

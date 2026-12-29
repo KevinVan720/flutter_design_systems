@@ -15,7 +15,7 @@ import 'common.dart';
 ///
 /// ```dart
 /// WeStatusView(
-///   icon: WeIcons.folder,
+///   icon: const WeIcon(WeIcons.folder),
 ///   title: const Text('No projects yet'),
 ///   message: const Text('Start one, or bring one in from a file.'),
 ///   actions: [
@@ -46,7 +46,7 @@ class WeStatusView extends StatelessWidget {
   final Widget? message;
 
   /// The icon over it; the [tone]'s own when null, none for a neutral one.
-  final WeIconData? icon;
+  final Widget? icon;
 
   /// A picture in place of the icon.
   final Widget? picture;
@@ -72,15 +72,14 @@ class WeStatusView extends StatelessWidget {
     ], const {});
     final c = part.colors;
     final type = part.type;
-    final glyph =
-        icon ??
-        switch (tone) {
-          WeTone.neutral => null,
-          WeTone.info => WeIcons.infoFilled,
-          WeTone.success => WeIcons.done2Filled,
-          WeTone.warning => WeIcons.infoFilled,
-          WeTone.danger => WeIcons.errorFilled,
-        };
+    final own = switch (tone) {
+      WeTone.neutral => null,
+      WeTone.info => WeIcons.infoFilled,
+      WeTone.success => WeIcons.done2Filled,
+      WeTone.warning => WeIcons.infoFilled,
+      WeTone.danger => WeIcons.errorFilled,
+    };
+    final glyph = icon ?? (own == null ? null : WeIcon(own));
     final more = message;
     // A node of its own: heard with what is round it, its words would change
     // the group that holds them, and on the web a search field in that group
@@ -100,15 +99,18 @@ class WeStatusView extends StatelessWidget {
                 if (picture ??
                         (glyph == null
                             ? null
-                            : WeIcon(
-                                glyph,
-                                size: part.look.iconSize ?? (compact ? 40 : 64),
-                                applyTextScaling: false,
-                                color: part.iconInk(
-                                  tone == WeTone.neutral
-                                      ? c.inkFaint
-                                      : tone.of(c),
+                            : IconTheme.merge(
+                                data: IconThemeData(
+                                  size:
+                                      part.look.iconSize ?? (compact ? 40 : 64),
+                                  applyTextScaling: false,
+                                  color: part.iconInk(
+                                    tone == WeTone.neutral
+                                        ? c.inkFaint
+                                        : tone.of(c),
+                                  ),
                                 ),
+                                child: glyph,
                               ))
                     case final sign?) ...[
                   sign,

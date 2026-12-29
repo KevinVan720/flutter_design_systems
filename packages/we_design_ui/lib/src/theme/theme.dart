@@ -72,12 +72,12 @@ class WeThemeData with Diagnosticable {
     this.avatarStyle,
     this.floatingActionButtonStyle,
     this.linkStyle,
-    this.toggleStyle,
+    this.toggleGroupStyle,
     this.toolbarStyle,
     this.appBarStyle,
     this.paginationStyle,
     this.pageDotsStyle,
-    this.stepStyle,
+    this.stepProgressStyle,
     this.tooltipStyle,
     this.popoverStyle,
     this.sheetStyle,
@@ -159,12 +159,12 @@ class WeThemeData with Diagnosticable {
     WeStyle? avatarStyle,
     WeStyle? floatingActionButtonStyle,
     WeStyle? linkStyle,
-    WeStyle? toggleStyle,
+    WeStyle? toggleGroupStyle,
     WeStyle? toolbarStyle,
     WeStyle? appBarStyle,
     WeStyle? paginationStyle,
     WeStyle? pageDotsStyle,
-    WeStyle? stepStyle,
+    WeStyle? stepProgressStyle,
     WeStyle? tooltipStyle,
     WeStyle? popoverStyle,
     WeStyle? sheetStyle,
@@ -239,12 +239,12 @@ class WeThemeData with Diagnosticable {
     avatarStyle: avatarStyle,
     floatingActionButtonStyle: floatingActionButtonStyle,
     linkStyle: linkStyle,
-    toggleStyle: toggleStyle,
+    toggleGroupStyle: toggleGroupStyle,
     toolbarStyle: toolbarStyle,
     appBarStyle: appBarStyle,
     paginationStyle: paginationStyle,
     pageDotsStyle: pageDotsStyle,
-    stepStyle: stepStyle,
+    stepProgressStyle: stepProgressStyle,
     tooltipStyle: tooltipStyle,
     popoverStyle: popoverStyle,
     sheetStyle: sheetStyle,
@@ -320,12 +320,12 @@ class WeThemeData with Diagnosticable {
     WeStyle? avatarStyle,
     WeStyle? floatingActionButtonStyle,
     WeStyle? linkStyle,
-    WeStyle? toggleStyle,
+    WeStyle? toggleGroupStyle,
     WeStyle? toolbarStyle,
     WeStyle? appBarStyle,
     WeStyle? paginationStyle,
     WeStyle? pageDotsStyle,
-    WeStyle? stepStyle,
+    WeStyle? stepProgressStyle,
     WeStyle? tooltipStyle,
     WeStyle? popoverStyle,
     WeStyle? sheetStyle,
@@ -400,12 +400,12 @@ class WeThemeData with Diagnosticable {
     avatarStyle: avatarStyle,
     floatingActionButtonStyle: floatingActionButtonStyle,
     linkStyle: linkStyle,
-    toggleStyle: toggleStyle,
+    toggleGroupStyle: toggleGroupStyle,
     toolbarStyle: toolbarStyle,
     appBarStyle: appBarStyle,
     paginationStyle: paginationStyle,
     pageDotsStyle: pageDotsStyle,
-    stepStyle: stepStyle,
+    stepProgressStyle: stepProgressStyle,
     tooltipStyle: tooltipStyle,
     popoverStyle: popoverStyle,
     sheetStyle: sheetStyle,
@@ -634,7 +634,7 @@ class WeThemeData with Diagnosticable {
   final WeStyle? linkStyle;
 
   /// Every [WeToggleGroup]'s look.
-  final WeStyle? toggleStyle;
+  final WeStyle? toggleGroupStyle;
 
   /// Every [WeToolbar]'s bar.
   final WeStyle? toolbarStyle;
@@ -649,7 +649,7 @@ class WeThemeData with Diagnosticable {
   final WeStyle? pageDotsStyle;
 
   /// Every [WeStepProgress]' look.
-  final WeStyle? stepStyle;
+  final WeStyle? stepProgressStyle;
 
   /// Every [WeTooltip]'s look.
   final WeStyle? tooltipStyle;
@@ -712,12 +712,12 @@ class WeThemeData with Diagnosticable {
     WeStyle? avatarStyle,
     WeStyle? floatingActionButtonStyle,
     WeStyle? linkStyle,
-    WeStyle? toggleStyle,
+    WeStyle? toggleGroupStyle,
     WeStyle? toolbarStyle,
     WeStyle? appBarStyle,
     WeStyle? paginationStyle,
     WeStyle? pageDotsStyle,
-    WeStyle? stepStyle,
+    WeStyle? stepProgressStyle,
     WeStyle? tooltipStyle,
     WeStyle? popoverStyle,
     WeStyle? sheetStyle,
@@ -828,12 +828,12 @@ class WeThemeData with Diagnosticable {
     floatingActionButtonStyle:
         floatingActionButtonStyle ?? this.floatingActionButtonStyle,
     linkStyle: linkStyle ?? this.linkStyle,
-    toggleStyle: toggleStyle ?? this.toggleStyle,
+    toggleGroupStyle: toggleGroupStyle ?? this.toggleGroupStyle,
     toolbarStyle: toolbarStyle ?? this.toolbarStyle,
     appBarStyle: appBarStyle ?? this.appBarStyle,
     paginationStyle: paginationStyle ?? this.paginationStyle,
     pageDotsStyle: pageDotsStyle ?? this.pageDotsStyle,
-    stepStyle: stepStyle ?? this.stepStyle,
+    stepProgressStyle: stepProgressStyle ?? this.stepProgressStyle,
     tooltipStyle: tooltipStyle ?? this.tooltipStyle,
     popoverStyle: popoverStyle ?? this.popoverStyle,
     sheetStyle: sheetStyle ?? this.sheetStyle,
@@ -871,12 +871,12 @@ class WeThemeData with Diagnosticable {
     avatarStyle,
     floatingActionButtonStyle,
     linkStyle,
-    toggleStyle,
+    toggleGroupStyle,
     toolbarStyle,
     appBarStyle,
     paginationStyle,
     pageDotsStyle,
-    stepStyle,
+    stepProgressStyle,
     tooltipStyle,
     popoverStyle,
     sheetStyle,

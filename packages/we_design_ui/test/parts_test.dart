@@ -207,7 +207,7 @@ void main() {
 
   group('segments', () {
     Widget sizes({bool expanded = true}) => WeSegmentedButton<int>(
-      expanded: expanded,
+      expand: expanded,
       segments: const [
         WeSegment(value: 0, label: 'System'),
         WeSegment(value: 1, label: '100%'),

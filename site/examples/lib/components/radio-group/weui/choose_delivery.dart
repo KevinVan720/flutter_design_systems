@@ -17,7 +17,7 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
       mainAxisSize: MainAxisSize.min,
       children: [
         WeRadioGroup<String>(
-          legendText: 'Delivery method',
+          labelText: 'Delivery method',
           options: const ['Pickup', 'Courier'],
           groupValue: delivery,
           labelOf: (name) => name,
