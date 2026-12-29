@@ -3,9 +3,8 @@
 /// which is no pressable.
 library;
 
-import 'dart:math' as math;
-
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../shape.dart';
 import '../states.dart' show ExpressiveFocusRing;
@@ -14,8 +13,8 @@ import '../styling.dart';
 /// Strokes the focus ring, [thickness] wide in [color], round [shape] laid
 /// on [rect]: [offset] out from its edge (the stroke's centre that plus
 /// half the stroke), concentric with a rounded rectangle
-/// (each corner's radius grown by the same, a square corner kept square),
-/// the shape's own outline grown outward otherwise.
+/// (each corner's radius grown by the same, a square corner kept square) and
+/// with a cut one, the shape's own outline grown outward otherwise.
 ///
 /// [inward] (rows stacked flush, as Material's web list items do) draws it
 /// inside [rect] instead, as Compose 1.5.0's inset focus ring
@@ -115,23 +114,12 @@ void _strokeAround(
     _ => null,
   };
   if (corners != null) {
-    Radius grow(Radius c) => c == Radius.zero
-        ? Radius.zero
-        : Radius.elliptical(math.max(0, c.x + out), math.max(0, c.y + out));
-    canvas.drawRRect(
-      RRect.fromRectAndCorners(
-        rect.inflate(out),
-        topLeft: grow(corners.tlRadius),
-        topRight: grow(corners.trRadius),
-        bottomRight: grow(corners.brRadius),
-        bottomLeft: grow(corners.blRadius),
-      ),
-      paint,
-    );
+    canvas.drawRRect(RawCornerBorder.outsetRRect(corners, out), paint);
     return;
   }
   canvas.drawPath(
-    shape.getOuterPath(rect.inflate(out), textDirection: textDirection),
+    (RawCornerBorder.maybeFrom(shape)?.outset(EdgeInsets.all(out)) ?? shape)
+        .getOuterPath(rect.inflate(out), textDirection: textDirection),
     paint,
   );
 }

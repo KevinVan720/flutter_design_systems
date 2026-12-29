@@ -1,3 +1,11 @@
+## 5.6.3
+
+### Fixed
+
+- In an `ExpressiveBoard` the focus ring round a column's first card is whole; the cards' list cut a pixel of it. The
+  place that opens for a card has the card's shape, also where a style gives it one.
+- The focus ring keeps its distance along a cut corner, as it does round a round one.
+
 ## 5.6.2
 
 ### Fixed
