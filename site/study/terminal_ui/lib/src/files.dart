@@ -112,7 +112,9 @@ class _Upload extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(hint, style: context.termTheme.dimStyle),
-        TermButton(label: Text(context.words.addFiles), onPressed: onPressed),
+        _Key(
+          TermButton(label: Text(context.words.addFiles), onPressed: onPressed),
+        ),
       ],
     ),
   );
@@ -257,14 +259,15 @@ class _ViewerState extends State<_Viewer> {
           }
 
           void shut() => Navigator.pop(ctx);
-          final removeKey = TermButton(
-            label: Text(w.removeFile),
-            isDestructiveAction: true,
-            onPressed: remove,
+          final removeKey = _Key(
+            TermButton(
+              label: Text(w.removeFile),
+              isDestructiveAction: true,
+              onPressed: remove,
+            ),
           );
-          final closeKey = TermButton.filled(
-            label: Text(w.close),
-            onPressed: shut,
+          final closeKey = _Key(
+            TermButton.filled(label: Text(w.close), onPressed: shut),
           );
           final body = Column(
             mainAxisSize: MainAxisSize.min,
@@ -397,12 +400,16 @@ class _ViewerState extends State<_Viewer> {
             actions: phone
                 ? const <Widget>[]
                 : [
-                    TermButton(
-                      label: Text(w.removeFile),
-                      isDestructiveAction: true,
-                      onPressed: remove,
+                    _Key(
+                      TermButton(
+                        label: Text(w.removeFile),
+                        isDestructiveAction: true,
+                        onPressed: remove,
+                      ),
                     ),
-                    TermButton.filled(label: Text(w.close), onPressed: shut),
+                    _Key(
+                      TermButton.filled(label: Text(w.close), onPressed: shut),
+                    ),
                   ],
           );
         },

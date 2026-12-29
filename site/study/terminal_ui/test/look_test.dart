@@ -91,6 +91,55 @@ void main() {
     }
   });
 
+  // In this style a button is a block: those of the settings grew into one.
+  testWidgets('in Modern TUI the blocks keep apart and in line', (
+    tester,
+  ) async {
+    Rect faceOf(Finder button) => tester.getRect(
+      find.descendant(of: button, matching: find.byType(CustomPaint)).first,
+    );
+    for (final width in [402.0, 1440.0]) {
+      await studio.open(
+        tester,
+        'page=settings&preset=modern_tui',
+        width: width,
+      );
+      final picks = [
+        for (final pick
+            in find
+                .ancestor(
+                  of: find.byWidgetPredicate(
+                    (widget) =>
+                        widget is RichText &&
+                        widget.text
+                            .toPlainText(includeSemanticsLabels: false)
+                            .endsWith(' ▾'),
+                  ),
+                  matching: find.byType(TermButton),
+                )
+                .evaluate())
+          faceOf(find.byWidget(pick.widget)),
+      ]..sort((a, b) => a.top.compareTo(b.top));
+      expect(picks.length, greaterThan(2));
+      for (var i = 1; i < picks.length; i++) {
+        expect(picks[i].top - picks[i - 1].bottom, greaterThan(8));
+        expect(picks[i].right, picks[i - 1].right);
+      }
+
+      await studio.open(tester, 'page=today&preset=modern_tui', width: width);
+      // On a wide page they stand at its end.
+      if (width > 1000) continue;
+      final stop = faceOf(find.widgetWithText(TermButton, w.stopTimer).first);
+      final over = tester.getRect(find.textContaining('57m over the').first);
+      // The painter leaves its own first cell empty.
+      final cell = tester
+          .element(find.byType(TermPane).first)
+          .termGrid
+          .cellWidth;
+      expect(stop.left + cell, moreOrLessEquals(over.left, epsilon: .5));
+    }
+  });
+
   // "Fieldwork · 478h…", where the row has a count at its end.
   testWidgets('beside a short name the facts of a row are read whole', (
     tester,
