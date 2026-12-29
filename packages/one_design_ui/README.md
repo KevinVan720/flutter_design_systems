@@ -34,6 +34,8 @@ add `--agent claude`, `cursor`, `codex` or another the command lists.
 ```dart
 import 'package:one_design_ui/one_design_ui.dart';
 
+const tasks = ['Water the plants', 'Call the printer'];
+
 void main() => runApp(
   OneApp(
     title: 'Hello',
