@@ -1024,14 +1024,24 @@ class _HyperKit extends StudioKit {
             value: values.toSet(),
             onChanged: (chosen) => onChanged([...chosen]),
           )
-        : HyperTagInput<T>(
-            labelText: label,
-            hintText: hint,
-            errorText: error,
-            options: [...names.keys],
-            displayStringForOption: (value) => names[value]!,
-            values: values,
-            onChanged: onChanged,
+        : Builder(
+            builder: (context) => HyperTagInput<T>(
+              labelText: label,
+              hintText: hint,
+              errorText: error,
+              options: [...names.keys],
+              displayStringForOption: (value) => names[value]!,
+              values: values,
+              onChanged: onChanged,
+              // On the page itself it is as light as the field one writes in.
+              style: _On.of(context) == null
+                  ? HyperStyle(
+                      backgroundColor: WidgetStatePropertyAll(
+                        context.colors.card,
+                      ),
+                    )
+                  : null,
+            ),
           );
   }
 

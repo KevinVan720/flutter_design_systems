@@ -273,6 +273,21 @@ void main() {
     },
   );
 
+  // It was grey on the grey page, over a white one.
+  testWidgets('the two fields of a new chat are of one ground', (tester) async {
+    await studio.open(tester, 'page=chat&id=new');
+    Color? groundOf(HyperStyle? style) =>
+        style?.backgroundColor?.resolve(const {});
+    final to = tester.widget<HyperTagInput<String>>(
+      find.byType(HyperTagInput<String>),
+    );
+    final message = tester.widget<HyperTextField>(
+      find.byType(HyperTextField).last,
+    );
+    expect(groundOf(to.style), isNotNull);
+    expect(groundOf(to.style), groundOf(message.style));
+  });
+
   testWidgets('every day has its bar over the same hours', (tester) async {
     for (final page in ['today', 'time']) {
       for (final width in [402.0, 834.0, 1440.0]) {
