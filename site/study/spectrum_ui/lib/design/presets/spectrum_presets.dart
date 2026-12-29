@@ -87,6 +87,12 @@ SpectrumThemeData editingSuite(Brightness brightness, {SpectrumHue? accent}) {
       menu: 4,
       panel: 4,
     ),
+    // Only the button that decides is filled; the others have a line.
+    outlinedButtons: const {
+      SpectrumButtonVariant.primary,
+      SpectrumButtonVariant.secondary,
+      SpectrumButtonVariant.negative,
+    },
     segmentedStyle: plate,
     toggleButtonStyle: plate,
     // Cards and lists are sunk into their panel, with a line and no shadow.
