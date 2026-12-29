@@ -367,15 +367,22 @@ async function run(browser, edition, width) {
   // Brings [want] to the middle band of the screen, clear of sticky bars (which the semantics
   // tree does not show), scrolling the pane under it; where the pane can scroll no further, as
   // close as it goes. Inside an open overlay ([stay]) a control in view is taken where it is: a
-  // scroll would close a dropdown. Returns the control at rest, or why it cannot be reached.
+  // scroll would close a dropdown. A long list builds the rows near its view, so the third of a
+  // name is another row once it has scrolled: then the one nearest the middle is it. Returns the
+  // control at rest, or why it cannot be reached.
   async function reveal(want, stay = false) {
     let last = 'it is gone';
     let previous = null;
     let waited = 0;
     let searched = 0;
+    let named = null;
+    let rebuilt = false;
     for (let i = 0; i < 12; i++) {
       const tree = await read();
-      const c = find(tree, want);
+      const alike = tree.controls.filter(v => v.role === want.role && v.label === want.label);
+      rebuilt ||= alike.length !== (named ??= alike.length);
+      const off = v => Math.abs(v.y + v.h / 2 - tree.h / 2);
+      const c = rebuilt && alike.length > 1 ? alike.reduce((a, b) => off(b) < off(a) ? b : a) : find(tree, want);
       if (!c) {
         // A lazy list builds only the rows near its view: look for it further along, then back.
         if (searched >= 16) return {why: last};
