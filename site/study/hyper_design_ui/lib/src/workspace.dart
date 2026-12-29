@@ -221,7 +221,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
   Widget _signedOut() => SafeArea(
     child: Center(
       child: HyperStatusView(
-        icon: HyperIcons.user,
+        icon: const HyperIcon(HyperIcons.user),
         title: Text(w.signedOut),
         message: Text(w.teamName),
         actions: [

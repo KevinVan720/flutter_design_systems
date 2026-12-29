@@ -118,6 +118,7 @@ class WeNamedRanges extends StatelessWidget {
               child: WeSurface(
                 face: part.face(
                   WeFace(veil: part.veil, radius: 0, focusGap: -2),
+                  rim: false,
                 ),
                 child: const SizedBox.expand(),
               ),

@@ -163,7 +163,7 @@ class HyperSheet extends StatelessWidget {
   /// its top.
   final ScrollController? scrollController;
 
-  /// Its look over [HyperThemeData.sheetStyle]: the levers, the
+  /// Its look over [HyperThemeData.sheetStyle]: the feel, the
   /// face, the title's words, the corner and the padding.
   final HyperStyle? style;
 
@@ -181,7 +181,7 @@ class HyperSheet extends StatelessWidget {
       child: HyperSurface(
         // Its foot stays under the screen's when it is pulled up.
         overhang: const EdgeInsets.only(bottom: 80),
-        corners: HyperCorners.top,
+        corners: HyperRoundedCorners.top,
         states: part.states,
         feel: part.feel,
         face: part

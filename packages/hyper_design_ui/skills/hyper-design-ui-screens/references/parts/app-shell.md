@@ -25,6 +25,8 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `HyperBarPlace? bar`: Whether a phone's bar floats over the page (`HyperBarPlace.floating`) or stands at its foot from side to side (`HyperBarPlace.fixed`).
 - `HyperBackdrop? backdrop`: A picture behind the page. The bar, the cards and the list at the side are glass over it.
 
+`HyperScaffold.branches(…)`: The `destinations` round a navigator for each of them, which begins on its page of `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `HyperBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
+
 ## Its pieces
 
 `HyperBarPlace`: `floating`, `fixed`
@@ -41,7 +43,7 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `HyperIconData icon`: The icon.
 - `double? size`: Its size; the `IconTheme`'s when null.
 - `Color? color`: Its colour; the `IconTheme`'s when null.
-- `double weight = 1.75`: How thick its lines are, in the units of its box.
+- `double? weight`: How thick its lines are, in the units of its box; 1.75 when null, and finer where a part shows it large.
 - `String? semanticLabel`: What a screen reader hears.
 - `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in Hyper's own theme, it does).
 

@@ -289,7 +289,9 @@ class _Glass extends StatelessWidget {
         feel: bare
             ? part.feel.merge(const HyperFeel(glass: HyperGlass(rim: 0)))
             : part.feel,
-        corners: kind == _Kind.sheet ? HyperCorners.top : HyperCorners.all,
+        corners: kind == _Kind.sheet
+            ? HyperRoundedCorners.top
+            : HyperRoundedCorners.all,
         face: bare ? face.copyWith(lift: HyperLift.none) : face,
         child: SizedBox.fromSize(
           size: switch (kind) {

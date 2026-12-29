@@ -13,7 +13,7 @@ import 'ground.dart';
 import 'opening.dart';
 
 /// A question or a small form over the page: its title, what it says, and one
-/// or two buttons at the end of its foot. Buttons that are [NothingButton.wide]
+/// or two buttons at the end of its foot. Buttons that are [NothingButton.expand]
 /// stand under each other, and the words over them in the middle.
 ///
 /// A field in it is a line under its words rather than a box, unless its style

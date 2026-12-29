@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import '../surface/surface.dart' show wePaintShadows;
 import 'common.dart';
 
 /// How the ground of a group's rows looks. Not exported.
@@ -13,6 +15,8 @@ class WeRowsLook {
     required this.corners,
     required this.edge,
     required this.nested,
+    this.rim,
+    this.shadows,
   });
 
   /// The ground.
@@ -31,6 +35,12 @@ class WeRowsLook {
   /// Whether it stands in a row of another group, which has the ground.
   final bool nested;
 
+  /// The line a style puts round the whole.
+  final BorderSide? rim;
+
+  /// The shadows a style gives the whole.
+  final List<BoxShadow>? shadows;
+
   @override
   bool operator ==(Object other) =>
       other is WeRowsLook &&
@@ -38,10 +48,12 @@ class WeRowsLook {
       other.line == line &&
       other.corners == corners &&
       other.edge == edge &&
-      other.nested == nested;
+      other.nested == nested &&
+      other.rim == rim &&
+      listEquals(other.shadows, shadows);
 
   @override
-  int get hashCode => Object.hash(fill, line, corners, edge, nested);
+  int get hashCode => Object.hash(fill, line, corners, edge, nested, rim);
 }
 
 /// The ground under the [WeRowSpot]s in [child], with a line between them. It is
@@ -182,6 +194,15 @@ class _RenderGround extends RenderProxyBox {
     ground(size.height);
     final fill = Paint()..color = look.fill;
     for (final rect in grounds) {
+      if (look.shadows case final own?) {
+        wePaintShadows(
+          context.canvas,
+          look.corners.toRRect(rect.shift(offset)).scaleRadii(),
+          own,
+          1,
+          isClear: look.fill.a < 1,
+        );
+      }
       context.canvas.drawRRect(
         look.corners.toRRect(rect.shift(offset)).scaleRadii(),
         fill,
@@ -225,6 +246,17 @@ class _RenderGround extends RenderProxyBox {
       for (final rect in grounds) {
         line(0, size.width, rect.top);
         line(0, size.width, rect.bottom - weLine);
+      }
+    }
+    if (look.rim case final rim? when rim.style != BorderStyle.none) {
+      for (final rect in grounds) {
+        context.canvas.drawRRect(
+          look.corners
+              .toRRect(rect.shift(offset))
+              .scaleRadii()
+              .deflate(rim.width / 2),
+          rim.toPaint(),
+        );
       }
     }
   }

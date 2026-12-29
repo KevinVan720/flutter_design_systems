@@ -118,6 +118,7 @@ class WeRating extends StatelessWidget {
     }
     return part.surface(
       WeFace(radius: part.corners.tag, focusGap: -2),
+      rim: false,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
         child: full,

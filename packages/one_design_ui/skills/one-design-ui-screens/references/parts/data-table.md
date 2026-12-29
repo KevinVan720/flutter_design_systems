@@ -76,7 +76,7 @@ class _SortStockState extends State<SortStock> {
             listenable: stock,
             builder: (context, _) => OnePagination(
               page: stock.page,
-              count: stock.pageCount,
+              pageCount: stock.pageCount,
               onChanged: stock.goToPage,
             ),
           ),

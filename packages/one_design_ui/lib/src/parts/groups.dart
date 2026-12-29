@@ -18,7 +18,7 @@ Widget _tray(
   required bool expanded,
 }) => OneSurface(
   feel: part.feel,
-  face: face,
+  face: part.rimmed(face),
   child: Padding(
     // Over and under a piece the face's rim is part of it, so that a finger
     // finds it.
@@ -51,6 +51,7 @@ Widget _piece(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: part.surface(
         face,
+        rim: false,
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minHeight: part.height(39) - 6,
@@ -136,7 +137,7 @@ class OneButtonGroup extends StatelessWidget {
     super.key,
     required this.items,
     this.iconsOnly = false,
-    this.expanded = false,
+    this.expand = false,
     this.semanticLabel,
     this.style,
   });
@@ -148,12 +149,12 @@ class OneButtonGroup extends StatelessWidget {
   final bool iconsOnly;
 
   /// Whether they share the whole width.
-  final bool expanded;
+  final bool expand;
 
   /// The group's name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.buttonStyle]: the levers, the
+  /// Its look over [OneThemeData.buttonStyle]: the feel, the
   /// buttons' words and icons, and the padding.
   final OneStyle? style;
 
@@ -168,7 +169,7 @@ class OneButtonGroup extends StatelessWidget {
       child: _tray(
         group,
         OneFace(fill: group.ground.fillColor(group.colors), radius: 100),
-        expanded: expanded,
+        expanded: expand,
         children: [
           for (final item in items)
             RawButton(
@@ -205,7 +206,7 @@ class OneButtonGroup extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('items', items.length))
-      ..add(FlagProperty('expanded', value: expanded, ifTrue: 'expanded'))
+      ..add(FlagProperty('expand', value: expand, ifTrue: 'expand'))
       ..add(DiagnosticsProperty<OneStyle>('style', style, defaultValue: null));
   }
 }
@@ -239,7 +240,7 @@ class OneToggleGroup<T> extends StatelessWidget {
     this.multiSelectionEnabled = true,
     this.emptySelectionAllowed = true,
     this.iconsOnly = false,
-    this.expanded = false,
+    this.expand = false,
     this.semanticLabel,
     this.style,
   });
@@ -263,18 +264,18 @@ class OneToggleGroup<T> extends StatelessWidget {
   final bool iconsOnly;
 
   /// Whether they share the whole width.
-  final bool expanded;
+  final bool expand;
 
   /// The group's name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.toggleStyle]: the levers, the faces,
+  /// Its look over [OneThemeData.toggleGroupStyle]: the feel, the faces,
   /// words and icons of the options, and the padding.
   final OneStyle? style;
 
   @override
   Widget build(BuildContext context) {
-    final layers = [style, OneTheme.of(context).toggleStyle];
+    final layers = [style, OneTheme.of(context).toggleGroupStyle];
     final byValue = {for (final option in options) option.value: option};
     return RawSegmentedButton<T>(
       options: [for (final option in options) option.value],
@@ -299,7 +300,7 @@ class OneToggleGroup<T> extends StatelessWidget {
             edge: c.rule,
             edgeWidth: part.isStrong ? 1 : 0.5,
           ),
-          expanded: expanded,
+          expanded: expand,
           children: items,
         );
       },

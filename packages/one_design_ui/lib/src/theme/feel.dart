@@ -7,7 +7,7 @@ import 'package:ui_core/ui_core.dart';
 import 'glass.dart';
 import 'theme.dart';
 
-/// One UI's levers: the accent, the corners, the lines between rows, the empty
+/// One UI's feel: the accent, the corners, the lines between rows, the empty
 /// part over a page, the soft colour behind one, how much shows through what
 /// floats, how thick a slider is, what a press does and how deep the shadows
 /// are.
@@ -31,7 +31,7 @@ import 'theme.dart';
 /// {@category Theme}
 @immutable
 class OneFeel with Diagnosticable {
-  /// The levers given; the rest are the next place's.
+  /// The feel given; the rest is the next place's.
   const OneFeel({
     this.accent,
     this.onAccent,
@@ -65,7 +65,7 @@ class OneFeel with Diagnosticable {
     lift: 1,
   );
 
-  /// The key a part's style gives its own levers under ([RawStyle.slots]).
+  /// The key a part's style gives its own feel under ([RawStyle.slots]).
   static const RawStyleSlot<OneFeel> slot = RawStyleSlot<OneFeel>(
     'one_ui.feel',
     lerp: lerp,
@@ -236,7 +236,7 @@ class OneFeel with Diagnosticable {
   }
 }
 
-/// The levers of a part whose style is [style], every value but the accent
+/// The feel of a part whose style is [style], every value but the accent
 /// set: its layers' own over the theme's over [OneFeel.standard]. [own] is
 /// nearer than all of them. Not exported.
 OneFeel oneFeelOf(BuildContext context, {RawStyleOf? style, OneFeel? own}) {

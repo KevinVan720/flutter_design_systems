@@ -206,6 +206,7 @@ class NothingRulerPicker extends StatelessWidget {
           radius: 12,
           focus: part.isFocused ? 1 : 0,
         ),
+        rim: false,
       ),
       child: SizedBox(
         height: height,
@@ -374,6 +375,7 @@ class NothingDialPicker extends StatelessWidget {
             radius: double.infinity,
             focus: part.isFocused ? 1 : 0,
           ),
+          rim: false,
         ),
         child: Stack(
           children: [

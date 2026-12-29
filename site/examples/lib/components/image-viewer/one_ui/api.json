@@ -6,6 +6,6 @@
     "child": "Your own small picture, in place of the image’s.",
     "onPressed": "What a press does; null opens the viewer.",
     "semanticLabel": "What a screen reader says; null reads the picture’s title.",
-    "style": "The levers for this picture: `corners` is how round it is, and `give` whether it sinks under a finger."
+    "style": "The feel for this picture: `corners` is how round it is, and `give` whether it sinks under a finger."
   }
 }

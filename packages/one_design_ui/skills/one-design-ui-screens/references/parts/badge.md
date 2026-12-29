@@ -15,8 +15,7 @@ A count badge shows a small number beside a name or a symbol.
 
 - `String? label`: The number or word to show. Null shows a small dot.
 - `Widget? child`: The widget the badge sits on, at its top corner.
-- `OneTone tone = OneTone.neutral`: The kind of message: neutral, success, warning or danger.
-- `bool active = false`: Whether something is going on now. An active badge has the accent; a neutral one is orange.
+- `OneTone tone = OneTone.neutral`: The kind of message: `accent` for something new, success, warning or danger. A neutral badge is orange.
 - `String? semanticLabel`: What a screen reader says for the badge.
 
 ## Its pieces

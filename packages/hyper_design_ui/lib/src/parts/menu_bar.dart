@@ -41,7 +41,7 @@ class HyperMenuBar extends StatelessWidget {
   /// The bar's name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [HyperThemeData.menuStyle]: the levers, the menus'
+  /// Its look over [HyperThemeData.menuStyle]: the feel, the menus'
   /// faces and words, the corner and the padding.
   final HyperStyle? style;
 

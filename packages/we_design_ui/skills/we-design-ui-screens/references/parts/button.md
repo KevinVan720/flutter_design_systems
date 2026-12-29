@@ -21,7 +21,7 @@ A button runs an action on the current screen.
 - `bool isDestructiveAction = false`: Whether it destroys something: red words, or a red ground for the main action.
 - `bool loading = false`: Whether its work goes on.
 - `WeButtonSize size = WeButtonSize.large`: How large it is.
-- `bool wide = false`: Whether it takes the whole width of its place.
+- `bool expand = false`: Whether it takes the whole width of its place.
 - `FocusNode? focusNode`: Its focus; its own when null.
 - `bool autofocus = false`: Whether it takes the focus when the page opens.
 - `String? semanticLabel`: What a screen reader says in place of the words.

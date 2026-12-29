@@ -8,6 +8,6 @@
     "currentDate": "The day marked as today. Null uses the device's date.",
     "selectableDayPredicate": "Decides which days can be chosen.",
     "autofocus": "Whether the calendar takes the focus when it appears.",
-    "style": "The levers for this calendar: `accent` colours the chosen day, and `corners` is how round it is."
+    "style": "The feel for this calendar: `accent` colours the chosen day, and `corners` is how round it is."
   }
 }

@@ -8,13 +8,13 @@ import '../theme/theme.dart';
 import 'app_bar.dart' show OneFloatingPiece;
 import 'button.dart' show OneButton, OneFootScope;
 import 'common.dart';
-import 'page.dart' show OnePage;
+import 'screen.dart' show OneScreen;
 
 /// Tools in a row on one piece: buttons, toggles, a select. The arrow keys go
 /// through them, and Tab leaves the row.
 ///
 /// One that floats ([isFloating]) lies over the foot of a page, as in
-/// [OnePage.foot]; an [OneButton] on it is a word.
+/// [OneScreen.foot]; an [OneButton] on it is a word.
 ///
 /// Where the row has no room for all, it scrolls; with an [overflowBuilder]
 /// the last tools leave it and that builds what holds them, such as an

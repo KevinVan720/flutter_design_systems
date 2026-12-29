@@ -52,7 +52,7 @@ extension _Today on _WorkspaceState {
                         date.join(w.dot),
                         style: context.type.secondary,
                       ),
-                      arrow: true,
+                      showChevron: true,
                       semanticLabel: '${w.greeting}, ${w.settings}',
                       onTap: () => go(Place.settings),
                     ),

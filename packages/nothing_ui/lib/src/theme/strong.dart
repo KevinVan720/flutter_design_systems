@@ -13,7 +13,7 @@ final Expando<NothingThemeData> _strong = Expando<NothingThemeData>();
 /// [data] with the sizes of [density] in its words. Asked for one it gave, it
 /// gives that one back.
 NothingThemeData nothingAt(NothingThemeData data, NothingDensity density) {
-  if (density == NothingDensity.comfortable) return data;
+  if (density == NothingDensity.standard) return data;
   final known = _compact[data];
   if (known != null) return known;
   final small = data.copyWith(

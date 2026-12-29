@@ -5,6 +5,6 @@
     "page": "The current page, counted from 0.",
     "onPageChanged": "Called with the page when its dot is pressed. Without it the dots only show the current page.",
     "pageLabel": "What a screen reader reads for a dot, such as \"Slide 2 of 5\".",
-    "style": "The levers for the dots: `accent` colours the current one, and `corners: 0` makes them square."
+    "style": "The feel for the dots: `accent` colours the current one, and `corners: 0` makes them square."
   }
 }

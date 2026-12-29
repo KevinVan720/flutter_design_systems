@@ -102,6 +102,7 @@ Widget weRow(
   return WeRowPlace.none(
     child: part.surface(
       face,
+      rim: false,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: least?.width ?? 0,

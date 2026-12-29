@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../icons/icons.dart';
 import '../surface/face.dart';
+import '../surface/surface.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -63,7 +64,7 @@ class _Mark extends StatelessWidget {
 Widget _ring(NothingPart part, {required bool on}) {
   final c = part.colors;
   final own = part.look.backgroundColor ?? c.pick;
-  return SizedBox.square(
+  final ring = SizedBox.square(
     dimension: 20,
     child: CustomPaint(
       painter: _RingPainter(
@@ -80,6 +81,16 @@ Widget _ring(NothingPart part, {required bool on}) {
         focus: part.isFocused && !part.isDisabled ? c.ink : null,
       ),
     ),
+  );
+  final look = part.look;
+  if (look.side == null && look.sideColor == null && look.shadows == null) {
+    return ring;
+  }
+  return NothingSurface(
+    face: part.rimmed(
+      NothingFace(fill: c.pick.withValues(alpha: 0), radius: double.infinity),
+    ),
+    child: ring,
   );
 }
 
@@ -392,7 +403,7 @@ class NothingRadioGroup<T> extends StatelessWidget {
     this.itemBuilder,
     this.isEnabled,
     this.direction = Axis.vertical,
-    this.legendText,
+    this.labelText,
     this.helperText,
     this.errorText,
     this.semanticLabel,
@@ -421,7 +432,7 @@ class NothingRadioGroup<T> extends StatelessWidget {
   final Axis direction;
 
   /// The group's name over it.
-  final String? legendText;
+  final String? labelText;
 
   /// A line under it.
   final String? helperText;
@@ -429,7 +440,7 @@ class NothingRadioGroup<T> extends StatelessWidget {
   /// What is wrong, under it in place of [helperText].
   final String? errorText;
 
-  /// What a screen reader calls it; [legendText] when null.
+  /// What a screen reader calls it; [labelText] when null.
   final String? semanticLabel;
 
   /// Each choice's look over [NothingThemeData.radioStyle].
@@ -462,7 +473,7 @@ class NothingRadioGroup<T> extends StatelessWidget {
       ),
     );
     return nothingField(
-      labelText: legendText,
+      labelText: labelText,
       helperText: helperText,
       errorText: errorText,
       enabled: change != null,

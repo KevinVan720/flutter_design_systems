@@ -8,7 +8,7 @@
     "min": "The low end of the scale. By default the smallest value.",
     "max": "The high end of the scale. By default the largest value.",
     "valueFormat": "How the value of the picked cell is written.",
-    "style": "The levers for this chart: the cells are shades of `accent`."
+    "style": "The feel for this chart: the cells are shades of `accent`."
   },
   "keyboardNote": "The stronger the colour, the higher the value. Point at a cell to read its value. A cell without a value is an empty outline."
 }

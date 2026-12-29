@@ -47,7 +47,7 @@ class HyperFieldButton extends StatelessWidget {
   /// Whether it is on, for one that toggles; null for one that acts.
   final bool? isSelected;
 
-  /// Its look over [HyperThemeData.iconButtonStyle]: the levers, the face
+  /// Its look over [HyperThemeData.iconButtonStyle]: the feel, the face
   /// and the icon.
   final HyperStyle? style;
 

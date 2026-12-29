@@ -14,7 +14,7 @@ Pagination divides a long list into numbered pages.
 `WePagination(…)`
 
 - `required int page`: The open page; the first is 0.
-- `required int count`: How many pages there are.
+- `required int pageCount`: How many pages there are.
 - `required ValueChanged<int>? onChanged`: Called with the page to open; null turns the row off.
 - `String? semanticLabel`: Its name for a screen reader.
 
@@ -42,7 +42,7 @@ class _BrowseResultsState extends State<BrowseResults> {
       mainAxisSize: MainAxisSize.min,
       children: [
         WePagination(
-          count: titles.length,
+          pageCount: titles.length,
           page: page,
           onChanged: (next) => setState(() => page = next),
         ),

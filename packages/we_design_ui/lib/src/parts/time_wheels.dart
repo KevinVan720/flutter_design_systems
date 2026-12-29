@@ -158,13 +158,13 @@ class _WeTimeWheelsState extends State<WeTimeWheels> {
               WeButton(
                 onPressed: widget.onCancel,
                 style: widget.style,
-                wide: true,
+                expand: true,
                 child: Text(words.cancelButtonLabel),
               ),
               WeButton.primary(
                 onPressed: () => widget.onCommit(_time),
                 style: widget.style,
-                wide: true,
+                expand: true,
                 child: Text(words.okButtonLabel),
               ),
             ),

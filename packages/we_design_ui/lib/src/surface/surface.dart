@@ -202,7 +202,10 @@ class RenderWeSurface extends RenderProxyBox {
   Rect get paintBounds {
     final f = face;
     final ring = f.focus ? math.max(0.0, _ring + f.focusGap) : 0.0;
-    final out = f.lift > 0
+    final own = f.shadows;
+    final out = own != null
+        ? math.max(ring, _reach(own))
+        : f.lift > 0
         ? math.max(ring, _fall + _soft * math.max(1, f.lift) * 2.5)
         : ring;
     return out > 0 ? _drawn.inflate(out) : _drawn;
@@ -251,14 +254,16 @@ class RenderWeSurface extends RenderProxyBox {
     final box = f.boxIn(_drawn.shift(offset));
     if (draws) {
       final canvas = context.canvas;
-      if (f.lift > 0) {
+      if (f.shadows case final own?) {
+        wePaintShadows(canvas, box, own, shown, isClear: f.fill.a < 1);
+      } else if (f.lift > 0) {
         _shadow(canvas, box, f.lift, _dark * math.min(1, f.lift) * shown);
       }
       if (f.fill.a > 0) {
         canvas.drawRRect(box, Paint()..color = faded(f.fill));
       }
       final line = f.line;
-      if (line != null && line.a > 0 && f.lineWidth > 0) {
+      if (f.rim == null && line != null && line.a > 0 && f.lineWidth > 0) {
         canvas.drawRRect(
           box.deflate(f.lineWidth / 2),
           Paint()
@@ -283,6 +288,12 @@ class RenderWeSurface extends RenderProxyBox {
     }
     super.paint(context, offset);
     if (!draws) return;
+    if (f.rim case final rim? when rim.style != BorderStyle.none) {
+      context.canvas.drawRRect(
+        box.deflate(rim.width / 2),
+        rim.toPaint()..color = faded(rim.color),
+      );
+    }
     if (f.veil case final veil? when veil.a > 0) {
       context.canvas.drawRRect(box, Paint()..color = faded(veil));
     }
@@ -297,4 +308,39 @@ class RenderWeSurface extends RenderProxyBox {
       );
     }
   }
+}
+
+// How far the shadows a style gives reach.
+double _reach(List<BoxShadow>? shadows) => [
+  for (final shadow in shadows ?? const <BoxShadow>[])
+    shadow.offset.distance + shadow.spreadRadius + shadow.blurRadius * 2,
+].fold(0, math.max);
+
+/// Paints the [shadows] a style gives a [box]; round one that lets its ground
+/// through, [isClear], they show round it alone. Not exported.
+void wePaintShadows(
+  Canvas canvas,
+  RRect box,
+  List<BoxShadow> shadows,
+  double shown, {
+  required bool isClear,
+}) {
+  if (isClear) {
+    canvas
+      ..save()
+      ..clipPath(
+        Path()
+          ..fillType = PathFillType.evenOdd
+          ..addRect(box.outerRect.inflate(_reach(shadows) + 1))
+          ..addRRect(box),
+      );
+  }
+  for (final shadow in shadows) {
+    final color = shadow.color;
+    canvas.drawRRect(
+      box.shift(shadow.offset).inflate(shadow.spreadRadius),
+      shadow.toPaint()..color = color.withValues(alpha: color.a * shown),
+    );
+  }
+  if (isClear) canvas.restore();
 }

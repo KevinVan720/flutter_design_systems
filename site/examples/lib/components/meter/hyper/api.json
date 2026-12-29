@@ -14,6 +14,6 @@
     "freeLabel": "Names what is left of the whole.",
     "formatValue": "Writes an amount in words.",
     "onActivePartChanged": "Receives the part people point at, tap or reach with the arrow keys.",
-    "style": "The levers for this bar: `accent` colours the value, and `corners: 0` gives it square ends. The height of `minimumSize` is how thick it is."
+    "style": "The feel for this bar: `accent` colours the value, and `corners: 0` gives it square ends. The height of `minimumSize` is how thick it is."
   }
 }

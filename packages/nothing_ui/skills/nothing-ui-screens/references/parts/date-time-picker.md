@@ -14,7 +14,7 @@ A date-time picker takes a day and a time as one answer.
 `NothingDateTimePicker(…)`
 
 - `required DateTime? value`: The chosen date and time.
-- `required ValueChanged<DateTime>? onChanged`: Called with the chosen date and time. Null disables the field.
+- `required ValueChanged<DateTime?>? onChanged`: Called with the chosen date and time, or null when they are cleared. Null disables the field.
 - `required DateTime firstDate`: The earliest day that can be chosen.
 - `required DateTime lastDate`: The latest day that can be chosen.
 - `String? labelText`: The label above the field.
@@ -25,6 +25,7 @@ A date-time picker takes a day and a time as one answer.
 - `DateTime? currentDate`: The day marked as today. Null uses the device's date.
 - `bool Function(DateTime)? selectableDayPredicate`: Decides which days can be chosen.
 - `bool? alwaysUse24HourFormat`: Whether to use the 24-hour format. Null follows the device.
+- `bool clearable = false`: Whether the calendar has a button to clear the date and time.
 - `FocusNode? focusNode`: The focus node of the field.
 - `NothingStyle? calendarStyle`: The calendar's look over `NothingThemeData.calendarStyle`.
 
@@ -43,7 +44,7 @@ class ScheduleCall extends StatefulWidget {
 }
 
 class _ScheduleCallState extends State<ScheduleCall> {
-  var starts = DateTime(2026, 11, 12, 9);
+  DateTime? starts = DateTime(2026, 11, 12, 9);
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(

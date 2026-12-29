@@ -75,7 +75,7 @@ With a `shade`, a deep colour out of the picture, everything is glass of that co
 
 ## Turn it up or down
 
-`HyperFeel` holds the levers. Set them for the whole app, for one kind of part or for one part. The nearest one wins, value by value.
+`HyperFeel` holds the feel of the parts. Set it for the whole app, for one kind of part or for one part. The nearest one wins, value by value.
 
 ```dart
 // The whole app.

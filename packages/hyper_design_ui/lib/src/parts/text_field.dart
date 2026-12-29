@@ -158,7 +158,7 @@ class HyperTextField extends StatefulWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [HyperThemeData.textFieldStyle]: the levers, the box, the
+  /// Its look over [HyperThemeData.textFieldStyle]: the feel, the box, the
   /// text, the icons, the corner, the padding and the least size.
   final HyperStyle? style;
 
@@ -570,6 +570,7 @@ HyperFace hyperWellFace(HyperPart part, {double radius = 16}) {
       radius: radius,
       smooth: radius > 50 ? 0 : HyperFace.soft,
     ),
+    rim: false,
   );
   final edge = part.isError
       ? c.danger
@@ -583,12 +584,14 @@ HyperFace hyperWellFace(HyperPart part, {double radius = 16}) {
       !part.isError &&
       !part.isStrong &&
       FocusManager.instance.highlightMode == FocusHighlightMode.touch;
-  return edge == null || caretAlone
-      ? face.copyWith(line: 0)
-      : face.copyWith(
-          line: 0,
-          edge: edge,
-          // A wrong one is red already: the caret makes its line thicker.
-          edgeWidth: part.isError && part.isFocused ? 3 : 2,
-        );
+  if (edge == null || caretAlone) {
+    return part.rimmed(face.copyWith(line: 0));
+  }
+  // A wrong one is red already: the caret makes its line thicker.
+  final width = part.isError && part.isFocused ? 3.0 : 2.0;
+  return part.rimmedField(
+    face.copyWith(line: 0, edge: edge, edgeWidth: width),
+    says: edge,
+    width: width,
+  );
 }

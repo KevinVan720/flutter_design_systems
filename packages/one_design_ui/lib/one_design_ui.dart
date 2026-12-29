@@ -5,14 +5,18 @@ library;
 
 export 'package:flutter/widgets.dart';
 export 'package:ui_core/ui_core.dart'
-    show RawNamedDateRange, RawTapTargetScope, RawTapTargets;
+    show
+        RawNamedDateRange,
+        RawTapTargetScope,
+        RawTapTargets,
+        RawWidgetsLocalizations;
 
 export 'src/app.dart';
 export 'src/face/face.dart';
 export 'src/face/glow.dart' show OneGlow, OneGlowGround;
 export 'src/face/ground.dart';
-export 'src/face/outline.dart' show OneCorners;
-export 'src/face/surface.dart' show OneSurface, RenderOneSurface;
+export 'src/face/outline.dart' show OneRoundedCorners;
+export 'src/face/surface.dart' show OneSurface;
 export 'src/icons/icons.dart' show OneIcon, OneIconData, OneIcons;
 export 'src/page_route.dart';
 export 'src/parts/accordion.dart';
@@ -71,7 +75,7 @@ export 'src/parts/meter.dart';
 export 'src/parts/navigation.dart' hide OneSideScope;
 export 'src/parts/number_field.dart';
 export 'src/parts/otp_field.dart';
-export 'src/parts/page.dart';
+export 'src/parts/screen.dart';
 export 'src/parts/pagination.dart';
 export 'src/parts/password_field.dart';
 export 'src/parts/pickers.dart';

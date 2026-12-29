@@ -30,7 +30,7 @@ class HyperProgressBar extends StatefulWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
-  /// Its look over [HyperThemeData.progressStyle]: the levers, the value's bar
+  /// Its look over [HyperThemeData.progressStyle]: the feel, the value's bar
   /// ([HyperStyle.backgroundColor]) and the least size, whose height is the
   /// bar's.
   final HyperStyle? style;
@@ -151,7 +151,7 @@ class HyperSpinner extends StatelessWidget {
   /// What a screen reader says; the localized "Loading" when null.
   final String? semanticLabel;
 
-  /// Its look over [HyperThemeData.progressStyle]: the levers;
+  /// Its look over [HyperThemeData.progressStyle]: the feel;
   /// [HyperStyle.foregroundColor] is the ring's colour.
   final HyperStyle? style;
 

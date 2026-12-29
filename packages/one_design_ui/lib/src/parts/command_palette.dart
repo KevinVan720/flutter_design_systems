@@ -87,7 +87,7 @@ class OneCommandPalette extends StatelessWidget {
   /// [OneCommand.onPressed].
   final ValueChanged<OneCommand>? onSelected;
 
-  /// Its look over [OneThemeData.commandPaletteStyle]: the levers, the
+  /// Its look over [OneThemeData.commandPaletteStyle]: the feel, the
   /// face, the rows' words, the corner and the padding.
   final OneStyle? style;
 

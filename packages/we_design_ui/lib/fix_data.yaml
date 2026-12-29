@@ -1,0 +1,293 @@
+# The names we_design_ui 1.0.0 changes, which `dart fix` moves an app to; the old ones are gone. test_fixes/ holds each
+# change before and after (`dart fix --compare-to-golden test_fixes`).
+version: 1
+transforms:
+  - title: "Rename to 'pageCount'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      constructor: ''
+      inClass: 'WePagination'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'count'
+        newName: 'pageCount'
+  - title: "Rename to 'pageCount'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      getter: 'count'
+      inClass: 'WePagination'
+    changes:
+      - kind: 'rename'
+        newName: 'pageCount'
+  - title: "Rename to 'currentStep'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      constructor: ''
+      inClass: 'WeStepProgress'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'current'
+        newName: 'currentStep'
+  - title: "Rename to 'currentStep'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      getter: 'current'
+      inClass: 'WeStepProgress'
+    changes:
+      - kind: 'rename'
+        newName: 'currentStep'
+  - title: "Rename to 'labelText'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      constructor: ''
+      inClass: 'WeRadioGroup'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'legendText'
+        newName: 'labelText'
+  - title: "Rename to 'labelText'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      getter: 'legendText'
+      inClass: 'WeRadioGroup'
+    changes:
+      - kind: 'rename'
+        newName: 'labelText'
+  - title: "Rename to 'labelText'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      constructor: ''
+      inClass: 'WeCheckboxGroup'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'legendText'
+        newName: 'labelText'
+  - title: "Rename to 'labelText'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      getter: 'legendText'
+      inClass: 'WeCheckboxGroup'
+    changes:
+      - kind: 'rename'
+        newName: 'labelText'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      constructor: ''
+      inClass: 'WeSegmentedButton'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'expanded'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      getter: 'expanded'
+      inClass: 'WeSegmentedButton'
+    changes:
+      - kind: 'rename'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      constructor: ''
+      inClass: 'WeToggleGroup'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'expanded'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      getter: 'expanded'
+      inClass: 'WeToggleGroup'
+    changes:
+      - kind: 'rename'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      constructor: ''
+      inClass: 'WeButtonGroup'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'expanded'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      getter: 'expanded'
+      inClass: 'WeButtonGroup'
+    changes:
+      - kind: 'rename'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      constructor: ''
+      inClass: 'WeButton'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wide'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      constructor: 'primary'
+      inClass: 'WeButton'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wide'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      constructor: 'text'
+      inClass: 'WeButton'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wide'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      getter: 'wide'
+      inClass: 'WeButton'
+    changes:
+      - kind: 'rename'
+        newName: 'expand'
+  - title: "Rename to 'stepProgressStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      constructor: ''
+      inClass: 'WeThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stepStyle'
+        newName: 'stepProgressStyle'
+  - title: "Rename to 'stepProgressStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      constructor: 'dark'
+      inClass: 'WeThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stepStyle'
+        newName: 'stepProgressStyle'
+  - title: "Rename to 'stepProgressStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      constructor: 'light'
+      inClass: 'WeThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stepStyle'
+        newName: 'stepProgressStyle'
+  - title: "Rename to 'stepProgressStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      method: 'copyWith'
+      inClass: 'WeThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stepStyle'
+        newName: 'stepProgressStyle'
+  - title: "Rename to 'stepProgressStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      getter: 'stepStyle'
+      inClass: 'WeThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'stepProgressStyle'
+  - title: "Rename to 'toggleGroupStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      constructor: ''
+      inClass: 'WeThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'toggleStyle'
+        newName: 'toggleGroupStyle'
+  - title: "Rename to 'toggleGroupStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      constructor: 'dark'
+      inClass: 'WeThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'toggleStyle'
+        newName: 'toggleGroupStyle'
+  - title: "Rename to 'toggleGroupStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      constructor: 'light'
+      inClass: 'WeThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'toggleStyle'
+        newName: 'toggleGroupStyle'
+  - title: "Rename to 'toggleGroupStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      method: 'copyWith'
+      inClass: 'WeThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'toggleStyle'
+        newName: 'toggleGroupStyle'
+  - title: "Rename to 'toggleGroupStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      getter: 'toggleStyle'
+      inClass: 'WeThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'toggleGroupStyle'
+  - title: "Rename to 'showChevron'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      constructor: ''
+      inClass: 'WeListTile'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'arrow'
+        newName: 'showChevron'
+  - title: "Rename to 'showChevron'"
+    date: 2026-12-28
+    element:
+      uris: ['we_design_ui.dart']
+      getter: 'arrow'
+      inClass: 'WeListTile'
+    changes:
+      - kind: 'rename'
+        newName: 'showChevron'

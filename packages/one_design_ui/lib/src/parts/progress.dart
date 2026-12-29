@@ -34,7 +34,7 @@ class OneProgressBar extends StatefulWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.progressStyle]: the levers, the value's bar
+  /// Its look over [OneThemeData.progressStyle]: the feel, the value's bar
   /// ([OneStyle.backgroundColor]) and the least size, whose height is the
   /// bar's.
   final OneStyle? style;
@@ -211,7 +211,7 @@ class OneSpinner extends StatelessWidget {
   /// What a screen reader says; the localized "Loading" when null.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.progressStyle]: the levers;
+  /// Its look over [OneThemeData.progressStyle]: the feel;
   /// [OneStyle.foregroundColor] is the colour of all four.
   final OneStyle? style;
 
@@ -273,7 +273,7 @@ class OneProgressRing extends StatelessWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.progressStyle]: the levers and the value's
+  /// Its look over [OneThemeData.progressStyle]: the feel and the value's
   /// colour ([OneStyle.foregroundColor]).
   final OneStyle? style;
 

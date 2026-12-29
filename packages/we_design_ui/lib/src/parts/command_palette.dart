@@ -127,13 +127,15 @@ class _WeCommandPaletteState extends State<WeCommandPalette> {
     return WeGround.card(
       child: WeOpening(
         animation: open?.animation,
-        face: WeFace(
-          fill: theme.colors.card,
-          radius: open == null
-              ? part.corners.card
-              : phone
-              ? 0
-              : part.corners.dialog,
+        face: part.rimmed(
+          WeFace(
+            fill: theme.colors.card,
+            radius: open == null
+                ? part.corners.card
+                : phone
+                ? 0
+                : part.corners.dialog,
+          ),
         ),
         child: Padding(
           padding: part.padding(EdgeInsets.zero),

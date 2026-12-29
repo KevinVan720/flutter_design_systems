@@ -18,7 +18,7 @@ import '../theme/theme.dart';
 import 'bar_reach.dart';
 import 'button.dart';
 import 'common.dart';
-import 'page.dart' show OnePage;
+import 'screen.dart' show OneScreen;
 import 'stretch.dart';
 
 /// The width from which One UI lays an app out for a tablet or a desktop: a
@@ -78,12 +78,12 @@ class OneAppBar extends StatelessWidget {
   final bool isOverPage;
 
   /// How wide the page's content is at most: in a wide window the name and the
-  /// buttons keep to its sides. The [OnePage]'s when null, or [OnePage.cards] on
+  /// buttons keep to its sides. The [OneScreen]'s when null, or [OneScreen.cards] on
   /// none.
   final double? maxWidth;
 
   /// Its look over [OneThemeData.appBarStyle]: the name's words, the
-  /// levers and the padding; a face only where one is given.
+  /// feel and the padding; a face only where one is given.
   final OneStyle? style;
 
   @override
@@ -173,7 +173,7 @@ class _Bar extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, box) {
             // In a wide window it keeps to the sides of what is on the page.
-            final most = bar.maxWidth ?? OnePage.maxWidthOf(context);
+            final most = bar.maxWidth ?? OneScreen.maxWidthOf(context);
             final aside = math.max(0.0, (box.maxWidth - most) / 2 - 12);
             final own = wide
                 ? const EdgeInsets.fromLTRB(12, 14, 12, 14)
@@ -248,12 +248,14 @@ class OneFloatingPiece extends StatelessWidget {
   @override
   Widget build(BuildContext context) => OneSurface(
     feel: part.feel,
-    face: OneFace(
-      fill: part.colors.bar,
-      radius: part.feel.corners == 0 ? 0 : radius,
-      opacity: shows ? 1 : 0,
-      through: through,
-      lift: shows ? OneLift.low : OneLift.none,
+    face: part.rimmed(
+      OneFace(
+        fill: part.colors.bar,
+        radius: part.feel.corners == 0 ? 0 : radius,
+        opacity: shows ? 1 : 0,
+        through: through,
+        lift: shows ? OneLift.low : OneLift.none,
+      ),
     ),
     child: child,
   );
@@ -321,7 +323,7 @@ class OneSliverAppBar extends StatefulWidget {
   /// As [OneAppBar.maxWidth].
   final double? maxWidth;
 
-  /// Its look over [OneThemeData.appBarStyle]: the levers, the small name's
+  /// Its look over [OneThemeData.appBarStyle]: the feel, the small name's
   /// words and the padding.
   final OneStyle? style;
 
@@ -521,6 +523,10 @@ class _OneSliverAppBarState extends State<OneSliverAppBar> {
     final theme = OneTheme.of(context);
     final type = theme.textTheme;
     final under = widget.subtitle;
+    final ink = OnePart(context, [
+      widget.style,
+      OneTheme.of(context).appBarStyle,
+    ], const {}).look.foregroundColor;
     return ValueListenableBuilder(
       valueListenable: _gone,
       builder: (context, gone, child) => Opacity(
@@ -531,7 +537,7 @@ class _OneSliverAppBarState extends State<OneSliverAppBar> {
         top: false,
         bottom: false,
         child: _Head(
-          maxWidth: widget.maxWidth ?? OnePage.maxWidthOf(context),
+          maxWidth: widget.maxWidth ?? OneScreen.maxWidthOf(context),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -540,7 +546,7 @@ class _OneSliverAppBarState extends State<OneSliverAppBar> {
               Semantics(
                 header: true,
                 child: DefaultTextStyle(
-                  style: type.largeTitle,
+                  style: type.largeTitle.copyWith(color: ink),
                   textAlign: TextAlign.center,
                   child: widget.largeTitle ?? widget.title,
                 ),

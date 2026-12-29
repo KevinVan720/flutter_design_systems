@@ -15,7 +15,7 @@ Step progress shows the steps of a task and which one people are at.
 `NothingStepProgress(…)`
 
 - `required List<String> steps`: The names of the steps, in order.
-- `required int current`: The current step, counted from 0. Pass the number of steps when all are finished.
+- `required int currentStep`: The current step, counted from 0. Pass the number of steps when all are finished.
 
 Used with it: [`NothingButton`](button.md).
 
@@ -43,7 +43,7 @@ class _ReviewOrderState extends State<ReviewOrder> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          NothingStepProgress(steps: steps, current: step),
+          NothingStepProgress(steps: steps, currentStep: step),
           const SizedBox(height: 12),
           Text('Step ${step + 1}: ${steps[step]}'),
           const SizedBox(height: 12),

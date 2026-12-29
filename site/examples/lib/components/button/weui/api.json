@@ -9,7 +9,7 @@
     "loading": "Whether its work goes on.",
     "semanticLabel": "What a screen reader says in place of the words.",
     "size": "How large it is.",
-    "wide": "Whether it takes the whole width of its place."
+    "expand": "Whether it takes the whole width of its place."
   },
   "keyboardNote": "`WeButton.primary` is green and the one main action of a page; `WeButton.text` is words alone."
 }

@@ -299,8 +299,8 @@ void main() {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const OneStepProgress(steps: ['A', 'B', 'C'], current: 0),
-              const OnePagination(page: 0, count: 5, onChanged: _any),
+              const OneStepProgress(steps: ['A', 'B', 'C'], currentStep: 0),
+              const OnePagination(page: 0, pageCount: 5, onChanged: _any),
               OneAvatarGroup(
                 max: 1,
                 children: [
@@ -451,7 +451,7 @@ void main() {
           child: SizedBox(
             width: 380,
             child: OneSegmentedButton<int>(
-              expanded: true,
+              expand: true,
               segments: const [
                 OneSegment(value: 0, label: 'Follow system'),
                 OneSegment(value: 1, label: '100%'),

@@ -404,7 +404,7 @@ void main() {
           builder: (context, setState) => Align(
             alignment: Alignment.topLeft,
             child: WeSegmentedButton<int>(
-              expanded: expanded,
+              expand: expanded,
               segments: const [
                 WeSegment(value: 0, label: 'Projects'),
                 WeSegment(value: 1, label: 'Team'),

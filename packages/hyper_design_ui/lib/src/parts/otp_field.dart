@@ -80,7 +80,7 @@ class HyperOtpField extends StatelessWidget {
   /// Whether it takes the focus when the page opens.
   final bool autofocus;
 
-  /// Its look over [HyperThemeData.textFieldStyle]: the levers, the faces,
+  /// Its look over [HyperThemeData.textFieldStyle]: the feel, the faces,
   ///  the characters and the corner.
   final HyperStyle? style;
 

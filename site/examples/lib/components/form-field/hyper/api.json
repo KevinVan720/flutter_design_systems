@@ -5,7 +5,7 @@
     "helperText": "Help under the field.",
     "errorText": "An error message under the field, which gets a red outline.",
     "onChanged": "Called with the text as it changes.",
-    "style": "The levers for this field: `corners` is how round it is, and `accent` colours the line round it while you type."
+    "style": "The feel for this field: `corners` is how round it is, and `accent` colours the line round it while you type."
   },
   "keyboardNote": "With an error the field gets a red outline and the message stands under it."
 }

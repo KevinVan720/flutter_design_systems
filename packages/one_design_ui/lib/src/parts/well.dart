@@ -47,7 +47,7 @@ class OneFieldButton extends StatelessWidget {
   /// Whether it is on, for one that toggles; null for one that acts.
   final bool? isSelected;
 
-  /// Its look over [OneThemeData.iconButtonStyle]: the levers, the face
+  /// Its look over [OneThemeData.iconButtonStyle]: the feel, the face
   /// and the icon.
   final OneStyle? style;
 

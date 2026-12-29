@@ -12,6 +12,6 @@
     "startLabel": "The name of the first knob, for a screen reader.",
     "endLabel": "The name of the second knob, for a screen reader.",
     "semanticFormatterCallback": "How a screen reader reads a value.",
-    "style": "The levers for this slider: `accent` colours the track between the knobs, and `corners: 0` makes track and knobs square."
+    "style": "The feel for this slider: `accent` colours the track between the knobs, and `corners: 0` makes track and knobs square."
   }
 }

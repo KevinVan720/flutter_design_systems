@@ -110,7 +110,7 @@ final Map<String, Widget Function()> _quiet = {
     caption: Text('The harbour at dawn'),
   ),
   'status view': () => const OneStatusView(
-    icon: OneIcons.folder,
+    icon: OneIcon(OneIcons.folder),
     title: Text('No projects yet'),
     message: Text('Start one, or bring one in from a file.'),
     actions: [
@@ -131,8 +131,8 @@ final Map<String, Widget Function()> _quiet = {
 };
 
 final Map<String, Widget Function()> _busy = {
-  'badge': () => const OneBadge(label: '3', active: true),
-  'tag': () => const OneTag(label: Text('Running'), active: true),
+  'badge': () => const OneBadge(label: '3', tone: OneTone.accent),
+  'tag': () => const OneTag(label: Text('Running'), tone: OneTone.accent),
   'timeline': () => _timeline,
   'avatar group': () => const OneAvatarGroup(
     max: 2,

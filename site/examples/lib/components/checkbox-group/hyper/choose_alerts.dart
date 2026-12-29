@@ -32,7 +32,7 @@ class _ChooseAlertsState extends State<ChooseAlerts> {
         ),
         const SizedBox(height: 12),
         HyperCheckboxGroup<String>(
-          legendText: 'Send me alerts about',
+          labelText: 'Send me alerts about',
           helperText: 'Choose at least one.',
           errorText: alerts.isEmpty ? 'Choose at least one alert.' : null,
           options: options,

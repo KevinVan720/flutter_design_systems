@@ -552,17 +552,27 @@ NothingFace nothingWellFace(BuildContext context, NothingPart part) {
       radius: 0,
     );
   }
-  return part
-      .face(NothingFace(fill: c.card, line: line, radius: part.corners.field))
-      .copyWith(focus: 0);
+  return part.rimmedField(
+    part
+        .face(
+          NothingFace(fill: c.card, line: line, radius: part.corners.field),
+          rim: false,
+        )
+        .copyWith(focus: 0),
+    says: !part.isDisabled && (part.isError || part.isFocused) ? line : null,
+    width: 1,
+  );
 }
 
 /// Whether a field is a line under its words here rather than a box; one whose
-/// style gives it a ground or a corner keeps its box in a dialog. Not exported.
+/// style gives it a ground, a corner, a side or shadows keeps its box in a
+/// dialog. Not exported.
 bool nothingIsLine(BuildContext context, NothingPart part) =>
     NothingGround.isDialog(context) &&
     part.look.backgroundColor == null &&
-    part.look.borderRadius == null;
+    part.look.borderRadius == null &&
+    part.look.side == null &&
+    part.look.shadows == null;
 
 /// The room in a field, [boxed] or, in a dialog, over its line. Not exported.
 EdgeInsetsGeometry nothingWellRoom(

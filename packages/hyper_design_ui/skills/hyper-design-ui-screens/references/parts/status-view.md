@@ -15,19 +15,12 @@ A status view says what happened to a part of the page and what people can do ab
 
 - `required Widget title`: What happened, in a few words.
 - `Widget? message`: What to do next.
-- `HyperIconData? icon`: The icon above the title. By default it follows the tone.
+- `Widget? icon`: The icon above the title. By default it follows the tone.
 - `HyperTone tone = HyperTone.neutral`: The kind of message: neutral, success, warning or danger. It sets the icon and its colour.
 - `List<Widget> actions = const []`: Buttons under the message.
 - `bool compact = false`: Whether to use a smaller icon and title, for a small panel.
 
 ## Its pieces
-
-`HyperIconData(path, …)`
-
-- `String path`: The SVG path data.
-- `Size box = const Size(24, 24)`: The box the path lies in.
-- `bool directional = false`: Whether it points along the reading direction, and is mirrored from right to left.
-- `bool filled = false`: Whether it is a shape and not lines.
 
 `HyperTone`: `neutral`, `accent`, `success`, `warning`, `danger`
 

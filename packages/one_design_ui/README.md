@@ -37,7 +37,7 @@ import 'package:one_design_ui/one_design_ui.dart';
 void main() => runApp(
   OneApp(
     title: 'Hello',
-    home: OnePage(
+    home: OneScreen(
       appBar: const OneSliverAppBar(title: Text('Today')),
       slivers: [
         OneSliverListGroup(
@@ -90,12 +90,23 @@ The theme has three more settings: `bar` puts a phone's bar at its foot in place
 beside it. From 760 wide they are icons at the side, and from 1100 a list with names. A dialog opens near what was
 pressed there, and at the foot of a phone.
 
-A page doesn't run over a wide window: `OnePage` keeps its content 1200 wide in the middle of the room, and
-`maxWidth: OnePage.forms` makes it 760 for a form or settings. Any other width goes too.
+`OneScaffold.branches` keeps a navigator for each place. A page opens with `OnePageRoute`, or as a `OnePage` in a
+router's list. In an app that stands on another app widget, one `OneHost` goes round every page:
+
+```dart
+MaterialApp(
+  localizationsDelegates: RawWidgetsLocalizations.delegates,
+  builder: (context, page) => OneHost(child: page!),
+  home: const Today(),
+)
+```
+
+A page doesn't run over a wide window: `OneScreen` keeps its content 1200 wide in the middle of the room, and
+`maxWidth: OneScreen.forms` makes it 760 for a form or settings. Any other width goes too.
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.18.0.
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.19.0.
 
 ## Licence
 

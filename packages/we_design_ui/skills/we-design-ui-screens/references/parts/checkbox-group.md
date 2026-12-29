@@ -20,7 +20,7 @@ A checkbox group is one question with several answers, any number of which can b
 - `required ValueChanged<Set<T>>? onChanged`: Called with what is on after a press; null turns the group off.
 - `bool Function(T)? isEnabled`: Whether a choice can be used; all can when null.
 - `Axis direction = Axis.vertical`: Under each other, or in lines.
-- `String? legendText`: The group's name.
+- `String? labelText`: The group's name.
 - `String? helperText`: A line of help under it.
 - `String? errorText`: What is wrong, in place of `helperText`.
 - `bool required = false`: Whether at least one has to be on.
@@ -52,7 +52,7 @@ class _ChooseAlertsState extends State<ChooseAlerts> {
         mainAxisSize: MainAxisSize.min,
         children: [
           WeCheckboxGroup<String>(
-            legendText: 'Send me alerts about',
+            labelText: 'Send me alerts about',
             helperText: 'Choose at least one.',
             errorText: alerts.isEmpty ? 'Choose at least one alert.' : null,
             options: options,

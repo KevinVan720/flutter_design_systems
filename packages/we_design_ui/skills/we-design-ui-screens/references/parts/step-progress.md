@@ -15,7 +15,7 @@ Step progress shows the steps of a task and which one people are at.
 `WeStepProgress(…)`
 
 - `required List<String> steps`: The steps' names.
-- `required int current`: The step under way; the first is 0. As many as there are steps: all are done.
+- `required int currentStep`: The step under way; the first is 0. As many as there are steps: all are done.
 
 Used with it: [`WeButton`](button.md).
 
@@ -43,7 +43,7 @@ class _ReviewOrderState extends State<ReviewOrder> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          WeStepProgress(steps: steps, current: step),
+          WeStepProgress(steps: steps, currentStep: step),
           const SizedBox(height: 12),
           Text('Step ${step + 1}: ${steps[step]}'),
           const SizedBox(height: 12),

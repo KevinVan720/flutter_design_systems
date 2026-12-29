@@ -105,7 +105,7 @@ final Map<String, Widget Function()> everyPart = {
     label: Text('Every week'),
   ),
   'radio group': () => HyperRadioGroup<String>(
-    legendText: 'Size',
+    labelText: 'Size',
     options: const ['Small', 'Large'],
     groupValue: 'Small',
     labelOf: (size) => size,
@@ -151,7 +151,7 @@ final Map<String, Widget Function()> everyPart = {
         title: Text('Every day'),
         subtitle: Text('The evening before'),
         trailing: Text('18:00'),
-        showArrow: true,
+        showChevron: true,
         onTap: _none,
       ),
       HyperListTile(
@@ -262,12 +262,12 @@ final Map<String, Widget Function()> everyPart = {
     ],
   ),
   'pagination': () =>
-      const HyperPagination(page: 4, count: 24, onChanged: _any),
+      const HyperPagination(page: 4, pageCount: 24, onChanged: _any),
   'page dots': () =>
       const HyperPageDots(pageCount: 5, page: 1, onPageChanged: _any),
   'steps': () => const HyperStepProgress(
     steps: ['Account', 'Workspace', 'People'],
-    current: 1,
+    currentStep: 1,
   ),
   'navigation rail': () => const SizedBox(
     height: 400,
@@ -287,7 +287,7 @@ final Map<String, Widget Function()> everyPart = {
     ),
   ),
   'checkbox group': () => HyperCheckboxGroup<int>(
-    legendText: 'Days at the studio',
+    labelText: 'Days at the studio',
     selectAllLabel: 'All days',
     options: const [1, 2],
     labelOf: (day) => 'Day $day',
@@ -493,7 +493,7 @@ final Map<String, Widget Function()> everyPart = {
         child: HyperProgressBar(value: 0.4, semanticLabel: 'Sending'),
       ),
       HyperSkeleton(width: 120, height: 20),
-      HyperTag(label: Text('Running'), active: true),
+      HyperTag(label: Text('Running'), tone: HyperTone.accent),
       HyperBadge(label: '3'),
     ],
   ),
@@ -649,7 +649,7 @@ final Map<String, Widget Function()> everyPart = {
     ],
   ),
   'empty page': () => const HyperStatusView(
-    icon: HyperIcons.search,
+    icon: HyperIcon(HyperIcons.search),
     title: Text('Nothing found'),
     message: Text('Try another word.'),
     actions: [HyperButton(onPressed: _none, child: Text('Clear the search'))],
@@ -659,7 +659,7 @@ final Map<String, Widget Function()> everyPart = {
     runSpacing: 12,
     children: [
       HyperTag(label: Text('Planning')),
-      HyperTag(label: Text('Running'), active: true),
+      HyperTag(label: Text('Running'), tone: HyperTone.accent),
       HyperTag(label: Text('Paid'), tone: HyperTone.success),
       HyperTag(label: Text('Late'), tone: HyperTone.danger),
       HyperTag(label: Text('Soon'), tone: HyperTone.warning),

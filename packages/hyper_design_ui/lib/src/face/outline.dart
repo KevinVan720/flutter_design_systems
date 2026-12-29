@@ -13,7 +13,7 @@ class HyperOutline {
     Rect rect,
     double radius, {
     double smooth = 0,
-    HyperCorners corners = HyperCorners.all,
+    HyperRoundedCorners corners = HyperRoundedCorners.all,
   }) {
     final most = rect.shortestSide / 2;
     final r = math.max(0.0, math.min(radius, most));
@@ -34,7 +34,7 @@ class HyperOutline {
   final double smooth;
 
   /// Which corners are round.
-  final HyperCorners corners;
+  final HyperRoundedCorners corners;
 
   /// The outline [by] further in; further out when negative.
   HyperOutline deflate(double by) => HyperOutline(
@@ -58,7 +58,7 @@ class HyperOutline {
 
   /// Draws it with [paint].
   void draw(Canvas canvas, Paint paint) {
-    if (radius <= 0 || corners == HyperCorners.none) {
+    if (radius <= 0 || corners == HyperRoundedCorners.none) {
       canvas.drawRect(rect, paint);
     } else if (smooth < 0.01) {
       canvas.drawRRect(toRRect(), paint);
@@ -141,7 +141,7 @@ class HyperOutline {
 }
 
 /// Which corners of a piece are round.
-enum HyperCorners {
+enum HyperRoundedCorners {
   /// All four.
   all(true, true),
 
@@ -154,7 +154,7 @@ enum HyperCorners {
   /// None.
   none(false, false);
 
-  const HyperCorners(bool top, bool bottom)
+  const HyperRoundedCorners(bool top, bool bottom)
     : topLeft = top,
       topRight = top,
       bottomLeft = bottom,

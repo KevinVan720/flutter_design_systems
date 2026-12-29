@@ -35,7 +35,7 @@ A form field puts a label, a hint and an error message around one input.
 - `List<TextInputFormatter>? inputFormatters`: What may be typed.
 - `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether it can be read and copied but not changed.
-- `bool floats = false`: Whether it lies over the foot of a page, as in `OnePage.foot`, on a white piece in place of over a line.
+- `bool isFloating = false`: Whether it lies over the foot of a page, as in `OneScreen.foot`, on a white piece in place of over a line.
 - `bool autofocus = false`: Whether it takes the focus when the page opens.
 - `int? maxLines = 1`: The most lines it shows; null grows with the text.
 - `int? minLines`: The least lines it shows.

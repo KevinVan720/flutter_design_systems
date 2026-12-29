@@ -226,6 +226,7 @@ class NothingDataTable<R> extends StatelessWidget {
                   quiet: true,
                   radius: 8,
                 ),
+                rim: false,
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
                     minHeight: least ?? part.rowHeight,
@@ -370,7 +371,11 @@ class NothingDataTable<R> extends StatelessWidget {
             : AlignmentDirectional.centerStart,
         heightFactor: 1,
         child: column.sortable
-            ? part.surface(nothingRowFace(part, radius: 8), child: words)
+            ? part.surface(
+                nothingRowFace(part, radius: 8),
+                rim: false,
+                child: words,
+              )
             : words,
       ),
     );
@@ -432,6 +437,7 @@ class _RowArrowState extends State<_RowArrow> {
             child: Center(
               child: part.surface(
                 NothingFace(fill: part.veil, radius: part.corners.control),
+                rim: false,
                 shrink: 0.9,
                 child: SizedBox.square(
                   dimension: 28,

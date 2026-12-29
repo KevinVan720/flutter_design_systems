@@ -104,7 +104,7 @@ class OneNumberField extends StatelessWidget {
   /// What a screen reader says for a number, such as "3 copies".
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Its look over [OneThemeData.textFieldStyle]: the levers, the
+  /// Its look over [OneThemeData.textFieldStyle]: the feel, the
   /// face, the words, the corner and the padding.
   final OneStyle? style;
 

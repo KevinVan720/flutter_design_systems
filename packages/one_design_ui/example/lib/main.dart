@@ -42,8 +42,8 @@ class _ExampleState extends State<Example> {
   );
 
   Widget page(String title, List<Widget> children, {double? maxWidth}) =>
-      OnePage(
-        maxWidth: maxWidth ?? OnePage.cards,
+      OneScreen(
+        maxWidth: maxWidth ?? OneScreen.cards,
         appBar: OneSliverAppBar(title: Text(title)),
         slivers: [
           SliverList.separated(
@@ -76,7 +76,7 @@ class _ExampleState extends State<Example> {
     ),
   ]);
 
-  Widget settings() => page('Settings', maxWidth: OnePage.forms, [
+  Widget settings() => page('Settings', maxWidth: OneScreen.forms, [
     OneListGroup(
       children: [
         OneListTile(

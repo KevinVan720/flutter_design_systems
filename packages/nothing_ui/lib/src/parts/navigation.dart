@@ -479,12 +479,15 @@ Widget _discs(
   final part = NothingPart(context, layers, const {WidgetState.selected});
   final c = part.colors;
   final round = part.corners.control;
-  final pill = NothingSurface(
-    face: NothingFace(
+  final whole = NothingPart(context, layers, const {}).rimmed(
+    NothingFace(
       fill: c.glass,
       line: c.ink.withValues(alpha: 0.04),
       radius: round,
     ),
+  );
+  final pill = NothingSurface(
+    face: whole,
     child: Padding(
       padding: const EdgeInsets.all(3),
       child: NothingGlideRow(
@@ -504,10 +507,21 @@ Widget _discs(
     ),
   );
   if (c.glass.a == 1) return pill;
-  return ClipRRect(
+  final glass = ClipRRect(
     borderRadius: BorderRadius.circular(math.min(round, _barHeight / 2)),
     child: BackdropFilter(filter: nothingBarBlur, child: pill),
   );
+  // The glass keeps to its own shape: a style's shadows lie round it.
+  return whole.shadows == null
+      ? glass
+      : NothingSurface(
+          face: NothingFace(
+            fill: c.glass.withValues(alpha: 0),
+            radius: round,
+            shadows: whole.shadows,
+          ),
+          child: glass,
+        );
 }
 
 // Places under each other on a group of cards.

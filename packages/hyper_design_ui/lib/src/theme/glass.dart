@@ -8,7 +8,7 @@ import 'package:flutter/painting.dart' show ColorProperty;
 ///
 /// Every value but [color] is a multiple of the look's own, so that one number
 /// changes every glass piece alike. It goes in the same three places as the
-/// other levers of `HyperFeel`, and a value left null is the next place's.
+/// other values of `HyperFeel`, and a value left null is the next place's.
 ///
 /// ```dart
 /// HyperApp(

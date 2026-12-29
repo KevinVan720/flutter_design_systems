@@ -281,6 +281,7 @@ class _Tab extends StatelessWidget {
             radius: 0,
             focusGap: -4,
           ),
+          rim: false,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 56),
             child: Padding(

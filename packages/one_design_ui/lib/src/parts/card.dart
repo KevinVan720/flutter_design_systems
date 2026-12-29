@@ -46,7 +46,7 @@ class OneCard extends StatelessWidget {
   /// Its states when it is pressed, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [OneThemeData.cardStyle]: the levers, the face, the
+  /// Its look over [OneThemeData.cardStyle]: the feel, the face, the
   /// corner, the padding and the cursor.
   final OneStyle? style;
 

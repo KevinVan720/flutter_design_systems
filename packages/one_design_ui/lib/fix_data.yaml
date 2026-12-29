@@ -1,0 +1,341 @@
+# The names one_design_ui 1.0.0 changes, which `dart fix` moves an app to; the old ones are gone. test_fixes/ holds each
+# change before and after (`dart fix --compare-to-golden test_fixes`).
+version: 1
+transforms:
+  - title: "Rename to 'pageCount'"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      constructor: ''
+      inClass: 'OnePagination'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'count'
+        newName: 'pageCount'
+  - title: "Rename to 'pageCount'"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      getter: 'count'
+      inClass: 'OnePagination'
+    changes:
+      - kind: 'rename'
+        newName: 'pageCount'
+  - title: "Rename to 'currentStep'"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      constructor: ''
+      inClass: 'OneStepProgress'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'current'
+        newName: 'currentStep'
+  - title: "Rename to 'currentStep'"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      getter: 'current'
+      inClass: 'OneStepProgress'
+    changes:
+      - kind: 'rename'
+        newName: 'currentStep'
+  - title: "Rename to 'labelText'"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      constructor: ''
+      inClass: 'OneRadioGroup'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'legendText'
+        newName: 'labelText'
+  - title: "Rename to 'labelText'"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      getter: 'legendText'
+      inClass: 'OneRadioGroup'
+    changes:
+      - kind: 'rename'
+        newName: 'labelText'
+  - title: "Rename to 'labelText'"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      constructor: ''
+      inClass: 'OneCheckboxGroup'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'legendText'
+        newName: 'labelText'
+  - title: "Rename to 'labelText'"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      getter: 'legendText'
+      inClass: 'OneCheckboxGroup'
+    changes:
+      - kind: 'rename'
+        newName: 'labelText'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      constructor: ''
+      inClass: 'OneSegmentedButton'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'expanded'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      getter: 'expanded'
+      inClass: 'OneSegmentedButton'
+    changes:
+      - kind: 'rename'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      constructor: ''
+      inClass: 'OneToggleGroup'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'expanded'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      getter: 'expanded'
+      inClass: 'OneToggleGroup'
+    changes:
+      - kind: 'rename'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      constructor: ''
+      inClass: 'OneButtonGroup'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'expanded'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      getter: 'expanded'
+      inClass: 'OneButtonGroup'
+    changes:
+      - kind: 'rename'
+        newName: 'expand'
+  - title: "Rename to 'stepProgressStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      constructor: ''
+      inClass: 'OneThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stepStyle'
+        newName: 'stepProgressStyle'
+  - title: "Rename to 'stepProgressStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      constructor: 'dark'
+      inClass: 'OneThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stepStyle'
+        newName: 'stepProgressStyle'
+  - title: "Rename to 'stepProgressStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      constructor: 'light'
+      inClass: 'OneThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stepStyle'
+        newName: 'stepProgressStyle'
+  - title: "Rename to 'stepProgressStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      method: 'copyWith'
+      inClass: 'OneThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stepStyle'
+        newName: 'stepProgressStyle'
+  - title: "Rename to 'stepProgressStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      getter: 'stepStyle'
+      inClass: 'OneThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'stepProgressStyle'
+  - title: "Rename to 'toggleGroupStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      constructor: ''
+      inClass: 'OneThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'toggleStyle'
+        newName: 'toggleGroupStyle'
+  - title: "Rename to 'toggleGroupStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      constructor: 'dark'
+      inClass: 'OneThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'toggleStyle'
+        newName: 'toggleGroupStyle'
+  - title: "Rename to 'toggleGroupStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      constructor: 'light'
+      inClass: 'OneThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'toggleStyle'
+        newName: 'toggleGroupStyle'
+  - title: "Rename to 'toggleGroupStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      method: 'copyWith'
+      inClass: 'OneThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'toggleStyle'
+        newName: 'toggleGroupStyle'
+  - title: "Rename to 'toggleGroupStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      getter: 'toggleStyle'
+      inClass: 'OneThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'toggleGroupStyle'
+  - title: "Rename to 'isFloating'"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      constructor: ''
+      inClass: 'OneTextField'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'floats'
+        newName: 'isFloating'
+  - title: "Rename to 'isFloating'"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      getter: 'floats'
+      inClass: 'OneTextField'
+    changes:
+      - kind: 'rename'
+        newName: 'isFloating'
+  - title: "Rename to 'isFloating'"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      constructor: ''
+      inClass: 'OneSearchField'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'floats'
+        newName: 'isFloating'
+  - title: "Rename to 'isFloating'"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      getter: 'floats'
+      inClass: 'OneSearchField'
+    changes:
+      - kind: 'rename'
+        newName: 'isFloating'
+  - title: "Rename to 'OneRoundedCorners'"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      enum: 'OneCorners'
+    changes:
+      - kind: 'rename'
+        newName: 'OneRoundedCorners'
+  - title: "Say it with the accent's tone"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      constructor: ''
+      inClass: 'OneTag'
+    oneOf:
+      - if: "active == 'true'"
+        changes:
+          - kind: 'removeParameter'
+            name: 'active'
+          - kind: 'addParameter'
+            index: 0
+            name: 'tone'
+            style: required_named
+            argumentValue:
+              expression: '{% tone %}.accent'
+              variables:
+                tone:
+                  kind: 'import'
+                  uris: ['one_design_ui.dart']
+                  name: 'OneTone'
+      - if: "active == 'false'"
+        changes:
+          - kind: 'removeParameter'
+            name: 'active'
+    variables:
+      active:
+        kind: 'fragment'
+        value: 'arguments[active]'
+  - title: "Say it with the accent's tone"
+    date: 2026-12-28
+    element:
+      uris: ['one_design_ui.dart']
+      constructor: ''
+      inClass: 'OneBadge'
+    oneOf:
+      - if: "active == 'true'"
+        changes:
+          - kind: 'removeParameter'
+            name: 'active'
+          - kind: 'addParameter'
+            index: 0
+            name: 'tone'
+            style: required_named
+            argumentValue:
+              expression: '{% tone %}.accent'
+              variables:
+                tone:
+                  kind: 'import'
+                  uris: ['one_design_ui.dart']
+                  name: 'OneTone'
+      - if: "active == 'false'"
+        changes:
+          - kind: 'removeParameter'
+            name: 'active'
+    variables:
+      active:
+        kind: 'fragment'
+        value: 'arguments[active]'

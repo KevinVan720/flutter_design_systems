@@ -243,10 +243,12 @@ class NothingRowPiece extends StatelessWidget {
       bottom: last ? outer : inner,
     );
     return NothingSurface(
-      face: NothingFace(
-        fill: part.look.backgroundColor ?? part.colors.card,
-        line: part.look.sideColor,
-        corners: corners.resolve(part.direction),
+      face: part.rimmed(
+        NothingFace(
+          fill: part.look.backgroundColor ?? part.colors.card,
+          line: part.look.sideColor,
+          corners: corners.resolve(part.direction),
+        ),
       ),
       child: Padding(
         padding: part.padding(EdgeInsets.zero),

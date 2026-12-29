@@ -31,47 +31,76 @@ class OneApp extends StatefulWidget {
     this.routes = const {},
     this.initialRoute,
     this.onGenerateRoute,
+    this.onGenerateInitialRoutes,
     this.onUnknownRoute,
+    this.onNavigationNotification,
     this.navigatorObservers = const [],
     this.builder,
     this.title = '',
+    this.onGenerateTitle,
+    this.color,
     this.theme,
     this.darkTheme,
     this.brightness,
     this.feel,
     this.locale,
     this.localizationsDelegates,
+    this.localeListResolutionCallback,
+    this.localeResolutionCallback,
     this.supportedLocales = const [Locale('en', 'US')],
+    this.showPerformanceOverlay = false,
+    this.showSemanticsDebugger = false,
     this.debugShowCheckedModeBanner = true,
     this.shortcuts,
     this.actions,
     this.restorationScopeId,
     this.scrollBehavior = const OneScrollBehavior(),
-  }) : routerConfig = null;
+  }) : routeInformationProvider = null,
+       routeInformationParser = null,
+       routerDelegate = null,
+       backButtonDispatcher = null,
+       routerConfig = null;
 
-  /// An app whose pages a router chooses.
+  /// An app whose pages a router chooses: [routerConfig], or a
+  /// [routerDelegate] with what it needs.
   const OneApp.router({
     super.key,
-    required RouterConfig<Object> this.routerConfig,
+    this.routerConfig,
+    this.routeInformationProvider,
+    this.routeInformationParser,
+    this.routerDelegate,
+    this.backButtonDispatcher,
+    this.onNavigationNotification,
     this.builder,
     this.title = '',
+    this.onGenerateTitle,
+    this.color,
     this.theme,
     this.darkTheme,
     this.brightness,
     this.feel,
     this.locale,
     this.localizationsDelegates,
+    this.localeListResolutionCallback,
+    this.localeResolutionCallback,
     this.supportedLocales = const [Locale('en', 'US')],
+    this.showPerformanceOverlay = false,
+    this.showSemanticsDebugger = false,
     this.debugShowCheckedModeBanner = true,
     this.shortcuts,
     this.actions,
     this.restorationScopeId,
     this.scrollBehavior = const OneScrollBehavior(),
-  }) : navigatorKey = null,
+  }) : assert(
+         routerConfig != null || routerDelegate != null,
+         'a router needs a routerConfig or a routerDelegate',
+       ),
+       navigatorKey = null,
        home = null,
        routes = const {},
        initialRoute = null,
        onGenerateRoute = null,
+       onGenerateInitialRoutes = null,
        onUnknownRoute = null,
        navigatorObservers = const [];
 
@@ -90,8 +119,15 @@ class OneApp extends StatefulWidget {
   /// As [WidgetsApp.onGenerateRoute].
   final RouteFactory? onGenerateRoute;
 
+  /// As [WidgetsApp.onGenerateInitialRoutes].
+  final InitialRouteListFactory? onGenerateInitialRoutes;
+
   /// As [WidgetsApp.onUnknownRoute].
   final RouteFactory? onUnknownRoute;
+
+  /// As [WidgetsApp.onNavigationNotification].
+  final NotificationListenerCallback<NavigationNotification>?
+  onNavigationNotification;
 
   /// As [WidgetsApp.navigatorObservers].
   final List<NavigatorObserver> navigatorObservers;
@@ -99,11 +135,29 @@ class OneApp extends StatefulWidget {
   /// As [WidgetsApp.routerConfig].
   final RouterConfig<Object>? routerConfig;
 
+  /// As [WidgetsApp.routeInformationProvider].
+  final RouteInformationProvider? routeInformationProvider;
+
+  /// As [WidgetsApp.routeInformationParser].
+  final RouteInformationParser<Object>? routeInformationParser;
+
+  /// As [WidgetsApp.routerDelegate].
+  final RouterDelegate<Object>? routerDelegate;
+
+  /// As [WidgetsApp.backButtonDispatcher].
+  final BackButtonDispatcher? backButtonDispatcher;
+
   /// Builds what stands round every page, inside the theme.
   final TransitionBuilder? builder;
 
   /// The app's name, for the system.
   final String title;
+
+  /// The app's name in the reader's language, in place of [title].
+  final GenerateAppTitle? onGenerateTitle;
+
+  /// The app's colour for the system; the look's blue when null.
+  final Color? color;
 
   /// The light theme; [OneThemeData.light] when null.
   final OneThemeData? theme;
@@ -114,7 +168,7 @@ class OneApp extends StatefulWidget {
   /// Light or dark; the system's when null.
   final Brightness? brightness;
 
-  /// The look's levers in both themes, in place of their own.
+  /// The look's feel in both themes, in place of their own.
   final OneFeel? feel;
 
   /// The language; the system's when null.
@@ -123,8 +177,20 @@ class OneApp extends StatefulWidget {
   /// The app's own words, before ui_core's.
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
 
+  /// As [WidgetsApp.localeListResolutionCallback].
+  final LocaleListResolutionCallback? localeListResolutionCallback;
+
+  /// As [WidgetsApp.localeResolutionCallback].
+  final LocaleResolutionCallback? localeResolutionCallback;
+
   /// The languages the app has.
   final Iterable<Locale> supportedLocales;
+
+  /// As [WidgetsApp.showPerformanceOverlay].
+  final bool showPerformanceOverlay;
+
+  /// As [WidgetsApp.showSemanticsDebugger].
+  final bool showSemanticsDebugger;
 
   /// As [WidgetsApp.debugShowCheckedModeBanner].
   final bool debugShowCheckedModeBanner;
@@ -158,6 +224,161 @@ class OneApp extends StatefulWidget {
 
 class _OneAppState extends State<OneApp> {
   final HeroController _heroes = HeroController();
+
+  @override
+  void dispose() {
+    _heroes.dispose();
+    super.dispose();
+  }
+
+  Widget _host(BuildContext context, Widget? child) {
+    final builder = widget.builder;
+    return OneHost(
+      theme: widget.theme,
+      darkTheme: widget.darkTheme,
+      brightness: widget.brightness,
+      feel: widget.feel,
+      scrollBehavior: widget.scrollBehavior,
+      child: builder == null
+          ? child ?? const SizedBox()
+          : Builder(builder: (context) => builder(context, child)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      HeroControllerScope(controller: _heroes, child: _app());
+
+  Widget _app() {
+    final delegates = [
+      ...?widget.localizationsDelegates,
+      ...RawWidgetsLocalizations.delegates,
+    ];
+    final color = widget.color ?? OneColors.light.accent;
+    if (widget.routerConfig != null || widget.routerDelegate != null) {
+      return WidgetsApp.router(
+        key: GlobalObjectKey(this),
+        routerConfig: widget.routerConfig,
+        routeInformationProvider: widget.routeInformationProvider,
+        routeInformationParser: widget.routeInformationParser,
+        routerDelegate: widget.routerDelegate,
+        backButtonDispatcher: widget.backButtonDispatcher,
+        onNavigationNotification: widget.onNavigationNotification,
+        builder: _host,
+        title: widget.title,
+        onGenerateTitle: widget.onGenerateTitle,
+        color: color,
+        locale: widget.locale,
+        localizationsDelegates: delegates,
+        localeListResolutionCallback: widget.localeListResolutionCallback,
+        localeResolutionCallback: widget.localeResolutionCallback,
+        supportedLocales: widget.supportedLocales,
+        showPerformanceOverlay: widget.showPerformanceOverlay,
+        showSemanticsDebugger: widget.showSemanticsDebugger,
+        debugShowCheckedModeBanner: widget.debugShowCheckedModeBanner,
+        shortcuts: widget.shortcuts,
+        actions: widget.actions,
+        restorationScopeId: widget.restorationScopeId,
+      );
+    }
+    return WidgetsApp(
+      key: GlobalObjectKey(this),
+      navigatorKey: widget.navigatorKey,
+      navigatorObservers: widget.navigatorObservers,
+      pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) =>
+          OnePageRoute<T>(settings: settings, builder: builder),
+      home: widget.home,
+      routes: widget.routes,
+      initialRoute: widget.initialRoute,
+      onGenerateRoute: widget.onGenerateRoute,
+      onGenerateInitialRoutes: widget.onGenerateInitialRoutes,
+      onUnknownRoute: widget.onUnknownRoute,
+      onNavigationNotification: widget.onNavigationNotification,
+      builder: _host,
+      title: widget.title,
+      onGenerateTitle: widget.onGenerateTitle,
+      color: color,
+      locale: widget.locale,
+      localizationsDelegates: delegates,
+      localeListResolutionCallback: widget.localeListResolutionCallback,
+      localeResolutionCallback: widget.localeResolutionCallback,
+      supportedLocales: widget.supportedLocales,
+      showPerformanceOverlay: widget.showPerformanceOverlay,
+      showSemanticsDebugger: widget.showSemanticsDebugger,
+      debugShowCheckedModeBanner: widget.debugShowCheckedModeBanner,
+      shortcuts: widget.shortcuts,
+      actions: widget.actions,
+      restorationScopeId: widget.restorationScopeId,
+    );
+  }
+}
+
+/// Gives an app that stands on another app widget all that a [OneApp] gives
+/// its pages: the theme, the page's grey, the toasts, the thin scroll bar, and
+/// the keyboard's focus kept in view.
+///
+/// One goes round every page, in the app's builder:
+///
+/// ```dart
+/// WidgetsApp(
+///   color: const Color(0xFFF3F3F5),
+///   localizationsDelegates: RawWidgetsLocalizations.delegates,
+///   pageRouteBuilder: <T>(settings, builder) =>
+///       OnePageRoute<T>(settings: settings, builder: builder),
+///   builder: (context, page) => OneHost(child: page!),
+///   home: const Today(),
+/// )
+/// ```
+///
+/// The parts speak the reader's language when the app has
+/// [RawWidgetsLocalizations.delegates] among its own, and English otherwise.
+///
+/// {@category App}
+class OneHost extends StatefulWidget {
+  /// One UI round [child].
+  const OneHost({
+    super.key,
+    required this.child,
+    this.theme,
+    this.darkTheme,
+    this.brightness,
+    this.feel,
+    this.scrollBehavior = const OneScrollBehavior(),
+  });
+
+  /// The app's pages.
+  final Widget child;
+
+  /// The light theme; [OneThemeData.light] when null.
+  final OneThemeData? theme;
+
+  /// The dark theme; [OneThemeData.dark] when null.
+  final OneThemeData? darkTheme;
+
+  /// Light or dark; the system's when null.
+  final Brightness? brightness;
+
+  /// The look's feel in both themes, in place of their own.
+  final OneFeel? feel;
+
+  /// How the scroll views in it scroll.
+  final ScrollBehavior scrollBehavior;
+
+  @override
+  State<OneHost> createState() => _OneHostState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
+      )
+      ..add(DiagnosticsProperty<OneFeel>('feel', feel, defaultValue: null));
+  }
+}
+
+class _OneHostState extends State<OneHost> {
   final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
     requestFocusCallback: _focusInView,
   );
@@ -190,12 +411,6 @@ class _OneAppState extends State<OneApp> {
     }
   }
 
-  @override
-  void dispose() {
-    _heroes.dispose();
-    super.dispose();
-  }
-
   OneThemeData _themeIn(BuildContext context) {
     final wanted =
         widget.brightness ?? MediaQuery.platformBrightnessOf(context);
@@ -206,80 +421,25 @@ class _OneAppState extends State<OneApp> {
     return feel == null ? data : data.copyWith(feel: data.feel.merge(feel));
   }
 
-  Widget _host(BuildContext context, Widget? child) {
+  @override
+  Widget build(BuildContext context) {
     final data = _themeIn(context);
-    final builder = widget.builder;
-    return OneTheme(
-      data: data,
-      child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: _statusBarOver(data.colors.page),
-        child: ColoredBox(
-          color: data.colors.page,
-          child: OneFirstUse(
-            child: OneToaster(
-              child: FocusTraversalGroup(
-                policy: _order,
-                child: builder == null
-                    ? child ?? const SizedBox()
-                    : Builder(builder: (context) => builder(context, child)),
+    return ScrollConfiguration(
+      behavior: widget.scrollBehavior,
+      child: OneTheme(
+        data: data,
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: _statusBarOver(data.colors.page),
+          child: ColoredBox(
+            color: data.colors.page,
+            child: OneFirstUse(
+              child: OneToaster(
+                child: FocusTraversalGroup(policy: _order, child: widget.child),
               ),
             ),
           ),
         ),
       ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) => ScrollConfiguration(
-    behavior: widget.scrollBehavior,
-    child: HeroControllerScope(controller: _heroes, child: _app()),
-  );
-
-  Widget _app() {
-    final delegates = [
-      ...?widget.localizationsDelegates,
-      ...RawWidgetsLocalizations.delegates,
-    ];
-    final color = OneColors.light.accent;
-    final config = widget.routerConfig;
-    if (config != null) {
-      return WidgetsApp.router(
-        key: GlobalObjectKey(this),
-        routerConfig: config,
-        builder: _host,
-        title: widget.title,
-        color: color,
-        locale: widget.locale,
-        localizationsDelegates: delegates,
-        supportedLocales: widget.supportedLocales,
-        debugShowCheckedModeBanner: widget.debugShowCheckedModeBanner,
-        shortcuts: widget.shortcuts,
-        actions: widget.actions,
-        restorationScopeId: widget.restorationScopeId,
-      );
-    }
-    return WidgetsApp(
-      key: GlobalObjectKey(this),
-      navigatorKey: widget.navigatorKey,
-      navigatorObservers: widget.navigatorObservers,
-      pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) =>
-          OnePageRoute<T>(settings: settings, builder: builder),
-      home: widget.home,
-      routes: widget.routes,
-      initialRoute: widget.initialRoute,
-      onGenerateRoute: widget.onGenerateRoute,
-      onUnknownRoute: widget.onUnknownRoute,
-      builder: _host,
-      title: widget.title,
-      color: color,
-      locale: widget.locale,
-      localizationsDelegates: delegates,
-      supportedLocales: widget.supportedLocales,
-      debugShowCheckedModeBanner: widget.debugShowCheckedModeBanner,
-      shortcuts: widget.shortcuts,
-      actions: widget.actions,
-      restorationScopeId: widget.restorationScopeId,
     );
   }
 }

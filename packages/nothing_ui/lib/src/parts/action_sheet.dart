@@ -199,6 +199,7 @@ class _Row extends StatelessWidget {
       return NothingPressable(
         child: part.surface(
           NothingFace(fill: part.veil, radius: 0, focusGap: -4),
+          rim: false,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 56),
             child: Padding(

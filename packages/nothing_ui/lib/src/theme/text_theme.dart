@@ -88,7 +88,7 @@ class NothingTextTheme with Diagnosticable {
     required this.caption,
     required this.caps,
     this.typeface = geist,
-    this.density = NothingDensity.comfortable,
+    this.density = NothingDensity.standard,
   });
 
   /// Geist, bundled.

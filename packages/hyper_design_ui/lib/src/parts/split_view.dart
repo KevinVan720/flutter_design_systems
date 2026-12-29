@@ -66,7 +66,7 @@ class HyperSplitView extends StatelessWidget {
   /// What a screen reader calls the line between them.
   final String? semanticLabel;
 
-  /// Its look over [HyperThemeData.splitViewStyle]: the levers and the
+  /// Its look over [HyperThemeData.splitViewStyle]: the feel and the
   /// grip's face.
   final HyperStyle? style;
 
@@ -100,6 +100,7 @@ class HyperSplitView extends StatelessWidget {
             ),
             part.surface(
               HyperFace(fill: held ? part.accent : c.grip, radius: 2),
+              rim: false,
               child: SizedBox(width: across ? 4 : 40, height: across ? 40 : 4),
             ),
           ],

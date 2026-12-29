@@ -26,7 +26,7 @@ class _StartListState extends State<StartList> {
               ],
             )
           : HyperStatusView(
-              icon: HyperIcons.folder,
+              icon: const HyperIcon(HyperIcons.folder),
               title: const Text('No books yet'),
               message: const Text('Books you save will appear here.'),
               actions: [

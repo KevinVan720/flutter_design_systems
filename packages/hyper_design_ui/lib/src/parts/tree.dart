@@ -59,7 +59,7 @@ class HyperTree<T extends Object> extends StatelessWidget {
   /// What a screen reader calls the tree.
   final String? semanticLabel;
 
-  /// Its look over [HyperThemeData.treeStyle]: the levers, the rows' face,
+  /// Its look over [HyperThemeData.treeStyle]: the feel, the rows' face,
   /// the words, the icons, the corner, the least height and the cursor.
   final HyperStyle? style;
 
@@ -87,6 +87,7 @@ class HyperTree<T extends Object> extends StatelessWidget {
       child: HyperTouch(
         child: part.surface(
           hyperRowFace(part, selected: item.selected, radius: 14),
+          rim: false,
           child: ConstrainedBox(
             constraints: BoxConstraints(
               minHeight: part.look.minimumSize?.height ?? part.height(48),

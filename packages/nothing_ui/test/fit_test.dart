@@ -285,8 +285,8 @@ void main() {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const NothingStepProgress(steps: ['A', 'B', 'C'], current: 0),
-              const NothingPagination(page: 0, count: 5, onChanged: any),
+              const NothingStepProgress(steps: ['A', 'B', 'C'], currentStep: 0),
+              const NothingPagination(page: 0, pageCount: 5, onChanged: any),
               NothingAvatarGroup(
                 max: 1,
                 children: [
@@ -398,7 +398,7 @@ void main() {
           child: SizedBox(
             width: 380,
             child: NothingSegmentedButton<int>(
-              expanded: true,
+              expand: true,
               segments: const [
                 NothingSegment(value: 0, label: 'Follow system'),
                 NothingSegment(value: 1, label: '100%'),

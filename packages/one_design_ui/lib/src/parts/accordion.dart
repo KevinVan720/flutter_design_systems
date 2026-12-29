@@ -81,14 +81,14 @@ class OneAccordion<T> extends StatelessWidget {
         if (i > 0 && lines) const OnePanelRule(),
         OneRowPlace(
           corners: !framed
-              ? OneCorners.none
+              ? OneRoundedCorners.none
               : children.length == 1
-              ? OneCorners.all
+              ? OneRoundedCorners.all
               : i == 0
-              ? OneCorners.top
+              ? OneRoundedCorners.top
               : i == children.length - 1
-              ? OneCorners.bottom
-              : OneCorners.none,
+              ? OneRoundedCorners.bottom
+              : OneRoundedCorners.none,
           child: child,
         ),
       ],

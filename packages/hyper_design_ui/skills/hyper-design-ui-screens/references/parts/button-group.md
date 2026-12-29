@@ -16,7 +16,7 @@ A button group joins a few buttons that act on the same thing.
 
 - `required List<HyperButtonGroupItem> items`: The buttons, in reading order.
 - `bool iconsOnly = false`: Whether to show only the icons. A screen reader still reads the labels.
-- `bool expanded = false`: Whether the buttons share the whole width.
+- `bool expand = false`: Whether the buttons share the whole width.
 - `String? semanticLabel`: The name of the group, for a screen reader.
 
 ## Its pieces
@@ -32,7 +32,7 @@ A button group joins a few buttons that act on the same thing.
 - `HyperIconData icon`: The icon.
 - `double? size`: Its size; the `IconTheme`'s when null.
 - `Color? color`: Its colour; the `IconTheme`'s when null.
-- `double weight = 1.75`: How thick its lines are, in the units of its box.
+- `double? weight`: How thick its lines are, in the units of its box; 1.75 when null, and finer where a part shows it large.
 - `String? semanticLabel`: What a screen reader hears.
 - `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in Hyper's own theme, it does).
 

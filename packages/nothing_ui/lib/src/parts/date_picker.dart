@@ -363,6 +363,7 @@ class NothingDateTimePicker extends StatelessWidget {
     this.currentDate,
     this.selectableDayPredicate,
     this.alwaysUse24HourFormat,
+    this.clearable = false,
     this.focusNode,
     this.style,
     this.calendarStyle,
@@ -371,8 +372,9 @@ class NothingDateTimePicker extends StatelessWidget {
   /// The day and the time; null while there is none.
   final DateTime? value;
 
-  /// Called with both when they are taken; null turns the field off.
-  final ValueChanged<DateTime>? onChanged;
+  /// Called with both when they are taken, or null when they are cleared; null
+  /// turns the field off.
+  final ValueChanged<DateTime?>? onChanged;
 
   /// The first day that can be chosen.
   final DateTime firstDate;
@@ -403,6 +405,9 @@ class NothingDateTimePicker extends StatelessWidget {
 
   /// Whether the hours go to 24; as the device has it when null.
   final bool? alwaysUse24HourFormat;
+
+  /// Whether the calendar has a button that takes the day and the time away.
+  final bool clearable;
 
   /// Its focus; its own when null.
   final FocusNode? focusNode;
@@ -512,6 +517,14 @@ class NothingDateTimePicker extends StatelessWidget {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
+                    if (clearable && when != null)
+                      NothingButton.text(
+                        onPressed: () {
+                          close();
+                          change?.call(null);
+                        },
+                        child: Text(words.clearButtonTooltip),
+                      ),
                     NothingButton.text(
                       onPressed: picker.cancel,
                       child: Text(words.cancelButtonLabel),

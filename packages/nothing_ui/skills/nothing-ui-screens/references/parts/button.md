@@ -20,7 +20,7 @@ A button runs an action on the current screen.
 - `Widget? icon`: An icon before the label, usually a `NothingIcon`.
 - `bool isDestructiveAction = false`: Whether the action deletes or ends something. The label turns red.
 - `bool loading = false`: Whether the action is still running. Dots take the label's place, and presses are ignored.
-- `bool wide = false`: Whether the button fills the width, a little taller, for buttons under each other in a dialog.
+- `bool expand = false`: Whether the button fills the width, a little taller, for buttons under each other in a dialog.
 - `FocusNode? focusNode`: Its focus; its own when null.
 - `bool autofocus = false`: Whether it takes the focus when the page opens.
 - `String? semanticLabel`: What a screen reader reads instead of the label.
@@ -30,7 +30,7 @@ A button runs an action on the current screen.
 
 `NothingButton.accent(…)`: The one thing that matters, in the accent.
 
-`NothingButton.soft(…)`: A quiet fill without an edge, for a `wide` button under another in a dialog.
+`NothingButton.soft(…)`: A quiet fill without an edge, for a `expand` button under another in a dialog.
 
 `NothingButton.text(…)`: Words without an edge.
 

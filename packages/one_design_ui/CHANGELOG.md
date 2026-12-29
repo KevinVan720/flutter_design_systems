@@ -1,3 +1,56 @@
+## 1.0.0
+
+The names stay as they are until 2.0. Some change once more before that, so that a part, a parameter or a style is called
+the same in every look.
+
+### Added
+
+- `clearable` on `OneDateTimePicker`: the calendar has a button that takes the day and the time away.
+- `OneScaffold.branches` keeps a navigator for each place: a page opened in one is still there when you come back. A
+  press on the open place goes back to its first page.
+- `OneHost` gives a `MaterialApp`, a `CupertinoApp` or a `WidgetsApp` the theme, the toasts and the page's colour, in its
+  `builder`.
+- `OnePage` is a page in a router's list. It comes and goes as a `OnePageRoute` does.
+- `OneApp` takes `onGenerateTitle`, `color`, `onGenerateInitialRoutes`, `onNavigationNotification`,
+  `localeListResolutionCallback`, `localeResolutionCallback`, `showPerformanceOverlay` and `showSemanticsDebugger`.
+  `OneApp.router` also takes the parts of a router one by one.
+- `headingLevel` on `OneDisclosure`, `focusNode` and `autofocus` on `OneDialPicker` and `OneRulerPicker`.
+- `OneThemeData.lerp`: a theme between two, for an animation from one to the other.
+
+### Fixed
+
+- A style's `side`, `sideColor` and `shadows` are drawn round the box of a part, in place of its own line and shadow.
+  They had no effect. A calendar, a table, a row and a link have no box and take none of them; in a theme a button of
+  words alone does not either. A field gets a box, in place of the line under it, and room
+  at its sides.
+- A style's `foregroundColor` colours the names in `OneStepProgress` and the large title of `OneSliverAppBar`, and its
+  `iconColor` the arrow of `OneDisclosure`. They kept the look's own colour.
+
+### Moving from 0.x
+
+Set the constraint to `^1.0.0` and run `dart fix --apply`. It makes these changes:
+
+| 0.x | 1.0 |
+| --- | --- |
+| `OneSegmentedButton.expanded`, `OneToggleGroup.expanded`, `OneButtonGroup.expanded` | `expand` |
+| `OnePagination.count` | `pageCount` |
+| `OneStepProgress.current` | `currentStep` |
+| `OneRadioGroup.legendText`, `OneCheckboxGroup.legendText` | `labelText` |
+| `OneBadge(active: true)`, `OneTag(active: true)` | `tone: OneTone.accent` |
+| `OneTextField.floats`, `OneSearchField.floats` | `isFloating` |
+| `OneCorners` | `OneRoundedCorners` |
+| `OneThemeData.stepStyle` | `stepProgressStyle` |
+| `OneThemeData.toggleStyle` | `toggleGroupStyle` |
+
+These are yours to make; the analyzer names each place:
+
+| 0.x | 1.0 |
+| --- | --- |
+| `OnePage`, the widget | `OneScreen` |
+| `OneStatusView(icon: OneIcons.folder)` | `icon: const OneIcon(OneIcons.folder)`: any widget can be the icon |
+| `OneDateTimePicker.onChanged` with a `DateTime` | with a `DateTime?`: null when the day and the time are cleared |
+| `RenderOneSurface` | not in the library any more: it had no use outside |
+
 ## 0.4.0
 
 ### Added

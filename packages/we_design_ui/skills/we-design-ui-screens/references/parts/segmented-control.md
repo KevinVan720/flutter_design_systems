@@ -17,7 +17,7 @@ A segmented control is a row of short options, one of which is always on.
 - `required List<WeSegment<T>> segments`: The choices, in order.
 - `required T? value`: The one chosen; null for none yet.
 - `required ValueChanged<T>? onChanged`: Called with the choice made; null turns it off.
-- `bool expanded = false`: Whether it is as wide as its place, and as high as a button of a form.
+- `bool expand = false`: Whether it is as wide as its place, and as high as a button of a form.
 - `String? semanticLabel`: What a screen reader calls it.
 
 ## Its pieces

@@ -43,8 +43,8 @@ void main() => runApp(
 ```
 
 `OneApp` is the whole app: light and dark after the device, page motion, toasts, the words of every part. Put no other app
-widget around it. For a brand's colour give it two themes: `OneThemeData.light(colors: OneColors.from(…))` as `theme:` and
-the dark one as `darkTheme:`.
+widget around it; an app that has to keep its own puts `OneHost` in its `builder:`. For a brand's colour give it two
+themes: `OneThemeData.light(colors: OneColors.from(…))` as `theme:` and the dark one as `darkTheme:`.
 
 Icons are `OneIcon(OneIcons.bell)`.
 
@@ -132,7 +132,7 @@ class _RoomPageState extends State<RoomPage> {
         ],
       ),
     );
-    return OnePage(
+    return OneScreen(
       appBar: OneSliverAppBar(
         title: const Text('Living room'),
         subtitle: Text('${on.length} lamps on'),
@@ -172,14 +172,15 @@ class _RoomPageState extends State<RoomPage> {
 }
 ```
 
-- `OnePage` scrolls by itself and holds the bar, the content and the foot on one column, 1200 wide. A form, settings or one
-  list takes `maxWidth: OnePage.forms`, which is 760. For hundreds of rows put a `OneSliverListGroup`
+- `OneScreen` scrolls by itself and holds the bar, the content and the foot on one column, 1200 wide. A form, settings or one
+  list takes `maxWidth: OneScreen.forms`, which is 760. For hundreds of rows put a `OneSliverListGroup`
   among its `slivers:`.
 - Because the page scrolls, its height has no end: a `Row` in it keeps `crossAxisAlignment: CrossAxisAlignment.start`.
-- The act floats over the foot: `OneFootButtons` with one or two buttons as `foot:` of `OnePage`. In the bar stand icon
+- The act floats over the foot: `OneFootButtons` with one or two buttons as `foot:` of `OneScreen`. In the bar stand icon
   buttons only.
-- Two to five main places: `OneScaffold` with a page as `body:`. It is a floating bar on a phone, icons at the side from 760
-  and a list with names from 1100; its `floatingAction:` is a `OneFloatingActionButton` beside the bar.
+- Two to five main places: `OneScaffold.branches` with a first page for each, which keeps the pages opened in it. It is a
+  floating bar on a phone, icons at the side from 760 and a list with names from 1100; its `floatingAction:` is a
+  `OneFloatingActionButton` beside the bar.
 - Another page: `Navigator.of(context).push(OnePageRoute<void>(builder: (context) => const RoomPage()))`. It begins with the
   small name, and the bar shows its way back by itself.
 - A form is checked when it is sent: `OneTextField` takes a `validator:`, the fields stand in Flutter's `Form` with a
@@ -232,9 +233,9 @@ class _RoomPageState extends State<RoomPage> {
 | A setting that is on or off and has a page of its own | `OneListTile(split: true)`: words open it, the switch turns it | two rows |
 | The first page of settings | `OneTile` as `leading:` of `OneListTile`, a colour for each subject | `OneTile` in every list |
 | A level | `OneSlider`, as wide as its card | `OneNumberField` |
-| Search over what the page holds | `OneSearchField(floats: true)` as `foot:` of `OnePage` | `OneSearchField` at the top of a phone |
+| Search over what the page holds | `OneSearchField(isFloating: true)` as `foot:` of `OneScreen` | `OneSearchField` at the top of a phone |
 | Yes or no | `OneDialog` with two `OneButton.text` | `OneButton.primary` in a dialog |
-| A page about the person who holds the phone (a day, health) | `glow:` on `OnePage`, once in the app | `glow:` on every page |
+| A page about the person who holds the phone (a day, health) | `glow:` on `OneScreen`, once in the app | `glow:` on every page |
 
 Every part, by group, is in [references/parts.md](references/parts.md). A part missing there is missing in the package:
 build it from the parts that exist, in the theme's colours and text styles.

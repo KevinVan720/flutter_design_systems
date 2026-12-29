@@ -33,8 +33,8 @@ void main() {
       ),
     ];
     return maxWidth == null
-        ? OnePage(appBar: bar, padding: padding, slivers: slivers)
-        : OnePage(
+        ? OneScreen(appBar: bar, padding: padding, slivers: slivers)
+        : OneScreen(
             appBar: bar,
             maxWidth: maxWidth,
             padding: padding,
@@ -45,11 +45,11 @@ void main() {
   for (final width in [402.0, 820.0, 1440.0, 1920.0, 2560.0]) {
     testWidgets('at ${width.round()}', (tester) async {
       final margin = width < 760 ? 10.0 : 20.0;
-      for (final most in [null, OnePage.forms, 900.0, double.infinity]) {
+      for (final most in [null, OneScreen.forms, 900.0, double.infinity]) {
         await open(tester, width, page(maxWidth: most));
         final group = tester.getRect(find.byType(OneListGroup));
         final whole = width - 2 * margin;
-        final wide = most ?? OnePage.cards;
+        final wide = most ?? OneScreen.cards;
         expect(group.width, closeTo(wide < whole ? wide : whole, 0.5));
         expect(group.center.dx, closeTo(width / 2, 0.5));
         final button = tester.getRect(find.byType(OneIconButton));
@@ -73,7 +73,7 @@ void main() {
     await open(
       tester,
       402,
-      OnePage(
+      OneScreen(
         appBar: OneSliverAppBar(
           title: const Text('Tasks'),
           isLarge: false,
@@ -129,18 +129,18 @@ void main() {
     await open(
       tester,
       1920,
-      const OnePage(
+      const OneScreen(
         appBar: OneSliverAppBar(
           title: Text('Tasks'),
           largeTitle: Text('Thirty open tasks'),
           isLarge: true,
         ),
-        maxWidth: OnePage.forms,
+        maxWidth: OneScreen.forms,
         slivers: [SliverToBoxAdapter(child: SizedBox(height: 40))],
       ),
     );
     final name = tester.getRect(find.text('Thirty open tasks'));
-    expect(name.width, lessThanOrEqualTo(OnePage.forms));
+    expect(name.width, lessThanOrEqualTo(OneScreen.forms));
     expect(name.center.dx, 960);
     await tester.pumpWidget(const SizedBox());
   });
@@ -159,7 +159,7 @@ void main() {
           OneApp(
             key: UniqueKey(),
             debugShowCheckedModeBanner: false,
-            home: OnePage(
+            home: OneScreen(
               controller: scroll,
               appBar: OneSliverAppBar(
                 title: const Text('Tasks'),
@@ -181,7 +181,7 @@ void main() {
             ),
           ),
         );
-        final page = find.byType(OnePage);
+        final page = find.byType(OneScreen);
         final first = await tester.runAsync(
           () => captureImage(tester.element(page)),
         );

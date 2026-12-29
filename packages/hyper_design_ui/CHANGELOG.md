@@ -1,3 +1,54 @@
+## 1.0.0
+
+The names stay as they are until 2.0. Some change once more before that, so that a part, a parameter or a style is called
+the same in every look.
+
+### Added
+
+- `clearable` on `HyperDateTimePicker`: the calendar has a button that takes the day and the time away.
+- `HyperScaffold.branches` keeps a navigator for each place: a page opened in one is still there when you come back. A
+  press on the open place goes back to its first page. On a phone the pages of two places go past side by side.
+- `HyperHost` gives a `MaterialApp`, a `CupertinoApp` or a `WidgetsApp` the theme, the toasts and the page's colour, in its
+  `builder`.
+- `HyperPage` is a page in a router's list. It comes and goes as a `HyperPageRoute` does.
+- `HyperApp` takes `onGenerateTitle`, `color`, `onGenerateInitialRoutes`, `onNavigationNotification`,
+  `localeListResolutionCallback`, `localeResolutionCallback`, `showPerformanceOverlay` and `showSemanticsDebugger`.
+  `HyperApp.router` also takes the parts of a router one by one.
+- `headingLevel` on `HyperDisclosure`, `focusNode` and `autofocus` on `HyperDialPicker` and `HyperRulerPicker`.
+- `HyperThemeData.lerp`: a theme between two, for an animation from one to the other.
+
+### Fixed
+
+- A style's `side`, `sideColor` and `shadows` are drawn round the box of a part, in place of its own line and shadow.
+  They had no effect. A calendar, a table, a row and a link have no box and take none of them; in a theme a button of
+  words alone does not either.
+- A style's `foregroundColor` colours the names in `HyperStepProgress`, the words of `HyperWheelPicker` and the large
+  title of `HyperSliverAppBar`, and its `iconColor` the arrow of `HyperDisclosure`. They kept the look's own colour.
+
+### Moving from 0.x
+
+Set the constraint to `^1.0.0` and run `dart fix --apply`. It makes these changes:
+
+| 0.x | 1.0 |
+| --- | --- |
+| `HyperSegmentedButton.expanded`, `HyperToggleGroup.expanded`, `HyperButtonGroup.expanded` | `expand` |
+| `HyperPagination.count` | `pageCount` |
+| `HyperStepProgress.current` | `currentStep` |
+| `HyperRadioGroup.legendText`, `HyperCheckboxGroup.legendText` | `labelText` |
+| `HyperListTile.showArrow` | `showChevron` |
+| `HyperBadge(active: true)`, `HyperTag(active: true)` | `tone: HyperTone.accent` |
+| `HyperCorners` | `HyperRoundedCorners` |
+| `HyperThemeData.stepStyle` | `stepProgressStyle` |
+| `HyperThemeData.toggleStyle` | `toggleGroupStyle` |
+
+These are yours to make; the analyzer names each place:
+
+| 0.x | 1.0 |
+| --- | --- |
+| `HyperStatusView(icon: HyperIcons.folder)` | `icon: const HyperIcon(HyperIcons.folder)`: any widget can be the icon |
+| `HyperDateTimePicker.onChanged` with a `DateTime` | with a `DateTime?`: null when the day and the time are cleared |
+| `RenderHyperSurface` | not in the library any more: it had no use outside |
+
 ## 0.4.0
 
 ### Added

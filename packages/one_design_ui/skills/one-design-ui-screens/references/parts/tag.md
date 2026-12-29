@@ -16,8 +16,7 @@ A tag is a word or two that says what state or kind an item is.
 
 - `required Widget label`: The text of the tag.
 - `Widget? icon`: An icon before the text.
-- `bool active = false`: Whether something is going on now. An active tag has the accent.
-- `OneTone tone = OneTone.neutral`: The kind of tag: neutral, success, warning or danger.
+- `OneTone tone = OneTone.neutral`: The kind of tag: neutral, `accent` for something going on now, success, warning or danger.
 
 ## Its pieces
 

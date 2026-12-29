@@ -78,7 +78,7 @@ class HyperThumbnail extends StatelessWidget {
   /// Whether it takes the focus when the page opens.
   final bool autofocus;
 
-  /// Its look over [HyperThemeData.mediaStyle]: the levers and the corner.
+  /// Its look over [HyperThemeData.mediaStyle]: the feel and the corner.
   final HyperStyle? style;
 
   @override

@@ -609,6 +609,7 @@ class _Tab extends StatelessWidget {
     return WePressable(
       child: part.surface(
         const WeFace(focusGap: -4),
+        rim: false,
         child: Opacity(
           opacity: part.isPressed ? 0.5 : 1,
           child: ConstrainedBox(

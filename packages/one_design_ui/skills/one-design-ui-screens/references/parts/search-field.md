@@ -24,7 +24,7 @@ A search field narrows a list to what matches the words typed into it.
 - `bool enabled = true`: Whether the field can be used.
 - `bool autofocus = false`: Whether it takes the focus when it appears.
 - `bool showCancel = false`: Whether a button that ends the search stands beside it while it is used.
-- `bool floats = false`: Whether it lies over a page, with a shadow under it.
+- `bool isFloating = false`: Whether it lies over a page, with a shadow under it.
 - `Widget? trailing`: What stands at its end while it is empty: a `OneFieldButton` to speak.
 
 ## Find a title

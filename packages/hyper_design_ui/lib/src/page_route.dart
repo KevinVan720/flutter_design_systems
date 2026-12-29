@@ -32,6 +32,8 @@ class HyperPageRoute<T> extends PageRoute<T> {
     required this.builder,
     super.settings,
     super.fullscreenDialog,
+    super.allowSnapshotting,
+    super.requestFocus,
     this.maintainState = true,
   });
 
@@ -49,6 +51,53 @@ class HyperPageRoute<T> extends PageRoute<T> {
 
   @override
   Duration get transitionDuration => const Duration(milliseconds: 500);
+
+  // The place it is open in, over the place's first page.
+  HyperPlaceScope? _place;
+
+  void _covers() {
+    if (isFirst) return;
+    final place = navigator?.context
+        .getInheritedWidgetOfExactType<HyperPlaceScope>();
+    if (place == null || place.navigator.currentState != navigator) return;
+    _place = place..onPage(this, true);
+  }
+
+  void _uncovers() {
+    _place?.onPage(this, false);
+    _place = null;
+  }
+
+  @override
+  TickerFuture didPush() {
+    _covers();
+    return super.didPush();
+  }
+
+  @override
+  void didAdd() {
+    super.didAdd();
+    _covers();
+  }
+
+  @override
+  void didReplace(Route<dynamic>? oldRoute) {
+    super.didReplace(oldRoute);
+    _covers();
+  }
+
+  @override
+  bool didPop(T? result) {
+    final popped = super.didPop(result);
+    if (popped) _uncovers();
+    return popped;
+  }
+
+  @override
+  void dispose() {
+    _uncovers();
+    super.dispose();
+  }
 
   @override
   bool canTransitionTo(TransitionRoute<dynamic> nextRoute) =>
@@ -92,6 +141,94 @@ class HyperPageRoute<T> extends PageRoute<T> {
             ),
     );
   }
+}
+
+/// A place of a scaffold with a [navigator] of its own, which hears of the pages
+/// open over its first one. Not exported.
+class HyperPlaceScope extends InheritedWidget {
+  /// The place round [child], its navigator.
+  const HyperPlaceScope({
+    super.key,
+    required this.navigator,
+    required this.onPage,
+    required super.child,
+  });
+
+  /// The key of its navigator.
+  final GlobalKey<NavigatorState> navigator;
+
+  /// Called with a page and whether it is open.
+  final void Function(Route<dynamic> page, bool isOpen) onPage;
+
+  @override
+  bool updateShouldNotify(HyperPlaceScope old) => false;
+}
+
+/// A page of a [HyperApp] in a router's list of pages, which comes and goes as a
+/// [HyperPageRoute] does.
+///
+/// ```dart
+/// Navigator(
+///   pages: [
+///     const HyperPage<void>(child: Tasks()),
+///     if (open != null) HyperPage<void>(child: TaskPage(open!)),
+///   ],
+///   onDidRemovePage: (page) => close(),
+/// )
+/// ```
+///
+/// {@category App}
+class HyperPage<T> extends Page<T> {
+  /// A page that shows [child].
+  const HyperPage({
+    required this.child,
+    this.maintainState = true,
+    this.fullscreenDialog = false,
+    this.allowSnapshotting = true,
+    super.key,
+    super.canPop,
+    super.onPopInvoked,
+    super.name,
+    super.arguments,
+    super.restorationId,
+  });
+
+  /// What it shows.
+  final Widget child;
+
+  /// As [ModalRoute.maintainState].
+  final bool maintainState;
+
+  /// As [PageRoute.fullscreenDialog].
+  final bool fullscreenDialog;
+
+  /// As [TransitionRoute.allowSnapshotting].
+  final bool allowSnapshotting;
+
+  @override
+  Route<T> createRoute(BuildContext context) => _PagedRoute<T>(this);
+}
+
+// The route of a [HyperPage]: what the router says of the page counts.
+class _PagedRoute<T> extends HyperPageRoute<T> {
+  _PagedRoute(HyperPage<T> page)
+    : super(
+        settings: page,
+        allowSnapshotting: page.allowSnapshotting,
+        builder: (context) => page.child,
+      );
+
+  HyperPage<T> get _page => settings as HyperPage<T>;
+
+  @override
+  WidgetBuilder get builder =>
+      (context) => _page.child;
+
+  @override
+  bool get maintainState => _page.maintainState;
+
+  @override
+  bool get fullscreenDialog => _page.fullscreenDialog;
 }
 
 // The page's own way in and out, and its way aside for the one that comes over

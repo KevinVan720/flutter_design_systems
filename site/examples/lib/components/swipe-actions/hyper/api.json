@@ -7,6 +7,6 @@
     "fullSwipe": "Whether a long swipe runs the outermost action at once.",
     "controller": "Opens and closes the actions from your own code.",
     "onOpenChanged": "Called when the actions open or close.",
-    "style": "The levers for the actions: `corners` is how round they are, and `accent` colours the one a full swipe runs."
+    "style": "The feel for the actions: `corners` is how round they are, and `accent` colours the one a full swipe runs."
   }
 }

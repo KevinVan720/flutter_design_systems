@@ -87,7 +87,7 @@ class HyperSlider extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [HyperThemeData.sliderStyle]: the levers, the value's bar
+  /// Its look over [HyperThemeData.sliderStyle]: the feel, the value's bar
   /// ([HyperStyle.backgroundColor]) and the knob ([HyperStyle.iconColor]).
   final HyperStyle? style;
 

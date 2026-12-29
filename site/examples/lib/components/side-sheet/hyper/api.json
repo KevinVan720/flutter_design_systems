@@ -7,6 +7,6 @@
     "edge": "The side the sheet slides in from. By default the right, or the left in a right-to-left language.",
     "width": "The width of the sheet.",
     "actions": "Buttons at the bottom of the sheet.",
-    "style": "The levers for this sheet: `corners` is how round it is, and `lift` how strong its shadow is."
+    "style": "The feel for this sheet: `corners` is how round it is, and `lift` how strong its shadow is."
   }
 }

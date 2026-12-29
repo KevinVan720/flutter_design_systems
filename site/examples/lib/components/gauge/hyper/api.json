@@ -10,6 +10,6 @@
     "label": "The text under the reading.",
     "valueFormat": "How the reading is written. By default as a percentage.",
     "size": "The diameter of the gauge.",
-    "style": "The levers for this gauge: `accent` colours the value where its range has no colour of its own."
+    "style": "The feel for this gauge: `accent` colours the value where its range has no colour of its own."
   }
 }

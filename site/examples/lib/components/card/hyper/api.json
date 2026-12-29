@@ -3,7 +3,7 @@
   "parameters": {
     "child": "The content of the card.",
     "onTap": "Called when the card is tapped. Without it the card is not a button.",
-    "style": "The levers for this card: `const HyperFeel(give: HyperGive.sink).asStyle()` lets it sink without tilting. `corners` is how round it is, `press` how dark it gets under a finger, and `glass` changes it over a picture."
+    "style": "The feel for this card: `const HyperFeel(give: HyperGive.sink).asStyle()` lets it sink without tilting. `corners` is how round it is, `press` how dark it gets under a finger, and `glass` changes it over a picture."
   },
   "keyboardNote": "On a plain page a card is white and solid. On a `HyperScene` it is clear glass whose edge bends the picture behind it. A card with `onTap` sinks under a finger and tilts towards it."
 }

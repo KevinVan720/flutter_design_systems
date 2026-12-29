@@ -107,7 +107,7 @@ void main() {
     await clear(tester);
   });
 
-  test('levers between two others', () {
+  test('a feel between two others', () {
     const a = OneFeel(corners: 1, accent: _green);
     const b = OneFeel(corners: 0, accent: _red);
     final half = OneFeel.lerp(a, b, 0.5);

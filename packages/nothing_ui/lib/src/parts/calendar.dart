@@ -466,7 +466,7 @@ class NothingMonths extends StatelessWidget {
             child: NothingPressable(
               minSize: Size.zero,
               child: NothingSurface(
-                face: part.face(face),
+                face: part.face(face, rim: false),
                 child: Center(
                   child: Text(
                     day.label,

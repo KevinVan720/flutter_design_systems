@@ -21,10 +21,10 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `Widget Function(BuildContext, T)? itemBuilder`: Draws a choice's words in place of `labelOf`'s.
 - `bool Function(T)? isEnabled`: Whether a choice can be made; all can when null.
 - `Axis direction = Axis.vertical`: Down the page, or along it.
-- `String? legendText`: The group's name over it.
+- `String? labelText`: The group's name over it.
 - `String? helperText`: A line under it.
 - `String? errorText`: What is wrong, under it in place of `helperText`.
-- `String? semanticLabel`: What a screen reader calls it; `legendText` when null.
+- `String? semanticLabel`: What a screen reader calls it; `labelText` when null.
 
 ## Choose a delivery method
 
@@ -50,7 +50,7 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
       mainAxisSize: MainAxisSize.min,
       children: [
         WeRadioGroup<String>(
-          legendText: 'Delivery method',
+          labelText: 'Delivery method',
           options: const ['Pickup', 'Courier'],
           groupValue: delivery,
           labelOf: (name) => name,
