@@ -15,6 +15,7 @@
 - `package:fluent2_design_ui/fluent2_design_ui.dart` exports ui_core's `RawCarouselController`, `RawFormField`,
   `RawNamedPalette`, `RawRadioGroupTraversal`, `RawTapTargetScope`, `RawTapTargets`, `RawTextField` and
   `RawWidgetsLocalizations`, which the README and the docs tell a page to use. It had to import ui_core for them.
+- With larger text a toast's glyph still stands in the middle of the first line. It stood at its top.
 
 ## 5.7.0
 

@@ -370,6 +370,12 @@ class Fluent2Toast extends StatelessWidget {
     final head = title;
     final label = actionLabel;
     final look = Fluent2StyleOf([style, t.toastTheme], const {});
+    final glyphSize = look.iconSize ?? Fluent2ChromeMetrics.toastGlyph;
+    // The glyph stands in the middle of the first line.
+    final first = t.body1Strong.merge(look.textStyle);
+    final lineHeight =
+        MediaQuery.textScalerOf(context).scale(first.fontSize!) *
+        (first.height ?? 1);
     return DefaultTextStyle(
       // What an app puts here reads Fluent 2's typeface.
       style: fluent2MaterialBodyStyle(context.fluent2Theme),
@@ -388,25 +394,25 @@ class Fluent2Toast extends StatelessWidget {
             const EdgeInsets.all(Fluent2ChromeMetrics.toastPadding),
         child: DefaultTextStyle(
           style: t.body1.merge(look.textStyle),
+          // The action stands on the line of the words.
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
             spacing: t.spacing.s,
             children: [
-              Padding(
-                padding: EdgeInsets.only(top: t.spacing.xxs),
-                child: Icon(
-                  glyph,
-                  size: look.iconSize ?? Fluent2ChromeMetrics.toastGlyph,
-                  color: ink,
-                ),
-              ),
-              // The action stands on the line of the words.
               Expanded(
                 child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: t.spacing.s,
                   children: [
+                    IgnoreBaseline(
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                          top: math.max(0, (lineHeight - glyphSize) / 2),
+                        ),
+                        child: Icon(glyph, size: glyphSize, color: ink),
+                      ),
+                    ),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -425,30 +431,30 @@ class Fluent2Toast extends StatelessWidget {
                         ],
                       ),
                     ),
-                    if (label != null)
-                      Padding(
-                        // Clear of the words, which it stands close behind.
-                        padding: EdgeInsetsDirectional.only(start: t.spacing.s),
-                        child: Fluent2Pressable(
-                          onPressed: onAction,
-                          semanticLabel: fluent2PlainText(label),
-                          radius: t.radiusSmall,
-                          builder: (context, states) => fluent2Text(
-                            label,
-                            maxLines: 1,
-                            style: t.body1Strong.c(
-                              states.press.pick(
-                                t.colors.brandForegroundLink,
-                                t.colors.brandForegroundLinkHover,
-                                t.colors.brandForegroundLinkPressed,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
                   ],
                 ),
               ),
+              if (label != null)
+                Padding(
+                  // Clear of the words, which it stands close behind.
+                  padding: EdgeInsetsDirectional.only(start: t.spacing.s),
+                  child: Fluent2Pressable(
+                    onPressed: onAction,
+                    semanticLabel: fluent2PlainText(label),
+                    radius: t.radiusSmall,
+                    builder: (context, states) => fluent2Text(
+                      label,
+                      maxLines: 1,
+                      style: t.body1Strong.c(
+                        states.press.pick(
+                          t.colors.brandForegroundLink,
+                          t.colors.brandForegroundLinkHover,
+                          t.colors.brandForegroundLinkPressed,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
