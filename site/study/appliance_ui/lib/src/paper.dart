@@ -72,12 +72,12 @@ class _Slip extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(_inset, 7, _inset, 0),
           child: ClipRect(
             clipper: const _BelowSlot(),
-            // On a page that comes back scrolled it hangs there as it did.
-            child: MediaQuery.disableAnimationsOf(context) || context.leftAt > 0
+            child: MediaQuery.disableAnimationsOf(context)
                 ? paper
-                // It comes out of the slot as the page opens.
+                // It comes out of the slot as the page opens. On a page that comes
+                // back scrolled it hangs there as it did.
                 : TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0, end: 1),
+                    tween: Tween(begin: context.leftAt > 0 ? 1 : 0, end: 1),
                     duration: const Duration(milliseconds: 620),
                     curve: Curves.easeOutCubic,
                     builder: (context, out, child) => FractionalTranslation(
