@@ -137,11 +137,14 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
               states: details.states,
               rail: !bar,
             ),
-            navigationBuilder: (context, navigation) => switch (mode) {
-              RawNavigationMode.sidebar => const _SideList(),
-              RawNavigationMode.rail => _Rail(navigation.destinations),
-              _ => _Bar(places, navigation.destinations),
-            },
+            navigationBuilder: (context, navigation) => MinimalTheme(
+              data: siteSideTheme(c.settings.preset, c.settings.accent, t),
+              child: switch (mode) {
+                RawNavigationMode.sidebar => const _SideList(),
+                RawNavigationMode.rail => _Rail(navigation.destinations),
+                _ => _Bar(places, navigation.destinations),
+              },
+            ),
             body: Semantics(
               container: true,
               child: StintPane.body(
@@ -166,6 +169,19 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
   );
 }
 
+/// How far a phone's tabs run down into the safe area under them: all the way
+/// where the current one stands on a square plate, which would end above the
+/// window's foot.
+double _tabFoot(BuildContext context) {
+  final t = context.minimalTheme;
+  final plate = t.components.navigationBar?.backgroundColor?.resolve(const {
+    WidgetState.selected,
+  });
+  return plate != null && t.shapeScheme.corners.small == 0
+      ? MediaQuery.paddingOf(context).bottom
+      : 0;
+}
+
 /// A place in a phone's bar or in the rail: its sign, and in the bar its name.
 class _Destination extends StatelessWidget {
   const _Destination(
@@ -184,7 +200,15 @@ class _Destination extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.minimalTheme, host = context.host;
     final selected = states.contains(WidgetState.selected);
-    final ink = selected || states.contains(WidgetState.hovered)
+    // The plate of the current place, and what is on it, where a style has its
+    // own.
+    const here = {WidgetState.selected};
+    final own = rail ? t.components.navigationRail : t.components.navigationBar;
+    final plate =
+        own?.backgroundColor?.resolve(here) ?? (rail ? t.muted : null);
+    final ink = selected
+        ? own?.foregroundColor?.resolve(here) ?? t.foreground
+        : states.contains(WidgetState.hovered)
         ? t.foreground
         : t.mutedForeground;
     // A dot is enough here: the page says what and how many.
@@ -202,19 +226,25 @@ class _Destination extends StatelessWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: t.primary,
-                border: Border.all(color: t.background, width: 1.5),
+                color: selected && own?.backgroundColor != null
+                    ? ink
+                    : t.primary,
+                border: Border.all(
+                  color: selected ? plate ?? t.background : t.background,
+                  width: 1.5,
+                ),
               ),
               child: const SizedBox.square(dimension: 9),
             ),
           ),
       ],
     );
+    final foot = rail ? 0.0 : _tabFoot(context);
     final face = Container(
-      constraints: BoxConstraints(minHeight: rail ? 44 : 54),
-      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 5),
+      constraints: BoxConstraints(minHeight: rail ? 44 : 54 + foot),
+      padding: EdgeInsets.fromLTRB(2, 5, 2, 5 + foot),
       decoration: BoxDecoration(
-        color: selected && rail ? t.muted : null,
+        color: selected ? plate : null,
         border: Border.all(
           color: states.contains(WidgetState.focused)
               ? t.ring
@@ -273,10 +303,11 @@ class _Bar extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: t.background,
-        border: Border(top: t.rule),
+        border: Border(top: _edge(t.components.navigationBar, t)),
       ),
       child: SafeArea(
         top: false,
+        bottom: _tabFoot(context) == 0,
         child: Row(
           children: [
             for (final (i, place) in places.indexed)
@@ -302,7 +333,7 @@ class _Rail extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8),
       decoration: BoxDecoration(
         color: t.background,
-        border: BorderDirectional(end: t.rule),
+        border: BorderDirectional(end: _edge(t.components.navigationRail, t)),
       ),
       child: SafeArea(
         child: Column(

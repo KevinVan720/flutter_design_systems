@@ -2143,7 +2143,9 @@
       "magazine": "Magazine",
       "flip_phone": "Flip phone",
       "dairy": "Dairy",
-      "merge": "Merge"
+      "merge": "Merge",
+      "swiss_poster": "Swiss poster",
+      "metro_map": "Metro map"
     },
     "styleCredits": {
       "bento": {
@@ -2170,6 +2172,11 @@
         "after": "GitHub Primer",
         "url": "https://primer.style",
         "licence": "MIT"
+      },
+      "metro_map": {
+        "after": "Grommet",
+        "url": "https://grommet.io",
+        "licence": "Apache-2.0"
       }
     },
     "styleFonts": {
@@ -2182,7 +2189,22 @@
         "family": "Outfit",
         "file": "Outfit.ttf",
         "licence": "Outfit-OFL.txt"
+      },
+      "swiss_poster": {
+        "family": "Inter Tight",
+        "file": "InterTight.ttf",
+        "licence": "InterTight-OFL.txt",
+        "sets": "everything"
+      },
+      "metro_map": {
+        "family": "Cabin",
+        "file": "Cabin.ttf",
+        "licence": "Cabin-OFL.txt",
+        "sets": "everything"
       }
+    },
+    "styleSides": {
+      "swiss_poster": "swissPosterSide"
     },
     "paletteOptions": [
       {
@@ -2414,6 +2436,58 @@
             "#010409"
           ]
         }
+      ],
+      "swiss_poster": [
+        {
+          "id": "swiss_poster_orange",
+          "name": "Orange",
+          "day": [
+            "#0b0b0b",
+            "#f7a823"
+          ],
+          "night": [
+            "#f7a823",
+            "#0d0c0f"
+          ]
+        },
+        {
+          "id": "swiss_poster_blue",
+          "name": "Blue",
+          "day": [
+            "#0038b8",
+            "#ffffff"
+          ],
+          "night": [
+            "#3567f2",
+            "#0d0c0f"
+          ]
+        }
+      ],
+      "metro_map": [
+        {
+          "id": "metro_map_green",
+          "name": "Green line",
+          "day": [
+            "#007a3d",
+            "#ffffff"
+          ],
+          "night": [
+            "#4cc384",
+            "#121a16"
+          ]
+        },
+        {
+          "id": "metro_map_orange",
+          "name": "Orange line",
+          "day": [
+            "#b84600",
+            "#ffffff"
+          ],
+          "night": [
+            "#ff9452",
+            "#1c1612"
+          ]
+        }
       ]
     },
     "parts": {
@@ -2427,7 +2501,9 @@
       "magazine": "minimal_presets.dart#magazineStyle",
       "flip_phone": "minimal_presets.dart#flipPhoneStyle",
       "dairy": "minimal_presets.dart#dairyStyle",
-      "merge": "minimal_presets.dart#mergeStyle"
+      "merge": "minimal_presets.dart#mergeStyle",
+      "swiss_poster": "minimal_presets.dart#swissPosterStyle",
+      "metro_map": "minimal_presets.dart#metroMapStyle"
     }
   },
   "neumorphism": {

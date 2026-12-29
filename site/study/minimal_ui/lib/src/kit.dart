@@ -213,7 +213,11 @@ class _MinimalKit extends StudioKit {
         for (final (i, name) in views.names.indexed)
           TextSpan(
             text: name,
-            children: [TextSpan(text: '\u00a0${counts[i]}', style: small)],
+            children: [
+              // As far from the name in every style, whatever its space.
+              TextSpan(text: '\u00a0', style: t.typeface.mono.apply(small)),
+              TextSpan(text: counts[i], style: small),
+            ],
           ),
     ];
     Widget bar({required bool counts}) => MinimalTabBar(

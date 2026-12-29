@@ -33,7 +33,7 @@ class _SideList extends StatelessWidget {
       width: 224 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.4),
       decoration: BoxDecoration(
         color: t.background,
-        border: BorderDirectional(end: t.rule),
+        border: BorderDirectional(end: _edge(t.components.navigationDrawer, t)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -134,11 +134,7 @@ class _SideList extends StatelessWidget {
             child: _SideRow(
               c.personName('maya'),
               spoken: '${w.settings}, ${c.personName('maya')}',
-              end: Icon(
-                LucideIcons.settings2,
-                size: 16,
-                color: t.mutedForeground,
-              ),
+              end: const Icon(LucideIcons.settings2, size: 16),
               selected: c.place == Place.settings,
               onPressed: () => host.go(Place.settings),
             ),
@@ -156,15 +152,22 @@ class _SearchLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme, w = context.words;
+    // It looks like the field it opens.
+    final field = t.components.searchField;
     return MinimalPressable(
       onPressed: context.minimal.openSearch,
+      radius: t.shapeScheme.corners.small,
       semanticLabel: w.searchOrAsk,
       child: ExcludeSemantics(
         child: Container(
           constraints: const BoxConstraints(minHeight: 36),
           padding: const EdgeInsets.symmetric(horizontal: _SideList._inset),
           decoration: BoxDecoration(
-            border: Border.all(color: t.borderStrong),
+            color: field?.backgroundColor?.resolve(const {}),
+            border: Border.fromBorderSide(
+              field?.side?.resolve(const {}) ??
+                  BorderSide(color: t.borderStrong),
+            ),
             borderRadius: BorderRadius.circular(t.shapeScheme.corners.small),
           ),
           child: Row(
@@ -221,6 +224,12 @@ class _SideRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    // The plate of the current place, and the words on it, where a style has
+    // its own.
+    const here = {WidgetState.selected};
+    final place = t.components.navigationDrawer;
+    final plate = place?.backgroundColor?.resolve(here) ?? t.muted;
+    final words = place?.foregroundColor?.resolve(here) ?? t.foreground;
     final marked = switch (state) {
       RawWorkState.working ||
       RawWorkState.needsYou ||
@@ -231,6 +240,10 @@ class _SideRow extends StatelessWidget {
       onPressed: onPressed,
       selected: selected,
       radius: t.shapeScheme.corners.small,
+      style: switch (place?.overlayColor) {
+        final overlay? => MinimalStyle(overlayColor: overlay),
+        null => null,
+      },
       semanticLabel: [
         spoken ?? label,
         if (count > 0) ?counted,
@@ -245,7 +258,7 @@ class _SideRow extends StatelessWidget {
           ),
           decoration: selected
               ? BoxDecoration(
-                  color: t.muted,
+                  color: plate,
                   borderRadius: BorderRadius.circular(
                     t.shapeScheme.corners.small,
                   ),
@@ -260,24 +273,41 @@ class _SideRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: t.body.copyWith(
-                    color: quiet && !selected
+                    color: selected
+                        ? words
+                        : quiet
                         ? t.mutedForeground
                         : t.foreground,
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                   ),
                 ),
               ),
-              if (marked) MinimalStatusIcon.work(state!, size: 14),
+              if (marked)
+                MinimalStatusIcon.work(
+                  state!,
+                  size: 14,
+                  style: selected && place?.backgroundColor != null
+                      ? MinimalStyle(iconColor: WidgetStatePropertyAll(words))
+                      : null,
+                ),
               if (count > 0)
                 MinimalCounter(
                   count,
                   format: context.words.number,
                   textStyle: t.mono.copyWith(
-                    color: t.primaryText,
+                    color: selected ? words : t.primaryText,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-              ?end,
+              if (end case final end?)
+                IconTheme.merge(
+                  data: IconThemeData(
+                    color: selected && place?.backgroundColor != null
+                        ? words
+                        : t.mutedForeground,
+                  ),
+                  child: end,
+                ),
             ],
           ),
         ),

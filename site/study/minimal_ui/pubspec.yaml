@@ -25,3 +25,7 @@ flutter:
     - packages/stint_minimal/assets/BodoniModa-OFL.txt
     - packages/stint_minimal/assets/Outfit.ttf
     - packages/stint_minimal/assets/Outfit-OFL.txt
+    - packages/stint_minimal/assets/InterTight.ttf
+    - packages/stint_minimal/assets/InterTight-OFL.txt
+    - packages/stint_minimal/assets/Cabin.ttf
+    - packages/stint_minimal/assets/Cabin-OFL.txt

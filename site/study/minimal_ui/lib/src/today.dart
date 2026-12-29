@@ -152,7 +152,7 @@ class _TimerLine extends StatelessWidget {
           child: Text(
             value,
             textDirection: TextDirection.ltr,
-            style: t.mono.copyWith(
+            style: t.figure.copyWith(
               fontSize: 28,
               height: 1.15,
               letterSpacing: -1,
@@ -217,7 +217,7 @@ class _TimerLine extends StatelessWidget {
               children: [
                 lamp,
                 Expanded(flex: 3, child: about),
-                Flexible(flex: 2, child: clock),
+                Expanded(flex: 2, child: clock),
               ],
             ),
             StintPair(first: start(wide: true), second: turn(wide: true)),

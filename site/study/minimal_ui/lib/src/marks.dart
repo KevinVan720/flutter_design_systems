@@ -142,6 +142,11 @@ class _Rule extends StatelessWidget {
   }
 }
 
+/// The edge a bar or the list beside the page has in [style], else the theme's
+/// rule.
+BorderSide _edge(MinimalStyle? style, MinimalThemeData t) =>
+    style?.side?.resolve(const {}) ?? t.rule;
+
 /// Rows under each other on hairlines.
 class _Ruled extends StatelessWidget {
   const _Ruled(this.rows);
