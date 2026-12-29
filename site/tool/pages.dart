@@ -362,6 +362,13 @@ String listed(List<String> names) => names.length < 2
     ? names.join()
     : '${names.take(names.length - 1).join(', ')} and ${names.last}';
 
+/// What a style sets in its own [font]: its headings, unless looks.json says
+/// that it "sets" everything in it.
+String fontUse(Json font) => switch (font['sets']) {
+  null => 'its headings',
+  final sets => '$sets',
+};
+
 /// Whose kit each style is after, one line a style: its name, the kit with a
 /// link, and the kit's licence. Empty where a look's styles are all its own.
 String styleCreditsHtml(String id, Json look) {
@@ -416,7 +423,7 @@ String lookFacts(String id, Json look) {
           .copySync(copy.path);
     }
     fontDownloads +=
-        '<p>${escape(look['styles'][style])} sets its headings in ${escape(font['family'])}: put <a href="code/assets/fonts/${font['file']}" download>the font</a> and its <a href="code/assets/fonts/${font['licence']}" download>licence</a> in your app and list the file under <code>fonts:</code> in <code>pubspec.yaml</code> as the family <code>${escape(font['family'])}</code>.</p>';
+        '<p>${escape(look['styles'][style])} sets ${fontUse(font)} in ${escape(font['family'])}: put <a href="code/assets/fonts/${font['file']}" download>the font</a> and its <a href="code/assets/fonts/${font['licence']}" download>licence</a> in your app and list the file under <code>fonts:</code> in <code>pubspec.yaml</code> as the family <code>${escape(font['family'])}</code>.</p>';
   }
   final recipeLinks = files.where((file) => file.path.endsWith('.dart')).map((
     file,

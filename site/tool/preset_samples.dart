@@ -21,6 +21,9 @@ List<String> palettesOf(Json look, String style) => [
 // Each sample imports the same public recipe as the live preview. A recipe
 // may take a colour set, a complete theme, or just a brightness.
 String presetSample(String id, Json look, String style, String palette) {
+  if ((look['styleSides'] as Map?)?[style] case final String side) {
+    return sideSample(look, style, side, palette);
+  }
   if (palette != 'preset' &&
       ((look['stylePalettes'] as Map?)?.containsKey(style) ?? false)) {
     return stylePaletteSample(id, look, style, palette);
@@ -159,6 +162,74 @@ void main() => runApp(
 ${id == 'ledger' ? "    currency: 'USD',\n" : ''}    home: const Center(child: Text('Hello')),
   ),
 );''';
+}
+
+// A style whose sidebar and tab bar stand in a theme of their own ("styleSides"
+// in looks.json): the shell takes that one, and the page inside it the other.
+String sideSample(Json look, String style, String side, String palette) {
+  final package = look['package'] as String;
+  final name = (look['theme'] as String).replaceAll('ThemeData', '');
+  final word = '${name[0].toLowerCase()}${name.substring(1)}';
+  final [file, symbol] = ((look['recipeSources'] as Map)[style] as String)
+      .split('#');
+  final colors = palette == 'preset'
+      ? 'preset.${symbol.replaceFirst(RegExp(r'Style$'), 'Colors')}(brightness)'
+      : "preset.${word}PresetPalette('$palette', brightness)";
+  // A style whose headings follow the window takes its width.
+  final wide = style == 'swiss_poster';
+  final (type, given) = wide ? (', double width', ', width') : ('', '');
+  final styled = wide ? ', width: width' : '';
+  return '''import 'package:$package/$package.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'presets/$file' as preset;
+
+${name}ThemeData colorsFor(Brightness brightness) =>
+    $colors;
+
+${name}ThemeData themeFor(Brightness brightness$type) =>
+    preset.$symbol(colorsFor(brightness)$styled);
+
+void main() => runApp(const App());
+
+class App extends StatelessWidget {
+  const App({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+${wide ? '    final width = MediaQuery.sizeOf(context).width;\n' : ''}    return ${name}App(
+      light: themeFor(Brightness.light$given),
+      dark: themeFor(Brightness.dark$given),
+      home: const Home(),
+    );
+  }
+}
+
+/// The sidebar and the tab bar have a theme of their own, the page the app's.
+class Home extends StatelessWidget {
+  const Home({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final page = ${name}Theme.of(context);
+    return ${name}Theme(
+      data: preset.$side(colorsFor(page.brightness)),
+      child: ${name}AppShell(
+        destinations: const [
+          ${name}NavItem(Icon(LucideIcons.calendar), 'Today'),
+          ${name}NavItem(Icon(LucideIcons.folder), 'Projects'),
+        ],
+        selectedIndex: 0,
+        onDestinationSelected: (index) {},
+        body: ${name}Theme(
+          data: page,
+          child: ${name}Scaffold(
+            body: Text('Good morning, Maya', style: page.text.display),
+          ),
+        ),
+      ),
+    );
+  }
+}''';
 }
 
 String styleSample(String id, String style, String symbol, String? base) {

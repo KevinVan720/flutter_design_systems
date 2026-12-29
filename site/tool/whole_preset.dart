@@ -33,7 +33,7 @@ String _wholePreset(String id, Json look, String style) {
       '// $name, a preset of ${look['name']}${credit == null ? '' : ' after ${credit['after']} (${credit['licence']})'}.',
     '// Add the package first: flutter pub add $package',
     if (font != null)
-      '// Its headings are set in ${font['family']}: ${docsUrl}looks/$id/code/assets/fonts/${font['file']}',
+      '// It sets ${fontUse(font)} in ${font['family']}: ${docsUrl}looks/$id/code/assets/fonts/${font['file']}',
     taken.imports(_coreNamesOf(package)),
     '',
     taken.code,
