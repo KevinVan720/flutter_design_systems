@@ -32,6 +32,10 @@ Lucide's `IconData`, so no icon package is needed for them. For the rest of Luci
 lucide_icons_flutter` and import `package:lucide_icons_flutter/lucide_icons.dart`: a `SketchIcon` draws any other
 icon as given.
 
+The package carries a skill that tells a coding agent which part to use and what makes a screen look like Sketch:
+`dart run skills@ get --skill sketch-ui-screens` puts it in your app. In an app with no folder of your agent yet, add
+`--agent claude`, `cursor`, `codex` or another the command lists.
+
 ## A first app
 
 ```dart
