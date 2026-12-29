@@ -73,5 +73,6 @@ Future<_PixelAt> _pixels(WidgetTester tester, GlobalKey shot) async {
     image.dispose();
     return (image.width, data!);
   }))!;
-  return (x, y) => data.getUint32((y.floor() * width + x.floor()) * 4);
+  return (double x, double y) =>
+      data.getUint32((y.floor() * width + x.floor()) * 4);
 }
