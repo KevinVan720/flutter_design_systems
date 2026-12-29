@@ -146,8 +146,14 @@ String stylePaletteSample(String id, Json look, String style, String palette) {
   final theme = look['theme'] as String;
   final name = theme.replaceAll('ThemeData', '');
   final word = '${name[0].toLowerCase()}${name.substring(1)}';
-  final [file, symbol] = ((look['recipeSources'] as Map)[style] as String)
-      .split('#');
+  final source = (look['recipeSources'] as Map)[style] as String;
+  final file = source.split('#').first;
+  String camel(String id) =>
+      id.replaceAllMapped(RegExp('_(.)'), (m) => m[1]!.toUpperCase());
+  // A recipe that takes its palette, or one that takes the palette's colours.
+  final made = id == 'terminal'
+      ? '${camel(style)}.theme(brightness, palette: preset.${camel(palette)})'
+      : "${source.split('#').last}(preset.${word}PresetPalette('$palette', brightness))";
   final (light, dark) = id == 'minimal'
       ? ('light', 'dark')
       : ('theme', 'darkTheme');
@@ -155,7 +161,7 @@ String stylePaletteSample(String id, Json look, String style, String palette) {
 import 'presets/$file' as preset;
 
 $theme themeFor(Brightness brightness) =>
-    preset.$symbol(preset.${word}PresetPalette('$palette', brightness));
+    preset.$made;
 
 void main() => runApp(
   ${name}App(

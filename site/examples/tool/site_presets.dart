@@ -728,8 +728,13 @@ void main() {
         entry.theme(entry.styles.keys.first, Brightness.light),
       );
       for (final style in entry.styles.keys.skip(1)) {
-        // Carbon's two dark themes are themselves in dark mode only.
-        final dark = look == 'carbon' && style != 'g10';
+        // Carbon's two dark themes are themselves in dark mode only, and a
+        // tube glows in the dark.
+        final dark = switch (look) {
+          'carbon' => style != 'g10',
+          'terminal' => style == 'phosphor',
+          _ => false,
+        };
         final its = _told(
           look,
           entry.theme(style, dark ? Brightness.dark : Brightness.light),

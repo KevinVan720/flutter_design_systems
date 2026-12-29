@@ -4073,10 +4073,29 @@
     "styles": {
       "default": "Default",
       "soft_shell": "Soft shell",
-      "mainframe": "Mainframe",
+      "phosphor": "Phosphor",
       "operator": "Operator",
       "bbs": "BBS",
       "modern_tui": "Modern TUI"
+    },
+    "renamedStyles": {
+      "mainframe": "phosphor"
+    },
+    "stylePalettes": {
+      "phosphor": [
+        {
+          "id": "phosphor_green",
+          "name": "Green",
+          "day": [
+            "#17452a",
+            "#c9e2c3"
+          ],
+          "night": [
+            "#3be070",
+            "#06120a"
+          ]
+        }
+      ]
     },
     "paletteOptions": [
       {
@@ -4158,7 +4177,7 @@
     },
     "recipeSources": {
       "soft_shell": "soft_shell.dart",
-      "mainframe": "mainframe.dart",
+      "phosphor": "phosphor.dart",
       "operator": "operator.dart",
       "bbs": "bbs.dart",
       "modern_tui": "modern_tui.dart"
