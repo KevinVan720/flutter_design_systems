@@ -289,7 +289,8 @@ class SketchMenuRow extends StatelessWidget {
                     child: trailing!,
                   ),
                 ),
-              ] else if (selected) ...[
+              ],
+              if (selected) ...[
                 const SizedBox(width: SketchSpacing.large),
                 SizedBox.square(
                   dimension: layered.iconSize ?? 18,

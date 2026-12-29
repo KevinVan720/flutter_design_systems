@@ -1,3 +1,10 @@
+## 5.8.0
+
+### Added
+
+- `SketchMenuItem.checked`: the choice in force has a tick at the end of its row, in `SketchMenu`, `SketchContextMenu` and
+  `SketchMenuBar`. The rows' words keep one edge, the keys start on it, and a screen reader says that it is chosen.
+
 ## 5.7.0
 
 ### Added
