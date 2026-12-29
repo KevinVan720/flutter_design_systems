@@ -9,6 +9,7 @@ import 'package:gloss_ui/gloss_ui.dart' show GlossThemeData;
 import 'package:hologram_ui/hologram_ui.dart' show HologramThemeData;
 import 'package:keycap_ui/keycap_ui.dart' show KeycapThemeData;
 import 'package:lacquer_ui/lacquer_ui.dart' show LacquerThemeData;
+import 'package:ledger_ui/ledger_ui.dart' show LedgerThemeData;
 import 'package:minimal_ui/minimal_ui.dart' show MinimalThemeData;
 import 'package:neumorphism_ui/neumorphism_ui.dart' show NeumorphicThemeData;
 import 'package:pixel_art_ui/pixel_art_ui.dart' show PixelThemeData;
@@ -42,6 +43,8 @@ import 'package:stint_keycap/design/settings.dart' as keycap;
 import 'package:stint_keycap/design/theme.dart' as keycap;
 import 'package:stint_lacquer/design/settings.dart' as lacquer;
 import 'package:stint_lacquer/design/theme.dart' as lacquer;
+import 'package:stint_ledger/design/settings.dart' as ledger;
+import 'package:stint_ledger/design/theme.dart' as ledger;
 import 'package:stint_liquid_glass_design/design/settings.dart' as liquid_glass;
 import 'package:stint_liquid_glass_design/design/theme.dart' as liquid_glass;
 import 'package:stint_minimal/design/settings.dart' as minimal;
@@ -113,6 +116,11 @@ final lookSettings = <String, SiteLook>{
     lacquer.siteSettings,
     lacquer.siteStyles.keys,
     (style, brightness) => lacquer.siteTheme(style, null, brightness),
+  ),
+  'ledger': SiteLook<LedgerThemeData>(
+    ledger.siteSettings,
+    ledger.siteStyles.keys,
+    (style, brightness) => ledger.siteTheme(style, null, brightness),
   ),
   'liquid_glass': SiteLook<liquid_glass.SiteGlass>(
     liquid_glass.siteSettings,
