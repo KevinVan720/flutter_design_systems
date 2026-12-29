@@ -120,9 +120,14 @@ class HyperCombobox<T extends Object> extends StatelessWidget {
         enabled: enabled,
         onSubmitted: (_) => field.submit(),
         style: style,
-        trailing: HyperTheme.glyph(
-          context,
-          field.isOpen ? RawGlyph.collapse : RawGlyph.expand,
+        // It ends where the arrows of a select do.
+        trailing: Align(
+          widthFactor: 0.6,
+          heightFactor: 1,
+          child: HyperTheme.glyph(
+            context,
+            field.isOpen ? RawGlyph.collapse : RawGlyph.expand,
+          ),
         ),
       ),
       optionBuilder: (context, option, states) => HyperMenuRow(

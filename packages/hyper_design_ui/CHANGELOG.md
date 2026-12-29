@@ -2,15 +2,17 @@
 
 ### Fixed
 
-- A list opened with a press marks the chosen option alone, the same in a `HyperSelect` and a `HyperCombobox`: blue words
-  and a tick. The combobox put a blue ring and a grey ground round it. The row under the pointer and the row Return takes
-  are one, in a quiet grey, in `HyperTagInput`, `HyperMentions` and `HyperCommandPalette` too; the ring comes with an
-  arrow key.
+- A list opened with a press marks the chosen option alone, the same in a `HyperSelect` and a `HyperCombobox`: blue
+  words and a tick. The combobox put a blue ring and a grey ground round it. The row under the pointer and the row
+  Return takes are one, in a quiet grey, in `HyperTagInput`, `HyperMentions` and `HyperCommandPalette` too; the ring
+  comes with an arrow key.
 - The words of a list stand under the words of its field.
 - In a `HyperSelect` opened with a press the arrow keys go on from the choice made.
 - What opens over a page has a fine edge in the dark. A menu's colour was close to a card's, and in a theme of your own
   it could be the same.
-- At a desk the month under a date's field ends where the field does.
+- At a desk the month under a date's field ends where the field does, and in a narrow window the wheels of a time do
+  too.
+- The arrow, the calendar, the clock and the button at the ends of fields end in one line. They were up to 6 apart.
 - A field whose style takes the line away (`side: BorderSide.none`) has none with the focus or an error either, for a
   field in a box of your own that has the one line.
 - The time under a message is quieter than the name over it.

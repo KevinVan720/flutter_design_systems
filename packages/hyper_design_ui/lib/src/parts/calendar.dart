@@ -323,10 +323,9 @@ class HyperDayWidth extends InheritedWidget {
 
   /// How wide seven such days are at [context]: what else opens under a field
   /// is as wide as a month. 0 where a day has its own width.
-  static double weekOf(BuildContext context) {
-    final own = context.dependOnInheritedWidgetOfExactType<HyperDayWidth>();
-    return own != null && own.exact ? 7 * own.width : 0;
-  }
+  static double weekOf(BuildContext context) =>
+      7 *
+      (context.dependOnInheritedWidgetOfExactType<HyperDayWidth>()?.width ?? 0);
 
   @override
   bool updateShouldNotify(HyperDayWidth old) =>

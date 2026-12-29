@@ -178,7 +178,7 @@ class HyperNumberField extends StatelessWidget {
           layers: layers,
           enabled: enabled,
           isError: errorText != null,
-          padding: const EdgeInsetsDirectional.only(end: 11),
+          padding: const EdgeInsetsDirectional.only(end: 9),
           child: Row(
             children: [
               Expanded(child: field),

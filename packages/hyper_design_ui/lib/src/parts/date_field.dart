@@ -345,7 +345,7 @@ Widget hyperSegmentWell(
     padding: EdgeInsetsDirectional.fromSTEB(
       start,
       above,
-      icon == null ? 16 : (isTouch ? 5 : 11),
+      icon == null ? 16 : hyperKeySide(context),
       above,
     ),
     child: Row(

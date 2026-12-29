@@ -11,7 +11,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
-import 'well.dart' show HyperFieldButton;
+import 'well.dart' show HyperFieldButton, hyperKeySide;
 
 /// A text field: a grey box with its name over it, and a line in the accent
 /// round it while it has the caret.
@@ -336,10 +336,11 @@ class _HyperTextFieldState extends State<HyperTextField> {
       minHeight: least?.height ?? part.height(shape?.height ?? 54),
     );
     final button = widget.trailing is HyperFieldButton;
+    final end = button ? hyperKeySide(context) : null;
     final room = part.padding(
       shape == null
-          ? EdgeInsetsDirectional.fromSTEB(16, 15, button ? 8 : 16, 15)
-          : EdgeInsetsDirectional.fromSTEB(14, 9, button ? 6 : 14, 9),
+          ? EdgeInsetsDirectional.fromSTEB(16, 15, end ?? 16, 15)
+          : EdgeInsetsDirectional.fromSTEB(14, 9, end ?? 14, 9),
     );
     final line = _lineHeight(context, words);
     // One line fills a field for several as it does a field for one, so that

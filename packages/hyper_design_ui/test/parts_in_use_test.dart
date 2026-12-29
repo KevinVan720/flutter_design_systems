@@ -183,6 +183,93 @@ void main() {
     await clear(tester);
   });
 
+  testWidgets(
+    'the signs at the ends of the fields end in one line',
+    (tester) async {
+      final words = TextEditingController(text: '12');
+      addTearDown(words.dispose);
+      final day = DateTime(2026, 11, 20);
+      final fields = <String, Widget>{
+        'select': HyperSelect<String>(
+          items: const [HyperSelectItem(value: 'Studio', label: 'Studio')],
+          value: 'Studio',
+          onChanged: (_) {},
+        ),
+        'combobox': HyperCombobox<String>(
+          options: const ['Studio'],
+          displayStringForOption: (option) => option,
+          value: 'Studio',
+          onSelected: (_) {},
+        ),
+        'date picker': HyperDatePicker(
+          value: day,
+          firstDate: DateTime(2020),
+          lastDate: DateTime(2030),
+          onChanged: (_) {},
+        ),
+        'date field': HyperDateField(value: day, onChanged: (_) {}),
+        'time field': HyperTimeField(
+          value: const HyperTimeOfDay(hour: 9, minute: 30),
+          onChanged: (_) {},
+        ),
+        'number field': HyperNumberField(value: 3, onChanged: (_) {}),
+        'password field': HyperPasswordField(controller: words),
+      };
+      final ends = <String, double>{};
+      for (final MapEntry(key: name, value: field) in fields.entries) {
+        await show(tester, field, width: 320);
+        final box = tester.getRect(find.byWidget(field));
+        final picture = await seen(tester);
+        Color at(double x, double y) => colorAt(tester, picture, Offset(x, y));
+        final ground = at(box.right - 4, box.center.dy);
+        var end = 5.0;
+        while (end < 60 &&
+            [
+              for (var y = -9.0; y <= 9; y++)
+                at(box.right - end, box.center.dy + y),
+            ].every((color) => near(color, ground, 0.06))) {
+          end++;
+        }
+        ends[name] = end - 1;
+      }
+      await clear(tester);
+      for (final MapEntry(key: name, value: end) in ends.entries) {
+        expect(end, closeTo(16, 1.5), reason: '$name: $ends');
+      }
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.macOS,
+    }),
+  );
+
+  testWidgets("in a narrow window a time's wheels are as wide as a month", (
+    tester,
+  ) async {
+    final wide = <double>[];
+    for (final field in <Widget>[
+      HyperDateField(value: DateTime(2026, 11, 20), onChanged: (_) {}),
+      HyperTimeField(
+        value: const HyperTimeOfDay(hour: 9, minute: 30),
+        onChanged: (_) {},
+      ),
+    ]) {
+      await show(tester, field, width: 370);
+      await tester.tap(find.byType(HyperFieldButton));
+      await wait(tester);
+      final open = find.ancestor(
+        of: find.byType(SingleChildScrollView).last,
+        matching: find.byType(HyperFloating),
+      );
+      wide.add(tester.getSize(open).width);
+      await tester.tapAt(const Offset(2, 2));
+      await wait(tester);
+    }
+    await clear(tester);
+    expect(wide.last, closeTo(wide.first, 1));
+    expect(wide.last, closeTo(370, 16));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
   testWidgets('a button in a field has the one line round it', (tester) async {
     final at = find.byType(HyperTimeField);
     await show(

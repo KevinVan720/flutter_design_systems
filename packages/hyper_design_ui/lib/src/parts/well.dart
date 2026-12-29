@@ -87,6 +87,11 @@ class HyperFieldButton extends StatelessWidget {
   }
 }
 
+/// The room after a [HyperFieldButton] at a field's end, so that its icon ends
+/// where the arrows of a select do. Not exported.
+double hyperKeySide(BuildContext context) =>
+    RawTapTargets.of(context).inputOn() == RawInput.touch ? 3 : 10;
+
 /// The face of a small button in a field. Not exported.
 Widget hyperFieldKey(
   BuildContext context,
