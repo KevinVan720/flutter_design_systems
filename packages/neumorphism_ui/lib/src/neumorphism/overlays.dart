@@ -669,8 +669,8 @@ class NeumorphicMenuBar extends StatelessWidget {
                     vertical: 8,
                   ),
                   child: neumorphicLabel(
-                    Text(
-                      entry.label,
+                    neumorphicText(
+                      entry.labelWidget ?? Text(entry.label),
                       style: t.textTheme.body
                           .copyWith(
                             color: entry.enabled ? c.text : c.textTertiary,
@@ -758,14 +758,15 @@ bool _onlyWords(List<RawMenuEntry> entries) => entries.every(
       _onlyWords(entry.children ?? const []),
 );
 
-// One row of a menu: its words (in the danger ink for one that destroys something), its keys at the end, its check
-// or its submenu's chevron.
+// One row of a menu: its glyph, its words (in the danger ink for one that destroys something), its keys at the end, its
+// check or its submenu's chevron.
 Widget _menuRow(
   RawMenuEntry entry,
   Set<WidgetState> states, {
   NeumorphicStyle? style,
 }) => NeumorphicPanelRow(
   style: style,
+  icon: entry.leading,
   label: entry.labelWidget ?? Text(entry.label),
   states: {...states, if (!entry.enabled) WidgetState.disabled},
   trailing: neumorphicTextOf(entry.shortcut),
