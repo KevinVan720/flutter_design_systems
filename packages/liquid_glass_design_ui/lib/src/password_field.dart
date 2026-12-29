@@ -321,6 +321,7 @@ class _EyeState extends State<_Eye> {
               child: Ring(
                 shown: _focused,
                 shape: const GlassShape.rounded(6),
+                out: 2,
                 child: SizedBox(
                   width: mark.width + (desk ? 4 : 8),
                   // Within the line of a field: 20 high on a phone, 16 on a Mac.

@@ -3,20 +3,28 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawPlatformScope, RawTreeController;
+import 'package:liquid_glass_design_ui/src/ring.dart' show Ring;
+import 'package:ui_core/ui_core.dart'
+    show RawMeterPart, RawPartsMeterBar, RawPlatformScope, RawTreeController;
 
 import 'scene.dart';
+
+void _no(double _) {}
 
 // Where the keyboard's ring lies with a Mac's sizes on a part with neighbours: whole, and on none of them.
 void main() {
   SceneBinding.instance;
   const window = Size(700, 460);
 
-  Future<void> show(WidgetTester t, Widget child) async {
+  Future<void> show(
+    WidgetTester t,
+    Widget child, {
+    TargetPlatform platform = TargetPlatform.macOS,
+  }) async {
     await ready(t, size: window);
     await t.pumpWidget(
       RawPlatformScope(
-        platform: TargetPlatform.macOS,
+        platform: platform,
         child: stage(
           Overlay.wrap(
             child: Align(
@@ -207,6 +215,181 @@ void main() {
       there.colour(Offset(words.center.dx, y)),
       there.colour(Offset(words.left + 6, y)),
     );
+  });
+
+  // The words are solid boxes here: what changes on them would lie on letters.
+  for (final platform in [TargetPlatform.macOS, TargetPlatform.iOS]) {
+    for (final (name, part) in [
+      ('a link', GlassLink(onPressed: () {}, child: const Text('Trail notes'))),
+      (
+        "a hover card's link",
+        GlassHoverCard(
+          onPressed: () {},
+          content: (context) => const SizedBox(width: 160, height: 60),
+          child: const Text('Trail notes'),
+        ),
+      ),
+    ]) {
+      testWidgets('beside the words of $name, ${platform.name}', (t) async {
+        await show(
+          t,
+          Padding(
+            padding: const EdgeInsets.only(top: 200, left: 200),
+            child: part,
+          ),
+          platform: platform,
+        );
+        final words = t.getRect(find.text('Trail notes')), rest = await see(t);
+        await go(t, find.text('Trail notes'));
+        final now = await see(t);
+        // But for the corners, which the ring rounds and letters don't reach.
+        for (final at in [
+          for (var x = words.left + 6; x < words.right - 6; x += 3) ...[
+            Offset(x, words.top + .5),
+            Offset(x, words.bottom - .5),
+          ],
+          for (var y = words.top + 5; y < words.bottom - 5; y++) ...[
+            Offset(words.left + .5, y),
+            Offset(words.right - .5, y),
+          ],
+        ]) {
+          expect(now.at(at), closeTo(rest.at(at), 5), reason: '$at in $words');
+        }
+        expect(now.changed(rest).top, lessThan(words.top));
+      });
+    }
+
+    testWidgets("within a card's row a field lies in, ${platform.name}", (
+      t,
+    ) async {
+      await show(
+        t,
+        SizedBox(
+          width: 400,
+          child: const GlassListSection(
+            margin: EdgeInsets.zero,
+            children: [
+              GlassTextField(
+                hintText: 'Name',
+                fieldStyle: GlassTextFieldStyle.plain,
+              ),
+            ],
+          ),
+        ),
+        platform: platform,
+      );
+      final row = t.getRect(find.byType(GlassTextField)), rest = await see(t);
+      await t.sendKeyEvent(LogicalKeyboardKey.tab);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 400));
+      lies((await see(t)).changed(rest), row);
+    });
+  }
+
+  // On a touch screen it is drawn within its outline, so for a part that draws to its edge the outline lies further out.
+  for (final (name, part, stop) in [
+    (
+      'the lines of a ruler',
+      const GlassRulerPicker(value: 68, min: 40, max: 120, onChanged: _no),
+      () => find.byType(GlassRulerPicker),
+    ),
+    (
+      'the parts of a meter',
+      const GlassMeter.parts(
+        parts: [RawMeterPart('Photos', 84), RawMeterPart('Videos', 62)],
+        semanticLabel: 'Storage',
+        total: 256,
+      ),
+      () => find.byType(RawPartsMeterBar),
+    ),
+  ]) {
+    testWidgets('round $name on a touch screen', (t) async {
+      await show(
+        t,
+        Padding(
+          padding: const EdgeInsets.only(top: 120, left: 40),
+          child: SizedBox(width: 400, child: part),
+        ),
+        platform: TargetPlatform.iOS,
+      );
+      final box = t.getRect(stop()), rest = await see(t);
+      await t.sendKeyEvent(LogicalKeyboardKey.tab);
+      await t.pump(const Duration(milliseconds: 600));
+      final now = await see(t);
+      // Blue out of the part at its foot and at both ends, and as before along its own edge.
+      bool blue(Offset at) =>
+          now.colour(at)[2] - now.colour(at)[0] > 60 &&
+          rest.colour(at)[2] - rest.colour(at)[0] < 20;
+      expect(
+        blue(Offset(box.center.dx, box.bottom + Ring.within - .5)),
+        isTrue,
+      );
+      expect(blue(Offset(box.left - Ring.within + .5, box.center.dy)), isTrue);
+      expect(blue(Offset(box.right + Ring.within - .5, box.center.dy)), isTrue);
+      for (var x = box.left + 6; x < box.right - 6; x += 5) {
+        expect(blue(Offset(x, box.bottom - .5)), isFalse, reason: '$x');
+      }
+    });
+  }
+
+  for (final way in TextDirection.values) {
+    testWidgets("on the band of a wheel alone, ${way.name}", (t) async {
+      await show(
+        t,
+        Directionality(
+          textDirection: way,
+          child: SizedBox(
+            width: 320,
+            child: GlassPicker(
+              items: [for (var i = 1; i < 31; i++) '$i'],
+              value: 11,
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+        platform: TargetPlatform.iOS,
+      );
+      final wheel = t.getRect(find.byType(GlassPicker)), rest = await see(t);
+      // The band's grey ends where the page's white starts.
+      double end(int step) {
+        var x = wheel.center.dx + 60 * step;
+        while (rest.at(Offset(x, wheel.center.dy)) < 253) {
+          x += step;
+        }
+        return x;
+      }
+
+      await t.sendKeyEvent(LogicalKeyboardKey.tab);
+      await t.pump(const Duration(milliseconds: 400));
+      final ring = (await see(t)).changed(rest);
+      expect(ring.left, closeTo(end(-1), 1.5));
+      expect(ring.right, closeTo(end(1), 1.5));
+    });
+  }
+
+  testWidgets('round the eye of a password on a touch screen', (t) async {
+    await show(
+      t,
+      const SizedBox(width: 300, child: GlassPasswordField(hintText: 'Key')),
+      platform: TargetPlatform.iOS,
+    );
+    await t.sendKeyEvent(LogicalKeyboardKey.tab);
+    await t.pump(const Duration(milliseconds: 400));
+    final rest = await see(t);
+    await t.sendKeyEvent(LogicalKeyboardKey.tab);
+    await t.pump(const Duration(milliseconds: 400));
+    final eye = t.getRect(find.bySemanticsLabel('Show password')),
+        now = await see(t);
+    // Beside the eye's corners the field is as without the ring.
+    final corner = [
+      for (var x = eye.center.dx - 13; x < eye.center.dx + 13; x++)
+        if (rest.at(Offset(x, eye.center.dy)) < 150) x,
+    ];
+    expect(corner, isNotEmpty);
+    for (final x in [corner.first - 1.5, corner.last + 1.5]) {
+      final at = Offset(x, eye.center.dy);
+      expect(now.at(at), closeTo(rest.at(at), 6));
+    }
   });
 
   testWidgets('in the place of the dashes of a drop zone', (t) async {

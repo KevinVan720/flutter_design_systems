@@ -109,6 +109,17 @@ void main() {
     'a field': (
       wide(const GlassTextField(hintText: 'Name')),
       const Size(400, 48),
+      // A Mac's is AppKit's box, as the fields beside it are.
+      const Size(400, 24),
+    ),
+    'a capsule': (
+      wide(
+        const GlassTextField(
+          hintText: 'Name',
+          fieldStyle: GlassTextFieldStyle.filled,
+        ),
+      ),
+      const Size(400, 48),
       const Size(400, 28),
     ),
     'a field of glass': (
@@ -605,7 +616,7 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(t.getSize(find.byType(GlassSegmentedControl<int>)).height, 28);
-    expect(t.getSize(find.byType(GlassTextField)).height, 28);
+    expect(t.getSize(find.byType(GlassTextField)).height, 24);
   });
 
   testWidgets('what comes over the page has the sizes round it', (t) async {
@@ -721,7 +732,12 @@ void main() {
         GlassSizes.desktop(
           child: SizedBox(
             width: 400,
-            child: GlassTextField(controller: words, minLines: 1, maxLines: 5),
+            child: GlassTextField(
+              controller: words,
+              fieldStyle: GlassTextFieldStyle.filled,
+              minLines: 1,
+              maxLines: 5,
+            ),
           ),
         ),
       ),

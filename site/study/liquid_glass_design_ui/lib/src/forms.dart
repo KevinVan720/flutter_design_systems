@@ -159,7 +159,7 @@ class _WriteState extends State<_Write> {
       // Beside its name what is wrong stands under both.
       errorText: beside ? null : field.error,
       semanticLabel: field.label,
-      fieldStyle: form ? GlassTextFieldStyle.plain : GlassTextFieldStyle.filled,
+      fieldStyle: form ? GlassTextFieldStyle.plain : null,
       textAlign: beside ? TextAlign.end : TextAlign.start,
       keyboardType: field.unit == null ? null : TextInputType.number,
       minLines: line ? null : field.lines,

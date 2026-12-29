@@ -304,6 +304,7 @@ class _GlassRulerPickerState extends State<GlassRulerPicker>
         child: Ring(
           shown: states.contains(WidgetState.focused),
           shape: const GlassShape.rounded(8),
+          out: Ring.within + 1,
           child: SizedBox(
             width: _upright ? across : double.infinity,
             height: _upright ? double.infinity : across,

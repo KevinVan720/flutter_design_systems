@@ -122,7 +122,7 @@ void main() {
     "with a Mac's sizes the field is AppKit's box, 26 high; on a phone a grey capsule",
     (t) async {
       GlassTextFieldStyle style() =>
-          t.widget<GlassTextField>(find.byType(GlassTextField)).fieldStyle;
+          t.widget<GlassTextField>(find.byType(GlassTextField)).fieldStyle!;
       await show(t, desk: true, size: pad);
       expect(style(), GlassTextFieldStyle.bordered);
       expect(t.getSize(find.byType(GlassTextField)).height, 26);

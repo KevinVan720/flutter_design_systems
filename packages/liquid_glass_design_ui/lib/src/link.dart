@@ -113,12 +113,13 @@ class _GlassLinkState extends State<GlassLink> {
     final on = widget.onPressed != null, calm = Moves.of(context) == Moves.none;
     return Ring.along(
       shown: _states.contains(WidgetState.focused),
-      // The ring lies just outside the words, so that they keep the spacing of the text around them.
+      // The ring lies just outside the words, so that they keep the spacing of the text around them. Where it is drawn within its outline,
+      // that is as much further out as the ring is wide.
       outline: (size, {required round}) =>
-          GlassShape.rounded(round ? 4 : 6).path(
+          GlassShape.rounded(round ? 4 : 7).path(
             EdgeInsets.symmetric(
-              horizontal: round ? 1 : 4,
-              vertical: round ? 0 : 1,
+              horizontal: round ? 1 : 1 + Ring.within,
+              vertical: round ? 0 : Ring.within,
             ).inflateRect(Offset.zero & size),
           ),
       child: TonesChange(

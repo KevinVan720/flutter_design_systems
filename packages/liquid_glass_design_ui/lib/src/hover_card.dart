@@ -327,8 +327,12 @@ class _GlassHoverCardState extends State<GlassHoverCard>
           ),
           child: Ring.along(
             shown: _ring,
+            // Drawn within its outline it is wider by itself, so that it lies beside the words there too.
             outline: (size, {required round}) =>
-                const GlassShape.rounded(8).path(_Wash.box(size)),
+                const GlassShape.rounded(8).path(
+                  EdgeInsets.symmetric(horizontal: round ? 0 : Ring.within)
+                      .inflateRect(_Wash.box(size)),
+                ),
             child: child,
           ),
         ),

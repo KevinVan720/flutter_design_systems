@@ -22,9 +22,13 @@
   dots, the word in a search field in a bar and a menu from a bar are as Apple's.
 - **Segments that are as wide as their words, and tabs along the top, are as wide as Apple's.**
 - **The half of a `GlassStepper` under a finger shows on a photograph too.**
+- **A `GlassTextField` with a Mac's sizes is the white box the fields beside it are.** It was a grey capsule there among a password, a combo box and
+  a date in their boxes. One with a `fieldStyle` of its own keeps it, and in a bar it is as high as the keys, as before.
 - **The keyboard's ring on a row lies within the row**, with a Mac's sizes: in a list, a table, a sidebar and a `GlassTabBar.rail` it lay on the
-  rows beside it, or was cut off by them. In a `GlassBreadcrumb` it touches neither the word nor the chevron, on a `GlassHoverCard`'s link not
-  the words, and on a `GlassFileDrop` it takes the place of the dashes.
+  rows beside it, or was cut off by them. In a `GlassBreadcrumb` it touches neither the word nor the chevron, on a `GlassLink` and a `GlassHoverCard`
+  not the words, and on a `GlassFileDrop` it takes the place of the dashes.
+- **On an iPhone and an iPad the ring lies on nothing a part draws at its edge**: the lines of a `GlassRulerPicker`, the parts of a
+  `GlassMeter.parts`, the eye of a password, the words of a link. On a `GlassPicker` it is as wide as the band under the chosen row.
 - **`GlassPageDots` can be reached with the keyboard while a screen reader is on**, on the web too, and show it.
 - **A `GlassTree` on a section's card** has room over its first and under its last row with a Mac's sizes. The chosen row's colour ended at the
   card's edge.

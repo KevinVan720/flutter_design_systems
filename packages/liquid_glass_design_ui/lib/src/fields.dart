@@ -225,10 +225,11 @@ mixin _KeyRing<T extends StatefulWidget> on State<T> {
 
 /// A field to type in: one line, several ([maxLines]), or a password ([obscureText]).
 ///
-/// What is typed lies on a plain surface, as on Apple's: [GlassTextFieldStyle.filled] is a soft grey capsule that reads on glass and on a page,
-/// [GlassTextFieldStyle.bordered] a white box with a hairline. [GlassTextFieldStyle.glass] is glass, as Messages' field is. The caret and the selection take the page's accent
-/// ([GlassScope.accentOf]). The ring shows only when the keyboard brought the focus; with a Mac's sizes ([GlassSizes]) it is round every field
-/// that is typed in but one in a row. Needs a [GlassScope] above it.
+/// What is typed lies on a plain surface, as on Apple's: on a phone and a tablet a soft grey capsule that reads on glass and on a page
+/// ([GlassTextFieldStyle.filled]), with a Mac's sizes ([GlassSizes]) a white box with a hairline ([GlassTextFieldStyle.bordered]).
+/// [GlassTextFieldStyle.glass] is glass, as Messages' field is. The caret and the selection take the page's accent ([GlassScope.accentOf]).
+/// The ring shows only when the keyboard brought the focus; with a Mac's sizes it is round every field that is typed in but one in a row.
+/// Needs a [GlassScope] above it.
 ///
 /// ```dart
 /// GlassTextField(hintText: 'Name', onChanged: (name) => setState(() => this.name = name))
@@ -240,7 +241,7 @@ class GlassTextField extends StatefulWidget {
     this.controller,
     this.focusNode,
     this.hintText,
-    this.fieldStyle = GlassTextFieldStyle.filled,
+    this.fieldStyle,
     this.enabled = true,
     this.readOnly = false,
     this.obscureText = false,
@@ -274,8 +275,9 @@ class GlassTextField extends StatefulWidget {
   /// Words shown while it is empty, in a faint grey; a screen reader hears them as the field's hint.
   final String? hintText;
 
-  /// A soft grey capsule, a white box with a hairline, a capsule of glass, or no box.
-  final GlassTextFieldStyle fieldStyle;
+  /// A soft grey capsule, a white box with a hairline, a capsule of glass, or no box. When null, with a Mac's sizes the white box
+  /// ([GlassTextFieldStyle.bordered]), as the other fields there; elsewhere, and in a bar, the grey capsule ([GlassTextFieldStyle.filled]).
+  final GlassTextFieldStyle? fieldStyle;
 
   /// Whether it can be used; it is faint when not.
   final bool enabled;
@@ -355,7 +357,7 @@ class GlassTextField extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('hintText', hintText, defaultValue: null))
-      ..add(EnumProperty('fieldStyle', fieldStyle))
+      ..add(EnumProperty('fieldStyle', fieldStyle, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
       ..add(FlagProperty('obscureText', value: obscureText, ifTrue: 'obscured'))
       ..add(IntProperty('maxLines', maxLines, defaultValue: 1))
@@ -414,9 +416,15 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
 
   @override
   Widget build(BuildContext context) {
-    final bordered = widget.fieldStyle == GlassTextFieldStyle.bordered,
-        plain = widget.fieldStyle == GlassTextFieldStyle.plain,
-        glass = widget.fieldStyle == GlassTextFieldStyle.glass;
+    // In a bar it is as high as the keys beside it and keeps its round ends.
+    final style =
+        widget.fieldStyle ??
+        (inGlassBar(context)
+            ? GlassTextFieldStyle.filled
+            : fieldStyleOf(context, null));
+    final bordered = style == GlassTextFieldStyle.bordered,
+        plain = style == GlassTextFieldStyle.plain,
+        glass = style == GlassTextFieldStyle.glass;
     final single = widget.maxLines == 1,
         faint = !widget.enabled && !bordered && !glass;
     final composer =
@@ -700,7 +708,7 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
       errorText: widget.errorText,
       enabled: widget.enabled,
       focusNode: widget.focusNode,
-      start: FieldWithError.startOf(context, widget.fieldStyle),
+      start: FieldWithError.startOf(context, style),
       brightness: widget.brightness,
       child: Focus(
         canRequestFocus: false,
