@@ -1,3 +1,10 @@
+## 3.20.0
+
+### Fixed
+
+- With less motion a popover, a menu, a list, a hover card and a toast are gone in the time of a short fade, as a dialog
+  and a sheet are. They ran on the design system's own spring, without its swing, and so took longer than with motion.
+
 ## 3.19.0
 
 ### Added
