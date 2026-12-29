@@ -42,6 +42,28 @@ extension StudioContext on BuildContext {
   Place get place => PlaceOfPage.of(this) ?? crew.c.place;
 }
 
+/// What says how far the agent at a task is, such as a line with "27 of 36". It is
+/// built again with each picture that is done, and nothing round it is.
+class SaysHowFar extends StatelessWidget {
+  /// [builder] says it of [task].
+  const SaysHowFar(this.task, {super.key, required this.builder});
+
+  /// The task, by ID.
+  final String task;
+
+  /// Builds what says it.
+  final WidgetBuilder builder;
+
+  @override
+  Widget build(BuildContext context) {
+    final crew = context.crew;
+    return ListenableBuilder(
+      listenable: crew.counts(task) ? crew.pictures : kAlwaysDismissedAnimation,
+      builder: (context, _) => builder(context),
+    );
+  }
+}
+
 /// What the pages ask of the app round them: the ways from one to another, and
 /// what several of them do. A look's workspace is one.
 mixin StudioHost<T extends StatefulWidget> on State<T> {

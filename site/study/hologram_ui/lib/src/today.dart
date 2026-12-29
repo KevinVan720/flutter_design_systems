@@ -178,17 +178,20 @@ class _Timer extends StatelessWidget {
     return StreamBuilder<DateTime>(
       stream: c.ticks(const Duration(minutes: 1)),
       initialData: c.repository.now(),
-      builder: (context, _) => _Pane(
-        done: active ? _doneOf(context, task) : 0,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            words,
-            SizedBox(height: context.isPhone ? 24 : 40),
-            digits,
-            SizedBox(height: context.isPhone ? 24 : 40),
-            acts,
-          ],
+      builder: (context, _) => SaysHowFar(
+        task?.id ?? '',
+        builder: (context) => _Pane(
+          done: active ? _doneOf(context, task) : 0,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              words,
+              SizedBox(height: context.isPhone ? 24 : 40),
+              digits,
+              SizedBox(height: context.isPhone ? 24 : 40),
+              acts,
+            ],
+          ),
         ),
       ),
     );

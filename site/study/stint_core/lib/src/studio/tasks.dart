@@ -507,49 +507,53 @@ class TaskRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final kit = context.kit, c = host.c, w = host.w;
     final picked = c.selected.contains(task.id);
-    return kit.row(
-      context,
-      key: ValueKey('row-${task.id}'),
-      title: w.text(task.title),
-      titleLines: 8,
-      // Large type wraps the line rather than lose its date.
-      factLines: 5,
-      facts: [
-        c.projectName(task.project),
-        if (host.crew.doingOf(task.id) case final doing?)
-          doing
-        // Under "Today" its date is said.
-        else if (task.due != studyToday || c.filters.sort != TaskSort.due)
-          w.shortDate(task.due).replaceAll(' ', '\u00a0'),
-      ].join(w.dot),
-      leading: c.selecting
-          ? kit.sign(picked ? StudioSign.picked : StudioSign.notPicked)
-          : kit.projectMark(context, task.project, small: true),
-      selected: picked || c.draft?.task.id == task.id,
-      onPressed: () =>
-          c.selecting ? c.toggleSelection(task.id) : host.open(task),
-      onHold: onHold,
-      act: c.selecting
-          ? null
-          : context.isPhone
-          ? GiveTo(task)
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: kit.along(2),
-              children: [
-                GiveTo(task),
-                kit.rowMenu(
-                  context,
-                  '${w.actions}${w.dot}${task.id}',
-                  open: (anchor) => openTaskMenu(
-                    host,
-                    anchor,
-                    task,
+    return SaysHowFar(
+      task.id,
+      // The row's own context: a kit may ask it what the row is of.
+      builder: (_) => kit.row(
+        context,
+        key: ValueKey('row-${task.id}'),
+        title: w.text(task.title),
+        titleLines: 8,
+        // Large type wraps the line rather than lose its date.
+        factLines: 5,
+        facts: [
+          c.projectName(task.project),
+          if (host.crew.doingOf(task.id) case final doing?)
+            doing
+          // Under "Today" its date is said.
+          else if (task.due != studyToday || c.filters.sort != TaskSort.due)
+            w.shortDate(task.due).replaceAll(' ', '\u00a0'),
+        ].join(w.dot),
+        leading: c.selecting
+            ? kit.sign(picked ? StudioSign.picked : StudioSign.notPicked)
+            : kit.projectMark(context, task.project, small: true),
+        selected: picked || c.draft?.task.id == task.id,
+        onPressed: () =>
+            c.selecting ? c.toggleSelection(task.id) : host.open(task),
+        onHold: onHold,
+        act: c.selecting
+            ? null
+            : context.isPhone
+            ? GiveTo(task)
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: kit.along(2),
+                children: [
+                  GiveTo(task),
+                  kit.rowMenu(
+                    context,
                     '${w.actions}${w.dot}${task.id}',
+                    open: (anchor) => openTaskMenu(
+                      host,
+                      anchor,
+                      task,
+                      '${w.actions}${w.dot}${task.id}',
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
+      ),
     );
   }
 }
@@ -751,9 +755,12 @@ class TaskCard extends StatelessWidget {
                   size: 16,
                 ),
                 Expanded(
-                  child: KitText(
-                    doing,
-                    style: text.quiet.copyWith(color: text.faint),
+                  child: SaysHowFar(
+                    task.id,
+                    builder: (context) => KitText(
+                      crew.doingOf(task.id) ?? doing,
+                      style: text.quiet.copyWith(color: text.faint),
+                    ),
                   ),
                 ),
               ],

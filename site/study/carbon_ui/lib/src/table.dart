@@ -259,7 +259,11 @@ class _TaskTable {
               children: [
                 _StageSign(stage),
                 Expanded(
-                  child: line(crew.doingOf(task.id) ?? w.taskStage(stage)),
+                  child: SaysHowFar(
+                    task.id,
+                    builder: (context) =>
+                        line(crew.doingOf(task.id) ?? w.taskStage(stage)),
+                  ),
                 ),
               ],
             ),

@@ -416,63 +416,76 @@ class _AtWork extends StatelessWidget {
                       .firstOrNull;
                   // Deleted, it has no row to leave with.
                   if (task == null) return const SizedBox.shrink();
-                  // Counted work has its share in a long bar: an agent's items,
-                  // and Maya's timer over its estimate.
-                  final share = switch (now) {
-                    AtWork(:final done?, :final of?) => (done, of),
-                    AtWork(who: 'maya') => switch (c.estimateAt(crew.now)) {
-                      final spent? => (spent.spent, spent.estimate),
-                      null => null,
-                    },
-                    _ => null,
-                  };
-                  final bar = share == null
-                      ? null
-                      : _Share(share.$1, share.$2, thickness: wide ? 10 : 8);
-                  final active = _Bars(who: now.who, size: 18);
-                  final since = ValueListenableBuilder(
-                    valueListenable: crew.seconds,
-                    builder: (context, _, _) => Text(
-                      w.duration(
-                        math.max(1, crew.now.difference(now.since).inMinutes),
-                      ),
-                      textAlign: TextAlign.end,
-                      style: text.small,
-                    ),
-                  );
-                  return _Track(
-                    leading: kit.face(context, now.who, size: _markWidth),
-                    words: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 1,
-                      children: [
-                        Text(w.text(task.title), style: text.row),
-                        Text(
-                          [
-                            crew.shortName(now.who),
-                            c.projectName(task.project),
-                            if (now.of case final of?) w.countOf(now.done!, of),
-                          ].join(w.dot),
-                          style: text.quiet,
-                        ),
-                        if (!wide && bar != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 6),
-                            child: bar,
+                  return SaysHowFar(
+                    task.id,
+                    builder: (context) {
+                      // Counted work has its share in a long bar: an agent's items,
+                      // and Maya's timer over its estimate.
+                      final share = switch (now) {
+                        AtWork(:final done?, :final of?) => (done, of),
+                        AtWork(who: 'maya') => switch (c.estimateAt(crew.now)) {
+                          final spent? => (spent.spent, spent.estimate),
+                          null => null,
+                        },
+                        _ => null,
+                      };
+                      final bar = share == null
+                          ? null
+                          : _Share(
+                              share.$1,
+                              share.$2,
+                              thickness: wide ? 10 : 8,
+                            );
+                      final active = _Bars(who: now.who, size: 18);
+                      final since = ValueListenableBuilder(
+                        valueListenable: crew.seconds,
+                        builder: (context, _, _) => Text(
+                          w.duration(
+                            math.max(
+                              1,
+                              crew.now.difference(now.since).inMinutes,
+                            ),
                           ),
-                      ],
-                    ),
-                    trailing: Row(
-                      spacing: StudioSpacing.medium,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (wide && bar != null)
-                          SizedBox(width: 132, child: bar),
-                        active,
-                        SizedBox(width: lengths, child: since),
-                      ],
-                    ),
-                    onPressed: () => context.host.open(task),
+                          textAlign: TextAlign.end,
+                          style: text.small,
+                        ),
+                      );
+                      return _Track(
+                        leading: kit.face(context, now.who, size: _markWidth),
+                        words: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: 1,
+                          children: [
+                            Text(w.text(task.title), style: text.row),
+                            Text(
+                              [
+                                crew.shortName(now.who),
+                                c.projectName(task.project),
+                                if (now.of case final of?)
+                                  w.countOf(now.done!, of),
+                              ].join(w.dot),
+                              style: text.quiet,
+                            ),
+                            if (!wide && bar != null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 6),
+                                child: bar,
+                              ),
+                          ],
+                        ),
+                        trailing: Row(
+                          spacing: StudioSpacing.medium,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (wide && bar != null)
+                              SizedBox(width: 132, child: bar),
+                            active,
+                            SizedBox(width: lengths, child: since),
+                          ],
+                        ),
+                        onPressed: () => context.host.open(task),
+                      );
+                    },
                   );
                 },
               );
