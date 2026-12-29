@@ -27,12 +27,12 @@ LedgerThemeData _sized(LedgerThemeData t) {
       // Its ring stands 2 round it.
       segmentedControl: words(16)
           .merge(
-            const LedgerStyle(
-              minimumSize: WidgetStatePropertyAll(Size(0, _keyHeight - 4)),
+            LedgerStyle(
+              minimumSize: WidgetStatePropertyAll(Size(0, _keyHeight(t) - 4)),
             ),
           )
           .merge(parts.segmentedControl),
-      toggleGroup: words(16).merge(_asHighAsAKey).merge(parts.toggleGroup),
+      toggleGroup: words(16).merge(_asHighAsAKey(t)).merge(parts.toggleGroup),
       textField: key.merge(parts.textField),
       select: key.merge(parts.select),
       tabs: words(20).merge(parts.tabs),
@@ -61,12 +61,11 @@ LedgerStyle _rowWords(LedgerThemeData t, double line) => LedgerStyle(
   ),
 );
 
-/// How high every key stands, and a field with a frame.
-const _keyHeight = 40.0;
+/// How high every key stands, and a field with a frame: lower on a computer.
+double _keyHeight(LedgerThemeData t) => t.density.height(40);
 
-const _asHighAsAKey = LedgerStyle(
-  minimumSize: WidgetStatePropertyAll(Size(0, _keyHeight)),
-);
+LedgerStyle _asHighAsAKey(LedgerThemeData t) =>
+    LedgerStyle(minimumSize: WidgetStatePropertyAll(Size(0, _keyHeight(t))));
 
 /// What the marks of a list take: the words after them begin on one line. On Today
 /// they are the faces of who asks, who is at work, and the plan's rings.
