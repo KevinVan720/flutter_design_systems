@@ -120,6 +120,7 @@ class RawTagInput<T extends Object> extends StatefulWidget {
     this.search,
     this.isOptionEnabled,
     this.highlightFollowsPointer = false,
+    this.focusedByKeysOnly = false,
     this.displayStringForOption = RawAutocomplete.defaultStringForOption,
     this.onCreate,
     this.layoutBuilder,
@@ -172,6 +173,10 @@ class RawTagInput<T extends Object> extends StatefulWidget {
   /// [RawCombobox.highlightFollowsPointer]; off: two places, the
   /// pointer's [WidgetState.hovered] and the keyboard's [WidgetState.focused].
   final bool highlightFollowsPointer;
+
+  /// Whether an option is [WidgetState.focused] only where a key moved the
+  /// highlight, as [RawCombobox.focusedByKeysOnly].
+  final bool focusedByKeysOnly;
 
   /// A value's text.
   final String Function(T value) displayStringForOption;
@@ -274,6 +279,14 @@ class RawTagInput<T extends Object> extends StatefulWidget {
           'highlightFollowsPointer',
           value: highlightFollowsPointer,
           ifTrue: 'highlightFollowsPointer',
+          defaultValue: false,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'focusedByKeysOnly',
+          value: focusedByKeysOnly,
+          ifTrue: 'focusedByKeysOnly',
           defaultValue: false,
         ),
       )
@@ -851,6 +864,7 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
       value: null,
       isOptionEnabled: widget.isOptionEnabled,
       highlightFollowsPointer: widget.highlightFollowsPointer,
+      focusedByKeysOnly: widget.focusedByKeysOnly,
       displayStringForOption: widget.displayStringForOption,
       optionBuilder: widget.optionBuilder,
       surfaceBuilder: widget.surfaceBuilder,

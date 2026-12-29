@@ -1,3 +1,13 @@
+## 3.21.0
+
+### Added
+
+- `focusedByKeysOnly` on `RawCombobox`, `RawTagInput`, `RawMentions` and `RawCommandPalette`: the highlighted
+  option is `WidgetState.focused` only once a key moved the highlight there, and `WidgetState.hovered` where typing or the
+  pointer brought it. A list that opens on its chosen option shows that one as selected alone. So are the options of a
+  `RawSelect`, and a ring round a focused option no longer stands in a list that was opened with a press. Off by default:
+  the option is focused from the start, as before.
+
 ## 3.20.0
 
 ### Added

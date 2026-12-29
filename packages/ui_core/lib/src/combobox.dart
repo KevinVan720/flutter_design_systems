@@ -211,6 +211,7 @@ class RawCombobox<T extends Object> extends StatefulWidget {
     this.value,
     this.isOptionEnabled,
     this.highlightFollowsPointer = false,
+    this.focusedByKeysOnly = false,
     this.requireSelection = false,
     this.controller,
     this.focusNode,
@@ -264,6 +265,20 @@ class RawCombobox<T extends Object> extends StatefulWidget {
   /// and the highlight stays where it is when the pointer leaves the list, as
   /// in a native menu.
   final bool highlightFollowsPointer;
+
+  /// Whether an option is [WidgetState.focused] only where a key moved the
+  /// highlight. False (the default): the highlighted option is so from the
+  /// moment the list opens.
+  ///
+  /// True: it is [WidgetState.hovered] where typing or the pointer brought the
+  /// highlight, and a list that opens on its [value] shows that one as
+  /// [WidgetState.selected] alone until something moves. An arrow key that opens
+  /// the list has moved it. These are the states of a `RawSelect`'s options.
+  ///
+  /// Give it where a focused option looks stronger than a hovered one, with a
+  /// ring say: a list opened with a press then shows none. With
+  /// [highlightFollowsPointer] too, one option at most is focused or hovered.
+  final bool focusedByKeysOnly;
 
   /// Whether leaving the field puts back [value]'s text (empty with no
   /// value), so the field never holds text that is not an option: a
@@ -373,6 +388,14 @@ class RawCombobox<T extends Object> extends StatefulWidget {
           'highlightFollowsPointer',
           value: highlightFollowsPointer,
           ifTrue: 'highlightFollowsPointer',
+          defaultValue: false,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'focusedByKeysOnly',
+          value: focusedByKeysOnly,
+          ifTrue: 'focusedByKeysOnly',
           defaultValue: false,
         ),
       )
@@ -755,6 +778,7 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
       value: widget.value,
       isOptionEnabled: widget.isOptionEnabled,
       highlightFollowsPointer: widget.highlightFollowsPointer,
+      focusedByKeysOnly: widget.focusedByKeysOnly,
       displayStringForOption: widget.displayStringForOption,
       optionBuilder: widget.optionBuilder,
       surfaceBuilder: widget.surfaceBuilder,
