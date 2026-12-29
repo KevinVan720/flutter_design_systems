@@ -24,6 +24,10 @@ flutter pub add northern_lights_ui
 
 The typefaces come with the package: Albert Sans, to which figures of one width were added, and Geist Mono for code.
 
+The package carries a skill that tells a coding agent which part to use and what makes a screen look like Northern
+Lights: `dart run skills@ get --skill northern-lights-ui-screens` puts it in your app. In an app with no folder of your
+agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+
 ## A first app
 
 ```dart

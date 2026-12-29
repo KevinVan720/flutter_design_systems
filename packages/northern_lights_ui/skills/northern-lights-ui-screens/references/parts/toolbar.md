@@ -1,0 +1,98 @@
+# Toolbar: `AuroraToolbar`
+
+A toolbar gathers the tools that work on one thing in a single strip.
+
+**Use it** for commands people need again and again, such as formatting a note.
+
+**Use instead:**
+
+- [`AuroraButtonGroup`](button-group.md) for two to four buttons.
+- [`AuroraMenuBar`](menu-bar.md) for all the commands of a desktop app.
+- [`AuroraAppBar`](app-bar.md) for the title and the actions of a page.
+
+## How it is made
+
+`AuroraToolbar(…)`
+
+- `required List<Widget> children`: The buttons, in reading order.
+- `String? semanticLabel`: The name of the toolbar, for a screen reader.
+- `Axis direction = Axis.horizontal`: Whether the buttons are in a row or in a column.
+- `RawToolbarOverflowBuilder? overflowBuilder`: Builds a More button for the buttons that do not fit. Without it the row scrolls.
+- `bool framed = true`: Whether the toolbar has a background and an outline.
+
+## Its pieces
+
+`AuroraToolbarDivider(…)`
+
+- `Axis direction = Axis.horizontal`: The way the bar runs.
+
+Used with it: [`AuroraButton`](button.md), [`AuroraIconButton`](icon-button.md).
+
+## Format a note
+
+Turn on Bold and Italic: the note below changes as you go. Clear formatting turns every style off.
+
+```dart
+import 'package:northern_lights_ui/northern_lights_ui.dart';
+
+class FormatNote extends StatefulWidget {
+  const FormatNote({super.key});
+
+  @override
+  State<FormatNote> createState() => _FormatNoteState();
+}
+
+class _FormatNoteState extends State<FormatNote> {
+  bool bold = false;
+  bool italic = false;
+  bool underline = false;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      AuroraToolbar(
+        semanticLabel: 'Text formatting',
+        children: [
+          AuroraIconButton.plain(
+            icon: const Text('B'),
+            semanticLabel: 'Bold',
+            isSelected: bold,
+            onPressed: () => setState(() => bold = !bold),
+          ),
+          AuroraIconButton.plain(
+            icon: const Text('I'),
+            semanticLabel: 'Italic',
+            isSelected: italic,
+            onPressed: () => setState(() => italic = !italic),
+          ),
+          AuroraIconButton.plain(
+            icon: const Text(
+              'U',
+              style: TextStyle(decoration: TextDecoration.underline),
+            ),
+            semanticLabel: 'Underline',
+            isSelected: underline,
+            onPressed: () => setState(() => underline = !underline),
+          ),
+          const AuroraToolbarDivider(),
+          AuroraButton.text(
+            onPressed: () => setState(() => bold = italic = underline = false),
+            child: const Text('Clear formatting'),
+          ),
+        ],
+      ),
+      const SizedBox(height: 16),
+      Text(
+        'Pack the tent before Friday.',
+        style: TextStyle(
+          fontWeight: bold ? FontWeight.w700 : null,
+          fontStyle: italic ? FontStyle.italic : null,
+          decoration: underline ? TextDecoration.underline : null,
+        ),
+      ),
+    ],
+  );
+}
+```

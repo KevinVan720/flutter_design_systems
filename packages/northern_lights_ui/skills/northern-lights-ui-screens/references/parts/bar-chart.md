@@ -1,0 +1,88 @@
+# Bar chart: `AuroraBarChart`
+
+A bar chart compares amounts by the length of their bars.
+
+**Use it** for a few separate amounts, such as the orders of each month.
+
+**Use instead:**
+
+- [`AuroraLineChart`](line-chart.md) for many values over time.
+- [`AuroraDonutChart`](pie-chart.md) for the parts of a whole.
+- [`AuroraHeatmap`](heatmap.md) for amounts in rows and columns.
+
+## How it is made
+
+`AuroraBarChart(…)`
+
+- `required List<RawChartSeries> series`: The data. Each `AuroraChartSeries` has a label and its points.
+- `required String semanticLabel`: What the chart shows, for a screen reader.
+- `required List<String> categories`: The labels along the horizontal axis, one for each column.
+- `bool horizontal = false`: Whether the categories run down and their amounts across: for long names, or many of them.
+- `double? height`: The height of the chart.
+- `AuroraChartValueFormat? valueFormat`: How values are written on the axis and above the picked column.
+- `AuroraChartPointRef? highlighted`: The point that has the light while none is picked: the one of today, the one that is still running.
+- `String? semanticSummary`: What a screen reader hears of the data; null, a sentence made from it.
+- `AuroraChartInteraction interaction = AuroraChartInteraction.tapAndDrag`: Which touches and clicks pick a point.
+- `String? emptyLabel`: What stands in the plot while there are no values; null, the reader's words for "no results".
+- `ValueChanged<AuroraChartPointRef?>? onActivePointChanged`: Called with the picked column as the pointer or the arrow keys move.
+- `VoidCallback? onShowTable`: Shows the data as a table: offered to a screen reader.
+- `FocusNode? focusNode`: Its focus; null, its own.
+- `bool autofocus = false`: Whether it takes the focus when it first shows.
+
+Used with it: [`AuroraButton`](button.md).
+
+## Compare monthly orders
+
+Compare orders in the first and second quarters. The second month has the most orders in the first quarter and the fewest in the second.
+
+```dart
+import 'package:northern_lights_ui/northern_lights_ui.dart';
+
+class CompareQuarters extends StatefulWidget {
+  const CompareQuarters({super.key});
+  @override
+  State<CompareQuarters> createState() => _CompareQuartersState();
+}
+
+class _CompareQuartersState extends State<CompareQuarters> {
+  bool alternate = false;
+  String get period => alternate ? 'Q2' : 'Q1';
+  List<double> get orders =>
+      alternate ? const [18, 10, 24] : const [12, 20, 16];
+  List<String> get months =>
+      alternate ? const ['Apr', 'May', 'Jun'] : const ['Jan', 'Feb', 'Mar'];
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('$period · monthly orders'),
+          const SizedBox(height: 8),
+          AuroraBarChart(
+            height: 180,
+            categories: months,
+            series: [
+              AuroraChartSeries(
+                label: 'Orders',
+                points: [
+                  for (final (i, y) in orders.indexed)
+                    AuroraChartPoint(i.toDouble(), y),
+                ],
+              ),
+            ],
+            semanticLabel: '$period monthly orders',
+          ),
+          const SizedBox(height: 12),
+          AuroraButton(
+            onPressed: () => setState(() => alternate = !alternate),
+            child: Text(alternate ? 'Show Q1' : 'Show Q2'),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+```
