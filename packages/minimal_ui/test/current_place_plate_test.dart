@@ -1,6 +1,7 @@
-// A fill for the selected state in the drawer's style sets the current place
-// on a plate, in MinimalNavigationDrawer and in MinimalAppShell's sidebar. With
-// none, or with the sidebar's own fill alone, there is no plate.
+// A fill for the selected state in the style of the sidebar, the rail or the
+// tab bar sets the current place on a plate, in the part itself and in
+// MinimalAppShell. With none, or with the part's own fill alone, there is no
+// plate.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -15,24 +16,53 @@ const _places = [
   MinimalNavItem(Icon(LucideIcons.settings), 'Settings'),
 ];
 
-final _hosts = <String, Widget Function(int index)>{
-  'MinimalNavigationDrawer': (index) => MinimalNavigationDrawer(
-    sections: const [MinimalNavigationSection(destinations: _places)],
-    selectedIndex: index,
-    onDestinationSelected: (_) {},
+Widget _shell(int index) => MinimalAppShell(
+  destinations: _places,
+  selectedIndex: index,
+  onDestinationSelected: (_) {},
+  body: const SizedBox.expand(),
+);
+
+/// Each part that shows the places, in the window it is for.
+final _hosts = <String, (double, Widget Function(int index))>{
+  'MinimalNavigationDrawer': (
+    1200,
+    (index) => MinimalNavigationDrawer(
+      sections: const [MinimalNavigationSection(destinations: _places)],
+      selectedIndex: index,
+      onDestinationSelected: (_) {},
+    ),
   ),
-  "MinimalAppShell's sidebar": (index) => MinimalAppShell(
-    destinations: _places,
-    selectedIndex: index,
-    onDestinationSelected: (_) {},
-    body: const SizedBox.expand(),
+  'MinimalNavigationRail': (
+    800,
+    (index) => MinimalNavigationRail(
+      destinations: _places,
+      selectedIndex: index,
+      onDestinationSelected: (_) {},
+    ),
   ),
+  'MinimalNavigationBar': (
+    400,
+    (index) => MinimalNavigationBar(
+      items: _places,
+      selectedIndex: index,
+      onDestinationSelected: (_) {},
+    ),
+  ),
+  "MinimalAppShell's sidebar": (1200, _shell),
+  "MinimalAppShell's rail": (800, _shell),
+  "MinimalAppShell's tab bar": (400, _shell),
 };
 
-Future<void> _pump(WidgetTester tester, Widget child, MinimalStyle? style) {
+Future<void> _pump(
+  WidgetTester tester,
+  double width,
+  Widget child,
+  MinimalStyle? style,
+) {
   final theme = MinimalThemeData.standard();
   tester.view
-    ..physicalSize = const Size(1200, 900)
+    ..physicalSize = Size(width, 900)
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   return tester.pumpWidget(
@@ -41,7 +71,11 @@ Future<void> _pump(WidgetTester tester, Widget child, MinimalStyle? style) {
       pageRouteBuilder: minimalPages,
       builder: (context, navigator) => MinimalHost(
         light: theme.copyWith(
-          components: theme.components.copyWith(navigationDrawer: style),
+          components: theme.components.copyWith(
+            navigationDrawer: style,
+            navigationRail: style,
+            navigationBar: style,
+          ),
         ),
         brightness: Brightness.light,
         child: navigator!,
@@ -64,7 +98,7 @@ Color? _ink(WidgetTester tester, String label) =>
     tester.widget<Text>(find.text(label)).style?.color;
 
 void main() {
-  for (final MapEntry(key: name, value: host) in _hosts.entries) {
+  for (final MapEntry(key: name, value: (width, host)) in _hosts.entries) {
     testWidgets('$name sets the current place on the plate its style gives', (
       tester,
     ) async {
@@ -77,25 +111,26 @@ void main() {
         ),
         shape: const WidgetStatePropertyAll(StadiumBorder()),
       );
-      await _pump(tester, host(0), style);
+      await _pump(tester, width, host(0), style);
       final plate = _plates(tester, 'Books').single;
       expect(plate.color, _plate);
       expect(plate.shape, const StadiumBorder());
       expect(_ink(tester, 'Books'), _words);
       expect(_plates(tester, 'Settings'), isEmpty);
 
-      await _pump(tester, host(1), style);
+      await _pump(tester, width, host(1), style);
       await tester.pumpAndSettle();
       expect(_plates(tester, 'Books'), isEmpty);
       expect(_plates(tester, 'Settings').single.color, _plate);
     });
 
     testWidgets('$name draws no plate of its own', (tester) async {
-      await _pump(tester, host(0), null);
+      await _pump(tester, width, host(0), null);
       expect(_plates(tester, 'Books'), isEmpty);
       await tester.pumpWidget(const SizedBox());
       await _pump(
         tester,
+        width,
         host(0),
         const MinimalStyle(backgroundColor: WidgetStatePropertyAll(_slate)),
       );

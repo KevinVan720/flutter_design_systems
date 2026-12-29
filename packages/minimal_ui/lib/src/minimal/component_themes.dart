@@ -255,12 +255,13 @@ class MinimalComponentThemes with Diagnosticable {
   final MinimalStyle? appBar;
 
   /// `MinimalNavigationBar` and the app shell's bottom bar: the bar's background,
-  /// rule, lift, padding and height, and each place's colour, glyph and type.
+  /// rule, lift, padding and height, and each place's colour, glyph and type (a
+  /// `fill` for `selected`: the current place's plate).
   final MinimalStyle? navigationBar;
 
   /// `MinimalNavigationRail` and the app shell's rail: the rail's background, rule,
   /// lift, padding and width, its places' outline, and each place's colour, glyph
-  /// and type.
+  /// and type (a `fill` for `selected`: the current place's plate).
   final MinimalStyle? navigationRail;
 
   /// `MinimalNavigationDrawer` and the app shell's sidebar: the sidebar's

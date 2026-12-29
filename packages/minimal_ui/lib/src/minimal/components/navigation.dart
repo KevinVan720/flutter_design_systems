@@ -82,8 +82,8 @@ class MinimalNavigationRail extends StatelessWidget {
   /// `borderRadius` and `corners` outline each cell (the small corner unless given) (the pressed overlay and
   /// the focus ring). For each place's state (`selected`), `foreground`
   /// colours it, `iconColor` and `iconSize` set its glyph and `textStyle`
-  /// merges over its label; the current place says itself in colour, never on a
-  /// plate.
+  /// merges over its label. The current place says itself in colour; a `fill`
+  /// of its own for `selected` sets it on a plate.
   final MinimalStyle? style;
 
   /// The rail's width at the default text size.

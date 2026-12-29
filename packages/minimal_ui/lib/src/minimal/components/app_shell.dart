@@ -220,6 +220,7 @@ class MinimalAppShell extends StatelessWidget {
     final selected = states.contains(WidgetState.selected);
     final enabled = !states.contains(WidgetState.disabled);
     final styles = [_styleIn(t, details.mode)];
+    final so = RawStyleOf(styles, const {});
     final face = switch (details.mode) {
       RawNavigationMode.bar || RawNavigationMode.top => MinimalTabCell(
         item: item,
@@ -245,9 +246,11 @@ class MinimalAppShell extends StatelessWidget {
         enabled: enabled,
         pressed: states.contains(WidgetState.pressed),
         focused: states.contains(WidgetState.focused),
-        shape: details.mode == RawNavigationMode.bar
-            ? null
-            : RawStyleOf(styles, const {}).outline(t, RawCorner.small),
+        shape: details.mode != RawNavigationMode.bar
+            ? so.outline(t, RawCorner.small)
+            : so.shaped
+            ? so.outline(t, RawCorner.none)
+            : null,
         focusInside: details.mode != RawNavigationMode.rail,
         child: face,
       ),

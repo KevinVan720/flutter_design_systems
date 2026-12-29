@@ -49,6 +49,24 @@ double minimalRailCellWidth(BuildContext context, List<MinimalNavItem> items) {
   return cellWidth;
 }
 
+/// The current place's plate, where [styles] give one: a fill of its own for
+/// `selected`, in their outline (else [corner]'s). A fill that is the same in
+/// every state is the bar's, the rail's or the sidebar's own.
+ShapeDecoration? _plate(
+  MinimalThemeData t,
+  List<MinimalStyle?> styles, {
+  required bool selected,
+  required RawCorner corner,
+}) {
+  if (!selected) return null;
+  final so = RawStyleOf(styles, const {WidgetState.selected});
+  final fill = so.backgroundColor;
+  if (fill == null || fill == RawStyleOf(styles, const {}).backgroundColor) {
+    return null;
+  }
+  return ShapeDecoration(color: fill, shape: so.outline(t, corner));
+}
+
 /// A bar's tab: the 20 px glyph over its 10.5 px label, the text colour when
 /// [selected], the quiet text colour otherwise, fading between them.
 class MinimalTabCell extends StatelessWidget {
@@ -67,7 +85,8 @@ class MinimalTabCell extends StatelessWidget {
   final bool selected;
 
   /// The bar's styles, first winning: their `foreground`, `iconColor`,
-  /// `iconSize` and `textStyle` for the place's state.
+  /// `iconSize` and `textStyle` for the place's state, and a `fill` of its own
+  /// for `selected`: its plate.
   final List<MinimalStyle?> styles;
 
   @override
@@ -78,6 +97,7 @@ class MinimalTabCell extends StatelessWidget {
         so.foregroundColor ?? (selected ? t.foreground : t.mutedForeground);
     final label = item.label;
     return MinimalAnimatedBox(
+      decoration: _plate(t, styles, selected: selected, corner: RawCorner.none),
       height: MinimalChromeMetrics.tabHeight,
       foregroundColor: inkTo,
       builder: (context, lerped) {
@@ -137,7 +157,8 @@ class MinimalRailCell extends StatelessWidget {
   final double width;
 
   /// The rail's styles, first winning: their `foreground`, `iconColor`,
-  /// `iconSize` and `textStyle` for the place's state.
+  /// `iconSize` and `textStyle` for the place's state, and a `fill` of its own
+  /// for `selected`: its plate.
   final List<MinimalStyle?> styles;
 
   @override
@@ -149,6 +170,12 @@ class MinimalRailCell extends StatelessWidget {
     final label = item.label;
     final caption = t.caption.copyWith(fontSize: MinimalChromeMetrics.tabLabel);
     return MinimalAnimatedBox(
+      decoration: _plate(
+        t,
+        styles,
+        selected: selected,
+        corner: RawCorner.small,
+      ),
       width: width,
       constraints: const BoxConstraints(minHeight: 56),
       padding: const EdgeInsets.symmetric(vertical: MinimalSpacing.s8),
@@ -211,15 +238,13 @@ class MinimalSidebarRow extends StatelessWidget {
     final inkTo =
         so.foregroundColor ?? (selected ? t.foreground : t.mutedForeground);
     final label = item.label ?? item.semanticLabel ?? '';
-    // The current place's plate, where a style gives one. A fill that is the
-    // same in every state is the sidebar's own.
-    final fill = so.backgroundColor;
-    final plated =
-        selected && fill != RawStyleOf(styles, const {}).backgroundColor;
     return MinimalAnimatedBox(
-      decoration: fill == null || !plated
-          ? null
-          : ShapeDecoration(color: fill, shape: so.outline(t, RawCorner.small)),
+      decoration: _plate(
+        t,
+        styles,
+        selected: selected,
+        corner: RawCorner.small,
+      ),
       height: t.density.height(MinimalChromeMetrics.control),
       padding: const EdgeInsets.symmetric(horizontal: MinimalSpacing.s8),
       foregroundColor: inkTo,

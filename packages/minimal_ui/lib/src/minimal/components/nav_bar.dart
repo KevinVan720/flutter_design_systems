@@ -71,8 +71,8 @@ class MinimalNavigationBar extends StatelessWidget {
   /// `borderRadius` and `corners` outline each tab (the pressed overlay and
   /// the focus ring). For each place's state (`selected`), `foreground`
   /// colours it, `iconColor` and `iconSize` set its glyph and `textStyle`
-  /// merges over its label; the current place says itself in colour, never on a
-  /// plate.
+  /// merges over its label. The current place says itself in colour; a `fill`
+  /// of its own for `selected` sets it on a plate.
   final MinimalStyle? style;
 
   /// The bar's whole height over a bottom safe area of [safeBottom]: the
