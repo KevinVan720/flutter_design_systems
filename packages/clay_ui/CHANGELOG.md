@@ -12,6 +12,9 @@
   plain icon. It comes there with the clay, under a pointer, the keyboard or a press.
 - With an `edge` in the theme an empty checkbox and an empty radio have that one line. They had it twice, round their rim
   and inside it.
+- With less motion a page is there, and gone, within 100 ms. With an iPhone's Reduce Motion it faded for as long as it
+  otherwise moves, 340 ms.
+- With less motion a `ClaySheetPage` with `fullScreen` fades in its place. It rose from the foot of the screen.
 
 ## 5.8.0
 

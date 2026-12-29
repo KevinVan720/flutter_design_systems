@@ -923,7 +923,7 @@ class ClayPage<T> extends Page<T> {
 /// ```dart
 /// Navigator.of(context).push(ClayPageRoute<void>(builder: (context) => const ClayScreen(topBar: ClayTopBar(title: Text('Stoner')), body: Text('John Williams'))))
 /// ```
-class ClayPageRoute<T> extends PageRoute<T> {
+class ClayPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
   /// A route whose page [builder] builds.
   ClayPageRoute({
     required this.builder,
@@ -940,10 +940,10 @@ class ClayPageRoute<T> extends PageRoute<T> {
   static const _swipe = SwipeBackPageTransitionsBuilder(_change);
 
   @override
-  Duration get transitionDuration => _change.transitionDuration;
+  Duration get motionDuration => _change.transitionDuration;
 
   @override
-  Duration get reverseTransitionDuration => _change.reverseTransitionDuration;
+  Duration get reverseMotionDuration => _change.reverseTransitionDuration;
 
   @override
   Color? get barrierColor => null;

@@ -639,16 +639,15 @@ class ClaySheetPage<T> extends Page<T> {
         begin: const Offset(0, 1),
         end: Offset.zero,
       ).chain(CurveTween(curve: Curves.easeOutCubic));
-      return PageRouteBuilder<T>(
+      return _WholePageRoute<T>(
         settings: this,
-        fullscreenDialog: true,
-        transitionDuration: const Duration(milliseconds: 380),
-        reverseTransitionDuration: const Duration(milliseconds: 300),
         pageBuilder: (context, _, _) => scoped(
           ColoredBox(color: theme.colors.background, child: current(context)),
         ),
         transitionsBuilder: (context, animation, _, child) =>
-            SlideTransition(position: animation.drive(rise), child: child),
+            rawReduceMotionOf(context)
+            ? FadeTransition(opacity: animation, child: child)
+            : SlideTransition(position: animation.drive(rise), child: child),
       );
     }
     // A drawer stands at its content's height; a sheet rests at 88% of the
@@ -674,6 +673,21 @@ class ClaySheetPage<T> extends Page<T> {
       ),
     );
   }
+}
+
+// A [ClaySheetPage] that is raised as a whole page.
+class _WholePageRoute<T> extends PageRouteBuilder<T> with RawPageRouteTimes<T> {
+  _WholePageRoute({
+    required super.pageBuilder,
+    required super.transitionsBuilder,
+    super.settings,
+  }) : super(fullscreenDialog: true);
+
+  @override
+  Duration get motionDuration => const Duration(milliseconds: 380);
+
+  @override
+  Duration get reverseMotionDuration => const Duration(milliseconds: 300);
 }
 
 /// A [ClaySheetPage]'s slab: the grip and the screen under it, framed as
