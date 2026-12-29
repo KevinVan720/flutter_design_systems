@@ -14,7 +14,7 @@ A menu is a list of commands or choices that opens from a button.
 
 `GlassMenu(…)`
 
-- `required List<GlassMenuItem> items`: The rows.
+- `required List<GlassMenuItem> items`: The rows. `checked` marks the one in force.
 - `GlassKind kind = GlassKind.regular`: Regular or clear glass for the button.
 - `GlassShape shape = const GlassShape.capsule()`: The outline of the button.
 - `Brightness? brightness`: Light or dark; the platform's when null.
@@ -50,7 +50,7 @@ A menu is a list of commands or choices that opens from a button.
 
 ## Choose a sort order
 
-Open Sort files and choose Date. The current order appears below the trigger. Reopen the menu and choose Name to switch back.
+Open Sort files and choose Date. The current order appears below the trigger. Open the menu again: it marks Date as the order in force. Choose Name to switch back.
 
 ```dart
 import 'package:flutter/widgets.dart';
