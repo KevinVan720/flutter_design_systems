@@ -336,6 +336,8 @@ class _RaisedSheetRoute<T> extends RawBottomSheetRoute<T>
     required super.barrierLabel,
   }) : retroDesktopTime = carried.motion.raise,
        super(
+         // Over the navigation bar, as on every phone.
+         coversNavigationBar: true,
          barrierColor: const Color(0x00000000),
          useSafeArea: true,
          motion: RawMotion.spring(
@@ -424,6 +426,7 @@ class _RaisedSurface extends StatelessWidget {
     this.padding = const EdgeInsets.all(RetroDesktopSpacing.s16),
     this.scale = RetroDesktopSurfaceScale.surface,
     this.atFoot = false,
+    this.open = false,
   });
   final Widget child;
   final RetroDesktopStyle componentTheme;
@@ -433,6 +436,9 @@ class _RaisedSurface extends StatelessWidget {
 
   /// Whether it is at the bottom of the screen, without rounded corners there.
   final bool atFoot;
+
+  /// Runs off the screen's bottom: no edge is drawn along it.
+  final bool open;
   @override
   Widget build(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
@@ -462,6 +468,7 @@ class _RaisedSurface extends StatelessWidget {
       style: style,
       padding: padding,
       scale: scale,
+      openBottom: open,
       child: child,
     );
   }
@@ -849,8 +856,8 @@ class RetroDesktopBottomSheet extends StatelessWidget {
     // way down the display, framed all round: docked to the display's foot it
     // stood over its own button with its shadow off screen.
     final floating = !inPlace && t.desk;
-    // Raised on a phone, ui_core's sheet stands it on the strip, a page's foot or the keyboard; its title still names
-    // the route, as a dialog's does.
+    // Raised on a phone, ui_core's sheet stands it on the screen's bottom, over the strip, or on the keyboard; its title
+    // still names the route, as a dialog's does.
     final onSheet = !inPlace && ModalRoute.of(context) is _RaisedSheetRoute;
     final inner = LayoutBuilder(
       builder: (context, room) {
@@ -894,10 +901,14 @@ class RetroDesktopBottomSheet extends StatelessWidget {
         // A sheet at the foot stands on the foot: on a phone across it, from
         // 600 up a column of at most 560 in its middle.
         atFoot: !floating,
+        open: onSheet,
         style: style,
-        padding: framed
-            ? retroDesktopWindowFrame(t)
-            : const EdgeInsets.all(RetroDesktopSpacing.s16),
+        // On the screen's bottom it runs down under the home bar, what it holds clear of it.
+        padding:
+            (framed
+                ? retroDesktopWindowFrame(t)
+                : const EdgeInsets.all(RetroDesktopSpacing.s16)) +
+            EdgeInsets.only(bottom: onSheet ? media.padding.bottom : 0),
         child: !framed
             ? inner
             : LayoutBuilder(
@@ -951,10 +962,10 @@ class RetroDesktopBottomSheet extends StatelessWidget {
       ),
     );
     if (inPlace) return panel;
-    // The screen's bottom inset reaches it only where it stands on the screen's foot.
     if (onSheet) {
       return SafeArea(
         top: false,
+        bottom: false,
         child: Align(
           alignment: Alignment.bottomCenter,
           heightFactor: 1,

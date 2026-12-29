@@ -299,6 +299,8 @@ class _SheetFootRoute<T> extends RawBottomSheetRoute<T>
     super.barrierLabel,
   }) : retroDesktopTime = time,
        super(
+         // Over the navigation bar, as on every phone.
+         coversNavigationBar: true,
          barrierColor: const Color(0x00000000),
          motion: RawMotion.spring(
            dampingRatio: 1,
