@@ -172,6 +172,31 @@ void main() {
     expect(all, isEmpty);
   });
 
+  // Quill's stood beside its name, those of the others under theirs.
+  testWidgets("the agents' rows in Settings are alike", (tester) async {
+    for (final width in [402.0, 834.0, 1024.0, 1280.0, 1440.0, 1920.0]) {
+      await studio.open(tester, 'page=settings', width: width);
+      final facts = find.descendant(
+        of: find.byType(TermListTile),
+        matching: find.textContaining('Asks first to', findRichText: true),
+      );
+      final tops = {
+        for (final fact in facts.evaluate())
+          (tester.getTopLeft(find.byWidget(fact.widget)).dy -
+                  tester
+                      .getTopLeft(
+                        find.ancestor(
+                          of: find.byWidget(fact.widget),
+                          matching: find.byType(TermListTile),
+                        ),
+                      )
+                      .dy)
+              .round(),
+      };
+      expect(tops, hasLength(1), reason: '${width.round()}');
+    }
+  });
+
   testWidgets('a room is a log: when, who and what in three columns', (
     tester,
   ) async {

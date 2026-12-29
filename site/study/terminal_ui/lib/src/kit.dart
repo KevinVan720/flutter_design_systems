@@ -322,7 +322,9 @@ class _TerminalKit extends StudioKit {
       };
       // What a short name takes with its sign, and what the facts have beside it.
       const short = 25;
+      // Facts of several lines have none: a list of them stands under its names.
       final besideShort =
+          (trailing != null || act != null || (factLines ?? 1) == 1) &&
           grid.widthOf(title) + (leading == null ? 0 : grid.cols(2)) <=
               grid.cols(short) &&
           facts != null &&
