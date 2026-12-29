@@ -1,3 +1,15 @@
+## 5.8.1
+
+### Fixed
+
+- The list of a `GlossCombobox` and a `GlossTagInput` has the rows of a `GlossSelect`'s: the value in jade, semibold,
+  with the same tick. The list hangs as far from its field, over it and under it.
+- An open list and a command palette mark one row, and the focus ring comes with the first arrow key. It was there as
+  soon as they opened.
+- The jade words of a chosen row can be read under the pointer in dark mode.
+- With several lines in a `GlossTextField` the `suffix` keeps to the last one, and the words stand in the middle of the
+  field, at 200 % text too.
+
 ## 5.8.0
 
 ### Added

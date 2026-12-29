@@ -6,7 +6,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawMenuEntry;
+import 'package:ui_core/ui_core.dart' show RawMenuEntry, RawPalette;
 
 import '../surface.dart';
 import '../theme.dart';
@@ -98,6 +98,18 @@ GlossSurfaceDecoration glossRowPlate(
     radius: radius,
   );
 }
+
+/// The jade of a chosen row's words on its [plate], at the nearest tone that
+/// reads there: in dark mode a lit plate is lighter than the panel.
+Color glossJadeOn(GlossColors c, GlossSurfaceDecoration plate) =>
+    RawPalette.readableTone(
+      c.jadeText,
+      on: [
+        for (final light in [plate.top, plate.middle, plate.bottom])
+          if (light.a == 1) light,
+      ],
+      ratio: 4.5,
+    );
 
 /// A row's plate on the page or in a well (a list's row, a table's, a
 /// tree's, a disclosure's head), in [c], as [highlight] eases from rest (0) to

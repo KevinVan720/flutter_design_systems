@@ -430,11 +430,21 @@ class _GlossTextFieldState extends State<GlossTextField> {
       suggestionStyle: TextStyle(color: c.textSecondary),
       suggestionButtonBuilder: (context, take) => GlossTakeKey(take: take),
       builder: (context, details) {
+        final height = glossConstraints(
+          layered,
+          minimum: Size(0, glossGrownHeight(context, theme.controlHeight)),
+        ).minHeight;
+        // In a field of several lines, what stands at its start is on the first
+        // line and what stands at its end on the last: each is as high as a field
+        // of one line.
+        Widget beside(Widget child) => oneLine
+            ? child
+            : ConstrainedBox(
+                constraints: BoxConstraints(minHeight: height),
+                child: Center(widthFactor: 1, heightFactor: 1, child: child),
+              );
         final entry = RawTextEntryBox(
-          minHeight: glossConstraints(
-            layered,
-            minimum: Size(0, glossGrownHeight(context, theme.controlHeight)),
-          ).minHeight,
+          minHeight: height,
           controller: _controller,
           maxLines: widget.maxLines,
           // Suggested words stand where the hint would.
@@ -471,42 +481,50 @@ class _GlossTextFieldState extends State<GlossTextField> {
             child: Row(
               crossAxisAlignment: oneLine
                   ? CrossAxisAlignment.center
-                  : CrossAxisAlignment.start,
+                  : CrossAxisAlignment.end,
               children: [
-                if (widget.prefixIcon != null)
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      start: GlossSpacing.medium,
-                      top: oneLine ? 0 : GlossSpacing.medium,
-                    ),
-                    child: IconTheme.merge(
-                      data: IconThemeData(
-                        size: layered.iconSize ?? 20,
-                        color:
-                            layered.iconColor ??
-                            (widget.enabled ? c.textSecondary : c.textDisabled),
-                      ),
-                      child: widget.prefixIcon!,
-                    ),
-                  ),
                 Expanded(
-                  child: Padding(
-                    // After a glyph the words start as close as in the
-                    // search field's well.
-                    padding:
-                        layered.padding(Directionality.of(context)) ??
-                        EdgeInsetsDirectional.only(
-                          start: widget.prefixIcon == null
-                              ? GlossSpacing.regular
-                              : GlossSpacing.small,
-                          end: GlossSpacing.regular,
+                  child: Row(
+                    crossAxisAlignment: oneLine
+                        ? CrossAxisAlignment.center
+                        : CrossAxisAlignment.start,
+                    children: [
+                      if (widget.prefixIcon != null)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(
+                            start: GlossSpacing.medium,
+                          ),
+                          child: IconTheme.merge(
+                            data: IconThemeData(
+                              size: layered.iconSize ?? 20,
+                              color:
+                                  layered.iconColor ??
+                                  (widget.enabled
+                                      ? c.textSecondary
+                                      : c.textDisabled),
+                            ),
+                            child: beside(widget.prefixIcon!),
+                          ),
                         ),
-                    child: oneLine
-                        ? RawCapCenter(
+                      Expanded(
+                        child: Padding(
+                          // After a glyph the words start as close as in the
+                          // search field's well.
+                          padding:
+                              layered.padding(Directionality.of(context)) ??
+                              EdgeInsetsDirectional.only(
+                                start: widget.prefixIcon == null
+                                    ? GlossSpacing.regular
+                                    : GlossSpacing.small,
+                                end: GlossSpacing.regular,
+                              ),
+                          child: RawCapCenter(
                             capHeightFactor: glossCapHeightFactor,
                             child: entry,
-                          )
-                        : entry,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 if (widget.suffix != null)
@@ -518,12 +536,12 @@ class _GlossTextFieldState extends State<GlossTextField> {
                       style: glossAffixStyle(theme, enabled: widget.enabled),
                       // Its words stand on the value's line, as the value's
                       // capitals stand mid-well.
-                      child: oneLine
-                          ? RawCapCenter(
-                              capHeightFactor: glossCapHeightFactor,
-                              child: widget.suffix!,
-                            )
-                          : widget.suffix!,
+                      child: beside(
+                        RawCapCenter(
+                          capHeightFactor: glossCapHeightFactor,
+                          child: widget.suffix!,
+                        ),
+                      ),
                     ),
                   ),
               ],

@@ -11,7 +11,7 @@ import 'package:ui_core/ui_core.dart';
 import 'fonts.dart';
 import 'parts/chevron.dart';
 import 'parts/field_frame.dart';
-import 'parts/menu_parts.dart';
+import 'parts/option_row.dart';
 import 'surface.dart';
 import 'parts/content.dart';
 import 'theme.dart';
@@ -442,98 +442,13 @@ class _SelectListState<T> extends State<_SelectList<T>> {
         selected: isChosen,
         semanticSelected: isChosen,
         semanticLabel: item.spokenLabel,
-        builder: (context, states, _) {
-          final lit =
-              states.contains(WidgetState.focused) ||
-              states.contains(WidgetState.hovered);
-          final pressed = states.contains(WidgetState.pressed);
-          final plate = glossRowPlate(
-            c,
-            highlighted: lit,
-            pressed: pressed,
-            radius: glossCorner(theme, RawCorner.medium) - _inset,
-          );
-          final words = !item.enabled
-              ? c.textDisabled
-              : isChosen
-              ? c.jadeText
-              : c.text;
-          return ConstrainedBox(
-            constraints: BoxConstraints(minHeight: widget.rowHeight),
-            child: AnimatedGlossSurface(
-              // The lit plate alone: no streak of light across the row.
-              decoration: plate.copyWith(foreground: words),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: GlossSpacing.medium,
-                  vertical: GlossSpacing.tight,
-                ),
-                child: Row(
-                  children: [
-                    if (item.leading != null)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                          end: GlossSpacing.small,
-                        ),
-                        child: item.leading!,
-                      ),
-                    Expanded(
-                      child: RawCapCenter(
-                        capHeightFactor: glossCapHeightFactor,
-                        child: glossContent(
-                          item.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.body.copyWith(
-                            color: words,
-                            fontWeight: isChosen
-                                ? FontWeight.w600
-                                : FontWeight.w400,
-                            fontVariations: glossWeightAxis(
-                              isChosen ? FontWeight.w600 : FontWeight.w400,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (isChosen)
-                      SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CustomPaint(painter: _CheckPainter(words)),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
+        builder: (context, states, _) => GlossOptionRow(
+          label: item.label,
+          leading: item.leading,
+          states: states,
+          minHeight: widget.rowHeight,
+        ),
       ),
     );
   }
-}
-
-class _CheckPainter extends CustomPainter {
-  _CheckPainter(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawPath(
-      Path()
-        ..moveTo(size.width * 0.16, size.height * 0.54)
-        ..lineTo(size.width * 0.42, size.height * 0.78)
-        ..lineTo(size.width * 0.86, size.height * 0.26),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.2
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round
-        ..color = color,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_CheckPainter old) => old.color != color;
 }

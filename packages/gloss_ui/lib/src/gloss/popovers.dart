@@ -133,15 +133,6 @@ class GlossMenuRow extends StatelessWidget {
       theme.menuStyle,
     ], states);
     final disabled = states.contains(WidgetState.disabled);
-    final ink =
-        layered.foregroundColor ??
-        (disabled
-            ? c.textDisabled
-            : isDestructiveAction
-            ? c.danger
-            : checked
-            ? c.jadeText
-            : c.text);
     final focused = !disabled && states.contains(WidgetState.focused);
     var plate = glossRowPlate(
       c,
@@ -168,6 +159,15 @@ class GlossMenuRow extends StatelessWidget {
     if (layered.backgroundColor != null) {
       plate = plate.glazed(layered.backgroundColor!);
     }
+    final ink =
+        layered.foregroundColor ??
+        (disabled
+            ? c.textDisabled
+            : isDestructiveAction
+            ? c.danger
+            : checked
+            ? glossJadeOn(c, plate)
+            : c.text);
     return ConstrainedBox(
       constraints: BoxConstraints(
         minHeight: layered.minimumSize?.height ?? theme.controlHeight - 4,
@@ -377,7 +377,7 @@ Widget _arrival(
 
 /// The rows of an open menu: the pointer's row is the keys' row, and a
 /// press closes the menu before the row's action.
-class GlossMenuList extends StatefulWidget {
+class GlossMenuList extends StatelessWidget {
   /// Builds the style for this part from Flutter values.
   static final styleFrom = glossStyleFrom;
 
@@ -408,70 +408,33 @@ class GlossMenuList extends StatefulWidget {
   final GlossStyle? style;
 
   @override
-  State<GlossMenuList> createState() => _GlossMenuListState();
-}
-
-class _GlossMenuListState extends State<GlossMenuList> {
-  late List<FocusNode> _nodes = _make();
-
-  List<FocusNode> _make() => [
-    for (final item in widget.items)
-      FocusNode(debugLabel: 'GlossMenu ${item.label}'),
-  ];
-
-  @override
-  void didUpdateWidget(GlossMenuList old) {
-    super.didUpdateWidget(old);
-    if (old.items.length != widget.items.length) {
-      for (final node in _nodes) {
-        node.dispose();
-      }
-      _nodes = _make();
-    }
-  }
-
-  @override
-  void dispose() {
-    for (final node in _nodes) {
-      node.dispose();
-    }
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => GlossMenuPanel(
-    maxHeight: widget.maxHeight,
+    maxHeight: maxHeight,
     style: GlossTheme.of(context).menuListStyle,
     children: [
-      for (final (i, item) in widget.items.indexed)
-        MouseRegion(
-          onEnter: item.onPressed == null
+      for (final item in items)
+        RawMenuRow(
+          onPressed: item.onPressed == null
               ? null
-              : (_) => _nodes[i].requestFocus(),
-          child: RawButton(
-            focusNode: _nodes[i],
-            onPressed: item.onPressed == null
-                ? null
-                : () {
-                    widget.close();
-                    item.onPressed!();
-                  },
-            semanticLabel: item.spokenLabel,
-            checked: item.checked,
-            builder: (context, states, _) => GlossMenuRow(
-              label: item.label,
-              states: states,
-              checked: item.checked ?? false,
-              icon: glossIconColumn(item.leading ?? item.icon, [
-                for (final other in widget.items) other.leading ?? other.icon,
-              ]),
-              isDestructiveAction: item.isDestructiveAction,
-              style: GlossStyle.layered([
-                widget.style,
-                GlossTheme.of(context).menuListStyle,
-              ]),
-              trailing: item.shortcut == null ? null : Text(item.shortcut!),
-            ),
+              : () {
+                  close();
+                  item.onPressed!();
+                },
+          semanticLabel: item.spokenLabel,
+          checked: item.checked,
+          builder: (context, states) => GlossMenuRow(
+            label: item.label,
+            states: states,
+            checked: item.checked ?? false,
+            icon: glossIconColumn(item.leading ?? item.icon, [
+              for (final other in items) other.leading ?? other.icon,
+            ]),
+            isDestructiveAction: item.isDestructiveAction,
+            style: GlossStyle.layered([
+              style,
+              GlossTheme.of(context).menuListStyle,
+            ]),
+            trailing: item.shortcut == null ? null : Text(item.shortcut!),
           ),
         ),
     ],

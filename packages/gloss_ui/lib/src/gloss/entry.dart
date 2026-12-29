@@ -24,6 +24,7 @@ import 'parts/entry_parts.dart';
 import 'parts/field_frame.dart';
 import 'parts/glaze_state.dart';
 import 'parts/menu_parts.dart';
+import 'parts/option_row.dart';
 import 'surface.dart';
 import 'text_field.dart';
 import 'parts/glyph.dart';
@@ -958,78 +959,17 @@ class GlossOtpField extends StatelessWidget {
   }
 }
 
-/// A row of a Gloss list of options: its text on the row's plate, the
-/// chosen one in jade text colour with a tick.
-class _OptionRow extends StatelessWidget {
-  const _OptionRow({required this.label, required this.states});
-
-  final String label;
-  final Set<WidgetState> states;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = GlossTheme.of(context);
-    final c = theme.colors;
-    final chosen = states.contains(WidgetState.selected);
-    final disabled = states.contains(WidgetState.disabled);
-    final ink = disabled
-        ? c.textDisabled
-        : chosen
-        ? c.jadeText
-        : c.text;
-    final focused = !disabled && states.contains(WidgetState.focused);
-    return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: theme.controlHeight - 4),
-      child: AnimatedGlossSurface(
-        // Lit under the keys or the pointer, as a menu's row is: the plate
-        // alone, no streak of light across the row.
-        decoration: glossRowPlate(
-          c,
-          highlighted:
-              focused || (!disabled && states.contains(WidgetState.hovered)),
-          pressed: states.contains(WidgetState.pressed),
-          radius:
-              glossCorner(GlossTheme.of(context), RawCorner.medium) -
-              glossPanelInset,
-        ).copyWith(foreground: ink),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: GlossSpacing.medium,
-            vertical: GlossSpacing.tight,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: RawCapCenter(
-                  capHeightFactor: glossCapHeightFactor,
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.body.copyWith(color: ink),
-                  ),
-                ),
-              ),
-              if (chosen)
-                GlossRoleIcon(
-                  LucideIcons.check,
-                  size: MediaQuery.textScalerOf(context).scale(18),
-                  color: ink,
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-Widget _panel(BuildContext context, Widget list) => GlossSurface(
-  decoration: glossPanelDecoration(
-    GlossTheme.of(context).colors,
-    radius: glossCorner(GlossTheme.of(context), RawCorner.medium),
+// The panel of a combobox's and a tag input's list, as far from the field as a
+// select's, over it and under it.
+Widget _panel(BuildContext context, Widget list) => Padding(
+  padding: const EdgeInsets.symmetric(vertical: GlossSpacing.tight),
+  child: GlossSurface(
+    decoration: glossPanelDecoration(
+      GlossTheme.of(context).colors,
+      radius: glossCorner(GlossTheme.of(context), RawCorner.medium),
+    ),
+    child: Padding(padding: const EdgeInsets.all(glossPanelInset), child: list),
   ),
-  child: Padding(padding: const EdgeInsets.all(glossPanelInset), child: list),
 );
 
 Widget _nothing(BuildContext context) {
@@ -1077,8 +1017,8 @@ Widget _failed(BuildContext context, RawSearchError error) {
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: error.retry,
-            child: _OptionRow(
-              label: words.retryButtonLabel,
+            child: GlossOptionRow(
+              label: Text(words.retryButtonLabel),
               states: {if (error.focused) WidgetState.focused},
             ),
           ),
@@ -1221,6 +1161,7 @@ class GlossCombobox<T extends Object> extends StatelessWidget {
         controller: controller,
         focusNode: focusNode,
         highlightFollowsPointer: true,
+        focusedByKeysOnly: true,
         semanticLabel: semanticLabel ?? labelText,
         fieldBuilder: (context, field) => _OnFocus(
           focusNode: field.focusNode,
@@ -1290,7 +1231,7 @@ class GlossCombobox<T extends Object> extends StatelessWidget {
           },
         ),
         optionBuilder: (context, option, states) =>
-            _OptionRow(label: words(option), states: states),
+            GlossOptionRow(label: Text(words(option)), states: states),
         surfaceBuilder: _panel,
         emptyBuilder: _nothing,
         debounceDuration: debounceDuration,
@@ -1429,6 +1370,7 @@ class GlossTagInput<T extends Object> extends StatelessWidget {
       controller: controller,
       focusNode: focusNode,
       highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       semanticLabel: semanticLabel ?? labelText,
       // The typing line: its whole slot takes a tap (as a field's well
       // does), and its words stand where every field's and its list's do.
@@ -1474,7 +1416,7 @@ class GlossTagInput<T extends Object> extends StatelessWidget {
         ),
       ),
       optionBuilder: (context, option, states) =>
-          _OptionRow(label: words(option), states: states),
+          GlossOptionRow(label: Text(words(option)), states: states),
       tagBuilder: (context, value, tag) =>
           _Tag(label: words(value), tag: tag, enabled: enabled),
       surfaceBuilder: _panel,

@@ -1124,6 +1124,7 @@ class GlossCommandPalette extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final said = hintText ?? words.searchFieldLabel;
     return RawCommandPalette(
+      focusedByKeysOnly: true,
       commands: [
         for (final command in commands)
           RawCommand(
