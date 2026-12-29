@@ -9,6 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../editing.dart';
 import '../../parts/option_paper.dart';
+import '../../route_theme.dart';
 import '../../theme.dart';
 import '../kbd/kbd.dart';
 import '../text-field/text_field.dart';
@@ -240,9 +241,7 @@ class LedgerCommandPalette extends StatelessWidget {
     String? hint,
     LedgerStyle? style,
   }) {
-    // The theme round the button that opens it, as the look's dialogs take.
-    final theme = LedgerTheme.of(context);
-    final dark = LedgerTheme.darkOf(context);
+    final dressed = ledgerRouteTheme(context);
     return showRawCommandPalette(
       context: context,
       palette: (run) => LedgerCommandPalette(
@@ -252,10 +251,8 @@ class LedgerCommandPalette extends StatelessWidget {
         onSelected: run,
         style: style,
       ).toDesign(),
-      surfaceBuilder: (context, palette) => LedgerTheme(
-        data: theme,
-        darkData: dark,
-        child: Padding(
+      surfaceBuilder: (context, palette) => dressed(
+        Padding(
           padding: const EdgeInsets.symmetric(horizontal: LedgerSpacing.s16),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: _paletteMeasure),
