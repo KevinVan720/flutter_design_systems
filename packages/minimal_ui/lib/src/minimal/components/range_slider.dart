@@ -167,7 +167,7 @@ class MinimalRangeSlider extends StatelessWidget {
           rail: so.sideColor ?? t.border,
           fill: fill,
           tick: t.textTertiary,
-          slot: so.outline(t, RawCorner.full),
+          slot: minimalTrackOutline(t, so),
           // The thumbs' travel stops half a thumb from the part's edges
           // (_bleed); the rail runs on to the edges, as a slider's does.
           overhang: knob / 2,

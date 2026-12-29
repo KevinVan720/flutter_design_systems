@@ -914,6 +914,7 @@ class ClayTimeline extends StatelessWidget {
                                     theme,
                                     layered,
                                     RawCorner.full,
+                                    alwaysRound: true,
                                   ),
                                   child: e.done
                                       ? clayGlyph(
@@ -1057,6 +1058,7 @@ class ClayAvatar extends StatelessWidget {
       theme,
       layered,
       RawCorner.full,
+      alwaysRound: true,
     );
     final pad =
         layered.padding(Directionality.of(context)) ??
@@ -1191,6 +1193,7 @@ class ClayAvatarGroup extends StatelessWidget {
       theme,
       layered,
       RawCorner.full,
+      alwaysRound: true,
     );
     final outlined = ringFace.shape != null || ringFace.radius < (size + 4) / 2;
     final inner = clayNestedIn(ClaySurfaceDecoration.raised(c), ringFace, pad);
@@ -2052,6 +2055,7 @@ class ClayMeter extends StatelessWidget {
       theme,
       layered,
       RawCorner.full,
+      alwaysRound: true,
     );
     return Semantics(
       label: clayTextOf(label),
@@ -2162,6 +2166,7 @@ class _PartsMeter extends StatelessWidget {
       theme,
       layered,
       RawCorner.full,
+      alwaysRound: true,
     );
     return RawPartsMeter(
       parts: meter.parts!,
@@ -2645,7 +2650,13 @@ class ClayStateView extends StatelessWidget {
     final ink = state == ClayState.empty
         ? c.textSecondary
         : c.onColor(face.color);
-    final styled = clayStyledDecoration(face, theme, layered, RawCorner.full);
+    final styled = clayStyledDecoration(
+      face,
+      theme,
+      layered,
+      RawCorner.full,
+      alwaysRound: true,
+    );
     return Semantics(
       container: true,
       liveRegion: state != ClayState.empty,

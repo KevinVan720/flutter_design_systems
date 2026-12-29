@@ -1,3 +1,10 @@
+## 5.9.1
+
+### Fixed
+
+- A `KeycapAvatar` and a `KeycapAvatarGroup` are no rounder than the theme's wells, a `KeycapBadge` no rounder than its
+  small keys and a `KeycapPaletteSwatch` no rounder than its keys. In a squarer theme they kept Keycap's corners.
+
 ## 5.9.0
 
 ### Fixed

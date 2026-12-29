@@ -62,8 +62,12 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
   static const _sideFrom = 1024.0;
 
   /// The theme of the bar across the window, in a style that has one.
-  MinimalThemeData? get _barTheme =>
-      siteBarTheme(c.settings.preset, c.settings.accent, context.minimalTheme);
+  MinimalThemeData? get _barTheme => siteBarTheme(
+    context,
+    c.settings.preset,
+    c.settings.accent,
+    context.minimalTheme,
+  );
 
   /// Whether that bar stands over the page, with the search in it; on a phone
   /// the page's own bar is dressed as it.

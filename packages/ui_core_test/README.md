@@ -150,6 +150,10 @@ lines it keeps to the last one, at 100 % and at 200 % text size.
 menu follows the app's theme from light to dark, by what it draws, and that one opened from a part of the page with a
 theme of its own wears that and keeps it.
 
+`package:ui_core_test/round_ends.dart` tests the round ends of a design system's controls: `testRoundEnds` holds that none
+is rounder than its corner scale's `fullMaxRadius`, and that a switch, a radio button and what else is round by nature
+stay as they are.
+
 `package:ui_core_test/toast.dart` tests a toast: `testToast` holds that it is as wide as its words and its action need,
 with no hole between the two, and that long words wrap at the greatest width.
 

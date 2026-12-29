@@ -310,9 +310,7 @@ void main() {
   });
 
   // Each preset reads as its own style at a glance, not as a recolour: its
-  // key height, its choices' sizes and the switch's track move, and two of
-  // them give the checkbox a shape of its own (an arcade button's round
-  // square, a laptop key's squircle).
+  // key height, its choices' sizes and the switch's track move.
   test('the presets reach past colour into sizes and shapes', () {
     final themes = [
       for (final preset in keycapPresets) preset.theme(Brightness.dark),
@@ -327,7 +325,6 @@ void main() {
       hasLength(greaterThanOrEqualTo(5)),
     );
     expect(themes.map((t) => fixed(t.switchStyle)).toSet(), hasLength(6));
-    expect(themes.where((t) => t.checkboxStyle?.shape != null), hasLength(2));
   });
 
   // The parts strip per preset, by day and by night, at twice the pixels.

@@ -1,5 +1,7 @@
 // Keycap: a colourway's swatch, for the choice that picks one.
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -78,7 +80,9 @@ class KeycapPaletteSwatch extends StatelessWidget {
       Size.square(size ?? layered.iconSize ?? IconTheme.of(context).size ?? 24),
     );
     final side = face.shortestSide;
-    final corner = BorderRadius.circular(side / 4);
+    final corner = BorderRadius.circular(
+      math.min(side / 4, theme.radius(RawCorner.small)),
+    );
     final colours = palette.swatchesFor(brightness ?? c.brightness);
     final rim = BorderSide(
       color: layered.sideColor ?? layered.side?.color ?? c.textMuted,

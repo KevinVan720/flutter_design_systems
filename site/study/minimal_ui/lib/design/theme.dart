@@ -102,12 +102,17 @@ bool siteHeadRows(String? style) => style == 'merge';
 /// The theme of the bar across the top of the window over a page in [page], for
 /// a style that has one; on a phone, of the page's own bar.
 MinimalThemeData? siteBarTheme(
+  BuildContext context,
   String? style,
   String? palette,
   MinimalThemeData page,
-) => _styles[style]?.bar
-    ?.call(_base(style, palette, page.brightness))
-    .copyWith(density: page.density);
+) {
+  final bar = _styles[style]?.bar;
+  if (bar == null) return null;
+  return siteSettings
+      .on(context, bar(_base(style, palette, page.brightness)))
+      .copyWith(density: page.density);
+}
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the
 /// roles each palette's own swatches show, in their order.

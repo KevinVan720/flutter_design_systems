@@ -1,6 +1,8 @@
 /// A chat message: [MinimalMessageBubble].
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -17,11 +19,12 @@ export 'package:ui_core/ui_core.dart' show RawChatRunPosition, RawChatStatus;
 /// thread's width.
 ///
 /// Every corner takes the medium radius, except where a run of messages from
-/// one sender continues: there the sender's side tightens to 4, so a run reads
-/// as one block. The sender's name stands over the first incoming message of a
-/// run; the time and, for yours, what became of it (sending, sent, delivered,
-/// read, not sent) stand under the last. A message that failed says so in the
-/// destructive colour, with a Try again button when [onRetry] is given.
+/// one sender continues: there the sender's side tightens to 4, or to the
+/// medium radius where that is less, so a run reads as one block. The sender's
+/// name stands over the first incoming message of a run; the time and, for
+/// yours, what became of it (sending, sent, delivered, read, not sent) stand
+/// under the last. A message that failed says so in the destructive colour,
+/// with a Try again button when [onRetry] is given.
 ///
 /// A screen reader hears one sentence per message ("Ana, On my way, 9:41 AM";
 /// "You, See you at six, 9:41 AM, Read"), from ui_core's [RawChatMessage]. Work
@@ -88,8 +91,9 @@ class MinimalMessageBubble extends StatelessWidget {
 
   Widget _bubble(BuildContext context, RawChatMessageDetails d) {
     final t = context.minimalTheme;
-    final round = Radius.circular(MinimalShapes.radiusOf(t.shapes.medium));
-    const tight = Radius.circular(4);
+    final corner = MinimalShapes.radiusOf(t.shapes.medium);
+    final round = Radius.circular(corner);
+    final tight = Radius.circular(math.min(4, corner));
     // The sender's side tightens where the run goes on.
     final top = d.opensRun ? round : tight;
     final bottom = d.closesRun ? round : tight;

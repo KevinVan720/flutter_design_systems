@@ -6,6 +6,9 @@ extension _Look on BuildContext {
 
   /// The corners of what Stint draws itself.
   RawCornerScale get corners => clayTheme.shapeScheme.corners;
+
+  /// One that is no step of theirs: a row's, a teammate's sign.
+  double cornerOf(double own) => cornerWith(corners, own);
 }
 
 class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {

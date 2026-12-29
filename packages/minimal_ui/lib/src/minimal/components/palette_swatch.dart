@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -93,8 +95,11 @@ class MinimalPaletteSwatch extends StatelessWidget {
             : BoxDecoration(
                 color: ground,
                 // A quarter of its side, as a small control's corner is of
-                // its height: never round, which reads as a radio.
-                borderRadius: BorderRadius.circular(size / 4),
+                // its height: never round, which reads as a radio, and no
+                // rounder than that control.
+                borderRadius: BorderRadius.circular(
+                  math.min(size / 4, t.controlRadius),
+                ),
                 border: Border.fromBorderSide(rim),
                 boxShadow: lift,
               ),

@@ -708,11 +708,12 @@ class ClayNavigationBar extends StatelessWidget {
     final width = MediaQuery.sizeOf(context).width;
     final margin = ClaySpacing.pageMargin(width) - 4;
     // The dock in the style's outline, line, depth, shadows, sizes and
-    // padding; under an outline of the style's the pills keep to its
-    // corners less their inset (family rule 8).
+    // padding; under an outline of the style's, or in a theme that holds
+    // round ends, the pills keep to its corners less their inset (family
+    // rule 8).
     final frame = RawStyleOf([style, theme.navigationBarStyle], const {});
     final dock = clayStyledDecoration(
-      ClaySurfaceDecoration.raised(c, radius: 26),
+      ClaySurfaceDecoration.raised(c, radius: clayHeldCorner(theme, 26)),
       theme,
       frame,
       RawCorner.extraLarge,
@@ -720,7 +721,8 @@ class ClayNavigationBar extends StatelessWidget {
     final pad =
         frame.padding(Directionality.of(context)) ??
         const EdgeInsets.all(ClaySpacing.tight);
-    final within = clayOutlines(frame)
+    final within =
+        clayOutlines(frame) || theme.shapeScheme.corners.fullMaxRadius != null
         ? clayNestedIn(
             ClaySurfaceDecoration.raised(c),
             dock,

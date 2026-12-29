@@ -15,6 +15,9 @@
 - `DesignFocusMarkCheck` goes through a page with Tab and reads the pixels of each control with the focus and without. It
   names one whose mark can't be seen (less than a 2 px line along its shorter side in 3:1), and a ring that is cut at a
   side by the list it is in or the row beside it.
+- `round_ends.dart` with `testRoundEnds`: a corner scale's `fullMaxRadius` is the most a round end reaches, in every
+  control that is a pill or a circle by the scale's full step, and what is round by nature, a switch or a radio button,
+  stays as it is. It reads the corners a part draws.
 
 ## 2.11.0
 

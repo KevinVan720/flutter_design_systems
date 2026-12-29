@@ -68,14 +68,14 @@ class _FileMark extends StatelessWidget {
         if (file.picture case final picture?)
           ClayMedia(
             image: picture,
-            radius: ClaySpacing.small,
+            radius: context.cornerOf(ClaySpacing.small),
             semanticLabel: context.words.text(file.name),
           )
         else
           AspectRatio(
             aspectRatio: 4 / 3,
             child: ClayWell(
-              radius: ClaySpacing.small,
+              radius: context.cornerOf(ClaySpacing.small),
               child: Center(
                 child: Icon(
                   file.kind == AttachmentKind.document

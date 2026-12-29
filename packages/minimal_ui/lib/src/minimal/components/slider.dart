@@ -388,7 +388,7 @@ class _MinimalSliderState extends State<MinimalSlider> {
                           : null,
                       ring: _focus ? t.ring : null,
                       ringWidth: t.focusWidth,
-                      slot: so.outline(t, RawCorner.full),
+                      slot: minimalTrackOutline(t, so),
                       knob: knob,
                       knobRim: so.side,
                     ),

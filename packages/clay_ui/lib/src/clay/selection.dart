@@ -67,6 +67,7 @@ class _Groove extends StatelessWidget {
       theme,
       layered,
       RawCorner.full,
+      alwaysRound: true,
     );
     return SizedBox(
       height: height,
