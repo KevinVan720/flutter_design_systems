@@ -1602,11 +1602,7 @@ class GlossTree<T extends Object> extends StatelessWidget {
                                                 TextDirection.rtl
                                           ? 0.25
                                           : -0.25,
-                                      duration:
-                                          MediaQuery.maybeDisableAnimationsOf(
-                                                context,
-                                              ) ??
-                                              false
+                                      duration: rawReduceMotionOf(context)
                                           ? Duration.zero
                                           : const Duration(milliseconds: 180),
                                       curve: Curves.easeOutCubic,

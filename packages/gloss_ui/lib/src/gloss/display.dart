@@ -127,7 +127,7 @@ class _GlossDisclosureState extends State<GlossDisclosure> {
   Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final still = rawReduceMotionOf(context);
     return RawDisclosure(
       value: widget.value,
       expanded: widget.expanded,
@@ -2157,7 +2157,7 @@ class _GlossSkeletonState extends State<GlossSkeleton>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final still = rawReduceMotionOf(context);
     final ticking = TickerMode.valuesOf(context).enabled;
     if (still || !ticking) {
       _sweep.stop();

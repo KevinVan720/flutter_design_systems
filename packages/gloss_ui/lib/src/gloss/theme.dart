@@ -2534,9 +2534,7 @@ class _AnimatedGlossThemeState
 
   @override
   Widget build(BuildContext context) => GlossTheme(
-    data: MediaQuery.maybeDisableAnimationsOf(context) ?? false
-        ? widget.data
-        : _data!.evaluate(animation),
+    data: rawReduceMotionOf(context) ? widget.data : _data!.evaluate(animation),
     child: widget.child,
   );
 }

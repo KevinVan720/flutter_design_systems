@@ -511,7 +511,7 @@ class _ArriveState extends State<_Arrive> {
 
   @override
   Widget build(BuildContext context) {
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final still = rawReduceMotionOf(context);
     if (still) return FadeTransition(opacity: _faded, child: widget.child);
     return FadeTransition(
       opacity: _faded,

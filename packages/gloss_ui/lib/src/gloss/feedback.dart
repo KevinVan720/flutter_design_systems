@@ -450,7 +450,7 @@ class _TurningState extends State<_Turning>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final still = rawReduceMotionOf(context);
     if (still || !TickerMode.valuesOf(context).enabled) {
       _turn.stop();
     } else if (!_turn.isAnimating) {
