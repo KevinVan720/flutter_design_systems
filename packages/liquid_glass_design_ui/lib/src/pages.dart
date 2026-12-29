@@ -12,6 +12,7 @@ class GlassPage<T> extends Page<T> {
   const GlassPage({
     required this.child,
     this.from,
+    this.pageColor,
     this.maintainState = true,
     this.fullscreenDialog = false,
     super.key,
@@ -27,6 +28,9 @@ class GlassPage<T> extends Page<T> {
 
   /// What on the page before it this one grows out of; see [GlassPageRoute.from].
   final Key? from;
+
+  /// The colour under it; see [GlassPageRoute.pageColor].
+  final Color? pageColor;
 
   /// Whether it keeps its state while another page covers it.
   final bool maintainState;
@@ -51,6 +55,9 @@ class _GlassPageRoute<T> extends GlassPageRoute<T> {
 
   @override
   Key? get from => _page.from;
+
+  @override
+  Color? get pageColor => _page.pageColor;
 
   @override
   bool get maintainState => _page.maintainState;

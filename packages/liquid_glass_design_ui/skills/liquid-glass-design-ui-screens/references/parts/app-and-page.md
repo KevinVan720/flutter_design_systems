@@ -47,6 +47,7 @@ Pushes a page.
 
 - `required WidgetBuilder builder`: Builds the page.
 - `Key? from`: The key of what on the page before it this one grows out of and goes back into, as iOS's zoom does: a `GlassButton`, a `GlassButtonGroup`, or a `GlassSource` round a card, a picture or a row.
+- `Color? pageColor`: The colour under this page, such as the grey of grouped lists; the app's, `GlassHost.pageColor`, when null.
 - `RouteSettings? settings`
 - `bool maintainState = true`
 - `bool fullscreenDialog = false`: Whether this page route is a full-screen dialog.

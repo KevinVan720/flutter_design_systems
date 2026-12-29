@@ -90,6 +90,10 @@ class GlassHost extends StatefulWidget {
   final double? tintAmount;
 
   /// The page's own colour, where nothing else lies; white in light mode and black in dark mode when null.
+  ///
+  /// Every page that comes in on a [GlassPageRoute] has it under it, so that it covers the page before it; one with another colour gives its
+  /// own ([GlassPageRoute.pageColor]). An app that draws a picture behind all its pages, in [GlassApp.builder] for one, gives a clear colour
+  /// here, `Color(0x00000000)`: the picture then shows through them.
   final Color? pageColor;
 
   /// The words' style, over 17 points, or a Mac's 13 ([GlassSizes]), in the ink of the brightness.
@@ -139,9 +143,13 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
         dark =
             (asked ?? MediaQuery.platformBrightnessOf(context)) ==
             Brightness.dark;
-    final ground =
-        widget.pageColor ??
-        (dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF));
+    final plain = dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF),
+        told = widget.pageColor,
+        // Opaque in any case: glass needs that under it.
+        ground = told == null
+            ? plain
+            : Color.alphaBlend(told, plain),
+        lays = told == null || told.a >= 1 ? ground : null;
     // The host's own scrolling (Material's, Cupertino's) gives way to glass's. What the app puts here, a navigator of its own above all, has
     // a node of its own for a screen reader from the start: else the first menu or list that opens over a page would put a node above the
     // page's, and a browser takes the keys away from the field being typed in when the page's element moves under it.
@@ -157,9 +165,9 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
     if (Overlay.maybeOf(context) != null) child = Overlay.wrap(child: child);
     child = ScreenHolder(child: ScrollOwner(child: child));
     // What lies on the page takes its colour into account where the app gives one.
-    child = widget.pageColor == null
-        ? Ground.unknown(child: child)
-        : Ground(color: widget.pageColor, child: child);
+    child = told == null
+        ? Ground.unknown(lays: lays, child: child)
+        : Ground(color: told, lays: lays, child: child);
     final Widget page = GlassScope(
       accent: widget.accent,
       style: widget.style,
@@ -191,7 +199,7 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
         statusBarIconBrightness: icons,
         // iOS is told the page's.
         statusBarBrightness: dark ? Brightness.dark : Brightness.light,
-        systemNavigationBarColor: ground,
+        systemNavigationBarColor: told ?? plain,
         systemNavigationBarIconBrightness: icons,
       ),
       child: TintDimScope(
@@ -202,12 +210,12 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
           child: Builder(
             builder: (context) {
               final media = MediaQuery.of(context),
-                  told = media.gestureSettings.touchSlop;
+                  slop = media.gestureSettings.touchSlop;
               return MediaQuery(
                 data: media.copyWith(
                   platformBrightness: asked,
                   // Flutter's own 18 stands where nobody told one.
-                  gestureSettings: told == null || told == kTouchSlop
+                  gestureSettings: slop == null || slop == kTouchSlop
                       ? const DeviceGestureSettings(touchSlop: _slack)
                       : null,
                 ),
@@ -1047,6 +1055,7 @@ class GlassPageRoute<T> extends PageRoute<T> {
   GlassPageRoute({
     required this.builder,
     this.from,
+    this.pageColor,
     super.settings,
     this.maintainState = true,
     super.fullscreenDialog,
@@ -1072,6 +1081,11 @@ class GlassPageRoute<T> extends PageRoute<T> {
   /// ```
   final Key? from;
 
+  /// The colour under this page, such as the grey of grouped lists; the app's, [GlassHost.pageColor], when null. The parts on the page take it
+  /// into account as they do the app's, and one that isn't opaque lays nothing. It stays as given while the page is there; a `GlassPage`'s
+  /// follows what the app gives it.
+  final Color? pageColor;
+
   @override
   final bool maintainState;
 
@@ -1096,7 +1110,10 @@ class GlassPageRoute<T> extends PageRoute<T> {
   ) => Semantics(
     scopesRoute: true,
     explicitChildNodes: true,
-    child: _bars.wrap(ScreenHolder(child: Builder(builder: builder))),
+    child: PageGround(
+      own: pageColor,
+      child: _bars.wrap(ScreenHolder(child: Builder(builder: builder))),
+    ),
   );
 
   // Its bars' buttons, which stay in their places over both pages as another page comes in or this one goes. A dialog comes and goes with

@@ -7,7 +7,7 @@ Find the part, then read its file: how it is made, what each parameter does, cod
 All in [app-and-page.md](parts/app-and-page.md).
 
 - `GlassApp`: The app itself: the page's colour under the glass, page motion, toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 22 more.
-- `GlassPageRoute`: Pushes a page. Needs `builder`. Takes `from`, `settings`, `maintainState`, `fullscreenDialog`, `requestFocus`.
+- `GlassPageRoute`: Pushes a page. Needs `builder`. Takes `from`, `pageColor`, `settings`, `maintainState`, `fullscreenDialog`, `requestFocus`.
 - `GlassBarRoom`: A page under a bar, told how far down it starts. Needs `bar`, `builder`.
 - `GlassTabBar`: The app's places at a phone's foot. Needs `tabs`, `index`, `onChanged`. Takes `onChosenAgain`, `kind`, `brightness`, `color`, `tint`, `controller`, `shrinksOnScroll`, `backOnScrollUp` and 2 more.
 - `GlassSplitView`: A sidebar, a list and a page beside each other, for a wide window. Needs `sidebar`, `detail`. Takes `content`, `columns`, `onColumnsChanged`, `showSidebarLabel`, `hideSidebarLabel`, `backLabel`.

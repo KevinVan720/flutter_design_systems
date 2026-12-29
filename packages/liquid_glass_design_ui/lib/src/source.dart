@@ -8,6 +8,7 @@ import 'button.dart' show GlassButton;
 import 'change.dart';
 import 'concentric.dart';
 import 'glass.dart';
+import 'ground.dart' show PageGround;
 import 'motion.dart';
 import 'over_all.dart';
 
@@ -245,11 +246,15 @@ Rect boxIn(RenderBox box, RenderObject over) =>
 Color? fillOf(BuildContext page) {
   final whole = page.findRenderObject();
   if (whole is! RenderBox || !whole.hasSize) return null;
-  Color? found;
+  // One the page was given lies under all that is on it.
+  Color? found, under;
   void visit(Element element) {
     if (found != null) return;
     final box = element.findRenderObject();
     if (box is! RenderBox || !box.hasSize || box.size != whole.size) return;
+    if (element.widget case PageGround(:final own?) when own.a == 1) {
+      under = own;
+    }
     final colour = switch (element.widget) {
       ColoredBox(:final color) => color,
       DecoratedBox(
@@ -266,7 +271,7 @@ Color? fillOf(BuildContext page) {
   }
 
   (page as Element).visitChildren(visit);
-  return found;
+  return found ?? under;
 }
 
 /// [source] where something grows out of it, with [words] round what lies on it.

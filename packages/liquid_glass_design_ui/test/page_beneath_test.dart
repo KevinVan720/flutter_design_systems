@@ -219,7 +219,8 @@ void main() {
       GlassPageRoute<void>(
         from: _key,
         // Clear, so that the page beneath is seen through it.
-        builder: (_) => const ColoredBox(color: Color(0x00000000)),
+        pageColor: const Color(0x00000000),
+        builder: (_) => const SizedBox.expand(),
       ),
     );
     // Where its foot lies on its page, which what has grown out of it has left by then.
