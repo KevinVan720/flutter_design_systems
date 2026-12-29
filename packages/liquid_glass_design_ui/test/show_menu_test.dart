@@ -154,6 +154,15 @@ void main() {
     await t.sendKeyEvent(LogicalKeyboardKey.enter);
     await rest(t);
     expect(told, ['Date', 'closed']);
+    // The key has the focus back: Enter opens the menu again, and Escape leaves it there too.
+    for (var again = 0; again < 2; again++) {
+      await t.sendKeyEvent(LogicalKeyboardKey.enter);
+      await rest(t);
+      expect(find.text('Date'), findsOneWidget);
+      await t.sendKeyEvent(LogicalKeyboardKey.escape);
+      await rest(t);
+      expect(find.text('Date'), findsNothing);
+    }
   });
 
   testWidgets('a widget that has gone meanwhile harms nothing', (t) async {

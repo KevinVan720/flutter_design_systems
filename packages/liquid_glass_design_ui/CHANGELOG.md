@@ -76,6 +76,8 @@ This is left to you:
   hung up to 7 points behind, and a sheet that fills the screen no longer grows a little when it is touched.
 - The colour of a `GlassSwitch` goes off as fast as on an iPhone, and the light on the close button of a search is out as soon as the search
   closes.
+- **A chart of nothing but zeros starts at zero**, as a week with no entries yet: its axis counts up from 0 at the foot. It ran from -1 to 1. A line
+  whose `includesZero` is false still has room on both sides.
 - **The action of a toast stands on the line of its message**, in every script. In Arabic it stood 1.6 over it, and an `actionWidget` in another
   size stood beside it too. Beside a title or several lines it stands in the middle, as before.
 

@@ -85,6 +85,81 @@ void main() {
   );
 
   testWidgets(
+    'nothing but zeros counts up from zero, which stands at the foot; only a line that need not show zero runs to both sides of it',
+    (t) async {
+      const zeros = <double>[0, 0, 0, 0, 0, 0, 0];
+      final asked = <double>{};
+      final hours = RawChartValueFormat.custom((v, figure, _) {
+        asked.add(v);
+        return '${figure}h';
+      });
+
+      const series = [GlassChartSeries(label: 'Hours', values: zeros)];
+      Future<List<int>> lines(Widget chart) async {
+        // Each on a page of its own: a chart in the place of another runs from its scale to the new one.
+        await t.pumpWidget(const SizedBox());
+        asked.clear();
+        await t.pumpWidget(
+          stage(SizedBox(width: 400, height: 260, child: chart), color: _white),
+        );
+        await t.pumpAndSettle();
+        expect(t.takeException(), isNull);
+        // Between the first two bars, where there are any, only the values' lines cross.
+        final seen = await see(t), bars = _bars(seen, 340);
+        return _lines(
+          seen,
+          bars.isEmpty ? 240 : (bars[0] + bars[1]) / 2 + 3,
+          100,
+          365,
+          by: 6,
+        );
+      }
+
+      await ready(t);
+      final week = await lines(
+        const GlassBarChart(
+          semanticLabel: 'Hours this week',
+          categories: _days,
+          series: [GlassChartSeries(label: 'Hours', values: _steps)],
+        ),
+      );
+      for (final chart in [
+        GlassBarChart(
+          semanticLabel: 'Hours this week',
+          categories: _days,
+          series: series,
+          valueFormat: hours,
+        ),
+        GlassLineChart(
+          semanticLabel: 'Hours this week',
+          categories: _days,
+          series: series,
+          valueFormat: hours,
+        ),
+      ]) {
+        final rows = await lines(chart);
+        expect(asked, {0, 1, 2, 3, 4}, reason: '$chart');
+        expect(rows, hasLength(5), reason: '$rows');
+        expect(
+          rows.last,
+          closeTo(week.last, 1),
+          reason: 'zero stands where it does under a week with hours: $rows',
+        );
+      }
+      await lines(
+        GlassLineChart(
+          semanticLabel: 'Hours this week',
+          categories: _days,
+          series: series,
+          valueFormat: hours,
+          includesZero: false,
+        ),
+      );
+      expect(asked, containsAll(<double>[-1, 0, 1]));
+    },
+  );
+
+  testWidgets(
     'a quick tap picks nothing; a finger held a moment picks, moves the pick and lets go as it lifts',
     (t) async {
       await ready(t);

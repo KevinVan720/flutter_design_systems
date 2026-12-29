@@ -160,7 +160,12 @@ double _withLegend(double s) => _strip(s) + 1.542 * s;
   double lo,
   double hi, {
   int most = 4,
+  bool fromZero = false,
 }) {
+  // Zeros alone, as in a week with no entries: count up from zero in ones, never below it.
+  if (fromZero && lo == 0 && hi == 0) {
+    return (min: 0, max: most.toDouble(), step: 1);
+  }
   if (lo == hi) {
     lo -= 1;
     hi += 1;
@@ -1259,7 +1264,7 @@ class _ChartState extends State<_Chart> {
       lo = math.min(lo, 0);
       hi = math.max(hi, 0);
     }
-    return _steps(lo, hi, most: most);
+    return _steps(lo, hi, most: most, fromZero: widget.includesZero);
   }
 
   // A sparkline wears the page's accent; the series of other charts take the system's colours in turn.
@@ -1449,7 +1454,12 @@ class _ChartState extends State<_Chart> {
             );
             final gutter = gutterOf(axis), plot = math.max(0.0, width - gutter);
             final (lo, hi) = _xExtent();
-            final xs = _steps(lo, hi, most: _most(plot)),
+            final xs = _steps(
+                  lo,
+                  hi,
+                  most: _most(plot),
+                  fromZero: widget.includesZero,
+                ),
                 k = plot / (xs.max - xs.min);
             final span = _Span(
               min: xs.min,
