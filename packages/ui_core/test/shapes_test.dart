@@ -585,6 +585,8 @@ void main() {
       expect(RawCornerBorder.outsetRadius(4, 4), 8);
       expect(RawCornerBorder.outsetRadius(8, 4), 12);
       expect(RawCornerBorder.outsetRadius(8, 0), 8);
+      expect(RawCornerBorder.outsetRadius(8, -3), 5);
+      expect(RawCornerBorder.outsetRadius(2, -3), 0);
       // No jump on the way.
       for (var r = 0.0; r < 8; r += .01) {
         final step =

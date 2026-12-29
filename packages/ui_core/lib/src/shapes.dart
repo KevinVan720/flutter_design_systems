@@ -534,14 +534,16 @@ class RawCornerBorder extends OutlinedBorder {
   /// It is [radius] and [by], so that the line keeps its distance all round. Round
   /// a corner smaller than [by] it is less, down to 0 round a square one: a square
   /// button has a square ring. It is what browsers do with a shadow's spread, and
-  /// has no jump between.
+  /// has no jump between. Below 0 it runs inside, as a shadow with a negative
+  /// spread does: [radius] less that, and no less than 0.
   ///
   /// A [RawCornerBorder] does it by itself in [outset], and [outsetRRect] for the
   /// four corners of an [RRect].
-  static double outsetRadius(double radius, double by) {
-    assert(by >= 0);
-    return radius <= 0 ? 0 : radius + by * _shareOutside(radius, by);
-  }
+  static double outsetRadius(double radius, double by) => radius <= 0
+      ? 0
+      : by <= 0
+      ? math.max(0, radius + by)
+      : radius + by * _shareOutside(radius, by);
 
   /// [rrect] with its sides [by] further out, each corner's radius as
   /// [outsetRadius] has it. [RRect.inflate] adds [by] to all of them, and rounds a
