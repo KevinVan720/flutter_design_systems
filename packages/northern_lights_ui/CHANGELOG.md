@@ -12,6 +12,11 @@
 - The arrow of an open `AuroraSelect` points up, as an `AuroraCombobox`'s does.
 - What is clear is as even over the page as on it: on an `AuroraSurface` whose `fill` lets the page through, the shadow of
   its `lift` showed inside the box.
+- With the keyboard on a button in an `AuroraFileUpload`, an `AuroraTimeField` or a `AuroraDateField` the button alone has
+  the line. The box round it had it too, and its light.
+- The handles of an `AuroraColorPicker` have a dark line inside their white one while the keyboard is on them. They only
+  grew a little.
+- The line round the first word of an `AuroraBreadcrumb` keeps clear of it. It touched the first letter.
 - The first arrow key in the open list of an `AuroraSelect` goes to the row beside the chosen one. It went to the chosen
   one, where nothing moved.
 
