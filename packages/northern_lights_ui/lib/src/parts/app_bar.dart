@@ -6,8 +6,21 @@ import '../icons/icons.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
+import 'groups.dart' show AuroraButtonGroup;
+import 'split_button.dart' show AuroraSplitButton;
+import 'tooltip.dart' show AuroraTooltip;
 import 'common.dart';
 import 'link.dart' show auroraLinkFace;
+
+// Whether [key] is drawn out to its own edge, as a key with words is: at the
+// bar's end it stands on the page's margin. A sign alone, and words without a
+// ground, keep clear room round themselves, which stands in the margin.
+bool _reachesItsEdge(Widget key) => switch (key) {
+  AuroraButton(:final isDrawnRound) => isDrawnRound,
+  AuroraButtonGroup() || AuroraSplitButton() => true,
+  AuroraTooltip(:final child) => _reachesItsEdge(child),
+  _ => false,
+};
 
 /// The bar at the top of a page: its name, a way back and the page's actions.
 ///
@@ -78,7 +91,12 @@ class AuroraAppBar extends StatelessWidget {
         bottom: false,
         child: Padding(
           padding: part.padding(
-            EdgeInsetsDirectional.fromSTEB(back == null ? 20 : 10, 8, 10, 8),
+            EdgeInsetsDirectional.fromSTEB(
+              back == null ? 20 : 10,
+              8,
+              actions.isNotEmpty && _reachesItsEdge(actions.last) ? 20 : 10,
+              8,
+            ),
           ),
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: part.height),

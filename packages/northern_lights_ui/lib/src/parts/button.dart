@@ -89,6 +89,11 @@ class AuroraButton extends StatelessWidget {
 
   final _Kind _kind;
 
+  /// Whether it is drawn round, out to its own edge, where [AuroraButton.text]
+  /// keeps clear room round its words.
+  @internal
+  bool get isDrawnRound => _kind != _Kind.text;
+
   /// Called on a press; null turns the button off.
   final VoidCallback? onPressed;
 
