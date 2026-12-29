@@ -264,6 +264,23 @@ double widthOfAll(
       ),
 );
 
+/// How wide a timer gets in [style], in the reader's digits: Arabic ones are
+/// wider than Latin ones in many faces.
+double widthOfTimer(BuildContext context, TextStyle style) => [
+  for (var digit = 0; digit < 10; digit++)
+    widthOfAll(context, [
+      TextSpan(
+        text: context.words.elapsed(
+          Duration(
+            hours: 11 * digit,
+            minutes: 11 * math.min(digit, 5),
+            seconds: 11 * math.min(digit, 5),
+          ),
+        ),
+      ),
+    ], style),
+].reduce(math.max);
+
 /// Names that share a row, each with as much room as the others. Where one has
 /// too little, all of them are set smaller, not that one alone.
 class StintEvenly extends StatelessWidget {

@@ -199,9 +199,7 @@ class _Timer extends StatelessWidget {
   /// How wide it is with all of its words.
   static double widthOf(BuildContext context) =>
       _wordsOf(context, 156) +
-      widthOfAll(context, const [
-        TextSpan(text: '00:00:00'),
-      ], context.px.textTheme.headline) +
+      widthOfTimer(context, context.px.textTheme.headline) +
       context.grid.art(16 + 18 + 4 + 18);
 
   static double _wordsOf(BuildContext context, int art) =>
