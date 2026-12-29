@@ -61,7 +61,7 @@ class _New extends StatelessWidget implements _OnBar {
   GlassBarItem item(BuildContext context) => GlassBarItem.menu(
     icon: const Icon(CupertinoIcons.plus),
     semanticLabel: context.words.startNew,
-    menu: [for (final one in beginnings) GlassMenuItem(label: one.short, icon: ExcludeSemantics(child: Icon(_signs[one.sign])), onSelected: one.act)],
+    menu: [for (final one in beginnings) GlassMenuItem(label: one.short, icon: ExcludeSemantics(child: Icon(_signs[one.sign])), onPressed: one.act)],
   );
 
   @override

@@ -37,7 +37,7 @@ void main() {
           GlassSwipeAction(
             label: name,
             icon: const Icon(IconData(0xe000)),
-            destructive: name == 'Bin',
+            isDestructiveAction: name == 'Bin',
             onPressed: () => name == 'Bin'
                 ? (delete ?? (id) => change(() => ids.remove(id)))(id)
                 : null,

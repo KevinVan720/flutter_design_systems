@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'over_all.dart' show navigatorOver;
 import 'sheet.dart';
+import 'stay_route.dart';
 
 /// Brings a [GlassSheet] up over the page, with what [builder] makes on it, and hands back what it was closed with.
 ///
@@ -34,16 +35,16 @@ Future<T?> showGlassSheet<T>(
 }) {
   final (navigator, look) = navigatorOver(context);
   return navigator.push(
-    _SheetRoute<T>(
+    StayRoute<T>(
       look: look,
-      sheet: (open, onOpenChanged) => GlassSheet(
+      builder: (open, onOpenChanged) => GlassSheet(
         open: open,
         onOpenChanged: onOpenChanged,
         from: from,
         heights: heights,
-        card: cardSize,
+        cardSize: cardSize,
         margin: margin,
-        shade: barrierColor,
+        barrierColor: barrierColor,
         dismissible: dismissible,
         grabber: grabber,
         grouped: grouped,
@@ -54,77 +55,5 @@ Future<T?> showGlassSheet<T>(
       ),
       dismissible: dismissible,
     ),
-  );
-}
-
-// The sheet's stay in the navigator. It brings its own motion, its own darkness over the page and its own ways out.
-class _SheetRoute<T> extends PopupRoute<T> {
-  _SheetRoute({
-    required this.look,
-    required this.sheet,
-    required this.dismissible,
-  });
-
-  final Widget Function(Widget sheet) look;
-  final Widget Function(bool open, ValueChanged<bool> onOpenChanged) sheet;
-  final bool dismissible;
-
-  @override
-  Color? get barrierColor => null;
-
-  @override
-  bool get barrierDismissible => false;
-
-  @override
-  String? get barrierLabel => null;
-
-  // As long as the sheet takes to go: it is at the foot of the screen by then, whatever it was closed by.
-  @override
-  Duration get transitionDuration => const Duration(milliseconds: 500);
-
-  @override
-  Widget buildPage(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-  ) => look(
-    PopScope(
-      canPop: dismissible,
-      child: _Stay(animation: animation, sheet: sheet),
-    ),
-  );
-}
-
-class _Stay extends StatefulWidget {
-  const _Stay({required this.animation, required this.sheet});
-
-  final Animation<double> animation;
-  final Widget Function(bool open, ValueChanged<bool> onOpenChanged) sheet;
-
-  @override
-  State<_Stay> createState() => _StayState();
-}
-
-class _StayState extends State<_Stay> {
-  // It opens a frame after it was laid down, and so comes up.
-  bool _begun = false;
-
-  bool get _stays => widget.animation.status.isForwardOrCompleted;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() => _begun = true);
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: widget.animation,
-    builder: (context, _) => widget.sheet(_begun && _stays, (open) {
-      // Not once more while it goes already, which would close the page under it.
-      if (!open && _stays) Navigator.pop(context);
-    }),
   );
 }

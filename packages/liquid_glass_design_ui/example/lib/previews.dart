@@ -40,7 +40,7 @@ class PreviewsPage extends StatelessWidget {
             : Directionality.of(context),
         child: GlassHost(
           brightness: brightness,
-          color: color,
+          pageColor: color,
           textStyle: const TextStyle(fontFamily: 'Plex', height: 1.3),
           child: Navigator(
             onGenerateRoute: (_) => GlassPageRoute<void>(
@@ -142,29 +142,29 @@ class _ThingsState extends State<_Things> {
     GlassMenuItem(
       label: _liked.contains(id) ? 'Unlike' : 'Like',
       icon: const _Icon(_Sign.heart),
-      onSelected: () => setState(
+      onPressed: () => setState(
         () => _liked.contains(id) ? _liked.remove(id) : _liked.add(id),
       ),
     ),
     GlassMenuItem(
       label: 'Share',
       icon: const _Icon(_Sign.share),
-      onSelected: () {},
+      onPressed: () {},
     ),
     GlassMenuItem.submenu(
       label: 'Move to',
       icon: const _Icon(_Sign.folder),
       items: [
         for (final album in const ['Holidays', 'Family', 'Work'])
-          GlassMenuItem(label: album, onSelected: () {}),
+          GlassMenuItem(label: album, onPressed: () {}),
       ],
     ),
     const GlassMenuItem.divider(),
     GlassMenuItem(
       label: 'Delete',
       icon: const _Icon(_Sign.trash),
-      destructive: true,
-      onSelected: () => setState(delete),
+      isDestructiveAction: true,
+      onPressed: () => setState(delete),
     ),
   ];
 

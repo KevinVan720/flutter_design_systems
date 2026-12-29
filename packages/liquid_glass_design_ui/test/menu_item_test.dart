@@ -9,12 +9,12 @@ void main() {
   setUp(() => chosen = []);
 
   List<GlassMenuItem> items() => [
-    GlassMenuItem(label: 'Copy', onSelected: () => chosen.add('Copy')),
+    GlassMenuItem(label: 'Copy', onPressed: () => chosen.add('Copy')),
     GlassMenuItem.submenu(
       label: 'Sort By',
       items: [
-        GlassMenuItem(label: 'Date', onSelected: () => chosen.add('Date')),
-        GlassMenuItem(label: 'Name', onSelected: () => chosen.add('Name')),
+        GlassMenuItem(label: 'Date', onPressed: () => chosen.add('Date')),
+        GlassMenuItem(label: 'Name', onPressed: () => chosen.add('Name')),
       ],
     ),
     const GlassMenuItem.divider(),
@@ -22,7 +22,7 @@ void main() {
       label: 'Filters',
       subtitle: '3 on',
       checked: true,
-      onSelected: () => chosen.add('Filters'),
+      onPressed: () => chosen.add('Filters'),
     ),
   ];
 
@@ -250,12 +250,12 @@ void main() {
         semanticLabel: 'More',
         items: [
           for (var i = 0; i < 9; i++)
-            GlassMenuItem(label: 'Row $i', onSelected: () {}),
+            GlassMenuItem(label: 'Row $i', onPressed: () {}),
           GlassMenuItem.submenu(
             label: 'More rows',
             items: [
               for (var i = 0; i < 6; i++)
-                GlassMenuItem(label: 'Sub $i', onSelected: () {}),
+                GlassMenuItem(label: 'Sub $i', onPressed: () {}),
             ],
           ),
         ],

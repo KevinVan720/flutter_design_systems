@@ -239,7 +239,7 @@ void main() {
       for (final told in const [null, 8.0]) {
         await show(t, [
           GlassContextMenu(
-            items: [GlassMenuItem(label: 'Copy', onSelected: () {})],
+            items: [GlassMenuItem(label: 'Copy', onPressed: () {})],
             child: const SizedBox(key: Key('card'), height: 120),
           ),
         ], told: DeviceGestureSettings(touchSlop: told));

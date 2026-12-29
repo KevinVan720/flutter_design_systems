@@ -31,7 +31,7 @@ void main() {
           GlassSwipeAction(
             icon: const SizedBox.square(dimension: 20),
             label: 'Delete',
-            destructive: true,
+            isDestructiveAction: true,
             onPressed: () {},
           ),
         ],
@@ -441,7 +441,7 @@ void main() {
                   GlassSwipeAction(
                     icon: const SizedBox.square(dimension: 20),
                     label: 'Delete',
-                    destructive: true,
+                    isDestructiveAction: true,
                     onPressed: () =>
                         set(() => names = [...names]..remove(name)),
                   ),

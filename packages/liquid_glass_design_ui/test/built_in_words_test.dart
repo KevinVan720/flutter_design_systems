@@ -225,7 +225,7 @@ void main() {
                 shift: true,
                 meta: true,
               ),
-              onSelected: () {},
+              onPressed: () {},
             ),
           ],
         ),

@@ -228,48 +228,10 @@ void main() {
       },
     );
   }
-
-  testWidgets(
-    'a list given to the split view is in its place as its tab comes, and page and sidebar keep their state',
-    (t) async {
-      await show(
-        t,
-        StatefulBuilder(
-          builder: (context, setState) {
-            set = setState;
-            return GlassSplitView.tabs(
-              sidebar: places(),
-              // ignore: deprecated_member_use_from_same_package
-              content: tab == 1
-                  ? const SizedBox.expand(key: Key('content'))
-                  : null,
-              detail: const _Kept(key: Key('detail')),
-            );
-          },
-        ),
-      );
-      final page = t.state(find.byType(_Kept)),
-          sidebar = t.element(find.byType(GlassSidebar<int>)),
-          side = t.getRect(find.byType(GlassSidebar<int>)).right;
-      await t.tap(find.text('Mail'));
-      await t.pump();
-      expect(at(t, 'content').left, side);
-      expect(at(t, 'detail').left, side + list);
-      expect(t.state(find.byType(_Kept)), same(page));
-      expect(t.element(find.byType(GlassSidebar<int>)), same(sidebar));
-      await t.pumpAndSettle();
-      expect(at(t, 'content').left, side);
-      await t.tap(find.text('Settings'));
-      await t.pump();
-      expect(at(t, 'detail').left, 0);
-      expect(t.state(find.byType(_Kept)), same(page));
-      expect(t.element(find.byType(GlassSidebar<int>)), same(sidebar));
-    },
-  );
 }
 
 class _Kept extends StatefulWidget {
-  const _Kept({super.key});
+  const _Kept();
 
   @override
   State<_Kept> createState() => _KeptState();

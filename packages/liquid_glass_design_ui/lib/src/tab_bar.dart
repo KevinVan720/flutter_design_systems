@@ -2089,7 +2089,7 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
         skipTraversal: true,
         includeSemantics: false,
         onFocusChange: (on) => _lift.typing = on,
-        child: GlassSearchField(
+        child: GlassSearchField.internal(
           controller: search.controller,
           focusNode: search.focusNode,
           hintText: search.hintText,

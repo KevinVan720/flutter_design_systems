@@ -28,7 +28,7 @@ import 'tones.dart';
 /// hides it. The field keeps the keys and the caret as it flips. While [hideOnBlur] is on, a password that shows hides again when the keys
 /// leave the field. A screen reader hears the eye as a button, "Show password" or "Hide password", selected while the password shows.
 ///
-/// A wrong password ([error]) empties the field and says so under it until a character is typed, as a wrong code does in
+/// A wrong password ([errorText]) empties the field and says so under it until a character is typed, as a wrong code does in
 /// [GlassOtpField]; nothing shakes or moves.
 ///
 /// It is the grey capsule on a phone and an iPad, and AppKit's white box with a line where the parts have a Mac's sizes ([GlassSizes]), as
@@ -55,7 +55,7 @@ class GlassPasswordField extends StatefulWidget {
     this.onSubmitted,
     this.onEditingComplete,
     this.semanticLabel,
-    this.error,
+    this.errorText,
     this.brightness,
   });
 
@@ -117,7 +117,7 @@ class GlassPasswordField extends StatefulWidget {
   ///   },
   /// )
   /// ```
-  final String? error;
+  final String? errorText;
 
   /// Light or dark; the platform's when null.
   final Brightness? brightness;
@@ -132,7 +132,7 @@ class GlassPasswordField extends StatefulWidget {
       ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(EnumProperty('fieldStyle', fieldStyle, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
-      ..add(StringProperty('error', error, defaultValue: null))
+      ..add(StringProperty('error', errorText, defaultValue: null))
       ..add(
         FlagProperty(
           'hideOnBlur',
@@ -167,7 +167,7 @@ class _GlassPasswordFieldState extends State<GlassPasswordField> {
   @override
   void initState() {
     super.initState();
-    _told = widget.error != null;
+    _told = widget.errorText != null;
     if (_told) _words.clear();
     _last = _words.text;
     _words.addListener(_typed);
@@ -181,7 +181,7 @@ class _GlassPasswordFieldState extends State<GlassPasswordField> {
       _words.addListener(_typed);
       _last = _words.text;
     }
-    if (widget.error != null && widget.error != old.error) {
+    if (widget.errorText != null && widget.errorText != old.errorText) {
       final back = _submitted;
       _submitted = false;
       _told = true;
@@ -196,7 +196,7 @@ class _GlassPasswordFieldState extends State<GlassPasswordField> {
           }
         });
       }
-    } else if (widget.error == null) {
+    } else if (widget.errorText == null) {
       _told = false;
     }
   }
@@ -221,7 +221,7 @@ class _GlassPasswordFieldState extends State<GlassPasswordField> {
   @override
   Widget build(BuildContext context) {
     return FieldWithError(
-      errorText: _told ? widget.error : null,
+      errorText: _told ? widget.errorText : null,
       enabled: widget.enabled,
       focusNode: _node,
       start: FieldWithError.startOf(

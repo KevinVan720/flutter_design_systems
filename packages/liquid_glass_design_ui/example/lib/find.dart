@@ -41,7 +41,7 @@ class FindPage extends StatelessWidget {
             : Directionality.of(context),
         child: GlassHost(
           brightness: brightness,
-          color: color,
+          pageColor: color,
           textStyle: const TextStyle(fontFamily: 'Plex', height: 1.3),
           child: Navigator(
             onGenerateRoute: (_) => GlassPageRoute<void>(

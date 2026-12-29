@@ -80,8 +80,8 @@ class _Sidebar extends StatelessWidget {
         GlassMenu(
           semanticLabel: w.more,
           items: [
-            GlassMenuItem(label: w.settings, icon: const Icon(CupertinoIcons.gear), onSelected: () => host.go(Place.settings)),
-            GlassMenuItem(label: w.takeTour, icon: const Icon(CupertinoIcons.question_circle), onSelected: host.takeTour),
+            GlassMenuItem(label: w.settings, icon: const Icon(CupertinoIcons.gear), onPressed: () => host.go(Place.settings)),
+            GlassMenuItem(label: w.takeTour, icon: const Icon(CupertinoIcons.question_circle), onPressed: host.takeTour),
           ],
           child: const Icon(CupertinoIcons.ellipsis),
         ),

@@ -329,13 +329,13 @@ void main() {
       }
     }
 
-    final copy = GlassMenuItem(label: 'Copy', onSelected: () {});
+    final copy = GlassMenuItem(label: 'Copy', onPressed: () {});
 
     on('a menu closes, $where', (t) async {
       await show(
         t,
         GlassMenu(
-          items: [GlassMenuItem(label: 'Copy', onSelected: () {})],
+          items: [GlassMenuItem(label: 'Copy', onPressed: () {})],
           child: const Text('Open'),
         ),
       );
@@ -348,7 +348,7 @@ void main() {
         RawPlatformScope(
           platform: TargetPlatform.macOS,
           child: GlassMenu(
-            items: [GlassMenuItem(label: 'Copy', onSelected: () {})],
+            items: [GlassMenuItem(label: 'Copy', onPressed: () {})],
             child: const Text('Open'),
           ),
         ),
@@ -390,7 +390,7 @@ void main() {
               menus: [
                 GlassMenuItem.submenu(
                   label: 'Edit',
-                  items: [GlassMenuItem(label: 'Copy', onSelected: () {})],
+                  items: [GlassMenuItem(label: 'Copy', onPressed: () {})],
                 ),
               ],
               child: const SizedBox.expand(),

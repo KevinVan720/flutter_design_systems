@@ -25,8 +25,8 @@ void main() {
     GlassMenu menu(String label) => GlassMenu(
       semanticLabel: label,
       items: [
-        GlassMenuItem(label: '$label one', onSelected: () {}),
-        GlassMenuItem(label: '$label two', onSelected: () {}),
+        GlassMenuItem(label: '$label one', onPressed: () {}),
+        GlassMenuItem(label: '$label two', onPressed: () {}),
       ],
       child: const SizedBox.square(dimension: 16),
     );

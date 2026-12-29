@@ -1,0 +1,414 @@
+# What dart fix changes in an app that moves to 1.0; the changelog's "Moving to 1.0" tells the same in words.
+version: 1
+transforms:
+  - title: "Rename 'destructive' to 'isDestructiveAction' and 'onSelected' to 'onPressed' in GlassMenuItem"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      constructor: ''
+      inClass: 'GlassMenuItem'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'destructive'
+        newName: 'isDestructiveAction'
+      - kind: 'renameParameter'
+        oldName: 'onSelected'
+        newName: 'onPressed'
+  - title: "Rename GlassMenuItem.destructive to 'isDestructiveAction'"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      getter: 'destructive'
+      inClass: 'GlassMenuItem'
+    changes:
+      - kind: 'rename'
+        newName: 'isDestructiveAction'
+  - title: "Rename GlassMenuItem.onSelected to 'onPressed'"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      getter: 'onSelected'
+      inClass: 'GlassMenuItem'
+    changes:
+      - kind: 'rename'
+        newName: 'onPressed'
+  - title: "Rename 'destructive' to 'isDestructiveAction' and 'preferred' to 'isDefaultAction' in GlassAlertAction"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      constructor: ''
+      inClass: 'GlassAlertAction'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'destructive'
+        newName: 'isDestructiveAction'
+      - kind: 'renameParameter'
+        oldName: 'preferred'
+        newName: 'isDefaultAction'
+  - title: "Rename GlassAlertAction.destructive to 'isDestructiveAction'"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      getter: 'destructive'
+      inClass: 'GlassAlertAction'
+    changes:
+      - kind: 'rename'
+        newName: 'isDestructiveAction'
+  - title: "Rename GlassAlertAction.preferred to 'isDefaultAction'"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      getter: 'preferred'
+      inClass: 'GlassAlertAction'
+    changes:
+      - kind: 'rename'
+        newName: 'isDefaultAction'
+  - title: "Rename 'destructive' to 'isDestructiveAction' in GlassSwipeAction"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      constructor: ''
+      inClass: 'GlassSwipeAction'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'destructive'
+        newName: 'isDestructiveAction'
+  - title: "Rename GlassSwipeAction.destructive to 'isDestructiveAction'"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      getter: 'destructive'
+      inClass: 'GlassSwipeAction'
+    changes:
+      - kind: 'rename'
+        newName: 'isDestructiveAction'
+  - title: "Rename 'destructive' to 'isDestructiveAction' in GlassEditMenuItem"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      constructor: ''
+      inClass: 'GlassEditMenuItem'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'destructive'
+        newName: 'isDestructiveAction'
+  - title: "Rename GlassEditMenuItem.destructive to 'isDestructiveAction'"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      getter: 'destructive'
+      inClass: 'GlassEditMenuItem'
+    changes:
+      - kind: 'rename'
+        newName: 'isDestructiveAction'
+  - title: "Rename 'destructive' to 'isDestructiveAction' and 'onSelected' to 'onPressed' in GlassCommand"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      constructor: ''
+      inClass: 'GlassCommand'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'destructive'
+        newName: 'isDestructiveAction'
+      - kind: 'renameParameter'
+        oldName: 'onSelected'
+        newName: 'onPressed'
+  - title: "Rename GlassCommand.destructive to 'isDestructiveAction'"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      getter: 'destructive'
+      inClass: 'GlassCommand'
+    changes:
+      - kind: 'rename'
+        newName: 'isDestructiveAction'
+  - title: "Rename GlassCommand.onSelected to 'onPressed'"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      getter: 'onSelected'
+      inClass: 'GlassCommand'
+    changes:
+      - kind: 'rename'
+        newName: 'onPressed'
+  - title: "Rename 'selectable' to 'selectableDayPredicate' and 'use24HourFormat' to 'alwaysUse24HourFormat' in GlassCalendar"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      constructor: ''
+      inClass: 'GlassCalendar'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'selectable'
+        newName: 'selectableDayPredicate'
+      - kind: 'renameParameter'
+        oldName: 'use24HourFormat'
+        newName: 'alwaysUse24HourFormat'
+  - title: "Rename 'selectable' to 'selectableDayPredicate' in GlassCalendar.range"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      constructor: 'range'
+      inClass: 'GlassCalendar'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'selectable'
+        newName: 'selectableDayPredicate'
+  - title: "Rename GlassCalendar.selectable to 'selectableDayPredicate'"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      getter: 'selectable'
+      inClass: 'GlassCalendar'
+    changes:
+      - kind: 'rename'
+        newName: 'selectableDayPredicate'
+  - title: "Rename GlassCalendar.use24HourFormat to 'alwaysUse24HourFormat'"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      getter: 'use24HourFormat'
+      inClass: 'GlassCalendar'
+    changes:
+      - kind: 'rename'
+        newName: 'alwaysUse24HourFormat'
+  - title: "Rename 'use24HourFormat' to 'alwaysUse24HourFormat' in GlassDateWheel"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      constructor: ''
+      inClass: 'GlassDateWheel'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'use24HourFormat'
+        newName: 'alwaysUse24HourFormat'
+  - title: "Rename GlassDateWheel.use24HourFormat to 'alwaysUse24HourFormat'"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      getter: 'use24HourFormat'
+      inClass: 'GlassDateWheel'
+    changes:
+      - kind: 'rename'
+        newName: 'alwaysUse24HourFormat'
+  - title: "Rename 'selectable' to 'selectableDayPredicate' and 'use24HourFormat' to 'alwaysUse24HourFormat' in GlassDatePicker"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      constructor: ''
+      inClass: 'GlassDatePicker'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'selectable'
+        newName: 'selectableDayPredicate'
+      - kind: 'renameParameter'
+        oldName: 'use24HourFormat'
+        newName: 'alwaysUse24HourFormat'
+  - title: "Rename GlassDatePicker.selectable to 'selectableDayPredicate'"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      getter: 'selectable'
+      inClass: 'GlassDatePicker'
+    changes:
+      - kind: 'rename'
+        newName: 'selectableDayPredicate'
+  - title: "Rename GlassDatePicker.use24HourFormat to 'alwaysUse24HourFormat'"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      getter: 'use24HourFormat'
+      inClass: 'GlassDatePicker'
+    changes:
+      - kind: 'rename'
+        newName: 'alwaysUse24HourFormat'
+  - title: "Rename 'error' to 'errorText' in GlassPasswordField"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      constructor: ''
+      inClass: 'GlassPasswordField'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'error'
+        newName: 'errorText'
+  - title: "Rename GlassPasswordField.error to 'errorText'"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      getter: 'error'
+      inClass: 'GlassPasswordField'
+    changes:
+      - kind: 'rename'
+        newName: 'errorText'
+  - title: "Rename 'error' to 'errorText' in GlassOtpField"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      constructor: ''
+      inClass: 'GlassOtpField'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'error'
+        newName: 'errorText'
+  - title: "Rename GlassOtpField.error to 'errorText'"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      getter: 'error'
+      inClass: 'GlassOtpField'
+    changes:
+      - kind: 'rename'
+        newName: 'errorText'
+  - title: "Rename 'major' to 'majorEvery' in GlassRuler"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      constructor: ''
+      inClass: 'GlassRuler'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'major'
+        newName: 'majorEvery'
+  - title: "Rename GlassRuler.major to 'majorEvery'"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      getter: 'major'
+      inClass: 'GlassRuler'
+    changes:
+      - kind: 'rename'
+        newName: 'majorEvery'
+  - title: "Rename 'major' to 'majorEvery' in GlassRulerPicker"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      constructor: ''
+      inClass: 'GlassRulerPicker'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'major'
+        newName: 'majorEvery'
+  - title: "Rename GlassRulerPicker.major to 'majorEvery'"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      getter: 'major'
+      inClass: 'GlassRulerPicker'
+    changes:
+      - kind: 'rename'
+        newName: 'majorEvery'
+  - title: "Rename 'color' to 'pageColor' in GlassApp"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      constructor: ''
+      inClass: 'GlassApp'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'color'
+        newName: 'pageColor'
+  - title: "Rename 'color' to 'pageColor' in GlassApp.router"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      constructor: 'router'
+      inClass: 'GlassApp'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'color'
+        newName: 'pageColor'
+  - title: "Rename GlassApp.color to 'pageColor'"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      getter: 'color'
+      inClass: 'GlassApp'
+    changes:
+      - kind: 'rename'
+        newName: 'pageColor'
+  - title: "Rename 'color' to 'pageColor' in GlassHost"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      constructor: ''
+      inClass: 'GlassHost'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'color'
+        newName: 'pageColor'
+  - title: "Rename GlassHost.color to 'pageColor'"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      getter: 'color'
+      inClass: 'GlassHost'
+    changes:
+      - kind: 'rename'
+        newName: 'pageColor'
+  - title: "Rename 'card' to 'cardSize' and 'shade' to 'barrierColor' in GlassSheet"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      constructor: ''
+      inClass: 'GlassSheet'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'card'
+        newName: 'cardSize'
+      - kind: 'renameParameter'
+        oldName: 'shade'
+        newName: 'barrierColor'
+  - title: "Rename GlassSheet.card to 'cardSize'"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      getter: 'card'
+      inClass: 'GlassSheet'
+    changes:
+      - kind: 'rename'
+        newName: 'cardSize'
+  - title: "Rename GlassSheet.shade to 'barrierColor'"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      getter: 'shade'
+      inClass: 'GlassSheet'
+    changes:
+      - kind: 'rename'
+        newName: 'barrierColor'
+  - title: "Leave out 'desktopRows' in GlassSidebar"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      constructor: ''
+      inClass: 'GlassSidebar'
+    changes:
+      - kind: 'removeParameter'
+        name: 'desktopRows'
+  - title: "Leave out 'desktopRows' in GlassSidebar.tabs"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      constructor: 'tabs'
+      inClass: 'GlassSidebar'
+    changes:
+      - kind: 'removeParameter'
+        name: 'desktopRows'
+  - title: "Rename to 'GlassRulerPicker'"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      class: 'GlassRuler'
+    changes:
+      - kind: 'rename'
+        newName: 'GlassRulerPicker'
+  - title: "Rename to 'GlassDatePickerMode'"
+    date: 2026-12-29
+    element:
+      uris: ['liquid_glass_design_ui.dart']
+      enum: 'GlassDateWheelMode'
+    changes:
+      - kind: 'rename'
+        newName: 'GlassDatePickerMode'

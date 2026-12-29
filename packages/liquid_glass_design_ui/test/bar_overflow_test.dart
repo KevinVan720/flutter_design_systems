@@ -319,7 +319,7 @@ void main() {
       phone(
         top(
           items(_eight.take(3).toList()),
-          overflow: [GlassMenuItem(label: 'Print', onSelected: () {})],
+          overflow: [GlassMenuItem(label: 'Print', onPressed: () {})],
         ),
       ),
     );
@@ -348,7 +348,7 @@ void main() {
                     GlassButtonGroup(
                       items: items(_eight.take(3).toList()),
                       overflow: [
-                        GlassMenuItem(label: 'Print', onSelected: () {}),
+                        GlassMenuItem(label: 'Print', onPressed: () {}),
                       ],
                     ),
                     // Room after it, for the whole menu under it.
@@ -392,7 +392,7 @@ void main() {
           overflow: [
             GlassMenuItem(
               label: 'Print',
-              onSelected: () => pressed.add('Print'),
+              onPressed: () => pressed.add('Print'),
             ),
           ],
         ),
@@ -511,7 +511,7 @@ void main() {
       phone(
         top(
           items(_eight.take(3).toList()),
-          overflow: [GlassMenuItem(label: 'Print', onSelected: () {})],
+          overflow: [GlassMenuItem(label: 'Print', onPressed: () {})],
         ),
       ),
     );
@@ -698,7 +698,7 @@ void main() {
           GlassBarItem.menu(
             icon: const _Mark(),
             semanticLabel: 'Options',
-            menu: [GlassMenuItem(label: 'Print', onSelected: () {})],
+            menu: [GlassMenuItem(label: 'Print', onPressed: () {})],
           ),
         ]),
       ),

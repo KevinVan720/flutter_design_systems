@@ -9,26 +9,26 @@ import 'package:flutter/widgets.dart';
 /// GlassMenu(
 ///   semanticLabel: 'More',
 ///   items: [
-///     GlassMenuItem(label: 'Copy', icon: const Icon(Symbols.content_copy), onSelected: copy),
+///     GlassMenuItem(label: 'Copy', icon: const Icon(Symbols.content_copy), onPressed: copy),
 ///     GlassMenuItem.submenu(label: 'Sort By', items: [
-///       GlassMenuItem(label: 'Date', onSelected: byDate),
-///       GlassMenuItem(label: 'Name', onSelected: byName),
+///       GlassMenuItem(label: 'Date', onPressed: byDate),
+///       GlassMenuItem(label: 'Name', onPressed: byName),
 ///     ]),
 ///     const GlassMenuItem.divider(),
-///     GlassMenuItem(label: 'Delete', icon: const Icon(Symbols.delete), destructive: true, onSelected: delete),
+///     GlassMenuItem(label: 'Delete', icon: const Icon(Symbols.delete), isDestructiveAction: true, onPressed: delete),
 ///   ],
 ///   child: const SizedBox.square(dimension: 48, child: Icon(Symbols.more_horiz)),
 /// )
 /// ```
 @immutable
 class GlassMenuItem {
-  /// A row named [label], with an [icon] before it, that runs [onSelected].
+  /// A row named [label], with an [icon] before it, that runs [onPressed].
   const GlassMenuItem({
     required String this.label,
     this.subtitle,
     this.icon,
-    required this.onSelected,
-    this.destructive = false,
+    required this.onPressed,
+    this.isDestructiveAction = false,
     this.checked,
     this.shortcut,
   }) : items = null;
@@ -40,8 +40,8 @@ class GlassMenuItem {
     this.subtitle,
     this.icon,
     required List<GlassMenuItem> this.items,
-  }) : onSelected = null,
-       destructive = false,
+  }) : onPressed = null,
+       isDestructiveAction = false,
        checked = null,
        shortcut = null;
 
@@ -50,8 +50,8 @@ class GlassMenuItem {
     : label = null,
       subtitle = null,
       icon = null,
-      onSelected = null,
-      destructive = false,
+      onPressed = null,
+      isDestructiveAction = false,
       items = null,
       checked = null,
       shortcut = null;
@@ -69,10 +69,10 @@ class GlassMenuItem {
   final Widget? icon;
 
   /// Called when the row is chosen, once the menu has begun to close. The row is grey and can't be chosen when it and [items] are null.
-  final VoidCallback? onSelected;
+  final VoidCallback? onPressed;
 
   /// Whether it destroys something: it is red in the iOS menu; a desktop's menu draws it as any row, as a Mac does.
-  final bool destructive;
+  final bool isDestructiveAction;
 
   /// What a submenu holds.
   final List<GlassMenuItem>? items;

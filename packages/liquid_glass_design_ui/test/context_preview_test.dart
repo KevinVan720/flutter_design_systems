@@ -26,14 +26,14 @@ void main() {
       GlassMenuItem(
         label: name,
         icon: const SizedBox.square(dimension: 18),
-        onSelected: () => ran.add(name),
+        onPressed: () => ran.add(name),
       ),
     const GlassMenuItem.divider(),
     GlassMenuItem(
       label: 'Delete',
       icon: const SizedBox.square(dimension: 18),
-      destructive: true,
-      onSelected: () => ran.add('Delete'),
+      isDestructiveAction: true,
+      onPressed: () => ran.add('Delete'),
     ),
   ];
 
@@ -443,7 +443,7 @@ void main() {
     // 24 rows under a preview of 300 by 380: Apple's menu goes off the screen's foot, 520 high from 488 on.
     List<GlassMenuItem> long() => [
       for (var i = 0; i < 24; i++)
-        GlassMenuItem(label: 'Row $i', onSelected: () => ran.add('$i')),
+        GlassMenuItem(label: 'Row $i', onPressed: () => ran.add('$i')),
     ];
 
     testWidgets('has its menu come and go with it', (t) async {
@@ -1051,7 +1051,7 @@ void main() {
                         items: [
                           GlassMenuItem(
                             label: 'Delete',
-                            onSelected: () => set(() => there = false),
+                            onPressed: () => set(() => there = false),
                           ),
                         ],
                         preview: const SizedBox.square(

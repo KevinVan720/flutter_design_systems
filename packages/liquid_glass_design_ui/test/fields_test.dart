@@ -2166,28 +2166,28 @@ void main() {
           meta: true,
           shift: true,
         ),
-        onSelected: () => ran.add('new'),
+        onPressed: () => ran.add('new'),
       ),
       GlassCommand(
         label: 'Share Photograph',
         shortcut: const SingleActivator(LogicalKeyboardKey.keyS, meta: true),
-        onSelected: () => ran.add('share'),
+        onPressed: () => ran.add('share'),
       ),
       GlassCommand(
         label: 'Show on Map',
         keywords: const ['place', 'where'],
         shortcut: const SingleActivator(LogicalKeyboardKey.keyM, meta: true),
-        onSelected: () => ran.add('map'),
+        onPressed: () => ran.add('map'),
       ),
-      const GlassCommand(label: 'Print', onSelected: null),
+      const GlassCommand(label: 'Print', onPressed: null),
       GlassCommand(
         label: 'Delete Photograph',
-        destructive: true,
+        isDestructiveAction: true,
         shortcut: const SingleActivator(
           LogicalKeyboardKey.backspace,
           meta: true,
         ),
-        onSelected: () => ran.add('delete'),
+        onPressed: () => ran.add('delete'),
       ),
     ];
     Widget routed({
@@ -2498,7 +2498,7 @@ void main() {
               for (var i = 0; i < 30; i++)
                 GlassCommand(
                   label: 'Command $i',
-                  onSelected: () => ran.add('$i'),
+                  onPressed: () => ran.add('$i'),
                 ),
             ],
           ),

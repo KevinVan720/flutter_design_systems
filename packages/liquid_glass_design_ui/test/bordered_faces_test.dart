@@ -372,7 +372,7 @@ void main() {
         (
           'grouped page',
           GlassHost(
-            color: const Color(0xFFF2F2F7),
+            pageColor: const Color(0xFFF2F2F7),
             child: Center(child: open()),
           ),
           ios,
@@ -406,7 +406,7 @@ void main() {
         (
           'blue page',
           GlassHost(
-            color: const Color(0xFF0060C0),
+            pageColor: const Color(0xFF0060C0),
             child: Center(child: open()),
           ),
           ios,

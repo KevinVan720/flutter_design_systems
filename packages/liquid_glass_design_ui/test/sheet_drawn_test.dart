@@ -60,7 +60,7 @@ void main() {
                     right: 20,
                     top: 160,
                     child: GlassMenu(
-                      items: [GlassMenuItem(label: 'One', onSelected: () {})],
+                      items: [GlassMenuItem(label: 'One', onPressed: () {})],
                       child: const SizedBox(key: menu, width: 100, height: 44),
                     ),
                   ),
@@ -68,7 +68,7 @@ void main() {
                     right: 20,
                     top: 220,
                     child: GlassContextMenu(
-                      items: [GlassMenuItem(label: 'Two', onSelected: () {})],
+                      items: [GlassMenuItem(label: 'Two', onPressed: () {})],
                       child: const SizedBox(key: held, width: 100, height: 44),
                     ),
                   ),

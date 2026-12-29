@@ -41,7 +41,7 @@ void main() {
                         GlassMenuItem(
                           label: 'Row $i',
                           checked: checked == null ? null : i == checked,
-                          onSelected: () => chosen.add(i),
+                          onPressed: () => chosen.add(i),
                         ),
                     ],
                     child: const SizedBox.square(dimension: 44),

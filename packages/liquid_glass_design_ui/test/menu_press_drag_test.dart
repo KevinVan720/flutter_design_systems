@@ -30,7 +30,7 @@ void main() {
                       GlassMenuItem(
                         label: by,
                         checked: sort == by,
-                        onSelected: () {
+                        onPressed: () {
                           chosen.add(by);
                           set(() => sort = by);
                         },

@@ -8,7 +8,7 @@ void main() {
   late List<String> chosen;
   setUp(() => chosen = []);
   GlassMenuItem item(String name) =>
-      GlassMenuItem(label: name, onSelected: () => chosen.add(name));
+      GlassMenuItem(label: name, onPressed: () => chosen.add(name));
   late List<GlassMenuItem> items;
   setUp(
     () => items = [
@@ -231,7 +231,7 @@ void main() {
       ..physicalSize = const Size(820, 1180);
     addTearDown(t.view.reset);
     GlassMenuItem on(String name) =>
-        GlassMenuItem(label: name, checked: true, onSelected: () {});
+        GlassMenuItem(label: name, checked: true, onPressed: () {});
     await t.pumpWidget(
       GlassApp(
         home: Center(

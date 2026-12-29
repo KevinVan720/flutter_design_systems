@@ -1122,7 +1122,7 @@ class _Bar extends StatelessWidget {
             // Apple's: words stand in by a tick's room only where there is one.
             ticks =
             state._edits || state._wholeWords || state._matchCase;
-    final menu = GlassMenu(
+    final menu = GlassMenu.internal(
       glass: false,
       fixedOrder: true,
       semanticLabel: words.searchOptions,
@@ -1130,24 +1130,24 @@ class _Bar extends StatelessWidget {
         GlassMenuItem(
           label: words.wholeWords,
           checked: ticks ? state._wholeWords : null,
-          onSelected: () => state._choose(wholeWords: !state._wholeWords),
+          onPressed: () => state._choose(wholeWords: !state._wholeWords),
         ),
         GlassMenuItem(
           label: words.matchCase,
           checked: ticks ? state._matchCase : null,
-          onSelected: () => state._choose(matchCase: !state._matchCase),
+          onPressed: () => state._choose(matchCase: !state._matchCase),
         ),
         if (state._edits) ...[
           const GlassMenuItem.divider(),
           GlassMenuItem(
             label: words.findReplace,
             checked: state._replaces,
-            onSelected: () => state._choose(replaces: true),
+            onPressed: () => state._choose(replaces: true),
           ),
           GlassMenuItem(
             label: words.find,
             checked: !state._replaces,
-            onSelected: () => state._choose(replaces: false),
+            onPressed: () => state._choose(replaces: false),
           ),
         ],
       ],

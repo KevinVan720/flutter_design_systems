@@ -654,7 +654,7 @@ void main() {
     },
   );
 
-  testWidgets('a list that comes with a tab shows at once, and goes with it', (
+  testWidgets('a list that comes with a page shows at once, and goes with it', (
     t,
   ) async {
     late StateSetter set;
@@ -664,22 +664,8 @@ void main() {
       StatefulBuilder(
         builder: (context, setState) {
           set = setState;
-          return GlassSplitView.tabs(
-            sidebar: GlassSidebar<int>.tabs(
-              value: 0,
-              onChanged: chosen.add,
-              sections: [
-                const GlassSidebarSection(
-                  items: [
-                    GlassSidebarItem(
-                      value: 0,
-                      icon: SizedBox.square(dimension: 24),
-                      label: Text('Inbox'),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+          return GlassSplitView(
+            sidebar: sidebar(),
             content: list
                 ? const ColoredBox(key: Key('list'), color: Color(0x00000000))
                 : null,
@@ -688,9 +674,9 @@ void main() {
         },
       ),
     );
-    final side = t.getRect(find.byType(GlassSidebar<int>)).right;
     set(() => list = true);
     await t.pumpAndSettle();
+    final side = t.getRect(find.byType(GlassSidebar<int>)).right;
     final shown = t.getRect(find.byKey(const Key('list')));
     expect(shown.left, side);
     expect(t.getRect(find.byKey(const Key('page'))).left, shown.right);

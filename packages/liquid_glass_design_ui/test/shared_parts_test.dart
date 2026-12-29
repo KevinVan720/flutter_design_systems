@@ -83,7 +83,7 @@ void main() {
         GlassDateWheel(
           value: day,
           onChanged: (_) {},
-          mode: GlassDateWheelMode.dateAndTime,
+          mode: GlassDatePickerMode.dateAndTime,
         ),
         400,
       ),
@@ -126,7 +126,7 @@ void main() {
         ),
       ),
       'ruler': () =>
-          wide(GlassRuler(value: 12, onChanged: (_) {}, min: 0, max: 40)),
+          wide(GlassRulerPicker(value: 12, onChanged: (_) {}, min: 0, max: 40)),
       'colour picker': () => wide(
         GlassColorPicker(
           // A colour's code is the same in every language: one without a digit.

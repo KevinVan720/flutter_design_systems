@@ -16,8 +16,8 @@ void main() {
       GlassMenuItem(
         label: label,
         icon: const SizedBox.square(dimension: 18),
-        destructive: destructive,
-        onSelected: on ? () => ran.add(label) : null,
+        isDestructiveAction: destructive,
+        onPressed: on ? () => ran.add(label) : null,
       );
   List<GlassMenuItem> four() => [
     act('Copy'),

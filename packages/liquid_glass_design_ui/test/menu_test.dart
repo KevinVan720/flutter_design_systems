@@ -39,8 +39,8 @@ void main() {
                   dimension: 18,
                   child: ColoredBox(color: Color(0xFF606060)),
                 ),
-                destructive: name == 'Delete',
-                onSelected: name == off ? null : () => chosen.add(name),
+                isDestructiveAction: name == 'Delete',
+                onPressed: name == off ? null : () => chosen.add(name),
               ),
           ],
           child: const SizedBox.square(key: Key('button'), dimension: 48),
@@ -252,9 +252,9 @@ void main() {
                 GlassMenuItem(
                   label: 'Filters',
                   subtitle: '3 on',
-                  onSelected: () {},
+                  onPressed: () {},
                 ),
-                GlassMenuItem(label: 'Select', onSelected: () {}),
+                GlassMenuItem(label: 'Select', onPressed: () {}),
               ],
               child: const SizedBox.square(key: Key('button'), dimension: 48),
             ),
@@ -407,13 +407,13 @@ void main() {
               padding: const EdgeInsets.all(20),
               child: Align(
                 alignment: AlignmentDirectional.topEnd,
-                child: GlassMenu(
+                child: GlassMenu.internal(
                   semanticLabel: 'More',
                   button: false,
                   items: [
                     GlassMenuItem(
                       label: 'Copy',
-                      onSelected: () => chosen.add('Copy'),
+                      onPressed: () => chosen.add('Copy'),
                     ),
                   ],
                   child: Row(

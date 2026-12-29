@@ -19,7 +19,7 @@ class _SetWeightState extends State<SetWeight> {
       children: [
         Text('${kg.round()} kg'),
         const SizedBox(height: 12),
-        GlassRuler(
+        GlassRulerPicker(
           semanticLabel: 'Weight',
           semanticFormatterCallback: (kg) => '${kg.round()} kg',
           min: 30,

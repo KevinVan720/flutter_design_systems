@@ -65,7 +65,7 @@ class _SearchPageState extends State<SearchPage> {
             : Directionality.of(context),
         child: GlassHost(
           brightness: _brightness,
-          color: page,
+          pageColor: page,
           textStyle: const TextStyle(fontFamily: 'Plex', height: 1.3),
           child: child,
         ),

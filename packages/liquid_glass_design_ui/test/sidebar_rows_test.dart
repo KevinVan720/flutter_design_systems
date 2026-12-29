@@ -13,7 +13,7 @@ void main() {
     WidgetTester t, {
     required bool tabs,
     TargetPlatform platform = TargetPlatform.macOS,
-    bool? desktopRows,
+    bool? mac,
     TextDirection way = TextDirection.ltr,
     double text = 1,
     ValueChanged<int>? onChanged,
@@ -46,19 +46,16 @@ void main() {
       ),
     ];
     final choose = onChanged ?? (_) {};
-    final sidebar = tabs
-        ? GlassSidebar<int>.tabs(
-            sections: sections,
-            value: 0,
-            onChanged: choose,
-            desktopRows: desktopRows,
-          )
-        : GlassSidebar<int>(
-            sections: sections,
-            value: 0,
-            onChanged: choose,
-            desktopRows: desktopRows,
-          );
+    final sidebar = _sized(
+      mac,
+      tabs
+          ? GlassSidebar<int>.tabs(
+              sections: sections,
+              value: 0,
+              onChanged: choose,
+            )
+          : GlassSidebar<int>(sections: sections, value: 0, onChanged: choose),
+    );
     await t.pumpWidget(
       Directionality(
         textDirection: way,
@@ -198,7 +195,7 @@ void main() {
     );
 
     testWidgets(
-      'an iPad\'s places in $kind\'s sidebar stay as they are, and desktopRows chooses over the platform',
+      'an iPad\'s places in $kind\'s sidebar stay as they are, and a GlassSizes chooses over the platform',
       (t) async {
         // A tab view's headings 36 in, as an iPad's (16 into its capsules); a split view's 32.
         final (tall, inset, icon, words, heading) = tabs
@@ -209,7 +206,7 @@ void main() {
           (TargetPlatform.android, null),
           (TargetPlatform.macOS, false),
         ]) {
-          await open(t, tabs: tabs, platform: platform, desktopRows: rows);
+          await open(t, tabs: tabs, platform: platform, mac: rows);
           final (today, corner) = plate(t, 'Today');
           final (tasks, _) = plate(t, 'Tasks');
           expect((today.left, today.right), (inset, 280 - inset));
@@ -223,12 +220,7 @@ void main() {
           expect(t.getTopLeft(find.text('Lists')).dx, heading);
           expect(plate(t, 'Red').$1.top - tasks.bottom, 54);
         }
-        await open(
-          t,
-          tabs: tabs,
-          platform: TargetPlatform.iOS,
-          desktopRows: true,
-        );
+        await open(t, tabs: tabs, platform: TargetPlatform.iOS, mac: true);
         expect(plate(t, 'Today').$1.left, 10);
       },
     );
@@ -342,17 +334,12 @@ void main() {
       ]) {
         for (final own in [false, true]) {
           final sidebar = tabs
-              ? GlassSidebar<int>.tabs(
-                  sections: const [],
-                  value: 0,
-                  desktopRows: rows,
-                )
-              : GlassSidebar<int>(
-                  sections: const [],
-                  value: 0,
-                  desktopRows: rows,
-                );
-          final side = own ? Builder(builder: (_) => sidebar) : sidebar;
+              ? const GlassSidebar<int>.tabs(sections: [], value: 0)
+              : const GlassSidebar<int>(sections: [], value: 0);
+          final side = _sized(
+            rows,
+            own ? Builder(builder: (_) => sidebar) : sidebar,
+          );
           var room = 0.0;
           final page = Builder(
             builder: (context) {
@@ -390,6 +377,13 @@ void main() {
     },
   );
 }
+
+// [child] with a Mac's sizes or an iPad's; null: as the platform has them.
+Widget _sized(bool? mac, Widget child) => switch (mac) {
+  null => child,
+  true => GlassSizes.desktop(child: child),
+  false => GlassSizes.touch(child: child),
+};
 
 // Takes the size of the icons around it, as an Icon does.
 class _Glyph extends StatelessWidget {

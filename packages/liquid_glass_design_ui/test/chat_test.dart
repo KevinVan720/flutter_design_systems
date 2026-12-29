@@ -200,7 +200,7 @@ void main() {
               GlassChatBubble(
                 side: RawChatSide.incoming,
                 text: 'Are you on the ridge yet?',
-                menu: [GlassMenuItem(label: 'Copy', onSelected: () {})],
+                menu: [GlassMenuItem(label: 'Copy', onPressed: () {})],
               ),
             ]),
             color: const Color(0xFFFFFFFF),
@@ -295,7 +295,7 @@ void main() {
             GlassChatBubble(
               side: RawChatSide.incoming,
               text: 'Are you on the ridge yet?',
-              menu: [GlassMenuItem(label: 'Copy', onSelected: () => copied++)],
+              menu: [GlassMenuItem(label: 'Copy', onPressed: () => copied++)],
             ),
           ]),
         ),

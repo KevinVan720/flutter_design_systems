@@ -95,7 +95,7 @@ class _HostState extends State<_Host> {
                 actions: [
                   GlassAlertAction(
                     label: 'Remove',
-                    destructive: true,
+                    isDestructiveAction: true,
                     onPressed: () {},
                   ),
                   GlassAlertAction(
@@ -125,7 +125,7 @@ class _HostState extends State<_Host> {
                 semanticLabel: 'Sort by',
                 items: [
                   for (final name in ['Name', 'Date', 'Size'])
-                    GlassMenuItem(label: name, onSelected: () {}),
+                    GlassMenuItem(label: name, onPressed: () {}),
                 ],
                 child: const Padding(
                   padding: EdgeInsets.all(12),
@@ -146,7 +146,7 @@ class _HostState extends State<_Host> {
                       ),
                       GlassAlertAction(
                         label: 'Clear',
-                        destructive: true,
+                        isDestructiveAction: true,
                         onPressed: () {},
                       ),
                     ],

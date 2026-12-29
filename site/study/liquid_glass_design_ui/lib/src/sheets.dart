@@ -79,7 +79,7 @@ class _SheetState extends State<_Sheet> {
         // question, and would ask again.
         if (!open && widget.animation.status.isForwardOrCompleted) widget.leave != null ? widget.leave!() : Navigator.pop(context);
       },
-      card: GlassSizes.isDesktopOf(context) ? const Size(440, 640) : const Size(580, 660),
+      cardSize: GlassSizes.isDesktopOf(context) ? const Size(440, 640) : const Size(580, 660),
       grouped: true,
       semanticLabel: widget.title,
       content: (context) => _SheetBar(
@@ -204,8 +204,8 @@ Future<T?> _menuAt<T>(BuildContext anchor, {required String label, required List
                     null => null,
                   },
                   checked: choice.chosen ? true : null,
-                  destructive: choice.danger,
-                  onSelected: () {
+                  isDestructiveAction: choice.danger,
+                  onPressed: () {
                     if (!done.isCompleted) done.complete(choice.value);
                   },
                 ),
@@ -296,8 +296,8 @@ Future<T?> _ask<T>(BuildContext context, {required String title, String? message
         GlassAlertAction(
           label: label,
           cancel: value == null,
-          destructive: act == StudioAct.danger,
-          preferred: act == StudioAct.main,
+          isDestructiveAction: act == StudioAct.danger,
+          isDefaultAction: act == StudioAct.main,
           onPressed: () => given = value,
         ),
     ],

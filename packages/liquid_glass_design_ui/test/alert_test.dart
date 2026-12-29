@@ -19,9 +19,9 @@ void main() {
     bool on = true,
   }) => GlassAlertAction(
     label: label,
-    destructive: destructive,
+    isDestructiveAction: destructive,
     cancel: cancel,
-    preferred: preferred,
+    isDefaultAction: preferred,
     onPressed: on ? () => ran.add(label) : null,
   );
 

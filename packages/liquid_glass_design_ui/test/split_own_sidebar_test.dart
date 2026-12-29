@@ -74,8 +74,10 @@ void main() {
         GlassSplitView.tabs(
           columns: columns,
           sidebar: sidebar(),
-          content: const SizedBox.expand(key: ValueKey('list')),
-          detail: const SizedBox.expand(key: ValueKey('page')),
+          detail: const GlassSplitPage(
+            content: SizedBox.expand(key: ValueKey('list')),
+            detail: SizedBox.expand(key: ValueKey('page')),
+          ),
         );
     Rect at(String key) => t.getRect(find.byKey(ValueKey(key)));
     await show(t, const Size(1376, 1032), view());
@@ -88,15 +90,10 @@ void main() {
     await show(
       t,
       const Size(1376, 1032),
-      view(columns: GlassSplitColumns.doubleColumn),
+      view(columns: GlassSplitColumns.detailOnly),
     );
     expect(at('list').left, 0);
     expect(at('page').left, at('list').right);
-    // On a phone the page is alone.
-    await t.pumpWidget(const SizedBox());
-    await show(t, const Size(402, 874), view());
-    expect(find.byKey(const ValueKey('list')), findsNothing);
-    expect(at('page').width, 402);
   });
 
   testWidgets('a sidebar of tabs in a split view of columns is an error', (

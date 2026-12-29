@@ -502,7 +502,7 @@ class _GlassButtonState extends State<GlassButton>
       ),
     );
     if (bordered != null) {
-      return Glass(
+      return Glass.internal(
         kind: button.kind,
         shape: shape,
         brightness: button.brightness,
@@ -521,7 +521,7 @@ class _GlassButtonState extends State<GlassButton>
         child: face,
       );
     }
-    return Glass(
+    return Glass.internal(
       kind: button.kind,
       shape: shape,
       brightness: button.brightness,

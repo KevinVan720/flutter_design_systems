@@ -18,7 +18,7 @@ void main() {
         color: const Color(0xFF0088FF),
         builder: (context, _) => const GlassHost(
           brightness: Brightness.light,
-          color: Color(0xFFFFFFFF),
+          pageColor: Color(0xFFFFFFFF),
           child: InputTrial(
             brightness: Brightness.light,
             kind: GlassKind.regular,

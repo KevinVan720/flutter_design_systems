@@ -32,7 +32,7 @@ void main() {
                         GlassSwipeAction(
                           label: 'Delete',
                           icon: const Icon(IconData(0xe000)),
-                          destructive: true,
+                          isDestructiveAction: true,
                           onPressed: () {},
                         ),
                       ],
@@ -166,7 +166,7 @@ void main() {
                       GlassSwipeAction(
                         label: 'Delete',
                         icon: const Icon(IconData(0xe000)),
-                        destructive: true,
+                        isDestructiveAction: true,
                         onPressed: () {},
                       ),
                     ],

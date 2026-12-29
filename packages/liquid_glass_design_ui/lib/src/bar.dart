@@ -744,7 +744,7 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
         : GlassMenuItem(
             label: label,
             icon: icon,
-            onSelected: item.onPressed,
+            onPressed: item.onPressed,
             checked: item._toggles || item.selected ? item.selected : null,
           );
   }
@@ -928,7 +928,7 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
     }
     _wrapped = glass;
     if (wrapped) {
-      group = GlassMenu(
+      group = GlassMenu.internal(
         glass: !shared && glassy,
         items: rows,
         kind: widget.kind,
@@ -941,7 +941,7 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
     } else if (shared || !glassy && dye == null) {
       group = row;
     } else {
-      group = Glass(
+      group = Glass.internal(
         name: widget.key,
         union: widget.union,
         kind: widget.kind,

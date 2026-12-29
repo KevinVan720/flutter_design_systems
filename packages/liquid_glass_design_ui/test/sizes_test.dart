@@ -283,7 +283,7 @@ void main() {
       GlassSplitButton(
         label: const Text('Send'),
         onPressed: () {},
-        items: [GlassMenuItem(label: 'Later', onSelected: () {})],
+        items: [GlassMenuItem(label: 'Later', onPressed: () {})],
       ),
       const Size(0, 34),
       const Size(0, 28),
@@ -653,8 +653,8 @@ void main() {
       final asked = showGlassCommandPalette(
         page,
         commands: [
-          GlassCommand(label: 'New Album', onSelected: () {}),
-          GlassCommand(label: 'New Note', onSelected: () {}),
+          GlassCommand(label: 'New Album', onPressed: () {}),
+          GlassCommand(label: 'New Note', onPressed: () {}),
         ],
       );
       await t.pumpAndSettle();

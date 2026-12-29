@@ -29,7 +29,7 @@ void main() {
           semanticLabel: 'More',
           menu: [
             for (final name in ['Rename', 'Duplicate', 'Delete'])
-              GlassMenuItem(label: name, onSelected: () => chosen.add(name)),
+              GlassMenuItem(label: name, onPressed: () => chosen.add(name)),
           ],
         ),
       ],

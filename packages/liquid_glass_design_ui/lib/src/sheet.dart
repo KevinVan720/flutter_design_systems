@@ -927,7 +927,7 @@ class SheetCover extends ChangeNotifier {
 
 /// Glass that comes up from the bottom over what was there before, which gets darker. A finger can pull it away again.
 ///
-/// Along the bottom of a narrow screen it is as wide as that. On one wider than [card] it is a card: of one height, or as high as its
+/// Along the bottom of a narrow screen it is as wide as that. On one wider than [cardSize] it is a card: of one height, or as high as its
 /// content, in the middle of the screen; of several, standing on the foot of the screen. On a phone on its side it covers the screen, whatever
 /// its heights, as Apple's does.
 ///
@@ -961,8 +961,8 @@ class GlassSheet extends StatefulWidget {
     this.brightness,
     this.touch = const GlassTouch(),
     this.margin = 8,
-    this.card = const Size(580, 660),
-    this.shade,
+    this.cardSize = const Size(580, 660),
+    this.barrierColor,
     this.semanticLabel,
     this.heights,
     this.height,
@@ -1007,11 +1007,11 @@ class GlassSheet extends StatefulWidget {
 
   /// The room it has in the middle of a screen that is wider. It is as wide as this, and lies at its lower end; a keyboard takes the room
   /// up into the middle of what it leaves. With a Mac's sizes ([GlassSizes]) it is itself in the middle, and no higher than this.
-  final Size card;
+  final Size cardSize;
 
   /// What lies over the page under it. When null, a black that is stronger in the dark; under a card with a Mac's sizes ([GlassSizes]) a
   /// grey, which takes the colour out of the page too, as under a Mac's sheet.
-  final Color? shade;
+  final Color? barrierColor;
 
   /// What a screen reader calls it.
   final String? semanticLabel;
@@ -1021,7 +1021,7 @@ class GlassSheet extends StatefulWidget {
   ///
   /// At the full room, 1, it is opaque and as wide as the screen, and reaches up to where a [GlassNavigationBar]'s buttons start, over the
   /// page's bar: under the status bar, as Apple's large sheet does, or [GlassNavigationBar.bareTop] down in a window that has none. A card of
-  /// one height is that share of [card]'s height; one of several, a share of the screen's. When null it is as high as [content] wants to be.
+  /// one height is that share of [cardSize]'s height; one of several, a share of the screen's. When null it is as high as [content] wants to be.
   final List<double>? heights;
 
   /// The one of [heights] it is at. When it changes, the sheet goes there. When null the sheet keeps it itself.
@@ -1312,7 +1312,7 @@ class _GlassSheetState extends State<GlassSheet>
     // Not the element's own size, which can't be read while widgets are built.
     final room =
         (overlayOver(context).context.findRenderObject()! as RenderBox).size;
-    if (room.width > widget.card.width + 2 * widget.margin) return true;
+    if (room.width > widget.cardSize.width + 2 * widget.margin) return true;
     final covers = room.height < _low && room.width > room.height,
         lowest = widget.heights?.reduce(math.min) ?? 0;
     return !covers && (widget.height ?? lowest) != 1;
@@ -1754,8 +1754,8 @@ class _GlassSheetState extends State<GlassSheet>
             : look.dark
             ? .286
             : .12,
-        shade = widget.shade ?? Color.fromRGBO(0, 0, 0, dim),
-        greys = widget.shade ?? (look.dark ? _greyDark : _greyLight);
+        shade = widget.barrierColor ?? Color.fromRGBO(0, 0, 0, dim),
+        greys = widget.barrierColor ?? (look.dark ? _greyDark : _greyLight);
     // The sheet keeps to the screen's foot, under the safe area and a keyboard, as it did before: the popover's room is the whole overlay.
     // How it meets a keyboard is its own.
     final outer = RawPopoverPadding.of(context),
@@ -1834,7 +1834,9 @@ class _GlassSheetState extends State<GlassSheet>
                                 _motion,
                                 shade,
                                 greys,
-                                under: widget.shade == null ? _under : null,
+                                under: widget.barrierColor == null
+                                    ? _under
+                                    : null,
                                 page: page,
                               ),
                             ),
@@ -1858,7 +1860,7 @@ class _GlassSheetState extends State<GlassSheet>
                                 card =
                                     !cover &&
                                     room.maxWidth >
-                                        widget.card.width + 2 * margin;
+                                        widget.cardSize.width + 2 * margin;
                             // Along the bottom a keyboard is the screen's lower end: the sheet runs on under it and its content ends at the
                             // keyboard. One of a single height is raised so that it shows as high as it was less 4.4 points; one of several
                             // goes to its highest instead. A card of several does the same, standing on the safe area; one of a single height
@@ -1882,7 +1884,9 @@ class _GlassSheetState extends State<GlassSheet>
                               ..across = room.maxWidth
                               ..aside = card || cover || desk ? 0 : margin
                               ..sinks = !cover && !desk
-                              ..veil = widget.shade == null ? shade : null
+                              ..veil = widget.barrierColor == null
+                                  ? shade
+                                  : null
                               ..goes = widget.dismissible
                               ..start = cover || desk ? null : widget.height
                               ..clearUpTo = cover || desk
@@ -1906,7 +1910,7 @@ class _GlassSheetState extends State<GlassSheet>
                                 passage: _passage,
                                 heights: heights,
                                 margin: margin,
-                                card: card ? widget.card : null,
+                                card: card ? widget.cardSize : null,
                                 top: cover ? 0 : safe.top,
                                 reach: cover
                                     ? 0

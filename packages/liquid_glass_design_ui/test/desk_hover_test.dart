@@ -95,7 +95,7 @@ void main() {
             platform,
             GlassMenu(
               semanticLabel: 'More',
-              items: [GlassMenuItem(label: 'Copy', onSelected: () {})],
+              items: [GlassMenuItem(label: 'Copy', onPressed: () {})],
               child: const SizedBox.square(dimension: 44),
             ),
           ),

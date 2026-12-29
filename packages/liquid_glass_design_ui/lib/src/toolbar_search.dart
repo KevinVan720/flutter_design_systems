@@ -950,7 +950,7 @@ class _TitleSearchState extends State<TitleSearch> with _Searches {
               children: [
                 // Measured on Apple's: the two flow out of and into each other, as at a page's foot.
                 Positioned.fill(
-                  child: GlassGroup(
+                  child: GlassGroup.internal(
                     spacing: 12,
                     lean: false,
                     child: Stack(
@@ -1831,7 +1831,7 @@ class _SearchRowState extends State<SearchRow>
       child: RawToolbar(
         semanticLabel: widget.semanticLabel,
         child: RepaintBoundary(
-          child: GlassGroup(
+          child: GlassGroup.internal(
             // As a search field's: 12 points between it and its round button. The buttons come out of it without leaning it.
             spacing: 12,
             lean: false,

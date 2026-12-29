@@ -22,10 +22,17 @@ import 'tone.dart' show GlassToneLayer;
 /// its first piece. A clip around only some of the pieces may cut off the others.
 class GlassGroup extends SingleChildRenderObjectWidget {
   /// Creates a group.
-  const GlassGroup({
+  const GlassGroup({super.key, this.spacing = 8, super.child})
+    : lean = true,
+      melt = 0,
+      held = false;
+
+  /// The same, with what only this package's own parts set.
+  @internal
+  const GlassGroup.internal({
     super.key,
     this.spacing = 8,
-    @internal this.lean = true,
+    this.lean = true,
     super.child,
   }) : melt = 0,
        held = false;

@@ -1,4 +1,39 @@
-## 0.6.3
+## 1.0.0
+
+The names are final with this version: from here on nothing goes or gets another name before 2.0.
+
+### Moving to 1.0
+
+Run `dart fix --apply`: it writes these new names into your code.
+
+| Before | Now |
+| --- | --- |
+| `destructive` of a `GlassMenuItem`, `GlassCommand`, `GlassAlertAction`, `GlassSwipeAction` and `GlassEditMenuItem` | `isDestructiveAction` |
+| `preferred` of a `GlassAlertAction` | `isDefaultAction` |
+| `onSelected` of a `GlassMenuItem` and a `GlassCommand` | `onPressed` |
+| `error` of `GlassPasswordField` and `GlassOtpField` | `errorText` |
+| `selectable` of `GlassCalendar` and `GlassDatePicker` | `selectableDayPredicate` |
+| `use24HourFormat` of `GlassCalendar`, `GlassDatePicker` and `GlassDateWheel` | `alwaysUse24HourFormat` |
+| `GlassDateWheelMode` | `GlassDatePickerMode` |
+| `GlassRuler` and its `major` | `GlassRulerPicker` and `majorEvery` |
+| `color` of `GlassApp` and `GlassHost`, the page's | `pageColor` |
+| `card` and `shade` of `GlassSheet` | `cardSize` and `barrierColor` |
+| `desktopRows` of `GlassSidebar` | gone: put a `GlassSizes.desktop` or `GlassSizes.touch` round the split view where you set it |
+
+This is left to you:
+
+- `GlassSplitView.tabs` has no `content` any more. The tab with a list has a page of both:
+
+  ```dart
+  detail: GlassSplitPage(content: list, detail: page),
+  ```
+
+- What was marked internal no longer stands among the settings of `Glass`, `GlassGroup`, `GlassMenu`, `GlassPopover`, `GlassSearchField` and
+  `GlassUnfold`.
+- `GlassScatterChart.onSelected` hands over a `RawChartPointRef`, with the `series` and the `index` it had before. Change the type where you
+  wrote it out.
+
+### New and mended
 
 - **A page of cards is far less work to draw as it scrolls.** The soft shadow under a `GlassCard`, and under a pane that isn't glass, as a
   search field in a page has, was blurred anew in every frame. It looks as before.
@@ -13,6 +48,8 @@
   high as theirs. A line of Chinese, Japanese or Arabic no longer makes a button higher.
 - **`showGlassSheet` brings up a sheet and hands back what it was closed with**, as `showGlassAlert` does now too: give an answer a
   `GlassAlertAction.value`.
+- **`showGlassMenu` opens a menu out of any widget**, for a menu that something other than its button opens, a row's own key or a shortcut, and ends
+  once the menu closes.
 - **`GlassButton.plain` is a button without glass**, for a sign or words inside a page, as "Show all" over a list: in the app's accent or a colour
   of its own, no larger than what is on it, and pale while a finger holds it, as an iPhone's is.
 - **`errorText` says what is wrong under a field**: `GlassTextField`, `GlassNumberField`, `GlassComboBox`, `GlassTagInput`,
@@ -23,6 +60,9 @@
 - `copyWith` for `GlassStyle`, `GlassOptics` and `GlassFeel`.
 - An iPhone's Reduce Motion reaches `GlassComposer`, `GlassPasswordField`, `GlassComboBox` and `GlassTagInput` too.
 - The buttons of a `GlassRadioGroup` follow its `brightness` too, not only its question.
+- **A `GlassPopover` with one line of words is as high as an iPhone's**, as high as its two round corners, with the words in its middle.
+- Closer to Apple's by a point or two: the rows of a wheel, the weeks of a calendar that opens from a date, and the room between the words and
+  the answers of an alert and a confirmation dialog.
 - Closer to Apple's by a point or less: the words in a bordered `GlassTextField` and in a `GlassSegmentedControl`, the place of a
   `GlassConfirmationDialog` beside the edge of the screen, and the room round a narrow sign in a bar. A sign much narrower than high can have a
   button as narrow as an iPhone's: see `GlassBarItem.icon`.

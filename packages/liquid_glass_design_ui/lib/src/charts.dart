@@ -524,7 +524,7 @@ class GlassScatterChart extends StatelessWidget {
   final RawChartFormat? formatX;
 
   /// Called with the point picked (its series and its place in it), or null when the pick goes.
-  final ValueChanged<({int series, int index})?>? onSelected;
+  final ValueChanged<RawChartPointRef?>? onSelected;
 
   /// What the callout over a picked point shows; null: a [GlassChartCallout] of its x and value.
   final GlassChartCalloutBuilder? calloutBuilder;
@@ -543,11 +543,7 @@ class GlassScatterChart extends StatelessWidget {
     includesZero: includesZero,
     valueFormat: valueFormat,
     formatX: formatX,
-    onPick: onSelected == null
-        ? null
-        : (p) => onSelected!(
-            p == null ? null : (series: p.series, index: p.index),
-          ),
+    onPick: onSelected,
     calloutBuilder: calloutBuilder,
     enabled: enabled,
     brightness: brightness,

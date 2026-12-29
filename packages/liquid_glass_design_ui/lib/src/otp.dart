@@ -15,7 +15,7 @@ import 'sizes.dart';
 /// A one-time code as plain glass boxes, one character each, over one input: a paste or the platform's autofill fills them all.
 ///
 /// The box that takes the next character has the focus ring and a caret while the field has the focus. When [verified], a tick shows
-/// beside the boxes. A wrong code is shown only by the boxes emptying and [error] below them: give [error] and the boxes empty; it goes
+/// beside the boxes. A wrong code is shown only by the boxes emptying and [errorText] below them: give [errorText] and the boxes empty; it goes
 /// once a character is typed again. Nothing hops or flows between the boxes.
 ///
 /// ```dart
@@ -35,7 +35,7 @@ class GlassOtpField extends StatefulWidget {
     this.onCompleted,
     this.verified = false,
     this.verifiedLabel,
-    this.error,
+    this.errorText,
     this.enabled = true,
     this.obscureText = false,
     this.autofocus = false,
@@ -64,7 +64,7 @@ class GlassOtpField extends StatefulWidget {
   final String? verifiedLabel;
 
   /// Why the code was wrong; the boxes empty when it is given, and it shows below them until a character is typed.
-  final String? error;
+  final String? errorText;
 
   /// Whether it takes input.
   final bool enabled;
@@ -112,7 +112,7 @@ class _GlassOtpFieldState extends State<GlassOtpField>
   @override
   void initState() {
     super.initState();
-    _told = widget.error != null;
+    _told = widget.errorText != null;
     if (_told) _code.clear();
     _code.addListener(_typed);
     _focus.addListener(_focusMoved);
@@ -129,10 +129,10 @@ class _GlassOtpFieldState extends State<GlassOtpField>
       (old.controller ?? _own)?.removeListener(_typed);
       _code.addListener(_typed);
     }
-    if (widget.error != null && widget.error != old.error) {
+    if (widget.errorText != null && widget.errorText != old.errorText) {
       _told = true;
       _code.clear();
-    } else if (widget.error == null) {
+    } else if (widget.errorText == null) {
       _told = false;
     }
   }
@@ -182,7 +182,7 @@ class _GlassOtpFieldState extends State<GlassOtpField>
             MediaQuery.textScalerOf(context).scale(1) *
             sizes.body /
             Sizes.touch.body,
-        wrong = _told && widget.error != null;
+        wrong = _told && widget.errorText != null;
     return LayoutBuilder(
       builder: (context, room) {
         // Boxes as large as the text asks, as far as there is room: the tick's place beside them and the gaps come first.
@@ -310,7 +310,7 @@ class _GlassOtpFieldState extends State<GlassOtpField>
                     ? Semantics(
                         liveRegion: true,
                         child: Text(
-                          widget.error!,
+                          widget.errorText!,
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: sizes.words,

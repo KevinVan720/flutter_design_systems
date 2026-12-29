@@ -55,12 +55,12 @@ const _ink = Tones(
 ///   appName: 'Photos',
 ///   menus: [
 ///     GlassMenuItem.submenu(label: 'File', items: [
-///       GlassMenuItem(label: 'New Album', shortcut: const SingleActivator(LogicalKeyboardKey.keyN, meta: true), onSelected: newAlbum),
+///       GlassMenuItem(label: 'New Album', shortcut: const SingleActivator(LogicalKeyboardKey.keyN, meta: true), onPressed: newAlbum),
 ///       const GlassMenuItem.divider(),
-///       GlassMenuItem(label: 'Close Window', shortcut: const SingleActivator(LogicalKeyboardKey.keyW, meta: true), onSelected: close),
+///       GlassMenuItem(label: 'Close Window', shortcut: const SingleActivator(LogicalKeyboardKey.keyW, meta: true), onPressed: close),
 ///     ]),
 ///     GlassMenuItem.submenu(label: 'View', items: [
-///       GlassMenuItem(label: 'Show Grid', checked: grid, onSelected: toggleGrid),
+///       GlassMenuItem(label: 'Show Grid', checked: grid, onPressed: toggleGrid),
 ///     ]),
 ///   ],
 ///   child: const PhotosPage(),
@@ -265,7 +265,7 @@ class _GlassMenuBarState extends State<GlassMenuBar> with ClosesOnResize {
     void walk(List<GlassMenuItem> items) {
       for (final e in items) {
         if (e.items case final more?) walk(more);
-        if ((e.shortcut, e.onSelected) case (
+        if ((e.shortcut, e.onPressed) case (
           final ShortcutActivator s,
           final VoidCallback run,
         )) {
@@ -297,7 +297,7 @@ class _GlassMenuBarState extends State<GlassMenuBar> with ClosesOnResize {
             PlatformMenuItem(
               label: e.label!,
               shortcut: e.shortcut,
-              onSelected: e.onSelected,
+              onSelected: e.onPressed,
             ),
           );
         }

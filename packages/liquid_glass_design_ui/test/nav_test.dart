@@ -19,7 +19,7 @@ void main() {
   GlassSwipeAction act(String label, {bool red = false}) => GlassSwipeAction(
     label: label,
     icon: const Icon(IconData(0xe000)),
-    destructive: red,
+    isDestructiveAction: red,
     onPressed: () => ran.add(label),
   );
 

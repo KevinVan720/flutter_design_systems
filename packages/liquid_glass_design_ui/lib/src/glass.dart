@@ -309,7 +309,7 @@ bool sameGlassPage(BuildContext a, BuildContext b) =>
 
 /// [grown] kept inside [room], the page 4 points in from its edges, or no further out than [rest] lies, all three in the same points:
 /// glass of a style that moves in its own way stays on the screen however a finger grows or pulls it, slowing over its last 6 points
-/// before it stops (our own rule). Apple's glass moves as measured.
+/// before it stops. Apple's glass moves as measured, past the edge too.
 Rect keepInside(Rect grown, Rect rest, Rect room) {
   const knee = 6.0;
   final edge = room;
@@ -468,13 +468,31 @@ class Glass extends StatefulWidget {
     this.shape = const GlassShape.capsule(),
     this.brightness,
     this.tint,
-    @internal this.fade,
     this.touch,
     this.shown = true,
     this.from,
     this.union,
-    @internal this.name,
-    @internal this.face,
+    this.tail,
+    this.child,
+  }) : fade = null,
+       name = null,
+       face = null;
+
+  /// The same, with what only this package's own parts set.
+  @internal
+  const Glass.internal({
+    super.key,
+    this.kind = GlassKind.regular,
+    this.shape = const GlassShape.capsule(),
+    this.brightness,
+    this.tint,
+    this.fade,
+    this.touch,
+    this.shown = true,
+    this.from,
+    this.union,
+    this.name,
+    this.face,
     this.tail,
     this.child,
   });
