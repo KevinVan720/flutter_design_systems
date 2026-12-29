@@ -84,7 +84,10 @@ class AdjustSection {
       this.root.hidden = !this.root.querySelector('.adjust-density');
       this.draw();
     }
-    if (!offered) return;
+    if (!offered) {
+      this.dropUnknown();
+      return this.draw();
+    }
     if (!this.data) {
       let data;
       try { data = await adjustFile(look); } catch { return; }
@@ -95,7 +98,18 @@ class AdjustSection {
     }
     this.root.hidden = false;
     this.copy.hidden = false;
+    this.dropUnknown();
     this.draw();
+  }
+
+  // An address may name a setting that the look doesn't have, or a value that the setting doesn't.
+  dropUnknown() {
+    const before = this.values.size;
+    for (const [id, value] of this.values) {
+      const setting = this.data?.settings.find(setting => setting.id === id);
+      if (!setting?.values.includes(value)) this.values.delete(id);
+    }
+    if (this.values.size < before) this.told(writeAdjust(this.values), false);
   }
 
   // In a window too small for the section and [example] together, by [media], the opened section docks at the window's foot
@@ -109,6 +123,9 @@ class AdjustSection {
       const docked = open && small.matches;
       sheet.classList.toggle('docked', docked);
       document.body.classList.toggle('with-dock', docked);
+      // The dock has one head on every page: its name, and Reset at the end.
+      if (docked) sheet.querySelector('.sg-head').append(this.reset);
+      else if (!opener) sheet.querySelector('.adjust-done').before(this.reset);
       return docked;
     };
     const turn = on => {

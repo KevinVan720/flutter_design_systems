@@ -48,7 +48,8 @@ const adjust = new AdjustSection((text, held) => {
 });
 let adjustFrame = 0;
 let adjustHeld = false;
-adjust.dock('(max-width: 760px), (max-height: 760px)', () => specimens.querySelector('.example .workbench'));
+// In a low window the example alone has room above the dock, without its tools.
+adjust.dock('(max-width: 760px), (max-height: 760px)', () => specimens.querySelector(innerHeight > 760 ? '.workbench' : '.stage'));
 
 // The address of an example's preview.
 function previewOf(example) {

@@ -160,6 +160,6 @@ String adjustSection({
       '<div class="adjust-bar"><div class="adjust-copy" hidden><button type="button" class="copy">Copy theme</button><pre tabindex="0" aria-label="The theme in Dart" hidden><code></code></pre></div>${folded ? reset : ''}<button type="button" class="adjust-done">Done</button></div>';
   final body = '<div class="adjust-rows"></div>$density$bar';
   return folded
-      ? '<details class="adjust" id="adjust" hidden><summary><span class="prow-label">Adjust</span><span class="adjust-count"></span></summary><div class="adjust-body">$body</div></details>'
+      ? '<details class="adjust" id="adjust" hidden><summary><span class="prow-label">Adjust</span><span class="adjust-count"></span></summary><div class="adjust-body"><div class="sg-head"><h2 class="sg-title">Adjust</h2></div>$body</div></details>'
       : '<div class="adjust sgroup" id="adjust" hidden><div class="sg-head"><$heading class="sg-title">Adjust</$heading>$reset</div>$body</div>';
 }

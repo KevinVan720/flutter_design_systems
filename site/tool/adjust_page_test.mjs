@@ -160,6 +160,17 @@ await check('A component’s page: in place, without a step in the history', 'bu
   assert.match(await page.locator('a[href*="stint/"][data-follow-look]').first().getAttribute('href'), /adjust=corner-14/);
 });
 
+await check('What an address names and the look doesn’t have is dropped', 'stint/?look=minimal&adjust=corners-24_corner-999_border-2', {}, async page => {
+  await page.waitForFunction(() => new URL(location).searchParams.get('adjust') === 'border-2');
+  await told(page, 'border-2');
+  assert.equal(await words(page, 'border'), '2 px');
+  for (const address of ['stint/?look=minimal&adjust=corners-24', 'stint/?look=ledger&adjust=corner-4', 'card/minimal/?adjust=corners-24', 'presets/minimal/bento/?adjust=corners-24']) {
+    await page.goto(args.base + address);
+    await page.waitForFunction(() => !new URL(location).searchParams.has('adjust'), null, {timeout: 20000}).catch(() => { throw new Error(address + ' keeps it'); });
+    assert.equal(await page.locator('.adjust-reset').isVisible(), false, address);
+  }
+});
+
 // Every slider in the dock, and the example above it.
 const docked = async (page, picture) => {
   const at = await page.evaluate(picture => {
@@ -176,7 +187,9 @@ for (const [where, viewport] of [['on a phone', {width: 402, height: 874}], ['in
     await page.click('#adjust summary');
     await page.waitForTimeout(300);
     await docked(page, '.viewport');
+    assert.equal(await page.locator('.docked h2').textContent(), 'Adjust');
     await press(page, 'wobble', 'Home');
+    assert.equal(await page.locator('.docked .sg-head .adjust-reset').isVisible(), true);
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('.docked').count(), 0, 'Escape leaves the dock');
     assert.equal(await page.evaluate(() => document.activeElement.tagName), 'SUMMARY');
