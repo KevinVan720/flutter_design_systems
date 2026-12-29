@@ -697,7 +697,9 @@ class _GlossKit extends StudioKit {
                     : Directionality.of(context) == TextDirection.rtl
                     ? .5
                     : 0,
-                duration: const Duration(milliseconds: 160),
+                duration: rawReduceMotionOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 160),
                 child: Icon(
                   LucideIcons.chevronRight,
                   size: 14,
@@ -1251,13 +1253,16 @@ class _GlossKit extends StudioKit {
       GlossArrivingText.rich(span, done: true, isNew: isNew, textStyle: style);
 
   @override
-  Widget appear({required bool isNew, required Widget child}) =>
-      TweenAnimationBuilder<double>(
-        tween: Tween(begin: isNew ? 0 : 1, end: 1),
-        duration: const Duration(milliseconds: 220),
-        builder: (context, v, child) => Opacity(opacity: v, child: child),
-        child: child,
-      );
+  Widget appear({required bool isNew, required Widget child}) => Builder(
+    builder: (context) => TweenAnimationBuilder<double>(
+      tween: Tween(begin: isNew ? 0 : 1, end: 1),
+      duration: rawReduceMotionOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 220),
+      builder: (context, v, child) => Opacity(opacity: v, child: child),
+      child: child,
+    ),
+  );
 
   // What a card shows.
 

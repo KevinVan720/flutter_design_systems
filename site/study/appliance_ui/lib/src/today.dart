@@ -251,7 +251,9 @@ class _Box extends StatelessWidget {
             top: -5,
             child: AnimatedScale(
               scale: ticked ? 1 : 0,
-              duration: const Duration(milliseconds: 140),
+              duration: rawReduceMotionOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 140),
               curve: Curves.easeOutBack,
               child: Icon(LucideIcons.check, size: 24, color: c.signalText),
             ),
