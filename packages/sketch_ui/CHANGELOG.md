@@ -5,6 +5,11 @@
 - `SketchMenuItem.checked`: the choice in force has a tick at the end of its row, in `SketchMenu`, `SketchContextMenu` and
   `SketchMenuBar`. The rows' words keep one edge, the keys start on it, and a screen reader says that it is chosen.
 
+### Fixed
+
+- On a phone one key in a `SketchScreen`'s footer is as wide as the page, in the thumb's reach. It was as wide as its
+  words, at the end; from 600 wide it still is.
+
 ## 5.7.0
 
 ### Added
