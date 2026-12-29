@@ -16,6 +16,7 @@ void main() {
     'brutal',
     'civic',
     'clay',
+    'comic',
     'cupertino',
     'gloss',
     'hologram',
@@ -25,7 +26,10 @@ void main() {
     'material_expressive',
     'neumorphism',
     'northern_lights',
+    'pixel_art',
     'polariscope',
+    'retro_desktop',
+    'sketch',
     'studio',
     'weui',
   ]) {

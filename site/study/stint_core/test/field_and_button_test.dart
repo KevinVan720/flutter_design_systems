@@ -13,6 +13,7 @@ Widget _row({
   double under = 0,
   double high = 40,
   double spacing = 8,
+  double grain = 0,
   TextDirection direction = TextDirection.ltr,
 }) => MediaQuery(
   data: const MediaQueryData(),
@@ -24,6 +25,7 @@ Widget _row({
         width: 300,
         child: FieldAndButton(
           spacing: spacing,
+          grain: grain,
           field: Padding(
             padding: EdgeInsets.only(top: above, bottom: under),
             child: EditableText(
@@ -106,6 +108,14 @@ void main() {
       tester.getCenter(find.byKey(_button)).dy,
       moreOrLessEquals(_lastLine(tester, 'One\nTwo'), epsilon: .01),
     );
+  });
+
+  testWidgets('on a grid the button moves by whole squares', (tester) async {
+    // The line's middle is 30.5 from the top: the button would stand at 10.5.
+    await tester.pumpWidget(_row(words: 'One', above: 20.5));
+    expect(tester.getTopLeft(find.byKey(_button)).dy, 10.5);
+    await tester.pumpWidget(_row(words: 'One', above: 20.5, grain: 2));
+    expect(tester.getTopLeft(find.byKey(_button)).dy, 10);
   });
 
   testWidgets('the button moves along as lines are written', (tester) async {

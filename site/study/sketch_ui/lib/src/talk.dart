@@ -178,26 +178,21 @@ class _Writes extends StatelessWidget {
         minLines: 1,
         maxLines: 6,
       );
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+      return FieldAndButton(
         spacing: SketchSpacing.small,
-        children: [
-          Expanded(
-            // A line drawn by hand runs a little past its corners.
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(start: 1),
-              child: triggers.isEmpty
-                  ? field
-                  : SketchMentions(triggers: triggers, child: field),
-            ),
-          ),
-          _FieldKey(
-            icon: speaks ? LucideIcons.mic : LucideIcons.arrowUp,
-            label: speaks ? w.speak : w.send,
-            act: speaks ? onVoice : send,
-            main: !speaks,
-          ),
-        ],
+        // A line drawn by hand runs a little past its corners.
+        field: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 1),
+          child: triggers.isEmpty
+              ? field
+              : SketchMentions(triggers: triggers, child: field),
+        ),
+        button: _FieldKey(
+          icon: speaks ? LucideIcons.mic : LucideIcons.arrowUp,
+          label: speaks ? w.speak : w.send,
+          act: speaks ? onVoice : send,
+          main: !speaks,
+        ),
       );
     },
   );

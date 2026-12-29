@@ -14,6 +14,7 @@ class FieldAndButton extends MultiChildRenderObjectWidget {
   FieldAndButton({
     super.key,
     this.spacing = 0,
+    this.grain = 0,
     required Widget field,
     required Widget button,
   }) : super(children: [field, button]);
@@ -21,14 +22,19 @@ class FieldAndButton extends MultiChildRenderObjectWidget {
   /// The room between the two.
   final double spacing;
 
+  /// The size of the squares a design system draws in, if it does: the button moves
+  /// by whole ones.
+  final double grain;
+
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderFieldAndButton(spacing, Directionality.of(context));
+      _RenderFieldAndButton(spacing, grain, Directionality.of(context));
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) {
     (renderObject as _RenderFieldAndButton)
       ..spacing = spacing
+      ..grain = grain
       ..textDirection = Directionality.of(context);
   }
 }
@@ -39,12 +45,19 @@ class _RenderFieldAndButton extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _FieldAndButtonData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _FieldAndButtonData> {
-  _RenderFieldAndButton(this._spacing, this._textDirection);
+  _RenderFieldAndButton(this._spacing, this._grain, this._textDirection);
 
   double _spacing;
   set spacing(double value) {
     if (value == _spacing) return;
     _spacing = value;
+    markNeedsLayout();
+  }
+
+  double _grain;
+  set grain(double value) {
+    if (value == _grain) return;
+    _grain = value;
     markNeedsLayout();
   }
 
@@ -76,7 +89,8 @@ class _RenderFieldAndButton extends RenderBox
     _field.layout(_beside(width, button.width), parentUsesSize: true);
     final field = _field.size;
 
-    final top = _lastLine() - button.height / 2;
+    var top = _lastLine() - button.height / 2;
+    if (_grain > 0) top = (top / _grain).roundToDouble() * _grain;
     final under = math.max(0.0, -top), over = math.max(0.0, top);
     size = constraints.constrain(
       Size(width, math.max(under + field.height, over + button.height)),
