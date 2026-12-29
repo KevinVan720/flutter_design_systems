@@ -1,3 +1,24 @@
+## 5.11.0
+
+### Changed
+
+- From 600 wide the button in a `FrostedScaffold`'s footer is as wide as its words, at the end of the page's column. It
+  was as wide as the page, on a computer too. On a phone it is, as before. With `expand` it is up to 320 wide, as
+  before.
+- A menu of words alone is as wide as they are, 180 at least: one `FrostedMenu.show` opens (it was always 288), a
+  `FrostedContextMenu`'s and a `FrostedMenuBar`'s (240), and a `FrostedSplitButton`'s (288). A `FrostedMenu` with a
+  title or with notes at its rows' ends keeps its 288, and so does one that stands in a page.
+- `FrostedNavigationRail` is a bar of glass, as the sidebar is: what lies behind it is blurred. It had the glass's tint
+  alone, so over a photograph its words stood on a sharp picture. `FrostedGlassColors.sidebar` is the wash for a side
+  column an app draws itself.
+
+### Fixed
+
+- An entry is drawn as given in a `FrostedContextMenu` and a `FrostedMenuBar`: its `leading` stands before its words,
+  and its `labelWidget` in place of its label. Both were left out.
+- An empty checkbox, radio, switch or field keeps its line in a theme whose `FrostedRim.strength` is under 1. It faded
+  with the panes' edge light, and in dark mode nothing else said where it was.
+
 ## 5.10.1
 
 ### Fixed

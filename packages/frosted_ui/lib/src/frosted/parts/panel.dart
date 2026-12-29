@@ -237,7 +237,8 @@ class FrostedPanelRow extends StatelessWidget {
   /// The row's states, from ui_core.
   final Set<WidgetState> states;
 
-  /// A glyph or swatch in the check's column, while the row is not chosen.
+  /// A glyph or swatch in the check's column, while the row is not chosen,
+  /// in the words' colour.
   final Widget? leading;
 
   /// A note or shortcut at the row's end.
@@ -290,7 +291,19 @@ class FrostedPanelRow extends StatelessWidget {
                     size: FrostedChromeMetrics.menuItemGlyph,
                     color: t.colorScheme.textPrimary,
                   )
-                : leading,
+                : leading == null
+                ? null
+                : IconTheme.merge(
+                    data: IconThemeData(
+                      size: FrostedChromeMetrics.menuItemGlyph,
+                      color: isDestructiveAction
+                          ? t.colorScheme.over
+                          : lit
+                          ? t.colorScheme.textPrimary
+                          : t.colorScheme.textSecondary,
+                    ),
+                    child: leading!,
+                  ),
           ),
         Expanded(
           child: frostedText(

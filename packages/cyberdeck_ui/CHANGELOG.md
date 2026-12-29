@@ -5,10 +5,18 @@
 - `CyberdeckMenuItem.checked`: the choice in force has a check at the end of its row in `CyberdeckMenu`, before the keys.
   The rows' texts keep one edge, and a screen reader says that it is chosen.
 
+### Changed
+
+- On a phone the button in a `CyberdeckScreen`'s footer is as wide as the page. It was as wide as its words, in the
+  middle. From 600 wide it stands at the end, as wide as its words, as before.
+- A `CyberdeckMenu` and a `CyberdeckContextMenu` are as wide as their words, from 180 up to the width they always had
+  (320 and 300). `minimumSize` in the menu's style widens them, as before.
+
 ### Fixed
 
 - An entry is drawn as given in a `CyberdeckContextMenu` and a `CyberdeckMenuBar`: its `leading` stands before its words
   and its check at the end, and in the bar one that destroys something is in the danger colour. They were left out.
+- A press on a `CyberdeckOtpField`, or on what has a `CyberdeckTooltip`, no longer reaches what lies behind it.
 
 ## 5.10.0
 

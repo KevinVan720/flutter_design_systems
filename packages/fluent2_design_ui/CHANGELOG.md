@@ -1,9 +1,35 @@
 ## 5.9.0
 
+### Added
+
+- `Fluent2SharedColors.copyWith`, `toMap` and `Fluent2SharedColors.fromMap`: Fluent's shared palette with a colour of
+  your own, without naming the other 149.
+- High contrast. While the system asks for more contrast, an app draws in Fluent's high-contrast colours by itself:
+  white words and lines on black, one bright blue for what is under the pointer or chosen, no shadows and no see-through
+  panels, in both flavours. `Fluent2ThemeData.highContrast` is that theme, to offer as a choice of the app's own. An app
+  that has its own puts a `MediaQuery` with `highContrast: false` above its `Fluent2App`.
+
+### Changed
+
+- The button in a `Fluent2Scaffold`'s footer is as wide as the page on a phone; from 600 wide it is as wide as its
+  words, at the end of the page's column. It stood at the start, and on a phone it was as wide as its words. With
+  `expand` it is up to 320 wide from 600, at the end too.
+
 ### Fixed
 
 - A `Fluent2ContextMenu` shows `RawMenuEntry.checked`: the check in Fluent's own check column, which every row of a menu with
   choices keeps, as in `Fluent2Menu`. It was left out.
+- An entry with a submenu has its arrow in a `Fluent2ContextMenu`. It had none, and it stood in the colour of one that
+  is switched off.
+- An unchosen tab of a `Fluent2TabList` has its line only under the pointer, as Fluent's. At rest it drew one in
+  `transparentStroke`, seen in a theme that gives that token a colour.
+- The words and icons of a chosen row, and of the one under the pointer, take the colours a theme gives those states
+  (`neutralForeground1Selected`, `neutralForeground2Hover` and the others): in `Fluent2ListItem`,
+  `Fluent2NavigationDrawer`, `Fluent2Table`, `Fluent2DataGrid` and `Fluent2Pagination`. They kept the colours they have
+  at rest. In Fluent's own theme a row's second line and its icon are a step darker then, as in `Fluent2Tree`.
+- A date field, a select and any field with a panel open it over themselves where it has no room under them and has room
+  above, as Fluent turns one over. It opened under a low field, the last week out of sight. It keeps its side while it
+  is open.
 
 ## 5.8.0
 

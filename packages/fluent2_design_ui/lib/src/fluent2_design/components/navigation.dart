@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 
 import '../icons.dart';
 import '../localizations.dart';
+import '../parts/chosen.dart';
 import '../parts/well.dart';
 import '../theme.dart';
 import 'button/button.dart';
@@ -265,11 +266,9 @@ class Fluent2Pagination extends StatelessWidget {
               style: (current ? t.body1Strong : t.body1)
                   .figuresIn(t)
                   .c(
-                    press == Fluent2Press.disabled
-                        ? t.colors.neutralForegroundDisabled
-                        : current
-                        ? t.colors.neutralForeground1
-                        : t.colors.neutralForeground2,
+                    current
+                        ? fluent2RowInk(t.colors, press, chosen: true)
+                        : fluent2RowQuietInk(t.colors, press, chosen: false),
                   ),
             ),
           );

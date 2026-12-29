@@ -80,7 +80,9 @@ class LedgerScreen extends StatelessWidget {
   /// The page's head; null derives it from the route.
   final Widget? topBar;
 
-  /// Actions pinned at the page's foot (a pushed or sheet page only).
+  /// Actions pinned at the page's foot (a pushed or sheet page only). One
+  /// [LedgerButton] is as wide as the page on a phone; from 600 wide it is as
+  /// wide as its words, at the end.
   final Widget? footer;
 
   /// Whether the screen scrolls the body (false: the body scrolls itself).

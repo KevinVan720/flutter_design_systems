@@ -1160,8 +1160,14 @@ class FrostedGlass extends StatelessWidget {
     }
     final motion = FrostedMotion.of(context);
     // Glass's rim and sheen catch the theme's light (FrostedRim): its
-    // strength, its width and the side it comes from.
-    final knob = recipe == null ? FrostedRim.look : t.rim;
+    // strength, its width and the side it comes from. A well's rim says where
+    // to press or to write (an empty check, a switch, a field), so it is never
+    // under the look's own strength, whatever the panes' is.
+    final knob = recipe == null
+        ? FrostedRim.look
+        : material == FrostedMaterial.well && t.rim.strength < 1
+        ? t.rim.copyWith(strength: 1)
+        : t.rim;
     Color? caught(Color? c) => c == null ? null : knob.lit(c);
     Widget face = _FacePaint(
       style: _FaceStyle(

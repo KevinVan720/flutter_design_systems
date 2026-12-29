@@ -2769,7 +2769,7 @@ class _RadioOptionState<T> extends State<_RadioOption<T>> {
                                   : states,
                               sunken: t.chisel,
                               line: retroDesktopChoiceLine(
-                                t.colors,
+                                context,
                                 round: true,
                               ),
                               component: t.radioTheme.over(

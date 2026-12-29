@@ -553,8 +553,12 @@ abstract final class FrostedChromeMetrics {
   /// The glyph of an option's check.
   static const double optionCheckGlyph = 14;
 
-  /// A menu's width.
+  /// A menu's width: the widest one of words alone gets, and the width of one
+  /// with notes at its rows' ends or a caption.
   static const double menuWidth = 288;
+
+  /// The least width of a menu of words alone, which is as wide as they are.
+  static const double menuLeast = 180;
 
   /// A menu's space inside.
   static const double menuInset = 6;

@@ -1,9 +1,17 @@
 ## 5.11.0
 
+### Changed
+
+- On a tablet the button in a `ComicScaffold`'s footer stands at the end of the page, as it does on a computer. It stood
+  at the start.
+- A menu `showComicMenu` or a `ComicMenuAnchor` opens is as wide as its words, from 180 to 320. It was always 320. A
+  list that opens from a field is as wide as the field, as before, and `ComicMenu.style` sizes a menu as before.
+
 ### Fixed
 
 - An entry is drawn as given in a `ComicContextMenu` and a `ComicMenuBar`: in the bar its `leading` and its
   `labelWidget`, in the context menu its check and the arrow of a submenu. They were left out.
+- A press on a `ComicMultiSelect` or a `ComicInputOtp` no longer reaches what lies behind it.
 
 ## 5.10.0
 

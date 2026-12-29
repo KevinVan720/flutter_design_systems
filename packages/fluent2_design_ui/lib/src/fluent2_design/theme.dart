@@ -9,6 +9,7 @@ import 'colors.dart';
 import 'component_themes.dart';
 import 'fonts.dart';
 import 'knobs.dart';
+import 'parts/high_contrast.dart';
 import 'parts/presets.g.dart';
 import 'tokens.dart';
 
@@ -1603,6 +1604,63 @@ final class Fluent2ThemeData with Diagnosticable {
     );
   }
 
+  /// This theme for someone who asks the system for more contrast: Fluent's
+  /// own high-contrast colours, white words and lines on black, one bright
+  /// blue for what is under the pointer or chosen, links in yellow and what is
+  /// off in green, with no shadow and no see-through panel. It is black in
+  /// light mode too. The typeface, the sizes, the corners and the density stay
+  /// this theme's; [components] are left out, as their colours are made for
+  /// this theme's.
+  ///
+  /// [Fluent2Theme] draws in it by itself while the system asks for it. An app
+  /// can offer it as a theme of its own as well:
+  ///
+  /// ```dart
+  /// Fluent2App(light: Fluent2ThemeData.lapis().highContrast, home: home)
+  /// ```
+  late final Fluent2ThemeData highContrast = Fluent2ThemeData._(
+    id: id,
+    brightness: Brightness.dark,
+    colors: fluent2ContrastColors,
+    sharedColors: fluent2ContrastShared,
+    brandVariants: _contrastRamp,
+    background: fluent2ContrastPage,
+    flavor: flavor,
+    acrylic: _acrylicDark.copyWith(fallback: fluent2ContrastPage),
+    shadows: Fluent2Shadows.flat,
+    brandShadows: Fluent2Shadows.flat,
+    solidAcrylic: true,
+    components: _contrastComponents,
+    density: density,
+    typeface: typeface,
+    fontFamilyFallback: fontFamilyFallback,
+    shapeScheme: shapeScheme,
+    typeRamp: _typeRamp,
+    monoTypeface: monoTypeface,
+    strokes: strokes,
+    spacing: spacing,
+    motion: motion,
+    iconFill: iconFill,
+    tapTargets: tapTargets,
+  );
+
+  static final List<Color> _contrastRamp = List.unmodifiable(
+    List.filled(16, fluent2ContrastBright),
+  );
+
+  static const Fluent2ComponentThemes _contrastComponents =
+      Fluent2ComponentThemes(
+        badge: Fluent2Style(
+          backgroundColor: WidgetStatePropertyAll(fluent2ContrastInk),
+          foregroundColor: WidgetStatePropertyAll(fluent2ContrastPage),
+        ),
+        // A sheet stands on black like its page, so a line says where it
+        // begins.
+        bottomSheet: Fluent2Style(
+          sideColor: WidgetStatePropertyAll(fluent2ContrastInk),
+        ),
+      );
+
   // --- ThemeData's shape -------------------------------------------------------
 
   /// This with the named parts changed: the colours ([colors],
@@ -2001,6 +2059,11 @@ class _Fluent2Scope extends InheritedTheme
 /// Fluent 2 it was raised in. A nested one restyles a part of the tree.
 /// `Fluent2Host` puts one at the root and paints the page's background.
 ///
+/// While the system asks for more contrast ([MediaQueryData.highContrast]) it
+/// draws in its data's [Fluent2ThemeData.highContrast]. An app with a high
+/// contrast of its own puts a [MediaQuery] that says `highContrast: false` above
+/// its `Fluent2App`.
+///
 /// ```dart
 /// MaterialApp(
 ///   builder: (context, child) => Fluent2Theme(
@@ -2063,9 +2126,12 @@ class Fluent2Theme extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final contrast = MediaQuery.maybeHighContrastOf(context) ?? false;
+    final data = contrast ? this.data.highContrast : this.data;
+    final dark = darkData ?? _darkFor(this.data);
     return _Fluent2Scope(
       data: data,
-      dark: darkData ?? _darkFor(data),
+      dark: contrast ? dark.highContrast : dark,
       child: DefaultSelectionStyle(
         cursorColor: data.textPrimary,
         selectionColor: data.colors.brandBackground2Pressed.withValues(

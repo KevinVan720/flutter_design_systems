@@ -1,7 +1,7 @@
 name: frosted_ui
 description: >-
-  Frosted Glass for Flutter: panes rimmed with light stand on a canvas lit by soft washes of colour, and one ink act carries each page, in light and dark mode.
-version: 5.10.1
+  Frosted Glass for Flutter: translucent panels with bright edges over a softly coloured background, and one solid button for the main action, in light and dark mode.
+version: 5.11.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/frosted/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/frosted_ui

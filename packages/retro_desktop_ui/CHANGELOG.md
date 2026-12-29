@@ -12,6 +12,9 @@
 
 - An entry of a `RetroDesktopMenuBar` is drawn as given: its `leading` stands before its words, and its `labelWidget` in
   place of its label. Both were left out.
+- With the chiselled bevel, an empty checkbox or radio on the white of a list box or a `RetroDesktopWell` is closed all
+  round: its light edge takes the bevel's grey there. White on white, only the upper left half of the box was seen.
+- A row held in a `RetroDesktopWell` shows it in dark mode, as in a list box. Its fill was the well's own colour.
 
 ## 5.8.1
 

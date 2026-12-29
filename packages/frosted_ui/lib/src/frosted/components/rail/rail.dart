@@ -5,7 +5,7 @@ import '../../chrome_metrics.dart';
 import '../../theme.dart';
 import '../nav_bar.dart';
 import '../pressable/pressable.dart';
-import '../../parts/solid.dart';
+import '../../parts/face.dart';
 import '../../parts/own_pointer.dart';
 import '../../parts/styled.dart';
 import '../../parts/words.dart';
@@ -78,52 +78,58 @@ class FrostedNavigationRail extends StatelessWidget {
       label: semanticLabel,
       child: SizedBox(
         width: 80,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: frostedWash(context, t.glass.sidebar),
-            border: BorderDirectional(
-              end: BorderSide(
-                color: t.glass.sidebarEdge,
-                width: FrostedStrokes.hairline,
+        // A bar of glass the page's backdrop runs on under, as the sidebar's.
+        child: FrostedGlass(
+          material: FrostedMaterial.bar,
+          radius: BorderRadius.zero,
+          ring: const Color(0x00000000),
+          sheen: const Color(0x00000000),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: BorderDirectional(
+                end: BorderSide(
+                  color: t.glass.sidebarEdge,
+                  width: FrostedStrokes.hairline,
+                ),
               ),
             ),
-          ),
-          child: SafeArea(
-            right: false,
-            child: FocusTraversalGroup(
-              policy: ReadingOrderTraversalPolicy(
-                requestFocusCallback: FocusTraversalGroup.maybeOf(context)
-                    ?.requestFocusCallback,
-              ),
-              // The trailing part stands at the foot while the places fit;
-              // a rail shorter than its places scrolls them.
-              child: CustomScrollView(
-                primary: false,
-                slivers: [
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Column(
-                      children: [
-                        const SizedBox(height: FrostedSpacing.s16),
-                        if (leading case final leading?) ...[
-                          leading,
+            child: SafeArea(
+              right: false,
+              child: FocusTraversalGroup(
+                policy: ReadingOrderTraversalPolicy(
+                  requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+                      ?.requestFocusCallback,
+                ),
+                // The trailing part stands at the foot while the places fit;
+                // a rail shorter than its places scrolls them.
+                child: CustomScrollView(
+                  primary: false,
+                  slivers: [
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Column(
+                        children: [
+                          const SizedBox(height: FrostedSpacing.s16),
+                          if (leading case final leading?) ...[
+                            leading,
+                            const SizedBox(height: FrostedSpacing.s16),
+                          ],
+                          for (final (i, item) in items.indexed)
+                            _RailDestination(
+                              item: item,
+                              selected: i == selectedIndex,
+                              onPressed: onDestinationSelected == null
+                                  ? null
+                                  : () => onDestinationSelected!(i),
+                            ),
+                          const Spacer(),
+                          ?trailing,
                           const SizedBox(height: FrostedSpacing.s16),
                         ],
-                        for (final (i, item) in items.indexed)
-                          _RailDestination(
-                            item: item,
-                            selected: i == selectedIndex,
-                            onPressed: onDestinationSelected == null
-                                ? null
-                                : () => onDestinationSelected!(i),
-                          ),
-                        const Spacer(),
-                        ?trailing,
-                        const SizedBox(height: FrostedSpacing.s16),
-                      ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

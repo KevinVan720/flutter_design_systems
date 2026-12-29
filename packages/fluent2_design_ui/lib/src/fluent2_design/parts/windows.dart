@@ -10,6 +10,7 @@ import '../components/acrylic.dart';
 import '../components/pressable/pressable.dart';
 import '../styled.dart';
 import '../theme.dart';
+import 'high_contrast.dart';
 
 /// Whether [t] draws Fluent 2 as Windows 11 does ([Fluent2Flavor.windows]).
 bool fluent2OnWindows(Fluent2ThemeData t) => t.flavor == Fluent2Flavor.windows;
@@ -336,8 +337,70 @@ final class Fluent2WinColors {
     controlAltFillColorDisabled: Color(0x00FFFFFF),
   );
 
+  /// In high contrast, as the `HighContrast` dictionary names the system's
+  /// colours: words and lines in one, what is off in another, the page in a
+  /// third.
+  static const Fluent2WinColors highContrast = Fluent2WinColors._(
+    textFillColorPrimary: fluent2ContrastInk,
+    textFillColorSecondary: fluent2ContrastInk,
+    textFillColorTertiary: fluent2ContrastInk,
+    textFillColorDisabled: fluent2ContrastOff,
+    textFillColorInverse: fluent2ContrastPage,
+    textOnAccentFillColorPrimary: fluent2ContrastPage,
+    textOnAccentFillColorSecondary: fluent2ContrastPage,
+    textOnAccentFillColorDisabled: fluent2ContrastPage,
+    controlFillColorDefault: fluent2ContrastPage,
+    controlFillColorSecondary: fluent2ContrastPointed,
+    controlFillColorTertiary: fluent2ContrastPointed,
+    controlFillColorDisabled: fluent2ContrastPage,
+    controlFillColorInputActive: fluent2ContrastPage,
+    controlStrongFillColorDefault: fluent2ContrastInk,
+    controlStrongFillColorDisabled: fluent2ContrastOff,
+    controlSolidFillColorDefault: fluent2ContrastPage,
+    subtleFillColorSecondary: fluent2ContrastPointed,
+    subtleFillColorTertiary: fluent2ContrastPointed,
+    controlAltFillColorSecondary: fluent2ContrastPage,
+    controlAltFillColorTertiary: fluent2ContrastPointed,
+    controlAltFillColorQuarternary: fluent2ContrastPointed,
+    accentFillColorDisabled: fluent2ContrastOff,
+    controlStrokeColorDefault: fluent2ContrastInk,
+    controlStrokeColorSecondary: fluent2ContrastInk,
+    controlStrokeColorOnAccentDefault: fluent2ContrastInk,
+    controlStrokeColorOnAccentSecondary: fluent2ContrastInk,
+    controlStrongStrokeColorDefault: fluent2ContrastInk,
+    controlStrongStrokeColorDisabled: fluent2ContrastOff,
+    cardStrokeColorDefault: fluent2ContrastInk,
+    surfaceStrokeColorDefault: fluent2ContrastInk,
+    surfaceStrokeColorFlyout: fluent2ContrastInk,
+    dividerStrokeColorDefault: fluent2ContrastInk,
+    cardBackgroundFillColorDefault: fluent2ContrastPage,
+    cardBackgroundFillColorSecondary: fluent2ContrastPage,
+    layerFillColorDefault: fluent2ContrastPage,
+    layerFillColorAlt: fluent2ContrastPage,
+    smokeFillColorDefault: Color(0x4D000000),
+    solidBackgroundFillColorBase: fluent2ContrastPage,
+    solidBackgroundFillColorBaseAlt: fluent2ContrastPage,
+    solidBackgroundFillColorTertiary: fluent2ContrastPage,
+    systemFillColorSuccess: fluent2ContrastInk,
+    systemFillColorCaution: fluent2ContrastInk,
+    systemFillColorCritical: fluent2ContrastInk,
+    systemFillColorAttentionBackground: fluent2ContrastPage,
+    systemFillColorSuccessBackground: fluent2ContrastPage,
+    systemFillColorCautionBackground: fluent2ContrastPage,
+    systemFillColorCriticalBackground: fluent2ContrastPage,
+    focusStrokeColorOuter: fluent2ContrastBright,
+    focusStrokeColorInner: fluent2ContrastPage,
+    subtleFillColorTransparent: Color(0x00000000),
+    controlAltFillColorDisabled: Color(0x00000000),
+  );
+
   /// [t]'s appearance.
-  static Fluent2WinColors of(Fluent2ThemeData t) => t.isDark ? dark : light;
+  static Fluent2WinColors of(Fluent2ThemeData t) =>
+      identical(t.colors, fluent2ContrastColors)
+      ? highContrast
+      : t.isDark
+      ? dark
+      : light;
 }
 
 /// Windows' accent on a palette. Windows takes the person's accent and

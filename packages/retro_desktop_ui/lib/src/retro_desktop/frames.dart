@@ -24,6 +24,7 @@ import 'glyphs.dart';
 
 import 'parts/layout.dart';
 import 'pixels.dart';
+import 'row_ground.dart';
 import 'theme.dart';
 import 'shapes.dart';
 import 'desk.dart' show RetroDesktopPattern;
@@ -1472,7 +1473,8 @@ class RetroDesktopWell extends StatelessWidget implements RetroDesktopFlush {
       sunken: true,
       style: style,
       padding: padding ?? EdgeInsets.zero,
-      child: child,
+      // Its rows stand on its paper, as a list box's do.
+      child: RetroDesktopRowGround(color: t.colors.paper, child: child),
     );
   }
 

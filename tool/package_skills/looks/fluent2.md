@@ -43,6 +43,8 @@ void main() => runApp(
 `Fluent2App` is the whole app: light and dark after the device, page motion, toasts, the words of every part. Put no other
 app widget around it. For a brand give it `light: Fluent2ThemeData.from(brand: …)` and
 `dark: Fluent2ThemeData.from(brand: …, brightness: Brightness.dark)`: Fluent's sixteen shades are made from the one colour.
+For someone who asks the system for high contrast the app changes to black, white and bright blue by itself: write nothing for
+it, and take every colour from the theme.
 
 Icons are `Fluent2Icon(Fluent2Icons.add)`. What is chosen wears the filled drawing of its icon, by the part itself.
 
@@ -182,8 +184,8 @@ class _TimeOffPageState extends State<TimeOffPage> {
 - `Fluent2Scaffold` is every page. Its body scrolls by itself, in the page's margins and at most 1120 wide: put no `ListView`
   and no `Expanded` round it. A page that is one form keeps it in a `ConstrainedBox` of 760. For a long list set
   `scroll: false` on it and give it a `ListView.builder`.
-- A page with an act of its own (Save) has it as `footer:` of its `Fluent2Scaffold`. It fills a phone by itself; from 600 wide
-  put it in a `Row`, which keeps it as wide as its words.
+- A page with an act of its own (Save) has it as `footer:` of its `Fluent2Scaffold`. By itself it is
+  as wide as the page on a phone and as wide as its words from 600 wide: put no `Row` round it.
 - Another page: `Navigator.of(context).push(Fluent2PageRoute<void>(builder: (context) => const TimeOffPage()))`. The way back
   comes by itself; `backLabel:` of its `Fluent2AppBar` names where it goes.
 

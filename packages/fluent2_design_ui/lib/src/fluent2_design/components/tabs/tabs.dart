@@ -766,11 +766,12 @@ class _Tab extends StatelessWidget {
                 );
                 if (_circular || selected) return box;
                 // The selected tab's bar is ui_core's indicator; an
-                // unchosen tab shows a bar under the pointer.
+                // unchosen tab shows a bar under the pointer, and none at
+                // rest, where a theme's transparent stroke shows as well.
                 final bar = disabled
                     ? null
                     : press.pick(
-                        t.colors.transparentStroke,
+                        const Color(0x00000000),
                         t.colors.neutralStroke1Hover,
                         t.colors.neutralStroke1Pressed,
                       );

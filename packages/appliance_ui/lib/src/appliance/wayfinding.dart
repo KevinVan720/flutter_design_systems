@@ -948,11 +948,12 @@ class ApplianceMenuBar extends StatelessWidget {
                   widthFactor: 1,
                   child: RawCapCenter(
                     capHeightFactor: theme.capHeightFactor,
-                    child: Text(
-                      entry.label,
-                      style: key.text(
+                    child: applianceSlot(
+                      entry.labelWidget ?? Text(entry.label),
+                      key.text(
                         theme.textTheme.label.copyWith(color: face.foreground),
                       ),
+                      (words, style) => Text(words, style: style),
                     ),
                   ),
                 ),

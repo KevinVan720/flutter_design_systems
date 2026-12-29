@@ -15,7 +15,7 @@ A menu is a list of commands or choices that opens from a button.
 `LedgerMenu<T>(…)`
 
 - `required List<LedgerMenuItem<T>> items`: The menu rows, including their labels and callbacks.
-- `T? value`: The chosen item's value; null (or one no item has) checks none.
+- `T? value`: The chosen item's value; null (or one no item has) checks none, and the menu keeps no place for the check then.
 - `ValueChanged<T>? onChanged`: Called with the value of the item pressed, the chosen one's too (a menu closes on any choice); null leaves the menu inert.
 - `Widget? head`: Optional heading set above the rows.
 - `String? semanticLabel`: Names the list of commands.

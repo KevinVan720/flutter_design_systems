@@ -204,8 +204,8 @@ class _FleetPageState extends State<FleetPage> {
 - `CyberdeckScreen` is every page. Its body scrolls by itself, in the page's margins: put no `ListView` and no
   `Expanded` round it. Panels side by side take `maxWidth: 1200` on the `CyberdeckScreen`, a page that is one form 760.
   For a long list set `scroll: false` on it and give it a `ListView.builder`.
-- A page with an act of its own (Save) has it as `footer:` of its `CyberdeckScreen`. On a phone it is as wide as the page:
-  `SizedBox(width: phone ? double.infinity : null, child: …)`, with `phone` for a window under 600.
+- A page with an act of its own (Save) has it as `footer:` of its `CyberdeckScreen`. By itself it is as wide
+  as the page on a phone and as wide as its words from 600 wide: put no `SizedBox` round it.
 - Another page: `Navigator.of(context).push(CyberdeckPageRoute<void>(builder: (context) => const FleetPage()))`. Its
   `CyberdeckAppBar` takes `onBack: () => Navigator.of(context).pop()`.
 

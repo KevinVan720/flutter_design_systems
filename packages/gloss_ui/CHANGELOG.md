@@ -25,6 +25,8 @@
   was. An app that sets one sees its keys change.
 - `GlossPageTexture.pinstripes` shows on a dark page, in lines of light. Its lines were dark there too, and one saw a
   plain page.
+- An entry with a submenu has its arrow in a `GlossContextMenu`. It had none, and it stood in the colour of one that is
+  switched off.
 
 ## 5.7.0
 

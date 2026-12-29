@@ -430,7 +430,8 @@ class _MenuRows extends StatelessWidget {
                       excludeSemantics: true,
                       builder: (context, states, _) => ApplianceMenuRow(
                         style: style,
-                        label: Text(entry.label),
+                        label: entry.labelWidget ?? Text(entry.label),
+                        leading: entry.leading,
                         states: states,
                         enabled: entry.onPressed != null,
                         selected: entry.checked,
