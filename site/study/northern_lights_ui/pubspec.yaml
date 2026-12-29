@@ -7,7 +7,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  northern_lights_ui: ^0.4.0
+  northern_lights_ui: ^1.0.0
   ui_core: ^3.19.0
   stint_core:
     path: ../stint_core
