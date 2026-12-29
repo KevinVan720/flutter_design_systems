@@ -404,7 +404,12 @@ class VoiceBars extends StatefulWidget {
 class _VoiceBarsState extends State<VoiceBars>
     with SingleTickerProviderStateMixin {
   late final AnimationController play =
-      AnimationController(vsync: this, duration: widget.length)
+      AnimationController(
+          vsync: this,
+          duration: widget.length,
+          // With animations off it would play twenty times too fast.
+          animationBehavior: AnimationBehavior.preserve,
+        )
         ..addListener(() => setState(() {}))
         ..addStatusListener((status) {
           if (status == AnimationStatus.completed) play.value = 0;
