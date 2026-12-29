@@ -333,7 +333,7 @@ class FrostedMenuItem<T> {
 /// A menu dropping from the control that opened it: a white card 288 wide, 6 inside, its corners at 16, a hairline round
 /// it and a deep soft shadow, its [title] in the caption type over the [items]:
 /// each a row 40 tall with its corners at 10, the check's column 16 wide before
-/// the label, the chosen one on the tint with its label in the text colour. It stands 8
+/// the label where one is checked, the chosen one on the tint with its label in the text colour. It stands 8
 /// under the control, centred on it on a phone and with its end on the
 /// control's end at desktop width, and drops no scrim. [show] opens it and
 /// completes with the chosen value, or null when it is dismissed (a tap
@@ -540,10 +540,10 @@ class FrostedMenu<T> extends StatelessWidget {
       tops: shaped || (i == 0 && head == null),
       bottoms: shaped || i == items.length - 1,
     );
-    // Signs take the check's column where nothing needs it.
-    final marks =
-        items.every((item) => item.leading == null) ||
-        items.any((item) => item.checked || item.hue != null);
+    // A column for the checks and the dots where there is one, and one for the
+    // signs: the words of all rows start at one edge.
+    final marks = items.any((item) => item.checked || item.hue != null);
+    final signs = items.any((item) => item.leading != null);
     final rows = [
       for (final (i, item) in items.indexed)
         _MenuRow(
@@ -556,7 +556,7 @@ class FrostedMenu<T> extends StatelessWidget {
           semanticLabel: item._said,
           outline: rowCut(i),
           marks: marks,
-          leading: item.leading,
+          leading: item.leading ?? (signs ? const Icon(null) : null),
           hue: item.hue,
           end: item.trailing,
           checked: item.checked,

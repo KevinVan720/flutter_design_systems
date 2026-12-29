@@ -18,6 +18,8 @@
   and its `labelWidget` in place of its label. Both were left out.
 - An empty checkbox, radio, switch or field keeps its line in a theme whose `FrostedRim.strength` is under 1. It faded
   with the panes' edge light, and in dark mode nothing else said where it was.
+- A `FrostedMenu` keeps the column of its ticks only where one of its items is checked or has a `hue`. A menu of plain
+  words had an empty column before them, and in one with a `leading` on some of its items the words had two edges.
 
 ## 5.10.1
 
