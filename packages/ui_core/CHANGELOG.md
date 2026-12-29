@@ -30,7 +30,8 @@
   `rawReduceMotionOf`, `RawMotionScope.of` or `RawMotionPolicy.of` hears the change in `didChangeDependencies` too, as
   with Android and the web; it came as a build alone.
 - A tooltip goes as a menu, a dialog or another page opens over the page it is on, also when a screen reader pressed the
-  button and no pointer came down. It went only for a `RawPopover` of the button's own.
+  button and no pointer came down, and also where the page is in a `Navigator` of its own, a router's shell or a tab. It
+  went only for a `RawPopover` of the button's own.
 
 ## 3.19.0
 

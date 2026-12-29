@@ -60,6 +60,33 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    testWidgets('a press goes where it went without it: to what is round the '
+        'control, not to what lies behind it', (tester) async {
+      var round = 0, behind = 0;
+      await tester.pumpWidget(
+        harness(
+          Stack(
+            children: [
+              Positioned.fill(
+                child: Listener(
+                  behavior: HitTestBehavior.opaque,
+                  onPointerDown: (_) => behind++,
+                ),
+              ),
+              Center(
+                child: Listener(
+                  onPointerDown: (_) => round++,
+                  child: RawTooltipFocusTrigger(child: focusable(save, 'Save')),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.tap(find.text('Save'));
+      expect((round, behind), (1, 0));
+    });
+
     testWidgets('the keys\' focus shows the tip at once; the focus leaving '
         'hides it', (tester) async {
       await tester.pumpWidget(app());

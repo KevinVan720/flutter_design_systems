@@ -18,7 +18,6 @@ import 'package:flutter/widgets.dart';
 import 'above_keyboard.dart';
 import 'internal/kept_clear.dart';
 import 'internal/key_owner.dart';
-import 'internal/page_in_use.dart';
 import 'internal/panes.dart';
 import 'internal/roving_focus.dart';
 import 'list_detail.dart' show RawListDetail;
@@ -1263,21 +1262,19 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
         _branchDepth(i, notification.canHandlePop);
         return true;
       },
-      child: PageInUse(
-        child: Navigator(
-          key: _navigatorKey(i),
-          observers: [
-            _pages[i] ??= _BranchPages((paged) => _branchPaged(i, paged)),
-          ],
-          onGenerateInitialRoutes: (navigator, name) => [
-            PageRouteBuilder<void>(
-              settings: RouteSettings(name: name),
-              transitionDuration: Duration.zero,
-              reverseTransitionDuration: Duration.zero,
-              pageBuilder: (context, _, _) => widget.branches![i](context),
-            ),
-          ],
-        ),
+      child: Navigator(
+        key: _navigatorKey(i),
+        observers: [
+          _pages[i] ??= _BranchPages((paged) => _branchPaged(i, paged)),
+        ],
+        onGenerateInitialRoutes: (navigator, name) => [
+          PageRouteBuilder<void>(
+            settings: RouteSettings(name: name),
+            transitionDuration: Duration.zero,
+            reverseTransitionDuration: Duration.zero,
+            pageBuilder: (context, _, _) => widget.branches![i](context),
+          ),
+        ],
       ),
     );
     final transition = widget.transitionBuilder;

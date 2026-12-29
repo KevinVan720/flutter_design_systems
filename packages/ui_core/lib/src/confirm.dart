@@ -427,7 +427,8 @@ class RawSlideToConfirm extends StatefulWidget {
   /// Whether it takes the focus when it first shows.
   final bool autofocus;
 
-  /// How the knob goes where no finger takes it.
+  /// How the knob goes where no finger takes it; with less motion it is there
+  /// at once.
   final RawMotion motion;
 
   @override
@@ -811,7 +812,7 @@ class RawHoldToConfirm extends StatefulWidget {
   /// Whether it takes the focus when it first shows.
   final bool autofocus;
 
-  /// How it runs back.
+  /// How it runs back; with less motion it is back at once.
   final RawMotion motion;
 
   @override

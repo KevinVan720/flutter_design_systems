@@ -36,7 +36,8 @@ class RawDisclosureDetails {
 
   /// The region's presence on [RawDisclosure.motion]: 0 shut, 1 open. An
   /// underdamped spring passes 1 and comes back (and below 0 as it shuts):
-  /// clamp it for a `heightFactor` or an `Opacity`.
+  /// clamp it for a `heightFactor` or an `Opacity`. With less motion it is 0 or
+  /// 1 at once, and what is in the region fades in within 100 ms.
   final Animation<double> animation;
 
   /// Opens it when shut, shuts it when open: the header's press. Null while
