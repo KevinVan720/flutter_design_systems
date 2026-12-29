@@ -165,13 +165,6 @@ const adjust = new AdjustSection((text, held) => {
   else forget('adjust');
   tellAdjust(text);
   if (!held) rememberAdjust();
-}, () => {
-  // Compact is a setting of the theme too.
-  if ({...chosen, ...effective}.density === 'compact') {
-    forget('density');
-    if (effective) effective.density = 'standard';
-    send({density: 'standard'});
-  }
 });
 
 // At most once a frame.
@@ -195,13 +188,11 @@ function rememberAdjust() {
 function showAdjust(state) {
   const look = selector.selectedOptions[0];
   const appearance = appearanceOptions(look, lookAppearances);
-  const compact = state.density === 'compact' && look.dataset.density !== 'false';
   adjust.show({
     look: look.value,
     style: state.preset || 'default',
     night: isDark(appearance, state.preset, state.theme),
     text: chosen.adjust,
-    compact,
     offered: appearance.adjust,
   });
 }

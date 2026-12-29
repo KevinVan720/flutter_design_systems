@@ -606,10 +606,7 @@ String stintView() {
   String sign(String lines) =>
       '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">$lines</svg>';
   String choice(String set, String label, List<List<String>> options) =>
-      '<div class="segc" role="radiogroup" aria-label="$label" data-set="$set">${[
-        for (final (i, [value, name, lines]) in options.indexed)
-          '<button type="button" class="opt" role="radio" data-value="$value" aria-checked="false" tabindex="${i == 0 ? 0 : -1}" title="$name">${sign(lines)}<span class="sr-only">$name</span></button>',
-      ].join()}</div>';
+      '<div class="segc" role="radiogroup" aria-label="$label" data-set="$set">${[for (final (i, [value, name, lines]) in options.indexed) '<button type="button" class="opt" role="radio" data-value="$value" aria-checked="false" tabindex="${i == 0 ? 0 : -1}" title="$name">${sign(lines)}<span class="sr-only">$name</span></button>'].join()}</div>';
   return '<div class="view-bar" id="view">${choice('width', 'Device', [
     ['1440', 'Desktop', '<rect x="1.5" y="2.5" width="13" height="8.6" rx="1.4"/><path d="M5.5 13.8h5"/>'],
     ['820', 'Tablet', '<rect x="3" y="1.7" width="10" height="12.6" rx="1.6"/><path d="M7.2 12h1.6"/>'],
@@ -657,10 +654,11 @@ String studyPanel(String first) {
       '<div class="settings-body">'
       '${chips('label-style', 'Style', 'preset')}'
       '${chips('label-palette', 'Palette', 'accent')}'
-      '${adjustSection(density: '<div class="adjust-density"><span id="cap-density">Density</span>${segment('density', 'cap-density', [
+      '${adjustSection()}'
+      '${choice('density', 'Density', [
         ['standard', 'Standard'],
         ['compact', 'Compact'],
-      ])}<span class="seg-off" hidden></span></div>')}'
+      ], '<span class="seg-off" hidden></span>')}'
       '${choice('scale', 'Text size', [
         ['1', '100%'],
         ['1.5', '150%'],
@@ -757,8 +755,7 @@ void renderNotFound() {
     title: 'Page not found',
     description: 'Find a component, design system or the Stint app in the documentation.',
     // Static hosts serve this same document at the missing URL, at any depth.
-    base:
-        '''
+    base: '''
       <meta name="robots" content="noindex">
       <script>
         const path = location.pathname.split('/');

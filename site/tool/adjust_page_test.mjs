@@ -120,6 +120,18 @@ await check('Stint: in Liquid Glass one sets how tinted the glass is, and nothin
   assert.equal(adjusted(page), null);
 });
 
+await check('Stint: Density is the app’s, and no setting under Adjust', 'stint/?look=gloss&density=compact', {}, async page => {
+  await told(page, '');
+  const density = page.locator('#settings [data-set="density"]');
+  assert.equal(await density.locator('[aria-checked="true"]').textContent(), 'Compact');
+  assert.equal(await page.locator('#adjust [data-set="density"]').count(), 0);
+  assert.equal(await page.locator('.adjust-reset').isVisible(), false);
+  // Flutter's own libraries have no settings here, and a density all the same.
+  await page.selectOption('#look', 'material');
+  await page.waitForFunction(() => document.querySelector('#adjust').hidden);
+  assert.equal(await density.isVisible(), true);
+});
+
 await check('Stint on a phone: the drawer steps aside for the slider', 'stint/?look=sketch', {viewport: {width: 402, height: 874}, hasTouch: true, isMobile: true}, async page => {
   await told(page, '');
   await page.click('#customise');

@@ -36,13 +36,11 @@ void renderAdjust() {
   }
 }
 
-/// The section, which adjust.js fills: hidden until it does. [density] is the
-/// page's own control for it, where it has one. [folded], it opens from its
-/// title, which names the settings, or says how many are changed. In a window
-/// too small for it and an example it docks at the foot, where Done closes it.
-/// [opens], the page's component opens something.
+/// The section, which adjust.js fills: hidden until it does. [folded], it opens
+/// from its title, which names the settings, or says how many are changed. In a
+/// window too small for it and an example it docks at the foot, where Done
+/// closes it. [opens], the page's component opens something.
 String adjustSection({
-  String density = '',
   bool folded = false,
   bool opens = false,
   String heading = 'h3',
@@ -51,7 +49,7 @@ String adjustSection({
       '<button type="button" class="adjust-reset" hidden>Reset</button>';
   final bar =
       '<div class="adjust-bar">${folded ? reset : ''}<button type="button" class="adjust-done">Done</button></div>';
-  final body = '<div class="adjust-rows"></div>$density$bar';
+  final body = '<div class="adjust-rows"></div>$bar';
   return folded
       ? '<details class="adjust" id="adjust"${opens ? ' data-opens' : ''} hidden><summary><span class="prow-label">Adjust</span><span class="adjust-count"></span></summary><div class="adjust-body"><div class="sg-head"><h2 class="sg-title">Adjust</h2></div>$body</div></details>'
       : '<div class="adjust sgroup" id="adjust" hidden><div class="sg-head"><$heading class="sg-title">Adjust</$heading>$reset</div>$body</div>';

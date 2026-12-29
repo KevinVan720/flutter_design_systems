@@ -234,7 +234,6 @@ h3.sg-title { font-weight: 400; letter-spacing: 0; }
 .settings.open.adjusting { visibility: hidden; transition: none; }
 .settings.open.adjusting .adjust-slider.held { visibility: visible; z-index: 1; margin-inline: -12px; padding: 5px 12px 6px; border-radius: 11px; background: var(--rail); box-shadow: 0 0 0 1px var(--edge), 0 8px 24px #0003; }
 .settings.adjusting ~ .scrim { opacity: 0; }
-.adjust-density { padding-top: 5px; font-size: 13px; line-height: 20px; }
 .adjust-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 6px; }
 .adjust.sgroup:not(.docked) .adjust-bar { display: none; }
 .adjust-done, .adjust-open { display: none; }

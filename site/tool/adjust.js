@@ -51,7 +51,7 @@ function element(tag, className = '', text = '') {
 // The section on a page. [told] is called with what is changed, as an address writes it, and whether a slider is still
 // held.
 class AdjustSection {
-  constructor(told, cleared = () => {}) {
+  constructor(told) {
     this.root = document.querySelector('#adjust');
     this.rows = this.root.querySelector('.adjust-rows');
     this.reset = this.root.querySelector('.adjust-reset');
@@ -65,25 +65,24 @@ class AdjustSection {
       const next = this.root.querySelector('summary, input, .toggle, [role="radio"][tabindex="0"]');
       this.values.clear();
       this.stay.clear();
-      cleared();
       told('', false);
       this.draw();
       next?.focus();
     });
   }
 
-  // Shows the settings of [look] in [style], with [text] changed. [compact] is what the page's own control for the
-  // density says, where it has one. A look without settings of its own is not [offered]. On a component's page [on] says
-  // which one it is, and whether it is shown on a phone: only what is seen there stands in the section.
-  async show({look, style, night, text = '', compact = false, offered, on = null}) {
-    this.chosen = {look, style, night, compact, on};
+  // Shows the settings of [look] in [style], with [text] changed. A look without settings of its own is not [offered]. On
+  // a component's page [on] says which one it is, and whether it is shown on a phone: only what is seen there stands in
+  // the section.
+  async show({look, style, night, text = '', offered, on = null}) {
+    this.chosen = {look, style, night, on};
     this.values = readAdjust(text);
     if (!offered || this.drawn !== look) {
       this.data = null;
       this.drawn = null;
       this.stay.clear();
       this.rows.replaceChildren();
-      this.root.hidden = !this.root.querySelector('.adjust-density');
+      this.root.hidden = true;
       this.draw();
     }
     if (!offered) {
@@ -270,7 +269,7 @@ class AdjustSection {
   }
 
   draw() {
-    let changed = this.chosen.compact ? 1 : 0;
+    let changed = 0;
     const shown = [];
     for (const setting of this.data?.settings || []) {
       const control = this.rows.querySelector('[data-setting="' + setting.id + '"]');
