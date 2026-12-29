@@ -1,5 +1,19 @@
 ## 5.8.0
 
+### Added
+
+- How much of a key shows is a setting, `KeycapStrength`: `full` as before, `half` or `low`. Set it for the whole app
+  (`KeycapThemeData.strength`), for one kind of key (`KeycapButton.styleFrom(strength:)` in its component theme) or for
+  one key. `halfDepth` says how deep a half key is.
+- `KeycapKeyLine` gives keys side by side one strength, height and line. Dialogs, sheets, banners and bars do it by
+  themselves.
+- `tray` on `KeycapSegmentedButton` and `KeycapTabBar`, or `KeycapThemeData.tabTray` for all: the choices lie in one
+  tray, the chosen one a key.
+- `well` on `KeycapSelect`, `KeycapDatePicker`, `KeycapDateRangePicker` and `KeycapTimePicker`: they look like the
+  form's text fields.
+- `KeycapBacklight.mainOnly` lights only the main action and what is chosen. `KeycapThemeData.sockets` set to false lays
+  the keys on a card without a socket round them.
+
 ### Changed
 
 - In a window from 600 wide a bottom sheet and an action sheet stand in the middle, as a dialog does, with no grip.
@@ -8,13 +22,23 @@
   of every window.
 - A `KeycapScreen` stands in the middle of a wide window, with its bar and its footer. It stood at the start.
   `alignment` stands it elsewhere: `AlignmentDirectional.topStart` where it was.
+- A key's shadow falls away from the light and gets shorter as the key goes down, as a real one's does.
+- A theme that prints the words of its keys in a corner does so on every key with words, a select's and a tab's too.
 
 ### Fixed
 
 - A screen reader hears the number of a `KeycapStepper` once, with its name. It heard it twice, and in a browser a
   number typed into an emptied one was lost.
+- Menus, selects, popovers, sheets and dialogs have the corners of the theme's cards. They had their own, whatever the
+  theme said.
+- The colour of `KeycapSlideToConfirm` reaches round its key, and fills the whole track at the end. Where the key goes is
+  a hollow, without the cross that looked like a plus.
+- The image viewer's words and buttons stand on the case. Over a picture made larger they could not be read.
+- A title of two lines in a bar has its middle on the bar's keys, and the names in a bar at the foot are on one line.
 - A `KeycapScreen` that comes back as far down as it was left, on the page of a tab for example, has the line under its
   bar from the first frame. It came one frame late.
+- New `colors` in `KeycapThemeData.copyWith` change the text's colours alone. The sizes and weights you had set in the
+  `textTheme` went back to Keycap's own.
 
 ## 5.7.0
 

@@ -192,7 +192,6 @@ class _Key extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.hint,
-    this.down = false,
   });
 
   final IconData icon;
@@ -200,19 +199,17 @@ class _Key extends StatelessWidget {
   final String? hint;
   final VoidCallback? onPressed;
 
-  /// Whether what it runs is running, which holds it down.
-  final bool down;
-
   @override
   Widget build(BuildContext context) => KeycapTooltip(
     message: hint ?? label,
     child: KeycapIconButton(
       // As high as the fields and the keys it stands beside.
       style: KeycapButton.styleFrom(
-        fixedSize: Size.square(context.keycapTheme.controlHeight),
+        fixedSize: Size.square(
+          keycapHeight(context.keycapTheme, KeycapStrength.half),
+        ),
       ),
       semanticLabel: label,
-      isSelected: down ? true : null,
       icon: Icon(icon, size: 19),
       onPressed: onPressed,
     ),
@@ -507,7 +504,31 @@ Widget _barOf(
       height: context.isPhone ? 24 / 19 : null,
     ),
   );
+  final name = Row(
+    spacing: KeycapSpacing.medium,
+    children: [
+      if (!context.isPhone) ?mark,
+      Expanded(
+        child: facts == null || largeText(context)
+            ? RawCapCenter(child: one)
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  one,
+                  Text(
+                    facts,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.quiet,
+                  ),
+                ],
+              ),
+      ),
+    ],
+  );
   return KeycapAppBar(
+    style: KeycapButton.styleFrom(minimumSize: Size(0, context.barHeight)),
     leading: back == null
         ? null
         : _Key(
@@ -523,29 +544,11 @@ Widget _barOf(
             padding: const EdgeInsets.only(top: KeycapSpacing.medium),
             child: under,
           ),
-    title: Row(
-      spacing: KeycapSpacing.medium,
-      children: [
-        if (!context.isPhone) ?mark,
-        Expanded(
-          child: facts == null || largeText(context)
-              ? one
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    one,
-                    Text(
-                      facts,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.quiet,
-                    ),
-                  ],
-                ),
-        ),
-      ],
-    ),
+    // Beside the side list a page's name stands on the line of the list's, what
+    // is under it below that line.
+    title: facts != null && mark == null && context.desk.beside
+        ? RawCapCenter(child: name)
+        : name,
   );
 }
 
@@ -575,7 +578,7 @@ class _Switch extends StatelessWidget {
       // Four stages have equal keys beside each other on a phone.
       style: context.isPhone && tabs.length > 3
           ? KeycapButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
+              padding: keycapLegendPadding(context.keycapTheme, 4),
               textStyle: const TextStyle(fontSize: 14),
             )
           : null,
@@ -688,6 +691,7 @@ class _WriteField extends StatelessWidget {
       semanticLabel: hint,
       minLines: 1,
       maxLines: 6,
+      style: _besideKey(context),
     );
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -707,7 +711,7 @@ class _WriteField extends StatelessWidget {
           builder: (context, _) {
             final empty = controller.text.trim().isEmpty;
             return empty && onVoice != null
-                ? _WideKey(
+                ? _FieldKey(
                     LucideIcons.mic,
                     label: context.words.speak,
                     onPressed: onVoice,
@@ -720,14 +724,14 @@ class _WriteField extends StatelessWidget {
   }
 }
 
-/// What Enter does, on a key as wide as Enter is.
+/// What Enter does.
 class _SendKey extends StatelessWidget {
   const _SendKey({required this.onPressed});
 
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) => _WideKey(
+  Widget build(BuildContext context) => _FieldKey(
     // On a phone's own keyboard Enter begins a new line.
     context.isPhone ? LucideIcons.arrowUp : LucideIcons.cornerDownLeft,
     label: context.words.send,
@@ -736,8 +740,13 @@ class _SendKey extends StatelessWidget {
   );
 }
 
-class _WideKey extends StatelessWidget {
-  const _WideKey(
+/// A field in a row with low keys, as high as they are.
+KeycapStyle _besideKey(BuildContext context) => KeycapButton.styleFrom(
+  minimumSize: Size(0, keycapHeight(context.keycapTheme, KeycapStrength.half)),
+);
+
+class _FieldKey extends StatelessWidget {
+  const _FieldKey(
     this.icon, {
     required this.label,
     this.accent = false,
@@ -754,7 +763,9 @@ class _WideKey extends StatelessWidget {
     message: label,
     child: KeycapIconButton(
       style: KeycapButton.styleFrom(
-        fixedSize: Size(68, context.keycapTheme.controlHeight),
+        fixedSize: Size.square(
+          keycapHeight(context.keycapTheme, KeycapStrength.half),
+        ),
       ),
       semanticLabel: label,
       accent: accent,
@@ -783,7 +794,9 @@ class _Pressed extends StatelessWidget {
       builder: (context, states, _) => RawTapTargetPadding(
         child: KeycapLit(
           lit: states.contains(WidgetState.focused),
-          radius: BorderRadius.circular(9),
+          radius: BorderRadius.circular(
+            context.keycapTheme.radius(RawCorner.small),
+          ),
           child: AnimatedScale(
             scale: states.contains(WidgetState.pressed) ? .94 : 1,
             duration: MediaQuery.disableAnimationsOf(context)

@@ -69,7 +69,7 @@ class KeycapSideSheet extends StatelessWidget {
     final layered = RawStyleOf([style, theme.dialogStyle], const {});
     final words = RawWidgetsLocalizations.of(context);
     final media = MediaQuery.of(context);
-    final r = Radius.circular(theme.radius(RawCorner.large));
+    final r = Radius.circular(theme.radius(RawCorner.medium));
     final atLeft =
         (edge == RawSheetEdge.start) ==
         (Directionality.of(context) == TextDirection.ltr);

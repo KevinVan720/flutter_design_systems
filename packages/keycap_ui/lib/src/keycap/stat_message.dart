@@ -352,7 +352,7 @@ class KeycapMessageBubble extends StatelessWidget {
     final c = theme.colors;
     final type = theme.textTheme;
     final round = Radius.circular(theme.radius(RawCorner.medium));
-    final tight = const Radius.circular(3);
+    final tight = Radius.circular(keycapSmallCorner(theme, 12));
     // The sender's side tightens where the run goes on.
     final top = d.opensRun ? round : tight;
     final bottom = d.closesRun ? round : tight;

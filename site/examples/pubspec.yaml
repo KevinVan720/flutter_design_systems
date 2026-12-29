@@ -30,7 +30,7 @@ dependencies:
   gloss_ui: ^5.6.0
   hologram_ui: ^5.5.0
   hyper_design_ui: ^0.3.0
-  keycap_ui: ^5.7.0
+  keycap_ui: ^5.8.0
   lacquer_ui: ^5.8.0
   ledger_ui: ^5.7.0
   material_expressive_ui: ^5.6.0

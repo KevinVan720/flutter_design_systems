@@ -41,7 +41,7 @@ class _SideList extends StatelessWidget {
               padding: const EdgeInsetsDirectional.fromSTEB(28, 0, 16, 0),
               // On the page title's line, the middle of its bar.
               child: StintSideName(
-                middle: KeycapAppBar.height / 2,
+                middle: context.barHeight / 2,
                 child: Row(
                   children: [
                     Expanded(
@@ -57,7 +57,7 @@ class _SideList extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
               child: _SearchWell(key: context.desk.commandSpot),
             ),
             Expanded(
@@ -267,8 +267,7 @@ class _SideRow extends StatelessWidget {
           pressed: states.contains(WidgetState.pressed),
           focused: states.contains(WidgetState.focused),
         ),
-        walls: theme.profile.walls(40),
-        seated: open,
+        walls: keycapWalls(theme, 40, KeycapStrength.half),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 30),
           child: Padding(
@@ -304,33 +303,21 @@ class _SideRow extends StatelessWidget {
   }
 }
 
-/// A place in the side list: printed on the case, or, where it is [open], a key
-/// held down. A press brings the key up under the finger.
+/// A place in the side list: printed on the case, or, where it is [open], on a
+/// key. A press brings the key up under the finger.
 KeycapCapDecoration _placeFace(
   KeycapThemeData theme, {
   required bool open,
   required bool pressed,
   required bool focused,
 }) {
-  final c = theme.colors;
-  final face = keycapKeyDecoration(theme, KeycapKind.modifier, {
-    if (pressed) WidgetState.pressed,
-    if (focused) WidgetState.focused,
-  }, latched: open);
-  if (open || pressed) return face;
-  KeycapCapColors clear(KeycapCapColors k) => k.copyWith(
-    top: k.top.withValues(alpha: 0),
-    wall: k.wall.withValues(alpha: 0),
-    front: k.front.withValues(alpha: 0),
-    back: k.back.withValues(alpha: 0),
+  final face = keycapKeyDecoration(
+    theme,
+    KeycapKind.alpha,
+    {if (pressed) WidgetState.pressed, if (focused) WidgetState.focused},
+    chosen: open,
+    strength: KeycapStrength.half,
+    ground: KeycapGround.plate,
   );
-  return face.copyWith(
-    top: clear(c.modifier).top,
-    wall: clear(c.modifier).wall,
-    front: clear(c.modifier).front,
-    back: clear(c.modifier).back,
-    edge: c.edge.withValues(alpha: 0),
-    shadow: c.shadow.withValues(alpha: 0),
-    backlight: c.backlight.withValues(alpha: 0),
-  );
+  return open || pressed ? face : face.printed();
 }

@@ -16,7 +16,6 @@ extension _Projects on _WorkspaceState {
             w.newProject,
             newProject,
             sign: kit.sign(StudioSign.add),
-            small: true,
           ),
       ],
       under: _Switch(
@@ -124,9 +123,10 @@ class _ProjectKey extends StatelessWidget {
           KeycapKind.alpha,
           states,
           corner: RawCorner.medium,
+          strength: KeycapStrength.half,
         ),
         // A big key is no thicker than the others.
-        walls: theme.profile.walls(48),
+        walls: keycapWalls(theme, 48, KeycapStrength.half),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
           child: Column(

@@ -195,11 +195,13 @@ class KeycapToggleKey extends StatelessWidget {
       const Size.square(KeycapCheckbox.size),
     );
     final side = box.shortestSide;
+    final strength = keycapStrengthOf(theme, layered);
     var face = keycapKeyDecoration(
       theme,
       KeycapKind.alpha,
       states,
       latched: latched,
+      strength: strength,
       radius: shape == KeycapToggleShape.round
           ? side / 2
           : theme.radius(RawCorner.extraSmall),
@@ -225,7 +227,7 @@ class KeycapToggleKey extends StatelessWidget {
       child: AnimatedKeycapCap(
         motion: layered.motion,
         decoration: face,
-        walls: theme.profile.walls(side),
+        walls: keycapWalls(theme, side, strength),
         child: Center(child: mark),
       ),
     );
@@ -635,10 +637,12 @@ class KeycapSwitch extends StatelessWidget {
           final onFloor = light
               ? Color.lerp(c.modifier.front, c.text, 0.32)!
               : Color.lerp(c.modifier.top, c.text, 0.35)!;
+          final strength = keycapStrengthOf(theme, layered);
           var key = keycapKeyDecoration(
             theme,
             KeycapKind.alpha,
             states.difference({WidgetState.focused}),
+            strength: strength,
             radius: theme.radius(RawCorner.extraSmall),
           );
           key = layered.on(
@@ -695,7 +699,7 @@ class KeycapSwitch extends StatelessWidget {
                           child: AnimatedKeycapCap(
                             motion: layered.motion,
                             decoration: key,
-                            walls: theme.profile.walls(keySide),
+                            walls: keycapWalls(theme, keySide, strength),
                             seated: false,
                           ),
                         ),
@@ -792,6 +796,7 @@ class KeycapSegmentedButton<T> extends StatelessWidget {
     this.multiSelectionEnabled = false,
     this.emptySelectionAllowed = false,
     this.expand,
+    this.tray,
     this.semanticLabel,
     this.style,
   }) : assert(segments.length >= 2);
@@ -815,6 +820,11 @@ class KeycapSegmentedButton<T> extends StatelessWidget {
   /// null (below 600 they do).
   final bool? expand;
 
+  /// Whether the choices lie in one tray, the chosen one a key and the others
+  /// plain words, not each on a key; the theme's ([KeycapThemeData.tabTray])
+  /// when null.
+  final bool? tray;
+
   /// The row's name, for a screen reader.
   final String? semanticLabel;
 
@@ -830,6 +840,9 @@ class KeycapSegmentedButton<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final wide = expand ?? MediaQuery.widthOf(context) < 600;
+    final tray = this.tray ?? theme.tabTray;
+    final gap = tray ? 0.0 : KeycapMetrics.keyGap;
+    Widget laid(Widget row) => tray ? KeycapTray(child: row) : row;
     String labelOf(T v) {
       final s = segments.firstWhere((s) => s.value == v);
       return s.semanticLabel ?? keycapTextOf(s.label) ?? '';
@@ -840,15 +853,17 @@ class KeycapSegmentedButton<T> extends StatelessWidget {
       states: states,
       latched: states.contains(WidgetState.selected),
       segment: segments.firstWhere((s) => s.value == v),
+      tray: tray,
       style: style,
     );
 
     Widget layout(BuildContext context, List<Widget> keys) => LayoutBuilder(
       builder: (context, box) {
         final need = [
-          for (final s in segments) _rowKeyWidth(context, theme, s, style),
+          for (final s in segments)
+            _rowKeyWidth(context, theme, s, style, tray: tray),
         ];
-        final gaps = KeycapMetrics.keyGap * (keys.length - 1);
+        final gaps = gap * (keys.length - 1);
         final fits =
             !box.maxWidth.isFinite ||
             (wide
@@ -858,12 +873,12 @@ class KeycapSegmentedButton<T> extends StatelessWidget {
           mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min,
           children: [
             for (final (i, k) in keys.indexed) ...[
-              if (i > 0) const SizedBox(width: KeycapMetrics.keyGap),
+              if (i > 0) SizedBox(width: gap),
               wide ? Expanded(child: k) : k,
             ],
           ],
         );
-        if (fits) return line(keys);
+        if (fits) return laid(line(keys));
         // As few rows as hold the keys, balanced, the longer rows first.
         final sizes = _balancedRows(need, box.maxWidth, wide);
         final rows = <Widget>[];
@@ -880,7 +895,7 @@ class KeycapSegmentedButton<T> extends StatelessWidget {
           children: [
             for (final (i, row) in rows.indexed) ...[
               if (i > 0) const SizedBox(height: KeycapMetrics.keyGap),
-              row,
+              laid(row),
             ],
           ],
         );
@@ -942,6 +957,40 @@ class KeycapSegmentedButton<T> extends StatelessWidget {
   }
 }
 
+/// The tray a row of choices lies in: a well as a field's, let into the case,
+/// with the chosen one a key in it.
+///
+/// ```dart
+/// KeycapTray(child: Row(children: keys))
+/// ```
+class KeycapTray extends StatelessWidget {
+  /// A tray round [child].
+  const KeycapTray({super.key, required this.child});
+
+  /// The keys.
+  final Widget child;
+
+  /// How far the keys stand in from the tray's edge.
+  static const double inset = 3;
+
+  /// How high it is round keys of [strength] in [theme]: as high as the other
+  /// controls of that strength, beside which it stands.
+  static double height(KeycapThemeData theme, KeycapStrength strength) =>
+      keycapHeight(theme, strength);
+
+  @override
+  Widget build(BuildContext context) => KeycapWell(
+    radius: BorderRadius.circular(
+      KeycapTheme.of(context).radius(RawCorner.small),
+    ),
+    // The key in it is of the plastic of what the tray is cut into.
+    child: KeycapGroundScope(
+      ground: KeycapGroundScope.of(context),
+      child: child,
+    ),
+  );
+}
+
 /// One key of a row (a segmented button's, a tab bar's), public for a row
 /// of your own.
 ///
@@ -956,6 +1005,7 @@ class KeycapRowKey extends StatelessWidget {
     required this.states,
     required this.latched,
     required this.segment,
+    this.tray = false,
     this.style,
   });
 
@@ -971,6 +1021,10 @@ class KeycapRowKey extends StatelessWidget {
   /// Its legend.
   final KeycapSegment<Object?> segment;
 
+  /// Whether it lies in a [KeycapTray]: a key where it is chosen, else plain
+  /// words.
+  final bool tray;
+
   /// Overrides, over [KeycapThemeData.keyRowStyle].
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
@@ -985,24 +1039,37 @@ class KeycapRowKey extends StatelessWidget {
       [style, theme.keyRowStyle],
       {...states, if (latched) WidgetState.selected},
     );
+    final strength = keycapStrengthOf(theme, layered);
     final height = keycapControlSize(
       layered,
       Size(
         0,
         KeycapMetrics.grown(
           context,
-          layered.minimumSize?.height ?? theme.controlHeight - 4,
+          layered.minimumSize?.height ??
+              (tray
+                  ? KeycapTray.height(theme, strength) - 2 * KeycapTray.inset
+                  : strength == KeycapStrength.full
+                  ? theme.controlHeight - 4
+                  : keycapHeight(theme, strength)),
           theme.textTheme.label,
         ),
       ),
     ).height;
-    var face = keycapKeyDecoration(
-      theme,
-      KeycapKind.alpha,
-      states,
-      latched: latched,
-    );
-    face = layered.on(face, theme.shapeScheme.corners);
+    final face = tray
+        ? _inTray(context, layered, strength)
+        : layered.on(
+            keycapKeyDecoration(
+              theme,
+              KeycapKind.alpha,
+              states,
+              latched: latched,
+              chosen: latched,
+              strength: strength,
+              ground: KeycapGroundScope.of(context),
+            ),
+            theme.shapeScheme.corners,
+          );
     final words = theme.textTheme.label
         .merge(layered.textStyle)
         .copyWith(
@@ -1013,60 +1080,94 @@ class KeycapRowKey extends StatelessWidget {
       minSize: layered.tapTargetSize,
       child: keycapSized(
         layered,
-        SizedBox(
-          height: height,
-          child: AnimatedKeycapCap(
-            motion: layered.motion,
-            decoration: face,
-            walls: theme.profile.walls(height),
-            child: Padding(
-              padding:
-                  layered.padding(Directionality.of(context)) ??
-                  const EdgeInsets.symmetric(horizontal: KeycapSpacing.regular),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (segment.icon != null) ...[
-                    IconTheme.merge(
-                      // The glyph grows with the words beside it.
-                      data: IconThemeData(
-                        size: MediaQuery.textScalerOf(context)
-                            .scale(layered.iconSize ?? 18),
-                        color: face.legend,
-                      ),
-                      child: segment.icon!,
-                    ),
-                    const SizedBox(width: KeycapSpacing.small),
-                  ],
-                  Flexible(
-                    // As wide as the heavier legend of a key held down, so that
-                    // a press moves neither it nor the keys beside it.
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minWidth:
-                            _legendWidth(context, segment.label, words) ?? 0,
-                      ),
-                      child: Center(
-                        widthFactor: 1,
-                        heightFactor: 1,
-                        child: RawCapCenter(
-                          child: keycapText(
-                            segment.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: words,
+        Padding(
+          padding: EdgeInsets.all(tray ? KeycapTray.inset : 0),
+          child: SizedBox(
+            height: height,
+            child: AnimatedKeycapCap(
+              motion: layered.motion,
+              decoration: face,
+              walls: keycapWalls(theme, height, strength),
+              child: Padding(
+                padding:
+                    layered.padding(Directionality.of(context)) ??
+                    keycapLegendPadding(theme, KeycapSpacing.regular, strength),
+                child: keycapLegendPlaced(
+                  theme,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (segment.icon != null) ...[
+                        IconTheme.merge(
+                          // The glyph grows with the words beside it.
+                          data: IconThemeData(
+                            size: MediaQuery.textScalerOf(context)
+                                .scale(layered.iconSize ?? 18),
+                            color: face.legend,
+                          ),
+                          child: segment.icon!,
+                        ),
+                        const SizedBox(width: KeycapSpacing.small),
+                      ],
+                      Flexible(
+                        // As wide as the heavier legend of a key held down, so that
+                        // a press moves neither it nor the keys beside it.
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minWidth:
+                                _legendWidth(context, segment.label, words) ??
+                                0,
+                          ),
+                          child: Center(
+                            widthFactor: 1,
+                            heightFactor: 1,
+                            child: RawCapCenter(
+                              child: keycapText(
+                                segment.label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: words,
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
+                  strength,
+                ),
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+
+  // In a tray the chosen one is a key and the others are words, on a faint plate
+  // while they are pressed.
+  KeycapCapDecoration _inTray(
+    BuildContext context,
+    RawStyleOf layered,
+    KeycapStrength strength,
+  ) {
+    final c = theme.colors;
+    final key = keycapKeyDecoration(
+      theme,
+      KeycapKind.alpha,
+      latched ? states : states.difference({WidgetState.pressed}),
+      radius: math.max(2, theme.radius(RawCorner.small) - KeycapTray.inset),
+      chosen: latched,
+      strength: strength,
+      ground: KeycapGroundScope.of(context),
+    );
+    if (latched) return layered.on(key, theme.shapeScheme.corners);
+    final off = states.contains(WidgetState.disabled);
+    final pressed = states.contains(WidgetState.pressed) && !off;
+    return key.printed(
+      plate: c.text.withValues(alpha: pressed ? .1 : 0),
+      legend: off ? c.textDisabled : c.textMuted,
     );
   }
 }
@@ -1134,9 +1235,11 @@ double _rowKeyWidth(
   BuildContext context,
   KeycapThemeData theme,
   KeycapSegment<Object?> segment,
-  KeycapStyle? style,
-) {
+  KeycapStyle? style, {
+  required bool tray,
+}) {
   final layered = RawStyleOf([style, theme.keyRowStyle], <WidgetState>{});
+  final strength = keycapStrengthOf(theme, layered);
   final direction = Directionality.of(context);
   final pad =
       layered.padding(direction) ??
@@ -1158,7 +1261,13 @@ double _rowKeyWidth(
   return math.min(
     legend.ceilToDouble() +
         pad.horizontal +
-        2 * theme.profile.walls(math.max(theme.controlHeight, 50)).side +
+        2 *
+            keycapWalls(
+              theme,
+              math.max(keycapHeight(theme, strength), tray ? 44 : 50),
+              strength,
+            ).side +
+        (tray ? 2 * KeycapTray.inset : 0) +
         glyph,
     most,
   );
@@ -1179,6 +1288,7 @@ class KeycapTabBar<T> extends StatelessWidget {
     required this.tabs,
     required this.value,
     required this.onChanged,
+    this.tray,
     this.semanticLabel,
     this.style,
   }) : assert(tabs.length >= 2);
@@ -1191,6 +1301,11 @@ class KeycapTabBar<T> extends StatelessWidget {
 
   /// Called with the tab chosen.
   final ValueChanged<T>? onChanged;
+
+  /// Whether the tabs lie in one tray, the current one a key and the others
+  /// plain words, not each on a key; the theme's ([KeycapThemeData.tabTray])
+  /// when null.
+  final bool? tray;
 
   /// The bar's name, for a screen reader.
   final String? semanticLabel;
@@ -1212,6 +1327,7 @@ class KeycapTabBar<T> extends StatelessWidget {
       onChanged: onChanged,
       semanticLabel: semanticLabel,
       style: style,
+      tray: tray ?? KeycapTheme.of(context).tabTray,
       hug: MediaQuery.widthOf(context) >= 600,
     );
   }
@@ -1232,6 +1348,7 @@ class _TabStrip<T> extends StatefulWidget {
     required this.onChanged,
     required this.semanticLabel,
     required this.style,
+    required this.tray,
     required this.hug,
   });
 
@@ -1240,7 +1357,10 @@ class _TabStrip<T> extends StatefulWidget {
   final ValueChanged<T>? onChanged;
   final String? semanticLabel;
   final KeycapStyle? style;
+  final bool tray;
   final bool hug;
+
+  double get gap => tray ? 0 : KeycapMetrics.keyGap;
 
   @override
   State<_TabStrip<T>> createState() => _TabStripState<T>();
@@ -1291,10 +1411,18 @@ class _TabStripState<T> extends State<_TabStrip<T>>
       builder: (context, box) {
         final theme = KeycapTheme.of(context);
         final share =
-            (box.maxWidth - KeycapMetrics.keyGap * (widget.tabs.length - 1)) /
+            (box.maxWidth - widget.gap * (widget.tabs.length - 1)) /
             widget.tabs.length;
         final fits = widget.tabs.every(
-          (s) => _rowKeyWidth(context, theme, s, widget.style) <= share,
+          (s) =>
+              _rowKeyWidth(
+                context,
+                theme,
+                s,
+                widget.style,
+                tray: widget.tray,
+              ) <=
+              share,
         );
         return _strip(context, !fits);
       },
@@ -1316,25 +1444,25 @@ class _TabStripState<T> extends State<_TabStrip<T>>
       ],
       tabBuilder: (context, tab, details) => Padding(
         padding: EdgeInsetsDirectional.only(
-          start: details.index == 0 ? 0 : KeycapMetrics.keyGap / 2,
-          end: details.index == details.count - 1
-              ? 0
-              : KeycapMetrics.keyGap / 2,
+          start: details.index == 0 ? 0 : widget.gap / 2,
+          end: details.index == details.count - 1 ? 0 : widget.gap / 2,
         ),
         child: KeycapRowKey(
           theme: theme,
           states: details.states,
           latched: details.index == _controller.index,
           segment: widget.tabs[details.index],
+          tray: widget.tray,
           style: widget.style,
         ),
       ),
     );
-    if (!hug) return bar;
+    final laid = widget.tray ? KeycapTray(child: bar) : bar;
+    if (!hug) return laid;
     return Align(
       alignment: AlignmentDirectional.centerStart,
       heightFactor: 1,
-      child: bar,
+      child: laid,
     );
   }
 }

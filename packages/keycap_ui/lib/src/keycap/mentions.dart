@@ -68,7 +68,7 @@ class KeycapMentions extends StatelessWidget {
       // A small light key, its front edge under it.
       pieceDecoration: (mention) => BoxDecoration(
         color: c.alpha.top,
-        borderRadius: const BorderRadius.all(Radius.circular(4)),
+        borderRadius: BorderRadius.circular(keycapSmallCorner(theme, 16)),
         boxShadow: [
           BoxShadow(color: c.alpha.front, offset: const Offset(0, 1.5)),
         ],

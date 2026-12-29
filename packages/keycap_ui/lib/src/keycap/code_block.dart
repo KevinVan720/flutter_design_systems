@@ -106,7 +106,8 @@ class KeycapCodeBlock extends StatelessWidget {
     // The name stands on one line with the key's word, which is on its top
     // face, over the front wall.
     final walls = copyable
-        ? theme.profile.walls(
+        ? keycapWalls(
+            theme,
             KeycapMetrics.grown(
               context,
               theme.controlHeight,

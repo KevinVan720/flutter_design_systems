@@ -386,7 +386,7 @@ class KeycapMenuBar extends StatelessWidget {
                   theme.menuBarStyle,
                 ], keyStates).motion,
                 decoration: face,
-                walls: theme.profile.walls(tall),
+                walls: keycapWalls(theme, tall),
                 child: Padding(
                   padding:
                       sized.padding(Directionality.of(context)) ??
@@ -777,7 +777,6 @@ class _Card extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.only(bottom: KeycapSpacing.small),
         child: KeycapPanel(
-          radius: BorderRadius.circular(KeycapMenuPanel.radius),
           color: layered.backgroundColor,
           child: ConstrainedBox(
             constraints: keycapConstraints(

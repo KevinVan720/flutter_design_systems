@@ -70,7 +70,9 @@ class _FileMark extends StatelessWidget {
             image: picture,
             aspectRatio: 4 / 3,
             style: KeycapButton.styleFrom(
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(
+                context.keycapTheme.radius(RawCorner.extraSmall),
+              ),
             ),
             semanticLabel: context.words.text(file.name),
           )
@@ -78,7 +80,9 @@ class _FileMark extends StatelessWidget {
           AspectRatio(
             aspectRatio: 4 / 3,
             child: KeycapWell(
-              radius: BorderRadius.circular(6),
+              radius: BorderRadius.circular(
+                context.keycapTheme.radius(RawCorner.extraSmall),
+              ),
               child: Center(
                 child: Icon(
                   file.kind == AttachmentKind.document

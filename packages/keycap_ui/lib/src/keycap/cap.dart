@@ -58,7 +58,7 @@ class KeycapCapDecoration with Diagnosticable {
         back: keycapGivenBack(cap),
         edge: colors.edge,
         shadow: colors.shadow.withValues(
-          alpha: colors.brightness == Brightness.light ? 0.22 : 0.55,
+          alpha: colors.brightness == Brightness.light ? 0.26 : 0.6,
         ),
       );
 
@@ -194,6 +194,23 @@ class KeycapCapDecoration with Diagnosticable {
       shadows: shadows == null ? null : const <BoxShadow>[],
     );
   }
+
+  /// This cap without its body: its legend printed on the case or in a tray,
+  /// on a [plate] or on nothing, inside a line in [edge] or none. Nothing is
+  /// lit under it, as there is no cap over a lamp.
+  KeycapCapDecoration printed({Color? plate, Color? edge, Color? legend}) =>
+      copyWith(
+        top: plate ?? top.withValues(alpha: 0),
+        wall: (plate ?? wall).withValues(alpha: 0),
+        front: (plate ?? front).withValues(alpha: 0),
+        back: (plate ?? _backWall).withValues(alpha: 0),
+        edge: edge ?? this.edge.withValues(alpha: 0),
+        shadow: shadow.withValues(alpha: 0),
+        backlight: backlight.withValues(alpha: 0),
+        legend: legend,
+        travel: 0,
+        shadows: shadows == null ? null : const <BoxShadow>[],
+      );
 
   /// Between [a] and [b] by [t].
   static KeycapCapDecoration lerp(
@@ -448,6 +465,7 @@ class KeycapCap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = KeycapTheme.of(context);
     final walls = _deep(this.walls, decoration.depth);
     final dy = decoration.travel * depth(walls);
     // A cap that stands on a card or a sheet sits in a socket cut into it;
@@ -455,11 +473,12 @@ class KeycapCap extends StatelessWidget {
     final ground = KeycapGroundScope.of(context);
     final stands =
         seated &&
+        theme.sockets &&
         decoration.top.a == 1 &&
         (decoration.shadows != null || decoration.shadow.a > 0);
     final seat =
         stands && (ground == KeycapGround.card || ground == KeycapGround.sheet)
-        ? _Seat.of(KeycapTheme.of(context))
+        ? _Seat.of(theme)
         : null;
     return CustomPaint(
       painter: _CapPainter(
@@ -682,13 +701,50 @@ class _CapPainter extends CustomPainter {
   final TextDirection direction;
   final _Seat? seat;
 
+  // The cap's shadow on the case, or the shadows a style gave it, each round
+  // its foot. As under a real key it is as long and as soft as the cap stands
+  // high: away from the light, which comes from the top at the reading start,
+  // by a third or so of its front wall. It draws in as the cap goes down, and
+  // under one pressed home little more is left than the dark along its foot.
+  void _cast(
+    Canvas canvas,
+    RRect foot,
+    void Function(RRect rect, Paint paint) draw,
+  ) {
+    final given = face.shadows;
+    if (given != null) {
+      for (final s in given) {
+        draw(foot.shift(s.offset).inflate(s.spreadRadius), s.toPaint());
+      }
+      return;
+    }
+    final shadow = face.shadow;
+    if (shadow.a == 0) return;
+    // A flat key, too, stands a little over the case.
+    final high =
+        (2 + 0.9 * walls.front) * (1 - 0.85 * face.travel.clamp(0.0, 1.0));
+    final long = 0.6 + 0.38 * high;
+    final away = direction == TextDirection.ltr ? 0.4 : -0.4;
+    draw(
+      foot.shift(Offset(long * away, long)),
+      Paint()
+        ..color = shadow
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, 0.8 + 0.32 * high),
+    );
+    draw(
+      foot.shift(const Offset(0, 0.6)),
+      Paint()
+        ..color = shadow
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.9),
+    );
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
     final f = face;
     final travel = f.travel.clamp(0.0, 1.0);
     final dy = f.travel * KeycapCap.depth(walls);
-    final lift = 1 - travel;
     final r = math.min(f.radius, math.min(size.width, size.height) / 2);
     // A shaped cap (a bevel, a notch) draws each outline as its shape's path
     // over the rounded rectangle's box; a round one draws the rectangle.
@@ -723,6 +779,8 @@ class _CapPainter extends CustomPainter {
     // caught along its front. The cap's shadow and its light stay in the cut.
     final seat = this.seat;
     if (seat != null) {
+      // Its shadow runs on over the cut's edge onto the host.
+      _cast(canvas, foot, draw);
       const g = _Seat.gap;
       final cut = RRect.fromRectAndRadius(
         Rect.fromLTRB(-g, -g, size.width + g, size.height + g + 0.5),
@@ -773,47 +831,56 @@ class _CapPainter extends CustomPainter {
         canvas.clipPath(outline(cut.deflate(1)));
       }
     }
+    // The lamp lies under the cap: through one that is coming or going its light
+    // shows round the foot alone.
+    void lamp(VoidCallback paint) {
+      if (f.wall.a >= 1) return paint();
+      canvas
+        ..save()
+        ..clipPath(
+          Path()
+            ..fillType = PathFillType.evenOdd
+            ..addRect(foot.outerRect.inflate(40))
+            ..addPath(
+              shape == null ? (Path()..addRRect(foot)) : outline(foot),
+              Offset.zero,
+            ),
+        );
+      paint();
+      canvas.restore();
+    }
+
     // The backlight, under a lit cap in dark mode: a soft spill on the case
     // under the cap's shadow.
     if (f.backlight.a > 0 && f.glow == KeycapGlow.halo) {
-      draw(
-        foot.inflate(1),
-        Paint()
-          ..color = f.backlight
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
+      lamp(
+        () => draw(
+          foot.inflate(1),
+          Paint()
+            ..color = f.backlight
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
+        ),
       );
     }
-    // Its shadow on the case: wider at rest, tight on the switch; or the
-    // shadows a style gave it, each round its foot.
-    final cast = f.shadows;
-    if (cast != null) {
-      for (final s in cast) {
-        final at = foot.shift(s.offset).inflate(s.spreadRadius);
-        draw(at, s.toPaint());
-      }
-    } else if (f.shadow.a > 0) {
-      draw(
-        foot.shift(Offset(0, 0.8 + 1.4 * lift)),
-        Paint()
-          ..color = f.shadow.withValues(alpha: f.shadow.a * (0.5 + lift * 0.5))
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 1 + lift * 1.8),
-      );
-    }
+    _cast(canvas, foot, draw);
     // Or the light in the seam round the foot, over the shadow: a thin line
     // along the sides, deepest along the front where the cap stands off the
     // plate, sinking with the cap.
     if (f.backlight.a > 0 && f.glow == KeycapGlow.seam) {
-      final light = Paint()..color = f.backlight;
-      draw(
-        foot.inflate(1.2).shift(const Offset(0, 1.4)),
-        light..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.1),
-      );
-      draw(
-        foot.inflate(0.6).shift(const Offset(0, 0.6)),
-        Paint()
-          ..color = Color.lerp(f.backlight, const Color(0xFFFFFFFF), 0.35)!
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.5),
-      );
+      lamp(() {
+        draw(
+          foot.inflate(1.2).shift(const Offset(0, 1.4)),
+          Paint()
+            ..color = f.backlight
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.1),
+        );
+        draw(
+          foot.inflate(0.6).shift(const Offset(0, 0.6)),
+          Paint()
+            ..color = Color.lerp(f.backlight, const Color(0xFFFFFFFF), 0.35)!
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.5),
+        );
+      });
     }
 
     // Keyboard focus: the backlight comes on under the cap, spilling from
@@ -1655,12 +1722,12 @@ class KeycapPanel extends StatelessWidget {
   /// What the panel holds.
   final Widget child;
 
-  /// Its corners; the theme's large step ([KeycapThemeData.shapeScheme], 16)
-  /// on every corner when null.
+  /// Its corners; those of the theme's cards, its medium step
+  /// ([KeycapThemeData.shapeScheme]), when null.
   final BorderRadiusGeometry? radius;
 
   /// Its outline, over [radius]: a bevelled or a notched panel. The theme's
-  /// large step when [radius] is null and the theme's corners are not round.
+  /// medium step when [radius] is null and the theme's corners are not round.
   final OutlinedBorder? shape;
 
   /// Its plastic; the theme's panel when null.
@@ -1675,11 +1742,11 @@ class KeycapPanel extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final corners =
-        radius ?? BorderRadius.circular(theme.radius(RawCorner.large));
+        radius ?? BorderRadius.circular(theme.radius(RawCorner.medium));
     final outline =
         shape ??
         (radius == null
-            ? theme.shapeOf(RawCorner.large)
+            ? theme.shapeOf(RawCorner.medium)
             : theme.shapeFor(corners));
     final light = c.brightness == Brightness.light;
     final shadows = elevated
@@ -1833,19 +1900,29 @@ KeycapCapDecoration keycapKeyDecoration(
   bool backlit = true,
   double? radius,
   RawCorner corner = RawCorner.small,
+  KeycapStrength? strength,
+  bool chosen = false,
+  KeycapGround? ground,
 }) {
+  strength ??= theme.strength;
   final c = theme.colors;
+  final full = strength == KeycapStrength.full;
+  final flat = strength == KeycapStrength.low;
   final off = states.contains(WidgetState.disabled);
   final cap = switch (kind) {
     KeycapKind.accent || KeycapKind.danger when off => c.alpha,
-    KeycapKind.alpha => latched ? c.modifier : c.alpha,
+    KeycapKind.alpha when latched => c.modifier,
+    KeycapKind.alpha when ground != null && !full => keycapGroundCap(c, ground),
+    KeycapKind.alpha => c.alpha,
     KeycapKind.modifier => c.modifier,
     KeycapKind.accent => c.accent,
     KeycapKind.danger => c.danger,
   };
   final light = theme.backlight;
+  final main = full && (kind == KeycapKind.accent || kind == KeycapKind.danger);
   final under =
       backlit &&
+      (!light.mainOnly || main || chosen) &&
       switch (light.mode) {
         KeycapBacklightMode.accent => kind == KeycapKind.accent,
         KeycapBacklightMode.under || KeycapBacklightMode.full => true,
@@ -1867,8 +1944,9 @@ KeycapCapDecoration keycapKeyDecoration(
     shape: radius == null
         ? theme.shapeOf(corner)
         : theme.shapeFor(BorderRadius.circular(radius)),
-    dish: theme.profile.dish,
-    finish: theme.finish,
+    dish: flat ? KeycapDish.flat : theme.profile.dish,
+    finish: flat ? KeycapFinish.smooth : theme.finish,
+    sculpt: strength == KeycapStrength.half ? theme.halfDepth : null,
     focus: states.contains(WidgetState.focused)
         ? keycapFocusLight(c)
         : keycapFocusLight(c).withValues(alpha: 0),
@@ -2198,6 +2276,171 @@ class KeycapNest extends InheritedWidget {
 
   @override
   bool updateShouldNotify(KeycapNest oldWidget) => oldWidget.outline != outline;
+}
+
+/// The plastic of a quieter key on [ground]: the ground's own colour, a little
+/// lighter.
+///
+/// ```dart
+/// final cap = keycapGroundCap(theme.colors, KeycapGroundScope.of(context));
+/// ```
+KeycapCapColors keycapGroundCap(KeycapColors colors, KeycapGround ground) {
+  final light = colors.brightness == Brightness.light;
+  final onCase = ground == KeycapGround.plate || ground == KeycapGround.well;
+  final top = Color.lerp(
+    switch (ground) {
+      KeycapGround.plate || KeycapGround.well => colors.background,
+      KeycapGround.card => colors.page,
+      KeycapGround.sheet => colors.panel,
+    },
+    // Toward the page's own light, so that a warm case has warm keys.
+    light && onCase ? colors.page : const Color(0xFFFFFFFF),
+    light ? (onCase ? 0.5 : 0.25) : 0.09,
+  )!;
+  // A cap set in a ring keeps its ring.
+  return keycapGivenBack(colors.alpha) != null
+      ? colors.alpha.copyWith(top: top, legend: colors.text)
+      : KeycapCapColors.moulded(
+          top,
+          legend: colors.text,
+          shade: colors.shadow,
+          wallShade: light ? 0.12 : 0.18,
+          frontShade: light ? 0.26 : 0.38,
+        );
+}
+
+/// The walls of a key [height] high in [theme]: the profile's on a full key, a
+/// share of them ([KeycapThemeData.halfDepth]) on a half one, and a sliver all
+/// round with 2 or 3 in front on a low one. The theme's own strength when none
+/// is given.
+///
+/// ```dart
+/// KeycapCap(decoration: face, walls: keycapWalls(theme, 44), child: label)
+/// ```
+KeycapWalls keycapWalls(
+  KeycapThemeData theme,
+  double height, [
+  KeycapStrength? strength,
+]) {
+  final own = theme.profile.walls(height);
+  return switch (strength ?? theme.strength) {
+    KeycapStrength.full => own,
+    KeycapStrength.half => (
+      side: own.side * theme.halfDepth,
+      back: own.back * theme.halfDepth,
+      front: own.front * theme.halfDepth,
+    ),
+    KeycapStrength.low => (
+      side: math.min(own.side, 1),
+      back: math.min(own.back, 1),
+      front: math.min(own.front, (height * 0.06).clamp(1.5, 3)),
+    ),
+  };
+}
+
+/// How high a control of [strength] is in [theme]: a full key as high as the
+/// theme's controls, the others 44 at most.
+///
+/// ```dart
+/// SizedBox(height: keycapHeight(theme, KeycapStrength.low), child: key)
+/// ```
+double keycapHeight(KeycapThemeData theme, KeycapStrength strength) =>
+    strength == KeycapStrength.full
+    ? theme.controlHeight
+    : math.min(theme.controlHeight, 44);
+
+/// The corner of a piece [side] high, smaller than a small key: the theme's
+/// smallest step, and no more than a [share] of its side.
+///
+/// ```dart
+/// BorderRadius.circular(keycapSmallCorner(theme, 10))
+/// ```
+double keycapSmallCorner(
+  KeycapThemeData theme,
+  double side, [
+  double share = 0.25,
+]) => math.min(theme.radius(RawCorner.extraSmall), side * share);
+
+// A quieter key prints its words in the middle, whatever the theme's keys do.
+KeycapLegendPlacement _legendOf(
+  KeycapThemeData theme,
+  KeycapStrength strength,
+) => strength == KeycapStrength.full
+    ? theme.legend
+    : KeycapLegendPlacement.centred;
+
+/// How much of a key a part is: what its style says ([keycapStrength]), else
+/// the theme's ([KeycapThemeData.strength]).
+///
+/// ```dart
+/// final strength = keycapStrengthOf(theme, RawStyleOf([style, theme.buttonStyle], states));
+/// ```
+KeycapStrength keycapStrengthOf(KeycapThemeData theme, RawStyleOf style) =>
+    style.slot(keycapStrength) ?? theme.strength;
+
+/// Where [theme]'s keys print a row of words ([KeycapThemeData.legend]): in
+/// the middle of the top face, or in its corner at the reading start.
+///
+/// ```dart
+/// Align(alignment: keycapLegendAlignment(theme), child: const Text('Save'))
+/// ```
+AlignmentGeometry keycapLegendAlignment(
+  KeycapThemeData theme, [
+  KeycapStrength strength = KeycapStrength.full,
+]) => switch (_legendOf(theme, strength)) {
+  KeycapLegendPlacement.centred => Alignment.center,
+  KeycapLegendPlacement.topStart => AlignmentDirectional.topStart,
+  KeycapLegendPlacement.bottomStart => AlignmentDirectional.bottomStart,
+};
+
+/// [legend], a row of words, where [theme]'s keys print theirs
+/// ([keycapLegendAlignment]), in a key as high as it would be without it.
+///
+/// ```dart
+/// KeycapCap(decoration: face, walls: walls, child: keycapLegendPlaced(theme, const Text('Save')))
+/// ```
+Widget keycapLegendPlaced(
+  KeycapThemeData theme,
+  Widget legend, [
+  KeycapStrength strength = KeycapStrength.full,
+]) => _legendOf(theme, strength) == KeycapLegendPlacement.centred
+    ? legend
+    : Align(
+        alignment: keycapLegendAlignment(theme, strength),
+        widthFactor: 1,
+        heightFactor: 1,
+        child: legend,
+      );
+
+/// The room round a row of words on a key of [theme]: [side] at both ends of
+/// words in the middle. In a corner they are printed as a keyboard's letters
+/// are, close to the reading start and to the top (or the foot), and the rest
+/// of the face stays clear.
+///
+/// ```dart
+/// Padding(padding: keycapLegendPadding(theme, 18), child: const Text('Save'))
+/// ```
+EdgeInsetsGeometry keycapLegendPadding(
+  KeycapThemeData theme,
+  double side, [
+  KeycapStrength strength = KeycapStrength.full,
+]) {
+  final closer = math.min(8.0, side / 2);
+  return switch (_legendOf(theme, strength)) {
+    KeycapLegendPlacement.centred => EdgeInsets.symmetric(horizontal: side),
+    KeycapLegendPlacement.topStart => EdgeInsetsDirectional.fromSTEB(
+      side - closer,
+      3,
+      side + closer,
+      0,
+    ),
+    KeycapLegendPlacement.bottomStart => EdgeInsetsDirectional.fromSTEB(
+      side - closer,
+      0,
+      side + closer,
+      3,
+    ),
+  };
 }
 
 /// A cap's legend as [style] dresses it: its glyphs in [RawStyle.iconColor]

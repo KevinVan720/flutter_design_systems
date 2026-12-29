@@ -3,6 +3,8 @@
 /// [RawTour].
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -206,7 +208,10 @@ class _KeycapTourCard extends StatelessWidget {
         if (step.media != null) ...[
           ClipRRect(
             borderRadius: BorderRadius.circular(
-              KeycapMenuPanel.radius - KeycapSpacing.small,
+              math.max(
+                0,
+                KeycapMenuPanel.radiusOf(theme) - KeycapSpacing.small,
+              ),
             ),
             child: step.media!,
           ),
@@ -230,7 +235,6 @@ class _KeycapTourCard extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: width),
       child: KeycapPanel(
-        radius: BorderRadius.circular(KeycapMenuPanel.radius),
         child: Padding(
           padding: const EdgeInsets.all(KeycapSpacing.regular),
           child: Column(
@@ -247,27 +251,30 @@ class _KeycapTourCard extends StatelessWidget {
               const SizedBox(height: KeycapSpacing.regular),
               // Skip at the start, Back and Next at the end; one under another
               // where a row does not fit.
-              OverflowBar(
-                alignment: tour.isLast
-                    ? MainAxisAlignment.end
-                    : MainAxisAlignment.spaceBetween,
-                overflowAlignment: OverflowBarAlignment.end,
-                overflowSpacing: KeycapSpacing.small,
-                spacing: KeycapSpacing.small,
-                children: [
-                  if (!tour.isLast)
-                    KeycapButton.text(
-                      key: const ValueKey('skip'),
-                      onPressed: tour.skip,
-                      child: Text(words.tourSkipButtonLabel),
+              KeycapKeyLine(
+                keys: [back, next],
+                child: OverflowBar(
+                  alignment: tour.isLast
+                      ? MainAxisAlignment.end
+                      : MainAxisAlignment.spaceBetween,
+                  overflowAlignment: OverflowBarAlignment.end,
+                  overflowSpacing: KeycapSpacing.small,
+                  spacing: KeycapSpacing.small,
+                  children: [
+                    if (!tour.isLast)
+                      KeycapButton.text(
+                        key: const ValueKey('skip'),
+                        onPressed: tour.skip,
+                        child: Text(words.tourSkipButtonLabel),
+                      ),
+                    OverflowBar(
+                      overflowAlignment: OverflowBarAlignment.end,
+                      overflowSpacing: KeycapSpacing.small,
+                      spacing: KeycapSpacing.small,
+                      children: [?back, next],
                     ),
-                  OverflowBar(
-                    overflowAlignment: OverflowBarAlignment.end,
-                    overflowSpacing: KeycapSpacing.small,
-                    spacing: KeycapSpacing.small,
-                    children: [?back, next],
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),

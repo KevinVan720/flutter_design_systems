@@ -11,7 +11,6 @@ import 'button.dart';
 import 'cap.dart';
 import 'feedback.dart';
 import 'parts/backlight.dart';
-import 'parts/key_switch.dart';
 import 'theme.dart';
 import 'whole_words.dart';
 
@@ -147,34 +146,42 @@ class KeycapSlideToConfirm extends StatelessWidget {
             return Stack(
               alignment: Alignment.center,
               children: [
-                // The floor behind the cap, lit as far as it came.
-                PositionedDirectional(
-                  start: 0,
-                  top: 0,
-                  bottom: 0,
-                  width: at + height / 2,
-                  child: CustomPaint(
-                    painter: KeycapFloorLight(
-                      light.withValues(
-                        alpha: light.a * (details.progress * 3).clamp(0.0, 1.0),
-                      ),
-                    ),
-                  ),
-                ),
                 if (!long)
                   PositionedDirectional(
                     end: _edge,
                     top: _edge,
                     bottom: _edge,
                     width: height - 2 * _edge,
-                    child: CustomPaint(
-                      painter: KeycapSwitchPainter(
-                        hole: c.wellShade,
-                        stem: details.isArmed ? light : c.textMuted,
-                        radius: theme.radius(RawCorner.extraSmall),
+                    // Where the key goes: a hollow of its size.
+                    child: Opacity(
+                      // Gone once the key lies in it.
+                      opacity: ((1 - details.progress) * 6).clamp(0.0, 1.0),
+                      child: KeycapWell(
+                        radius: BorderRadius.circular(
+                          theme.radius(RawCorner.small),
+                        ),
+                        child: const SizedBox.expand(),
                       ),
                     ),
                   ),
+                // The floor in the key's colour as far as it came, round the key.
+                PositionedDirectional(
+                  start: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: at + height,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: light.withValues(
+                        alpha:
+                            light.a *
+                            .4 *
+                            (details.progress * 8).clamp(0.0, 1.0),
+                      ),
+                      borderRadius: BorderRadius.circular(radius),
+                    ),
+                  ),
+                ),
                 Padding(
                   padding: EdgeInsetsDirectional.only(
                     start: settled ? KeycapSpacing.regular : clear,
@@ -229,6 +236,7 @@ class KeycapSlideToConfirm extends StatelessWidget {
       theme,
       isDestructiveAction ? KeycapKind.danger : KeycapKind.accent,
       {...states}..remove(WidgetState.pressed),
+      strength: KeycapStrength.full,
     );
     if (layered.backgroundColor case final fill?) {
       face = RawStyleOf([KeycapButton.styleFrom(fill: fill)], states).on(face);
@@ -242,7 +250,11 @@ class KeycapSlideToConfirm extends StatelessWidget {
     );
     return AnimatedKeycapCap(
       decoration: face,
-      walls: theme.profile.walls(math.min(side, theme.controlHeight)),
+      walls: keycapWalls(
+        theme,
+        math.min(side, theme.controlHeight),
+        KeycapStrength.full,
+      ),
       seated: false,
       child: Center(
         child: switch (details.state) {
@@ -387,6 +399,7 @@ class KeycapHoldToConfirm extends StatelessWidget {
     final states = details.states;
     final state = details.state;
     final layered = RawStyleOf([style, theme.confirmStyle], states);
+    final strength = keycapStrengthOf(theme, layered);
     final off = states.contains(WidgetState.disabled);
     final danger = isDestructiveAction || state == RawWorkState.failed;
     final full = state == RawWorkState.working || state == RawWorkState.done;
@@ -401,6 +414,8 @@ class KeycapHoldToConfirm extends StatelessWidget {
       KeycapKind.alpha,
       states,
       latched: full,
+      strength: strength,
+      ground: KeycapGroundScope.of(context),
     );
     face = RawStyleOf([
       RawStyle(
@@ -425,7 +440,7 @@ class KeycapHoldToConfirm extends StatelessWidget {
         constraints: BoxConstraints(minWidth: _least, minHeight: height),
         child: AnimatedKeycapCap(
           decoration: face,
-          walls: theme.profile.walls(theme.controlHeight),
+          walls: keycapWalls(theme, theme.controlHeight, strength),
           child: Stack(
             fit: StackFit.passthrough,
             children: [
@@ -445,20 +460,26 @@ class KeycapHoldToConfirm extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  KeycapSpacing.regular,
-                  KeycapSpacing.tight,
-                  KeycapSpacing.regular,
-                  KeycapSpacing.medium,
-                ),
-                child: Center(
+                padding:
+                    keycapLegendPadding(
+                      theme,
+                      KeycapSpacing.regular,
+                      strength,
+                    ).add(
+                      const EdgeInsets.only(
+                        top: KeycapSpacing.tight,
+                        bottom: KeycapSpacing.medium,
+                      ),
+                    ),
+                child: Align(
+                  alignment: keycapLegendAlignment(theme, strength),
                   widthFactor: 1,
                   heightFactor: 1,
                   child: ExcludeSemantics(
                     // As wide as the words at rest, so that a word of help in their
                     // place moves nothing beside the key.
                     child: Stack(
-                      alignment: Alignment.center,
+                      alignment: keycapLegendAlignment(theme, strength),
                       children: [
                         Visibility.maintain(
                           visible: false,

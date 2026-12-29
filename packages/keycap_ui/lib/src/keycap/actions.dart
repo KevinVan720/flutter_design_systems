@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'button.dart' show KeycapKeyLine;
 import 'cap.dart';
 import 'parts/group_radio.dart';
 import 'select.dart';
@@ -280,9 +281,10 @@ class KeycapToggleGroup<T> extends StatelessWidget {
       final o = of(v);
       final latched = states.contains(WidgetState.selected);
       final layered = RawStyleOf([style, theme.toggleStyle], states);
+      final strength = keycapStrengthOf(theme, layered);
       final own = KeycapMetrics.grown(
         context,
-        layered.minimumSize?.height ?? theme.controlHeight,
+        layered.minimumSize?.height ?? keycapHeight(theme, strength),
         theme.textTheme.label,
       );
       final key = keycapControlSize(layered, Size(own, own));
@@ -293,6 +295,8 @@ class KeycapToggleGroup<T> extends StatelessWidget {
         states,
         latched: latched,
         backlit: backlit,
+        strength: strength,
+        ground: KeycapGroundScope.of(context),
       );
       face = layered.on(face, theme.shapeScheme.corners);
       final icon = o.icon;
@@ -329,25 +333,34 @@ class KeycapToggleGroup<T> extends StatelessWidget {
             child: AnimatedKeycapCap(
               motion: layered.motion,
               decoration: face,
-              walls: theme.profile.walls(theme.controlHeight),
+              walls: keycapWalls(theme, theme.controlHeight, strength),
               child: Padding(
                 padding:
                     layered.padding(Directionality.of(context)) ??
                     (words == null
                         ? EdgeInsets.zero
-                        : const EdgeInsets.symmetric(
-                            horizontal: KeycapSpacing.regular,
+                        : keycapLegendPadding(
+                            theme,
+                            KeycapSpacing.regular,
+                            strength,
                           )),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    ?glyph,
-                    if (glyph != null && words != null)
-                      const SizedBox(width: KeycapSpacing.small),
-                    if (words != null) Flexible(child: words),
-                  ],
-                ),
+                child: words == null
+                    ? Center(widthFactor: 1, child: glyph)
+                    : keycapLegendPlaced(
+                        theme,
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            if (glyph != null) ...[
+                              glyph,
+                              const SizedBox(width: KeycapSpacing.small),
+                            ],
+                            Flexible(child: words),
+                          ],
+                        ),
+                        strength,
+                      ),
               ),
             ),
           ),
@@ -478,18 +491,20 @@ class KeycapSplitButton extends StatelessWidget {
       style,
       accent ? theme.accentButtonStyle : theme.buttonStyle,
     ], const {});
+    final strength =
+        KeycapKeyLine.of(context) ?? keycapStrengthOf(theme, sized);
     final h = keycapControlSize(
       sized,
       Size(
         0,
         KeycapMetrics.grown(
           context,
-          sized.minimumSize?.height ?? theme.controlHeight,
+          sized.minimumSize?.height ?? keycapHeight(theme, strength),
           theme.textTheme.label,
         ),
       ),
     ).height;
-    final walls = theme.profile.walls(h);
+    final walls = keycapWalls(theme, h, strength);
     final rowHeight = theme.controlHeight - KeycapSpacing.tight;
     return RawSplitButton(
       label: semanticLabel ?? keycapTextOf(label) ?? '',
@@ -522,6 +537,8 @@ class KeycapSplitButton extends StatelessWidget {
           states,
           latched: !isMain && open && !accent,
           backlit: backlit,
+          strength: strength,
+          ground: KeycapGroundScope.of(context),
         );
         if (!isMain && open && accent) {
           face = face.copyWith(travel: keycapLatchTravel);
@@ -538,10 +555,13 @@ class KeycapSplitButton extends StatelessWidget {
                 ? Padding(
                     padding:
                         layered.padding(Directionality.of(context)) ??
-                        EdgeInsets.symmetric(
-                          horizontal: 18 + theme.density.paddingDelta,
+                        keycapLegendPadding(
+                          theme,
+                          18 + theme.density.paddingDelta,
+                          strength,
                         ),
-                    child: Center(
+                    child: Align(
+                      alignment: keycapLegendAlignment(theme, strength),
                       widthFactor: 1,
                       child: RawCapCenter(
                         child: keycapText(
