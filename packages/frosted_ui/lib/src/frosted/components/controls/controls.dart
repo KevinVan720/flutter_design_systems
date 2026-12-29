@@ -17,6 +17,7 @@ import '../../parts/css_shadow.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/hit_slop.dart';
+import '../../parts/ink_on.dart';
 import '../../parts/key_focus.dart';
 import '../../parts/measure.dart';
 import '../../parts/one_choice.dart';
@@ -979,10 +980,25 @@ class FrostedSwitch extends StatelessWidget {
     // light rim.
     // In dark mode on is the act's tint on the glass, strong enough to read as
     // on under a bright knob; in light mode the track holds it in ink (the main
-    // act's fill, without its lift), its check in the act's light word.
+    // act's fill, without its lift), its check in the act's light word. An
+    // app's fill is what one sees: nothing lies over it, and its check is in
+    // the words' ink, as a checkbox's is, where that reads on it.
     final dark = t.brightness == Brightness.dark;
     final onWash = t.colorScheme.accent.withValues(alpha: .4);
-    final inked = !dark;
+    final tinted = fill == null && s.overlay == null;
+    final inked = tinted && !dark;
+    final Color check;
+    if (s.foreground case final own?) {
+      check = own;
+    } else if (fill != null) {
+      final under = Color.alphaBlend(fill, t.colorScheme.background);
+      final words = t.colorScheme.textPrimary;
+      check = FrostedThemeData.contrast(words, under) >= 3
+          ? words
+          : frostedForegroundOn(t, under, preferred: words);
+    } else {
+      check = inked ? t.colorScheme.onButton : t.colorScheme.textPrimary;
+    }
     final slide = Padding(
       padding: inset,
       child: AnimatedAlign(
@@ -1022,13 +1038,8 @@ class FrostedSwitch extends StatelessWidget {
       size.width - 2 * edged - knobSide - inset.horizontal,
     );
     // The act's tint lies on the glass inside the rim, so the lit hairline
-    // round the track is the same on and off. On an app's fill there is no
-    // rim: it reaches the app's edge.
-    final rim = fill == null
-        ? FrostedChromeMetrics.outline
-        : edge == null
-        ? edges.left
-        : 0.0;
+    // round the track is the same on and off.
+    const rim = FrostedChromeMetrics.outline;
     final tintShape =
         FrostedStyleLayers.around(cut, -edged - rim) ??
         RoundedRectangleBorder(
@@ -1036,10 +1047,10 @@ class FrostedSwitch extends StatelessWidget {
             math.max(0, radius - edged - rim),
           ),
         );
-    final tint = s.overlay == null
+    final tint = tinted
         ? Positioned.fill(
             child: Padding(
-              padding: EdgeInsets.all(rim),
+              padding: const EdgeInsets.all(rim),
               child: AnimatedOpacity(
                 opacity: value ? 1 : 0,
                 duration: duration,
@@ -1088,50 +1099,48 @@ class FrostedSwitch extends StatelessWidget {
               size:
                   s.iconSize ??
                   _toggleCheck * height / FrostedChromeMetrics.toggleHeight,
-              color:
-                  s.foreground ??
-                  (inked && s.overlay == null
-                      ? t.colorScheme.onButton
-                      : t.colorScheme.textPrimary),
+              color: check,
             ),
           ),
         ),
         slide,
       ],
     );
-    final Widget track;
-    if (fill != null || edge != null) {
-      // A style's own fill or edge: drawn as it sets them.
-      track = FrostedGlass(
-        material: fill != null ? FrostedMaterial.paint : FrostedMaterial.well,
-        radius: BorderRadius.circular(radius),
-        shape: cut,
-        color: fill,
-        overlayColor: s.overlay,
-        edge: edge,
-        edges: edges,
-        child: inside,
-      );
-    } else {
-      // The track is a recess in a field's language: a well a step deeper than
-      // the glass it stands on, its rim the lit hairline in light mode and the
-      // dark glass's rim in dark mode, never a dark line.
-      track = FrostedGlass(
-        material: frostedOpeningMaterial(
-          t,
-          FrostedMaterial.well,
-          enabled: shown,
-        ),
-        radius: BorderRadius.circular(radius),
-        shape: cut,
-        // Off, an empty opening: the well a step deeper in light mode.
-        color: value ? null : frostedOpening(t, enabled: shown),
-        overlayColor: s.overlay,
-        ring: frostedLitEdge(t, t.controlEdge),
-        child: inside,
-      );
-    }
-    Widget control = SizedBox.fromSize(size: size, child: track);
+    FrostedGlass track(Widget inside) => fill != null || edge != null
+        // A style's own fill or edge: drawn as it sets them.
+        ? FrostedGlass(
+            material: fill != null
+                ? FrostedMaterial.paint
+                : FrostedMaterial.well,
+            radius: BorderRadius.circular(radius),
+            shape: cut,
+            color: fill,
+            overlayColor: s.overlay,
+            edge: edge,
+            edges: edges,
+            child: inside,
+          )
+        // The track is a recess in a field's language: a well a step deeper
+        // than the glass it stands on, its rim the lit hairline in light mode
+        // and the dark glass's rim in dark mode, never a dark line.
+        : FrostedGlass(
+            material: frostedOpeningMaterial(
+              t,
+              FrostedMaterial.well,
+              enabled: shown,
+            ),
+            radius: BorderRadius.circular(radius),
+            shape: cut,
+            // Off, an empty opening: the well a step deeper in light mode.
+            color: value ? null : frostedOpening(t, enabled: shown),
+            overlayColor: s.overlay,
+            ring: frostedLitEdge(t, t.controlEdge),
+            child: inside,
+          );
+    Widget control = SizedBox.fromSize(
+      size: size,
+      child: _KeptInside(builder: track, child: inside),
+    );
     control = FrostedDim(off: !shown, child: control);
     // The track stands in the target, laid out round it (as Material pads
     // a switch): the node, the press and the pointer span it; the focus ring
@@ -1878,6 +1887,27 @@ class _RenderCells extends RenderBox
   @override
   void paint(PaintingContext context, Offset offset) =>
       defaultPaint(context, offset);
+}
+
+/// [builder]'s surface round [child], which lives on when the surface turns from
+/// glass to an app's fill and back: a surface of paint holds it in another
+/// shape of tree, where the knob would begin again instead of sliding.
+class _KeptInside extends StatefulWidget {
+  const _KeptInside({required this.builder, required this.child});
+
+  final Widget Function(Widget child) builder;
+  final Widget child;
+
+  @override
+  State<_KeptInside> createState() => _KeptInsideState();
+}
+
+class _KeptInsideState extends State<_KeptInside> {
+  final _inside = GlobalKey();
+
+  @override
+  Widget build(BuildContext context) =>
+      widget.builder(KeyedSubtree(key: _inside, child: widget.child));
 }
 
 // How far a switch's knob clears: the pointer's clearing round its track;
