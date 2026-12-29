@@ -166,7 +166,8 @@ class WeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final layers = [style, WeTheme.of(context).buttonStyle];
+    final base = WeTheme.of(context).buttonStyle;
+    final layers = [style, _kind == _Kind.text ? weBoxlessStyle(base) : base];
     final press = onPressed;
     final button = RawButton(
       onPressed: press == null ? null : (loading ? () {} : press),
@@ -296,6 +297,7 @@ class WeButton extends StatelessWidget {
             : c.inkHalf);
     return part.surface(
       WeFace(veil: loading ? null : part.veil, radius: 0, focusGap: -4),
+      rim: false,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minHeight: part.look.minimumSize?.height ?? 64,
@@ -444,7 +446,11 @@ class WeIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final layers = [style, WeTheme.of(context).iconButtonStyle];
+    final base = WeTheme.of(context).iconButtonStyle;
+    final layers = [
+      style,
+      _kind == _IconKind.plain ? weBoxlessStyle(base) : base,
+    ];
     final press = onPressed;
     return RawButton(
       onPressed: press == null ? null : (loading ? () {} : press),

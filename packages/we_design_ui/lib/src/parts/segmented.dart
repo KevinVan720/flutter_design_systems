@@ -158,9 +158,11 @@ Widget weTray(
     opacity: off ? weOffShare : 1,
     child: WeReach(
       child: WeSurface(
-        face: WeFace(
-          fill: part.look.backgroundColor ?? part.colors.fill,
-          corners: corners,
+        face: part.rimmed(
+          WeFace(
+            fill: part.look.backgroundColor ?? part.colors.fill,
+            corners: corners,
+          ),
         ),
         child: ClipRRect(
           borderRadius: corners,

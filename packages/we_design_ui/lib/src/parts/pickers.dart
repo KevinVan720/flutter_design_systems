@@ -202,7 +202,7 @@ class WeRulerPicker extends StatelessWidget {
   Widget _strip(WePart part, Widget scale, double height) {
     final c = part.colors;
     return WeSurface(
-      face: part.face(WeFace(radius: part.corners.control)),
+      face: part.face(WeFace(radius: part.corners.control), rim: false),
       child: SizedBox(
         height: height,
         child: Stack(

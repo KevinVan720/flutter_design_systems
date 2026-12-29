@@ -206,6 +206,7 @@ class _Row extends StatelessWidget {
           children: [
             part.surface(
               WeFace(veil: part.veil, radius: 0, focusGap: -4),
+              rim: false,
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: part.rowHeight),
                 child: Padding(

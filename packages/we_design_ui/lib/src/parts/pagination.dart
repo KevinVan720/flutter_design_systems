@@ -314,6 +314,7 @@ class WePageDots extends StatelessWidget {
               : c.inkFaint,
           radius: double.infinity,
         ),
+        rim: false,
       ),
       child: const SizedBox.square(dimension: _size),
     );

@@ -218,6 +218,7 @@ class WeDataTable<R> extends StatelessWidget {
               ),
               child: part.surface(
                 weRowFace(part, selected: row.selected, radius: 0),
+                rim: false,
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
                     minHeight: least ?? part.rowHeight,
@@ -364,6 +365,7 @@ class WeDataTable<R> extends StatelessWidget {
         child: column.sortable
             ? part.surface(
                 weRowFace(part, radius: part.corners.tag),
+                rim: false,
                 child: words,
               )
             : words,
@@ -422,6 +424,7 @@ class _RowArrowState extends State<_RowArrow> {
             child: Center(
               child: part.surface(
                 WeFace(veil: part.veil, radius: part.corners.control),
+                rim: false,
                 child: SizedBox.square(
                   dimension: 28,
                   child: AnimatedRotation(
