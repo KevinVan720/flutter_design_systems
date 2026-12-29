@@ -460,11 +460,9 @@ class StudioSheetPage<T> extends Page<T> {
     }
 
     if (fullScreen) {
-      return PageRouteBuilder<T>(
+      return _WholePageRoute<T>(
         settings: this,
-        fullscreenDialog: true,
-        transitionDuration: spring.settle,
-        reverseTransitionDuration: const Duration(milliseconds: 240),
+        motionDuration: spring.settle,
         pageBuilder: (context, _, _) => Semantics(
           scopesRoute: true,
           explicitChildNodes: true,
@@ -509,6 +507,22 @@ class StudioSheetPage<T> extends Page<T> {
       ),
     );
   }
+}
+
+// A [StudioSheetPage] that is raised as a whole page.
+class _WholePageRoute<T> extends PageRouteBuilder<T> with RawPageRouteTimes<T> {
+  _WholePageRoute({
+    required this.motionDuration,
+    required super.pageBuilder,
+    required super.transitionsBuilder,
+    super.settings,
+  }) : super(fullscreenDialog: true);
+
+  @override
+  final Duration motionDuration;
+
+  @override
+  Duration get reverseMotionDuration => const Duration(milliseconds: 240);
 }
 
 /// A sheet: a drawer of metal, its top corners machined, a finger slot cut

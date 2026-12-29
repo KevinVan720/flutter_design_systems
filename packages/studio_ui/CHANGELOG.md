@@ -10,6 +10,8 @@
 
 - In a round theme the key of a `StudioCheckbox` keeps a square's corners, 5 at the most, as in Studio's own theme. It
   became a circle and read as a radio. Its own style still says otherwise.
+- With less motion a page is there, and gone, within 100 ms, also a `StudioSheetPage` with `fullScreen`. With an
+  iPhone's Reduce Motion it faded for as long as it otherwise moves, 300 ms.
 
 ## 5.7.0
 
