@@ -86,35 +86,45 @@ class _Toast extends StatelessWidget {
                       painter: _Lamp(m, c.teal),
                     ),
                     const Gap(10),
+                    // The action stands on the line of the words.
                     Flexible(
-                      child: Column(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
                         children: [
-                          if (title != null)
-                            DefaultTextStyle.merge(
-                              style: theme.textTheme.label,
-                              child: title,
+                          Flexible(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (title != null)
+                                  DefaultTextStyle.merge(
+                                    style: theme.textTheme.label,
+                                    child: title,
+                                  ),
+                                DefaultTextStyle.merge(
+                                  style: title == null
+                                      ? theme.textTheme.label
+                                      : theme.textTheme.small,
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                  child: t.messageWidget ?? Text(t.message),
+                                ),
+                              ],
                             ),
-                          DefaultTextStyle.merge(
-                            style: title == null
-                                ? theme.textTheme.label
-                                : theme.textTheme.small,
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                            child: t.messageWidget ?? Text(t.message),
                           ),
+                          if (action != null && run != null) ...[
+                            const Gap(10),
+                            StreamlineButton.text(
+                              onPressed: run,
+                              small: true,
+                              child: action,
+                            ),
+                          ],
                         ],
                       ),
                     ),
-                    if (action != null && run != null) ...[
-                      const Gap(10),
-                      StreamlineButton.text(
-                        onPressed: run,
-                        small: true,
-                        child: action,
-                      ),
-                    ],
                     StreamlineIconButton(
                       icon: const StreamlineIcon(StreamlineIcons.close),
                       semanticLabel: words.closeButtonLabel,
