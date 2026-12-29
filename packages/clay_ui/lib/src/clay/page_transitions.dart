@@ -6,6 +6,7 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show rawReduceMotionOf;
 
 import 'theme.dart';
 
@@ -144,7 +145,7 @@ class _ClayPageTransitionState extends State<ClayPageTransition> {
 
   @override
   Widget build(BuildContext context) {
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final still = rawReduceMotionOf(context);
     final ground =
         ClayTheme.maybeOf(context)?.colors.background ??
         const Color(0xFFECEAF6);
@@ -196,7 +197,7 @@ class ClayPlaceSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final still = rawReduceMotionOf(context);
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 300),
       reverseDuration: const Duration(milliseconds: 140),

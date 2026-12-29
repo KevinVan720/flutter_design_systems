@@ -236,7 +236,7 @@ class _Inflate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final still = rawReduceMotionOf(context);
     return AnimatedBuilder(
       animation: animation,
       child: child,

@@ -1565,7 +1565,7 @@ class ClayTree<T extends Object> extends StatelessWidget {
     final c = theme.colors;
     final layers = [style, theme.treeStyle];
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final still = rawReduceMotionOf(context);
     return RawTree<T>(
       controller: controller,
       labelOf: labelOf,
