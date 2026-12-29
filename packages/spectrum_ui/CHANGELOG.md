@@ -3,6 +3,11 @@
 The names stay as they are until 2.0. Some change once more before that, so that a part, a parameter or a style is called
 the same in every look.
 
+### Fixed
+
+- In `SpectrumBreadcrumbs` the button of the steps left out works over its whole width. At its outer edge a press did
+  nothing.
+
 ### Moving from 0.x
 
 Set the constraint to `^1.0.0` and run `dart fix --apply`. It makes these changes:
