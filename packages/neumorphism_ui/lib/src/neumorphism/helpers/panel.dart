@@ -253,7 +253,8 @@ class NeumorphicPanelRow extends StatelessWidget {
   /// Whether it carries the check: a chosen value, a ticked option.
   final bool checked;
 
-  /// Whether it destroys something: a warning mark in its glyph slot when it has no glyph of its own.
+  /// Whether it destroys something: its text and glyph are in the danger colour, with a warning mark in its glyph slot
+  /// when it has no glyph of its own.
   final bool danger;
 
   /// What stands at its end (a shortcut).
@@ -306,7 +307,11 @@ class NeumorphicPanelRow extends StatelessWidget {
             (place != true && states.contains(WidgetState.hovered)) ||
             states.contains(WidgetState.selected));
     final border = _panelRowShape(context, inset: panelInset);
-    final ink = enabled ? c.text : c.textTertiary;
+    final ink = !enabled
+        ? c.textTertiary
+        : danger
+        ? c.danger
+        : c.text;
     final words = t.textTheme.body
         .copyWith(
           color: ink,

@@ -941,7 +941,8 @@ class NeumorphicMenuItem<T> {
   /// Whether this item is selected.
   final bool selected;
 
-  /// Whether this entry represents a destructive action.
+  /// Whether this entry represents a destructive action: its text and glyph are in the danger colour, and one without a
+  /// glyph has the warning mark.
   final bool danger;
 
   /// Whether this entry is a noninteractive separator.
@@ -1261,6 +1262,12 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                               // sinks only while the pointer moved last: once the keys move, theirs is the one row,
                               // wherever the pointer rests.
                               final chosen = widget.items[i].selected;
+                              // What destroys says so in red, its glyph and its words, while it can be used.
+                              final danger =
+                                  widget.items[i].danger &&
+                                      widget.items[i].enabled
+                                  ? t.colors.danger
+                                  : null;
                               final held =
                                   !chosen &&
                                   states.contains(WidgetState.pressed);
@@ -1337,14 +1344,17 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                                                     ? Icon(
                                                         NeumorphicGlyphs
                                                             .triangleAlert,
-                                                        color: look
-                                                            .foregroundColor,
+                                                        color:
+                                                            look.foregroundColor ??
+                                                            danger,
                                                         size: look.iconSize,
                                                       )
                                                     : null)
                                               : neumorphicIconSlot(
                                                   widget.items[i].icon!,
-                                                  color: look.foregroundColor,
+                                                  color:
+                                                      look.foregroundColor ??
+                                                      danger,
                                                   size: look.iconSize,
                                                 ),
                                         ),
@@ -1357,7 +1367,7 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                                             style: t.textTheme.body
                                                 .copyWith(
                                                   color: widget.items[i].enabled
-                                                      ? t.colors.text
+                                                      ? danger ?? t.colors.text
                                                       : t.colors.textTertiary,
                                                   fontWeight:
                                                       widget.items[i].selected
@@ -1377,6 +1387,7 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                                         neumorphicGlyph(
                                           context,
                                           RawGlyph.warning,
+                                          color: look.foregroundColor ?? danger,
                                           size: 16,
                                         ),
                                       ],
