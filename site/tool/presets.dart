@@ -164,7 +164,7 @@ String _presetGroup(LookGroup group, List<List<Preset>> looks) {
   return '<section class="preset-group" data-group="${group.id}"><h2>${escape(group.name)}</h2><p>${escape(group.line)}</p>'
       '${[
         for (final look in looks)
-          if (look.length > 1) row(escape(look.first.lookName), '<a href="../looks/${look.first.look}/">About this look</a>', [for (final preset in look) presetTile(preset, '../')]),
+          if (look.length > 1) row(escape(look.first.lookName), '<a href="../looks/${look.first.look}/">About this design system</a>', [for (final preset in look) presetTile(preset, '../')]),
         if (alone.isNotEmpty) row('In one style', null, [for (final preset in alone) presetTile(preset, '../', named: true)]),
       ].join('\n')}</section>';
 }
@@ -179,7 +179,7 @@ void renderPresets() {
   String chip(String id, String name, int count) =>
       '<button type="button" class="filter" data-group="$id" aria-pressed="${id == 'all'}">${escape(name)} <span style="min-width:${'$count'.length}ch">$count</span></button>';
   const intro =
-      'A preset is a finished style of a look: its colours, corners, type and depth. Try one in Stint, copy its code, and change what you like.';
+      'A preset is a finished style of a design system: its colours, corners, type and depth. Try one in Stint, copy its code, and change what you like.';
   pageFile(
     'presets/index.html',
     root: '../',
@@ -193,9 +193,9 @@ void renderPresets() {
       <p class="lead">$intro</p></div>
       <div class="preset-bar"><div class="filters" role="group" aria-label="Show">${chip('all', 'All', count(pictured.values.expand((l) => l)))}${[for (final MapEntry(key: group, value: looks) in pictured.entries) chip(group.id, group.name, count(looks))].join()}</div>
         ${_lightSwitch('presets-light')}
-        <label class="search"><span class="search-icon" aria-hidden="true"></span><input type="search" id="find-preset" autocomplete="off" placeholder="Find a preset, look or kit" aria-label="Find a preset, look or kit"></label></div>
+        <label class="search"><span class="search-icon" aria-hidden="true"></span><input type="search" id="find-preset" autocomplete="off" placeholder="Find a preset, design system or kit" aria-label="Find a preset, design system or kit"></label></div>
       <p class="sr-only" role="status" id="preset-count"></p>
-      <p id="no-preset" hidden>No preset is called that. Try a look or a kit, such as Minimal or HeroUI.</p>
+      <p id="no-preset" hidden>No preset is called that. Try a design system or a kit, such as Minimal or HeroUI.</p>
       ${[for (final MapEntry(key: group, value: looks) in pictured.entries) _presetGroup(group, looks)].join('\n')}''',
   );
   textFile(textPath('presets'), [
@@ -275,9 +275,9 @@ void _presetPage(Preset preset, List<Preset> others) {
           <noscript><p><a href="$stint">Open Stint in ${escape(preset.name)}</a>. The preview requires JavaScript.</p></noscript>
         </div>
         <div class="preset-about">
-          <section><h2>About</h2><dl><div><dt>Look</dt><dd><a href="${root}looks/${preset.look}/">${escape(preset.lookName)}</a></dd></div>${credit == null ? '' : '<div><dt>After</dt><dd>${external(credit['url'], escape(credit['after']))} <small>${escape(credit['licence'])}</small></dd></div>'}<div><dt>Package</dt><dd><a href="https://pub.dev/packages/$package"><code>$package</code></a></dd></div></dl></section>
+          <section><h2>About</h2><dl><div><dt>Design system</dt><dd><a href="${root}looks/${preset.look}/">${escape(preset.lookName)}</a></dd></div>${credit == null ? '' : '<div><dt>After</dt><dd>${external(credit['url'], escape(credit['after']))} <small>${escape(credit['licence'])}</small></dd></div>'}<div><dt>Package</dt><dd><a href="https://pub.dev/packages/$package"><code>$package</code></a></dd></div></dl></section>
           ${changes.isEmpty ? '' : '<section><h2>What it changes</h2><dl>${changes.join()}</dl></section>'}
-          <section><h2>Use it</h2><p>Add <code>$package</code>. The code below runs as it is; in an app of your own, give the same settings to <code>$app</code>. It uses the look’s public settings only, so everything in it is yours to change.</p></section>
+          <section><h2>Use it</h2><p>Add <code>$package</code>. The code below runs as it is; in an app of your own, give the same settings to <code>$app</code>. It uses the design system’s public settings only, so everything in it is yours to change.</p></section>
         </div>
       </div>
       <div class="workbench preset-code"><div class="source-head"><span class="filename">${escape(preset.file)}</span><button type="button" class="copy" data-copy-preset>Copy code</button></div><pre tabindex="0" aria-label="Dart source"><code>${code.toHtml()}</code></pre></div>
@@ -287,7 +287,7 @@ void _presetPage(Preset preset, List<Preset> others) {
     '# ${preset.name}, a preset of ${preset.lookName}',
     preset.line,
     [
-      '- Look: ${textLink(preset.lookName, textPath('looks', preset.look))}',
+      '- Design system: ${textLink(preset.lookName, textPath('looks', preset.look))}',
       if (credit != null)
         '- After: [${credit['after']}](${credit['url']}), ${credit['licence']}',
       '- Package: [`$package`](https://pub.dev/packages/$package), added with `flutter pub add $package`',

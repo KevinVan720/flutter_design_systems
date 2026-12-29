@@ -275,7 +275,7 @@ void renderDirectories() {
       )
       .join();
   final intro =
-      '${numberWord(ours.length)} design systems for Flutter, one package per look, all built on one foundation, ui_core. Try each one’s components side by side, then add it to your app.';
+      '${numberWord(ours.length)} design systems for Flutter, one package each, all built on one foundation, ui_core. Try each one’s components side by side, then add it to your app.';
   pageFile(
     'index.html',
     root: './',
@@ -286,15 +286,15 @@ void renderDirectories() {
     content:
         '''
       <div class="page-head"><h1>Flutter Design Systems</h1>${pageText('./', textPath('index'))}
-      <p class="lead">${numberWord(ours.length)} design systems for Flutter, one package per look, all built on one foundation, <code>ui_core</code>. Start with the look’s app widget and its default palette. Explore its style presets or bring your own colours, in light and dark themes.</p></div>
+      <p class="lead">${numberWord(ours.length)} design systems for Flutter, one package each, all built on one foundation, <code>ui_core</code>. Start with a design system’s app widget and its default palette. Explore its style presets or bring your own colours, in light and dark themes.</p></div>
       ${actions(['<a class="primary-link" href="#components">Browse components <span aria-hidden="true">↓</span></a>', '<a class="second-link" data-follow-look href="stint/">Try Stint <span aria-hidden="true">→</span></a>'])}
       <div id="start" data-start="$start">
-        <section class="step" id="looks"><div class="step-head"><h2 data-step="1">Pick one of ${ours.length} looks</h2><a href="looks/">All design systems <span aria-hidden="true">→</span></a></div><div class="picks">$picks</div>${lookSelect('id="start-look" aria-label="Design system"', options, swatchId: 'start-swatch', selected: start)}</section>
+        <section class="step" id="looks"><div class="step-head"><h2 data-step="1">Pick one of ${ours.length} design systems</h2><a href="looks/">All design systems <span aria-hidden="true">→</span></a></div><div class="picks">$picks</div>${lookSelect('id="start-look" aria-label="Design system"', options, swatchId: 'start-swatch', selected: start)}</section>
         <div class="home-pair">
-          <a class="study-card" data-follow-look href="stint/"><img src="${versioned(picture(start))}" width="1200" height="800" alt="Stint’s Today page in $startName"><span><strong>Stint in <span data-start-name>$startName</span></strong><small>A team planner, built in every look</small><i aria-hidden="true">→</i></span></a>
+          <a class="study-card" data-follow-look href="stint/"><img src="${versioned(picture(start))}" width="1200" height="800" alt="Stint’s Today page in $startName"><span><strong>Stint in <span data-start-name>$startName</span></strong><small>A team planner, built in every design system</small><i aria-hidden="true">→</i></span></a>
           <div class="steps">
             <section class="step"><h2 data-step="2">Add its package</h2>${commandBox('flutter pub add <span data-start-package>$startPackage</span>')}</section>
-            <section class="step"><h2 data-step="3">Build with its widgets</h2><p data-start-note${setups[start] == null ? '' : ' hidden'}>Start with the look’s app widget as its README shows, then use its components:</p>$setupBlocks<p><a data-start-readme href="https://pub.dev/packages/$startPackage">$startName on pub.dev</a> · <a data-start-page href="looks/$start/">$startName components</a></p></section>
+            <section class="step"><h2 data-step="3">Build with its widgets</h2><p data-start-note${setups[start] == null ? '' : ' hidden'}>Start with the design system’s app widget as its README shows, then use its components:</p>$setupBlocks<p><a data-start-readme href="https://pub.dev/packages/$startPackage">$startName on pub.dev</a> · <a data-start-page href="looks/$start/">$startName components</a></p></section>
             <section class="step" id="start-skill"${startSkill == null ? ' hidden' : ''}><h2 data-step="4">Give its skill to a coding agent</h2>${skillHtml(skillCommand('<span>${startSkill ?? ''}</span>'))}</section>
           </div>
         </div>
@@ -556,7 +556,7 @@ void renderStint() {
     content:
         '''
       <div class="stint-app">
-        <div class="stint-bar"><h1>Stint</h1><p class="lead">One team planner, built in every look</p>
+        <div class="stint-bar"><h1>Stint</h1><p class="lead">One team planner, built in every design system</p>
           <span class="frame-size" hidden></span><a class="open-preview" href="../examples/?stint=$first" target="_blank" rel="noopener">Open full app <span aria-hidden="true">↗</span></a>
           <div class="stint-tools">${lookSelect(
           'id="look" aria-label="Design system"',
@@ -613,7 +613,7 @@ String studyPanel(String first) {
       '<div class="s-head"><h2 id="settings-title" tabindex="-1">Customise</h2>'
       '<button type="button" class="drawer-close" aria-label="Close">×</button></div>'
       '<div class="sgroup"><div class="sg-head"><span class="sg-title"><span class="label">Design system</span><span class="look-name"></span></span>'
-      '<a id="look-details" href="../looks/$first/">About this look</a></div><div class="ds-slot"></div></div>'
+      '<a id="look-details" href="../looks/$first/">About this design system</a></div><div class="ds-slot"></div></div>'
       '<div class="settings-body">'
       '${chips('label-style', 'Style', 'preset')}'
       '${chips('label-palette', 'Palette', 'accent')}'
