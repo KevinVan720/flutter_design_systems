@@ -239,16 +239,25 @@ void checkPhone({
     await tester.pumpAndSettle();
     expect(position.pixels, greaterThan(0));
 
-    // What stands at an edge is pressed there.
+    // What stands at an edge is pressed there. A row little wider than the screen
+    // may have nothing but its own end at one of them.
+    var pressed = 0;
     for (final at in [2.0, window.width - 2]) {
       (position, shown) = await offers();
       double pulled(Rect words) => (words.center.dx - at).clamp(
         position.minScrollExtent,
         position.maxScrollExtent,
       );
-      final (name, place) = shown.firstWhere(
-        (offer) => (offer.$2.center.dx - pulled(offer.$2) - at).abs() < 60,
-      );
+      final there = shown
+          .where(
+            (offer) =>
+                offer.$2.left - pulled(offer.$2) < at &&
+                offer.$2.right - pulled(offer.$2) > at,
+          )
+          .firstOrNull;
+      if (there == null) continue;
+      pressed++;
+      final (name, place) = there;
       position.jumpTo(pulled(place));
       await tester.pumpAndSettle();
       await tester.tapAt(Offset(at, place.center.dy));
@@ -265,6 +274,7 @@ void checkPhone({
       );
       await letWork(tester);
     }
+    expect(pressed, greaterThan(0));
   }, variant: phone);
 
   // A finger from the screen's start edge most of the way over.

@@ -4,6 +4,7 @@ import '../../stint_core/test/support/phone.dart';
 
 void main() {
   checkPhone(
+    loadFonts: loadStintFluent2Fonts,
     talk: 'chat',
     keepsChanges: true,
     app: (launch, repository) =>
