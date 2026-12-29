@@ -61,10 +61,12 @@ return RawButton(
       maxLines: room.lines,
       overflow: TextOverflow.ellipsis,
 // ...
-              child: RawCapCenter(
+        child: child is Text
+            ? RawCapCenter(
                 capHeightFactor: BrutalTheme.of(context).capHeightFactor,
                 child: child,
-              ),
+              )
+            : child,
 // ...
     return brutalTapTarget(
       context,
