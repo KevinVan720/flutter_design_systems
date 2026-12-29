@@ -205,28 +205,15 @@ class _BarKey extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) => RawButton(
-    onPressed: onPressed,
-    semanticLabel: label,
-    excludeSemantics: true,
-    mouseCursor: SystemMouseCursors.click,
-    builder: (context, states, _) => GlassFocusRing(
-      shown: states.contains(WidgetState.focused),
-      shape: const GlassShape.capsule(),
-      child: SizedBox(
-        width: GlassSizes.isDesktopOf(context) ? 28 : 40,
-        height: GlassSizes.isDesktopOf(context) ? 28 : 44,
-        child: _Paler(
-          onPressed == null
-              ? .3
-              : states.contains(WidgetState.pressed)
-              ? .4
-              : 1,
-          child: Icon(icon, size: GlassSizes.isDesktopOf(context) ? 14 : 19, color: _Ink.label.at(context)),
-        ),
-      ),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final desk = GlassSizes.isDesktopOf(context);
+    return GlassButton.plain(
+      onPressed: onPressed,
+      semanticLabel: label,
+      color: _Ink.label.at(context),
+      icon: SizedBox(width: desk ? 28 : 40, height: desk ? 28 : 44, child: Icon(icon, size: desk ? 14 : 19)),
+    );
+  }
 }
 
 /// The timer by itself on a sheet, as Music opens what plays.
