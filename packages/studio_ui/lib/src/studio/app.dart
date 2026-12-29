@@ -677,9 +677,10 @@ class StudioScreen extends StatelessWidget {
         if (hug) Flexible(child: content) else Expanded(child: content),
         if (foot != null)
           // The foot: a strip of the bar's metal, its action at the end
-          // on a desk, the width of the page on a phone. A toast stands
-          // above it, as a Scaffold keeps a snackbar above its persistent
-          // footer buttons.
+          // on a desk, the width of the page on a phone. What fills a
+          // width, a field, fills the page's column there, 360 of it on a
+          // desk. A toast stands above it, as a Scaffold keeps a snackbar
+          // above its persistent footer buttons.
           RawToasterKeepClear(
             child: StudioSurface(
               decoration:
@@ -711,7 +712,11 @@ class StudioScreen extends StatelessWidget {
                           child: Align(
                             alignment: AlignmentDirectional.centerEnd,
                             child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 360),
+                              constraints: BoxConstraints(
+                                maxWidth: width < StudioMetrics.desk
+                                    ? double.infinity
+                                    : 360,
+                              ),
                               child: foot,
                             ),
                           ),

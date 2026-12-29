@@ -4,6 +4,8 @@
 
 - A picture or rows flush in a `StudioPanel` or a `StudioDisplay`, with `padding: EdgeInsets.zero`, take its corners and
   leave its edge line clear. They covered both, and stood out past the corners.
+- On a tablet a field in a `StudioScreen`'s footer, as one to write a comment in, is as wide as the page's column, and
+  so is a row of keys that share it. They were 360 wide, at the end. On a desktop they are, as before.
 
 ## 5.8.0
 
