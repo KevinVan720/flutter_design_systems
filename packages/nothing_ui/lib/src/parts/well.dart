@@ -362,11 +362,12 @@ class NothingWellSpot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final disc = NothingTheme.of(context).colors.disc;
+    final NothingThemeData(:colors, :corners) = NothingTheme.of(context);
+    final disc = colors.disc;
     return NothingSurface(
       face: NothingFace(
         fill: active ? disc : disc.withValues(alpha: 0),
-        radius: 6,
+        radius: math.min(6, corners.control),
       ),
       child: child,
     );

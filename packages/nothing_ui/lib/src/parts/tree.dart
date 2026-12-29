@@ -85,7 +85,11 @@ class NothingTree<T extends Object> extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
       child: part.surface(
-        nothingRowFace(part, selected: item.selected, radius: 11),
+        nothingRowFace(
+          part,
+          selected: item.selected,
+          radius: math.min(11, part.corners.group),
+        ),
         rim: false,
         child: ConstrainedBox(
           constraints: BoxConstraints(

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -130,7 +132,9 @@ class _NothingColorPickerState extends State<NothingColorPicker> {
               DecoratedBox(
                 decoration: BoxDecoration(
                   color: _color.color,
-                  borderRadius: BorderRadius.circular(9),
+                  borderRadius: BorderRadius.circular(
+                    math.min(9, part.corners.control),
+                  ),
                   border: Border.all(color: c.line),
                 ),
                 child: const SizedBox.square(dimension: 28),
@@ -206,7 +210,9 @@ class _Shades extends StatelessWidget {
   Widget build(BuildContext context) {
     // One clip round both, so that no colour shows at the edge of the dark.
     return ClipRRect(
-      borderRadius: BorderRadius.circular(13),
+      borderRadius: BorderRadius.circular(
+        math.min(13, NothingTheme.of(context).corners.control),
+      ),
       child: DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(

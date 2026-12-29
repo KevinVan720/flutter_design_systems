@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -104,7 +106,10 @@ class NothingStatusView extends StatelessWidget {
                 if (compact) ...[
                   if (glyph != null) ...[
                     part.surface(
-                      NothingFace(fill: c.disc, radius: 13),
+                      NothingFace(
+                        fill: c.disc,
+                        radius: math.min(13, part.corners.control),
+                      ),
                       rim: false,
                       child: SizedBox.square(
                         dimension: 40,

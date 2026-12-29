@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -120,7 +122,7 @@ class NothingTour extends StatelessWidget {
               maxWidth: 340,
             ),
             padding: const EdgeInsets.all(_room),
-            radius: _corner,
+            radius: math.min(_corner, theme.corners.card),
             targetInteractive: step.targetInteractive,
           ),
       ],

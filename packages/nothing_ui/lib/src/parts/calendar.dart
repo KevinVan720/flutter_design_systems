@@ -437,7 +437,7 @@ class NothingMonths extends StatelessWidget {
         (whole || day.inPreview || !day.isRangeStart);
     final face = NothingFace(
       fill: chosen ? part.overSolid(c.main) : part.veil,
-      radius: double.infinity,
+      radius: part.corners.control,
     );
     return SizedBox(
       height: size,

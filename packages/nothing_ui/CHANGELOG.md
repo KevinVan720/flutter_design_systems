@@ -20,6 +20,8 @@
 - A row under the pointer is darker than its card and than the page. It had the page's colour and seemed to go away.
 - A question under the pointer keeps the round corners of its group, and a row of an action sheet stays within the
   sheet's.
+- In a theme with smaller corners every part follows them, small pieces too: the chosen row of a short list, a day, a
+  tip, a message, a picture. They stayed round in a square theme.
 - A letter in place of an icon takes the icon's colour in a button that is on. It was black on black.
 
 ## 1.0.1

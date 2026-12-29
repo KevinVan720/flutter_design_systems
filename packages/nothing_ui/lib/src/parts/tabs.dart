@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -260,7 +262,7 @@ class _Tab extends StatelessWidget {
         child: NothingSurface(
           face: NothingFace(
             fill: part.isPressed ? part.veil : c.ink.withValues(alpha: 0),
-            radius: 8,
+            radius: math.min(8, part.corners.control),
             focus: part.isFocused ? 1 : 0,
             focusGap: nothingInside,
           ),

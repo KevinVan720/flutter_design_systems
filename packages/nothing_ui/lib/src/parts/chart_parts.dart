@@ -59,7 +59,7 @@ class NothingPlotFocus extends StatelessWidget {
     child: IgnorePointer(
       child: NothingFocusFrame(
         part: part,
-        radius: 12,
+        radius: math.min(12, part.corners.card),
         child: const SizedBox.expand(),
       ),
     ),
