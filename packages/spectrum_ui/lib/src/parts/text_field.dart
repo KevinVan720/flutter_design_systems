@@ -316,7 +316,7 @@ class _SpectrumTextFieldState extends State<SpectrumTextField> {
       style: aside,
       icon: part.iconInk(aside.color!),
       iconSize: part.look.iconSize ?? part.line,
-      child: child,
+      child: RawCapCenter(child: child),
     );
     final suffix = widget.suffix;
     return SpectrumFieldBox(
@@ -371,26 +371,30 @@ Widget spectrumEntry(
   required String? hintText,
   Color? hintColor,
   required bool oneLine,
-}) => Stack(
-  children: [
-    // Suggested words stand where the hint would.
-    if (details.isEmpty && details.suggested == null && hintText != null)
-      Positioned.fill(
-        child: ExcludeSemantics(
-          child: Text(
-            hintText,
-            style: words.copyWith(
-              color:
-                  hintColor ??
-                  (part.isDisabled ? part.colors.disabled : part.colors.detail),
+}) => RawCapCenter(
+  child: Stack(
+    children: [
+      // Suggested words stand where the hint would.
+      if (details.isEmpty && details.suggested == null && hintText != null)
+        Positioned.fill(
+          child: ExcludeSemantics(
+            child: Text(
+              hintText,
+              style: words.copyWith(
+                color:
+                    hintColor ??
+                    (part.isDisabled
+                        ? part.colors.disabled
+                        : part.colors.detail),
+              ),
+              maxLines: oneLine ? 1 : null,
+              overflow: TextOverflow.ellipsis,
             ),
-            maxLines: oneLine ? 1 : null,
-            overflow: TextOverflow.ellipsis,
           ),
         ),
-      ),
-    details.editableText,
-  ],
+      details.editableText,
+    ],
+  ),
 );
 
 // What takes the suggestion: the key's name, or an arrow under a finger.

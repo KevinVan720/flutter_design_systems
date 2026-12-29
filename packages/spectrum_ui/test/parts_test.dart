@@ -143,16 +143,16 @@ void main() {
     expect((await _colour(tester)).most, greaterThan(80));
   });
 
-  testWidgets('a first line stands in the middle of a field for several, and '
-      'at the top of a taller one', (tester) async {
-    Future<(Rect, Rect)> shown({double? height}) async {
+  testWidgets('a first line stands in a field for several where it does in one '
+      'for one line, and at the top of a taller one', (tester) async {
+    Future<(Rect, Rect)> shown({double? height, int lines = 4}) async {
       await tester.pumpWidget(
         SpectrumApp(
           home: Center(
             child: SizedBox(
               width: 300,
               height: height,
-              child: const SpectrumTextField(minLines: 1, maxLines: 4),
+              child: SpectrumTextField(minLines: 1, maxLines: lines),
             ),
           ),
         ),
@@ -164,8 +164,12 @@ void main() {
       );
     }
 
-    final (field, line) = await shown();
-    expect(line.center.dy, moreOrLessEquals(field.center.dy, epsilon: 0.5));
+    final (field, line) = await shown(lines: 1);
+    final (several, same) = await shown();
+    expect(
+      same.center.dy - several.center.dy,
+      moreOrLessEquals(line.center.dy - field.center.dy, epsilon: 0.5),
+    );
     final (tall, first) = await shown(height: 200);
     expect(tall.height, 200);
     expect(first.top - tall.top, lessThan(18));

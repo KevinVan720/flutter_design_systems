@@ -17,6 +17,8 @@
 - In a `SpectrumNavigationBar` the place under the pointer has a paler ground than the open one. Both had the same.
 - The line between two steps of a `SpectrumStepProgress` is one line. It was two halves, and in some widths a seam showed
   between them.
+- The words of a `SpectrumTextField`, a `SpectrumPicker`, a `SpectrumSearchField` and a `SpectrumComboBox` stand in the
+  middle of their field, by their capitals. They stood 0.7 px over it at the usual text size.
 
 ## 1.1.0
 

@@ -287,10 +287,12 @@ Widget spectrumPickerFace(
     SpectrumSize.l => 12,
     _ => 10,
   });
-  final words = Text(
-    shown ?? hintText ?? '',
-    maxLines: 1,
-    overflow: TextOverflow.ellipsis,
+  final words = RawCapCenter(
+    child: Text(
+      shown ?? hintText ?? '',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    ),
   );
   final body = Padding(
     padding: part.padding(
