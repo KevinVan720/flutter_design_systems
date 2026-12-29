@@ -41,9 +41,16 @@ extension _Today on _WorkspaceState {
                 spacing: ClaySpacing.extraLarge,
                 children: children,
               );
-              // Room for the shade over the timer.
+              // Room for the shade over the timer, which reaches further the
+              // higher the theme's clay stands.
               return Padding(
-                padding: const EdgeInsets.only(top: ClaySpacing.small),
+                padding: EdgeInsets.only(
+                  top: math.max(
+                    ClaySpacing.small,
+                    ClaySpacing.regular *
+                        (context.clayTheme.shapeScheme.depth ?? 1),
+                  ),
+                ),
                 child: wide
                     ? Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -301,6 +308,29 @@ class _Plan extends StatelessWidget {
   }
 }
 
+/// One ring round it where the theme has an outline: the cup inside the mark
+/// would have a second.
+class _TickBox extends StatelessWidget {
+  const _TickBox({required this.done});
+
+  final bool done;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.clayTheme;
+    return ClayTheme(
+      data: theme.copyWith(edge: BorderSide.none),
+      child: ClayCheckMark(
+        value: done,
+        states: const {},
+        style: RawStyleOf([
+          ClayStyle(side: WidgetStatePropertyAll(theme.edge)),
+        ], const {}),
+      ),
+    );
+  }
+}
+
 class _PlanPiece extends StatelessWidget {
   const _PlanPiece(this.task);
 
@@ -336,7 +366,7 @@ class _PlanPiece extends StatelessWidget {
                   width: 36,
                   child: Center(
                     heightFactor: 1,
-                    child: ClayCheckMark(value: task.done, states: const {}),
+                    child: _TickBox(done: task.done),
                   ),
                 ),
                 Expanded(
