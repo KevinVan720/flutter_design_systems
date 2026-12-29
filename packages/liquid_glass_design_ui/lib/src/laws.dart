@@ -809,7 +809,16 @@ class GlassLaws {
 
   /// The fill of glass without its shaders: what comes nearest to its [tone] with less transparency or more contrast, and one that words in
   /// the ink of its brightness can be read on otherwise.
-  ui.Color get plain => switch ((kind == GlassKind.clear, dark)) {
+  ui.Color get plain =>
+      plainOf(kind, dark: dark, dense: dense, contrast: contrast);
+
+  /// The [plain] of such glass.
+  static ui.Color plainOf(
+    GlassKind kind, {
+    required bool dark,
+    required bool dense,
+    required bool contrast,
+  }) => switch ((kind == GlassKind.clear, dark)) {
     (true, _) when contrast => const ui.Color(0xAD191919),
     (true, false) when dense => const ui.Color(0xFF4C4C4C),
     (true, true) when dense => const ui.Color(0xFF121212),

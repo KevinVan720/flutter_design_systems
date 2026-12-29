@@ -77,6 +77,7 @@ class SoftGlassTextTone extends StatelessWidget {
     required this.tone,
     this.opacity = 1,
     this.blur = 0,
+    this.ground,
     required this.child,
   });
 
@@ -89,6 +90,9 @@ class SoftGlassTextTone extends StatelessWidget {
   /// How blurred they are.
   final double blur;
 
+  /// The opaque colour under them, where it is known; see [glassStepPaint].
+  final Color? ground;
+
   /// What holds the words.
   final Widget child;
 
@@ -98,7 +102,7 @@ class SoftGlassTextTone extends StatelessWidget {
     return TonesChange(
       brightness: words?.brightness,
       builder: (context, dark, strong) => Toned(
-        on: words != null,
+        on: words != null && ground == null,
         child: DefaultTextStyle.merge(
           style: glassTextStyle(
             tone,
@@ -106,6 +110,7 @@ class SoftGlassTextTone extends StatelessWidget {
             strong,
             opacity: opacity,
             blur: blur,
+            ground: ground,
             onGlass: words != null,
             ink: words == null ? pageInk(context) : fullInk,
           ),
@@ -175,6 +180,7 @@ TextStyle glassTextStyle(
   double strong, {
   double opacity = 1,
   double blur = 0,
+  Color? ground,
   bool onGlass = true,
   Tones ink = fullInk,
 }) {
@@ -200,17 +206,22 @@ TextStyle glassTextStyle(
       strong,
       opacity: opacity,
       blur: blur,
+      ground: ground,
     ),
   );
 }
 
 /// Paints a step of [steps] (light, dark, light and dark with more contrast) from what lies under it; see [glassTextStyle].
+///
+/// To darken what lies under it by a step the renderer needs a copy of the screen, in every frame, which takes a phone longer than all the
+/// rest of a long list. Where what lies there is one opaque colour, [ground], a darker step is painted in the colour it comes to instead.
 Paint glassStepPaint(
   (double, double, double, double) steps,
   double dark,
   double strong, {
   double opacity = 1,
   double blur = 0,
+  Color? ground,
 }) {
   double lerp(double a, double b, double t) => a + (b - a) * t;
   final step = lerp(
@@ -219,15 +230,39 @@ Paint glassStepPaint(
         strong,
       ),
       level = step.abs().round().clamp(0, 255);
-  return Paint()
-    ..color = Color.fromARGB(
-      (255 * opacity.clamp(0, 1)).round(),
-      level,
-      level,
-      level,
-    )
-    ..blendMode = step < 0 ? BlendMode.difference : BlendMode.plus
+  final paint = Paint()
     ..maskFilter = blur > .05 ? MaskFilter.blur(BlurStyle.normal, blur) : null;
+  // A lighter step is a sum, which any renderer draws as it goes.
+  if (ground == null || step >= 0) {
+    return paint
+      ..color = Color.fromARGB(
+        (255 * opacity.clamp(0, 1)).round(),
+        level,
+        level,
+        level,
+      )
+      ..blendMode = step < 0 ? BlendMode.difference : BlendMode.plus;
+  }
+  final grey = level / 255, there = opacity.clamp(0.0, 1.0);
+  // Over a light grey it is a share of the step's own grey: a browser draws the edges of letters by how light their ink is.
+  if (ground.g > 2 * grey && ground.r == ground.g && ground.b == ground.g) {
+    return paint
+      ..color = Color.from(
+        alpha: grey / (ground.g - grey) * there,
+        red: grey,
+        green: grey,
+        blue: grey,
+      );
+  }
+  // A difference goes back up past black.
+  double to(double channel) => (channel - grey).abs();
+  return paint
+    ..color = Color.from(
+      alpha: there,
+      red: to(ground.r),
+      green: to(ground.g),
+      blue: to(ground.b),
+    );
 }
 
 /// The steps of tertiary words, for a glyph drawn in that tone; see [glassStepPaint].
