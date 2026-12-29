@@ -1,5 +1,6 @@
 import 'package:flutter/painting.dart';
 
+import 'colors.dart';
 import 'text_theme.dart';
 import 'theme.dart';
 
@@ -13,29 +14,34 @@ BacklitThemeData backlitStrong(BacklitThemeData data) =>
     _strong[data] ??= _stronger(data);
 
 BacklitThemeData _stronger(BacklitThemeData data) {
-  final was = data.colors;
-  final colors = was.strong;
-  if (colors == was) return data;
-  TextStyle inked(TextStyle style) => style.color == was.inkMuted
-      ? style.copyWith(color: colors.inkMuted)
-      : style.color == was.inkFaint
-      ? style.copyWith(color: colors.inkFaint)
-      : style;
-  final type = data.textTheme;
-  return data.copyWith(
-    colors: colors,
-    textTheme: BacklitTextTheme(
-      typeface: type.typeface,
-      display: inked(type.display),
-      headline: inked(type.headline),
-      title: inked(type.title),
-      heading: inked(type.heading),
-      body: inked(type.body),
-      bodyStrong: inked(type.bodyStrong),
-      reading: inked(type.reading),
-      secondary: inked(type.secondary),
-      label: inked(type.label),
-      caption: inked(type.caption),
-    ),
+  final now = data.colors.strong;
+  return now == data.colors ? data : data.copyWith(colors: now);
+}
+
+/// [text] with the inks of [was] turned into those of [now]; a colour the app
+/// set stays.
+BacklitTextTheme backlitRecolored(
+  BacklitTextTheme text,
+  BacklitColors was,
+  BacklitColors now,
+) {
+  TextStyle inked(TextStyle style) => switch (style.color) {
+    final own when own == was.inkMuted => style.copyWith(color: now.inkMuted),
+    final own when own == was.inkFaint => style.copyWith(color: now.inkFaint),
+    final own when own == was.ink => style.copyWith(color: now.ink),
+    _ => style,
+  };
+  return BacklitTextTheme(
+    typeface: text.typeface,
+    display: inked(text.display),
+    headline: inked(text.headline),
+    title: inked(text.title),
+    heading: inked(text.heading),
+    body: inked(text.body),
+    bodyStrong: inked(text.bodyStrong),
+    reading: inked(text.reading),
+    secondary: inked(text.secondary),
+    label: inked(text.label),
+    caption: inked(text.caption),
   );
 }

@@ -656,7 +656,8 @@ class BacklitThemeData with Diagnosticable {
   /// Whether this is the dark look.
   bool get isDark => colors.isDark;
 
-  /// A copy with the values given changed.
+  /// A copy with the values given changed. New [colors] with no [textTheme]
+  /// recolour the text and keep its sizes, weights and typeface.
   BacklitThemeData copyWith({
     BacklitColors? colors,
     BacklitTextTheme? textTheme,
@@ -736,7 +737,11 @@ class BacklitThemeData with Diagnosticable {
     BacklitStyle? boardStyle,
   }) => BacklitThemeData(
     colors: colors ?? this.colors,
-    textTheme: textTheme ?? this.textTheme,
+    textTheme:
+        textTheme ??
+        (colors == null
+            ? this.textTheme
+            : backlitRecolored(this.textTheme, this.colors, colors)),
     lamps: lamps ?? this.lamps,
     effects: effects ?? this.effects,
     glyphs: glyphs ?? this.glyphs,
