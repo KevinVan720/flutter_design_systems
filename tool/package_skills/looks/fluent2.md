@@ -43,6 +43,8 @@ void main() => runApp(
 `Fluent2App` is the whole app: light and dark after the device, page motion, toasts, the words of every part. Put no other
 app widget around it. For a brand give it `light: Fluent2ThemeData.from(brand: …)` and
 `dark: Fluent2ThemeData.from(brand: …, brightness: Brightness.dark)`: Fluent's sixteen shades are made from the one colour.
+For someone who asks the system for high contrast the app changes to black, white and bright blue by itself: write nothing for
+it, and take every colour from the theme.
 
 Icons are `Fluent2Icon(Fluent2Icons.add)`. What is chosen wears the filled drawing of its icon, by the part itself.
 

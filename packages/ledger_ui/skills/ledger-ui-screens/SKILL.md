@@ -172,8 +172,8 @@ class _SaturdayPageState extends State<SaturdayPage> {
   `ConstrainedBox` holds a page to 1200, as above. A page that is one form is a `LedgerScreen.form`, at most 640 wide, with
   `LedgerSpacing.s24` between its fields. For a long list set `scrollable: false` on `LedgerScreen` and give it a
   `ListView.builder`.
-- A pushed page with an act of its own (Save) has it as `footer:` of its `LedgerScreen`. It fills a phone by itself; from 600
-  wide put it in a `Row`, which keeps it as wide as its words.
+- A pushed page with an act of its own (Save) has it as `footer:` of its `LedgerScreen`. By itself it is as
+  wide as the page on a phone and as wide as its words from 600 wide: put no `Row` round it.
 - Another page: `Navigator.of(context).push(LedgerPageRoute<void>(builder: (context) => const SaturdayPage()))`. The way back
   comes by itself.
 

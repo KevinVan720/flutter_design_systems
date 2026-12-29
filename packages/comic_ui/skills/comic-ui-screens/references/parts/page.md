@@ -47,7 +47,7 @@ Every page: its bar, its scrolling body, its footer.
 
 - `required Widget body`: The main content of the page or section.
 - `Widget? topBar`: Usually `ComicAppBar`: a pushed page's way back and title.
-- `Widget? footer`: What stands fixed at a pushed page's foot (the one action).
+- `Widget? footer`: What stands fixed at a pushed page's foot (the one action): as wide as the page on a phone, from 600 wide as wide as its words, at the end of the page's column.
 - `bool scroll = true`: False: `body` takes the height left and scrolls itself.
 - `bool fullBleed = false`: `body` takes the page's whole width, with no column and no inset.
 - `double maxWidth = readableWidth`: The widest the page's content stands, inside its gutters: on a wide window its column keeps the masthead's start keyline and ends here, and the page's title, its actions and its footer's act end with it.

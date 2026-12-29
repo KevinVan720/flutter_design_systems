@@ -143,8 +143,8 @@ class _RoomsPageState extends State<RoomsPage> {
   hundreds of rows set `scroll: false` on `FrostedScaffold` and give it a `ListView.builder`.
 - Because the body scrolls, its height has no end: a `Row` in it keeps `crossAxisAlignment: CrossAxisAlignment.start`.
   `CrossAxisAlignment.stretch` on a `Row`, or an `IntrinsicHeight` round one, leaves the whole page blank.
-- A page with something to finish (a form, a checkout) has its main act in the `footer:` of `FrostedScaffold`, in a
-  `FrostedButtonRow`. A page to look through (a list, figures) has it in the `actions:` of `FrostedAppBar`, as a
+- A page with something to finish (a form, a checkout) has its main act in the `footer:` of `FrostedScaffold`: one
+  `FrostedButton`, or two or three in a `FrostedButtonRow`. A page to look through (a list, figures) has it in the `actions:` of `FrostedAppBar`, as a
   `FrostedIconButton` or a small `FrostedButton`: a footer as wide as a desktop with one button in it is wrong. There is
   no floating button.
 - Two to five main places: `FrostedAppShell` with a `FrostedScaffold` in each branch. It is the tab bar on a phone and

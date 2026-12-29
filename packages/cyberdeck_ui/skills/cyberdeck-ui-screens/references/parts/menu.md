@@ -28,6 +28,7 @@ A menu is a list of commands or choices that opens from a button.
 - `String? semanticLabel`: What a screen reader calls it: `label`'s words when null.
 - `VoidCallback? onPressed`: Action invoked when selected; null disables the item.
 - `Widget? icon`: A leading icon, any widget, sized and coloured by the row's `IconTheme`.
+- `bool? checked`: Whether it is the choice in force: a check at the row's end, before the keys, and a screen reader says so.
 - `Widget? shortcut`: Optional keyboard shortcut hint (e.g.
 - `bool isDestructiveAction = false`: Whether the item represents a destructive action.
 
