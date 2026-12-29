@@ -154,6 +154,8 @@ List<_Shadow> _shadowsOf(SpectrumFace face) =>
       ],
     };
 
+bool _isSeen(_Shadow shadow) => shadow.$3 > 0;
+
 List<_Shadow> _lerpShadows(List<_Shadow> a, List<_Shadow> b, double t) {
   if (t >= 1) return b;
   if (t <= 0) return a;
@@ -297,6 +299,19 @@ class RenderSpectrumSurface extends RenderProxyBox {
     if (!size.isEmpty) {
       final box = f.boxIn(_drawn.shift(offset));
       final strength = _piece.colors.isDark ? 3 : 1;
+      final own = f.shadows ?? const <BoxShadow>[];
+      // Under a clear face they would show through.
+      final cut = f.fill.a < 1 && (own.isNotEmpty || _shadows.any(_isSeen));
+      if (cut) {
+        canvas
+          ..save()
+          ..clipPath(
+            Path()
+              ..fillType = PathFillType.evenOdd
+              ..addRect(paintBounds.shift(offset).inflate(1))
+              ..addRRect(box),
+          );
+      }
       for (final (y, sigma, alpha) in _shadows) {
         if (alpha <= 0) continue;
         canvas.drawRRect(
@@ -306,27 +321,13 @@ class RenderSpectrumSurface extends RenderProxyBox {
             ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma),
         );
       }
-      if (f.shadows case final shadows? when shadows.isNotEmpty) {
-        // Under a clear face they would show through.
-        final cut = f.fill.a < 1;
-        if (cut) {
-          canvas
-            ..save()
-            ..clipPath(
-              Path()
-                ..fillType = PathFillType.evenOdd
-                ..addRect(paintBounds.shift(offset).inflate(1))
-                ..addRRect(box),
-            );
-        }
-        for (final shadow in shadows) {
-          canvas.drawRRect(
-            box.shift(shadow.offset).inflate(shadow.spreadRadius),
-            shadow.toPaint(),
-          );
-        }
-        if (cut) canvas.restore();
+      for (final shadow in own) {
+        canvas.drawRRect(
+          box.shift(shadow.offset).inflate(shadow.spreadRadius),
+          shadow.toPaint(),
+        );
       }
+      if (cut) canvas.restore();
       if (f.fill.a > 0) canvas.drawRRect(box, Paint()..color = f.fill);
       final gradient = f.gradient;
       if (gradient != null) {

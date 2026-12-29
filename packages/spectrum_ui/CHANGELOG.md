@@ -10,6 +10,8 @@
   arrow key the row under a resting pointer stayed filled.
 - The arrow of a `SpectrumTooltip` points at its control where the edge of the screen moved the box aside. It stood in the
   middle of the box.
+- What is clear is as even with a shadow as without: on a `SpectrumSurface` whose `fill` lets the page through, the shadow
+  of its elevation showed inside the box.
 
 ## 1.1.0
 
