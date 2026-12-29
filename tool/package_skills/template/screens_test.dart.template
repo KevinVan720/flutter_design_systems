@@ -9,7 +9,7 @@ import 'dart:ui' as ui;
 
 import 'package:{{package}}/{{package}}.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/services.dart';{{widgetsImport}}
 import 'package:flutter_test/flutter_test.dart';
 
 /// Every screen by name, with sample data: long names, large figures, and an

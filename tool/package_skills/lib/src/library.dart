@@ -33,6 +33,14 @@ class PackageLibrary {
       throw StateError('$package does not resolve: $result');
     }
     library._names = result.element.exportNamespace.definedNames2;
+    final widgets = await contexts
+        .contextFor(folder)
+        .currentSession
+        .getLibraryByUri('package:flutter/widgets.dart');
+    if (widgets is! LibraryElementResult) {
+      throw StateError("Flutter's widgets do not resolve: $widgets");
+    }
+    library._widgets = widgets.element.exportNamespace.definedNames2;
     return library;
   }
 
@@ -43,15 +51,16 @@ class PackageLibrary {
   final OverlayResourceProvider _files;
   final AnalysisContextCollection _contexts;
   late final Map<String, Element> _names;
+  late final Map<String, Element> _widgets;
   int _count = 0;
 
   /// What the package calls [name], or null.
   Element? operator [](String name) => _names[name];
 
-  /// Whether [name], or one of its constructors and static functions, takes a
-  /// parameter called [parameter].
+  /// Whether [name], the package's or Flutter's, or one of its constructors and
+  /// static functions, takes a parameter called [parameter].
   bool takes(String name, String parameter) {
-    final element = this[name];
+    final element = this[name] ?? _widgets[name];
     return [
       if (element is TopLevelFunctionElement) element,
       if (element is InterfaceElement) ...[

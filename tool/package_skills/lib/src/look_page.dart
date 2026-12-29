@@ -72,6 +72,10 @@ class LookPage {
       'On a wide window the content is at most 1200 wide and stands in the '
           'middle, a form at most 760.';
 
+  /// Whether the package brings Flutter's widgets with it, as most do. Code on
+  /// one that doesn't imports them itself.
+  bool get exportsWidgets => _head['exportsWidgets'] as bool? ?? true;
+
   /// The theme's class.
   String get theme => _head['theme'] as String? ?? json['theme']! as String;
 

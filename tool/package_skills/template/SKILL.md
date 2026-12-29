@@ -61,8 +61,7 @@ build it from the parts that exist, in the theme's colours and text styles.
 ## Never
 
 - No Material and no Cupertino: no import of `material.dart`, `cupertino.dart`, `material_ui` or `cupertino_ui`, so no
-  `Scaffold`, `Card`, `ListTile`, `Icons`, `Colors` or `showDialog`. `package:{{package}}/{{package}}.dart` brings
-  Flutter's widgets with it. `DateUtils`, `TimeOfDay` and `showDatePicker` are Material's as well: a day without its
+  `Scaffold`, `Card`, `ListTile`, `Icons`, `Colors` or `showDialog`. {{widgets}} `DateUtils`, `TimeOfDay` and `showDatePicker` are Material's as well: a day without its
   time is `DateTime(day.year, day.month, day.day)`.
 - No class of your own called `Category`, `Visibility`, `Action` or `Page`: Flutter has these names already, and the code
   no longer compiles. `ExpenseCategory` is clear as well.
