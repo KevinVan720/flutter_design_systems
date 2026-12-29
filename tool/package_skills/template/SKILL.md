@@ -40,6 +40,20 @@ metadata:
 Every part, by group, is in [references/parts.md](references/parts.md). A part missing there is missing in the package:
 build it from the parts that exist, in the theme's colours and text styles.
 
+## On every screen
+
+- **Width.** {{width}}
+  Nothing is stretched to fill the room that is left.
+- **One line, one height.** A field, a select and a button beside each other have the same size.
+- **A dialog** stands in the middle of a computer's window. What rises from the foot is for a phone.
+- **A phone's edges.** No word and no control lies under the clock or the home bar, or behind the keyboard: the page's
+  bars see to it, and a page without them stands in a `SafeArea`.
+- **Languages.** Name the languages the app speaks in `supportedLocales:` of `{{app}}`. The parts' own words and the
+  direction of reading then follow the device; without it a reader of Arabic gets the page from left to right.
+- **The hand.** A mouse shows it over everything that can be pressed. The parts do so by themselves; over a press area
+  of your own set `SystemMouseCursors.click`.
+- **The app's own colours** (a brand's, a project's, a person's) stay as they are given: not tinted, not darkened.
+
 ## What makes a screen {{name}}
 
 {{rules}}

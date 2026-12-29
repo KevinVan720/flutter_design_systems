@@ -17,17 +17,17 @@ A combobox is a field that suggests matching items from a list as people type.
 - `String? labelText`: Names the field.
 - `Widget? label`: `labelText` as a widget of the app's own, drawn in its place in the label's type and text colour; `labelText` (or a `Text`'s words) is the name a screen reader hears.
 - `Iterable<T> options = const []`: The three city suggestions.
-- `FutureOr<Iterable<T>> Function(String)? search`: {@template frosted.search} Fetches the matches for a query, in place of filtering `options`.
-- `Duration? debounceDuration`: {@template frosted.debounceDuration} How long typing rests before `search` runs: a search per pause, not per letter.
+- `FutureOr<Iterable<T>> Function(String)? search`: Fetches the matches for a query, in place of filtering `options`.
+- `Duration? debounceDuration`: How long typing rests before `search` runs: a search per pause, not per letter.
 - `T? value`: The chosen option.
 - `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
-- `bool Function(T)? isOptionEnabled`: {@template frosted.isOptionEnabled} Whether an option can be taken; null: every one can.
+- `bool Function(T)? isOptionEnabled`: Whether an option can be taken; null: every one can.
 - `String Function(T) displayStringForOption = _plain`: An option's words.
 - `String? hintText`: The placeholder.
 - `Widget? hint`: `hintText` as a widget of the app's own, drawn in the empty field in its place.
-- `String? helperText`: {@template frosted.helper} The help line under the well. {@endtemplate}
+- `String? helperText`: The help line under the well.
 - `Widget? helper`: `helperText` as a widget of the app's own, drawn in its place in the help's type and text colour; `helperText` (or a `Text`'s words) is what a screen reader hears.
-- `String? errorText`: {@template frosted.error} What is wrong, in place of the help line. {@endtemplate}
+- `String? errorText`: What is wrong, in place of the help line.
 - `Widget? error`: `errorText` as a widget of the app's own, drawn in its place in the over text colour; the field is wrong while either is given, and `errorText` (or a `Text`'s words) is what a screen reader hears.
 - `bool requireSelection = false`: Whether only an option may stand in the field.
 - `TextEditingController? controller`: The text's controller, when the caller holds it.
