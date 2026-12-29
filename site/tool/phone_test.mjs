@@ -10,7 +10,8 @@
 //   the field's own, and leaving the field takes the keyboard down.
 // - The Keyboard switch works while a field has the focus, and the address keeps it.
 // - The phone's signs make room for the island that HyperOS grows, and have their place back on Today.
-// - In a narrow window the switch is in the drawer, under Device. Without a mouse there is neither it nor the keyboard.
+// - In a narrow window the switch is in the drawer. On another device, and without a mouse, there is no keyboard, and the
+//   switch can't be turned.
 const SCREEN = {width: 402, height: 874};
 const KEYS_TOP = 546;
 const LOOK = 'frosted';
@@ -102,14 +103,14 @@ const parts = {
     await toggle.click();
     if (!await settled(page, true)) wrong('switched on, it does not come for the field that has the focus');
 
-    await page.click('[data-set="lang"] [data-value="es"]');
+    await page.selectOption('#language', 'es');
     await key('ñ').waitFor();
     if (!await settled(page, true)) wrong('another language takes it down');
 
-    await page.click('[data-set="width"] [data-value="820"]');
+    await page.click('#settings [data-set="width"] [data-value="820"]');
     await page.waitForTimeout(300);
     if (await page.locator('.phone-body').isVisible()) wrong('a tablet is drawn as a phone');
-    if (await page.locator('#phone-keyboard').isVisible()) wrong('the Keyboard switch stays on a tablet');
+    if (await toggle.isEnabled() || await toggle.getAttribute('aria-pressed') === 'true') wrong('the Keyboard switch can be turned on a tablet');
   },
 
   search: async (open, wrong) => {
@@ -148,9 +149,9 @@ const parts = {
     await press();
     if (!await settled(page, true)) wrong('a press on the field does not bring the keyboard up');
     const toggle = page.locator('[data-toggle="keyboard"]');
-    const [device, sign] = await Promise.all([page.locator('[data-set="width"]').boundingBox(), toggle.boundingBox()]);
-    if (!sign || Math.abs(sign.y - device.y) > 1) wrong('the switch does not stand beside the devices');
+    await page.click('#customise');
     await toggle.click();
+    await page.keyboard.press('Escape');
     await settled(page, false);
     await press();
     await page.waitForTimeout(600);
@@ -194,7 +195,7 @@ const parts = {
     await page.waitForTimeout(800);
     if (await page.evaluate(() => window.keyboardAt)) wrong('the drawn keyboard comes under a finger');
     await page.click('#customise');
-    if (await page.locator('#phone-keyboard').isVisible()) wrong('its switch is there without a mouse');
+    if (await page.locator('[data-toggle="keyboard"]').isEnabled()) wrong('its switch can be turned without a mouse');
   },
 };
 

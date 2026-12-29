@@ -181,13 +181,13 @@ class AdjustSection {
   }
 
   switch(setting) {
-    const frame = element('div', 'toggles');
-    const button = element('button', 'toggle', setting.name);
+    const frame = element('div', 's-rows');
+    const button = element('button', 's-row toggle');
     button.type = 'button';
     button.dataset.setting = setting.id;
     const box = element('i', 'box');
     box.setAttribute('aria-hidden', 'true');
-    button.append(box);
+    button.append(element('span', '', setting.name), box);
     button.addEventListener('click', () => this.set(setting, this.valueOf(setting) === 'on' ? 'off' : 'on'));
     frame.append(button);
     return frame;

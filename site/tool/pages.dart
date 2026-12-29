@@ -129,13 +129,12 @@ String presetLink(String root) =>
     '<a class="preset-link" href="${root}presets/">About this style</a>';
 
 /// A segmented one-choice control. Each option is its value, its label and, optionally, an icon
-/// class and the language of its label.
+/// class.
 String segment(String set, String labelledBy, List<List<String>> options) {
   final buttons = [
     for (final (i, o) in options.indexed)
-      '<button type="button" class="opt" role="radio" data-value="${o[0]}" aria-checked="false" tabindex="${i == 0 ? 0 : -1}"'
-          '${o.length > 3 ? ' lang="${o[3]}"' : ''}>'
-          '${o.length > 2 && o[2].isNotEmpty ? '<i class="${o[2]}" aria-hidden="true"></i>' : ''}'
+      '<button type="button" class="opt" role="radio" data-value="${o[0]}" aria-checked="false" tabindex="${i == 0 ? 0 : -1}">'
+          '${o.length > 2 ? '<i class="${o[2]}" aria-hidden="true"></i>' : ''}'
           '<span class="lbl" data-t="${o[1]}">${o[1]}</span></button>',
   ];
   return '<div class="segc" role="radiogroup" aria-labelledby="$labelledBy" data-set="$set">${buttons.join()}</div>';
@@ -599,9 +598,8 @@ void renderStint() {
   );
 }
 
-/// What Stint is seen on: the device, light or dark, and the keyboard of the
-/// drawn phone, each a sign with its name. They stand in the bar over the app,
-/// and in the panel where that is beside it (stint.js).
+/// The devices and light and dark as signs with a name each, in the bar over the
+/// app: a short way to two of the panel's settings where that is folded away.
 String stintView() {
   String sign(String lines) =>
       '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">$lines</svg>';
@@ -614,16 +612,15 @@ String stintView() {
   ])}${choice('theme', 'Theme', [
     ['day', 'Light', '<circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.3M8 13.2v1.3M1.5 8h1.3M13.2 8h1.3M3.4 3.4l.9.9M11.7 11.7l.9.9M3.4 12.6l.9-.9M11.7 4.3l.9-.9"/>'],
     ['night', 'Dark', '<path d="M13.6 9.7A5.9 5.9 0 0 1 6.3 2.4a5.9 5.9 0 1 0 7.3 7.3Z"/>'],
-  ])}<button type="button" class="bar-toggle" id="phone-keyboard" data-toggle="keyboard" aria-pressed="false" title="Keyboard" hidden>${sign('<rect x="1.4" y="3.8" width="13.2" height="8.4" rx="1.5"/><path d="M4 6.5h.01M6.7 6.5h.01M9.3 6.5h.01M12 6.5h.01M5.2 9.6h5.6"/>')}<span class="sr-only">Keyboard</span></button></div>';
+  ])}</div>';
 }
 
-/// The Stint page's settings, in one column: the design system, the style and
-/// palette, then the app's own settings, each as wide as the column under its
-/// name. At 1200 px and wider they sit beside the app and hold the
-/// design-system menu; below, they open as a drawer from the Customise button
-/// and name the look. Each choice changes the running app in place; the
-/// palettes stay hidden until the edition names them. The device and light or
-/// dark are the picture's: from 1024 px they stand in the bar over the app.
+/// The Stint page's settings, in one column: first the design system's own, with
+/// its style, palette and density, then the system's the app runs on and those
+/// of accessibility, a row each in two boxes. At 1200 px and wider they sit
+/// beside the app and hold the design-system menu; below, they open as a drawer
+/// from the Customise button and name the look. Each choice changes the running
+/// app in place; the palettes stay hidden until the edition names them.
 String studyPanel(String first) {
   String group(
     String id,
@@ -644,8 +641,18 @@ String studyPanel(String first) {
     List<List<String>> options, [
     String extra = '',
   ]) => group('cap-$set', label, '${segment(set, 'cap-$set', options)}$extra');
+  String rows(String id, String label, List<String> rows, {String kind = ''}) =>
+      '<div class="sgroup$kind" role="group" aria-labelledby="$id"><span class="sg-title" id="$id">$label</span><div class="s-rows">${rows.join()}</div></div>';
+  String row(String set, String label, List<List<String>> options) =>
+      '<div class="s-row"><span id="cap-$set">$label</span>${segment(set, 'cap-$set', options)}</div>';
   String toggle(String key, String label) =>
-      '<button type="button" class="toggle" data-toggle="$key" aria-pressed="false">$label<i class="box" aria-hidden="true"></i></button>';
+      '<button type="button" class="s-row toggle" data-toggle="$key" aria-pressed="false"><span>$label</span><i class="box" aria-hidden="true"></i></button>';
+  const languages = [
+    ('en', 'en', 'English'),
+    ('ar', 'ar', 'العربية'),
+    ('zh', 'zh-Hans', '简体中文'),
+    ('es', 'es', 'Español'),
+  ];
   return '<section class="settings" id="settings" aria-labelledby="settings-title">'
       '<div class="s-head"><h2 id="settings-title" tabindex="-1">Customise</h2>'
       '<button type="button" class="drawer-close" aria-label="Close">×</button></div>'
@@ -659,19 +666,25 @@ String studyPanel(String first) {
         ['standard', 'Standard'],
         ['compact', 'Compact'],
       ], '<span class="seg-off" hidden></span>')}'
-      '${choice('scale', 'Text size', [
-        ['1', '100%'],
-        ['1.5', '150%'],
-        ['2', '200%'],
-      ])}'
-      '${choice('lang', 'Language', [
-        ['en', 'English', '', 'en'],
-        ['ar', 'العربية', '', 'ar'],
-        ['zh', '简体中文', '', 'zh-Hans'],
-        ['es', 'Español', '', 'es'],
-      ])}'
-      '<div class="sgroup" role="group" aria-labelledby="group-access"><span class="sg-title" id="group-access">Accessibility</span>'
-      '<div class="toggles">${[toggle('motion', 'Reduce motion'), toggle('bold', 'Bold text'), toggle('targets', 'Show tap targets'), toggle('reader', 'Show screen reader stops')].join()}</div></div>'
+      '${rows('group-system', 'System', [
+        row('width', 'Device', [
+          ['1440', 'Desktop'],
+          ['820', 'Tablet'],
+          ['390', 'Phone'],
+        ]),
+        toggle('keyboard', 'Keyboard'),
+        row('theme', 'Theme', [
+          ['day', 'Light'],
+          ['night', 'Dark'],
+        ]),
+        row('scale', 'Text size', [
+          ['1', '100%'],
+          ['1.5', '150%'],
+          ['2', '200%'],
+        ]),
+        '<div class="s-row"><label for="language">Language</label><div class="look-select"><select id="language">${[for (final (id, lang, name) in languages) '<option value="$id" lang="$lang">$name</option>'].join()}</select><span class="chevron" aria-hidden="true"></span></div></div>',
+      ], kind: ' system')}'
+      '${rows('group-access', 'Accessibility', [toggle('motion', 'Reduce motion'), toggle('bold', 'Bold text'), toggle('targets', 'Show tap targets'), toggle('reader', 'Show screen reader stops')])}'
       '<p class="quick-note" id="quick-note" hidden></p>'
       '</div></section>';
 }

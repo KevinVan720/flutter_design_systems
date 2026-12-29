@@ -13,10 +13,12 @@
 //   named only when it isn't 100%. A tablet stands in the middle, or is drawn smaller where the place is narrower. In a
 //   window under 700 px it is the phone's version, whatever width the address asks for, until Desktop or Tablet is
 //   chosen there, and starts within 160 px of the top.
-// - Stint's device, light and dark stand once: under the design system in the panel, or in the bar where the panel is
-//   folded away. The bar is one row down to 700 px.
-// - Stint's settings are one column: every control as wide as it, segments and palettes of equal width, no name cut.
-//   The three devices keep one line in text of twice the size.
+// - Stint's bar is one row down to 700 px. Where the settings are folded away it has the devices and light and dark, as
+//   high as the menu beside them and always in step with the settings.
+// - Stint's settings are one column: every control as wide as it, segments and palettes of equal width, no name cut. The
+//   rows of the system and of accessibility are of one height, their controls of one size and on one start and one end
+//   edge, each with its middle on its name's; so they are in letters 4 percent wider. In text of one and a half and
+//   twice the size every control stays in its box, and the three devices on one line. Another device moves nothing.
 // - Copy page and the link beside it stand on one line and never take a line from the page's title. The button copies the
 //   page's text for the chosen look.
 // - The Presets page has six pictures on a line from 1200 px up and two on a phone, each the whole of a phone's screen in
@@ -197,19 +199,27 @@ function readRows() {
     const {left, right} = box(element);
     // One row down to 700. Under it the design systems and Customise have a second.
     oneRow('.stint-bar', [...element.children].filter(e => !e.matches('.stint-tools') || innerWidth >= 700), {gap: 8, frame: {left, right}});
-    // What the app is seen on stands under the design system where the settings are beside the app, else in the bar: once,
-    // named, and as high as the controls around it.
-    const [home, there] = innerWidth >= 1200 ? ['#settings .ds-slot', 'panel'] : ['.stint-bar', 'bar'];
-    for (const part of ['[data-set="width"]', '[data-set="theme"]', '[data-toggle="keyboard"]']) {
-      const found = [...document.querySelectorAll(part)];
-      if (found.length !== 1 || !found[0].closest(home)) problems.push(`Stint: ${part} is not once, and in the ${there}`);
-      else if (!seen(found[0]) && !part.includes('keyboard')) problems.push(`Stint: ${part} is not to be seen`);
+    // The devices and light and dark, where the settings are folded away: named, as high as the controls beside them, and
+    // the same chosen as in the settings.
+    const signs = element.querySelector('.view-bar');
+    if (seen(signs) !== innerWidth < 1200) problems.push('Stint: the bar ' + (seen(signs) ? 'has' : 'has no') + ' devices');
+    for (const sign of signs.querySelectorAll('button')) if (!sign.title || !sign.textContent.trim()) problems.push(`Stint: ${sign.outerHTML.slice(0, 80)} has no name`);
+    const tall = [...element.querySelectorAll('.segc, .look-select select, .customise')].filter(seen).map(box);
+    if (tall.some(({top, height}) => Math.abs(height - tall[0].height) > .5 || (innerWidth >= 700 && Math.abs(top - tall[0].top) > .5))) {
+      problems.push('Stint: controls of ' + tall.map(b => b.height + ' px at ' + b.top).join(', ') + ' in the bar');
     }
-    for (const sign of document.querySelectorAll('.view-bar button')) if (!sign.title || !sign.textContent.trim()) problems.push(`Stint: ${sign.outerHTML.slice(0, 80)} has no name`);
-    const tall = [...document.querySelectorAll(home + ' :is(.segc, .bar-toggle, .look-select select, .customise)')].filter(seen).map(box);
-    if (tall.some(({height}) => Math.abs(height - tall[0].height) > .5)) problems.push('Stint: controls of ' + [...new Set(tall.map(b => b.height))].join(', ') + ` px in the ${there}`);
-    const beside = [...document.querySelectorAll('.view-bar > *')].filter(seen).map(box);
-    if (beside.some(({top}) => Math.abs(top - beside[0].top) > .5)) problems.push('Stint: the signs stand at different heights');
+    for (const set of ['width', 'theme']) {
+      const chosen = [...document.querySelectorAll(`[data-set="${set}"]`)].map(group => group.querySelector('[aria-checked="true"]')?.dataset.value);
+      if (chosen.length !== 2 || chosen[0] !== chosen[1]) problems.push(`Stint: ${set} is ${chosen.join(' and ')}`);
+    }
+  }
+  // Of segments, the chosen one is drawn as tall as their box.
+  for (const group of all('.segc')) {
+    const drawn = [group, ...group.children].map(part => {
+      const {top, bottom} = getComputedStyle(part, '::before'), {top: from, bottom: to} = box(part);
+      return [from + parseFloat(top), to - parseFloat(bottom)];
+    });
+    if (drawn.some(([top, bottom]) => Math.abs(top - drawn[0][0]) > .5 || Math.abs(bottom - drawn[0][1]) > .5)) problems.push(`.segc: ${named(group)} has parts of another height than its box`);
   }
 
   // Grids of choices: whole names, equal columns.
@@ -237,15 +247,14 @@ function readRows() {
   const settings = document.querySelector('#settings');
   if (settings && seen(settings)) {
     const column = box(settings.querySelector('.sg-head'));
-    for (const control of settings.querySelectorAll('.look-select, .view-bar, .chips, .segc, .toggles, .toggle')) {
-      if (!seen(control) || control.matches('.view-bar .segc')) continue;
+    for (const control of settings.querySelectorAll('.look-select, .chips, .segc, .s-rows, .s-row')) {
+      if (!seen(control) || control.matches('.s-row *')) continue;
       const {left, right} = box(control);
-      const inset = control.matches('.toggle') ? 1 : 0;
+      const inset = control.matches('.s-row') ? 1 : 0;
       if (Math.abs(left - column.left - inset) > 1 || Math.abs(right - column.right + inset) > 1) {
         problems.push(`settings: ${control.className} is not as wide as the column`);
       }
     }
-    for (const toggle of settings.querySelectorAll('.toggle')) if (seen(toggle)) oneLine(toggle, 'settings');
   }
 
   // Stint's app in its place.
@@ -306,6 +315,38 @@ function readRows() {
   return [...new Set(problems)];
 }
 
+// Runs in the page: what is wrong with the rows of Stint's settings, the system's and those of accessibility. In [large]
+// text a row is as high as it has to be, and its control may stand under its name.
+function readSettings(large) {
+  const settings = document.querySelector('#settings');
+  if (getComputedStyle(settings).visibility === 'hidden') return [];
+  const problems = [];
+  const [row, inner] = innerWidth < 1200 ? [44, 34] : [36, 26];
+  const off = (a, b) => Math.abs(a - b) > .5;
+  for (const frame of settings.querySelectorAll('.s-rows')) {
+    if (!frame.getClientRects().length) continue;
+    const around = frame.getBoundingClientRect();
+    for (const line of frame.children) {
+      const [name, control] = line.children, one = line.getBoundingClientRect(), at = control.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(name);
+      const words = range.getBoundingClientRect(), says = name.textContent + ': ';
+      if (at.left < around.left || at.right > around.right || control.scrollWidth > control.clientWidth + 1) problems.push(says + 'it runs out of its box');
+      const parts = [...control.querySelectorAll('.lbl')].map(part => part.getBoundingClientRect());
+      if (parts.some((part, i) => i && (part.left < parts[i - 1].right || off(part.top, parts[0].top)))) problems.push(says + 'its choices touch or wrap');
+      const ends = around.right - 1 - at.right;
+      if (off(ends, large ? parseFloat(getComputedStyle(line).paddingRight) : 8)) problems.push(says + `it ends ${ends} px inside the box`);
+      if (at.top < words.bottom && at.left < words.right) problems.push(says + 'it stands on its name');
+      if (large) continue;
+      if (off(one.height, row)) problems.push(says + `a row ${one.height} px high`);
+      if (off(words.left, around.left + 12)) problems.push(says + `its name begins ${words.left - around.left - 1} px inside the box`);
+      if (off((words.top + words.bottom) / 2, (at.top + at.bottom) / 2)) problems.push(says + 'its middle is off its name\'s');
+      if (!control.matches('.box') && (off(at.width, 182) || off(at.height, inner))) problems.push(says + `${at.width} × ${at.height} px`);
+    }
+  }
+  return problems;
+}
+
 const browser = await chromium.launch(args.browser ? {executablePath: args.browser} : {});
 const failures = [];
 let checks = 0;
@@ -344,6 +385,7 @@ for (const [name, path] of PAGES) {
     try {
       await open(tab, name, path);
       check(name, width, await tab.evaluate(readRows));
+      if (name.startsWith('stint')) check(name, width, await tab.evaluate(readSettings));
       if (args.shots) {
         fs.mkdirSync(args.shots, {recursive: true});
         await tab.screenshot({path: `${args.shots}/${name}_${width}.png`});
@@ -380,11 +422,11 @@ for (const [name, path] of PAGES) {
       if (name.startsWith('stint') && await tab.locator('#customise').isVisible()) {
         await tab.click('#customise');
         await tab.waitForTimeout(350);
-        check(name + ' with its settings open', width, await tab.evaluate(readRows));
+        check(name + ' with its settings open', width, [...await tab.evaluate(readRows), ...await tab.evaluate(readSettings)]);
         if (width < 700) {
           const [device, across, value] = name === 'stint-tablet' ? ['Tablet', 820, 820] : ['Desktop', 1024, 1440];
           await tab.keyboard.press('Escape');
-          await tab.click(`[data-set="width"] [data-value="${value}"]`);
+          await tab.click(`#view [data-set="width"] [data-value="${value}"]`);
           await settled(tab);
           const shown = () => tab.evaluate(() => document.querySelector('#study iframe').clientWidth);
           const chosen = await shown() === across;
@@ -395,18 +437,26 @@ for (const [name, path] of PAGES) {
         }
       }
       if (name === 'stint-tablet') {
-        // The text alone at twice its size, as a browser's text zoom draws it.
-        check(name + ' in large text', width, await tab.evaluate(async () => {
-          const sizes = [...document.querySelectorAll('body, body *')].map(e => [e, parseFloat(getComputedStyle(e).fontSize)]);
-          for (const [element, size] of sizes) element.style.fontSize = size * 2 + 'px';
-          await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
-          const row = document.querySelector('[data-set="width"]');
-          const devices = [...row.children].map(e => e.getBoundingClientRect());
-          return [
-            ...(devices.some(d => Math.abs(d.top - devices[0].top) > 1) ? ['the devices wrap'] : []),
-            ...([...row.children].some(e => e.scrollWidth > e.clientWidth) || row.scrollWidth > row.clientWidth ? ['a device is cut'] : []),
-          ];
-        }));
+        if (width < 1200 && !await tab.locator('#settings.open').count()) await tab.click('#customise');
+        await tab.waitForTimeout(350);
+        const places = () => tab.evaluate(() => [...document.querySelectorAll('#settings :is(.sgroup, .s-row, .segc)')].map(e => JSON.stringify(e.getBoundingClientRect())).join());
+        const before = await places();
+        await tab.click('#settings [data-set="width"] [data-value="390"]');
+        await settled(tab);
+        check(name + ' with another device', width, await places() === before ? [] : ['the settings move']);
+        const wider = await tab.addStyleTag({content: '* { letter-spacing: .022em !important; }'});
+        check(name + ' in wider letters', width, await tab.evaluate(readSettings));
+        await wider.evaluate(style => style.remove());
+        // The text alone in another size, as a browser's text zoom draws it.
+        for (const size of [1.5, 2]) {
+          await tab.evaluate(async size => {
+            const all = [...document.querySelectorAll('body, body *')];
+            const sizes = all.map(e => parseFloat(e.dataset.size ??= parseFloat(getComputedStyle(e).fontSize)));
+            all.forEach((element, i) => { element.style.fontSize = sizes[i] * size + 'px'; });
+            await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+          }, size);
+          check(name + ' in text of ' + size * 100 + '%', width, await tab.evaluate(readSettings, true));
+        }
       }
 
       // The home page's picture follows the look.

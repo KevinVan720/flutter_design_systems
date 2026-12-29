@@ -161,7 +161,8 @@ main:focus { outline: 0; }
 .chevron { right: 13px; width: 6px; height: 6px; border: solid #555d4c; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
 
 /* One family of controls: Stint's settings, the look page's rows and a component page's. Each is drawn 34 px tall in a
-   40 px target; the 3 px above and below are the space between rows, so that rows stack without a gap. */
+   40 px target; the 3 px above and below are the space between rows, so that rows stack without a gap. Of segments, the
+   chosen one is as tall as their box. */
 /* Two columns, or one when the reader has made the text much larger. */
 .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(34%, 8.8em)), 1fr)); column-gap: 6px; font-size: 13px; }
 /* In two columns an odd first choice, the look's own, takes a whole row and leaves the rest in pairs. */
@@ -182,21 +183,20 @@ main:focus { outline: 0; }
 .chip[aria-checked=true] .dots { --ring: var(--tint); }
 /* A style's own colours, where the build read none from its theme: a dashed ring stands for them. */
 .own-colours { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 1.5px dashed currentColor; }
-.segc { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5em), 1fr)); font-size: 13px; }
-.segc::before { inset: 3px 0; border: 1px solid var(--edge); border-radius: var(--corner); background: var(--paper); }
+.segc { --in: 3px; --round: var(--corner); position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5em), 1fr)); font-size: 13px; }
+.segc::before { inset: var(--in) 0; border: 1px solid var(--edge); border-radius: var(--round); background: var(--paper); }
 .segc .opt { justify-content: center; gap: 7px; padding: 0 6px; color: #51584a; }
-.segc .opt::before { inset: 4px 1px; border-radius: 7px; }
-.segc .opt:hover::before { background: var(--hover); }
+.segc .opt::before { inset: var(--in) 0; border-radius: var(--round); }
+.segc .opt:hover::before { background: var(--hover); box-shadow: inset 0 0 0 1px var(--edge); }
 .segc .opt[aria-checked=true] { color: var(--chosen); font-weight: 600; }
 .segc .opt[aria-checked=true]::before { background: #e1e8d9; box-shadow: inset 0 0 0 1px var(--chosen-edge); }
 /* Focus rings the drawn control, not its target. */
 .chip:focus-visible, .segc .opt:focus-visible { outline: none; }
 .chip:focus-visible::before, .segc .opt:focus-visible::before { outline: 3px solid #4775b6; outline-offset: 2px; }
 .chip:focus-visible, .segc .opt:focus-visible { z-index: 1; }
-.monitor, .tablet, .phone { display: inline-block; flex: none; position: relative; width: 12px; height: 9px; border: 1.3px solid currentColor; border-radius: 2px; }
+.monitor, .phone { display: inline-block; flex: none; position: relative; width: 12px; height: 9px; border: 1.3px solid currentColor; border-radius: 2px; }
 .monitor { margin-bottom: 2px; }
 .monitor::after { content: ""; height: 1px; width: 6px; background: currentColor; position: absolute; left: 2px; bottom: -3px; }
-.tablet { width: 10px; height: 13px; }
 .phone { width: 7px; height: 12px; }
 
 /* A look's rows of choices: the label beside them, above them where the page is narrow. */
@@ -537,18 +537,12 @@ h2.look-group { margin-top: 32px; font-size: 19px; }
 .stint-bar .frame-size { font-size: 13px; white-space: nowrap; }
 .stint-bar .open-preview { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: var(--control); font-size: 14px; white-space: nowrap; }
 .stint-bar .frame-size, .stint-bar .frame-size[hidden] + .open-preview { margin-inline-start: auto; }
-/* What the app is seen on, as signs: after the page's name, or in the panel under the design system. */
+/* The devices and light and dark as signs, where the settings are folded away. */
 .view-bar { display: flex; flex: none; align-items: center; gap: 8px; }
 .view-bar[hidden] { display: none; }
-.view-bar .segc { display: flex; }
-.view-bar .segc::before { inset: 0; }
-.view-bar .segc .opt::before { inset: 3px; border-radius: 6px; }
-.view-bar :is(.opt, .bar-toggle) { min-height: var(--control); padding: 0 10px; }
+.view-bar .segc { --in: 0px; display: flex; }
+.view-bar .segc .opt { min-height: var(--control); padding: 0 10px; }
 .view-bar svg { flex: none; width: 16px; height: 16px; }
-.bar-toggle { position: relative; display: inline-flex; align-items: center; border: 1px solid var(--edge); border-radius: var(--corner); background: var(--paper); color: #51584a; }
-.bar-toggle[hidden] { display: none; }
-.bar-toggle:hover { background: var(--hover); }
-.bar-toggle[aria-pressed=true] { border-color: var(--chosen-edge); background: #e1e8d9; color: var(--chosen); }
 .stint-tools { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .stint-tools .look-select { width: 210px; }
 .customise { display: inline-flex; flex: none; align-items: center; gap: 8px; min-height: var(--control); padding: 0 13px; border: 1px solid var(--edge); border-radius: var(--corner); background: var(--paper); font-size: 14px; }
@@ -572,26 +566,46 @@ h2.look-group { margin-top: 32px; font-size: 19px; }
 .drawer-close:hover { background: #ecede6; }
 .sgroup { padding-bottom: 9px; }
 .sg-title { display: block; font-size: 13px; line-height: 20px; color: #50554a; }
-/* Three choices keep one line in large text too: as wide as their words, and a device's icon above its name. */
+/* Three choices keep one line in large text too: as wide as their words. */
 .sgroup { container-type: inline-size; }
 @container (max-width: 13em) {
   .sgroup .segc:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, auto); }
-  .segc .opt:has(i) { flex-direction: column; justify-content: center; gap: 5px; padding: 9px 2px; }
 }
 .sg-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-bottom: 3px; }
 .sg-head a { font-size: 13px; line-height: 20px; white-space: nowrap; }
 .ds-slot .look-select { display: flex; margin-bottom: 3px; }
 .ds-slot .look-select select { height: 34px; font-size: 13px; }
-.ds-slot .view-bar { --control: 34px; margin-block: 8px 3px; }
-.ds-slot .view-bar :is(.opt, .bar-toggle) { padding: 0 13.5px; }
-.ds-slot .view-bar [data-set="theme"] { margin-inline-start: auto; }
 .seg-off { display: flex; align-items: center; min-height: 34px; margin-block: 3px; padding: 0 11px; border: 1px dashed var(--edge); border-radius: var(--corner); color: #66705d; font-size: 13px; }
-/* The accessibility choices: rows of one box, each with its name and a switch. */
-.toggles { margin-top: 3px; border: 1px solid var(--edge); border-radius: var(--corner); background: var(--paper); }
-.toggle { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 36px; padding: 0 9px 0 11px; border-radius: 7px; color: var(--ink); font-size: 13px; text-align: start; }
-.toggle + .toggle { border-top: 1px solid var(--line); border-start-start-radius: 0; border-start-end-radius: 0; }
-.toggle:not(:last-child) { border-end-start-radius: 0; border-end-end-radius: 0; }
-.toggle:hover { background: var(--hover); }
+/* What the app runs on, apart from the design system's own settings. */
+.system { margin-top: 5px; padding-top: 13px; border-top: 1px solid var(--line); }
+/* The settings of the system and of accessibility: rows of one box, each with its name at the start and its control at
+   the end. The controls are of one size, so that both their edges run down the box in a line. In large text they go under
+   their names. */
+.s-rows { --row: 36px; --inner: 26px; --words: 12.5px; margin-top: 3px; border: 1px solid var(--edge); border-radius: var(--corner); background: var(--paper); }
+.s-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; width: 100%; min-height: var(--row); padding: 5px 8px 5px 11px; color: var(--ink); font-size: 13px; line-height: calc(20/13); text-align: start; }
+.s-row > :last-child { margin-inline-start: auto; }
+/* Drawn over the row above, a line takes none of a row's height. */
+.s-row + .s-row { box-shadow: 0 -1px var(--line); }
+.s-row .segc { --in: 0px; --round: 6px; display: flex; min-width: 182px; max-width: 100%; font-size: var(--words); }
+.s-row .segc::before { background: var(--rail); }
+.s-row .segc .opt { flex: 1 0 auto; min-height: var(--inner); padding: 0 4px; font-size: inherit; }
+/* A choice is pressed in all of its row's height. */
+.s-row .segc .opt::after { content: ""; position: absolute; inset: -5px 0; }
+.s-row .look-select { min-width: 182px; }
+.s-row select { height: auto; min-height: var(--inner); padding: 0 24px 0 10px; border-radius: 6px; background: var(--rail); font-size: var(--words); }
+.s-row .chevron { right: 10px; }
+@media (max-width: 1199px), (pointer: coarse) { .s-rows { --row: 44px; --inner: 34px; --words: 13px; } }
+@container (max-width: 13em) {
+  .s-row { padding-inline: 5px; }
+  .s-row:not(.toggle) > * { flex: 1 0 100%; }
+  .s-row .segc .opt { padding-inline: 0; }
+}
+.toggle { flex-wrap: nowrap; }
+.toggle:first-child { border-start-start-radius: 7px; border-start-end-radius: 7px; }
+.toggle:last-child { border-end-start-radius: 7px; border-end-end-radius: 7px; }
+.toggle:enabled:hover { background: var(--hover); }
+.toggle:disabled { color: #9a9f90; cursor: default; }
+.toggle:disabled .box { opacity: .45; }
 .toggle:focus-visible { outline-offset: -2px; }
 .toggle .box { position: relative; flex: none; width: 30px; height: 18px; border-radius: 9px; background: #a4aa98; transition: background .15s; }
 .toggle .box::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px #0003; transition: transform .15s; }
@@ -602,7 +616,7 @@ h2.look-group { margin-top: 32px; font-size: 19px; }
 .scrim.open { opacity: 1; visibility: visible; transition: opacity .2s; }
 html.locked { overflow: hidden; }
 @media (min-width: 1200px) {
-  .stint-tools, .drawer-close, .scrim, .sg-title .look-name { display: none; }
+  .stint-tools, .view-bar, .drawer-close, .scrim, .sg-title .look-name { display: none; }
 }
 @media (max-width: 1199px) {
   .sg-title .label { display: none; }
@@ -630,7 +644,7 @@ html.locked { overflow: hidden; }
 @media (max-width: 400px) {
   .stint-bar { column-gap: 9px; }
   .view-bar { gap: 6px; }
-  .view-bar :is(.opt, .bar-toggle) { padding: 0 7px; }
+  .view-bar .segc .opt { padding: 0 7px; }
 }
 @media (prefers-reduced-motion: reduce) { .settings, .scrim, .toggle .box, .toggle .box::after { transition: none; } }
 

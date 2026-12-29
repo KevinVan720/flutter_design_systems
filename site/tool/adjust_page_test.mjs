@@ -256,14 +256,21 @@ await check('A preset’s page on a phone: the sliders dock under the picture', 
   assert.equal(await page.locator('.adjust-open').textContent(), 'Adjust, 1 changed');
 });
 
-await check('Stint’s device and light or dark stand over the app in a narrow window too', 'stint/?look=sketch', {viewport: {width: 1000, height: 768}}, async page => {
+await check('Stint’s devices and light and dark stand over a narrow window’s app, in step with the settings', 'stint/?look=sketch', {viewport: {width: 1000, height: 768}}, async page => {
   await told(page, '');
   await page.click('.stint-bar [data-set="theme"] [data-value="night"]');
   await page.waitForFunction(() => window.told.theme === 'night');
   await page.setViewportSize({width: 402, height: 874});
   assert.equal(await page.locator('.stint-bar [data-set="theme"] [aria-checked="true"]').textContent(), 'Dark');
-  assert.equal(await page.locator('.stint-bar [data-set="width"]').isVisible(), true);
-  assert.equal(await page.locator('#settings [data-set="theme"]').count(), 0);
+  await page.click('#customise');
+  assert.equal(await page.locator('#settings [data-set="theme"] [aria-checked="true"]').textContent(), 'Dark');
+  await page.click('#settings [data-set="theme"] [data-value="day"]');
+  await page.click('#settings [data-set="width"] [data-value="820"]');
+  await page.selectOption('#language', 'es');
+  await page.waitForFunction(() => window.told.theme === 'day' && window.told.lang === 'es');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.stint-bar [data-set="theme"] [aria-checked="true"]').textContent(), 'Light');
+  assert.equal(await page.locator('.stint-bar [data-set="width"] [aria-checked="true"]').textContent(), 'Tablet');
 });
 
 await check('A preset’s page: what is changed goes along to Stint', 'presets/minimal/bento/', {}, async page => {
