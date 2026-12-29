@@ -37,10 +37,11 @@ void main() {
     t,
   ) async {
     expect(await flicked(t, 200), 3);
+    expect(await flicked(t, 300), 3);
   }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
 
   testWidgets('a quicker one runs on', (t) async {
-    expect(await flicked(t, 300), 8);
+    expect(await flicked(t, 340), inInclusiveRange(8, 10));
     expect(await flicked(t, 900), inInclusiveRange(16, 18));
   }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
 }

@@ -1701,7 +1701,7 @@ class _WheelPhysics extends ScrollPhysics {
 
   // Let go of more slowly than this, Apple's wheel settles on the row it stands at; faster, it runs on as a list does.
   @override
-  double get minFlingVelocity => 250;
+  double get minFlingVelocity => 320;
 }
 
 // Apple's date and time wheels: rows 29.06 high, 1.158 close, their words 20.06 points and 1.17 times that on the chosen row, which is
