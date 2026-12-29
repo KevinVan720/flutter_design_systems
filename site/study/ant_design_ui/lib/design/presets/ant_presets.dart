@@ -118,7 +118,6 @@ AntThemeData pictureBook(
       EdgeInsets.symmetric(horizontal: 12, vertical: 7),
     ),
   );
-  const pink = WidgetStatePropertyAll(Color(0xFFFFE3EE));
   final sheet = AntStyle(side: line, shadows: cut(4));
   return base.copyWith(
     desktop: drawn(base.desktop, phone: false),
@@ -151,13 +150,9 @@ AntThemeData pictureBook(
     chatBubbleStyle: flat,
     senderStyle: sheet,
     boardStyle: flat,
-    // By day the side bar is a light one: AntSider and AntMenu take dark: false.
-    siderStyle: night ? null : const AntStyle(backgroundColor: pink),
+    // The chosen place has ink words on its pale green.
     menuStyle: night
         ? null
-        : const AntStyle(
-            backgroundColor: pink,
-            foregroundColor: WidgetStatePropertyAll(ink),
-          ),
+        : const AntStyle(foregroundColor: WidgetStatePropertyAll(ink)),
   );
 }
