@@ -187,8 +187,9 @@ void lookText(String id) {
         ].join('\n'),
       if (look['styleFonts'] case final Json fonts)
         [
-          for (final MapEntry(key: style, value: font) in fonts.entries)
-            '- ${styles[style]} sets ${fontUse(font)} in ${font['family']}: [the font](${code}assets/fonts/${font['file']}), listed under `fonts:` in the app’s `pubspec.yaml` ([licence](${code}assets/fonts/${font['licence']})).',
+          for (final style in fonts.keys)
+            for (final font in fontsOf(look, style))
+              '- ${styles[style]} sets ${fontUse(font)} in ${font['family']}: [the font](${code}assets/fonts/${font['file']}), listed under `fonts:` in the app’s `pubspec.yaml` ([licence](${code}assets/fonts/${font['licence']})).',
         ].join('\n'),
     ],
     if (palettes.isNotEmpty) ...[

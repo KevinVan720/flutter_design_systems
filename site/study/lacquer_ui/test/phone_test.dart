@@ -1,11 +1,11 @@
-import 'package:lacquer_ui/lacquer_ui.dart' show lacquerLoadFonts;
+import 'package:stint_lacquer/fonts.dart';
 import 'package:stint_lacquer/stint_lacquer.dart';
 
 import '../../stint_core/test/support/phone.dart';
 
 void main() {
   checkPhone(
-    loadFonts: lacquerLoadFonts,
+    loadFonts: loadLacquerSiteFonts,
     talk: 'chat',
     keepsChanges: true,
     app: (launch, repository) =>

@@ -1,4 +1,4 @@
-import 'package:lacquer_ui/lacquer_ui.dart' show lacquerLoadFonts;
+import 'package:stint_lacquer/fonts.dart';
 import 'package:stint_lacquer/stint_lacquer.dart';
 
 import '../../stint_core/test/support/pages.dart';
@@ -9,7 +9,7 @@ const _frame = 'what is measured is the inner line of a frame of two lines';
 void main() => checkPages(
   app: (launch, repository) =>
       StintLacquer(launch: launch, repository: repository),
-  loadFonts: lacquerLoadFonts,
+  loadFonts: loadLacquerSiteFonts,
   roles: (width) {
     final phone = width < 600;
     return {

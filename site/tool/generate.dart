@@ -94,6 +94,14 @@ const docsUrl = 'https://wenkaifan0720.github.io/flutter_design_systems/docs/';
 /// sentence of its own.
 bool isReference(String id) => looks[id]!['reference'] != null;
 
+/// The fonts that [style] of [look] needs beside the package's own: each a
+/// family, its file and licence in the study's lib/assets/, and what it "sets",
+/// its headings where it doesn't say.
+List<Json> fontsOf(Json look, String style) => [
+  for (final font in (look['styleFonts'] as Json?)?[style] as List? ?? const [])
+    {'sets': 'headings', ...font as Json},
+];
+
 /// The build under docs/ that holds a look's previews and its Stint. A look
 /// that is only itself with WebAssembly has a build of its own.
 String examplesOf(Json look) =>

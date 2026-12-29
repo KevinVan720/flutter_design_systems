@@ -370,11 +370,11 @@ String listed(List<String> names) => names.length < 2
     ? names.join()
     : '${names.take(names.length - 1).join(', ')} and ${names.last}';
 
-/// What a style sets in its own [font]: its headings, unless looks.json says
-/// that it "sets" everything in it.
+/// What a style sets in [font], one of its own ([fontsOf]): its headings, its
+/// words or everything.
 String fontUse(Json font) => switch (font['sets']) {
-  null => 'its headings',
-  final sets => '$sets',
+  'everything' => 'everything',
+  final sets => 'its $sets',
 };
 
 /// Whose kit each style is after, one line a style: its name, the kit with a
@@ -421,8 +421,10 @@ String lookFacts(String id, Json look) {
     }
     fontDownloads = '<p>For Instrument, download <a href="code/assets/IBMPlexSans.ttf" download>IBM Plex Sans</a> and its <a href="code/assets/IBMPlexSans-OFL.txt" download>font licence</a>. Declare <code>assets/IBMPlexSans.ttf</code> in your Flutter assets and call <code>await loadPorcelainFonts()</code> before starting the app.</p>';
   }
-  for (final MapEntry(key: style, value: font)
-      in ((look['styleFonts'] as Json?) ?? const {}).entries) {
+  for (final (style, font) in [
+    for (final style in (look['styles'] as Map).keys.cast<String>())
+      for (final font in fontsOf(look, style)) (style, font),
+  ]) {
     for (final name in [font['file'] as String, font['licence'] as String]) {
       final copy = File.fromUri(
         output.uri.resolve('looks/$id/code/assets/fonts/$name'),

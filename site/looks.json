@@ -1672,7 +1672,7 @@
     "group": "distinctive",
     "package": "lacquer_ui",
     "swatch": "#c9a35b",
-    "fontLoader": "lacquerLoadFonts",
+    "fontLoader": "loadLacquerSiteFonts",
     "theme": "LacquerThemeData",
     "sheetOnBar": true,
     "sheetNote": "The sheet opens above the scaffold’s navigation bar on a phone; from 1024 px wide it opens as the dialog.",
@@ -1682,6 +1682,36 @@
       "brand_house": "Brand house",
       "deco_office": "Deco office",
       "silver": "Silver"
+    },
+    "styleFonts": {
+      "salon": [
+        {
+          "family": "Playfair Display",
+          "file": "PlayfairDisplay.ttf",
+          "licence": "PlayfairDisplay-OFL.txt"
+        }
+      ],
+      "brand_house": [
+        {
+          "family": "Playfair Display",
+          "file": "PlayfairDisplay.ttf",
+          "licence": "PlayfairDisplay-OFL.txt"
+        },
+        {
+          "family": "Inter",
+          "sets": "words",
+          "file": "Inter.ttf",
+          "licence": "Inter-OFL.txt"
+        }
+      ],
+      "deco_office": [
+        {
+          "family": "Inter",
+          "sets": "words",
+          "file": "Inter.ttf",
+          "licence": "Inter-OFL.txt"
+        }
+      ]
     },
     "paletteOptions": [
       {
@@ -2188,28 +2218,36 @@
       }
     },
     "styleFonts": {
-      "magazine": {
-        "family": "Bodoni Moda",
-        "file": "BodoniModa.ttf",
-        "licence": "BodoniModa-OFL.txt"
-      },
-      "dairy": {
-        "family": "Outfit",
-        "file": "Outfit.ttf",
-        "licence": "Outfit-OFL.txt"
-      },
-      "swiss_poster": {
-        "family": "Inter Tight",
-        "file": "InterTight.ttf",
-        "licence": "InterTight-OFL.txt",
-        "sets": "everything"
-      },
-      "metro_map": {
-        "family": "Cabin",
-        "file": "Cabin.ttf",
-        "licence": "Cabin-OFL.txt",
-        "sets": "everything"
-      }
+      "magazine": [
+        {
+          "family": "Bodoni Moda",
+          "file": "BodoniModa.ttf",
+          "licence": "BodoniModa-OFL.txt"
+        }
+      ],
+      "dairy": [
+        {
+          "family": "Outfit",
+          "file": "Outfit.ttf",
+          "licence": "Outfit-OFL.txt"
+        }
+      ],
+      "swiss_poster": [
+        {
+          "family": "Inter Tight",
+          "file": "InterTight.ttf",
+          "licence": "InterTight-OFL.txt",
+          "sets": "everything"
+        }
+      ],
+      "metro_map": [
+        {
+          "family": "Cabin",
+          "file": "Cabin.ttf",
+          "licence": "Cabin-OFL.txt",
+          "sets": "everything"
+        }
+      ]
     },
     "styleSides": {
       "swiss_poster": "swissPosterSide"

@@ -18,3 +18,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - packages/stint_lacquer/assets/PlayfairDisplay.ttf
+    - packages/stint_lacquer/assets/PlayfairDisplay-OFL.txt
+    - packages/stint_lacquer/assets/Inter.ttf
+    - packages/stint_lacquer/assets/Inter-OFL.txt

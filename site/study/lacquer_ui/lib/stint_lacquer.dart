@@ -7,6 +7,7 @@ import 'package:stint_core/stint_core.dart';
 import 'package:stint_core/studio.dart';
 
 import 'design/theme.dart';
+import 'fonts.dart';
 
 part 'src/workspace.dart';
 part 'src/side.dart';
@@ -22,7 +23,7 @@ part 'src/time.dart';
 
 /// Loads the bundled look typography before a host app mounts its study.
 Future<Widget> openStintLacquer(StintLaunch launch) async {
-  await lacquerLoadFonts();
+  await loadLacquerSiteFonts();
   return StintLacquer(launch: launch);
 }
 

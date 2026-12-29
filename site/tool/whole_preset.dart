@@ -24,7 +24,6 @@ String _wholePreset(String id, Json look, String style) {
     ..take(sample, 'main')
     ..rest(sample);
   final credit = (look['styleCredits'] as Json?)?[style] as Json?;
-  final font = (look['styleFonts'] as Json?)?[style] as Json?;
   final name = look['styles'][style] as String;
   return [
     if (style == (look['styles'] as Map).keys.first)
@@ -32,7 +31,7 @@ String _wholePreset(String id, Json look, String style) {
     else
       '// $name, a preset of ${look['name']}${credit == null ? '' : ' after ${credit['after']} (${credit['licence']})'}.',
     '// Add the package first: flutter pub add $package',
-    if (font != null)
+    for (final font in fontsOf(look, style))
       '// It sets ${fontUse(font)} in ${font['family']}: ${docsUrl}looks/$id/code/assets/fonts/${font['file']}',
     taken.imports(_coreNamesOf(package)),
     '',
