@@ -12,6 +12,11 @@
 - `RawCombobox.sideOf`: on which side of its field the list of a combobox or a tag input stands, for its
   `surfaceBuilder`. A list that opens upwards can keep clear of the field's label.
 
+### Fixed
+
+- In a `RawSelect`'s list that an arrow key has moved in, a row under the pointer is `WidgetState.hovered` again as the
+  pointer moves. It stayed `WidgetState.focused`, so a keyboard's ring followed the pointer.
+
 ## 3.20.0
 
 ### Added

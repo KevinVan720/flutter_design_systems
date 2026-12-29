@@ -1091,20 +1091,25 @@ class _RawSelectListState<T extends Object> extends State<_RawSelectList<T>> {
     if (widget.openPlace == RawSelectOpenPlace.chosen) {
       list = MouseRegion(opaque: false, onExit: _pointerLeft, child: list);
     }
-    if (!_own) return list;
-    void pointer(PointerEvent _) => _ownByPointer.value = true;
+    // The pointer moved: the place is lit as its own again, not the keys'.
+    void pointer(PointerEvent _) =>
+        (_own ? _ownByPointer : RawSurfaceFocus.maybeOf(context)?.byPointer)
+                ?.value =
+            true;
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerHover: pointer,
       onPointerMove: pointer,
       onPointerDown: pointer,
-      child: RawSurfaceFocus(
-        focusSurface: _surface.requestFocus,
-        byPointer: _ownByPointer,
-        onKey: _ownOnKey,
-        openedBy: widget.openedBy,
-        child: list,
-      ),
+      child: _own
+          ? RawSurfaceFocus(
+              focusSurface: _surface.requestFocus,
+              byPointer: _ownByPointer,
+              onKey: _ownOnKey,
+              openedBy: widget.openedBy,
+              child: list,
+            )
+          : list,
     );
   }
 }
