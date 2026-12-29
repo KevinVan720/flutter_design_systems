@@ -976,8 +976,8 @@ class _Page extends StatefulWidget {
   static double marginOf(BuildContext context) => context.isPhone ? 16 : 24;
 
   /// How wide a page gets: as wide as it is where the window is as wide as the
-  /// pages are drawn for. With [alone] the pane beside it is left out.
-  static double widestOf(BuildContext context, {bool alone = false}) {
+  /// pages are drawn for.
+  static double widestOf(BuildContext context) {
     final bench = context.findAncestorWidgetOfExactType<_Workbench>();
     final panes = context.findAncestorWidgetOfExactType<_Panes>();
     // Between two panes a talk may still be as wide as on its own.
@@ -988,7 +988,7 @@ class _Page extends StatefulWidget {
         WideWindow.widest -
             (context.host as _WorkspaceState).placesWidth -
             (panes == null ? 0 : _Panes.widthOf(context)) -
-            (alone || bench?.side == null ? 0 : _Workbench.width) -
+            (bench?.side == null ? 0 : _Workbench.width) -
             2 * marginOf(context),
       ),
     );
@@ -1028,25 +1028,8 @@ class _PageState extends State<_Page> {
     // A list that makes room for the task that opens beside it keeps its start,
     // so its rows stay where they were pressed.
     final list = StintPane.of(context) == StintPaneKind.list && !phone;
-    // The other views of a project have no pane beside them: its name stands
-    // here where it does over those.
-    final project =
-        context.findAncestorWidgetOfExactType<_Panes>() != null &&
-        context.findAncestorWidgetOfExactType<_Workbench>()?.side != null;
-    final alone =
-        (box.maxWidth +
-            _Workbench.width -
-            _Page.widestOf(context, alone: true)) /
-        2;
-    final start = list
-        ? _listStart(context, margin)
-        : project
-        ? math.max(
-            margin,
-            math.min(alone, box.maxWidth - widest - margin).floorToDouble(),
-          )
-        : centred;
-    final end = list || project
+    final start = list ? _listStart(context, margin) : centred;
+    final end = list
         ? math.max(margin, box.maxWidth - start - widest)
         : centred;
     final edges = EdgeInsetsDirectional.only(start: start, end: end);

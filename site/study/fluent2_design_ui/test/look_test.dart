@@ -68,6 +68,57 @@ void main() {
     }
   });
 
+  // The talk stood off the middle, where the project's other views begin.
+  testWidgets("a project's three views stand in the middle of their page", (
+    tester,
+  ) async {
+    for (final lang in ['en', 'ar']) {
+      for (final width in [1920.0, 2560.0]) {
+        await studio.open(
+          tester,
+          'page=project&id=guide&lang=$lang',
+          width: width,
+          height: 1100,
+        );
+        final w = StintWords(StintLanguage.forCode(lang));
+        for (final view in [w.talk, w.tasks, w.files]) {
+          await press(tester, starting(view));
+          final page = find.byWidgetPredicate(
+            (it) => '${it.runtimeType}' == '_Page',
+          );
+          final all = tester.getRect(page.last);
+          final head = tester.getRect(
+            find.descendant(
+              of: page.last,
+              matching: find.byWidgetPredicate(
+                (it) => '${it.runtimeType}' == '_Head',
+              ),
+            ),
+          );
+          final edges = tester
+              .widget<Padding>(
+                find
+                    .descendant(
+                      of: page.last,
+                      matching: find.byWidgetPredicate(
+                        (it) => it is Padding && it.padding.horizontal > 40,
+                      ),
+                    )
+                    .first,
+              )
+              .padding
+              .resolve(TextDirection.ltr);
+          final where = '$lang, $width, $view: $all $head';
+          expect(
+            edges.left,
+            moreOrLessEquals(edges.right, epsilon: 2),
+            reason: where,
+          );
+        }
+      }
+    }
+  });
+
   testWidgets('a form comes in as a panel at the end, on a phone from below', (
     tester,
   ) async {
