@@ -35,6 +35,29 @@ void main() {
     expect(words(tester), contains(w.needsYou));
   });
 
+  testWidgets('with the keyboard on it the running timer shows its ring', (tester) async {
+    await studio.open(tester, 'page=tasks', width: 1440, height: 900);
+    final rings = find.ancestor(of: find.text('Proof the studio map'), matching: find.byType(GlassFocusRing));
+    bool shown() => tester.widgetList<GlassFocusRing>(rings).any((ring) => ring.shown);
+    expect(rings, findsWidgets);
+    expect(shown(), isFalse);
+    for (var i = 0; i < 40 && !shown(); i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+    }
+    expect(shown(), isTrue);
+  }, variant: deviceAt(1440));
+
+  testWidgets('under a task\'s comments everybody is named, and the field stands clear of the last one and of the card\'s edge', (tester) async {
+    await studio.open(tester, 'page=detail', width: 1440, height: 2400);
+    final field = tester.getRect(find.byType(GlassComposer)), last = tester.getRect(find.byType(GlassChatBubble).last);
+    final card = tester.getRect(find.ancestor(of: find.byType(GlassComposer), matching: find.byType(GlassListSection)).first);
+    expect(find.text('Noor Haddad'), findsWidgets);
+    expect(find.descendant(of: find.byType(GlassListSection), matching: find.text('Sam Okafor')), findsWidgets);
+    expect(field.top - last.bottom, greaterThanOrEqualTo(12));
+    expect(card.bottom - field.bottom, greaterThanOrEqualTo(8));
+  }, variant: deviceAt(1440));
+
   testWidgets('a sheet closes by Escape and by the system\'s way back', (tester) async {
     await sheet(tester);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);

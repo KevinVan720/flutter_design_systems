@@ -123,7 +123,7 @@ class _Playing extends StatelessWidget {
     final spent = active ? c.estimateAt(c.repository.now()) : null;
     return MediaQuery.withNoTextScaling(
       child: Padding(
-        padding: desk ? const EdgeInsetsDirectional.only(start: 8, end: 4) : const EdgeInsetsDirectional.only(start: 9, end: 6),
+        padding: EdgeInsetsDirectional.only(end: desk ? 4 : 6),
         child: Row(
           children: [
             Expanded(
@@ -135,45 +135,54 @@ class _Playing extends StatelessWidget {
                   if (spent != null) w.spentOfEstimate(spent.spent, spent.estimate),
                 ].join(w.listSeparator),
                 mouseCursor: SystemMouseCursors.click,
-                builder: (context, states, _) => _Paler(
-                  states.contains(WidgetState.pressed) ? .5 : 1,
-                  child: Row(
-                    spacing: 9,
-                    children: [
-                      if (shown != null) ExcludeSemantics(child: kit.projectMark(context, shown.project, small: true)),
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Said with the button's name; the clock is heard after it.
-                            ExcludeSemantics(
-                              child: Text(
-                                shown == null ? w.noTimerTasks : w.text(shown.title),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: desk ? 13 : 15, height: desk ? 16 / 13 : 19 / 15, fontWeight: FontWeight.w600),
-                              ),
-                            ),
-                            Row(
-                              spacing: 6,
+                // The ring of the keys lies within the pill, from its start on.
+                builder: (context, states, _) => GlassFocusRing(
+                  shown: states.contains(WidgetState.focused),
+                  inside: true,
+                  child: _Paler(
+                    states.contains(WidgetState.pressed) ? .5 : 1,
+                    child: Container(
+                      height: desk ? 36 : 44,
+                      padding: EdgeInsetsDirectional.only(start: desk ? 8 : 9, end: desk ? 12 : 0),
+                      child: Row(
+                        spacing: 9,
+                        children: [
+                          if (shown != null) ExcludeSemantics(child: kit.projectMark(context, shown.project, small: true)),
+                          Expanded(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                _Clock(style: TextStyle(fontSize: desk ? 11 : 13, height: desk ? 13 / 11 : 16 / 13, color: active ? _Ink.accent(context) : _Ink.secondary.at(context))),
-                                if (shown != null && !inline)
-                                  Expanded(
-                                    child: Text(
-                                      c.projectName(shown.project),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(fontSize: desk ? 11 : 13, height: desk ? 13 / 11 : 16 / 13, color: _Ink.secondary.at(context)),
-                                    ),
+                                // Said with the button's name; the clock is heard after it.
+                                ExcludeSemantics(
+                                  child: Text(
+                                    shown == null ? w.noTimerTasks : w.text(shown.title),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(fontSize: desk ? 13 : 15, height: desk ? 16 / 13 : 19 / 15, fontWeight: FontWeight.w600),
                                   ),
+                                ),
+                                Row(
+                                  spacing: 6,
+                                  children: [
+                                    _Clock(style: TextStyle(fontSize: desk ? 11 : 13, height: desk ? 13 / 11 : 16 / 13, color: active ? _Ink.accent(context) : _Ink.secondary.at(context))),
+                                    if (shown != null && !inline)
+                                      Expanded(
+                                        child: Text(
+                                          c.projectName(shown.project),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(fontSize: desk ? 11 : 13, height: desk ? 13 / 11 : 16 / 13, color: _Ink.secondary.at(context)),
+                                        ),
+                                      ),
+                                  ],
+                                ),
                               ],
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),
