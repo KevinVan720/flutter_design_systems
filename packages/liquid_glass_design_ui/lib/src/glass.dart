@@ -309,7 +309,7 @@ bool sameGlassPage(BuildContext a, BuildContext b) =>
 
 /// [grown] kept inside [room], the page 4 points in from its edges, or no further out than [rest] lies, all three in the same points:
 /// glass of a style that moves in its own way stays on the screen however a finger grows or pulls it, slowing over its last 6 points
-/// before it stops (our own rule). Apple's glass moves as measured.
+/// before it stops. Apple's glass moves as measured, past the edge too.
 Rect keepInside(Rect grown, Rect rest, Rect room) {
   const knee = 6.0;
   final edge = room;

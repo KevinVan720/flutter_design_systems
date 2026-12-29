@@ -28,6 +28,9 @@ flutter pub add liquid_glass_design_ui
 The package has no icons of its own. The samples take theirs (`Symbols.share`) from
 [material_symbols_icons](https://pub.dev/packages/material_symbols_icons); any icon widget will do.
 
+Moving from 0.6 to 1.0, raise the constraint and run `dart fix --apply`: a few settings have the names Flutter gives them, and it writes those
+into your code. The [changelog](https://pub.dev/packages/liquid_glass_design_ui/changelog) lists them all and the three things it leaves to you.
+
 ## A first app
 
 ```dart
@@ -140,6 +143,21 @@ a part answers a finger; on a desktop it takes a Mac's sizes and menus.
 
 Tab goes through the bar, then the page from top to bottom, then what is at its foot, also where the page has scrolled under its bars. That needs
 no code; only a `FocusTraversalGroup` of your own round a whole page takes a `GlassTraversalPolicy`.
+
+`showGlassSheet`, `showGlassAlert` and `showGlassMenu` bring a sheet, an alert and a menu up from code, and end once those close; a sheet and an alert
+hand back their answer:
+
+```dart
+final delete = await showGlassAlert(
+  context,
+  title: 'Delete this walk?',
+  actions: [
+    GlassAlertAction(label: 'Cancel', cancel: true, onPressed: () {}),
+    GlassAlertAction(label: 'Delete', isDestructiveAction: true, value: true, onPressed: () {}),
+  ],
+);
+if (delete == true) walks.remove(walk);
+```
 
 Give a `GlassSegmentedControl` that changes what the page shows, such as its sections, `tabs: true`, so that a screen reader hears tabs.
 

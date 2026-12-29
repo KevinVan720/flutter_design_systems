@@ -6082,7 +6082,7 @@ class GlassPagination extends StatelessWidget {
          'index is one of the pages',
        );
 
-  /// The page shown, from 0.
+  /// The page shown, counted from 0: the first is 0, though its place says 1.
   final int index;
 
   /// How many pages there are.
