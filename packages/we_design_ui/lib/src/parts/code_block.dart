@@ -151,10 +151,11 @@ class WeCodeBlock extends StatelessWidget {
                       start: part.direction == TextDirection.ltr
                           ? padding.left
                           : padding.right,
-                      end: 4,
+                      end: 8,
                     ),
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 40),
+                      // Room round the button for its line of focus.
+                      constraints: const BoxConstraints(minHeight: 48),
                       child: Row(
                         children: [
                           Expanded(

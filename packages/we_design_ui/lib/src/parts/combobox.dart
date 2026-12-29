@@ -124,6 +124,8 @@ class WeCombobox<T extends Object> extends StatelessWidget {
       onSelected: onSelected,
       displayStringForOption: displayStringForOption,
       requireSelection: requireSelection,
+      highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       isOptionEnabled: isOptionEnabled,
       controller: controller,
       focusNode: focusNode,

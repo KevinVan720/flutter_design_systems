@@ -136,7 +136,7 @@ class WeColors with Diagnosticable {
     warning: Color(0xFFE17719),
     yellow: Color(0xFFBB8E00),
     green: Color(0xFF4F8400),
-    lightGreen: Color(0xFF2E8800),
+    lightGreen: Color(0xFF95EC69),
     blue: Color(0xFF007DBB),
     indigo: Color(0xFF0075E2),
     purple: Color(0xFF6265F1),
@@ -241,7 +241,9 @@ class WeColors with Diagnosticable {
   /// GREEN.
   final Color green;
 
-  /// The reader's own words in a talk. LIGHTGREEN.
+  /// The reader's own words in a talk. LIGHTGREEN, in care mode too: the dark
+  /// green WeUI has there is for signs on white, and black words on it are hard
+  /// to read.
   final Color lightGreen;
 
   /// What is only told. BLUE.

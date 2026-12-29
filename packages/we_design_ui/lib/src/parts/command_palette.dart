@@ -144,6 +144,7 @@ class _WeCommandPaletteState extends State<WeCommandPalette> {
             commands: raws,
             controller: _typed,
             autofocus: true,
+            focusedByKeysOnly: true,
             // The whole page on a phone.
             maxHeight: phone && open != null ? double.maxFinite : 400,
             layoutBuilder: phone && open != null
@@ -199,8 +200,11 @@ class _WeCommandPaletteState extends State<WeCommandPalette> {
             itemBuilder: (context, command, states) => _row(
               part,
               command,
-              // The row that Enter takes; a phone has no Enter to see it for.
-              phone ? states.difference({WidgetState.focused}) : states,
+              // The row that Enter takes; a finger has no Enter to see it for.
+              // One an arrow key moved to is marked everywhere.
+              RawTapTargets.of(context).inputOn() == RawInput.touch
+                  ? states.difference(const {WidgetState.hovered})
+                  : states,
               icons: icons,
               keys: !phone,
               layers: layers,

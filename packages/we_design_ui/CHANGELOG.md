@@ -1,3 +1,32 @@
+## 1.0.2
+
+### Fixed
+
+- A list, a menu, a calendar and a popover have a fine line round them. White over a white card, they had their shadow
+  alone, and a list read as more rows of the card.
+- A list opened with a press marks the chosen option with its tick alone, the same in a `WeSelect` and a `WeCombobox`.
+  The combobox made it grey as well. The row under the pointer and the row Return takes are one, in a quiet grey, in
+  `WeTagInput`, `WeMentions` and `WeCommandPalette` too; the darker grey comes with an arrow key.
+- At a desk the month under a date's field is as wide as the field, up to 420.
+- A chosen row is as grey as one that is held. It had nearly the grey of the page, and under a pointer that very grey.
+- The first and the last row of a `WeTree`, a `WeDataTable`, a `WeAccordion` and `WeAnimatedRows` have the corners of
+  the block they stand on, and the rows between them none. A chosen last row reached past the block's corners.
+- In a `WeMenu` the row under the pointer and the row the arrow keys are at are one. In a `WeSelect` opened with a press
+  the keys go on from the choice made. A `WeCommandPalette` in a narrow window shows the row the keys are at too, but
+  not under a finger.
+- The ring of the keyboard touches nothing beside it: in a `WePagination`, a `WeBreadcrumb`, a `WeDonutChart` and the
+  legend of a `WeMeter`. Each half of a `WeSplitButton` has its own inside the button, and the one round the copy button
+  of a `WeCodeBlock` keeps off its edge. On a dark shade of a `WeColorPicker` it is white, and round a square corner it
+  is square. In a field with a button in it, a `WeTimeField`, it goes round one of them and no longer round both.
+- A `WeTooltip` stands clear of that ring, and the list of a `WeBoard`'s column no longer cuts it off its first card.
+- One's own message is on the light green in care mode too, `WeColors.careLight.lightGreen`. Black on the dark green was
+  hard to read.
+- A field's name keeps 8 from what is beside it. A long name touched it.
+- Where a `WeTextField`'s name stands over its line, a unit, an icon and a button at its end stand on that line. They
+  were 6 lower.
+- `showWeActionSheet` at a desk opens under the button and no longer over it.
+- A letter in a `WeIconButton` takes the button's colour.
+
 ## 1.0.1
 
 ### Fixed

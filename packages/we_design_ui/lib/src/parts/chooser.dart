@@ -41,8 +41,8 @@ class WeChooser extends StatefulWidget {
   /// argument.
   final Widget Function(BuildContext context, VoidCallback close) builder;
 
-  /// Whether it takes the whole width there is on a phone: its field's, or its
-  /// sheet's.
+  /// Whether it is as wide as its field, on a phone and under a field about as
+  /// wide as a month is, or as its sheet.
   final bool spreads;
 
   @override
@@ -97,7 +97,7 @@ class _WeChooserState extends State<WeChooser> {
       final field = info.anchorRect.width;
       final spread =
           widget.spreads &&
-          weIsPhone(context) &&
+          (weIsPhone(context) || field <= _most) &&
           field <= info.maxSize.width &&
           field >= _least(context);
       final child = widget.builder(context, info.close);
@@ -117,6 +117,9 @@ class _WeChooserState extends State<WeChooser> {
       );
     },
   );
+
+  // Under a wider field the days of a month fall apart.
+  static const double _most = 420;
 
   // Seven days and the room at their sides: under a field that is narrower the
   // calendar keeps its own width.
