@@ -5226,7 +5226,9 @@ class FrostedGlassColors with Diagnosticable {
   /// The canvas the page fades into under the tab bar.
   final Color barFade;
 
-  /// The sidebar's glass.
+  /// The wash of a side column an app draws itself, with no blur. The look's
+  /// sidebar and rail stand on the bar's glass ([FrostedMaterial.bar]), as a
+  /// `FrostedSurface` of it does.
   final Color sidebar;
 
   /// The sidebar's right edge.
