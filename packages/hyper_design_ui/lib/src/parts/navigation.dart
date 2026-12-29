@@ -427,18 +427,20 @@ class _HyperScaffoldState extends State<HyperScaffold> {
           padding: const EdgeInsets.all(12),
           child: HyperSurface(
             feel: part.feel,
-            face: HyperFace(
-              // Beside the page nothing goes on behind it that could be seen.
-              fill: beside && !c.isScene
-                  ? Color.lerp(c.page, c.card, 0.45)!
-                  : c.raised,
-              edge: c.isScene
-                  ? null
-                  : Color(c.isDark ? 0x14FFFFFF : 0xFFFFFFFF),
-              edgeWidth: c.isScene ? 0 : 1,
-              material: beside ? HyperMaterial.card : HyperMaterial.glass,
-              radius: 20 * part.feel.corners!,
-              lift: HyperLift.low,
+            face: part.rimmed(
+              HyperFace(
+                // Beside the page nothing goes on behind it that could be seen.
+                fill: beside && !c.isScene
+                    ? Color.lerp(c.page, c.card, 0.45)!
+                    : c.raised,
+                edge: c.isScene
+                    ? null
+                    : Color(c.isDark ? 0x14FFFFFF : 0xFFFFFFFF),
+                edgeWidth: c.isScene ? 0 : 1,
+                material: beside ? HyperMaterial.card : HyperMaterial.glass,
+                radius: 20 * part.feel.corners!,
+                lift: HyperLift.low,
+              ),
             ),
             child: Padding(
               padding: const EdgeInsets.all(12),
@@ -772,13 +774,15 @@ class _GlassBar extends StatelessWidget {
     kind: HyperGroundKind.glass,
     child: HyperSurface(
       feel: part.feel,
-      face: HyperFace(
-        fill: fill ?? part.colors.bar,
-        material: HyperMaterial.glass,
-        radius: part.feel.corners == 0 ? 0 : 100,
-        edge: part.isStrong ? part.colors.rule : null,
-        edgeWidth: part.isStrong ? 1 : 0,
-        lift: HyperLift.low,
+      face: part.rimmed(
+        HyperFace(
+          fill: fill ?? part.colors.bar,
+          material: HyperMaterial.glass,
+          radius: part.feel.corners == 0 ? 0 : 100,
+          edge: part.isStrong ? part.colors.rule : null,
+          edgeWidth: part.isStrong ? 1 : 0,
+          lift: HyperLift.low,
+        ),
       ),
       child: child,
     ),

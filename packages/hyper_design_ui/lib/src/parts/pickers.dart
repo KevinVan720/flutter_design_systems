@@ -404,6 +404,7 @@ class HyperDialPicker extends StatelessWidget {
         minSize: Size.zero,
         child: part.surface(
           HyperFace(fill: c.card.withValues(alpha: 0), radius: size / 2),
+          rim: false,
           washes: false,
           child: Stack(
             children: [
@@ -810,6 +811,7 @@ class HyperWheelPicker extends StatelessWidget {
               smooth: HyperFace.soft,
               lineGap: -2.5,
             ),
+            rim: false,
             washes: false,
             child: SizedBox(height: row - 2, width: double.infinity),
           ),

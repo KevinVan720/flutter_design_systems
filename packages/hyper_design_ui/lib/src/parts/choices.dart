@@ -184,6 +184,7 @@ class _TickPainter extends CustomPainter {
 // when it is not.
 Widget _tick(HyperPart part, {required bool on}) => part.surface(
   HyperFace(fill: part.colors.card.withValues(alpha: 0), radius: 8, lineGap: 1),
+  rim: false,
   washes: false,
   child: SizedBox.square(
     dimension: 26,

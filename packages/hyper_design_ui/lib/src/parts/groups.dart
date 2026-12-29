@@ -20,7 +20,7 @@ Widget _tray(
 }) => HyperReach(
   child: HyperSurface(
     feel: part.feel,
-    face: face,
+    face: part.rimmed(face),
     child: Padding(
       // Over and under a piece the face's rim is part of it, so that a finger
       // finds it.
@@ -54,6 +54,7 @@ Widget _piece(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: part.surface(
         face,
+        rim: false,
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minHeight: part.height(39) - 6,

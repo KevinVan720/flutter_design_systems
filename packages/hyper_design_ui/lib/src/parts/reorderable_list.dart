@@ -138,6 +138,7 @@ class HyperReorderableList<T extends Object> extends StatelessWidget {
     return HyperPressable(
       child: part.surface(
         hyperRowFace(part, radius: 12).copyWith(lineGap: -2),
+        rim: false,
         child: SizedBox.square(
           dimension: 40,
           child: Center(

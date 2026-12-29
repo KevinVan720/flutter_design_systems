@@ -316,6 +316,7 @@ class HyperPageDots extends StatelessWidget {
           SizedBox(width: math.max(6, width), height: 6, child: dot),
       child: part.surface(
         HyperFace(fill: open ? part.accent : c.mark, radius: 3, lineGap: 4),
+        rim: false,
       ),
     );
   }

@@ -66,6 +66,7 @@ class HyperLink extends StatelessWidget {
         return HyperPressable(
           child: part.surface(
             hyperLinkFace(part),
+            rim: false,
             child: Padding(
               padding: part.padding(
                 const EdgeInsets.symmetric(horizontal: 3, vertical: 2),

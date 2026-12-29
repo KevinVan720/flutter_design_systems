@@ -650,11 +650,13 @@ class RenderHyperSurface extends RenderProxyBox {
   Rect get _box => _piece.overhang.inflateRect(Offset.zero & size);
 
   @override
-  Rect get paintBounds => _box.inflate(switch (_piece.face.lift) {
-    HyperLift.none || HyperLift.modal => 5,
-    HyperLift.low => 60,
-    HyperLift.high => 100,
-  });
+  Rect get paintBounds => _box.inflate(
+    math.max(_reach(_piece.face.shadows), switch (_piece.face.lift) {
+      HyperLift.none || HyperLift.modal => 5,
+      HyperLift.low => 60,
+      HyperLift.high => 100,
+    }),
+  );
 
   Matrix4? get _transform {
     final n = _piece.numbers;
@@ -714,7 +716,11 @@ class RenderHyperSurface extends RenderProxyBox {
     final alpha = cover * shown;
     final color = (glass?.color ?? own).withValues(alpha: alpha);
     final shows = glass == null ? alpha > 0.002 : shown > 0.002;
-    if (face.lift != HyperLift.none &&
+    if (face.shadows case final own?) {
+      if (shown > 0.002) {
+        _paintOwn(context.canvas, outline, own, shown, isClear: cover < 0.995);
+      }
+    } else if (face.lift != HyperLift.none &&
         face.lift != HyperLift.modal &&
         _piece.lift > 0 &&
         shows) {
@@ -735,13 +741,13 @@ class RenderHyperSurface extends RenderProxyBox {
     // A menu or a dialog nobody sees through is no glass.
     if (glass != null && shows && face.fill.a < 0.995) {
       _paintLight(canvas, outline, glass.light! * shown);
-      if (face.edge == null && glass.rim! > 0) {
+      if (face.edge == null && face.rim == null && glass.rim! > 0) {
         // A bent edge has a rim of the picture's own colours already.
         _paintRim(canvas, outline, glass.rim! * shown * (1 - 0.85 * bent));
       }
     }
     final edge = face.edge;
-    if (edge != null && n.edge.x > 0.05) {
+    if (face.rim == null && edge != null && n.edge.x > 0.05) {
       final width = n.edge.x;
       outline
           .deflate(width / 2)
@@ -754,6 +760,16 @@ class RenderHyperSurface extends RenderProxyBox {
           );
     }
     super.paint(context, offset);
+    if (face.rim case final rim?
+        when rim.style != BorderStyle.none && shown > 0.002) {
+      outline
+          .deflate(rim.width / 2)
+          .draw(
+            context.canvas,
+            rim.toPaint()
+              ..color = rim.color.withValues(alpha: rim.color.a * shown),
+          );
+    }
     // Over what stands on it too: the whole piece gets darker.
     if (n.wash.x > 0.001) {
       outline.draw(
@@ -821,6 +837,47 @@ class RenderHyperSurface extends RenderProxyBox {
       ..setImageSampler(0, image, filterQuality: FilterQuality.low);
     outline.draw(canvas, Paint()..shader = shader);
     return strength;
+  }
+
+  // How far the shadows a style gives reach.
+  static double _reach(List<BoxShadow>? shadows) => [
+    for (final shadow in shadows ?? const <BoxShadow>[])
+      shadow.offset.distance + shadow.spreadRadius + shadow.blurRadius * 2,
+  ].fold(0, math.max);
+
+  // The shadows a style gives. Round a piece that lets its ground through they
+  // show round it alone.
+  static void _paintOwn(
+    Canvas canvas,
+    HyperOutline outline,
+    List<BoxShadow> shadows,
+    double shown, {
+    required bool isClear,
+  }) {
+    if (isClear) {
+      canvas
+        ..save()
+        ..clipPath(
+          Path()
+            ..fillType = PathFillType.evenOdd
+            ..addRect(outline.rect.inflate(_reach(shadows) + 1))
+            ..addPath(outline.toPath(), Offset.zero),
+        );
+    }
+    for (final shadow in shadows) {
+      final color = shadow.color;
+      canvas
+        ..save()
+        ..translate(shadow.offset.dx, shadow.offset.dy);
+      outline
+          .deflate(-shadow.spreadRadius)
+          .draw(
+            canvas,
+            shadow.toPaint()..color = color.withValues(alpha: color.a * shown),
+          );
+      canvas.restore();
+    }
+    if (isClear) canvas.restore();
   }
 
   // What lies behind, blurred and a little more vivid, under the tint.

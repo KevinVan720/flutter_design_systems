@@ -149,7 +149,12 @@ class HyperButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = HyperTheme.of(context);
-    final layers = [style, theme.buttonStyle];
+    final layers = [
+      style,
+      _kind == _Kind.text
+          ? hyperBoxlessStyle(theme.buttonStyle)
+          : theme.buttonStyle,
+    ];
     final press = onPressed;
     return RawButton(
       onPressed: press == null ? null : (loading ? () {} : press),
@@ -398,7 +403,12 @@ class HyperIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = HyperTheme.of(context);
-    final layers = [style, theme.iconButtonStyle];
+    final layers = [
+      style,
+      _kind == _Kind.text
+          ? hyperBoxlessStyle(theme.iconButtonStyle)
+          : theme.iconButtonStyle,
+    ];
     final press = onPressed;
     final on = isSelected ?? false;
     return RawButton(

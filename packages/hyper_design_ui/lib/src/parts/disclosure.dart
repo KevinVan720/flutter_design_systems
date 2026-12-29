@@ -147,7 +147,10 @@ class HyperDisclosure extends StatelessWidget {
             ? HyperRoundedCorners.all
             : HyperRowPlace.of(context).corners,
         face: part
-            .face(HyperFace(fill: c.card.withValues(alpha: 0), lineGap: -5))
+            .face(
+              HyperFace(fill: c.card.withValues(alpha: 0), lineGap: -5),
+              rim: false,
+            )
             .copyWith(edgeWidth: 0),
         child: ConstrainedBox(
           constraints: BoxConstraints(

@@ -134,23 +134,25 @@ class HyperSegmentedButton<T> extends StatelessWidget {
     return HyperReach(
       child: HyperSurface(
         feel: part.feel,
-        face: HyperFace(
-          fill: inBar
-              ? c.bar
-              : onPage
-              ? c.card
-              : c.cardOnSheet,
-          // In a bar at the top it is glass, like the buttons beside it.
-          material: inBar ? HyperMaterial.glass : HyperMaterial.card,
-          lift: inBar ? HyperLift.low : HyperLift.none,
-          radius: corner,
-          // White on white needs a line round it.
-          edge: inBar && !part.isStrong ? null : c.rule,
-          edgeWidth: part.isStrong
-              ? 1
-              : c.isScene
-              ? 0
-              : 0.5,
+        face: part.rimmed(
+          HyperFace(
+            fill: inBar
+                ? c.bar
+                : onPage
+                ? c.card
+                : c.cardOnSheet,
+            // In a bar at the top it is glass, like the buttons beside it.
+            material: inBar ? HyperMaterial.glass : HyperMaterial.card,
+            lift: inBar ? HyperLift.low : HyperLift.none,
+            radius: corner,
+            // White on white needs a line round it.
+            edge: inBar && !part.isStrong ? null : c.rule,
+            edgeWidth: part.isStrong
+                ? 1
+                : c.isScene
+                ? 0
+                : 0.5,
+          ),
         ),
         child: Padding(
           // Above and below, the bar's edge belongs to the segments' taps.

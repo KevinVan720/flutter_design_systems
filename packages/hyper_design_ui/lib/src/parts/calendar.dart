@@ -593,6 +593,7 @@ class _HyperMonthsState extends State<HyperMonths> {
               minSize: Size.zero,
               child: part.surface(
                 face,
+                rim: false,
                 child: Center(
                   child: Text(
                     day.label,
@@ -655,6 +656,7 @@ class _MonthButton extends StatelessWidget {
             radius: 12,
             smooth: HyperFace.softer,
           ),
+          rim: false,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             child: Row(

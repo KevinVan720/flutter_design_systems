@@ -267,6 +267,7 @@ class _Row extends StatelessWidget {
                   : c.card.withValues(alpha: 0),
               lineGap: -5,
             ),
+            rim: false,
           )
           .copyWith(edgeWidth: 0),
       child: ConstrainedBox(

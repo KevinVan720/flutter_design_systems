@@ -53,6 +53,8 @@ class HyperFace with Diagnosticable {
     this.lineGap = 2.5,
     this.lift = HyperLift.none,
     this.glow,
+    this.rim,
+    this.shadows,
   });
 
   /// How far the corners of a button or a field reach along their sides.
@@ -95,6 +97,14 @@ class HyperFace with Diagnosticable {
   /// The colour of the shadow, in place of black: the round button's.
   final Color? glow;
 
+  /// The line a style puts round the box, in place of [edge]. It lies over what
+  /// stands on it.
+  final BorderSide? rim;
+
+  /// The shadows a style gives, in place of the look's own. Round a box that lets
+  /// its ground through they show round it alone.
+  final List<BoxShadow>? shadows;
+
   /// This with the values given changed.
   HyperFace copyWith({
     Color? fill,
@@ -108,6 +118,8 @@ class HyperFace with Diagnosticable {
     double? lineGap,
     HyperLift? lift,
     Color? glow,
+    BorderSide? rim,
+    List<BoxShadow>? shadows,
   }) => HyperFace(
     fill: fill ?? this.fill,
     material: material ?? this.material,
@@ -120,6 +132,8 @@ class HyperFace with Diagnosticable {
     lineGap: lineGap ?? this.lineGap,
     lift: lift ?? this.lift,
     glow: glow ?? this.glow,
+    rim: rim ?? this.rim,
+    shadows: shadows ?? this.shadows,
   );
 
   @override
@@ -135,7 +149,9 @@ class HyperFace with Diagnosticable {
       other.line == line &&
       other.lineGap == lineGap &&
       other.lift == lift &&
-      other.glow == glow;
+      other.glow == glow &&
+      other.rim == rim &&
+      listEquals(other.shadows, shadows);
 
   @override
   int get hashCode => Object.hash(
@@ -150,6 +166,7 @@ class HyperFace with Diagnosticable {
     lineGap,
     lift,
     glow,
+    rim,
   );
 
   @override
@@ -168,6 +185,8 @@ class HyperFace with Diagnosticable {
       ..add(DoubleProperty('smooth', smooth, defaultValue: 0))
       ..add(DoubleProperty('opacity', opacity, defaultValue: 1))
       ..add(ColorProperty('edge', edge, defaultValue: null))
+      ..add(DiagnosticsProperty<BorderSide>('rim', rim, defaultValue: null))
+      ..add(IterableProperty<BoxShadow>('shadows', shadows, defaultValue: null))
       ..add(EnumProperty<HyperLift>('lift', lift));
   }
 }

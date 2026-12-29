@@ -132,6 +132,7 @@ class HyperBreadcrumb extends StatelessWidget {
         return HyperPressable(
           child: part.surface(
             hyperLinkFace(part),
+            rim: false,
             child: words(part, here: false),
           ),
         );

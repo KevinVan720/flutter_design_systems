@@ -583,13 +583,18 @@ Widget hyperChoiceField(
   final least = part.look.minimumSize;
   return HyperPressable(
     child: part.surface(
-      HyperFace(
-        fill: part.ground.fillColor(c),
-        radius: 16,
-        smooth: HyperFace.soft,
-        edge: part.isError ? c.danger : null,
-        edgeWidth: part.isError ? 2 : 0,
+      part.rimmedField(
+        HyperFace(
+          fill: part.ground.fillColor(c),
+          radius: 16,
+          smooth: HyperFace.soft,
+          edge: part.isError ? c.danger : null,
+          edgeWidth: part.isError ? 2 : 0,
+        ),
+        says: part.isError ? c.danger : null,
+        width: 2,
       ),
+      rim: false,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: least?.width ?? 0,
