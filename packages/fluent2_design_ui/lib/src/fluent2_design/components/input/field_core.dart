@@ -1434,9 +1434,15 @@ class _Fluent2PopoverState extends State<Fluent2FieldPopover>
     }
   }
 
+  // The side the open popover stands on, and the room it was chosen for.
+  final _side = _PopoverSide();
+
   void _follow() {
     if (widget.controller.isShowing) {
-      if (!_portal.isShowing) _portal = OverlayPortalController()..show();
+      if (!_portal.isShowing) {
+        _portal = OverlayPortalController()..show();
+        _side.forget();
+      }
       _shown.duration = Fluent2Motion.of(
         context,
         Fluent2Theme.of(context).motion.normal,
@@ -1573,8 +1579,6 @@ class _Fluent2PopoverState extends State<Fluent2FieldPopover>
         gap -
         edge;
     final above = rect.top - media.padding.top - gap - edge;
-    final down = below >= math.min(widget.maxHeight, 200) || below >= above;
-    final room = math.max(48.0, down ? below : above);
     final width = (widget.width ?? rect.width)
         .clamp(
           math.min(widget.minWidth, screen.width - 2 * edge),
@@ -1592,66 +1596,72 @@ class _Fluent2PopoverState extends State<Fluent2FieldPopover>
       child: CompositedTransformFollower(
         link: _link,
         showWhenUnlinked: false,
-        targetAnchor: down ? Alignment.bottomLeft : Alignment.topLeft,
-        followerAnchor: down ? Alignment.topLeft : Alignment.bottomLeft,
-        offset: Offset(dx, down ? gap : -gap),
-        // In a popover's group too: a pick in it leaves a popover the field
-        // is in open.
-        child: RawPopoverTapRegion(
-          child: TapRegion(
-            groupId: _group,
-            onTapOutside: (_) {
-              if (widget.controller.isShowing) widget.onDismiss?.call();
-            },
-            child: CallbackShortcuts(
-              bindings: {
-                const SingleActivator(LogicalKeyboardKey.escape): () {
-                  if (widget.controller.isShowing) widget.onDismiss?.call();
-                },
+        targetAnchor: Alignment.topLeft,
+        followerAnchor: Alignment.topLeft,
+        // The window's own column at the field, so the popover is hit on
+        // either side of it.
+        offset: Offset(dx, -rect.top),
+        child: CustomSingleChildLayout(
+          delegate: _PopoverLayout(
+            field: rect,
+            gap: gap,
+            width: width,
+            maxHeight: widget.maxHeight,
+            above: above,
+            below: below,
+            side: _side,
+          ),
+          // In a popover's group too: a pick in it leaves a popover the field
+          // is in open.
+          child: RawPopoverTapRegion(
+            child: TapRegion(
+              groupId: _group,
+              onTapOutside: (_) {
+                if (widget.controller.isShowing) widget.onDismiss?.call();
               },
-              // Painted on a layer of its own, as the field's page is: it
-              // repaints alone as its rows light, and its pixels are read on
-              // the same grid as the field's.
-              child: RepaintBoundary(
-                // In, it fades and slides from the field; out, it fades,
-                // taking no taps, no focus and no reader while it goes.
-                child: IgnorePointer(
-                  ignoring: !widget.controller.isShowing,
-                  child: ExcludeFocus(
-                    excluding: !widget.controller.isShowing,
-                    child: ExcludeSemantics(
+              child: CallbackShortcuts(
+                bindings: {
+                  const SingleActivator(LogicalKeyboardKey.escape): () {
+                    if (widget.controller.isShowing) widget.onDismiss?.call();
+                  },
+                },
+                // Painted on a layer of its own, as the field's page is: it
+                // repaints alone as its rows light, and its pixels are read on
+                // the same grid as the field's.
+                child: RepaintBoundary(
+                  // In, it fades and slides from the field; out, it fades,
+                  // taking no taps, no focus and no reader while it goes.
+                  child: IgnorePointer(
+                    ignoring: !widget.controller.isShowing,
+                    child: ExcludeFocus(
                       excluding: !widget.controller.isShowing,
-                      child: AnimatedBuilder(
-                        animation: _shown,
-                        builder: (context, child) {
-                          final t = _shown.value;
-                          final eased = _shown.status == AnimationStatus.reverse
-                              ? Fluent2Theme.of(context).motion.accelerateMid
-                                    .transform(t)
-                              : Fluent2Theme.of(context).motion.decelerateMid
-                                    .transform(t);
-                          return Opacity(
-                            opacity: eased,
-                            child: Transform.translate(
-                              offset: Offset(
-                                0,
-                                (1 - eased) *
-                                    (down
-                                        ? -Fluent2Spacing.s
-                                        : Fluent2Spacing.s),
+                      child: ExcludeSemantics(
+                        excluding: !widget.controller.isShowing,
+                        child: AnimatedBuilder(
+                          animation: _shown,
+                          builder: (context, child) {
+                            final t = _shown.value;
+                            final eased =
+                                _shown.status == AnimationStatus.reverse
+                                ? Fluent2Theme.of(context).motion.accelerateMid
+                                      .transform(t)
+                                : Fluent2Theme.of(context).motion.decelerateMid
+                                      .transform(t);
+                            return Opacity(
+                              opacity: eased,
+                              child: Transform.translate(
+                                offset: Offset(
+                                  0,
+                                  (1 - eased) *
+                                      (_side.below
+                                          ? -Fluent2Spacing.s
+                                          : Fluent2Spacing.s),
+                                ),
+                                child: child,
                               ),
-                              child: child,
-                            ),
-                          );
-                        },
-                        child: SizedBox(
-                          width: width,
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              maxHeight: math.min(widget.maxHeight, room),
-                            ),
-                            child: widget.popover(context),
-                          ),
+                            );
+                          },
+                          child: widget.popover(context),
                         ),
                       ),
                     ),
@@ -1664,6 +1674,92 @@ class _Fluent2PopoverState extends State<Fluent2FieldPopover>
       ),
     );
   }
+}
+
+/// Where a popover stands: under its field where it is whole there, else on
+/// the side with more room, as Fluent's own positioning turns it over. It
+/// keeps its side while it is open, also when what it holds grows or shrinks
+/// (a month with a week more).
+class _PopoverSide {
+  bool? _below;
+  (double, double)? _for;
+
+  bool get below => _below ?? true;
+
+  void forget() => _below = _for = null;
+
+  /// The side chosen for this much room, null before the first layout.
+  bool? within(double above, double below) =>
+      _for == (above, below) ? _below : null;
+
+  void choose({required bool below, required (double, double) within}) {
+    _below = below;
+    _for = within;
+  }
+}
+
+/// Lays a popover out over the column of the window its field stands in.
+class _PopoverLayout extends SingleChildLayoutDelegate {
+  const _PopoverLayout({
+    required this.field,
+    required this.gap,
+    required this.width,
+    required this.maxHeight,
+    required this.above,
+    required this.below,
+    required this.side,
+  });
+
+  /// The field, in the window.
+  final Rect field;
+  final double gap;
+  final double width;
+  final double maxHeight;
+
+  /// The room on each side of the field.
+  final double above;
+  final double below;
+  final _PopoverSide side;
+
+  @override
+  Size getSize(BoxConstraints constraints) =>
+      Size(width, constraints.maxHeight);
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
+    final room = switch (side.within(above, below)) {
+      true => below,
+      false => above,
+      null => math.max(above, below),
+    };
+    return BoxConstraints(
+      minWidth: width,
+      maxWidth: width,
+      maxHeight: math.min(maxHeight, math.max(48, room)),
+    );
+  }
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final under =
+        side.within(above, below) ??
+        (childSize.height <= below || below >= above);
+    side.choose(below: under, within: (above, below));
+    return Offset(
+      0,
+      under ? field.bottom + gap : field.top - gap - childSize.height,
+    );
+  }
+
+  @override
+  bool shouldRelayout(_PopoverLayout old) =>
+      field != old.field ||
+      gap != old.gap ||
+      width != old.width ||
+      maxHeight != old.maxHeight ||
+      above != old.above ||
+      below != old.below ||
+      side != old.side;
 }
 
 /// Fluent's popover surface: `neutralBackground1` at the control corner

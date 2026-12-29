@@ -27,6 +27,9 @@
   (`neutralForeground1Selected`, `neutralForeground2Hover` and the others): in `Fluent2ListItem`,
   `Fluent2NavigationDrawer`, `Fluent2Table`, `Fluent2DataGrid` and `Fluent2Pagination`. They kept the colours they have
   at rest. In Fluent's own theme a row's second line and its icon are a step darker then, as in `Fluent2Tree`.
+- A date field, a select and any field with a panel open it over themselves where it has no room under them and has room
+  above, as Fluent turns one over. It opened under a low field, the last week out of sight. It keeps its side while it
+  is open.
 
 ## 5.8.0
 
