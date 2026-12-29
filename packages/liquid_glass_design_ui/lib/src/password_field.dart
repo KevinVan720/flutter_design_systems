@@ -7,13 +7,13 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show
         RawButton,
-        RawInputDecorator,
         RawPasswordController,
         RawPasswordReveal,
         RawTapTargetPadding,
         rawReduceMotionOf;
 
 import 'faint.dart';
+import 'field_error.dart';
 import 'fields.dart' show GlassTextField, GlassTextFieldStyle, fieldStyleOf;
 import 'glass.dart' show GlassScope, GlassShape;
 import 'ring.dart';
@@ -220,46 +220,15 @@ class _GlassPasswordFieldState extends State<GlassPasswordField> {
 
   @override
   Widget build(BuildContext context) {
-    final style = fieldStyleOf(context, widget.fieldStyle),
-        sizes = Sizes.of(context),
-        desk = GlassSizes.isDesktopOf(context);
-    // Under the field where its words start, in the words of a wrong code: 8 below it.
-    final start = switch (style) {
-      GlassTextFieldStyle.bordered => 8.0,
-      GlassTextFieldStyle.plain => sizes.inset,
-      _ => desk ? 12.0 : 16.0,
-    };
-    return RawInputDecorator(
+    return FieldWithError(
       errorText: _told ? widget.error : null,
       enabled: widget.enabled,
       focusNode: _node,
-      builder: (context, parts) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          parts.control,
-          if (parts.error case final error?)
-            Padding(
-              padding: EdgeInsetsDirectional.only(top: 8, start: start),
-              child: TonesChange(
-                brightness: widget.brightness,
-                builder: (context, dark, _) => DefaultTextStyle.merge(
-                  style: TextStyle(
-                    fontSize: sizes.words,
-                    color: Color.lerp(
-                      const Color(0xFF000000),
-                      const Color(0xFFFFFFFF),
-                      dark,
-                    ),
-                    fontWeight: FontWeight.w500,
-                    decoration: TextDecoration.none,
-                  ),
-                  child: error,
-                ),
-              ),
-            ),
-        ],
+      start: FieldWithError.startOf(
+        context,
+        fieldStyleOf(context, widget.fieldStyle),
       ),
+      brightness: widget.brightness,
       child: _field(),
     );
   }

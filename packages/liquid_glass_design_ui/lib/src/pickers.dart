@@ -30,6 +30,7 @@ import 'popover.dart';
 import 'segments.dart';
 import 'sheet.dart';
 import 'button.dart';
+import 'field_error.dart';
 import 'fields.dart' show GlassTextFieldStyle, deskFieldLine, deskFieldPaper;
 import 'fonts.dart';
 import 'press_reach.dart';
@@ -2150,6 +2151,7 @@ class GlassDatePicker extends StatefulWidget {
     this.use24HourFormat,
     this.fieldStyle,
     this.semanticLabel,
+    this.errorText,
     this.brightness,
   });
 
@@ -2183,6 +2185,9 @@ class GlassDatePicker extends StatefulWidget {
 
   /// What a screen reader calls it, as the label beside it reads.
   final String? semanticLabel;
+
+  /// What is wrong with the day or the time, in words under it, or null. A screen reader hears them as they come, and the field as invalid.
+  final String? errorText;
 
   /// Light or dark; the platform's when null.
   final Brightness? brightness;
@@ -2285,161 +2290,167 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
             .replaceAll(' ', '\u202F'),
     ];
     final which = [if (day) 0, if (time) 1];
-    return GlassPopover(
-      open: _open != null,
-      onOpenChanged: (open) => open ? null : setState(() => _open = null),
-      // As iOS's compact date picker: its calendar leaves the tint under it as it is.
-      greysTint: false,
+    return FieldWithError(
+      errorText: widget.errorText,
+      enabled: on,
+      start: desk ? (boxed ? 8 : 10) : 12,
       brightness: widget.brightness,
-      margin: 20,
-      place: _place,
-      feel: _compactFeel,
-      shape: _pickerShape(context),
-      semanticLabel: widget.semanticLabel,
-      content: (context) => MacScaled(
-        child: _shown == 0
-            ? _short(
-                _popWidth,
-                GlassCalendar._popover(
-                  value: value,
-                  onChanged: on
-                      ? (d) => _chose(
-                          DateTime(
-                            d.year,
-                            d.month,
-                            d.day,
-                            value.hour,
-                            value.minute,
-                          ),
-                        )
-                      : null,
-                  firstDate: widget.firstDate,
-                  lastDate: widget.lastDate,
-                  currentDate: widget.currentDate,
-                  selectable: widget.selectable,
-                  brightness: widget.brightness,
-                ),
-              )
-            // Apple's time glass shows 204.3 points of the 216 the wheels take, their middle in its middle.
-            : SizedBox(
-                width: _popTimeWidth,
-                height: 204.3,
-                child: ClipRect(
-                  child: OverflowBox(
-                    minHeight: _Wheels._height,
-                    maxHeight: _Wheels._height,
-                    child: GlassDateWheel._popover(
-                      value: value,
-                      onChanged: on ? _chose : null,
-                      use24HourFormat: h24,
-                      brightness: widget.brightness,
+      child: GlassPopover(
+        open: _open != null,
+        onOpenChanged: (open) => open ? null : setState(() => _open = null),
+        // As iOS's compact date picker: its calendar leaves the tint under it as it is.
+        greysTint: false,
+        brightness: widget.brightness,
+        margin: 20,
+        place: _place,
+        feel: _compactFeel,
+        shape: _pickerShape(context),
+        semanticLabel: widget.semanticLabel,
+        content: (context) => MacScaled(
+          child: _shown == 0
+              ? _short(
+                  _popWidth,
+                  GlassCalendar._popover(
+                    value: value,
+                    onChanged: on
+                        ? (d) => _chose(
+                            DateTime(
+                              d.year,
+                              d.month,
+                              d.day,
+                              value.hour,
+                              value.minute,
+                            ),
+                          )
+                        : null,
+                    firstDate: widget.firstDate,
+                    lastDate: widget.lastDate,
+                    currentDate: widget.currentDate,
+                    selectable: widget.selectable,
+                    brightness: widget.brightness,
+                  ),
+                )
+              // Apple's time glass shows 204.3 points of the 216 the wheels take, their middle in its middle.
+              : SizedBox(
+                  width: _popTimeWidth,
+                  height: 204.3,
+                  child: ClipRect(
+                    child: OverflowBox(
+                      minHeight: _Wheels._height,
+                      maxHeight: _Wheels._height,
+                      child: GlassDateWheel._popover(
+                        value: value,
+                        onChanged: on ? _chose : null,
+                        use24HourFormat: h24,
+                        brightness: widget.brightness,
+                      ),
                     ),
                   ),
                 ),
-              ),
-      ),
-      child: TonesChange(
-        brightness: widget.brightness,
-        builder: (context, dark, strong) => Wrap(
-          alignment: WrapAlignment.end,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 4,
-          runSpacing: 4,
-          children: [
-            for (var i = 0; i < which.length; i++)
-              if (desk && which[i] == 0)
-                DateField(
-                  value: value,
-                  onChanged: widget.onChanged,
-                  firstDate: widget.firstDate,
-                  lastDate: widget.lastDate,
-                  semanticLabel: widget.semanticLabel,
-                  height: height,
-                  style: _words(body, pageInk(context).at(dark, strong)),
-                  fill: boxed
-                      ? deskFieldPaper(on: on, dark: dark, strong: strong)
-                      : on
-                      ? _capsuleFill.at(dark, strong)
-                      : const Color(0x00000000),
-                  line: boxed ? deskFieldLine(dark, strong) : null,
-                  dark: dark,
-                  strong: strong,
-                )
-              else if (desk && which[i] == 1)
-                TimeField(
-                  value: value,
-                  onChanged: widget.onChanged,
-                  use24HourFormat: h24,
-                  semanticLabel: widget.semanticLabel,
-                  height: height,
-                  style: _words(body, pageInk(context).at(dark, strong)),
-                  fill: boxed
-                      ? deskFieldPaper(on: on, dark: dark, strong: strong)
-                      : on
-                      ? _capsuleFill.at(dark, strong)
-                      : const Color(0x00000000),
-                  line: boxed ? deskFieldLine(dark, strong) : null,
-                  dark: dark,
-                  strong: strong,
-                )
-              else
-                RawButton(
-                  onPressed: on ? () => _toggle(which[i]) : null,
-                  expanded: _open == which[i],
-                  semanticLabel: widget.semanticLabel,
-                  semanticValue: which[i] == 0
-                      ? loc.formatFullDate(value)
-                      : words[i],
-                  builder: (context, states, _) => Ring(
-                    shown: states.contains(WidgetState.focused),
-                    shape: const GlassShape.capsule(),
-                    child: DecoratedBox(
-                      decoration: ShapeDecoration(
-                        color: on
-                            ? _capsuleFill.at(dark, strong)
-                            : const Color(0x00000000),
-                        shape: const StadiumBorder(),
-                      ),
-                      child: SizedBox(
-                        height: height,
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: desk ? 10 : 12,
-                          ),
-                          // A screen reader hears the label and the whole day or time as its value, not the capsule's words.
-                          child: Center(
-                            widthFactor: 1,
-                            child: ExcludeSemantics(
-                              child: Eased(
-                                to:
-                                    !desk &&
-                                        states.contains(WidgetState.pressed)
-                                    ? _held.light +
-                                          (_held.dark - _held.light) * dark
-                                    : 1,
-                                seconds: _heldTime,
-                                curve: const CriticalSpring(14.3 * _heldTime),
-                                builder: (context, left, _) {
-                                  final ink = _open == which[i]
-                                      ? controlTone(
-                                          context,
-                                          dark,
-                                          strong,
-                                          Tinted.words,
-                                        )
-                                      : pageInk(context).at(dark, strong);
-                                  return Text(
-                                    words[i],
-                                    textDirection: _ownWay(words[i]),
-                                    maxLines: 1,
-                                    softWrap: false,
-                                    textScaler: TextScaler.noScaling,
-                                    style: _words(
-                                      body,
-                                      ink.withValues(alpha: ink.a * left),
-                                    ),
-                                  );
-                                },
+        ),
+        child: TonesChange(
+          brightness: widget.brightness,
+          builder: (context, dark, strong) => Wrap(
+            alignment: WrapAlignment.end,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 4,
+            runSpacing: 4,
+            children: [
+              for (var i = 0; i < which.length; i++)
+                if (desk && which[i] == 0)
+                  DateField(
+                    value: value,
+                    onChanged: widget.onChanged,
+                    firstDate: widget.firstDate,
+                    lastDate: widget.lastDate,
+                    semanticLabel: widget.semanticLabel,
+                    height: height,
+                    style: _words(body, pageInk(context).at(dark, strong)),
+                    fill: boxed
+                        ? deskFieldPaper(on: on, dark: dark, strong: strong)
+                        : on
+                        ? _capsuleFill.at(dark, strong)
+                        : const Color(0x00000000),
+                    line: boxed ? deskFieldLine(dark, strong) : null,
+                    dark: dark,
+                    strong: strong,
+                  )
+                else if (desk && which[i] == 1)
+                  TimeField(
+                    value: value,
+                    onChanged: widget.onChanged,
+                    use24HourFormat: h24,
+                    semanticLabel: widget.semanticLabel,
+                    height: height,
+                    style: _words(body, pageInk(context).at(dark, strong)),
+                    fill: boxed
+                        ? deskFieldPaper(on: on, dark: dark, strong: strong)
+                        : on
+                        ? _capsuleFill.at(dark, strong)
+                        : const Color(0x00000000),
+                    line: boxed ? deskFieldLine(dark, strong) : null,
+                    dark: dark,
+                    strong: strong,
+                  )
+                else
+                  RawButton(
+                    onPressed: on ? () => _toggle(which[i]) : null,
+                    expanded: _open == which[i],
+                    semanticLabel: widget.semanticLabel,
+                    semanticValue: which[i] == 0
+                        ? loc.formatFullDate(value)
+                        : words[i],
+                    builder: (context, states, _) => Ring(
+                      shown: states.contains(WidgetState.focused),
+                      shape: const GlassShape.capsule(),
+                      child: DecoratedBox(
+                        decoration: ShapeDecoration(
+                          color: on
+                              ? _capsuleFill.at(dark, strong)
+                              : const Color(0x00000000),
+                          shape: const StadiumBorder(),
+                        ),
+                        child: SizedBox(
+                          height: height,
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: desk ? 10 : 12,
+                            ),
+                            // A screen reader hears the label and the whole day or time as its value, not the capsule's words.
+                            child: Center(
+                              widthFactor: 1,
+                              child: ExcludeSemantics(
+                                child: Eased(
+                                  to:
+                                      !desk &&
+                                          states.contains(WidgetState.pressed)
+                                      ? _held.light +
+                                            (_held.dark - _held.light) * dark
+                                      : 1,
+                                  seconds: _heldTime,
+                                  curve: const CriticalSpring(14.3 * _heldTime),
+                                  builder: (context, left, _) {
+                                    final ink = _open == which[i]
+                                        ? controlTone(
+                                            context,
+                                            dark,
+                                            strong,
+                                            Tinted.words,
+                                          )
+                                        : pageInk(context).at(dark, strong);
+                                    return Text(
+                                      words[i],
+                                      textDirection: _ownWay(words[i]),
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      textScaler: TextScaler.noScaling,
+                                      style: _words(
+                                        body,
+                                        ink.withValues(alpha: ink.a * left),
+                                      ),
+                                    );
+                                  },
+                                ),
                               ),
                             ),
                           ),
@@ -2447,8 +2458,8 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
                       ),
                     ),
                   ),
-                ),
-          ],
+            ],
+          ),
         ),
       ),
     );

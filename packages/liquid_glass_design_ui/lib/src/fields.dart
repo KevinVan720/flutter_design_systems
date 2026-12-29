@@ -17,6 +17,7 @@ import 'dim.dart' show greyed;
 import 'desk_menu.dart' show ShortcutKeySign;
 import 'edit_menu.dart' show GlassEditMenu, systemEditItems;
 import 'faint.dart';
+import 'field_error.dart';
 import 'glass.dart';
 import 'group.dart';
 import 'reach.dart';
@@ -254,6 +255,7 @@ class GlassTextField extends StatefulWidget {
     this.trailing,
     this.textAlign = TextAlign.start,
     this.suggestion,
+    this.errorText,
     this.brightness,
   });
 
@@ -332,6 +334,9 @@ class GlassTextField extends StatefulWidget {
   /// Tab takes it, Option (Ctrl on Windows and Linux) with the right arrow a word of it, and Escape hides it; a finger has a small key behind
   /// the words. Not in a field that hides its text or can only be read.
   final String? suggestion;
+
+  /// What is wrong with the words, in words under it, or null. A screen reader hears them as they come, and the field as invalid.
+  final String? errorText;
 
   /// Light or dark; the platform's when null.
   final Brightness? brightness;
@@ -675,23 +680,30 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
       label: widget.semanticLabel,
       child: field,
     );
-    return Focus(
-      canRequestFocus: false,
-      skipTraversal: true,
-      includeSemantics: false,
-      onFocusChange: (on) {
-        focusChanged(on);
-        if (on != _focused) setState(() => _focused = on);
-        // Within it the keys may move between its words and a key beside them.
-        if (on && widget.trailing != null) {
-          FocusManager.instance.addListener(_keysMoved);
-          _keysMoved();
-        } else {
-          FocusManager.instance.removeListener(_keysMoved);
-          _inWords = true;
-        }
-      },
-      child: field,
+    return FieldWithError(
+      errorText: widget.errorText,
+      enabled: widget.enabled,
+      focusNode: widget.focusNode,
+      start: FieldWithError.startOf(context, widget.fieldStyle),
+      brightness: widget.brightness,
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        includeSemantics: false,
+        onFocusChange: (on) {
+          focusChanged(on);
+          if (on != _focused) setState(() => _focused = on);
+          // Within it the keys may move between its words and a key beside them.
+          if (on && widget.trailing != null) {
+            FocusManager.instance.addListener(_keysMoved);
+            _keysMoved();
+          } else {
+            FocusManager.instance.removeListener(_keysMoved);
+            _inWords = true;
+          }
+        },
+        child: field,
+      ),
     );
   }
 }
@@ -1916,6 +1928,7 @@ class GlassNumberField extends StatelessWidget {
     this.fieldStyle,
     this.semanticLabel,
     this.semanticFormatterCallback,
+    this.errorText,
     this.brightness,
   }) : assert(step > 0),
        assert(min == null || max == null || min <= max);
@@ -1971,6 +1984,9 @@ class GlassNumberField extends StatelessWidget {
 
   /// How a screen reader says the numbers a step goes to ("3 guests"); the number when null.
   final String Function(double value)? semanticFormatterCallback;
+
+  /// What is wrong with the number, in words under it, or null. A screen reader hears them as they come, and the field as invalid.
+  final String? errorText;
 
   /// Light or dark; the platform's when null.
   final Brightness? brightness;
@@ -2136,7 +2152,17 @@ class GlassNumberField extends StatelessWidget {
         );
       },
     );
-    if (label == null) return input;
+    Widget told(double start, Widget child) => FieldWithError(
+      errorText: errorText,
+      enabled: on,
+      focusNode: focusNode,
+      start: start,
+      brightness: brightness,
+      child: child,
+    );
+    if (label == null) {
+      return told(FieldWithError.startOf(context, style), input);
+    }
     // The label as a row's words: the body's size, in ink, a faint grey when it can't be used. Where the field and the stepper don't fit
     // beside it, as with large text, they go under it, as Apple's rows of a form do. It stands outside the field's node, which a tap reaches
     // all over.
@@ -2150,14 +2176,17 @@ class GlassNumberField extends StatelessWidget {
         child: named == null ? label : ExcludeSemantics(child: label),
       ),
     );
-    return SizedBox(
-      width: double.infinity,
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: desk ? 8 : 16,
-        runSpacing: desk ? 4 : 8,
-        children: [words, input],
+    return told(
+      0,
+      SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: desk ? 8 : 16,
+          runSpacing: desk ? 4 : 8,
+          children: [words, input],
+        ),
       ),
     );
   }
