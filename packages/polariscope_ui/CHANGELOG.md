@@ -7,6 +7,11 @@
   `showPolariscopeBottomSheet` and `showPolariscopeActionSheet` sets the width; null keeps them at the foot of every
   window.
 
+### Fixed
+
+- New `colors` in `PolariscopeThemeData.copyWith` change the text's colours alone. The typeface, sizes and weights you had
+  set in the `textTheme` went back to Polariscope's own.
+
 ## 5.5.0
 
 ### Added

@@ -109,6 +109,31 @@ class PolariscopeTextTheme with Diagnosticable {
   /// Captions and axis labels.
   final TextStyle caption;
 
+  /// These styles moved from [from]'s colours to [to]'s: a style in one of
+  /// [from]'s two text colours takes [to]'s; its size, weight, family and any
+  /// other colour stay.
+  PolariscopeTextTheme _recoloured(
+    PolariscopeColors from,
+    PolariscopeColors to,
+  ) {
+    TextStyle on(TextStyle style, {bool quiet = false}) =>
+        switch (style.color) {
+          final c when c == from.ink && !(quiet && c == from.inkSoft) =>
+            style.copyWith(color: to.ink),
+          final c when c == from.inkSoft => style.copyWith(color: to.inkSoft),
+          _ => style,
+        };
+    return PolariscopeTextTheme(
+      display: on(display),
+      title: on(title),
+      heading: on(heading),
+      body: on(body),
+      label: on(label),
+      small: on(small, quiet: true),
+      caption: on(caption, quiet: true),
+    );
+  }
+
   @override
   bool operator ==(Object other) =>
       other is PolariscopeTextTheme &&
@@ -734,7 +759,8 @@ class PolariscopeThemeData with Diagnosticable {
   Brightness get brightness => colors.brightness;
 
   /// A copy with the given parts replaced. A new [dye] brings its key ink
-  /// unless [colors] are given too.
+  /// unless [colors] are given too. New [colors] with no [textTheme] recolour
+  /// the text and keep its sizes, weights and typeface.
   PolariscopeThemeData copyWith({
     PolariscopeColors? colors,
     PolariscopeTextTheme? textTheme,
@@ -853,7 +879,7 @@ class PolariscopeThemeData with Diagnosticable {
       textTheme:
           textTheme ??
           (palette != null && palette != this.colors
-              ? PolariscopeTextTheme.from(palette)
+              ? this.textTheme._recoloured(this.colors, palette)
               : this.textTheme),
       shapes: shapes ?? this.shapes,
       effects: effects ?? this.effects,
