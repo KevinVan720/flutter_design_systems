@@ -409,6 +409,7 @@ class StreamlineMenuEntry {
     this.labelWidget,
     this.onPressed,
     this.icon,
+    this.checked,
     this.shortcut,
     this.isDestructiveAction = false,
     this.children,
@@ -420,6 +421,7 @@ class StreamlineMenuEntry {
       labelWidget = null,
       onPressed = null,
       icon = null,
+      checked = null,
       shortcut = null,
       isDestructiveAction = false,
       children = null,
@@ -437,6 +439,10 @@ class StreamlineMenuEntry {
 
   /// An icon before the words.
   final Widget? icon;
+
+  /// Whether it is the choice in force: a check at its end, and a screen
+  /// reader says so. Null where the entry is no choice.
+  final bool? checked;
 
   /// A keyboard shortcut shown after the words.
   final String? shortcut;
@@ -458,6 +464,7 @@ class StreamlineMenuEntry {
           labelWidget: labelWidget,
           leading: icon,
           onPressed: onPressed,
+          checked: checked,
           shortcut: shortcut,
           isDestructiveAction: isDestructiveAction,
           children: children?.map((e) => e._entry()).toList(),
@@ -523,6 +530,11 @@ class StreamlineMenu extends StatelessWidget {
     return _popover(context);
   }
 
+  // The choice in force, which the keys start on.
+  StreamlineMenuEntry? get _chosen => entries
+      .where((e) => (e.checked ?? false) && e.onPressed != null)
+      .firstOrNull;
+
   Widget _popover(BuildContext context) => RawPopover(
     arrowKeyNavigation: true,
     semanticLabel: semanticLabel,
@@ -569,14 +581,20 @@ class StreamlineMenu extends StatelessWidget {
                           },
                           null => null,
                         },
-                        role: RawButtonRole.menuItem,
+                        autofocus: identical(entry, _chosen),
+                        role: entry.checked == null
+                            ? RawButtonRole.menuItem
+                            : RawButtonRole.button,
+                        checked: entry.checked,
                         semanticLabel: entry.label,
                         excludeSemantics: true,
                         builder: (context, states, _) => _Highlit(
                           builder: (context, lit) => StreamlineMenuItem(
                             label: entry.label,
+                            labelWidget: entry.labelWidget,
                             states: states,
                             highlighted: lit,
+                            chosen: entry.checked ?? false,
                             icon: entry.icon,
                             shortcut: entry.shortcut,
                             destructive: entry.isDestructiveAction,

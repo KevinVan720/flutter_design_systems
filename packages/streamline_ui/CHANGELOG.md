@@ -1,3 +1,14 @@
+## 5.7.0
+
+### Added
+
+- `StreamlineMenuEntry.checked`: the choice in force has a check at the end of its row. The keys start on it, and a screen
+  reader says that it is chosen.
+
+### Fixed
+
+- `StreamlineMenu` shows an entry's `labelWidget`. It showed the label's words; the menu bar and the context menu had it.
+
 ## 5.6.0
 
 ### Added
