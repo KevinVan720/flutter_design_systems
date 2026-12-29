@@ -127,6 +127,9 @@ back, and that a text field in it keeps its words, its cursor and the keyboard a
 `package:ui_core_test/swipe_back.dart` tests a design system's page route: `testSwipeBack` holds that an iPhone's swipe
 from the screen's start edge takes a page back, from either side, and that a page that may not be left stays.
 
+`package:ui_core_test/page_time.dart` tests the page route for a reader who asks for less motion: `testPageTime` holds
+that a page is there, and gone, within 100 ms.
+
 `package:ui_core_test/action_sheet.dart` tests an action sheet with more actions than a phone has room for:
 `testActionSheet` holds that it ends under the status bar and scrolls, and that its last row and its Cancel keep clear
 of the home bar, in text of 100 % and 200 %. `testMenuSheet` holds the same for a select whose choices come up as a

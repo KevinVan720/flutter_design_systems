@@ -17,6 +17,7 @@ import 'package:ui_core_test/key_signs.dart';
 import 'package:ui_core_test/large_parts.dart';
 import 'package:ui_core_test/named_date_ranges.dart';
 import 'package:ui_core_test/page_keyboard.dart';
+import 'package:ui_core_test/page_time.dart';
 import 'package:ui_core_test/sheet.dart';
 import 'package:ui_core_test/small_parts.dart';
 import 'package:ui_core_test/status_bar.dart';
@@ -942,6 +943,14 @@ class PlannerPageRoute<T> extends PageRouteBuilder<T> {
     : super(pageBuilder: (context, _, _) => builder(context));
 }
 
+/// The page time library's example.
+void _pageTime() {
+  testPageTime(
+    app: PlannerApp.new,
+    route: (builder) => PlannerPageRoute<void>(builder: builder),
+  );
+}
+
 /// The swipe back library's example.
 void _swipeBack() {
   testSwipeBack(
@@ -1138,6 +1147,7 @@ void main() {
     expect(_sheetPlace, isNotNull);
     expect(_actionSheetPlace, isNotNull);
     expect(_sheetKeyboard, isNotNull);
+    expect(_pageTime, isNotNull);
     expect(_swipeBack, isNotNull);
     expect(_actionSheet, isNotNull);
     expect(_menuSheet, isNotNull);

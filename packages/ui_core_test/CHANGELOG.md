@@ -2,6 +2,8 @@
 
 ### Added
 
+- `page_time.dart` with `testPageTime`: with less motion a page is there, and gone, within 100 ms. The setting is an
+  iPhone's, which leaves the times of a route as they are.
 - `testTooltip` tests that a tooltip goes as a page opens over it, a menu or a dialog, while the mouse still rests on its
   button. It needs ui_core 3.20.0.
 
