@@ -280,7 +280,9 @@ class _Boxed extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    final corner = Radius.circular(t.shapeScheme.corners.medium - 1);
+    final corner = Radius.circular(
+      math.max(0, t.shapeScheme.corners.medium - 1),
+    );
     return MinimalCard(
       padding: EdgeInsets.zero,
       child: Column(
