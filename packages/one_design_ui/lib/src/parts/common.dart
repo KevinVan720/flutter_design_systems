@@ -120,6 +120,16 @@ class OnePart {
     );
   }
 
+  /// The room at the sides of a field's words: a field on a line begins and ends
+  /// with it, one in the box that a style draws stands off it.
+  double get fieldInset {
+    final side = look.side, shadows = look.shadows;
+    final isBoxed =
+        side != null && side.style != BorderStyle.none ||
+        shadows != null && shadows.isNotEmpty;
+    return isBoxed ? 12 : 0;
+  }
+
   /// [face], a field's, with the line of the style. Where the style has one line
   /// for every state, focus and what is wrong keep their colour on it: [says],
   /// [width] wide where the style takes the line away.

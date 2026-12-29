@@ -606,7 +606,9 @@ Widget oneChoiceField(
             minHeight: least?.height ?? part.height(36),
           ),
           child: Padding(
-            padding: part.padding(const EdgeInsets.symmetric(vertical: 6)),
+            padding: part.padding(
+              EdgeInsets.symmetric(vertical: 6, horizontal: part.fieldInset),
+            ),
             child: Row(
               children: [
                 Expanded(

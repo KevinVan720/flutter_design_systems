@@ -11,7 +11,8 @@ the same in every look.
 
 - A style's `side`, `sideColor` and `shadows` are drawn round the box of a part, in place of its own line and shadow.
   They had no effect. A calendar, a table, a row and a link have no box and take none of them; in a theme a button of
-  words alone does not either. A field gets a box, in place of the line under it.
+  words alone does not either. A field gets a box, in place of the line under it, and room
+  at its sides.
 - A style's `foregroundColor` colours the names in `OneStepProgress` and the large title of `OneSliverAppBar`, and its
   `iconColor` the arrow of `OneDisclosure`. They kept the look's own colour.
 

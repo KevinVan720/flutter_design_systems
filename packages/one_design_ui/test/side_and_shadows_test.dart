@@ -160,6 +160,27 @@ void main() {
     expect(await line(focused: true), isNot(_ink));
   });
 
+  testWidgets('the words of a field stand off its box', (tester) async {
+    const fields = <String, Widget>{
+      'Maya': OneTextField(hintText: 'Maya'),
+      'Room 1': OneSelect<int>(
+        items: [OneSelectItem(value: 1, label: 'Room 1')],
+        value: 1,
+        onChanged: _any,
+      ),
+    };
+    for (final MapEntry(key: words, value: part) in fields.entries) {
+      Future<double> inset(OneThemeData theme) async {
+        await show(tester, part, theme: theme, width: 300);
+        return tester.getTopLeft(find.text(words)).dx -
+            tester.getTopLeft(find.byWidget(part)).dx;
+      }
+
+      expect(await inset(OneThemeData.light()), 0, reason: words);
+      expect(await inset(_theme), 12, reason: words);
+    }
+  });
+
   testWidgets('a side of no style takes the line away', (tester) async {
     const part = OneCard(
       style: OneStyle(side: WidgetStatePropertyAll(BorderSide.none)),
