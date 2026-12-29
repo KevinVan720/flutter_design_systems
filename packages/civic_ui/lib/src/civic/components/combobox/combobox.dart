@@ -120,6 +120,8 @@ class CivicCombobox<T extends Object> extends StatelessWidget {
       focusNode: focusNode,
       semanticLabel: labelText,
       optionsMaxHeight: _listMost,
+      highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       fieldBuilder: (context, field) => CivicListOpen(
         open: field.isOpen,
         child: CivicTextField(
@@ -165,7 +167,8 @@ class CivicCombobox<T extends Object> extends StatelessWidget {
         ),
       ),
       surfaceBuilder: (context, list) => Padding(
-        padding: const EdgeInsets.only(top: CivicSpacing.s8),
+        // On both sides: the list may open upwards.
+        padding: const EdgeInsets.symmetric(vertical: CivicSpacing.s8),
         child: CivicOptionSurface(child: list),
       ),
       emptyBuilder: (context) =>

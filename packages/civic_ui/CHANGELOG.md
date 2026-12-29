@@ -1,3 +1,13 @@
+## 5.9.1
+
+### Fixed
+
+- A palette of three colours or more colours what lies between the page and its words too: an open list, another
+  person's message, a rule, quiet words. On a brown page they stayed Civic's grey (`CivicThemeData.fromPalette`).
+- The list of a `CivicCombobox`, a `CivicMultiSelect` and a `CivicMentions`, and a command palette, mark one row. The
+  pointer's row and the keys' were two, and the focus edge was there as soon as the list opened.
+- A list that opens upwards keeps as far from its field as one that opens downwards. It touched it.
+
 ## 5.9.0
 
 ### Added

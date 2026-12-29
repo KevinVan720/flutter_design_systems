@@ -50,6 +50,77 @@ void main() {
     }
   });
 
+  test('a palette with a page and words of its own has its lists, rules and '
+      'quiet words between the two, as far as Civic has them', () {
+    List<Color> between(CivicThemeData t) => [
+      t.surface,
+      t.textSecondary,
+      t.textDisabled,
+      t.border,
+      t.rule,
+      t.floatingEdge,
+      t.disabledFill,
+      t.toneOf(CivicTone.neutral).$1,
+    ];
+    // How far a colour is from another, its three channels together.
+    double apart(Color a, Color b) =>
+        ((a.r - b.r).abs() + (a.g - b.g).abs() + (a.b - b.b).abs()) * 255;
+    for (final b in Brightness.values) {
+      final civic = CivicThemeData.from(brightness: b);
+      RawNamedPalette of(List<Color> swatches) => RawNamedPalette(
+        id: 'own',
+        label: 'Own',
+        swatches: swatches,
+        darkSwatches: swatches,
+      );
+      // Civic's own page and words give Civic's own.
+      final same = CivicThemeData.fromPalette(
+        of([
+          civic.action,
+          civic.scaffoldBackground,
+          civic.background,
+          civic.textPrimary,
+        ]),
+        b,
+      );
+      for (final (i, colour) in between(same).indexed) {
+        expect(
+          apart(colour, between(civic)[i]),
+          lessThan(16),
+          reason: '${b.name} $i',
+        );
+      }
+      // A brown page has brown ones: more red than blue, all of them.
+      final brown = CivicThemeData.fromPalette(
+        of(
+          b == Brightness.dark
+              ? const [
+                  Color(0xFFE6B98C),
+                  Color(0xFF15110D),
+                  Color(0xFF1F1913),
+                  Color(0xFFEDE4D6),
+                ]
+              : const [
+                  Color(0xFF6B3A1F),
+                  Color(0xFFF1EADF),
+                  Color(0xFFFFFBF4),
+                  Color(0xFF2B1D12),
+                ],
+        ),
+        b,
+      );
+      for (final (i, colour) in between(brown).indexed) {
+        expect(colour.r, greaterThan(colour.b), reason: '${b.name} $i');
+      }
+      for (final ground in [brown.background, brown.surface]) {
+        expect(
+          RawPalette.contrastRatio(brown.textSecondary, ground),
+          greaterThan(4.5),
+        );
+      }
+    }
+  });
+
   for (final b in Brightness.values) {
     for (final id in ids) {
       test('$id (${b.name}) means nothing else', () {

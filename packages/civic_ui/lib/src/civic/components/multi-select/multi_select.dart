@@ -129,6 +129,8 @@ class CivicMultiSelect<T extends Object> extends StatelessWidget {
       semanticLabel: labelText,
       deleteLabel: deleteLabel,
       optionsMaxHeight: CivicMetrics.controlHeight * 5.5,
+      highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       layoutBuilder: (context, tags, field) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -160,7 +162,8 @@ class CivicMultiSelect<T extends Object> extends StatelessWidget {
         ),
       ),
       surfaceBuilder: (context, list) => Padding(
-        padding: const EdgeInsets.only(top: CivicSpacing.s8),
+        // On both sides: the list may open upwards.
+        padding: const EdgeInsets.symmetric(vertical: CivicSpacing.s8),
         child: CivicOptionSurface(child: list),
       ),
       optionBuilder: (context, option, states) => CivicListOption(
