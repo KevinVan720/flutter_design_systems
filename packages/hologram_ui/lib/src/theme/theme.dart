@@ -709,7 +709,8 @@ class HologramThemeData with Diagnosticable {
   @Deprecated('Use isDark. This was deprecated after hologram_ui 5.1.3.')
   bool get isNight => isDark;
 
-  /// A copy with the values given changed.
+  /// A copy with the values given changed. New [colors] with no [textTheme]
+  /// recolour the text and keep its sizes, weights and typeface.
   HologramThemeData copyWith({
     HologramColors? colors,
     HologramTextTheme? textTheme,
@@ -825,7 +826,11 @@ class HologramThemeData with Diagnosticable {
     RawStyle? swipeActionsStyle,
   }) => HologramThemeData(
     colors: colors ?? this.colors,
-    textTheme: textTheme ?? this.textTheme,
+    textTheme:
+        textTheme ??
+        (colors == null
+            ? this.textTheme
+            : _recolored(this.textTheme, this.colors, colors)),
     effects: effects ?? this.effects,
     motion: motion ?? this.motion,
     controlHeight: controlHeight ?? this.controlHeight,
@@ -1467,5 +1472,33 @@ class _AnimatedHologramThemeState extends State<AnimatedHologramTheme>
       child: child!,
     ),
     child: widget.child,
+  );
+}
+
+// [text] with the inks of [was] turned into those of [now]; a colour the app
+// set stays.
+HologramTextTheme _recolored(
+  HologramTextTheme text,
+  HologramColors was,
+  HologramColors now,
+) {
+  TextStyle inked(TextStyle style) => switch (style.color) {
+    final own when own == was.inkMuted => style.copyWith(color: now.inkMuted),
+    final own when own == was.ink => style.copyWith(color: now.ink),
+    _ => style,
+  };
+  return HologramTextTheme(
+    typeface: text.typeface,
+    display: inked(text.display),
+    headline: inked(text.headline),
+    title: inked(text.title),
+    heading: inked(text.heading),
+    body: inked(text.body),
+    bodyStrong: inked(text.bodyStrong),
+    secondary: inked(text.secondary),
+    label: inked(text.label),
+    labelSmall: inked(text.labelSmall),
+    caption: inked(text.caption),
+    figure: inked(text.figure),
   );
 }
