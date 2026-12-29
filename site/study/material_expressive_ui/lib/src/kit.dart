@@ -1551,6 +1551,8 @@ class _ExpressiveKit extends StudioKit {
             ExpressiveMenuRadioItem(
               Text(choice.label),
               selected: true,
+              // After its words, which keep the others' edge.
+              check: false,
               icon: choice.leading,
               onSelected: () => chosen = choice.value,
             )
