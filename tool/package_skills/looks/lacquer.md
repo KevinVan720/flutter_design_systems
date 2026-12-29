@@ -12,6 +12,7 @@ lists:
   LacquerColors: theme.colors.textMuted
   LacquerSpacing: LacquerSpacing.large
   LacquerTone: LacquerTone.success
+fontLoader: lacquerLoadFonts
 width: >-
   On a wide window the content is at most 1200 wide and stands in the middle, a form at most 640.
 ---
