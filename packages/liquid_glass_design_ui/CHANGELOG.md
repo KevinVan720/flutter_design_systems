@@ -43,6 +43,8 @@ This is left to you:
   A value set once shows at once too; let go by a finger the knob still comes to rest as before.
 - **A sheet pulled up past the middle stays with the finger once it has turned white.** It stood some 12 points higher than an iPhone's there.
 - **A wheel let go of gently stays at the row it stands at**, as on an iPhone. A slow flick used to carry it three or four rows further.
+- **An alert's and a confirmation dialog's answers stand off from the glass as an iPhone's do**, over any page: always by the same step. Over a
+  dark page in the light, and a bright one in the dark, they were too pale.
 - **A card on a sheet's or a column's glass stands off from it as an iPhone's does**, over any page: by the same step, darker in the light and
   lighter in the dark. Over a dark page in the light it was too pale.
 - **A button in the app's accent that is off keeps a trace of its colour**, and in the dark it is a little lighter, as on an iPhone.

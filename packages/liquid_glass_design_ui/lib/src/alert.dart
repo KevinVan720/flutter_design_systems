@@ -174,8 +174,8 @@ class _Measures {
   return (shown: shown, phone: body == 17 ? shown : shown * 17 / body);
 }
 
-// An answer: a capsule 48 high, black or white at .12 over the glass (206 on 236, 60 on 32, 223 on 253); held, at .04 (225 on 235 within
-// 70 ms). With larger text it grows with its words, .6 of their size above and below them (80 high at accessibility size 2, 125 at 5), its
+// An answer: a capsule 48 high, 31 levels darker than the glass in the light and 28 lighter in the dark, whatever lies behind it (223 on
+// 254, 172 on 203, 105 on 136; 60 on 32, 144 on 116); held, a third of that (225 on 235 within 70 ms). With larger text it grows with its words, .6 of their size above and below them (80 high at accessibility size 2, 125 at 5), its
 // corners no rounder than 32.5. The answer an alert suggests is [filled] with the accent, its words white and of the same weight (0, 131,
 // 248 on the light glass and 19, 164, 255 on the dark for the system blue); held, ours, at three quarters.
 class _Answer extends StatelessWidget {
@@ -230,12 +230,11 @@ class _Answer extends StatelessWidget {
               ? Duration.zero
               : Duration(milliseconds: held ? 70 : 220),
           curve: Curves.easeOut,
-          builder: (context, a, child) => DecoratedBox(
-            decoration: ShapeDecoration(
-              color: fill.withValues(alpha: a),
-              shape: const RoundedRectangleBorder(
-                borderRadius: BorderRadius.all(Radius.circular(32.5)),
-              ),
+          builder: (context, a, child) => GlassStepFill(
+            toned: !filled && !desk,
+            painter: _AnswerFill(
+              fill.withValues(alpha: a),
+              filled || desk ? null : lerpDouble(-31, 28, dark)! * a / .12,
             ),
             child: child,
           ),
@@ -257,8 +256,10 @@ class _Answer extends StatelessWidget {
                       ? ColourOnGlass(
                           colour: _red,
                           opacity: off ? .3 : 1,
-                          // At rest, its fill is at its strongest.
-                          over: fill.withValues(alpha: .12),
+                          // At rest, its fill is at its strongest: on a style's pane the step comes to this share.
+                          over: fill.withValues(
+                            alpha: desk ? .12 : lerpDouble(.15, .14, dark)!,
+                          ),
                           builder: (ink) => Text(
                             action.label,
                             textAlign: TextAlign.center,
@@ -281,6 +282,39 @@ class _Answer extends StatelessWidget {
       },
     );
   }
+}
+
+// What fills an answer: a step of so many [levels] from the glass under it, or [tint] where it is no step.
+class _AnswerFill extends GlassStep {
+  const _AnswerFill(this.tint, this.levels, [this.strength = 1]);
+
+  final Color tint;
+  final double? levels;
+  final double strength;
+
+  @override
+  _AnswerFill at(double strength) =>
+      _AnswerFill(tint, levels, this.strength * strength);
+
+  @override
+  _AnswerFill get apart => _AnswerFill(tint, null, strength);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final by = (levels ?? 0) * strength;
+    canvas.drawPath(
+      const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(32.5)),
+      ).getOuterPath(Offset.zero & size),
+      levels == null
+          ? (Paint()..color = tint.withValues(alpha: tint.a * strength))
+          : glassStepPaint((by, by, by, by), 0, 0),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_AnswerFill old) =>
+      old.tint != tint || old.levels != levels || old.strength != strength;
 }
 
 // An answer of a confirmation dialog, which lays its answers out itself.

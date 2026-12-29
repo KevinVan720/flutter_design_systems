@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/tone.dart' show GlassStepFill;
 
 // The numbers are Apple's, measured on its alert and confirmation dialog on the iOS 27.2 simulator.
 void main() {
@@ -91,8 +92,16 @@ void main() {
   }
 
   Finder answer(String label) => find
-      .ancestor(of: find.text(label), matching: find.byType(DecoratedBox))
+      .ancestor(of: find.text(label), matching: find.byType(GlassStepFill))
       .first;
+  // What fills it: a step from the glass so many levels of 255 strong, as a grey, or a colour of its own.
+  void Function(Canvas) fill(WidgetTester t, String label) =>
+      (canvas) => t
+          .widget<GlassStepFill>(answer(label))
+          .painter
+          .paint(canvas, const Size(120, 48));
+  PaintPattern step(int levels) =>
+      paints..path(color: Color.fromARGB(255, levels, levels, levels));
   Rect panel(WidgetTester t) => t.getRect(find.byType(Glass).last);
 
   group('alert', () {
@@ -424,15 +433,11 @@ void main() {
 
     testWidgets('held, an answer grows lighter within 70 ms', (t) async {
       await open(t, delete);
-      Color fill() =>
-          (t.widget<DecoratedBox>(answer('Cancel')).decoration
-                  as ShapeDecoration)
-              .color!;
-      expect(fill().a, moreOrLessEquals(.12, epsilon: .001));
+      expect(fill(t, 'Cancel'), step(31));
       final g = await t.startGesture(t.getCenter(answer('Cancel')));
       await t.pump();
       await t.pump(const Duration(milliseconds: 70));
-      expect(fill().a, moreOrLessEquals(.04, epsilon: .001));
+      expect(fill(t, 'Cancel'), step(10));
       await g.up();
       await t.pumpAndSettle();
     });
@@ -462,10 +467,8 @@ void main() {
           await t.tap(find.byKey(const Key('source')));
           await t.pumpAndSettle();
           expect(
-            (t.widget<DecoratedBox>(answer('Save')).decoration
-                    as ShapeDecoration)
-                .color,
-            accent,
+            fill(t, 'Save'),
+            paints..path(color: accent),
             reason: '$light',
           );
           expect(
@@ -474,11 +477,8 @@ void main() {
             reason: '$light',
           );
           expect(
-            (t.widget<DecoratedBox>(answer('Cancel')).decoration
-                    as ShapeDecoration)
-                .color!
-                .a,
-            moreOrLessEquals(.12, epsilon: .001),
+            fill(t, 'Cancel'),
+            step(light == Brightness.light ? 31 : 28),
             reason: '$light',
           );
           await t.pumpWidget(const SizedBox());

@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/scroll_edge.dart';
+import 'package:liquid_glass_design_ui/src/tone.dart' show GlassStepFill;
 import 'package:ui_core/ui_core.dart' show RawChatSide, RawPlatformScope;
 
 import 'scene.dart';
@@ -641,7 +642,7 @@ void main() {
           find
               .ancestor(
                 of: find.text('Delete'),
-                matching: find.byType(DecoratedBox),
+                matching: find.byType(GlassStepFill),
               )
               .first,
         ),
