@@ -183,10 +183,10 @@ class _SignPainter extends CustomPainter {
       _draw(
         canvas,
         Path()
-          ..moveTo(s * 0.36, s * 0.36)
-          ..lineTo(s * 0.64, s * 0.64)
-          ..moveTo(s * 0.64, s * 0.36)
-          ..lineTo(s * 0.36, s * 0.64),
+          ..moveTo(s * 0.34, s * 0.34)
+          ..lineTo(s * 0.66, s * 0.66)
+          ..moveTo(s * 0.66, s * 0.34)
+          ..lineTo(s * 0.34, s * 0.66),
         failed,
         pen(danger, failed),
       );
