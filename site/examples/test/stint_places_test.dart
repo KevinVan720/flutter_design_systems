@@ -8,6 +8,7 @@ import 'dart:typed_data';
 import 'dart:ui' show Tristate;
 
 import 'package:design_system_examples/generated/studies.dart' as studies;
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -205,6 +206,15 @@ void main() {
         // Without the turn of the page, whose pictures lie over each other.
         final host = await _open(tester, look, size, still: true);
         await _scroll(tester);
+        // What a look paints with may take a moment to load.
+        for (var i = 0; i < 40; i++) {
+          final was = await _top(tester);
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 25)),
+          );
+          await tester.pump(const Duration(milliseconds: 50));
+          if (i > 2 && listEquals(was, await _top(tester))) break;
+        }
         await host.go(Place.projects);
         await _rest(tester);
         await host.go(Place.today);
