@@ -1,3 +1,10 @@
+## 1.0.1
+
+### Fixed
+
+- The strokes of a date in `AuroraDateField` stand in the middle between its parts. On a phone the last one touched the
+  year.
+
 ## 1.0.0
 
 The names stay as they are until 2.0. Some change once more before that, so that a part, a parameter or a style is called
