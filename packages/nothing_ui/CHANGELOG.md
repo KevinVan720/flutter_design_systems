@@ -5,6 +5,7 @@
 - The words on a part that turns dark when it is chosen, or white in the dark, can be read while it turns: a tree's and a
   list's row, a chip, a day, a page number, a place in a side bar, a toggle, a round button, a tag. For a moment they were
   white on pale grey.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
 
 ## 1.0.0
 
