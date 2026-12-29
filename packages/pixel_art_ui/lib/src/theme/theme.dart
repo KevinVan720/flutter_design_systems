@@ -1781,7 +1781,7 @@ class PixelTheme extends StatelessWidget {
   }
 }
 
-class _PixelThemeScope extends InheritedWidget
+class _PixelThemeScope extends InheritedTheme
     with RawRebuildWhenSystemFontsChangeMixin {
   const _PixelThemeScope({
     required this.resolved,
@@ -1793,6 +1793,10 @@ class _PixelThemeScope extends InheritedWidget
 
   // The text scale the ladder was resolved at.
   final double scale;
+
+  @override
+  Widget wrap(BuildContext context, Widget child) =>
+      PixelTheme(data: resolved.reference, child: child);
 
   @override
   bool updateShouldNotify(_PixelThemeScope oldWidget) =>

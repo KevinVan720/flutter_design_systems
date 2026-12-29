@@ -18,6 +18,7 @@ import 'common.dart';
 import 'dialog.dart';
 import 'field_room.dart';
 import 'focus.dart';
+import 'route_theme.dart';
 import 'select.dart';
 
 /// A menu's row, divider or submenu: its label, its press, its shortcut,
@@ -1097,6 +1098,7 @@ Future<T?> _pushSheet<T>(
 }) {
   final theme = PixelTheme.of(context);
   final widest = PixelGrid.of(context).art(maxWidth);
+  final dressed = pixelRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       // Clear of a phone's status bar.
@@ -1105,14 +1107,17 @@ Future<T?> _pushSheet<T>(
       motion: theme.motion.travel(4),
       snapSizes: snapSizes,
       barrierDismissible: barrierDismissible,
-      barrierBuilder: (context, animation) =>
-          PixelScrim(animation: animation, theme: theme),
+      barrierBuilder: (context, animation) => dressed(
+        Builder(
+          builder: (context) =>
+              PixelScrim(animation: animation, theme: PixelTheme.of(context)),
+        ),
+      ),
       semanticLabel: semanticLabel,
       // The sheet's page is the screen's width at the panel's height: a press
       // in it beside the panel is a press on the scrim.
-      builder: (context, details) => PixelTheme(
-        data: theme,
-        child: GestureDetector(
+      builder: (context, details) => dressed(
+        GestureDetector(
           behavior: HitTestBehavior.translucent,
           excludeFromSemantics: true,
           onTap: barrierDismissible ? details.close : null,
@@ -1267,18 +1272,22 @@ Future<T?> showPixelSideSheet<T>({
   bool barrierDismissible = true,
 }) {
   final theme = PixelTheme.of(context);
+  final dressed = pixelRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       motion: theme.motion.travel(4),
       edge: edge,
       width: PixelGrid.of(context).art(width),
       barrierDismissible: barrierDismissible,
-      barrierBuilder: (context, animation) =>
-          PixelScrim(animation: animation, theme: theme),
+      barrierBuilder: (context, animation) => dressed(
+        Builder(
+          builder: (context) =>
+              PixelScrim(animation: animation, theme: PixelTheme.of(context)),
+        ),
+      ),
       semanticLabel: semanticLabel,
-      builder: (context, sheet) => PixelTheme(
-        data: theme,
-        child: PixelSideSheet(
+      builder: (context, sheet) => dressed(
+        PixelSideSheet(
           title: title,
           footer: footer,
           edge: edge,
