@@ -26,6 +26,7 @@ Map<String, Object> lookAppearance(String id) {
     'stylePalettes': ?look['stylePalettes'],
     'styleColours': ?colours?['styles'],
     'stylePairs': ?look['stylePairs'],
+    'stylesDark': ?look['stylesDark'],
   };
 }
 

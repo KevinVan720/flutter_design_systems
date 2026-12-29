@@ -278,7 +278,14 @@ function appearanceOptions(option, all = {}) {
     stylePalettes: part('stylePalettes') || {},
     styleColours: part('styleColours') || {},
     pairs: part('stylePairs') || {},
+    dark: part('stylesDark') || [],
   };
+}
+
+// Whether a look is dark in a style: in dark mode, and in light mode too in one that is dark by nature, as Keycap's
+// Arcade.
+function isDark(appearance, style, theme) {
+  return theme === 'night' || appearance.dark.includes(style);
 }
 
 // Carbon's themes come in pairs, one by day and one by night (White with Gray 100, Gray 10 with

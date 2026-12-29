@@ -1565,6 +1565,9 @@
       "low_profile": "Low profile",
       "typewriter": "Typewriter"
     },
+    "stylesDark": [
+      "arcade"
+    ],
     "paletteOptions": [
       {
         "id": "classic",

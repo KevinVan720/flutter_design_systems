@@ -71,6 +71,7 @@ const PAGES = Object.entries({
   preset: 'presets/minimal/bento/',
   'preset-long': 'presets/hologram/full_projection/?theme=night',
   'preset-dark': 'presets/carbon/g100/',
+  'preset-arcade': 'presets/keycap/arcade/',
   missing: 'no/such/page/',
 }).filter(([name]) => !args.pages || args.pages.split(',').includes(name));
 
@@ -381,6 +382,11 @@ for (const [name, path] of PAGES) {
 
       if (name === 'presets') check(name, width, await presetsPage(tab, width));
       if (name.startsWith('preset-') || name === 'preset') check(name, width, await presetPage(tab));
+      // Dark in light mode too: the phone's home bar is light on it.
+      if (name === 'preset-arcade') {
+        check(name, width, await tab.evaluate(() =>
+          document.querySelector('.preset-frame').classList.contains('night-phone') ? [] : ['the home bar is dark on a dark style']));
+      }
       if (name === 'look' || name === 'look-long') check(name, width, await lookPhones(tab));
       if (name === 'look-pictures') check(name, width, await tab.evaluate(phonePictures));
 
