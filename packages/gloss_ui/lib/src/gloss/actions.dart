@@ -5,6 +5,8 @@ library;
 
 import 'parts/part_style.dart';
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/widgets.dart';
@@ -666,7 +668,9 @@ class GlossSplitButton extends StatelessWidget {
           // reading start (its left is the start), so the main half's
           // left is its outer side in either direction. An app's corners
           // (the style's `corners` or `shape`) take the outer sides.
-          const seam = Radius.circular(4);
+          final seam = Radius.circular(
+            math.min(4, theme.shapeScheme.corners.fullMaxRadius ?? 4),
+          );
           final outer =
               glossCornersOf(
                 theme,

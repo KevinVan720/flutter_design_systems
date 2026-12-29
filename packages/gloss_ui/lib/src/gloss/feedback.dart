@@ -660,6 +660,7 @@ class GlossProgressBar extends StatelessWidget {
       layered,
       RawCorner.full,
       Directionality.of(context),
+      alwaysRound: true,
     );
     final inner = glossCornersInset(groove, GlossMetrics.borderPadding);
     var gel = GlossSurfaceDecoration.gel(c)

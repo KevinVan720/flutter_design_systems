@@ -490,6 +490,7 @@ class _GlossCalendarState extends State<GlossCalendar> {
                       aspectRatio: 1,
                       child: AnimatedGlossSurface(
                         decoration: face.copyWith(
+                          corners: glossRoundEnds(theme),
                           foreground: ink,
                           travel: !end && states.contains(WidgetState.pressed)
                               ? 1
@@ -684,8 +685,10 @@ class _PickerField extends StatelessWidget {
                                   ? 1
                                   : 0,
                               foreground: open ? c.jadeText : c.textSecondary,
+                              corners: glossRoundEnds(theme),
                             )
-                          : GlossSurfaceDecoration.pearlOff(c),
+                          : GlossSurfaceDecoration.pearlOff(c)
+                                .copyWith(corners: glossRoundEnds(theme)),
                       child: Center(
                         child: GlossRoleIcon(icon, size: layers.iconSize ?? 18),
                       ),
@@ -1747,9 +1750,8 @@ class _GlossColorPickerState extends State<GlossColorPicker> {
             child: Padding(
               padding: const EdgeInsets.all(GlossMetrics.borderPadding),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(
-                  glossCorner(theme, RawCorner.medium, 8),
-                ),
+                // Round as its groove, whatever the theme's corners.
+                borderRadius: BorderRadius.circular(glossFullCorner),
                 child: CustomPaint(
                   painter: _TrackPainter(channel, color),
                   size: Size.infinite,
@@ -1785,6 +1787,7 @@ class _GlossColorPickerState extends State<GlossColorPicker> {
                       foreground: c.text,
                       lens: 0.7,
                       lift: 0.6,
+                      corners: glossRoundEnds(theme),
                     ),
                   ),
                 ),
@@ -2348,7 +2351,9 @@ class _CalendarBead extends StatelessWidget {
         child: AnimatedGlossSurface(
           decoration: onPressed == null
               ? GlossSurfaceDecoration.pearlOff(c)
+                    .copyWith(corners: glossRoundEnds(theme))
               : GlossSurfaceDecoration.pearl(c).copyWith(
+                  corners: glossRoundEnds(theme),
                   travel: states.contains(WidgetState.pressed) || open ? 1 : 0,
                   foreground: open ? c.jadeText : c.textSecondary,
                   focus: glossGlazeOf(c, states),
