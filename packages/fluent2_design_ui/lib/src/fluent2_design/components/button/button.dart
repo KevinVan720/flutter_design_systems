@@ -10,6 +10,7 @@ import '../../icons.dart';
 import '../../localizations.dart';
 import '../../parts/cap_label.dart';
 import '../../parts/corners.dart';
+import '../../parts/footer_band.dart';
 import '../../parts/measure.dart';
 import '../../parts/menu_lead.dart';
 import '../../parts/menu_surface.dart';
@@ -887,8 +888,8 @@ final class Fluent2ButtonLook {
 }
 
 /// Where a button fills the width it is given: the acts of a phone's sheet
-/// foot, a narrow dialog's stacked acts. Plumbing of those surfaces; a
-/// page asks a button to fill with its `expand`.
+/// foot and page footer, a narrow dialog's stacked acts. Plumbing of those
+/// surfaces; elsewhere a page asks a button to fill with its `expand`.
 class Fluent2ActsFill extends InheritedWidget {
   /// Buttons under [child] fill their cells.
   const Fluent2ActsFill({super.key, required super.child});
@@ -901,18 +902,22 @@ class Fluent2ActsFill extends InheritedWidget {
   bool updateShouldNotify(Fluent2ActsFill oldWidget) => false;
 }
 
-/// Aligns [button] to the leading edge at its natural width.
+/// Aligns [button] to the leading edge at its natural width, in a page's
+/// footer to the trailing one, where a page's acts stand.
 /// Under [Fluent2ActsFill] the button expands to fill its cell.
 Widget fluent2OwnWidth(BuildContext context, Widget button) =>
-    Fluent2ActsFill.of(context) ? button : _OwnWidth(child: button);
+    Fluent2ActsFill.of(context)
+    ? button
+    : _OwnWidth(
+        alignment: Fluent2FooterBand.around(context)
+            ? AlignmentDirectional.centerEnd
+            : AlignmentDirectional.centerStart,
+        child: button,
+      );
 
 class _OwnWidth extends Align {
-  const _OwnWidth({required super.child})
-    : super(
-        alignment: AlignmentDirectional.centerStart,
-        widthFactor: 1,
-        heightFactor: 1,
-      );
+  const _OwnWidth({required super.alignment, required super.child})
+    : super(widthFactor: 1, heightFactor: 1);
 
   @override
   RenderPositionedBox createRenderObject(BuildContext context) =>

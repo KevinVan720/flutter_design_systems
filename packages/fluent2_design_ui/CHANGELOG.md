@@ -1,3 +1,11 @@
+## 5.9.0
+
+### Changed
+
+- The button in a `Fluent2Scaffold`'s footer is as wide as the page on a phone; from 600 wide it is as wide as its
+  words, at the end of the page's column. It stood at the start, and on a phone it was as wide as its words. With
+  `expand` it is up to 320 wide from 600, at the end too.
+
 ## 5.8.0
 
 ### Added
