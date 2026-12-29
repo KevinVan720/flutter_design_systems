@@ -6,6 +6,11 @@
   screens. On a phone they rise from the foot as before. `dialogFrom` on `showSpectrumBottomSheet` and
   `showSpectrumActionSheet` sets the width; null keeps them at the foot of every window.
 
+### Fixed
+
+- The words of a toast stand in the middle of the sign before them, and on the line of the action beside them. They
+  stood 1.5 over it.
+
 ## 0.1.0
 
 The first release of the Adobe Spectrum look: grey frames round white panels, black headings, pills that decide and boxes
