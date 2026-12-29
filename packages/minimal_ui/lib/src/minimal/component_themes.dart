@@ -264,7 +264,8 @@ class MinimalComponentThemes with Diagnosticable {
 
   /// `MinimalNavigationDrawer` and the app shell's sidebar: the sidebar's
   /// background, rule, lift, padding and width, its rows' outline, and each row's
-  /// colour, glyph and type.
+  /// colour, glyph and type (a `fill` for `selected`: the current place's
+  /// plate).
   final MinimalStyle? navigationDrawer;
 
   /// `MinimalTabBar`: the strip's background, rule, lift, inset and height, the

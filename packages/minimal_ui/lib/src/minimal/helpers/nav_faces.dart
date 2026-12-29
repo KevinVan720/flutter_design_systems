@@ -211,7 +211,15 @@ class MinimalSidebarRow extends StatelessWidget {
     final inkTo =
         so.foregroundColor ?? (selected ? t.foreground : t.mutedForeground);
     final label = item.label ?? item.semanticLabel ?? '';
+    // The current place's plate, where a style gives one. A fill that is the
+    // same in every state is the sidebar's own.
+    final fill = so.backgroundColor;
+    final plated =
+        selected && fill != RawStyleOf(styles, const {}).backgroundColor;
     return MinimalAnimatedBox(
+      decoration: fill == null || !plated
+          ? null
+          : ShapeDecoration(color: fill, shape: so.outline(t, RawCorner.small)),
       height: t.density.height(MinimalChromeMetrics.control),
       padding: const EdgeInsets.symmetric(horizontal: MinimalSpacing.s8),
       foregroundColor: inkTo,

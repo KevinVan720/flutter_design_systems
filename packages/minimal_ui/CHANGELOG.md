@@ -1,5 +1,11 @@
 ## 5.7.0
 
+### Added
+
+- A `backgroundColor` for `WidgetState.selected` in `MinimalComponentThemes.navigationDrawer` sets the current place on a
+  plate, in `MinimalNavigationDrawer` and in the sidebar of `MinimalAppShell`. `foregroundColor` and `shape` go with it.
+  Without one the place says itself in colour, as before.
+
 ### Changed
 
 - In a window from 600 wide a bottom sheet and an action sheet stand in the middle, as a dialog does, with no grip.
