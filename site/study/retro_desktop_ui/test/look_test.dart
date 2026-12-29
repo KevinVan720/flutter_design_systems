@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' show PointerDeviceKind;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:stint_core/stint_core.dart';
@@ -48,6 +51,39 @@ void main() {
       }
     });
   }
+
+  // The hours of the projects were teal, pink and green.
+  testWidgets('One-bit is black and white', (tester) async {
+    for (final theme in ['day', 'night']) {
+      // Not a room with photographs in it.
+      for (final page in ['today', 'time', 'report', 'project&id=workshops']) {
+        await studio.open(
+          tester,
+          'page=$page&preset=one-bit&theme=$theme',
+          width: 1440,
+        );
+        final view = tester.binding.renderViews.first;
+        final data = await tester.runAsync(() async {
+          // The layer the frame just painted, as a golden file's matcher takes it.
+          // ignore: invalid_use_of_protected_member
+          final layer = view.debugLayer! as OffsetLayer;
+          final image = await layer.toImage(Offset.zero & view.size);
+          final bytes = await image.toByteData();
+          image.dispose();
+          return bytes!;
+        });
+        final pixels = Uint8List.sublistView(data!);
+        var coloured = 0;
+        for (var i = 0; i < pixels.length; i += 4) {
+          final (r, g, b) = (pixels[i], pixels[i + 1], pixels[i + 2]);
+          if (math.max(r, math.max(g, b)) - math.min(r, math.min(g, b)) > 12) {
+            coloured++;
+          }
+        }
+        expect(coloured, 0, reason: '$page in $theme');
+      }
+    }
+  });
 
   // The names and the times of a task's comments were white on the page's grey: on
   // a phone the page is no window to the package, and they took the desk's ink.

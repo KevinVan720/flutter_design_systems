@@ -67,7 +67,7 @@ class _DeskKit extends StudioKit {
       faint: c.textSecondary,
       // The machine has no green and no red: what counts is said in words.
       good: c.text,
-      goodGround: c.highlightContainer,
+      goodGround: _tintOf(c),
       bad: c.text,
     );
   }
@@ -100,7 +100,10 @@ class _DeskKit extends StudioKit {
 
   @override
   Widget dot(BuildContext context, String who) =>
-      _Lamp(on: _toneOf(context, who));
+      // In one ink the dots are all the same, and the bar has its hatches.
+      context.desk.colors.chartTones.toSet().length == 1
+      ? const SizedBox.shrink()
+      : _Lamp(on: _toneOf(context, who));
 
   @override
   Widget state(RawWorkState state, {double? size, String? label}) =>
@@ -1338,7 +1341,10 @@ class _DeskKit extends StudioKit {
       semanticLabel: label,
       columns: columns,
       // All four stand side by side in a window of 1,280.
-      columnWidth: math.max(leastStage(context), ((box.maxWidth - 3 * 12) / 4).floorToDouble()),
+      columnWidth: math.max(
+        leastStage(context),
+        ((box.maxWidth - 3 * 12) / 4).floorToDouble(),
+      ),
       keyOf: (task) => task.id,
       labelOf: (task) => context.words.text(task.title),
       canMove: canMove,

@@ -137,6 +137,10 @@ Color _toneOf(BuildContext context, String who) {
   return tones[math.max(0, everybody.indexOf(who)) % tones.length];
 }
 
+/// The machine's colour, faint. In one bit there is none between ink and paper.
+Color _tintOf(RetroDesktopColors c) =>
+    c.highlightContainer == c.iconLine ? c.paper : c.highlightContainer;
+
 /// A small lamp: something in there is new.
 class _Lamp extends StatelessWidget {
   const _Lamp({this.on});
@@ -252,7 +256,7 @@ class _FolderPainter extends CustomPainter {
       ..lineTo(size.width - .5, size.height - .5)
       ..close();
     canvas
-      ..drawPath(path, Paint()..color = colors.highlightContainer)
+      ..drawPath(path, Paint()..color = _tintOf(colors))
       ..drawPath(
         path,
         Paint()
@@ -636,7 +640,7 @@ class _DayBars extends StatelessWidget {
           Container(
             height: math.max(6, (height * minutes[i] / most).roundToDouble()),
             decoration: BoxDecoration(
-              color: i == lit ? c.highlight : c.highlightContainer,
+              color: i == lit ? c.highlight : _tintOf(c),
               border: Border.all(color: c.outline),
             ),
           ),
