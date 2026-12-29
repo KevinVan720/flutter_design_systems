@@ -105,6 +105,7 @@ class NothingStatusView extends StatelessWidget {
                   if (glyph != null) ...[
                     part.surface(
                       NothingFace(fill: c.disc, radius: 13),
+                      rim: false,
                       child: SizedBox.square(
                         dimension: 40,
                         child: Center(
@@ -145,6 +146,7 @@ class NothingStatusView extends StatelessWidget {
                       lineWidth: 2,
                       radius: 17,
                     ),
+                    rim: false,
                     child: CustomPaint(
                       painter: _Corners(c.inkFaint),
                       child: SizedBox.square(

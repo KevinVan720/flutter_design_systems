@@ -18,9 +18,12 @@ const Curve nothingEase = Cubic(0.2, 0.9, 0.25, 1);
 class NothingPart {
   /// The part whose styles are [layers] (the first wins), in [states].
   NothingPart(BuildContext context, List<NothingStyle?> layers, this.states)
-    : theme = NothingTheme.of(context),
+    : _layers = layers,
+      theme = NothingTheme.of(context),
       look = RawStyleOf(layers, states),
       direction = Directionality.of(context);
+
+  final List<NothingStyle?> _layers;
 
   /// Its states.
   final Set<WidgetState> states;
@@ -110,15 +113,48 @@ class NothingPart {
   Color overSolid(Color color) =>
       isOver ? Color.lerp(color, colors.page, isPressed ? 0.2 : 0.14)! : color;
 
-  /// [own] with what the style gives and what the states ask of every part:
-  /// faint when it is off, and the ring of focus.
-  NothingFace face(NothingFace own) => own.copyWith(
-    fill: look.backgroundColor,
-    line: look.sideColor,
-    corners: look.borderRadius?.resolve(direction),
-    opacity: isDisabled ? 0.38 * own.opacity : null,
-    focus: isFocused && !isDisabled ? 1 : null,
-  );
+  /// [own] with the side and the shadows of the style alone, where a part puts
+  /// the rest of it on by itself.
+  NothingFace rimmed(NothingFace own) =>
+      own.copyWith(rim: look.side, shadows: look.shadows);
+
+  /// [face], a field's, with the line of the style. Where the style has one line
+  /// for every state, focus and what is wrong keep their colour on it: [says],
+  /// [width] wide where the style takes the line away.
+  NothingFace rimmedField(
+    NothingFace face, {
+    required Color? says,
+    required double width,
+  }) {
+    final own = rimmed(face);
+    final rim = own.rim;
+    if (rim == null || says == null) return own;
+    final rest = RawStyleOf(
+      _layers,
+      states.difference(const {WidgetState.focused, WidgetState.error}),
+    );
+    if (rest.side != look.side || rest.sideColor != look.sideColor) return own;
+    return own.copyWith(
+      rim: BorderSide(
+        color: says,
+        width: rim.style == BorderStyle.none ? width : rim.width,
+      ),
+    );
+  }
+
+  /// [own] with what the style gives, with [rim] its side and shadows too, and
+  /// what the states ask of every part: faint when it is off, and the ring of
+  /// focus.
+  NothingFace face(NothingFace own, {bool rim = true}) {
+    final face = own.copyWith(
+      fill: look.backgroundColor,
+      line: look.sideColor,
+      corners: look.borderRadius?.resolve(direction),
+      opacity: isDisabled ? 0.38 * own.opacity : null,
+      focus: isFocused && !isDisabled ? 1 : null,
+    );
+    return rim ? rimmed(face) : face;
+  }
 
   /// What is wrong or destroys something.
   Color get danger => colors.danger;
@@ -160,9 +196,18 @@ class NothingPart {
   }
 
   /// A piece with [own] as this part's face. Under a press it shrinks to
-  /// [shrink] of its size.
-  Widget surface(NothingFace own, {double shrink = 1, Widget? child}) {
-    final piece = NothingSurface(face: face(own), child: child);
+  /// [shrink] of its size. Without the [rim] of the style on what is no box of
+  /// its own.
+  Widget surface(
+    NothingFace own, {
+    double shrink = 1,
+    bool rim = true,
+    Widget? child,
+  }) {
+    final piece = NothingSurface(
+      face: face(own, rim: rim),
+      child: child,
+    );
     return shrink == 1
         ? piece
         : NothingShrink(
@@ -320,4 +365,13 @@ NothingStyle? nothingItemStyle(NothingStyle? style) => style?.copyWith(
   borderRadius: const WidgetStatePropertyAll(null),
   padding: const WidgetStatePropertyAll(null),
   minimumSize: const WidgetStatePropertyAll(null),
+  side: const WidgetStatePropertyAll(null),
+  shadows: const WidgetStatePropertyAll(null),
+);
+
+/// [style], a theme's, without its line and its shadows: for what has no box to
+/// put them round, such as a button of words alone. Not exported.
+NothingStyle? nothingBoxlessStyle(NothingStyle? style) => style?.copyWith(
+  side: const WidgetStatePropertyAll(null),
+  shadows: const WidgetStatePropertyAll(null),
 );

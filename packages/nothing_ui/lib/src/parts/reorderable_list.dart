@@ -135,6 +135,7 @@ class NothingReorderableList<T extends Object> extends StatelessWidget {
       child: part.surface(
         // The row it belongs to is what changes.
         nothingRowFace(part, radius: 10).copyWith(),
+        rim: false,
         child: SizedBox.square(
           dimension: 34,
           child: Center(

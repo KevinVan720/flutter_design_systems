@@ -141,11 +141,13 @@ class NothingSegmentedButton<T> extends StatelessWidget {
         ) /
         2;
     return NothingSurface(
-      face: NothingFace(
-        // On a card the pill is the darker grey, on the page the card's white.
-        fill: NothingGround.isCard(context) ? c.disc : c.card,
-        radius: math.min(part.corners.control, round),
-        opacity: off ? 0.38 : 1,
+      face: part.rimmed(
+        NothingFace(
+          // On a card the pill is the darker grey, on the page the card's white.
+          fill: NothingGround.isCard(context) ? c.disc : c.card,
+          radius: math.min(part.corners.control, round),
+          opacity: off ? 0.38 : 1,
+        ),
       ),
       child: Padding(
         // Above and below, the pill's edge belongs to the segments' taps.

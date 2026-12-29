@@ -74,6 +74,7 @@ class NothingLink extends StatelessWidget {
         final ink = part.ink(c.ink);
         final words = part.surface(
           nothingLinkFace(part),
+          rim: false,
           child: Padding(
             padding: part.padding(
               EdgeInsets.symmetric(horizontal: 3, vertical: inSentence ? 0 : 2),

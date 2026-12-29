@@ -7,6 +7,12 @@ the same in every look.
 
 - `clearable` on `NothingDateTimePicker`: the calendar has a button that takes the day and the time away.
 
+### Fixed
+
+- A style's `side` and `shadows` are drawn round the box of a part, in place of its own line and shadow. They had no
+  effect. A calendar, a table, a row and a link have no box and take neither; in a theme a button of words alone does
+  not either.
+
 ### Moving from 0.x
 
 Set the constraint to `^1.0.0` and run `dart fix --apply`. It makes these changes:

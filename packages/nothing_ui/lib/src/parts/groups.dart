@@ -18,9 +18,11 @@ Widget _tray(
   required List<Widget> children,
   required bool expanded,
 }) => NothingSurface(
-  face: NothingFace(
-    fill: NothingGround.isCard(context) ? part.colors.disc : part.colors.card,
-    radius: part.corners.control,
+  face: part.rimmed(
+    NothingFace(
+      fill: NothingGround.isCard(context) ? part.colors.disc : part.colors.card,
+      radius: part.corners.control,
+    ),
   ),
   child: Padding(
     // Over and under a piece the pill's rim is part of it, so that a finger
@@ -55,6 +57,7 @@ Widget _piece(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: part.surface(
         face,
+        rim: false,
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minHeight: part.bankHeight - 4,

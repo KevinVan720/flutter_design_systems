@@ -157,7 +157,11 @@ class NothingButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final layers = [style, NothingTheme.of(context).buttonStyle];
+    final base = NothingTheme.of(context).buttonStyle;
+    final layers = [
+      style,
+      _kind == _Kind.text ? nothingBoxlessStyle(base) : base,
+    ];
     final press = onPressed;
     return RawButton(
       onPressed: press == null ? null : (loading ? () {} : press),
@@ -392,7 +396,11 @@ class NothingIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final layers = [style, NothingTheme.of(context).iconButtonStyle];
+    final base = NothingTheme.of(context).iconButtonStyle;
+    final layers = [
+      style,
+      _kind == _Kind.text ? nothingBoxlessStyle(base) : base,
+    ];
     final press = onPressed;
     return RawButton(
       onPressed: press == null ? null : (loading ? () {} : press),

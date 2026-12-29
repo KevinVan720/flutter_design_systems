@@ -106,6 +106,7 @@ class NothingSplitView extends StatelessWidget {
                     : c.inkFaint,
                 radius: 2,
               ),
+              rim: false,
               child: SizedBox(width: across ? 4 : 36, height: across ? 36 : 4),
             ),
           ],

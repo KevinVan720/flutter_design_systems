@@ -323,6 +323,7 @@ class NothingPageDots extends StatelessWidget {
               : Color.lerp(c.inkFaint, c.inkMuted, 0.7)!,
           radius: 4,
         ),
+        rim: false,
       ),
       child: AnimatedContainer(
         duration: RawMotionScope.of(context) == RawMotionMode.full

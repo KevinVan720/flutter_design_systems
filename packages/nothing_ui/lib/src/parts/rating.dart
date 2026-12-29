@@ -128,6 +128,7 @@ class NothingRating extends StatelessWidget {
     }
     return part.surface(
       NothingFace(fill: c.disc, radius: 12, opacity: here ? 1 : 0),
+      rim: false,
       child: box,
     );
   }
