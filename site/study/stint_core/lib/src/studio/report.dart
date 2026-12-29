@@ -73,6 +73,10 @@ class _WhoAndWhat extends StatelessWidget {
 
   final DateTime week;
 
+  /// What the looks need at most along a line of the list beside its words: the
+  /// face, the room round it and the edges.
+  static const _aroundWords = 100.0;
+
   @override
   Widget build(BuildContext context) {
     final kit = context.kit, crew = context.crew, c = crew.c, w = c.words;
@@ -88,7 +92,28 @@ class _WhoAndWhat extends StatelessWidget {
           project.id,
     ];
     if (worked.isEmpty) return kit.empty(context, title: w.noEntries);
-    Widget list() => kit.list(
+    final sums = [for (final by in minutesOf.values) sum(by.values)];
+    // The hours and the minutes of a project stand on one line where they have room
+    // beside the face and the sum; elsewhere on two. In one piece they would break
+    // inside a word there.
+    final font = DefaultTextStyle.of(context).style;
+    final around =
+        MediaQuery.textScalerOf(context).scale(_aroundWords) +
+        widestOf(
+          context,
+          sums.map(w.duration),
+          font.merge(_strong(context)),
+          least: 0,
+        );
+    final quiet = font.merge(kit.text(context).quiet);
+    String hours(int minutes, double width) {
+      final said = w.duration(minutes);
+      final joined = said.replaceAll(' ', '\u{a0}');
+      final needs = around + widestOf(context, [joined], quiet, least: 0);
+      return width >= needs ? joined : said;
+    }
+
+    Widget list(double width) => kit.list(
       context,
       title: w.whoWorkedOnWhat,
       rows: [
@@ -99,10 +124,9 @@ class _WhoAndWhat extends StatelessWidget {
             title: c.personName(who),
             titleLines: 1,
             facts: [
-              // The hours and the minutes stay on one line.
               for (final MapEntry(key: project, value: minutes) in by.entries)
                 '${c.projectName(project)} '
-                    '${w.duration(minutes).replaceAll(' ', '\u{a0}')}',
+                    '${hours(minutes, width)}',
             ].join('\n'),
             factLines: 6,
             trailing: KitText(
@@ -113,7 +137,9 @@ class _WhoAndWhat extends StatelessWidget {
           ),
       ],
     );
-    if (context.isPhone || largeText(context)) return list();
+    if (context.isPhone || largeText(context)) {
+      return LayoutBuilder(builder: (context, box) => list(box.maxWidth));
+    }
     Widget table() => kit.section(
       context,
       title: w.whoWorkedOnWhat,
@@ -151,7 +177,6 @@ class _WhoAndWhat extends StatelessWidget {
         gap: set.cell,
       ),
     ].reduce(math.max);
-    final sums = [for (final by in minutesOf.values) sum(by.values)];
     final names = [
       widestOf(
         context,
@@ -180,7 +205,8 @@ class _WhoAndWhat extends StatelessWidget {
             ? widest * (columns.length + 2)
             : columns.fold(names, (all, column) => all + column));
     return LayoutBuilder(
-      builder: (context, box) => box.maxWidth >= needs ? table() : list(),
+      builder: (context, box) =>
+          box.maxWidth >= needs ? table() : list(box.maxWidth),
     );
   }
 }
