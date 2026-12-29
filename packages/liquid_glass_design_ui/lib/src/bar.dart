@@ -221,7 +221,14 @@ class GlassBarItem {
        _toggles = true,
        _color = color;
 
-  /// Its icon. It is 24 points large at the usual size of text, and in the colour of the words.
+  /// Its icon. An [Icon] is 26 points large at the usual size of text, 20 with a Mac's sizes, and in the colour of the words.
+  ///
+  /// The button is as wide as the icon's box and a little on both sides. An [Icon]'s box is a square; for a sign much narrower than high give it
+  /// one of the sign's own width, as an iPhone's bar does:
+  ///
+  /// ```dart
+  /// icon: Align(widthFactor: .75, child: Icon(CupertinoIcons.map_pin)),
+  /// ```
   final Widget? icon;
 
   /// Its words, mostly a [Text].
@@ -3396,8 +3403,8 @@ class _FoldingScope extends InheritedWidget {
   bool updateShouldNotify(_FoldingScope old) => old.folding != folding;
 }
 
-// The room across that a button's sign has between what it keeps free on both sides: its own width, and for one of a bar's size
-// ([_Keys.icon]) that of a smaller one ([_Keys.room]), over which it reaches a little on both sides.
+// The room across that a button's sign has between what it keeps free on both sides: its own width less what it reaches over that on both
+// sides, as much for a narrow sign as for a wide one.
 class _IconRoom extends SingleChildRenderObjectWidget {
   const _IconRoom(this.keys, {required super.child});
 
@@ -3424,8 +3431,7 @@ class _RenderIconRoom extends RenderShiftedBox {
   }
 
   // How far a sign of [width] reaches over its room, both sides together.
-  double _over(double width) =>
-      (width - _keys.room).clamp(0, _keys.icon - _keys.room);
+  double _over(double width) => math.min(width, _keys.icon - _keys.room);
 
   double _own(double width) => width - _over(width);
 
