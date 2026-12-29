@@ -195,7 +195,8 @@ class _Acts extends InheritedWidget {
   bool updateShouldNotify(_Acts old) => acts != old.acts;
 }
 
-/// A phone's page, as high as the keyboard leaves it.
+/// A phone's page, as high as the keyboard leaves it. It is a window as wide as
+/// the screen: words on it take a window's ink, not the desk's.
 class _OverKeyboard extends StatelessWidget {
   const _OverKeyboard({required this.color, required this.child});
 
@@ -203,17 +204,28 @@ class _OverKeyboard extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: color,
-    child: Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: MediaQuery.removeViewInsets(
-        context: context,
-        removeBottom: true,
-        child: child,
+  Widget build(BuildContext context) {
+    final ink = context.desk.colors.text;
+    return ColoredBox(
+      color: color,
+      child: DefaultTextStyle.merge(
+        style: TextStyle(color: ink),
+        child: IconTheme.merge(
+          data: IconThemeData(color: ink),
+          child: Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.viewInsetsOf(context).bottom,
+            ),
+            child: MediaQuery.removeViewInsets(
+              context: context,
+              removeBottom: true,
+              child: child,
+            ),
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// What scrolls in a window: with the machine's own scroll bar beside it, or

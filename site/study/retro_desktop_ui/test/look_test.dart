@@ -46,6 +46,36 @@ void main() {
     });
   }
 
+  // The names and the times of a task's comments were white on the page's grey: on
+  // a phone the page is no window to the package, and they took the desk's ink.
+  testWidgets('all words on a phone\'s page can be read on it', (tester) async {
+    double light(Color color) => color.computeLuminance() + .05;
+    for (final style in siteStyles.keys) {
+      for (final theme in ['day', 'night']) {
+        await studio.open(
+          tester,
+          'page=comments&preset=$style&theme=$theme',
+          width: 402,
+        );
+        final name = find.text('Sam Okafor').first;
+        final ground = RetroDesktopTheme.of(tester.element(name))
+            .colors
+            .platinum;
+        for (final words in [name, find.text('15:22').first]) {
+          final text = tester.widget<RichText>(
+            find.descendant(of: words, matching: find.byType(RichText)),
+          );
+          final a = light(text.text.style!.color!), b = light(ground);
+          expect(
+            a > b ? a / b : b / a,
+            greaterThan(4.5),
+            reason: '${text.text.toPlainText()} in $style, $theme',
+          );
+        }
+      }
+    }
+  });
+
   Finder window(String title) => find.byWidgetPredicate(
     (widget) =>
         widget is RetroDesktopWindow &&
