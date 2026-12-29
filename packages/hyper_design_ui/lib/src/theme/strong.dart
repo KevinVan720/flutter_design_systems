@@ -21,11 +21,7 @@ HyperThemeData hyperStrong(HyperThemeData data) {
 
 HyperThemeData _stronger(HyperThemeData data) {
   final now = data.colors.strong;
-  if (now == data.colors) return data;
-  return data.copyWith(
-    colors: now,
-    textTheme: hyperRecolored(data.textTheme, data.colors, now),
-  );
+  return now == data.colors ? data : data.copyWith(colors: now);
 }
 
 /// [text] with the inks of [was] turned into those of [now]; a colour the app

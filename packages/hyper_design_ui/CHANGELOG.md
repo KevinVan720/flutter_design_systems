@@ -9,6 +9,8 @@
 ### Fixed
 
 - A toast leaves as much room after its action as before its message. It left 4 more.
+- New `colors` in `HyperThemeData.copyWith` colour the text too. It kept the old ones: dark words on a dark page. The
+  typeface, sizes, weights and colours you had set in the `textTheme` stay.
 
 ## 0.3.0
 

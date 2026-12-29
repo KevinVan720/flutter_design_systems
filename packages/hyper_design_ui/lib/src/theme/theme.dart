@@ -692,7 +692,8 @@ class HyperThemeData with Diagnosticable {
   /// Whether this is the dark look.
   bool get isDark => colors.isDark;
 
-  /// A copy with the values given changed.
+  /// A copy with the values given changed. New [colors] with no [textTheme]
+  /// recolour the text and keep its sizes, weights and typeface.
   HyperThemeData copyWith({
     HyperColors? colors,
     HyperTextTheme? textTheme,
@@ -773,7 +774,11 @@ class HyperThemeData with Diagnosticable {
     HyperStyle? boardStyle,
   }) => HyperThemeData(
     colors: colors ?? this.colors,
-    textTheme: textTheme ?? this.textTheme,
+    textTheme:
+        textTheme ??
+        (colors == null
+            ? this.textTheme
+            : hyperRecolored(this.textTheme, this.colors, colors)),
     feel: feel ?? this.feel,
     density: density ?? this.density,
     bar: bar ?? this.bar,
@@ -856,14 +861,9 @@ class HyperThemeData with Diagnosticable {
   /// colours are [HyperColors.scene]'s for [shade], and the words follow them.
   /// Without a shade the ground is a picture and the look stays as it is, only
   /// that dialogs, menus and bars are glass ([HyperColors.onPicture]).
-  HyperThemeData onScene(Color? shade) {
-    if (shade == null) return copyWith(colors: colors.onPicture);
-    final now = HyperColors.scene(shade);
-    return copyWith(
-      colors: now,
-      textTheme: hyperRecolored(textTheme, colors, now),
-    );
-  }
+  HyperThemeData onScene(Color? shade) => copyWith(
+    colors: shade == null ? colors.onPicture : HyperColors.scene(shade),
+  );
 
   List<Object?> get _all => [
     colors,
