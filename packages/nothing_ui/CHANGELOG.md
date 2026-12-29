@@ -1,3 +1,7 @@
+## 0.3.1
+
+- A toast leaves as much room after its action as before its message. It left 10 more.
+
 ## 0.3.0
 
 - `namedRanges` on `NothingCalendar.range` and `NothingDateRangePicker`: ranges to choose by their names, "Last 7
