@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -135,6 +137,46 @@ void main() {
         isFalse,
         reason: '${line.text.toPlainText()} at $width, ${line.size}',
       );
+    }
+  });
+
+  // In Arabic they stood on two lines.
+  testWidgets('how long somebody is at work stands on one line', (
+    tester,
+  ) async {
+    for (final language in StintLanguage.values) {
+      for (final width in [402.0, 1440.0]) {
+        await studio.open(
+          tester,
+          'page=today&lang=${language.name}',
+          width: width,
+        );
+        final w = StintWords(language);
+        final crew = tester
+            .widget<StudioScope>(find.byType(StudioScope).first)
+            .host
+            .currentState!
+            .crew;
+        for (final now in crew.atWork) {
+          final said = find.text(
+            w.duration(math.max(1, crew.now.difference(now.since).inMinutes)),
+          );
+          expect(said, findsWidgets);
+          for (final text in said.evaluate()) {
+            final line = tester.renderObject<RenderParagraph>(
+              find.descendant(
+                of: find.byWidget(text.widget),
+                matching: find.byType(RichText),
+              ),
+            );
+            expect(
+              line.size.width,
+              greaterThanOrEqualTo(line.getMaxIntrinsicWidth(double.infinity)),
+              reason: '${now.who} in ${language.name} at $width',
+            );
+          }
+        }
+      }
     }
   });
 

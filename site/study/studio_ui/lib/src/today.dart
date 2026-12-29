@@ -400,6 +400,13 @@ class _AtWork extends StatelessWidget {
               final wide =
                   box.maxWidth / MediaQuery.textScalerOf(context).scale(1) >=
                   460;
+              // The longest there is of them, in the reader's own language.
+              final lengths = widestOf(
+                context,
+                [w.duration(628)],
+                DefaultTextStyle.of(context).style.merge(text.small),
+                least: 52,
+              );
               return kit.rows<AtWork>(
                 crew.atWork,
                 keyOf: (now) => now.who,
@@ -462,10 +469,7 @@ class _AtWork extends StatelessWidget {
                         if (wide && bar != null)
                           SizedBox(width: 132, child: bar),
                         active,
-                        SizedBox(
-                          width: MediaQuery.textScalerOf(context).scale(52),
-                          child: since,
-                        ),
+                        SizedBox(width: lengths, child: since),
                       ],
                     ),
                     onPressed: () => context.host.open(task),
