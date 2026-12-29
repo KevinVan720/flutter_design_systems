@@ -10,6 +10,8 @@
 
 - A `AuroraNumberField` takes a tap over its whole height. A tap over or under the number did nothing.
 - A key with words at the end of a page's bar stands on the page's margin; it stood 10 outside it.
+- New `colors` in `AuroraThemeData.copyWith` colour the text too. It kept the old ones: dark words on a dark page. The
+  typeface, sizes, weights and colours you had set in the `textTheme` stay.
 
 ## 0.3.0
 

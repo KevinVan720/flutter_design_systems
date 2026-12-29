@@ -670,7 +670,8 @@ class AuroraThemeData with Diagnosticable {
   /// Whether this is the dark look.
   bool get isDark => colors.isDark;
 
-  /// A copy with the values given changed.
+  /// A copy with the values given changed. New [colors] with no [textTheme]
+  /// recolour the text and keep its sizes, weights and typeface.
   AuroraThemeData copyWith({
     AuroraColors? colors,
     AuroraTextTheme? textTheme,
@@ -750,7 +751,11 @@ class AuroraThemeData with Diagnosticable {
     AuroraStyle? boardStyle,
   }) => AuroraThemeData(
     colors: colors ?? this.colors,
-    textTheme: textTheme ?? this.textTheme,
+    textTheme:
+        textTheme ??
+        (colors == null
+            ? this.textTheme
+            : auroraRecolored(this.textTheme, this.colors, colors)),
     lights: lights ?? this.lights,
     effects: effects ?? this.effects,
     glyphs: glyphs ?? this.glyphs,
