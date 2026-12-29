@@ -151,6 +151,9 @@ FrostedOnGlass(
   lit, a filled part's solid glass lets more light through, and in light mode the part lifts off the page. A link
   answers in its words, a page's dot and a slider's knob in their size. No colour and no ring of its own.
 - **Contrast.** Words read on their glass, in light and dark mode, focused or not.
+- **How much glass.** The panes of a page share one blur, so ten cards cost a phone about what one does, and a list is
+  one pane with rows (`FrostedListSection`). Buttons and fields in a card blur nothing. Every bar, menu and sheet over
+  the page adds a blur of its own, so keep to the bars that `FrostedScaffold` and `FrostedAppShell` bring.
 - **Glass on the web.** Two parts blur what is behind them, each in its own clip: the navigation bar and the frost
   under the top bar.
 - **Text size and motion.** Pages lay out up to 200% text and controls grow taller rather than cut their words.
