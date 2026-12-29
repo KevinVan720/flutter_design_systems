@@ -1,7 +1,7 @@
 # material_expressive_ui
 
 Material 3 Expressive for Flutter, after the AndroidX Compose implementation: buttons that morph on springs, form
-fields, pickers, charts and adaptive navigation.
+fields, pickers, charts and adaptive navigation. An independent package, not affiliated with or endorsed by Google.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/desktop_light.webp" width="72.7%" alt="Material 3 Expressive on a 1024 × 768 desktop in light mode: the running timer in a scalloped pink shape beside questions from agents.">

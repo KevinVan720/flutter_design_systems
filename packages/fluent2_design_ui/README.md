@@ -2,7 +2,7 @@
 
 Fluent for Flutter: an independent implementation of Microsoft's Fluent 2 design system, with an app shell, forms,
 lists, menus, data grids, charts and dialogs on acrylic surfaces with Fluent's icons, in light and dark mode, in
-Fluent's own colours or your brand's.
+Fluent's own colours or your brand's. It is not affiliated with or endorsed by Microsoft.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/desktop_light.webp" width="72.7%" alt="Fluent on a 1024 × 768 desktop in light mode: questions from agents with blue buttons, the running timer beside them, and a bar of commands above.">
