@@ -700,7 +700,7 @@ class HyperWheelPicker extends StatelessWidget {
               textScaler: scaler,
               style: rest.text(
                 isWords[item.column] ? words : text,
-                rest.isDisabled || !item.enabled ? c.inkOff : c.ink,
+                item.enabled ? rest.ink(c.ink) : c.inkOff,
               ),
             ),
           ),
@@ -736,7 +736,7 @@ class HyperWheelPicker extends StatelessWidget {
                               // Its dots stand in the middle of the figures.
                               height: 0.94,
                             ),
-                            rest.isDisabled ? c.inkOff : c.ink,
+                            rest.ink(c.ink),
                           ),
                         ),
                       ),
@@ -761,9 +761,7 @@ class HyperWheelPicker extends StatelessWidget {
                         head,
                         textAlign: TextAlign.center,
                         maxLines: 1,
-                        style: type.control.copyWith(
-                          color: rest.isDisabled ? c.inkOff : c.ink,
-                        ),
+                        style: type.control.copyWith(color: rest.ink(c.ink)),
                       ),
                     ),
                 ],

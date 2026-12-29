@@ -190,7 +190,9 @@ class HyperDisclosure extends StatelessWidget {
                     child: HyperIcon(
                       HyperIcons.chevronDown,
                       size: 18,
-                      color: part.isDisabled ? c.inkOff : c.mark,
+                      color: part.isDisabled
+                          ? c.inkOff
+                          : part.look.iconColor ?? c.mark,
                       applyTextScaling: false,
                     ),
                   ),
