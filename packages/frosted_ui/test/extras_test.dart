@@ -7,7 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:ui_core/ui_core.dart' show RawTextField;
 
 /// Pumps [child] across a phone's page, 20 in from each side, on Frosted's
 /// canvas; nothing may throw. The text scale is set inside the host so the

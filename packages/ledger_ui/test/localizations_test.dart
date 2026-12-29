@@ -5,7 +5,6 @@
 // words in the app's language, never throwing for want of Material's.
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 import 'support/plain_page.dart';

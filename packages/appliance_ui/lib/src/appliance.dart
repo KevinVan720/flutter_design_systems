@@ -12,6 +12,23 @@ library;
 // The glyphs Appliance draws with, so an app's own glyphs match them.
 export 'package:lucide_icons_flutter/lucide_icons.dart' show LucideIcons;
 
+// ui_core's types a page gives the parts, so that it needs no other import.
+export 'package:ui_core/ui_core.dart'
+    show
+        RawCarouselController,
+        RawDensity,
+        RawFormField,
+        RawGlyph,
+        RawGlyphs,
+        RawInputDecorator,
+        RawMotion,
+        RawNamedPalette,
+        RawTapTargetScope,
+        RawTapTargets,
+        RawTextField,
+        RawTimeOfDay,
+        RawTypeface;
+
 export 'appliance/actions.dart' hide applianceKeyDecoration;
 export 'appliance/animated_rows.dart';
 export 'appliance/app.dart';

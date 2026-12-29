@@ -11,7 +11,6 @@
 // pill, stroke, depth, state-layer opacities) are an app's to take. Copy the
 // one nearest your brand and change what you like; none is part of the
 // package's API.
-import 'package:ui_core/ui_core.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 /// A preset: a style and its own colours.

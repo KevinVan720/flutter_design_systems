@@ -39,6 +39,10 @@
   bar from the first frame. It came one frame late.
 - New `colors` in `KeycapThemeData.copyWith` change the text's colours alone. The sizes and weights you had set in the
   `textTheme` went back to Keycap's own.
+- `package:keycap_ui/keycap_ui.dart` exports ui_core's `RawButton`, `RawCarouselController`, `RawCornerStyle`,
+  `RawDensity`, `RawForm`, `RawGlyph`, `RawGlyphs`, `RawMotion`, `RawRadioGroupTraversal`, `RawStyle`, `RawStyleOf`,
+  `RawTextField`, `RawThemeExtension`, `RawThemeExtensions`, `RawTypeface` and `RawWidgetsLocalizations`, which the
+  README and the docs tell a page to use. It had to import ui_core for them.
 
 ## 5.7.0
 

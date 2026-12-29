@@ -3,7 +3,6 @@
 // the app gives stays as given.
 import 'package:carbon_ui/carbon_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart';
 
 Future<void> _show(WidgetTester tester, Locale locale, Widget child) async {
   await tester.pumpWidget(

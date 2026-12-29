@@ -3,7 +3,6 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:ui_core/ui_core.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
 import 'specimens.dart';

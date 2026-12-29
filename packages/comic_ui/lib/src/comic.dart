@@ -126,6 +126,7 @@ export 'package:ui_core/ui_core.dart'
     show RawPopoverAlign, RawOverlayAnchor, RawPopoverSide;
 export 'package:ui_core/ui_core.dart'
     show RawCalendarController, RawCalendarMode, RawDateRange;
+export 'package:ui_core/ui_core.dart' show RawCarouselController;
 export 'package:ui_core/ui_core.dart' show RawColorController;
 export 'package:ui_core/ui_core.dart' show RawCommand;
 export 'package:ui_core/ui_core.dart'
@@ -146,6 +147,8 @@ export 'package:ui_core/ui_core.dart'
         RawCornerScale,
         RawCornerStyle,
         RawShapeScheme;
+export 'package:ui_core/ui_core.dart' show RawRadioGroupTraversal;
+export 'package:ui_core/ui_core.dart' show RawTextField;
 export 'package:ui_core/ui_core.dart' show RawTypeface, RawTypefaceScope;
 export 'package:ui_core/ui_core.dart' show RawGlyph, RawGlyphs;
 export 'package:ui_core/ui_core.dart'

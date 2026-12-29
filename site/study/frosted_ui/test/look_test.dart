@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_frosted/stint_frosted.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';

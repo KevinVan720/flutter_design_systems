@@ -8,7 +8,6 @@
 
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:ui_core/ui_core.dart';
 
 void main() => runApp(ShelfApp());
 

@@ -19,6 +19,9 @@
 - New `colors` in `LacquerThemeData.copyWith` change the text's colours alone. The sizes and weights you had set in the
   `textTheme` went back to Lacquer's own.
 - A key with words at the end of a page's bar stands on the page's margin; it stood 8 outside it.
+- `package:lacquer_ui/lacquer_ui.dart` exports ui_core's `RawCarouselController`, `RawForm`, `RawGlyph`, `RawGlyphs`,
+  `RawMotion`, `RawNamedPalette`, `RawStyle`, `RawTextField`, `RawThemeExtension`, `RawThemeExtensions` and
+  `RawTypeface`, which the README and the docs tell a page to use. It had to import ui_core for them.
 
 ## 5.8.0
 

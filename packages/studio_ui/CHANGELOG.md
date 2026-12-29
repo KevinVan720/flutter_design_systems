@@ -11,6 +11,10 @@
 
 - New `colors`, or a new `display`, in `StudioThemeData.copyWith` change the text's colours alone. The sizes and weights
   you had set in the `textTheme` went back to Studio's own.
+- `package:studio_ui/studio_ui.dart` exports ui_core's `RawCarouselController`, `RawCorner`, `RawCorners`,
+  `RawFormField`, `RawGlyph`, `RawGlyphs`, `RawMotion`, `RawNamedPalette`, `RawSpringMotion`, `RawTapTargetScope`,
+  `RawTapTargets`, `RawTextField`, `RawThemeExtension`, `RawThemeExtensions` and `RawTypeface`, which the README and the
+  docs tell a page to use. It had to import ui_core for them.
 
 ## 5.6.0
 

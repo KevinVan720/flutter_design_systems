@@ -15,6 +15,8 @@
   in a taller panel. It ran under the burst.
 - `heroSize` sizes a title that stands low too. It sized only one that stands high.
 - In dark mode the title of a `ComicSplash` stands on the colour of its `ComicArtBand`. A darker box lay behind it.
+- `package:comic_ui/comic_ui.dart` exports ui_core's `RawCarouselController`, `RawRadioGroupTraversal` and
+  `RawTextField`, which the README and the docs tell a page to use. It had to import ui_core for them.
 
 ## 5.9.0
 

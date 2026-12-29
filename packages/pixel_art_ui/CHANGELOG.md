@@ -13,6 +13,8 @@
 - `PixelSlideToConfirm` fills its track to the far side of the knob, and all of it once the knob is at the end. The
   fill stopped half-way under the knob.
 - The action of a toast stands on the line of its message, the first of several. It stood one dot over it.
+- `package:pixel_art_ui/pixel_art_ui.dart` exports ui_core's `RawForm`, `RawTapTargetScope`, `RawTapTargets` and
+  `RawTextField`, which the README and the docs tell a page to use. It had to import ui_core for them.
 
 ## 5.6.0
 

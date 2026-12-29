@@ -7,6 +7,13 @@
   `showApplianceSheet`, `showApplianceBottomSheet`, `showApplianceActionSheet` and `ApplianceSheetPage` sets the
   width; null keeps them at the foot of every window.
 
+### Fixed
+
+- `package:appliance_ui/appliance_ui.dart` exports ui_core's `RawCarouselController`, `RawDensity`, `RawFormField`,
+  `RawGlyph`, `RawGlyphs`, `RawInputDecorator`, `RawMotion`, `RawNamedPalette`, `RawTapTargetScope`, `RawTapTargets`,
+  `RawTextField`, `RawTimeOfDay` and `RawTypeface`, which the README and the docs tell a page to use. It had to import
+  ui_core for them.
+
 ## 5.8.0
 
 ### Added

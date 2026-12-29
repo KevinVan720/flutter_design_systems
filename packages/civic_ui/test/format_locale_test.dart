@@ -10,7 +10,6 @@ import 'package:civic_ui/civic_ui.dart';
 import 'package:civic_ui/src/civic/parts/segment_well.dart'
     show CivicDateSegment;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart';
 
 final _day = DateTime(2026, 11, 14);
 final _start = DateTime(2026, 11, 3);

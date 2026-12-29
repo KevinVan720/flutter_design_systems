@@ -14,6 +14,11 @@
 - New `colors` in `CyberdeckThemeData.copyWith` change the text's colours alone. The typeface, sizes and lettering you had
   set in the `textTheme` went back to Cyberdeck's own.
 - A key with words at the end of a page's bar stands on the page's margin; it stood 8 outside it.
+- `package:cyberdeck_ui/cyberdeck_ui.dart` exports ui_core's `RawCarouselController`, `RawCommand`, `RawCorner`,
+  `RawCornerStyle`, `RawCorners`, `RawDataColumn`, `RawDataTableController`, `RawForm`, `RawGlyph`, `RawGlyphs`,
+  `RawMotion`, `RawNamedPalette`, `RawPieSlice`, `RawRangeValues`, `RawSplitAction`, `RawStyle`, `RawSwipeAction`,
+  `RawTapTargetScope`, `RawTextField`, `RawThemeExtension`, `RawThemeExtensions`, `RawTimeOfDay`, `RawTreeController`
+  and `RawTypeface`, which the README and the docs tell a page to use. It had to import ui_core for them.
 
 ## 5.9.0
 

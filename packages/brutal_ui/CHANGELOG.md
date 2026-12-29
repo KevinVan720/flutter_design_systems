@@ -12,6 +12,9 @@
   number typed into an emptied one was lost.
 - `BrutalSlideToConfirm` fills its track to the far side of the knob, and all of it once the knob is at the end. The
   fill stopped half-way under the knob.
+- `package:brutal_ui/brutal_ui.dart` exports ui_core's `RawCarouselController`, `RawForm`, `RawMotion`,
+  `RawNamedPalette`, `RawRadioGroupTraversal`, `RawStyle`, `RawTapTargetScope`, `RawTextField` and `RawTypeface`, which
+  the README and the docs tell a page to use. It had to import ui_core for them.
 
 ## 5.6.0
 

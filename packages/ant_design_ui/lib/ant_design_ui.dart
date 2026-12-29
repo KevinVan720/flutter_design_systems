@@ -7,7 +7,11 @@ export 'package:flutter/services.dart'
     show TextCapitalization, TextInputAction, TextInputType;
 export 'package:flutter/widgets.dart';
 export 'package:ui_core/ui_core.dart'
-    show RawNamedDateRange, RawWidgetsLocalizations;
+    show
+        RawNamedDateRange,
+        RawTapTargetScope,
+        RawTapTargets,
+        RawWidgetsLocalizations;
 
 export 'src/app.dart';
 export 'src/icons/icons.dart' show AntIcon, AntIconData, AntIcons;

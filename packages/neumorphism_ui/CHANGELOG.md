@@ -5,6 +5,9 @@
 - Under a `segmentedButtonStyle` that speaks of the chosen segment alone, or only of words, the places at rest in a
   `NeumorphicNavigationBar`, a `NeumorphicNavigationRail` and a `NeumorphicNavigationDrawer` stay flat. A raised plate stood
   under each. A style that gives them a fill, an edge, a shape or a depth draws it as before.
+- `package:neumorphism_ui/neumorphism_ui.dart` exports ui_core's `RawCarouselController`, `RawTapTargetScope`,
+  `RawTapTargets` and `RawTextField`, which the README and the docs tell a page to use. It had to import ui_core for
+  them.
 
 ## 5.9.0
 

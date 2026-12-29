@@ -17,6 +17,10 @@
   (`ClayColors.shadeOf`). It was taken for a colour and shaded in violet.
 - New `colors` in `ClayThemeData.copyWith` colour the text too. It kept the old ones: dark words on a dark page. The
   typeface, sizes, weights and colours you had set in the `textTheme` stay.
+- `package:clay_ui/clay_ui.dart` exports ui_core's `RawCarouselController`, `RawCornerStyle`, `RawForm`, `RawFormField`,
+  `RawGlyph`, `RawGlyphs`, `RawMotion`, `RawNamedPalette`, `RawRadioGroupTraversal`, `RawTapTargets`, `RawTextField`,
+  `RawTypeface` and `RawWidgetsLocalizations`, which the README and the docs tell a page to use. It had to import
+  ui_core for them.
 
 ## 5.7.0
 

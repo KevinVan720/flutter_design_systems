@@ -1,8 +1,8 @@
 /// Make it yours, without leaving the look: a brand colour drawn as
 /// given, every primary button restyled from the theme, one button
 /// restyled on its own, the box lines heavy, and a part of your own drawn
-/// with Terminal's primitives (`TermFramePainter`, `TermBracketFace`,
-/// `TermCellFace`, `TermMenuRow`).
+/// with Terminal's primitives (`TermFramePainter`, `TermBracketLabel`,
+/// `TermCellLabel`, `TermMenuRow`).
 library;
 
 import 'package:terminal_ui/terminal_parts.dart'

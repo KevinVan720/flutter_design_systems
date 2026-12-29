@@ -2,6 +2,16 @@
 /// or dark palette to controls, navigation, charts, and overlays.
 library;
 
+// ui_core's types a page gives the parts, so that it needs no other import.
+export 'package:ui_core/ui_core.dart'
+    show
+        RawCarouselController,
+        RawGlyph,
+        RawTapTargetScope,
+        RawTextField,
+        RawTypeface,
+        RawWidgetsLocalizations;
+
 export 'gloss/actions.dart';
 export 'gloss/animated_rows.dart';
 export 'gloss/app.dart';

@@ -7,7 +7,6 @@ import 'package:frosted_ui/src/frosted/parts/face.dart';
 import 'package:frosted_ui/src/frosted/parts/sliding_pill.dart';
 import 'package:frosted_ui/src/frosted/parts/well.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:ui_core/ui_core.dart' show RawTextField;
 
 /// Pumps [child] across a phone's page, the gutter (16) in from each side,
 /// in Frosted's light; nothing may throw.

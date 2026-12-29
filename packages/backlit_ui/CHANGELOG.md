@@ -12,6 +12,8 @@
 - A key with words at the end of a page's bar stands on the page's margin; it stood 10 outside it.
 - New `colors` in `BacklitThemeData.copyWith` colour the text too. It kept the old ones: dark words on a dark page. The
   typeface, sizes, weights and colours you had set in the `textTheme` stay.
+- `package:backlit_ui/backlit_ui.dart` exports ui_core's `RawButton`, `RawTapTargetScope` and `RawTapTargets`, which the
+  README and the docs tell a page to use. It had to import ui_core for them.
 
 ## 0.3.0
 

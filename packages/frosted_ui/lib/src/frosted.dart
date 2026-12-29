@@ -3,6 +3,20 @@
 /// of pastel hues.
 library;
 
+// ui_core's types a page gives the parts, so that it needs no other import.
+export 'package:ui_core/ui_core.dart'
+    show
+        RawCarouselController,
+        RawCommandShortcut,
+        RawCorner,
+        RawCorners,
+        RawGlyph,
+        RawGlyphs,
+        RawRadioGroupTraversal,
+        RawTextField,
+        RawTypeface,
+        RawWidgetsLocalizations;
+
 export 'frosted/chrome_metrics.dart';
 export 'frosted/components/account.dart';
 export 'frosted/components/action_bar/action_bar.dart';

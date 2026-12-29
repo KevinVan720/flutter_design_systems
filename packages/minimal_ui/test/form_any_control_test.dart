@@ -7,7 +7,6 @@
 // follows its control; a submit with every field fine saves each value.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 import 'support/plain_page.dart';
 

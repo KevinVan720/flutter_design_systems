@@ -1,8 +1,6 @@
 // A column of numbers stands at its end, heading and figures alike.
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart'
-    show RawDataColumn, RawDataTableController;
 
 void main() {
   for (final direction in TextDirection.values) {

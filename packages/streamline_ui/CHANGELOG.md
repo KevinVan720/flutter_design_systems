@@ -15,6 +15,8 @@
 - New `colors` in `StreamlineThemeData.copyWith` change the text's colours alone. The sizes and weights you had set in the
   `textTheme` went back to Streamline's own.
 - A key with words at the end of a page's bar stands on the page's margin; it stood 8 outside it.
+- `package:streamline_ui/streamline_ui.dart` exports ui_core's `RawTapTargetScope` and `RawTapTargets`, which the README
+  and the docs tell a page to use. It had to import ui_core for them.
 
 ## 5.5.0
 

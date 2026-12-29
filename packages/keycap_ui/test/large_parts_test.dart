@@ -1,6 +1,5 @@
 // The large parts as Keycap draws them: they behave as in every design system.
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/large_parts.dart';
 
 void main() {

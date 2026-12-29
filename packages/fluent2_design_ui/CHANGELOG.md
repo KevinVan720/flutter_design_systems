@@ -12,6 +12,9 @@
 - A screen reader hears the number of a `Fluent2SpinButton` once, on the field that has its name. It heard it twice, and
   the field to type in had no name. One with a `format` says that over the number, as before.
 - The action of a toast stands on the line of its message, the first of several. It stood up to two pixels beside it.
+- `package:fluent2_design_ui/fluent2_design_ui.dart` exports ui_core's `RawCarouselController`, `RawFormField`,
+  `RawNamedPalette`, `RawRadioGroupTraversal`, `RawTapTargetScope`, `RawTapTargets`, `RawTextField` and
+  `RawWidgetsLocalizations`, which the README and the docs tell a page to use. It had to import ui_core for them.
 
 ## 5.7.0
 

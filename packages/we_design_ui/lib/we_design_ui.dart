@@ -9,7 +9,12 @@ export 'package:flutter/services.dart'
     show TextCapitalization, TextInputAction, TextInputType;
 export 'package:flutter/widgets.dart';
 export 'package:ui_core/ui_core.dart'
-    show RawNamedDateRange, RawWidgetsLocalizations;
+    show
+        RawNamedDateRange,
+        RawNavigationMode,
+        RawTapTargetScope,
+        RawTapTargets,
+        RawWidgetsLocalizations;
 
 export 'src/app.dart';
 export 'src/page_route.dart';

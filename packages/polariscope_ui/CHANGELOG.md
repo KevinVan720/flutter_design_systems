@@ -13,6 +13,8 @@
   set in the `textTheme` went back to Polariscope's own.
 - A `PolariscopeNumberField` takes a tap over its whole height. A tap over or under the number did nothing.
 - A key with words at the end of a page's bar stands on the page's margin; it stood 8 outside it.
+- `package:polariscope_ui/polariscope_ui.dart` exports ui_core's `RawRadioGroupTraversal`, `RawTapTargetScope` and
+  `RawTapTargets`, which the README and the docs tell a page to use. It had to import ui_core for them.
 
 ## 5.5.0
 

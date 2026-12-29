@@ -89,6 +89,7 @@ export 'neumorphism/overlays.dart';
 export 'package:ui_core/ui_core.dart' show RawPopoverSide, RawPopoverAlign;
 export 'package:ui_core/ui_core.dart'
     show RawCalendarController, RawCalendarMode, RawDateRange;
+export 'package:ui_core/ui_core.dart' show RawCarouselController;
 export 'package:ui_core/ui_core.dart' show RawColorController;
 export 'package:ui_core/ui_core.dart' show RawCommand, RawCommandShortcut;
 export 'package:ui_core/ui_core.dart'
@@ -102,6 +103,8 @@ export 'package:ui_core/ui_core.dart' show RawNamedPalette;
 export 'package:ui_core/ui_core.dart' show RawRangeValues;
 export 'package:ui_core/ui_core.dart' show RawSheetEdge;
 export 'package:ui_core/ui_core.dart' show RawSwipeAction;
+export 'package:ui_core/ui_core.dart' show RawTapTargetScope, RawTapTargets;
+export 'package:ui_core/ui_core.dart' show RawTextField;
 export 'package:ui_core/ui_core.dart' show RawToastController;
 export 'package:ui_core/ui_core.dart' show RawTreeController;
 

@@ -11,6 +11,9 @@
 
 - New `colors` in `GlossThemeData.copyWith` change the text's colours alone. The sizes and weights you had set in the
   `textTheme` went back to Gloss's own.
+- `package:gloss_ui/gloss_ui.dart` exports ui_core's `RawCarouselController`, `RawGlyph`, `RawTapTargetScope`,
+  `RawTextField`, `RawTypeface` and `RawWidgetsLocalizations`, which the README and the docs tell a page to use. It had
+  to import ui_core for them.
 
 ## 5.6.0
 

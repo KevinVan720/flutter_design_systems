@@ -15,6 +15,8 @@
   frame. For one frame the end of the large title lay over the page, and the face behind the buttons came in after it.
 - New `colors` in `OneThemeData.copyWith` colour the text too. It kept the old ones: dark words on a dark page. The
   typeface, sizes, weights and colours you had set in the `textTheme` stay.
+- `package:one_design_ui/one_design_ui.dart` exports ui_core's `RawTapTargetScope` and `RawTapTargets`, which the README
+  and the docs tell a page to use. It had to import ui_core for them.
 
 ## 0.3.0
 

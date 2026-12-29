@@ -2,7 +2,6 @@
 // in Arabic, 12 is written ١٢.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 void main() {
   final counts = <String, (Widget, String)>{

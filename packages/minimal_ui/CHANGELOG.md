@@ -19,6 +19,12 @@
 
 - `MinimalBottomSheet.centresAt` and `MinimalBottomSheet.centredRoute`: `pageRoute` stands in the middle by itself.
 
+### Fixed
+
+- `package:minimal_ui/minimal_ui.dart` exports ui_core's `RawCarouselController`, `RawFormField`, `RawGlyph`,
+  `RawGlyphs`, `RawPlatformScope`, `RawRadioGroupTraversal`, `RawStyle`, `RawTapTargets`, `RawTextField` and
+  `RawTypeface`, which the README and the docs tell a page to use. It had to import ui_core for them.
+
 ## 5.6.0
 
 ### Added

@@ -7,6 +7,9 @@
 - On a computer an app without a theme of its own has the heights of a computer. `LedgerApp` and `LedgerHost` without a
   theme, and `LedgerThemeData.fromPalette` with Ledger's own palette, had a phone's. For those set `density` to
   `LedgerDensity.standard`.
+- `package:ledger_ui/ledger_ui.dart` exports ui_core's `RawCarouselController`, `RawDensity`, `RawForm`, `RawGlyph`,
+  `RawGlyphs`, `RawMotionScope`, `RawNamedPalette`, `RawTextField`, `RawTypeface` and `RawWidgetsLocalizations`, which
+  the README and the docs tell a page to use. It had to import ui_core for them.
 
 ## 5.7.0
 

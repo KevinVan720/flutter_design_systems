@@ -4,6 +4,11 @@
 - New `colors` in `NothingThemeData.copyWith` colour the text too. It kept the old ones: dark words on a dark page. The
   typeface, sizes, weights and colours you had set in the `textTheme` stay.
 
+### Fixed
+
+- `package:nothing_ui/nothing_ui.dart` exports ui_core's `RawTapTargetScope`, `RawTapTargets` and `RawTypeface`, which
+  the README and the docs tell a page to use. It had to import ui_core for them.
+
 ## 0.3.0
 
 - `namedRanges` on `NothingCalendar.range` and `NothingDateRangePicker`: ranges to choose by their names, "Last 7

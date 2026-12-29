@@ -13,6 +13,9 @@
 - On the web with a screen reader on, a `TermTextField` whose `suffix` comes and goes, such as a clear button, keeps
   what is typed. Each letter was lost.
 - With a screen reader on, a field that has the focus keeps its text there too when the theme changes its style.
+- `package:terminal_ui/terminal_ui.dart` exports ui_core's `RawCommand`, `RawCommandShortcut`, `RawMenuEntry`,
+  `RawNamedPalette`, `RawRadioGroupTraversal`, `RawRangeValues`, `RawSplitAction`, `RawTextField` and
+  `RawWidgetsLocalizations`, which the README and the docs tell a page to use. It had to import ui_core for them.
 
 ## 5.8.0
 

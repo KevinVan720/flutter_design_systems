@@ -12,6 +12,25 @@ library;
 // The glyphs Studio draws with, so an app's own glyphs match them.
 export 'package:lucide_icons_flutter/lucide_icons.dart' show LucideIcons;
 
+// ui_core's types a page gives the parts, so that it needs no other import.
+export 'package:ui_core/ui_core.dart'
+    show
+        RawCarouselController,
+        RawCorner,
+        RawCorners,
+        RawFormField,
+        RawGlyph,
+        RawGlyphs,
+        RawMotion,
+        RawNamedPalette,
+        RawSpringMotion,
+        RawTapTargetScope,
+        RawTapTargets,
+        RawTextField,
+        RawThemeExtension,
+        RawThemeExtensions,
+        RawTypeface;
+
 export 'studio/actions.dart';
 export 'studio/animated_rows.dart';
 export 'studio/app.dart';

@@ -84,7 +84,7 @@ Terminal ships one palette, its own: `TermThemeData.dark()`, the dark screen wit
   keeps the app's colours, `.phosphor` and `.amber` tint the screen).
 - **One part, or every part.** Every part takes a `style:` (a `TermStyle`) over its part theme in `TermThemeData`, one
   a part and one a kind of button (`filledButtonStyle`), over Terminal's own drawing.
-- **Parts of your own.** The painters the parts are drawn with (`TermFramePainter`, `TermBracketFace`, `TermCellFace`,
+- **Parts of your own.** The painters the parts are drawn with (`TermFramePainter`, `TermBracketLabel`, `TermCellLabel`,
   `TermMenuRow`, `TermSpring` and more) are public, for a part of your own in the look.
 - **Presets.** Five in the example (`example/lib/presets/`), each a style with no colours of its own over a theme in
   any palette, and its own colours in light and dark mode.

@@ -2,7 +2,6 @@
 // phone it spans the page, also where no toaster holds it.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:ui_core_test/toast.dart';
 
 void main() {

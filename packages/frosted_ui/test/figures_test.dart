@@ -1,6 +1,5 @@
 // Frosted's own figures, in a language with digits of its own.
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/figures.dart';
 
 void main() {

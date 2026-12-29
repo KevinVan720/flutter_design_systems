@@ -13,6 +13,9 @@
 - `CivicSlideToConfirm` fills its track to the far side of the knob, and all of it once the knob is at the end. The
   fill stopped half-way under the knob.
 - A key with words at the end of a page's bar stands on the page's margin; it stood 12 outside it.
+- `package:civic_ui/civic_ui.dart` exports ui_core's `RawCarouselController`, `RawDensity`, `RawGlyph`, `RawGlyphs`,
+  `RawNamedPalette`, `RawPlatformScope`, `RawTextField`, `RawTypeface` and `RawWidgetsLocalizations`, which the README
+  and the docs tell a page to use. It had to import ui_core for them.
 
 ## 5.7.0
 

@@ -4,6 +4,8 @@
 
 - The knob of `ExpressiveSlideToConfirm`, held at the end, stays clear of the round track: its corners stood on the
   track's edge.
+- `package:material_expressive_ui/material_expressive_ui.dart` exports ui_core's `RawCornerScale`, `RawPlatformScope`
+  and `RawTextField`, which the README and the docs tell a page to use. It had to import ui_core for them.
 
 ## 5.6.0
 

@@ -16,6 +16,9 @@
 - New `colors` in `CarbonThemeData.copyWith` change the text's colours alone, on a phone too. The typefaces, sizes and
   weights you had set in the `textTheme` went back to Carbon's own.
 - A `CarbonNumberField` takes a tap over its whole height. A tap over or under the number did nothing.
+- `package:carbon_ui/carbon_ui.dart` exports ui_core's `RawCarouselController`, `RawForm`, `RawGlyph`, `RawGlyphs`,
+  `RawNamedPalette`, `RawRangeValues`, `RawStyle`, `RawTapTargetScope`, `RawTapTargets`, `RawTextField`, `RawTypeface`
+  and `RawWidgetsLocalizations`, which the README and the docs tell a page to use. It had to import ui_core for them.
 
 ## 5.7.0
 

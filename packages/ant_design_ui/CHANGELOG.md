@@ -10,6 +10,8 @@
 
 - What fills `AntHoldToConfirm` while it is held stays inside the line round the button. It lay over the line, and the
   red of a delete turned pale.
+- `package:ant_design_ui/ant_design_ui.dart` exports ui_core's `RawTapTargetScope` and `RawTapTargets`, which the README
+  and the docs tell a page to use. It had to import ui_core for them.
 
 ## 0.1.0
 

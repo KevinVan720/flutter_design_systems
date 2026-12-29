@@ -7,6 +7,9 @@
   lost.
 - A screen reader hears the number of a `RetroDesktopNumberField` once, on the field that has its name. It heard it
   twice, and the field to type in had no name.
+- `package:retro_desktop_ui/retro_desktop_ui.dart` exports ui_core's `RawCorner`, `RawCorners`, `RawForm`,
+  `RawNamedPalette`, `RawPlatformScope`, `RawTapTargetScope`, `RawTextField` and `RawWidgetsLocalizations`, which the
+  README and the docs tell a page to use. It had to import ui_core for them.
 
 ## 5.8.0
 

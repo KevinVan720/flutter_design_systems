@@ -5,6 +5,34 @@
 /// your own, are in `cyberdeck_parts.dart`.
 library;
 
+// ui_core's types a page gives the parts, so that it needs no other import.
+export 'package:ui_core/ui_core.dart'
+    show
+        RawCarouselController,
+        RawCommand,
+        RawCorner,
+        RawCornerStyle,
+        RawCorners,
+        RawDataColumn,
+        RawDataTableController,
+        RawForm,
+        RawGlyph,
+        RawGlyphs,
+        RawMotion,
+        RawNamedPalette,
+        RawPieSlice,
+        RawRangeValues,
+        RawSplitAction,
+        RawStyle,
+        RawSwipeAction,
+        RawTapTargetScope,
+        RawTextField,
+        RawThemeExtension,
+        RawThemeExtensions,
+        RawTimeOfDay,
+        RawTreeController,
+        RawTypeface;
+
 export 'cyberdeck/actions.dart';
 export 'cyberdeck/animated_rows.dart';
 export 'cyberdeck/app.dart';

@@ -5,8 +5,6 @@ import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 import 'palette_fixtures.dart';
 
-import 'package:ui_core/ui_core.dart';
-
 Future<Fluent2ThemeData> _theme(
   WidgetTester tester, {
   required double width,

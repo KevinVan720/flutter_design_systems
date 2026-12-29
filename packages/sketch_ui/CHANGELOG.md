@@ -24,6 +24,9 @@
 - A `SketchNumberField` takes a tap over its whole height. A tap over or under the number did nothing.
 - A key with words at the end of a page's bar stands on the page's margin; it stood 8 outside it.
 - Dashed frames, the place a card is dropped in and the one for files, have the corners of the style that is on.
+- `package:sketch_ui/sketch_ui.dart` exports ui_core's `RawCarouselController`, `RawCorner`, `RawForm`, `RawGlyph`,
+  `RawGlyphs`, `RawNamedPalette`, `RawRangeValues`, `RawTextField` and `RawTypeface`, which the README and the docs tell
+  a page to use. It had to import ui_core for them.
 
 ## 5.6.0
 

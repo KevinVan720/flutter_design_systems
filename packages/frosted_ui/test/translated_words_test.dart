@@ -3,7 +3,6 @@
 // in English in a language ui_core lacks.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 void main() {
   for (final (locale, direction, copy) in const [

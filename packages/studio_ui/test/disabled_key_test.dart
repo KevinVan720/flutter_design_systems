@@ -6,7 +6,6 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 double _lum(int r, int g, int b) {
   double ch(int v) {

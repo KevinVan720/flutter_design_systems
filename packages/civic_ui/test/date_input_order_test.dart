@@ -3,7 +3,6 @@
 // month, year in British (GOV.UK's).
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 Future<List<String>> _order(WidgetTester tester, Locale locale) async {
   final controllers = [for (var i = 0; i < 3; i++) TextEditingController()];

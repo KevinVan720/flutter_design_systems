@@ -7,7 +7,6 @@
 // `flutter run -t lib/gallery.dart`.
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:ui_core/ui_core.dart';
 
 void main() => runApp(const ShelfApp());
 

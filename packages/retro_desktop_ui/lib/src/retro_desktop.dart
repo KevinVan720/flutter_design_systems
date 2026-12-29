@@ -94,14 +94,20 @@ export 'retro_desktop/work_mark.dart';
 export 'package:ui_core/ui_core.dart'
     show RawCalendarController, RawCalendarMode, RawDateRange;
 export 'package:ui_core/ui_core.dart' show RawColorController;
+export 'package:ui_core/ui_core.dart' show RawCorner, RawCorners;
 export 'package:ui_core/ui_core.dart'
     show RawDataTableController, RawDataColumn, RawSortDirection;
+export 'package:ui_core/ui_core.dart' show RawForm;
 export 'package:ui_core/ui_core.dart' show RawMenuEntry;
 export 'package:ui_core/ui_core.dart' show RawMeterPart;
+export 'package:ui_core/ui_core.dart' show RawNamedPalette;
+export 'package:ui_core/ui_core.dart' show RawPlatformScope;
 export 'package:ui_core/ui_core.dart' show RawRangeValues;
 export 'package:ui_core/ui_core.dart' show RawSheetEdge;
 export 'package:ui_core/ui_core.dart' show RawSplitAction;
 export 'package:ui_core/ui_core.dart' show RawSwipeAction;
+export 'package:ui_core/ui_core.dart' show RawTapTargetScope;
+export 'package:ui_core/ui_core.dart' show RawTextField;
 export 'package:ui_core/ui_core.dart' show RawToastController;
 export 'package:ui_core/ui_core.dart' show RawTreeController;
 // ui_core's types the theme takes: glyphs by role, faces, an app's own tokens.
@@ -111,3 +117,4 @@ export 'package:ui_core/ui_core.dart'
 export 'package:ui_core/ui_core.dart'
     show RawThemeExtension, RawThemeExtensions;
 export 'package:ui_core/ui_core.dart' show RawTypeface;
+export 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;

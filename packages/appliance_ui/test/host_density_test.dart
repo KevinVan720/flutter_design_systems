@@ -2,7 +2,6 @@
 // width, with any palette; null keeps the theme's own, the platform's.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart';
 
 import 'palettes.dart';
 

@@ -4,6 +4,22 @@
 /// carries the hierarchy, in one neutral grotesk (Instrument Sans).
 library;
 
+// ui_core's types a page gives the parts, so that it needs no other import.
+export 'package:ui_core/ui_core.dart'
+    show
+        RawCarouselController,
+        RawForm,
+        RawGlyph,
+        RawGlyphs,
+        RawNamedPalette,
+        RawRangeValues,
+        RawStyle,
+        RawTapTargetScope,
+        RawTapTargets,
+        RawTextField,
+        RawTypeface,
+        RawWidgetsLocalizations;
+
 export 'carbon/actions.dart';
 export 'carbon/animated_rows.dart';
 export 'carbon/app.dart';
