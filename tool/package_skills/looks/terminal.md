@@ -283,3 +283,5 @@ context.termTheme
 - TermSpinnerFrames: The signs a wait runs through.
 - TermBarGlyphs: What bars are drawn in.
 - TermCrt: A tube's glow and lines over the screen; off by itself.
+- TermPagePattern: Bars printed across the page, under what stands on it; none by itself.
+- TermPageGround: The page's ground with its bars, for a page of your own that is no screen or scaffold.

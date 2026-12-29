@@ -1,5 +1,11 @@
 ## 5.10.0
 
+### Added
+
+- `TermThemeData.pagePattern` (`TermPagePattern`): bars printed across the page in a colour of their own, as on a line
+  printer's paper. They stand under the page's words and what opens over it, and move with it as it scrolls. None by
+  default. `TermPageGround` draws them for a page of your own that is neither a `TermScreen` nor in a `TermScaffold`.
+
 ### Fixed
 
 - On the bar of a chosen row a `TermAvatar`, and a sign in a colour of the palette, stand in a tone that reads there. In
