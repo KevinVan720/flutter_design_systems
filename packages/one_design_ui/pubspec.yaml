@@ -23,11 +23,11 @@ resolution: workspace
 screenshots:
   - description: "The One UI look on a 1024 × 768 desktop in light mode: projects with their hours on the left, the talk of the open one on the right, on pale grey."
     path: screenshots/desktop_light.webp
-  - description: "The One UI look on a 375 × 812 phone in light mode: the running timer in the upper third, the buttons within reach of the thumb."
+  - description: "The One UI look on a 402 × 874 phone in light mode: the running timer in the upper third, the buttons within reach of the thumb."
     path: screenshots/phone_light.webp
   - description: "The One UI look on a 1024 × 768 desktop in dark mode: the running timer, the week's hours as bars, and questions from agents on dark cards."
     path: screenshots/desktop_dark.webp
-  - description: "The One UI look on a 375 × 812 phone in dark mode: the week's total alone in the upper third, the days as bars under it, and a floating bar."
+  - description: "The One UI look on a 402 × 874 phone in dark mode: the week's total alone in the upper third, the days as bars under it, and a floating bar."
     path: screenshots/phone_dark.webp
 
 dependencies:

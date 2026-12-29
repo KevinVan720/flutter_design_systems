@@ -5,12 +5,12 @@ lists, menus, data grids, charts and dialogs on acrylic surfaces with Fluent's i
 Fluent's own colours or your brand's. It is not affiliated with or endorsed by Microsoft.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/desktop_light.webp" width="72.7%" alt="Fluent on a 1024 × 768 desktop in light mode: questions from agents with blue buttons, the running timer beside them, and a bar of commands above.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/phone_light.webp" width="25.2%" alt="Fluent on a 375 × 812 phone in light mode: the week's hours as blue bars, then the entries of each day with the icons of their projects.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/desktop_light.webp" width="71.9%" alt="Fluent on a 1024 × 768 desktop in light mode: questions from agents with blue buttons, the running timer beside them, and a bar of commands above.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/phone_light.webp" width="26%" alt="Fluent on a 402 × 874 phone in light mode: the week's hours as blue bars, then the entries of each day with the icons of their projects.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Fluent on a 1024 × 768 desktop in dark mode: a list of chats beside an open one, where an agent asks which projects two entries belong to.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/phone_dark.webp" width="25.2%" alt="Fluent on a 375 × 812 phone in dark mode: the running timer over a blue Stop button, and questions from agents on cards.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Fluent on a 1024 × 768 desktop in dark mode: a list of chats beside an open one, where an agent asks which projects two entries belong to.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/phone_dark.webp" width="26%" alt="Fluent on a 402 × 874 phone in dark mode: the running timer over a blue Stop button, and questions from agents on cards.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/) · [Try it in

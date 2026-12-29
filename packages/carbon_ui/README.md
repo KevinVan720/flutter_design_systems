@@ -7,12 +7,12 @@ component's anatomy and states, every value ported from Carbon's own packages an
 React Storybook.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/desktop_light.webp" width="72.7%" alt="IBM Carbon on a 1024 × 768 desktop in light mode: what agents ask in rows on a faint blue light, each with an AI mark and square blue buttons.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/phone_light.webp" width="25.2%" alt="IBM Carbon on a 375 × 812 phone in light mode: the week's total in large thin figures, and each day as a line with its blocks of work.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/desktop_light.webp" width="71.9%" alt="IBM Carbon on a 1024 × 768 desktop in light mode: what agents ask in rows on a faint blue light, each with an AI mark and square blue buttons.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/phone_light.webp" width="26%" alt="IBM Carbon on a 402 × 874 phone in light mode: the week's total in large thin figures, and each day as a line with its blocks of work.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/desktop_dark.webp" width="72.7%" alt="IBM Carbon on a 1024 × 768 desktop in dark mode: projects in a table with coloured tags for their stage and bars for the hours used.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/phone_dark.webp" width="25.2%" alt="IBM Carbon on a 375 × 812 phone in dark mode: questions from agents with wide blue buttons, under a header with the running timer.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/desktop_dark.webp" width="71.9%" alt="IBM Carbon on a 1024 × 768 desktop in dark mode: projects in a table with coloured tags for their stage and bars for the hours used.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/phone_dark.webp" width="26%" alt="IBM Carbon on a 402 × 874 phone in dark mode: questions from agents with wide blue buttons, under a header with the running timer.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon/) · [Try it in

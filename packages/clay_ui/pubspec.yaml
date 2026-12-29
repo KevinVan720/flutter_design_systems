@@ -15,11 +15,11 @@ topics:
 screenshots:
   - description: "Claymorphism on a 1024 × 768 desktop in light mode: projects on soft blue, green and yellow clay cards with bars for their hours."
     path: screenshots/desktop_light.webp
-  - description: "Claymorphism on a 375 × 812 phone in light mode: the running timer on a coral clay card, questions from agents on white ones."
+  - description: "Claymorphism on a 402 × 874 phone in light mode: the running timer on a coral clay card, questions from agents on white ones."
     path: screenshots/phone_light.webp
   - description: "Claymorphism on a 1024 × 768 desktop in dark mode: the running timer on a coral clay card, over questions from agents."
     path: screenshots/desktop_dark.webp
-  - description: "Claymorphism on a 375 × 812 phone in dark mode: the week's hours as clay bars in pressed-in channels, over the entries of each day."
+  - description: "Claymorphism on a 402 × 874 phone in dark mode: the week's hours as clay bars in pressed-in channels, over the entries of each day."
     path: screenshots/phone_dark.webp
 
 environment:

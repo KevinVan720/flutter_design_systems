@@ -6,12 +6,12 @@ reading, across a full set of navigation, forms, lists, menus and charts, in two
 its own colours or your brand's.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/desktop_light.webp" width="72.7%" alt="Retro Desktop on a 1024 × 768 desktop in light mode: a chat with an agent in its own window over the Today window, under a menu bar with the timer.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/phone_light.webp" width="25.2%" alt="Retro Desktop on a 375 × 812 phone in light mode: the running timer in pixel figures, and questions from agents in boxes with double borders.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/desktop_light.webp" width="71.9%" alt="Retro Desktop on a 1024 × 768 desktop in light mode: a chat with an agent in its own window over the Today window, under a menu bar with the timer.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/phone_light.webp" width="26%" alt="Retro Desktop on a 402 × 874 phone in light mode: the running timer in pixel figures, and questions from agents in boxes with double borders.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Retro Desktop on a 1024 × 768 desktop in dark mode: a menu bar, a window of places, and the Today window with the timer in pixel figures.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/phone_dark.webp" width="25.2%" alt="Retro Desktop on a 375 × 812 phone in dark mode: projects as folders with bars for the hours used.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Retro Desktop on a 1024 × 768 desktop in dark mode: a menu bar, a window of places, and the Today window with the timer in pixel figures.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/phone_dark.webp" width="26%" alt="Retro Desktop on a 402 × 874 phone in dark mode: projects as folders with bars for the hours used.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop/) · [Try it in

@@ -17,11 +17,11 @@ topics:
 screenshots:
   - description: "The HyperOS look in light mode on a 1024 × 768 tablet: the running timer in thin figures on a blue sky, the day's plan and the week's hours on clear cards."
     path: screenshots/tablet_light.webp
-  - description: "The HyperOS look in light mode on a 375 × 812 phone: the running timer on a blue sky, over clear cards and a floating bar."
+  - description: "The HyperOS look in light mode on a 402 × 874 phone: the running timer on a blue sky, over clear cards and a floating bar."
     path: screenshots/phone_light.webp
   - description: "The HyperOS look in dark mode on a 1024 × 768 tablet: a project's talk on black, with its stages and hours on dark cards at the side."
     path: screenshots/tablet_dark.webp
-  - description: "The HyperOS look in dark mode on a 375 × 812 phone: projects with coloured signs and bars for their hours on dark cards, over a floating bar."
+  - description: "The HyperOS look in dark mode on a 402 × 874 phone: projects with coloured signs and bars for their hours on dark cards, over a floating bar."
     path: screenshots/phone_dark.webp
   - description: "Settings in light mode: white groups on pale grey, with one blue for what is on."
     path: screenshots/settings_light.webp

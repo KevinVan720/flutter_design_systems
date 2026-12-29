@@ -23,11 +23,11 @@ resolution: workspace
 screenshots:
   - description: "Northern Lights on a 1024 × 768 desktop in dark mode: a dark grey page where only the running timer is lit, in colours along its lower edge."
     path: screenshots/desktop_dark.webp
-  - description: "Northern Lights on a 375 × 812 phone in dark mode: projects on dark cards, coloured light rising under those that are being worked on."
+  - description: "Northern Lights on a 402 × 874 phone in dark mode: projects on dark cards, coloured light rising under those that are being worked on."
     path: screenshots/phone_dark.webp
   - description: "Northern Lights on a 1024 × 768 desktop in light mode: a board of tasks where only what is being worked on has coloured light at its lower edge."
     path: screenshots/desktop_light.webp
-  - description: "Northern Lights on a 375 × 812 phone in light mode: the running timer on a white card, coloured light rising from its lower edge."
+  - description: "Northern Lights on a 402 × 874 phone in light mode: the running timer on a white card, coloured light rising from its lower edge."
     path: screenshots/phone_light.webp
 
 dependencies:

@@ -498,10 +498,10 @@ class DesignReadmeCheck {
 
   // The template's four pictures, in their order, each with its width.
   static const List<(String, String)> _shots = [
-    ('desktop_light', '72.7%'),
-    ('phone_light', '25.2%'),
-    ('desktop_dark', '72.7%'),
-    ('phone_dark', '25.2%'),
+    ('desktop_light', '71.9%'),
+    ('phone_light', '26%'),
+    ('desktop_dark', '71.9%'),
+    ('phone_dark', '26%'),
   ];
 
   /// Checks a look's [readme] against the README round's template, rule by
@@ -511,7 +511,7 @@ class DesignReadmeCheck {
   /// - **Title**: line 1 is `# <package>` and the paragraph after it is one
   ///   sentence: `line 1 is not "# my_ui"`.
   /// - **Pictures**: two `<p>` blocks of two `<img>` each: desktop_light at
-  ///   72.7%, phone_light at 25.2%, desktop_dark, phone_dark, from the
+  ///   71.9%, phone_light at 26%, desktop_dark, phone_dark, from the
   ///   package's screenshots folder on its repository's main line, each with
   ///   an `alt` of 160 characters or fewer; and [pubspec]'s `screenshots`
   ///   the same four, in order, with the alts' words: `the 2nd picture is

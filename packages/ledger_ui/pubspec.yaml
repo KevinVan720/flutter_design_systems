@@ -15,11 +15,11 @@ topics:
 screenshots:
   - description: "Ledger on a 1024 × 768 desktop in light mode: a week in the sample app Stint as an open book, hours by day on one page, the entries on the other."
     path: screenshots/desktop_light.webp
-  - description: "Ledger on a 375 × 812 phone in light mode: a running timer in large serif figures on ruled paper, the hours in columns, a question in blue ink."
+  - description: "Ledger on a 402 × 874 phone in light mode: a running timer in large serif figures on ruled paper, the hours in columns, a question in blue ink."
     path: screenshots/phone_light.webp
   - description: "Ledger on a 1024 × 768 desktop in dark mode: the day's hours in ruled columns on dark paper, the running timer, and what an agent asks in blue."
     path: screenshots/desktop_dark.webp
-  - description: "Ledger on a 375 × 812 phone in dark mode: a week's report in ruled rows, the hours of people and agents in serif figures, then who worked on what."
+  - description: "Ledger on a 402 × 874 phone in dark mode: a week's report in ruled rows, the hours of people and agents in serif figures, then who worked on what."
     path: screenshots/phone_dark.webp
 
 environment:

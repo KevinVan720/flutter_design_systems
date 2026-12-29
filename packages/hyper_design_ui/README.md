@@ -4,12 +4,12 @@ A HyperOS look for Flutter: white groups on pale grey, one blue for what is on, 
 the bar. A button grows into its menu, and over a picture cards and bars turn to clear glass.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/tablet_light.webp" width="72.7%" alt="The HyperOS look in light mode on a 1024 × 768 tablet: the running timer in thin figures on a blue sky, the day's plan and the week's hours on clear cards.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/phone_light.webp" width="25.2%" alt="The HyperOS look in light mode on a 375 × 812 phone: the running timer on a blue sky, over clear cards and a floating bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/tablet_light.webp" width="71.9%" alt="The HyperOS look in light mode on a 1024 × 768 tablet: the running timer in thin figures on a blue sky, the day's plan and the week's hours on clear cards.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/phone_light.webp" width="26%" alt="The HyperOS look in light mode on a 402 × 874 phone: the running timer on a blue sky, over clear cards and a floating bar.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/tablet_dark.webp" width="72.7%" alt="The HyperOS look in dark mode on a 1024 × 768 tablet: a project's talk on black, with its stages and hours on dark cards at the side.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/phone_dark.webp" width="25.2%" alt="The HyperOS look in dark mode on a 375 × 812 phone: projects with coloured signs and bars for their hours on dark cards, over a floating bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/tablet_dark.webp" width="71.9%" alt="The HyperOS look in dark mode on a 1024 × 768 tablet: a project's talk on black, with its stages and hours on dark cards at the side.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/phone_dark.webp" width="26%" alt="The HyperOS look in dark mode on a 402 × 874 phone: projects with coloured signs and bars for their hours on dark cards, over a floating bar.">
 </p>
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_design_ui/screenshots/settings_light.webp" width="24.3%" alt="Settings in light mode: white groups on pale grey, with one blue for what is on.">

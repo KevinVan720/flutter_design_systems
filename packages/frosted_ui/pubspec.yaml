@@ -15,11 +15,11 @@ topics:
 screenshots:
   - description: "Frosted Glass on a 1024 × 768 desktop in light mode: a project's talk with three pictures on panes of glass, over a canvas of rose, gold and violet."
     path: screenshots/desktop_light.webp
-  - description: "Frosted Glass on a 375 × 812 phone in light mode: questions from agents on a pane of glass, a solid black button for each answer."
+  - description: "Frosted Glass on a 402 × 874 phone in light mode: questions from agents on a pane of glass, a solid black button for each answer."
     path: screenshots/phone_light.webp
   - description: "Frosted Glass on a 1024 × 768 desktop in dark mode: the week's hours on a round gauge and as bars, on panes of glass over a dark canvas."
     path: screenshots/desktop_dark.webp
-  - description: "Frosted Glass on a 375 × 812 phone in dark mode: the hours of people and agents on panes of glass, and who worked on what."
+  - description: "Frosted Glass on a 402 × 874 phone in dark mode: the hours of people and agents on panes of glass, and who worked on what."
     path: screenshots/phone_dark.webp
 
 environment:

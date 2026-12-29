@@ -15,11 +15,11 @@ topics:
 screenshots:
   - description: "Minimal on a 1024 × 768 desktop in light mode: a project's talk with three pictures to choose a cover from, and a card that asks before it sends."
     path: screenshots/desktop_light.webp
-  - description: "Minimal on a 375 × 812 phone in light mode: the running timer between hairlines, and questions from agents with one blue button each."
+  - description: "Minimal on a 402 × 874 phone in light mode: the running timer between hairlines, and questions from agents with one blue button each."
     path: screenshots/phone_light.webp
   - description: "Minimal on a 1024 × 768 desktop in dark mode: a week's report as a plain table, who worked on what, the hours in even columns."
     path: screenshots/desktop_dark.webp
-  - description: "Minimal on a 375 × 812 phone in dark mode: the week's hours as thin bars, over the entries of each day."
+  - description: "Minimal on a 402 × 874 phone in dark mode: the week's hours as thin bars, over the entries of each day."
     path: screenshots/phone_dark.webp
 
 environment:

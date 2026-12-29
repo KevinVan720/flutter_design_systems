@@ -15,11 +15,11 @@ topics:
 screenshots:
   - description: "Art Deco on a 1024 × 768 desktop in light mode: a clock and the running timer in a stepped brass frame, a red Stop button, and questions from agents."
     path: screenshots/desktop_light.webp
-  - description: "Art Deco on a 375 × 812 phone in light mode: the week's hours as a skyline of brass towers, today's in red, in a stepped frame on cream."
+  - description: "Art Deco on a 402 × 874 phone in light mode: the week's hours as a skyline of brass towers, today's in red, in a stepped frame on cream."
     path: screenshots/phone_light.webp
   - description: "Art Deco on a 1024 × 768 desktop in dark mode: three projects in brass frames on black, each with a fan that fills with the hours used."
     path: screenshots/desktop_dark.webp
-  - description: "Art Deco on a 375 × 812 phone in dark mode: a clock and the running timer in a stepped brass frame on black, over a brass Stop button."
+  - description: "Art Deco on a 402 × 874 phone in dark mode: a clock and the running timer in a stepped brass frame on black, over a brass Stop button."
     path: screenshots/phone_dark.webp
 
 environment:

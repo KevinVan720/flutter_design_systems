@@ -5,12 +5,12 @@ of colour a screen and hard shadows under what you can press, across a full set 
 and charts, in its own palette or yours, in light and dark mode.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/desktop_light.webp" width="72.7%" alt="Brutalism on a 1024 × 768 desktop in light mode: questions from agents on a block of lime, the running timer on black, buttons with hard shadows.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/phone_light.webp" width="25.2%" alt="Brutalism on a 375 × 812 phone in light mode: the week's hours in large figures, and square bars with today's filled black.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/desktop_light.webp" width="71.9%" alt="Brutalism on a 1024 × 768 desktop in light mode: questions from agents on a block of lime, the running timer on black, buttons with hard shadows.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/phone_light.webp" width="26%" alt="Brutalism on a 402 × 874 phone in light mode: the week's hours in large figures, and square bars with today's filled black.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Brutalism on a 1024 × 768 desktop in dark mode: three projects in ruled boxes, the one that waits for an answer on a block of colour.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/phone_dark.webp" width="25.2%" alt="Brutalism on a 375 × 812 phone in dark mode: the running timer in large figures, over questions from agents on a block of colour.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Brutalism on a 1024 × 768 desktop in dark mode: three projects in ruled boxes, the one that waits for an answer on a block of colour.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/phone_dark.webp" width="26%" alt="Brutalism on a 402 × 874 phone in dark mode: the running timer in large figures, over questions from agents on a block of colour.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal/) · [Try it in

@@ -15,11 +15,11 @@ topics:
 screenshots:
   - description: "Retro Desktop on a 1024 × 768 desktop in light mode: a chat with an agent in its own window over the Today window, under a menu bar with the timer."
     path: screenshots/desktop_light.webp
-  - description: "Retro Desktop on a 375 × 812 phone in light mode: the running timer in pixel figures, and questions from agents in boxes with double borders."
+  - description: "Retro Desktop on a 402 × 874 phone in light mode: the running timer in pixel figures, and questions from agents in boxes with double borders."
     path: screenshots/phone_light.webp
   - description: "Retro Desktop on a 1024 × 768 desktop in dark mode: a menu bar, a window of places, and the Today window with the timer in pixel figures."
     path: screenshots/desktop_dark.webp
-  - description: "Retro Desktop on a 375 × 812 phone in dark mode: projects as folders with bars for the hours used."
+  - description: "Retro Desktop on a 402 × 874 phone in dark mode: projects as folders with bars for the hours used."
     path: screenshots/phone_dark.webp
 
 environment:

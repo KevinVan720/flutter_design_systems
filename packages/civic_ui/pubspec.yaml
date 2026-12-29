@@ -15,11 +15,11 @@ topics:
 screenshots:
   - description: "Civic on a 1024 × 768 desktop in light mode: one question at a time from an agent, the next two as links under it, and the running timer."
     path: screenshots/desktop_light.webp
-  - description: "Civic on a 375 × 812 phone in light mode: projects with their facts in two columns, and a yellow tag for two questions that wait."
+  - description: "Civic on a 402 × 874 phone in light mode: projects with their facts in two columns, and a yellow tag for two questions that wait."
     path: screenshots/phone_light.webp
   - description: "Civic on a 1024 × 768 desktop in dark mode: the week's hours as bars with their figures, over the entries of each day."
     path: screenshots/desktop_dark.webp
-  - description: "Civic on a 375 × 812 phone in dark mode: one question at a time in large type, with its two answers as buttons."
+  - description: "Civic on a 402 × 874 phone in dark mode: one question at a time in large type, with its two answers as buttons."
     path: screenshots/phone_dark.webp
 
 environment:

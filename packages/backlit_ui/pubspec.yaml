@@ -16,11 +16,11 @@ topics:
 screenshots:
   - description: "Backlit on a 1024 × 768 desktop in light mode: the running task on a panel with a lamp behind it, questions from agents and the day's plan."
     path: screenshots/desktop_light.webp
-  - description: "Backlit on a 375 × 812 phone in light mode: the week's hours as openings in the wall, filled with amber light."
+  - description: "Backlit on a 402 × 874 phone in light mode: the week's hours as openings in the wall, filled with amber light."
     path: screenshots/phone_light.webp
   - description: "Backlit on a 1024 × 768 desktop in dark mode: three projects on panels, with light behind the one that waits for an answer."
     path: screenshots/desktop_dark.webp
-  - description: "Backlit on a 375 × 812 phone in dark mode: the running task lit from behind, over questions from agents."
+  - description: "Backlit on a 402 × 874 phone in dark mode: the running task lit from behind, over questions from agents."
     path: screenshots/phone_dark.webp
 
 environment:

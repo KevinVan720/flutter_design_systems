@@ -4,12 +4,12 @@ Flutter controls in neutral greys with coloured light at their edges. The light 
 edge under a press, and rises from the lower edge of what is chosen, running or in use. The rest of the page stays grey.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/northern_lights_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Northern Lights on a 1024 × 768 desktop in dark mode: a dark grey page where only the running timer is lit, in colours along its lower edge.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/northern_lights_ui/screenshots/phone_dark.webp" width="25.2%" alt="Northern Lights on a 375 × 812 phone in dark mode: projects on dark cards, coloured light rising under those that are being worked on.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/northern_lights_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Northern Lights on a 1024 × 768 desktop in dark mode: a dark grey page where only the running timer is lit, in colours along its lower edge.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/northern_lights_ui/screenshots/phone_dark.webp" width="26%" alt="Northern Lights on a 402 × 874 phone in dark mode: projects on dark cards, coloured light rising under those that are being worked on.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/northern_lights_ui/screenshots/desktop_light.webp" width="72.7%" alt="Northern Lights on a 1024 × 768 desktop in light mode: a board of tasks where only what is being worked on has coloured light at its lower edge.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/northern_lights_ui/screenshots/phone_light.webp" width="25.2%" alt="Northern Lights on a 375 × 812 phone in light mode: the running timer on a white card, coloured light rising from its lower edge.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/northern_lights_ui/screenshots/desktop_light.webp" width="71.9%" alt="Northern Lights on a 1024 × 768 desktop in light mode: a board of tasks where only what is being worked on has coloured light at its lower edge.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/northern_lights_ui/screenshots/phone_light.webp" width="26%" alt="Northern Lights on a 402 × 874 phone in light mode: the running timer on a white card, coloured light rising from its lower edge.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/northern_lights/) · [Try it in

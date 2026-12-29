@@ -15,11 +15,11 @@ topics:
 screenshots:
   - description: "Comic on a 1024 × 768 desktop in light mode: the timer in yellow letters on blue dots, and questions from agents in speech balloons."
     path: screenshots/desktop_light.webp
-  - description: "Comic on a 375 × 812 phone in light mode: projects as covers in dotted colours, each with a starburst."
+  - description: "Comic on a 402 × 874 phone in light mode: projects as covers in dotted colours, each with a starburst."
     path: screenshots/phone_light.webp
   - description: "Comic on a 1024 × 768 desktop in dark mode: the week's hours as bars of blue dots, today's in yellow, in inked panels."
     path: screenshots/desktop_dark.webp
-  - description: "Comic on a 375 × 812 phone in dark mode: the timer in yellow letters on blue dots, the task in a speech balloon."
+  - description: "Comic on a 402 × 874 phone in dark mode: the timer in yellow letters on blue dots, the task in a speech balloon."
     path: screenshots/phone_dark.webp
 
 environment:

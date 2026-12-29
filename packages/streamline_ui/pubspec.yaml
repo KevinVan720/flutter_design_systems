@@ -17,11 +17,11 @@ topics:
 screenshots:
   - description: "Streamline on a 1024 × 768 desktop in light mode: the running timer on a chrome-rimmed dial, the day's plan as stops on a line, a red Stop button."
     path: screenshots/desktop_light.webp
-  - description: "Streamline on a 375 × 812 phone in light mode: chrome keys for Timesheet and Report, the week's hours in red, and each day as a line."
+  - description: "Streamline on a 402 × 874 phone in light mode: chrome keys for Timesheet and Report, the week's hours in red, and each day as a line."
     path: screenshots/phone_light.webp
   - description: "Streamline on a 1024 × 768 desktop in dark mode: the days of a week as lines with blocks of work on navy enamel, under chrome keys."
     path: screenshots/desktop_dark.webp
-  - description: "Streamline on a 375 × 812 phone in dark mode: the running timer on a chrome-rimmed dial, over an orange Stop button."
+  - description: "Streamline on a 402 × 874 phone in dark mode: the running timer on a chrome-rimmed dial, over an orange Stop button."
     path: screenshots/phone_dark.webp
 
 environment:

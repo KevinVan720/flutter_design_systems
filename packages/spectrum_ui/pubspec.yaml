@@ -23,11 +23,11 @@ resolution: workspace
 screenshots:
   - description: "The Spectrum look on a 1024 × 768 desktop in light mode: a project's talk on a white sheet over a grey workspace, faint coloured light in the message field."
     path: screenshots/desktop_light.webp
-  - description: "The Spectrum look on a 375 × 812 phone in light mode: the running timer on a grey card with a black Stop button, and questions from agents."
+  - description: "The Spectrum look on a 402 × 874 phone in light mode: the running timer on a grey card with a black Stop button, and questions from agents."
     path: screenshots/phone_light.webp
   - description: "The Spectrum look on a 1024 × 768 desktop in dark mode: the week's hours as bars on a near-black sheet, today's in blue."
     path: screenshots/desktop_dark.webp
-  - description: "The Spectrum look on a 375 × 812 phone in dark mode: a chat with an agent, with coloured light in the message field at the foot."
+  - description: "The Spectrum look on a 402 × 874 phone in dark mode: a chat with an agent, with coloured light in the message field at the foot."
     path: screenshots/phone_dark.webp
 
 dependencies:

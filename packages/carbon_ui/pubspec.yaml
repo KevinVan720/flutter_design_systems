@@ -15,11 +15,11 @@ topics:
 screenshots:
   - description: "IBM Carbon on a 1024 × 768 desktop in light mode: what agents ask in rows on a faint blue light, each with an AI mark and square blue buttons."
     path: screenshots/desktop_light.webp
-  - description: "IBM Carbon on a 375 × 812 phone in light mode: the week's total in large thin figures, and each day as a line with its blocks of work."
+  - description: "IBM Carbon on a 402 × 874 phone in light mode: the week's total in large thin figures, and each day as a line with its blocks of work."
     path: screenshots/phone_light.webp
   - description: "IBM Carbon on a 1024 × 768 desktop in dark mode: projects in a table with coloured tags for their stage and bars for the hours used."
     path: screenshots/desktop_dark.webp
-  - description: "IBM Carbon on a 375 × 812 phone in dark mode: questions from agents with wide blue buttons, under a header with the running timer."
+  - description: "IBM Carbon on a 402 × 874 phone in dark mode: questions from agents with wide blue buttons, under a header with the running timer."
     path: screenshots/phone_dark.webp
 
 environment:

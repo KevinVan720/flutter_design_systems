@@ -15,11 +15,11 @@ topics:
 screenshots:
   - description: "Brutalism on a 1024 × 768 desktop in light mode: questions from agents on a block of lime, the running timer on black, buttons with hard shadows."
     path: screenshots/desktop_light.webp
-  - description: "Brutalism on a 375 × 812 phone in light mode: the week's hours in large figures, and square bars with today's filled black."
+  - description: "Brutalism on a 402 × 874 phone in light mode: the week's hours in large figures, and square bars with today's filled black."
     path: screenshots/phone_light.webp
   - description: "Brutalism on a 1024 × 768 desktop in dark mode: three projects in ruled boxes, the one that waits for an answer on a block of colour."
     path: screenshots/desktop_dark.webp
-  - description: "Brutalism on a 375 × 812 phone in dark mode: the running timer in large figures, over questions from agents on a block of colour."
+  - description: "Brutalism on a 402 × 874 phone in dark mode: the running timer in large figures, over questions from agents on a block of colour."
     path: screenshots/phone_dark.webp
 
 environment:

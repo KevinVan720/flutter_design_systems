@@ -15,11 +15,11 @@ topics:
 screenshots:
   - description: "Cyberpunk on a 1024 × 768 desktop in light mode: the days of a week as lines with blocks of work, in boxes with cut corners, what is chosen in yellow."
     path: screenshots/desktop_light.webp
-  - description: "Cyberpunk on a 375 × 812 phone in light mode: the running timer, and wires from people and agents to the projects they work on."
+  - description: "Cyberpunk on a 402 × 874 phone in light mode: the running timer, and wires from people and agents to the projects they work on."
     path: screenshots/phone_light.webp
   - description: "Cyberpunk on a 1024 × 768 desktop in dark mode: the running timer, wires from people and agents to their projects, and a box of questions."
     path: screenshots/desktop_dark.webp
-  - description: "Cyberpunk on a 375 × 812 phone in dark mode: projects with meters for their hours, under yellow tabs with cut corners."
+  - description: "Cyberpunk on a 402 × 874 phone in dark mode: projects with meters for their hours, under yellow tabs with cut corners."
     path: screenshots/phone_dark.webp
 
 environment:

@@ -15,11 +15,11 @@ topics:
 screenshots:
   - description: "Appliance on a 1024 × 768 desktop in light mode: the running timer on a pale green display, an orange Stop key, and questions from agents on cards."
     path: screenshots/desktop_light.webp
-  - description: "Appliance on a 375 × 812 phone in light mode: the week's hours as bars on a display, over a printed slip with the entries of each day."
+  - description: "Appliance on a 402 × 874 phone in light mode: the week's hours as bars on a display, over a printed slip with the entries of each day."
     path: screenshots/phone_light.webp
   - description: "Appliance on a 1024 × 768 desktop in dark mode: three projects, each with a dial for the hours used, beside keys for Today, Tasks and Time."
     path: screenshots/desktop_dark.webp
-  - description: "Appliance on a 375 × 812 phone in dark mode: the running timer on a dark display, an orange Stop key, and a row of keys for the five places."
+  - description: "Appliance on a 402 × 874 phone in dark mode: the running timer on a dark display, an orange Stop key, and a row of keys for the five places."
     path: screenshots/phone_dark.webp
 
 environment:

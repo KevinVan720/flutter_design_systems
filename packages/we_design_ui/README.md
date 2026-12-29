@@ -6,12 +6,12 @@ dialogs, wheels and a dark toast. A phone gets WeUI's own sizes; a wide window g
 An independent Flutter version of the open-source WeUI, not affiliated with or endorsed by Tencent.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/we_design_ui/screenshots/desktop_light.webp" width="72.7%" alt="A project's talk on a light desktop: white bubbles on pale grey, with a rail of places and the list of projects at its side.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/we_design_ui/screenshots/phone_light.webp" width="25.2%" alt="Today on a light phone: white cards on pale grey, each question with its two answers at its foot, and the running timer over a bar of five places.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/we_design_ui/screenshots/desktop_light.webp" width="71.9%" alt="A project's talk on a light desktop: white bubbles on pale grey, with a rail of places and the list of projects at its side.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/we_design_ui/screenshots/phone_light.webp" width="26%" alt="Today on a light phone: white cards on pale grey, each question with its two answers at its foot, and the running timer over a bar of five places.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/we_design_ui/screenshots/desktop_dark.webp" width="72.7%" alt="The board of tasks on a dark desktop: four columns of near-black cards and one green button.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/we_design_ui/screenshots/phone_dark.webp" width="25.2%" alt="The same talk on a dark phone, a question with its answers in a card, and the field for a message at the foot.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/we_design_ui/screenshots/desktop_dark.webp" width="71.9%" alt="The board of tasks on a dark desktop: four columns of near-black cards and one green button.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/we_design_ui/screenshots/phone_dark.webp" width="26%" alt="The same talk on a dark phone, a question with its answers in a card, and the field for a message at the foot.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/weui/) · [Try it in

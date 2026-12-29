@@ -15,11 +15,11 @@ topics:
 screenshots:
   - description: "Neumorphism on a 1024 × 768 desktop in light mode: the running timer on a round dial with a blue arc, questions from agents on pressed-in panels."
     path: screenshots/desktop_light.webp
-  - description: "Neumorphism on a 375 × 812 phone in light mode: the week's total on a round dial, and the days as bars in pressed-in channels."
+  - description: "Neumorphism on a 402 × 874 phone in light mode: the week's total on a round dial, and the days as bars in pressed-in channels."
     path: screenshots/phone_light.webp
   - description: "Neumorphism on a 1024 × 768 desktop in dark mode: projects on raised panels, each with a round dial for the hours used."
     path: screenshots/desktop_dark.webp
-  - description: "Neumorphism on a 375 × 812 phone in dark mode: the running timer on a round dial, over questions from agents."
+  - description: "Neumorphism on a 402 × 874 phone in dark mode: the running timer on a round dial, over questions from agents."
     path: screenshots/phone_dark.webp
 
 environment:

@@ -15,11 +15,11 @@ topics:
 screenshots:
   - description: "Pixel on a 1024 × 768 desktop in light mode: questions from agents with pixel faces, the three agents and the running timer on a strip below."
     path: screenshots/desktop_light.webp
-  - description: "Pixel on a 375 × 812 phone in light mode: projects with bars of small blocks for their hours, and the faces of people and agents."
+  - description: "Pixel on a 402 × 874 phone in light mode: projects with bars of small blocks for their hours, and the faces of people and agents."
     path: screenshots/phone_light.webp
   - description: "Pixel on a 1024 × 768 desktop in dark mode: the week's hours as bars, today's in yellow, over a strip with three agents and the timer."
     path: screenshots/desktop_dark.webp
-  - description: "Pixel on a 375 × 812 phone in dark mode: questions from agents with pixel faces, over a strip with the running timer."
+  - description: "Pixel on a 402 × 874 phone in dark mode: questions from agents with pixel faces, over a strip with the running timer."
     path: screenshots/phone_dark.webp
 
 environment:

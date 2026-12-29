@@ -23,11 +23,11 @@ resolution: workspace
 screenshots:
   - description: "Ant Design on a 1024 × 768 desktop in light mode: a board of tasks in four grey columns of white cards, beside a deep blue side menu."
     path: screenshots/desktop_light.webp
-  - description: "Ant Design on a 375 × 812 phone in light mode: the week's total on a round gauge, and the hours of each day as blue bars."
+  - description: "Ant Design on a 402 × 874 phone in light mode: the week's total on a round gauge, and the hours of each day as blue bars."
     path: screenshots/phone_light.webp
   - description: "Ant Design on a 1024 × 768 desktop in dark mode: questions from agents on dark cards, with one blue button each, beside the side menu."
     path: screenshots/desktop_dark.webp
-  - description: "Ant Design on a 375 × 812 phone in dark mode: projects on cards with a tag for the stage, bars for their hours, people and agents."
+  - description: "Ant Design on a 402 × 874 phone in dark mode: projects on cards with a tag for the stage, bars for their hours, people and agents."
     path: screenshots/phone_dark.webp
 
 dependencies:
