@@ -1755,46 +1755,56 @@ class BrutalStepper extends StatelessWidget {
                   behavior: HitTestBehavior.opaque,
                   excludeFromSemantics: true,
                   onTap: off ? null : field.focusNode.requestFocus,
-                  child: SizedBox(
-                    width: numberWidth,
-                    child: CustomPaint(
-                      // The keys' bar, or under a pointer the rule a cell
-                      // of a ruled group takes, as the steppers beside it.
-                      foregroundPainter: brutalCellMark(
-                        off ? const {} : field.states,
-                        focus: c.foreground,
-                        ink: c.foreground,
-                      ),
-                      child: Center(
-                        child: RawCapCenter(
-                          capHeightFactor: theme.capHeightFactor,
-                          child: RawTextField(
-                            controller: field.controller,
-                            focusNode: field.focusNode,
-                            keyboardType: field.keyboardType,
-                            inputFormatters: field.inputFormatters,
-                            onEditingComplete: field.onEditingComplete,
-                            readOnly: off,
-                            enableInteractiveSelection: !off,
-                            textAlign: TextAlign.center,
-                            cursorColor: c.foreground,
-                            cursorWidth: 2,
-                            style: brutalFieldBaseStyle(theme)
-                                .merge(numberStyle),
-                            selectionColor: c.signal.withValues(alpha: 0.4),
-                            keyboardAppearance: c.brightness,
-                            contextMenuBuilder:
-                                BrutalTextSelectionMenu.editable,
-                            selectionControls:
-                                BrutalTextSelectionControls.forPlatform(
-                                  defaultTargetPlatform,
-                                ),
-                            magnifierConfiguration:
-                                BrutalTextMagnifier.configuration,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    // The rules beside the number are its own: a tap on them is
+                    // the number's, as a screen reader's outline takes them in.
+                    children: [
+                      rule(),
+                      SizedBox(
+                        width: numberWidth,
+                        child: CustomPaint(
+                          // The keys' bar, or under a pointer the rule a cell
+                          // of a ruled group takes, as the steppers beside it.
+                          foregroundPainter: brutalCellMark(
+                            off ? const {} : field.states,
+                            focus: c.foreground,
+                            ink: c.foreground,
+                          ),
+                          child: Center(
+                            child: RawCapCenter(
+                              capHeightFactor: theme.capHeightFactor,
+                              child: RawTextField(
+                                controller: field.controller,
+                                focusNode: field.focusNode,
+                                keyboardType: field.keyboardType,
+                                inputFormatters: field.inputFormatters,
+                                onEditingComplete: field.onEditingComplete,
+                                readOnly: off,
+                                enableInteractiveSelection: !off,
+                                textAlign: TextAlign.center,
+                                cursorColor: c.foreground,
+                                cursorWidth: 2,
+                                style: brutalFieldBaseStyle(theme)
+                                    .merge(numberStyle),
+                                selectionColor: c.signal.withValues(alpha: 0.4),
+                                keyboardAppearance: c.brightness,
+                                contextMenuBuilder:
+                                    BrutalTextSelectionMenu.editable,
+                                selectionControls:
+                                    BrutalTextSelectionControls.forPlatform(
+                                      defaultTargetPlatform,
+                                    ),
+                                magnifierConfiguration:
+                                    BrutalTextMagnifier.configuration,
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                      rule(),
+                    ],
                   ),
                 ),
               );
@@ -1804,7 +1814,7 @@ class BrutalStepper extends StatelessWidget {
             layoutBuilder: (context, field, decrement, increment) => Row(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [decrement, rule(), field, rule(), increment],
+              children: [decrement, field, increment],
             ),
           ),
         ),
