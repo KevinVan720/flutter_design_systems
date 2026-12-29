@@ -49,7 +49,9 @@ class _FadesUnderState extends State<FadesUnder> {
     children: [
       NotificationListener<ScrollMetricsNotification>(
         onNotification: (at) => _scrolled(at.metrics, at.depth),
-        child: NotificationListener<ScrollNotification>(
+        // Not a start or an end: a layout may bring those about, where nothing can be
+        // built, and they move nothing.
+        child: NotificationListener<ScrollUpdateNotification>(
           onNotification: (at) => _scrolled(at.metrics, at.depth),
           child: widget.child,
         ),
