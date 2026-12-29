@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/semantics.dart' show CustomSemanticsAction;
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -144,6 +144,9 @@ GlassTextFieldStyle fieldStyleOf(
     (GlassSizes.isDesktopOf(context)
         ? GlassTextFieldStyle.bordered
         : GlassTextFieldStyle.filled);
+
+// How wide a text field's caret is.
+const _caret = 2.0;
 
 // Words that stand for what is to be typed: Apple's placeholder grey, much darker with more contrast.
 // With more contrast they read well on a field, a filled one on a card or an alert included.
@@ -543,7 +546,7 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
           cursorColor: accent,
           selectionControls: _knobs(context, accent),
           contextMenuBuilder: _editMenu(widget.brightness),
-          cursorWidth: 2,
+          cursorWidth: _caret,
           cursorRadius: const Radius.circular(1),
           selectionColor: accent.withValues(alpha: .25),
           keyboardAppearance: dark > .5 ? Brightness.dark : Brightness.light,
@@ -617,12 +620,19 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
                                 child: SystemLine(
                                   child: RawTextFieldHint(
                                     field: details,
-                                    hint: Text(
-                                      widget.hintText ?? '',
-                                      textAlign: widget.textAlign,
-                                      style: TextStyle(
-                                        color: (glass ? _hintOnGlass : _hint)
-                                            .at(dark, strong),
+                                    // As wide as the words' room, which ends by the caret and 1 before the field's right edge, so that it stands where they will.
+                                    hint: Container(
+                                      width: double.infinity,
+                                      padding: const EdgeInsets.only(
+                                        right: _caret + 1,
+                                      ),
+                                      child: Text(
+                                        widget.hintText ?? '',
+                                        textAlign: widget.textAlign,
+                                        style: TextStyle(
+                                          color: (glass ? _hintOnGlass : _hint)
+                                              .at(dark, strong),
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -3757,7 +3767,8 @@ const _red = Tones(
 /// )
 /// ```
 class GlassCommandPalette extends StatefulWidget {
-  /// Creates it. It is as wide as it is let be, and no higher than it needs: past the height it is let have, its commands scroll.
+  /// Creates it. It is as wide as it is let be, and no higher than its commands need: past the height it is let have, they scroll. On a wide
+  /// screen and with a Mac's sizes it keeps that height while one types.
   const GlassCommandPalette({
     super.key,
     required this.commands,
@@ -3808,10 +3819,15 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
   late List<GlassCommand> _shown = widget.commands;
   late int? _mark = _from(-1, 1);
 
+  // The commands its height was found for: a new object where they are others.
+  Object _offered = Object();
+
   @override
   void didUpdateWidget(GlassCommandPalette old) {
     super.didUpdateWidget(old);
-    if (!listEquals(old.commands, widget.commands)) _refilter();
+    if (listEquals(old.commands, widget.commands)) return;
+    _offered = Object();
+    _refilter();
   }
 
   @override
@@ -3879,22 +3895,15 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
   Widget build(BuildContext context) {
     // A menu's sizes: on a phone its words are 17 points and its rows 42 high, 10 in from glass rounded by 34; on a wide screen 15, 38, 8
     // and 28; and with a Mac's sizes 13, 28, 6 and 20 (ours).
-    final scaler = MediaQuery.textScalerOf(context);
-    final (
-      :words,
-      :least,
-      :inset,
-      :apart,
-      :side,
-      :box,
-      :icon,
-      :lens,
-      :round,
-    ) = GlassSizes.isDesktopOf(context)
-        ? _paletteDesktop
-        : MediaQuery.sizeOf(context).shortestSide >= 600
-        ? _paletteWide
-        : _palettePhone;
+    final scaler = MediaQuery.textScalerOf(context),
+        sizes = GlassSizes.isDesktopOf(context)
+            ? _paletteDesktop
+            : MediaQuery.sizeOf(context).shortestSide >= 600
+            ? _paletteWide
+            : _palettePhone,
+        holds = sizes != _palettePhone;
+    final (:words, :least, :inset, :apart, :side, :box, :icon, :lens, :round) =
+        sizes;
     final room = scaler.scale(box),
         icons = widget.commands.any((c) => c.icon != null);
     return TonesChange(
@@ -4095,38 +4104,42 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
                     ),
                   ),
                   Flexible(
-                    child: _shown.isEmpty
-                        ? ConstrainedBox(
-                            constraints: BoxConstraints(minHeight: least + 6),
-                            child: Padding(
-                              padding: EdgeInsets.fromLTRB(side, 6, side, 0),
-                              // As tall as its line, not the room: with nothing to show the palette shrinks to its content.
-                              child: Align(
-                                alignment: AlignmentDirectional.centerStart,
-                                heightFactor: 1,
-                                child: DefaultGlassTextTone(
-                                  tone: GlassTextTone.secondary,
-                                  child: Text(
-                                    widget.emptyText ??
-                                        BuiltInWords.of(context).noCommands,
-                                    style: TextStyle(fontSize: words),
+                    child: _Holds(
+                      of: holds ? _offered : null,
+                      child: _shown.isEmpty
+                          ? ConstrainedBox(
+                              constraints: BoxConstraints(minHeight: least + 6),
+                              child: Padding(
+                                padding: EdgeInsets.fromLTRB(side, 6, side, 0),
+                                // As tall as its line, not the room: with nothing to show a phone's palette shrinks to its content.
+                                child: Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  heightFactor: 1,
+                                  child: DefaultGlassTextTone(
+                                    tone: GlassTextTone.secondary,
+                                    child: Text(
+                                      widget.emptyText ??
+                                          BuiltInWords.of(context).noCommands,
+                                      style: TextStyle(fontSize: words),
+                                    ),
                                   ),
                                 ),
                               ),
+                            )
+                          // All of them are built, so that the arrows can bring any into sight.
+                          : SingleChildScrollView(
+                              controller: _scroll,
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  for (var i = 0; i < _shown.length; i++)
+                                    row(i),
+                                ],
+                              ),
                             ),
-                          )
-                        // All of them are built, so that the arrows can bring any into sight.
-                        : SingleChildScrollView(
-                            controller: _scroll,
-                            padding: const EdgeInsets.only(top: 6),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                for (var i = 0; i < _shown.length; i++) row(i),
-                              ],
-                            ),
-                          ),
+                    ),
                   ),
                 ],
               ),
@@ -4135,6 +4148,56 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
         );
       },
     );
+  }
+}
+
+// What is under the palette's field, as high as it was with all commands while [of] stays the same: on a wide screen the glass keeps its height
+// while one types, and a phone's, with a null [of], goes with what is found.
+class _Holds extends SingleChildRenderObjectWidget {
+  const _Holds({required this.of, required super.child});
+
+  final Object? of;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderHolds(of);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderHolds renderObject) =>
+      renderObject.of = of;
+}
+
+class _RenderHolds extends RenderProxyBox {
+  _RenderHolds(this._of);
+
+  Object? _of;
+  set of(Object? value) {
+    if (value == _of) return;
+    _of = value;
+    _high = 0;
+    markNeedsLayout();
+  }
+
+  // The highest it was, at this width.
+  double _high = 0, _wide = 0;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final size = child!.getDryLayout(constraints);
+    return constraints.constrain(
+      Size(size.width, math.max(size.height, _held(constraints))),
+    );
+  }
+
+  double _held(BoxConstraints constraints) =>
+      _of == null || constraints.maxWidth != _wide ? 0 : _high;
+
+  @override
+  void performLayout() {
+    child!.layout(constraints, parentUsesSize: true);
+    final high = math.max(child!.size.height, _held(constraints));
+    _high = high;
+    _wide = constraints.maxWidth;
+    size = constraints.constrain(Size(child!.size.width, high));
   }
 }
 
@@ -4236,6 +4299,9 @@ class _MarkBehind extends CustomPainter {
   bool shouldRepaint(_MarkBehind old) => old.color != color;
 }
 
+// How high it is at most on a wide screen and with a Mac's sizes, at the default text size.
+const _paletteHigh = 480.0;
+
 // As an alert comes and goes: the page dims along a critically damped spring of about 25 a second and goes on one of 27.
 const _paletteComes = RawMotion.spring(dampingRatio: 1, stiffness: 600);
 const _paletteGoes = RawMotion.spring(dampingRatio: 1, stiffness: 730);
@@ -4244,8 +4310,9 @@ const _paletteGoes = RawMotion.spring(dampingRatio: 1, stiffness: 730);
 ///
 /// A command chosen closes it, and runs once it has begun to close; Escape or a tap on the page closes it with none. The future ends as it
 /// begins to close. It comes as an alert does: the page dims, and the palette settles from a little larger, from its top; with less motion
-/// it fades. It is as wide as its navigator less 16 points on each side, up to 440 on a phone and 520 on a wide screen. It is no higher than the
-/// room above the keyboard; past that its commands scroll. A screen reader hears a dialog named [semanticLabel] ("Commands", in the app's language, when null); the keyboard goes back to
+/// it fades. It is as wide as its navigator less 16 points on each side, up to 440 on a phone and 520 on a wide screen. On a phone it is no higher
+/// than the room above the keyboard, on a wide screen and with a Mac's sizes 480 points or that, and more with larger text; past that its
+/// commands scroll. A screen reader hears a dialog named [semanticLabel] ("Commands", in the app's language, when null); the keyboard goes back to
 /// where it was as it closes.
 ///
 /// ```dart
@@ -4346,10 +4413,18 @@ Future<void> showGlassCommandPalette(
                           wide ? 520.0 : 440.0,
                         ),
                       );
+                      final desk = GlassSizes.isDesktopOf(context),
+                          larger =
+                              MediaQuery.textScalerOf(context).scale(17) / 17;
                       return Align(
                         alignment: Alignment.topCenter,
-                        child: SizedBox(
-                          width: width,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints.tightFor(width: width)
+                              .copyWith(
+                                maxHeight: wide || desk
+                                    ? _paletteHigh * math.max(1, larger)
+                                    : null,
+                              ),
                           child: _Settles(
                             animation: details.animation,
                             width: width,

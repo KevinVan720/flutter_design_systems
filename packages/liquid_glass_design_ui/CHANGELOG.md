@@ -57,6 +57,10 @@ This is left to you:
 - **A sheet, an alert, a command palette and a menu that a function opens have the look of a `GlassHost` round what opened them**, its brightness,
   accent and style. They had the app's. And on a page with a `Navigator` of its own, as under a tab bar that stays over all pages, they turn dark
   with the app while they are open.
+- **A field's placeholder stands where the words will**, also in one that sets them at its end or in its middle (`textAlign`). It stood at the
+  start.
+- **`showGlassCommandPalette` is a panel of at most 480 points on an iPad and a Mac**, however long the window is: past that its commands
+  scroll. And its glass stays as high as it opened while one types. A phone's is as it was.
 - **`showGlassMenu` opens a menu out of any widget**, for a menu that something other than its button opens, a row's own key or a shortcut, and ends
   once the menu closes.
 - **`GlassButton.plain` is a button without glass**, for a sign or words inside a page, as "Show all" over a list: in the app's accent or a colour

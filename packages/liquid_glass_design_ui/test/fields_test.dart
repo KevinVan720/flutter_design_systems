@@ -638,7 +638,69 @@ void main() {
         );
         final field = t.getRect(find.byType(GlassTextField)),
             hint = t.getRect(find.text('שם'));
-        expect(hint.right, closeTo(field.right - 16, 1));
+        // Where words typed there begin: the caret's room is at the right in both ways of writing.
+        expect(hint.right, closeTo(field.right - 16 - 3, 1));
+      },
+    );
+
+    testWidgets(
+      'its hint stands where the same words stand once typed, at the start, in the middle and at the end, on a phone and a Mac, both ways',
+      (t) async {
+        final words = TextEditingController();
+        addTearDown(words.dispose);
+        Rect lineOf(RenderObject object, List<TextBox> boxes) => boxes.first
+            .toRect()
+            .shift((object as RenderBox).localToGlobal(Offset.zero));
+        for (final (said, way) in [
+          ('River walk', TextDirection.ltr),
+          ('River walk', TextDirection.rtl),
+          ('שלום לך', TextDirection.rtl),
+        ]) {
+          for (final align in [
+            TextAlign.start,
+            TextAlign.center,
+            TextAlign.end,
+          ]) {
+            for (final desk in [false, true]) {
+              words.clear();
+              await t.pumpWidget(
+                page(
+                  (desk ? GlassSizes.desktop : GlassSizes.touch)(
+                    child: SizedBox(
+                      width: 300,
+                      child: GlassTextField(
+                        controller: words,
+                        hintText: said,
+                        textAlign: align,
+                      ),
+                    ),
+                  ),
+                  way: way,
+                ),
+              );
+              final all = TextSelection(
+                baseOffset: 0,
+                extentOffset: said.length,
+              );
+              final hint = t.renderObject<RenderParagraph>(
+                    find.descendant(
+                      of: find.text(said),
+                      matching: find.byType(RichText),
+                    ),
+                  ),
+                  stood = lineOf(hint, hint.getBoxesForSelection(all));
+              words.text = said;
+              await t.pump();
+              final typed = t
+                  .state<EditableTextState>(find.byType(EditableText))
+                  .renderEditable;
+              final stands = lineOf(typed, typed.getBoxesForSelection(all));
+              final where = '$said, ${way.name}, ${align.name}, a Mac: $desk';
+              expect(stood.left, closeTo(stands.left, .1), reason: where);
+              expect(stood.right, closeTo(stands.right, .1), reason: where);
+            }
+          }
+        }
       },
     );
 
@@ -2544,6 +2606,72 @@ void main() {
         await t.pumpWidget(routed());
         await open(t);
         expect(shape().toString(), const GlassShape.rounded(34).toString());
+      },
+    );
+
+    testWidgets(
+      'on an iPad and a Mac it is no higher than 480 however long the window is, more with larger text, and stays as high while one types; on a phone it takes the room there is and goes with what is found',
+      (t) async {
+        final many = [
+          for (var i = 0; i < 40; i++)
+            GlassCommand(label: 'Command $i', onPressed: () {}),
+        ];
+        double high() => t.getSize(find.byType(GlassCommandPalette)).height;
+        Future<void> shut() async {
+          await t.sendKeyEvent(LogicalKeyboardKey.escape);
+          await t.pumpAndSettle();
+        }
+
+        for (final desk in [false, true]) {
+          const size = Size(834, 1112);
+          await ready(t, size: size);
+          Widget wide({double text = 1, List<GlassCommand>? offered}) =>
+              (desk ? GlassSizes.desktop : GlassSizes.touch)(
+                child: routed(size: size, text: text, offered: offered ?? many),
+              );
+          await t.pumpWidget(wide());
+          await open(t);
+          expect(high(), 480);
+          for (final (typed, found) in [
+            ('command 1', findsNWidgets(13)),
+            ('command 39', findsOneWidget),
+            ('zzz', findsNothing),
+            ('', findsWidgets),
+          ]) {
+            await type(t, typed);
+            expect(high(), 480, reason: typed);
+            expect(
+              find.descendant(
+                of: find.byType(SingleChildScrollView),
+                matching: find.textContaining('Command '),
+              ),
+              found,
+              reason: typed,
+            );
+          }
+          await shut();
+          // A few are as high as they need, and stay so.
+          await t.pumpWidget(const SizedBox());
+          await t.pumpWidget(wide(offered: commands()));
+          await open(t);
+          final few = high();
+          expect(few, lessThan(300));
+          await type(t, 'zzz');
+          expect(high(), few);
+          await shut();
+          await t.pumpWidget(const SizedBox());
+          await t.pumpWidget(wide(text: 1.5));
+          await open(t);
+          expect(high(), greaterThan(600));
+          await shut();
+        }
+        const phone = Size(402, 874);
+        await ready(t, size: phone);
+        await t.pumpWidget(routed(size: phone, offered: many));
+        await open(t);
+        expect(high(), 874 - 56 - 16);
+        await type(t, 'command 39');
+        expect(high(), lessThan(200));
       },
     );
 
