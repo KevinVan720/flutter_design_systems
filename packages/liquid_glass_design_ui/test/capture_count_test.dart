@@ -233,7 +233,7 @@ void main() {
     await t.pumpWidget(
       GlassApp(
         home: page(
-          GlassMenu(
+          GlassMenu.internal(
             glass: false,
             items: [
               GlassMenuItem(label: 'One', onPressed: () {}),

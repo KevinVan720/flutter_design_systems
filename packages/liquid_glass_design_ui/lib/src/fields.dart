@@ -1031,8 +1031,27 @@ class GlassSearchField extends StatefulWidget {
     this.autofocus = false,
     this.kind = GlassKind.regular,
     this.brightness,
-    @internal this.opened = false,
-    @internal this.apart = 12,
+  }) : opened = false,
+       apart = 12;
+
+  /// The same, with what only this package's own parts set.
+  @internal
+  const GlassSearchField.internal({
+    super.key,
+    this.controller,
+    this.focusNode,
+    this.hintText,
+    this.onChanged,
+    this.onSubmitted,
+    this.onClose,
+    this.closeLabel,
+    this.clearLabel,
+    this.enabled = true,
+    this.autofocus = false,
+    this.kind = GlassKind.regular,
+    this.brightness,
+    this.opened = false,
+    this.apart = 12,
   });
 
   /// The words searched for; the field keeps its own when null.
@@ -1146,7 +1165,7 @@ class _GlassSearchFieldState extends State<GlassSearchField> {
           width: double.infinity,
           height: high,
           child: RepaintBoundary(
-            child: GlassGroup(
+            child: GlassGroup.internal(
               // Apple's: 12 points between the field and its round button. Its button comes out of it without leaning it: Apple's search bar
               // moves its field one way only.
               spacing: widget.apart,

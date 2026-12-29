@@ -61,7 +61,7 @@ void main() {
       Center(
         child: ValueListenableBuilder(
           valueListenable: open,
-          builder: (context, on, _) => GlassPopover(
+          builder: (context, on, _) => GlassPopover.internal(
             open: on,
             onOpenChanged: (v) => open.value = v,
             greysTint: greys,

@@ -230,8 +230,26 @@ class GlassPopover extends StatefulWidget {
     this.place,
     this.feel = const GlassPopoverFeel(),
     this.semanticLabel,
-    @internal this.greysTint = true,
-    @internal this.flows = false,
+    required this.content,
+    required this.child,
+  }) : greysTint = true,
+       flows = false;
+
+  /// The same, with what only this package's own parts set.
+  @internal
+  const GlassPopover.internal({
+    super.key,
+    required this.open,
+    this.onOpenChanged,
+    this.kind = GlassKind.regular,
+    this.shape,
+    this.brightness,
+    this.margin = 7,
+    this.place,
+    this.feel = const GlassPopoverFeel(),
+    this.semanticLabel,
+    this.greysTint = true,
+    this.flows = false,
     required this.content,
     required this.child,
   });

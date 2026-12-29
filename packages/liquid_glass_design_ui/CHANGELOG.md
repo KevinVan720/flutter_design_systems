@@ -28,6 +28,8 @@ This is left to you:
   detail: GlassSplitPage(content: list, detail: page),
   ```
 
+- What was marked internal no longer stands among the settings of `Glass`, `GlassGroup`, `GlassMenu`, `GlassPopover`, `GlassSearchField` and
+  `GlassUnfold`.
 - `GlassScatterChart.onSelected` hands over a `RawChartPointRef`, with the `series` and the `index` it had before. Change the type where you
   wrote it out.
 

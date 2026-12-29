@@ -136,31 +136,34 @@ class GlassMenuPicker<T> extends StatelessWidget {
     // 17, 21 and 23 points, and so under its name at accessibility 2 (93.3 for the words 100.7 to 140.4); its end 13.6 points past the
     // chevrons standing alone. Near the top of the screen it keeps under the safe area.
     final under = glass ? null : -(.597 * s + 7);
-    Widget menu(Widget child, {bool framed = false, double? over}) => GlassMenu(
-      kind: kind,
-      glass: glass,
-      framed: framed,
-      shape: framed
-          ? const GlassShape.rounded(macCorner)
-          : const GlassShape.capsule(),
-      below: under,
-      over: over ?? (glass ? _deskStart : 0),
-      brightness: brightness,
-      semanticLabel: semanticLabel == null ? shown : '$semanticLabel, $shown',
-      // Values keep their order wherever the menu opens, as one looks for them by it.
-      fixedOrder: true,
-      items: [
-        if (onChanged != null)
-          for (final option in options)
-            GlassMenuItem(
-              label: _label(option),
-              checked: option == value,
-              onPressed: () => onChanged(option),
-            ),
-      ],
-      // The value is in the button's name.
-      child: ExcludeSemantics(child: child),
-    );
+    Widget menu(Widget child, {bool framed = false, double? over}) =>
+        GlassMenu.internal(
+          kind: kind,
+          glass: glass,
+          framed: framed,
+          shape: framed
+              ? const GlassShape.rounded(macCorner)
+              : const GlassShape.capsule(),
+          below: under,
+          over: over ?? (glass ? _deskStart : 0),
+          brightness: brightness,
+          semanticLabel: semanticLabel == null
+              ? shown
+              : '$semanticLabel, $shown',
+          // Values keep their order wherever the menu opens, as one looks for them by it.
+          fixedOrder: true,
+          items: [
+            if (onChanged != null)
+              for (final option in options)
+                GlassMenuItem(
+                  label: _label(option),
+                  checked: option == value,
+                  onPressed: () => onChanged(option),
+                ),
+          ],
+          // The value is in the button's name.
+          child: ExcludeSemantics(child: child),
+        );
     if (!glass && desk) {
       final labels = [for (final option in options) _label(option)];
       var chosen = options.indexOf(value);

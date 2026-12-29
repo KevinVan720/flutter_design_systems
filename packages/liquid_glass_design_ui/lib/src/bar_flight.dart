@@ -2005,7 +2005,7 @@ class _FlyingState extends State<_Flying> with SingleTickerProviderStateMixin {
     return [
       if (joined)
         Positioned.fill(
-          child: GlassGroup(
+          child: GlassGroup.internal(
             // As in a bar with a search.
             spacing: 12,
             lean: false,

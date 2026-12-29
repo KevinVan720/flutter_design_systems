@@ -1021,7 +1021,7 @@ class GlassConfirmationDialog extends StatelessWidget {
   void _close() => onOpenChanged?.call(false);
 
   @override
-  Widget build(BuildContext context) => GlassPopover(
+  Widget build(BuildContext context) => GlassPopover.internal(
     open: open,
     onOpenChanged: (open) {
       onOpenChanged?.call(open);

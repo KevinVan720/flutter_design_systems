@@ -167,7 +167,7 @@ class _GlassChipState extends State<GlassChip>
               ),
             ),
             Positioned.fill(
-              child: Glass(
+              child: Glass.internal(
                 shape: shape,
                 brightness: widget.brightness,
                 tint: contrast ? strongTint(tint, onTint) : tint,

@@ -1122,7 +1122,7 @@ class _Bar extends StatelessWidget {
             // Apple's: words stand in by a tick's room only where there is one.
             ticks =
             state._edits || state._wholeWords || state._matchCase;
-    final menu = GlassMenu(
+    final menu = GlassMenu.internal(
       glass: false,
       fixedOrder: true,
       semanticLabel: words.searchOptions,

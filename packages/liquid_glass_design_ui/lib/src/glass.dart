@@ -468,13 +468,31 @@ class Glass extends StatefulWidget {
     this.shape = const GlassShape.capsule(),
     this.brightness,
     this.tint,
-    @internal this.fade,
     this.touch,
     this.shown = true,
     this.from,
     this.union,
-    @internal this.name,
-    @internal this.face,
+    this.tail,
+    this.child,
+  }) : fade = null,
+       name = null,
+       face = null;
+
+  /// The same, with what only this package's own parts set.
+  @internal
+  const Glass.internal({
+    super.key,
+    this.kind = GlassKind.regular,
+    this.shape = const GlassShape.capsule(),
+    this.brightness,
+    this.tint,
+    this.fade,
+    this.touch,
+    this.shown = true,
+    this.from,
+    this.union,
+    this.name,
+    this.face,
     this.tail,
     this.child,
   });

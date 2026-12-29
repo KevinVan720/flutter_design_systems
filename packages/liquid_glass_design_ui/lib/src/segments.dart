@@ -263,7 +263,7 @@ class _GlassSegmentedControlState<T extends Object>
     if (kind == _Look.bar) row = MediaQuery.withNoTextScaling(child: row);
     if (kind == _Look.macBar) row = glassBarText(context, row);
     if (bar) {
-      row = Glass(
+      row = Glass.internal(
         name: widget.key,
         brightness: widget.brightness,
         touch: choose == null ? null : segmentsTouch,

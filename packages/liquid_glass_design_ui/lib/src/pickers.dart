@@ -2299,7 +2299,7 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
       enabled: on,
       start: desk ? (boxed ? 8 : 10) : 12,
       brightness: widget.brightness,
-      child: GlassPopover(
+      child: GlassPopover.internal(
         open: _open != null,
         onOpenChanged: (open) => open ? null : setState(() => _open = null),
         // As iOS's compact date picker: its calendar leaves the tint under it as it is.

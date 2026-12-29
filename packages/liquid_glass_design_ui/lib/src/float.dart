@@ -1891,7 +1891,7 @@ class _GlassSplitButtonState extends State<GlassSplitButton> {
     final line = GlassSizes.isDesktopOf(context) ? 16 / 13 : 20 / 17,
         high = scaler.scale(size.text * line) + pad.vertical;
     final menuWords = menuLabel ?? words.splitButtonMenuLabel;
-    return GlassMenu(
+    return GlassMenu.internal(
       items: items,
       kind: kind,
       brightness: brightness,

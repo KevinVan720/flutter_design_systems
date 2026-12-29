@@ -18,7 +18,7 @@ void main() {
             child: SizedBox(
               width: 384,
               height: 48,
-              child: GlassGroup(
+              child: GlassGroup.internal(
                 spacing: 12,
                 lean: false,
                 child: Stack(

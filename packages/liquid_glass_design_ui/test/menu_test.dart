@@ -407,7 +407,7 @@ void main() {
               padding: const EdgeInsets.all(20),
               child: Align(
                 alignment: AlignmentDirectional.topEnd,
-                child: GlassMenu(
+                child: GlassMenu.internal(
                   semanticLabel: 'More',
                   button: false,
                   items: [
