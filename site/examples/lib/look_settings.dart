@@ -17,6 +17,8 @@ import 'package:northern_lights_ui/northern_lights_ui.dart'
     show AuroraThemeData;
 import 'package:pixel_art_ui/pixel_art_ui.dart' show PixelThemeData;
 import 'package:polariscope_ui/polariscope_ui.dart' show PolariscopeThemeData;
+import 'package:retro_desktop_ui/retro_desktop_ui.dart'
+    show RetroDesktopThemeData;
 import 'package:sketch_ui/sketch_ui.dart' show SketchThemeData;
 import 'package:stint_appliance/design/settings.dart' as appliance;
 import 'package:stint_appliance/design/theme.dart' as appliance;
@@ -62,6 +64,8 @@ import 'package:stint_pixel_art/design/settings.dart' as pixel_art;
 import 'package:stint_pixel_art/design/theme.dart' as pixel_art;
 import 'package:stint_polariscope/design/settings.dart' as polariscope;
 import 'package:stint_polariscope/design/theme.dart' as polariscope;
+import 'package:stint_retro_desktop/design/settings.dart' as retro_desktop;
+import 'package:stint_retro_desktop/design/theme.dart' as retro_desktop;
 import 'package:stint_sketch/design/settings.dart' as sketch;
 import 'package:stint_sketch/design/theme.dart' as sketch;
 import 'package:stint_studio/design/settings.dart' as studio;
@@ -163,6 +167,11 @@ final lookSettings = <String, SiteLook>{
     polariscope.siteSettings,
     polariscope.siteStyles.keys,
     (style, brightness) => polariscope.siteTheme(style, null, brightness),
+  ),
+  'retro_desktop': SiteLook<RetroDesktopThemeData>(
+    retro_desktop.siteSettings,
+    retro_desktop.siteStyles.keys,
+    (style, brightness) => retro_desktop.siteTheme(style, null, brightness),
   ),
   'sketch': SiteLook<SketchThemeData>(
     sketch.siteSettings,
