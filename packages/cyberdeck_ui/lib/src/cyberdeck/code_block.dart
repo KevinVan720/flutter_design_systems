@@ -154,94 +154,85 @@ class CyberdeckCodeBlock extends StatelessWidget {
                     inset: 1,
                   )
                 : null,
-            child: ClipPath(
-              clipper: ShapeBorderClipper(
-                shape: border,
-                textDirection: direction,
+            child: cyberdeckRowsPanel(
+              context,
+              color: fill,
+              shape: cyberdeckEdged(
+                border,
+                layered.side,
+                color: layered.sideColor ?? c.edge.withValues(alpha: .7),
+                width: theme.stroke,
               ),
-              child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: fill,
-                  shape: cyberdeckEdged(
-                    border,
-                    layered.side,
-                    color: layered.sideColor ?? c.edge.withValues(alpha: .7),
-                    width: theme.stroke,
-                  ),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (label != null || copyable)
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          border: Border(
-                            bottom: BorderSide(
-                              color: c.rule,
-                              width: theme.stroke,
-                            ),
-                          ),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsetsDirectional.only(
-                            start: CyberdeckSpacing.regular,
-                            end: CyberdeckSpacing.small,
-                          ),
-                          child: Row(
-                            spacing: CyberdeckSpacing.small,
-                            children: [
-                              if (label != null)
-                                CustomPaint(
-                                  size: const Size.square(
-                                    CyberdeckSpacing.small,
-                                  ),
-                                  painter: _Diamond(cyberdeckRailColor(c)),
-                                ),
-                              Expanded(
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: CyberdeckSpacing.small,
-                                  ),
-                                  child: Text(
-                                    label ?? '',
-                                    style: mono.copyWith(color: c.textMuted),
-                                  ),
-                                ),
-                              ),
-                              if (copyable)
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: CyberdeckSpacing.tight,
-                                  ),
-                                  child: CyberdeckButton.text(
-                                    onPressed: details.copy,
-                                    style: CyberdeckStyle(
-                                      // As wide as its word, which so ends where
-                                      // the name begins on the other side.
-                                      minimumSize: WidgetStatePropertyAll(
-                                        Size(0, theme.controlHeight),
-                                      ),
-                                      padding: const WidgetStatePropertyAll(
-                                        EdgeInsets.symmetric(
-                                          horizontal: CyberdeckSpacing.small,
-                                        ),
-                                      ),
-                                    ),
-                                    child: CyberdeckSwap<bool>(
-                                      value: details.copied,
-                                      builder: (context, copied) =>
-                                          Text(copied ? copiedWord : copyWord),
-                                    ),
-                                  ),
-                                ),
-                            ],
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (label != null || copyable)
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(
+                            color: c.rule,
+                            width: theme.stroke,
                           ),
                         ),
                       ),
-                    child,
-                  ],
-                ),
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          start: CyberdeckSpacing.regular,
+                          end: CyberdeckSpacing.small,
+                        ),
+                        child: Row(
+                          spacing: CyberdeckSpacing.small,
+                          children: [
+                            if (label != null)
+                              CustomPaint(
+                                size: const Size.square(CyberdeckSpacing.small),
+                                painter: _Diamond(cyberdeckRailColor(c)),
+                              ),
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: CyberdeckSpacing.small,
+                                ),
+                                child: Text(
+                                  label ?? '',
+                                  style: mono.copyWith(color: c.textMuted),
+                                ),
+                              ),
+                            ),
+                            if (copyable)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: CyberdeckSpacing.tight,
+                                ),
+                                child: CyberdeckButton.text(
+                                  onPressed: details.copy,
+                                  style: CyberdeckStyle(
+                                    // As wide as its word, which so ends where
+                                    // the name begins on the other side.
+                                    minimumSize: WidgetStatePropertyAll(
+                                      Size(0, theme.controlHeight),
+                                    ),
+                                    padding: const WidgetStatePropertyAll(
+                                      EdgeInsets.symmetric(
+                                        horizontal: CyberdeckSpacing.small,
+                                      ),
+                                    ),
+                                  ),
+                                  child: CyberdeckSwap<bool>(
+                                    value: details.copied,
+                                    builder: (context, copied) =>
+                                        Text(copied ? copiedWord : copyWord),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  child,
+                ],
               ),
             ),
           ),

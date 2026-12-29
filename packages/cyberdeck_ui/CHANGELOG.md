@@ -16,6 +16,9 @@
   status bar. It ran along the screen's edge, over the signs there, and a round corner cut it.
 - An open menu has its line down both sides, and so do the lists of `CyberdeckSelect`, `CyberdeckCombobox`,
   `CyberdeckSplitButton`, `CyberdeckMenuBar` and `CyberdeckMentions`, and the menu of a chosen text. The rows lay over it.
+- A frame keeps its line where what is in it runs to its sides: `CyberdeckTable` and `CyberdeckDataTable` beside their
+  head, `CyberdeckDataFrame` beside a chosen row, `CyberdeckCodeBlock` beside a changed line, and `CyberdeckMedia`,
+  `CyberdeckCarousel` and a `CyberdeckAvatar` with a picture all round it.
 - New `colors` in `CyberdeckThemeData.copyWith` change the text's colours alone. The typeface, sizes and lettering you had
   set in the `textTheme` went back to Cyberdeck's own.
 - A key with words at the end of a page's bar stands on the page's margin; it stood 8 outside it.
