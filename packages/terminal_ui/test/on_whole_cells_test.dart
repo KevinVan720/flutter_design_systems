@@ -112,5 +112,55 @@ void main() {
         );
       }
     });
+
+    testWidgets('a hair less room than whole cells leaves the button at the '
+        'end, ${direction.name}', (tester) async {
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
+      Future<(Rect, Rect, double)> at(double width) async {
+        await tester.pumpWidget(
+          TermApp(
+            home: Directionality(
+              textDirection: direction,
+              child: Center(
+                child: SizedBox(
+                  width: width,
+                  height: 200,
+                  child: TermFollowEnd(
+                    controller: scroll,
+                    alignment: AlignmentDirectional.bottomEnd,
+                    child: ListView(
+                      controller: scroll,
+                      children: [
+                        for (var i = 1; i < 30; i++) Text('Message $i'),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.drag(find.byType(ListView), const Offset(0, 120));
+        await tester.pumpAndSettle();
+        final list = find.byType(ListView);
+        return (
+          tester.getRect(list),
+          tester.getRect(find.byType(TermButton)),
+          TermTheme.of(tester.element(list)).grid.cellWidth,
+        );
+      }
+
+      // Widths of words carry a hair on some systems.
+      final (_, button, cell) = await at(320);
+      final (rows, end, _) = await at(button.width + 20 * cell - .001);
+      expect(
+        direction == TextDirection.ltr
+            ? rows.right - end.right
+            : end.left - rows.left,
+        moreOrLessEquals(0, epsilon: .01),
+      );
+    });
   }
 }

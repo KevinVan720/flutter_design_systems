@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -217,7 +219,8 @@ class _OnCell extends SingleChildLayoutDelegate {
     final room = size.width - childSize.width;
     double onCell(double x) {
       final nearest = (x / cell).roundToDouble() * cell;
-      return nearest <= room + 1e-6 ? nearest : nearest - cell;
+      // The width of words can carry a hair more than whole cells.
+      return nearest <= room + .01 ? math.min(nearest, room) : nearest - cell;
     }
 
     return Offset(
