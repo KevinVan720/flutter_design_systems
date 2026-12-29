@@ -1,5 +1,10 @@
 ## 5.9.0
 
+### Added
+
+- `Fluent2SharedColors.copyWith`, `toMap` and `Fluent2SharedColors.fromMap`: Fluent's shared palette with a colour of
+  your own, without naming the other 149.
+
 ### Changed
 
 - The button in a `Fluent2Scaffold`'s footer is as wide as the page on a phone; from 600 wide it is as wide as its
