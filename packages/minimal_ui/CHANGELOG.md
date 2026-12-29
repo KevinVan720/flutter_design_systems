@@ -5,7 +5,9 @@
 - A `backgroundColor` for `WidgetState.selected` in `MinimalComponentThemes.navigationDrawer`, `navigationRail` or
   `navigationBar` sets the current place on a plate, in `MinimalNavigationDrawer`, `MinimalNavigationRail`,
   `MinimalNavigationBar` and `MinimalAppShell`. `foregroundColor` and `shape` go with it. Without one the place says
-  itself in colour, as before.
+  itself in colour, as before. In the tab bar a plate that fills its tab runs down to the foot, the safe area included.
+- A `side` for `WidgetState.selected` in `MinimalSegmentedButton`'s style, where it is another than the strip's, is the
+  chosen segment's line: `BorderSide.none` leaves a filled segment without one.
 - `side` in a section header's style, or in `MinimalComponentThemes.sectionHeader` for all: a rule over the heading. The
   header's own room stands between the two.
 
