@@ -6,6 +6,7 @@ the same in every look.
 ### Added
 
 - `clearable` on `NothingDateTimePicker`: the calendar has a button that takes the day and the time away.
+- `NothingThemeData.lerp`: a theme between two, for an animation from one to the other.
 
 ### Fixed
 
