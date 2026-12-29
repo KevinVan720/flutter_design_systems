@@ -2,7 +2,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_parts.dart' show GlossGroundScope;
+import 'package:gloss_ui/gloss_ui.dart' show GlossBar, GlossColors, GlossTheme;
 import 'package:stint_core/stint_core.dart';
+import 'package:stint_gloss/design/presets/grand_piano.dart' as piano;
 import 'package:stint_gloss/design/theme.dart';
 import 'package:stint_gloss/fonts.dart';
 import 'package:stint_gloss/stint_gloss.dart';
@@ -47,6 +49,31 @@ void main() {
       }
     });
   }
+
+  testWidgets(
+    "Grand piano's bars are black by day round a page of ivory, and it "
+    'takes no palette',
+    (tester) async {
+      for (final width in [402.0, 1440.0]) {
+        await studio.open(
+          tester,
+          'page=tasks&preset=grand_piano&palette=rose&theme=day',
+          width: width,
+        );
+        GlossColors on(Finder finder) =>
+            GlossTheme.of(tester.element(finder)).colors;
+        final own = piano.grandPianoColors(Brightness.light);
+        expect(on(find.text('Send the materials list')), own);
+        for (final bar in find.byType(GlossBar).evaluate()) {
+          expect(
+            GlossTheme.of(bar).colors.page.computeLuminance(),
+            lessThan(.02),
+          );
+        }
+        expect(find.byType(GlossBar), findsWidgets);
+      }
+    },
+  );
 
   testWidgets('the time of the running task stands once on every page of a '
       'desktop', (tester) async {

@@ -1228,14 +1228,22 @@
       "toybox": "Toybox",
       "instrument": "Instrument",
       "tidepool": "Tidepool",
-      "matte": "Matte"
+      "matte": "Matte",
+      "grand_piano": "Grand piano"
     },
     "styleLines": {
       "parlour": "A front parlour: plum on cream, smaller corners and a deeper relief.",
       "toybox": "A toy box: raspberry candy, the tallest and roundest keys, heavy words.",
       "instrument": "A measuring instrument: steel blue on brushed metal, low keys and tight corners.",
       "tidepool": "A tide pool: clear blue candy with full corners on a pinstriped page.",
-      "matte": "Unglazed clay: a dull warm brown on linen, a low relief and lighter words."
+      "matte": "Unglazed clay: a dull warm brown on linen, a low relief and lighter words.",
+      "grand_piano": "A concert grand: black lacquer and ivory keys, a narrow light on tight corners, brass, and red felt for what deletes."
+    },
+    "stylePalettes": {
+      "grand_piano": []
+    },
+    "styleSides": {
+      "grand_piano": "grandPianoCase"
     },
     "paletteOptions": [
       {
@@ -1320,7 +1328,8 @@
       "toybox": "porcelain.dart#toyboxEdition",
       "instrument": "porcelain.dart#instrumentEdition",
       "tidepool": "porcelain.dart#tidepoolEdition",
-      "matte": "porcelain.dart#matteEdition"
+      "matte": "porcelain.dart#matteEdition",
+      "grand_piano": "grand_piano.dart#grandPiano"
     }
   },
   "hologram": {

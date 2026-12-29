@@ -93,7 +93,10 @@ class _GlossKit extends StudioKit {
     return SizedBox.square(
       dimension: 40,
       child: GlossSurface(
-        decoration: GlossSurfaceDecoration.pearl(t.colors, radius: 11),
+        decoration: GlossSurfaceDecoration.pearl(
+          t.colors,
+          radius: t.corner(11),
+        ),
         child: Icon(_signs[sign], size: 20, color: t.colors.jadeText),
       ),
     );
@@ -463,7 +466,7 @@ class _GlossKit extends StudioKit {
     return GlossSurface(
       decoration: GlossSurfaceDecoration.well(
         context.glossTheme.colors,
-        radius: 12,
+        radius: context.glossTheme.corner(12),
       ),
       child: Padding(
         padding: padding,
@@ -1479,7 +1482,7 @@ class _GlossKit extends StudioKit {
   Widget lifted(BuildContext context, Widget child) {
     final t = context.glossTheme;
     return GlossSurface(
-      decoration: GlossSurfaceDecoration.pearl(t.colors, radius: 14),
+      decoration: GlossSurfaceDecoration.pearl(t.colors, radius: t.corner(14)),
       child: Padding(padding: const EdgeInsets.all(14), child: child),
     );
   }
@@ -1491,13 +1494,13 @@ class _GlossKit extends StudioKit {
     required bool over,
     required bool shut,
   }) {
-    final t = context.glossTheme, c = t.colors;
+    final t = context.glossTheme, c = t.colors, radius = t.corner(12);
     return AnimatedGlossSurface(
       decoration: shut
-          ? GlossSurfaceDecoration.well(c, radius: 12)
+          ? GlossSurfaceDecoration.well(c, radius: radius)
           : over
-          ? GlossSurfaceDecoration.gel(c, radius: 12)
-          : GlossSurfaceDecoration.pearl(c, radius: 12),
+          ? GlossSurfaceDecoration.gel(c, radius: radius)
+          : GlossSurfaceDecoration.pearl(c, radius: radius),
       child: Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -1883,7 +1886,7 @@ class _Filter extends StatelessWidget {
       builder: (context, states, _) => AnimatedGlossSurface(
         decoration: _lit(
           t.colors,
-          GlossSurfaceDecoration.pearl(t.colors, radius: 16),
+          GlossSurfaceDecoration.pearl(t.colors, radius: t.corner(16)),
           states,
         ),
         child: Padding(

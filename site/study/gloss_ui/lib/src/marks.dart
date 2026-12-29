@@ -16,7 +16,29 @@ GlossThemeData _sized(GlossThemeData theme) {
     ),
     iconButtonStyle: GlossIconButton.styleFrom(
       fixedSize: Size.square(theme.controlHeight),
+    ).merge(theme.iconButtonStyle),
+  );
+}
+
+extension on GlossThemeData {
+  /// The radius of a corner that is [drawn] in Gloss's own shapes: smaller by as
+  /// much as a style's corners are.
+  double corner(double drawn) =>
+      math.min(drawn, drawn * shapeScheme.corners.small / 12);
+}
+
+/// A bar of the window, in the theme the style has for its bars.
+class _Barred extends StatelessWidget {
+  const _Barred({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => GlossTheme(
+    data: _sized(
+      siteBarTheme(context.host.c.settings.preset, context.glossTheme),
     ),
+    child: child,
   );
 }
 
@@ -59,7 +81,8 @@ class _RowFace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.glossTheme.colors;
+    final t = context.glossTheme, c = t.colors;
+    final radius = t.corner(this.radius);
     final on = states.contains(WidgetState.pressed)
         ? 1.0
         : states.contains(WidgetState.hovered)
@@ -95,7 +118,7 @@ GlossSurfaceDecoration _lit(
       : null,
 );
 
-/// How many wait, on a red bead.
+/// How many wait, on a bead: red, or in the colours of the theme's badges.
 class _Bead extends StatelessWidget {
   const _Bead(this.count, {this.on});
 
@@ -107,9 +130,14 @@ class _Bead extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.glossTheme, c = t.colors;
-    final face = on == null
-        ? GlossSurfaceDecoration.ruby(c, radius: 9).copyWith(lift: .4)
-        : GlossSurfaceDecoration.pearl(c, radius: 9).copyWith(lift: .3);
+    final fill = t.badgeStyle?.backgroundColor?.resolve(const {});
+    final ink = t.badgeStyle?.foregroundColor?.resolve(const {});
+    final red = GlossSurfaceDecoration.ruby(c, radius: 9).copyWith(lift: .4);
+    final face = on != null
+        ? GlossSurfaceDecoration.pearl(c, radius: 9).copyWith(lift: .3)
+        : fill == null
+        ? red
+        : red.glazed(fill);
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.3,
       child: GlossSurface(
@@ -126,7 +154,7 @@ class _Bead extends StatelessWidget {
                 style: _figure(t, strong: true).copyWith(
                   fontSize: 13,
                   height: 18 / 13,
-                  color: on ?? c.onDanger,
+                  color: on ?? ink ?? c.onDanger,
                 ),
               ),
             ),
@@ -180,13 +208,13 @@ class _AppIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.glossTheme.colors;
+    final t = context.glossTheme, c = t.colors;
     return SizedBox.square(
       dimension: size,
       child: GlossSurface(
         decoration: GlossSurfaceDecoration.gel(
           c,
-          radius: size * .27,
+          radius: t.corner(size * .27),
         ).copyWith(lift: size > 30 ? .7 : .3),
         child: Icon(sign, size: size * .54, color: c.onJade),
       ),
@@ -247,7 +275,10 @@ class _ProjectMark extends StatelessWidget {
           : SizedBox.square(
               dimension: 40,
               child: GlossSurface(
-                decoration: GlossSurfaceDecoration.pearl(t.colors, radius: 11),
+                decoration: GlossSurfaceDecoration.pearl(
+                  t.colors,
+                  radius: t.corner(11),
+                ),
                 child: sign,
               ),
             ),
@@ -535,7 +566,7 @@ class _Well extends StatelessWidget {
   Widget build(BuildContext context) => GlossSurface(
     decoration: GlossSurfaceDecoration.well(
       context.glossTheme.colors,
-      radius: 14,
+      radius: context.glossTheme.corner(14),
     ),
     child: GlossGroundScope(
       ground: GlossGround.well,

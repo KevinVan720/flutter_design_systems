@@ -23,6 +23,7 @@ List<String> palettesOf(Json look, String style) => [
 String presetSample(String id, Json look, String style, String palette) {
   final side = (look['styleSides'] as Map?)?[style] as String?;
   final bar = (look['styleBars'] as Map?)?[style] as String?;
+  if (id == 'gloss' && side != null) return glossSideSample(look, style, side);
   if (side != null || bar != null) {
     return partThemeSample(look, style, palette, side: side, bar: bar);
   }
@@ -293,6 +294,65 @@ class Home extends StatelessWidget {
     );
   }
 }''';
+
+// A style of Gloss whose bars stand in a theme of their own.
+String glossSideSample(Json look, String style, String side) {
+  final [file, symbol] = ((look['recipeSources'] as Map)[style] as String)
+      .split('#');
+  return '''import 'package:gloss_ui/gloss_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'presets/$file' as preset;
+
+void main() => runApp(
+  GlossApp(
+    theme: preset.$symbol(Brightness.light),
+    darkTheme: preset.$symbol(Brightness.dark),
+    home: const Home(),
+  ),
+);
+
+/// The bars have a theme of their own, the page the app's.
+class Home extends StatelessWidget {
+  const Home({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final page = GlossTheme.of(context);
+    final bars = preset.$side(page);
+    return GlossTheme(
+      data: bars,
+      child: GlossAppShell(
+        destinations: const [
+          GlossDestination(
+            icon: Icon(LucideIcons.calendar),
+            label: Text('Today'),
+          ),
+          GlossDestination(
+            icon: Icon(LucideIcons.folder),
+            label: Text('Projects'),
+          ),
+        ],
+        branches: [
+          for (final (title, words) in const [
+            ('Today', 'Good morning, Maya'),
+            ('Projects', 'Field guide'),
+          ])
+            (context) => GlossTheme(
+              data: page,
+              child: GlossScreen(
+                topBar: GlossTheme(
+                  data: bars,
+                  child: GlossTopBar(title: Text(title)),
+                ),
+                body: Text(words),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}''';
+}
 
 String styleSample(String id, String style, String symbol, String? base) {
   final recipe = 'preset.$symbol';

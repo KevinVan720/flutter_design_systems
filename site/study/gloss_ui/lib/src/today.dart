@@ -239,14 +239,14 @@ class _Box extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.glossTheme.colors;
+    final t = context.glossTheme, c = t.colors, radius = t.corner(6);
     return SizedBox.square(
       dimension: 22,
       child: AnimatedGlossSurface(
         decoration:
             (ticked
-                    ? GlossSurfaceDecoration.gel(c, radius: 6)
-                    : GlossSurfaceDecoration.pearl(c, radius: 6))
+                    ? GlossSurfaceDecoration.gel(c, radius: radius)
+                    : GlossSurfaceDecoration.pearl(c, radius: radius))
                 .copyWith(
                   lift: .4,
                   travel: states.contains(WidgetState.pressed) ? 1 : 0,
@@ -303,7 +303,10 @@ class _LiftedLine extends StatelessWidget {
           child: FadeTransition(
             opacity: lift,
             child: GlossSurface(
-              decoration: GlossSurfaceDecoration.pearl(c, radius: 12),
+              decoration: GlossSurfaceDecoration.pearl(
+                c,
+                radius: context.glossTheme.corner(12),
+              ),
             ),
           ),
         ),
