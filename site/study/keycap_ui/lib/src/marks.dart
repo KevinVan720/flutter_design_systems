@@ -689,14 +689,15 @@ class _WriteField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final field = KeycapTextField(
-      controller: controller,
-      focusNode: focusNode,
-      hintText: hint,
-      semanticLabel: hint,
-      minLines: 1,
-      maxLines: 6,
-      style: _besideKey(context),
+    final field = _BesideKeys(
+      field: KeycapTextField(
+        controller: controller,
+        focusNode: focusNode,
+        hintText: hint,
+        semanticLabel: hint,
+        minLines: 1,
+        maxLines: 6,
+      ),
     );
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -745,10 +746,29 @@ class _SendKey extends StatelessWidget {
   );
 }
 
-/// A field in a row with low keys, as high as they are.
-KeycapStyle _besideKey(BuildContext context) => KeycapButton.styleFrom(
-  minimumSize: Size(0, keycapHeight(context.keycapTheme, KeycapStrength.half)),
-);
+/// A [field] in a row with low keys, as high as they are: by the theme's
+/// density, for a field with a size of its own style is one node to a screen
+/// reader, and its clear key is lost in it.
+class _BesideKeys extends StatelessWidget {
+  const _BesideKeys({required this.field});
+
+  final Widget field;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.keycapTheme;
+    final density = theme.density;
+    final over = theme.controlHeight - keycapHeight(theme, KeycapStrength.half);
+    return KeycapTheme(
+      data: theme.copyWith(
+        density: density.copyWith(
+          vertical: density.vertical - over / density.heightStep,
+        ),
+      ),
+      child: field,
+    );
+  }
+}
 
 class _FieldKey extends StatelessWidget {
   const _FieldKey(

@@ -1063,11 +1063,12 @@ class _KeycapKit extends StudioKit {
     required String clear,
     required TextEditingController controller,
     required ValueChanged<String> onChanged,
-  }) => KeycapSearchField(
-    hintText: hint,
-    controller: controller,
-    onChanged: onChanged,
-    style: _besideKey(context),
+  }) => _BesideKeys(
+    field: KeycapSearchField(
+      hintText: hint,
+      controller: controller,
+      onChanged: onChanged,
+    ),
   );
 
   @override
