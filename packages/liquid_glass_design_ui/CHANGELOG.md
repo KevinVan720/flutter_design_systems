@@ -9,6 +9,9 @@
 - **A button in the app's accent that is off keeps a trace of its colour**, and in the dark it is a little lighter, as on an iPhone.
 - **A line of words stands where an iPhone and an iPad have it**, to the pixel, in buttons, segments, bars and fields, and what holds it is as
   high as theirs. A line of Chinese, Japanese or Arabic no longer makes a button higher.
+- **`GlassApp` takes what other Flutter apps do**: `onGenerateTitle`, `localeResolutionCallback` and `localeListResolutionCallback`,
+  `scrollBehavior`, `onGenerateInitialRoutes`, `onNavigationNotification`, `showPerformanceOverlay` and `showSemanticsDebugger`; and
+  `GlassApp.router` a router in parts. `GlassHost.scrollBehavior` is new too.
 - `copyWith` for `GlassStyle`, `GlassOptics` and `GlassFeel`.
 - An iPhone's Reduce Motion reaches `GlassComposer`, `GlassPasswordField`, `GlassComboBox` and `GlassTagInput` too.
 - The buttons of a `GlassRadioGroup` follow its `brightness` too, not only its question.

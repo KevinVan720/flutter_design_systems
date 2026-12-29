@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -51,6 +52,60 @@ void main() {
       expect(seen.colour(const Offset(10, 10)), [255, 255, 255]);
     },
   );
+
+  testWidgets(
+    'an app says its name in the language it chose, scrolls as it wants, and hears of the pages under it',
+    (t) async {
+      final behavior = _Dragged();
+      final under = <bool>[];
+      late BuildContext home;
+      await t.pumpWidget(
+        GlassApp(
+          debugShowCheckedModeBanner: false,
+          supportedLocales: const [Locale('en', 'US'), Locale('de')],
+          localeListResolutionCallback: (asked, spoken) => spoken.last,
+          onGenerateTitle: (context) =>
+              'Name ${Localizations.localeOf(context).languageCode}',
+          scrollBehavior: behavior,
+          onNavigationNotification: (told) {
+            under.add(told.canHandlePop);
+            return true;
+          },
+          onGenerateInitialRoutes: (name) => [
+            for (final page in ['first', 'second'])
+              GlassPageRoute<void>(
+                builder: (context) {
+                  home = context;
+                  return Text(page);
+                },
+              ),
+          ],
+          onGenerateRoute: (_) => null,
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(t.widget<Title>(find.byType(Title)).title, 'Name de');
+      expect(ScrollConfiguration.of(home).dragDevices, behavior.dragDevices);
+      expect(find.text('second'), findsOneWidget);
+      expect(under.last, isTrue);
+      Navigator.of(home).pop();
+      await t.pumpAndSettle();
+      expect(find.text('first'), findsOneWidget);
+      expect(under.last, isFalse);
+    },
+  );
+
+  testWidgets("a router's parts make an app without its config", (t) async {
+    await t.pumpWidget(
+      GlassApp.router(
+        debugShowCheckedModeBanner: false,
+        routerDelegate: _OnePage(),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('routed'), findsOneWidget);
+    expect(() => GlassApp.router(), throwsAssertionError);
+  });
 
   testWidgets('the builder reads what the app was given', (t) async {
     late Brightness seen;
@@ -466,4 +521,23 @@ void main() {
       seeing.dispose();
     },
   );
+}
+
+class _Dragged extends GlassScrollBehavior {
+  @override
+  Set<PointerDeviceKind> get dragDevices => {
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+  };
+}
+
+class _OnePage extends RouterDelegate<Object> with ChangeNotifier {
+  @override
+  Widget build(BuildContext context) => const Text('routed');
+
+  @override
+  Future<bool> popRoute() async => false;
+
+  @override
+  Future<void> setNewRoutePath(Object configuration) async {}
 }
