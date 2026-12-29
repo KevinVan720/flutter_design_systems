@@ -123,8 +123,8 @@ Every value Keycap draws is open.
 - **The shell.** `KeycapScaffold` puts its destinations (`KeycapDestination`s) in a row of keys at a phone's foot, in
   a rail down the start from 600 wide and in a side column from 1024, with the app's `header` at its head
   (`KeycapScaffold.modeFor` says which).
-- **Pages and rows.** A `KeycapScreen` is a top bar, a body in the page's margins as wide as `maxWidth` at most, and
-  an optional `footer` of keys on the body's column.
+- **Pages and rows.** A `KeycapScreen` is a top bar, a body in the page's margins and an optional `footer` of keys, on
+  one column as wide as `maxWidth` at most, in the middle of a wide window; `alignment` stands it elsewhere.
 - **Keys.** `KeycapButton` is a light key for a neutral action, `.modifier` a darker key for a secondary one,
   `.accent` the coloured key for the screen's main action, `.text` a label printed on the case with no key under them,
   and `KeycapIconButton` a square key that latches when `isSelected`.

@@ -1217,9 +1217,9 @@ class KeycapScaffold extends StatelessWidget {
 
 /// A page on the case: its [topBar], its [body] inside the page margin (16
 /// on a phone, 24 on a tablet, 32 on a desktop) and at most [maxWidth]
-/// wide on its start edge (under the bar's title), scrolling, and a
-/// [footer] of keys at its foot, on the same column: from 600 wide at the
-/// column's end.
+/// wide in the middle of a wider window ([alignment]), under the bar's
+/// title, scrolling, and a [footer] of keys at its foot, on the same
+/// column: from 600 wide at the column's end.
 ///
 /// ```dart
 /// KeycapScreen(topBar: const KeycapAppBar(title: Text('Settings')), body: settings)
@@ -1234,6 +1234,7 @@ class KeycapScreen extends StatelessWidget {
     this.scroll = true,
     this.fullBleed = false,
     this.maxWidth = pageWidth,
+    this.alignment = Alignment.topCenter,
     this.scrollController,
     this.style,
   });
@@ -1266,6 +1267,11 @@ class KeycapScreen extends StatelessWidget {
 
   /// The widest the body stands.
   final double maxWidth;
+
+  /// Where the page's column stands in a window wider than it, its top bar's
+  /// title and keys and its [footer] with it: in the middle by default,
+  /// [AlignmentDirectional.topStart] at the start.
+  final AlignmentGeometry alignment;
 
   /// The body's scroll controller.
   final ScrollController? scrollController;
@@ -1304,10 +1310,10 @@ class KeycapScreen extends StatelessWidget {
           );
     final Widget column = fullBleed
         ? page
-        // On the page's start edge, under the top bar's title: one margin
-        // from the bar to the last row, whatever the window's width.
+        // Under the top bar's title: one column from the bar to the last
+        // row, whatever the window's width.
         : Align(
-            alignment: AlignmentDirectional.topStart,
+            alignment: alignment,
             heightFactor: scroll ? 1 : null,
             child: ConstrainedBox(
               constraints: keycapConstraints(
@@ -1336,7 +1342,7 @@ class KeycapScreen extends StatelessWidget {
               : fullBleed
               ? bar
               : Align(
-                  alignment: AlignmentDirectional.topStart,
+                  alignment: alignment,
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
                       maxWidth: maxWidth + 2 * margin,
@@ -1364,7 +1370,7 @@ class KeycapScreen extends StatelessWidget {
                     // Its keys stand on the content's column: from 600 wide at
                     // the column's end, under the last field, not the window's.
                     child: Align(
-                      alignment: AlignmentDirectional.topStart,
+                      alignment: alignment,
                       child: ConstrainedBox(
                         constraints: BoxConstraints(
                           maxWidth: fullBleed
