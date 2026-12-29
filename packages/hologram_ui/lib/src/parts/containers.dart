@@ -318,7 +318,8 @@ class HologramChip extends StatelessWidget {
         states: states,
         tone: tone,
         color: look.sideColor,
-        effects: look.effects,
+        // Its outline is its shape, chosen or not.
+        effects: (look.effects ?? theme.effects).copyWith(outline: 1),
         radius: hologramRadiusOf(look, 999),
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: theme.density.height(30)),
