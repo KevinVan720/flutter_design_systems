@@ -8,7 +8,6 @@
     "theme": "AntThemeData",
     "sheetOnBar": true,
     "note": "An independent Flutter version of the open-source Ant Design, not affiliated with or endorsed by Ant Group.",
-    "version": "0.1.0",
     "styles": {
       "default": "Default"
     },
@@ -3571,7 +3570,6 @@
     "sheetOnBar": true,
     "stintDensity": false,
     "note": "An independent Flutter look after Adobe's Spectrum, not affiliated with or endorsed by Adobe.",
-    "version": "0.1.0",
     "styles": {
       "default": "Default"
     },
@@ -4038,7 +4036,6 @@
     ],
     "stintDensity": false,
     "note": "An independent Flutter version of the open-source WeUI, not affiliated with or endorsed by Tencent.",
-    "version": "0.1.0",
     "styles": {
       "default": "Default",
       "care": "Care mode"
