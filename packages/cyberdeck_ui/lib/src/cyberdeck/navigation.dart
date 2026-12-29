@@ -12,7 +12,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'actions.dart' show CyberdeckButtonGroup, CyberdeckSplitButton;
 import 'button.dart';
+import 'overlays.dart' show CyberdeckTooltip;
 import 'cut.dart';
 import 'label.dart';
 import 'lists.dart';
@@ -428,6 +430,16 @@ class _RenderReadoutLine extends RenderBox
 const double _barTopWide = 14;
 const double _barRowWithKeys = 44;
 
+// Whether [key] is drawn out to its own edge, as a key with words is: at the
+// bar's end it stands on the page's margin. A sign alone, and words without a
+// ground, keep clear room round themselves, which stands in the margin.
+bool _reachesItsEdge(Widget key) => switch (key) {
+  CyberdeckButton(:final isDrawnRound) => isDrawnRound,
+  CyberdeckButtonGroup() || CyberdeckSplitButton() => true,
+  CyberdeckTooltip(:final child) => _reachesItsEdge(child),
+  _ => false,
+};
+
 /// A page's top bar: its [title] in condensed capitals (28 on a phone, 34
 /// from 600), a back button when [onBack] is set, [actions] at its end,
 /// optional [readouts] rendered via [CyberdeckStatusStrip], over a stepped
@@ -547,7 +559,9 @@ class CyberdeckAppBar extends StatelessWidget {
                     start: onBack == null && leading == null
                         ? margin
                         : margin - 8,
-                    end: actions.isEmpty ? margin : margin - 8,
+                    end: actions.isEmpty || _reachesItsEdge(actions.last)
+                        ? margin
+                        : margin - 8,
                     top: media.padding.top + (wide ? _barTopWide : 10),
                     bottom: wide ? _barTopWide : 12,
                   ),
