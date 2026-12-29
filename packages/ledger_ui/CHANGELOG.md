@@ -7,6 +7,7 @@
   the end too.
 - A `LedgerMenu` of words alone is as wide as they are, from 180 to 300. It was always 300. A menu with a head or with
   amounts keeps its 300.
+- A `LedgerMenu` in which nothing is ticked keeps no empty place for the tick.
 
 ## 5.7.1
 

@@ -103,7 +103,8 @@ class LedgerMenu<T> extends StatelessWidget {
   /// The choices, in order.
   final List<LedgerMenuItem<T>> items;
 
-  /// The chosen item's value; null (or one no item has) checks none.
+  /// The chosen item's value; null (or one no item has) checks none, and the
+  /// menu keeps no place for the check then.
   final T? value;
 
   /// Called with the value of the item pressed, the chosen one's too (a
@@ -146,7 +147,8 @@ class LedgerMenu<T> extends StatelessWidget {
     // A menu of words is as wide as they are; one with figures at its end or
     // a head keeps its measure.
     final words = head == null && items.every((item) => item.amount == null);
-    const ticks = true;
+    // The tick's column stands only where an item is ticked.
+    final ticks = items.any((item) => item.value == value);
     final rows = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
