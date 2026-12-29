@@ -2,6 +2,9 @@
 
 ### Changed
 
+- With less motion a `RawDisclosure`, alone or in a `RawAccordion`, has its height at once and what is in it fades in
+  within 100 ms; it shuts at once. It ran on the design system's own spring, so that its words were cut on the way or its
+  room jumped at the end. `RawDisclosureDetails.animation` is 0 or 1 there, and an arrow that turns by it turns at once.
 - With less motion the knob of a `RawSlideToConfirm` that is let go half-way is back at its start at once, and so is the
   fill of a `RawHoldToConfirm`.
 
