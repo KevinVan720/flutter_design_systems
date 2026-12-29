@@ -224,14 +224,16 @@ class FieldPane extends StatelessWidget {
           heightFactor: 1,
           child: FieldList.say(
             context,
-            RawTextFieldHint(
-              field: field,
-              hint: Text(
-                field.hintText ?? '',
-                style: TextStyle(color: c.inkSoft),
-                strutStyle: StrutStyle.fromTextStyle(
-                  shown,
-                  forceStrutHeight: true,
+            RawCapCenter(
+              child: RawTextFieldHint(
+                field: field,
+                hint: Text(
+                  field.hintText ?? '',
+                  style: TextStyle(color: c.inkSoft),
+                  strutStyle: StrutStyle.fromTextStyle(
+                    shown,
+                    forceStrutHeight: true,
+                  ),
                 ),
               ),
             ),
@@ -1085,6 +1087,8 @@ class StreamlineCombobox<T extends Object> extends StatelessWidget {
       displayStringForOption: displayStringForOption,
       requireSelection: requireSelection,
       isOptionEnabled: isOptionEnabled,
+      highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       controller: controller,
       focusNode: focusNode,
       semanticLabel: label,
@@ -1112,7 +1116,8 @@ class StreamlineCombobox<T extends Object> extends StatelessWidget {
         chosen: option == value,
       ),
       surfaceBuilder: (context, list) => Padding(
-        padding: const EdgeInsets.only(top: 6),
+        // On both sides: the list may open upwards.
+        padding: const EdgeInsets.symmetric(vertical: 6),
         child: StreamlineMenuSurface(
           style: menuStyle,
           child: Padding(

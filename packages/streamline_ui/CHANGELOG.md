@@ -1,3 +1,15 @@
+## 5.7.1
+
+### Fixed
+
+- The list of a `StreamlineCombobox`, a `StreamlineTagInput` and a `StreamlineMentions`, and a command palette, mark one
+  row, and the focus ring comes with the first arrow key. It was there as soon as they opened.
+- A list that opens upwards keeps as far from its field as one that opens downwards. It touched it.
+- The words in a field and in a select stand in its middle, at 200 % text too. With several lines the button at the end
+  keeps to the middle of the last one.
+- The first arrow key in an open `StreamlineSelect` goes on from its value, as in a `StreamlineCombobox`.
+- A list or a sheet that scrolls can get less room while it is open without an error in the log.
+
 ## 5.7.0
 
 ### Added

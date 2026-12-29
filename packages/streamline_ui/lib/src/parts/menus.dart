@@ -356,6 +356,8 @@ class StreamlineSelect<T extends Object> extends StatelessWidget {
         semanticLabel: label,
         displayStringForOption: _label,
         isOptionEnabled: (o) => items.firstWhere((i) => i.value == o).enabled,
+        // The first arrow key goes on from the chosen option, as a combobox's.
+        pointerOpenPlace: RawSelectOpenPlace.chosenNotHighlighted,
         presentation: RawSelectPopover<T>(
           placement: const RawPopoverPlacement(gap: 6),
           surfaceBuilder: (context, info, menu) => AppContent(
@@ -1095,13 +1097,15 @@ class _SelectWindow extends StatelessWidget {
                 Expanded(
                   child: Padding(
                     padding: EdgeInsets.symmetric(vertical: airOf(theme)),
-                    child: Text(
-                      text ?? hintText ?? '',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.body.copyWith(
-                        fontSize: look.textStyle?.fontSize ?? 16,
-                        color: text == null ? c.inkSoft : c.ink,
+                    child: RawCapCenter(
+                      child: Text(
+                        text ?? hintText ?? '',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.body.copyWith(
+                          fontSize: look.textStyle?.fontSize ?? 16,
+                          color: text == null ? c.inkSoft : c.ink,
+                        ),
                       ),
                     ),
                   ),
