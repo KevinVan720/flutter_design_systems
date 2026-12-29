@@ -1524,7 +1524,7 @@ Future<void> showPolariscopeCommandPalette(
   String? hintText,
 }) async {
   final theme = PolariscopeTheme.of(context);
-  final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  final reduce = rawReduceMotionOf(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<PolariscopeCommand>(
         RawModalDialogRoute<PolariscopeCommand>(

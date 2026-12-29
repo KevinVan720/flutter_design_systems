@@ -411,7 +411,7 @@ class _PolariscopePageTransitions extends PageTransitionsBuilder {
       color: PolariscopeTheme.of(context).colors.stage,
       child: child,
     );
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return page;
+    if (rawReduceMotionOf(context)) return page;
     const ease = Cubic(0.2, 0.7, 0.25, 1);
     final direction = Directionality.of(context);
     return SlideTransition(

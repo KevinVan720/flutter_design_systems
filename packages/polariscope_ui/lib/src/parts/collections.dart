@@ -916,7 +916,7 @@ class _DotFace extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
     child: AnimatedContainer(
-      duration: MediaQuery.disableAnimationsOf(context)
+      duration: rawReduceMotionOf(context)
           ? Duration.zero
           : const Duration(milliseconds: 200),
       width: current ? _PageDotsState._long : _PageDotsState._dot,
@@ -1532,7 +1532,7 @@ class PolariscopeTree<T extends Object> extends StatelessWidget {
   Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
-    final reduce = MediaQuery.disableAnimationsOf(context);
+    final reduce = rawReduceMotionOf(context);
     return RawTree<T>(
       controller: controller,
       labelOf: labelOf,

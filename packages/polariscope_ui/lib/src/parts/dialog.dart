@@ -140,7 +140,7 @@ Future<T?> showPolariscopeDialog<T>({
   String? semanticLabel,
 }) {
   final theme = PolariscopeTheme.of(context);
-  final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  final reduce = rawReduceMotionOf(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
       isAlert: isAlert,

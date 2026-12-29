@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show rawReduceMotionOf;
 
 import '../theme/theme.dart';
 import 'moulding.dart';
@@ -273,7 +274,7 @@ class _SelectionSlideState extends State<SelectionSlide>
     final now = _current;
     _from = now ?? widget.rect;
     _to = widget.rect;
-    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final reduce = rawReduceMotionOf(context);
     if (reduce || _from == null || _to == null) {
       _t.value = 1;
     } else {
