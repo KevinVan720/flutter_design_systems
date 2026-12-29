@@ -17,6 +17,7 @@ import 'knobs.dart';
 import 'materials.dart';
 import 'merge.dart';
 import 'parts/cap.dart';
+import 'parts/stretch.dart';
 
 export 'package:ui_core/ui_core.dart' show RawNamedPalette;
 
@@ -6327,7 +6328,7 @@ class FrostedScrollBehavior extends ScrollBehavior {
     Widget child,
     ScrollableDetails details,
   ) => switch (getPlatform(context)) {
-    TargetPlatform.android => StretchingOverscrollIndicator(
+    TargetPlatform.android => FrostedStretch(
       axisDirection: details.direction,
       clipBehavior: details.decorationClipBehavior ?? Clip.hardEdge,
       child: child,

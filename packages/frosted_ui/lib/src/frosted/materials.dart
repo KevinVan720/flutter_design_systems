@@ -42,6 +42,19 @@ enum FrostedMaterial {
   bool get isGlass => this != paint;
 }
 
+/// The filter of a pane that lays white over it at the [glass]'s floor, where a
+/// recipe's own ([FrostedMaterialRecipe.clearedFilter]) has that grey added:
+/// the colours that come out are the same, and where nothing is behind the pane,
+/// as in a layer that fades it, nothing is laid. It turned solid grey there.
+ui.ImageFilter frostedPaneFilter(
+  FrostedMaterialRecipe glass,
+  double level, {
+  double presence = 1,
+}) {
+  final left = 1 - glass.floor * presence.clamp(0.0, 1.0);
+  return glass._filterAt(level, presence, of: left > 0 ? left : 1);
+}
+
 /// How one glass is drawn: the backdrop blurred by [blur], saturated by
 /// [saturation], its greys drawn between [floor] and [ceiling], the [tint]
 /// over it, the [rim] just inside its edge, the [sheen] along its top, and
@@ -127,16 +140,17 @@ class FrostedMaterialRecipe {
   /// [presence] is how far the frost has formed (0 to 1, `FrostedPresence`):
   /// as a panel opens its blur grows from none to its sigma and its colour
   /// matrix from none to its own, and melts back as it closes.
-  ui.ImageFilter clearedFilter(double level, {double presence = 1}) {
-    if (level <= 0 && presence >= 1) return filter;
+  ui.ImageFilter clearedFilter(double level, {double presence = 1}) =>
+      level <= 0 && presence >= 1 ? filter : _filterAt(level, presence);
+
+  // [clearedFilter], its colours as a share of [of].
+  ui.ImageFilter _filterAt(double level, double presence, {double of = 1}) {
     final formed = presence.clamp(0.0, 1.0);
     final sigma = blur * (1 - .7 * level.clamp(0.0, 1.0)) * formed;
     final matrix = _matrix;
-    if (formed < 1) {
-      for (var i = 0; i < matrix.length; i++) {
-        final identity = i % 6 == 0 && i < 20 ? 1.0 : 0.0;
-        matrix[i] = identity + (matrix[i] - identity) * formed;
-      }
+    for (var i = 0; i < 15; i++) {
+      final identity = i % 6 == 0 ? 1.0 : 0.0;
+      matrix[i] = (identity + (matrix[i] - identity) * formed) / of;
     }
     return ui.ImageFilter.compose(
       outer: ui.ColorFilter.matrix(matrix),
