@@ -443,7 +443,7 @@ void main() {
     TextStyle of(Finder text) =>
         tester.renderObject<RenderParagraph>(text).text.style!;
     final time = of(find.textContaining('30'));
-    expect(time.fontWeight, FontWeight.w400);
+    expect(time.fontWeight, theme.textTheme.caption.fontWeight);
     expect(time.color, theme.colors.inkMuted);
     expect(of(find.text('Ada')).fontWeight!.value, greaterThan(400));
   });

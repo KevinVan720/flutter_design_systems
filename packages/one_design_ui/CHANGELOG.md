@@ -11,8 +11,8 @@
   focus.
 - One line of words stands in the middle of a field for several, with the button beside it, and a button keeps to the
   last of more lines. The words stood up to 9 too low.
-- The words in a floating field are regular, as in any other field, and the time under a message is quiet. They were
-  semibold.
+- The words in a floating field are regular, as in any other field. They were semibold.
+- The time under a message is grey. It was as dark as the message.
 - Every field of one line is one height. With a finger one with a button at its end was higher.
 - The name that a `OneField` gives to segments, chips or a slider stands clear of them. It lay on their edge.
 - A field with neither a line nor a ground of its own has no frame in any state.
