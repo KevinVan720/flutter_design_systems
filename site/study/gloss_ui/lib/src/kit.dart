@@ -95,7 +95,7 @@ class _GlossKit extends StudioKit {
       child: GlossSurface(
         decoration: GlossSurfaceDecoration.pearl(
           t.colors,
-          radius: t.corner(11),
+          radius: math.min(14, t.corner(11)),
         ),
         child: Icon(_signs[sign], size: 20, color: t.colors.jadeText),
       ),
