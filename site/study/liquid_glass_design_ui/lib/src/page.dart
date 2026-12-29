@@ -125,8 +125,9 @@ class _Page extends StatefulWidget {
   final double most;
   final Widget body;
 
-  /// Whether it lies over the photograph of a link: a place's own page does, an opened talk keeps its ground.
-  bool overPhotograph(BuildContext context) => _OverPhotograph.of(context) && !talk && back == null;
+  /// Whether it lies over the photograph: with that of a link a place's own page does, and every page while a reader of the documentation tries the
+  /// glass over it ([triesOverPhoto]). An opened talk keeps its ground, for its names and times stand right on it.
+  bool overPhotograph(BuildContext context) => !talk && (triesOverPhoto(context) || _OverPhotograph.of(context) && back == null);
 
   /// How high the control between a page's views is that floats over it.
   static const viewsHigh = 36.0;
@@ -241,7 +242,8 @@ class _PageState extends State<_Page> {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            if (photograph) Positioned.fill(child: _Photograph(under: frame != _Frame.foot)),
+            // Always there, so that the page under it stays as it is when the photograph comes.
+            Positioned.fill(child: photograph ? _Photograph(under: frame != _Frame.foot) : const SizedBox.shrink()),
             Positioned.fill(child: body),
             // Under a talk's bar and its views, and under its field, what scrolls melts into the page.
             if (!photograph && (page.fills || page.views != null)) Positioned(top: 0, left: 0, right: 0, height: top, child: _Veil(_ground.at(context))),
@@ -301,10 +303,15 @@ class _PageState extends State<_Page> {
       ...page.acts.where((act) => act is! _OnBar),
     ];
     final large = frame == _Frame.foot && first && page.mark == null;
+    // The sky takes the grey from small words.
+    final onPhotograph = page.overPhotograph(context) ? TextStyle(color: _Ink.label.at(context).withValues(alpha: .72)) : null;
     return _InBar(
       child: GlassNavigationBar(
         title: frame == _Frame.side || frame == _Frame.strip && first ? null : Text(page.title),
-        subtitle: frame == _Frame.side ? null : stintText(_said(room)),
+        subtitle: switch (_said(room)) {
+          final said? when frame != _Frame.side => Text(said, style: onPhotograph),
+          _ => null,
+        },
         large: large,
         titleInRow: large,
         controller: page.scroll ? _scroll : null,
@@ -341,7 +348,7 @@ class _PageState extends State<_Page> {
                         said,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: desk ? 11 : 12, height: 1.25, color: text.faint),
+                        style: TextStyle(fontSize: desk ? 11 : 12, height: 1.25, color: text.faint).merge(onPhotograph),
                       ),
                   ],
                 ),
@@ -469,4 +476,3 @@ class _RenderMeasured extends RenderProxyBox {
     WidgetsBinding.instance.addPostFrameCallback((_) => _onSize(size));
   }
 }
-

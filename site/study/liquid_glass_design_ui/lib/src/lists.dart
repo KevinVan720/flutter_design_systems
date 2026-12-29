@@ -236,20 +236,23 @@ class _Head extends StatelessWidget {
   final Widget? end;
 
   @override
-  Widget build(BuildContext context) => end == null
-      ? Text(title)
-      : Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          spacing: 8,
-          children: [
-            Expanded(child: Text(title)),
-            DefaultTextStyle.merge(
-              style: const TextStyle(fontWeight: FontWeight.w400, fontFeatures: [FontFeature.tabularFigures()]),
-              child: end!,
-            ),
-          ],
-        );
+  Widget build(BuildContext context) {
+    final words = _onPhotograph(context) ? Align(alignment: AlignmentDirectional.centerStart, heightFactor: 1, child: _OnPage(Text(title))) : Text(title);
+    return end == null
+        ? words
+        : Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            spacing: 8,
+            children: [
+              Expanded(child: words),
+              DefaultTextStyle.merge(
+                style: const TextStyle(fontWeight: FontWeight.w400, fontFeatures: [FontFeature.tabularFigures()]),
+                child: _OnPage(end!),
+              ),
+            ],
+          );
+  }
 }
 
 /// A part of a page under its title: rows on a list's card, or what else [child] is.
@@ -321,4 +324,3 @@ class _Card extends StatelessWidget {
     );
   }
 }
-

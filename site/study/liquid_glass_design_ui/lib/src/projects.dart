@@ -239,7 +239,7 @@ class _InColumns extends StatelessWidget {
   @override
   Widget build(BuildContext context) => GlassListSection(
     margin: EdgeInsets.zero,
-    header: stintText(title),
+    header: title == null ? null : _Head(title!),
     children: [
       Padding(
         // Its rows keep a card's room beside their words themselves.

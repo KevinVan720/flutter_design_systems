@@ -9,6 +9,7 @@ import 'package:flutter/services.dart'
 import 'package:flutter/semantics.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:stint_core/stint_core.dart' show LookAdjustments;
 import 'package:web/web.dart' as web;
 
 import 'in_turn.dart';
@@ -207,7 +208,10 @@ class _PreviewState extends State<Preview> {
         );
         return PreviewPlatform(
           platform: previewPlatform(params, android: look?.android ?? false),
-          child: app,
+          child: LookAdjustments(
+            values: LookAdjustments.parse(params['adjust']),
+            child: app,
+          ),
         );
       },
     );

@@ -1,0 +1,139 @@
+import 'package:flutter/widgets.dart' show Brightness;
+import 'package:minimal_ui/minimal_ui.dart' show MinimalThemeData;
+import 'package:sketch_ui/sketch_ui.dart' show SketchThemeData;
+import 'package:stint_core/stint_core.dart'
+    show
+        LookChoice,
+        LookGround,
+        LookSetting,
+        LookSettings,
+        LookSlider,
+        LookSwitch;
+import 'package:stint_liquid_glass_design/design/settings.dart' as liquid_glass;
+import 'package:stint_liquid_glass_design/design/theme.dart' as liquid_glass;
+import 'package:stint_minimal/design/settings.dart' as minimal;
+import 'package:stint_minimal/design/theme.dart' as minimal;
+import 'package:stint_sketch/design/settings.dart' as sketch;
+import 'package:stint_sketch/design/theme.dart' as sketch;
+
+/// The design systems whose settings the documentation offers under Adjust, by
+/// id: each its settings, its styles and what a style gives its app.
+final lookSettings = <String, SiteLook>{
+  'liquid_glass': SiteLook<liquid_glass.SiteGlass>(
+    liquid_glass.siteSettings,
+    liquid_glass.siteStyles.keys,
+    (style, _) => (style: liquid_glass.siteGlassStyle(style), tint: 0),
+  ),
+  'minimal': SiteLook<MinimalThemeData>(
+    minimal.siteSettings,
+    minimal.siteStyles.keys,
+    (style, brightness) => minimal.siteTheme(style, null, brightness),
+  ),
+  'sketch': SiteLook<SketchThemeData>(
+    sketch.siteSettings,
+    sketch.siteStyles.keys,
+    (style, brightness) => sketch.siteTheme(style, null, brightness),
+  ),
+};
+
+/// A design system's settings, with the theme of each of its styles.
+class SiteLook<T> {
+  const SiteLook(this.settings, this.styles, this.theme);
+
+  final LookSettings<T> settings;
+  final Iterable<String> styles;
+  final T Function(String style, Brightness brightness) theme;
+
+  /// The value of every setting in [style], by its id; with [changed] set, where
+  /// something is.
+  Map<String, String> values(
+    String style, {
+    Brightness brightness = Brightness.light,
+    Map<String, String> changed = const {},
+  }) {
+    final own = settings.apply(theme(style, brightness), changed);
+    return {for (final setting in settings.all) setting.id: setting.read(own)};
+  }
+
+  /// All a page needs of it, for the file the site is generated from: the
+  /// sliders with their stops, each style's own values, and the code of every
+  /// stop. A page works nothing out.
+  Map<String, Object> toJson() {
+    final all = {for (final style in styles) style: _codes(style)};
+    // Most settings are written alike in every style.
+    final alike = {
+      for (final LookSetting(:id) in settings.all)
+        if ({for (final codes in all.values) '${codes[id] ?? ''}'}
+                .where((code) => code.isNotEmpty)
+                .length ==
+            1)
+          id,
+    };
+    return {
+      'settings': [
+        for (final s in settings.all)
+          {
+            'kind': switch (s) {
+              LookSlider() => 'slider',
+              LookSwitch() => 'switch',
+              LookChoice() => 'choice',
+              LookGround() => 'ground',
+            },
+            'id': s.id,
+            'name': s.name,
+            'values': s.values,
+            'note': ?s.note,
+            if (s.goneWith case (final id, final value))
+              'goneWith': [id, value],
+            ...switch (s) {
+              LookSlider(:final unit, :final first, :final last) => {
+                if (unit.isNotEmpty) 'unit': unit,
+                'first': ?first,
+                'last': ?last,
+              },
+              LookSwitch() => const {},
+              LookChoice(:final options) => {
+                'names': [...options.values],
+              },
+              LookGround(:final options, :final shows) => {
+                'names': [...options.values],
+                'shows': shows,
+              },
+            },
+          },
+      ],
+      'compact': ?settings.compact,
+      'code': {
+        for (final id in alike)
+          id: all.values.map((codes) => codes[id]).nonNulls.first,
+      },
+      'styles': {
+        for (final style in styles)
+          style: {
+            'values': values(style),
+            'code': {
+              for (final MapEntry(key: id, value: code) in all[style]!.entries)
+                if (!alike.contains(id)) id: code,
+            },
+            'objects': {
+              for (final MapEntry(key: path, value: object)
+                  in (settings.objects?.call(theme(style, Brightness.light)) ??
+                          const {})
+                      .entries)
+                path: {'call': object.call, 'given': object.given},
+            },
+          },
+      },
+    };
+  }
+
+  Map<String, Map<String, Map<String, String>>> _codes(String style) {
+    final own = theme(style, Brightness.light);
+    return {
+      for (final setting in settings.all)
+        setting.id: {
+          for (final value in setting.values) value: setting.code(own, value),
+        },
+    };
+  }
+}

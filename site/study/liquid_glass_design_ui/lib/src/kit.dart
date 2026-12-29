@@ -178,23 +178,24 @@ class _GlassKit extends StudioKit {
   Widget under(BuildContext context, Widget list) => Stack(
     children: [
       Positioned.fill(child: list),
-      Positioned(
-        top: 0,
-        left: 0,
-        right: 0,
-        height: 16,
-        child: IgnorePointer(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [_Ink.ground.at(context), _Ink.ground.at(context).withValues(alpha: 0)],
+      if (!_onPhotograph(context))
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 16,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [_Ink.ground.at(context), _Ink.ground.at(context).withValues(alpha: 0)],
+                ),
               ),
             ),
           ),
         ),
-      ),
     ],
   );
 
@@ -801,23 +802,24 @@ class _GlassKit extends StudioKit {
           ),
         ),
         // The columns go on under it: their cards fade out at its foot.
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: 18,
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [_Ink.ground.at(context).withValues(alpha: 0), _Ink.ground.at(context)],
+        if (!_onPhotograph(context))
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 18,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [_Ink.ground.at(context).withValues(alpha: 0), _Ink.ground.at(context)],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
       ],
     ),
   );
