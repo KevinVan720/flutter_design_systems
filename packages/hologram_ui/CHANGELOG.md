@@ -1,5 +1,11 @@
 ## 5.7.0
 
+### Added
+
+- `HologramEffects.outline`: how much of a part's outline stands between its corners. 1 is the whole line, as before; 0
+  leaves a bracket at each corner, as a head-up display marks a thing. Panels, menus, dialogs, buttons, fields and what
+  is chosen in a bar have it; the main action, a chip, a tick box and a switch keep their whole line.
+
 ### Changed
 
 - `HologramThemeData.controlRadius` reaches the small parts too: a menu's rows, tabs, the places of a bar, tick boxes, a
