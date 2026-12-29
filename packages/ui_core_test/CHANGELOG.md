@@ -1,3 +1,11 @@
+## 2.12.0
+
+### Added
+
+- `round_ends.dart` with `testRoundEnds`: a corner scale's `fullMaxRadius` is the most a round end reaches, in every
+  control that is a pill or a circle by the scale's full step, and what is round by nature, a switch or a radio button,
+  stays as it is. It reads the corners a part draws.
+
 ## 2.11.0
 
 ### Added
