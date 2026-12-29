@@ -7,6 +7,7 @@ import '../../glyphs.dart';
 import '../../chrome_metrics.dart';
 import '../../localizations.dart';
 import '../../parts/cap.dart';
+import '../../parts/corner.dart';
 import '../../parts/face.dart';
 import '../../parts/shared_words.dart';
 import '../../theme.dart';
@@ -120,7 +121,7 @@ class FrostedWeekStrip extends StatelessWidget {
         case FrostedDayStatus.complete:
           bead = FrostedGlass(
             material: FrostedMaterial.paint,
-            radius: BorderRadius.circular(beadSize / 2),
+            radius: BorderRadius.circular(t.roundEnd(beadSize / 2)),
             gradients: [light.dot],
             child: Center(
               child: FrostedGlyph(
@@ -150,7 +151,7 @@ class FrostedWeekStrip extends StatelessWidget {
         case FrostedDayStatus.missed:
           bead = FrostedGlass(
             material: FrostedMaterial.paint,
-            radius: BorderRadius.circular(beadSize / 2),
+            radius: BorderRadius.circular(t.roundEnd(beadSize / 2)),
             color: t.glass.tint,
             ring: t.colorScheme.border,
             child: Center(
@@ -163,7 +164,7 @@ class FrostedWeekStrip extends StatelessWidget {
         case FrostedDayStatus.upcoming:
           bead = FrostedGlass(
             material: FrostedMaterial.paint,
-            radius: BorderRadius.circular(beadSize / 2),
+            radius: BorderRadius.circular(t.roundEnd(beadSize / 2)),
             color: t.glass.tint.withValues(alpha: t.glass.tint.a * 0.5),
             child: Center(
               child: _date(
@@ -200,7 +201,7 @@ class FrostedWeekStrip extends StatelessWidget {
         semanticLabel: spoken,
         // A button, selected while the day is kept.
         selected: state == FrostedDayStatus.complete,
-        radius: FrostedChromeMetrics.weekBead / 2,
+        radius: t.roundEnd(FrostedChromeMetrics.weekBead / 2),
         child: column,
       );
     }

@@ -105,17 +105,25 @@ class FrostedStyleLayers {
   /// takes only the corners on the strip's ends: the start ones where it
   /// [starts] the strip, the end ones where it [ends] it; the joins keep the
   /// piece's own.
+  ///
+  /// Where the style gives none and [knob] is a stadium, the theme's scale may
+  /// hold its round ends ([FrostedRoundEnds.heldRoundEnds]); not a part that is
+  /// [alwaysRound], a switch or a radio button.
   OutlinedBorder? given(
     OutlinedBorder knob, {
     double? own,
     bool starts = true,
     bool ends = true,
+    bool alwaysRound = false,
   }) {
     final given = outline;
     if (given != null) return given;
     final t = look;
     final override = _sides(corners, starts: starts, ends: ends);
-    if (override == null || override.isEmpty || t == null) return null;
+    if (t == null) return null;
+    if (override == null || override.isEmpty) {
+      return knob is StadiumBorder && !alwaysRound ? t.heldRoundEnds : null;
+    }
     final step = frostedStepOf(knob);
     final scale = t.shapeScheme.corners;
     final at = own ?? t.corner(step, frostedCornerOf(knob) ?? 0);
@@ -131,7 +139,9 @@ class FrostedStyleLayers {
   /// the style gives ([corners]) on those sides, [by] less. The piece keeps
   /// its own corner ([own]) on the other sides. A stadium or circle gives a
   /// piece [height] tall half its height. Null where the style gives none
-  /// (the piece keeps the look's own outline).
+  /// (the piece keeps the look's own outline), unless [knob] is a stadium whose
+  /// round ends the theme's scale holds: then as with a style of that shape,
+  /// and [own] is no rounder. A part that is [alwaysRound] keeps its own.
   OutlinedBorder? within(
     OutlinedBorder knob, {
     required double own,
@@ -142,9 +152,23 @@ class FrostedStyleLayers {
     bool ends = true,
     double? height,
     TextDirection direction = TextDirection.ltr,
+    bool alwaysRound = false,
   }) {
     final t = look;
-    final given = outline;
+    var given = outline;
+    if (given == null &&
+        t != null &&
+        (corners?.isEmpty ?? true) &&
+        knob is StadiumBorder &&
+        !alwaysRound) {
+      final most = t.shapeScheme.corners.fullMaxRadius;
+      if (most != null) {
+        given = RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(most),
+        );
+        own = math.min(own, math.max(0, most - by));
+      }
+    }
     if (given != null) {
       return _nestedIn(
         given,
@@ -288,9 +312,15 @@ class FrostedStyleLayers {
 
   /// The outline the part is cut to: the style's, else [knob] (the look's
   /// corner the part reads, a [FrostedCorners] outline). Null for a stadium, which the
-  /// part draws round by its own height as the look does.
-  OutlinedBorder? cut(OutlinedBorder knob, {bool corners = true}) {
-    final shape = (corners ? given(knob) : outline) ?? knob;
+  /// part draws round by its own height as the look does. For [alwaysRound]
+  /// see [given].
+  OutlinedBorder? cut(
+    OutlinedBorder knob, {
+    bool corners = true,
+    bool alwaysRound = false,
+  }) {
+    final shape =
+        (corners ? given(knob, alwaysRound: alwaysRound) : outline) ?? knob;
     return shape is StadiumBorder ? null : shape;
   }
 
@@ -352,6 +382,10 @@ class FrostedStyleLayers {
           :final borderRadius,
         ) => borderRadius.resolve(TextDirection.ltr).topLeft.x,
         StadiumBorder() || CircleBorder() => height / 2,
+        RawCornerBorder(full: true, :final maxRadius?) => math.min(
+          height / 2,
+          maxRadius,
+        ),
         _ => look,
       };
 

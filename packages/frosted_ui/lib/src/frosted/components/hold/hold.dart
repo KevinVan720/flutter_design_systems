@@ -254,7 +254,7 @@ class FrostedBadge extends StatelessWidget {
       const d = FrostedChromeMetrics.unreadDot + gap * 2;
       size = room?.constrain(const Size.square(d)) ?? const Size.square(d);
       outline = _withSide(
-        s.given(FrostedCorners.full) ?? const CircleBorder(),
+        s.given(FrostedCorners.full, alwaysRound: true) ?? const CircleBorder(),
         s.side,
       );
       mark = SizedBox.fromSize(

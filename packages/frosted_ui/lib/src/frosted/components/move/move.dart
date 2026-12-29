@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../glyphs.dart';
 import '../../localizations.dart';
+import '../../parts/corner.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/hit_slop.dart';
@@ -271,7 +272,7 @@ class FrostedPagination extends StatelessWidget {
           child: FrostedPressable(
             onPressed: live && onChanged != null ? () => go(to) : null,
             semanticLabel: name,
-            radius: d / 2,
+            radius: t.roundEnd(d / 2),
             child: SizedBox.square(
               dimension: d,
               child: FrostedDim(
@@ -325,12 +326,12 @@ class FrostedPagination extends StatelessWidget {
                 onPressed: onChanged == null ? null : () => go(page),
                 semanticLabel: words.page(page + 1, pageCount),
                 selected: page == selectedIndex,
-                radius: d / 2,
+                radius: t.roundEnd(d / 2),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minWidth: d, minHeight: d),
                   child: FrostedGlass(
                     material: FrostedMaterial.paint,
-                    radius: BorderRadius.circular(d / 2),
+                    radius: BorderRadius.circular(t.roundEnd(d / 2)),
                     color: page == selectedIndex
                         ? frostedWash(context, t.glass.fillHigh)
                         : null,

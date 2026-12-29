@@ -9,6 +9,7 @@ export 'package:ui_core/ui_core.dart'
 
 import '../../chrome_metrics.dart';
 import '../../parts/chosen_plate.dart';
+import '../../parts/corner.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/footer_band.dart';
@@ -466,7 +467,7 @@ class _Link extends StatelessWidget {
     return FrostedFocusRing(
       shown: states.contains(WidgetState.focused),
       hovered: !selected && states.contains(WidgetState.hovered),
-      radius: h / 2,
+      radius: t.roundEnd(h / 2),
       child: SizedBox(
         height: h,
         // The chosen place stands on thicker, brighter glass; the others on
@@ -474,13 +475,13 @@ class _Link extends StatelessWidget {
         // stand still as the place is chosen.
         child: selected
             ? FrostedChosenPlate(
-                radius: BorderRadius.circular(h / 2),
+                radius: BorderRadius.circular(t.roundEnd(h / 2)),
                 padding: padding,
                 child: row,
               )
             : FrostedGlass(
                 material: FrostedMaterial.paint,
-                radius: BorderRadius.circular(h / 2),
+                radius: BorderRadius.circular(t.roundEnd(h / 2)),
                 padding: padding,
                 child: row,
               ),

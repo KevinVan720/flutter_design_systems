@@ -105,7 +105,9 @@ class FrostedRangeSlider extends StatelessWidget {
     final knob = (s.sizeConstraints?.constrain(look) ?? look).shortestSide;
     final height = math.max(FrostedChromeMetrics.sliderHeight, knob);
     final thumb = s.shape;
-    final cut = thumb is CircleBorder ? null : s.cut(FrostedCorners.full);
+    final cut = thumb is CircleBorder
+        ? null
+        : s.cut(FrostedCorners.full, alwaysRound: true);
     final knobRadius = FrostedStyleLayers.radiusOf(cut, knob, knob / 2);
     final (thumbEdge, thumbEdges) = s.edgeOf(
       t.glass.rim,

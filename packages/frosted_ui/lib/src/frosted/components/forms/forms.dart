@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/corner.dart';
 import '../../parts/error_field.dart';
 import '../../chrome_metrics.dart';
 import '../../editing.dart';
@@ -1696,12 +1697,14 @@ class _FrostedSearchFieldState extends State<FrostedSearchField>
         role: widget.onClear == null
             ? FrostedPressRole.button
             : FrostedPressRole.link,
-        radius: FrostedChromeMetrics.searchClear / 2,
+        radius: t.roundEnd(FrostedChromeMetrics.searchClear / 2),
         child: SizedBox.square(
           dimension: FrostedChromeMetrics.searchClear,
           child: FrostedGlass(
             material: FrostedMaterial.paint,
-            radius: BorderRadius.circular(FrostedChromeMetrics.searchClear / 2),
+            radius: BorderRadius.circular(
+              t.roundEnd(FrostedChromeMetrics.searchClear / 2),
+            ),
             color: t.glass.tint,
             child: Center(
               child: FrostedGlyph(
@@ -1843,7 +1846,7 @@ class FrostedSearchLink extends StatelessWidget {
       semanticLabel: labelText ?? hint,
       value: typed ? value : null,
       role: FrostedPressRole.link,
-      radius: FrostedChromeMetrics.search / 2,
+      radius: context.frostedTheme.roundEnd(FrostedChromeMetrics.search / 2),
       child: _SearchPill(
         typed: typed,
         child: Align(

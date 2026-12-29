@@ -9,6 +9,7 @@ import '../../chrome_metrics.dart';
 import '../../glyphs.dart';
 import '../../parts/cap.dart';
 import '../../parts/chosen_plate.dart';
+import '../../parts/corner.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/menu_wake.dart';
@@ -131,7 +132,7 @@ class FrostedToggleGroup<T> extends StatelessWidget {
               bottom: (reach - strip) / 2,
               child: FrostedGlass(
                 material: FrostedMaterial.paint,
-                radius: BorderRadius.circular(height / 2 + inset),
+                radius: BorderRadius.circular(t.roundEnd(height / 2 + inset)),
                 color: frostedWash(context, t.glass.tint),
               ),
             ),
@@ -493,7 +494,7 @@ class FrostedSplitButton extends StatelessWidget {
       t.controlHeights.atDensity(t.density).medium,
       t.textTheme.labelLarge,
     );
-    final radius = Radius.circular(height / 2);
+    final radius = Radius.circular(t.roundEnd(height / 2));
     final ink = glass ? t.colorScheme.textPrimary : t.colorScheme.onButton;
     // Each half answers the touch target (the floor, 40): the chevron's
     // half is drawn that wide, and both reach above and below the button.

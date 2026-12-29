@@ -733,6 +733,7 @@ class FrostedTrack extends StatelessWidget {
     OutlinedBorder? cutOf({required bool starts, required bool ends}) =>
         layers.within(
           FrostedCorners.full,
+          alwaysRound: true,
           own: 0,
           by: 0,
           starts: starts,

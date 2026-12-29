@@ -1,3 +1,12 @@
+## 5.11.1
+
+### Fixed
+
+- A corner scale's `fullMaxRadius` is the most a round end reaches, in buttons, icon buttons, chips, tags, counts,
+  segments, toggles, tabs, search fields, checkboxes, days and rows. It did nothing in Frosted. A switch, a slider, a
+  progress bar, a radio button and a person's picture stay round.
+- What a shadow draws outside a square corner is square. It was rounded by the shadow's spread.
+
 ## 5.11.0
 
 ### Changed
