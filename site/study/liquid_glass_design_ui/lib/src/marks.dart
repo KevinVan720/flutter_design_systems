@@ -313,7 +313,7 @@ class _Fold extends StatelessWidget {
                     Flexible(child: Text(label, style: style)),
                     AnimatedRotation(
                       turns: open ? .25 * (Directionality.of(context) == TextDirection.rtl ? -1 : 1) : 0,
-                      duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 250),
+                      duration: rawReduceMotionOf(context) ? Duration.zero : const Duration(milliseconds: 250),
                       child: Icon(CupertinoIcons.chevron_forward, size: 11, color: style.color),
                     ),
                   ],
