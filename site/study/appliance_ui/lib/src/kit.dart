@@ -1898,41 +1898,36 @@ class _Composer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final w = context.words;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+    return FieldAndButton(
       spacing: ApplianceSpacing.small,
-      children: [
-        Expanded(
-          child: RawEnterToSend(
-            controller: controller,
-            onSend: _send,
-            child: ApplianceTextField(
-              controller: controller,
-              focusNode: focusNode,
-              hintText: hint,
-              semanticLabel: hint,
-              minLines: 1,
-              maxLines: 6,
-            ),
-          ),
+      field: RawEnterToSend(
+        controller: controller,
+        onSend: _send,
+        child: ApplianceTextField(
+          controller: controller,
+          focusNode: focusNode,
+          hintText: hint,
+          semanticLabel: hint,
+          minLines: 1,
+          maxLines: 6,
         ),
-        ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) {
-            final empty = controller.text.trim().isEmpty;
-            return empty && onVoice != null
-                ? ApplianceTooltip(
-                    message: w.speak,
-                    child: ApplianceIconButton(
-                      icon: const Icon(LucideIcons.mic),
-                      semanticLabel: w.speak,
-                      onPressed: onVoice,
-                    ),
-                  )
-                : _SendKey(onPressed: empty ? null : _send);
-          },
-        ),
-      ],
+      ),
+      button: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) {
+          final empty = controller.text.trim().isEmpty;
+          return empty && onVoice != null
+              ? ApplianceTooltip(
+                  message: w.speak,
+                  child: ApplianceIconButton(
+                    icon: const Icon(LucideIcons.mic),
+                    semanticLabel: w.speak,
+                    onPressed: onVoice,
+                  ),
+                )
+              : _SendKey(onPressed: empty ? null : _send);
+        },
+      ),
     );
   }
 }
