@@ -36,7 +36,9 @@ class StreamlineCard extends StatelessWidget {
   /// What the card holds.
   final Widget child;
 
-  /// Room between the bezel and [child].
+  /// Room between the card's edge and [child]. With [EdgeInsets.zero] a
+  /// picture or rows fill the card: they stand inside its bezel and take its
+  /// corners.
   EdgeInsetsGeometry get padding =>
       _padding ?? const EdgeInsets.fromLTRB(22, 18, 22, 20);
 
@@ -58,21 +60,55 @@ class StreamlineCard extends StatelessWidget {
 
   Widget _build(BuildContext context) {
     final m = Metal.of(context);
+    final direction = Directionality.of(context);
     final look = RawStyleOf([style, m.theme.cardStyle], const {});
+    final room = m
+        .rimRoom(3)
+        .add(_padding ?? look.padding(direction) ?? padding);
+    final face = _CardFace(m, m.theme.shapes.card);
+    final flush = face.cuts(room.resolve(direction));
     return InkPaint(
       painter: _CardPainter(m, m.theme.shapes.card),
       child: StreamlineSeat(
-        child: Padding(
-          padding: m
-              .rimRoom(3)
-              .add(
-                _padding ?? look.padding(Directionality.of(context)) ?? padding,
-              ),
-          child: AppContent.inked(context, look, child),
+        child: ClipRRect(
+          clipper: flush ? face : null,
+          clipBehavior: flush ? Clip.antiAlias : Clip.none,
+          child: Padding(
+            padding: room,
+            child: AppContent.inked(context, look, child),
+          ),
         ),
       ),
     );
   }
+}
+
+// The enamel inside a card's bezel: what a card with little room round it
+// holds, a picture or rows, leaves the bezel and its corners whole.
+class _CardFace extends CustomClipper<RRect> {
+  _CardFace(this.m, this.radius);
+
+  final Metal m;
+  final double radius;
+
+  RRect _of(Rect box) => m.faceOf(rr(box, radius), 3);
+
+  // Whether a box of content with [room] round it runs past the enamel.
+  bool cuts(EdgeInsets room) {
+    const box = Rect.fromLTWH(0, 0, 1000, 1000);
+    final content = room.deflateRect(box);
+    final enamel = _of(box);
+    return !enamel.contains(content.topLeft) ||
+        !enamel.contains(content.topRight) ||
+        !enamel.contains(content.bottomLeft) ||
+        !enamel.contains(content.bottomRight);
+  }
+
+  @override
+  RRect getClip(Size size) => _of(Offset.zero & size);
+
+  @override
+  bool shouldReclip(_CardFace old) => old.m != m || old.radius != radius;
 }
 
 class _CardPainter extends CustomPainter {

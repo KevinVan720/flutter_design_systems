@@ -94,8 +94,10 @@ each keyed by a `RawStyleSlot` and read with `RawStyleOf.slot` (a relief, a
 grain), so a design never subclasses `RawStyle`. `RawStyle.from(fill:,
 foreground:, ...)` builds one from single colours in the design's
 `RawStateTones`, as `ButtonStyle.styleFrom` does. Every value is drawn as
-given. A design may give it its own name and put a slot per part in its
-theme:
+given. A shadow a face paints itself, with `MaskFilter.blur`, has a sigma
+over 0.5: a phone's renderer takes 0.5 or less for no blur and then blurs it
+the long way in every frame, while 0.51 looks the same. A design may give
+`RawStyle` its own name and put a slot per part in its theme:
 
 ```dart
 typedef TendStyle = RawStyle;

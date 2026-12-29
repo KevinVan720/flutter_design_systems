@@ -494,7 +494,8 @@ class RawChart extends StatefulWidget {
   /// How a change of data moves: a spring ([RawMotion.spring]); a timed token
   /// or [RawMotion.none] runs as [RawMotionPolicy.springOf] gives it. Null:
   /// `RawMotion.spring(dampingRatio: 1, stiffness: 400)`, or the deprecated
-  /// [dampingRatio] and [stiffness] when given.
+  /// [dampingRatio] and [stiffness] when given. Under Reduce Motion the new
+  /// values are drawn at once.
   final RawMotion? motion;
 
   /// The damping of the spring a data change runs on (critically damped,
@@ -947,10 +948,16 @@ class _RawChartState extends State<RawChart>
           ),
       ];
     }
-    _motion.value = 0;
-    unawaited(
-      _motion.springTo(1, RawMotionPolicy.of(context).springOf(widget._token)),
-    );
+    // With less motion the new values are drawn at once.
+    _motion.value = rawReduceMotionOf(context) ? 1 : 0;
+    if (_motion.value < 1) {
+      unawaited(
+        _motion.springTo(
+          1,
+          RawMotionPolicy.of(context).springOf(widget._token),
+        ),
+      );
+    }
     final a = _active;
     if (a != null && !_live(a)) {
       _active = null;
@@ -1742,7 +1749,8 @@ class RawPieChart extends StatefulWidget {
   /// How a change of data moves: a spring ([RawMotion.spring]); a timed token
   /// or [RawMotion.none] runs as [RawMotionPolicy.springOf] gives it. Null:
   /// `RawMotion.spring(dampingRatio: 1, stiffness: 400)`, or the deprecated
-  /// [dampingRatio] and [stiffness] when given.
+  /// [dampingRatio] and [stiffness] when given. Under Reduce Motion the new
+  /// values are drawn at once.
   final RawMotion? motion;
 
   /// The damping of the spring a data change runs on (critically damped,
@@ -1862,10 +1870,16 @@ class _RawPieChartState extends State<RawPieChart>
     updatePicking(oldWidget.focusNode);
     if (listEquals(oldWidget.slices, widget.slices)) return;
     _from = _drawn(_motion.value, oldWidget);
-    _motion.value = 0;
-    unawaited(
-      _motion.springTo(1, RawMotionPolicy.of(context).springOf(widget._token)),
-    );
+    // With less motion the new values are drawn at once.
+    _motion.value = rawReduceMotionOf(context) ? 1 : 0;
+    if (_motion.value < 1) {
+      unawaited(
+        _motion.springTo(
+          1,
+          RawMotionPolicy.of(context).springOf(widget._token),
+        ),
+      );
+    }
     final a = _active;
     if (a != null && !_live(a)) {
       _active = null;

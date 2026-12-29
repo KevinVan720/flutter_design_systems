@@ -253,21 +253,67 @@ void main() {
     expect(_rect(tester, 'indicator'), _rect(tester, 'tab Drafts'));
   });
 
-  testWidgets('under Reduce Motion a change runs critically damped', (
-    tester,
-  ) async {
-    final controller = _controller(dampingRatio: .3);
+  for (final ios in [false, true]) {
+    testWidgets('under Reduce Motion the pages, the indicator and the strip '
+        "are at the chosen tab at once${ios ? ", an iPhone's" : ''}", (
+      tester,
+    ) async {
+      if (ios) iosReduceMotion(tester);
+      const labels = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'];
+      final controller = _controller(length: labels.length);
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        harness(
+          _tabs(controller, labels: labels, isScrollable: true, tabWidth: 120),
+          reduceMotion: !ios,
+        ),
+      );
+      var changes = 0;
+      controller.addListener(() {
+        changes++;
+        expect(controller.indexIsChanging, isFalse);
+      });
+      await tester.tap(find.text('Two'));
+      expect(controller.animation.value, 1);
+      await tester.pump();
+      expect(_rect(tester, 'indicator'), _rect(tester, 'tab Two'));
+      expect(_seen[1]!.selection, 1);
+      expect(_seen[0]!.selection, 0);
+      expect(find.text('Two page'), findsOneWidget);
+      expect(find.text('One page'), findsNothing);
+      expect(changes, 1);
+
+      // Out of the strip's sight: it is there in the frame after.
+      controller.animateTo(6);
+      await tester.pump();
+      await tester.pump();
+      expect(
+        _rect(tester, 'tab Seven').right,
+        moreOrLessEquals(300, epsilon: .5),
+      );
+      expect(_rect(tester, 'indicator'), _rect(tester, 'tab Seven'));
+      expect(_pages(tester).pixels, 6 * 300);
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+  }
+
+  testWidgets('Reduce Motion switched on while a change runs: the next one is '
+      'there at once', (tester) async {
+    final controller = _controller();
     addTearDown(controller.dispose);
-    await tester.pumpWidget(harness(_tabs(controller), reduceMotion: true));
+    await tester.pumpWidget(harness(_tabs(controller)));
+    controller.animateTo(1);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+    expect(controller.indexIsChanging, isTrue);
+    iosReduceMotion(tester);
+    await tester.pump();
     controller.animateTo(2);
-    var most = 0.0;
-    for (var i = 0; i < 40; i++) {
-      await tester.pump(const Duration(milliseconds: 16));
-      if (controller.animation.value > most) most = controller.animation.value;
-    }
-    expect(most, lessThanOrEqualTo(2));
-    await tester.pumpAndSettle();
-    expect(find.text('Drafts page'), findsOneWidget);
+    expect(controller.animation.value, 2);
+    await tester.pump();
+    expect(controller.indexIsChanging, isFalse);
+    expect(_rect(tester, 'indicator'), _rect(tester, 'tab Drafts'));
+    expect(_pages(tester).pixels, 600);
   });
 
   testWidgets('a finger on the pages mid-change takes them from the spring', (

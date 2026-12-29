@@ -26,6 +26,7 @@ import 'focus_shown.dart';
 import 'internal/announce.dart';
 import 'internal/browser_menu.dart';
 import 'internal/dates.dart';
+import 'internal/focus_held_for.dart';
 import 'internal/focus_semantics.dart';
 import 'internal/key_owner.dart';
 import 'localizations.dart';
@@ -1556,14 +1557,23 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
       ),
       child: FocusTraversalOrder(
         order: const NumericFocusOrder(1),
-        child: Focus(
-          focusNode: _node,
-          autofocus: widget.autofocus,
-          onKeyEvent: _key,
-          onFocusChange: _focus.onFocusChange,
-          child: MouseRegion(
-            onExit: (_) => widget.controller._hover(null),
-            child: body,
+        child: FocusHeldFor(
+          node: _node,
+          part: () {
+            final cell = _focusedCell;
+            return cell != null && cell.mounted
+                ? cell.findRenderObject()
+                : null;
+          },
+          child: Focus(
+            focusNode: _node,
+            autofocus: widget.autofocus,
+            onKeyEvent: _key,
+            onFocusChange: _focus.onFocusChange,
+            child: MouseRegion(
+              onExit: (_) => widget.controller._hover(null),
+              child: body,
+            ),
           ),
         ),
       ),

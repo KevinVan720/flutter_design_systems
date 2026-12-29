@@ -19,9 +19,9 @@ class _SortFilesState extends State<SortFiles> {
             final sort = await FrostedMenu.show<String>(
               anchor,
               semanticLabel: 'Sort files',
-              items: const [
-                FrostedMenuItem('Name', Text('Name')),
-                FrostedMenuItem('Date', Text('Date')),
+              items: [
+                for (final sort in ['Name', 'Date'])
+                  FrostedMenuItem(sort, Text(sort), checked: order == sort),
               ],
             );
             if (mounted && sort != null) setState(() => order = sort);

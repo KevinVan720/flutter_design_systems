@@ -14,7 +14,7 @@ A menu is a list of commands or choices that opens from a button.
 
 `StreamlineMenu(…)`
 
-- `required List<StreamlineMenuEntry> entries`: The items: each a `StreamlineMenuEntry` with a label and `onPressed`, an optional icon, shortcut and `children` for a submenu.
+- `required List<StreamlineMenuEntry> entries`: The items: each a `StreamlineMenuEntry` with a label and `onPressed`, an optional icon, shortcut and `children` for a submenu. `checked` marks the one in force.
 - `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the anchor; its `RawOverlayAnchor` opens, closes and toggles the menu.
 - `RawPopoverAlign align = RawPopoverAlign.start`: The edge of what opens it that it lines up with: its start, or its end where it stands at the end of a row or a page.
 - `String? semanticLabel`: Names the menu for a screen reader.
@@ -38,7 +38,7 @@ Used with it: [`StreamlineButton`](button.md).
 
 ## Choose a sort order
 
-Open Sort files and choose Date. The current order appears below the trigger. Reopen the menu and choose Name to switch back.
+Open Sort files and choose Date. The current order appears below the trigger. Open the menu again: it marks Date as the order in force. Choose Name to switch back.
 
 ```dart
 import 'package:streamline_ui/streamline_ui.dart';
@@ -61,6 +61,7 @@ class _SortFilesState extends State<SortFiles> {
           for (final sort in ['Name', 'Date'])
             StreamlineMenuEntry(
               label: sort,
+              checked: order == sort,
               onPressed: () => setState(() => order = sort),
             ),
         ],

@@ -112,96 +112,101 @@ class _SideLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors, type = context.type, w = context.words;
-    return RawButton(
-      onPressed: onPressed,
-      selected: isOpen,
-      semanticSelected: isOpen,
-      semanticLabel: [name, ?said].join(w.listSeparator),
-      excludeSemantics: true,
-      builder: (context, states, _) {
-        final lit =
-            isOpen ||
-            states.contains(WidgetState.hovered) ||
-            states.contains(WidgetState.pressed);
-        final ink = lit ? c.textPrimary : c.textSecondary;
-        final fill = isOpen
-            ? c.backgroundSelected
-            : states.contains(WidgetState.pressed)
-            ? c.backgroundActive
-            : states.contains(WidgetState.hovered)
-            ? c.backgroundHover
-            : const Color(0x00000000);
-        return CarbonFocusBorder(
-          shown: states.contains(WidgetState.focused),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: fill,
-              border: BorderDirectional(
-                start: BorderSide(
-                  width: 3,
-                  color: isOpen ? c.borderInteractive : const Color(0x00000000),
+    return StintOpenRow(
+      open: isOpen,
+      child: RawButton(
+        onPressed: onPressed,
+        selected: isOpen,
+        semanticSelected: isOpen,
+        semanticLabel: [name, ?said].join(w.listSeparator),
+        excludeSemantics: true,
+        builder: (context, states, _) {
+          final lit =
+              isOpen ||
+              states.contains(WidgetState.hovered) ||
+              states.contains(WidgetState.pressed);
+          final ink = lit ? c.textPrimary : c.textSecondary;
+          final fill = isOpen
+              ? c.backgroundSelected
+              : states.contains(WidgetState.pressed)
+              ? c.backgroundActive
+              : states.contains(WidgetState.hovered)
+              ? c.backgroundHover
+              : const Color(0x00000000);
+          return CarbonFocusBorder(
+            shown: states.contains(WidgetState.focused),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: fill,
+                border: BorderDirectional(
+                  start: BorderSide(
+                    width: 3,
+                    color: isOpen
+                        ? c.borderInteractive
+                        : const Color(0x00000000),
+                  ),
+                ),
+              ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: math.max(
+                    CarbonSideNavigation.itemHeight,
+                    RawTapTargets.of(context).sizeOn().height,
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 16, 6),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 40,
+                        child: icon == null
+                            ? null
+                            : Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: CarbonIcon(icon!, size: 16, color: ink),
+                              ),
+                      ),
+                      Expanded(
+                        child: Row(
+                          spacing: 8,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style:
+                                    (icon == null
+                                            ? type.bodyCompact01
+                                            : type.headingCompact01)
+                                        .copyWith(color: ink),
+                              ),
+                            ),
+                            // Quieter than Carbon's label: here it only tells
+                            // whose chat it is.
+                            if (agent case final agent?)
+                              CarbonIcon(
+                                _agentSigns[agent]!,
+                                size: 16,
+                                color: c.iconSecondary,
+                              ),
+                          ],
+                        ),
+                      ),
+                      if (count > 0)
+                        Text(
+                          w.number(count),
+                          style: type.label01.copyWith(color: ink),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: math.max(
-                  CarbonSideNavigation.itemHeight,
-                  RawTapTargets.of(context).sizeOn().height,
-                ),
-              ),
-              child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 16, 6),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 40,
-                      child: icon == null
-                          ? null
-                          : Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: CarbonIcon(icon!, size: 16, color: ink),
-                            ),
-                    ),
-                    Expanded(
-                      child: Row(
-                        spacing: 8,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style:
-                                  (icon == null
-                                          ? type.bodyCompact01
-                                          : type.headingCompact01)
-                                      .copyWith(color: ink),
-                            ),
-                          ),
-                          // Quieter than Carbon's label: here it only tells
-                          // whose chat it is.
-                          if (agent case final agent?)
-                            CarbonIcon(
-                              _agentSigns[agent]!,
-                              size: 16,
-                              color: c.iconSecondary,
-                            ),
-                        ],
-                      ),
-                    ),
-                    if (count > 0)
-                      Text(
-                        w.number(count),
-                        style: type.label01.copyWith(color: ink),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

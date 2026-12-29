@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show SynchronousFuture;
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_core/studio.dart';

@@ -2,6 +2,7 @@
 /// ([StudioKit]) and its own frame ([StudioHost]).
 library;
 
+export 'src/closes_with_escape.dart';
 export 'src/kept_place.dart';
 export 'src/page_turn.dart' show OpenedPage;
 export 'src/studio/anchored.dart';

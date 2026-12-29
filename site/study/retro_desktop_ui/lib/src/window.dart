@@ -408,7 +408,7 @@ class _HandTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.desk, c = t.colors, band = t.titleBar.highlighted;
-    final ground = band ? c.highlight : c.platinum;
+    final ground = band ? t.titleBar.color ?? c.highlight : c.platinum;
     final bar = Container(
       decoration: BoxDecoration(
         color: ground,
@@ -444,7 +444,9 @@ class _HandTitle extends StatelessWidget {
                             child: StintTitle(
                               title,
                               style: t.textTheme.big.copyWith(
-                                color: band ? c.onHighlight : c.text,
+                                color: band
+                                    ? t.titleBar.textColor ?? c.onHighlight
+                                    : c.text,
                               ),
                             ),
                           ),

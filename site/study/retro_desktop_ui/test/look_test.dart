@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' show PointerDeviceKind;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:stint_core/stint_core.dart';
@@ -8,6 +11,21 @@ import 'package:stint_retro_desktop/stint_retro_desktop.dart';
 
 import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
+
+/// What the frame just painted, four bytes a pixel.
+Future<Uint8List> drawnPixels(WidgetTester tester) async {
+  final view = tester.binding.renderViews.first;
+  final data = await tester.runAsync(() async {
+    // The layer the frame just painted, as a golden file's matcher takes it.
+    // ignore: invalid_use_of_protected_member
+    final layer = view.debugLayer! as OffsetLayer;
+    final image = await layer.toImage(Offset.zero & view.size);
+    final bytes = await image.toByteData();
+    image.dispose();
+    return bytes!;
+  });
+  return Uint8List.sublistView(data!);
+}
 
 // What is Retro Desktop's own: a page and a talk stand on the desk at once, each
 // in a window that is pulled by its title, and the styles the look can wear.
@@ -21,6 +39,8 @@ void main() {
 
   checkFacesAtEnds(studio);
   checkBoard(studio);
+  checkNewProject(studio);
+  checkOpenRow(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {
@@ -46,6 +66,83 @@ void main() {
       }
     });
   }
+
+  // The hours of the projects were teal, pink and green.
+  testWidgets('One-bit is black and white', (tester) async {
+    for (final theme in ['day', 'night']) {
+      // Not a room with photographs in it.
+      for (final page in ['today', 'time', 'report', 'project&id=workshops']) {
+        await studio.open(
+          tester,
+          'page=$page&preset=one-bit&theme=$theme',
+          width: 1440,
+        );
+        final pixels = await drawnPixels(tester);
+        var coloured = 0;
+        for (var i = 0; i < pixels.length; i += 4) {
+          final (r, g, b) = (pixels[i], pixels[i + 1], pixels[i + 2]);
+          if (math.max(r, math.max(g, b)) - math.min(r, math.min(g, b)) > 12) {
+            coloured++;
+          }
+        }
+        expect(coloured, 0, reason: '$page in $theme');
+      }
+    }
+  });
+
+  // On the chosen row its folder was ink on ink, and with the dots gone nothing
+  // said which hatch of the bar was whose.
+  testWidgets(
+    'One-bit shows the chosen project\'s folder and whose a hatch is',
+    (tester) async {
+      for (final theme in ['day', 'night']) {
+        await studio.open(
+          tester,
+          'page=project&id=guide&preset=one-bit&theme=$theme',
+          width: 1440,
+        );
+        final width = tester.binding.renderViews.first.size.width.round();
+        final pixels = await drawnPixels(tester);
+        // How much of [box] is light.
+        double light(Rect box) {
+          var count = 0;
+          for (var y = box.top.ceil(); y < box.bottom.floor(); y++) {
+            for (var x = box.left.ceil(); x < box.right.floor(); x++) {
+              if (pixels[(y * width + x) * 4] > 127) count++;
+            }
+          }
+          return count /
+              ((box.bottom.floor() - box.top.ceil()) *
+                  (box.right.floor() - box.left.ceil()));
+        }
+
+        final folder = find.descendant(
+          of: find.byWidgetPredicate(
+            (widget) => widget is StintOpenRow && widget.open,
+          ),
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is CustomPaint &&
+                '${widget.painter.runtimeType}' == '_FolderPainter',
+          ),
+        );
+        expect(light(tester.getRect(folder)), inExclusiveRange(.08, .92));
+
+        final hatches = find.byWidgetPredicate(
+          (widget) =>
+              widget is CustomPaint &&
+              '${widget.painter.runtimeType}' == '_HatchPainter',
+        );
+        expect(hatches.evaluate().length, greaterThan(1));
+        final shares = [
+          for (final hatch in hatches.evaluate())
+            light(tester.getRect(find.byElementPredicate((e) => e == hatch))),
+        ];
+        // The first is solid, the others have paper in them.
+        expect((shares.first - shares[1]).abs(), greaterThan(.08));
+      }
+    },
+  );
 
   // The names and the times of a task's comments were white on the page's grey: on
   // a phone the page is no window to the package, and they took the desk's ink.

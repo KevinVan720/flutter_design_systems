@@ -26,6 +26,8 @@ import 'package:minimal_ui/minimal_ui.dart'
         MinimalStyle,
         MinimalThemeData;
 import 'package:nothing_ui/nothing_ui.dart' show NothingThemeData;
+import 'package:spectrum_ui/spectrum_ui.dart'
+    show SpectrumButtonVariant, SpectrumThemeData;
 import 'package:stint_ant_design/design/theme.dart' as ant;
 import 'package:stint_appliance/design/theme.dart' as appliance;
 import 'package:stint_brutal/design/theme.dart' as brutal;
@@ -437,6 +439,7 @@ const _facts = <String, List<_Fact>>{
   'spectrum': [
     _Fact('corners.control', 'Corners', as: _As.px),
     _Fact('corners.panel', 'Panels', as: _As.px),
+    _Fact('otherButtons', 'Other buttons'),
     _Fact('colors.layer1', 'Frame', as: _As.colour),
     _Fact('colors.base', 'Page', as: _As.colour),
     _Fact('colors.accent', 'Accent', as: _As.colour),
@@ -637,6 +640,11 @@ Map<String, Object?> _untold(Object theme) => switch (theme) {
     'wellDepth': theme.wellDepth,
     'weight': 'w${theme.textTheme.label.fontWeight?.value}',
     'family': theme.textTheme.body.fontFamily,
+  },
+  SpectrumThemeData(:final outlinedButtons) => {
+    'otherButtons': outlinedButtons.contains(SpectrumButtonVariant.secondary)
+        ? 'outlined'
+        : 'filled',
   },
   NothingThemeData(:final textTheme) => {
     'titles': textTheme.headline.fontFamily == textTheme.body.fontFamily

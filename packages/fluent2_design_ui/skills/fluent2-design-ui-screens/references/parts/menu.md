@@ -14,7 +14,7 @@ A menu is a list of commands or choices that opens from a button.
 
 `Fluent2Menu<T>(…)`
 
-- `required List<Fluent2MenuItem<T>> items`: Commands and their return values.
+- `required List<Fluent2MenuItem<T>> items`: Commands and their return values. `checked` marks the one in force.
 - `required ValueChanged<T> onSelected`: Called with the value of the item chosen.
 - `Widget? title`: Optional heading above the commands.
 - `String? semanticLabel`: Accessible name for the menu.
@@ -22,7 +22,7 @@ A menu is a list of commands or choices that opens from a button.
 `Fluent2Menu.show<T>(context, …)` gives `Future<T?>`: Opens a menu under the control `context` belongs to, over the whole app: the context of a `Builder` round that control, never the page's.
 
 - `BuildContext context`
-- `required List<Fluent2MenuItem<T>> items`: Commands and their return values.
+- `required List<Fluent2MenuItem<T>> items`: Commands and their return values. `checked` marks the one in force.
 - `String? title`: Optional heading above the commands.
 - `String? semanticLabel`: Accessible name for the menu.
 - `BuildContext? anchor`
@@ -46,7 +46,7 @@ Used with it: [`Fluent2Button`](button.md).
 
 ## Choose a sort order
 
-Open Sort files and choose Date. The current order appears below the trigger. Reopen the menu and choose Name to switch back.
+Open Sort files and choose Date. The current order appears below the trigger. Open the menu again: it marks Date as the order in force. Choose Name to switch back.
 
 ```dart
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
@@ -70,9 +70,9 @@ class _SortFilesState extends State<SortFiles> {
             final sort = await Fluent2Menu.show<String>(
               anchor,
               semanticLabel: 'Sort files',
-              items: const [
-                Fluent2MenuItem('Name', 'Name'),
-                Fluent2MenuItem('Date', 'Date'),
+              items: [
+                for (final sort in ['Name', 'Date'])
+                  Fluent2MenuItem(sort, sort, checked: order == sort),
               ],
             );
             if (mounted && sort != null) setState(() => order = sort);

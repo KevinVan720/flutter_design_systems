@@ -19,6 +19,7 @@ void main() {
   checkEnds(studio);
   checkFacesAtEnds(studio);
   checkBoard(studio);
+  checkNewProject(studio);
 
   // The figures the page has, or is on its way to, the largest first.
   List<ExpressiveMaterialShape> figures(WidgetTester tester) {

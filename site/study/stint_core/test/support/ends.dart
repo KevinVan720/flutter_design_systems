@@ -131,6 +131,64 @@ void checkBoard(StudioTester studio) {
   });
 }
 
+/// In a low window the chats begin under the foot of the side list: the row of the
+/// one that is open comes into sight whole.
+void checkOpenRow(StudioTester studio) {
+  testWidgets('the row of an open chat stands whole in sight', (tester) async {
+    await studio.open(tester, 'page=chat', width: 1280, height: 650);
+    final host = tester
+        .widget<StudioScope>(find.byType(StudioScope).first)
+        .host
+        .currentState!;
+    var seen = 0;
+    for (final talk in [...host.crew.chats]) {
+      host.openTalk(talk.id);
+      await settle(tester);
+      final row = find.byWidgetPredicate(
+        (widget) => widget is StintOpenRow && widget.open,
+      );
+      // Some lists leave out the agents, which stand elsewhere.
+      if (row.evaluate().isEmpty) continue;
+      seen++;
+      final at = tester.getRect(row);
+      final list = tester.getRect(
+        find.ancestor(of: row, matching: find.byType(Scrollable)).first,
+      );
+      expect(at.top, greaterThanOrEqualTo(list.top), reason: talk.id);
+      expect(at.bottom, lessThanOrEqualTo(list.bottom), reason: talk.id);
+    }
+    expect(seen, greaterThan(1));
+  });
+}
+
+/// The two ways out of a new project stand in sight in a laptop's window, under
+/// the fields: where these are higher than the dialog, they scroll.
+void checkNewProject(StudioTester studio) {
+  testWidgets('the ways out of a new project stay in sight', (tester) async {
+    const w = StintWords();
+    final whole = <String, double>{};
+    for (final height in [1600.0, 900.0, 720.0]) {
+      await studio.open(tester, 'page=projects', width: 1280, height: height);
+      tester
+          .widget<StudioScope>(find.byType(StudioScope).first)
+          .host
+          .currentState!
+          .newProject();
+      await settle(tester);
+      for (final way in [w.cancel, w.createProject]) {
+        final seen = [
+          for (final key in control(way).evaluate())
+            if (!key.flagsCollection.isHidden) placeOf(key),
+        ];
+        expect(seen, isNotEmpty, reason: '$way at $height');
+        // What an edge cuts is lower than it is where all has room.
+        final high = whole.putIfAbsent(way, () => seen.last.height);
+        expect(seen.last.height, closeTo(high, .5), reason: '$way at $height');
+      }
+    }
+  });
+}
+
 /// The stages of the tasks stand in one row on a phone, all in one size at every
 /// size of text: where one has no room, all are smaller, not that one alone.
 void checkOneSize(StudioTester studio) {

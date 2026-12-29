@@ -167,7 +167,7 @@ void main() {
             }
           }
         }
-        for (final scale in [1.25, 1.5]) {
+        for (final scale in [1.25, 1.5, 2.0]) {
           settings.update(() => settings.scale = scale);
           for (final width in [360.0, 375.0, 402.0, 440.0, 600.0, 834.0]) {
             tester.view.physicalSize = Size(width, 2400);

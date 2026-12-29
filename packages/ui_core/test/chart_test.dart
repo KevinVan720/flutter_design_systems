@@ -566,6 +566,27 @@ void main() {
     expect(_last!.series, next);
   });
 
+  for (final ios in [false, true]) {
+    testWidgets('under Reduce Motion new data is drawn at once'
+        "${ios ? ", an iPhone's" : ''}", (tester) async {
+      if (ios) iosReduceMotion(tester);
+      await tester.pumpWidget(harness(const _Host(), reduceMotion: !ios));
+      const next = [
+        RawChartSeries(
+          label: 'Revenue',
+          points: [RawChartPoint(0, 100), RawChartPoint(4, 3000)],
+        ),
+      ];
+      _host.show(next);
+      await tester.pump();
+      expect(_last!.series, next);
+      final ticks = [for (final tick in _last!.yTicks) tick.position];
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      await tester.pump(const Duration(seconds: 1));
+      expect([for (final tick in _last!.yTicks) tick.position], ticks);
+    });
+  }
+
   testWidgets('another kind of axis: every point stands at its new place at '
       'once, and only its height springs', (tester) async {
     // Eleven weeks, in days from the first or as names: a chart that changes
@@ -1042,6 +1063,20 @@ void _pie() {
         ).getSemanticsData().value,
         '0 slices',
       );
+    });
+
+    testWidgets('under Reduce Motion new values are drawn at once', (
+      tester,
+    ) async {
+      iosReduceMotion(tester);
+      await tester.pumpWidget(harness(const _PieHost()));
+      _pieHost.show(const [
+        RawPieSlice(label: 'Rent', value: 600),
+        RawPieSlice(label: 'Food', value: 600),
+      ]);
+      await tester.pump();
+      expect(_lastPie!.slices.map((s) => s.share), [0.5, 0.5]);
+      expect(tester.binding.hasScheduledFrame, isFalse);
     });
 
     testWidgets('a summary and a format of the caller\'s; a square when '

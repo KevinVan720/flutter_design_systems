@@ -14,7 +14,7 @@ A menu is a list of commands or choices that opens from a button.
 
 `CyberdeckMenu(…)`
 
-- `required List<CyberdeckMenuItem> items`: Menu entries.
+- `required List<CyberdeckMenuItem> items`: Menu entries. `checked` marks the one in force.
 - `required RawOverlayAnchorBuilder anchorBuilder`: Builds the button or widget that toggles the menu.
 - `MenuController? controller`: Optional controller.
 - `RawPopoverPlacement placement`: Placement relative to the anchor.
@@ -36,7 +36,7 @@ Used with it: [`CyberdeckButton`](button.md).
 
 ## Choose a sort order
 
-Open Sort files and choose Date. The current order appears below the trigger. Reopen the menu and choose Name to switch back.
+Open Sort files and choose Date. The current order appears below the trigger. Open the menu again: it marks Date as the order in force. Choose Name to switch back.
 
 ```dart
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
@@ -60,6 +60,7 @@ class _SortFilesState extends State<SortFiles> {
           for (final sort in ['Name', 'Date'])
             CyberdeckMenuItem(
               label: Text(sort),
+              checked: order == sort,
               onPressed: () => setState(() => order = sort),
             ),
         ],

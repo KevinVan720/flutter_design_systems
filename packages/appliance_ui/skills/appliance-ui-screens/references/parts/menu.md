@@ -14,7 +14,7 @@ A menu is a list of commands or choices that opens from a button.
 
 `ApplianceMenu(…)`
 
-- `required List<RawMenuEntry> entries`: The commands available in the menu.
+- `required List<RawMenuEntry> entries`: The commands available in the menu. `checked` marks the one in force.
 - `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the menu trigger.
 - `String? semanticLabel`: Names the open menu.
 
@@ -22,7 +22,7 @@ Used with it: [`ApplianceButton`](button.md).
 
 ## Choose a sort order
 
-Open Sort files and choose Date. The current order appears below the trigger. Reopen the menu and choose Name to switch back.
+Open Sort files and choose Date. The current order appears below the trigger. Open the menu again: it marks Date as the order in force. Choose Name to switch back.
 
 ```dart
 import 'package:appliance_ui/appliance_ui.dart';
@@ -46,6 +46,7 @@ class _SortFilesState extends State<SortFiles> {
           for (final sort in ['Name', 'Date'])
             RawMenuEntry(
               label: sort,
+              checked: order == sort,
               onPressed: () => setState(() => order = sort),
             ),
         ],

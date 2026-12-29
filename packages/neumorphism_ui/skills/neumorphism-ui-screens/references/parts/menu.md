@@ -16,7 +16,7 @@ A menu is a list of commands or choices that opens from a button.
 
 - `BuildContext context`
 - `required Rect anchor`: Global bounds of the button that opened the menu.
-- `required List<NeumorphicMenuItem<T>> items`: Typed commands with visible names.
+- `required List<NeumorphicMenuItem<T>> items`: Typed commands with visible names. `selected` marks the one in force.
 - `double? width`: Requested width of the menu.
 - `bool matchWidth = false`
 - `RawPopoverAlign align = RawPopoverAlign.start`
@@ -43,7 +43,7 @@ Used with it: [`NeumorphicButton`](button.md).
 
 ## Choose a sort order
 
-Open Sort files and choose Date. The current order appears below the trigger. Reopen the menu and choose Name to switch back.
+Open Sort files and choose Date. The current order appears below the trigger. Open the menu again: it marks Date as the order in force. Choose Name to switch back.
 
 ```dart
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -70,9 +70,13 @@ class _SortFilesState extends State<SortFiles> {
               anchor,
               anchor: box.localToGlobal(Offset.zero) & box.size,
               label: 'Sort files',
-              items: const [
-                NeumorphicMenuItem('Name', label: Text('Name')),
-                NeumorphicMenuItem('Date', label: Text('Date')),
+              items: [
+                for (final sort in ['Name', 'Date'])
+                  NeumorphicMenuItem(
+                    sort,
+                    label: Text(sort),
+                    selected: order == sort,
+                  ),
               ],
             );
             if (mounted && sort != null) setState(() => order = sort);

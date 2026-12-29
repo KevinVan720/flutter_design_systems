@@ -28,6 +28,9 @@
   words had an empty column before them, and in one with a `leading` on some of its items the words had two edges.
 - With less motion a page that closes is gone within 100 ms. With an iPhone's Reduce Motion it stood there unchanged for
   250 ms.
+- The tick of a `FrostedCheckbox` and the dot of a `FrostedRadio` with a `fill` of their own are in the words' colour,
+  or in the one that reads on the fill, as a `FrostedSwitch`'s check is. On a dark fill in light mode, and on a pale one
+  in dark mode, they couldn't be seen.
 
 ## 5.10.1
 

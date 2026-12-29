@@ -28,6 +28,7 @@ Map<String, Object> lookAppearance(String id) {
     'stylePairs': ?look['stylePairs'],
     'stylesDark': ?look['stylesDark'],
     'stylesDarkFoot': ?look['stylesDarkFoot'],
+    'stylesAlike': ?look['stylesAlike'],
     'renamedStyles': ?look['renamedStyles'],
   };
 }
@@ -401,7 +402,7 @@ String fontUse(Json font) => switch (font['sets']) {
 String styleCreditsHtml(String id, Json look) {
   final credits = (look['styleCredits'] as Json?) ?? const {};
   if (credits.isEmpty) return '';
-  return '<ul class="style-credits">${[for (final MapEntry(key: style, value: credit) in credits.entries) '<li><a href="../../presets/$id/$style/">${escape(look['styles'][style])}</a>, after ${external(credit['url'], credit['after'])} (${escape(credit['licence'])})</li>'].join()}</ul>\n';
+  return '<ul class="style-credits">${[for (final MapEntry(key: style, value: credit) in credits.entries) '<li data-style="$style"><a href="../../presets/$id/$style/">${escape(look['styles'][style])}</a>, after ${external(credit['url'], credit['after'])} (${escape(credit['licence'])})</li>'].join()}</ul>\n';
 }
 
 String lookFacts(String id, Json look) {
@@ -543,7 +544,7 @@ $sideBySide<div class="rows gallery-rows">${chipRow('label-gallery-style', 'Styl
     ['day', 'Light'],
     ['night', 'Dark'],
   ])}</div></div></div>
-<div class="preset-pair">${presets ? '<figure><figcaption>Default</figcaption>${app('Default Stint workspace')}</figure>\n' : ''}<figure><figcaption id="preset-name"${presets ? '' : ' hidden'}></figcaption>${app(presets ? 'Selected preset in Stint' : 'Stint workspace')}</figure></div>
+<div class="preset-pair">${presets ? '<figure><figcaption>${escape((look['styles'] as Map).values.first)}</figcaption>${app('Default Stint workspace')}</figure>\n' : ''}<figure><figcaption id="preset-name"${presets ? '' : ' hidden'}></figcaption>${app(presets ? 'Selected preset in Stint' : 'Stint workspace')}</figure></div>
 ${styleCreditsHtml(id, look)}<p><a class="second-link" id="gallery-stint" href="../../stint/?look=$id">Open this ${presets ? 'style' : 'palette'} in Stint →</a></p>
 <h3>Use this ${presets ? 'preset' : 'palette'}</h3><pre tabindex="0"><code id="preset-code"></code></pre>$sampleTemplates
 <details id="style-recipe"><summary>See the style’s Dart code</summary><pre tabindex="0"><code id="selected-recipe"></code></pre></details>$recipeTemplates

@@ -15,9 +15,9 @@ class _SortFilesState extends State<SortFiles> {
       mainAxisSize: MainAxisSize.min,
       children: [
         RetroDesktopMenuAnchor<String>(
-          items: const [
-            RetroDesktopMenuItem('Name', 'Name'),
-            RetroDesktopMenuItem('Date', 'Date'),
+          items: [
+            for (final sort in ['Name', 'Date'])
+              RetroDesktopMenuItem(sort, sort, selected: order == sort),
           ],
           builder: (_, open) =>
               RetroDesktopButton(Text('Sort files'), onPressed: open),

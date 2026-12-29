@@ -1,13 +1,16 @@
-import 'package:appliance_ui/appliance_ui.dart' show applianceLoadFonts;
+import 'package:appliance_ui/appliance_ui.dart'
+    show ApplianceButton, ApplianceSelect, applianceLoadFonts;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_appliance/design/theme.dart';
 import 'package:stint_appliance/stint_appliance.dart';
 import 'package:stint_core/stint_core.dart';
-import 'package:stint_core/studio.dart' show TeamFaces;
+import 'package:stint_core/studio.dart' show StudioScope, TeamFaces;
+import 'package:ui_core/ui_core.dart' show RawButton;
 
 import '../../stint_core/test/support/ends.dart';
+import '../../stint_core/test/support/entries.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Appliance's own on the pages: the running task on one display, the
@@ -24,6 +27,37 @@ void main() {
   checkEnds(studio);
   checkFacesAtEnds(studio);
   checkBoard(studio);
+  checkNewProject(studio);
+  checkOpenRow(studio);
+  checkTimeKeys(studio, ApplianceButton);
+
+  // On a computer the project ended 45 before the day over it.
+  testWidgets('the fields of a dialog are as wide as each other', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=time', width: 1280);
+    // ignore: unawaited_futures
+    tester
+        .widget<StudioScope>(find.byType(StudioScope).first)
+        .host
+        .currentState!
+        .addTime();
+    await settle(tester);
+    final select = tester.getRect(
+      find.byWidgetPredicate((widget) => widget is ApplianceSelect).last,
+    );
+    final box = tester.getRect(
+      find
+          .descendant(
+            of: find.byWidgetPredicate((widget) => widget is ApplianceSelect),
+            matching: find.byType(RawButton),
+          )
+          .last,
+    );
+    expect(box.width, moreOrLessEquals(select.width, epsilon: 3));
+    final note = tester.getRect(find.byType(EditableText).last);
+    expect(box.right, greaterThan(note.right));
+  });
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {

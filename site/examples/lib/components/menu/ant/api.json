@@ -1,7 +1,7 @@
 {
   "widget": "AntDropdown",
   "parameters": {
-    "items": "The rows, in order.",
+    "items": "The rows, in order. `checked` marks the one in force.",
     "builder": "Draws what opens it.",
     "alignEnd": "Whether its end stands under the end of what opened it, for a button at the end of a row.",
     "semanticLabel": "What a screen reader calls the list."

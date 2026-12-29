@@ -65,10 +65,8 @@ class _Side extends StatelessWidget {
     return AntSider(
       collapsed: narrow,
       width: 232 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.4),
-      dark: context.sideIsDark,
       header: SafeArea(bottom: false, child: _Name(narrow: narrow)),
       child: AntMenu<_Way>(
-        dark: context.sideIsDark,
         collapsed: narrow,
         semanticLabel: w.goTo,
         value: open,

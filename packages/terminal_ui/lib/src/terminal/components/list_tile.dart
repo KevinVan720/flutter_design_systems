@@ -5,7 +5,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -328,7 +328,7 @@ class TermListTile extends StatelessWidget {
                   maxLines: 1,
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,
-                  child: child,
+                  child: child is Text ? _WholeWords(child: child) : child,
                 );
                 final lead = [
                   if (leading != null) ...[
@@ -1267,6 +1267,65 @@ class TermSectionHeader extends StatelessWidget {
 }
 
 enum _TermHeaderSlot { title, rule, trailing }
+
+// One line of words, offered half a pixel more than its room. Linux and the web
+// set the face's advance a hair wider than a cell (9.00006 px at 15 px), so the
+// words at a row's end take a hair of the room beside them: what fills that
+// room to the last cell would end in an ellipsis.
+class _WholeWords extends SingleChildRenderObjectWidget {
+  const _WholeWords({required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderWholeWords(Directionality.of(context));
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderWholeWords renderObject,
+  ) => renderObject.textDirection = Directionality.of(context);
+}
+
+class _RenderWholeWords extends RenderShiftedBox {
+  _RenderWholeWords(this._textDirection) : super(null);
+
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (value == _textDirection) return;
+    _textDirection = value;
+    markNeedsLayout();
+  }
+
+  static BoxConstraints _inner(BoxConstraints c) =>
+      c.hasBoundedWidth ? c.copyWith(maxWidth: c.maxWidth + 0.5) : c;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => constraints.constrain(
+    child?.getDryLayout(_inner(constraints)) ?? Size.zero,
+  );
+
+  @override
+  double? computeDryBaseline(
+    BoxConstraints constraints,
+    TextBaseline baseline,
+  ) => child?.getDryBaseline(_inner(constraints), baseline);
+
+  @override
+  void performLayout() {
+    final child = this.child;
+    if (child == null) {
+      size = constraints.smallest;
+      return;
+    }
+    child.layout(_inner(constraints), parentUsesSize: true);
+    size = constraints.constrain(child.size);
+    // Right to left the words begin at the box's right edge all the same.
+    (child.parentData! as BoxParentData).offset = Offset(
+      _textDirection == TextDirection.rtl ? size.width - child.size.width : 0,
+      0,
+    );
+  }
+}
 
 // A section header's line: the title keeps its words up to all but three
 // cells of it, the trailing words take up to half where both do not fit, and

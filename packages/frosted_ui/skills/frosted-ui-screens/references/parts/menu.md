@@ -14,7 +14,7 @@ A menu is a list of commands or choices that opens from a button.
 
 `FrostedMenu<T>(…)`
 
-- `required List<FrostedMenuItem<T>> items`: Commands and their return values. Each draws the widget you give it, with a sign before it as `leading`.
+- `required List<FrostedMenuItem<T>> items`: Commands and their return values. Each draws the widget you give it, with a sign before it as `leading`. `checked` marks the one in force.
 - `required ValueChanged<T> onSelected`: Called with the chosen item's value.
 - `Widget? title`: Optional heading above the commands.
 - `String? semanticLabel`: Accessible name for the menu.
@@ -23,7 +23,7 @@ A menu is a list of commands or choices that opens from a button.
 `FrostedMenu.show<T>(context, …)` gives `Future<T?>`: Opens a menu under the control `context` belongs to, over the whole app: the context of a `Builder` round that control, never the page's (whose box is the whole screen, so the menu would drop from nowhere).
 
 - `BuildContext context`
-- `required List<FrostedMenuItem<T>> items`: Commands and their return values. Each draws the widget you give it, with a sign before it as `leading`.
+- `required List<FrostedMenuItem<T>> items`: Commands and their return values. Each draws the widget you give it, with a sign before it as `leading`. `checked` marks the one in force.
 - `String? title`: Optional heading above the commands.
 - `String? semanticLabel`: Accessible name for the menu.
 - `BuildContext? anchor`
@@ -47,7 +47,7 @@ Used with it: [`FrostedButton`](button.md).
 
 ## Choose a sort order
 
-Open Sort files and choose Date. The current order appears below the trigger. Reopen the menu and choose Name to switch back.
+Open Sort files and choose Date. The current order appears below the trigger. Open the menu again: it marks Date as the order in force. Choose Name to switch back.
 
 ```dart
 import 'package:frosted_ui/frosted_ui.dart';
@@ -71,9 +71,9 @@ class _SortFilesState extends State<SortFiles> {
             final sort = await FrostedMenu.show<String>(
               anchor,
               semanticLabel: 'Sort files',
-              items: const [
-                FrostedMenuItem('Name', Text('Name')),
-                FrostedMenuItem('Date', Text('Date')),
+              items: [
+                for (final sort in ['Name', 'Date'])
+                  FrostedMenuItem(sort, Text(sort), checked: order == sort),
               ],
             );
             if (mounted && sort != null) setState(() => order = sort);

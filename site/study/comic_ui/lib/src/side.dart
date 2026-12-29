@@ -271,54 +271,57 @@ class _SideRow extends StatelessWidget {
       _ => false,
     };
     final ink = selected ? t.colors.onCaption : t.colors.text;
-    return ComicPressable(
-      onPressed: onPressed,
-      selected: selected,
-      semanticLabel: [
-        spoken ?? label,
-        if (count > 0) ?counted,
-        if (marked) context.words.agentState(state!),
-      ].join(context.words.listSeparator),
-      child: ExcludeSemantics(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 38),
-          // Its line takes no room: the names begin on one line.
-          child: DecoratedBox(
-            decoration: selected ? _openFace(context) : const BoxDecoration(),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: inset,
-                vertical: ComicSpace.tight,
-              ),
-              child: Row(
-                spacing: 10,
-                children: [
-                  SizedBox(
-                    width: 26,
-                    child: Center(
-                      child: IconTheme.merge(
-                        data: IconThemeData(color: ink),
-                        child: lead,
+    return StintOpenRow(
+      open: selected,
+      child: ComicPressable(
+        onPressed: onPressed,
+        selected: selected,
+        semanticLabel: [
+          spoken ?? label,
+          if (count > 0) ?counted,
+          if (marked) context.words.agentState(state!),
+        ].join(context.words.listSeparator),
+        child: ExcludeSemantics(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 38),
+            // Its line takes no room: the names begin on one line.
+            child: DecoratedBox(
+              decoration: selected ? _openFace(context) : const BoxDecoration(),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: inset,
+                  vertical: ComicSpace.tight,
+                ),
+                child: Row(
+                  spacing: 10,
+                  children: [
+                    SizedBox(
+                      width: 26,
+                      child: Center(
+                        child: IconTheme.merge(
+                          data: IconThemeData(color: ink),
+                          child: lead,
+                        ),
                       ),
                     ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: t.type.title.copyWith(
-                        color: ink,
-                        fontWeight: selected
-                            ? FontWeight.w800
-                            : FontWeight.w600,
+                    Expanded(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.type.title.copyWith(
+                          color: ink,
+                          fontWeight: selected
+                              ? FontWeight.w800
+                              : FontWeight.w600,
+                        ),
                       ),
                     ),
-                  ),
-                  if (marked) ComicWorkMark(state: state!, size: 18),
-                  if (count > 0) _Count(count),
-                  ?end,
-                ],
+                    if (marked) ComicWorkMark(state: state!, size: 18),
+                    if (count > 0) _Count(count),
+                    ?end,
+                  ],
+                ),
               ),
             ),
           ),

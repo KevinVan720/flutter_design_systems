@@ -7,7 +7,7 @@ extension _Time on _WorkspaceState {
       if (context.isPhone)
         _SignKey(_signs[StudioSign.add]!, label: w.addEntry, onPressed: addTime)
       else
-        TermButton(label: Text(w.addEntry), onPressed: addTime),
+        _Key(TermButton(label: Text(w.addEntry), onPressed: addTime)),
       ?searchAct,
     ],
     views: TermTabBar(

@@ -32,6 +32,8 @@ void main() {
   checkEnds(studio);
   checkFacesAtEnds(studio);
   checkBoard(studio);
+  checkNewProject(studio);
+  checkOpenRow(studio);
   checkOneSize(studio);
   checkPicks(studio);
   checkPanels(studio);

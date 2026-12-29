@@ -1676,7 +1676,8 @@ class _DeviceKit extends StudioKit {
               // As far under the title as one field under another.
               content: Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: Builder(builder: parts),
+                // In a form a select is as wide as the fields.
+                child: ApplianceForm(child: Builder(builder: parts)),
               ),
             ),
           );
@@ -1750,10 +1751,21 @@ class _ClockLine extends StatelessWidget {
           semanticLabel: label,
           width: 280,
           alignEnd: true,
-          builder: (context, anchor) => ApplianceButton(
-            style: _DeviceKit.small,
-            onPressed: anchor.toggle,
-            child: Text(time, semanticsLabel: '$label: $time'),
+          // Two lines of a form touch: their keys don't, and all times are as
+          // wide.
+          builder: (context, anchor) => Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: ApplianceButton(
+              style: _DeviceKit.small,
+              onPressed: anchor.toggle,
+              child: Text(
+                time,
+                semanticsLabel: '$label: $time',
+                style: const TextStyle(
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
           ),
           content: (context, close) => ApplianceTimePicker(
             semanticLabel: label,

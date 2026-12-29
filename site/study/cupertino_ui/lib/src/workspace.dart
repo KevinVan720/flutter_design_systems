@@ -584,37 +584,40 @@ class _SideRow extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => _Press(
-    radius: 10,
-    selected: selected,
-    onPressed: onPressed,
-    builder: (context, pressed) => DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
-        color: selected
-            ? context.ios(CupertinoColors.systemFill)
-            : pressed
-            ? context.ios(CupertinoColors.tertiarySystemFill)
-            : null,
-      ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 44),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          child: Row(
-            spacing: 12,
-            children: [
-              ExcludeSemantics(child: leading),
-              Expanded(
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.type(17),
+  Widget build(BuildContext context) => StintOpenRow(
+    open: selected,
+    child: _Press(
+      radius: 10,
+      selected: selected,
+      onPressed: onPressed,
+      builder: (context, pressed) => DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          color: selected
+              ? context.ios(CupertinoColors.systemFill)
+              : pressed
+              ? context.ios(CupertinoColors.tertiarySystemFill)
+              : null,
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            child: Row(
+              spacing: 12,
+              children: [
+                ExcludeSemantics(child: leading),
+                Expanded(
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.type(17),
+                  ),
                 ),
-              ),
-              ?trailing,
-            ],
+                ?trailing,
+              ],
+            ),
           ),
         ),
       ),

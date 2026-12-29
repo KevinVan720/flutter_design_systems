@@ -298,36 +298,39 @@ class _Line extends StatelessWidget {
       RawWorkState.paused => true,
       _ => false,
     };
-    return _Press(
-      onPressed: onPressed,
-      selected: selected,
-      label: [
-        spoken ?? label,
-        if (count > 0) ?counted,
-        if (marked) context.words.agentState(state!),
-      ].join(context.words.listSeparator),
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 38),
-        padding: const EdgeInsets.symmetric(
-          horizontal: inset,
-          vertical: SketchSpacing.tight,
-        ),
-        child: Row(
-          spacing: 10,
-          children: [
-            SizedBox(width: 26, child: Center(child: lead)),
-            Expanded(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: t.textTheme.body,
+    return StintOpenRow(
+      open: selected,
+      child: _Press(
+        onPressed: onPressed,
+        selected: selected,
+        label: [
+          spoken ?? label,
+          if (count > 0) ?counted,
+          if (marked) context.words.agentState(state!),
+        ].join(context.words.listSeparator),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 38),
+          padding: const EdgeInsets.symmetric(
+            horizontal: inset,
+            vertical: SketchSpacing.tight,
+          ),
+          child: Row(
+            spacing: 10,
+            children: [
+              SizedBox(width: 26, child: Center(child: lead)),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.textTheme.body,
+                ),
               ),
-            ),
-            if (marked) SketchWorkMark(state: state!, size: 18),
-            if (count > 0) _Count(count),
-            ?end,
-          ],
+              if (marked) SketchWorkMark(state: state!, size: 18),
+              if (count > 0) _Count(count),
+              ?end,
+            ],
+          ),
         ),
       ),
     );

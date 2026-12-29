@@ -200,7 +200,7 @@ main:focus { outline: 0; }
 .phone { width: 7px; height: 12px; }
 
 /* A look's rows of choices: the label beside them, above them where the page is narrow. */
-.prow { display: grid; grid-template-columns: 76px minmax(0,1fr); align-items: start; column-gap: 12px; min-width: 0; }
+.prow { display: grid; grid-template-columns: var(--label, 76px) minmax(0,1fr); align-items: start; column-gap: 12px; min-width: 0; }
 .prow-label { font-size: 13px; line-height: 40px; color: var(--muted); }
 .prow .segc { max-width: 16em; }
 .preset-link { grid-column: 2; justify-self: start; padding-block: 6px 2px; font-size: 13px; }
@@ -209,7 +209,7 @@ main:focus { outline: 0; }
 @container (min-width: 44em) {
   .chips { grid-template-columns: repeat(4, minmax(0,1fr)); }
   .prow[hidden] + .prow .chips { grid-template-columns: repeat(3, minmax(0,1fr)); }
-  .prow:has(> .preset-link) { grid-template-columns: 76px minmax(0,1fr) auto; }
+  .prow:has(> .preset-link) { grid-template-columns: var(--label, 76px) minmax(0,1fr) auto; }
   .prow > .preset-link { grid-column: 3; padding: 0; line-height: 40px; }
   .chip:first-child:nth-last-child(odd) { grid-column: auto; }
 }
@@ -221,6 +221,9 @@ main:focus { outline: 0; }
 .look-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; }
 .look-pick { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 40px; }
 .look-pick label { flex: none; font-size: 13px; font-weight: 600; }
+/* On a component's page the design system stands over the rows, in line with their choices. */
+.comp-bar { --label: 92px; }
+.comp-bar .look-pick label { min-width: var(--label); }
 .look-links { display: flex; flex-wrap: wrap; column-gap: 20px; }
 .home-actions .look-links { margin-inline-start: 10px; }
 .look-links a { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; font-size: 13px; white-space: nowrap; }

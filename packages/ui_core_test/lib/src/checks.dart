@@ -40,6 +40,7 @@ import 'package:flutter_test/flutter_test.dart'
         Matcher,
         TestFailure,
         TestFlutterView,
+        TestRecordingPaintingContext,
         WidgetTester,
         collectAllElementsFrom,
         find;
@@ -49,6 +50,7 @@ import 'package:ui_core/ui_core.dart';
 import 'internal/drawn_pixels.dart';
 import 'internal/label_line.dart';
 
+part 'checks/blur_check.dart';
 part 'checks/checkable_check.dart';
 part 'checks/contrast_check.dart';
 part 'checks/cursor_check.dart';

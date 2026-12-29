@@ -14,7 +14,7 @@ A menu is a list of commands or choices that opens from a button.
 `ExpressiveMenu(…)`
 
 - `List<ExpressiveMenuGroup>? groups`: The menu's groups.
-- `List<ExpressiveMenuEntry>? entries`: Commands shown in display order.
+- `List<ExpressiveMenuEntry>? entries`: Commands shown in display order. An `ExpressiveMenuRadioItem` is a choice, and `selected` marks the one in force.
 - `Widget? child`: The anchor, opening the menu on `trigger`.
 - `Widget Function(BuildContext, ExpressiveMenuController)? builder`: Builds a trigger with the menu controller.
 - `ExpressiveMenuTrigger trigger = ExpressiveMenuTrigger.tap`: What opens the menu from `child`.
@@ -36,17 +36,19 @@ A menu is a list of commands or choices that opens from a button.
 - `List<ExpressiveMenuEntry> entries`: The group's items, in order.
 - `Widget? label`: The group's label.
 
-`ExpressiveMenuItem(label, …)`
-
-- `Widget label`: The label.
-- `VoidCallback? onPressed`: What a tap does, after the menu closes.
-- `Widget? icon`: A leading glyph.
-- `Widget? supportingText`: A second line under the label.
-- `Widget? trailingText`: Trailing text: a keyboard shortcut (`MenuDefaults .DropdownMenuItemTrailingLabel`).
-- `Widget? trailingIcon`: A trailing glyph (ignored when `trailingText` is set).
-- `bool isDestructiveAction = false`: Whether it destroys something (Delete, Remove): in a standard menu its label and icons take the `error` role, as Compose's `MenuDefaults.itemColors(textColor = error)` sets a loss.
-
 `ExpressiveMenuPosition`: `below`, `above`, `start`, `end`
+
+`ExpressiveMenuRadioItem(label, …)`
+
+- `Widget label`: The item's label.
+- `required bool selected`: Whether this is the chosen one.
+- `required VoidCallback? onSelected`: Told when the item is tapped; disabled when null.
+- `Widget? icon`: The leading glyph (filled when selected unless `selectedIcon` is set).
+- `Widget? selectedIcon`: The leading glyph when selected; the check when neither it nor `icon` is set.
+- `Widget? supportingText`: A second line under the label.
+- `Widget? trailingText`: Text at the end of the item, such as a shortcut.
+- `bool closesMenu = true`: Whether a tap closes the menu.
+- `bool check = true`: Whether a chosen item with neither `icon` nor `selectedIcon` shows the check before its text.
 
 `ExpressiveMenuTrigger`: `tap`, `longPress`
 
@@ -54,7 +56,7 @@ Used with it: [`ExpressiveFilledButton`](button.md).
 
 ## Choose a sort order
 
-Open Sort files and choose Date. The current order appears below the trigger. Reopen the menu and choose Name to switch back.
+Open Sort files and choose Date. The current order appears below the trigger. Open the menu again: it marks Date as the order in force. Choose Name to switch back.
 
 ```dart
 import 'package:material_expressive_ui/material_expressive_ui.dart';
@@ -80,9 +82,10 @@ class _SortFilesState extends State<SortFiles> {
         ),
         entries: [
           for (final sort in ['Name', 'Date'])
-            ExpressiveMenuItem(
+            ExpressiveMenuRadioItem(
               Text(sort),
-              onPressed: () => setState(() => order = sort),
+              selected: order == sort,
+              onSelected: () => setState(() => order = sort),
             ),
         ],
       ),

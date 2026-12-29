@@ -266,52 +266,55 @@ class _SideRow extends StatelessWidget {
       RawWorkState.paused => true,
       _ => false,
     };
-    return _PressCell(
-      selected: open,
-      marked: open,
-      label: [
-        spoken ?? label,
-        if (count > 0) ?counted,
-        if (marked) context.words.agentState(state!),
-      ].join(context.words.listSeparator),
-      onPressed: onPressed,
-      child: Builder(
-        builder: (context) {
-          final text = context.kit.text(context);
-          return ConstrainedBox(
-            constraints: BoxConstraints(minHeight: high),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: BrutalSpacing.regular,
-                vertical: BrutalSpacing.tight,
-              ),
-              child: Row(
-                spacing: BrutalSpacing.medium,
-                children: [
-                  // It begins where the names over it do.
-                  SizedBox(
-                    width: 24,
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: mark,
+    return StintOpenRow(
+      open: open,
+      child: _PressCell(
+        selected: open,
+        marked: open,
+        label: [
+          spoken ?? label,
+          if (count > 0) ?counted,
+          if (marked) context.words.agentState(state!),
+        ].join(context.words.listSeparator),
+        onPressed: onPressed,
+        child: Builder(
+          builder: (context) {
+            final text = context.kit.text(context);
+            return ConstrainedBox(
+              constraints: BoxConstraints(minHeight: high),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: BrutalSpacing.regular,
+                  vertical: BrutalSpacing.tight,
+                ),
+                child: Row(
+                  spacing: BrutalSpacing.medium,
+                  children: [
+                    // It begins where the names over it do.
+                    SizedBox(
+                      width: 24,
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: mark,
+                      ),
                     ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: open ? text.name : text.row,
+                    Expanded(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: open ? text.name : text.row,
+                      ),
                     ),
-                  ),
-                  if (marked) _Mark(state!, size: 22),
-                  if (count > 0) _Count(count, waits: waits, label: ''),
-                  ?end,
-                ],
+                    if (marked) _Mark(state!, size: 22),
+                    if (count > 0) _Count(count, waits: waits, label: ''),
+                    ?end,
+                  ],
+                ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

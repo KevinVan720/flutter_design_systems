@@ -1523,7 +1523,10 @@ class _CyberKit extends StudioKit {
     builder: (context, box) => CyberdeckBoard<Task>(
       semanticLabel: label,
       columns: columns,
-      columnWidth: math.max(leastStage(context), ((box.maxWidth - 48) / 4).floorToDouble()),
+      columnWidth: math.max(
+        leastStage(context),
+        ((box.maxWidth - 48) / 4).floorToDouble(),
+      ),
       keyOf: (task) => task.id,
       labelOf: (task) => context.words.text(task.title),
       canMove: canMove,
