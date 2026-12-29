@@ -15,6 +15,8 @@
 - A press in a `SpectrumOtpField` puts the strong edge round the character's box alone, as in a `SpectrumTextField`; the
   blue ring comes with a key.
 - In a `SpectrumNavigationBar` the place under the pointer has a paler ground than the open one. Both had the same.
+- The line between two steps of a `SpectrumStepProgress` is one line. It was two halves, and in some widths a seam showed
+  between them.
 
 ## 1.1.0
 

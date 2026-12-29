@@ -72,4 +72,22 @@ void main() {
       expect((over - bar).abs(), lessThan((open - bar).abs()));
     });
   }
+
+  testWidgets('the line between two steps is one line', (tester) async {
+    await show(
+      tester,
+      const SpectrumStepProgress(
+        steps: ['Cart', 'Address', 'Review'],
+        currentStep: 0,
+      ),
+      width: 361,
+    );
+    final from = tester.getCenter(find.text('1')).dx + 20;
+    final to = tester.getCenter(find.text('2')).dx - 20;
+    final y = tester.getCenter(find.text('1')).dy.floorToDouble();
+    final shades = {
+      for (var x = from; x < to; x++) await pixel(tester, Offset(x, y)),
+    };
+    expect(shades, hasLength(1));
+  });
 }
