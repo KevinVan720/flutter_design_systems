@@ -948,6 +948,32 @@ class KeycapTextTheme with Diagnosticable {
     );
   }
 
+  /// These styles moved from [from]'s colours to [to]'s: a style in one of
+  /// [from]'s two text colours takes [to]'s; its size, weight, family and any
+  /// other colour stay.
+  KeycapTextTheme _recoloured(KeycapColors from, KeycapColors to) {
+    TextStyle on(TextStyle style, {bool quiet = false}) =>
+        switch (style.color) {
+          final c when c == from.text && !(quiet && c == from.textMuted) =>
+            style.copyWith(color: to.text),
+          final c when c == from.textMuted => style.copyWith(
+            color: to.textMuted,
+          ),
+          _ => style,
+        };
+    return KeycapTextTheme(
+      display: on(display),
+      title: on(title),
+      heading: on(heading),
+      body: on(body),
+      secondary: on(secondary, quiet: true),
+      label: on(label),
+      legend: on(legend, quiet: true),
+      figure: on(figure, quiet: true),
+      typeface: typeface,
+    );
+  }
+
   @override
   bool operator ==(Object other) =>
       other is KeycapTextTheme &&
@@ -2320,7 +2346,8 @@ class KeycapThemeData with Diagnosticable {
   /// A key's height at this density.
   double get controlHeight => KeycapMetrics.controlHeight + density.heightDelta;
 
-  /// A copy with the given settings replaced.
+  /// A copy with the given settings replaced. New [colors] with no [textTheme]
+  /// recolour the text and keep its sizes, weights and typeface.
   KeycapThemeData copyWith({
     KeycapColors? colors,
     KeycapTextTheme? textTheme,
@@ -2419,7 +2446,7 @@ class KeycapThemeData with Diagnosticable {
         textTheme ??
         (colors == null
             ? this.textTheme
-            : KeycapTextTheme.from(colors, typeface: this.textTheme.typeface)),
+            : this.textTheme._recoloured(this.colors, colors)),
     density: density ?? this.density,
     shapeScheme: shapeScheme ?? this.shapeScheme,
     profile: profile ?? this.profile,

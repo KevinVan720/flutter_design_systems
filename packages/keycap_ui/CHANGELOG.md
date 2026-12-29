@@ -35,6 +35,8 @@
 - A title of two lines in a bar has its middle on the bar's keys, and the names in a bar at the foot are on one line.
 - A `KeycapScreen` that comes back as far down as it was left, on the page of a tab for example, has the line under its
   bar from the first frame. It came one frame late.
+- New `colors` in `KeycapThemeData.copyWith` change the text's colours alone. The sizes and weights you had set in the
+  `textTheme` went back to Keycap's own.
 
 ## 5.7.0
 
