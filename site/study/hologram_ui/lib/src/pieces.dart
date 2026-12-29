@@ -118,7 +118,9 @@ class _Pane extends StatelessWidget {
   }
 }
 
-/// Panes side by side, as many as have room, each as high as its neighbours.
+/// Panes side by side, as many as have room, each as high as its neighbours. In
+/// more than one row, the rows are as even as they can be: none is left alone
+/// where the row over it could give one up.
 class _Grid extends StatelessWidget {
   const _Grid({required this.minWidth, required this.children});
 
@@ -130,10 +132,12 @@ class _Grid extends StatelessWidget {
     builder: (context, box) {
       const spacing = 12.0;
       final least = MediaQuery.textScalerOf(context).scale(minWidth);
-      final across = math.max(
+      final most = math.max(
         1,
         ((box.maxWidth + spacing) / (least + spacing)).floor(),
       );
+      final rows = (children.length / most).ceil();
+      final across = rows < 2 ? most : (children.length / rows).ceil();
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: spacing,
