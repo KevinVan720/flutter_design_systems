@@ -1,3 +1,8 @@
+## 0.6.3
+
+- **The action of a toast stands on the line of its message**, the first of several, in every script. In Arabic it stood 1.6 over it, and an
+  `actionWidget` in another size stood beside it too.
+
 ## 0.6.2
 
 - **The glass on a held tab is whole in every `GlassTabBar`.** A bar with a `search`, with an `accessory` or one that `shrinksOnScroll` cut it

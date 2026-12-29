@@ -651,34 +651,45 @@ class _Inside extends StatelessWidget {
                     padding: EdgeInsetsDirectional.only(end: desk ? 8 : 10),
                     child: icon,
                   ),
-                // No wider than its words, up to the most a toast may be; the action right after them.
+                // No wider than its words, up to the most a toast may be; the action right after them, on their line.
                 Flexible(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (title != null)
-                          DefaultTextStyle.merge(
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                            child: title,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Flexible(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (title != null)
+                                DefaultTextStyle.merge(
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  child: title,
+                                ),
+                              toast.messageWidget ?? Text(toast.message),
+                            ],
                           ),
-                        toast.messageWidget ?? Text(toast.message),
+                        ),
+                      ),
+                      if (action != null) ...[
+                        const SizedBox(width: 10),
+                        _Action(
+                          label: toast.actionLabel!,
+                          dark: dark,
+                          ink: ink,
+                          act: act,
+                          child: action,
+                        ),
                       ],
-                    ),
+                    ],
                   ),
                 ),
-                if (action != null) ...[
-                  const SizedBox(width: 10),
-                  _Action(
-                    label: toast.actionLabel!,
-                    dark: dark,
-                    ink: ink,
-                    act: act,
-                    child: action,
-                  ),
-                ],
               ],
             ),
           ),
