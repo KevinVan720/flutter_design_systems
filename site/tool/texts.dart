@@ -198,7 +198,7 @@ void lookText(String id) {
           ? ' The others come with the package too.'
           : palettes.length > 1 && File.fromUri(folder.uri.resolve('palettes.dart')).existsSync()
           ? ' The others are in ${recipeLinks(['palettes.dart'])}, to copy into the app.'
-          : ''}${stylesWithPalettes(look).isEmpty ? '' : ' ${listed(stylesWithPalettes(look))} have palettes of their own instead, in the same file as the style.'}',
+          : ''}${ownPalettesNote(look)}',
     ],
     if (palettes.length > 1) ...[
       '${palettes[1]['name']}, as an example:',

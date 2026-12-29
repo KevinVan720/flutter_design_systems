@@ -361,10 +361,27 @@ String addHtml(String package, String? skill) =>
     '<section class="look-facts" id="add"><h2>Add it to your app</h2>${commandBox('flutter pub add $package')}${skill == null ? '' : '${skillHtml(skillCommand(skill))}<p>${inlineCode(skillHint)}</p>'}</section>';
 
 /// The names of the styles that offer palettes of their own.
-List<String> stylesWithPalettes(Json look) => [
-  for (final style in ((look['stylePalettes'] as Json?) ?? const {}).keys)
-    look['styles'][style] as String,
+List<String> stylesWithPalettes(Json look) =>
+    _stylesWhosePalettes(look, (palettes) => palettes.isNotEmpty);
+
+List<String> _stylesWhosePalettes(Json look, bool Function(List own) fit) => [
+  for (final MapEntry(key: style, value: own)
+      in ((look['stylePalettes'] as Json?) ?? const {}).entries)
+    if (fit(own as List)) look['styles'][style] as String,
 ];
+
+/// The styles that don't take [look]'s palettes, in a sentence or two after a
+/// space; empty where all of them do.
+String ownPalettesNote(Json look) {
+  final own = stylesWithPalettes(look);
+  final fixed = _stylesWhosePalettes(look, (palettes) => palettes.isEmpty);
+  return [
+    if (own.isNotEmpty)
+      ' ${listed(own)} ${own.length == 1 ? 'has palettes of its' : 'have palettes of their'} own instead, in the same file as the style.',
+    if (fixed.isNotEmpty)
+      ' ${listed(fixed)} ${fixed.length == 1 ? 'keeps to its' : 'keep to their'} own colours.',
+  ].join();
+}
 
 /// Names in a sentence: "Paper, Bento and Dairy".
 String listed(List<String> names) => names.length < 2
@@ -510,10 +527,7 @@ String lookFacts(String id, Json look) {
   String app(String title) =>
       '<div class="mini-place"><div class="mini-app"$opensOn aria-busy="true"><div class="frame"><iframe title="$title"></iframe></div></div></div>';
   // The styles with palettes of their own, which stand in place of the look's.
-  final own = stylesWithPalettes(look);
-  final ownPalettes = own.isEmpty
-      ? ''
-      : ' ${listed(own)} have palettes of their own instead, in the same file as the style.';
+  final ownPalettes = ownPalettesNote(look);
   // The styles' pictures side by side, in light and in dark mode, where a look has something to say about them.
   final caption = look['stylesCaption'] as String?;
   final sideBySide = caption == null
@@ -523,7 +537,7 @@ String lookFacts(String id, Json look) {
         ].join()}<figcaption>${escape(caption)}</figcaption></figure>\n';
   return '''
 <section class="look-facts" id="styles"><h2>${presets ? 'Style presets' : 'Palettes'}</h2>
-<p>${presets ? 'Compare the same Stint workspace in ${ofLook(name)} default style and a preset. ${own.isEmpty ? 'Choose a palette for both, or keep each preset’s own colours.' : 'Choose a palette, or keep each preset’s own colours.'}' : 'The Stint workspace in $name. Choose a palette and a brightness.'}</p>
+<p>${presets ? 'Compare the same Stint workspace in ${ofLook(name)} default style and a preset. ${ownPalettes.isEmpty ? 'Choose a palette for both, or keep each preset’s own colours.' : 'Choose a palette, or keep each preset’s own colours.'}' : 'The Stint workspace in $name. Choose a palette and a brightness.'}</p>
 $sideBySide<div class="rows gallery-rows">${chipRow('label-gallery-style', 'Style', 'preset', link: presetLink('../../'))}${chipRow('label-gallery-palette', 'Palette', 'palette')}<div class="prow"><span class="prow-label" id="label-brightness">Brightness</span><div>${segment('brightness', 'label-brightness', [
     ['day', 'Light'],
     ['night', 'Dark'],
