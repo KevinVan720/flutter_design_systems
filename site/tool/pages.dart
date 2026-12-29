@@ -464,7 +464,7 @@ String lookFacts(String id, Json look) {
   final parts = (look['parts'] as Map).entries
       .map(
         (entry) =>
-            '<li><a href="https://pub.dev/documentation/$package/latest/${entry.value}"><code>${escape(entry.key)}</code></a></li>',
+            '<li><a href="https://pub.dev/documentation/$package/latest/${entry.value}"><code>${escape(entry.key)}</code></a>: ${escape((look['partLines'] as Map)[entry.key] as String)}</li>',
       )
       .join();
   final recipeCode = <String, String>{};

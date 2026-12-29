@@ -135,6 +135,15 @@
       "AntStyle": "ant_design_ui/AntStyle-class.html",
       "AntUploadPictures": "ant_design_ui/AntUploadPictures-class.html"
     },
+    "partLines": {
+      "AntActionBar": "A bar over the foot of a table that says how many rows are chosen and what can be done with them.",
+      "AntForm": "Fields one under another, with one size and one place for their names.",
+      "AntLayout": "The frame of an app: a side, a header, the page and a footer.",
+      "AntMenu": "The places of an app, down its side or along its top.",
+      "AntSender": "Where people write to an agent, with a round button that sends.",
+      "AntStyle": "How one part looks: its fill, corners, padding and text, state by state.",
+      "AntUploadPictures": "The pictures an app has taken in, in small squares, and a square for more."
+    },
     "recipeSources": {
       "picture_book": "ant_presets.dart#pictureBook"
     }
@@ -256,6 +265,11 @@
       "ApplianceHousing": "appliance_ui/ApplianceHousing-class.html",
       "ApplianceKnob": "appliance_ui/ApplianceKnob-class.html",
       "ApplianceControlLamp": "appliance_parts/ApplianceControlLamp-class.html"
+    },
+    "partLines": {
+      "ApplianceHousing": "The ground that every bar and page stands on.",
+      "ApplianceKnob": "A knurled knob that turns through named stops, as an oven’s does.",
+      "ApplianceControlLamp": "A small lamp that says whether something is on."
     },
     "recipeSources": {
       "lab": "appliance_presets.dart#labStyle",
@@ -410,6 +424,10 @@
       "BrutalBlock": "brutal_ui/BrutalBlock-class.html",
       "BrutalRule": "brutal_ui/BrutalRule-class.html"
     },
+    "partLines": {
+      "BrutalBlock": "A square panel with a thick rule: the card.",
+      "BrutalRule": "A line in the design system’s own thickness, across or down."
+    },
     "recipeSources": {
       "ledger": "brutal_presets.dart#ledgerStyle",
       "billboard": "brutal_presets.dart#billboardStyle",
@@ -547,6 +565,10 @@
       "CarbonLayer": "carbon_ui/CarbonLayer-class.html",
       "CarbonFocusBorder": "carbon_ui/CarbonFocusBorder-class.html"
     },
+    "partLines": {
+      "CarbonLayer": "Says how many layers up from the page a part stands, so that its fill is one step apart.",
+      "CarbonFocusBorder": "Carbon’s focus border, for a part of your own."
+    },
     "recipeSources": {
       "g10": "carbon_presets.dart#g10Palette",
       "g90": "carbon_presets.dart#g10Palette",
@@ -648,6 +670,10 @@
     "parts": {
       "CivicConfirmationPanel": "civic_ui/CivicConfirmationPanel-class.html",
       "CivicWell": "civic_ui/CivicWell-class.html"
+    },
+    "partLines": {
+      "CivicConfirmationPanel": "The page that says it is done, with what the reader keeps.",
+      "CivicWell": "A field’s box, for a part of your own."
     },
     "recipeSources": {
       "quayside": "quayside.dart",
@@ -787,6 +813,10 @@
       "ClaySurface": "clay_ui/ClaySurface-class.html",
       "ClayWell": "clay_ui/ClayWell-class.html"
     },
+    "partLines": {
+      "ClaySurface": "A volume of clay with something on it.",
+      "ClayWell": "A hollow pressed into the page: what fields and tracks are made of."
+    },
     "recipeSources": {
       "stone": "clay_presets.dart#stoneStyle",
       "toy": "clay_presets.dart#toyStyle",
@@ -914,6 +944,10 @@
       "ComicStamp": "comic_ui/ComicStamp-class.html",
       "ComicChapterPanel": "comic_ui/ComicChapterPanel-class.html"
     },
+    "partLines": {
+      "ComicStamp": "A rubber stamp with a word or two, for a status such as Paid.",
+      "ComicChapterPanel": "A band of art with a caption and a heading, and its rows under it."
+    },
     "recipeSources": {
       "daily_strip": "daily_strip.dart",
       "saturday_adventure": "saturday_adventure.dart",
@@ -1026,6 +1060,10 @@
     "parts": {
       "CyberdeckDataFrame": "cyberdeck_ui/CyberdeckDataFrame-class.html",
       "CyberdeckCutBorder": "cyberdeck_ui/CyberdeckCutBorder-class.html"
+    },
+    "partLines": {
+      "CyberdeckDataFrame": "A frame with clamped corners round a group of rows.",
+      "CyberdeckCutBorder": "The cut corners of every part, as a border you can use anywhere."
     },
     "recipeSources": {
       "quiet_ops": "cyberdeck_presets.dart#quietOpsStyle",
@@ -1156,6 +1194,10 @@
       "Fluent2Plate": "fluent2_design_ui/Fluent2Plate-class.html",
       "Fluent2WinSurface": "fluent2_design_parts/Fluent2WinSurface-class.html"
     },
+    "partLines": {
+      "Fluent2Plate": "The surface that cards, menus and dialogs are made of.",
+      "Fluent2WinSurface": "What floats over a page on Windows, in acrylic."
+    },
     "recipeSources": {
       "desktop": "fluent2_presets.dart#desktopTheme",
       "portal": "fluent2_presets.dart#portalTheme",
@@ -1260,6 +1302,10 @@
     "parts": {
       "FrostedBackdropView": "frosted_ui/FrostedBackdropView-class.html",
       "FrostedPanel": "frosted_parts/FrostedPanel-class.html"
+    },
+    "partLines": {
+      "FrostedBackdropView": "The light behind the glass, laid over its box.",
+      "FrostedPanel": "The floating glass panel that menus stand on."
     },
     "recipeSources": {
       "studio": "frosted_presets.dart#studioStyle",
@@ -1380,6 +1426,10 @@
     "parts": {
       "GlossDialBead": "gloss_parts/GlossDialBead-class.html",
       "GlossWell": "gloss_ui/GlossWell-class.html"
+    },
+    "partLines": {
+      "GlossDialBead": "The pearl knob at the end of a field that opens a list.",
+      "GlossWell": "Rows in a hollow pressed into the porcelain."
     },
     "recipeSources": {
       "parlour": "porcelain.dart#parlourEdition",
@@ -1510,6 +1560,10 @@
     "parts": {
       "HologramSurface": "hologram_ui/HologramSurface-class.html",
       "HologramLight": "hologram_ui/HologramLight-class.html"
+    },
+    "partLines": {
+      "HologramSurface": "A surface of light behind its child.",
+      "HologramLight": "The light a surface gives off: its colour, edge, glow and fine lines."
     },
     "recipeSources": {
       "full_projection": "hologram_presets.dart",
@@ -1741,6 +1795,10 @@
       "KeycapCap": "keycap_ui/KeycapCap-class.html",
       "KeycapValueCap": "keycap_parts/KeycapValueCap-class.html"
     },
+    "partLines": {
+      "KeycapCap": "A sculpted keycap with its legend.",
+      "KeycapValueCap": "The small cap at a row’s end that shows the value the row holds."
+    },
     "recipeSources": {
       "studio": "keycap_presets.dart#studioStyle",
       "arcade": "keycap_presets.dart#arcadeStyle",
@@ -1929,6 +1987,10 @@
       "LacquerMonogram": "lacquer_ui/LacquerMonogram-class.html",
       "LacquerSeal": "lacquer_ui/LacquerSeal-class.html"
     },
+    "partLines": {
+      "LacquerMonogram": "A tile with one letter, at the start of a row.",
+      "LacquerSeal": "The red seal at the end of a field with an error."
+    },
     "recipeSources": {
       "salon": "lacquer_presets.dart#salon",
       "brand_house": "lacquer_presets.dart#brandHouse",
@@ -2066,6 +2128,10 @@
       "LedgerSeal": "ledger_ui/LedgerSeal-class.html",
       "LedgerMonthRule": "ledger_ui/LedgerMonthRule-class.html"
     },
+    "partLines": {
+      "LedgerSeal": "A milled stamp, pressed slightly off square.",
+      "LedgerMonthRule": "The dark rule where a register runs back into an earlier month."
+    },
     "recipeSources": {
       "accountant": "ledger_presets.dart#accountantStyle",
       "till": "ledger_presets.dart#tillRollStyle",
@@ -2185,6 +2251,10 @@
       "Glass": "liquid_glass_design_ui/Glass-class.html",
       "GlassGroup": "liquid_glass_design_ui/GlassGroup-class.html"
     },
+    "partLines": {
+      "Glass": "One pane of glass under its child.",
+      "GlassGroup": "Lets the glass inside it flow together where it comes close."
+    },
     "recipeSources": {}
   },
   "material_expressive": {
@@ -2282,6 +2352,10 @@
     "parts": {
       "ExpressiveMaterialShapeBorder": "material_expressive_ui/ExpressiveMaterialShapeBorder-class.html",
       "ExpressiveShapes": "material_expressive_ui/ExpressiveShapes-class.html"
+    },
+    "partLines": {
+      "ExpressiveMaterialShapeBorder": "One of Material’s shapes as a border, to clip a picture with.",
+      "ExpressiveShapes": "The corners of a theme, from none to full."
     },
     "recipeSources": {
       "ledger": "expressive_presets.dart#ledgerStyle",
@@ -2826,6 +2900,10 @@
       "MinimalKitPanel": "minimal_parts/MinimalKitPanel-class.html",
       "MinimalCodeBlock": "minimal_ui/MinimalCodeBlock-class.html"
     },
+    "partLines": {
+      "MinimalKitPanel": "The floating panel that menus and popovers stand on.",
+      "MinimalCodeBlock": "A block of code, a command or a key, with a button that copies it."
+    },
     "recipeSources": {
       "console": "minimal_presets.dart#consoleStyle",
       "paper": "minimal_presets.dart#paperStyle",
@@ -2936,6 +3014,10 @@
     "parts": {
       "NeumorphicSurface": "neumorphism_ui/NeumorphicSurface-class.html",
       "NeumorphicKnob": "neumorphism_ui/NeumorphicKnob-class.html"
+    },
+    "partLines": {
+      "NeumorphicSurface": "The soft surface that slabs and wells are made of.",
+      "NeumorphicKnob": "A round knob for a level, on a scale of ticks that light up."
     },
     "recipeSources": {
       "pillow": "neumorphic_presets.dart#pillowStyle",
@@ -3203,6 +3285,12 @@
       "NothingSliverAppBar": "nothing_ui/NothingSliverAppBar-class.html",
       "NothingSliverPage": "nothing_ui/NothingSliverPage-class.html",
       "NothingStyle": "nothing_ui/NothingStyle-class.html"
+    },
+    "partLines": {
+      "NothingDotPicture": "A small picture made of dots, for an empty page.",
+      "NothingSliverAppBar": "A page’s large name, which shrinks into the bar as the page scrolls.",
+      "NothingSliverPage": "What a page holds under that bar, in a column in the middle.",
+      "NothingStyle": "How one part looks: its fill, corners, padding and text, state by state."
     },
     "recipeSources": {}
   },
@@ -3692,6 +3780,10 @@
       "RetroDesktopWindow": "retro_desktop_ui/RetroDesktopWindow-class.html",
       "RetroDesktopDesktop": "retro_desktop_ui/RetroDesktopDesktop-class.html"
     },
+    "partLines": {
+      "RetroDesktopWindow": "A window with a title bar: every section of a page is one.",
+      "RetroDesktopDesktop": "The desktop behind the windows; it says which one is in use."
+    },
     "recipeSources": {
       "teal-desk": "presets.dart#tealDesk",
       "graphite": "presets.dart#graphite",
@@ -3848,6 +3940,10 @@
       "SketchDecoration": "sketch_ui/SketchDecoration-class.html",
       "SketchFrame": "sketch_ui/SketchFrame-class.html"
     },
+    "partLines": {
+      "SketchDecoration": "What the pencil draws for one part: paper, hatching and line.",
+      "SketchFrame": "A pencil frame round its child."
+    },
     "recipeSources": {
       "marker": "sketch_presets.dart#markerStyle",
       "draftsman": "sketch_presets.dart#draftsmanStyle",
@@ -3985,6 +4081,17 @@
       "SpectrumSliverPage": "spectrum_ui/SpectrumSliverPage-class.html",
       "SpectrumStatusLight": "spectrum_ui/SpectrumStatusLight-class.html",
       "SpectrumStyle": "spectrum_ui/SpectrumStyle-class.html"
+    },
+    "partLines": {
+      "SpectrumActionBar": "A bar over the foot of a table that says how many rows are chosen and what can be done with them.",
+      "SpectrumContextualHelp": "A small sign beside a name that opens a few words about it.",
+      "SpectrumIllustratedMessage": "A picture, a title and a line, for a page with nothing on it yet.",
+      "SpectrumPixelLoader": "A small picture of squares that says something is thinking or writing.",
+      "SpectrumPromptField": "Where people write to an agent.",
+      "SpectrumSelectBoxes": "Large boxes with a picture, to choose one or several of a few things.",
+      "SpectrumSliverPage": "What a page holds under its large name, in a column in the middle.",
+      "SpectrumStatusLight": "A coloured dot before a word that says how something stands.",
+      "SpectrumStyle": "How one part looks: its fill, corners, padding and text, state by state."
     },
     "recipeSources": {
       "editing_suite": "spectrum_presets.dart#editingSuite"
@@ -4201,6 +4308,12 @@
       "StudioDisplay": "studio_ui/StudioDisplay-class.html",
       "StudioControlLamp": "studio_parts/StudioControlLamp-class.html"
     },
+    "partLines": {
+      "StudioKnob": "A knurled knob for a level, with ticks round it.",
+      "StudioTransportKey": "A large round key to play, pause or record.",
+      "StudioDisplay": "A pane of glass set into the metal, to read content on.",
+      "StudioControlLamp": "A small lamp that says whether something is on."
+    },
     "recipeSources": {
       "broadcast-desk": "presets.dart#broadcastDesk",
       "valve-amp": "presets.dart#valveAmp",
@@ -4248,7 +4361,7 @@
     "paletteOptions": [
       {
         "id": "standard",
-        "name": "standard",
+        "name": "Standard",
         "day": [
           "#0b6870",
           "#f6f3eb"
@@ -4260,7 +4373,7 @@
       },
       {
         "id": "harbor",
-        "name": "harbor",
+        "name": "Harbour",
         "day": [
           "#1f55b8",
           "#f3f2f9"
@@ -4272,7 +4385,7 @@
       },
       {
         "id": "dusk",
-        "name": "dusk",
+        "name": "Dusk",
         "day": [
           "#8a3399",
           "#faf1f6"
@@ -4284,7 +4397,7 @@
       },
       {
         "id": "mono",
-        "name": "mono",
+        "name": "Mono",
         "day": [
           "#1d1e21",
           "#f6f3eb"
@@ -4296,7 +4409,7 @@
       },
       {
         "id": "phosphor",
-        "name": "phosphor",
+        "name": "Phosphor",
         "day": [
           "#0d4d20",
           "#eff5ea"
@@ -4308,7 +4421,7 @@
       },
       {
         "id": "amber",
-        "name": "amber",
+        "name": "Amber",
         "day": [
           "#653e00",
           "#fff1e6"
@@ -4322,6 +4435,10 @@
     "parts": {
       "TermPane": "terminal_ui/TermPane-class.html",
       "TermFramePainter": "terminal_parts/TermFramePainter-class.html"
+    },
+    "partLines": {
+      "TermPane": "A box-drawn frame with a title in its top line: the card and the window.",
+      "TermFramePainter": "Paints that frame, for a part of your own."
     },
     "recipeSources": {
       "soft_shell": "soft_shell.dart",
@@ -4474,6 +4591,16 @@
       "WeSliverListGroup": "we_design_ui/WeSliverListGroup-class.html",
       "WeSliverPage": "we_design_ui/WeSliverPage-class.html",
       "WeStyle": "we_design_ui/WeStyle-class.html"
+    },
+    "partLines": {
+      "WeHost": "Gives an app with an app widget of its own what WeApp gives its pages.",
+      "WeIcon": "One of WeUI’s icons in the size and colour of the words round it.",
+      "WePage": "A page for a router’s list of pages.",
+      "WeRadio": "One of a group of choices, with a green tick when it is chosen.",
+      "WeSliverAppBar": "A bar that stays while the page scrolls under it.",
+      "WeSliverListGroup": "A long list on a white card that builds only the rows in view.",
+      "WeSliverPage": "What a page holds under its bar, in a column in the middle.",
+      "WeStyle": "How one part looks: its fill, corners, padding and text, state by state."
     },
     "recipeSources": {}
   },
