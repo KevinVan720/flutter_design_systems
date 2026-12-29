@@ -99,24 +99,20 @@ await check('Stint: a style brings its own, another look its own, and the first 
   assert.equal(await words(page, 'corner'), '6 px');
 });
 
-await check('Stint: Liquid Glass, with a style of one’s own in the code', 'stint/?look=liquid_glass&preset=ice', {}, async page => {
-  await told(page, '');
-  assert.equal(await words(page, 'move'), 'Stiff');
-  const ground = () => page.locator('#adjust [data-setting="behind"] [aria-checked="true"]').textContent();
-  assert.equal(await ground(), 'Plain');
+await check('Stint: in Liquid Glass one sets how tinted the glass is, and nothing else', 'stint/?look=liquid_glass&preset=ice&adjust=bend-200_tint-20_behind-photo', {}, async page => {
+  await told(page, 'tint-20');
+  assert.equal(adjusted(page), 'tint-20', 'the settings it doesn’t have are dropped');
+  const rows = page.locator('#adjust .adjust-row');
+  assert.deepEqual(await rows.evaluateAll(all => all.map(row => row.innerText.trim().split(/\s+/).join(' '))), ['Tint 20%']);
+  assert.equal(await slider(page, 'tint').getAttribute('aria-label'), 'Tint');
+  await press(page, 'tint', 'End');
+  assert.equal(await words(page, 'tint'), 'Tinted');
   await press(page, 'tint', 'Home');
   assert.equal(await words(page, 'tint'), 'Clear');
-  assert.equal(await ground(), 'Photo', 'the first change goes over the photograph');
-  assert.equal(adjusted(page), 'tint-0_behind-photo');
-  await page.click('#adjust [data-setting="behind"] [data-value="plain"]');
-  await press(page, 'bend', 'ArrowRight');
-  const code = await copied(page);
-  assert.match(code, /tintAmount: -1/);
-  assert.match(code, /thickness: 0\.6/);
-  assert.match(code, /feel: GlassStyle\.ice\.feel/);
-  assert.doesNotMatch(code, /photo/i);
-  assert.equal(await ground(), 'Plain', 'as it was chosen');
+  await told(page, 'tint-0');
+  assert.match(await copied(page), /style: GlassStyle\.ice,\s+tintAmount: -1/);
   await page.click('.adjust-reset');
+  assert.equal(await words(page, 'tint'), '50%');
   assert.equal(adjusted(page), null);
 });
 
@@ -196,14 +192,10 @@ await check('A component’s page shows only the settings that are seen there', 
   assert.equal(await slider(page, 'shadow').isVisible(), false, 'nobody sees a shadow in the dark');
 });
 
-await check('What stands behind the glass is offered beside what is seen, without a word under it', 'slider/liquid_glass/', {}, async page => {
-  await page.waitForFunction(() => document.querySelector('#adjust [data-setting="behind"]'));
-  await page.click('#adjust summary');
-  const under = id => page.locator('#adjust .adjust-row:has([data-setting="' + id + '"]) small');
-  assert.equal(await under('bend').textContent(), 'While it is pressed');
-  assert.equal(await under('behind').isVisible(), false);
-  // Where nothing is seen it isn't offered alone.
-  await page.goto(args.base + 'toggle-group/liquid_glass/');
+await check('Liquid Glass’s Tint stands where glass is seen, and Adjust is away where none is', 'button/liquid_glass/', {}, async page => {
+  await page.waitForFunction(() => document.querySelector('#adjust [data-setting="tint"]'));
+  assert.equal(await page.locator('.adjust-count').textContent(), 'Tint');
+  await page.goto(args.base + 'accordion/liquid_glass/');
   await page.waitForTimeout(1500);
   assert.equal(await page.locator('#adjust').isVisible(), false);
 });

@@ -36,13 +36,7 @@ import 'package:stint_clay/design/theme.dart' as clay;
 import 'package:stint_comic/design/settings.dart' as comic;
 import 'package:stint_comic/design/theme.dart' as comic;
 import 'package:stint_core/stint_core.dart'
-    show
-        LookChoice,
-        LookGround,
-        LookSetting,
-        LookSettings,
-        LookSlider,
-        LookSwitch;
+    show LookChoice, LookSetting, LookSettings, LookSlider, LookSwitch;
 import 'package:stint_cyberdeck/design/settings.dart' as cyberdeck;
 import 'package:stint_cyberdeck/design/theme.dart' as cyberdeck;
 import 'package:stint_fluent2_design/design/settings.dart' as fluent2_design;
@@ -273,7 +267,6 @@ class SiteLook<T> {
               LookSlider() => 'slider',
               LookSwitch() => 'switch',
               LookChoice() => 'choice',
-              LookGround() => 'ground',
             },
             'id': s.id,
             'name': s.name,
@@ -291,10 +284,6 @@ class SiteLook<T> {
               LookSwitch() => const {},
               LookChoice(:final options) => {
                 'names': [...options.values],
-              },
-              LookGround(:final options, :final shows) => {
-                'names': [...options.values],
-                'shows': shows,
               },
             },
           },

@@ -170,38 +170,6 @@ final class LookChoice<T> extends LookSetting<T> {
   Map<String, String> code(T theme, String value) => _code(theme, value);
 }
 
-/// What stands behind the design system while a reader changes it, the first of
-/// [options] by itself. It is no part of the theme or of its code: the app reads
-/// it from [LookAdjustments]. With the first change of another setting the page
-/// goes to [shows], over which one sees it.
-final class LookGround<T> extends LookSetting<T> {
-  const LookGround({
-    required super.id,
-    required super.name,
-    required this.options,
-    required this.shows,
-    super.note,
-  });
-
-  /// Each ground, in letters alone, with its name as a person reads it.
-  final Map<String, String> options;
-
-  /// One of [options].
-  final String shows;
-
-  @override
-  List<String> get values => [...options.keys];
-
-  @override
-  String read(T theme) => options.keys.first;
-
-  @override
-  T set(T theme, String value) => theme;
-
-  @override
-  Map<String, String> code(T theme, String value) => const {};
-}
-
 /// An object in the code of a [LookSetting] that is made anew, because its
 /// class has no `copyWith`.
 @immutable

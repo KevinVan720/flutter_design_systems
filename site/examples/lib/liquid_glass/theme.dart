@@ -19,9 +19,6 @@ Future<void> loadGlass() => Future.wait([
   }),
 ]);
 
-/// The example keeps its state as the photograph comes and goes behind it.
-final _home = GlobalKey();
-
 Widget wrapLook(
   Brightness brightness,
   String? preset,
@@ -43,19 +40,7 @@ Widget wrapLook(
         tintAmount: glass.tint,
         navigatorKey: navigator,
         builder: builder,
-        home: triesOverPhoto(context)
-            ? Stack(
-                fit: StackFit.expand,
-                children: [
-                  Image.asset(
-                    'packages/stint_liquid_glass_design/assets/photographs/meadow.webp',
-                    fit: BoxFit.cover,
-                    excludeFromSemantics: true,
-                  ),
-                  KeyedSubtree(key: _home, child: home),
-                ],
-              )
-            : KeyedSubtree(key: _home, child: home),
+        home: home,
         debugShowCheckedModeBanner: false,
       );
     },

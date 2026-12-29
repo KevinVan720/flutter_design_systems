@@ -1,41 +1,7 @@
 part of '../stint_liquid_glass_design.dart';
 
-/// The photograph to see the glass over: a link lays it under the chats (`photo=1`), the documentation under every page ([triesOverPhoto]).
+/// The photograph that a link lays under the chats (`photo=1`), to see the glass over one.
 const _meadow = 'assets/photographs/meadow.webp';
-
-/// Whether the page around [context] lies over the photograph.
-bool _onPhotograph(BuildContext context) => context.findAncestorWidgetOfExactType<_Page>()?.overPhotograph(context) ?? false;
-
-/// Words that scroll with the page. Over the photograph they have a ground of their own, as a day has in a talk over a wallpaper; it reaches past
-/// them, so that they stand where they stand on a page.
-class _OnPage extends StatelessWidget {
-  const _OnPage(this.words);
-
-  final Widget words;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!_onPhotograph(context)) return words;
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Positioned(
-          left: -10,
-          right: -10,
-          top: -3,
-          bottom: -3,
-          child: DecoratedBox(
-            decoration: ShapeDecoration(color: _Ink.onTalk.at(context).withValues(alpha: .88), shape: const StadiumBorder()),
-          ),
-        ),
-        DefaultTextStyle.merge(
-          style: TextStyle(color: _Ink.label.at(context)),
-          child: words,
-        ),
-      ],
-    );
-  }
-}
 
 /// The pages of a place in here lie over the photograph ([_Page.overPhotograph]).
 class _OverPhotograph extends InheritedWidget {

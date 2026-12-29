@@ -23,8 +23,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:stint_core/stint_core.dart'
-    show LookGround, LookSetting, LookSlider;
+import 'package:stint_core/stint_core.dart' show LookSetting, LookSlider;
 
 /// When a setting is seen: at rest, once the first control has opened or
 /// changed something, the pointer still on it, or while it is pressed.
@@ -73,16 +72,7 @@ class _Measure {
 
   late final look = lookSettings[id]!;
   late final own = look.values('default');
-  late final settings = [
-    for (final setting in look.settings.all)
-      if (setting is! LookGround) setting,
-  ];
-
-  /// Over what a reader sees the first change.
-  late final _Values ground = {
-    for (final setting in look.settings.all)
-      if (setting is LookGround) setting.id: setting.shows,
-  };
+  late final settings = look.settings.all;
 
   Future<void> run() async {
     const only = String.fromEnvironment('only'),
@@ -390,7 +380,7 @@ class _Measure {
   ) {
     final groups = <String, MapEntry<_Values, List<LookSetting<Object?>>>>{};
     for (final setting in settings) {
-      final around = {...ground};
+      final _Values around = {};
       if (setting.goneWith case (final other, final value)
           when own[other] == value) {
         around[other] = look.settings.all

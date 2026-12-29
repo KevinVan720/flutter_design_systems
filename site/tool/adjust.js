@@ -218,10 +218,6 @@ class AdjustSection {
     return field;
   }
 
-  ground(setting) {
-    return this.choice(setting);
-  }
-
   // The style's own value of [setting], which may be another in the dark.
   own(setting) {
     const {values, dark = {}} = this.data.styles[this.chosen.style];
@@ -244,7 +240,7 @@ class AdjustSection {
   seen(setting) {
     const {on} = this.chosen;
     const acts = on && this.data.acts?.[on.component];
-    if (!acts || setting.kind === 'ground') return 'r';
+    if (!acts) return 'r';
     return (acts[setting.id] || '----')[(on.phone ? 2 : 0) + (this.chosen.night ? 1 : 0)];
   }
 
@@ -259,15 +255,8 @@ class AdjustSection {
   }
 
   set(setting, value, held = false) {
-    if (setting.kind === 'ground') {
-      this.values.set(setting.id, value);
-    } else {
-      if (value === this.own(setting)) this.values.delete(setting.id);
-      else this.values.set(setting.id, value);
-      // The first change shows itself over its ground, unless somebody has chosen one.
-      const ground = this.data.settings.find(other => other.kind === 'ground');
-      if (ground && !this.values.has(ground.id)) this.values.set(ground.id, ground.shows);
-    }
+    if (value === this.own(setting)) this.values.delete(setting.id);
+    else this.values.set(setting.id, value);
     this.draw();
     this.told(writeAdjust(this.values), held);
   }
@@ -280,7 +269,7 @@ class AdjustSection {
 
   draw() {
     let changed = this.chosen.compact ? 1 : 0;
-    const shown = [], ground = [];
+    const shown = [];
     for (const setting of this.data?.settings || []) {
       const control = this.rows.querySelector('[data-setting="' + setting.id + '"]');
       const value = this.valueOf(setting);
@@ -289,11 +278,11 @@ class AdjustSection {
       if (this.values.has(setting.id)) this.stay.add(setting.id);
       row.hidden = this.gone(setting) || this.seen(setting) === '-' && !this.stay.has(setting.id);
       if (row.hidden) continue;
-      (setting.kind === 'ground' ? ground : shown).push(setting);
+      shown.push(setting);
       const note = row.querySelector('small');
       note.textContent = this.note(setting);
       note.hidden = !note.textContent;
-      if (this.values.has(setting.id) && setting.kind !== 'ground') changed++;
+      if (this.values.has(setting.id)) changed++;
       if (setting.kind === 'switch') {
         control.setAttribute('aria-pressed', value === 'on');
       } else if (setting.kind === 'slider') {
@@ -309,8 +298,6 @@ class AdjustSection {
         showChoice(control, value);
       }
     }
-    // The ground alone changes nothing of the look.
-    for (const setting of ground) this.rows.querySelector('[data-setting="' + setting.id + '"]').closest('.adjust-row').hidden = !shown.length;
     if (this.chosen.on && this.data) {
       this.root.hidden = !shown.length;
       if (this.root.hidden) this.root.open = false;

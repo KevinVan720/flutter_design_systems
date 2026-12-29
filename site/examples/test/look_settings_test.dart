@@ -17,11 +17,7 @@ const _places = [Place.today, Place.tasks, Place.projects, Place.settings];
 
 /// Those that show only while something moves, and those of a shader that a
 /// test doesn't load.
-const _unseen = {
-  'liquid_glass: move',
-  'northern_lights: drift',
-  'hologram: lines',
-};
+const _unseen = {'northern_lights: drift', 'hologram: lines'};
 
 /// Those that may arrange a page anew: with rounded corners Brutalism's fields
 /// can't share their lines any more, and larger words need more lines on a phone.
@@ -30,7 +26,6 @@ const _rearranging = {
   'phone, ant: text',
   'phone, spectrum: scale',
   'phone, terminal: text',
-  'computer, terminal: text',
 };
 
 /// The values whose pictures are looked at: a slider's ends, each of the others.
@@ -54,7 +49,7 @@ void main() {
                   inInclusiveRange(from, to),
                   reason: reason,
                 );
-              case LookSwitch() || LookChoice() || LookGround():
+              case LookSwitch() || LookChoice():
                 expect(setting.values, contains(value), reason: reason);
             }
           }
@@ -65,7 +60,6 @@ void main() {
     test('$id: a style takes every value it is given', () {
       for (final style in look.styles) {
         for (final setting in look.settings.all) {
-          if (setting is LookGround) continue;
           for (final value in setting.values) {
             expect(
               look.values(style, changed: {setting.id: value})[setting.id],

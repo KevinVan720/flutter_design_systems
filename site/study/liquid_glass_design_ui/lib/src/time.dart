@@ -50,18 +50,12 @@ class _WeekLine extends StatelessWidget {
             constraints: BoxConstraints(minWidth: context.isPhone ? 0 : MediaQuery.textScalerOf(context).scale(170)),
             child: Semantics(
             header: true,
-            child: Center(
-              widthFactor: 1,
-              heightFactor: 1,
-              child: _OnPage(
-                Text(
-                  // Between the keys, large text has room for the month once.
-                  w.weekRange(c.week, compact: MediaQuery.textScalerOf(context).scale(10) > 15),
-                  semanticsLabel: w.weekRange(c.week),
-                  textAlign: TextAlign.center,
-                  style: context.kit.text(context).name,
-                ),
-              ),
+            child: Text(
+              // Between the keys, large text has room for the month once.
+              w.weekRange(c.week, compact: MediaQuery.textScalerOf(context).scale(10) > 15),
+              semanticsLabel: w.weekRange(c.week),
+              textAlign: TextAlign.center,
+              style: context.kit.text(context).name,
             ),
           ),
           ),
@@ -187,7 +181,7 @@ class _EntryDaysState extends State<_EntryDays> {
     if (days.isEmpty) return kit.empty(context, title: w.noEntries, sign: StudioSign.time);
     return GlassListSection(
       margin: EdgeInsets.zero,
-      header: _Head(w.entries),
+      header: Text(w.entries),
       children: [
         for (final day in days)
           GlassDisclosure(
