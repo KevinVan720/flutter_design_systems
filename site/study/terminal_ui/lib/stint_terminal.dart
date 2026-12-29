@@ -69,9 +69,18 @@ class _AppState extends State<StintTerminal> {
     builder: (context, _) {
       final prefs = model.settings;
       TermThemeData themed(Brightness brightness) {
-        final theme = siteTheme(prefs.preset, prefs.accent, brightness);
+        final theme = siteThemeOn(
+          context,
+          prefs.preset,
+          prefs.accent,
+          brightness,
+        );
         if (prefs.compact) {
-          return theme.copyWith(grid: const TermGrid(lineHeight: 20));
+          return theme.copyWith(
+            grid: theme.grid.copyWith(
+              lineHeight: (theme.grid.fontSize * 4 / 3).roundToDouble(),
+            ),
+          );
         }
         return theme;
       }

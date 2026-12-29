@@ -48,6 +48,9 @@ import 'package:stint_polariscope/design/settings.dart' as polariscope;
 import 'package:stint_polariscope/design/theme.dart' as polariscope;
 import 'package:stint_sketch/design/settings.dart' as sketch;
 import 'package:stint_sketch/design/theme.dart' as sketch;
+import 'package:stint_terminal/design/settings.dart' as terminal;
+import 'package:stint_terminal/design/theme.dart' as terminal;
+import 'package:terminal_ui/terminal_ui.dart' show TermThemeData;
 
 /// The design systems whose settings the documentation offers under Adjust, by
 /// id: each its settings, its styles and what a style gives its app.
@@ -121,6 +124,11 @@ final lookSettings = <String, SiteLook>{
     sketch.siteSettings,
     sketch.siteStyles.keys,
     (style, brightness) => sketch.siteTheme(style, null, brightness),
+  ),
+  'terminal': SiteLook<TermThemeData>(
+    terminal.siteSettings,
+    terminal.siteStyles.keys,
+    (style, brightness) => terminal.siteTheme(style, null, brightness),
   ),
 };
 
