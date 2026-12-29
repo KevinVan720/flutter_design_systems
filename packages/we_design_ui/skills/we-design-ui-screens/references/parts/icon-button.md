@@ -1,0 +1,62 @@
+# Icon button: `WeIconButton`
+
+An icon button is a button with a symbol in place of words.
+
+**Use it** for a familiar action in a bar or beside an item, such as search, close or delete.
+
+**Use instead:**
+
+- [`WeButton`](button.md) when the symbol alone could be misread.
+- [`WeToolbar`](toolbar.md) for a whole set of tools.
+
+## How it is made
+
+`WeIconButton(…)`
+
+- `required Widget icon`: The icon.
+- `required String semanticLabel`: What it does, for a screen reader.
+- `required VoidCallback? onPressed`: Called on a press; null turns it off.
+- `bool? isSelected`: Whether it is on, for one that toggles; null for one that acts.
+- `bool loading = false`: Whether its work goes on.
+- `FocusNode? focusNode`: Its focus; its own when null.
+- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
+
+`WeIconButton.filled(…)`: On a grey square.
+
+`WeIconButton.primary(…)`: The main action, on a green square. Without `isSelected`.
+
+Used with it: [`WeIcon`](page.md).
+
+## Add a day
+
+Activate the plus to extend a loan by one day. The number below it shows the new loan period.
+
+```dart
+import 'package:we_design_ui/we_design_ui.dart';
+
+class AddADay extends StatefulWidget {
+  const AddADay({super.key});
+
+  @override
+  State<AddADay> createState() => _AddADayState();
+}
+
+class _AddADayState extends State<AddADay> {
+  int days = 7;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      WeIconButton(
+        icon: const WeIcon(WeIcons.add),
+        semanticLabel: 'Add a day',
+        onPressed: () => setState(() => days++),
+      ),
+      const SizedBox(height: 12),
+      Text('Loan period: $days days'),
+    ],
+  );
+}
+```
