@@ -114,7 +114,7 @@ class HologramSlideToConfirm extends StatelessWidget {
     final tone = isDestructiveAction ? HologramTone.danger : null;
     final words = _wordsOf(theme, look, off: off, failed: failed);
     final knob = height - 2 * _rim;
-    final radius = hologramRadiusOf(look, height / 2);
+    final radius = hologramRadiusOf(look, hologramRoundEnd(theme, height / 2));
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final armed = details.isArmed;
     final atEnd = settled || armed && details.progress > 0.5;
@@ -226,7 +226,10 @@ class HologramSlideToConfirm extends StatelessWidget {
                     tone: tone,
                     color: look.sideColor,
                     effects: look.effects,
-                    radius: knob / 2,
+                    radius: math.max(
+                      0,
+                      hologramRoundEnd(theme, height / 2) - _rim,
+                    ),
                     raised: true,
                     child: Center(
                       child: settled
@@ -526,7 +529,7 @@ class _Place extends StatelessWidget {
       tone: tone,
       color: look.sideColor,
       effects: look.effects,
-      radius: 1e3,
+      radius: math.max(0, hologramRoundEnd(theme) - _rim),
       child: Center(
         child: IconTheme.merge(
           data: IconThemeData(

@@ -1,7 +1,14 @@
-## 5.7.1
+## 5.8.0
+
+### Added
+
+- `HologramThemeData.fullMaxRadius`: the most a round end's corner may be, on an icon button, a chip, a badge, a tag in a
+  field and a slide to confirm. Null, as before, is half their height; with a small number they are as square as the rest.
 
 ### Fixed
 
+- With square panels a dialog, a sheet, an action sheet, a command palette, a board's cards and a toolbar are square too.
+  They kept corners of 2 to 6.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 5.7.0

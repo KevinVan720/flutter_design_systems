@@ -115,7 +115,7 @@ class HologramDialog extends StatelessWidget {
         kind: HologramSurfaceKind.float,
         color: look.sideColor,
         effects: look.effects,
-        radius: hologramRadiusOf(look, theme.panelRadius + 4),
+        radius: hologramRadiusOf(look, hologramRounder(theme.panelRadius, 4)),
         build:
             HologramMerge.resolve(context, kind: HologramDialog) ==
                 HologramMerge.merge

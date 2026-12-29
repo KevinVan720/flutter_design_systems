@@ -295,7 +295,7 @@ class HologramIconButton extends StatelessWidget {
             states: states,
             color: look.sideColor,
             effects: look.effects,
-            radius: hologramRadiusOf(look, side / 2),
+            radius: hologramRadiusOf(look, hologramRoundEnd(theme, side / 2)),
             raised: RaisedKeys.of(context),
             child: SizedBox.square(
               dimension: side,

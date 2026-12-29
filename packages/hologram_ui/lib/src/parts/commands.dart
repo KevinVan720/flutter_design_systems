@@ -387,7 +387,7 @@ Widget _paletteWindow(BuildContext context, RawStyle? style, Widget child) {
       kind: HologramSurfaceKind.float,
       color: look.sideColor,
       effects: look.effects,
-      radius: hologramRadiusOf(look, theme.panelRadius + 2),
+      radius: hologramRadiusOf(look, hologramRounder(theme.panelRadius, 2)),
       build:
           HologramMerge.resolve(context, kind: HologramCommandPalette) ==
               HologramMerge.merge
