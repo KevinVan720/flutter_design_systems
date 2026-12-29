@@ -14,6 +14,8 @@
   commands and on an action sheet. Its words had the ink of all the others.
 - A `RawMenuEntry` is drawn as given in a `NeumorphicContextMenu` and a `NeumorphicMenuBar`: its `leading` stands before
   its words. It was left out. So was the `labelWidget` of a title in the bar.
+- With less motion a `NeumorphicPageRoute` that closes is gone within 100 ms. With an iPhone's Reduce Motion it stood
+  there unchanged for 120 ms.
 
 ## 5.9.1
 
