@@ -831,7 +831,14 @@ class _Days extends StatelessWidget {
                                   : c.line,
                               shape: BeveledRectangleBorder(
                                 borderRadius: BorderRadiusDirectional.only(
-                                  topEnd: Radius.circular(minutes == 0 ? 0 : 6),
+                                  topEnd: Radius.circular(
+                                    minutes == 0
+                                        ? 0
+                                        : cornerWith(
+                                            context.look.shapeScheme.corners,
+                                            6,
+                                          ),
+                                  ),
                                 ),
                               ),
                             ),

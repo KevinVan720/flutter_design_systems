@@ -1,3 +1,10 @@
+## 5.11.1
+
+### Fixed
+
+- With a corner scale's `fullMaxRadius` the brackets and the focus of a part with full corners stand at its cut, and a
+  sheet's own cut is no deeper than it. They reached half the part's height.
+
 ## 5.11.0
 
 ### Added
