@@ -9,6 +9,7 @@ class _Console extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.studioTheme, desk = context.desk;
     final side = desk.beside ? _Session.widthIn(context) : _PlaceBank.railWidth;
+    final named = MediaQuery.sizeOf(context).width >= 720;
     return StudioSurface(
       decoration: StudioDecoration(
         fill: t.colors.bar,
@@ -24,23 +25,25 @@ class _Console extends StatelessWidget {
             bottom: false,
             child: Row(
               children: [
-                SizedBox(
-                  width: side,
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: desk.beside ? 20 : 12,
-                    ),
-                    child: StintTitle(
-                      'Stint',
-                      style: t.textTheme.headline.copyWith(
-                        color: t.colors.legend,
+                // A small tablet's bar needs the room for what runs.
+                if (named)
+                  SizedBox(
+                    width: side,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: desk.beside ? 20 : 12,
                       ),
-                      alignment: desk.beside
-                          ? AlignmentDirectional.centerStart
-                          : Alignment.center,
+                      child: StintTitle(
+                        'Stint',
+                        style: t.textTheme.headline.copyWith(
+                          color: t.colors.legend,
+                        ),
+                        alignment: desk.beside
+                            ? AlignmentDirectional.centerStart
+                            : Alignment.center,
+                      ),
                     ),
                   ),
-                ),
                 // It keeps to the page's lines, in the middle of a wide window.
                 Expanded(
                   child: Center(
@@ -49,9 +52,11 @@ class _Console extends StatelessWidget {
                         maxWidth: _Page.measure + 2 * _Page.sideOf(context),
                       ),
                       child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: _Page.sideOf(context),
-                          vertical: 10,
+                        padding: EdgeInsetsDirectional.fromSTEB(
+                          named ? _Page.sideOf(context) : 12,
+                          10,
+                          _Page.sideOf(context),
+                          10,
                         ),
                         child: Row(
                           spacing: StudioSpacing.medium,
@@ -171,20 +176,43 @@ class _Transport extends StatelessWidget {
         fontWeight: FontWeight.w600,
       ),
     );
-    final facts = minutely(
-      (now) => Text(
-        [
-          if (shown != null) c.projectName(shown.project),
-          if (!active)
-            w.stoppedTimer
-          else if (c.estimateAt(now) case final spent?)
-            w.spentOfEstimate(spent.spent, spent.estimate),
-        ].join(w.dot),
-        maxLines: tall ? 2 : 1,
-        overflow: TextOverflow.ellipsis,
-        style: type.caption.copyWith(color: quiet),
-      ),
-    );
+    final facts = minutely((now) {
+      final style = type.caption.copyWith(color: quiet);
+      final project = shown == null ? null : c.projectName(shown.project);
+      final state = !active
+          ? w.stoppedTimer
+          : switch (c.estimateAt(now)) {
+              final spent? => w.spentOfEstimate(spent.spent, spent.estimate),
+              null => null,
+            };
+      final all = [?project, ?state].join(w.dot);
+      if (tall) {
+        return Text(
+          all,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: style,
+        );
+      }
+      // In one line that has no room for both, what the time comes to is said,
+      // not where it goes.
+      return LayoutBuilder(
+        builder: (context, box) => Text(
+          state != null &&
+                  widthOfAll(
+                        context,
+                        [TextSpan(text: all)],
+                        DefaultTextStyle.of(context).style.merge(style),
+                      ).ceil() >
+                      box.maxWidth
+              ? state
+              : all,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: style,
+        ),
+      );
+    });
     final share = minutely((now) {
       final spent = c.estimateAt(now);
       return _Share(

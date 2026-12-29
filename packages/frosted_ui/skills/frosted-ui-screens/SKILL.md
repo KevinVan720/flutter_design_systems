@@ -268,7 +268,8 @@ Each rule has a way to check it.
 - No copy by hand of a part that exists: no `GestureDetector` or `Container` made into a button, a chip, a card, a tag or
   a bar. The part brings the keyboard, the screen reader, the states and the touch size; the copy brings none.
 - No colour, shadow, gradient, corner, font size or font weight of your own where the theme has one.
-- No `BackdropFilter`: `FrostedCard` is the glass a page uses.
+- No `BackdropFilter`: `FrostedCard` is the glass a page uses. All cards of a page share one blur; one of your own is
+  blurred by itself in every frame.
 - No ring, outline or glow for focus or hover: the glass clears and its rim lights up by itself.
 - No capitals for labels, no line under a title, no emoji in place of an icon.
 - `FrostedAmount`, `FrostedMoney` and `FrostedFigure` write US dollars. For another currency write the amount with

@@ -1135,7 +1135,8 @@ class RenderHyperSurface extends RenderProxyBox {
         ..color = under.withValues(alpha: math.min(a * strength, 1))
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, soft),
     );
-    // Glass has its rim; a solid piece gets a hair of shadow, or of light.
+    // Glass has its rim; a solid piece gets a hair of shadow, or of light. Of
+    // 0.5 or less it would be blurred the long way, in every frame.
     final solid = _piece.glass == null || _piece.glass!.rim == 0;
     if (glow == null && !dark && solid) {
       moved(0).draw(
@@ -1147,7 +1148,7 @@ class RenderHyperSurface extends RenderProxyBox {
             0,
             math.min((high ? 0.10 : 0.08) * strength, 1),
           )
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.5),
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.51),
       );
     }
     if (takesOut) outline.draw(canvas, Paint()..blendMode = BlendMode.dstOut);

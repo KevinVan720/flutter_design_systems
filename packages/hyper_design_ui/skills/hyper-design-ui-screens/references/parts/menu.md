@@ -14,7 +14,7 @@ A menu is a list of commands or choices that opens from a button.
 
 `HyperMenu(…)`
 
-- `required List<RawMenuEntry> entries`: The items. Each `HyperMenuEntry` has a label and `onPressed`, and can have an icon, a shortcut or `children` for a submenu.
+- `required List<RawMenuEntry> entries`: The items. Each `HyperMenuEntry` has a label and `onPressed`, and can have an icon, a shortcut or `children` for a submenu. `checked` marks the one in force.
 - `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the button that opens the menu. It is given a `RawOverlayAnchor` to open and close the menu with.
 - `RawPopoverAlign align = RawPopoverAlign.end`: Which edge the menu shares with what opens it: the end, as at a button at a bar's end, or the start, as at a button with words.
 - `String? semanticLabel`: The name of the menu, for a screen reader.
@@ -23,7 +23,7 @@ Used with it: [`HyperBackdrop`](page.md), [`HyperButton`](button.md), [`HyperSce
 
 ## Choose a sort order
 
-Open Sort files and choose Date. The current order appears below the trigger. Reopen the menu and choose Name to switch back.
+Open Sort files and choose Date. The current order appears below the trigger. Open the menu again: it marks Date as the order in force. Choose Name to switch back.
 
 ```dart
 import 'package:hyper_design_ui/hyper_design_ui.dart';
@@ -62,6 +62,7 @@ class _SortFilesState extends State<SortFiles> {
             for (final sort in ['Name', 'Date'])
               HyperMenuEntry(
                 label: sort,
+                checked: order == sort,
                 onPressed: () => setState(() => order = sort),
               ),
           ],

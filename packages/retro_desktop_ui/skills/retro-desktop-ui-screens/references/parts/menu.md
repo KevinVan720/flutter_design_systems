@@ -14,7 +14,7 @@ A menu is a list of commands or choices that opens from a button.
 
 `RetroDesktopMenuAnchor<T>(…)`
 
-- `required List<RetroDesktopMenuItem<T>> items`: Typed values and visible names.
+- `required List<RetroDesktopMenuItem<T>> items`: Typed values and visible names. `selected` marks the one in force.
 - `required Widget Function(BuildContext, void Function()?) builder`: Builds the trigger around the supplied open callback.
 - `ValueChanged<T>? onSelected`: Receives the chosen sort order.
 
@@ -32,7 +32,7 @@ Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md
 
 ## Choose a sort order
 
-Open Sort files and choose Date. The current order appears below the trigger. Reopen the menu and choose Name to switch back.
+Open Sort files and choose Date. The current order appears below the trigger. Open the menu again: it marks Date as the order in force. Choose Name to switch back.
 
 ```dart
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
@@ -52,9 +52,9 @@ class _SortFilesState extends State<SortFiles> {
       mainAxisSize: MainAxisSize.min,
       children: [
         RetroDesktopMenuAnchor<String>(
-          items: const [
-            RetroDesktopMenuItem('Name', 'Name'),
-            RetroDesktopMenuItem('Date', 'Date'),
+          items: [
+            for (final sort in ['Name', 'Date'])
+              RetroDesktopMenuItem(sort, sort, selected: order == sort),
           ],
           builder: (_, open) =>
               RetroDesktopButton(Text('Sort files'), onPressed: open),

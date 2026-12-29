@@ -22,9 +22,13 @@ class _SortFilesState extends State<SortFiles> {
               anchor,
               anchor: box.localToGlobal(Offset.zero) & box.size,
               label: 'Sort files',
-              items: const [
-                NeumorphicMenuItem('Name', label: Text('Name')),
-                NeumorphicMenuItem('Date', label: Text('Date')),
+              items: [
+                for (final sort in ['Name', 'Date'])
+                  NeumorphicMenuItem(
+                    sort,
+                    label: Text(sort),
+                    selected: order == sort,
+                  ),
               ],
             );
             if (mounted && sort != null) setState(() => order = sort);

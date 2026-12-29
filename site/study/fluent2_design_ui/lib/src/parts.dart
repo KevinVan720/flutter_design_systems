@@ -128,6 +128,8 @@ class _Face extends StatelessWidget {
               borderRadius: sign == null
                   ? null
                   : BorderRadius.circular(size < 28 ? 3 : 6),
+              // Fluent's stroke that only high contrast shows.
+              border: Border.all(color: context.colors.transparentStroke),
             ),
             child: Center(
               child: sign == null

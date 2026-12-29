@@ -19,6 +19,8 @@ void main() {
   checkEnds(studio);
   checkFacesAtEnds(studio);
   checkBoard(studio);
+  checkNewProject(studio);
+  checkOpenRow(studio);
 
   // The phone that the documentation draws, with its own island.
   const place = Rect.fromLTWH(138, 14, 126, 37);
@@ -270,6 +272,21 @@ void main() {
       expect(find.text('Sat'), findsNothing);
     },
   );
+
+  // It was grey on the grey page, over a white one.
+  testWidgets('the two fields of a new chat are of one ground', (tester) async {
+    await studio.open(tester, 'page=chat&id=new');
+    Color? groundOf(HyperStyle? style) =>
+        style?.backgroundColor?.resolve(const {});
+    final to = tester.widget<HyperTagInput<String>>(
+      find.byType(HyperTagInput<String>),
+    );
+    final message = tester.widget<HyperTextField>(
+      find.byType(HyperTextField).last,
+    );
+    expect(groundOf(to.style), isNotNull);
+    expect(groundOf(to.style), groundOf(message.style));
+  });
 
   testWidgets('every day has its bar over the same hours', (tester) async {
     for (final page in ['today', 'time']) {

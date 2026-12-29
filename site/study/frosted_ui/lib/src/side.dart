@@ -232,73 +232,78 @@ class _SideRow extends StatelessWidget {
       RawWorkState.paused => true,
       _ => false,
     };
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 2),
-      child: RawButton(
-        onPressed: onPressed,
-        selected: selected,
-        semanticSelected: selected,
-        excludeSemantics: true,
-        semanticLabel: [
-          spoken ?? label,
-          if (count > 0) ?counted,
-          if (marked) context.words.agentState(state!),
-        ].join(context.words.listSeparator),
-        // Drawn at once, and the chosen one the same under the pointer: a
-        // white face easing into a clear dark one passes through grey.
-        builder: (context, states, _) => FrostedFocusRing(
-          shown: states.contains(WidgetState.focused),
-          radius: 20,
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 40),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              color: selected
-                  ? t.glass.navCurrent
-                  : states.contains(WidgetState.hovered) ||
-                        states.contains(WidgetState.pressed)
-                  ? t.glass.tint
-                  : null,
-              border: Border.all(
-                color: selected ? t.glass.rim : const Color(0x00000000),
+    return StintOpenRow(
+      open: selected,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 2),
+        child: RawButton(
+          onPressed: onPressed,
+          selected: selected,
+          semanticSelected: selected,
+          excludeSemantics: true,
+          semanticLabel: [
+            spoken ?? label,
+            if (count > 0) ?counted,
+            if (marked) context.words.agentState(state!),
+          ].join(context.words.listSeparator),
+          // Drawn at once, and the chosen one the same under the pointer: a
+          // white face easing into a clear dark one passes through grey.
+          builder: (context, states, _) => FrostedFocusRing(
+            shown: states.contains(WidgetState.focused),
+            radius: 20,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 40),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                color: selected
+                    ? t.glass.navCurrent
+                    : states.contains(WidgetState.hovered) ||
+                          states.contains(WidgetState.pressed)
+                    ? t.glass.tint
+                    : null,
+                border: Border.all(
+                  color: selected ? t.glass.rim : const Color(0x00000000),
+                ),
               ),
-            ),
-            child: Row(
-              spacing: 10,
-              children: [
-                SizedBox(
-                  width: 24,
-                  child: Center(
-                    child: IconTheme(
-                      data: IconThemeData(size: 19, color: ink),
-                      child: lead,
+              child: Row(
+                spacing: 10,
+                children: [
+                  SizedBox(
+                    width: 24,
+                    child: Center(
+                      child: IconTheme(
+                        data: IconThemeData(size: 19, color: ink),
+                        child: lead,
+                      ),
                     ),
                   ),
-                ),
-                Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.type.bodyMedium.copyWith(
-                      color: ink,
-                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.type.bodyMedium.copyWith(
+                        color: ink,
+                        fontWeight: selected
+                            ? FontWeight.w600
+                            : FontWeight.w500,
+                      ),
                     ),
                   ),
-                ),
-                if (marked) FrostedWorkMark(state: state!, size: 16),
-                if (count > 0)
-                  FrostedCounter.number(
-                    count,
-                    format: context.words.number,
-                    textStyle: context.type.labelMedium.copyWith(
-                      color: t.colorScheme.textPrimary,
-                      fontWeight: FontWeight.w600,
+                  if (marked) FrostedWorkMark(state: state!, size: 16),
+                  if (count > 0)
+                    FrostedCounter.number(
+                      count,
+                      format: context.words.number,
+                      textStyle: context.type.labelMedium.copyWith(
+                        color: t.colorScheme.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                ?end,
-              ],
+                  ?end,
+                ],
+              ),
             ),
           ),
         ),

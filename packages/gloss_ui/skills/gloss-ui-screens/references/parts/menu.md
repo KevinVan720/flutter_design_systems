@@ -14,7 +14,7 @@ A menu is a list of commands or choices that opens from a button.
 
 `GlossMenu(…)`
 
-- `required List<GlossMenuItem> items`: The commands available in the menu.
+- `required List<GlossMenuItem> items`: The commands available in the menu. `checked` marks the one in force.
 - `required Widget Function(BuildContext, void Function(), bool) builder`: Builds the menu trigger.
 - `String? semanticLabel`: Names the open menu.
 - `bool alignEnd = false`: Aligns the menu to the trigger’s reading end.
@@ -36,7 +36,7 @@ Used with it: [`GlossButton`](button.md).
 
 ## Choose a sort order
 
-Open Sort files and choose Date. The current order appears below the trigger. Reopen the menu and choose Name to switch back.
+Open Sort files and choose Date. The current order appears below the trigger. Open the menu again: it marks Date as the order in force. Choose Name to switch back.
 
 ```dart
 import 'package:gloss_ui/gloss_ui.dart';
@@ -60,6 +60,7 @@ class _SortFilesState extends State<SortFiles> {
           for (final sort in ['Name', 'Date'])
             GlossMenuItem(
               label: Text(sort),
+              checked: order == sort,
               onPressed: () => setState(() => order = sort),
             ),
         ],

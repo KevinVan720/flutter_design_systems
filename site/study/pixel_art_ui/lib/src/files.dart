@@ -120,7 +120,7 @@ Future<T?> _raise<T>(
         builder: (context) => PixelDialog(
           title: Text(title),
           content: SizedBox(
-            width: context.grid.art(220),
+            width: context.grid.art(240),
             child: ConstrainedBox(
               constraints: BoxConstraints(
                 maxHeight: MediaQuery.sizeOf(context).height * .72,

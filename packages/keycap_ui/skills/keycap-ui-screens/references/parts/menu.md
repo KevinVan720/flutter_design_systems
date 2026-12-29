@@ -14,7 +14,7 @@ A menu is a list of commands or choices that opens from a button.
 
 `KeycapMenu(…)`
 
-- `required List<RawMenuEntry> entries`: The rows.
+- `required List<RawMenuEntry> entries`: The rows. `checked` marks the one in force.
 - `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Draws the key that opens it.
 - `String? semanticLabel`: The menu's name, for a screen reader.
 - `RawPopoverAlign align = RawPopoverAlign.start`: How it lines up with what opens it: with its start, its middle or its end.
@@ -23,7 +23,7 @@ Used with it: [`KeycapButton`](button.md).
 
 ## Choose a sort order
 
-Open Sort files and choose Date. The current order appears below the trigger. Reopen the menu and choose Name to switch back.
+Open Sort files and choose Date. The current order appears below the trigger. Open the menu again: it marks Date as the order in force. Choose Name to switch back.
 
 ```dart
 import 'package:keycap_ui/keycap_ui.dart';
@@ -47,6 +47,7 @@ class _SortFilesState extends State<SortFiles> {
           for (final sort in ['Name', 'Date'])
             RawMenuEntry(
               label: sort,
+              checked: order == sort,
               onPressed: () => setState(() => order = sort),
             ),
         ],

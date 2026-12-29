@@ -292,8 +292,9 @@ Each rule has a way to check it.
    *Check: no `TextStyle`, no second large figure.*
 6. **Round, and softly.** Corners come from the parts and from `corners:` of `HyperFeel`. *Check: no `BorderRadius` in the
    code.*
-7. **Glass only over something.** On a plain page only what floats is glass. *Check: no `BackdropFilter` in the code, and a
-   `HyperScene` only with a picture that says something.*
+7. **Glass only over something.** On a plain page only what floats is glass. Each button in the top bar is a pane of its
+   own once the page has scrolled: one or two, no more. *Check: no `BackdropFilter` in the code, and a `HyperScene` only
+   with a picture that says something.*
 8. **Rows are for thumbs.** A row with an `onTap:` of `HyperListTile` is pressed as a whole. A `HyperSwitch` stands at the
    end of its row and needs no `semanticLabel:` there: the row's words name it. A name is one line.
    *Check at 360: no name in a row breaks into a third line.*

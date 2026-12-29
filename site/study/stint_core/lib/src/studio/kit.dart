@@ -449,6 +449,10 @@ abstract class StudioKit {
   /// The colour a teammate has in a bar, as a dot beside the name.
   Widget dot(BuildContext context, String who);
 
+  /// How the bar's [at]th part is known beside its name: for a look that can tell
+  /// the parts apart without a colour.
+  Widget share(BuildContext context, String who, int at) => dot(context, who);
+
   /// What goes on: at work, a question, done.
   Widget state(RawWorkState state, {double? size, String? label});
 
@@ -917,6 +921,10 @@ abstract class StudioKit {
     required (String, VoidCallback) other,
     required (String, VoidCallback) main,
   });
+
+  /// Whether the [ways] out of a form stand in the head of its sheet, in sight
+  /// whatever scrolls under it.
+  bool get waysInHead => false;
 
   /// The [ways] out of a form, which is [ready] once it has what it can't do
   /// without. Pressed before, its button says what is missing, unless a look

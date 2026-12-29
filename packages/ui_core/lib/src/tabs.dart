@@ -66,7 +66,8 @@ class RawTabController extends ChangeNotifier {
   /// How a change of tab moves: a spring ([RawMotion.spring]); a timed token or
   /// [RawMotion.none] runs as [RawMotionPolicy.springOf] gives it. Null:
   /// `RawMotion.spring(dampingRatio: 1, stiffness: 700)`, or the deprecated
-  /// [dampingRatio] and [stiffness] when given.
+  /// [dampingRatio] and [stiffness] when given. Under Reduce Motion the tab is
+  /// chosen at once.
   final RawMotion? motion;
 
   /// The change's spring damping ratio (ζ). Defaults to 1.
@@ -92,8 +93,7 @@ class RawTabController extends ChangeNotifier {
   int _previousIndex;
   int _changing = 0;
 
-  // Told by a bar or a view: under Reduce Motion a change runs critically
-  // damped.
+  // Told by a bar or a view: with less motion a change is there at once.
   RawMotionMode _motion = RawMotionMode.full;
 
   /// The selected tab. Set, it jumps there; [animateTo] springs.
@@ -121,8 +121,10 @@ class RawTabController extends ChangeNotifier {
   }
 
   /// Selects [value] on the spring, from wherever the selection stands and
-  /// at its speed.
-  void animateTo(int value) => _change(value, animate: true);
+  /// at its speed; under Reduce Motion ([rawReduceMotionOf] at its bar or
+  /// view) at once, as [index] does.
+  void animateTo(int value) =>
+      _change(value, animate: _motion == RawMotionMode.full);
 
   // A finger takes the pages: the spring stops where it is.
   void _stop() => _animation.stop();
@@ -1030,9 +1032,9 @@ class _RawTabBarState extends State<RawTabBar>
     });
   }
 
-  // Scrolls the strip, on the controller's spring (or at once, with [jump]),
-  // the least way that shows tab [i] whole; a tab wider than the strip, the
-  // least way that shows where its words start.
+  // Scrolls the strip, on the controller's spring (or at once, with [jump]
+  // and under Reduce Motion), the least way that shows tab [i] whole; a tab
+  // wider than the strip, the least way that shows where its words start.
   void _reveal(int i, {bool jump = false}) {
     if (!widget.isScrollable || !_scroll.hasClients) return;
     if (i >= widget.tabs.length) return;
@@ -1049,7 +1051,7 @@ class _RawTabBarState extends State<RawTabBar>
         .clamp(position.minScrollExtent, position.maxScrollExtent)
         .toDouble();
     if ((to - position.pixels).abs() < .5) return;
-    if (jump) {
+    if (jump || _controller._motion != RawMotionMode.full) {
       _strip.stop();
       position.jumpTo(to);
       return;

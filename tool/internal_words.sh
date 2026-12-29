@@ -33,3 +33,18 @@ if [ -n "$hits" ]; then
   exit 1
 fi
 echo "No internal names."
+
+# Light and dark mode go by those names, not by day and by night, wherever somebody reads or copies them: the READMEs,
+# the agent skills, the presets and the docs' list of design systems. Real days are fine ("hours by day").
+days=$(
+  git grep -n -I -E "[Bb]y (day|night)([^[:alnum:]]|$)" -- README.md 'packages/*/README.md' 'packages/*/skills/*' \
+    'tool/package_skills/looks/*' 'packages/*/example/lib/presets/*' 'site/study/*/lib/design/presets/*' \
+    site/looks.json 'site/look_pages/*' 'site/examples/lib/components/*/content.md' |
+    grep -vE '([Hh]ours|[Ee]ntries|[Dd]ay) by day' || true
+)
+if [ -n "$days" ]; then
+  echo "Day and night, to be called light and dark mode:"
+  echo "$days"
+  exit 1
+fi
+echo "Light and dark by their names."

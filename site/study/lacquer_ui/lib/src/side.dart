@@ -479,62 +479,65 @@ class _Hole extends StatelessWidget {
       RawWorkState.paused => true,
       _ => false,
     };
-    return RawButton(
-      onPressed: onPressed,
-      selected: selected,
-      semanticSelected: selected ? true : null,
-      excludeSemantics: true,
-      semanticLabel: [
-        label,
-        if (count > 0) w.unreadCount(count),
-        if (marked) w.agentState(state!),
-      ].join(w.listSeparator),
-      builder: (context, states, _) => _Depth(
-        child: _Plaque(
-          states,
-          on: selected,
-          child: Stack(
-            children: [
-              PositionedDirectional(
-                top: 8,
-                end: 9,
-                child: Row(
-                  spacing: 6,
-                  children: [
-                    if (marked)
-                      LacquerWorkMark(
-                        state: state!,
-                        size: 16,
-                        semanticLabel: '',
-                        style: selected
-                            ? LacquerStyle(
-                                backgroundColor: WidgetStatePropertyAll(
-                                  t.colors.onLacquer,
-                                ),
-                                side: WidgetStatePropertyAll(
-                                  BorderSide(color: t.colors.onLacquer),
-                                ),
-                              )
-                            : null,
-                      ),
-                    if (count > 0) _Letter(count),
-                  ],
-                ),
-              ),
-              PositionedDirectional(
-                start: 10,
-                end: 6,
-                bottom: 6,
-                child: StintTitle(
-                  label,
-                  style: t.textTheme.secondary.copyWith(
-                    height: 18 / 13.5,
-                    fontWeight: FontWeight.w500,
-                    color: selected ? t.colors.onLacquer : t.colors.text,
+    return StintOpenRow(
+      open: selected,
+      child: RawButton(
+        onPressed: onPressed,
+        selected: selected,
+        semanticSelected: selected ? true : null,
+        excludeSemantics: true,
+        semanticLabel: [
+          label,
+          if (count > 0) w.unreadCount(count),
+          if (marked) w.agentState(state!),
+        ].join(w.listSeparator),
+        builder: (context, states, _) => _Depth(
+          child: _Plaque(
+            states,
+            on: selected,
+            child: Stack(
+              children: [
+                PositionedDirectional(
+                  top: 8,
+                  end: 9,
+                  child: Row(
+                    spacing: 6,
+                    children: [
+                      if (marked)
+                        LacquerWorkMark(
+                          state: state!,
+                          size: 16,
+                          semanticLabel: '',
+                          style: selected
+                              ? LacquerStyle(
+                                  backgroundColor: WidgetStatePropertyAll(
+                                    t.colors.onLacquer,
+                                  ),
+                                  side: WidgetStatePropertyAll(
+                                    BorderSide(color: t.colors.onLacquer),
+                                  ),
+                                )
+                              : null,
+                        ),
+                      if (count > 0) _Letter(count),
+                    ],
                   ),
                 ),
-              ),
-            ],
+                PositionedDirectional(
+                  start: 10,
+                  end: 6,
+                  bottom: 6,
+                  child: StintTitle(
+                    label,
+                    style: t.textTheme.secondary.copyWith(
+                      height: 18 / 13.5,
+                      fontWeight: FontWeight.w500,
+                      color: selected ? t.colors.onLacquer : t.colors.text,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -532,7 +532,7 @@ class HoursOf extends StatelessWidget {
         ),
         SizedBox(height: kit.down(12)),
         if (people)
-          for (final (who, minutes) in hours)
+          for (final (at, (who, minutes)) in hours.indexed)
             Padding(
               padding: EdgeInsets.symmetric(vertical: kit.down(5)),
               child: Row(
@@ -545,7 +545,7 @@ class HoursOf extends StatelessWidget {
                       style: text.quiet.copyWith(color: text.row.color),
                     ),
                   ),
-                  kit.dot(context, who),
+                  kit.share(context, who, at),
                   SizedBox(
                     width: widestOf(
                       context,
@@ -567,12 +567,12 @@ class HoursOf extends StatelessWidget {
             spacing: kit.along(16),
             runSpacing: kit.down(6),
             children: [
-              for (final (who, minutes) in hours)
+              for (final (at, (who, minutes)) in hours.indexed)
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: kit.along(6),
                   children: [
-                    kit.dot(context, who),
+                    kit.share(context, who, at),
                     KitText(
                       '${crew.shortName(who)} ${w.wholeHours(minutes)}',
                       style: figure,

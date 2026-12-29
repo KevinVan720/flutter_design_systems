@@ -14,7 +14,7 @@ A menu is a list of commands or choices that opens from a button.
 
 `ClayMenu(…)`
 
-- `required List<ClayMenuItem> items`: What it holds.
+- `required List<ClayMenuItem> items`: What it holds. `checked` marks the one in force.
 - `required Widget Function(BuildContext, void Function(), bool) builder`: The key that opens it: given the toggle and whether it is open.
 - `String? semanticLabel`: What a screen reader calls the menu.
 - `bool alignEnd = false`: Whether it lines up with the key's end rather than its start.
@@ -34,7 +34,7 @@ Used with it: [`ClayButton`](button.md).
 
 ## Choose a sort order
 
-Open Sort files and choose Date. The current order appears below the trigger. Reopen the menu and choose Name to switch back.
+Open Sort files and choose Date. The current order appears below the trigger. Open the menu again: it marks Date as the order in force. Choose Name to switch back.
 
 ```dart
 import 'package:clay_ui/clay_ui.dart';
@@ -58,6 +58,7 @@ class _SortFilesState extends State<SortFiles> {
           for (final sort in ['Name', 'Date'])
             ClayMenuItem(
               label: Text(sort),
+              checked: order == sort,
               onPressed: () => setState(() => order = sort),
             ),
         ],

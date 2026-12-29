@@ -14,6 +14,7 @@ import '../../parts/chosen_plate.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/hit_slop.dart';
+import '../../parts/ink_on.dart';
 import '../../parts/one_choice.dart';
 import '../../parts/shared_words.dart';
 import '../../parts/styled.dart';
@@ -151,7 +152,9 @@ class FrostedRadio<T> extends StatelessWidget {
                         s.foreground ??
                         (slot.error
                             ? t.colorScheme.over
-                            : t.colorScheme.textPrimary),
+                            : fill == null
+                            ? t.colorScheme.textPrimary
+                            : frostedCheckOn(t, fill)),
                   ),
                 ),
               ),

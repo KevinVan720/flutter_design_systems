@@ -14,7 +14,7 @@ A menu is a list of commands or choices that opens from a button.
 
 `PolariscopeMenu(…)`
 
-- `required List<PolariscopeMenuEntry> entries`: The items: each a `PolariscopeMenuEntry` with a label and `onPressed`, an optional icon, shortcut and `children` for a submenu.
+- `required List<PolariscopeMenuEntry> entries`: The items: each a `PolariscopeMenuEntry` with a label and `onPressed`, an optional icon, shortcut and `children` for a submenu. `checked` marks the one in force.
 - `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the anchor; its `RawOverlayAnchor` opens, closes and toggles the menu.
 - `String? semanticLabel`: Names the menu for a screen reader.
 - `RawPopoverAlign align = RawPopoverAlign.start`: How it lines up with what opens it: with its start, its middle or its end.
@@ -38,7 +38,7 @@ Used with it: [`PolariscopeButton`](button.md).
 
 ## Choose a sort order
 
-Open Sort files and choose Date. The current order appears below the trigger. Reopen the menu and choose Name to switch back.
+Open Sort files and choose Date. The current order appears below the trigger. Open the menu again: it marks Date as the order in force. Choose Name to switch back.
 
 ```dart
 import 'package:polariscope_ui/polariscope_ui.dart';
@@ -61,6 +61,7 @@ class _SortFilesState extends State<SortFiles> {
           for (final sort in ['Name', 'Date'])
             PolariscopeMenuEntry(
               label: sort,
+              checked: order == sort,
               onPressed: () => setState(() => order = sort),
             ),
         ],

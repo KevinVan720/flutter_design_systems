@@ -695,3 +695,90 @@ class _Page extends StatelessWidget {
     );
   }
 }
+
+/// A [TermButton] at the start or the end of a line. In a style without brackets
+/// it is a block, and the empty cell beside it lies outside the line: the block
+/// begins under the words over it.
+class _Key extends StatelessWidget {
+  const _Key(this.button);
+
+  final Widget button;
+
+  @override
+  Widget build(BuildContext context) => context.termTheme.brackets.button.isNone
+      ? _WithoutEnds(context.termGrid.cellWidth, child: button)
+      : button;
+}
+
+/// [child] without a strip [width] wide at both of its ends.
+class _WithoutEnds extends SingleChildRenderObjectWidget {
+  const _WithoutEnds(this.width, {super.child});
+
+  final double width;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderWithoutEnds(width);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderWithoutEnds renderObject,
+  ) => renderObject.width = width;
+}
+
+class _RenderWithoutEnds extends RenderShiftedBox {
+  _RenderWithoutEnds(this._width) : super(null);
+
+  double _width;
+  set width(double value) {
+    if (value == _width) return;
+    _width = value;
+    markNeedsLayout();
+  }
+
+  BoxConstraints _inner(BoxConstraints outer) => outer.copyWith(
+    minWidth: outer.minWidth + 2 * _width,
+    maxWidth: outer.maxWidth + 2 * _width,
+  );
+
+  Size _without(BoxConstraints outer, Size size) =>
+      outer.constrain(Size(size.width - 2 * _width, size.height));
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      math.max(0, super.computeMinIntrinsicWidth(height) - 2 * _width);
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      math.max(0, super.computeMaxIntrinsicWidth(height) - 2 * _width);
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      super.computeMinIntrinsicHeight(width + 2 * _width);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      super.computeMaxIntrinsicHeight(width + 2 * _width);
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => switch (child) {
+    final child? => _without(
+      constraints,
+      child.getDryLayout(_inner(constraints)),
+    ),
+    null => constraints.smallest,
+  };
+
+  @override
+  void performLayout() {
+    final child = this.child;
+    if (child == null) {
+      size = constraints.smallest;
+      return;
+    }
+    child.layout(_inner(constraints), parentUsesSize: true);
+    size = _without(constraints, child.size);
+    (child.parentData! as BoxParentData).offset = Offset(-_width, 0);
+  }
+}

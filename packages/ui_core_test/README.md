@@ -258,6 +258,8 @@ What is drawn wrong, from the painted pixels where only they show it (each check
   visible box. A scroll view's edge along its scroll, with more content past it, is scrolling, not a cut; at the end of
   its content, and across its scroll, the cut counts. Given `near:` (a control's rect), it reads only the casts that
   reach it, as a test of one control's press, hover or focus needs.
+- `DesignBlurCheck` names what draws a blur whose sigma is 0.5 or less. A phone's renderer takes it for no blur, and then
+  blurs it the long way, in every frame; 0.51 looks the same and is drawn quickly.
 
 The checks that read pixels read what is painted, and only that: not an `IndexedStack`'s other children, nor what
 `Offstage` or `Visibility` keeps laid out, nor what a transform scales to nothing (an empty checkbox's check), nor a
@@ -268,7 +270,7 @@ once, with that reason, and a screen repainted since its last frame stops a chec
 
 ## What each check takes
 
-Every check takes an optional `label`, which heads its messages (`'Settings: 2 problem(s)'`). Twenty of them are
+Every check takes an optional `label`, which heads its messages (`'Settings: 2 problem(s)'`). Twenty-one of them are
 `DesignCheck`s, which `tester.runDesignCheck` runs on the whole app or, given `at:`, one part of it; each also has a
 `check` method that takes an element and the tester's `pump` or `runAsync` as functions, so it can run outside a test
 too. The other four take inputs a screen doesn't hold. Each check's documentation has its optional arguments
@@ -299,6 +301,7 @@ too. The other four take inputs a screen doesn't hold. Each check's documentatio
 | `DesignWordBreakCheck` | `await tester.runDesignCheck(check)` |
 | `DesignClipCheck` | `await tester.runDesignCheck(check)` |
 | `DesignShadowClipCheck` | `await tester.runDesignCheck(check)` |
+| `DesignBlurCheck` | `await tester.runDesignCheck(check)`, in each state that draws a shadow of its own |
 | `DesignToneCheck` | `check(sets)`: the design system's `DesignToneSet`s |
 
 Each returns a `DesignReport`: `expect(report, hasNoDesignProblems)`, or `report.verify()`, fails the test with its

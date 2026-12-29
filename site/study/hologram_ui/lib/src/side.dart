@@ -260,24 +260,27 @@ class _SideRow extends StatelessWidget {
         ),
       ),
     );
-    return RawButton(
-      onPressed: onPressed,
-      selected: open,
-      semanticSelected: open,
-      semanticLabel: [
-        spoken ?? label,
-        if (count > 0) ?counted,
-        if (marked || state == RawWorkState.working)
-          context.words.agentState(state!),
-      ].join(context.words.listSeparator),
-      excludeSemantics: true,
-      builder: (context, states, _) => _Pressed(
-        states,
-        child: HologramSurface(
-          kind: HologramSurfaceKind.segment,
-          states: {...states, if (open) WidgetState.selected},
-          radius: context.holo.corner(10),
-          child: row,
+    return StintOpenRow(
+      open: open,
+      child: RawButton(
+        onPressed: onPressed,
+        selected: open,
+        semanticSelected: open,
+        semanticLabel: [
+          spoken ?? label,
+          if (count > 0) ?counted,
+          if (marked || state == RawWorkState.working)
+            context.words.agentState(state!),
+        ].join(context.words.listSeparator),
+        excludeSemantics: true,
+        builder: (context, states, _) => _Pressed(
+          states,
+          child: HologramSurface(
+            kind: HologramSurfaceKind.segment,
+            states: {...states, if (open) WidgetState.selected},
+            radius: context.holo.corner(10),
+            child: row,
+          ),
         ),
       ),
     );

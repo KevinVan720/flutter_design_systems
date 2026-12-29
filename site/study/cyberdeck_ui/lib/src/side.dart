@@ -98,15 +98,21 @@ class _Links extends StatelessWidget {
 
   final _WorkspaceState host;
 
-  @override
-  Widget build(BuildContext context) {
-    final c = host.c, crew = host.crew, w = c.words;
+  /// What the head, the two keys and the places leave of the window's height; null
+  /// where that is too little for a list.
+  static double? _roomOf(BuildContext context) {
     final scale = math.max(1.0, MediaQuery.textScalerOf(context).scale(1));
-    // What the head, the two keys and the places leave of the window's height.
     final room =
         MediaQuery.sizeOf(context).height -
         MediaQuery.paddingOf(context).vertical -
         (184 + 5 * (50 + 26 * (scale - 1)));
+    return room < 170 * scale ? null : room;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = host.c, crew = host.crew, w = c.words;
+    final room = _roomOf(context);
     final links = [
       _LinksHead(w.projects),
       for (final project in c.projects)
@@ -150,7 +156,7 @@ class _Links extends StatelessWidget {
       ),
     );
     // They follow the places as far as there is room for them.
-    return room < 170 * scale
+    return room == null
         ? own
         : SizedBox(
             height: room,
@@ -214,48 +220,51 @@ class _Link extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors, w = context.words;
-    return RawButton(
-      onPressed: onPressed,
-      selected: isOpen,
-      semanticLabel: [
-        name,
-        if (unread > 0) w.unreadCount(unread),
-      ].join(w.listSeparator),
-      excludeSemantics: true,
-      builder: (context, states, _) => _Lit(
-        states,
-        child: DecoratedBox(
-          decoration: ShapeDecoration(
-            color: c.fill.withValues(alpha: isOpen ? 1 : 0),
-            shape: _cut(context, 6),
-          ),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 34),
-            child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(19, 4, 10, 4),
-              child: Row(
-                spacing: 11,
-                children: [
-                  MediaQuery.withNoTextScaling(child: sign),
-                  Expanded(
-                    child: Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.look.textTheme.body.copyWith(
-                        color: isOpen ? c.onFill : null,
-                        fontSize: 14,
+    return StintOpenRow(
+      open: isOpen,
+      child: RawButton(
+        onPressed: onPressed,
+        selected: isOpen,
+        semanticLabel: [
+          name,
+          if (unread > 0) w.unreadCount(unread),
+        ].join(w.listSeparator),
+        excludeSemantics: true,
+        builder: (context, states, _) => _Lit(
+          states,
+          child: DecoratedBox(
+            decoration: ShapeDecoration(
+              color: c.fill.withValues(alpha: isOpen ? 1 : 0),
+              shape: _cut(context, 6),
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 34),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(19, 4, 10, 4),
+                child: Row(
+                  spacing: 11,
+                  children: [
+                    MediaQuery.withNoTextScaling(child: sign),
+                    Expanded(
+                      child: Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.look.textTheme.body.copyWith(
+                          color: isOpen ? c.onFill : null,
+                          fontSize: 14,
+                        ),
                       ),
                     ),
-                  ),
-                  if (unread > 0)
-                    Text(
-                      w.number(unread),
-                      style: context.look.textTheme.tag.copyWith(
-                        color: isOpen ? c.onFill : c.mark,
+                    if (unread > 0)
+                      Text(
+                        w.number(unread),
+                        style: context.look.textTheme.tag.copyWith(
+                          color: isOpen ? c.onFill : c.mark,
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

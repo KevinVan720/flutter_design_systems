@@ -25,6 +25,8 @@
 - An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
 - In a `LacquerDataTable` with checkboxes the one over the rows stands over theirs, and a heading over its cells. They
   stood 2 and 4 further in. In a round theme what is under the pointer no longer covers the line at a corner.
+- The agent skill's pagination example starts at the first page. It started at page 0, which is an error in a debug
+  build, and marked no page.
 
 ## 5.9.0
 

@@ -167,14 +167,18 @@ class _TimerPane extends StatelessWidget {
       spacing: grid.cellWidth,
       children: [
         active
-            ? TermButton(label: Text(w.stopTimer), onPressed: c.stopTimer)
-            : TermButton(
-                label: Text(w.startTimer),
-                onPressed: next == null ? null : () => c.track(next.id),
+            ? _Key(TermButton(label: Text(w.stopTimer), onPressed: c.stopTimer))
+            : _Key(
+                TermButton(
+                  label: Text(w.startTimer),
+                  onPressed: next == null ? null : () => c.track(next.id),
+                ),
               ),
-        TermButton(
-          label: Text(w.switchTask),
-          onPressed: choices.isEmpty ? null : host.switchKey,
+        _Key(
+          TermButton(
+            label: Text(w.switchTask),
+            onPressed: choices.isEmpty ? null : host.switchKey,
+          ),
         ),
       ],
     );

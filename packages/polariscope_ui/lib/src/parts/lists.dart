@@ -159,7 +159,13 @@ class PolariscopeListTile extends StatelessWidget {
       return MouldedItem(
         states: off ? {...states, WidgetState.disabled} : states,
         selected: printed,
-        radius: radiusOf(look, 12, Directionality.of(context)),
+        // Its plastic keeps 3 inside the row's box ([MouldedItem.inset]) and has
+        // nine fourteenths of a key's corner: 9, with the look's own shapes.
+        radius: radiusOf(
+          look,
+          3 + theme.shapes.control * 9 / 14,
+          Directionality.of(context),
+        ),
         child: row,
       );
     }

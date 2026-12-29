@@ -384,39 +384,46 @@ class _SideRow extends StatelessWidget {
       RawWorkState.paused => true,
       _ => false,
     };
-    return RawButton(
-      onPressed: onPressed,
-      selected: selected,
-      semanticSelected: selected ? true : null,
-      excludeSemantics: true,
-      semanticLabel: [
-        spoken ?? label,
-        if (count > 0) ?counted,
-        if (marked) w.agentState(state!),
-      ].join(w.listSeparator),
-      builder: (context, states, _) => AnimatedApplianceSurface(
-        decoration: _slot(t, states, chosen: selected, radius: t.radiusKey),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: t.density.height(34)),
-          child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(10, 5, 10, 5),
-            child: Row(
-              spacing: 10,
-              children: [
-                ApplianceLamp(lit: selected, size: 6),
-                Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: t.textTheme.label,
+    return StintOpenRow(
+      open: selected,
+      child: RawButton(
+        onPressed: onPressed,
+        selected: selected,
+        semanticSelected: selected ? true : null,
+        excludeSemantics: true,
+        semanticLabel: [
+          spoken ?? label,
+          if (count > 0) ?counted,
+          if (marked) w.agentState(state!),
+        ].join(w.listSeparator),
+        builder: (context, states, _) => AnimatedApplianceSurface(
+          decoration: _slot(t, states, chosen: selected, radius: t.radiusKey),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: t.density.height(34)),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(10, 5, 10, 5),
+              child: Row(
+                spacing: 10,
+                children: [
+                  ApplianceLamp(lit: selected, size: 6),
+                  Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.textTheme.label,
+                    ),
                   ),
-                ),
-                if (marked)
-                  ApplianceWorkMark(state: state!, size: 16, semanticLabel: ''),
-                if (count > 0) ApplianceBadge(Text(w.number(count))),
-                ?end,
-              ],
+                  if (marked)
+                    ApplianceWorkMark(
+                      state: state!,
+                      size: 16,
+                      semanticLabel: '',
+                    ),
+                  if (count > 0) ApplianceBadge(Text(w.number(count))),
+                  ?end,
+                ],
+              ),
             ),
           ),
         ),

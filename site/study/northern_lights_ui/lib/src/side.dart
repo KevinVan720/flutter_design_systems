@@ -261,34 +261,37 @@ class _SideRow extends StatelessWidget {
         ),
       ),
     );
-    return RawButton(
-      onPressed: onPressed,
-      selected: open,
-      semanticSelected: open,
-      semanticLabel: [
-        spoken ?? label,
-        if (count > 0) ?counted,
-        if (marked || state == RawWorkState.working)
-          context.words.agentState(state!),
-      ].join(context.words.listSeparator),
-      excludeSemantics: true,
-      builder: (context, states, _) => _Pressed(
-        states,
-        child: AuroraSurface(
-          states: states,
-          effects: context.aurora.effects,
-          face: AuroraFace(
-            fill: open ? c.chosen : c.piece,
-            hairline: open ? .055 : .03,
-            radius: 12,
-            opacity:
-                open ||
-                    states.contains(WidgetState.hovered) ||
-                    states.contains(WidgetState.focused)
-                ? 1
-                : 0,
+    return StintOpenRow(
+      open: open,
+      child: RawButton(
+        onPressed: onPressed,
+        selected: open,
+        semanticSelected: open,
+        semanticLabel: [
+          spoken ?? label,
+          if (count > 0) ?counted,
+          if (marked || state == RawWorkState.working)
+            context.words.agentState(state!),
+        ].join(context.words.listSeparator),
+        excludeSemantics: true,
+        builder: (context, states, _) => _Pressed(
+          states,
+          child: AuroraSurface(
+            states: states,
+            effects: context.aurora.effects,
+            face: AuroraFace(
+              fill: open ? c.chosen : c.piece,
+              hairline: open ? .055 : .03,
+              radius: 12,
+              opacity:
+                  open ||
+                      states.contains(WidgetState.hovered) ||
+                      states.contains(WidgetState.focused)
+                  ? 1
+                  : 0,
+            ),
+            child: row,
           ),
-          child: row,
         ),
       ),
     );

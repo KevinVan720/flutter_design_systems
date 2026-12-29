@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawKeepClearEdge, RawToasterKeepClear;
+    show RawKeepClearEdge, RawToasterKeepClear, rawReduceMotionOf;
 
 import 'models.dart' show Place;
 import 'page_turn.dart';
@@ -192,6 +192,54 @@ class StintSide extends StatelessWidget {
     ),
     child: RawToasterKeepClear(edge: RawKeepClearEdge.start, child: child),
   );
+}
+
+/// A row of the side list, whole in sight once it is [open]: in a low window the
+/// chats begin under the list's foot.
+class StintOpenRow extends StatefulWidget {
+  /// The row [child].
+  const StintOpenRow({super.key, required this.open, required this.child});
+
+  /// Whether what it leads to is open.
+  final bool open;
+
+  /// The row.
+  final Widget child;
+
+  @override
+  State<StintOpenRow> createState() => _StintOpenRowState();
+}
+
+class _StintOpenRowState extends State<StintOpenRow> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.open) _show();
+  }
+
+  @override
+  void didUpdateWidget(StintOpenRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.open && !oldWidget.open) {
+      _show(rawReduceMotionOf(context) ? Duration.zero : _slide);
+    }
+  }
+
+  static const _slide = Duration(milliseconds: 200);
+
+  void _show([Duration duration = Duration.zero]) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !widget.open) return;
+        final row = context.findRenderObject()! as RenderBox;
+        row.showOnScreen(
+          rect: (Offset.zero & row.size).inflate(12),
+          duration: duration,
+          curve: Curves.easeOut,
+        );
+      });
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// A page in a window wider than Stint is drawn for.

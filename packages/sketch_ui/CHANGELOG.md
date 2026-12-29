@@ -12,6 +12,13 @@
 - On a phone one key in a `SketchScreen`'s footer is as wide as the page, in the thumb's reach. It was as wide as its
   words, at the end; from 600 wide it still is.
 - An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+- A picture or rows flush in a `SketchCard`, with `padding: EdgeInsets.zero`, stand inside its drawn line and take its
+  corners. They covered the line, and in a theme with round corners stood out past them.
+- Charts and `SketchMeter.parts` fill their series in the theme's `SketchHatch.pattern`, as a progress bar and a tag do:
+  crossed, in a zigzag, dotted, dashed or flat. They were hatched whatever the theme said. Each series still differs
+  from the others without its colour. With `SketchHatchPattern.hachure` nothing changes.
+- The agent skill's pagination example starts at the first page. It started at page 0, which is an error in a debug
+  build, and marked no page.
 
 ## 5.7.0
 

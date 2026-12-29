@@ -14,7 +14,7 @@ A menu is a list of commands or choices that opens from a button.
 
 `StudioMenu(…)`
 
-- `required List<StudioMenuItem> items`: The commands available in the menu.
+- `required List<StudioMenuItem> items`: The commands available in the menu. `checked` marks the one in force.
 - `required Widget Function(BuildContext, void Function(), bool) builder`: Builds the menu trigger.
 - `String? semanticLabel`: Names the open menu.
 - `bool alignEnd = false`: Aligns the menu to the trigger’s reading end.
@@ -35,7 +35,7 @@ Used with it: [`StudioButton`](button.md).
 
 ## Choose a sort order
 
-Open Sort files and choose Date. The current order appears below the trigger. Reopen the menu and choose Name to switch back.
+Open Sort files and choose Date. The current order appears below the trigger. Open the menu again: it marks Date as the order in force. Choose Name to switch back.
 
 ```dart
 import 'package:studio_ui/studio_ui.dart';
@@ -59,6 +59,7 @@ class _SortFilesState extends State<SortFiles> {
           for (final sort in ['Name', 'Date'])
             StudioMenuItem(
               label: Text(sort),
+              checked: order == sort,
               onPressed: () => setState(() => order = sort),
             ),
         ],

@@ -97,6 +97,10 @@ or for a single one.
 On a phone `HyperScaffold` shows an app's places in a floating bar with the main action beside it. From 760 wide they are
 a list at the side, which can be put away for a small bar at the top.
 
+Only what floats blurs what is behind it: that bar, a menu, and once a page has scrolled each button in its top bar by
+itself, so one or two buttons there are enough. Cards and lists blur nothing, over a picture either.
+`HyperFeel(glass: HyperGlass.off)` draws all of it solid, for a phone that is slow.
+
 `HyperScaffold.branches` keeps a navigator for each place. A page opens with `HyperPageRoute`, or as a `HyperPage` in a
 router's list. In an app that stands on another app widget, one `HyperHost` goes round every page:
 

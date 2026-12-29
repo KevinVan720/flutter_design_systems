@@ -420,8 +420,9 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
         onPressed: () => Navigator.of(context, rootNavigator: true).pop(draft),
       ),
       builder: (_) => StatefulBuilder(
-        builder: (context, update) =>
-            _panel(mode, draft, (v) => update(() => draft = v)),
+        builder: (context, update) => _InSheet(
+          child: _panel(mode, draft, (v) => update(() => draft = v)),
+        ),
       ),
     );
     if (result != null && mounted) widget.onChanged?.call(result);
@@ -453,7 +454,9 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
     return switch (widget.presentation) {
       MinimalDatePickerPresentation.compact => _compact(context),
       MinimalDatePickerPresentation.field => _field(context),
-      MinimalDatePickerPresentation.wheel => _disabledAware(_timeColumns()),
+      // In a sheet, whose width they share, not held to a control's.
+      MinimalDatePickerPresentation.wheel =>
+        _InSheet.of(context) ? _timeColumns() : _disabledAware(_timeColumns()),
       MinimalDatePickerPresentation.inline =>
         widget.mode == MinimalDatePickerMode.time
             ? _disabledAware(_timeColumns())
@@ -1138,17 +1141,31 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
         ),
       ],
     );
-    if (fill) return columns;
+    // In a sheet they share its width, as its other parts do.
+    if (fill || _InSheet.of(context)) return columns;
     // At most a wheel's measure, on the start edge where every part of the
-    // page stands, not centred in what is left of the slot.
+    // page stands, not centred in what is left of the slot; as high as the
+    // columns are, also in a sheet that has more room to give.
     return Align(
       alignment: AlignmentDirectional.centerStart,
+      heightFactor: 1,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: _DateMetrics.timeWidth),
         child: columns,
       ),
     );
   }
+}
+
+// Says that a picker stands in the sheet it opened.
+class _InSheet extends InheritedWidget {
+  const _InSheet({required super.child});
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_InSheet>() != null;
+
+  @override
+  bool updateShouldNotify(_InSheet oldWidget) => false;
 }
 
 /// One scrolling column of the time picker: a small uppercase head centred

@@ -265,18 +265,21 @@ class _SideRow extends StatelessWidget {
         ),
       ),
     );
-    return NeumorphicTap(
-      onPressed: onPressed,
-      selected: open,
-      pressRelief: !open,
-      semanticLabel: [
-        spoken ?? label,
-        if (count > 0) ?counted,
-        if (marked) context.words.agentState(state!),
-      ].join(context.words.listSeparator),
-      child: open
-          ? NeumorphicSurface(cast: NeumorphicSurfaceLevel.groove, child: row)
-          : row,
+    return StintOpenRow(
+      open: open,
+      child: NeumorphicTap(
+        onPressed: onPressed,
+        selected: open,
+        pressRelief: !open,
+        semanticLabel: [
+          spoken ?? label,
+          if (count > 0) ?counted,
+          if (marked) context.words.agentState(state!),
+        ].join(context.words.listSeparator),
+        child: open
+            ? NeumorphicSurface(cast: NeumorphicSurfaceLevel.groove, child: row)
+            : row,
+      ),
     );
   }
 }

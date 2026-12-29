@@ -30,7 +30,8 @@ class StudioPanel extends StatelessWidget {
   /// What stands on it.
   final Widget child;
 
-  /// Round [child]; 16 on every side when null.
+  /// Round [child]; 16 on every side when null. With [EdgeInsets.zero] a
+  /// picture or rows fill the panel and take its corners.
   final EdgeInsetsGeometry? padding;
 
   /// Its style, over [StudioComponentThemes.panel].
@@ -45,14 +46,16 @@ class StudioPanel extends StatelessWidget {
     final layered = RawStyleOf([style, theme.components.panel], const {});
     final cheeks = theme.panel.cheeks;
     final cheekWidth = cheeks == null ? 0.0 : theme.panel.cheekWidth;
-    final panel = StudioSurface(
-      decoration: layered.on(
-        theme.colors.panelDecoration.copyWith(
-          radius: StudioTheme.of(context).radiusPanel,
-        ),
+    final face = layered.on(
+      theme.colors.panelDecoration.copyWith(
+        radius: StudioTheme.of(context).radiusPanel,
       ),
-      child: Padding(
-        padding: cheekWidth == 0
+    );
+    final panel = StudioSurface(
+      decoration: face,
+      child: StudioFlush(
+        decoration: face,
+        room: cheekWidth == 0
             ? (padding ??
                   layered.padding(Directionality.of(context)) ??
                   const EdgeInsets.all(StudioSpacing.regular))
@@ -189,7 +192,8 @@ class StudioDisplay extends StatelessWidget {
   final Widget child;
 
   /// Round [child]; 16 all round when null. A pane of rows passes its own
-  /// (the rows bring their padding).
+  /// (the rows bring their padding). With [EdgeInsets.zero] a picture or rows
+  /// fill the pane and take its corners.
   final EdgeInsetsGeometry? padding;
 
   /// What a press does, when it is a card.
@@ -247,8 +251,9 @@ class StudioDisplay extends StatelessWidget {
     Widget content(Set<WidgetState> states) {
       final layered = RawStyleOf([style, theme.components.display], states);
       final face = faceIn(states);
-      final body = Padding(
-        padding:
+      final body = StudioFlush(
+        decoration: face,
+        room:
             padding ??
             layered.padding(Directionality.of(context)) ??
             const EdgeInsets.all(StudioSpacing.regular),

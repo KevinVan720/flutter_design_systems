@@ -13,6 +13,10 @@
 - With less motion a page is there, and gone, within 100 ms, also a `StudioSheetPage` with `fullScreen`. With an
   iPhone's Reduce Motion it faded for as long as it otherwise moves, 300 ms.
 - An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+- A picture or rows flush in a `StudioPanel` or a `StudioDisplay`, with `padding: EdgeInsets.zero`, take its corners and
+  leave its edge line clear. They covered both, and stood out past the corners.
+- On a tablet a field in a `StudioScreen`'s footer, as one to write a comment in, is as wide as the page's column, and
+  so is a row of keys that share it. They were 360 wide, at the end. On a desktop they are, as before.
 
 ## 5.7.0
 

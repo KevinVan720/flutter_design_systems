@@ -12,7 +12,7 @@ extension _Projects on _WorkspaceState {
           onPressed: newProject,
         )
       else
-        TermButton(label: Text(w.newProject), onPressed: newProject),
+        _Key(TermButton(label: Text(w.newProject), onPressed: newProject)),
       ?searchAct,
     ],
     views: TermTabBar(

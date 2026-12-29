@@ -40,7 +40,11 @@ Future<T?> _find<T>(
             fullscreenDialog: true,
             builder: (context) => ColoredBox(
               color: context.colors.surfaceContainerHigh,
-              child: SafeArea(child: view(context)),
+              child: ClosesWithEscape(
+                close: () => Navigator.maybePop(context),
+                fromFields: true,
+                child: SafeArea(child: view(context)),
+              ),
             ),
           ),
         )

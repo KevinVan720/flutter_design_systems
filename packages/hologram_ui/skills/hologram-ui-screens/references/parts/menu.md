@@ -14,7 +14,7 @@ A menu is a list of commands or choices that opens from a button.
 
 `HologramMenu(…)`
 
-- `required List<RawMenuEntry> entries`: The rows: `RawMenuEntry`s, with `RawMenuEntry.divider()` for a rule and `children` for a submenu.
+- `required List<RawMenuEntry> entries`: The rows: `RawMenuEntry`s, with `RawMenuEntry.divider()` for a rule and `children` for a submenu. `checked` marks the one in force.
 - `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the control that opens it, given its anchor: `anchor.toggle` opens and closes it.
 - `String? semanticLabel`: What a screen reader calls the menu.
 - `RawPopoverAlign align = RawPopoverAlign.start`: How it lines up with what opens it: with its start, its middle or its end.
@@ -23,7 +23,7 @@ Used with it: [`HologramButton`](button.md).
 
 ## Choose a sort order
 
-Open Sort files and choose Date. The current order appears below the trigger. Reopen the menu and choose Name to switch back.
+Open Sort files and choose Date. The current order appears below the trigger. Open the menu again: it marks Date as the order in force. Choose Name to switch back.
 
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
@@ -49,6 +49,7 @@ class _SortFilesState extends State<SortFiles> {
           for (final sort in ['Name', 'Date'])
             RawMenuEntry(
               label: sort,
+              checked: order == sort,
               onPressed: () => setState(() => order = sort),
             ),
         ],
