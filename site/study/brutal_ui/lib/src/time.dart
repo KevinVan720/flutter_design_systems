@@ -133,9 +133,8 @@ class _WeekCell extends StatelessWidget {
               children: [
                 Text(w.weekTotal, style: text.name),
                 ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 96),
+                  constraints: const BoxConstraints(maxHeight: 112),
                   child: FittedBox(
-                    fit: BoxFit.fitWidth,
                     alignment: AlignmentDirectional.centerStart,
                     child: Text(
                       w.duration(total),
