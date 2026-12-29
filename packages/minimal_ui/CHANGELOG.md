@@ -1,3 +1,10 @@
+## 5.8.1
+
+### Fixed
+
+- The boxes of a `MinimalInputOtp` keep their width where the text fields' style gives a least height alone,
+  `Size(0, 32)`. They were 0 wide.
+
 ## 5.8.0
 
 ### Added
