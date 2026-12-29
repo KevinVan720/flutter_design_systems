@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'parts/glyph.dart' show GlossRoleIcon;
+import 'parts/menu_parts.dart' show glossIconColumn, glossMenuOf;
 import 'popovers.dart' show GlossMenuPanel, GlossMenuRow, glossPanelArrival;
 import 'surface.dart' show GlossEngravedLine;
 import 'theme.dart';
@@ -53,7 +54,9 @@ class GlossContextMenu extends StatelessWidget {
     itemBuilder: (context, entry, level, states) => GlossMenuRow(
       label: entry.labelWidget ?? Text(entry.label),
       states: {...states, if (!entry.enabled) WidgetState.disabled},
-      icon: entry.leading,
+      icon: glossIconColumn(entry.leading, [
+        for (final other in glossMenuOf(entry, entries)) other.leading,
+      ]),
       trailing: entry.isSubmenu
           ? const GlossRoleIcon(
               LucideIcons.chevronRight,

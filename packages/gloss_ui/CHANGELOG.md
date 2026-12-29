@@ -27,6 +27,10 @@
   plain page.
 - An entry with a submenu has its arrow in a `GlossContextMenu`. It had none, and it stood in the colour of one that is
   switched off.
+- The words of a menu start at one edge as soon as one of its entries has an icon: `GlossMenu`, `GlossContextMenu` and
+  `GlossMenuBar`. Those without one started further out.
+- The `leading` of a `GlossSplitAction` is drawn in the menu of a `GlossSplitButton`, and that of a `GlossMenuItem` in a
+  `GlossMenuBar`. They were left out.
 
 ## 5.7.0
 

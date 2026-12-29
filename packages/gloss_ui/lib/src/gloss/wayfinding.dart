@@ -931,10 +931,12 @@ class GlossMenuBar extends StatelessWidget {
                 RawMenuEntry(
                   label: item.spokenLabel,
                   labelWidget: item.label,
+                  leading: glossIconColumn(item.leading ?? item.icon, [
+                    for (final other in menu.items) other.leading ?? other.icon,
+                  ]),
                   onPressed: item.onPressed,
                   shortcut: item.shortcut,
                   checked: item.checked,
-                  data: item,
                   isDestructiveAction: item.isDestructiveAction,
                 ),
             ],
@@ -961,10 +963,9 @@ class GlossMenuBar extends StatelessWidget {
       ),
       itemBuilder: (context, entry, level, states) {
         if (level == RawMenuLevel.menu) {
-          final item = entry.data as GlossMenuItem?;
           return GlossMenuRow(
             label: entry.labelWidget ?? Text(entry.label),
-            icon: item?.icon,
+            icon: entry.leading,
             isDestructiveAction: entry.isDestructiveAction,
             checked: entry.checked ?? false,
             states: states,

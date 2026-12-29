@@ -462,7 +462,9 @@ class _GlossMenuListState extends State<GlossMenuList> {
               label: item.label,
               states: states,
               checked: item.checked ?? false,
-              icon: item.leading ?? item.icon,
+              icon: glossIconColumn(item.leading ?? item.icon, [
+                for (final other in widget.items) other.leading ?? other.icon,
+              ]),
               isDestructiveAction: item.isDestructiveAction,
               style: GlossStyle.layered([
                 widget.style,
