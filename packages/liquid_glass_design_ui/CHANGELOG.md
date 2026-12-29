@@ -18,8 +18,15 @@ Run `dart fix --apply`: it writes these new names into your code.
 | `GlassRuler` and its `major` | `GlassRulerPicker` and `majorEvery` |
 | `color` of `GlassApp` and `GlassHost`, the page's | `pageColor` |
 | `card` and `shade` of `GlassSheet` | `cardSize` and `barrierColor` |
+| `desktopRows` of `GlassSidebar` | gone: put a `GlassSizes.desktop` or `GlassSizes.touch` round the split view where you set it |
 
 This is left to you:
+
+- `GlassSplitView.tabs` has no `content` any more. The tab with a list has a page of both:
+
+  ```dart
+  detail: GlassSplitPage(content: list, detail: page),
+  ```
 
 - `GlassScatterChart.onSelected` hands over a `RawChartPointRef`, with the `series` and the `index` it had before. Change the type where you
   wrote it out.

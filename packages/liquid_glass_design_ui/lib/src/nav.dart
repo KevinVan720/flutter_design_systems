@@ -2486,8 +2486,6 @@ class GlassSidebar<T> extends StatelessWidget {
     required this.value,
     this.onChanged,
     this.actions = const [],
-    @Deprecated('Put a GlassSizes over the sidebar or its split view instead.')
-    this.desktopRows,
     this.brightness,
     this.semanticLabel,
   }) : buttons = const [],
@@ -2509,8 +2507,6 @@ class GlassSidebar<T> extends StatelessWidget {
     required this.value,
     this.onChanged,
     this.buttons = const [],
-    @Deprecated('Put a GlassSizes over the sidebar or its split view instead.')
-    this.desktopRows,
     this.brightness,
     this.semanticLabel,
   }) : title = null,
@@ -2544,12 +2540,6 @@ class GlassSidebar<T> extends StatelessWidget {
   /// a bar's.
   final List<Widget> buttons;
 
-  /// Whether it is laid out as a Mac's sidebar: words of 13, places 32 high and the chosen one with small corners, 220 wide in a
-  /// [GlassSplitView]. When false it is an iPad's, with words of 17, taller places and the chosen one on a capsule. Null: as the
-  /// [GlassSizes] around it.
-  @Deprecated('Put a GlassSizes over the sidebar or its split view instead.')
-  final bool? desktopRows;
-
   /// Light or dark; the platform's when null.
   final Brightness? brightness;
 
@@ -2582,8 +2572,7 @@ class GlassSidebar<T> extends StatelessWidget {
     final safe = MediaQuery.paddingOf(context),
         hide = _SplitScope.hideOf(context),
         title = this.title;
-    final desk = desktopRows ?? GlassSizes.isDesktopOf(context),
-        key = Sizes.of(context).key;
+    final desk = GlassSizes.isDesktopOf(context), key = Sizes.of(context).key;
     _SplitScope.deskOf(context)?.call(desk);
     // Its head is on the line of the page's bar. A tab view's stands 8 under the safe area's top on an iPad, and on that line on a phone.
     final head = desk || !_tabs
@@ -4149,17 +4138,13 @@ class GlassSplitView extends StatefulWidget {
   const GlassSplitView.tabs({
     super.key,
     required this.sidebar,
-    @Deprecated(
-      'Give the tab a GlassSplitPage as its page: its list then comes and goes with it. '
-      'This parameter goes in 1.0.',
-    )
-    this.content,
     required this.detail,
     this.columns = GlassSplitColumns.automatic,
     this.onColumnsChanged,
     this.showSidebarLabel,
     this.hideSidebarLabel,
-  }) : backLabel = null,
+  }) : content = null,
+       backLabel = null,
        _tabs = true;
 
   // Whether the sidebar lists an app's tabs (GlassSplitView.tabs).
@@ -4168,7 +4153,8 @@ class GlassSplitView extends StatefulWidget {
   /// The first column, mostly a [GlassSidebar], or one that builds it.
   final Widget sidebar;
 
-  /// The list between the sidebar and the page; two columns when null.
+  /// The list between the sidebar and the page; two columns when null. A split view of tabs has none: the tab with a list has a
+  /// [GlassSplitPage] as its page.
   final Widget? content;
 
   /// The page.
@@ -4306,12 +4292,10 @@ class _GlassSplitViewState extends State<GlassSplitView>
     }
   }
 
-  // Whether the sidebar has a desktop's rows, as its own widget or the app's said.
-  bool _deskRows(BuildContext context) {
-    final own = widget.sidebar;
-    return (own is GlassSidebar ? own.desktopRows : _desk) ??
-        GlassSizes.isDesktopOf(context);
-  }
+  // Whether the sidebar has a desktop's rows: as the sizes here have it, or as a widget round it said.
+  bool _deskRows(BuildContext context) =>
+      (widget.sidebar is GlassSidebar ? null : _desk) ??
+      GlassSizes.isDesktopOf(context);
 
   // Whether a sidebar of tabs last came over the page rather than beside it.
   bool _wasOver = false;
@@ -4654,7 +4638,7 @@ class _GlassSplitViewState extends State<GlassSplitView>
   void didUpdateWidget(GlassSplitView old) {
     super.didUpdateWidget(old);
     if (old.columns != widget.columns) _columns = widget.columns;
-    // A list that comes with a tab is at its place at once, as the page beside it is; it moves only where the columns come and go.
+    // A list that comes with another page is at its place at once, as the page beside it is; it moves only where the columns come and go.
     if ((old.content != null) != _three) {
       _list.value = _shows(_columns, MediaQuery.sizeOf(context)).$2 ? 1 : 0;
     }
@@ -5361,9 +5345,6 @@ class _StackedColumn extends StatelessWidget {
               show: null,
               back: () => Navigator.maybePop(context),
               backLabel: view.backLabel,
-              desktopRows: column == _Column.list && side is GlassSidebar
-                  ? side.desktopRows
-                  : null,
               child: child,
             ),
     );
