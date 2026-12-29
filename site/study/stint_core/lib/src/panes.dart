@@ -175,7 +175,8 @@ class StintPane extends StatelessWidget {
 ///
 /// Notices stand in the middle of the page and keep clear of it, and Tab goes
 /// through it in one piece, from its top: read with the page in one order, what
-/// stands further from the edge than its rows came after all of them.
+/// stands further from the edge than its rows came after all of them. Its rows
+/// keep their turn as they scroll under what stands at its foot.
 class StintSide extends StatelessWidget {
   /// The list or the rail [child].
   const StintSide({super.key, required this.child});
@@ -185,6 +186,10 @@ class StintSide extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FocusTraversalGroup(
+    policy: StintPaneTraversalPolicy(
+      requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+          ?.requestFocusCallback,
+    ),
     child: RawToasterKeepClear(edge: RawKeepClearEdge.start, child: child),
   );
 }
