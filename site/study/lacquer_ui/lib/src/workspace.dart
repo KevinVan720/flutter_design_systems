@@ -5,6 +5,15 @@ extension _Look on BuildContext {
   _WorkspaceState get desk => host as _WorkspaceState;
 }
 
+/// What the bars stand on: a ground of their own where the theme gives them one,
+/// else the page's.
+extension on LacquerThemeData {
+  Color get headGround =>
+      appBarStyle?.backgroundColor?.resolve(const {}) ?? colors.background;
+  Color get placesGround =>
+      navigationStyle?.backgroundColor?.resolve(const {}) ?? colors.background;
+}
+
 /// The front desk: the rack with its pigeon-holes, and the page beside it.
 class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
   @override

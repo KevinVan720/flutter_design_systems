@@ -152,9 +152,15 @@ String stylePaletteSample(String id, Json look, String style, String palette) {
   String camel(String id) =>
       id.replaceAllMapped(RegExp('_(.)'), (m) => m[1]!.toUpperCase());
   // A recipe that takes its palette, or one that takes the palette's colours.
-  final made = id == 'terminal'
-      ? '${camel(style)}.theme(brightness, palette: preset.${camel(palette)})'
-      : "${source.split('#').last}(preset.${word}PresetPalette('$palette', brightness))";
+  final made = switch (id) {
+    'terminal' =>
+      '${camel(style)}.theme(brightness, palette: preset.${camel(palette)})',
+    // The hotels of Ocean Drive.
+    'lacquer' =>
+      'oceanDrive(brightness, preset.OceanDrive.${palette.split('_').last})',
+    _ =>
+      "${source.split('#').last}(preset.${word}PresetPalette('$palette', brightness))",
+  };
   final (light, dark) = id == 'minimal'
       ? ('light', 'dark')
       : ('theme', 'darkTheme');

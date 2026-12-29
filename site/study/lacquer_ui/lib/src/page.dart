@@ -181,18 +181,21 @@ class _Cornice extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Padding(
-        padding: padding.add(const EdgeInsets.only(top: 12, bottom: 8)),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56),
-          child: Row(spacing: LacquerSpacing.small, children: children),
+  Widget build(BuildContext context) => ColoredBox(
+    color: context.lacquerTheme.headGround,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: padding.add(const EdgeInsets.only(top: 12, bottom: 8)),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
+            child: Row(spacing: LacquerSpacing.small, children: children),
+          ),
         ),
-      ),
-      const LacquerFrameBand(),
-    ],
+        const LacquerFrameBand(),
+      ],
+    ),
   );
 }
 
@@ -215,7 +218,7 @@ class _Strip extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.lacquerTheme;
     return ColoredBox(
-      color: t.colors.background,
+      color: t.headGround,
       child: SafeArea(
         bottom: false,
         child: Column(

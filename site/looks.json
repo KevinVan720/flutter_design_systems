@@ -1723,7 +1723,43 @@
       "salon": "Salon",
       "brand_house": "Brand house",
       "deco_office": "Deco office",
-      "silver": "Silver"
+      "silver": "Silver",
+      "ocean_drive": "Ocean Drive"
+    },
+    "styleLines": {
+      "ocean_drive": "The hotels at the beach of Miami: pastel walls and awnings by day, the same stepped lines in neon by night."
+    },
+    "stylePalettes": {
+      "ocean_drive": [
+        {
+          "id": "ocean_drive_lemon",
+          "name": "Lemon",
+          "day": [
+            "#cfe1f1",
+            "#3d6ca6",
+            "#f6c64b"
+          ],
+          "night": [
+            "#0e060e",
+            "#ff5ca2",
+            "#a5215f"
+          ]
+        },
+        {
+          "id": "ocean_drive_lilac",
+          "name": "Lilac",
+          "day": [
+            "#d2ecd9",
+            "#6b59a6",
+            "#ba9de3"
+          ],
+          "night": [
+            "#060810",
+            "#4ac6ff",
+            "#17598a"
+          ]
+        }
+      ]
     },
     "styleFonts": {
       "salon": [
@@ -1752,6 +1788,14 @@
           "sets": "words",
           "file": "Inter.ttf",
           "licence": "Inter-OFL.txt"
+        }
+      ],
+      "ocean_drive": [
+        {
+          "family": "Poiret One",
+          "sets": "titles and figures",
+          "file": "PoiretOne.ttf",
+          "licence": "PoiretOne-OFL.txt"
         }
       ]
     },
@@ -1849,7 +1893,8 @@
       "salon": "lacquer_presets.dart#salon",
       "brand_house": "lacquer_presets.dart#brandHouse",
       "deco_office": "lacquer_presets.dart#decoOffice",
-      "silver": "lacquer_presets.dart#silver"
+      "silver": "lacquer_presets.dart#silver",
+      "ocean_drive": "ocean_drive.dart#oceanDrive"
     }
   },
   "ledger": {

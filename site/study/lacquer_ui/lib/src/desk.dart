@@ -293,7 +293,7 @@ class _RunningTask extends StatelessWidget {
             textDirection: TextDirection.ltr,
             style: t.textTheme.figure.copyWith(
               fontSize: small
-                  ? 22
+                  ? t.textTheme.title.fontSize
                   : phone
                   ? 44
                   : 58,

@@ -23,3 +23,5 @@ flutter:
     - packages/stint_lacquer/assets/PlayfairDisplay-OFL.txt
     - packages/stint_lacquer/assets/Inter.ttf
     - packages/stint_lacquer/assets/Inter-OFL.txt
+    - packages/stint_lacquer/assets/PoiretOne.ttf
+    - packages/stint_lacquer/assets/PoiretOne-OFL.txt

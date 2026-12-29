@@ -255,11 +255,15 @@ class _Seal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.lacquerTheme.colors;
+    // The wax is dark in every theme; the words on a pale lacquer are too.
+    final light = c.onLacquer.computeLuminance() > .4
+        ? c.onLacquer
+        : c.onDanger;
     return SizedBox.square(
       dimension: size,
       child: CustomPaint(
-        painter: _WaxPainter(c.seal, c.onLacquer),
-        child: Icon(sign, size: size * .46, color: c.onLacquer),
+        painter: _WaxPainter(c.seal, light),
+        child: Icon(sign, size: size * .46, color: light),
       ),
     );
   }
