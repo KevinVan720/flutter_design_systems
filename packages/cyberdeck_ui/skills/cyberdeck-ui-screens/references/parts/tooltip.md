@@ -1,0 +1,47 @@
+# Tooltip: `CyberdeckTooltip`
+
+A tooltip is a few words that show while someone points at a control or reaches it with the keyboard.
+
+**Use it** for the name of an icon button, or a hint people can do without.
+
+**Use instead:**
+
+- [`CyberdeckPopover`](popover.md) for a note that has to be read, or that holds a control.
+- [`CyberdeckFormField`](form-field.md) for help with filling in a field.
+
+## How it is made
+
+`CyberdeckTooltip(…)`
+
+- `String? message`: Tooltip copy.
+- `InlineSpan? richMessage`: Tooltip copy with spans of its own styles, in place of `message`; a screen reader hears its plain text.
+- `required Widget child`: Target widget.
+
+Used with it: [`CyberdeckButton`](button.md).
+
+## Explain a bookmark
+
+Hover over Bookmark to reveal what saving the bookmark does. Try focusing it from the keyboard too. Activate the button to add the file, then activate it again to remove it.
+
+```dart
+import 'package:cyberdeck_ui/cyberdeck_ui.dart';
+
+class BookmarkHint extends StatefulWidget {
+  const BookmarkHint({super.key});
+  @override
+  State<BookmarkHint> createState() => _BookmarkHintState();
+}
+
+class _BookmarkHintState extends State<BookmarkHint> {
+  bool saved = false;
+
+  @override
+  Widget build(BuildContext context) => CyberdeckTooltip(
+    message: saved ? 'Remove from Saved files' : 'Keep in Saved files',
+    child: CyberdeckButton(
+      onPressed: () => setState(() => saved = !saved),
+      child: Text(saved ? 'Remove bookmark' : 'Bookmark'),
+    ),
+  );
+}
+```
