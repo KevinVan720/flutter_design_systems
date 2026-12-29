@@ -13,6 +13,8 @@
 
 - The notes under a row of `LedgerFacts` stand level. Under an amount with cents the note stood 3 px lower than under a
   count, and under a figure set smaller to fit its column it stood higher.
+- With less motion a page that closes is gone within 100 ms. With an iPhone's Reduce Motion it stood there unchanged for
+  200 ms.
 
 ## 5.7.1
 

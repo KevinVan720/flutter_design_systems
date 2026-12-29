@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawPlatformScope;
+import 'package:ui_core/ui_core.dart' show RawPageRouteTimes, RawPlatformScope;
 
 import '../page_motion.dart';
 
@@ -8,7 +8,7 @@ import '../page_motion.dart';
 /// ([RawPlatformScope.of]), whatever theme stands above, the page a route's
 /// scope to a screen reader, and the page under it moving out as the next one
 /// comes in, unless the next is a full-screen dialog.
-mixin LedgerRouteMotion<T> on PageRoute<T> {
+mixin LedgerRouteMotion<T> on RawPageRouteTimes<T> {
   /// The page, without its transition.
   @protected
   Widget buildContent(BuildContext context);
@@ -17,25 +17,18 @@ mixin LedgerRouteMotion<T> on PageRoute<T> {
       ledgerPageTransitions[RawPlatformScope.of(context)]!;
 
   @override
-  Duration get transitionDuration =>
-      _motion(navigator!.context).transitionDuration;
+  Duration get motionDuration => _motion(navigator!.context).transitionDuration;
 
   @override
-  Duration get reverseTransitionDuration =>
+  Duration get reverseMotionDuration =>
       _motion(navigator!.context).reverseTransitionDuration;
 
   // The controller is made once: a platform that changed since gives its
-  // durations here.
+  // duration here, and RawPageRouteTimes gives it the way back.
   @override
   TickerFuture didPush() {
     controller?.duration = transitionDuration;
     return super.didPush();
-  }
-
-  @override
-  bool didPop(T? result) {
-    controller?.reverseDuration = reverseTransitionDuration;
-    return super.didPop(result);
   }
 
   @override

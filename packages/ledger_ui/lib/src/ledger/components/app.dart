@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawWidgetsLocalizations, rawFocusInView;
+    show RawPageRouteTimes, RawWidgetsLocalizations, rawFocusInView;
 
 import '../density.dart';
 import '../page_motion.dart';
@@ -568,7 +568,8 @@ class _LedgerAppState extends State<LedgerApp> {
 /// ```dart
 /// Navigator.of(context).push(LedgerPageRoute<void>(builder: (context) => const AccountPage()))
 /// ```
-class LedgerPageRoute<T> extends PageRoute<T> with LedgerRouteMotion<T> {
+class LedgerPageRoute<T> extends PageRoute<T>
+    with RawPageRouteTimes<T>, LedgerRouteMotion<T> {
   /// A route showing what [builder] builds.
   LedgerPageRoute({
     required this.builder,
