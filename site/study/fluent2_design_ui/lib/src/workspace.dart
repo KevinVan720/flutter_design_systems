@@ -4,6 +4,9 @@ extension _Look on BuildContext {
   Fluent2ThemeData get t => fluent2Theme;
   Fluent2Colors get colors => fluent2Theme.colors;
   bool get still => rawReduceMotionOf(this);
+
+  /// Whether a quiet key has an outline, as in high contrast.
+  bool get boxed => fluent2Theme.colors.transparentStroke.a > 0;
 }
 
 /// The app in a window: its places at the side, one bar over every page with
@@ -1250,7 +1253,7 @@ class _Head extends StatelessWidget {
                 const SizedBox(width: 8),
                 Row(
                   mainAxisSize: MainAxisSize.min,
-                  spacing: phone ? 0 : 8,
+                  spacing: phone && !context.boxed ? 0 : 8,
                   children: acts,
                 ),
               ],

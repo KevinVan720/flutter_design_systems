@@ -1015,14 +1015,32 @@
       "portal": "Brand portal",
       "desk": "Data desk",
       "editorial": "Editorial",
-      "square": "Square"
+      "square": "Square",
+      "high_contrast": "High contrast"
+    },
+    "styleCredits": {
+      "high_contrast": {
+        "after": "Fluent’s high-contrast theme",
+        "url": "https://github.com/microsoft/fluentui",
+        "licence": "MIT"
+      }
+    },
+    "stylePairs": {
+      "high_contrast": [
+        "night",
+        "default"
+      ]
     },
     "styleLines": {
       "desktop": "At home on Windows: its own typeface, a deeper blue, tighter corners and compact controls.",
       "portal": "A customer’s portal in the brand’s green: corners twice as round, roomy controls and filled icons.",
       "desk": "Tables all day: indigo, compact controls, small corners, a flat page and no motion.",
       "editorial": "For long reading: larger type, more space, smooth corners and one deep red.",
-      "square": "A hard-edged tool: no rounding anywhere, heavier lines, plum and filled icons."
+      "square": "A hard-edged tool: no rounding anywhere, heavier lines, plum and filled icons.",
+      "high_contrast": "For people who see badly: white lines and words on black, bright blue for what is chosen, yellow links and no shadow."
+    },
+    "stylePalettes": {
+      "high_contrast": []
     },
     "paletteOptions": [
       {
@@ -1107,7 +1125,8 @@
       "portal": "fluent2_presets.dart#portalTheme",
       "desk": "fluent2_presets.dart#deskTheme",
       "editorial": "fluent2_presets.dart#editorialTheme",
-      "square": "fluent2_presets.dart#squareTheme"
+      "square": "fluent2_presets.dart#squareTheme",
+      "high_contrast": "high_contrast.dart#highContrastTheme"
     },
     "tapFloor": "Fluent’s own"
   },

@@ -113,6 +113,11 @@ class _FluentKit extends StudioKit {
   @override
   double get signInset => 10.5;
 
+  // Where a quiet key has an outline, that ends the line and not the sign.
+  @override
+  Widget toEdge(BuildContext context, double by, Widget child) =>
+      super.toEdge(context, context.boxed ? 0 : by, child);
+
   @override
   double underMark(BuildContext context) => 44;
 
@@ -973,10 +978,13 @@ class _FluentKit extends StudioKit {
       onSend: onSend,
       actions: [
         if (onVoice != null)
-          Fluent2IconButton(
-            const Fluent2Icon(Fluent2Icons.mic),
-            semanticLabel: context.words.speak,
-            onPressed: onVoice,
+          Padding(
+            padding: EdgeInsetsDirectional.only(end: context.boxed ? 4 : 0),
+            child: Fluent2IconButton(
+              const Fluent2Icon(Fluent2Icons.mic),
+              semanticLabel: context.words.speak,
+              onPressed: onVoice,
+            ),
           ),
       ],
     );
@@ -1087,6 +1095,7 @@ class _FluentKit extends StudioKit {
     decoration: BoxDecoration(
       color: context.colors.neutralBackground1,
       borderRadius: BorderRadius.circular(context.t.radiusLarge),
+      border: Border.all(color: context.colors.transparentStroke),
       boxShadow: context.t.shadows.shadow2,
     ),
     child: Padding(

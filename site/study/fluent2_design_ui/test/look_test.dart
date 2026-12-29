@@ -148,6 +148,79 @@ void main() {
     expect(find.byType(Fluent2BottomSheet), findsOne);
   });
 
+  testWidgets(
+    'High contrast is black and white in light mode too, and takes no '
+    'palette',
+    (tester) async {
+      for (final width in [402.0, 1440.0]) {
+        for (final page in [
+          'today',
+          'tasks',
+          'tasks&layout=list',
+          'time',
+          'projects',
+          'project&id=guide',
+          'chat&id=tally',
+          'settings',
+        ]) {
+          await studio.open(
+            tester,
+            'page=$page&preset=high_contrast&palette=berry&theme=day',
+            width: width,
+          );
+          fits(tester, '$page at ${width.round()}');
+          final theme = Fluent2Theme.of(
+            tester.element(find.byType(Text).first),
+          );
+          expect(theme.background, const Color(0xFF000000));
+          expect(theme.colors.neutralForeground1, const Color(0xFFFFFFFF));
+          expect(theme.colors.brandBackground, const Color(0xFFFFFFFF));
+        }
+      }
+    },
+  );
+
+  testWidgets('a key in an outline ends where the card of its question does', (
+    tester,
+  ) async {
+    for (final (style, past) in [('default', 10.5), ('high_contrast', 0.0)]) {
+      await studio.open(tester, 'page=today&preset=$style', width: 1440);
+      final key = tester.getRect(
+        find.bySemanticsLabel(w.openTheTalkIn('Field guide')).first,
+      );
+      final pick = tester.getRect(
+        find.byWidgetPredicate((widget) => widget is Fluent2Select).first,
+      );
+      expect(
+        key.right - pick.right,
+        moreOrLessEquals(past, epsilon: .6),
+        reason: style,
+      );
+    }
+  });
+
+  testWidgets('in high contrast only the chosen view has a line under it', (
+    tester,
+  ) async {
+    await studio.open(
+      tester,
+      'page=time&preset=high_contrast&theme=night',
+      width: 1440,
+    );
+    Finder lines(Color color) => find.descendant(
+      of: find.byType(Fluent2TabList),
+      matching: find.byWidgetPredicate(
+        (widget) => switch (widget) {
+          DecoratedBox(:final BoxDecoration decoration) =>
+            decoration.color == color,
+          _ => false,
+        },
+      ),
+    );
+    expect(lines(const Color(0xFF1AEBFF)), findsOne);
+    expect(lines(const Color(0xFFFFFFFF)), findsNothing);
+  });
+
   testWidgets('the places give their names up and take them back', (
     tester,
   ) async {
