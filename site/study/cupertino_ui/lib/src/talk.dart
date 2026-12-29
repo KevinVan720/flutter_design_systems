@@ -209,7 +209,7 @@ class _Composer extends StatelessWidget {
         children: [
           Expanded(
             child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(14, 7, 6, 7),
+              padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 6, 8),
               child: RawEnterToSend(
                 controller: controller,
                 onSend: _send,
@@ -239,18 +239,22 @@ class _Composer extends StatelessWidget {
             listenable: controller,
             builder: (context, _) {
               final empty = controller.text.trim().isEmpty;
-              return empty && onVoice != null
-                  ? _Plain(
-                      least: const Size(44, 38),
-                      onPressed: onVoice,
-                      child: Icon(
-                        CupertinoIcons.mic,
-                        size: 24,
-                        color: context.quiet,
-                        semanticLabel: context.words.speak,
-                      ),
-                    )
-                  : _SendKey(onPressed: empty ? null : _send);
+              return OnLastLine(
+                style: style,
+                room: 8,
+                child: empty && onVoice != null
+                    ? _Plain(
+                        least: const Size(44, 38),
+                        onPressed: onVoice,
+                        child: Icon(
+                          CupertinoIcons.mic,
+                          size: 24,
+                          color: context.quiet,
+                          semanticLabel: context.words.speak,
+                        ),
+                      )
+                    : _SendKey(onPressed: empty ? null : _send),
+              );
             },
           ),
         ],

@@ -789,7 +789,7 @@ class _ComposerBox extends StatelessWidget {
     ),
     child: ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 56),
-      child: Padding(padding: const EdgeInsets.all(6), child: child),
+      child: Padding(padding: const EdgeInsets.all(4), child: child),
     ),
   );
 }
@@ -828,7 +828,7 @@ class _Composer extends StatelessWidget {
         children: [
           Expanded(
             child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 8, 10),
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 12),
               child: RawEnterToSend(
                 controller: controller,
                 onSend: _send,
@@ -858,17 +858,22 @@ class _Composer extends StatelessWidget {
             listenable: controller,
             builder: (context, _) {
               final empty = controller.text.trim().isEmpty;
-              return empty && onVoice != null
-                  ? IconButton(
-                      tooltip: w.speak,
-                      onPressed: onVoice,
-                      icon: const Icon(Icons.mic_none),
-                    )
-                  : IconButton.filled(
-                      tooltip: w.send,
-                      onPressed: empty ? null : _send,
-                      icon: const Icon(Icons.arrow_upward),
-                    );
+              return OnLastLine(
+                style: style,
+                room: 12,
+                width: 48,
+                child: empty && onVoice != null
+                    ? IconButton(
+                        tooltip: w.speak,
+                        onPressed: onVoice,
+                        icon: const Icon(Icons.mic_none),
+                      )
+                    : IconButton.filled(
+                        tooltip: w.send,
+                        onPressed: empty ? null : _send,
+                        icon: const Icon(Icons.arrow_upward),
+                      ),
+              );
             },
           ),
         ],

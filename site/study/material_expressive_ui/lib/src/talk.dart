@@ -64,7 +64,7 @@ class _ComposerBox extends StatelessWidget {
     ),
     child: ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 56),
-      child: Padding(padding: const EdgeInsets.all(8), child: child),
+      child: Padding(padding: const EdgeInsets.all(4), child: child),
     ),
   );
 }
@@ -103,7 +103,7 @@ class _Composer extends StatelessWidget {
         children: [
           Expanded(
             child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 8, 8),
+              padding: const EdgeInsetsDirectional.fromSTEB(18, 12, 8, 12),
               child: RawEnterToSend(
                 controller: controller,
                 onSend: _send,
@@ -133,17 +133,21 @@ class _Composer extends StatelessWidget {
             listenable: controller,
             builder: (context, _) {
               final empty = controller.text.trim().isEmpty;
-              return empty && onVoice != null
-                  ? ExpressiveIconButton(
-                      const ExpressiveIcon(ExpressiveSymbols.mic),
-                      tooltip: w.speak,
-                      onPressed: onVoice,
-                    )
-                  : ExpressiveIconButton.filled(
-                      const ExpressiveIcon(ExpressiveSymbols.arrowUpward),
-                      tooltip: w.send,
-                      onPressed: empty ? null : _send,
-                    );
+              return OnLastLine(
+                style: style,
+                room: 12,
+                child: empty && onVoice != null
+                    ? ExpressiveIconButton(
+                        const ExpressiveIcon(ExpressiveSymbols.mic),
+                        tooltip: w.speak,
+                        onPressed: onVoice,
+                      )
+                    : ExpressiveIconButton.filled(
+                        const ExpressiveIcon(ExpressiveSymbols.arrowUpward),
+                        tooltip: w.send,
+                        onPressed: empty ? null : _send,
+                      ),
+              );
             },
           ),
         ],
