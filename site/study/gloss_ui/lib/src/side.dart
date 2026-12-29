@@ -58,8 +58,8 @@ class _PlaceKey extends StatelessWidget {
     final t = context.glossTheme, c = t.colors;
     final open = states.contains(WidgetState.selected);
     final face = open
-        ? GlossSurfaceDecoration.gel(c, radius: 18)
-        : GlossSurfaceDecoration.pearl(c, radius: 18);
+        ? GlossSurfaceDecoration.gel(c, radius: t.roundEnd(18))
+        : GlossSurfaceDecoration.pearl(c, radius: t.roundEnd(18));
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: most,
       child: Column(

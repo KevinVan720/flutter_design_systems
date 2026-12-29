@@ -27,6 +27,10 @@ extension on GlossThemeData {
     final small when small < 12 => drawn * small / 12,
     final small => drawn + small - 12,
   };
+
+  /// One of a part round by its height: [half] of that until the setting holds
+  /// round ends.
+  double roundEnd(double half) => cornerWith(shapeScheme.corners, half);
 }
 
 /// A bar of the window, in the theme the style has for its bars.
@@ -38,7 +42,7 @@ class _Barred extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bar = _sized(
-      siteBarTheme(context.host.c.settings.preset, context.glossTheme),
+      siteBarTheme(context, context.host.c.settings.preset, context.glossTheme),
     );
     // A black bar stands under a phone's signs by day too.
     return StintUnderSigns(
@@ -138,9 +142,13 @@ class _Bead extends StatelessWidget {
     final t = context.glossTheme, c = t.colors;
     final fill = t.badgeStyle?.backgroundColor?.resolve(const {});
     final ink = t.badgeStyle?.foregroundColor?.resolve(const {});
-    final red = GlossSurfaceDecoration.ruby(c, radius: 9).copyWith(lift: .4);
+    final radius = t.roundEnd(9);
+    final red = GlossSurfaceDecoration.ruby(
+      c,
+      radius: radius,
+    ).copyWith(lift: .4);
     final face = on != null
-        ? GlossSurfaceDecoration.pearl(c, radius: 9).copyWith(lift: .3)
+        ? GlossSurfaceDecoration.pearl(c, radius: radius).copyWith(lift: .3)
         : fill == null
         ? red
         : red.glazed(fill);
