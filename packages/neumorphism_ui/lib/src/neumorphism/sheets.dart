@@ -229,8 +229,10 @@ Future<T?> showNeumorphicActionSheet<T>(
 }) => showNeumorphicBottomSheet<T>(
   context,
   useRootNavigator: useRootNavigator,
-  builder: (context) => Padding(
-    padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+  builder: (context) => SafeArea(
+    top: false,
+    // Its own margin, or the home bar's room where that is more.
+    minimum: const EdgeInsets.fromLTRB(8, 0, 8, 8),
     child: NeumorphicActionSheet<T>(
       actions: actions,
       title: neumorphicTextOf(title),

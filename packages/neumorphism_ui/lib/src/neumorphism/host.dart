@@ -278,6 +278,8 @@ class NeumorphicSheetPage<T> extends Page<T> {
       );
     }
     return RawBottomSheetRoute<T>(
+      // Over the navigation bar, as on every phone.
+      coversNavigationBar: true,
       motion: RawMotion.spring(dampingRatio: 1, stiffness: stiffness),
       settings: this,
       barrierBuilder: barrier,

@@ -736,6 +736,7 @@ class _CastPainter extends CustomPainter {
     this.elevation = const NeumorphicReliefDepth(),
     this.focus = 0,
     this.keyed = 0,
+    this.extendBelow = 0,
   });
   final NeumorphicDraw draw;
   final double radius;
@@ -756,8 +757,12 @@ class _CastPainter extends CustomPainter {
 
   /// How much of that the keyboard's focus asked for, 0 to 1.
   final double keyed;
+
+  /// How far it draws on below its box.
+  final double extendBelow;
   @override
   void paint(Canvas canvas, Size size) {
+    size = Size(size.width, size.height + extendBelow);
     final box = Offset.zero & size;
     final shape =
         border?.neumorphicPath(box) ??
@@ -942,7 +947,8 @@ class _CastPainter extends CustomPainter {
       o.border != border ||
       o.fill != fill ||
       o.side != side ||
-      o.elevation != elevation;
+      o.elevation != elevation ||
+      o.extendBelow != extendBelow;
 }
 
 /// What [child]'s surfaces stand on, with no surface of its own drawn. A carousel's frame seats its slides as on a
@@ -1118,8 +1124,10 @@ class NeumorphicSurface extends StatelessWidget {
     this.shape,
     this.states = const {},
     this.merge,
+    this.extendBelow = 0,
     this.child,
   }) : assert((radius ?? 0) >= 0),
+       assert(extendBelow >= 0),
        assert(depression >= 0 && depression <= 1);
 
   /// The intended relief level, resolved against the surrounding surface.
@@ -1164,6 +1172,10 @@ class NeumorphicSurface extends StatelessWidget {
   /// ([NeumorphicMerge.separate]: a second well); null leaves it to the nearest [NeumorphicMergeScope] and the theme's
   /// [NeumorphicThemeData.merges].
   final NeumorphicMerge? merge;
+
+  /// How far it is drawn on below its box. A panel at the bottom of the screen
+  /// runs off it, and shows no edge there. Defaults to 0.
+  final double extendBelow;
 
   /// The content placed inside this component.
   final Widget? child;
@@ -1344,6 +1356,7 @@ class NeumorphicSurface extends StatelessWidget {
                 elevation: elevation,
                 focus: focus.clamp(0.0, 1.0),
                 keyed: keyed.clamp(0.0, 1.0),
+                extendBelow: extendBelow,
               ),
               child: child,
             );
@@ -1391,6 +1404,7 @@ class NeumorphicSurface extends StatelessWidget {
         DiagnosticsProperty<bool>('boundary', boundary, defaultValue: false),
       )
       ..add(DoubleProperty('depression', depression, defaultValue: 0))
+      ..add(DoubleProperty('extendBelow', extendBelow, defaultValue: 0))
       ..add(
         DiagnosticsProperty<NeumorphicStyle>(
           'style',
