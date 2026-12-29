@@ -240,7 +240,7 @@ class AdjustSection {
   }
 
   // When a component's page shows [setting], as site/adjust_acts.json has it: r at rest, o once something is open or
-  // used, p while it is pressed, h with the pointer on it, - never.
+  // while it is used, p only while it is pressed, - never.
   seen(setting) {
     const {on} = this.chosen;
     const acts = on && this.data.acts?.[on.component];
@@ -251,9 +251,8 @@ class AdjustSection {
   // The line under [setting]: when it is seen on this page, else what its list says.
   note(setting) {
     const seen = {
-      o: 'opens' in this.root.dataset ? 'Once it is open' : 'Once it is used',
+      o: 'opens' in this.root.dataset ? 'Once it is open' : 'When it is used',
       p: 'While it is pressed',
-      h: 'Under the pointer',
       '-': 'Not seen on this page',
     }[this.seen(setting)];
     return seen || setting.note || (this.chosen.on ? '' : setting.where) || '';

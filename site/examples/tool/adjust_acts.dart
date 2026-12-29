@@ -5,10 +5,11 @@
 //
 // It draws each component's first example in the default style, with each
 // setting at both ends and every choice, and compares with the picture without:
-// at rest, then while it moves by itself, with the pointer on its first control,
-// with that pressed, and with what it opens.
+// at rest, then while it moves by itself, with its first control pressed, and
+// with what that opens.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' show CheckedState, Tristate;
 
@@ -26,8 +27,8 @@ import 'package:stint_core/stint_core.dart'
     show LookGround, LookSetting, LookSlider;
 
 /// When a setting is seen: at rest, once the first control has opened or
-/// changed something, while it is pressed, or with the pointer on it.
-enum _Seen { rest, open, press, hover }
+/// changed something, the pointer still on it, or while it is pressed.
+enum _Seen { rest, open, press }
 
 /// The design systems whose controls answer a finger on a phone in a way of
 /// their own: Liquid Glass's tabs are glass only under one. In the others a
@@ -37,8 +38,9 @@ const _ownOnPhone = {'liquid_glass'};
 /// Nobody sees a pixel change by less than [_faintest] of its 255 steps, or
 /// fewer pixels than [_pixels]. The more faintly they change the more of them
 /// it takes: their steps, each squared, come to [_enough] together, as 40
-/// pixels have it with 25 steps and 1000 with 5.
-const _faintest = 4, _pixels = 40, _enough = 25000;
+/// pixels have it with 25 steps and 1000 with 5. From [_little] on somebody
+/// sees it who knows what to look for.
+const _faintest = 4, _pixels = 40, _enough = 25000, _little = 4000;
 
 /// A page to compare on: a component's example in light or dark mode, on a
 /// computer or on a phone.
@@ -115,6 +117,8 @@ class _Measure {
     final seen = {for (final setting in settings) setting.id: <_Seen?>[]};
     // What is seen at rest because it moves by itself, as in the light.
     final moving = <String>{};
+    // What changes only faintly on a page, one set for each.
+    final faint = <Set<String>>[];
     for (final phone in [false, true]) {
       for (final brightness in Brightness.values.reversed) {
         final page = (
@@ -123,7 +127,8 @@ class _Measure {
           brightness: brightness,
           phone: phone,
         );
-        final atRest = await _atRest(page);
+        faint.add({});
+        final atRest = await _atRest(page, faint.last);
         final hidden = [
           for (final setting in settings)
             if (!atRest.contains(setting.id)) setting,
@@ -149,6 +154,14 @@ class _Measure {
         }
       }
     }
+    // A card's corners that are clear in the dark and faint in the light are
+    // there in both.
+    for (final MapEntry(key: setting, value: found) in seen.entries) {
+      if (!found.contains(_Seen.rest)) continue;
+      for (final (i, settings) in faint.indexed) {
+        if (settings.contains(setting)) found[i] = _Seen.rest;
+      }
+    }
     return {
       for (final MapEntry(key: setting, value: found) in seen.entries)
         if (found.any((when) => when != null))
@@ -156,8 +169,9 @@ class _Measure {
     };
   }
 
-  /// The settings that are seen on [page] as it opens.
-  Future<Set<String>> _atRest(_Page page) async {
+  /// The settings that are seen on [page] as it opens; those that are seen only
+  /// just go into [faint].
+  Future<Set<String>> _atRest(_Page page, Set<String> faint) async {
     final found = <String>{};
     for (final MapEntry(key: around, value: group) in _around(settings)) {
       await _show(page, around);
@@ -179,7 +193,9 @@ class _Measure {
       for (final setting in group) {
         for (final value in _shown(setting)) {
           await (alive ? _show : _change)(page, {...around, setting.id: value});
-          if (_seen(base, await _picture(), mask)) {
+          final sum = _changes(base, await _picture(), mask);
+          if (sum >= _little) faint.add(setting.id);
+          if (sum >= _enough) {
             found.add(setting.id);
             break;
           }
@@ -280,7 +296,6 @@ class _Measure {
       await pointer.moveTo(at);
       await pump(16);
       await pump(200);
-      await take(_Seen.hover);
     }
     if (about['opens'] == 'hover' && !page.phone) {
       await pump(800);
@@ -490,9 +505,9 @@ Set<int> _differing(Uint8List a, Uint8List b) {
   };
 }
 
-/// Whether somebody sees that [a] and [b] differ, outside what [mask] says
-/// changes by itself.
-bool _seen(Uint8List a, Uint8List b, Set<int> mask) {
+/// How much [a] and [b] differ, outside what [mask] says changes by itself, up
+/// to [_enough]: the steps of their pixels, each squared.
+int _changes(Uint8List a, Uint8List b, Set<int> mask) {
   final one = Uint32List.sublistView(a), other = Uint32List.sublistView(b);
   var pixels = 0, sum = 0;
   for (var i = 0; i < one.length; i++) {
@@ -500,7 +515,11 @@ bool _seen(Uint8List a, Uint8List b, Set<int> mask) {
     final step = _step(a, b, i);
     if (step < _faintest) continue;
     sum += step * step;
-    if (++pixels >= _pixels && sum >= _enough) return true;
+    if (++pixels >= _pixels && sum >= _enough) return _enough;
   }
-  return false;
+  return pixels < _pixels ? 0 : math.min(sum, _enough - 1);
 }
+
+/// Whether anybody sees that [a] and [b] differ.
+bool _seen(Uint8List a, Uint8List b, Set<int> mask) =>
+    _changes(a, b, mask) >= _enough;

@@ -104,10 +104,10 @@ sliders with every style's own values and the code of each stop, and `docs/adjus
 each style and palette: the page (`tool/adjust.js`) works nothing out by itself.
 
 A component's page shows only the settings that its first example shows, for a slider that changes nothing in sight looks
-broken. `adjust_acts.json` says which those are, at rest, once something is open, while it is pressed and under the
-pointer. After a change of a design system's settings or of such an example, `node tool/adjust_acts.mjs` measures again
-what has changed, with the settings that the last build read (Flutter on the path; a whole design system takes 3 to 15
-minutes, a component seconds). With `--check`, as the site's checks run it, it says what it would measure.
+broken. `adjust_acts.json` says which those are: seen at rest, once something is open, or while it is used or pressed.
+After a change of a design system's settings or of such an example, `node tool/adjust_acts.mjs` measures again what has
+changed, with the settings that the last build read (Flutter on the path; a whole design system takes 3 to 15 minutes, a
+component seconds). With `--check`, as the site's checks run it, it says what it would measure.
 
 ## Links
 
