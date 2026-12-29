@@ -40,6 +40,10 @@ class Preset {
     style,
   );
 
+  /// Whether only the foot of its app is dark in light mode.
+  late final darkFoot = ((_look['stylesDarkFoot'] as List?) ?? const [])
+      .contains(style);
+
   /// Whether its picture tells it from the others of its look.
   late final pictured = !((_look['stylesAlike'] as List?) ?? const []).contains(
     style,
@@ -301,7 +305,7 @@ void _presetPage(Preset preset, List<Preset> others) {
       <p class="lead">${escape(preset.line)}</p></div>
       ${actions(['<button type="button" class="primary-link" data-copy-preset>Copy code</button>', '<a class="second-link" href="$stint">Open in Stint <span aria-hidden="true">→</span></a>'])}
       <div class="preset-page">
-        <div class="preset-live" data-look="${preset.look}" data-style="${preset.style}" data-view="${escape(preset.view)}"${look['wasm'] == true ? ' data-examples="${examplesOf(look)}"' : ''}${preset.only == null ? '' : ' data-only="${preset.only}"'}${preset.alwaysDark ? ' data-dark' : ''}>
+        <div class="preset-live" data-look="${preset.look}" data-style="${preset.style}" data-view="${escape(preset.view)}"${look['wasm'] == true ? ' data-examples="${examplesOf(look)}"' : ''}${preset.only == null ? '' : ' data-only="${preset.only}"'}${preset.alwaysDark ? ' data-dark' : ''}${preset.darkFoot ? ' data-dark-foot' : ''}>
           <div class="preset-tools"><div><span class="sr-only" id="preset-device">Device</span>${segment('width', 'preset-device', [
           ['phone', 'Phone', 'phone'],
           ['desktop', 'Desktop', 'monitor'],

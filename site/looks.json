@@ -1300,6 +1300,9 @@
     "styleSides": {
       "grand_piano": "grandPianoCase"
     },
+    "stylesDarkFoot": [
+      "grand_piano"
+    ],
     "paletteOptions": [
       {
         "id": "jade",
@@ -2428,6 +2431,9 @@
     "styleBars": {
       "data_centre": "dataCentreBar"
     },
+    "stylesDarkFoot": [
+      "control_room"
+    ],
     "paletteOptions": [
       {
         "id": "standard",

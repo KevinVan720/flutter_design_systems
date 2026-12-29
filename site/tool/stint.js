@@ -124,7 +124,9 @@ function same(key, a, b) {
 
 function showChoices() {
   const state = {keyboard: '1', ...chosen, ...effective, width: shownWidth()};
-  phone.night = isDark(appearanceOptions(selector.selectedOptions[0], lookAppearances), state.preset, state.theme);
+  const appearance = appearanceOptions(selector.selectedOptions[0], lookAppearances);
+  phone.night = isDark(appearance, state.preset, state.theme);
+  phone.darkFoot = appearance.darkFoot.includes(state.preset);
   keyboard.language = state.lang;
   showPalettes(offered, state.theme, state.preset);
   for (const group of settings.querySelectorAll('[data-set]')) {

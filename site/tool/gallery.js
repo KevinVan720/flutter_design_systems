@@ -38,6 +38,7 @@ function showGallery() {
       const phone = phones.get(box.parentElement);
       phone.forget();
       phone.night = isDark(appearance, settings.preset, theme);
+      phone.darkFoot = appearance.darkFoot.includes(settings.preset);
       box.setAttribute('aria-busy', 'true');
       frame.inert = true;
       box.classList.toggle('night', theme === 'night');

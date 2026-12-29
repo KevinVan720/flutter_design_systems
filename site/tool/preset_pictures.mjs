@@ -40,7 +40,8 @@ async function work() {
     const view = Object.fromEntries(new URLSearchParams(look.presetView ?? 'page=today'));
     const url = addressOf(id, new URLSearchParams({preset: style, ...view, theme}), args, {phone: true});
     const night = theme === 'night' || Boolean(look.stylesDark?.includes(style));
-    const picture = await still(url, {width, height, touch: look.presetTouch, night, held: true});
+    const darkFoot = Boolean(look.stylesDarkFoot?.includes(style));
+    const picture = await still(url, {width, height, touch: look.presetTouch, night, darkFoot, held: true});
     const keep = (folder, {webp}) => {
       const file = new URL(id + '-' + style + '-' + theme + '.webp', folder);
       fs.writeFileSync(file, Buffer.from(webp, 'base64'));
