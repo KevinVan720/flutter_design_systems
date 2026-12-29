@@ -71,19 +71,25 @@ Future<void> _letter(WidgetTester tester, String letter) async {
 bool _open(WidgetTester tester) => find.byType(TermPane).evaluate().isNotEmpty;
 
 // A combobox's or a tag input's open list: its rows' words, in order, and
-// the one row the keys are on (ui_core marks it focused; the keyboard's
-// focus itself stays in the words).
+// the one row the keys are on (ui_core marks it hovered until an arrow moves
+// it, then focused; a list opened on its value has no mark but the chosen
+// one's. The keyboard's focus itself stays in the words).
 List<String> _rows() => [
   for (final e in find.byType(TermMenuRow).evaluate())
     ((e.widget as TermMenuRow).label as Text).data!,
 ];
 
 String? _keysOn() {
-  final on = [
+  final rows = [
     for (final e in find.byType(TermMenuRow).evaluate())
-      if ((e.widget as TermMenuRow).states.contains(WidgetState.focused))
-        ((e.widget as TermMenuRow).label as Text).data!,
+      e.widget as TermMenuRow,
   ];
+  List<String> having(Set<WidgetState> any) => [
+    for (final row in rows)
+      if (row.states.any(any.contains)) (row.label as Text).data!,
+  ];
+  var on = having({WidgetState.focused, WidgetState.hovered});
+  if (on.isEmpty) on = having({WidgetState.selected});
   return on.length == 1 ? on.single : null;
 }
 

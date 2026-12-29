@@ -808,9 +808,10 @@ class TermCombobox<T extends Object> extends StatelessWidget {
     onSelected: onSelected,
     value: value,
     isOptionEnabled: isOptionEnabled,
-    // Two marks, apart: the pointer's row takes the accent, the keys' adds
-    // a block at its start; the pointer leaves the keys' row where it is.
-    highlightFollowsPointer: false,
+    // One row is current, the pointer's or the keys': it takes the accent,
+    // and the cursor once a key has moved it.
+    highlightFollowsPointer: true,
+    focusedByKeysOnly: true,
     controller: controller,
     focusNode: focusNode,
     semanticLabel: labelText ?? termTextOf(label),
@@ -846,15 +847,19 @@ class TermCombobox<T extends Object> extends StatelessWidget {
         TermMenuRow(label: Text(show(option)), states: states),
     // As wide as its field: the field's width is the list's most, and a
     // pane left to itself takes whole cells, short of the field's edge.
-    surfaceBuilder: (context, list) => SizedBox(
-      width: double.infinity,
-      child: TermPane(
-        raised: true,
-        focused: true,
-        // A cell inside the frame each side, as a menu's: the keys' block
-        // stands as far from the frame's sides as from its top and bottom.
-        padding: context.termGrid.cells(1),
-        child: list,
+    surfaceBuilder: (context, list) => TermOnFieldEdge(
+      side: RawCombobox.sideOf(context),
+      hasWords: (helperText ?? errorText ?? helper) != null,
+      list: SizedBox(
+        width: double.infinity,
+        child: TermPane(
+          raised: true,
+          focused: true,
+          // A cell inside the frame each side, as a menu's: the keys' block
+          // stands as far from the frame's sides as from its top and bottom.
+          padding: context.termGrid.cells(1),
+          child: list,
+        ),
       ),
     ),
     emptyBuilder: (context) => Padding(
@@ -1037,9 +1042,10 @@ class TermTagInput<T extends Object> extends StatelessWidget {
     ),
     displayStringForOption: show,
     isOptionEnabled: isOptionEnabled,
-    // Two marks, apart: the pointer's row takes the accent, the keys' adds
-    // a block at its start; the pointer leaves the keys' row where it is.
-    highlightFollowsPointer: false,
+    // One row is current, the pointer's or the keys': it takes the accent,
+    // and the cursor once a key has moved it.
+    highlightFollowsPointer: true,
+    focusedByKeysOnly: true,
     onCreate: onCreate,
     maxTags: maxTags,
     semanticLabel: labelText ?? termTextOf(label),
@@ -1075,12 +1081,16 @@ class TermTagInput<T extends Object> extends StatelessWidget {
     // On whole cells, as its frame is: the frame round the tags and the
     // words is the field the list hangs from.
     surfaceBuilder: (context, list) => mark(
-      TermPane(
-        raised: true,
-        focused: true,
-        // A cell inside the frame each side, as a menu's.
-        padding: context.termGrid.cells(1),
-        child: list,
+      TermOnFieldEdge(
+        side: RawCombobox.sideOf(context),
+        hasWords: (helperText ?? errorText ?? helper) != null,
+        list: TermPane(
+          raised: true,
+          focused: true,
+          // A cell inside the frame each side, as a menu's.
+          padding: context.termGrid.cells(1),
+          child: list,
+        ),
       ),
     ),
     // One frame round the tags and the words typed after them, the label

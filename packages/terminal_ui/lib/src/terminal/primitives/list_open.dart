@@ -9,6 +9,8 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../theme.dart';
+
 /// What a press on a field that opens a list does ([anchor] null: an off
 /// field, nothing): the field takes the focus first, as a select does, so
 /// the list, once closed (Escape, a choice), gives the focus back to the
@@ -49,6 +51,38 @@ class TermListOpen extends InheritedWidget {
 
   @override
   bool updateShouldNotify(TermListOpen oldWidget) => open != oldWidget.open;
+}
+
+/// [list], what a framed field opens, its upper line on the field's own lower one
+/// where it hangs on [side] below: it covers the row under the field whole, where
+/// a line further down it would run through the next field's label. Over the
+/// field it keeps off the label in the field's upper line, and where the field
+/// [hasWords] in its lower line, help or an error, it keeps off those.
+class TermOnFieldEdge extends StatelessWidget {
+  /// [list] on [side] of its field.
+  const TermOnFieldEdge({
+    super.key,
+    required this.side,
+    required this.hasWords,
+    required this.list,
+  });
+
+  /// The side of the field it is on.
+  final RawPopoverSide? side;
+
+  /// Whether the field has help or an error under it.
+  final bool hasWords;
+
+  /// What the field opens.
+  final Widget list;
+
+  @override
+  Widget build(BuildContext context) => Transform.translate(
+    offset: side == RawPopoverSide.below && !hasWords
+        ? Offset(0, -context.termGrid.lineHeight)
+        : Offset.zero,
+    child: list,
+  );
 }
 
 /// Calls [onChanged] with true once [child], a field's list, is built and

@@ -109,6 +109,122 @@ bool _arrowFocused() {
 }
 
 void main() {
+  group('a field within a cell of the window\'s edge', () {
+    final fields = <String, Widget>{
+      'a select': TermSelect<String>(
+        labelText: 'region',
+        value: 'alpha',
+        items: [for (final n in _names) TermSelectItem(value: n, label: n)],
+        onChanged: (_) {},
+      ),
+      'a date field': TermDatePicker(
+        labelText: 'release on',
+        value: DateTime(2026, 11, 14),
+        firstDate: DateTime(2026),
+        lastDate: DateTime(2027, 12, 31),
+        currentDate: DateTime(2026, 11, 15),
+        onChanged: (_) {},
+      ),
+    };
+    for (final edge in [Alignment.topLeft, Alignment.topRight]) {
+      for (final MapEntry(key: name, value: field) in fields.entries) {
+        testWidgets('$name: what it opens stands under it, letter under '
+            'letter, $edge', (tester) async {
+          await tester.pumpWidget(
+            WidgetsApp(
+              color: const Color(0xFF000000),
+              pageRouteBuilder: termPages,
+              home: TermTheme(
+                data: TermThemeData.dark(),
+                child: Align(
+                  alignment: edge,
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: SizedBox(width: 420, child: field),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await _click(tester, find.byWidget(field));
+          final list = tester.getRect(find.byType(TermPane).last);
+          final under = tester.getRect(find.byWidget(field));
+          expect(list.left, closeTo(under.left, .01));
+          expect(list.right, closeTo(under.right, .01));
+        }, variant: _desk);
+      }
+    }
+  });
+
+  // What each field opens has its upper line on the field's own lower one, so it
+  // covers the next field's label row whole. It keeps off words: the help in the
+  // field's lower line, and the label in its upper one where it opens over it.
+  group('on the field\'s own line', () {
+    final fields = <String, Widget Function(String? help)>{
+      'a select': (help) => TermSelect<String>(
+        labelText: 'region',
+        helperText: help,
+        value: 'alpha',
+        items: [for (final n in _names) TermSelectItem(value: n, label: n)],
+        onChanged: (_) {},
+      ),
+      'a combobox': (help) => TermCombobox<String>(
+        labelText: 'region',
+        helperText: help,
+        options: _names,
+        onSelected: (_) {},
+      ),
+      'a tag input': (help) => TermTagInput<String>(
+        labelText: 'region',
+        helperText: help,
+        values: const [],
+        options: _names,
+        onChanged: (_) {},
+      ),
+      'a date field': (help) => TermDatePicker(
+        labelText: 'region',
+        helperText: help,
+        value: DateTime(2026, 11, 14),
+        firstDate: DateTime(2026),
+        lastDate: DateTime(2027, 12, 31),
+        currentDate: DateTime(2026, 11, 15),
+        onChanged: (_) {},
+      ),
+    };
+    for (final MapEntry(key: name, value: field) in fields.entries) {
+      for (final (where, help, over) in const [
+        ('under it', null, 1),
+        ('under its help', 'nearest', 0),
+        ('over it', null, 0),
+      ]) {
+        testWidgets('$name, $where', (tester) async {
+          final built = field(help);
+          await tester.pumpWidget(
+            _host(
+              Column(
+                children: [
+                  if (where == 'over it') const SizedBox(height: 460),
+                  built,
+                  if (where != 'over it') const TermTextField(labelText: 'due'),
+                ],
+              ),
+            ),
+          );
+          await _click(tester, find.byWidget(built));
+          await tester.pumpAndSettle();
+          final list = tester.getRect(find.byType(TermPane).last);
+          final at = tester.getRect(find.byWidget(built));
+          final line = const TermGrid().lineHeight;
+          if (where == 'over it') {
+            expect(list.bottom, closeTo(at.top, .01));
+          } else {
+            expect(list.top, closeTo(at.bottom - over * line, .01));
+          }
+        }, variant: _desk);
+      }
+    }
+  });
+
   group('a select', () {
     late String? chosen;
 

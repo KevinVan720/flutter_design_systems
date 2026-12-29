@@ -220,6 +220,7 @@ class _TermCommandPaletteState extends State<TermCommandPalette> {
       // the rest.
       style: termSurfaceOf(layered),
       child: RawCommandPalette(
+        focusedByKeysOnly: true,
         mouseCursor: termStateCursor([
           widget.style,
           TermTheme.of(context).components.menu,
@@ -297,6 +298,7 @@ class _TermCommandPaletteState extends State<TermCommandPalette> {
           query: _text.text,
           height: row,
           lit: states.contains(WidgetState.focused),
+          pointed: states.contains(WidgetState.hovered),
           enabled: command.enabled,
           own: RawStyleOf([widget.style, theme.components.menu], states),
         ),
@@ -395,6 +397,7 @@ class _Item extends StatelessWidget {
     required this.query,
     required this.height,
     required this.lit,
+    required this.pointed,
     required this.enabled,
     required this.own,
   });
@@ -404,6 +407,9 @@ class _Item extends StatelessWidget {
   final String query;
   final double height;
   final bool lit;
+  // The row Return takes, no key having gone to it: in the accent, as under the
+  // pointer in a menu.
+  final bool pointed;
   final bool enabled;
 
   @override
@@ -417,11 +423,13 @@ class _Item extends StatelessWidget {
         ? theme.rule
         : inverse
         ? theme.onAccent
+        : pointed
+        ? theme.accent
         : own.foregroundColor ?? theme.foreground;
     final words = theme.textStyle.merge(own.textStyle).copyWith(color: ink);
-    // A matched letter: the accent, bold; on the inverse row, bold and
-    // underlined in the row's own ink, so it reads on either ground.
-    final hit = inverse
+    // A matched letter: the accent, bold; on the inverse row, or on one in the
+    // accent, bold and underlined in the row's own ink.
+    final hit = inverse || pointed
         ? words.copyWith(
             fontWeight: FontWeight.w700,
             decoration: TextDecoration.underline,

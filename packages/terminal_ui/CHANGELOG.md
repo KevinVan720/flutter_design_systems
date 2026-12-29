@@ -1,3 +1,15 @@
+## 5.10.2
+
+### Fixed
+
+- What a field opens has its upper line on the field's own lower one, so it covers the next field's label whole. It ran
+  through the label's letters. Where the field has help or an error there, the list keeps under those.
+- A field near the window's edge opens its list and its calendar in its own columns. They stood half a character to the
+  side.
+- The list of a `TermCombobox`, a `TermTagInput`, a `TermMentions` and a `TermCommandPalette` marks one row: in the
+  accent, and under the cursor once an arrow key has moved it. The pointer's row and the keys' were two.
+- The `×` of a tag can be read under the pointer in light mode.
+
 ## 5.10.1
 
 ### Fixed
