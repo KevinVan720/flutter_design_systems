@@ -4,6 +4,7 @@ import 'package:comic_ui/comic_ui.dart' show ComicThemeData;
 import 'package:flutter/widgets.dart' show Brightness;
 import 'package:frosted_ui/frosted_ui.dart' show FrostedThemeData;
 import 'package:gloss_ui/gloss_ui.dart' show GlossThemeData;
+import 'package:hologram_ui/hologram_ui.dart' show HologramThemeData;
 import 'package:keycap_ui/keycap_ui.dart' show KeycapThemeData;
 import 'package:minimal_ui/minimal_ui.dart' show MinimalThemeData;
 import 'package:neumorphism_ui/neumorphism_ui.dart' show NeumorphicThemeData;
@@ -26,6 +27,8 @@ import 'package:stint_frosted/design/settings.dart' as frosted;
 import 'package:stint_frosted/design/theme.dart' as frosted;
 import 'package:stint_gloss/design/settings.dart' as gloss;
 import 'package:stint_gloss/design/theme.dart' as gloss;
+import 'package:stint_hologram/design/settings.dart' as hologram;
+import 'package:stint_hologram/design/theme.dart' as hologram;
 import 'package:stint_keycap/design/settings.dart' as keycap;
 import 'package:stint_keycap/design/theme.dart' as keycap;
 import 'package:stint_liquid_glass_design/design/settings.dart' as liquid_glass;
@@ -64,6 +67,11 @@ final lookSettings = <String, SiteLook>{
     gloss.siteSettings,
     gloss.siteStyles.keys,
     (style, brightness) => gloss.siteTheme(style, null, brightness),
+  ),
+  'hologram': SiteLook<HologramThemeData>(
+    hologram.siteSettings,
+    hologram.siteStyles.keys,
+    (style, brightness) => hologram.siteTheme(style, null, brightness),
   ),
   'keycap': SiteLook<KeycapThemeData>(
     keycap.siteSettings,
