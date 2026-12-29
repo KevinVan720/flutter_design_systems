@@ -326,6 +326,15 @@ class _SideRow extends StatelessWidget {
           final ink = focused ? t.onFocus : t.textPrimary;
           return Container(
             constraints: BoxConstraints(minHeight: high),
+            // The bar that goes with the yellow, as under a link of Civic's.
+            foregroundDecoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: focused ? t.focusBar : t.focusBar.withValues(alpha: 0),
+                  width: CivicMetrics.bar,
+                ),
+              ),
+            ),
             decoration: BoxDecoration(
               color: focused
                   ? t.focus
@@ -368,9 +377,26 @@ class _SideRow extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (marked) CivicWorkMark(state: state!, size: 24),
+                if (marked)
+                  CivicWorkMark(
+                    state: state!,
+                    size: 24,
+                    // In the words' ink on the yellow.
+                    style: focused
+                        ? CivicStyle(
+                            foregroundColor: WidgetStatePropertyAll(ink),
+                            sideColor: WidgetStatePropertyAll(
+                              ink.withValues(alpha: .25),
+                            ),
+                          )
+                        : null,
+                  ),
                 if (count > 0) _Count(count, waits: waits, label: ''),
-                ?end,
+                if (end case final end?)
+                  IconTheme.merge(
+                    data: IconThemeData(color: ink),
+                    child: end,
+                  ),
               ],
             ),
           );
