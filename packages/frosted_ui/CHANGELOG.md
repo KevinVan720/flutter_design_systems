@@ -1,5 +1,11 @@
 ## 5.11.0
 
+### Changed
+
+- From 600 wide the button in a `FrostedScaffold`'s footer is as wide as its words, at the end of the page's column. It
+  was as wide as the page, on a computer too. On a phone it is, as before. With `expand` it is up to 320 wide, as
+  before.
+
 ### Fixed
 
 - An entry is drawn as given in a `FrostedContextMenu` and a `FrostedMenuBar`: its `leading` stands before its words,
