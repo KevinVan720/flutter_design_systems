@@ -75,6 +75,12 @@ AntThemeData pictureBook(
       container: Color(night ? 0xFF262247 : 0xFFFFFFFF),
       elevated: Color(night ? 0xFF2E2955 : 0xFFFFFFFF),
       sider: Color(night ? 0xFF1E1A3A : 0xFFFFE3EE),
+      // By night a filled piece (a lit row, a label not chosen, a tour's
+      // dots) is a lighter blue: a phone's own would be holes in the page.
+      fill: night ? const Color(0xFF5A5388) : null,
+      fillSecondary: night ? const Color(0xFF464073) : null,
+      fillTertiary: night ? const Color(0xFF3B3566) : null,
+      fillQuaternary: night ? const Color(0xFF332E5C) : null,
       border: pen,
       borderSecondary: Color(night ? 0xFF554E80 : 0xFFE7D9C4),
       split: Color(night ? 0xFF554E80 : 0xFFE7D9C4),

@@ -112,6 +112,32 @@ void main() {
     }
   });
 
+  testWidgets('by night what Picture book fills is lighter than its page', (
+    tester,
+  ) async {
+    for (final (width, place) in [(402.0, AntTabBar), (1440.0, AntSider)]) {
+      await studio.open(
+        tester,
+        'page=today&preset=picture_book&theme=dark',
+        width: width,
+      );
+      final colors = AntTheme.of(tester.element(find.byType(place))).colors;
+      final page = colors.container;
+      for (final fill in [
+        colors.fill,
+        colors.fillSecondary,
+        colors.fillTertiary,
+        colors.fillQuaternary,
+      ]) {
+        expect(
+          Color.alphaBlend(fill, page).computeLuminance(),
+          greaterThan(page.computeLuminance()),
+          reason: '$fill at $width',
+        );
+      }
+    }
+  });
+
   testWidgets('a bubble is as wide as what it holds', (tester) async {
     await studio.open(tester, 'page=chat&id=quill', width: 1440);
     double wide() => tester
