@@ -403,8 +403,13 @@ class _RawColorAreaState extends State<RawColorArea> {
                                 >(
                                   () => PressPanRecognizer(debugOwner: this),
                                   (drag) => drag
-                                    ..onDown = ((d) =>
-                                        _at(d.localPosition, size))
+                                    ..onDown = ((d) {
+                                      Focus.maybeOf(
+                                        context,
+                                        createDependency: false,
+                                      )?.requestFocus();
+                                      _at(d.localPosition, size);
+                                    })
                                     ..onStart = ((_) =>
                                         setState(() => _dragging = true))
                                     ..onUpdate = ((d) =>

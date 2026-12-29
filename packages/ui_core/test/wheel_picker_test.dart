@@ -347,6 +347,10 @@ void main() {
       await tester.tap(find.text('April'));
       await tester.pumpAndSettle();
       expect(_host.selection[0], 3);
+      // The arrow keys go on from there.
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      expect(_host.selection[0], 4);
     });
   });
 
