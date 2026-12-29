@@ -7,7 +7,9 @@
 - A list opened with a press marks the chosen option with its tick alone, the same in a `WeSelect` and a `WeCombobox`.
   The combobox made it grey as well. The row under the pointer and the row Return takes are one, in a quiet grey, in
   `WeTagInput`, `WeMentions` and `WeCommandPalette` too; the darker grey comes with an arrow key.
-- At a desk the month under a date's field is as wide as the field, up to 420.
+- At a desk the month under a date's field is as wide as the field, up to 420. In a narrow window the month and the
+  wheels of a time are of one width, under a field from edge to edge too.
+- The arrow of a `WeCombobox` ends where the arrow of a `WeSelect` does.
 - A chosen row is as grey as one that is held. It had nearly the grey of the page, and under a pointer that very grey.
 - The first and the last row of a `WeTree`, a `WeDataTable`, a `WeAccordion` and `WeAnimatedRows` have the corners of
   the block they stand on, and the rows between them none. A chosen last row reached past the block's corners.

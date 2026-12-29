@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -95,15 +97,16 @@ class _WeChooserState extends State<WeChooser> {
     ),
     overlayBuilder: (context, info) {
       final field = info.anchorRect.width;
+      // Under a field from edge to edge it keeps off the edges.
+      final wide = math.min(field, info.maxSize.width);
       final spread =
           widget.spreads &&
           (weIsPhone(context) || field <= _most) &&
-          field <= info.maxSize.width &&
-          field >= _least(context);
+          wide >= _least(context);
       final child = widget.builder(context, info.close);
       return ConstrainedBox(
         constraints: BoxConstraints.loose(info.maxSize)
-            .tighten(width: spread ? field : null),
+            .tighten(width: spread ? wide : null),
         child: WeFloating(
           animation: info.animation,
           style: const WeStyle(

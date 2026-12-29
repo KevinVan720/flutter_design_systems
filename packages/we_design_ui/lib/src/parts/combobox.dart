@@ -141,9 +141,14 @@ class WeCombobox<T extends Object> extends StatelessWidget {
         enabled: enabled,
         onSubmitted: (_) => field.submit(),
         style: style,
-        trailing: WeTheme.glyph(
-          context,
-          field.isOpen ? RawGlyph.collapse : RawGlyph.expand,
+        // It ends where the arrow of a select does.
+        trailing: Align(
+          widthFactor: 0.75,
+          heightFactor: 1,
+          child: WeTheme.glyph(
+            context,
+            field.isOpen ? RawGlyph.collapse : RawGlyph.expand,
+          ),
         ),
       ),
       optionBuilder: (context, option, states) => WeMenuRow(

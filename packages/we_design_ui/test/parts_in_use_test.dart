@@ -1,7 +1,9 @@
 // Every part in use: under a pointer, with the keyboard on it, and open.
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:we_design_ui/src/parts/popover.dart' show WeFloating;
 import 'package:we_design_ui/src/parts/row_face.dart' show WeRowArrow;
 import 'package:we_design_ui/src/parts/select.dart' show WeMenuRow;
 import 'package:we_design_ui/we_design_ui.dart';
@@ -50,6 +52,29 @@ double _apart(Color a, Color b) => [
   a.g - b.g,
   a.b - b.b,
 ].map((d) => d.abs()).reduce((a, b) => a > b ? a : b);
+
+// What the window shows, as bytes of red, green, blue and opacity.
+Future<ByteData> _seen(WidgetTester tester) async {
+  final layer = tester.binding.renderViews.first.debugLayer! as OffsetLayer;
+  final size = tester.view.physicalSize;
+  return (await tester.runAsync(() async {
+    final image = await layer.toImage(Offset.zero & size);
+    final bytes = await image.toByteData();
+    image.dispose();
+    return bytes!;
+  }))!;
+}
+
+// The colour at [x], [y] in [picture], which is [wide].
+Color _colorIn(ByteData picture, int wide, double x, double y) {
+  final i = (y.floor() * wide + x.floor()) * 4;
+  return Color.fromARGB(
+    picture.getUint8(i + 3),
+    picture.getUint8(i),
+    picture.getUint8(i + 1),
+    picture.getUint8(i + 2),
+  );
+}
 
 WeTree<String> _tree(WidgetTester tester, {String? selected}) {
   final controller = WeTreeController<String>(
@@ -366,7 +391,9 @@ void main() {
     );
     final line = tester.getRect(find.byType(EditableText)).center.dy;
     expect(
-      tester.getRect(find.text('Weight of the whole parcel and its box')).bottom,
+      tester
+          .getRect(find.text('Weight of the whole parcel and its box'))
+          .bottom,
       lessThan(line),
       reason: 'the name stands over it',
     );
@@ -378,6 +405,99 @@ void main() {
       expect(tester.getRect(beside).center.dy, closeTo(line, 0.5));
     }
   });
+
+  testWidgets(
+    'the signs at the ends of the fields end in one line',
+    (tester) async {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(400, 300);
+      addTearDown(tester.view.reset);
+      final words = TextEditingController(text: '12');
+      addTearDown(words.dispose);
+      final day = DateTime(2026, 11, 20);
+      final fields = <String, Widget>{
+        'select': WeSelect<String>(
+          items: const [WeSelectItem(value: 'Studio', label: 'Studio')],
+          value: 'Studio',
+          onChanged: (_) {},
+        ),
+        'combobox': WeCombobox<String>(
+          options: const ['Studio'],
+          displayStringForOption: (option) => option,
+          value: 'Studio',
+          onSelected: (_) {},
+        ),
+        'date picker': WeDatePicker(
+          value: day,
+          firstDate: DateTime(2020),
+          lastDate: DateTime(2030),
+          onChanged: (_) {},
+        ),
+        'date field': WeDateField(value: day, onChanged: (_) {}),
+        'time field': WeTimeField(
+          value: const WeTimeOfDay(hour: 9, minute: 30),
+          onChanged: (_) {},
+        ),
+        'number field': WeNumberField(value: 3, onChanged: (_) {}),
+        'password field': WePasswordField(controller: words),
+      };
+      final ends = <String, double>{};
+      for (final MapEntry(key: name, value: field) in fields.entries) {
+        await show(tester, field, width: 320);
+        final box = tester.getRect(find.byWidget(field));
+        final picture = await _seen(tester);
+        Color at(double x, double y) => _colorIn(picture, 400, x, y);
+        final ground = at(box.right - 4, box.center.dy);
+        var end = 5.0;
+        while (end < 60 &&
+            [
+              for (var y = -9.0; y <= 9; y++)
+                at(box.right - end, box.center.dy + y),
+            ].every((color) => _apart(color, ground) < 0.06)) {
+          end++;
+        }
+        ends[name] = end - 1;
+      }
+      for (final MapEntry(key: name, value: end) in ends.entries) {
+        expect(end, closeTo(18, 1.5), reason: '$name: $ends');
+      }
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.macOS,
+    }),
+  );
+
+  testWidgets("in a narrow window a time's wheels are as wide as a month", (
+    tester,
+  ) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(402, 874);
+    addTearDown(tester.view.reset);
+    final wide = <double>[];
+    for (final field in <Widget>[
+      WeDateField(value: DateTime(2026, 11, 20), onChanged: (_) {}),
+      WeTimeField(
+        value: const WeTimeOfDay(hour: 9, minute: 30),
+        onChanged: (_) {},
+      ),
+    ]) {
+      await show(tester, field, width: 402);
+      await tester.tap(find.byType(WeFieldButton));
+      await tester.pumpAndSettle();
+      final open = find.ancestor(
+        of: find.byType(SingleChildScrollView).last,
+        matching: find.byType(WeFloating),
+      );
+      wide.add(tester.getSize(open).width);
+      await tester.tapAt(const Offset(2, 2));
+      await tester.pumpAndSettle();
+    }
+    expect(wide.last, closeTo(wide.first, 1));
+    expect(wide.last, closeTo(402, 16));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   testWidgets('a button in a field has the one line of focus', (tester) async {
     await show(
