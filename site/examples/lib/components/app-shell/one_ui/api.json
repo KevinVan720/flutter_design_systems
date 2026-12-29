@@ -9,6 +9,10 @@
     "sideChildren": "What stands under the pages in that list, such as the app's projects.",
     "showNavigation": "Whether a phone's bar shows; it goes away while a page is open over the place.",
     "bar": "Whether a phone's bar floats or stands at the foot.",
-    "body": "The content of the chosen page."
+    "body": "The content of the chosen page.",
+    "branches": "With `OneScaffold.branches`: the first page of each place. Each place keeps the pages opened in it while another shows. A press on the open place goes back to its first page.",
+    "navigatorKeys": "With `OneScaffold.branches`: a key for the navigator of each place, to open a page in one from outside.",
+    "backBehavior": "With `OneScaffold.branches`: what going back does on the first page of a place. By default it goes to the first place.",
+    "hideBarOnPush": "With `OneScaffold.branches`: whether the bar of a phone hides while a place has a second page open."
   }
 }

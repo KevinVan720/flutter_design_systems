@@ -6,6 +6,15 @@ the same in every look.
 ### Added
 
 - `clearable` on `OneDateTimePicker`: the calendar has a button that takes the day and the time away.
+- `OneScaffold.branches` keeps a navigator for each place: a page opened in one is still there when you come back. A
+  press on the open place goes back to its first page.
+- `OneHost` gives a `MaterialApp`, a `CupertinoApp` or a `WidgetsApp` the theme, the toasts and the page's colour, in its
+  `builder`.
+- `OnePage` is a page in a router's list. It comes and goes as a `OnePageRoute` does.
+- `OneApp` takes `onGenerateTitle`, `color`, `onGenerateInitialRoutes`, `onNavigationNotification`,
+  `localeListResolutionCallback`, `localeResolutionCallback`, `showPerformanceOverlay` and `showSemanticsDebugger`.
+  `OneApp.router` also takes the parts of a router one by one.
+- `headingLevel` on `OneDisclosure`, `focusNode` and `autofocus` on `OneDialPicker` and `OneRulerPicker`.
 
 ### Fixed
 

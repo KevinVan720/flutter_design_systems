@@ -42,9 +42,7 @@ void main() {
             OneSliverAppBar(
               title: Text('Notes'),
               largeTitle: Text('All notes'),
-              style: OneStyle(
-                foregroundColor: WidgetStatePropertyAll(_ink),
-              ),
+              style: OneStyle(foregroundColor: WidgetStatePropertyAll(_ink)),
             ),
           ],
         ),

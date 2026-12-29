@@ -77,6 +77,8 @@ class OneRulerPicker extends StatelessWidget {
     this.semanticLabel,
     this.onChangeStart,
     this.onChangeEnd,
+    this.focusNode,
+    this.autofocus = false,
     this.style,
   });
 
@@ -111,6 +113,12 @@ class OneRulerPicker extends StatelessWidget {
   /// Called as a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
+
+  /// Whether it takes the focus when the page opens.
+  final bool autofocus;
+
   /// Its look over [OneThemeData.pickerStyle]: the feel, the face, the
   /// figures and the corner.
   final OneStyle? style;
@@ -139,6 +147,8 @@ class OneRulerPicker extends StatelessWidget {
       semanticLabel: semanticLabel,
       onChangeStart: onChangeStart,
       onChangeEnd: onChangeEnd,
+      focusNode: focusNode,
+      autofocus: autofocus,
       tickBuilder: (context, tick) => SizedBox(
         height: height,
         child: Column(
@@ -280,6 +290,8 @@ class OneDialPicker extends StatelessWidget {
     this.semanticLabel,
     this.onChangeStart,
     this.onChangeEnd,
+    this.focusNode,
+    this.autofocus = false,
     this.style,
   });
 
@@ -317,6 +329,12 @@ class OneDialPicker extends StatelessWidget {
   /// Called as a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
+
+  /// Whether it takes the focus when the page opens.
+  final bool autofocus;
+
   /// Its look over [OneThemeData.pickerStyle]: the feel, the knob and the
   /// figures.
   final OneStyle? style;
@@ -335,6 +353,8 @@ class OneDialPicker extends StatelessWidget {
       semanticLabel: semanticLabel,
       onChangeStart: onChangeStart,
       onChangeEnd: onChangeEnd,
+      focusNode: focusNode,
+      autofocus: autofocus,
       builder: (context, details) => _dial(
         OnePart(context, layers, {
           ...details.states,

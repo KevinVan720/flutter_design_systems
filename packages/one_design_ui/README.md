@@ -90,6 +90,17 @@ The theme has three more settings: `bar` puts a phone's bar at its foot in place
 beside it. From 760 wide they are icons at the side, and from 1100 a list with names. A dialog opens near what was
 pressed there, and at the foot of a phone.
 
+`OneScaffold.branches` keeps a navigator for each place. A page opens with `OnePageRoute`, or as a `OnePage` in a
+router's list. In an app that stands on another app widget, one `OneHost` goes round every page:
+
+```dart
+MaterialApp(
+  localizationsDelegates: RawWidgetsLocalizations.delegates,
+  builder: (context, page) => OneHost(child: page!),
+  home: const Today(),
+)
+```
+
 A page doesn't run over a wide window: `OneScreen` keeps its content 1200 wide in the middle of the room, and
 `maxWidth: OneScreen.forms` makes it 760 for a form or settings. Any other width goes too.
 

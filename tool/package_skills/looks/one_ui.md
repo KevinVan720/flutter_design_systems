@@ -38,7 +38,7 @@ void main() => runApp(
 ```
 
 `OneApp` is the whole app: light and dark after the device, page motion, toasts, the words of every part. Put no other app
-widget around it. For a brand's colour give it two themes: `OneThemeData.light(colors: OneColors.from(…))` as `theme:` and
+widget around it; an app that has to keep its own puts `OneHost` in its `builder:`. For a brand's colour give it two themes: `OneThemeData.light(colors: OneColors.from(…))` as `theme:` and
 the dark one as `darkTheme:`.
 
 Icons are `OneIcon(OneIcons.bell)`.
@@ -173,8 +173,9 @@ class _RoomPageState extends State<RoomPage> {
 - Because the page scrolls, its height has no end: a `Row` in it keeps `crossAxisAlignment: CrossAxisAlignment.start`.
 - The act floats over the foot: `OneFootButtons` with one or two buttons as `foot:` of `OneScreen`. In the bar stand icon
   buttons only.
-- Two to five main places: `OneScaffold` with a page as `body:`. It is a floating bar on a phone, icons at the side from 760
+- Two to five main places: `OneScaffold.branches` with a first page for each. It is a floating bar on a phone, icons at the side from 760
   and a list with names from 1100; its `floatingAction:` is a `OneFloatingActionButton` beside the bar.
+  Each place keeps the pages opened in it.
 - Another page: `Navigator.of(context).push(OnePageRoute<void>(builder: (context) => const RoomPage()))`. It begins with the
   small name, and the bar shows its way back by itself.
 - A form is checked when it is sent: `OneTextField` takes a `validator:`, the fields stand in Flutter's `Form` with a
@@ -239,6 +240,8 @@ OneTheme.of(context)
 - OneFootButtons: One or two buttons floating over the foot of a page.
 - OneSliverListGroup: A group for hundreds of rows.
 - OnePageRoute: Pushes a page.
+- OnePage: A page in a router's list.
+- OneHost: The look in a MaterialApp or another app widget, in its builder.
 - OneDestination: One place of the app shell.
 - OneFeel: The look's settings (accent, corners, empty part, shadows), for the app or one part.
 - OneIcon: An icon with round lines.

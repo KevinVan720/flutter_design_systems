@@ -34,6 +34,8 @@ class OnePageRoute<T> extends PageRoute<T> {
     required this.builder,
     super.settings,
     super.fullscreenDialog,
+    super.allowSnapshotting,
+    super.requestFocus,
     this.maintainState = true,
   }) : fades = false;
 
@@ -42,6 +44,8 @@ class OnePageRoute<T> extends PageRoute<T> {
   OnePageRoute.fade({
     required this.builder,
     super.settings,
+    super.allowSnapshotting,
+    super.requestFocus,
     this.maintainState = true,
   }) : fades = true;
 
@@ -124,6 +128,73 @@ class _Peel {
 
   // 1 from the left of the window, -1 from its right.
   final double side;
+}
+
+/// A page of a [OneApp] in a router's list of pages, which comes and goes as a
+/// [OnePageRoute] does.
+///
+/// ```dart
+/// Navigator(
+///   pages: [
+///     const OnePage<void>(child: Tasks()),
+///     if (open != null) OnePage<void>(child: TaskPage(open!)),
+///   ],
+///   onDidRemovePage: (page) => close(),
+/// )
+/// ```
+///
+/// {@category App}
+class OnePage<T> extends Page<T> {
+  /// A page that shows [child].
+  const OnePage({
+    required this.child,
+    this.maintainState = true,
+    this.fullscreenDialog = false,
+    this.allowSnapshotting = true,
+    super.key,
+    super.canPop,
+    super.onPopInvoked,
+    super.name,
+    super.arguments,
+    super.restorationId,
+  });
+
+  /// What it shows.
+  final Widget child;
+
+  /// As [ModalRoute.maintainState].
+  final bool maintainState;
+
+  /// As [PageRoute.fullscreenDialog].
+  final bool fullscreenDialog;
+
+  /// As [TransitionRoute.allowSnapshotting].
+  final bool allowSnapshotting;
+
+  @override
+  Route<T> createRoute(BuildContext context) => _PagedRoute<T>(this);
+}
+
+// The route of a [OnePage]: what the router says of the page counts.
+class _PagedRoute<T> extends OnePageRoute<T> {
+  _PagedRoute(OnePage<T> page)
+    : super(
+        settings: page,
+        allowSnapshotting: page.allowSnapshotting,
+        builder: (context) => page.child,
+      );
+
+  OnePage<T> get _page => settings as OnePage<T>;
+
+  @override
+  WidgetBuilder get builder =>
+      (context) => _page.child;
+
+  @override
+  bool get maintainState => _page.maintainState;
+
+  @override
+  bool get fullscreenDialog => _page.fullscreenDialog;
 }
 
 // The page's own way in and out, and its way aside for the one that comes over

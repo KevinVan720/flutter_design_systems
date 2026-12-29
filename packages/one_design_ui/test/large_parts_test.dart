@@ -1,6 +1,5 @@
 // The large parts as One draws them: they behave as in every design system.
 import 'package:one_design_ui/one_design_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:ui_core_test/large_parts.dart';
 
 void main() => testLargeParts(
