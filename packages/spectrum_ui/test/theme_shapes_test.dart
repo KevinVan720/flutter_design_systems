@@ -1,8 +1,15 @@
-// What the theme says once: how round a split button and a prompt field are.
+// What the theme says once for every button and every corner: which buttons have
+// an edge alone, and how round a split button and a prompt field are.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectrum_ui/spectrum_ui.dart';
 
 import 'support.dart';
+
+const _first = {
+  SpectrumButtonVariant.primary,
+  SpectrumButtonVariant.secondary,
+  SpectrumButtonVariant.negative,
+};
 
 List<SpectrumFace> _faces(WidgetTester tester) => [
   for (final surface in tester.widgetList<SpectrumSurface>(
@@ -12,6 +19,59 @@ List<SpectrumFace> _faces(WidgetTester tester) => [
 ];
 
 void main() {
+  final outlined = SpectrumThemeData.light(outlinedButtons: _first);
+
+  for (final variant in SpectrumButtonVariant.values) {
+    testWidgets('${variant.name}: the theme says whether it is filled', (
+      tester,
+    ) async {
+      Future<bool> hasEdge(
+        SpectrumThemeData? theme, [
+        SpectrumFillStyle? own,
+      ]) async {
+        await show(
+          tester,
+          SpectrumButton(
+            onPressed: () {},
+            variant: variant,
+            fillStyle: own,
+            child: const Text('Publish'),
+          ),
+          theme: theme,
+        );
+        return _faces(tester).single.line != null;
+      }
+
+      expect(await hasEdge(null), isFalse);
+      expect(await hasEdge(outlined), _first.contains(variant));
+      // What a button says itself goes before the theme.
+      expect(await hasEdge(outlined, SpectrumFillStyle.fill), isFalse);
+      expect(
+        await hasEdge(null, SpectrumFillStyle.outline),
+        variant != SpectrumButtonVariant.premium &&
+            variant != SpectrumButtonVariant.genai,
+      );
+    });
+  }
+
+  testWidgets('a split button follows the theme in both halves', (
+    tester,
+  ) async {
+    Widget split([SpectrumFillStyle? own]) => SpectrumSplitButton(
+      label: 'Export',
+      fillStyle: own,
+      onPressed: () {},
+      actions: [SpectrumSplitAction(label: 'As a table', onPressed: () {})],
+    );
+    await show(tester, split());
+    expect(_faces(tester).map((face) => face.line), everyElement(isNull));
+    await show(tester, split(), theme: outlined);
+    expect(_faces(tester), hasLength(2));
+    expect(_faces(tester).map((face) => face.line), everyElement(isNotNull));
+    await show(tester, split(SpectrumFillStyle.fill), theme: outlined);
+    expect(_faces(tester).map((face) => face.line), everyElement(isNull));
+  });
+
   testWidgets('a split button has the corners of a button', (tester) async {
     final split = SpectrumSplitButton(
       label: 'Export',
@@ -34,6 +94,21 @@ void main() {
       theme: SpectrumThemeData.light(corners: const SpectrumCorners(button: 8)),
     );
     expect(corners(), [left(8), right(8)]);
+  });
+
+  testWidgets('the button that sends is filled in every theme', (tester) async {
+    final text = TextEditingController(text: 'Where is the cut?');
+    addTearDown(text.dispose);
+    await show(
+      tester,
+      SpectrumPromptField(
+        controller: text,
+        sendLabel: 'Send',
+        onSubmitted: (_) {},
+      ),
+      theme: outlined,
+    );
+    expect(_faces(tester).last.line, isNull);
   });
 
   for (final compact in [false, true]) {
@@ -88,4 +163,21 @@ void main() {
       },
     );
   }
+
+  test('a theme keeps which buttons have an edge alone', () {
+    final plain = SpectrumThemeData.light();
+    expect(plain.outlinedButtons, isEmpty);
+    expect(plain.copyWith(outlinedButtons: _first), outlined);
+    expect(plain.copyWith(outlinedButtons: _first).hashCode, outlined.hashCode);
+    expect(outlined, isNot(plain));
+    expect(outlined.copyWith().outlinedButtons, _first);
+    expect(
+      SpectrumThemeData.dark(outlinedButtons: _first).outlinedButtons,
+      _first,
+    );
+    expect(
+      SpectrumThemeData.lerp(plain, outlined, 0.7).outlinedButtons,
+      _first,
+    );
+  });
 }

@@ -371,6 +371,8 @@ class _SpectrumPromptFieldState extends State<SpectrumPromptField> {
         SpectrumButton.icon(
           size: part.size,
           staticColor: own,
+          // On the light it is filled in every theme.
+          fillStyle: SpectrumFillStyle.fill,
           semanticLabel: stops ? widget.stopLabel! : widget.sendLabel,
           onPressed: stops
               ? widget.onStop

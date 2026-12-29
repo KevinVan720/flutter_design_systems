@@ -1,5 +1,11 @@
 ## 1.1.0
 
+### Added
+
+- `SpectrumThemeData.outlinedButtons`: the variants of a `SpectrumButton` and a `SpectrumSplitButton` that have an edge
+  alone where a button doesn't say, as the main, the secondary and the negative one had in the first Spectrum. A
+  button's own `fillStyle` goes before it; it is null now where none is given.
+
 ### Fixed
 
 - A `SpectrumPromptField` takes its corner from `SpectrumCorners.panel`, and the ring round it and its glow follow. Its
