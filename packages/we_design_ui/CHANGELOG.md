@@ -7,6 +7,8 @@
   typeface, sizes, weights and colours you had set in the `textTheme` stay.
 - `package:we_design_ui/we_design_ui.dart` exports ui_core's `RawNavigationMode`, `RawTapTargetScope` and
   `RawTapTargets`, which the README and the docs tell a page to use. It had to import ui_core for them.
+- A toast with an icon and an action has the action under its words, all of it in the middle. It stood beside the icon and
+  the words, on the line of neither.
 
 ## 0.1.0
 

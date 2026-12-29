@@ -99,9 +99,11 @@ class _Toast extends StatelessWidget {
     final run = details.runAction;
     final ink = part.ink(const Color(0xE6FFFFFF));
     final quiet = part.text(type.secondary, ink);
+    // Under a sign everything stands in the middle, the action too.
+    final middle = action == null || icon != null;
     final words = Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: action == null
+      crossAxisAlignment: middle
           ? CrossAxisAlignment.center
           : CrossAxisAlignment.start,
       children: [
@@ -120,14 +122,14 @@ class _Toast extends StatelessWidget {
         if (title != null)
           DefaultTextStyle(
             style: part.text(type.smallLabel, ink),
-            textAlign: action == null ? TextAlign.center : null,
+            textAlign: middle ? TextAlign.center : null,
             child: title,
           ),
         DefaultTextStyle(
           style: quiet,
           maxLines: 4,
           overflow: TextOverflow.ellipsis,
-          textAlign: action == null ? TextAlign.center : null,
+          textAlign: middle ? TextAlign.center : null,
           child: toast.messageWidget ?? Text(toast.message),
         ),
       ],
@@ -139,7 +141,7 @@ class _Toast extends StatelessWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: icon == null ? 0 : 132,
-          maxWidth: action == null ? 320 : double.infinity,
+          maxWidth: middle ? 320 : double.infinity,
         ),
         child: WeOpening(
           animation: details.animation,
@@ -158,6 +160,23 @@ class _Toast extends StatelessWidget {
             ),
             child: action == null && !waits
                 ? Center(widthFactor: 1, heightFactor: 1, child: words)
+                : icon != null && action != null && run != null
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      words,
+                      const SizedBox(height: 16),
+                      _press(
+                        context,
+                        run,
+                        ink,
+                        DefaultTextStyle(
+                          style: part.text(type.smallLabel, ink),
+                          child: action,
+                        ),
+                      ),
+                    ],
+                  )
                 : Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
