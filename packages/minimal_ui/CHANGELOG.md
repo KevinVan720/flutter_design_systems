@@ -1,3 +1,11 @@
+## 5.8.1
+
+### Fixed
+
+- The hour and minute columns of a `MinimalTimePicker`, and of a `MinimalDatePicker` that sets a time, are as high as they
+  are drawn, and in a sheet they share its width. On a phone the sheet they open in stood nearly as tall as the screen,
+  mostly empty.
+
 ## 5.8.0
 
 ### Added
