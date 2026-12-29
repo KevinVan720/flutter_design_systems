@@ -1,5 +1,6 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawTapTargets;
 
 import '../surface/face.dart';
 import 'common.dart';
@@ -75,6 +76,15 @@ class AntJoint extends InheritedWidget {
         bottomRight: right ? all.bottomRight : Radius.zero,
       ),
     );
+  }
+
+  /// The least width of a control in a row: what a finger or the pointer needs.
+  /// Its face is as wide as its target there, and no room shows between two of
+  /// them. 0 for a control by itself.
+  static double leastOf(BuildContext context) {
+    final joint = context.dependOnInheritedWidgetOfExactType<AntJoint>();
+    if (joint == null || joint.start && joint.end) return 0;
+    return RawTapTargets.of(context).sizeOn().width;
   }
 
   @override
