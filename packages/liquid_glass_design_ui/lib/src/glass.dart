@@ -1201,41 +1201,6 @@ class _RenderGlass extends RenderProxyBox implements GlassSourceBox {
     return (fewestBoxes(found), mixed ? null : ink);
   }
 
-  // What the words on clear glass were like when it last lay still, untouched, and whether it was dark then; null where it holds none.
-  ({bool white, bool dark})? _wordsWere;
-
-  // Whether white words lie on clear glass of this [look]. Only while it lies [still] can they tell: on its way from light to dark they are
-  // on theirs, and black words end white, while an app's own white ones on light glass stay as they are.
-  bool _whiteOn(GlassLook look, {required bool still}) {
-    if (look.kind != GlassKind.clear || (look.optics?.milk ?? 0) > 0) {
-      return false;
-    }
-    if (still || _wordsWere == null) {
-      final (boxes, ink) = _words();
-      _wordsWere = boxes.isEmpty && !_drawnOn(child)
-          ? null
-          : (white: ink == null ? look.dark : ink > .5, dark: look.dark);
-    }
-    return switch (_wordsWere) {
-      null => false,
-      (:final white, :final dark) =>
-        white == dark && look.dark != dark ? look.dark : white,
-    };
-  }
-
-  // Whether anything draws on it, as a symbol painted on a canvas as large as its button.
-  static bool _drawnOn(RenderObject? o) {
-    if (o == null) return false;
-    if (o is RenderImage ||
-        o is RenderCustomPaint &&
-            (o.painter != null || o.foregroundPainter != null)) {
-      return true;
-    }
-    var found = false;
-    o.visitChildren((child) => found = found || _drawnOn(child));
-    return found;
-  }
-
   final _glass = LayerHandle<GlassLayer>();
 
   @override
@@ -1301,11 +1266,6 @@ class _RenderGlass extends RenderProxyBox implements GlassSourceBox {
       optics: look.optics,
       words: words(look).$1,
       wordInk: words(look).$2,
-      white: _whiteOn(
-        look,
-        still:
-            before == null && _drop == null && identical(pose, GlassPose.rest),
-      ),
       thin: look.thin,
       pane: look.pane,
       glass: look.glass,

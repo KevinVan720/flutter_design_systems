@@ -1,5 +1,7 @@
 ## 0.6.3
 
+- **Clear glass is as light as Apple's under white words too.** In the dark it got darker under them over a bright picture. Where white words
+  lie over one, lay a dark layer between the picture and the glass, black at 35 percent as Apple's guidelines ask.
 - **The action of a toast stands on the line of its message**, in every script. In Arabic it stood 1.6 over it, and an `actionWidget` in another
   size stood beside it too. Beside a title or several lines it stands in the middle, as before.
 

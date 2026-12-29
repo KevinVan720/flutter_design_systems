@@ -11,9 +11,9 @@ enum GlassKind {
   /// Scatters the page widely and keeps its own tone, so text on it stays readable over anything.
   regular,
 
-  /// Almost see-through: for glass over photos and video, with large or bold content on it. Where the page is bright it gets darker under
-  /// white words and symbols, as far as they need to be read. Under black ones it stays as it is: over dark pictures give it
-  /// [Brightness.dark], which makes them white.
+  /// Almost see-through: for glass over photos and video, with large or bold content on it. It is the same in light and dark mode, and
+  /// whatever lies on it: over dark pictures give it [Brightness.dark], which makes words and symbols white. Over a bright picture white ones
+  /// need a dark layer between the picture and the glass, which is the app's to add: Apple's guidelines ask for black at 35 percent.
   clear,
 
   /// Regular glass for a sheet, which lies over a page that has been made darker: it is a little closer to that page.
@@ -85,7 +85,6 @@ class GlassLaws {
     this.optics,
     this.words = const [],
     this.wordInk,
-    this.white = false,
     this.thin = 0,
     this.pane = 0,
     this.light = 1,
@@ -207,7 +206,6 @@ class GlassLaws {
     words.length,
     ...words,
     wordInk,
-    white,
     thin,
     pane,
     light,
@@ -279,13 +277,9 @@ class GlassLaws {
 
   /// The most light the glass gives back, from 0 to 1, so that white words on it can be read; 0 for no limit.
   ///
-  /// Dark glass that is [read]: over it words at 85 percent read well, on glass of any colour. Clear glass with [white] words: where the
-  /// page around is bright it gets darker under them, in the page's own colours, so that they read well; small bright points may give back
-  /// .18 (our own rule: Apple asks the app to dim its page).
-  double get lightest => switch (kind) {
-    GlassKind.clear => white && !dense && !contrast && tint == null ? .15 : 0,
-    _ => read && dark && !dense ? .112 : 0,
-  };
+  /// Dark glass that is [read]: over it words at 85 percent read well, on glass of any colour. Clear glass has none, as Apple's.
+  double get lightest =>
+      kind != GlassKind.clear && read && dark && !dense ? .112 : 0;
 
   /// The colour it is dyed in, or null for none. Its opacity is the strength of the dye.
   final ui.Color? tint;
@@ -301,9 +295,6 @@ class GlassLaws {
 
   /// The relative luminance of the ink of the words on it, where all of it is light or all of it dark; null where it doesn't know.
   final double? wordInk;
-
-  /// Whether white words or symbols lie on it. Only clear glass without a style's material asks (see [lightest]).
-  final bool white;
 
   /// How thin a layer of its style's material it is as a large pane that words are read on, from 0 (glass as any other) to 1: as light or
   /// dark as the page all over, up to its rim (see GlassPanel and shaders/pane.glsl). Nothing for Apple's glass.

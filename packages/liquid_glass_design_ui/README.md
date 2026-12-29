@@ -403,6 +403,8 @@ fast Mac. Glass is a plain fill there, as with Reduce Transparency. `GlassApp(gl
 - Glass below a `CompositedTransformFollower` that itself lies inside a `GlassGroup` follows a frame late while it moves: a follower's
   new place is known only once it is drawn. Glass on its own comes out right.
 - Menus, popovers and sheets lie on regular glass even where the page uses clear glass, so that what is on them can be read.
+- Clear glass gets no darker under white words, as Apple's doesn't. Over a bright picture lay a dark layer between the picture and the glass:
+  Apple's guidelines ask for black at 35 percent.
 - On a wide screen, a sheet card of one height that a keyboard leaves too little room turns opaque on the sheet's own spring once it fills
   that room, some 0.3 s after Apple's, which fades along with the keyboard: Flutter tells how high the keyboard is now, not where it will stop.
 - Secondary and tertiary words take their step from the glass right under them, so in a layer of their own (an `Opacity`, a
