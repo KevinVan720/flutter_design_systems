@@ -9,6 +9,11 @@
 - Six more presets in the example, as code to copy: Swiss poster, Metro map, Pinboard, Control room, Data centre and
   E-reader. Merge looks more like a code host.
 
+### Fixed
+
+- A `MinimalSplitButton`'s menu shows `MinimalMenuItem.selected`, as `MinimalMenu` does, and a screen reader says that it is
+  chosen. It was left out.
+
 ## 5.7.0
 
 ### Added
