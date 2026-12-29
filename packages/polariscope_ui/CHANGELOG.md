@@ -13,6 +13,8 @@
   nothing changes.
 - The strokes of a date in `PolariscopeDateField` stand in the middle between its parts. On a phone the last one touched
   the year.
+- With less motion a page that closes is gone within 100 ms. With an iPhone's Reduce Motion it stood there unchanged for
+  320 ms.
 
 ## 5.6.0
 
