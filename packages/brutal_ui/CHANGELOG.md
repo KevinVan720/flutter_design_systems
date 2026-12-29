@@ -3,8 +3,8 @@
 ### Added
 
 - `BrutalMenuItem.checked`: the choice in force has bold text and a square mark at the end of its row, as a select's chosen
-  item, in `BrutalMenu`, `BrutalContextMenu` and `BrutalMenuBar`. The rows' texts keep one edge, and a screen reader says
-  that it is chosen.
+  item, in `BrutalMenu`, `BrutalContextMenu`, `BrutalMenuBar` and a `BrutalSplitButton`'s menu. The rows' texts keep one
+  edge, and a screen reader says that it is chosen.
 
 ## 5.7.0
 
