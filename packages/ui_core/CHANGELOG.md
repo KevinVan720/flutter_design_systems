@@ -4,9 +4,9 @@
 
 - `focusedByKeysOnly` on `RawCombobox`, `RawTagInput`, `RawMentions` and `RawCommandPalette`: the highlighted
   option is `WidgetState.focused` only once a key moved the highlight there, and `WidgetState.hovered` where typing or the
-  pointer brought it. A list that opens on its chosen option shows that one as selected alone. So are the options of a
-  `RawSelect`, and a ring round a focused option no longer stands in a list that was opened with a press. Off by default:
-  the option is focused from the start, as before.
+  pointer brought it. A list that opens on its chosen option shows that one as selected alone, or with
+  `RawCombobox.pointerOpenPlace` as hovered too. So are the options of a `RawSelect`, and a ring round a focused option no
+  longer stands in a list that was opened with a press. Off by default: the option is focused from the start, as before.
 - `RawMenuRow`: a row for a menu that a design system builds itself in a `RawPopover` with `arrowKeyNavigation`. The
   pointer and the arrow keys have one place in the menu, so one row at most is hovered or focused, as in a `RawMenuBar`.
 - `RawCombobox.sideOf`: on which side of its field the list of a combobox or a tag input stands, for its

@@ -388,6 +388,7 @@ class RawOptionList<T extends Object> extends StatefulWidget {
     required this.isOptionEnabled,
     required this.highlightFollowsPointer,
     required this.focusedByKeysOnly,
+    this.opensHighlighted = false,
     required this.displayStringForOption,
     required this.optionBuilder,
     required this.surfaceBuilder,
@@ -424,6 +425,10 @@ class RawOptionList<T extends Object> extends StatefulWidget {
   /// Whether an option is [WidgetState.focused] only where a key moved the
   /// highlight, as [RawCombobox.focusedByKeysOnly].
   final bool focusedByKeysOnly;
+
+  /// Whether a list that opens on its chosen option shows it as hovered too, with
+  /// [focusedByKeysOnly].
+  final bool opensHighlighted;
 
   /// An option's text, for the announcement.
   final String Function(T option) displayStringForOption;
@@ -526,7 +531,9 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
     _ when !widget.focusedByKeysOnly => WidgetState.focused,
     _HighlightedBy.key => WidgetState.focused,
     // It is selected, and that says it.
-    _HighlightedBy.opening when option == widget.value => null,
+    _HighlightedBy.opening
+        when option == widget.value && !widget.opensHighlighted =>
+      null,
     _ => WidgetState.hovered,
   };
 

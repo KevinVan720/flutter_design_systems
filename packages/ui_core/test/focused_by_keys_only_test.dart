@@ -39,6 +39,7 @@ Widget _combobox({
   String? value,
   bool keysOnly = true,
   bool follows = true,
+  RawSelectOpenPlace openPlace = RawSelectOpenPlace.chosenNotHighlighted,
   ValueChanged<String>? onSelected,
 }) => _page(
   RawCombobox<String>(
@@ -46,6 +47,7 @@ Widget _combobox({
     value: value,
     highlightFollowsPointer: follows,
     focusedByKeysOnly: keysOnly,
+    pointerOpenPlace: openPlace,
     onSelected: onSelected,
     semanticLabel: 'Fruit',
     fieldBuilder: (context, field) => _field(field),
@@ -172,6 +174,22 @@ void main() {
       'Banana': {..._chosen, ..._quiet},
     });
   });
+
+  testWidgets(
+    'with RawSelectOpenPlace.chosen the value is the pointer\'s place '
+    'as the list opens',
+    (tester) async {
+      await tester.pumpWidget(
+        _combobox(value: 'Banana', openPlace: RawSelectOpenPlace.chosen),
+      );
+      await openByPress(tester);
+      expect(_marks(), {
+        'Banana': {..._chosen, ..._quiet},
+      });
+      await press(tester, LogicalKeyboardKey.arrowDown);
+      expect(_marks(), {'Banana': _chosen, 'Blueberry': _byKey});
+    },
+  );
 
   testWidgets(
     'with no value the first option is hovered, and Return takes it',

@@ -22,6 +22,7 @@ import 'internal/focus_visible.dart';
 import 'internal/list_side.dart';
 import 'internal/option_list.dart';
 import 'localizations.dart' show RawWidgetsLocalizations;
+import 'select.dart' show RawSelectOpenPlace;
 
 // A search's view while a search that found nothing closes the list: no
 // options show.
@@ -212,6 +213,7 @@ class RawCombobox<T extends Object> extends StatefulWidget {
     this.isOptionEnabled,
     this.highlightFollowsPointer = false,
     this.focusedByKeysOnly = false,
+    this.pointerOpenPlace = RawSelectOpenPlace.chosenNotHighlighted,
     this.requireSelection = false,
     this.controller,
     this.focusNode,
@@ -223,7 +225,11 @@ class RawCombobox<T extends Object> extends StatefulWidget {
     this.debounceDuration,
     this.loadingBuilder,
     this.errorBuilder,
-  }) : assert(optionsMaxHeight > 0);
+  }) : assert(optionsMaxHeight > 0),
+       assert(
+         pointerOpenPlace != RawSelectOpenPlace.none,
+         'Enter takes the chosen option as the list opens: it has a place.',
+       );
 
   /// Paints the field.
   final RawComboboxFieldBuilder fieldBuilder;
@@ -273,13 +279,21 @@ class RawCombobox<T extends Object> extends StatefulWidget {
   ///
   /// True: it is [WidgetState.hovered] where typing or the pointer brought the
   /// highlight, and a list that opens on its [value] shows that one as
-  /// [WidgetState.selected] alone until something moves. An arrow key that opens
+  /// [pointerOpenPlace] says until something moves. An arrow key that opens
   /// the list has moved it. These are the states of a `RawSelect`'s options.
   ///
   /// Give it where a focused option looks stronger than a hovered one, with a
   /// ring say: a list opened with a press then shows none. With
   /// [highlightFollowsPointer] too, one option at most is focused or hovered.
   final bool focusedByKeysOnly;
+
+  /// How a list that opens on its [value] without a key shows that option, with
+  /// [focusedByKeysOnly]: [RawSelectOpenPlace.chosenNotHighlighted] (the default)
+  /// as [WidgetState.selected] alone, [RawSelectOpenPlace.chosen] as
+  /// [WidgetState.hovered] too, the pointer's place, as a native select's list
+  /// opens. Enter takes it either way, so there is no
+  /// [RawSelectOpenPlace.none] here.
+  final RawSelectOpenPlace pointerOpenPlace;
 
   /// Whether leaving the field puts back [value]'s text (empty with no
   /// value), so the field never holds text that is not an option: a
@@ -404,6 +418,13 @@ class RawCombobox<T extends Object> extends StatefulWidget {
           value: focusedByKeysOnly,
           ifTrue: 'focusedByKeysOnly',
           defaultValue: false,
+        ),
+      )
+      ..add(
+        EnumProperty<RawSelectOpenPlace>(
+          'pointerOpenPlace',
+          pointerOpenPlace,
+          defaultValue: RawSelectOpenPlace.chosenNotHighlighted,
         ),
       )
       ..add(
@@ -792,6 +813,7 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
       isOptionEnabled: widget.isOptionEnabled,
       highlightFollowsPointer: widget.highlightFollowsPointer,
       focusedByKeysOnly: widget.focusedByKeysOnly,
+      opensHighlighted: widget.pointerOpenPlace == RawSelectOpenPlace.chosen,
       displayStringForOption: widget.displayStringForOption,
       optionBuilder: widget.optionBuilder,
       surfaceBuilder: widget.surfaceBuilder,
