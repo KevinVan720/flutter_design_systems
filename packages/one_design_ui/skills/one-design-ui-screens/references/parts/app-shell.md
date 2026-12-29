@@ -25,6 +25,8 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `OneBarPlace? bar`: Whether a phone's bar floats or stands at the foot.
 - `OneGlow? glow`: The soft colour of the open place, for a place whose page has one (`OneScreen.glow`): in a wide window it lies behind the list at the side too.
 
+`OneScaffold.branches(…)`: The `destinations` round a navigator for each of them, which begins on its page of `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `OneBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
+
 ## Its pieces
 
 `OneBarPlace`: `floating`, `fixed`

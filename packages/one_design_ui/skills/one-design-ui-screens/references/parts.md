@@ -6,12 +6,14 @@ Find the part, then read its file: how it is made, what each parameter does, cod
 
 All in [page.md](parts/page.md).
 
-- `OneApp`: The app itself: the look in light and dark mode, page motion, toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onUnknownRoute`, `navigatorObservers`, `builder` and 13 more.
+- `OneApp`: The app itself: the look in light and dark mode, page motion, toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 21 more.
 - `OneScreen`: One page: its bar, what is on it, and what floats at its foot. Needs `slivers`. Takes `appBar`, `foot`, `glow`, `maxWidth`, `padding`, `controller`.
 - `OneSliverAppBar`: The large name in the empty upper part, which shrinks as the page goes up. Needs `title`. Takes `largeTitle`, `subtitle`, `leading`, `actions`, `automaticallyImplyLeading`, `isLarge`, `maxWidth`.
 - `OneFootButtons`: One or two buttons floating over the foot of a page. Needs `children`.
 - `OneSliverListGroup`: A group for hundreds of rows. Needs `itemCount`, `itemBuilder`. Takes `findChildIndexCallback`, `framed`.
-- `OnePageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `fullscreenDialog`, `maintainState`.
+- `OnePageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `fullscreenDialog`, `allowSnapshotting`, `requestFocus`, `maintainState`.
+- `OnePage`: A page in a router's list. Needs `child`. Takes `maintainState`, `fullscreenDialog`, `allowSnapshotting`, `canPop`, `onPopInvoked`, `name`, `arguments`.
+- `OneHost`: The look in a MaterialApp or another app widget, in its builder. Needs `child`. Takes `theme`, `darkTheme`, `brightness`, `feel`, `scrollBehavior`.
 - `OneDestination`: One place of the app shell. Needs `icon`, `label`. Takes `selectedIcon`, `badge`, `badgeLabel`.
 - `OneFeel`: The look's settings (accent, corners, empty part, shadows), for the app or one part. Takes `accent`, `onAccent`, `corners`, `smooth`, `lines`, `headroom`, `glow`, `glass` and 3 more.
 - `OneIcon`: An icon with round lines. First `icon`, without its name. Takes `size`, `color`, `weight`, `applyTextScaling`.
@@ -102,7 +104,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [List row](parts/list-row.md), `OneListTile`: A list row shows one item of a list: its name, and a second line where needed. Use it for items of the same kind, one below the other, such as messages. Needs `title`. Takes `subtitle`, `value`, `leading`, `trailing`, `onTap`, `onLongPress`, `split`, `selected` and 2 more.
 - [Grouped list](parts/grouped-list.md), `OneListGroup`: A grouped list puts rows that belong together under one name. Use it for settings and other short lists. Needs `children`. Takes `header`, `footer`, `framed`.
 - [Section header](parts/section-header.md), `OneSectionHeader`: A section header names the part of the page below it. Use it where a page has several parts, such as the days of an agenda. Needs `title`. Takes `trailing`, `dotted`.
-- [Disclosure](parts/disclosure.md), `OneDisclosure`: A disclosure hides a detail under a line that opens it. Use it for something only some people need, such as pickup instructions. Needs `title`, `child`. Takes `leading`, `trailing`, `value`, `expanded`, `initiallyExpanded`, `onExpansionChanged`, `enabled`, `maintainState`.
+- [Disclosure](parts/disclosure.md), `OneDisclosure`: A disclosure hides a detail under a line that opens it. Use it for something only some people need, such as pickup instructions. Needs `title`, `child`. Takes `leading`, `trailing`, `value`, `expanded`, `initiallyExpanded`, `onExpansionChanged`, `enabled`, `headingLevel` and 1 more.
 - [Accordion](parts/accordion.md), `OneAccordion`: An accordion is a stack of headings that each open their own text. Use it for questions and answers, or groups of settings. Needs `children`. Takes `expanded`, `initiallyExpanded`, `onExpansionChanged`, `multiple`, `collapsible`, `framed`.
 - [Table](parts/table.md), `OneTable`: A table sets the same facts of several items side by side. Use it for comparing a few items, such as the prices of three plans. Needs `columns`, `rows`. Takes `striped`.
 - [Data table](parts/data-table.md), `OneDataTable`: A data table is a table whose rows people can sort. Use it for records people work with, such as stock or invoices. Needs `controller`, `cellBuilder`. Takes `selectable`, `onActivate`, `detailBuilder`, `flexOf`, `selectAllLabel`.
