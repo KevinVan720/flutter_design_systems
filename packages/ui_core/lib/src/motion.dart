@@ -168,20 +168,31 @@ final class _PlatformReduceMotion with WidgetsBindingObserver {
     SchedulerBinding.instance.scheduleFrameCallback((_) => _tell());
   }
 
-  // Before the frame builds, in a build of its own: only there may an element
-  // be told that what it depends on has changed.
+  // Before the frame builds, in a build scope: only there may an element be
+  // told that what it depends on has changed. The scope would build what is
+  // marked at once, too early for a part that asks which phase the frame is in;
+  // left by a throw, it only marks, and the frame builds them with all else.
   void _tell() {
     _due = false;
     final binding = WidgetsBinding.instance;
     final root = binding.rootElement;
     if (root == null) return;
-    binding.buildOwner!.buildScope(root, () {
-      _readers.removeWhere(_gone);
-      for (final reader in _readers) {
-        reader.target?.didChangeDependencies();
-      }
-    });
+    try {
+      binding.buildOwner!.buildScope(root, () {
+        _readers.removeWhere(_gone);
+        for (final reader in _readers) {
+          reader.target?.didChangeDependencies();
+        }
+        throw const _Marked();
+      });
+    } on _Marked {
+      return;
+    }
   }
+}
+
+class _Marked implements Exception {
+  const _Marked();
 }
 
 /// The Flutter spring for the token (ζ = [dampingRatio], k = [stiffness]):
