@@ -33,6 +33,14 @@ class PackageLibrary {
       throw StateError('$package does not resolve: $result');
     }
     library._names = result.element.exportNamespace.definedNames2;
+    final widgets = await contexts
+        .contextFor(folder)
+        .currentSession
+        .getLibraryByUri('package:flutter/widgets.dart');
+    if (widgets is! LibraryElementResult) {
+      throw StateError("Flutter's widgets do not resolve: $widgets");
+    }
+    library._widgets = widgets.element.exportNamespace.definedNames2;
     return library;
   }
 
@@ -43,15 +51,16 @@ class PackageLibrary {
   final OverlayResourceProvider _files;
   final AnalysisContextCollection _contexts;
   late final Map<String, Element> _names;
+  late final Map<String, Element> _widgets;
   int _count = 0;
 
   /// What the package calls [name], or null.
   Element? operator [](String name) => _names[name];
 
-  /// Whether [name], or one of its constructors and static functions, takes a
-  /// parameter called [parameter].
+  /// Whether [name], the package's or Flutter's, or one of its constructors and
+  /// static functions, takes a parameter called [parameter].
   bool takes(String name, String parameter) {
-    final element = this[name];
+    final element = this[name] ?? _widgets[name];
     return [
       if (element is TopLevelFunctionElement) element,
       if (element is InterfaceElement) ...[
@@ -245,8 +254,11 @@ class PackageLibrary {
                 (m) => m.isStatic && m.name!.startsWith('show'),
               ));
 
-  /// The public values of [name], each with the first sentence written of it.
-  List<(String name, String about)> values(String name) {
+  /// The public values of [name], each with the first sentence written of it:
+  /// those of the class itself where [reach], the way code gets to one, names
+  /// the class (`FrostedSpacing.s16`), and an object's otherwise
+  /// (`theme.colorScheme.outline`).
+  List<(String name, String about)> values(String name, String reach) {
     final element = this[name];
     if (element is EnumElement) {
       return [
@@ -257,16 +269,11 @@ class PackageLibrary {
     if (element is! InterfaceElement) {
       throw StateError('$package has no $name to list');
     }
-    final statics = [
+    final statics = RegExp('\\b$name\\.').hasMatch(reach);
+    final getters = [
       for (final getter in element.getters)
-        if (getter.isStatic && _listed(getter)) getter,
+        if (getter.isStatic == statics && _listed(getter)) getter,
     ];
-    final getters = statics.isNotEmpty
-        ? statics
-        : [
-            for (final getter in element.getters)
-              if (_listed(getter)) getter,
-          ];
     return [
       for (final getter in getters)
         (
@@ -275,7 +282,7 @@ class PackageLibrary {
             getter.documentationComment ?? getter.variable.documentationComment,
           ),
         ),
-      if (statics.isNotEmpty)
+      if (statics)
         for (final method in element.methods)
           if (method.isStatic && _isPublic(method))
             (
@@ -395,6 +402,7 @@ class PackageLibrary {
   static String _plain(String? comment) => (comment ?? '')
       .split('\n')
       .map((line) => line.replaceFirst(RegExp(r'^\s*///? ?'), ''))
+      .where((line) => !_template.hasMatch(line))
       .join('\n');
 
   /// The first sentence of a doc comment, its references as plain code.
@@ -412,6 +420,9 @@ class PackageLibrary {
     );
   }
 }
+
+/// A line that only frames a piece of a doc comment for dartdoc.
+final _template = RegExp(r'^\s*\{@(template .*|endtemplate)\}\s*$');
 
 /// One thing the analyzer says of a piece of code.
 class CodeError {

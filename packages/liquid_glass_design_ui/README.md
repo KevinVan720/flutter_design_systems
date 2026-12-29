@@ -31,6 +31,10 @@ The package has no icons of its own. The samples take theirs (`Symbols.share`) f
 Moving from 0.6 to 1.0, raise the constraint and run `dart fix --apply`: a few settings have the names Flutter gives them, and it writes those
 into your code. The [changelog](https://pub.dev/packages/liquid_glass_design_ui/changelog) lists them all and the three things it leaves to you.
 
+The package carries a skill that tells a coding agent which part to use and what makes a screen look like Liquid Glass:
+`dart run skills@ get --skill liquid-glass-design-ui-screens` puts it in your app. In an app with no folder of your
+agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+
 ## A first app
 
 ```dart

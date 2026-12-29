@@ -18,7 +18,8 @@ switch), what never to do, the list of checks, and the test an app copies to dra
 ```sh
 dart tool/package_skills/bin/generate.dart frosted   # write one look's skill
 dart tool/package_skills/bin/generate.dart           # every look with a page
-flutter test tool/package_skills                     # what CI runs
+flutter test tool/package_skills                     # what CI runs, a file for each look side by side
+flutter test tool/package_skills/test/looks/frosted_test.dart   # one look
 ```
 
 The test fails when a skill is older than its sources, when its code doesn't compile, and when its text names a class,
@@ -28,11 +29,12 @@ site.
 
 ## A skill for another look
 
-Copy `looks/frosted.md` to `looks/<look>.md`, named as in `site/looks.json`, and write its sections anew:
+Copy `looks/frosted.md` to `looks/<look>.md`, named as in `site/looks.json`, and write its sections anew. Its test is
+three lines, `test/looks/<look>_test.dart`.
 
 | Section | What it holds |
 | --- | --- |
-| head | `topic`, `description` (when an agent should take it up), `lists` (classes whose names are listed whole). `names` where the published package calls a look something else than the site does. `app`, `theme`, `prefix` and `fontLoader` only where they can't be told from `site/looks.json`. |
+| head | `topic`, `description` (when an agent should take it up), `lists` (classes whose names are listed whole, each with the way code gets to one: `theme.colors.ink` lists an object's, `FrostedSpacing.s16` the class's own). `names` where the published package calls a look something else than the site does. `app`, `theme`, `prefix` and `fontLoader` only where they can't be told from `site/looks.json`. `width`, a sentence, where the content of a wide window stands elsewhere than in the middle, or is wider than 1200. `systemTypeface: true` where the look writes in the device's own typeface: the screens' test then loads Flutter's Roboto for it. `exportsWidgets: false` where the package doesn't bring Flutter's widgets with it: the skill's code then imports them. |
 | Intro | Two sentences: what the look is made of. |
 | Set up, A page | Code that compiles together. |
 | Choices | Rows of the table only this look has. A row with the same need as one in `template/choices.md` replaces it. |

@@ -229,35 +229,23 @@ class _PlainKey extends StatelessWidget {
   /// Whether it stands on what the search beside it stands on.
   final bool ground;
 
-  Widget _ground(Widget sign) => ground ? GlassSettings(glass: false, child: Glass(child: sign)) : sign;
-
   @override
-  Widget build(BuildContext context) => RawButton(
-    onPressed: onPressed,
-    semanticLabel: label,
-    excludeSemantics: true,
-    mouseCursor: SystemMouseCursors.click,
-    builder: (context, states, _) => GlassFocusRing(
-      shown: states.contains(WidgetState.focused),
-      shape: const GlassShape.capsule(),
-      child: _Paler(
-        onPressed == null
-            ? .3
-            : states.contains(WidgetState.pressed)
-            ? .45
-            : 1,
-        duration: const Duration(milliseconds: 100),
-        child: _ground(
-          SizedBox.square(
-            dimension: side,
-            child: Center(
-              child: Icon(icon, size: side <= 28 ? 15 : 20, color: _OnAccent.of(context) ? const Color(0xFFFFFFFF) : quiet ? _Ink.secondary.at(context) : _Ink.accent(context)),
-            ),
-          ),
-        ),
+  Widget build(BuildContext context) {
+    final key = GlassButton.plain(
+      onPressed: onPressed,
+      semanticLabel: label,
+      color: _OnAccent.of(context)
+          ? const Color(0xFFFFFFFF)
+          : quiet
+          ? _Ink.secondary.at(context)
+          : null,
+      icon: SizedBox.square(
+        dimension: side,
+        child: Center(child: Icon(icon, size: side <= 28 ? 15 : 20)),
       ),
-    ),
-  );
+    );
+    return ground ? GlassSettings(glass: false, child: Glass(child: key)) : key;
+  }
 }
 
 /// [child] at [share] of its strength, paler while it is held or off. Flutter's own fades keep a layer at full strength too, and one in every row
