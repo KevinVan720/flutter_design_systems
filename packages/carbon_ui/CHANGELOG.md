@@ -1,3 +1,13 @@
+## 5.9.1
+
+### Fixed
+
+- The focus border and an error's have the corners of what they lie on, also where a style gives a part its own `shape`,
+  and so has the place that opens for a card in a `CarbonBoard`. They were square in a round field, and round a square
+  switch the ring was a pill. `CarbonFocusBorder` and `CarbonChoiceFocus` take the corners of a `CarbonFrame` they
+  hold, or of the `decoration` you give.
+
+
 ## 5.9.0
 
 ### Added

@@ -309,6 +309,32 @@ Path carbonDecorationOutline(
       : (Path()..addRRect(radii.toRRect(rect)));
 }
 
+/// The outline of a line that runs [by] outside [decoration]'s in [rect], or
+/// inside it below 0: its corners keep the distance too, and a square one stays
+/// square ([RawCornerBorder.outsetRadius]).
+///
+/// {@category Theme}
+Path carbonOutlineOutside(
+  CarbonDecoration decoration,
+  Rect rect,
+  double by,
+  TextDirection direction,
+) {
+  final shape = decoration.shape;
+  if (shape != null) {
+    final corners = RawCornerBorder.maybeFrom(shape);
+    return (corners?.outset(EdgeInsets.all(by)) ?? shape).getOuterPath(
+      rect.inflate(by),
+      textDirection: direction,
+    );
+  }
+  final radii = decoration.radii.resolve(direction);
+  return decoration.round || radii == BorderRadius.zero
+      ? carbonDecorationOutline(decoration, rect.inflate(by), direction)
+      : (Path()
+          ..addRRect(RawCornerBorder.outsetRRect(radii.toRRect(rect), by)));
+}
+
 /// Paints a [CarbonDecoration] in its box.
 ///
 /// {@category Theme}
@@ -336,9 +362,10 @@ class CarbonDecorationPainter extends CustomPainter {
       // ring cast as a spread (a colour's thumb) lay hidden under its part.
       final cast = s.spreadRadius == 0
           ? outline
-          : carbonDecorationOutline(
+          : carbonOutlineOutside(
               decoration,
-              rect.inflate(s.spreadRadius),
+              rect,
+              s.spreadRadius,
               textDirection,
             );
       canvas.drawPath(cast.shift(s.offset), s.toPaint());
@@ -526,6 +553,9 @@ class CarbonRule extends StatelessWidget {
 /// (`inset 0 0 0 2px $background`). [inset] moves the border in from the
 /// box (negative: out past it, as a link's ring).
 ///
+/// It has the corners of the plane it lies on: those of [child], where that is a
+/// [CarbonFrame], else of [decoration].
+///
 /// ```dart
 /// CarbonFocusBorder(shown: focused, child: box)
 /// ```
@@ -541,6 +571,7 @@ class CarbonFocusBorder extends StatelessWidget {
     this.width = 2,
     this.filled = false,
     this.inset = EdgeInsets.zero,
+    this.decoration,
   });
 
   /// Whether the part shows its focus.
@@ -561,10 +592,21 @@ class CarbonFocusBorder extends StatelessWidget {
   /// How far in from [child]'s box it lies.
   final EdgeInsets inset;
 
+  /// The plane under it, whose corners it has; [child]'s own when null and [child]
+  /// is a [CarbonFrame], else the box's.
+  final CarbonDecoration? decoration;
+
   @override
   Widget build(BuildContext context) {
     final theme = CarbonTheme.of(context);
     final color = this.color ?? theme.colors.focus;
+    final plane =
+        decoration ??
+        switch (child) {
+          CarbonFrame(:final decoration) => decoration,
+          _ => null,
+        };
+    final direction = Directionality.of(context);
     final duration = rawReduceMotionOf(context)
         ? Duration.zero
         : RawMotion.durationOf(theme.motion.focus);
@@ -583,6 +625,8 @@ class CarbonFocusBorder extends StatelessWidget {
                     : null,
                 width: width,
                 inset: inset,
+                plane: plane,
+                direction: direction,
               ),
         child: child,
       ),
@@ -597,33 +641,38 @@ class _FocusBorderPainter extends CustomPainter {
     required this.ring,
     required this.width,
     required this.inset,
+    required this.plane,
+    required this.direction,
   });
 
   final Color color;
   final Color? ring;
   final double width;
   final EdgeInsets inset;
+  final CarbonDecoration? plane;
+  final TextDirection direction;
 
   @override
   void paint(Canvas canvas, Size size) {
     final box = inset.deflateRect(Offset.zero & size);
-    canvas.drawRect(
-      box.deflate(width / 2),
-      Paint()
+    void line(double inside, double width, Color color) {
+      final paint = Paint()
         ..color = color
         ..style = PaintingStyle.stroke
-        ..strokeWidth = width,
-    );
-    final ring = this.ring;
-    if (ring != null) {
-      canvas.drawRect(
-        box.deflate(width + 0.5),
-        Paint()
-          ..color = ring
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1,
-      );
+        ..strokeWidth = width;
+      final plane = this.plane;
+      if (plane == null) {
+        canvas.drawRect(box.deflate(inside), paint);
+      } else {
+        canvas.drawPath(
+          carbonOutlineOutside(plane, box, -inside, direction),
+          paint,
+        );
+      }
     }
+
+    line(width / 2, width, color);
+    if (ring case final ring?) line(width + 0.5, 1, ring);
   }
 
   @override
@@ -631,7 +680,9 @@ class _FocusBorderPainter extends CustomPainter {
       old.color != color ||
       old.ring != ring ||
       old.width != width ||
-      old.inset != inset;
+      old.inset != inset ||
+      old.plane != plane ||
+      old.direction != direction;
 }
 
 /// The text colour of a surface laid on the layer at [context] (a tile, a side
