@@ -2,6 +2,10 @@
 
 ### Fixed
 
+- The places in the floating bar at a phone's foot are read over whatever goes under them. The page gets fainter towards
+  the foot, on a picture too, and the glass of the bar and of the round button beside it covers more, in a clearer
+  colour. A white button under the bar took the contrast from its words. Your own `HyperColors.bar` and
+  `HyperGlass.tint` count as before.
 - With less motion a page is there, and gone, within 100 ms. With an iPhone's Reduce Motion it faded for as long as it
   otherwise slides, 500 ms.
 - An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
