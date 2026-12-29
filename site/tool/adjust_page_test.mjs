@@ -244,14 +244,14 @@ await check('A preset’s page on a phone: the sliders dock under the picture', 
   assert.equal(await page.locator('.adjust-open').textContent(), 'Adjust, 1 changed');
 });
 
-await check('Stint’s device and light or dark stand over the app where there is room', 'stint/?look=sketch', {viewport: {width: 1024, height: 768}}, async page => {
+await check('Stint’s device and light or dark stand over the app in a narrow window too', 'stint/?look=sketch', {viewport: {width: 1000, height: 768}}, async page => {
   await told(page, '');
   await page.click('.stint-bar [data-set="theme"] [data-value="night"]');
   await page.waitForFunction(() => window.told.theme === 'night');
-  await page.setViewportSize({width: 1000, height: 768});
-  await page.click('#customise');
-  assert.equal(await page.locator('#settings [data-set="theme"] [aria-checked="true"]').textContent(), 'Dark');
-  assert.equal(await page.locator('#settings [data-set="width"]').isVisible(), true);
+  await page.setViewportSize({width: 402, height: 874});
+  assert.equal(await page.locator('.stint-bar [data-set="theme"] [aria-checked="true"]').textContent(), 'Dark');
+  assert.equal(await page.locator('.stint-bar [data-set="width"]').isVisible(), true);
+  assert.equal(await page.locator('#settings [data-set="theme"]').count(), 0);
 });
 
 await check('A preset’s page: what is changed goes along to Stint', 'presets/minimal/bento/', {}, async page => {

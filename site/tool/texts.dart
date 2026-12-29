@@ -211,7 +211,7 @@ void lookText(String id) {
       '## More in $name',
       [
         for (final part in (look['parts'] as Json).entries)
-          '- [${part.key}](https://pub.dev/documentation/$package/latest/${part.value})',
+          '- [${part.key}](https://pub.dev/documentation/$package/latest/${part.value}): ${(look['partLines'] as Json)[part.key]}',
       ].join('\n'),
     ],
   ]);

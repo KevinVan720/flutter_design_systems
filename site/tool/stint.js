@@ -9,9 +9,9 @@ const scaleLabel = document.querySelector('.stint-bar .frame-size');
 const fullApp = document.querySelector('.stint-bar .open-preview');
 const settings = document.querySelector('#settings');
 const quickNote = settings.querySelector('#quick-note');
-// The device and light or dark: in the bar over the app where there is room, else among the settings.
+// The device, light or dark and the phone's keyboard stand in the bar over the app, the rest among the settings.
 const view = document.querySelector('#view');
-const controls = selector => document.querySelectorAll('#settings ' + selector + ', .view-bar ' + selector);
+const controls = selector => document.querySelectorAll('#settings ' + selector + ', #view ' + selector);
 const accentGroup = settings.querySelector('[data-set="accent"]');
 const presetGroup = settings.querySelector('[data-set="preset"]');
 const phone = drawnPhone(viewport);
@@ -271,7 +271,7 @@ function remember(changes) {
     if (key === 'theme') address.searchParams.set('brightness', value);
   }
   if ('lang' in changes) address.searchParams.delete('dir');
-  history.replaceState(history.state, '', address);
+  history.replaceState(history.state, '', lightOrDark(address));
   fullApp.href = frameUrl(selector.value);
 }
 
@@ -333,7 +333,7 @@ addEventListener('message', event => {
   address.searchParams.set('preset', next.preset || 'default');
   address.searchParams.set('palette', next.accent);
   address.searchParams.set('brightness', next.theme);
-  history.replaceState(history.state, '', address);
+  history.replaceState(history.state, '', lightOrDark(address));
   setLook(selector.value, {}, false);
   const palettes = [...data.palettes];
   // The edition can answer before it names its palettes.
@@ -468,14 +468,6 @@ const lookMenu = selector.closest('.look-select');
 const beside = matchMedia('(min-width: 1200px)');
 const outside = document.querySelectorAll('.skip, .mast, #sidebar, .stint-app');
 
-const overApp = matchMedia('(min-width: 1024px)');
-const afterView = view.nextElementSibling;
-function placeView() {
-  for (const title of view.querySelectorAll('.sg-title')) title.classList.toggle('sr-only', overApp.matches);
-  if (overApp.matches) document.querySelector('.view-bar').append(view);
-  else afterView.before(view);
-}
-
 function placeSettings() {
   if (beside.matches) {
     closeSettings(false);
@@ -561,7 +553,5 @@ function endSwipe(event) {
 settings.addEventListener('pointerup', endSwipe);
 settings.addEventListener('pointercancel', endSwipe);
 beside.addEventListener('change', placeSettings);
-overApp.addEventListener('change', placeView);
-placeView();
 placeSettings();
 showStudy();

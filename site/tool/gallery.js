@@ -31,7 +31,7 @@ function showGallery() {
   for (const credit of credits) credit.hidden = credit.dataset.style !== preset;
   const app = new URL('../../stint/', location.href);
   app.search = new URLSearchParams(options);
-  document.querySelector('#gallery-stint').href = withReaderMode(app);
+  document.querySelector('#gallery-stint').href = withReaderMode(lightOrDark(app));
   for (const [index, frame] of pairs.entries()) {
     const url = examplesOf(directory.selectedOptions[0]);
     const settings = {stint:id, preset:index ? preset : 'default', palette, theme};

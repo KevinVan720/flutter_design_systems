@@ -1,5 +1,17 @@
 const page = document.body.dataset;
 const params = new URLSearchParams(location.search);
+// An address says light or dark. The pages and the apps hold day and night, which older addresses say as well.
+const inAddress = {day: 'light', night: 'dark'};
+for (const key of ['theme', 'brightness']) {
+  for (const [held, said] of Object.entries(inAddress)) if (params.get(key) === said) params.set(key, held);
+}
+function lightOrDark(url) {
+  for (const key of ['theme', 'brightness']) {
+    const said = inAddress[url.searchParams.get(key)];
+    if (said) url.searchParams.set(key, said);
+  }
+  return url;
+}
 
 // Screen reader mode. A preview, like any Flutter web app, builds no accessibility tree until a screen reader asks for
 // one with Flutter's own "Enable accessibility" button, so a click or a touch reaches it as it reaches an app. This
@@ -71,6 +83,7 @@ function setLook(id, settings = {}, updateAddress = true) {
   address.searchParams.set('look', id);
   for (const [key, value] of Object.entries(settings)) address.searchParams.set(key, value);
   if (!address.searchParams.get('adjust')) address.searchParams.delete('adjust');
+  lightOrDark(address);
   if (updateAddress) history.replaceState(history.state, '', address);
   try { localStorage.setItem('flutter-design-systems.look', id); } catch {}
   for (const link of document.querySelectorAll('a[data-component], a[data-follow-look]')) {
@@ -279,7 +292,7 @@ function showPresetLink(row, look, appearance, style, theme) {
   if (!name) return;
   const url = new URL(page.root + 'presets/' + look + '/' + style + '/', location.href);
   if (theme === 'night') url.searchParams.set('theme', theme);
-  link.href = withReaderMode(url);
+  link.href = withReaderMode(lightOrDark(url));
   link.textContent = 'About ' + (name === 'Default' ? 'the default style' : name);
 }
 

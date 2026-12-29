@@ -81,14 +81,24 @@ function moveExamples() {
   }
 }
 
+// The least a desktop's preview is wide: a design system draws a phone's parts under 600. Where its place is narrower it is
+// drawn smaller.
+const DESKTOP = 680;
 const resize = new ResizeObserver(entries => {
-  for (const {target, contentRect} of entries) {
-    if (contentRect.width) {
-      target.closest('.example').querySelector('.frame-size').textContent =
-        '· ' + Math.round(contentRect.width) + ' px';
-    }
-  }
+  for (const {target} of entries) fit(target);
 });
+
+function fit(viewport) {
+  const {clientWidth: place, clientHeight: height} = viewport;
+  if (!place) return;
+  const phone = viewport.classList.contains('phone-frame');
+  const width = phone ? place : Math.max(place, DESKTOP);
+  const scale = place / width;
+  Object.assign(viewport.querySelector('.frame').style, scale === 1 ? {width: '', height: '', transform: ''} :
+    {width: width + 'px', height: height / scale + 'px', transform: 'scale(' + scale + ')'});
+  viewport.closest('.example').querySelector('.frame-size').textContent =
+    '· ' + width + ' px' + (scale === 1 ? '' : ' at ' + Math.round(scale * 100) + '%');
+}
 
 function renderSettings() {
   showChoice(styleGroup, state.preset);
@@ -102,6 +112,7 @@ function renderSettings() {
     const height = frameHeight(viewport);
     viewport.classList.toggle('phone-frame', phone);
     viewport.style.height = height ? (height + (state.scale === '2' ? 160 : 0)) + 'px' : '';
+    fit(viewport);
     if (iframe.src !== target.href) iframe.src = target;
     example.querySelector('.open-preview').href = target;
     for (const button of example.querySelectorAll('[data-width]')) {

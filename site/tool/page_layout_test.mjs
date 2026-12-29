@@ -13,6 +13,7 @@
 //   named only when it isn't 100%. A tablet stands in the middle, or is drawn smaller where the place is narrower. In a
 //   window under 700 px it is the phone's version, whatever width the address asks for, until Desktop or Tablet is
 //   chosen there, and starts within 160 px of the top.
+// - Stint's bar has the device, light and dark, each as a sign with its name, at every width, in one row down to 700 px.
 // - Stint's settings are one column: every control as wide as it, segments and palettes of equal width, no name cut.
 //   The three devices keep one line in text of twice the size.
 // - Copy page and the link beside it stand on one line and never take a line from the page's title. The button copies the
@@ -100,6 +101,8 @@ function readRows() {
     const lines = [];
     for (let node = walk.nextNode(); node; node = walk.nextNode()) {
       if (!node.textContent.trim() || !seen(node.parentElement) || node.parentElement.closest('.sr-only')) continue;
+      // A sign's words, for a screen reader alone.
+      if (getComputedStyle(node.parentElement).clipPath === 'inset(50%)') continue;
       const range = document.createRange();
       range.selectNodeContents(node);
       const rects = [...range.getClientRects()].filter(r => r.width > 1);
@@ -191,8 +194,17 @@ function readRows() {
   }
   for (const element of all('.stint-bar')) {
     const {left, right} = box(element);
-    const parts = [...element.children].filter(e => !e.matches('.stint-tools') || wide > 760);
-    oneRow('.stint-bar', parts.filter(e => !e.matches('.stint-tools')), {gap: 8, frame: {left, right}});
+    // One row down to 700. Under it the design systems and Customise have a second.
+    oneRow('.stint-bar', [...element.children].filter(e => !e.matches('.stint-tools') || innerWidth >= 700), {gap: 8, frame: {left, right}});
+    // What the app is seen on stands there at every width, named, as high as the bar's other controls, and nowhere twice.
+    const view = [...element.querySelectorAll('.view-bar :is([data-set="width"], [data-set="theme"])')];
+    if (view.length !== 2 || !view.every(seen)) problems.push('Stint: the bar has not the device, light and dark');
+    if (document.querySelector('#settings :is([data-set="width"], [data-set="theme"], [data-toggle="keyboard"])')) problems.push('Stint: Customise has them a second time');
+    for (const sign of element.querySelectorAll('.view-bar button')) if (!sign.title || !sign.textContent.trim()) problems.push(`Stint: ${sign.outerHTML.slice(0, 80)} has no name`);
+    const tall = [...element.querySelectorAll('.segc, .bar-toggle, .look-select select, .customise')].filter(seen).map(box);
+    if (tall.some(({height}) => Math.abs(height - tall[0].height) > .5)) problems.push('Stint: controls of ' + [...new Set(tall.map(b => b.height))].join(', ') + ' px in the bar');
+    const beside = [...element.querySelectorAll('.view-bar > *')].filter(seen).map(box);
+    if (beside.some(({top}) => Math.abs(top - beside[0].top) > .5)) problems.push('Stint: the controls of its bar stand at different heights');
   }
 
   // Grids of choices: whole names, equal columns.
@@ -240,7 +252,8 @@ function readRows() {
     const link = box(document.querySelector('.stint-bar .open-preview'));
     const scale = app.width / stage.querySelector('iframe').clientWidth;
     const device = document.querySelector('[data-set="width"] [aria-checked="true"]').textContent;
-    if (seen(label) !== Math.abs(scale - 1) > .005) problems.push(`Stint: drawn at ${Math.round(scale * 100)}%, and the label is ${seen(label) ? 'shown' : 'hidden'}`);
+    // Where the bar is full the label goes first.
+    if (label.hidden === Math.abs(scale - 1) > .005) problems.push(`Stint: drawn at ${Math.round(scale * 100)}%, and the label says ${label.hidden ? 'nothing' : label.textContent}`);
     if (innerWidth < 700) {
       if (device !== 'Phone') problems.push(`Stint: ${device} in a narrow window`);
       if (place.top > 160) problems.push(`Stint: the app starts at ${Math.round(place.top)} px`);
@@ -363,8 +376,9 @@ for (const [name, path] of PAGES) {
         await tab.waitForTimeout(350);
         check(name + ' with its settings open', width, await tab.evaluate(readRows));
         if (width < 700) {
-          const [device, across] = name === 'stint-tablet' ? ['Tablet', 820] : ['Desktop', 1024];
-          await tab.click(`[data-set="width"] :text("${device}")`);
+          const [device, across, value] = name === 'stint-tablet' ? ['Tablet', 820, 820] : ['Desktop', 1024, 1440];
+          await tab.keyboard.press('Escape');
+          await tab.click(`[data-set="width"] [data-value="${value}"]`);
           await settled(tab);
           const shown = () => tab.evaluate(() => document.querySelector('#study iframe').clientWidth);
           const chosen = await shown() === across;
@@ -440,6 +454,16 @@ for (const [name, path] of PAGES) {
           if (!row || getComputedStyle(row).gridTemplateColumns.split(' ').length < 2) return [];
           const off = document.querySelector('.comp-bar .look-select').getBoundingClientRect().left - row.querySelector('.chips').getBoundingClientRect().left;
           return Math.abs(off) > 1 ? [`the design system stands ${off.toFixed(1)} px beside the choices under it`] : [];
+        }));
+        // Under Desktop every design system draws a desktop's parts, however narrow the place.
+        check(name, width, await tab.evaluate(() => {
+          const example = document.querySelector('.example'), app = example.querySelector('iframe'), place = example.querySelector('.viewport');
+          const drawn = app.getBoundingClientRect(), around = place.getBoundingClientRect();
+          return [
+            ...(example.querySelector('[data-width="1440"]').getAttribute('aria-pressed') === 'true' && app.contentWindow.innerWidth < 600 ?
+              [`Desktop shows an app ${app.contentWindow.innerWidth} px wide`] : []),
+            ...(Math.abs(drawn.width - around.width) > 1 || Math.abs(drawn.height - around.height) > 1 ? ['the preview does not fill its place'] : []),
+          ];
         }));
       }
       if (name === 'look-pictures') check(name, width, await tab.evaluate(phonePictures));
@@ -584,7 +608,7 @@ async function presetsPage(tab, width) {
   await tab.fill('#find-preset', '');
   await tab.click('.light-switch [data-value="night"]');
   const dark = await read();
-  if (dark.dark < dark.names.length - 4 || !dark.search.includes('theme=night')) problems.push('Dark leaves pictures light');
+  if (dark.dark < dark.names.length - 4 || !dark.search.includes('theme=dark')) problems.push('Dark leaves pictures light');
   await tab.click('.light-switch [data-value="day"]');
   return problems;
 }
@@ -658,6 +682,22 @@ for (const [look, about] of Object.entries(JSON.parse(fs.readFileSync(new URL('.
       [`it opens on ${shows[0]}, which looks like the default`] : []),
     ...(shows[1] === own ? [] : [`its first phone is called "${shows[1]}", not "${own}"`]),
   ]);
+  await tab.close();
+}
+
+// An address says light and dark, and an old one that says day and night opens the same.
+for (const [path, held] of [['button/?look=minimal&theme=night', '#look'], ['looks/minimal/?brightness=dark', '#look-directory'],
+  ['stint/?look=minimal&brightness=night', '#look'], ['presets/?theme=dark', '.light-switch'], ['presets/minimal/bento/?theme=night', '.light-switch']]) {
+  if (args.pages && !args.pages.split(',').includes('address')) break;
+  const tab = await browser.newPage({viewport: {width: 1440, height: 900}});
+  await tab.goto(base + path);
+  await tab.waitForSelector(held);
+  await tab.waitForTimeout(path.startsWith('stint') ? 6000 : 800);
+  const [search, dark] = await tab.evaluate(() => [location.search + [...document.querySelectorAll('main a[href*="theme="], main a[href*="brightness="]')]
+    .map(link => link.href).filter(href => !href.includes('/examples')).join(' '),
+  document.querySelector('[aria-checked="true"][data-value="night"], [data-setting="theme"][aria-pressed="true"]') !== null]);
+  check(path, 1440, [...(dark ? [] : ['it does not open dark']),
+    ...(!path.startsWith('presets/minimal') && /=(day|night)\b/.test(search) ? ['it says day or night: ' + search.slice(0, 160)] : [])]);
   await tab.close();
 }
 

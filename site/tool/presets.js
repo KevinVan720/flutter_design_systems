@@ -9,7 +9,7 @@ function keep(key, value) {
   const url = new URL(location.href);
   if (value) url.searchParams.set(key, value);
   else url.searchParams.delete(key);
-  history.replaceState(history.state, '', url);
+  history.replaceState(history.state, '', lightOrDark(url));
 }
 
 function showTheme(value) {
@@ -22,7 +22,7 @@ function showTheme(value) {
     const url = new URL(tile.href);
     if (theme === 'night') url.searchParams.set('theme', 'night');
     else url.searchParams.delete('theme');
-    tile.href = withReaderMode(url);
+    tile.href = withReaderMode(lightOrDark(url));
   }
 }
 
