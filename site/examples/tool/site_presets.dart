@@ -11,6 +11,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:ant_design_ui/ant_design_ui.dart' show AntThemeData;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +20,7 @@ import 'package:gloss_ui/gloss_ui.dart'
 import 'package:lacquer_ui/lacquer_ui.dart' show LacquerThemeData;
 import 'package:minimal_ui/minimal_ui.dart' show MinimalThemeData;
 import 'package:nothing_ui/nothing_ui.dart' show NothingThemeData;
+import 'package:stint_ant_design/design/theme.dart' as ant;
 import 'package:stint_appliance/design/theme.dart' as appliance;
 import 'package:stint_brutal/design/theme.dart' as brutal;
 import 'package:stint_carbon/design/theme.dart' as carbon;
@@ -83,6 +85,19 @@ class _Fact {
 }
 
 const _facts = <String, List<_Fact>>{
+  'ant': [
+    _Fact('pen', 'Lines', as: _As.px),
+    _Fact('shadow', 'Card shadow'),
+    _Fact('desktop.corners.base', 'Corners', as: _As.px),
+    _Fact('desktop.metrics.controlHeight', 'Button height', as: _As.px),
+    _Fact(
+      'desktop.textTheme.typeface.family',
+      'Type',
+      as: _As.font,
+      or: 'the system’s',
+    ),
+    _Fact('desktop.colors.layout', 'Page', as: _As.colour),
+  ],
   'appliance': [
     _Fact('shapeScheme.corners.medium', 'Corners', as: _As.px),
     _Fact('density.vertical', 'Controls', as: _As.density),
@@ -463,6 +478,10 @@ const _facts = <String, List<_Fact>>{
 typedef _Theme = Object Function(String? style, Brightness brightness);
 
 final _looks = <String, ({Map<String, String> styles, _Theme theme})>{
+  'ant': (
+    styles: ant.siteStyles,
+    theme: (style, brightness) => ant.siteTheme(style, null, brightness),
+  ),
   'appliance': (
     styles: appliance.siteStyles,
     theme: (style, brightness) => appliance.siteTheme(style, null, brightness),
@@ -588,6 +607,12 @@ final _looks = <String, ({Map<String, String> styles, _Theme theme})>{
 
 /// What a theme leaves out of its own description.
 Map<String, Object?> _untold(Object theme) => switch (theme) {
+  AntThemeData(:final cardStyle) => {
+    'pen': cardStyle?.side?.resolve(const {})?.width ?? 1,
+    'shadow': (cardStyle?.shadows?.resolve(const {}) ?? const []).isEmpty
+        ? 'none'
+        : 'hard',
+  },
   GlossThemeData() => {
     'glaze': switch (theme.glaze) {
       GlossGlaze.glossy => 'glossy',

@@ -803,11 +803,18 @@ class _AntKit extends StudioKit {
       semanticLabel: label,
       variant: context.isPhone ? AntFieldVariant.borderless : null,
       popupMatchesWidth: false,
-      // As large as the name of what it sets.
+      // As large as the name of what it sets; on a phone it is the end of its
+      // row, without a box in any preset.
       style: AntStyle(
         textStyle: WidgetStatePropertyAll(
           TextStyle(fontSize: text(context).row.fontSize),
         ),
+        side: context.isPhone
+            ? const WidgetStatePropertyAll(BorderSide.none)
+            : null,
+        padding: context.isPhone
+            ? const WidgetStatePropertyAll(EdgeInsets.zero)
+            : null,
       ),
       value: options.indexWhere((option) => option.$1 == value),
       options: [

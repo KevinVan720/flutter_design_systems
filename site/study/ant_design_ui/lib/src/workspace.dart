@@ -6,6 +6,10 @@ extension _Look on BuildContext {
   AntThemeData get look => AntTheme.of(this);
   AntColors get colors => look.colors;
   AntTextTheme get type => look.textTheme;
+
+  /// Whether the bar down the side is dark, as Ant Design's is; a preset may
+  /// have a light one.
+  bool get sideIsDark => colors.sider.computeLuminance() < 0.5;
 }
 
 /// The frame of an Ant Design back office: a dark menu down the side with
@@ -274,6 +278,8 @@ class _SearchField extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors, type = context.type, w = context.words;
     final phone = context.isPhone;
+    // The line a preset draws round its fields.
+    final rim = context.look.inputStyle?.side?.resolve(const {});
     return RawButton(
       onPressed: context.workspace.openSearch,
       semanticLabel: w.searchOrAsk,
@@ -281,11 +287,14 @@ class _SearchField extends StatelessWidget {
       builder: (context, states, _) => AntSurface(
         face: AntFace(
           fill: c.container,
-          line: phone
+          line: rim != null
+              ? rim.color
+              : phone
               ? null
               : states.contains(WidgetState.hovered)
               ? c.primary.borderHover
               : c.border,
+          lineWidth: rim?.width ?? 1,
           radius: context.look.corners.base,
           focus: states.contains(WidgetState.focused),
         ),

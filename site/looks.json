@@ -9,7 +9,25 @@
     "sheetOnBar": true,
     "note": "An independent Flutter version of the open-source Ant Design, not affiliated with or endorsed by Ant Group.",
     "styles": {
-      "default": "Default"
+      "default": "Default",
+      "picture_book": "Picture book"
+    },
+    "styleCredits": {
+      "picture_book": {
+        "after": "Ant Design’s Illustration theme",
+        "url": "https://ant.design",
+        "licence": "MIT"
+      }
+    },
+    "styleFonts": {
+      "picture_book": [
+        {
+          "family": "Nunito",
+          "sets": "words",
+          "file": "Nunito.ttf",
+          "licence": "Nunito-OFL.txt"
+        }
+      ]
     },
     "shipsPalettes": true,
     "paletteOptions": [
@@ -117,7 +135,9 @@
       "AntStyle": "ant_design_ui/AntStyle-class.html",
       "AntUploadPictures": "ant_design_ui/AntUploadPictures-class.html"
     },
-    "recipeSources": {}
+    "recipeSources": {
+      "picture_book": "ant_presets.dart#pictureBook"
+    }
   },
   "appliance": {
     "name": "Appliance",

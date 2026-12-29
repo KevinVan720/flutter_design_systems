@@ -23,3 +23,5 @@ flutter:
     - packages/stint_ant_design/assets/Roboto-LICENSE.txt
     - packages/stint_ant_design/assets/Roboto-SemiBold.ttf
     - packages/stint_ant_design/assets/Roboto-SemiBold-OFL.txt
+    - packages/stint_ant_design/assets/Nunito.ttf
+    - packages/stint_ant_design/assets/Nunito-OFL.txt

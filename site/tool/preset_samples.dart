@@ -32,7 +32,7 @@ String presetSample(String id, Json look, String style, String palette) {
     return stylePaletteSample(id, look, style, palette);
   }
   if (id == 'carbon') return carbonSample(look, style, palette);
-  if (id == 'ant') return antSample(look, palette);
+  if (id == 'ant') return antSample(look, style, palette);
   if (recipeStyles[id]?.contains(style) ?? false) {
     return recipeStyleSample(look, style, palette);
   }
@@ -840,8 +840,27 @@ void main() => runApp(
 }
 
 // Ant Design: a site palette is one of its hues, as the main colour.
-String antSample(Json look, String palette) {
+String antSample(Json look, String style, String palette) {
   final first = ((look['paletteOptions'] as List).first as Map)['id'];
+  if ((look['recipeSources'] as Map)[style] case final String source) {
+    final [file, symbol] = source.split('#');
+    final primary = palette == 'preset'
+        ? ''
+        : ', primary: AntHue.$palette.color';
+    return '''import 'package:ant_design_ui/ant_design_ui.dart';
+import 'presets/$file' as preset;
+
+AntThemeData themeFor(Brightness brightness) =>
+    preset.$symbol(brightness$primary);
+
+void main() => runApp(
+  AntApp(
+    theme: themeFor(Brightness.light),
+    darkTheme: themeFor(Brightness.dark),
+    home: const Center(child: Text('Hello')),
+  ),
+);''';
+  }
   final given = palette == 'preset' || palette == first
       ? '()'
       : '(primary: AntHue.$palette.color)';
