@@ -162,13 +162,17 @@ class PolariscopeShapes with Diagnosticable {
     this.field = 10,
     this.plate = 18,
     this.dialog = 22,
+    this.fullMaxRadius,
   }) : assert(control >= 0),
        assert(small >= 0),
        assert(field >= 0),
        assert(plate >= 0),
-       assert(dialog >= 0);
+       assert(dialog >= 0),
+       assert(fullMaxRadius == null || fullMaxRadius >= 0);
 
-  /// Buttons, segmented controls, tab bars, menus, toasts.
+  /// Buttons, segmented controls, tab bars, menus, toasts. The parts with a
+  /// corner of their own, a tag, a key's cap, a navigation bar, a page's number,
+  /// keep theirs in proportion to it.
   final double control;
 
   /// Small buttons, text buttons.
@@ -183,6 +187,11 @@ class PolariscopeShapes with Diagnosticable {
   /// Dialogs.
   final double dialog;
 
+  /// The most a round end's corner may be: an icon button's, a chip's, a
+  /// badge's, a floating action button's, a calendar's day's and a slide to
+  /// confirm's. Null, the look's own: half their height, however tall they are.
+  final double? fullMaxRadius;
+
   @override
   bool operator ==(Object other) =>
       other is PolariscopeShapes &&
@@ -190,10 +199,12 @@ class PolariscopeShapes with Diagnosticable {
       other.small == small &&
       other.field == field &&
       other.plate == plate &&
-      other.dialog == dialog;
+      other.dialog == dialog &&
+      other.fullMaxRadius == fullMaxRadius;
 
   @override
-  int get hashCode => Object.hash(control, small, field, plate, dialog);
+  int get hashCode =>
+      Object.hash(control, small, field, plate, dialog, fullMaxRadius);
 }
 
 /// How compact Polariscope's controls stand: ui_core's density.

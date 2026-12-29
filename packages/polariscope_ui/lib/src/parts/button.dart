@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../material/dressed.dart' show radiusOf, wordsOn;
+import '../material/dressed.dart' show radiusOf, roundEnd, wordsOn;
 import '../material/moulding.dart';
 import '../material/relief.dart';
 import '../material/surface.dart';
@@ -407,7 +407,11 @@ class PolariscopeIconButton extends StatelessWidget {
             // A flat key turned off stays as bare as it was on: only its
             // ink anneals (a calendar's first month, a toolbar's undo).
             ground: disabled && !flat ? c.annealed : groundOf(context),
-            radius: radiusOf(look, size / 2, Directionality.of(context)),
+            radius: radiusOf(
+              look,
+              roundEnd(PolariscopeTheme.of(context), size / 2),
+              Directionality.of(context),
+            ),
             residual: flat ? 0 : 1,
             // Annealed plastic shows its edge; a flat key has none to show.
             annealed: disabled && !flat,

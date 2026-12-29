@@ -531,7 +531,7 @@ class _Band extends StatelessWidget {
                 optics: opticsOf(context),
                 mould: Mould(
                   ground: groundOf(context),
-                  radius: h / 2,
+                  radius: roundEnd(PolariscopeTheme.of(context), h / 2),
                   residual: preview ? 0.5 : 1,
                 ),
               ),
@@ -968,7 +968,7 @@ Widget _segment(
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: highlight,
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(cornerOf(theme, 6)),
         ),
         child: words,
       ),

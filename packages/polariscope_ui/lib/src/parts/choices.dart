@@ -594,7 +594,7 @@ class _NavigationBarState extends State<PolariscopeNavigationBar> {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final n = widget.destinations.length;
-    const radius = 22.0;
+    final radius = cornerOf(theme, 22);
     const pad = 6.0;
     final bottom = MediaQuery.paddingOf(context).bottom;
     return Padding(
@@ -654,8 +654,8 @@ class _NavigationBarState extends State<PolariscopeNavigationBar> {
                           ? const SizedBox.shrink()
                           : Positioned.fromRect(
                               rect: rect,
-                              child: const SelectionPrint(
-                                radius: radius - pad,
+                              child: SelectionPrint(
+                                radius: math.max(0, radius - pad),
                                 inset: 0,
                               ),
                             ),
@@ -829,7 +829,7 @@ class PolariscopeChip extends StatelessWidget {
         final look = RawStyleOf(layers, states);
         final dir = Directionality.of(context);
         final h = heightOf(context, look, 32);
-        final radius = radiusOf(look, h / 2, dir);
+        final radius = radiusOf(look, roundEnd(theme, h / 2), dir);
         final ends =
             look.padding(dir) ??
             theme.density.padding(const EdgeInsets.symmetric(horizontal: 12));

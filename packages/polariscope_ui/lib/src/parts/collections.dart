@@ -45,7 +45,7 @@ class _RowGround extends StatelessWidget {
   Widget build(BuildContext context) => MouldedItem(
     states: states,
     selected: selected,
-    radius: 8,
+    radius: cornerOf(PolariscopeTheme.of(context), 8),
     inset: isKey ? 0 : 1,
     // A heading's key is smaller than its cell: the mouse anywhere in the
     // cell loads it.
@@ -379,7 +379,10 @@ class PolariscopeDataTable<R> extends StatelessWidget {
                           child: Moulding(
                             mould: Mould(
                               ground: groundOf(context),
-                              radius: 10,
+                              radius: cornerOf(
+                                PolariscopeTheme.of(context),
+                                10,
+                              ),
                               plate: true,
                             ),
                             child: Padding(
@@ -630,7 +633,7 @@ class _RowChevronState extends State<_RowChevron> {
               child: Moulding(
                 mould: Mould(
                   ground: groundOf(context),
-                  radius: 16,
+                  radius: roundEnd(PolariscopeTheme.of(context), 16),
                   residual: 0,
                   clear: true,
                 ),
@@ -1144,7 +1147,11 @@ class PolariscopeIconButtonSmall extends StatelessWidget {
         child: SizedBox.square(
           dimension: 36,
           child: Moulding(
-            mould: Mould(ground: groundOf(context), radius: 18, residual: 0.5),
+            mould: Mould(
+              ground: groundOf(context),
+              radius: roundEnd(PolariscopeTheme.of(context), 18),
+              residual: 0.5,
+            ),
             pressed: pressedIn(states),
             focused: focusedIn(states),
             enabled: !off,
@@ -1282,7 +1289,7 @@ class PolariscopeReorderableList<T extends Object> extends StatelessWidget {
                         kind: PolariscopeReorderableList,
                         mould: Mould(
                           ground: groundOf(context),
-                          radius: 10,
+                          radius: cornerOf(theme, 10),
                           residual: 0,
                           clear: true,
                         ),
@@ -1438,7 +1445,7 @@ class PolariscopeSwipeActions extends StatelessWidget {
             kind: PolariscopeSwipeActions,
             mould: Mould(
               ground: ground,
-              radius: 10,
+              radius: cornerOf(PolariscopeTheme.of(context), 10),
               // A destructive action is printed in the warning ink; the
               // plastic round the print takes the stress.
               print: danger

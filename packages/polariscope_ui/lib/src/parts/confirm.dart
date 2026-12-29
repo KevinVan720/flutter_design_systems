@@ -161,7 +161,7 @@ class PolariscopeSlideToConfirm extends StatelessWidget {
                 kind: PolariscopeSlideToConfirm,
                 mould: Mould(
                   ground: off ? c.annealed : groundOf(context),
-                  radius: height / 2,
+                  radius: roundEnd(theme, height / 2),
                   annealed: off,
                   loads: [
                     if (force > 0.01)
@@ -561,7 +561,7 @@ class _Knob extends StatelessWidget {
     optics: opticsOf(context),
     mould: Mould(
       ground: ink,
-      radius: 1e4,
+      radius: math.max(0, roundEnd(PolariscopeTheme.of(context)) - _rim),
       residual: 0,
       print: MouldPrint(color: ink, words: words, keepsHue: keepsHue),
     ),
@@ -591,7 +591,7 @@ class _Place extends StatelessWidget {
       optics: opticsOf(context),
       mould: Mould(
         ground: groundOf(context),
-        radius: 1e4,
+        radius: math.max(0, roundEnd(theme) - _rim),
         residual: 0,
         outline: 1,
       ),
