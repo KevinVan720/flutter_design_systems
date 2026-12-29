@@ -1018,6 +1018,30 @@ class ClayTextTheme with Diagnosticable {
     );
   }
 
+  /// These styles moved from [from]'s colours to [to]'s: a style in one of
+  /// [from]'s two text colours takes [to]'s; its size, weight, family and any
+  /// other colour stay.
+  ClayTextTheme _recoloured(ClayColors from, ClayColors to) {
+    TextStyle on(TextStyle style, {bool quiet = false}) =>
+        switch (style.color) {
+          final c when c == from.text && !(quiet && c == from.textSecondary) =>
+            style.copyWith(color: to.text),
+          final c when c == from.textSecondary => style.copyWith(
+            color: to.textSecondary,
+          ),
+          _ => style,
+        };
+    return ClayTextTheme(
+      display: on(display),
+      headline: on(headline),
+      title: on(title),
+      body: on(body),
+      label: on(label),
+      secondary: on(secondary, quiet: true),
+      caption: on(caption, quiet: true),
+    );
+  }
+
   @override
   bool operator ==(Object other) =>
       other is ClayTextTheme && listEquals(other._all, _all);
@@ -2080,7 +2104,17 @@ class ClayThemeData with Diagnosticable {
   /// A list row's least height at this [density].
   double get rowHeight => density.height(ClayMetrics.rowHeight, least: 16);
 
-  /// A copy with the given fields changed.
+  // This theme's text for a copy with new colours, a new typeface or both.
+  ClayTextTheme _textIn(ClayColors? colors, RawTypeface? typeface) {
+    final text = colors == null
+        ? textTheme
+        : textTheme._recoloured(this.colors, colors);
+    return typeface == null ? text : text.inTypeface(typeface);
+  }
+
+  /// A copy with the given fields changed. New [colors] with no [textTheme]
+  /// recolour the text and keep its sizes, weights and typeface; a new
+  /// [typeface] sets the same styles in it.
   ClayThemeData copyWith({
     ClayColors? colors,
     ClayTextTheme? textTheme,
@@ -2200,11 +2234,7 @@ class ClayThemeData with Diagnosticable {
     ClayStyle? fieldMessageStyle,
   }) => ClayThemeData(
     colors: colors ?? this.colors,
-    textTheme:
-        textTheme ??
-        (typeface == null
-            ? this.textTheme
-            : this.textTheme.inTypeface(typeface)),
+    textTheme: textTheme ?? _textIn(colors, typeface),
     density: density ?? this.density,
     shapeScheme: shapeScheme ?? this.shapeScheme,
     typeface: typeface ?? this.typeface,

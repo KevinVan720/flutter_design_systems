@@ -15,6 +15,8 @@
   the first frame. The fade came one frame late.
 - A light neutral of your own, between Clay's white and its background, casts the neutral's soft shade
   (`ClayColors.shadeOf`). It was taken for a colour and shaded in violet.
+- New `colors` in `ClayThemeData.copyWith` colour the text too. It kept the old ones: dark words on a dark page. The
+  typeface, sizes, weights and colours you had set in the `textTheme` stay.
 
 ## 5.7.0
 
