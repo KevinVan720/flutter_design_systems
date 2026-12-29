@@ -96,6 +96,7 @@ class ApplianceBoard<T extends Object> extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
+    final drawer = _front(theme, _layers(theme, const {}));
     return RawBoard<T>(
       columns: columns,
       labelOf: labelOf,
@@ -116,14 +117,19 @@ class ApplianceBoard<T extends Object> extends StatelessWidget {
         ApplianceSpacing.small,
         ApplianceSpacing.medium,
       ),
-      // Where a drawer would go: its empty place, a shallow well in the bay's own
-      // material.
+      // Where a drawer would go: its empty place, a shallow well of its shape in
+      // the bay's own material.
       slotBuilder: (context) => ApplianceSurface(
-        decoration: ApplianceSurfaceDecoration.well(
-          c,
-          fill: c.brightness == Brightness.light ? c.keyDownTop : c.slot,
-          radius: theme.radiusKey,
-        ),
+        decoration:
+            ApplianceSurfaceDecoration.well(
+              c,
+              fill: c.brightness == Brightness.light ? c.keyDownTop : c.slot,
+              radius: theme.radiusKey,
+            ).copyWith(
+              corners: drawer.corners,
+              borderRadius: drawer.borderRadius,
+              shape: drawer.shape,
+            ),
         child: const SizedBox.expand(),
       ),
       columnBuilder: (context, column, cards) =>
@@ -132,6 +138,20 @@ class ApplianceBoard<T extends Object> extends StatelessWidget {
           _drawer(context, details, itemBuilder(context, item)),
     );
   }
+
+  RawStyleOf _layers(ApplianceThemeData theme, Set<WidgetState> states) =>
+      RawStyleOf([style, theme.boardStyle], states);
+
+  // A drawer front in its style's shape.
+  ApplianceSurfaceDecoration _front(
+    ApplianceThemeData theme,
+    RawStyleOf layered,
+  ) => layered.borderOn(
+    applianceCornersOn(
+      ApplianceSurfaceDecoration.key(theme.colors, radius: theme.radiusKey),
+      layered,
+    ),
+  );
 
   // A drawer front with its pull. Held it is out of the bay: its shadow falls farther
   // away.
@@ -143,14 +163,9 @@ class ApplianceBoard<T extends Object> extends StatelessWidget {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
     final states = details.states;
-    final layered = RawStyleOf([style, theme.boardStyle], states);
+    final layered = _layers(theme, states);
     final ink = layered.foregroundColor ?? c.text;
-    var face = layered.borderOn(
-      applianceCornersOn(
-        ApplianceSurfaceDecoration.key(c, radius: theme.radiusKey),
-        layered,
-      ),
-    );
+    var face = _front(theme, layered);
     if (layered.backgroundColor case final fill?) {
       face = face.copyWith(top: fill, bottom: fill);
     }

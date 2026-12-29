@@ -640,22 +640,43 @@ class _SocketPainter extends CustomPainter {
     final key = own != null
         ? applianceCornerRect(rect, own, direction)
         : face.radius.toRRect(rect);
-    final wall = key.inflate(_socketWall);
+    final wall = RawCornerBorder.outsetRRect(key, _socketWall);
     final night = colors.brightness == Brightness.dark;
-    canvas.drawDRRect(
-      wall,
-      key,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            colors.shade.withValues(alpha: (night ? 0.55 : 0.2) * light),
-            colors.shade.withValues(alpha: (night ? 0.3 : 0.08) * light),
-            colors.seamLight.withValues(alpha: colors.seamLight.a * light),
-          ],
-          stops: const [0, 0.6, 1],
-        ).createShader(wall.outerRect),
+    final paint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          colors.shade.withValues(alpha: (night ? 0.55 : 0.2) * light),
+          colors.shade.withValues(alpha: (night ? 0.3 : 0.08) * light),
+          colors.seamLight.withValues(alpha: colors.seamLight.a * light),
+        ],
+        stops: const [0, 0.6, 1],
+      ).createShader(wall.outerRect);
+    final shape = face.shape;
+    if (shape == null) {
+      canvas.drawDRRect(wall, key, paint);
+      return;
+    }
+    // A key along a border of its own: the wall between that and the border the
+    // wall's width outside it.
+    final outside = RawCornerBorder.maybeFrom(shape)
+        ?.outset(const EdgeInsets.all(_socketWall));
+    canvas.drawPath(
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addPath(
+          (outside ?? shape).getOuterPath(
+            wall.outerRect,
+            textDirection: direction,
+          ),
+          Offset.zero,
+        )
+        ..addPath(
+          shape.getOuterPath(rect, textDirection: direction),
+          Offset.zero,
+        ),
+      paint,
     );
   }
 
@@ -753,7 +774,7 @@ void paintApplianceSurface(
   // A faceplate's parting line: a shaded groove round it and a lit lip
   // under the groove.
   if (decoration.seam > 0) {
-    final groove = r.inflate(1.5);
+    final groove = RawCornerBorder.outsetRRect(r, 1.5);
     canvas.drawDRRect(
       groove.shift(const Offset(0, 1)),
       groove,
@@ -773,7 +794,10 @@ void paintApplianceSurface(
   // A raised part's shade on the panel under it, or the app's shadows.
   if (decoration.shadows case final shadows?) {
     for (final s in shadows) {
-      canvas.drawRRect(r.shift(s.offset).inflate(s.spreadRadius), s.toPaint());
+      canvas.drawRRect(
+        RawCornerBorder.outsetRRect(r.shift(s.offset), s.spreadRadius),
+        s.toPaint(),
+      );
     }
   } else if (raised > 0) {
     canvas
@@ -814,8 +838,8 @@ void paintApplianceSurface(
   // A sunken part's lit lip, just under its bottom edge.
   if (sunk > 0) {
     canvas.drawDRRect(
-      r.shift(const Offset(0, 1)).inflate(0.5),
-      r.inflate(0.5),
+      RawCornerBorder.outsetRRect(r.shift(const Offset(0, 1)), 0.5),
+      RawCornerBorder.outsetRRect(r, 0.5),
       Paint()..color = _scaled(colors.seamLight, sunk),
     );
   }
@@ -899,7 +923,7 @@ void paintApplianceSurface(
     final width = decoration.borderWidth ?? 1;
     final outline = decoration.borderWidth != null || sunk > raised
         ? r.deflate(width / 2)
-        : r.inflate(0.5);
+        : RawCornerBorder.outsetRRect(r, 0.5);
     canvas.drawRRect(
       outline,
       Paint()
