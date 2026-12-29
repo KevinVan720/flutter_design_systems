@@ -36,6 +36,16 @@ Rect hologramEmitter(Size size, double radius) {
 /// pixels.
 const double hologramEmitterDepth = 2.5;
 
+/// How far the bracket at a corner of a surface of [size] goes along either
+/// side, where its outline is left in brackets ([HologramEffects.outline]):
+/// round the corner of [radius] and a little straight on, longer on a large
+/// panel than on a key, never past the middle of a side.
+double hologramBracket(Size size, double radius) {
+  final short = size.shortestSide;
+  final round = math.min(radius, short / 2);
+  return math.min(short / 2, math.max(round + 4, (short * .28).clamp(6, 16)));
+}
+
 /// A surface of light: Hologram's material, drawn behind [child].
 ///
 /// Every Hologram part stands on one. It takes the light of its [kind] in
@@ -553,6 +563,8 @@ class RenderHologramSurface extends RenderProxyBox {
     u[45] = l.panel.g;
     u[46] = l.panel.b;
     u[47] = l.blank;
+    u[48] = l.outline;
+    u[49] = hologramBracket(size, l.radius);
     for (var i = 0; i < HologramProgram.floats; i++) {
       shader.setFloat(i, u[i]);
     }
@@ -582,18 +594,52 @@ class RenderHologramSurface extends RenderProxyBox {
       );
     }
     if (l.edge > 0) {
-      canvas.drawRRect(
+      void line(double share) => canvas.drawRRect(
         rr.deflate(0.5),
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1
-          ..color = l.light.withValues(alpha: (l.edge * 0.8).clamp(0.0, 1.0)),
+          ..color = l.light.withValues(
+            alpha: (l.edge * 0.8).clamp(0.0, 1.0) * share,
+          ),
       );
+      if (l.outline >= 1) {
+        line(1);
+      } else {
+        // Whole in the square at each corner, the rest between them.
+        final arm = Size.square(hologramBracket(size, l.radius));
+        final corners = Path();
+        for (final corner in [
+          rect.topLeft,
+          rect.topRight - Offset(arm.width, 0),
+          rect.bottomLeft - Offset(0, arm.height),
+          rect.bottomRight - Offset(arm.width, arm.height),
+        ]) {
+          corners.addRect(corner & arm);
+        }
+        canvas
+          ..save()
+          ..clipPath(corners);
+        line(1);
+        canvas.restore();
+        if (l.outline > 0) {
+          canvas
+            ..save()
+            ..clipPath(
+              Path()
+                ..fillType = PathFillType.evenOdd
+                ..addRect(rect)
+                ..addPath(corners, Offset.zero),
+            );
+          line(l.outline);
+          canvas.restore();
+        }
+      }
     }
     // The emitter, the bottom edge: burnt into a bar by focus, a little
     // brighter at rest under a base.
     final emitter = hologramEmitter(size, l.radius).shift(offset);
-    final burn = math.max(l.beam, l.base * 0.6);
+    final burn = math.max(l.beam, l.base * 0.6 * l.outline);
     if (burn > 0) {
       canvas.drawRect(
         l.beam > 0

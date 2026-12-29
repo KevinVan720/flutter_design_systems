@@ -95,11 +95,15 @@ class LacquerColors with Diagnosticable {
     required this.onDanger,
     Color? eggshell,
     Color? ebony,
+    Color? shagreen,
+    Color? focusOverlay,
     Color? onMetal,
     Color? lineOnLacquer,
     Color? textOutsideMonth,
   }) : _eggshellOverride = eggshell,
        _ebonyOverride = ebony,
+       _shagreenOverride = shagreen,
+       _focusOverlayOverride = focusOverlay,
        _onMetalOverride = onMetal,
        _lineOnLacquerOverride = lineOnLacquer,
        _textOutsideMonthOverride = textOutsideMonth;
@@ -356,10 +360,13 @@ class LacquerColors with Diagnosticable {
       : onMetal.withValues(alpha: 0.85);
 
   /// The polish a focused field lays in its well: a quiet state layer, faint
-  /// by design (the field's inlaid trim carries the contrast).
-  Color get focusOverlay => brightness == Brightness.dark
-      ? metal
-      : Color.lerp(metal, const Color(0xFFF0B93C), 0.55)!;
+  /// by design (the field's inlaid trim carries the contrast). The brass, in
+  /// light mode with gold in it, unless given.
+  Color get focusOverlay =>
+      _focusOverlayOverride ??
+      (brightness == Brightness.dark
+          ? metal
+          : Color.lerp(metal, const Color(0xFFF0B93C), 0.55)!);
 
   /// The fill a chosen row stands on: a step up from the lacquer in dark mode,
   /// a step down from it in light mode, so an eggshell monogram on it always reads
@@ -377,9 +384,12 @@ class LacquerColors with Diagnosticable {
           ? const Color(0xFFECE3CF)
           : const Color(0xFFF6F0E2));
 
-  // The palette's own eggshell and ebony; null, Laque noire's.
+  // The palette's own eggshell, ebony, shagreen and polish; null, Laque
+  // noire's.
   final Color? _eggshellOverride;
   final Color? _ebonyOverride;
+  final Color? _shagreenOverride;
+  final Color? _focusOverlayOverride;
 
   /// The eggshell mosaic's darker pieces and the dark joints between them.
   (Color, Color, Color) get eggshellMosaic => _eggshellOverride != null
@@ -401,9 +411,11 @@ class LacquerColors with Diagnosticable {
         );
 
   /// Shagreen (galuchat): a switch that is on, its dots a shade lighter.
-  Color get shagreen => brightness == Brightness.dark
-      ? const Color(0xFF7FA08A)
-      : const Color(0xFF4B6C58);
+  Color get shagreen =>
+      _shagreenOverride ??
+      (brightness == Brightness.dark
+          ? const Color(0xFF7FA08A)
+          : const Color(0xFF4B6C58));
 
   /// Macassar ebony: a switch that is off, the band under the app bar.
   Color get ebony =>
@@ -469,6 +481,8 @@ class LacquerColors with Diagnosticable {
     Color? onDanger,
     Color? eggshell,
     Color? ebony,
+    Color? shagreen,
+    Color? focusOverlay,
     Color? onMetal,
     Color? lineOnLacquer,
     Color? textOutsideMonth,
@@ -495,6 +509,8 @@ class LacquerColors with Diagnosticable {
     onDanger: onDanger ?? this.onDanger,
     eggshell: eggshell ?? _eggshellOverride,
     ebony: ebony ?? _ebonyOverride,
+    shagreen: shagreen ?? _shagreenOverride,
+    focusOverlay: focusOverlay ?? _focusOverlayOverride,
     onMetal: onMetal ?? _onMetalOverride,
     lineOnLacquer: lineOnLacquer ?? _lineOnLacquerOverride,
     textOutsideMonth: textOutsideMonth ?? _textOutsideMonthOverride,
@@ -532,6 +548,13 @@ class LacquerColors with Diagnosticable {
       ebony: a._ebonyOverride == null && b._ebonyOverride == null
           ? null
           : l(a.ebony, b.ebony),
+      shagreen: a._shagreenOverride == null && b._shagreenOverride == null
+          ? null
+          : l(a.shagreen, b.shagreen),
+      focusOverlay:
+          a._focusOverlayOverride == null && b._focusOverlayOverride == null
+          ? null
+          : l(a.focusOverlay, b.focusOverlay),
       onMetal: a._onMetalOverride == null && b._onMetalOverride == null
           ? null
           : l(a.onMetal, b.onMetal),
@@ -570,6 +593,8 @@ class LacquerColors with Diagnosticable {
     onDanger,
     _eggshellOverride,
     _ebonyOverride,
+    _shagreenOverride,
+    _focusOverlayOverride,
     _onMetalOverride,
     _lineOnLacquerOverride,
     _textOutsideMonthOverride,
@@ -2795,6 +2820,7 @@ class LacquerThemeData with Diagnosticable {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<LacquerColors>('colors', colors))
+      ..add(DiagnosticsProperty<LacquerTextTheme>('textTheme', textTheme))
       ..add(DiagnosticsProperty<RawShapeScheme>('shapeScheme', shapeScheme))
       ..add(DiagnosticsProperty<LacquerOrnament>('ornament', ornament))
       ..add(

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -144,7 +146,7 @@ class HologramTextContextMenu extends StatelessWidget {
         effects: RawStyleOf([
           style ?? theme.textContextMenuStyle,
         ], const {}).effects,
-        radius: theme.controlRadius - 2,
+        radius: math.max(0, theme.controlRadius - 2),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 40, minWidth: 40),
           child: Padding(

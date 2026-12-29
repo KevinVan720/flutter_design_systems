@@ -1,3 +1,10 @@
+## 5.8.1
+
+### Changed
+
+- On a phone the one key in a `CarbonScreen`'s footer is as wide as the page, as the keys in a sheet's footer are. It was as
+  wide as its words. Two keys in a `Wrap` stand at the end as before.
+
 ## 5.8.0
 
 ### Added

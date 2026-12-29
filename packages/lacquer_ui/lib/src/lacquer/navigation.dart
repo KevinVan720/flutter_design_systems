@@ -1100,7 +1100,8 @@ class LacquerScreen extends StatelessWidget {
   /// Its top bar.
   final Widget? topBar;
 
-  /// Buttons at its foot.
+  /// Buttons at its foot: on a phone as wide as the page, from 600 wide as wide
+  /// as they are, at the end of the page's column.
   final Widget? footer;
 
   /// Whether the page scrolls the body. A body that holds its own scroll
@@ -1216,7 +1217,7 @@ class LacquerScreen extends StatelessWidget {
                                 alignment: AlignmentDirectional.centerEnd,
                                 child: foot,
                               )
-                            : foot,
+                            : SizedBox(width: double.infinity, child: foot),
                       ),
                     ),
                   ),

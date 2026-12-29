@@ -1,3 +1,12 @@
+## 5.8.1
+
+### Fixed
+
+- A boxed tab (`CivicTabForm.boxed`) has its name in the middle of its box; it stood high where the lettering is lower
+  than the tab.
+- A `CivicTabBar` that is taken away before it was ever laid out, on a page that is gone in the next frame, goes without an
+  error.
+
 ## 5.8.0
 
 ### Added
