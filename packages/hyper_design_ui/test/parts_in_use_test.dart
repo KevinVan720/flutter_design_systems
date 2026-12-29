@@ -1,6 +1,6 @@
 // Every part in use: under a pointer, with the keyboard on it, and open.
 import 'package:flutter/gestures.dart';
-import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter/rendering.dart' show RenderEditable, RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyper_design_ui/hyper_design_ui.dart';
@@ -462,6 +462,26 @@ void main() {
       expect(words.left - piece.left, greaterThanOrEqualTo(8), reason: label);
       expect(piece.right - words.right, greaterThanOrEqualTo(8));
     }
+    await clear(tester);
+  });
+
+  testWidgets('a press in a field of tags reaches its line once', (
+    tester,
+  ) async {
+    await show(
+      tester,
+      HyperTagInput<String>(
+        labelText: 'Labels',
+        values: const ['Research'],
+        onChanged: (_) {},
+      ),
+    );
+    final line = tester.getCenter(find.byType(EditableText));
+    final met = tester.hitTestOnBinding(line).path.map((e) => e.target);
+    expect(met.whereType<RenderEditable>(), hasLength(1));
+    await tester.tapAt(line);
+    await wait(tester);
+    expect(_framed(tester, find.byType(HyperTagInput<String>)), isTrue);
     await clear(tester);
   });
 

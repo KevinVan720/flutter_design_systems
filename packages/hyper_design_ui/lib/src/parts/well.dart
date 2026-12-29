@@ -210,7 +210,6 @@ class _HyperWellState extends State<HyperWell> {
         if (!has) _onButton = 0;
       }),
       child: MouseRegion(
-        opaque: false,
         cursor: widget.onTap == null || !widget.enabled
             ? MouseCursor.defer
             : SystemMouseCursors.text,
