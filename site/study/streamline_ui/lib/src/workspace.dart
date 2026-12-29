@@ -158,7 +158,9 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                 ].join(w.listSeparator),
               ),
           ],
-          selectedIndex: wide && within ? -1 : places.indexOf(c.place),
+          selectedIndex: wide && within && _Links._roomOf(context) != null
+              ? -1
+              : places.indexOf(c.place),
           onDestinationSelected: (i) => go(places[i]),
           header: const _StintMark(),
           action: LayoutBuilder(

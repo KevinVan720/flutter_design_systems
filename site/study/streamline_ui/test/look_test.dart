@@ -23,6 +23,32 @@ void main() {
   checkEnds(studio);
   checkFacesAtEnds(studio);
   checkBoard(studio);
+  checkOpenRow(studio);
+
+  // In a low window the projects and the chats have no room at the side.
+  testWidgets('a chat has its mark at the side in the lowest window', (
+    tester,
+  ) async {
+    for (final height in [520.0, 650.0]) {
+      await studio.open(
+        tester,
+        'page=chat&id=pin',
+        width: 1280,
+        height: height,
+      );
+      final row = find.byWidgetPredicate(
+        (widget) => widget is StintOpenRow && widget.open,
+      );
+      final places = tester.widget<StreamlineScaffold>(
+        find.byType(StreamlineScaffold).first,
+      );
+      expect(
+        places.selectedIndex >= 0,
+        row.evaluate().isEmpty,
+        reason: 'at $height',
+      );
+    }
+  });
 
   // Until all is still an agent would be through with its work.
   Future<void> moment(WidgetTester tester) async {

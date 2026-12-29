@@ -19,6 +19,7 @@ void main() {
 
   checkFacesAtEnds(studio);
   checkBoard(studio);
+  checkOpenRow(studio);
 
   Rect key(WidgetTester tester, String label) => tester.getRect(
     find.byWidgetPredicate(

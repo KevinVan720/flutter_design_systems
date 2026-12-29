@@ -57,6 +57,7 @@ void main() {
   checkEnds(studio);
   checkFacesAtEnds(studio);
   checkBoard(studio);
+  checkOpenRow(studio);
   checkOneSize(studio);
   checkPicks(studio);
 

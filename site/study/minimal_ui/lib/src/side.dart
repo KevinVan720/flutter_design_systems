@@ -245,79 +245,82 @@ class _SideRow extends StatelessWidget {
       RawWorkState.paused => true,
       _ => false,
     };
-    return MinimalPressable(
-      onPressed: onPressed,
-      selected: selected,
-      radius: t.shapeScheme.corners.small,
-      style: switch (place?.overlayColor) {
-        final overlay? => MinimalStyle(overlayColor: overlay),
-        null => null,
-      },
-      semanticLabel: [
-        spoken ?? label,
-        if (count > 0) ?counted,
-        if (marked) context.words.agentState(state!),
-      ].join(context.words.listSeparator),
-      child: ExcludeSemantics(
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 34),
-          padding: const EdgeInsets.symmetric(
-            horizontal: _SideList._inset,
-            vertical: MinimalSpacing.s4,
-          ),
-          decoration: selected
-              ? BoxDecoration(
-                  color: plate,
-                  borderRadius: BorderRadius.circular(
-                    t.shapeScheme.corners.small,
-                  ),
-                )
-              : null,
-          child: Row(
-            spacing: MinimalSpacing.s8,
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: t.body.copyWith(
-                    color: selected
-                        ? words
-                        : quiet
-                        ? t.mutedForeground
-                        : t.foreground,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                  ),
-                ),
-              ),
-              if (marked)
-                MinimalStatusIcon.work(
-                  state!,
-                  size: 14,
-                  style: selected && plated
-                      ? MinimalStyle(iconColor: WidgetStatePropertyAll(words))
-                      : null,
-                ),
-              if (count > 0 && _boxed(context))
-                _Pill(context.words.number(count))
-              else if (count > 0)
-                MinimalCounter(
-                  count,
-                  format: context.words.number,
-                  textStyle: t.mono.copyWith(
-                    color: selected ? words : t.primaryText,
-                    fontWeight: FontWeight.w600,
+    return StintOpenRow(
+      open: selected,
+      child: MinimalPressable(
+        onPressed: onPressed,
+        selected: selected,
+        radius: t.shapeScheme.corners.small,
+        style: switch (place?.overlayColor) {
+          final overlay? => MinimalStyle(overlayColor: overlay),
+          null => null,
+        },
+        semanticLabel: [
+          spoken ?? label,
+          if (count > 0) ?counted,
+          if (marked) context.words.agentState(state!),
+        ].join(context.words.listSeparator),
+        child: ExcludeSemantics(
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 34),
+            padding: const EdgeInsets.symmetric(
+              horizontal: _SideList._inset,
+              vertical: MinimalSpacing.s4,
+            ),
+            decoration: selected
+                ? BoxDecoration(
+                    color: plate,
+                    borderRadius: BorderRadius.circular(
+                      t.shapeScheme.corners.small,
+                    ),
+                  )
+                : null,
+            child: Row(
+              spacing: MinimalSpacing.s8,
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.body.copyWith(
+                      color: selected
+                          ? words
+                          : quiet
+                          ? t.mutedForeground
+                          : t.foreground,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                    ),
                   ),
                 ),
-              if (end case final end?)
-                IconTheme.merge(
-                  data: IconThemeData(
-                    color: selected && plated ? words : t.mutedForeground,
+                if (marked)
+                  MinimalStatusIcon.work(
+                    state!,
+                    size: 14,
+                    style: selected && plated
+                        ? MinimalStyle(iconColor: WidgetStatePropertyAll(words))
+                        : null,
                   ),
-                  child: end,
-                ),
-            ],
+                if (count > 0 && _boxed(context))
+                  _Pill(context.words.number(count))
+                else if (count > 0)
+                  MinimalCounter(
+                    count,
+                    format: context.words.number,
+                    textStyle: t.mono.copyWith(
+                      color: selected ? words : t.primaryText,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                if (end case final end?)
+                  IconTheme.merge(
+                    data: IconThemeData(
+                      color: selected && plated ? words : t.mutedForeground,
+                    ),
+                    child: end,
+                  ),
+              ],
+            ),
           ),
         ),
       ),

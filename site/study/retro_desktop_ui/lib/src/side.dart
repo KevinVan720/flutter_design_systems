@@ -169,26 +169,29 @@ class _SideRow extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => RetroDesktopPressable(
-    label: [
-      spoken ?? name,
-      if (count > 0) ?counted,
-    ].join(context.words.listSeparator),
-    selected: selected ? true : null,
-    inside: true,
-    onPressed: onPressed,
-    child: ExcludeSemantics(
-      child: _Line(
-        lit: selected,
-        height: 32,
-        leading: SizedBox(width: 24, child: Center(child: lead)),
-        trailing: count > 0 ? _Count(count) : end,
-        child: Builder(
-          builder: (context) => Text(
-            name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.desk.textTheme.row,
+  Widget build(BuildContext context) => StintOpenRow(
+    open: selected,
+    child: RetroDesktopPressable(
+      label: [
+        spoken ?? name,
+        if (count > 0) ?counted,
+      ].join(context.words.listSeparator),
+      selected: selected ? true : null,
+      inside: true,
+      onPressed: onPressed,
+      child: ExcludeSemantics(
+        child: _Line(
+          lit: selected,
+          height: 32,
+          leading: SizedBox(width: 24, child: Center(child: lead)),
+          trailing: count > 0 ? _Count(count) : end,
+          child: Builder(
+            builder: (context) => Text(
+              name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.desk.textTheme.row,
+            ),
           ),
         ),
       ),

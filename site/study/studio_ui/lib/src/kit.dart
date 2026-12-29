@@ -1396,7 +1396,10 @@ class _DeskKit extends StudioKit {
     builder: (context, box) => StudioBoard<Task>(
       semanticLabel: label,
       columns: columns,
-      columnWidth: math.max(leastStage(context), ((box.maxWidth - 36) / 4).floorToDouble()),
+      columnWidth: math.max(
+        leastStage(context),
+        ((box.maxWidth - 36) / 4).floorToDouble(),
+      ),
       keyOf: (task) => task.id,
       labelOf: (task) => context.words.text(task.title),
       canMove: canMove,

@@ -245,48 +245,51 @@ class _SideRow extends StatelessWidget {
       RawWorkState.needsYou || RawWorkState.paused => true,
       _ => false,
     };
-    return MergeSemantics(
-      child: PolariscopeListTile(
-        selected: open,
-        onTap: onPressed,
-        style: const PolariscopeStyle(
-          minimumSize: WidgetStatePropertyAll(Size(0, 40)),
-          padding: WidgetStatePropertyAll(
-            EdgeInsets.symmetric(horizontal: 15, vertical: 4),
+    return StintOpenRow(
+      open: open,
+      child: MergeSemantics(
+        child: PolariscopeListTile(
+          selected: open,
+          onTap: onPressed,
+          style: const PolariscopeStyle(
+            minimumSize: WidgetStatePropertyAll(Size(0, 40)),
+            padding: WidgetStatePropertyAll(
+              EdgeInsets.symmetric(horizontal: 15, vertical: 4),
+            ),
           ),
-        ),
-        // Every sign and face begins under the app's name.
-        leading: SizedBox(
-          width: 28,
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: mark,
+          // Every sign and face begins under the app's name.
+          leading: SizedBox(
+            width: 28,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: mark,
+            ),
           ),
+          title: Text(
+            label,
+            semanticsLabel: [
+              spoken ?? label,
+              if (count > 0) ?counted,
+              if (marked || state == RawWorkState.working)
+                context.words.agentState(state!),
+            ].join(context.words.listSeparator),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          trailing: marked || count > 0 || end != null
+              ? ExcludeSemantics(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 8,
+                    children: [
+                      if (marked) PolariscopeWorkMark(state: state!, size: 18),
+                      if (count > 0) _Count(count),
+                      ?end,
+                    ],
+                  ),
+                )
+              : null,
         ),
-        title: Text(
-          label,
-          semanticsLabel: [
-            spoken ?? label,
-            if (count > 0) ?counted,
-            if (marked || state == RawWorkState.working)
-              context.words.agentState(state!),
-          ].join(context.words.listSeparator),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        trailing: marked || count > 0 || end != null
-            ? ExcludeSemantics(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 8,
-                  children: [
-                    if (marked) PolariscopeWorkMark(state: state!, size: 18),
-                    if (count > 0) _Count(count),
-                    ?end,
-                  ],
-                ),
-              )
-            : null,
       ),
     );
   }

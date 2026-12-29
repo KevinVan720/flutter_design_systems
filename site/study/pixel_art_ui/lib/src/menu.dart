@@ -289,47 +289,50 @@ class _MenuRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.px, c = t.colors, grid = context.grid;
-    return _Press(
-      label: [
-        spoken ?? name,
-        if (count > 0) ?counted,
-      ].join(context.words.listSeparator),
-      selected: selected,
-      onPressed: onPressed,
-      child: PixelPaint(
-        painter: (canvas) {
-          if (!selected) return;
-          canvas.bitmap(
-            _Glyphs.cursor,
-            canvas.rtl ? canvas.width - 7 : 2,
-            (canvas.height - 7) ~/ 2,
-            c.text,
-            mirror: canvas.rtl,
-          );
-        },
-        child: Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(
-            grid.art(8),
-            grid.art(1),
-            grid.art(1),
-            grid.art(1),
-          ),
-          child: Row(
-            children: [
-              SizedBox.square(
-                dimension: grid.art(16),
-                child: Center(child: lead),
-              ),
-              const PixelGapX(5),
-              Expanded(child: _set(name, t.textTheme.body, lines: 1)),
-              if (count > 0) ...[
-                const PixelGapX(3),
-                _Count(count),
-              ] else if (end case final end?) ...[
-                const PixelGapX(3),
-                end,
+    return StintOpenRow(
+      open: selected,
+      child: _Press(
+        label: [
+          spoken ?? name,
+          if (count > 0) ?counted,
+        ].join(context.words.listSeparator),
+        selected: selected,
+        onPressed: onPressed,
+        child: PixelPaint(
+          painter: (canvas) {
+            if (!selected) return;
+            canvas.bitmap(
+              _Glyphs.cursor,
+              canvas.rtl ? canvas.width - 7 : 2,
+              (canvas.height - 7) ~/ 2,
+              c.text,
+              mirror: canvas.rtl,
+            );
+          },
+          child: Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(
+              grid.art(8),
+              grid.art(1),
+              grid.art(1),
+              grid.art(1),
+            ),
+            child: Row(
+              children: [
+                SizedBox.square(
+                  dimension: grid.art(16),
+                  child: Center(child: lead),
+                ),
+                const PixelGapX(5),
+                Expanded(child: _set(name, t.textTheme.body, lines: 1)),
+                if (count > 0) ...[
+                  const PixelGapX(3),
+                  _Count(count),
+                ] else if (end case final end?) ...[
+                  const PixelGapX(3),
+                  end,
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
