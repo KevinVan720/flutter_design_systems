@@ -1,3 +1,11 @@
+## 5.8.0
+
+### Changed
+
+- From 600 wide the button in a `LedgerScreen`'s footer stands at the end of the page's column, as wide as its words. It
+  stood at the start. On a phone it is as wide as the page, as before. With `expand` it is up to 320 wide from 600, at
+  the end too.
+
 ## 5.7.1
 
 ### Added

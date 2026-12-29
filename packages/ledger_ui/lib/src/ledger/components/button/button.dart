@@ -10,6 +10,7 @@ import '../../parts/cap_center.dart';
 import '../../parts/corners.dart';
 import '../../parts/end_glyph.dart';
 import '../../parts/face.dart';
+import '../../parts/footer_band.dart';
 import '../../parts/pointer_wash.dart';
 import '../../parts/styled.dart';
 import '../../style.dart';
@@ -471,7 +472,10 @@ class LedgerButton extends StatelessWidget {
     );
     if (!measured) return button;
     return Align(
-      alignment: AlignmentDirectional.centerStart,
+      // At a page's foot its one act stands at the end of the page's column.
+      alignment: LedgerFooterBand.around(context)
+          ? AlignmentDirectional.centerEnd
+          : AlignmentDirectional.centerStart,
       widthFactor: 1,
       heightFactor: 1,
       child: expand
