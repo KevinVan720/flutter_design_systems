@@ -171,7 +171,7 @@ main:focus { outline: 0; }
 .lbl::after { content: attr(data-t) / ""; font-weight: 600; visibility: hidden; height: 0; overflow: hidden; }
 .chip, .segc .opt { position: relative; isolation: isolate; display: inline-flex; align-items: center; min-width: 0; min-height: 40px; font-size: 13px; white-space: nowrap; }
 .chip::before, .segc::before, .segc .opt::before { content: ""; position: absolute; z-index: -1; pointer-events: none; }
-.chip { gap: 8px; padding: 0 9px; color: var(--ink); }
+.chip { gap: 8px; padding: 0 9px; color: var(--ink); text-align: start; }
 .chip::before { inset: 3px 0; border: 1px solid var(--edge); border-radius: var(--corner); background: var(--paper); }
 .chip:hover::before { background: var(--hover); border-color: #a9b19d; }
 .chip[aria-checked=true] { color: var(--chosen); font-weight: 600; }

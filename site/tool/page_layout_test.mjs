@@ -232,6 +232,13 @@ function readRows() {
   for (const grid of all('.chips, .look-chips, .swatch-grid, .segc')) {
     const cells = [...grid.children].filter(seen);
     for (const cell of cells) oneLine(cell, grid.className);
+    // Names of chips begin on one line, the bold one's too.
+    for (const label of grid.querySelectorAll('.chip .lbl')) {
+      if (!seen(label)) continue;
+      const words = document.createRange();
+      words.selectNodeContents(label);
+      if (words.getBoundingClientRect().left - box(label).left > .5) problems.push(`${grid.className}: ${named(label)} begins beside the others' line`);
+    }
     if (getComputedStyle(grid).display === 'grid') {
       const widths = cells.filter(c => getComputedStyle(c).gridColumnEnd !== '-1').map(c => Math.round(box(c).width));
       if (Math.max(...widths) - Math.min(...widths) > 1) problems.push(`${grid.className}: columns of ${[...new Set(widths)].join(', ')} px`);
