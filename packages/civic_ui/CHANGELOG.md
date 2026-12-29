@@ -17,6 +17,7 @@
   open, and its words were cut on the way.
 - With less motion a `CivicActionBar` has its height at once and fades in, and the two panes of a `CivicSplitView` on a
   phone fade in their place. The bar grew and the panes slid.
+- With less motion the arrow of a `CivicAccordion` points the other way at once. It turned.
 
 ## 5.8.0
 
