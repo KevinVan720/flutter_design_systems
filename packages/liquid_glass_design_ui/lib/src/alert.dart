@@ -47,6 +47,7 @@ class GlassAlertAction {
     this.destructive = false,
     this.cancel = false,
     this.preferred = false,
+    this.value,
   });
 
   /// Its words, and what a screen reader calls it.
@@ -65,6 +66,21 @@ class GlassAlertAction {
   /// Whether it is the answer an alert suggests, as Save once a name is typed: filled with the accent, its words white, and Return chooses
   /// it wherever the keyboard is in the alert. One answer at most; a confirmation dialog shows it as the others.
   final bool preferred;
+
+  /// What [showGlassAlert] hands back when it is chosen, for an app that would rather wait for the answer than give each something to do:
+  ///
+  /// ```dart
+  /// final sure = await showGlassAlert(
+  ///   context,
+  ///   title: 'Delete this photograph?',
+  ///   actions: [
+  ///     GlassAlertAction(label: 'Cancel', cancel: true, onPressed: () {}),
+  ///     GlassAlertAction(label: 'Delete', destructive: true, value: true, onPressed: () {}),
+  ///   ],
+  /// );
+  /// if (sure == true) photos.remove(photo);
+  /// ```
+  final Object? value;
 }
 
 // The words of an answer: black or white, red for one that destroys; off at .3 as in a menu.
@@ -789,7 +805,8 @@ class _SuggestsState extends State<_Suggests> {
 /// starts in a field the alert holds, else on no answer, as on an iPhone: Tab reaches the first. A screen reader hears an alert called by
 /// [title].
 ///
-/// It is laid in the [Navigator] of [context], or in the outermost one where that is in a [Navigator] under a tab bar or the like; the future ends once an answer has been chosen, as the alert starts to go.
+/// It is laid in the [Navigator] of [context], or in the outermost one where that is in a [Navigator] under a tab bar or the like; the future ends
+/// once an answer has been chosen, as the alert starts to go, with that answer's [GlassAlertAction.value].
 ///
 /// ```dart
 /// showGlassAlert(
@@ -802,7 +819,7 @@ class _SuggestsState extends State<_Suggests> {
 ///   ],
 /// );
 /// ```
-Future<void> showGlassAlert(
+Future<Object?> showGlassAlert(
   BuildContext context, {
   required String title,
   String? message,
@@ -869,6 +886,7 @@ Future<void> showGlassAlert(
   await navigator.push(route);
   final answer = chosen ?? actions.where((a) => a.cancel).firstOrNull;
   answer?.onPressed?.call();
+  return answer?.value;
 }
 
 // Apple's alert, frame by frame (the panel's edges on a row clear of words, the title's ink against the panel for how much of it shows).

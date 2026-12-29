@@ -138,6 +138,42 @@ void main() {
     );
 
     testWidgets(
+      'hands back the value of the answer chosen, and of the one that cancels where Escape puts it away',
+      (t) async {
+        for (final (close, value) in [
+          (() => t.tap(find.text('Delete')), 'gone'),
+          (() => t.tap(find.text('Cancel')), 'kept'),
+          (() => t.sendKeyEvent(LogicalKeyboardKey.escape), 'kept'),
+        ]) {
+          Object? told;
+          await open(
+            t,
+            (context) async => told = await showGlassAlert(
+              context,
+              title: 'Delete this photograph?',
+              actions: [
+                GlassAlertAction(
+                  label: 'Cancel',
+                  cancel: true,
+                  value: 'kept',
+                  onPressed: () {},
+                ),
+                GlassAlertAction(
+                  label: 'Delete',
+                  value: 'gone',
+                  onPressed: () {},
+                ),
+              ],
+            ),
+          );
+          await close();
+          await t.pumpAndSettle();
+          expect(told, value);
+        }
+      },
+    );
+
+    testWidgets(
       'Cancel stands at the start, to the right in a right-to-left language',
       (t) async {
         await open(t, delete, way: TextDirection.rtl);

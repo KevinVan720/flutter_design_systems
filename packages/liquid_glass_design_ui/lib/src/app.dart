@@ -68,6 +68,7 @@ class GlassHost extends StatefulWidget {
     this.textStyle,
     this.toasts = true,
     this.tapTargets = glassTapTargets,
+    this.scrollBehavior = const GlassScrollBehavior(),
     this.glassWithoutWasm = false,
   });
 
@@ -101,6 +102,10 @@ class GlassHost extends StatefulWidget {
 
   /// The least a tap or a click reaches on the parts under it, for a finger and for a pointer.
   final RawTapTargets tapTargets;
+
+  /// How lists scroll on it. An app that wants something else of it, such as lists a mouse can drag, extends [GlassScrollBehavior], so that
+  /// large titles and pages of lists go on as on an iPhone.
+  final ScrollBehavior scrollBehavior;
 
   /// Whether glass is drawn in a web build without WebAssembly too, where a page with it comes to a few frames a second. It holds for the
   /// whole app and is read once, when the host is first built.
@@ -143,7 +148,7 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
     // a node of its own for a screen reader from the start: else the first menu or list that opens over a page would put a node above the
     // page's, and a browser takes the keys away from the field being typed in when the page's element moves under it.
     Widget child = ScrollConfiguration(
-      behavior: const GlassScrollBehavior(),
+      behavior: widget.scrollBehavior,
       child: Semantics(
         explicitChildNodes: true,
         // Round the navigator, which takes the order for its routes.
@@ -265,10 +270,13 @@ class GlassApp extends StatefulWidget {
     this.routes = const {},
     this.initialRoute,
     this.onGenerateRoute,
+    this.onGenerateInitialRoutes,
     this.onUnknownRoute,
+    this.onNavigationNotification,
     this.navigatorObservers = const [],
     this.builder,
     this.title = '',
+    this.onGenerateTitle,
     this.brightness,
     this.accent,
     this.style,
@@ -277,20 +285,35 @@ class GlassApp extends StatefulWidget {
     this.textStyle,
     this.locale,
     this.localizationsDelegates,
+    this.localeListResolutionCallback,
+    this.localeResolutionCallback,
     this.supportedLocales = const [Locale('en', 'US')],
+    this.scrollBehavior,
+    this.showPerformanceOverlay = false,
+    this.showSemanticsDebugger = false,
     this.debugShowCheckedModeBanner = true,
     this.shortcuts,
     this.actions,
     this.restorationScopeId,
     this.glassWithoutWasm = false,
-  }) : routerConfig = null;
+  }) : routerConfig = null,
+       routeInformationProvider = null,
+       routeInformationParser = null,
+       routerDelegate = null,
+       backButtonDispatcher = null;
 
-  /// An app of a router.
+  /// An app of a router: its [routerConfig], or its parts, of which it needs at least the [routerDelegate].
   const GlassApp.router({
     super.key,
-    required RouterConfig<Object> this.routerConfig,
+    this.routerConfig,
+    this.routeInformationProvider,
+    this.routeInformationParser,
+    this.routerDelegate,
+    this.backButtonDispatcher,
+    this.onNavigationNotification,
     this.builder,
     this.title = '',
+    this.onGenerateTitle,
     this.brightness,
     this.accent,
     this.style,
@@ -299,17 +322,24 @@ class GlassApp extends StatefulWidget {
     this.textStyle,
     this.locale,
     this.localizationsDelegates,
+    this.localeListResolutionCallback,
+    this.localeResolutionCallback,
     this.supportedLocales = const [Locale('en', 'US')],
+    this.scrollBehavior,
+    this.showPerformanceOverlay = false,
+    this.showSemanticsDebugger = false,
     this.debugShowCheckedModeBanner = true,
     this.shortcuts,
     this.actions,
     this.restorationScopeId,
     this.glassWithoutWasm = false,
-  }) : navigatorKey = null,
+  }) : assert(routerConfig != null || routerDelegate != null),
+       navigatorKey = null,
        home = null,
        routes = const {},
        initialRoute = null,
        onGenerateRoute = null,
+       onGenerateInitialRoutes = null,
        onUnknownRoute = null,
        navigatorObservers = const [];
 
@@ -328,8 +358,15 @@ class GlassApp extends StatefulWidget {
   /// Builds a route by name.
   final RouteFactory? onGenerateRoute;
 
+  /// Builds the routes the app opens with.
+  final InitialRouteListFactory? onGenerateInitialRoutes;
+
   /// Builds a route no other way could.
   final RouteFactory? onUnknownRoute;
+
+  /// Hears whether there is a page to go back to.
+  final NotificationListenerCallback<NavigationNotification>?
+  onNavigationNotification;
 
   /// The navigator's observers.
   final List<NavigatorObserver> navigatorObservers;
@@ -337,11 +374,26 @@ class GlassApp extends StatefulWidget {
   /// The router, for [GlassApp.router].
   final RouterConfig<Object>? routerConfig;
 
+  /// Tells the router the platform's routes, for [GlassApp.router].
+  final RouteInformationProvider? routeInformationProvider;
+
+  /// Reads those routes, for [GlassApp.router].
+  final RouteInformationParser<Object>? routeInformationParser;
+
+  /// Builds the router's pages, for [GlassApp.router].
+  final RouterDelegate<Object>? routerDelegate;
+
+  /// Hands the platform's back button to the router, for [GlassApp.router].
+  final BackButtonDispatcher? backButtonDispatcher;
+
   /// Wraps every page, on the glass's ground.
   final TransitionBuilder? builder;
 
   /// The app's name for the platform.
   final String title;
+
+  /// The app's name in the language in force; [title] when null.
+  final GenerateAppTitle? onGenerateTitle;
 
   /// Light or dark; the platform's when null.
   final Brightness? brightness;
@@ -367,8 +419,23 @@ class GlassApp extends StatefulWidget {
   /// The app's own localizations; ui_core's words follow them.
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
 
+  /// Chooses the locale from those the user prefers.
+  final LocaleListResolutionCallback? localeListResolutionCallback;
+
+  /// Chooses the locale where [localeListResolutionCallback] doesn't.
+  final LocaleResolutionCallback? localeResolutionCallback;
+
   /// The locales the app speaks.
   final Iterable<Locale> supportedLocales;
+
+  /// See [GlassHost.scrollBehavior]; [GlassScrollBehavior] when null.
+  final ScrollBehavior? scrollBehavior;
+
+  /// Whether Flutter's bars of how long the frames take show.
+  final bool showPerformanceOverlay;
+
+  /// Whether the app shows as a screen reader hears it.
+  final bool showSemanticsDebugger;
 
   /// Whether the debug banner shows.
   final bool debugShowCheckedModeBanner;
@@ -404,6 +471,7 @@ class _GlassAppState extends State<GlassApp> {
       tintAmount: widget.tintAmount,
       color: widget.color,
       textStyle: widget.textStyle,
+      scrollBehavior: widget.scrollBehavior ?? const GlassScrollBehavior(),
       glassWithoutWasm: widget.glassWithoutWasm,
       child: builder == null
           ? child ?? const SizedBox()
@@ -414,18 +482,27 @@ class _GlassAppState extends State<GlassApp> {
 
   @override
   Widget build(BuildContext context) {
-    final color = (widget.accent ?? GlassAccent.blue).light,
-        config = widget.routerConfig;
-    return config != null
+    final color = (widget.accent ?? GlassAccent.blue).light;
+    return widget.routerConfig != null || widget.routerDelegate != null
         ? WidgetsApp.router(
             key: GlobalObjectKey(this),
-            routerConfig: config,
+            routerConfig: widget.routerConfig,
+            routeInformationProvider: widget.routeInformationProvider,
+            routeInformationParser: widget.routeInformationParser,
+            routerDelegate: widget.routerDelegate,
+            backButtonDispatcher: widget.backButtonDispatcher,
+            onNavigationNotification: widget.onNavigationNotification,
             builder: _host,
             title: widget.title,
+            onGenerateTitle: widget.onGenerateTitle,
             color: color,
             locale: widget.locale,
             localizationsDelegates: _delegates,
+            localeListResolutionCallback: widget.localeListResolutionCallback,
+            localeResolutionCallback: widget.localeResolutionCallback,
             supportedLocales: widget.supportedLocales,
+            showPerformanceOverlay: widget.showPerformanceOverlay,
+            showSemanticsDebugger: widget.showSemanticsDebugger,
             debugShowCheckedModeBanner: widget.debugShowCheckedModeBanner,
             shortcuts: widget.shortcuts,
             actions: widget.actions,
@@ -443,13 +520,20 @@ class _GlassAppState extends State<GlassApp> {
             routes: widget.routes,
             initialRoute: widget.initialRoute,
             onGenerateRoute: widget.onGenerateRoute,
+            onGenerateInitialRoutes: widget.onGenerateInitialRoutes,
             onUnknownRoute: widget.onUnknownRoute,
+            onNavigationNotification: widget.onNavigationNotification,
             builder: _host,
             title: widget.title,
+            onGenerateTitle: widget.onGenerateTitle,
             color: color,
             locale: widget.locale,
             localizationsDelegates: _delegates,
+            localeListResolutionCallback: widget.localeListResolutionCallback,
+            localeResolutionCallback: widget.localeResolutionCallback,
             supportedLocales: widget.supportedLocales,
+            showPerformanceOverlay: widget.showPerformanceOverlay,
+            showSemanticsDebugger: widget.showSemanticsDebugger,
             debugShowCheckedModeBanner: widget.debugShowCheckedModeBanner,
             shortcuts: widget.shortcuts,
             actions: widget.actions,

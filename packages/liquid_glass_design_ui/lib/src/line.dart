@@ -26,11 +26,8 @@ class SystemLine extends SingleChildRenderObjectWidget {
       _RenderSystemLine(_density(context));
 
   @override
-  void updateRenderObject(
-    BuildContext context,
-    // ignore: library_private_types_in_public_api
-    _RenderSystemLine renderObject,
-  ) => renderObject.density = _density(context);
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderSystemLine).density = _density(context);
 }
 
 class _RenderSystemLine extends RenderShiftedBox {

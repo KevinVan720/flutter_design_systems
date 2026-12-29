@@ -1,5 +1,7 @@
 ## 0.6.3
 
+- **A page of cards is far less work to draw as it scrolls.** The soft shadow under a `GlassCard`, and under a pane that isn't glass, as a
+  search field in a page has, was blurred anew in every frame. It looks as before.
 - **Clear glass is as light as Apple's under white words too.** In the dark it got darker under them over a bright picture. Where white words
   lie over one, lay a dark layer between the picture and the glass, black at 35 percent as Apple's guidelines ask.
 - **A slider keeps up with a value that the app moves**, a song's place, say: the knob is there in the next frame. It ran after it on a spring.
@@ -9,6 +11,16 @@
 - **A button in the app's accent that is off keeps a trace of its colour**, and in the dark it is a little lighter, as on an iPhone.
 - **A line of words stands where an iPhone and an iPad have it**, to the pixel, in buttons, segments, bars and fields, and what holds it is as
   high as theirs. A line of Chinese, Japanese or Arabic no longer makes a button higher.
+- **`showGlassSheet` brings up a sheet and hands back what it was closed with**, as `showGlassAlert` does now too: give an answer a
+  `GlassAlertAction.value`.
+- **`GlassButton.plain` is a button without glass**, for a sign or words inside a page, as "Show all" over a list: in the app's accent or a colour
+  of its own, no larger than what is on it, and pale while a finger holds it, as an iPhone's is.
+- **`errorText` says what is wrong under a field**: `GlassTextField`, `GlassNumberField`, `GlassComboBox`, `GlassTagInput`,
+  `GlassDatePicker` and `GlassMenuPicker`. A screen reader hears the words as they come, and the field as invalid.
+- **`GlassApp` takes what other Flutter apps do**: `onGenerateTitle`, `localeResolutionCallback` and `localeListResolutionCallback`,
+  `scrollBehavior`, `onGenerateInitialRoutes`, `onNavigationNotification`, `showPerformanceOverlay` and `showSemanticsDebugger`; and
+  `GlassApp.router` a router in parts. `GlassHost.scrollBehavior` is new too.
+- `copyWith` for `GlassStyle`, `GlassOptics` and `GlassFeel`.
 - An iPhone's Reduce Motion reaches `GlassComposer`, `GlassPasswordField`, `GlassComboBox` and `GlassTagInput` too.
 - The buttons of a `GlassRadioGroup` follow its `brightness` too, not only its question.
 - Closer to Apple's by a point or less: the words in a bordered `GlassTextField` and in a `GlassSegmentedControl`, the place of a

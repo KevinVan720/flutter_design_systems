@@ -261,56 +261,87 @@ class GlassSlab implements Pane {
     if (picture != null) builder.addPicture(_rect.topLeft, picture);
   }
 
+  // A pane's box with [corners], for its plain fill: an RSuperellipse; in a web build without WebAssembly, whose engine fills one on the
+  // processor in every frame, an RRect of the same radii.
+  static Object _boxed(ui.Rect r, List<double> corners, double scale) {
+    final [a, b, c, d] = [
+      for (final r in corners) ui.Radius.circular(r * scale),
+    ];
+    return GlassPrograms.withoutWasm
+        ? ui.RRect.fromRectAndCorners(
+            r,
+            topLeft: a,
+            topRight: b,
+            bottomLeft: c,
+            bottomRight: d,
+          ).scaleRadii()
+        : ui.RSuperellipse.fromRectAndCorners(
+            r,
+            topLeft: a,
+            topRight: b,
+            bottomLeft: c,
+            bottomRight: d,
+          );
+  }
+
   // The glass without its shaders: a fill that words can be read on, close to what glass of less transparency looks like.
   ui.Picture _plain() {
     final laws = _laws!, rec = ui.PictureRecorder(), c = ui.Canvas(rec);
     final [amount, blur, drop] = laws.shadow;
-    ui.Path outline(ui.Rect r, List<double> corners, double scale) {
+    ui.Path outline(ui.Rect r, List<double> corners, double scale) =>
+        switch (_boxed(r, corners, scale)) {
+          final ui.RRect box => ui.Path()..addRRect(box),
+          final box => ui.Path()..addRSuperellipse(box as ui.RSuperellipse),
+        };
+
+    ui.Path? whole;
+    final dyed = <(ui.Path, ui.Color)>[], boxes = <ui.RRect>[];
+    void add(ui.Path path, List<double> dye) {
+      whole = switch (whole) {
+        null => path,
+        final others => ui.Path.combine(ui.PathOperation.union, others, path),
+      };
+      if (dye[7] > 0) dyed.add((path, laws.flat(dye)));
+    }
+
+    // What the shadow is cast by: a rounded box for each piece, whose corners no one tells from the glass's in a blur. The renderer has a
+    // shader of its own for the blur of one; any other outline it blurs in passes of their own, anew in every frame and in every picture that
+    // other glass takes of the page.
+    void cast(ui.Rect r, List<double> corners, double scale) {
       final [a, b, c, d] = [
         for (final r in corners) ui.Radius.circular(r * scale),
       ];
-      return ui.Path()..addRSuperellipse(
-        ui.RSuperellipse.fromRectAndCorners(
+      boxes.add(
+        ui.RRect.fromRectAndCorners(
           r,
           topLeft: a,
           topRight: b,
           bottomLeft: c,
           bottomRight: d,
-        ),
+        ).scaleRadii(),
       );
-    }
-
-    var whole = ui.Path();
-    final dyed = <(ui.Path, ui.Color)>[];
-    void add(ui.Path path, List<double> dye) {
-      whole = ui.Path.combine(ui.PathOperation.union, whole, path);
-      if (dye[7] > 0) dyed.add((path, laws.flat(dye)));
     }
 
     if (_pieces case final pieces?) {
       for (final p in pieces) {
         final (middle, size, radius, dye) = GlassLaws.pieceOf(p, _dpr);
-        add(
-          outline(
-            ui.Rect.fromCenter(
-              center: middle,
-              width: size.width,
-              height: size.height,
-            ),
-            List.filled(4, radius),
-            1,
-          ),
-          dye,
+        final at = ui.Rect.fromCenter(
+          center: middle,
+          width: size.width,
+          height: size.height,
         );
+        cast(at, List.filled(4, radius), 1);
+        add(outline(at, List.filled(4, radius), 1), dye);
       }
     } else {
-      final k = _pose.scale;
-      var path = outline(
-        ui.Offset.zero & _rect.size,
-        // The tail's plain wedge needs no room beside it.
-        laws.tail == null ? laws.corners : List.filled(4, laws.radius),
-        k,
-      );
+      final k = _pose.scale,
+          at = ui.Offset.zero & _rect.size,
+          // The tail's plain wedge needs no room beside it.
+          corners = laws.tail == null
+              ? laws.corners
+              : List.filled(4, laws.radius);
+      cast(at, corners, k);
+      var path = outline(at, corners, k);
       if (laws.tail case (final tip, final way)?) {
         final at = _rect.size.center(ui.Offset.zero) + tip * k,
             foot = at - way * GlassLaws.tailed * k,
@@ -326,15 +357,23 @@ class GlassSlab implements Pane {
     // A face of its own off glass has no shadow and no rim, as Apple's bordered buttons have none.
     final own = !laws.glass && laws.face != null;
     if (amount > 0 && !own) {
-      c.drawPath(
-        whole.shift(ui.Offset(0, drop)),
-        ui.Paint()
-          ..color = ui.Color.fromRGBO(0, 0, 0, amount)
-          ..maskFilter = ui.MaskFilter.blur(ui.BlurStyle.normal, blur),
-      );
+      final shade = ui.Paint()
+        ..color = ui.Color.fromRGBO(0, 0, 0, amount)
+        ..maskFilter = ui.MaskFilter.blur(ui.BlurStyle.normal, blur);
+      for (final box in boxes) {
+        c.drawRRect(box.shift(ui.Offset(0, drop)), shade);
+      }
     }
-    c.drawPath(
-      whole,
+    // One piece alone is drawn as the box it is, which the renderer fills without making a path of it first.
+    final one = _pieces == null && laws.tail == null
+        ? _boxed(ui.Offset.zero & _rect.size, laws.corners, _pose.scale)
+        : null;
+    void draw(ui.Paint paint) => switch (one) {
+      final ui.RRect box => c.drawRRect(box, paint),
+      final ui.RSuperellipse box => c.drawRSuperellipse(box, paint),
+      _ => c.drawPath(whole ?? ui.Path(), paint),
+    };
+    draw(
       ui.Paint()..color = laws.glass ? laws.plain : laws.face ?? laws.opaque,
     );
     // Off glass a column's tone is all of its look (see GlassLaws.opaque): its own dye is in it.
@@ -344,8 +383,7 @@ class GlassSlab implements Pane {
       }
     }
     if (!own) {
-      c.drawPath(
-        whole,
+      draw(
         ui.Paint()
           ..style = ui.PaintingStyle.stroke
           ..strokeWidth = .5

@@ -1,0 +1,235 @@
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawInputDecorator;
+
+import 'fields.dart' show GlassTextFieldStyle;
+import 'sizes.dart';
+import 'tones.dart';
+
+/// A field with what is wrong with it in words under it, where the words of the field start. A screen reader hears them as they come, and the
+/// field as invalid. Without any it is the field alone. Not exported.
+class FieldWithError extends StatefulWidget {
+  /// Creates it.
+  const FieldWithError({
+    super.key,
+    required this.errorText,
+    this.enabled = true,
+    this.focusNode,
+    this.start = 0,
+    this.brightness,
+    required this.child,
+  });
+
+  /// What is wrong, or null.
+  final String? errorText;
+
+  /// Whether the field takes input.
+  final bool enabled;
+
+  /// The field's focus.
+  final FocusNode? focusNode;
+
+  /// How far in the words start.
+  final double start;
+
+  /// Light or dark; the platform's when null.
+  final Brightness? brightness;
+
+  /// The field.
+  final Widget child;
+
+  /// How far in the words of a text field of this [style] start.
+  static double startOf(BuildContext context, GlassTextFieldStyle style) {
+    final desk = GlassSizes.isDesktopOf(context);
+    return switch (style) {
+      GlassTextFieldStyle.bordered => desk ? 8 : 7,
+      GlassTextFieldStyle.plain => Sizes.of(context).inset,
+      _ => desk ? 12 : 16,
+    };
+  }
+
+  @override
+  State<FieldWithError> createState() => _FieldWithErrorState();
+}
+
+class _FieldWithErrorState extends State<FieldWithError> {
+  // The field is the same one with the frame that tells a screen reader of its error and without it, its cursor where it was.
+  final _field = GlobalKey();
+
+  @override
+  Widget build(BuildContext context) {
+    final field = KeyedSubtree(key: _field, child: widget.child);
+    if (widget.errorText == null) return field;
+    return RawInputDecorator(
+      errorText: widget.errorText,
+      enabled: widget.enabled,
+      focusNode: widget.focusNode,
+      builder: (context, parts) => _Under(
+        error: Padding(
+          padding: EdgeInsetsDirectional.only(top: 8, start: widget.start),
+          child: TonesChange(
+            brightness: widget.brightness,
+            builder: (context, dark, _) => DefaultTextStyle.merge(
+              style: TextStyle(
+                fontSize: Sizes.of(context).words,
+                color: Color.lerp(
+                  const Color(0xFF000000),
+                  const Color(0xFFFFFFFF),
+                  dark,
+                ),
+                fontWeight: FontWeight.w500,
+                decoration: TextDecoration.none,
+              ),
+              child: parts.error!,
+            ),
+          ),
+        ),
+        field: parts.control,
+      ),
+      child: field,
+    );
+  }
+}
+
+enum _Place { field, error }
+
+// The field, and the words under it from its start. The field is laid out as it would be alone, in what the words leave of the height.
+class _Under extends SlottedMultiChildRenderObjectWidget<_Place, RenderBox> {
+  const _Under({required this.field, required this.error});
+
+  final Widget field, error;
+
+  @override
+  Iterable<_Place> get slots => _Place.values;
+
+  @override
+  Widget? childForSlot(_Place slot) => switch (slot) {
+    _Place.field => field,
+    _Place.error => error,
+  };
+
+  @override
+  _RenderUnder createRenderObject(BuildContext context) =>
+      _RenderUnder(Directionality.of(context));
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderUnder renderObject) =>
+      renderObject.way = Directionality.of(context);
+}
+
+class _RenderUnder extends RenderBox
+    with SlottedContainerRenderObjectMixin<_Place, RenderBox> {
+  _RenderUnder(this._way);
+
+  TextDirection _way;
+  set way(TextDirection value) {
+    if (value == _way) return;
+    _way = value;
+    markNeedsLayout();
+  }
+
+  RenderBox get _field => childForSlot(_Place.field)!;
+  RenderBox? get _error => childForSlot(_Place.error);
+
+  @override
+  Iterable<RenderBox> get children => [?childForSlot(_Place.field), ?_error];
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      _field.getMinIntrinsicWidth(height);
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _field.getMaxIntrinsicWidth(height);
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _field.getMinIntrinsicHeight(width) +
+      (_error?.getMinIntrinsicHeight(width) ?? 0);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _field.getMaxIntrinsicHeight(width) +
+      (_error?.getMaxIntrinsicHeight(width) ?? 0);
+
+  BoxConstraints _over(double words) => constraints.copyWith(
+    minHeight: math.max(0, constraints.minHeight - words),
+    maxHeight: math.max(0, constraints.maxHeight - words),
+  );
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final words =
+            _error?.getDryLayout(
+              BoxConstraints(maxWidth: constraints.maxWidth),
+            ) ??
+            Size.zero,
+        field = _field.getDryLayout(
+          constraints.copyWith(
+            minHeight: math.max(0, constraints.minHeight - words.height),
+            maxHeight: math.max(0, constraints.maxHeight - words.height),
+          ),
+        );
+    return constraints.constrain(
+      Size(math.max(field.width, words.width), field.height + words.height),
+    );
+  }
+
+  @override
+  double? computeDryBaseline(
+    BoxConstraints constraints,
+    TextBaseline baseline,
+  ) => _field.getDryBaseline(constraints, baseline);
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) =>
+      _field.getDistanceToActualBaseline(baseline);
+
+  @override
+  void performLayout() {
+    final error = _error
+      ?..layout(
+        BoxConstraints(maxWidth: constraints.maxWidth),
+        parentUsesSize: true,
+      );
+    final words = error?.size ?? Size.zero,
+        field = _field..layout(_over(words.height), parentUsesSize: true);
+    size = constraints.constrain(
+      Size(
+        math.max(field.size.width, words.width),
+        field.size.height + words.height,
+      ),
+    );
+    double x(RenderBox child) =>
+        _way == TextDirection.rtl ? size.width - child.size.width : 0;
+    (field.parentData! as BoxParentData).offset = Offset(x(field), 0);
+    if (error != null) {
+      (error.parentData! as BoxParentData).offset = Offset(
+        x(error),
+        field.size.height,
+      );
+    }
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    for (final child in children) {
+      context.paintChild(
+        child,
+        offset + (child.parentData! as BoxParentData).offset,
+      );
+    }
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    final field = _field;
+    return result.addWithPaintOffset(
+      offset: (field.parentData! as BoxParentData).offset,
+      position: position,
+      hitTest: (result, at) => field.hitTest(result, position: at),
+    );
+  }
+}

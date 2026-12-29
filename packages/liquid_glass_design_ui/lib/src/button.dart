@@ -157,7 +157,8 @@ class GlassButton extends StatefulWidget {
     this.icon,
     required Widget this.child,
   }) : diameter = null,
-       _round = false;
+       _round = false,
+       _plain = false;
 
   /// Creates a round button with an [icon] on it. Say what it does with [semanticLabel].
   const GlassButton.round({
@@ -180,9 +181,44 @@ class GlassButton extends StatefulWidget {
   }) : size = GlassButtonSize.medium,
        shape = const GlassShape.capsule(),
        child = null,
-       _round = true;
+       _round = true,
+       _plain = false;
 
-  final bool _round;
+  /// Creates a button without glass, for signs and words inside a page, as a row's key at its end or "Show all" over a list: an [icon], words
+  /// ([child]) or both.
+  ///
+  /// It is in the page's accent, or in [color], and takes no more room than what is on it, though a finger reaches it as far round as it
+  /// reaches any button. Held, it goes pale at once and comes back as it is let go, as Apple's borderless buttons do; off, it is grey. One that
+  /// has only an [icon] says what it does with [semanticLabel].
+  ///
+  /// ```dart
+  /// GlassButton.plain(onPressed: showAll, child: const Text('Show all'))
+  /// ```
+  const GlassButton.plain({
+    super.key,
+    required this.onPressed,
+    this.onLongPress,
+    this.size = GlassButtonSize.medium,
+    this.brightness,
+    this.color,
+    this.focusNode,
+    this.autofocus = false,
+    this.semanticLabel,
+    this.expanded,
+    this.icon,
+    this.child,
+  }) : assert(icon != null || child != null),
+       kind = GlassKind.regular,
+       shape = const GlassShape.capsule(),
+       tint = null,
+       shown = true,
+       from = null,
+       union = null,
+       diameter = null,
+       _round = false,
+       _plain = true;
+
+  final bool _round, _plain;
 
   /// What a tap, Enter or Space does. The button is off when this and [onLongPress] are null.
   final VoidCallback? onPressed;
@@ -609,6 +645,76 @@ class _GlassButtonState extends State<GlassButton>
     return (fill: fill, words: over(words, .75, fill));
   }
 
+  // A plain one off: Apple's grey for it, with nothing of the colour left (197, 197, 199 on white and 70, 70, 73 on black).
+  static const _bareOff = Tones(
+    Color(0x4D3C3C43),
+    Color(0x4DEBEBF5),
+    Color(0xB33C3C43),
+    Color(0xB3EBEBF5),
+  );
+
+  // A plain button: what is on it in its ink. Held, .3 of it is left on white and .39 on black, from the first frame on; let go, it comes back
+  // on a spring in about .3 s, half of it after .12.
+  Widget _bare(BuildContext context, Set<WidgetState> states) {
+    final size = widget.size.at(context, flat: true),
+        desk = GlassSizes.isDesktopOf(context),
+        held = states.contains(WidgetState.pressed),
+        icon = widget.icon,
+        child = widget.child;
+    return Ring(
+      shown: states.contains(WidgetState.focused),
+      shape: const GlassShape.capsule(),
+      child: TonesChange(
+        brightness: widget.brightness,
+        builder: (context, dark, strong) {
+          final ink = states.contains(WidgetState.disabled)
+              ? _bareOff.at(dark, strong)
+              : widget.color ??
+                    controlTone(context, dark, strong, Tinted.words);
+          return Eased(
+            to: held ? .3 + .09 * dark : 1,
+            seconds: held || Moves.of(context) == Moves.none ? 0 : .5,
+            curve: const _LetGo(),
+            builder: (context, there, child) =>
+                Strength(strength: there, child: child),
+            child: DefaultTextStyle.merge(
+              style: TextStyle(
+                fontSize: size.text,
+                height: !desk
+                    ? null
+                    : size.text == 11
+                    ? 14 / 11
+                    : 16 / 13,
+                fontWeight: FontWeight.w400,
+                decoration: TextDecoration.none,
+                color: ink,
+              ),
+              child: IconTheme.merge(
+                data: IconThemeData(
+                  size: size.text * 1.25,
+                  color: ink,
+                  applyTextScaling: true,
+                ),
+                child: child == null
+                    ? icon!
+                    : icon == null
+                    ? SystemLine(child: child)
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: size.text / 2,
+                        children: [
+                          icon,
+                          Flexible(child: SystemLine(child: child)),
+                        ],
+                      ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   Widget _content(
     BuildContext context,
     GlassButtonSize size,
@@ -671,12 +777,23 @@ class _GlassButtonState extends State<GlassButton>
             semanticLabel: widget.semanticLabel,
             expanded: widget.expanded,
             onStatesChanged: follow,
-            builder: (context, states, _) => _face(context, states),
+            builder: (context, states, _) =>
+                widget._plain ? _bare(context, states) : _face(context, states),
           ),
         ),
       ),
     ),
   );
+}
+
+// How a plain button comes back: a spring without a swing.
+class _LetGo extends Curve {
+  const _LetGo();
+
+  static double _at(double x) => 1 - (1 + x) * math.exp(-x);
+
+  @override
+  double transformInternal(double t) => _at(7 * t) / _at(7);
 }
 
 // A button's own face off glass (see _GlassButtonState._bordered), under what is on it.

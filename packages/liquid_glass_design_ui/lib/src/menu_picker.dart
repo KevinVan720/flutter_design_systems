@@ -5,6 +5,7 @@ import 'package:ui_core/ui_core.dart' show RawCapCenter;
 import 'bar.dart' show inGlassBar;
 import 'faint.dart';
 import 'dim.dart' show Tinted, greyed;
+import 'field_error.dart';
 import 'glass.dart';
 import 'laws.dart';
 import 'lists.dart' show RowEnd;
@@ -79,6 +80,7 @@ class GlassMenuPicker<T> extends StatelessWidget {
     this.semanticLabel,
     this.glass = false,
     this.kind = GlassKind.regular,
+    this.errorText,
     this.brightness,
   });
 
@@ -103,6 +105,9 @@ class GlassMenuPicker<T> extends StatelessWidget {
   /// Regular or clear glass for the button, with [glass].
   final GlassKind kind;
 
+  /// What is wrong with the choice, in words under it, or null. A screen reader hears them as they come, and the field as invalid.
+  final String? errorText;
+
   /// Light or dark; the platform's when null.
   final Brightness? brightness;
 
@@ -112,7 +117,15 @@ class GlassMenuPicker<T> extends StatelessWidget {
   String _label(T option) => labelOf?.call(option) ?? '$option';
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FieldWithError(
+    errorText: errorText,
+    enabled: onChanged != null,
+    start: glass ? (GlassSizes.isDesktopOf(context) ? _deskStart : 14) : 0,
+    brightness: brightness,
+    child: _picker(context),
+  );
+
+  Widget _picker(BuildContext context) {
     final onChanged = this.onChanged,
         shown = _label(value),
         sizes = Sizes.of(context),
