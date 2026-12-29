@@ -14,6 +14,7 @@ import 'glass.dart';
 import 'ground.dart';
 import 'hover.dart';
 import 'laws.dart';
+import 'line.dart';
 import 'motion.dart';
 import 'ring.dart';
 import 'run.dart';
@@ -640,13 +641,13 @@ class _GlassButtonState extends State<GlassButton>
         heightFactor: 1,
         child: WholeWords(
           child: icon == null
-              ? child
+              ? SystemLine(child: child)
               : Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: size.text / 2,
                   children: [
                     icon,
-                    Flexible(child: child),
+                    Flexible(child: SystemLine(child: child)),
                   ],
                 ),
         ),

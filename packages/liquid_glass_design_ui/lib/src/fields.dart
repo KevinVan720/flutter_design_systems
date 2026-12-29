@@ -22,6 +22,7 @@ import 'group.dart';
 import 'reach.dart';
 import 'hover.dart' show presentsAsDesktop;
 import 'laws.dart';
+import 'line.dart';
 import 'mac_bezel.dart';
 import 'motion.dart';
 import 'over_all.dart' show navigatorOver;
@@ -608,15 +609,15 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
                               ),
                               child: Directionality(
                                 textDirection: way,
-                                child: RawTextFieldHint(
-                                  field: details,
-                                  hint: Text(
-                                    widget.hintText ?? '',
-                                    textAlign: widget.textAlign,
-                                    style: TextStyle(
-                                      color: (glass ? _hintOnGlass : _hint).at(
-                                        dark,
-                                        strong,
+                                child: SystemLine(
+                                  child: RawTextFieldHint(
+                                    field: details,
+                                    hint: Text(
+                                      widget.hintText ?? '',
+                                      textAlign: widget.textAlign,
+                                      style: TextStyle(
+                                        color: (glass ? _hintOnGlass : _hint)
+                                            .at(dark, strong),
                                       ),
                                     ),
                                   ),
@@ -1515,52 +1516,56 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
                                         (high - 1.2 * size) / 2,
                                       ),
                                     ),
-                                    child: RawTextFieldHint(
-                                      field: details,
-                                      // Apple's is never seen with the first letter.
-                                      fadeDuration: Duration.zero,
-                                      // The secondary tone, a step from the glass under it; on clear glass made dark, the dark one. On a style's glass, the
-                                      // stronger step, as on its panes, since its clearer glass lets more of the page through than Apple's (our own rules).
-                                      hint: ListenableBuilder(
-                                        listenable:
-                                            widget.hintWay ??
-                                            kAlwaysCompleteAnimation,
-                                        builder: (context, words) {
-                                          final (opacity, blur) =
-                                              widget.hintLook?.call() ??
-                                              (1.0, 0.0);
-                                          if (widget.flat) {
-                                            final color = _hint.at(
-                                              light,
-                                              strong,
-                                            );
-                                            return DefaultTextStyle.merge(
-                                              style: TextStyle(
-                                                color: color.withValues(
-                                                  alpha: color.a * opacity,
+                                    child: SystemLine(
+                                      child: RawTextFieldHint(
+                                        field: details,
+                                        // Apple's is never seen with the first letter.
+                                        fadeDuration: Duration.zero,
+                                        // The secondary tone, a step from the glass under it; on clear glass made dark, the dark one. On a style's glass, the
+                                        // stronger step, as on its panes, since its clearer glass lets more of the page through than Apple's (our own rules).
+                                        hint: ListenableBuilder(
+                                          listenable:
+                                              widget.hintWay ??
+                                              kAlwaysCompleteAnimation,
+                                          builder: (context, words) {
+                                            final (opacity, blur) =
+                                                widget.hintLook?.call() ??
+                                                (1.0, 0.0);
+                                            if (widget.flat) {
+                                              final color = _hint.at(
+                                                light,
+                                                strong,
+                                              );
+                                              return DefaultTextStyle.merge(
+                                                style: TextStyle(
+                                                  color: color.withValues(
+                                                    alpha: color.a * opacity,
+                                                  ),
                                                 ),
+                                                child: words!,
+                                              );
+                                            }
+                                            return GlassWords(
+                                              brightness: shade
+                                                  ? Brightness.dark
+                                                  : widget.brightness,
+                                              panel:
+                                                  pageStyle(context)
+                                                      .optics
+                                                      .milk >
+                                                  0,
+                                              child: SoftGlassTextTone(
+                                                tone: widget.finds
+                                                    ? GlassTextTone.tertiary
+                                                    : GlassTextTone.secondary,
+                                                opacity: opacity,
+                                                blur: blur,
+                                                child: words!,
                                               ),
-                                              child: words!,
                                             );
-                                          }
-                                          return GlassWords(
-                                            brightness: shade
-                                                ? Brightness.dark
-                                                : widget.brightness,
-                                            panel:
-                                                pageStyle(context).optics.milk >
-                                                0,
-                                            child: SoftGlassTextTone(
-                                              tone: widget.finds
-                                                  ? GlassTextTone.tertiary
-                                                  : GlassTextTone.secondary,
-                                              opacity: opacity,
-                                              blur: blur,
-                                              child: words!,
-                                            ),
-                                          );
-                                        },
-                                        child: Text(hint),
+                                          },
+                                          child: Text(hint),
+                                        ),
                                       ),
                                     ),
                                   ),

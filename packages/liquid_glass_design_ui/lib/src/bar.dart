@@ -23,6 +23,7 @@ import 'glass.dart';
 import 'group.dart' show GlassGroup;
 import 'hover.dart';
 import 'laws.dart';
+import 'line.dart';
 import 'lists.dart' show BadgesOff;
 import 'margin.dart';
 import 'menu.dart' show GlassMenu;
@@ -1219,7 +1220,7 @@ class _ButtonState extends State<_Button>
                   spacing: 6,
                   children: [
                     ?icon,
-                    Flexible(child: label),
+                    Flexible(child: SystemLine(child: label)),
                   ],
                 ),
               ),

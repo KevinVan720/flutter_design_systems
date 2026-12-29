@@ -10,6 +10,7 @@ import 'choice.dart';
 import 'faint.dart';
 import 'glass.dart';
 import 'laws.dart' show GlassKind;
+import 'line.dart';
 import 'motion.dart' show segmentsTouch;
 import 'reach.dart';
 import 'ring.dart';
@@ -157,7 +158,7 @@ class _GlassSegmentedControlState<T extends Object>
     final kind = _lookOf(context);
     Widget look({required bool chosen}) => DefaultTextStyle.merge(
       style: TextStyle(fontWeight: chosen ? kind.chosen : kind.others),
-      child: widget.children.values.elementAt(i),
+      child: SystemLine(child: widget.children.values.elementAt(i)),
     );
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: kind.beside, vertical: 6),

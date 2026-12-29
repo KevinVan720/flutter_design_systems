@@ -7,6 +7,8 @@
 - **A card on a sheet's or a column's glass stands off from it as an iPhone's does**, over any page: by the same step, darker in the light and
   lighter in the dark. Over a dark page in the light it was too pale.
 - **A button in the app's accent that is off keeps a trace of its colour**, and in the dark it is a little lighter, as on an iPhone.
+- **A line of words stands where an iPhone and an iPad have it**, to the pixel, in buttons, segments, bars and fields, and what holds it is as
+  high as theirs. A line of Chinese, Japanese or Arabic no longer makes a button higher.
 - An iPhone's Reduce Motion reaches `GlassComposer`, `GlassPasswordField`, `GlassComboBox` and `GlassTagInput` too.
 - The buttons of a `GlassRadioGroup` follow its `brightness` too, not only its question.
 - Closer to Apple's by a point or less: the words in a bordered `GlassTextField` and in a `GlassSegmentedControl`, the place of a
