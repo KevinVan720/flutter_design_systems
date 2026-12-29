@@ -42,6 +42,7 @@ void main() {
         alignment: alignment,
         child: child,
       ),
+      followEndCell: TermThemeData.light().grid.cellWidth,
       followEndInset: (controller, alignment, inset, child) => TermFollowEnd(
         controller: controller,
         alignment: alignment,

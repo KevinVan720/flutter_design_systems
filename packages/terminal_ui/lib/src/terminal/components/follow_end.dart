@@ -198,8 +198,8 @@ class TermFollowEnd extends StatelessWidget {
   }
 }
 
-// Where [alignment] says, moved to the start of a cell: the button then hides
-// whole letters of a row, never half of one.
+// Where [alignment] says, moved to the start of the nearest cell: the button
+// then hides whole letters of a row, never half of one.
 class _OnCell extends SingleChildLayoutDelegate {
   const _OnCell(this.alignment, this.cell, this.direction);
 
@@ -214,8 +214,12 @@ class _OnCell extends SingleChildLayoutDelegate {
   @override
   Offset getPositionForChild(Size size, Size childSize) {
     final at = alignment.alongOffset(size - childSize as Offset);
-    double onCell(double x) => (x / cell + 1e-6).floorToDouble() * cell;
     final room = size.width - childSize.width;
+    double onCell(double x) {
+      final nearest = (x / cell).roundToDouble() * cell;
+      return nearest <= room + 1e-6 ? nearest : nearest - cell;
+    }
+
     return Offset(
       direction == TextDirection.ltr
           ? onCell(at.dx)
