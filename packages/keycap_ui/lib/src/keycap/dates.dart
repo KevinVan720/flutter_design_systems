@@ -668,6 +668,12 @@ class _PickerKeyState extends State<_PickerKey> {
               // The hint in its own quiet tone ([KeycapColors.hintOnKey]).
               ? c.hintOnKey
               : face.legend;
+          // Less in a close density, or the words would make the key higher than
+          // a field beside it.
+          final room = math.max<double>(
+            0,
+            KeycapSpacing.tight + theme.density.heightDelta / 4,
+          );
           return RawTapTargetPadding(
             minSize: layered.tapTargetSize,
             child: ConstrainedBox(
@@ -684,37 +690,37 @@ class _PickerKeyState extends State<_PickerKey> {
                             KeycapSpacing.medium +
                             theme.density.paddingDelta / 2,
                         end: KeycapSpacing.medium,
-                        // Less in a close density, or the words would make the
-                        // key higher than a field beside it.
-                        top: math.max(
-                          0,
-                          KeycapSpacing.tight + theme.density.heightDelta / 4,
-                        ),
-                        bottom: math.max(
-                          0,
-                          KeycapSpacing.tight + theme.density.heightDelta / 4,
-                        ),
-                      ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: RawCapCenter(
-                          child: Text(
-                            text,
-                            style: theme.textTheme.body
-                                .merge(layered.textStyle)
-                                .copyWith(color: words),
+                        top: theme.legend == KeycapLegendPlacement.topStart
+                            ? 0
+                            : room,
+                        bottom:
+                            theme.legend == KeycapLegendPlacement.bottomStart
+                            ? 0
+                            : room,
+                      ).add(keycapLegendPadding(theme, 0)),
+                  child: keycapLegendPlaced(
+                    theme,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: RawCapCenter(
+                            child: Text(
+                              text,
+                              style: theme.textTheme.body
+                                  .merge(layered.textStyle)
+                                  .copyWith(color: words),
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: KeycapSpacing.small),
-                      keycapGlyph(
-                        context,
-                        icon,
-                        size: 18,
-                        color: enabled ? c.textMuted : c.textDisabled,
-                      ),
-                    ],
+                        const SizedBox(width: KeycapSpacing.small),
+                        keycapGlyph(
+                          context,
+                          icon,
+                          size: 18,
+                          color: enabled ? c.textMuted : c.textDisabled,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

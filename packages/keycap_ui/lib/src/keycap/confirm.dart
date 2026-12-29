@@ -445,20 +445,21 @@ class KeycapHoldToConfirm extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  KeycapSpacing.regular,
-                  KeycapSpacing.tight,
-                  KeycapSpacing.regular,
-                  KeycapSpacing.medium,
+                padding: keycapLegendPadding(theme, KeycapSpacing.regular).add(
+                  const EdgeInsets.only(
+                    top: KeycapSpacing.tight,
+                    bottom: KeycapSpacing.medium,
+                  ),
                 ),
-                child: Center(
+                child: Align(
+                  alignment: keycapLegendAlignment(theme),
                   widthFactor: 1,
                   heightFactor: 1,
                   child: ExcludeSemantics(
                     // As wide as the words at rest, so that a word of help in their
                     // place moves nothing beside the key.
                     child: Stack(
-                      alignment: Alignment.center,
+                      alignment: keycapLegendAlignment(theme),
                       children: [
                         Visibility.maintain(
                           visible: false,

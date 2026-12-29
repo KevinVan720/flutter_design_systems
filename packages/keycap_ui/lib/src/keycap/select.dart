@@ -283,31 +283,34 @@ class _KeycapSelectState<T> extends State<KeycapSelect<T>> {
                                 KeycapSpacing.medium +
                                 theme.density.paddingDelta / 2,
                             end: KeycapSpacing.small + 2,
-                          ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: RawCapCenter(
-                              child: keycapText(
-                                chosen?.label ??
-                                    widget.hint ??
-                                    Text(hintText ?? ''),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.body
-                                    .merge(layered.textStyle)
-                                    .copyWith(color: words),
+                          ).add(keycapLegendPadding(theme, 0)),
+                      child: keycapLegendPlaced(
+                        theme,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: RawCapCenter(
+                                child: keycapText(
+                                  chosen?.label ??
+                                      widget.hint ??
+                                      Text(hintText ?? ''),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.body
+                                      .merge(layered.textStyle)
+                                      .copyWith(color: words),
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: KeycapSpacing.small),
-                          keycapGlyph(
-                            context,
-                            RawGlyph.dropdown,
-                            size: layered.iconSize ?? 18,
-                            color: enabled ? c.textMuted : c.textDisabled,
-                          ),
-                        ],
+                            const SizedBox(width: KeycapSpacing.small),
+                            keycapGlyph(
+                              context,
+                              RawGlyph.dropdown,
+                              size: layered.iconSize ?? 18,
+                              color: enabled ? c.textMuted : c.textDisabled,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

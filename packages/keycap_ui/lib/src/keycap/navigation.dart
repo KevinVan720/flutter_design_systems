@@ -133,18 +133,14 @@ class KeycapAppBar extends StatelessWidget {
                           ? const SizedBox()
                           : Semantics(
                               header: true,
-                              child: RawCapCenter(
-                                child: keycapText(
-                                  title!,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.heading
-                                      .merge(layered.textStyle)
-                                      .copyWith(
-                                        fontWeight: FontWeight.w600,
-                                        color: layered.foregroundColor,
-                                      ),
-                                ),
+                              child: _barTitle(
+                                title!,
+                                theme.textTheme.heading
+                                    .merge(layered.textStyle)
+                                    .copyWith(
+                                      fontWeight: FontWeight.w600,
+                                      color: layered.foregroundColor,
+                                    ),
                               ),
                             ),
                     ),
@@ -179,6 +175,18 @@ class KeycapAppBar extends StatelessWidget {
       ..add(FlagProperty('back', value: onBack != null, ifTrue: 'back'))
       ..add(IntProperty('actions', actions.length));
   }
+}
+
+// A bar's title, its middle on its keys': a line of words by its capitals, a
+// widget (a name over a line of facts) by its box.
+Widget _barTitle(Widget title, TextStyle style) {
+  final words = keycapText(
+    title,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: style,
+  );
+  return title is Text ? RawCapCenter(child: words) : words;
 }
 
 // What ui_core's shell is handed for a place's glyph, which it never draws:
@@ -218,7 +226,8 @@ class KeycapDestination {
 }
 
 // A place's legend: printed on the case, a modifier key latched under it
-// when it is the current place, a key going down under it while pressed.
+// when it is the current place, a key going down under it while pressed. The
+// printed ones stand as low as the one on the latched key, all on one line.
 KeycapCapDecoration _placeFace(
   KeycapThemeData theme,
   Set<WidgetState> states,
@@ -247,6 +256,7 @@ KeycapCapDecoration _placeFace(
     edge: c.edge.withValues(alpha: 0),
     shadow: c.shadow.withValues(alpha: 0),
     focus: keycapFocusLight(c).withValues(alpha: focused ? 1 : 0),
+    travel: keycapLatchTravel,
   );
 }
 

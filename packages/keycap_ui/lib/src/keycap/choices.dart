@@ -1022,46 +1022,49 @@ class KeycapRowKey extends StatelessWidget {
             child: Padding(
               padding:
                   layered.padding(Directionality.of(context)) ??
-                  const EdgeInsets.symmetric(horizontal: KeycapSpacing.regular),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (segment.icon != null) ...[
-                    IconTheme.merge(
-                      // The glyph grows with the words beside it.
-                      data: IconThemeData(
-                        size: MediaQuery.textScalerOf(context)
-                            .scale(layered.iconSize ?? 18),
-                        color: face.legend,
+                  keycapLegendPadding(theme, KeycapSpacing.regular),
+              child: keycapLegendPlaced(
+                theme,
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (segment.icon != null) ...[
+                      IconTheme.merge(
+                        // The glyph grows with the words beside it.
+                        data: IconThemeData(
+                          size: MediaQuery.textScalerOf(context)
+                              .scale(layered.iconSize ?? 18),
+                          color: face.legend,
+                        ),
+                        child: segment.icon!,
                       ),
-                      child: segment.icon!,
-                    ),
-                    const SizedBox(width: KeycapSpacing.small),
-                  ],
-                  Flexible(
-                    // As wide as the heavier legend of a key held down, so that
-                    // a press moves neither it nor the keys beside it.
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minWidth:
-                            _legendWidth(context, segment.label, words) ?? 0,
-                      ),
-                      child: Center(
-                        widthFactor: 1,
-                        heightFactor: 1,
-                        child: RawCapCenter(
-                          child: keycapText(
-                            segment.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: words,
+                      const SizedBox(width: KeycapSpacing.small),
+                    ],
+                    Flexible(
+                      // As wide as the heavier legend of a key held down, so that
+                      // a press moves neither it nor the keys beside it.
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minWidth:
+                              _legendWidth(context, segment.label, words) ?? 0,
+                        ),
+                        child: Center(
+                          widthFactor: 1,
+                          heightFactor: 1,
+                          child: RawCapCenter(
+                            child: keycapText(
+                              segment.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: words,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

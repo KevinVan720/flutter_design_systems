@@ -58,7 +58,7 @@ class KeycapCapDecoration with Diagnosticable {
         back: keycapGivenBack(cap),
         edge: colors.edge,
         shadow: colors.shadow.withValues(
-          alpha: colors.brightness == Brightness.light ? 0.22 : 0.55,
+          alpha: colors.brightness == Brightness.light ? 0.26 : 0.6,
         ),
       );
 
@@ -682,13 +682,50 @@ class _CapPainter extends CustomPainter {
   final TextDirection direction;
   final _Seat? seat;
 
+  // The cap's shadow on the case, or the shadows a style gave it, each round
+  // its foot. As under a real key it is as long and as soft as the cap stands
+  // high: away from the light, which comes from the top at the reading start,
+  // by a third or so of its front wall. It draws in as the cap goes down, and
+  // under one pressed home little more is left than the dark along its foot.
+  void _cast(
+    Canvas canvas,
+    RRect foot,
+    void Function(RRect rect, Paint paint) draw,
+  ) {
+    final given = face.shadows;
+    if (given != null) {
+      for (final s in given) {
+        draw(foot.shift(s.offset).inflate(s.spreadRadius), s.toPaint());
+      }
+      return;
+    }
+    final shadow = face.shadow;
+    if (shadow.a == 0) return;
+    // A flat key, too, stands a little over the case.
+    final high =
+        (2 + 0.9 * walls.front) * (1 - 0.85 * face.travel.clamp(0.0, 1.0));
+    final long = 0.6 + 0.38 * high;
+    final away = direction == TextDirection.ltr ? 0.4 : -0.4;
+    draw(
+      foot.shift(Offset(long * away, long)),
+      Paint()
+        ..color = shadow
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, 0.8 + 0.32 * high),
+    );
+    draw(
+      foot.shift(const Offset(0, 0.6)),
+      Paint()
+        ..color = shadow
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.9),
+    );
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
     final f = face;
     final travel = f.travel.clamp(0.0, 1.0);
     final dy = f.travel * KeycapCap.depth(walls);
-    final lift = 1 - travel;
     final r = math.min(f.radius, math.min(size.width, size.height) / 2);
     // A shaped cap (a bevel, a notch) draws each outline as its shape's path
     // over the rounded rectangle's box; a round one draws the rectangle.
@@ -723,6 +760,8 @@ class _CapPainter extends CustomPainter {
     // caught along its front. The cap's shadow and its light stay in the cut.
     final seat = this.seat;
     if (seat != null) {
+      // Its shadow runs on over the cut's edge onto the host.
+      _cast(canvas, foot, draw);
       const g = _Seat.gap;
       final cut = RRect.fromRectAndRadius(
         Rect.fromLTRB(-g, -g, size.width + g, size.height + g + 0.5),
@@ -783,22 +822,7 @@ class _CapPainter extends CustomPainter {
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
       );
     }
-    // Its shadow on the case: wider at rest, tight on the switch; or the
-    // shadows a style gave it, each round its foot.
-    final cast = f.shadows;
-    if (cast != null) {
-      for (final s in cast) {
-        final at = foot.shift(s.offset).inflate(s.spreadRadius);
-        draw(at, s.toPaint());
-      }
-    } else if (f.shadow.a > 0) {
-      draw(
-        foot.shift(Offset(0, 0.8 + 1.4 * lift)),
-        Paint()
-          ..color = f.shadow.withValues(alpha: f.shadow.a * (0.5 + lift * 0.5))
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 1 + lift * 1.8),
-      );
-    }
+    _cast(canvas, foot, draw);
     // Or the light in the seam round the foot, over the shadow: a thin line
     // along the sides, deepest along the front where the cap stands off the
     // plate, sinking with the cap.
@@ -2198,6 +2222,62 @@ class KeycapNest extends InheritedWidget {
 
   @override
   bool updateShouldNotify(KeycapNest oldWidget) => oldWidget.outline != outline;
+}
+
+/// Where [theme]'s keys print a row of words ([KeycapThemeData.legend]): in
+/// the middle of the top face, or in its corner at the reading start.
+///
+/// ```dart
+/// Align(alignment: keycapLegendAlignment(theme), child: const Text('Save'))
+/// ```
+AlignmentGeometry keycapLegendAlignment(KeycapThemeData theme) =>
+    switch (theme.legend) {
+      KeycapLegendPlacement.centred => Alignment.center,
+      KeycapLegendPlacement.topStart => AlignmentDirectional.topStart,
+      KeycapLegendPlacement.bottomStart => AlignmentDirectional.bottomStart,
+    };
+
+/// [legend], a row of words, where [theme]'s keys print theirs
+/// ([keycapLegendAlignment]), in a key as high as it would be without it.
+///
+/// ```dart
+/// KeycapCap(decoration: face, walls: walls, child: keycapLegendPlaced(theme, const Text('Save')))
+/// ```
+Widget keycapLegendPlaced(KeycapThemeData theme, Widget legend) =>
+    theme.legend == KeycapLegendPlacement.centred
+    ? legend
+    : Align(
+        alignment: keycapLegendAlignment(theme),
+        widthFactor: 1,
+        heightFactor: 1,
+        child: legend,
+      );
+
+/// The room round a row of words on a key of [theme]: [side] at both ends of
+/// words in the middle. In a corner they are printed as a keyboard's letters
+/// are, close to the reading start and to the top (or the foot), and the rest
+/// of the face stays clear.
+///
+/// ```dart
+/// Padding(padding: keycapLegendPadding(theme, 18), child: const Text('Save'))
+/// ```
+EdgeInsetsGeometry keycapLegendPadding(KeycapThemeData theme, double side) {
+  final closer = math.min(8.0, side / 2);
+  return switch (theme.legend) {
+    KeycapLegendPlacement.centred => EdgeInsets.symmetric(horizontal: side),
+    KeycapLegendPlacement.topStart => EdgeInsetsDirectional.fromSTEB(
+      side - closer,
+      3,
+      side + closer,
+      0,
+    ),
+    KeycapLegendPlacement.bottomStart => EdgeInsetsDirectional.fromSTEB(
+      side - closer,
+      0,
+      side + closer,
+      3,
+    ),
+  };
 }
 
 /// A cap's legend as [style] dresses it: its glyphs in [RawStyle.iconColor]

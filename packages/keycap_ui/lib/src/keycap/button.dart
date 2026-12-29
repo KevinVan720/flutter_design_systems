@@ -256,26 +256,9 @@ class KeycapButton extends StatelessWidget {
           face = face.copyWith(legend: theme.colors.dangerOnKey);
         }
         face = layered.on(face, theme.shapeScheme.corners);
-        final at = theme.legend;
-        final side = 18 + theme.density.paddingDelta;
-        // A legend in a corner is printed as a keyboard's letters are: close
-        // to the face's reading start and its top (or its foot), the rest of
-        // the face left clear.
         final padding =
             layered.padding(dir) ??
-            switch (at) {
-              KeycapLegendPlacement.centred => EdgeInsets.symmetric(
-                horizontal: side,
-              ),
-              KeycapLegendPlacement.topStart => EdgeInsetsDirectional.fromSTEB(
-                side - 8,
-                3,
-                side + 8,
-                0,
-              ),
-              KeycapLegendPlacement.bottomStart =>
-                EdgeInsetsDirectional.fromSTEB(side - 8, 0, side + 8, 3),
-            };
+            keycapLegendPadding(theme, 18 + theme.density.paddingDelta);
         Widget legend = _Legend(
           icon: icon,
           iconSize: layered.iconSize ?? 18,
@@ -284,24 +267,15 @@ class KeycapButton extends StatelessWidget {
           iconColor: layered.iconColor,
           child: child,
         );
-        if (at != KeycapLegendPlacement.centred) {
-          legend = Align(
-            alignment: at == KeycapLegendPlacement.topStart
-                ? AlignmentDirectional.topStart
-                : AlignmentDirectional.bottomStart,
-            widthFactor: 1,
-            child: legend,
-          );
-        }
         final placed = layered.alignment;
-        if (placed != null) {
-          legend = Align(
-            alignment: placed,
-            widthFactor: 1,
-            heightFactor: 1,
-            child: legend,
-          );
-        }
+        legend = placed == null
+            ? keycapLegendPlaced(theme, legend)
+            : Align(
+                alignment: placed,
+                widthFactor: 1,
+                heightFactor: 1,
+                child: legend,
+              );
         return RawTapTargetPadding(
           minSize: layered.tapTargetSize,
           child: keycapSized(

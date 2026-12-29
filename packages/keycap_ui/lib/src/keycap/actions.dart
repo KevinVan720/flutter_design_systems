@@ -335,19 +335,23 @@ class KeycapToggleGroup<T> extends StatelessWidget {
                     layered.padding(Directionality.of(context)) ??
                     (words == null
                         ? EdgeInsets.zero
-                        : const EdgeInsets.symmetric(
-                            horizontal: KeycapSpacing.regular,
-                          )),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    ?glyph,
-                    if (glyph != null && words != null)
-                      const SizedBox(width: KeycapSpacing.small),
-                    if (words != null) Flexible(child: words),
-                  ],
-                ),
+                        : keycapLegendPadding(theme, KeycapSpacing.regular)),
+                child: words == null
+                    ? Center(widthFactor: 1, child: glyph)
+                    : keycapLegendPlaced(
+                        theme,
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            if (glyph != null) ...[
+                              glyph,
+                              const SizedBox(width: KeycapSpacing.small),
+                            ],
+                            Flexible(child: words),
+                          ],
+                        ),
+                      ),
               ),
             ),
           ),
@@ -538,10 +542,12 @@ class KeycapSplitButton extends StatelessWidget {
                 ? Padding(
                     padding:
                         layered.padding(Directionality.of(context)) ??
-                        EdgeInsets.symmetric(
-                          horizontal: 18 + theme.density.paddingDelta,
+                        keycapLegendPadding(
+                          theme,
+                          18 + theme.density.paddingDelta,
                         ),
-                    child: Center(
+                    child: Align(
+                      alignment: keycapLegendAlignment(theme),
                       widthFactor: 1,
                       child: RawCapCenter(
                         child: keycapText(
