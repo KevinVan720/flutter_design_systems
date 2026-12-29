@@ -226,6 +226,7 @@ class MinimalAppShell extends StatelessWidget {
         item: item,
         selected: selected,
         styles: styles,
+        foot: minimalTabFoot(context, styles),
       ),
       RawNavigationMode.rail => MinimalRailCell(
         item: item,
@@ -358,8 +359,10 @@ class MinimalAppShell extends StatelessWidget {
 
   Widget _bar(BuildContext context, RawNavigationDetails details) {
     final t = context.minimalTheme;
-    final so = RawStyleOf([t.components.navigationBar], const {});
+    final styles = [t.components.navigationBar];
+    final so = RawStyleOf(styles, const {});
     final room = so.paddingIn(context) ?? EdgeInsets.zero;
+    final foot = minimalTabFoot(context, styles);
     final safeBottom = MediaQuery.paddingOf(context).bottom;
     final action = this.action;
     final tabs = Row(
@@ -372,7 +375,7 @@ class MinimalAppShell extends StatelessWidget {
           so.boxSize(const Size(0, MinimalChromeMetrics.tabHeight)).height +
           room.vertical +
           safeBottom,
-      padding: room + EdgeInsets.only(bottom: safeBottom),
+      padding: room + EdgeInsets.only(bottom: safeBottom - foot),
       decoration: BoxDecoration(
         color: so.backgroundColor ?? t.background,
         border: Border(top: so.rule(t.rule)),
@@ -384,8 +387,9 @@ class MinimalAppShell extends StatelessWidget {
               children: [
                 // The tab bar is the places alone; the act is no tab.
                 Expanded(child: details.group(tabs)),
-                SizedBox(
+                Container(
                   width: MinimalChromeMetrics.tabActionSlot,
+                  padding: EdgeInsets.only(bottom: foot),
                   child: Center(child: MinimalRailAction(action: action)),
                 ),
               ],

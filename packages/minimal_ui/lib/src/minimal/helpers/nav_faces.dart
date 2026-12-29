@@ -67,6 +67,31 @@ ShapeDecoration? _plate(
   return ShapeDecoration(color: fill, shape: so.outline(t, corner));
 }
 
+/// How far the tabs of a bar in [styles] run down into the safe area under
+/// them. Where the current place's plate reaches its tab's lower corners, all
+/// the way: it would end above the bar's foot. Else, and in a bar with room of
+/// its own under the tabs, not at all.
+double minimalTabFoot(BuildContext context, List<MinimalStyle?> styles) {
+  final plate = _plate(
+    context.minimalTheme,
+    styles,
+    selected: true,
+    corner: RawCorner.none,
+  );
+  if (plate == null) return 0;
+  final room = RawStyleOf(styles, const {}).paddingIn(context);
+  if (room != null && room.bottom > 0) return 0;
+  const tab = Rect.fromLTWH(0, 0, 64, MinimalChromeMetrics.tabHeight);
+  final outline = plate.shape.getOuterPath(
+    tab,
+    textDirection: Directionality.of(context),
+  );
+  return outline.contains(tab.bottomLeft + const Offset(.5, -.5)) &&
+          outline.contains(tab.bottomRight - const Offset(.5, .5))
+      ? MediaQuery.paddingOf(context).bottom
+      : 0;
+}
+
 /// A bar's tab: the 20 px glyph over its 10.5 px label, the text colour when
 /// [selected], the quiet text colour otherwise, fading between them.
 class MinimalTabCell extends StatelessWidget {
@@ -76,6 +101,7 @@ class MinimalTabCell extends StatelessWidget {
     required this.item,
     required this.selected,
     this.styles = const [],
+    this.foot = 0,
   });
 
   /// The place.
@@ -89,6 +115,10 @@ class MinimalTabCell extends StatelessWidget {
   /// for `selected`: its plate.
   final List<MinimalStyle?> styles;
 
+  /// How far it runs down into the safe area ([minimalTabFoot]), the glyph and
+  /// the label where they were.
+  final double foot;
+
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
@@ -98,7 +128,8 @@ class MinimalTabCell extends StatelessWidget {
     final label = item.label;
     return MinimalAnimatedBox(
       decoration: _plate(t, styles, selected: selected, corner: RawCorner.none),
-      height: MinimalChromeMetrics.tabHeight,
+      height: MinimalChromeMetrics.tabHeight + foot,
+      padding: EdgeInsets.only(bottom: foot),
       foregroundColor: inkTo,
       builder: (context, lerped) {
         final ink = lerped ?? inkTo;

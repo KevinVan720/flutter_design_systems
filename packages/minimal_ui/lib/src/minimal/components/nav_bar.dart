@@ -72,7 +72,8 @@ class MinimalNavigationBar extends StatelessWidget {
   /// the focus ring). For each place's state (`selected`), `foreground`
   /// colours it, `iconColor` and `iconSize` set its glyph and `textStyle`
   /// merges over its label. The current place says itself in colour; a `fill`
-  /// of its own for `selected` sets it on a plate.
+  /// of its own for `selected` sets it on a plate, which runs down to the
+  /// bar's foot where it fills the tab.
   final MinimalStyle? style;
 
   /// The bar's whole height over a bottom safe area of [safeBottom]: the
@@ -92,6 +93,7 @@ class MinimalNavigationBar extends StatelessWidget {
         ? so.outline(t, RawCorner.none)
         : null;
     final room = so.paddingIn(context) ?? EdgeInsets.zero;
+    final foot = minimalTabFoot(context, styles);
     // Toasts stand above the bar (ui_core's RawToasterKeepClear), and follow
     // it as it slides in or away.
     return RawToasterKeepClear(
@@ -100,7 +102,7 @@ class MinimalNavigationBar extends StatelessWidget {
             so.boxSize(const Size(0, MinimalChromeMetrics.tabHeight)).height +
             room.vertical +
             safeBottom,
-        padding: room + EdgeInsets.only(bottom: safeBottom),
+        padding: room + EdgeInsets.only(bottom: safeBottom - foot),
         decoration: BoxDecoration(
           color: so.backgroundColor ?? t.background,
           border: Border(top: so.rule(t.rule)),
@@ -115,6 +117,7 @@ class MinimalNavigationBar extends StatelessWidget {
                   item: item,
                   styles: styles,
                   shape: cell,
+                  foot: foot,
                   active: i == selectedIndex,
                   onPressed: onDestinationSelected == null
                       ? null
@@ -122,8 +125,9 @@ class MinimalNavigationBar extends StatelessWidget {
                 ),
               ),
             if (action != null)
-              SizedBox(
+              Container(
                 width: MinimalChromeMetrics.tabActionSlot,
+                padding: EdgeInsets.only(bottom: foot),
                 child: Center(
                   child: MinimalPressable(
                     key: actionKey,
@@ -194,6 +198,7 @@ class _Tab extends StatelessWidget {
     required this.onPressed,
     required this.styles,
     required this.shape,
+    required this.foot,
   });
 
   final MinimalNavItem item;
@@ -201,6 +206,7 @@ class _Tab extends StatelessWidget {
   final VoidCallback? onPressed;
   final List<MinimalStyle?> styles;
   final OutlinedBorder? shape;
+  final double foot;
 
   @override
   Widget build(BuildContext context) {
@@ -213,7 +219,12 @@ class _Tab extends StatelessWidget {
       shape: shape,
       hovers: false,
       // The current tab's ink fades in, the last one's out.
-      child: MinimalTabCell(item: item, selected: active, styles: styles),
+      child: MinimalTabCell(
+        item: item,
+        selected: active,
+        styles: styles,
+        foot: foot,
+      ),
     );
   }
 }
