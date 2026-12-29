@@ -25,6 +25,7 @@ A list row shows one item of a list: its name, and a second line where needed.
 - `bool autofocus = false`
 - `String? semanticLabel`: Names the component for a screen reader.
 - `int? titleCols`: The cells `leading` and `title` take on a row whose `subtitle` stands beside them; null: three fifths of the row.
+- `bool? stacked`: Whether the `subtitle` stands under the `title`, on a row as wide as this one is; null: under it where the row has fewer than `besideCols` cells.
 - `bool option = false`: Whether the row is an option in a list a field opens (a `TermSelect`'s): the pointer over it marks it as the keys on it do, its text in the accent, so the row a press would take shows before the press, apart from the chosen one's bar; the keys add the cursor.
 - `Widget? action`: A control after the row's end (the row's menu key).
 
