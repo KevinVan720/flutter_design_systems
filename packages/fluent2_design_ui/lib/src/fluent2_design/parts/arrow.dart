@@ -8,7 +8,8 @@ import '../components/tooltip/arrow_placement.dart';
 /// Paints a bubble's arrow: a [height] triangle in [fill] on the edge
 /// [placement] says (inside the [height] of space left at the top and the
 /// foot of [size]), its centre at the placement's offset kept clear of the
-/// corners. Plumbing of the tooltip and the popover.
+/// corners. With an [edge], the bubble's own line goes round it. Plumbing of the
+/// tooltip and the popover.
 void fluent2PaintArrow(
   Canvas canvas,
   Size size, {
@@ -16,6 +17,7 @@ void fluent2PaintArrow(
   required Color fill,
   required double height,
   required double corner,
+  Color? edge,
 }) {
   final half = height;
   final x = placement.offset
@@ -24,20 +26,21 @@ void fluent2PaintArrow(
         math.max(corner * 2 + half, size.width - corner * 2 - half),
       )
       .toDouble();
-  final path = Path();
-  if (placement.isAbove) {
-    final y = size.height - height;
-    path
-      ..moveTo(x - half, y - 1)
-      ..lineTo(x + half, y - 1)
-      ..lineTo(x, size.height)
-      ..close();
-  } else {
-    path
-      ..moveTo(x - half, height + 1)
-      ..lineTo(x + half, height + 1)
-      ..lineTo(x, 0)
-      ..close();
-  }
+  final (foot, tip) = placement.isAbove
+      ? (size.height - height - 1, size.height)
+      : (height + 1, 0.0);
+  final path = Path()
+    ..moveTo(x - half, foot)
+    ..lineTo(x, tip)
+    ..lineTo(x + half, foot);
   canvas.drawPath(path, Paint()..color = fill);
+  if (edge != null) {
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeJoin = StrokeJoin.round
+        ..color = edge,
+    );
+  }
 }

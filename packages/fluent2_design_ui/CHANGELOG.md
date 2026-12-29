@@ -1,3 +1,14 @@
+## 5.9.2
+
+### Fixed
+
+- What floats has an edge in a theme without shadows (`Fluent2Shadows.flat`): a popover, a menu, a list, a tooltip, a
+  toast and a chart's callout. White on white, nothing told one from the page. An edge goes round the arrow too.
+- The list of a `Fluent2Combobox`, a `Fluent2MultiSelect` and a `Fluent2TagPicker` marks one row, as a `Fluent2Select`'s
+  does: the pointer's row and the keys' look alike, and the focus ring comes with the first arrow key. It was there as
+  soon as the list opened.
+- The words in a `Fluent2Composer` stand on the middle of its buttons, at 200 % text too. They stood up to 7 px off.
+
 ## 5.9.1
 
 ### Fixed

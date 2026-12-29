@@ -95,14 +95,22 @@ class Fluent2TooltipBubble extends StatelessWidget {
             ? t.colors.neutralForegroundStaticInverted
             : t.colors.neutralForeground1);
     final p = placement;
+    final shadows = fluent2Shadows(look, t.shadows.shadow8);
+    // Inverted, its fill parts it from the page.
+    final flat = !inverted && (shadows == null || shadows.isEmpty);
+    final side = fluent2Border(
+      t,
+      look,
+      flat ? t.colors.neutralStroke1 : t.colors.transparentStroke,
+    );
     final bubble = ConstrainedBox(
       constraints: fluent2Constraints(look, maxWidth: 240),
       child: Fluent2Plate(
         fill: fill,
-        side: fluent2Border(t, look, t.colors.transparentStroke),
+        side: side,
         radius: BorderRadius.circular(t.radiusMedium),
         shape: look.outline(t, RawCorner.small),
-        shadows: fluent2Shadows(look, t.shadows.shadow8),
+        shadows: shadows,
         padding: look.padding(Directionality.of(context)) ?? _bubbleInsets,
         child: Text(message, style: t.caption1.merge(look.textStyle).c(ink)),
       ),
@@ -112,6 +120,7 @@ class Fluent2TooltipBubble extends StatelessWidget {
       foregroundPainter: _ArrowPainter(
         placement: p,
         fill: fill,
+        edge: flat ? side.color : null,
         height: arrow,
         corner: t.radiusMedium,
         // A placement that notifies repaints the arrow as it moves.
@@ -156,6 +165,7 @@ class _ArrowPainter extends CustomPainter {
   _ArrowPainter({
     required this.placement,
     required this.fill,
+    required this.edge,
     required this.height,
     required this.corner,
     super.repaint,
@@ -163,6 +173,7 @@ class _ArrowPainter extends CustomPainter {
 
   final Fluent2ArrowPlacement placement;
   final Color fill;
+  final Color? edge;
   final double height;
   final double corner;
 
@@ -172,6 +183,7 @@ class _ArrowPainter extends CustomPainter {
     size,
     placement: placement,
     fill: fill,
+    edge: edge,
     height: height,
     corner: corner,
   );

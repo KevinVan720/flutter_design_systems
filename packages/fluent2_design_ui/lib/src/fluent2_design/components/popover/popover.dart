@@ -299,6 +299,13 @@ class Fluent2Flyout extends StatelessWidget {
           Fluent2StyleOf([style, t.components.popover], const {}),
           t.shadows.shadow16,
         );
+    // On a flat page the neutral surface has the line of a field.
+    final flat =
+        appearance == Fluent2FlyoutAppearance.neutral &&
+        (cast == null || cast.isEmpty);
+    if (flat && !own) {
+      edge = fluent2Border(t, menuLook, fluent2FloatStroke(t, cast)).color;
+    }
     final room = win != null && _teach
         ? Fluent2WinMetrics.teachingTipPadding
         : size.padding - 1;
@@ -343,6 +350,7 @@ class Fluent2Flyout extends StatelessWidget {
               up: arrowUp,
               rtl: Directionality.of(context) == TextDirection.rtl,
               fill: fill,
+              edge: flat ? edge : null,
               height: size.arrow,
               corner: radius,
             ),
@@ -394,6 +402,7 @@ class _PopoverArrowPainter extends CustomPainter {
     required this.up,
     required this.rtl,
     required this.fill,
+    required this.edge,
     required this.height,
     required this.corner,
   });
@@ -407,6 +416,9 @@ class _PopoverArrowPainter extends CustomPainter {
   final bool up;
   final bool rtl;
   final Color fill;
+
+  /// The surface's line, drawn on round the arrow; null draws none.
+  final Color? edge;
   final double height;
   final double corner;
 
@@ -422,6 +434,7 @@ class _PopoverArrowPainter extends CustomPainter {
       size,
       placement: p,
       fill: fill,
+      edge: edge,
       height: height,
       corner: corner,
     );

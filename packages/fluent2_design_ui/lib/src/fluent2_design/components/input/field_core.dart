@@ -290,6 +290,7 @@ class Fluent2FieldEditor extends StatelessWidget {
     this.inputFormatters,
     this.minLines,
     this.maxLines = 1,
+    this.capCentred = false,
     this.isError = false,
     super.key,
   }) : assert(
@@ -378,6 +379,11 @@ class Fluent2FieldEditor extends StatelessWidget {
   /// One line by default; null grows with the text.
   final int? maxLines;
 
+  /// Whether the first of several lines has its capitals on its middle, as one
+  /// line alone does: for a field that begins as one line with something beside
+  /// it. Else they stand as a browser sets a text area's.
+  final bool capCentred;
+
   /// Whether the field's value is wrong: the editor's node says it is invalid.
   /// A `Fluent2FormField` whose validation is an error does the same.
   final bool isError;
@@ -449,7 +455,11 @@ class Fluent2FieldEditor extends StatelessWidget {
     // One line: its capitals on the line's middle, the hint's too, the
     // caret, selection and taps moving with them (ui_core's RawCapCenter
     // around the bare TextField). A text area keeps the browser's line box.
-    if (maxLines != 1) return Fluent2WebBaseline(style: style, child: field);
+    if (maxLines != 1) {
+      return capCentred
+          ? fluent2CapCentred(field)
+          : Fluent2WebBaseline(style: style, child: field);
+    }
     // Under a finger the frame's line is the target, its strokes drawn over
     // its edges; where the words fill it (large text), they keep a hairline
     // over and under, as the strokes' own room gives them on a desk, so the
@@ -1792,18 +1802,15 @@ class Fluent2PopoverSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
     final look = Fluent2StyleOf([style, t.menuTheme], const {});
+    final shadows = fluent2Shadows(look, t.shadows.shadow16);
     return fluent2MenuPlate(
       t,
       look,
       fill: look.backgroundColor ?? t.colors.neutralBackground1,
-      side: fluent2Border(
-        t,
-        look,
-        t.isDark ? t.colors.neutralStroke2 : t.colors.transparentStroke,
-      ),
+      side: fluent2Border(t, look, fluent2FloatStroke(t, shadows)),
       radius: BorderRadius.circular(t.radiusMedium),
       shape: look.outline(t, RawCorner.small),
-      shadows: fluent2Shadows(look, t.shadows.shadow16),
+      shadows: shadows,
       padding: look.padding(Directionality.of(context)) ?? padding,
       clip: true,
       child: child,
@@ -1887,6 +1894,8 @@ class Fluent2OptionRow extends StatelessWidget {
     value: secondary,
     selected: selected,
     focusNode: focusNode,
+    // An option's ring is one line, as its list draws it.
+    ring: false,
     builder: (context, states) => Fluent2OptionSurface(
       content: content,
       label: label,
@@ -1895,7 +1904,7 @@ class Fluent2OptionRow extends StatelessWidget {
       icon: icon,
       secondary: secondary,
       multiselect: multiselect,
-      highlighted: highlighted,
+      highlighted: highlighted || states.contains(WidgetState.focused),
     ),
   );
 
@@ -1926,6 +1935,12 @@ class Fluent2OptionRow extends StatelessWidget {
       );
   }
 }
+
+/// Half of the room between two options, over and under each, where a list lays
+/// them out itself: a select's column spaces them by twice that (Fluent's
+/// `rowGap`).
+EdgeInsets fluent2OptionGap(Fluent2ThemeData t) =>
+    EdgeInsets.symmetric(vertical: t.spacing.xxs / 2);
 
 /// The typeface of a listbox option for its [states]: the check, the glyph, the
 /// words and the second word, the subtle fill under the pointer, the ring
