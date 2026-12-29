@@ -17,6 +17,7 @@
 - An entry is drawn as given in a `CyberdeckContextMenu` and a `CyberdeckMenuBar`: its `leading` stands before its words
   and its check at the end, and in the bar one that destroys something is in the danger colour. They were left out.
 - A press on a `CyberdeckOtpField`, or on what has a `CyberdeckTooltip`, no longer reaches what lies behind it.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
 
 ## 5.10.0
 
