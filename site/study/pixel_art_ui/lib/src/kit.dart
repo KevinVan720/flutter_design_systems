@@ -331,23 +331,24 @@ class _PixelKit extends StudioKit {
     VoidCallback? onHold,
   }) => _Row(
     key: key,
-    // Part of the row to a screen reader, as its words are.
-    leading: onHold == null
-        ? leading
-        : Semantics(onLongPress: onHold, child: leading),
+    leading: leading,
     selected: selected,
     onPressed: onPressed,
     act: act,
     trailing: trailing,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _set(title, text(context).row, lines: titleLines),
-        if (facts != null) ...[
-          const PixelGapY(1),
-          _set(facts, text(context).quiet, lines: factLines ?? 3),
+    // Part of the row to a screen reader, as its words are.
+    child: Semantics(
+      onLongPress: onHold,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _set(title, text(context).row, lines: titleLines),
+          if (facts != null) ...[
+            const PixelGapY(1),
+            _set(facts, text(context).quiet, lines: factLines ?? 3),
+          ],
         ],
-      ],
+      ),
     ),
   );
 
