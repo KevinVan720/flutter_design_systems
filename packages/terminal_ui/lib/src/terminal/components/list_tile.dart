@@ -9,6 +9,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../brackets.dart';
 import '../grid.dart';
 import '../primitives/face_align.dart';
 import '../primitives/words.dart';
@@ -314,7 +315,11 @@ class TermListTile extends StatelessWidget {
                 final cleared =
                     hollow && theme.cursor.shape == TermCursorShape.block;
                 final turned = inverse * (cleared ? 1 - cursor : 1);
-                final ends = turned == 0
+                // Under its block on any other row all of it is in the one ink
+                // the words have there.
+                final ends = !hollow && cursor > 0 && inverse == 0
+                    ? termUnderCursor(theme, cursor, block: own.sideColor)
+                    : turned == 0
                     ? theme
                     : TermThemeData.lerp(
                         theme,
@@ -588,12 +593,21 @@ class TermListTile extends StatelessWidget {
                     );
                   },
                 );
+                // The brackets are cut out of the cell before the words and the
+                // one after them; a row that starts with its words has none.
+                final room = own
+                    .padding(Directionality.of(context))
+                    ?.resolve(Directionality.of(context));
+                final bracketed =
+                    room == null || math.min(room.left, room.right) >= cw;
                 return CustomPaint(
                   painter: _RowPainter(
                     ground: ground,
                     cursor: TermCursorPainter(
                       shape: theme.cursor.shape,
-                      brackets: theme.brackets.cell,
+                      brackets: bracketed
+                          ? theme.brackets.cell
+                          : TermBrackets.none,
                       glyphStyle: theme.textStyle,
                       grid: grid,
                       amount: cursor,

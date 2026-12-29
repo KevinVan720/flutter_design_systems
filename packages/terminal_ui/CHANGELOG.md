@@ -9,6 +9,10 @@
 - The list of a `TermCombobox`, a `TermTagInput`, a `TermMentions` and a `TermCommandPalette` marks one row: in the
   accent, and under the cursor once an arrow key has moved it. The pointer's row and the keys' were two.
 - The `×` of a tag can be read under the pointer in light mode.
+- Every sign on a row under the keyboard's cursor has the one ink its words have there: a count, a work mark, a person's
+  initials, a sign in a colour of the palette, in a `TermListTile` and in a `TermTree`. They kept their colours, which
+  couldn't be read on the accent. A sign in a colour of your own follows where it reads `TermTheme.of` in the row.
+- The cursor on a row whose `padding` leaves no cell before its words has no brackets. They ran through the first letter.
 
 ## 5.10.1
 

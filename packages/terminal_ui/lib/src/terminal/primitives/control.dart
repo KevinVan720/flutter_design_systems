@@ -138,6 +138,70 @@ Color termCursorTextColor(
         focus.clamp(0, 1),
       )!;
 
+// The themes under the block of the cursor already worked out
+// ([termUnderCursor]), each with the block's colour.
+final _underCursor = Expando<(Color, TermThemeData)>();
+
+/// Internal, not exported: [theme] for what stands under the keyboard's cursor
+/// as it comes ([focus], 0 to 1), where the cursor is a block of [block], or of
+/// the theme's own colour: every word, sign and line takes the one ink that text
+/// has there, a person's and a status's too, as a terminal draws its cursor over
+/// a coloured cell. Any other cursor leaves the colours as they are, but on a
+/// part that fills itself in the block's colour whatever the cursor's shape is
+/// ([fills]).
+TermThemeData termUnderCursor(
+  TermThemeData theme,
+  double focus, {
+  Color? block,
+  bool fills = false,
+}) {
+  if (focus <= 0) return theme;
+  if (!fills && theme.cursor.shape != TermCursorShape.block) return theme;
+  final ground = block ?? theme.cursorColor;
+  var under = switch (_underCursor[theme]) {
+    (final on, final under) when on == ground => under,
+    _ => null,
+  };
+  if (under == null) {
+    final ink = theme.onAccent;
+    under = theme.copyWith(
+      palette: theme.palette.copyWith(
+        black: ink,
+        red: ink,
+        green: ink,
+        yellow: ink,
+        blue: ink,
+        magenta: ink,
+        cyan: ink,
+        white: ink,
+        brightBlack: ink,
+        brightRed: ink,
+        brightGreen: ink,
+        brightYellow: ink,
+        brightBlue: ink,
+        brightMagenta: ink,
+        brightCyan: ink,
+        brightWhite: ink,
+      ),
+      foreground: ink,
+      background: ground,
+      surface: ground,
+      dim: ink,
+      dimOnShade: ink,
+      dimOnFill: ink,
+      rule: ink,
+      accent: ink,
+      onAccent: ground,
+      success: ink,
+      danger: ink,
+      warning: ink,
+      info: ink,
+    );
+    _underCursor[theme] = (ground, under);
+  }
+  return focus >= 1 ? under : TermThemeData.lerp(theme, under, focus);
+}
+
 /// The [fill] of a part in inverse video as the keyboard's focus comes ([focus],
 /// 0 to 1): a block hollows the part, so its fill clears. A bar, an underline and
 /// an outline stand on it, and its text keeps its colour ([termCursorTextColor]).
@@ -211,8 +275,9 @@ class TermCursorCells extends StatelessWidget {
 /// The keyboard's focus on text with no cells of their own round them (a
 /// link, a heading, a crumb): the cursor, a block of the accent behind
 /// [child] reaching [reach] cells past it on either side (into the spaces
-/// round it), the text in [termCursorTextColor]. A press fills the text alone,
-/// so the two never read as one.
+/// round it), the text in [termCursorTextColor], and the parts among it
+/// ([TermAvatar], [TermWorkMark]) in that one ink too. A press fills the text
+/// alone, so the two never read as one.
 class TermCursorSpan extends StatelessWidget {
   /// [child] under the cursor by [focus].
   const TermCursorSpan({
@@ -248,7 +313,7 @@ class TermCursorSpan extends StatelessWidget {
               width: termCursorMarkWidth(theme, grid),
               rtl: Directionality.maybeOf(context) == TextDirection.rtl,
             ),
-      child: child,
+      child: TermTheme(data: termUnderCursor(theme, focus), child: child),
     );
   }
 }
