@@ -691,16 +691,19 @@ class RenderAuroraSurface extends RenderProxyBox {
     if (_rim case final rim?) _paintRim(canvas, box, rim);
   }
 
-  // The line of focus: for Increase Contrast as strong as the ink.
+  // The line of focus, in 3 to 1 against a plain edge that it takes the place
+  // of; for Increase Contrast as strong as the ink. The shader has it too.
   double get _focusInk =>
-      _strong ? (_isLight ? 0.07 : 0.93) : (_isLight ? 0.45 : 0.66);
+      _strong ? (_isLight ? 0.07 : 0.93) : (_isLight ? 0.35 : 0.78);
 
   // Whether the line of focus stands round the piece and not on its edge: on a
   // face of the line's own shade it would not show, and an edge that is a line
-  // itself, with a colour, a style's or a strong hairline, keeps its own.
+  // itself, with a colour, a style's or a strong hairline, keeps its own. A lit
+  // piece as small as a dot is all edge, and would lose its light.
   bool get _focusOutside {
     final m = _motion;
     return _rim != null ||
+        _lit && _drawn.shortestSide < 12 ||
         (m.goal.face.edge != null && !_lit) ||
         m.goal.face.hairline >= 0.3 ||
         m.alpha * m.opacity > 0.5 &&

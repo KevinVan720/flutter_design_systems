@@ -79,4 +79,53 @@ void main() {
       expect(most, greaterThan(0.25), reason: '$rest $focused');
     });
   }
+
+  for (final theme in [AuroraThemeData.light(), AuroraThemeData.dark()]) {
+    final name = theme.colors.isDark ? 'dark' : 'light';
+
+    testWidgets('on an empty checkbox it is 3 to 1 against its plain edge, '
+        '$name', (tester) async {
+      await show(
+        tester,
+        AuroraCheckbox(value: false, onChanged: (_) {}, label: const Text('A')),
+        theme: theme,
+      );
+      final box = tester.getRect(find.byType(AuroraSurface));
+      Future<double> edge() async =>
+          (await pixel(
+            tester,
+            box.topCenter + const Offset(0, .5),
+          )).computeLuminance() +
+          .05;
+      final rest = await edge();
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      final focused = await edge();
+      expect(
+        theme.colors.isDark ? focused / rest : rest / focused,
+        greaterThan(3),
+      );
+    });
+  }
+
+  testWidgets('the lit dot of a page has it round it, as the others', (
+    tester,
+  ) async {
+    await show(
+      tester,
+      AuroraPageDots(page: 0, pageCount: 3, onPageChanged: (_) {}),
+      theme: AuroraThemeData.light(),
+    );
+    final dots = find.descendant(
+      of: find.byType(AuroraPageDots),
+      matching: find.byType(AuroraSurface),
+    );
+    for (final i in [0, 1]) {
+      final over = tester.getRect(dots.at(i)).topCenter - const Offset(0, 2.5);
+      expect((await pixel(tester, over)).a, 0, reason: 'dot $i at rest');
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      expect((await pixel(tester, over)).a, greaterThan(.6), reason: 'dot $i');
+    }
+  });
 }

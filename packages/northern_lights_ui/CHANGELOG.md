@@ -27,6 +27,8 @@
 - The first arrow key in the open list of an `AuroraSelect` goes to the row beside the chosen one. It went to the chosen
   one, where nothing moved.
 - The line of the focus round a square piece is square. Its corners were round.
+- The line of the focus is stronger, and as thin as before: in 3 to 1 against the plain edge that it takes the place of, on
+  an empty `AuroraCheckbox` say. The lit dot of an `AuroraPageDots` has it round it, as the others.
 
 ## 1.0.1
 
