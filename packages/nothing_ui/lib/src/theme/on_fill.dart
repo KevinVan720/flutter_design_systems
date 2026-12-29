@@ -42,10 +42,5 @@ NothingThemeData nothingOnFill(NothingThemeData data, Color fill, Color ink) {
     bar: ink,
     tick: tone(0.5),
   );
-  TextStyle inked(TextStyle style) => style.color == was.inkMuted
-      ? style.copyWith(color: colors.inkMuted)
-      : style.color == was.ink
-      ? style.copyWith(color: ink)
-      : style;
-  return data.copyWith(colors: colors, textTheme: data.textTheme.map(inked));
+  return data.copyWith(colors: colors);
 }

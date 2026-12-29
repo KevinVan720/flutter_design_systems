@@ -695,7 +695,8 @@ class NothingThemeData with Diagnosticable {
   /// Whether this is the dark look.
   bool get isDark => colors.isDark;
 
-  /// A copy with the values given changed.
+  /// A copy with the values given changed. New [colors] with no [textTheme]
+  /// recolour the text and keep its sizes, weights and typeface.
   NothingThemeData copyWith({
     NothingColors? colors,
     NothingTextTheme? textTheme,
@@ -775,7 +776,11 @@ class NothingThemeData with Diagnosticable {
     NothingStyle? boardStyle,
   }) => NothingThemeData(
     colors: colors ?? this.colors,
-    textTheme: textTheme ?? this.textTheme,
+    textTheme:
+        textTheme ??
+        (colors == null
+            ? this.textTheme
+            : nothingRecolored(this.textTheme, this.colors, colors)),
     corners: corners ?? this.corners,
     density: density ?? this.density,
     glyphs: glyphs ?? this.glyphs,

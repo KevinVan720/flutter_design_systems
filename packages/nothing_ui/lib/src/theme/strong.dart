@@ -1,6 +1,8 @@
 import 'package:flutter/painting.dart';
 
+import 'colors.dart';
 import 'shape.dart';
+import 'text_theme.dart';
 import 'theme.dart';
 
 // Not exported.
@@ -34,11 +36,21 @@ NothingThemeData nothingStrong(NothingThemeData data) {
 }
 
 NothingThemeData _stronger(NothingThemeData data) {
-  final was = data.colors;
-  final colors = was.strong;
-  if (colors == was) return data;
-  TextStyle inked(TextStyle style) => style.color == was.inkMuted
-      ? style.copyWith(color: colors.inkMuted)
-      : style;
-  return data.copyWith(colors: colors, textTheme: data.textTheme.map(inked));
+  final now = data.colors.strong;
+  return now == data.colors ? data : data.copyWith(colors: now);
+}
+
+/// [text] with the inks of [was] turned into those of [now]; a colour the app
+/// set stays.
+NothingTextTheme nothingRecolored(
+  NothingTextTheme text,
+  NothingColors was,
+  NothingColors now,
+) {
+  TextStyle inked(TextStyle style) => switch (style.color) {
+    final own when own == was.inkMuted => style.copyWith(color: now.inkMuted),
+    final own when own == was.ink => style.copyWith(color: now.ink),
+    _ => style,
+  };
+  return text.map(inked);
 }
