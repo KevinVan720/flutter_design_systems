@@ -95,12 +95,12 @@ void main() {
   Rect card(WidgetTester t) => t.getRect(pane);
 
   // What a painter draws first, or null where it draws nothing.
-  Paint? drawn(WidgetTester t, Finder painter) {
+  Paint? drawn(WidgetTester t, Finder painter, [Symbol how = #drawPath]) {
     Paint? seen;
     expect(
       t.renderObject(painter),
       paints..everything((method, args) {
-        if (method == #drawPath) seen ??= args[1] as Paint;
+        if (method == how) seen ??= args[1] as Paint;
         return true;
       }),
     );
@@ -172,7 +172,8 @@ void main() {
         at(t, const Rect.fromLTRB(127, 275, 707, 935));
         expect(opaque(t), 1);
         expect(color(t), dark ? 0xFF141912 : 0xFFF3F4F2);
-        final shadow = drawn(t, lifted)!;
+        // A rounded box: another outline takes the renderer passes of their own to blur, in every frame.
+        final shadow = drawn(t, lifted, #drawRRect)!;
         expect(shadow.color.a, closeTo(.132, .002));
         expect(shadow.maskFilter, const MaskFilter.blur(BlurStyle.normal, 29));
         await t.pumpWidget(const SizedBox());

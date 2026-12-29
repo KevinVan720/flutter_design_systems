@@ -2342,7 +2342,7 @@ class _Lifted extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final share = motion.opaque * there;
     if (share <= 0) return;
-    final rect = Offset.zero & size;
+    final rect = Offset.zero & size, wide = rect.inflate(_spread);
     canvas
       ..save()
       ..clipPath(
@@ -2352,8 +2352,10 @@ class _Lifted extends CustomPainter {
           shape.path(rect),
         ),
       )
-      ..drawPath(
-        shape.path(rect.inflate(_spread)),
+      // As a rounded box, for whose blur the renderer has a shader of its own: another outline it blurs in passes, anew in every frame. In a
+      // blur this wide no one tells the corners apart.
+      ..drawRRect(
+        shape.cornersOn(wide.size).toRRect(wide).scaleRadii(),
         Paint()
           ..color = Color.fromRGBO(0, 0, 0, .132 * share)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, _blur),
