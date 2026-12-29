@@ -133,6 +133,9 @@ Map<String, (Rect, StintPaneKind?)> _texts(WidgetTester tester, String look) {
   return found;
 }
 
+/// How many of a team's faces have no room, as the page says it: "+3".
+final _unseen = RegExp(r'^"\+[\d٠-٩]+"( \(\d+\))?$');
+
 /// How often the words of [text] stand on the page.
 int _turns(Map<String, (Rect, StintPaneKind?)> texts, String text) {
   final words = text.replaceFirst(RegExp(r' \(\d+\)$'), '');
@@ -196,6 +199,9 @@ void main() {
                   in before.entries) {
                 final now = after[text]?.$1;
                 if (now == null) {
+                  // Where one face more of a team fits, the number of those
+                  // that don't is another.
+                  if (_unseen.hasMatch(text)) continue;
                   if (!(formed[look]?.contains(name) ?? false)) {
                     wrong.add('$text is gone');
                   }
