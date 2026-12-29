@@ -1808,7 +1808,6 @@ class CyberdeckMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
-    final dir = Directionality.of(context);
     final layered = RawStyleOf([style, theme.menuStyle], const {});
     final border = cyberdeckBorder(
       theme,
@@ -1840,32 +1839,28 @@ class CyberdeckMenu extends StatelessWidget {
               ),
               maxHeight: info.maxSize.height,
             ),
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                color: layered.backgroundColor ?? c.raised,
-                shape: border.copyWith(side: cyberdeckMenuSide(theme, layered)),
-              ),
-              child: ClipPath(
-                clipper: ShapeBorderClipper(shape: border, textDirection: dir),
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: CyberdeckSpacing.tight,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final item in items)
-                        _DeckMenuRow(
-                          style: style,
-                          item: item,
-                          onSelected: () {
-                            info.close();
-                            item.onPressed?.call();
-                          },
-                        ),
-                    ],
-                  ),
+            child: cyberdeckRowsPanel(
+              context,
+              color: layered.backgroundColor ?? c.raised,
+              shape: border.copyWith(side: cyberdeckMenuSide(theme, layered)),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  vertical: CyberdeckSpacing.tight,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final item in items)
+                      _DeckMenuRow(
+                        style: style,
+                        item: item,
+                        onSelected: () {
+                          info.close();
+                          item.onPressed?.call();
+                        },
+                      ),
+                  ],
                 ),
               ),
             ),
@@ -2066,22 +2061,18 @@ class CyberdeckContextMenu extends StatelessWidget {
               maxWidth: info.maxSize.width.clamp(least, math.max(least, 300)),
               maxHeight: info.maxSize.height,
             ),
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                color: layered.backgroundColor ?? c.raised,
-                shape: border.copyWith(side: cyberdeckMenuSide(theme, layered)),
-              ),
-              child: ClipPath(
-                clipper: ShapeBorderClipper(shape: border, textDirection: dir),
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: CyberdeckSpacing.tight,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: items,
-                  ),
+            child: cyberdeckRowsPanel(
+              context,
+              color: layered.backgroundColor ?? c.raised,
+              shape: border.copyWith(side: cyberdeckMenuSide(theme, layered)),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  vertical: CyberdeckSpacing.tight,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: items,
                 ),
               ),
             ),

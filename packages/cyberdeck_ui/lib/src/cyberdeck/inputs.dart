@@ -1313,161 +1313,153 @@ class CyberdeckSelect<T> extends StatelessWidget {
                 maxWidth: math.max(least, 180),
                 maxHeight: info.maxSize.height,
               ),
-              child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: panel.backgroundColor ?? c.raised,
-                  shape: border.copyWith(
-                    side:
-                        panel.side ??
-                        BorderSide(
-                          color: panel.sideColor ?? c.fillEdge,
-                          width: theme.stroke * 1.5,
-                        ),
-                  ),
+              child: cyberdeckRowsPanel(
+                context,
+                color: panel.backgroundColor ?? c.raised,
+                shape: border.copyWith(
+                  side:
+                      panel.side ??
+                      BorderSide(
+                        color: panel.sideColor ?? c.fillEdge,
+                        width: theme.stroke * 1.5,
+                      ),
                 ),
-                child: ClipPath(
-                  clipper: ShapeBorderClipper(
-                    shape: border,
-                    textDirection: dir,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: CyberdeckSpacing.tight,
                   ),
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: CyberdeckSpacing.tight,
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final item in items)
-                          RawButton(
-                            mouseCursor: cyberdeckCursor([
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final item in items)
+                        RawButton(
+                          mouseCursor: cyberdeckCursor([
+                            menuStyle,
+                            theme.menuStyle,
+                          ]),
+                          selected: item.value == value,
+                          semanticSelected: item.value == value,
+                          semanticLabel: item.effectiveSemanticLabel,
+                          onPressed: () {
+                            info.close();
+                            onChanged?.call(item.value);
+                          },
+                          builder: (context, states, _) {
+                            final row = RawStyleOf([
                               menuStyle,
                               theme.menuStyle,
-                            ]),
-                            selected: item.value == value,
-                            semanticSelected: item.value == value,
-                            semanticLabel: item.effectiveSemanticLabel,
-                            onPressed: () {
-                              info.close();
-                              onChanged?.call(item.value);
-                            },
-                            builder: (context, states, _) {
-                              final row = RawStyleOf([
-                                menuStyle,
-                                theme.menuStyle,
-                              ], states);
-                              final mark = cyberdeckMarkOf(
-                                theme,
-                                item.value == value,
-                              );
-                              final picked = item.value == value;
-                              final sel = picked && mark == null;
-                              final hi =
-                                  states.contains(WidgetState.hovered) ||
-                                  states.contains(WidgetState.focused) ||
-                                  states.contains(WidgetState.pressed);
-                              final ground = cyberdeckMarkedFill(
-                                theme,
-                                mark != null,
-                                row.backgroundColor ?? c.raised,
-                              );
-                              final overlaid =
-                                  row.overlayColor?.resolve(states) != null;
-                              final fill = sel
-                                  ? c.fill
-                                  : cyberdeckStateFill(
-                                      row,
-                                      states,
-                                      rest: ground,
-                                      stated: hi ? c.fill : ground,
-                                    );
-                              final ink = sel || (hi && !overlaid)
-                                  ? c.onFill
-                                  : row.foregroundColor ?? c.text;
-                              return ConstrainedBox(
-                                constraints: cyberdeckConstraints(
-                                  row,
-                                  minHeight: 40,
-                                ),
-                                child: ColoredBox(
-                                  color: fill,
-                                  child: CustomPaint(
-                                    foregroundPainter: hi ? null : mark,
-                                    child: Padding(
-                                      padding:
-                                          row.padding(dir) ??
-                                          const EdgeInsets.symmetric(
-                                            horizontal:
-                                                CyberdeckSpacing.regular,
-                                            vertical: CyberdeckSpacing.small,
-                                          ),
-                                      child: switch (itemBuilder) {
-                                        final build? => DefaultTextStyle(
-                                          style: cyberdeckTextOf(
-                                            theme.textTheme.body.copyWith(
-                                              color: ink,
-                                            ),
-                                            row.textStyle,
-                                          ),
-                                          child: IconTheme.merge(
-                                            data: IconThemeData(
-                                              size: row.iconSize ?? 16,
-                                              color: ink,
-                                            ),
-                                            child: build(context, item, {
-                                              ...states,
-                                              if (picked) WidgetState.selected,
-                                            }),
-                                          ),
+                            ], states);
+                            final mark = cyberdeckMarkOf(
+                              theme,
+                              item.value == value,
+                            );
+                            final picked = item.value == value;
+                            final sel = picked && mark == null;
+                            final hi =
+                                states.contains(WidgetState.hovered) ||
+                                states.contains(WidgetState.focused) ||
+                                states.contains(WidgetState.pressed);
+                            final ground = cyberdeckMarkedFill(
+                              theme,
+                              mark != null,
+                              row.backgroundColor ?? c.raised,
+                            );
+                            final overlaid =
+                                row.overlayColor?.resolve(states) != null;
+                            final fill = sel
+                                ? c.fill
+                                : cyberdeckStateFill(
+                                    row,
+                                    states,
+                                    rest: ground,
+                                    stated: hi ? c.fill : ground,
+                                  );
+                            final ink = sel || (hi && !overlaid)
+                                ? c.onFill
+                                : row.foregroundColor ?? c.text;
+                            return ConstrainedBox(
+                              constraints: cyberdeckConstraints(
+                                row,
+                                minHeight: 40,
+                              ),
+                              child: ColoredBox(
+                                color: fill,
+                                child: CustomPaint(
+                                  foregroundPainter: hi ? null : mark,
+                                  child: Padding(
+                                    padding:
+                                        row.padding(dir) ??
+                                        const EdgeInsets.symmetric(
+                                          horizontal: CyberdeckSpacing.regular,
+                                          vertical: CyberdeckSpacing.small,
                                         ),
-                                        null => Row(
-                                          children: [
-                                            if (item.leading
-                                                case final lead?) ...[
-                                              IconTheme.merge(
-                                                data: IconThemeData(
-                                                  size: row.iconSize ?? 16,
-                                                  color: ink,
-                                                ),
-                                                child: lead,
-                                              ),
-                                              const SizedBox(
-                                                width: CyberdeckSpacing.small,
-                                              ),
-                                            ],
-                                            Expanded(
-                                              child: cyberdeckText(
-                                                context,
-                                                item.label,
-                                                style: cyberdeckTextOf(
-                                                  theme.textTheme.body.copyWith(
-                                                    color: ink,
-                                                    fontWeight: picked
-                                                        ? FontWeight.w700
-                                                        : FontWeight.w400,
-                                                  ),
-                                                  row.textStyle,
-                                                ),
-                                              ),
-                                            ),
-                                            if (picked)
-                                              cyberdeckGlyph(
-                                                context,
-                                                RawGlyph.check,
+                                    child: switch (itemBuilder) {
+                                      final build? => DefaultTextStyle(
+                                        style: cyberdeckTextOf(
+                                          theme.textTheme.body.copyWith(
+                                            color: ink,
+                                          ),
+                                          row.textStyle,
+                                        ),
+                                        child: IconTheme.merge(
+                                          data: IconThemeData(
+                                            size: row.iconSize ?? 16,
+                                            color: ink,
+                                          ),
+                                          child: build(context, item, {
+                                            ...states,
+                                            if (picked) WidgetState.selected,
+                                          }),
+                                        ),
+                                      ),
+                                      null => Row(
+                                        children: [
+                                          if (item.leading
+                                              case final lead?) ...[
+                                            IconTheme.merge(
+                                              data: IconThemeData(
                                                 size: row.iconSize ?? 16,
                                                 color: ink,
                                               ),
+                                              child: lead,
+                                            ),
+                                            const SizedBox(
+                                              width: CyberdeckSpacing.small,
+                                            ),
                                           ],
-                                        ),
-                                      },
-                                    ),
+                                          Expanded(
+                                            child: cyberdeckText(
+                                              context,
+                                              item.label,
+                                              style: cyberdeckTextOf(
+                                                theme.textTheme.body.copyWith(
+                                                  color: ink,
+                                                  fontWeight: picked
+                                                      ? FontWeight.w700
+                                                      : FontWeight.w400,
+                                                ),
+                                                row.textStyle,
+                                              ),
+                                            ),
+                                          ),
+                                          if (picked)
+                                            cyberdeckGlyph(
+                                              context,
+                                              RawGlyph.check,
+                                              size: row.iconSize ?? 16,
+                                              color: ink,
+                                            ),
+                                        ],
+                                      ),
+                                    },
                                   ),
                                 ),
-                              );
-                            },
-                          ),
-                      ],
-                    ),
+                              ),
+                            );
+                          },
+                        ),
+                    ],
                   ),
                 ),
               ),
@@ -1641,27 +1633,20 @@ Widget _listPanel(BuildContext context, CyberdeckStyle? style, Widget list) {
   );
   return Padding(
     padding: const EdgeInsets.symmetric(vertical: _listGap),
-    child: DecoratedBox(
-      decoration: ShapeDecoration(
-        color: layered.backgroundColor ?? c.raised,
-        shape: border.copyWith(
-          side:
-              layered.side ??
-              BorderSide(
-                color: layered.sideColor ?? c.fillEdge,
-                width: theme.stroke * 1.5,
-              ),
-        ),
+    child: cyberdeckRowsPanel(
+      context,
+      color: layered.backgroundColor ?? c.raised,
+      shape: border.copyWith(
+        side:
+            layered.side ??
+            BorderSide(
+              color: layered.sideColor ?? c.fillEdge,
+              width: theme.stroke * 1.5,
+            ),
       ),
-      child: ClipPath(
-        clipper: ShapeBorderClipper(
-          shape: border,
-          textDirection: Directionality.of(context),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: CyberdeckSpacing.tight),
-          child: list,
-        ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: CyberdeckSpacing.tight),
+        child: list,
       ),
     ),
   );

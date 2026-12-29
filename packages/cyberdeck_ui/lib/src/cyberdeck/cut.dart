@@ -557,6 +557,36 @@ Widget cyberdeckInside(
         child: child,
       );
 
+/// The panel round a list whose rows run to its sides: [color] in [shape],
+/// [child] cut to the shape, and the shape's line over it, so that a row's
+/// block ends at the line and doesn't cover it.
+///
+/// ```dart
+/// cyberdeckRowsPanel(context, color: theme.colors.raised, shape: border.copyWith(side: edge), child: rows)
+/// ```
+Widget cyberdeckRowsPanel(
+  BuildContext context, {
+  required Color color,
+  required OutlinedBorder shape,
+  required Widget child,
+}) {
+  final outline = shape.copyWith(side: BorderSide.none);
+  return DecoratedBox(
+    decoration: ShapeDecoration(color: color, shape: outline),
+    child: DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: ShapeDecoration(shape: shape),
+      child: ClipPath(
+        clipper: ShapeBorderClipper(
+          shape: outline,
+          textDirection: Directionality.of(context),
+        ),
+        child: child,
+      ),
+    ),
+  );
+}
+
 /// Clips to the inside of an [outline]'s border, [borderWidth] wide: the outline
 /// brought in by the border, concentric with it.
 class CyberdeckInsideClipper extends CustomClipper<Path> {

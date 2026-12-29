@@ -538,27 +538,23 @@ class CyberdeckSplitButton extends StatelessWidget {
             maxWidth: info.maxSize.width.clamp(least, least + 140),
             maxHeight: info.maxSize.height,
           ),
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              color: menu.backgroundColor ?? c.raised,
-              shape: cyberdeckEdged(
-                border,
-                menu.side,
-                color: menu.sideColor ?? c.fillEdge,
-                width: theme.stroke * 1.5,
-              ),
+          child: cyberdeckRowsPanel(
+            context,
+            color: menu.backgroundColor ?? c.raised,
+            shape: cyberdeckEdged(
+              border,
+              menu.side,
+              color: menu.sideColor ?? c.fillEdge,
+              width: theme.stroke * 1.5,
             ),
-            child: ClipPath(
-              clipper: ShapeBorderClipper(shape: border, textDirection: dir),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  vertical: CyberdeckSpacing.tight,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: items,
-                ),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(
+                vertical: CyberdeckSpacing.tight,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: items,
               ),
             ),
           ),

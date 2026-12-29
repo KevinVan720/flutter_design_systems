@@ -739,32 +739,25 @@ class CyberdeckMenuBar extends StatelessWidget {
               maxWidth: info.maxSize.width.clamp(least, math.max(least, 280)),
               maxHeight: info.maxSize.height,
             ),
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                color: panel.backgroundColor ?? c.raised,
-                shape: panelBorder.copyWith(
-                  side:
-                      panel.side ??
-                      BorderSide(
-                        color: panel.sideColor ?? c.fillEdge,
-                        width: theme.stroke * 1.5,
-                      ),
-                ),
+            child: cyberdeckRowsPanel(
+              context,
+              color: panel.backgroundColor ?? c.raised,
+              shape: panelBorder.copyWith(
+                side:
+                    panel.side ??
+                    BorderSide(
+                      color: panel.sideColor ?? c.fillEdge,
+                      width: theme.stroke * 1.5,
+                    ),
               ),
-              child: ClipPath(
-                clipper: ShapeBorderClipper(
-                  shape: panelBorder,
-                  textDirection: dir,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  vertical: CyberdeckSpacing.tight,
                 ),
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: CyberdeckSpacing.tight,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: items,
-                  ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: items,
                 ),
               ),
             ),

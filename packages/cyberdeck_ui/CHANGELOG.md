@@ -4,6 +4,8 @@
 
 - The line along the top of a `CyberdeckAppBar`, and of a `CyberdeckScaffold`'s rail and sidebar, runs under a phone's
   status bar. It ran along the screen's edge, over the signs there, and a round corner cut it.
+- An open menu has its line down both sides, and so do the lists of `CyberdeckSelect`, `CyberdeckCombobox`,
+  `CyberdeckSplitButton`, `CyberdeckMenuBar` and `CyberdeckMentions`, and the menu of a chosen text. The rows lay over it.
 
 ## 5.9.0
 
