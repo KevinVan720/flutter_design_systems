@@ -18,6 +18,7 @@ import 'package:ui_core_test/large_parts.dart';
 import 'package:ui_core_test/named_date_ranges.dart';
 import 'package:ui_core_test/page_keyboard.dart';
 import 'package:ui_core_test/page_time.dart';
+import 'package:ui_core_test/panel_theme.dart';
 import 'package:ui_core_test/sheet.dart';
 import 'package:ui_core_test/small_parts.dart';
 import 'package:ui_core_test/status_bar.dart';
@@ -936,6 +937,58 @@ void _menuSheet() {
   );
 }
 
+/// A theme of its own round a part of the page.
+class PlannerTheme extends StatelessWidget {
+  /// Light or dark round [child].
+  const PlannerTheme({
+    super.key,
+    required this.brightness,
+    required this.child,
+  });
+
+  /// Light or dark.
+  final Brightness brightness;
+
+  /// The part of the page.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
+}
+
+/// A card.
+class PlannerCard extends StatelessWidget {
+  /// A card with [child] on it.
+  const PlannerCard({super.key, required this.child});
+
+  /// What is on it.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
+}
+
+/// The panel theme library's example.
+void _panelTheme() {
+  testPanelTheme(
+    app: (brightness, home) => PlannerApp(brightness: brightness, home: home),
+    theme: (brightness, child) =>
+        PlannerTheme(brightness: brightness, child: child),
+    card: (child) => PlannerCard(child: child),
+    panels: {
+      'a sheet': (context, words) => showPlannerSheet<void>(
+        context: context,
+        title: const Text('New task'),
+        builder: (context) => Text(words),
+      ),
+    },
+    controls: {
+      'a select': (words) =>
+          PlannerSelect(options: ['Rename', words], onChanged: (_) {}),
+    },
+  );
+}
+
 /// A page route of the design system.
 class PlannerPageRoute<T> extends PageRouteBuilder<T> {
   /// A page of [builder].
@@ -1151,6 +1204,7 @@ void main() {
     expect(_swipeBack, isNotNull);
     expect(_actionSheet, isNotNull);
     expect(_menuSheet, isNotNull);
+    expect(_panelTheme, isNotNull);
     expect(_toast, isNotNull);
     expect(_hint, isNotNull);
     expect(_tooltip, isNotNull);

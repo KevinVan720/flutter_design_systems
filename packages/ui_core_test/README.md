@@ -138,6 +138,10 @@ sheet.
 `package:ui_core_test/tooltip.dart` tests a tooltip: `testTooltip` holds that it shows while a mouse rests on its child,
 with a message, with a rich message and round a button of the same name, and that it goes when the mouse leaves.
 
+`package:ui_core_test/panel_theme.dart` tests what opens over a page: `testPanelTheme` holds that an open dialog, sheet or
+menu follows the app's theme from light to dark, by what it draws, and that one opened from a part of the page with a
+theme of its own wears that and keeps it.
+
 `package:ui_core_test/toast.dart` tests a toast: `testToast` holds that it is as wide as its words and its action need,
 with no hole between the two, and that long words wrap at the greatest width.
 

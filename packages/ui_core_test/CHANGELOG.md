@@ -6,6 +6,9 @@
   iPhone's, which leaves the times of a route as they are.
 - `testTooltip` tests that a tooltip goes as a page opens over it, a menu or a dialog, while the mouse still rests on its
   button. It needs ui_core 3.20.0.
+- `panel_theme.dart` with `testPanelTheme`: an open dialog, sheet or menu follows the app's theme when it changes, and
+  one opened from a part of the page with a theme of its own keeps that. It goes by what is drawn, so it finds a copy of
+  the theme, the page's text style taken along and a part's own colours alike.
 
 ## 2.10.0
 
