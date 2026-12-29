@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -51,48 +49,6 @@ class _Grip extends StatelessWidget {
       );
     },
   );
-}
-
-/// Tells a sheet whether it stands on a phone's navigation bar, over which
-/// ui_core keeps it, or at the window's foot. Not exported.
-class AuroraSheetPlace extends StatelessWidget {
-  /// [child] with its place found.
-  const AuroraSheetPlace({super.key, required this.child});
-
-  /// The sheet.
-  final Widget child;
-
-  /// How far a sheet drawn on a bar reaches into the room the bar keeps over
-  /// itself.
-  static const double overlap = 12;
-
-  /// Whether the sheet round [context] stands on a bar.
-  static bool isOnBar(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_SheetPlace>()?.onBar ?? false;
-
-  @override
-  Widget build(BuildContext context) {
-    // A dialog stands on nothing.
-    final dialog = RawBottomSheetRoute.isDialogOf(context);
-    final view = View.of(context);
-    final keyboard = view.viewInsets.bottom / view.devicePixelRatio;
-    final height = MediaQuery.sizeOf(context).height;
-    return LayoutBuilder(
-      builder: (context, room) => _SheetPlace(
-        onBar: !dialog && height - room.maxHeight > keyboard + 1,
-        child: child,
-      ),
-    );
-  }
-}
-
-class _SheetPlace extends InheritedWidget {
-  const _SheetPlace({required this.onBar, required super.child});
-
-  final bool onBar;
-
-  @override
-  bool updateShouldNotify(_SheetPlace old) => onBar != old.onBar;
 }
 
 // A sheet's title and its button to close.
@@ -210,16 +166,10 @@ class AuroraSheet extends StatelessWidget {
     final layers = [style, AuroraTheme.of(context).sheetStyle];
     final part = AuroraPart(context, layers, const {});
     final padding = part.padding(const EdgeInsets.fromLTRB(20, 0, 20, 20));
-    final onBar = AuroraSheetPlace.isOnBar(context);
     final dialog = RawBottomSheetRoute.isDialogOf(context);
-    final sheet = AuroraSurface(
-      overhang: EdgeInsets.only(
-        bottom: dialog
-            ? 0
-            : onBar
-            ? AuroraSheetPlace.overlap
-            : 24,
-      ),
+    return AuroraSurface(
+      // On the screen's bottom it runs off it, its corners there out of sight.
+      overhang: EdgeInsets.only(bottom: dialog ? 0 : 48),
       states: part.states,
       effects: part.effects,
       face: part.face(
@@ -233,12 +183,7 @@ class AuroraSheet extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        minimum: EdgeInsets.only(
-          bottom: math.max(
-            0,
-            padding.bottom - (onBar ? AuroraSheetPlace.overlap : 0),
-          ),
-        ),
+        minimum: EdgeInsets.only(bottom: padding.bottom),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -259,10 +204,6 @@ class AuroraSheet extends StatelessWidget {
           ],
         ),
       ),
-    );
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: onBar ? 14 : 0),
-      child: sheet,
     );
   }
 
@@ -310,28 +251,27 @@ Future<T?> showAuroraBottomSheet<T>({
   final dressed = auroraRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
-      // Clear of a phone's status bar.
+      // Clear of a phone's status bar, and over its navigation bar.
       useSafeArea: true,
+      coversNavigationBar: true,
       dialogFrom: dialogFrom,
       snapSizes: snapSizes,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel,
       builder: (context, details) => dressed(
-        AuroraSheetPlace(
-          child: Align(
-            alignment: Alignment.bottomCenter,
-            heightFactor: 1,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: maxWidth),
-              child: AuroraSheet(
-                title: title,
-                actions: actions,
-                onClose: showCloseButton ? details.close : null,
-                scrollController: details.scrollController,
-                style: style,
-                child: Builder(builder: builder),
-              ),
+        Align(
+          alignment: Alignment.bottomCenter,
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxWidth),
+            child: AuroraSheet(
+              title: title,
+              actions: actions,
+              onClose: showCloseButton ? details.close : null,
+              scrollController: details.scrollController,
+              style: style,
+              child: Builder(builder: builder),
             ),
           ),
         ),

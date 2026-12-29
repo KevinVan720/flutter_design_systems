@@ -7,7 +7,6 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'route_theme.dart';
-import 'sheet.dart';
 
 /// One choice of an [AuroraActionSheet].
 ///
@@ -98,10 +97,8 @@ class AuroraActionSheet extends StatelessWidget {
     );
     return SafeArea(
       top: false,
-      minimum: AuroraSheetPlace.isOnBar(context)
-          ? const EdgeInsets.symmetric(horizontal: 14)
-          // Round a dialog the route leaves the room.
-          : EdgeInsets.all(RawBottomSheetRoute.isDialogOf(context) ? 0 : 12),
+      // Round a dialog the route leaves the room.
+      minimum: EdgeInsets.all(RawBottomSheetRoute.isDialogOf(context) ? 0 : 12),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
         child: Column(
@@ -310,34 +307,33 @@ Future<void> showAuroraActionSheet({
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<AuroraSheetAction>(
         RawBottomSheetRoute<AuroraSheetAction>(
-          // Clear of a phone's status bar.
+          // Clear of a phone's status bar, and over its navigation bar.
           useSafeArea: true,
+          coversNavigationBar: true,
           dialogFrom: dialogFrom,
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,
           builder: (context, details) => dressed(
-            AuroraSheetPlace(
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                heightFactor: 1,
-                child: AuroraActionSheet(
-                  title: title,
-                  message: message,
-                  cancelLabel: cancelLabel,
-                  onCancel: details.close,
-                  style: style,
-                  actions: [
-                    for (final action in actions)
-                      AuroraSheetAction(
-                        action.label,
-                        icon: action.icon,
-                        isDestructiveAction: action.isDestructiveAction,
-                        onPressed: action.onPressed == null
-                            ? null
-                            : () => Navigator.of(context).pop(action),
-                      ),
-                  ],
-                ),
+            Align(
+              alignment: Alignment.bottomCenter,
+              heightFactor: 1,
+              child: AuroraActionSheet(
+                title: title,
+                message: message,
+                cancelLabel: cancelLabel,
+                onCancel: details.close,
+                style: style,
+                actions: [
+                  for (final action in actions)
+                    AuroraSheetAction(
+                      action.label,
+                      icon: action.icon,
+                      isDestructiveAction: action.isDestructiveAction,
+                      onPressed: action.onPressed == null
+                          ? null
+                          : () => Navigator.of(context).pop(action),
+                    ),
+                ],
               ),
             ),
           ),
