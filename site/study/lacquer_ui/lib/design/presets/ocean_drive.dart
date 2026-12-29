@@ -77,9 +77,9 @@ enum OceanDrive {
 
 /// Ocean Drive: the hotels at the beach of Miami. By day three pastels, painted
 /// walls, cream panels and awnings, with three strips round every panel; by
-/// night the building goes dark, its stepped outline is a neon tube and the
-/// small signs have another gas. Titles and figures in Poiret One, deep
-/// steps at the corners, buttons with round ends.
+/// night the building goes dark, its stepped outline is a neon tube that lights
+/// the wall round it, and the small signs have another gas. Titles and figures
+/// in Poiret One, deep steps at the corners, buttons with round ends.
 LacquerThemeData oceanDrive(
   Brightness brightness, [
   OceanDrive hotel = OceanDrive.flamingo,
@@ -105,6 +105,7 @@ LacquerThemeData oceanDrive(
           metal: hotel.tube,
           onMetal: hotel.street,
           lacquer: hotel.plate,
+          shagreen: hotel.tube,
           onLacquer: const Color(0xFFFFF6F2),
           lineOnLacquer: Color.lerp(hotel.tube, const Color(0xFFFFFFFF), 0.5),
           ebony: lit(0.08),
@@ -125,6 +126,8 @@ LacquerThemeData oceanDrive(
           metal: hotel.strips,
           onMetal: const Color(0xFFFFFDF8),
           lacquer: hotel.paint,
+          shagreen: hotel.strips,
+          focusOverlay: hotel.strips,
           onLacquer: hotel.onPaint,
           lineOnLacquer: Color.lerp(hotel.paint, hotel.onPaint, 0.65),
           eggshell: const Color(0xFFFFF6E6),
@@ -169,6 +172,21 @@ LacquerThemeData oceanDrive(
       polish: 0,
     ),
   ).copyWith(
+    // The tube lights the wall round a card; by day the sun lays a soft shade.
+    cardStyle: LacquerStyle(
+      shadows: WidgetStatePropertyAll([
+        night
+            ? BoxShadow(
+                color: hotel.tube.withValues(alpha: 0.38),
+                blurRadius: 18,
+              )
+            : BoxShadow(
+                color: hotel.strips.withValues(alpha: 0.22),
+                blurRadius: 18,
+                offset: const Offset(0, 4),
+              ),
+      ]),
+    ),
     appBarStyle: bar,
     navigationStyle: bar,
     buttonStyle: round,
