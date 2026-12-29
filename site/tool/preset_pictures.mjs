@@ -1,23 +1,24 @@
 // The pictures of the Presets pages, assets/presets/<look>-<style>-<day or night>.webp: a phone's whole screen in every
-// style of every look. Take them again after a look, a preset or Stint changed, from the served build:
+// style of every look, with the signs of the phone the site draws (phone.js), whose body the pages lay round them. Take
+// them again after a look, a preset or Stint changed, from the served build:
 //
 //   npm --prefix site/tool install
 //   npx --prefix site/tool playwright-core install chromium
 //   python3 site/tool/serve.py &
 //   node site/tool/preset_pictures.mjs [--base URL] [--looks a,b] [--jobs 4]
 //
-// Each is Stint's Today page in a 402 × 874 window, or what looks.json opens for a look whose styles Today doesn't tell
+// Each is Stint's Today page on that phone, or what looks.json opens for a look whose styles Today doesn't tell
 // apart ("presetView"), with a finger resting on a control where they differ under one ("presetTouch"). A look that
 // shows its styles side by side on its own page ("stylesCaption") gets them twice as large too, in assets/styles/. It
 // tells which pictures hardly differ from their look's default: such a style needs another view, or a place in
 // "stylesAlike", which leaves it off the Presets page.
 import fs from 'node:fs';
 import {parseArgs} from 'node:util';
-import {addressOf, apart, camera, chosen, looks, options, site} from './pictures.mjs';
+import {addressOf, apart, camera, chosen, looks, options, phone, site} from './pictures.mjs';
 
 const {values: args} = parseArgs({options: {...options, jobs: {type: 'string', default: '4'}}});
 
-const [width, height] = [402, 874];
+const {width, height} = phone.screen;
 const folder = new URL('assets/presets/', site), large = new URL('assets/styles/', site);
 for (const each of [folder, large]) fs.mkdirSync(each, {recursive: true});
 
@@ -37,8 +38,8 @@ async function work() {
   for (let job; (job = jobs.shift());) {
     const {id, look, style, theme} = job;
     const view = Object.fromEntries(new URLSearchParams(look.presetView ?? 'page=today'));
-    const url = addressOf(id, new URLSearchParams({preset: style, ...view, theme}), args);
-    const picture = await still(url, {width, height, touch: look.presetTouch});
+    const url = addressOf(id, new URLSearchParams({preset: style, ...view, theme}), args, {phone: true});
+    const picture = await still(url, {width, height, touch: look.presetTouch, night: theme === 'night', held: true});
     const keep = (folder, {webp}) => {
       const file = new URL(id + '-' + style + '-' + theme + '.webp', folder);
       fs.writeFileSync(file, Buffer.from(webp, 'base64'));

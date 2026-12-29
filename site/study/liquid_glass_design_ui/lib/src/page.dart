@@ -33,18 +33,24 @@ double _footGap(EdgeInsets safe) => safe.bottom > 0 ? math.max(safe.bottom - 6, 
 
 /// What floats over a page, and how much of it that takes at its top and its foot.
 class _Room extends InheritedNotifier<ValueNotifier<double>> {
-  const _Room({required this.top, required this.foot, required ValueNotifier<double> fieldHigh, required super.child}) : super(notifier: fieldHigh);
+  const _Room({required this.top, required this.foot, required this.under, required ValueNotifier<double> field, required super.child}) : super(notifier: field);
 
   final double top, foot;
 
-  /// How high the field of a talk stands from the screen's foot, which tells it as it changes.
-  ValueNotifier<double> get fieldHigh => notifier!;
+  /// How far over the screen's foot the field of a talk stands.
+  final double under;
+
+  /// How high that field is, which tells it once it is laid out; 0 before.
+  ValueNotifier<double> get field => notifier!;
+
+  /// How far up from the screen's foot the field reaches: what is said ends there, in the same frame in which the keyboard moves the field.
+  double get fieldHigh => field.value == 0 ? 0 : field.value + under;
 
   static _Room of(BuildContext context) => maybeOf(context)!;
   static _Room? maybeOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_Room>();
 
   @override
-  bool updateShouldNotify(_Room oldWidget) => super.updateShouldNotify(oldWidget) || top != oldWidget.top || foot != oldWidget.foot;
+  bool updateShouldNotify(_Room oldWidget) => super.updateShouldNotify(oldWidget) || top != oldWidget.top || foot != oldWidget.foot || under != oldWidget.under;
 }
 
 /// Whether what is built here lies in a page's bar, on glass.
@@ -131,7 +137,7 @@ class _Page extends StatefulWidget {
 
 class _PageState extends State<_Page> {
   final _scroll = ScrollController();
-  final _fieldHigh = ValueNotifier<double>(0);
+  final _field = ValueNotifier<double>(0);
   double _footerHigh = 0;
 
   _Pair get _ground => widget.talk && !widget.scroll ? _Ink.talk : _Ink.ground;
@@ -139,7 +145,7 @@ class _PageState extends State<_Page> {
   @override
   void dispose() {
     _scroll.dispose();
-    _fieldHigh.dispose();
+    _field.dispose();
     super.dispose();
   }
 
@@ -205,7 +211,9 @@ class _PageState extends State<_Page> {
         ),
       );
     } else if (page.fills) {
-      body = _Room(top: top, foot: foot, fieldHigh: _fieldHigh, child: page.body);
+      // Messages' field stands 16 over the keyboard and 28 over the foot of the screen.
+      final under = math.max(keys + 16, safe.bottom > 0 ? 28.0 : 16.0);
+      body = _Room(top: top, foot: foot, under: under, field: _field, child: page.body);
     } else {
       body = Padding(
         padding: EdgeInsets.fromLTRB(sides.left, top, sides.right, 0),

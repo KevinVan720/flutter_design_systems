@@ -70,11 +70,12 @@ class _Page extends StatelessWidget {
                       ground: context.colors.page,
                       height: 12,
                       child: SingleChildScrollView(
+                        key: context.scrollKey,
                         padding: margins.copyWith(
                           top: 12,
                           bottom: 32 + (footer == null ? foot : 0),
                         ),
-                        child: body,
+                        child: InsidePage(child: body),
                       ),
                     ),
             ),

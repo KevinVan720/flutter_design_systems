@@ -525,7 +525,7 @@ class _Week extends StatelessWidget {
     return _Section(
       title: w.hoursThisWeek,
       child: RawButton(
-        onPressed: () => host.go(Place.time),
+        onPressed: () => host.showThisWeek(),
         semanticLabel: [
           w.ofTarget(total, target),
           w.hoursThisWeek,

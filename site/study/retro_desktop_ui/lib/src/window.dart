@@ -84,10 +84,11 @@ class _Page extends StatelessWidget {
       children: [
         Expanded(
           child: scroll
-              ? _Scrolls(padding: around, child: body)
+              ? _Scrolls(key: context.scrollKey, padding: around, child: body)
               : bar > 0 && !talk
               ? LayoutBuilder(
                   builder: (context, box) => _Scrolls(
+                    key: context.scrollKey,
                     padding: around,
                     child: SizedBox(
                       height: math.max(0, box.maxHeight - around.vertical),
@@ -218,7 +219,7 @@ class _OverKeyboard extends StatelessWidget {
 /// What scrolls in a window: with the machine's own scroll bar beside it, or
 /// under a finger without one.
 class _Scrolls extends StatefulWidget {
-  const _Scrolls({required this.padding, required this.child});
+  const _Scrolls({super.key, required this.padding, required this.child});
 
   final EdgeInsetsGeometry padding;
   final Widget child;
@@ -247,7 +248,7 @@ class _ScrollsState extends State<_Scrolls> {
       child: SingleChildScrollView(
         controller: controller,
         padding: widget.padding,
-        child: widget.child,
+        child: InsidePage(child: widget.child),
       ),
     );
     return context.host.beside

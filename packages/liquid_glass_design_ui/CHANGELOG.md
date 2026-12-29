@@ -1,3 +1,17 @@
+## 0.6.2
+
+- **The glass on a held tab is whole in every `GlassTabBar`.** A bar with a `search`, with an `accessory` or one that `shrinksOnScroll` cut it
+  flat at the bar's edges. Now it stands over them as in any other bar, also while the bar shrinks under the finger.
+- **A `GlassBadge` on a tab stays a whole circle** while the tab is held and while the glass passes over it, and keeps its place as on an
+  iPhone while the sign and the name grow. It grew with them into the rim of the glass, which bent it, and with `GlassStyle.ice` its top was
+  cut off.
+- **On an iPhone and an iPad the words beside a `GlassCheckbox` and a `GlassRadio`, and the question of a `GlassRadioGroup`, are as large as
+  the words round them**: 17 points at the regular size, where they were a Mac's 13. The box and the circle grow with them, from 16 to 22
+  points, and a chosen one has the page's accent and not a Mac's blue. With a Mac's sizes nothing changes, and `GlassSizes.desktop` round
+  them keeps those anywhere.
+- **The buttons of a `GlassRadioGroup` go under its question where they don't fit beside it**, and side by side they go on in another line.
+  They ran out of the page before.
+
 ## 0.6.1
 
 - **`GlassStyle.soapBubble` is as clear as Apple's glass wherever words lie on it.** A sheet, a menu, a popover and an alert let less of the

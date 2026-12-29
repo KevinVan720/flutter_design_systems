@@ -86,26 +86,31 @@ class _Page extends StatelessWidget {
     // Details and Comments, one that scrolls and one that doesn't, keep the
     // control over them.
     if (scroll && mark == null && !middle) {
-      final page = CustomScrollView(
-        slivers: [
-          HyperSliverAppBar(
-            title: _name(context, middle: middle),
-            leading: leading,
-            automaticallyImplyLeading: false,
-            actions: acts,
-            centerTitle: middle,
-            isLarge: false,
-            style: style,
-          ),
-          HyperSliverPage(
-            sliver: SliverToBoxAdapter(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [?views, body],
+      final page = StandsAtItsEnd(
+        child: CustomScrollView(
+          key: context.scrollKey,
+          slivers: [
+            HyperSliverAppBar(
+              title: _name(context, middle: middle),
+              leading: leading,
+              automaticallyImplyLeading: false,
+              actions: acts,
+              centerTitle: middle,
+              isLarge: false,
+              style: style,
+            ),
+            HyperSliverPage(
+              sliver: SliverToBoxAdapter(
+                child: InsidePage(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [?views, body],
+                  ),
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       );
       return footer == null
           ? page
@@ -148,11 +153,12 @@ class _Page extends StatelessWidget {
                       ? FadesUnder(
                           ground: context.colors.page,
                           child: SingleChildScrollView(
+                            key: context.scrollKey,
                             padding: margins.copyWith(
                               top: 4,
                               bottom: 16 + MediaQuery.paddingOf(context).bottom,
                             ),
-                            child: body,
+                            child: InsidePage(child: body),
                           ),
                         )
                       : Padding(padding: margins, child: body),

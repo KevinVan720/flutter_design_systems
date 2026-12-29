@@ -58,10 +58,11 @@ class _Page extends StatelessWidget {
         Expanded(
           child: scroll
               ? SingleChildScrollView(
+                  key: context.scrollKey,
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
                   padding: margins.copyWith(bottom: foot),
-                  child: body,
+                  child: InsidePage(child: body),
                 )
               : Padding(
                   padding: margins,

@@ -8,6 +8,15 @@
       "phonePreviewHeight": 300
     }
   },
+  "examplePreviewHeights": {
+    "liquid_glass/open-order": {
+      "previewHeight": 304,
+      "phonePreviewHeight": 304
+    },
+    "liquid_glass/sort-stock": {
+      "phonePreviewHeight": 304
+    }
+  },
   "examples": {
     "sort-stock": "Sort the stock list",
     "open-order": "Open a row"

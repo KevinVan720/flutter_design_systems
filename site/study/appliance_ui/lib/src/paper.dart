@@ -74,9 +74,10 @@ class _Slip extends StatelessWidget {
             clipper: const _BelowSlot(),
             child: MediaQuery.disableAnimationsOf(context)
                 ? paper
-                // It comes out of the slot as the page opens.
+                // It comes out of the slot as the page opens. On a page that comes
+                // back scrolled it hangs there as it did.
                 : TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0, end: 1),
+                    tween: Tween(begin: context.leftAt > 0 ? 1 : 0, end: 1),
                     duration: const Duration(milliseconds: 620),
                     curve: Curves.easeOutCubic,
                     builder: (context, out, child) => FractionalTranslation(

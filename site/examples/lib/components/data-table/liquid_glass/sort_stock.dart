@@ -23,25 +23,75 @@ class _SortStockState extends State<SortStock> {
     });
   });
 
+  GlassTable table({required bool phone}) => GlassTable(
+    sortColumnIndex: column,
+    sortAscending: ascending,
+    columns: [
+      GlassTableColumn(label: const Text('Item'), onSort: sort),
+      GlassTableColumn(label: const Text('Units'), onSort: sort),
+    ],
+    rows: [
+      for (final (item, units) in stock)
+        GlassTableRow(
+          key: ValueKey(item),
+          selected: chosen == item,
+          onSelectChanged: (on) => setState(() => chosen = on ? item : null),
+          cells: [
+            phone
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(item),
+                      Opacity(
+                        opacity: .6,
+                        child: Text(
+                          '$units units',
+                          style: const TextStyle(fontSize: 15),
+                        ),
+                      ),
+                    ],
+                  )
+                : Text(item),
+            Text('$units'),
+          ],
+        ),
+    ],
+  );
+
+  // On a phone the table shows its first column alone, without titles: the
+  // units stand under the name there, and a menu sorts the rows.
   @override
   Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 620, maxHeight: 220),
-    child: GlassTable(
-      sortColumnIndex: column,
-      sortAscending: ascending,
-      columns: [
-        GlassTableColumn(label: const Text('Item'), onSort: sort),
-        GlassTableColumn(label: const Text('Units'), onSort: sort),
-      ],
-      rows: [
-        for (final (item, units) in stock)
-          GlassTableRow(
-            key: ValueKey(item),
-            selected: chosen == item,
-            onSelectChanged: (on) => setState(() => chosen = on ? item : null),
-            cells: [Text(item), Text('$units')],
-          ),
-      ],
+    constraints: const BoxConstraints(maxWidth: 620),
+    child: LayoutBuilder(
+      builder: (context, box) {
+        if (box.maxWidth >= 600 || GlassSizes.isDesktopOf(context)) {
+          return SizedBox(height: 220, child: table(phone: false));
+        }
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Sort by'),
+                  GlassMenuPicker<int>(
+                    semanticLabel: 'Sort by',
+                    value: column ?? 0,
+                    options: const [0, 1],
+                    labelOf: (index) => index == 0 ? 'Item' : 'Units',
+                    onChanged: (index) => sort(index, true),
+                  ),
+                ],
+              ),
+            ),
+            table(phone: true),
+          ],
+        );
+      },
     ),
   );
 }

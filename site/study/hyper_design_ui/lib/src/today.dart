@@ -324,7 +324,7 @@ class _Week extends StatelessWidget {
           day,
     ];
     return HyperCard(
-      onTap: () => host.go(Place.time),
+      onTap: () => host.showThisWeek(),
       semanticLabel: [
         w.ofTarget(total, target),
         w.hoursThisWeek,

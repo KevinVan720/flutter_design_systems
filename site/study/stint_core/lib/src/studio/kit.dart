@@ -355,7 +355,7 @@ abstract class StudioKit {
   double along(double gap) => gap;
 
   /// The least room between two columns of a small table.
-  double get columnGap => 0;
+  double get columnGap => 12;
 
   /// The room between two columns of a wide page.
   double get gutter => 20;

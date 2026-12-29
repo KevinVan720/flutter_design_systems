@@ -271,7 +271,7 @@ class _Hours extends StatelessWidget {
     final week = mondayOf(studyToday), total = c.totalMinutes(week);
     final target = c.settings.weekTarget;
     return OneCard(
-      onTap: () => host.go(Place.time),
+      onTap: () => host.showThisWeek(),
       semanticLabel: [
         w.ofTarget(total, target),
         w.hoursThisWeek,

@@ -242,7 +242,7 @@ class _HeaderTimer extends StatelessWidget {
     final title = w.text(task.title);
     return _HeaderAction(
       label: [w.runningTimer, title].join(w.listSeparator),
-      onPressed: () => host.go(Place.today),
+      onPressed: () => host.showTimer(),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Row(
@@ -289,7 +289,7 @@ class _RunningLine extends StatelessWidget {
   const _RunningLine();
 
   Future<void> _show(_WorkspaceState host) async {
-    await host.go(Place.today);
+    await host.showTimer();
     await WidgetsBinding.instance.endOfFrame;
     if (host.timerSpot.currentContext case final spot?) {
       if (!spot.mounted) return;

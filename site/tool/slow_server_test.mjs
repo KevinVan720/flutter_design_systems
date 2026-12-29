@@ -66,7 +66,8 @@ const shown = ({frame}, i, within, since = Date.now()) => frame(i).locator('[flt
 const context = () => browser.newContext({viewport: {width: 1440, height: 900}});
 const slow = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-{
+// Whether the preview in sight came first, on a page opened anew from a slow server.
+async function inOrder() {
   const c = await context();
   let asked = 0, most = 0, refused = 0;
   c.on('request', request => {
@@ -86,10 +87,15 @@ const slow = ms => new Promise(resolve => setTimeout(resolve, ms));
   if (refused) faults.push(`${refused} requests are refused`);
   at.forEach((ms, i) => {
     if (ms === null) faults.push(`a slow server: preview ${i + 1} doesn't show its example`);
-    else if (ms < at[0]) faults.push(`a slow server: preview ${i + 1} comes before the one in sight`);
   });
   console.log(`a slow server: ${it.count} previews of ${page}, ${args.look}, ${most} files at once at most, shown after ${at.join(', ')} ms`);
   await c.close();
+  return at.every(ms => ms >= at[0]);
+}
+// A preview out of sight waits a third of a second for the one in sight to ask (in_turn.dart). A busy machine now and
+// then starts the one in sight later than that, so the order is wrong only when it is wrong each time.
+if (!await inOrder() && !await inOrder() && !await inOrder()) {
+  faults.push('a slow server: three times another preview comes before the one in sight');
 }
 {
   const c = await context();

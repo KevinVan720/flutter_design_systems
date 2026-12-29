@@ -737,21 +737,24 @@ class _Page extends StatelessWidget {
             ] else
               Expanded(
                 child: SingleChildScrollView(
+                  key: context.scrollKey,
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
-                  child: held(
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        ?head,
-                        ?below,
-                        body,
-                        SizedBox(
-                          height:
-                              CivicSpacing.s48 +
-                              (footer == null ? pad.bottom : 0),
-                        ),
-                      ],
+                  child: InsidePage(
+                    child: held(
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ?head,
+                          ?below,
+                          body,
+                          SizedBox(
+                            height:
+                                CivicSpacing.s48 +
+                                (footer == null ? pad.bottom : 0),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

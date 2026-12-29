@@ -483,15 +483,19 @@ class _Page extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => WidePage(
-    builder: (context, beside, _) => FrostedScaffold(
-      lights: true,
-      topBar: topBar,
-      scroll: scroll,
-      padding: beside.horizontal == 0
-          ? null
-          : FrostedInsets.screenWide.add(beside),
-      footer: footer,
-      body: body,
+    builder: (context, beside, _) => KeyedSubtree(
+      key: context.scrollKey,
+      child: FrostedScaffold(
+        lights: true,
+        // As it is: the scaffold gives it the room of a [FrostedAppBar].
+        topBar: topBar,
+        scroll: scroll,
+        padding: beside.horizontal == 0
+            ? null
+            : FrostedInsets.screenWide.add(beside),
+        footer: footer,
+        body: InsidePage(child: body),
+      ),
     ),
   );
 }

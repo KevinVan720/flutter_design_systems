@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../stint_core.dart';
 import '../closes_with_escape.dart';
+import '../kept_place.dart';
 import '../page_turn.dart';
 import 'faces.dart';
 import 'filters.dart';
@@ -365,32 +366,35 @@ class _BoardPage extends StatelessWidget {
                     kit.apart(wide ? 24 : 8),
                   ),
                 ),
-                child: kit.board(
-                  context,
-                  label: w.tasks,
-                  onOpen: host.open,
-                  columns: [
-                    for (final stage in Stage.values)
-                      RawBoardColumn(
-                        id: stage,
-                        label: w.taskStage(stage),
-                        items: crew.inStage(stage),
-                      ),
-                  ],
-                  // Only an agent's question puts a task under Needs you.
-                  canMove: (move) =>
-                      move.to.column != Stage.needsYou ||
-                      crew.stageOf(move.item) == Stage.needsYou,
-                  onMove: (move) {
-                    final stage = move.to.column as Stage;
-                    crew.move(
-                      move.item,
-                      stage,
-                      move.to.index,
-                      shown: crew.inStage(stage),
-                    );
-                  },
-                  card: TaskCard.new,
+                child: KeptList(
+                  #board,
+                  child: kit.board(
+                    context,
+                    label: w.tasks,
+                    onOpen: host.open,
+                    columns: [
+                      for (final stage in Stage.values)
+                        RawBoardColumn(
+                          id: stage,
+                          label: w.taskStage(stage),
+                          items: crew.inStage(stage),
+                        ),
+                    ],
+                    // Only an agent's question puts a task under Needs you.
+                    canMove: (move) =>
+                        move.to.column != Stage.needsYou ||
+                        crew.stageOf(move.item) == Stage.needsYou,
+                    onMove: (move) {
+                      final stage = move.to.column as Stage;
+                      crew.move(
+                        move.item,
+                        stage,
+                        move.to.index,
+                        shown: crew.inStage(stage),
+                      );
+                    },
+                    card: TaskCard.new,
+                  ),
                 ),
               ),
             ),

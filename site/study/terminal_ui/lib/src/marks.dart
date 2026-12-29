@@ -658,12 +658,13 @@ class _Page extends StatelessWidget {
                 Expanded(
                   child: scroll
                       ? SingleChildScrollView(
+                          key: context.scrollKey,
                           padding:
                               beside +
                               EdgeInsets.only(
                                 bottom: grid.lineHeight + media.padding.bottom,
                               ),
-                          child: body,
+                          child: InsidePage(child: body),
                         )
                       : Padding(padding: beside, child: body),
                 ),

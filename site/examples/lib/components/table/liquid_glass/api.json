@@ -1,5 +1,6 @@
 {
   "widget": "GlassTable",
+  "keyboardNote": "On a phone the table shows its first column alone, as a list without titles. This example puts the cost under the name there.",
   "parameters": {
     "columns": "The columns, left to right (right to left on a right-to-left page).",
     "rows": "The rows, in the order they show.",

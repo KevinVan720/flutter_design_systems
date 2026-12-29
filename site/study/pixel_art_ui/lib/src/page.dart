@@ -136,9 +136,12 @@ class _Page extends StatelessWidget {
               ),
               child: scroll
                   ? SingleChildScrollView(
-                      child: StintRoom(
-                        padding: sides.copyWith(top: bodyTop),
-                        child: body,
+                      key: context.scrollKey,
+                      child: InsidePage(
+                        child: StintRoom(
+                          padding: sides.copyWith(top: bodyTop),
+                          child: body,
+                        ),
                       ),
                     )
                   : bleeds

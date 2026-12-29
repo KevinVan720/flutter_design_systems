@@ -17,9 +17,12 @@
 //   The three devices keep one line in text of twice the size.
 // - Copy page and the link beside it stand on one line and never take a line from the page's title. The button copies the
 //   page's text for the chosen look.
-// - The Presets page has six pictures on a line from 1200 px up and two on a phone, each the whole of a phone's screen;
-//   its filter, its search (a kit's name too) and its Dark switch change what it shows, and the address keeps them.
-//   Copy code on a preset's page copies that preset's file, and its preview is drawn whole in the page.
+// - The Presets page has six pictures on a line from 1200 px up and two on a phone, each the whole of a phone's screen in
+//   the drawn phone, whose proportions it keeps; its filter, its search (a kit's name too) and its Dark switch change what it shows, and the address keeps them.
+//   Copy code on a preset's page copies that preset's file, and its preview is drawn whole in the page: on the drawn
+//   phone, or a desktop's, from one to the other without starting again.
+// - A look's page has its two apps on two drawn phones, side by side and whole, and each phone hears its own app alone.
+//   Its pictures of a phone, where it has some, stand in the drawn phone.
 // - The phone on the Stint page, its keyboard and its island (phone_test.mjs).
 // - The home page shows Stint in the look that is picked, and its sample, like a look's page's, has no line
 //   too long for it.
@@ -40,7 +43,7 @@ import {checkPhone} from './phone_test.mjs';
 const {values: args} = parseArgs({
   options: {
     base: {type: 'string', default: 'http://127.0.0.1:8000/docs/'},
-    widths: {type: 'string', default: '360,402,485,600,768,820,1024,1160,1280,1440,1920,2560'},
+    widths: {type: 'string', default: '360,402,485,640,768,834,1024,1160,1280,1440,1920,2560'},
     pages: {type: 'string'},
     browser: {type: 'string'},
     shots: {type: 'string'},
@@ -61,6 +64,7 @@ const PAGES = Object.entries({
   'component-reference': 'action-sheet/?look=cupertino',
   look: 'looks/fluent2/',
   'look-long': 'looks/material_expressive/',
+  'look-pictures': 'looks/liquid_glass/',
   'look-reference': 'looks/material/',
   looks: 'looks/',
   presets: 'presets/',
@@ -287,6 +291,8 @@ async function open(tab, name, path) {
 for (const [name, path] of PAGES) {
   for (const width of WIDTHS) {
     const tab = await browser.newPage({viewport: {width, height: heightFor(width)}});
+    // Liquid Glass's pictures are looked at without its apps, which this browser would draw without a graphics card.
+    if (name === 'look-pictures') await tab.route('**/examples-wasm/**', route => route.abort());
     // What a page copies is read here, not put on the clipboard of whoever runs this.
     await tab.addInitScript(() => {
       navigator.clipboard.write = async ([item]) => {
@@ -375,6 +381,8 @@ for (const [name, path] of PAGES) {
 
       if (name === 'presets') check(name, width, await presetsPage(tab, width));
       if (name.startsWith('preset-') || name === 'preset') check(name, width, await presetPage(tab));
+      if (name === 'look' || name === 'look-long') check(name, width, await lookPhones(tab));
+      if (name === 'look-pictures') check(name, width, await tab.evaluate(phonePictures));
 
       // Copy page, on a component page in another look than the one it opened in.
       if (await tab.locator('.copy-page').count()) {
@@ -407,6 +415,67 @@ for (const [name, path] of PAGES) {
   }
 }
 
+// Runs in the page: what is wrong with its pictures of phones. The body is 438 by 910 and the screen in it 402 by 874.
+function phonePictures() {
+  const problems = [];
+  const shown = [...document.querySelectorAll('.phone-picture')].filter(picture => picture.getClientRects().length);
+  if (!shown.length) problems.push('there is no picture of a phone');
+  for (const picture of shown) {
+    const name = '"' + picture.parentElement.querySelector('strong').textContent + '"';
+    const [body, screen] = [picture, picture.querySelector('img')].map(element => element.getBoundingClientRect());
+    const point = body.width / 438;
+    if (Math.abs(body.height / point - 910) > 3) problems.push('the phone of ' + name + ' has other proportions');
+    const off = [[screen.left - body.left, 18], [screen.top - body.top, 18], [screen.width, 402], [screen.height, 874]];
+    if (off.some(([is, should]) => Math.abs(is / point - should) > 3)) problems.push('the screen of ' + name + ' is not in its phone');
+    if (!getComputedStyle(picture, '::after').backgroundImage.includes('phone.svg')) problems.push(name + ' has no phone round it');
+  }
+  return problems;
+}
+
+// Runs in the page: what is wrong with the drawn phone round the app in [box], which stands in [place].
+function drawnPhoneIn([box, place]) {
+  const body = box.querySelector('.phone-body').getBoundingClientRect();
+  const screen = box.querySelector('iframe').getBoundingClientRect();
+  const around = place.getBoundingClientRect();
+  const {innerWidth, innerHeight} = box.querySelector('iframe').contentWindow;
+  return [
+    ...(body.width ? [] : ['there is no phone']),
+    ...(Math.abs(body.height / body.width - 910 / 438) > .01 ? ['the phone has other proportions'] : []),
+    ...(Math.abs(screen.width / body.width - 402 / 438) > .01 ? ['the app does not fill the phone'] : []),
+    ...(innerWidth !== 402 || innerHeight !== 874 ? [`the app is ${innerWidth} by ${innerHeight}`] : []),
+    ...(body.left < around.left - 1 || body.right > around.right + 1 || body.top < around.top - 1 || body.bottom > around.bottom + 1 ?
+      ['the phone runs past its place'] : []),
+    ...(around.width >= 160 && Math.max(body.width / around.width, body.height / 800) < .9 ? ['the phone leaves room unused'] : []),
+  ];
+}
+
+// What is wrong with the two apps of a look's page.
+async function lookPhones(tab) {
+  const drawn = await tab.waitForFunction(() => {
+    const apps = [...document.querySelectorAll('.mini-app')];
+    return apps.length === 2 && apps.every(app => app.getAttribute('aria-busy') === 'false');
+  }, null, {timeout: 60000}).then(() => true, () => false);
+  if (!drawn) return ['its apps never start'];
+  const problems = [];
+  for (const place of await tab.locator('.mini-place').elementHandles()) {
+    problems.push(...await tab.evaluate(drawnPhoneIn, [await place.$('.mini-app'), place]));
+  }
+  problems.push(...await tab.evaluate(() => {
+    const phones = [...document.querySelectorAll('.mini-app')];
+    const [first, second] = phones.map(phone => phone.querySelector('.phone-body').getBoundingClientRect());
+    const frame = phones[1].querySelector('iframe');
+    const news = island => new frame.contentWindow.CustomEvent('stint-phone', {detail: {island}, bubbles: true});
+    frame.dispatchEvent(news(true));
+    const heard = phones.map(phone => phone.classList.contains('island-grown')).join();
+    frame.dispatchEvent(news(false));
+    return [
+      ...(Math.abs(first.top - second.top) > 1 || second.left < first.right ? ['the two phones do not stand side by side'] : []),
+      ...(heard === 'false,true' ? [] : ['a phone hears the other one\'s app']),
+    ];
+  }));
+  return problems;
+}
+
 // What is wrong with the pictures, the filter, the search and the light switch of the Presets page.
 async function presetsPage(tab, width) {
   const problems = [];
@@ -414,12 +483,10 @@ async function presetsPage(tab, width) {
     const shown = [...document.querySelectorAll('.preset-tile')].filter(tile => tile.getClientRects().length);
     const first = shown[0]?.closest('.preset-grid');
     const [top] = shown.map(tile => tile.getBoundingClientRect().top);
-    const {width, height} = shown[0]?.querySelector('img').getBoundingClientRect() ?? {};
     return {
       names: shown.map(tile => tile.querySelector('strong').textContent),
       row: shown.filter(tile => tile.closest('.preset-grid') === first && tile.getBoundingClientRect().top === top).length,
       columns: first ? getComputedStyle(first).gridTemplateColumns.split(' ').length : 0,
-      shape: height / width,
       dark: shown.filter(tile => tile.querySelector('img').src.includes('-night')).length,
       none: document.querySelector('#no-preset').getClientRects().length > 0,
       counted: Number(document.querySelector('.filter[aria-pressed="true"] span').textContent),
@@ -432,7 +499,7 @@ async function presetsPage(tab, width) {
   const all = await read();
   if (width >= 1200 && all.columns !== 6) problems.push(`${all.columns} pictures on a line, not six`);
   if (width <= 485 && all.columns !== 2) problems.push(`${all.columns} pictures on a line, not two`);
-  if (Math.abs(all.shape - 874 / 402) > .02) problems.push('a picture is not a whole phone screen');
+  problems.push(...await tab.evaluate(phonePictures));
   if (all.names.length !== all.counted) problems.push(`All says ${all.counted} and shows ${all.names.length}`);
   await tab.click('.filter[data-group="themed"]');
   const themed = await read();
@@ -461,18 +528,25 @@ async function presetPage(tab) {
   const problems = [];
   const drawn = await tab.waitForFunction(() => document.querySelector('.preset-frame[aria-busy="false"]'), null, {timeout: 60000})
     .then(() => true, () => false);
-  if (!drawn) problems.push('its preview never starts');
+  if (!drawn) return ['its preview never starts'];
+  await tab.evaluate(() => { document.querySelector('.preset-frame iframe').contentWindow.sameApp = true; });
   for (const device of ['desktop', 'phone']) {
     await tab.click(`.preset-tools [data-value="${device}"]`);
     problems.push(...await tab.evaluate(device => {
       const frame = document.querySelector('.preset-frame').getBoundingClientRect();
       const app = document.querySelector('.preset-frame iframe').getBoundingClientRect();
       const stage = document.querySelector('.preset-stage').getBoundingClientRect();
+      const phone = document.querySelector('.preset-frame .phone-body').getClientRects().length > 0;
       return [
         ...(Math.abs(app.width - frame.width) > 1 || Math.abs(app.height - frame.height) > 1 ? [device + ': the preview is cut'] : []),
         ...(frame.left < stage.left - 1 || frame.right > stage.right + 1 ? [device + ': the preview runs past its place'] : []),
+        ...(phone && device !== 'phone' ? [device + ': it stands on a phone'] : []),
       ];
     }, device));
+  }
+  problems.push(...await tab.evaluate(drawnPhoneIn, await Promise.all(['.preset-frame', '.preset-stage'].map(name => tab.$(name)))));
+  if (!await tab.evaluate(() => document.querySelector('.preset-frame iframe').contentWindow.sameApp)) {
+    problems.push('the preview starts again on another device');
   }
   const file = await tab.evaluate(() => new URL(document.querySelector('.preset-code .filename').textContent, location.origin + location.pathname).href);
   const code = await (await tab.request.get(file)).text();

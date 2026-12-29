@@ -1,3 +1,5 @@
+// Every look's styles, palettes and their colours: generate.dart writes them here (lookAppearance in pages.dart).
+const lookAppearances = {};
 const select = document.querySelector('#look');
 const specimens = document.querySelector('#specimens');
 const packageLink = document.querySelector('#package-link');
@@ -126,7 +128,7 @@ async function renderLook(id) {
   const option = select.selectedOptions[0];
   document.title = document.querySelector('h1').textContent + ' in ' + option.dataset.name + ' · Flutter Design Systems';
   document.querySelector('#swatch').style.background = option.dataset.swatch;
-  appearance = appearanceOptions(option);
+  appearance = appearanceOptions(option, lookAppearances);
   state.preset = pairedStyle(appearance, state.preset, state.theme);
   state.preset = fillChoices(styleGroup, appearance.styles.map(([id, name]) => ({id, name})), state.preset) ?? state.preset;
   packageLink.href = 'https://pub.dev/packages/' + option.dataset.package;

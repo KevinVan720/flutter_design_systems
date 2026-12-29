@@ -6,7 +6,8 @@
 #
 # A build's scripts lie in folders of its own, docs/examples/<id>/ and docs/examples-wasm/<id>/. A browser keeps a page
 # for ten minutes, and a tab stays open for longer, so the live build's folders stay beside the new ones: without them,
-# a reader who came before the push finds empty previews. The folders of the build before the live one go.
+# a reader who came before the push finds empty previews. The folders of the build before the live one go. The drawing
+# engine that the live build's apps load, docs/canvaskit/<id>/, stays with them; most builds share one.
 # Outside docs/ nothing changes but <look>/, the address a package gives as its home page: a look that has none yet gets a
 # page there that leads to its page in the docs.
 set -euo pipefail
@@ -65,6 +66,12 @@ for app in examples examples-wasm; do
   [[ -n "$new" && -n "$old" ]] || stop "docs/$app/index.html names no folder of scripts"
   [[ "$new" == "$old" ]] || git read-tree --prefix="docs/$app/$old/" "$live:docs/$app/$old"
   echo "docs/$app: $new is new, $old stays"
+  engine=$(git show "$live:docs/$app/$old/flutter_bootstrap.js" |
+    sed -nE "s/.*canvaskit\/([0-9a-f]{12})\/.*/\1/p" | sed -n 1p)
+  if [[ -n "$engine" && -z "$(git ls-files "docs/canvaskit/$engine")" ]]; then
+    git read-tree --prefix="docs/canvaskit/$engine/" "$live:docs/canvaskit/$engine"
+    echo "docs/canvaskit: $engine stays"
+  fi
 done
 
 tree=$(git write-tree)

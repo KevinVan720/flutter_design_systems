@@ -1,6 +1,7 @@
 // Every edition on the phone that the Stint page draws: the phone's clock can be
 // read on it, a talk's field stands over the home bar and over the keys, and the
 // mouse, a finger there, shows the cursor it shows without the phone.
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:design_system_examples/generated/studies.dart' as studies;
@@ -167,6 +168,36 @@ void main() {
       expect(field().bottom, lessThan(874 - StudyPhone.keyboardHeight + 7));
       expect(tester.takeException(), isNull);
       semantics.dispose();
+    });
+
+    test('its page ends the home bar higher, and no more', (tester) async {
+      // How far over the window's foot the page's own list ends.
+      Future<double> foot({required bool phone}) async {
+        await _open(
+          tester,
+          StudyPhone({'phone': phone ? '1' : '0'}, _Page()),
+          id,
+          'page=tasks&theme=day',
+        );
+        final lists = [
+          for (final list in tester.stateList<ScrollableState>(
+            find.byType(Scrollable),
+          ))
+            if (list.position.axis == Axis.vertical)
+              tester.getRect(find.byWidget(list.widget)),
+        ];
+        return 874 -
+            lists
+                .where((list) => list.height > 300)
+                .map((list) => list.bottom)
+                .reduce(math.max);
+      }
+
+      final without = await foot(phone: false);
+      expect(
+        await foot(phone: true),
+        lessThanOrEqualTo(without + StudyPhone.safeFoot + 1),
+      );
     });
 
     test('its places have the cursor they have without the phone', (

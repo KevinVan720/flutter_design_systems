@@ -150,7 +150,7 @@ for _ in $(seq 1 60); do
   sleep 10
 done
 [[ -n "$run" ]] || fail "no ci.yaml run for $sha"
-gh run watch "$run" --exit-status >/dev/null || fail "ci.yaml run $run did not pass"
+gh run watch "$run" --exit-status --interval 60 >/dev/null || fail "ci.yaml run $run did not pass"
 echo "ci.yaml run $run passed"
 
 # The packages this run has published that packages/$1's pubspec.yaml, or its example's, names.

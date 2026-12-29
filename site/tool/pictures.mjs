@@ -19,11 +19,13 @@ export const options = {
 export const chosen = args => Object.entries(looks).filter(([id, look]) =>
   args.looks ? args.looks.split(',').includes(id) : !look.reference);
 
-// A look's Stint with a [query]: the page to open, the theme.
-export function addressOf(id, query, args) {
+// A look's Stint with a [query]: the page to open, the theme. On the [phone] the site draws, it is told so.
+export function addressOf(id, query, args, {phone = false} = {}) {
   const own = args.address?.replace('{look}', id);
   const url = new URL(own ?? (looks[id].wasm ? 'examples-wasm/' : 'examples/'), args.base);
-  url.search = new URLSearchParams({stint: id, ...Object.fromEntries(new URLSearchParams(query))});
+  url.search = new URLSearchParams({
+    stint: id, ...Object.fromEntries(new URLSearchParams(query)), ...(phone ? {device: 'phone', phone: '1', keyboard: '0'} : {}),
+  });
   return url.href;
 }
 
@@ -33,38 +35,77 @@ const drawnOn = seen => seen.filter((value, at) => value !== seen[at % 3]).lengt
 // How far two pictures are from each other: the mean of their colours' distances.
 export const apart = (one, other) => one.reduce((sum, value, at) => sum + Math.abs(value - other[at]), 0) / one.length;
 
+// The phone the site draws: its screen, and its body round that (assets/phone.svg).
+export const phone = {screen: {width: 402, height: 874}, body: {width: 438, height: 910}};
+const signs = ['phone.js', 'phone.css'].map(name => fs.readFileSync(new URL(name, import.meta.url), 'utf8'));
+const body = 'data:image/svg+xml;base64,' + fs.readFileSync(new URL('assets/phone.svg', site), 'base64');
+
 export async function camera({reducedMotion = 'reduce'} = {}) {
   const browser = await chromium.launch({channel: 'chromium', args: ['--enable-gpu', '--use-angle=default']});
   const canvas = await (await browser.newContext()).newPage();
 
   // [shot] drawn [width] × [height] large as WebP, and its colours on a coarse grid, to compare two by. A [quality] of 1
-  // keeps every pixel.
-  const drawn = (shot, {width, height, quality = .8, type = 'png'}) => canvas.evaluate(
-    async ([shot, width, height, quality, type]) => {
-      const image = new Image();
-      image.src = 'data:image/' + type + ';base64,' + shot;
-      await image.decode();
+  // keeps every pixel. [inPhone], the shot is the screen of the drawn phone, on a clear ground.
+  const drawn = (shot, {width, height, quality = .8, type = 'png', inPhone = false}) => canvas.evaluate(
+    async ([shot, width, height, quality, type, body]) => {
+      const load = async source => {
+        const image = Object.assign(new Image(), {src: source});
+        await image.decode();
+        return image;
+      };
+      const image = await load('data:image/' + type + ';base64,' + shot);
       const sheet = Object.assign(document.createElement('canvas'), {width, height});
       const draw = sheet.getContext('2d', {willReadFrequently: true});
       draw.imageSmoothingQuality = 'high';
-      draw.drawImage(image, 0, 0, width, height);
+      if (body) {
+        // As in phone.css: the body's border draws the screen's corners, over a screen cut a little inside them.
+        const point = width / 438;
+        const screen = [18, 18, 402, 874].map(n => n * point);
+        draw.save();
+        draw.beginPath();
+        draw.roundRect(...screen, 56 * point);
+        draw.clip();
+        draw.drawImage(image, ...screen);
+        draw.restore();
+        draw.drawImage(await load(body), 0, 0, width, height);
+      } else {
+        draw.drawImage(image, 0, 0, width, height);
+      }
       const {data} = draw.getImageData(0, 0, width, height);
       const seen = [];
       for (let at = 0; at < data.length; at += 4 * 7) seen.push(data[at], data[at + 1], data[at + 2]);
       return {webp: sheet.toDataURL('image/webp', quality).split(',')[1], seen};
-    }, [shot, width, height, quality, type]);
+    }, [shot, width, height, quality, type, inPhone && body]);
 
   // The page at [url] in a window [width] × [height] large, at two pixels a point, once it is drawn and stands still:
-  // its fonts are in and its parts have arrived. The timer's figures go on. The buttons named by [press] are pressed
+  // its fonts are in and its parts have arrived. The timer's figures go on, unless it is [held]: then the app's clocks
+  // stand from the start, and every picture says the same time. The buttons named by [press] are pressed
   // first, one after another; then a finger comes to rest on the one named by [touch], which answers it in full.
-  async function still(url, {width, height, press = [], touch}) {
+  // With [night] true or false the app is on the drawn phone, whose signs stand over it in the ink the app asks for.
+  async function still(url, {width, height, press = [], touch, night, held = false}) {
     const context = await browser.newContext({
       viewport: {width, height}, deviceScaleFactor: 2, hasTouch: Boolean(touch), reducedMotion: touch ? 'no-preference' : reducedMotion,
     });
     try {
       const page = await context.newPage();
+      await page.addInitScript(held => {
+        window.phoneNews = [];
+        addEventListener('stint-phone', event => window.phoneNews.push(event.detail));
+        // Dart's periodic timers.
+        if (held) window.setInterval = () => 0;
+      }, held);
       await page.goto(url);
       await page.locator('flutter-view').waitFor({state: 'attached', timeout: 60000});
+      if (night !== undefined) {
+        await page.addScriptTag({content: signs[0]});
+        await page.addStyleTag({content: signs[1] + '.phone-bars { display: block; position: fixed; z-index: 1; }'});
+        await page.evaluate(night => {
+          const drawn = phoneSigns(document.body);
+          drawn.night = night;
+          for (const news of window.phoneNews) drawn.hear(news);
+          addEventListener('stint-phone', event => drawn.hear(event.detail));
+        }, night);
+      }
       await page.waitForTimeout(2000);
       const look = async () => {
         const shot = (await page.screenshot()).toString('base64');

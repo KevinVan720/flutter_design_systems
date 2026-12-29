@@ -42,15 +42,19 @@ void runStudy(String look) {
 }
 
 /// The page round the app, which draws the phone (site/tool/phone.js). It is
-/// told in the same frame, by an event of its own window, and not by a message,
-/// which would reach it a frame later: the keyboard and the app over it move as
-/// one.
+/// told in the same frame, by an event, and not by a message, which would reach
+/// it a frame later: the keyboard and the app over it move as one.
 class _PhonePage implements PhonePage {
   const _PhonePage();
 
-  void _tell(Map<String, Object?> news) => web.window.parent?.dispatchEvent(
-    web.CustomEvent('stint-phone', web.CustomEventInit(detail: news.jsify())),
-  );
+  // The frame says which of a page's phones speaks.
+  void _tell(Map<String, Object?> news) =>
+      (web.window.frameElement ?? web.window).dispatchEvent(
+        web.CustomEvent(
+          'stint-phone',
+          web.CustomEventInit(detail: news.jsify(), bubbles: true),
+        ),
+      );
 
   @override
   void bars(Brightness? ink) => _tell({'bars': ink?.name});

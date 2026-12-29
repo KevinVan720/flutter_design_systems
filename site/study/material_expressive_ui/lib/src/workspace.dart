@@ -530,9 +530,6 @@ class _Page extends StatefulWidget {
 }
 
 class _PageState extends State<_Page> {
-  /// Whether the page has gone under its bar.
-  bool under = false;
-
   /// Two pages may stand beside each other: each scrolls by its own.
   final scroller = ScrollController();
 
@@ -575,61 +572,67 @@ class _PageState extends State<_Page> {
     final edges = EdgeInsetsDirectional.only(start: start, end: end);
     final media = MediaQuery.of(context);
     final foot = math.max(media.padding.bottom, media.viewInsets.bottom);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AnimatedContainer(
-          duration: context.still
-              ? Duration.zero
-              : const Duration(milliseconds: 200),
-          color: under ? colors.surfaceContainer : colors.surface,
-          child: SafeArea(
-            bottom: false,
-            left: false,
-            right: false,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: widget.back == null
-                      ? edges
-                      : EdgeInsetsDirectional.only(start: start - 12, end: end),
-                  child: _Head(
-                    title: widget.title,
-                    facts: widget.facts,
-                    mark: widget.mark,
-                    back: widget.back,
-                    acts: _acts,
-                  ),
-                ),
-                if (widget.under case final views?)
+    return UnderBar(
+      builder: (context, under) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AnimatedContainer(
+            duration: context.still
+                ? Duration.zero
+                : const Duration(milliseconds: 200),
+            color: under ? colors.surfaceContainer : colors.surface,
+            child: SafeArea(
+              bottom: false,
+              left: false,
+              right: false,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
                   Padding(
-                    padding: edges.add(const EdgeInsets.only(bottom: 12)),
-                    child: views,
+                    padding: widget.back == null
+                        ? edges
+                        : EdgeInsetsDirectional.only(
+                            start: start - 12,
+                            end: end,
+                          ),
+                    child: _Head(
+                      title: widget.title,
+                      facts: widget.facts,
+                      mark: widget.mark,
+                      back: widget.back,
+                      acts: _acts,
+                    ),
                   ),
-              ],
+                  if (widget.under case final views?)
+                    Padding(
+                      padding: edges.add(const EdgeInsets.only(bottom: 12)),
+                      child: views,
+                    ),
+                ],
+              ),
             ),
           ),
-        ),
-        Expanded(
-          child: MediaQuery.removePadding(
-            context: context,
-            removeTop: true,
-            child: NotificationListener<ScrollNotification>(
-              onNotification: _scrolled,
+          Expanded(
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
               child: widget.scroll
                   ? SingleChildScrollView(
+                      key: context.scrollKey,
                       controller: scroller,
-                      child: StintRoom(
-                        padding: edges.add(
-                          EdgeInsets.only(
-                            top: 8,
-                            // Clear of the round button over a phone's page.
-                            bottom:
-                                (phone && widget.back == null ? 96 : 32) + foot,
+                      child: InsidePage(
+                        child: StintRoom(
+                          padding: edges.add(
+                            EdgeInsets.only(
+                              top: 8,
+                              // Clear of the round button over a phone's page.
+                              bottom:
+                                  (phone && widget.back == null ? 96 : 32) +
+                                  foot,
+                            ),
                           ),
+                          child: widget.body,
                         ),
-                        child: widget.body,
                       ),
                     )
                   : Padding(
@@ -643,13 +646,13 @@ class _PageState extends State<_Page> {
                     ),
             ),
           ),
-        ),
-        if (widget.footer case final footer?)
-          Padding(
-            padding: edges.add(EdgeInsets.only(top: 12, bottom: 12 + foot)),
-            child: footer,
-          ),
-      ],
+          if (widget.footer case final footer?)
+            Padding(
+              padding: edges.add(EdgeInsets.only(top: 12, bottom: 12 + foot)),
+              child: footer,
+            ),
+        ],
+      ),
     );
   }
 
@@ -671,14 +674,6 @@ class _PageState extends State<_Page> {
         else if (widget.back != null)
           act,
     ];
-  }
-
-  bool _scrolled(ScrollNotification scroll) {
-    if (scroll.metrics.axis == Axis.vertical && scroll.depth <= 1) {
-      final gone = scroll.metrics.extentBefore > 0;
-      if (gone != under) setState(() => under = gone);
-    }
-    return false;
   }
 
   /// Where the list of tasks begins: in the middle of the sheet, and closer to

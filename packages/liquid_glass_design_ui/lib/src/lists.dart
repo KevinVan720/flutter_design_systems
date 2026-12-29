@@ -12,6 +12,7 @@ import 'app.dart' show PageOver;
 import 'built_in_words.dart';
 import 'card_shape.dart';
 import 'check_mark.dart';
+import 'choice.dart' show OverLens;
 import 'concentric.dart';
 import 'faint.dart';
 import 'fields.dart' show firstLetterWay;
@@ -3577,7 +3578,8 @@ class GlassTableRow {
 /// each, the chosen row on an accent capsule. The header stays while the rows scroll.
 ///
 /// Narrower than 600 points (an iPhone, a narrow window) it shows what SwiftUI's does there: only the first column, as a list without
-/// the header, the chosen row grey, and no separator under the last row.
+/// the header, the chosen row grey, and no separator under the last row. Nothing of the other columns shows then: put what people need of
+/// them under the name, as a second line in the first cell.
 ///
 /// With a Mac's sizes ([GlassSizes]) it is a Mac's table at any width: titles in the ink with a line between them, the one the rows are
 /// sorted by semibold with its chevron at the column's end, a title grey while it is held down, and rows without separators.
@@ -4664,9 +4666,11 @@ class GlassBadge extends StatelessWidget {
         s =
             (desk ? 15 / 18.33 : 1.0) *
             (grows ? clampDouble(scaler.scale(12) / 12, 1, 23.33 / 18.33) : 1);
-    final pill = words == null
-        ? _BadgeDot(scale: s, brightness: brightness)
-        : _BadgePill(words: words, scale: s, brightness: brightness);
+    final pill = OverLens(
+      child: words == null
+          ? _BadgeDot(scale: s, brightness: brightness)
+          : _BadgePill(words: words, scale: s, brightness: brightness),
+    );
     final corner = desk && inGlassBar(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final heard = semanticLabel ?? words;

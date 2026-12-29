@@ -56,7 +56,8 @@ const designSystems = [
 /// checks each look's page, its place in the home page's and Stint's groups,
 /// its Stint edition and its part of every component page, and that every page
 /// loads its scripts, styles and icon with the version of their content and,
-/// once the example apps are built, names that build. Every page but Stint has
+/// once the example apps are built, names that build, whose apps share one
+/// CanvasKit. Every page but Stint has
 /// its text, with the page's own code and links that lead somewhere.
 ///
 ///   dart tool/check_site_looks.dart [built docs directory]
@@ -164,6 +165,16 @@ void main(List<String> args) {
         problems.add('$page lists ${lists(shown)}, not ${lists(listed)}');
       }
     }
+    final appearances = {
+      for (final script in ['site.js', 'stint.js'])
+        script: jsonDecode(
+          RegExp(
+                r'^const lookAppearances = (\{.*\});$',
+                multiLine: true,
+              ).firstMatch(read(script))?[1] ??
+              '{}',
+        ) as Map,
+    };
     for (final id in expected) {
       read('looks/$id/index.html');
       if (!home.contains('href="./looks/$id/"')) {
@@ -175,14 +186,27 @@ void main(List<String> args) {
       }
       for (final slug in components) {
         read('$slug/parts/$id.html');
-        read('$slug/$id/index.html');
+        final carried = [
+          for (final m in RegExp(
+            r'<option value="(\w+)"[^>]* data-(?:styles|palettes)=',
+          ).allMatches(read('$slug/$id/index.html')))
+            m[1]!,
+        ];
+        if (carried.length != 1 || carried.single != id) {
+          problems.add(
+            '$slug/$id/ carries the colours of ${carried.isEmpty ? 'no look' : carried.join(', ')}, not its own alone',
+          );
+        }
       }
-      if (!chipColours(id, stint, looks[id]!)) {
-        problems.add('Stint draws no chip colours for $id');
+      for (final MapEntry(key: script, value: all) in appearances.entries) {
+        if (!chipColours(id, all[id], looks[id]!)) {
+          problems.add('$script has no chip colours for $id');
+        }
       }
     }
     problems
       ..addAll(staleAddresses(Directory(docs)))
+      ..addAll(wrongEngines(Directory(docs)))
       ..addAll(texts(Directory(docs), expected, components));
   }
   if (problems.isNotEmpty) {
@@ -522,7 +546,7 @@ List<String> staleAddresses(Directory docs) {
   final built = File('${docs.path}/examples/index.html').existsSync();
   for (final file in docs.listSync(recursive: true).whereType<File>()) {
     final page = file.path.substring(docs.path.length + 1);
-    if (page.startsWith(RegExp('examples(-wasm)?/'))) continue;
+    if (page.startsWith(RegExp('(examples(-wasm)?|canvaskit)/'))) continue;
     if (page.endsWith('.css')) {
       for (final m in RegExp(
         r'url\("([^"]+)"\)',
@@ -542,16 +566,48 @@ List<String> staleAddresses(Directory docs) {
   return problems;
 }
 
-/// Whether Stint's design-system select carries [id]'s chip colours, in light
-/// and dark mode: every style's for a design system, every palette's for
-/// Flutter's own libraries.
-bool chipColours(String id, String stint, Map look) {
-  final option = RegExp('<option value="$id"[^>]*>').firstMatch(stint)?[0];
+/// The apps of [docs] that don't load the site's one CanvasKit
+/// (`docs/canvaskit/<name of its content>/`) or still have a copy of their own.
+List<String> wrongEngines(Directory docs) {
+  final problems = <String>[];
+  for (final app in ['examples', 'examples-wasm']) {
+    final index = File('${docs.path}/$app/index.html');
+    if (!index.existsSync()) continue;
+    final folder = RegExp(r'src="(\w+)/flutter_bootstrap\.js"')
+        .firstMatch(index.readAsStringSync())?[1];
+    final scripts = '${docs.path}/$app/$folder';
+    final engine = RegExp(
+      r"'\.\./\.\./(canvaskit/\w+)/'",
+    ).firstMatch(File('$scripts/flutter_bootstrap.js').readAsStringSync())?[1];
+    if (engine == null || Directory('$scripts/canvaskit').existsSync()) {
+      problems.add('docs/$app/ does not share its CanvasKit');
+      continue;
+    }
+    for (final name in [
+      'canvaskit',
+      'chromium/canvaskit',
+      'skwasm',
+      'skwasm_heavy',
+    ]) {
+      for (final end in ['js', 'wasm']) {
+        if (!File('${docs.path}/$engine/$name.$end').existsSync()) {
+          problems.add(
+            'docs/$app/ loads docs/$engine/, which has no $name.$end',
+          );
+        }
+      }
+    }
+  }
+  return problems;
+}
+
+/// Whether [appearance], what a script has of [id], names its chip colours in
+/// light and dark mode: every style's for a design system, every palette's
+/// for Flutter's own libraries.
+bool chipColours(String id, Object? appearance, Map look) {
+  if (appearance is! Map) return false;
   final reference = references.containsKey(id);
-  final attribute = reference ? 'data-palettes' : 'data-style-colours';
-  final value = RegExp('$attribute="([^"]*)"').firstMatch(option ?? '')?[1];
-  if (value == null) return false;
-  final drawn = jsonDecode(plain(value));
+  final drawn = appearance[reference ? 'palettes' : 'styleColours'];
   bool painted(Object? colours) =>
       colours is Map &&
       [

@@ -276,6 +276,7 @@ class _Bar extends StatelessWidget {
         border: Border(top: t.rule),
       ),
       child: SafeArea(
+        top: false,
         child: Row(
           children: [
             for (final (i, place) in places.indexed)

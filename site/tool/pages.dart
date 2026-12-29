@@ -13,18 +13,57 @@ String plainText(String markdownText) => markdownText
     .replaceAll(RegExp(r'\s+'), ' ')
     .trim();
 
+/// What the Style and Palette rows draw of the look [id], each part by the name
+/// the scripts read it by. Flutter's own libraries have no style presets; their
+/// palettes are their Stint edition's.
+Map<String, Object> lookAppearance(String id) {
+  final look = looks[id]!;
+  final colours = swatches[id] as Json?;
+  if (isReference(id)) return {'palettes': ?colours?['palettes']};
+  return {
+    'styles': ?look['styles'],
+    'palettes': ?look['paletteOptions'],
+    'stylePalettes': ?look['stylePalettes'],
+    'styleColours': ?colours?['styles'],
+    'stylePairs': ?look['stylePairs'],
+  };
+}
+
+/// The scripts of the pages on which a reader changes the look.
+const lookScripts = ['site.js', 'stint.js'];
+
+/// [script], one of [lookScripts], with the [lookAppearance] of every look: in
+/// every page, it was three quarters of the site's pages.
+String withLookAppearances(String script) {
+  const empty = 'const lookAppearances = {};';
+  if (!script.contains(empty)) {
+    throw StateError('${lookScripts.join(' and ')} need the line "$empty"');
+  }
+  final all = {for (final id in looks.keys) id: lookAppearance(id)};
+  return script.replaceFirst(
+    empty,
+    'const lookAppearances = ${jsonEncode(all)};',
+  );
+}
+
+/// The options of a select of looks. The [selected] one, the page's own look,
+/// carries its [lookAppearance]; the others' is in [lookScripts].
 String lookOptions({String? selected}) {
   String option(MapEntry<String, Json> entry) {
     final look = entry.value;
     final name = escape(look['name']);
-    final colours = swatches[entry.key] as Json?;
-    String drawn(String attribute, Object? value) =>
-        value == null ? '' : ' $attribute="${escape(jsonEncode(value))}"';
-    // Flutter's own libraries have no style presets; their palettes are their
-    // Stint edition's.
-    final appearance = isReference(entry.key)
-        ? drawn('data-palettes', colours?['palettes'])
-        : '${drawn('data-styles', look['styles'])}${drawn('data-palettes', look['paletteOptions'])}${drawn('data-style-palettes', look['stylePalettes'])}${drawn('data-style-colours', colours?['styles'])}${drawn('data-style-pairs', look['stylePairs'])}';
+    String attribute(String part) => part.replaceAllMapped(
+      RegExp('[A-Z]'),
+      (match) => '-${match[0]!.toLowerCase()}',
+    );
+    final appearance = entry.key != selected
+        ? ''
+        : [
+            for (final MapEntry(key: part, :value) in lookAppearance(
+              entry.key,
+            ).entries)
+              ' data-${attribute(part)}="${escape(jsonEncode(value))}"',
+          ].join();
     return '<option value="${entry.key}"${entry.key == selected ? ' selected' : ''}$appearance data-name="$name" data-swatch="${look['swatch']}" data-package="${look['package']}" data-study="${studyPackages.containsKey(entry.key)}"${look['wasm'] == true ? ' data-examples="${examplesOf(look)}"' : ''}${look['stintDensity'] == false ? ' data-density="false"' : ''}${look['tapFloor'] == null ? '' : ' data-tap-floor="${escape(look['tapFloor'])}"'}>$name</option>';
   }
 
@@ -292,7 +331,9 @@ void renderDirectories() {
       root: '../../',
       slug: 'looks/$id',
       fixedLook: id,
-      files: [if (reference == null) 'gallery.js'],
+      files: [
+        if (reference == null) ...['phone.css', 'phone.js', 'gallery.js'],
+      ],
       title: e.value['name'],
       description:
           'Explore Flutter components and examples in ${e.value['name']}.',
@@ -447,6 +488,9 @@ String lookFacts(String id, Json look) {
   // What Stint opens on where Today doesn't show the styles apart.
   final view = look['presetView'] as String?;
   final opensOn = view == null ? '' : ' data-view="${escape(view)}"';
+  // Stint on a phone (phone.js), called [title].
+  String app(String title) =>
+      '<div class="mini-place"><div class="mini-app"$opensOn aria-busy="true"><div class="frame"><iframe title="$title"></iframe></div></div></div>';
   // The styles with palettes of their own, which stand in place of the look's.
   final own = stylesWithPalettes(look);
   final ownPalettes = own.isEmpty
@@ -457,7 +501,7 @@ String lookFacts(String id, Json look) {
   final sideBySide = caption == null
       ? ''
       : '<figure class="style-phones">${[
-          for (final (mode, words) in [('day', 'light'), ('night', 'dark')]) '<div role="group" tabindex="0" aria-label="The styles in $words mode">${[for (final MapEntry(key: style, value: name) in (look['styles'] as Map).entries) '<span><strong>${escape(name)}</strong><img src="../../${versioned('assets/styles/$id-$style-$mode.webp')}" alt="Stint in ${escape(name)}, $words" width="402" height="874" loading="lazy" decoding="async"></span>'].join()}</div>',
+          for (final (mode, words) in [('day', 'light'), ('night', 'dark')]) '<div role="group" tabindex="0" aria-label="The styles in $words mode">${[for (final MapEntry(key: style, value: name) in (look['styles'] as Map).entries) '<div><strong>${escape(name)}</strong><span class="phone-picture"><img src="../../${versioned('assets/styles/$id-$style-$mode.webp')}" alt="Stint in ${escape(name)}, $words" width="402" height="874" loading="lazy" decoding="async"></span></div>'].join()}</div>',
         ].join()}<figcaption>${escape(caption)}</figcaption></figure>\n';
   return '''
 <section class="look-facts" id="styles"><h2>${presets ? 'Style presets' : 'Palettes'}</h2>
@@ -466,7 +510,7 @@ $sideBySide<div class="rows gallery-rows">${chipRow('label-gallery-style', 'Styl
     ['day', 'Light'],
     ['night', 'Dark'],
   ])}</div></div></div>
-<div class="preset-pair">${presets ? '<figure><figcaption>Default</figcaption><div class="mini-app"$opensOn aria-busy="true"><iframe title="Default Stint workspace"></iframe></div></figure>\n' : ''}<figure><figcaption id="preset-name"${presets ? '' : ' hidden'}></figcaption><div class="mini-app"$opensOn aria-busy="true"><iframe title="${presets ? 'Selected preset in Stint' : 'Stint workspace'}"></iframe></div></figure></div>
+<div class="preset-pair">${presets ? '<figure><figcaption>Default</figcaption>${app('Default Stint workspace')}</figure>\n' : ''}<figure><figcaption id="preset-name"${presets ? '' : ' hidden'}></figcaption>${app(presets ? 'Selected preset in Stint' : 'Stint workspace')}</figure></div>
 ${styleCreditsHtml(id, look)}<p><a class="second-link" id="gallery-stint" href="../../stint/?look=$id">Open this ${presets ? 'style' : 'palette'} in Stint →</a></p>
 <h3>Use this ${presets ? 'preset' : 'palette'}</h3><pre tabindex="0"><code id="preset-code"></code></pre>$sampleTemplates
 <details id="style-recipe"><summary>See the selected style’s Dart recipe</summary><pre tabindex="0"><code id="selected-recipe"></code></pre></details>$recipeTemplates

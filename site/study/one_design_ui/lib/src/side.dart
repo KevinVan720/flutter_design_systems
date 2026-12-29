@@ -78,7 +78,7 @@ class _NowBar extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: RawButton(
-        onPressed: () => host.go(Place.today),
+        onPressed: () => host.showTimer(),
         semanticLabel: [
           w.runningTimer,
           w.text(task.title),

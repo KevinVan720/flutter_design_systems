@@ -18,9 +18,13 @@ Then open `http://127.0.0.1:8000/docs/`. The build resolves the site's packages,
 routes, and compiles the Flutter web app into `build/site/`. A look marked `wasm` in `looks.json` (Liquid Glass, whose
 glass needs WebAssembly) is compiled a second time, alone and with WebAssembly, into `docs/examples-wasm/`, and its
 pages open that build. Its files lie in a folder named after their content, so that a browser never mixes two builds.
-The compiler splits the looks' code into some 1800 small parts; `tool/join_parts.dart` joins them, so that a preview
-asks the server for about ten files of code. `serve.py` serves `build/site/` the way a static host does, missing pages
-included; `--port` picks another port.
+Both builds load Flutter's drawing engine from one folder, `docs/canvaskit/`. The compiler splits the looks' code into
+some 1800 small parts; `tool/join_parts.dart` joins them, so that a preview asks the server for about ten files of code.
+`serve.py` serves `build/site/` the way a static host does, missing pages included; `--port` picks another port.
+
+`bash site/tool/build.sh --pages` writes the pages, their scripts and styles again and keeps the apps of the build
+before, in about half the time. That is enough for a change to the generator, a template, a script or a text. A change
+to an example, a look or Stint needs the whole build.
 
 The looks' versions are the ones in `examples/pubspec.yaml` and `study/*/pubspec.yaml`. To see a change to a package
 before it is released, point the site at it in a `site/pubspec_overrides.yaml` of your own (git ignores it), for
@@ -31,9 +35,9 @@ and says which it built on: check a release's previews on that build, before it 
 ## Put it live
 
 The live site is the `gh-pages` branch. `bash site/tool/pages.sh <commit message file>` makes its next commit from
-`build/site/` and prints the push. It replaces `docs/` and keeps the live build's scripts beside the new ones, for
-readers whose browser still has a page from before the push; the next build takes them away. A browser keeps a page for
-ten minutes, so leave that long between two pushes.
+`build/site/` and prints the push. It replaces `docs/` and keeps the live build's scripts and drawing engine beside the
+new ones, for readers whose browser still has a page from before the push; the next build takes them away. A browser
+keeps a page for ten minutes, so leave that long between two pushes.
 
 ## What is where
 
@@ -47,9 +51,10 @@ ten minutes, so leave that long between two pushes.
 | `look_groups.json` | The groups the looks are listed in, in order: each one's name and what it is good for. Every list of looks on the site takes them from here. The repository's README has the same groups; `tool/check_site_looks.dart` fails if it doesn't, or if a look has no group. |
 | `assets/` | The site's fonts, icon and images. |
 
-The home page, search directory and look pages are static. Each component page loads the selected look's highlighted
-source and Flutter examples on demand, and Stint loads the selected edition separately. The `docs/` folder can sit
-below a path prefix, as it does on GitHub Pages.
+The home page, search directory and look pages are static. A page carries the styles and palettes of its own look, and
+`site.js` and `stint.js` those of all looks, for the picker. Each component page loads the selected look's highlighted
+source and Flutter examples on demand, and Stint loads the selected edition separately. The `docs/` folder can sit below
+a path prefix, as it does on GitHub Pages.
 
 Each page but Stint is there as text too, at its own address with `.md` in place of the last slash (`docs/popover.md`,
 and `docs/popover/frosted.md` for one look): the generator writes it from what the page is made from, and Copy page
@@ -64,9 +69,10 @@ npx --prefix site/tool playwright-core install chromium
 node site/tool/stint_pictures.mjs --looks liquid_glass
 ```
 
-The pictures on a package's own page, in its README and on pub.dev, show Stint too: `packages/<package>/screenshots/`.
-Which page each shows, and the words beside it, are in `tool/package_pictures.json`; the script writes the words into the
-README and the pubspec. With `--out <folder>` it only takes the pictures, to look at them first:
+The pictures on a package's own page, in its README and on pub.dev, show Stint too: `packages/<package>/screenshots/`,
+those of a phone in the drawn one, on a clear ground. Which page each shows, and the words beside it, are in
+`tool/package_pictures.json`; the script writes the words into the README and the pubspec. With `--out <folder>` it only
+takes the pictures, to look at them first:
 
 ```sh
 node site/tool/package_pictures.mjs --looks ledger
@@ -96,11 +102,14 @@ Phone (`width=390`) and Desktop (`width=1440`) also choose the platform an examp
 reader sits at: an iPhone, or an Android phone for a look with `"phone": "android"` in `looks.json`, and a Mac. A reader
 who is on a phone or at a computer already keeps their own (`examples/lib/preview_platform.dart`).
 
-Under Phone the Stint page draws a phone round the app wherever there is room for one, with a keyboard that comes up for a
-text field. A window under 700 px gets it with a mouse only: a reader on a phone sees the app itself. The page draws both
-(`tool/phone.js`, `tool/keyboard.js`). The app has the phone's safe areas, takes the mouse for a finger and says how far
-the keyboard is up (`examples/lib/phone.dart`). `StintIsland` in `stint_core` tells an edition where the phone's island
-stands; HyperOS's shows there what runs.
+Wherever the site shows a phone's whole screen, it stands in the same drawn phone: the live app on the Stint page, on a
+preset's page and on a look's page, and every picture. The body is one file, `assets/phone.svg`. `tool/phone.js` draws the
+signs on the screen (the status bar, the island, the home bar) and `tool/keyboard.js` the keyboard, which comes up for a
+text field on the Stint page and a preset's. A picture has the signs in it, put there by the script that takes it, and the
+page lays the body round it. The Stint page draws the phone wherever there is room for one, in a window under 700 px with a
+mouse only: a reader on a phone sees the app itself. The app has the phone's safe areas, takes the mouse for a finger and
+says how far the keyboard is up (`examples/lib/phone.dart`). `StintIsland` in `stint_core` tells an edition where the
+phone's island stands; HyperOS's shows there what runs.
 
 Open `/docs/looks/minimal/` to browse one design system, `/docs/presets/?q=minimal` for its styles and
 `/docs/presets/minimal/bento/` for one of them. Open `/docs/stint/?look=minimal` for the framed team planner or

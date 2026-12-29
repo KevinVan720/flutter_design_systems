@@ -2473,25 +2473,26 @@ class _KnobPainter extends CustomPainter {
 }
 
 // Checkboxes and radio buttons, as macOS 27.3 draws SwiftUI's (Toggle with the checkbox style, Picker with the radio group style;
-// every number below is measured on Apple's).
+// every number in [_macMarks] is measured on Apple's).
 
-/// How large a [GlassCheckbox] or a [GlassRadio] is drawn: the sizes of a Mac's controls.
+/// How large a [GlassCheckbox] or a [GlassRadio] is drawn: the sizes of a Mac's controls, and with a phone's sizes ([GlassSizes]) larger
+/// ones, with words as large as an iPhone's.
 enum GlassControlSize {
-  /// A box of 12 points, words of 9.
+  /// A box of 12 points and words of 9; on a phone and an iPad 18 and 13.
   mini,
 
-  /// A box of 14 points, words of 11.
+  /// A box of 14 points and words of 11; on a phone and an iPad 20 and 15.
   small,
 
-  /// A box of 16 points, words of 13.
+  /// A box of 16 points and words of 13; on a phone and an iPad 22 and 17.
   regular,
 
-  /// A box of 18 points, words of 13.
+  /// A box of 18 points and words of 13; on a phone and an iPad 25 and 17.
   large,
 }
 
 // One size's box: its side, its corners, the check's three points and stroke, the mixed state's bar, a chosen radio's dot, the words' size,
-// the room between the box and its words, and the step from one radio to the next one under it.
+// the room between the box and its words, the step from one radio to the next one under it, and the room to the next one beside it.
 class _Mark {
   const _Mark(
     this.box,
@@ -2502,15 +2503,70 @@ class _Mark {
     this.dot,
     this.words,
     this.gap,
-    this.step,
-  );
+    this.step, [
+    this.beside = 8,
+  ]);
 
-  final double box, corner, stroke, dot, words, gap, step;
+  final double box, corner, stroke, dot, words, gap, step, beside;
   final List<Offset> check;
   final Size bar;
+
+  // Drawn larger, for a finger.
+  _Mark _for(
+    double box, {
+    required double words,
+    required double gap,
+    required double step,
+  }) {
+    final by = box / this.box;
+    return _Mark(
+      box,
+      corner * by,
+      [for (final point in check) point * by],
+      stroke * by,
+      bar * by,
+      dot * by,
+      words,
+      gap,
+      step,
+      2 * gap,
+    );
+  }
+
+  static _Mark of(BuildContext context, GlassControlSize size) =>
+      (GlassSizes.isDesktopOf(context) ? _macMarks : _touchMarks)[size]!;
 }
 
-const _marks = {
+// Ours: Apple has neither on an iPhone or an iPad. The words are iOS's Footnote, Subheadline and Body, and a box is as high as their line, as
+// a Mac's is; so at the regular size it is as large as a check circle there.
+final _touchMarks = {
+  GlassControlSize.mini: _macMarks[GlassControlSize.mini]!._for(
+    18,
+    words: 13,
+    gap: 6,
+    step: 28,
+  ),
+  GlassControlSize.small: _macMarks[GlassControlSize.small]!._for(
+    20,
+    words: 15,
+    gap: 7,
+    step: 31,
+  ),
+  GlassControlSize.regular: _macMarks[GlassControlSize.regular]!._for(
+    22,
+    words: 17,
+    gap: 8,
+    step: 34,
+  ),
+  GlassControlSize.large: _macMarks[GlassControlSize.large]!._for(
+    25,
+    words: 17,
+    gap: 8,
+    step: 37,
+  ),
+};
+
+const _macMarks = {
   GlassControlSize.mini: _Mark(
     12,
     3.64,
@@ -2609,7 +2665,8 @@ const _labelOff = Tones(
   Color(0x40FFFFFF),
 );
 
-// A Mac's blue for a chosen box (#3375F0, #397BF7 in the dark) when the app keeps the platform's accent; else the app's accent.
+// A Mac's blue for a chosen box (#3375F0, #397BF7 in the dark) when the app keeps the platform's accent; else, and on a phone and an iPad,
+// the app's accent.
 const _macBlue = Tones(
   Color(0xFF3375F0),
   Color(0xFF397BF7),
@@ -2618,7 +2675,7 @@ const _macBlue = Tones(
 );
 
 Color _chosen(BuildContext context, double dark, double strong) =>
-    systemBlue(context)
+    systemBlue(context) && GlassSizes.isDesktopOf(context)
     ? greyed(context, _macBlue.at(dark, strong))
     : controlTone(context, dark, strong);
 
@@ -2652,7 +2709,8 @@ mixin _KeyWindow<T extends StatefulWidget> on State<T>, WidgetsBindingObserver {
 }
 
 /// A checkbox with its words beside it, as a Mac draws SwiftUI's `Toggle` in the checkbox style: a small rounded box, grey when clear,
-/// in the accent colour with a white check when checked, or with a white bar when mixed.
+/// in the accent colour with a white check when checked, or with a white bar when mixed. On a phone and an iPad, where Apple has none, it is
+/// larger and its words are as large as those round it; [GlassSizes] chooses.
 ///
 /// A tap anywhere on the box or its words, or Space, checks or clears it. A mixed box ([value] null, with [tristate]) is checked by a tap,
 /// as Apple's is: the user never makes a box mixed, the app does (a box that stands for several others, some of them checked). With
@@ -2721,7 +2779,7 @@ class _GlassCheckboxState extends State<GlassCheckbox>
   Widget build(BuildContext context) {
     final value = widget.value,
         onChanged = widget.onChanged,
-        mark = _marks[widget.size]!;
+        mark = _Mark.of(context, widget.size);
     return RawButton(
       onPressed: onChanged == null ? null : () => onChanged(value != true),
       role: RawButtonRole.checkbox,
@@ -2734,9 +2792,9 @@ class _GlassCheckboxState extends State<GlassCheckbox>
         final focused = states.contains(WidgetState.focused);
         if (focused != _focused) setState(() => _focused = focused);
       },
-      // The box keeps a Mac's size; what a tap or a click reaches grows to the least the platform's input needs, round the box and its words.
-      // It keeps half of Apple's room to the next one over it and under it, so that one under another they stand Apple's step apart, or
-      // further where what a tap reaches or the words need more.
+      // What a tap or a click reaches grows to the least the platform's input needs, round the box and its words. It keeps half of the room
+      // to the next one over it and under it, so that one under another they stand their step apart, on a Mac Apple's, or further where what
+      // a tap reaches or the words need more.
       builder: (context, states, _) => RawTapTargetPadding(
         alignment: AlignmentDirectional.centerStart,
         child: Padding(
@@ -2805,7 +2863,8 @@ Color _ink(bool off, bool away, double dark, double strong) => off
     : const Color(0xFFFFFFFF);
 
 /// A radio button with its words beside it, as a Mac draws one of SwiftUI's `Picker` in the radio group style: a small grey circle, in the
-/// accent colour with a white dot when chosen.
+/// accent colour with a white dot when chosen. On a phone and an iPad, where Apple has none, it is larger and its words are as large as those
+/// round it; [GlassSizes] chooses.
 ///
 /// It is one of the [RadioGroup] round it (a [GlassRadioGroup] lays several out as Apple's do): a tap anywhere on the circle or its words
 /// chooses [value]; the arrow keys move the choice along the group. Off ([enabled] false, or its group off) it greys; in a window that is
@@ -2868,8 +2927,10 @@ class _GlassRadioState<T> extends State<GlassRadio<T>>
   @override
   Widget build(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<_RadioScope>();
-    final mark =
-        _marks[widget.size ?? scope?.size ?? GlassControlSize.regular]!;
+    final mark = _Mark.of(
+      context,
+      widget.size ?? scope?.size ?? GlassControlSize.regular,
+    );
     final registry = RadioGroup.maybeOf<T>(context);
     final enabled =
         widget.enabled && (scope?.enabled ?? true) && registry != null;
@@ -2885,12 +2946,12 @@ class _GlassRadioState<T> extends State<GlassRadio<T>>
         builder: (context, radio) {
           final chosen = radio.value ?? false;
           // RawRadio takes the press where its child is hit: all over, the room between the circle and its words too, and round them to
-          // the least the platform's input needs, the circle keeping a Mac's size.
+          // the least the platform's input needs.
           return Listener(
             behavior: HitTestBehavior.opaque,
             child: RawTapTargetPadding(
               alignment: AlignmentDirectional.centerStart,
-              // Half of Apple's room to the next one over it and under it, as a checkbox keeps.
+              // Half of the room to the next one over it and under it, as a checkbox keeps.
               child: Padding(
                 padding: EdgeInsets.symmetric(
                   vertical: (mark.step - mark.box) / 2,
@@ -2955,7 +3016,8 @@ class _RadioScope extends InheritedWidget {
 
 /// Radio buttons that choose one value, laid out as a Mac lays out SwiftUI's `Picker` in the radio group style: its [label] first, then
 /// the buttons one under another 22.5 points apart (at the regular size, or further where what a tap reaches or their words need more), or
-/// side by side 8 points apart with [axis] horizontal.
+/// side by side 8 points apart with [axis] horizontal. On a phone and an iPad they stand 34 and 16 apart. Where they don't fit beside the
+/// [label] they go under it, and side by side they go on in another line.
 ///
 /// Its [children] are usually [GlassRadio]s of the same type; it gives them its [size] and, when it is off, takes their choice away. One Tab
 /// stop for the group; the arrow keys move the choice in the reading direction.
@@ -2993,7 +3055,7 @@ class GlassRadioGroup<T> extends StatelessWidget {
   /// The radio buttons.
   final List<Widget> children;
 
-  /// What the group asks, before the buttons (after them, right to left), on the first one's line.
+  /// What the group asks, before the buttons (after them, right to left), on the first one's line; over them where there is no room for both.
   final Widget? label;
 
   /// One under another, or side by side.
@@ -3007,16 +3069,16 @@ class GlassRadioGroup<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mark = _marks[size]!, onChanged = this.onChanged;
-    // Each button keeps half of Apple's room over and under it: one under another they stand Apple's step apart, or as far as what a tap
-    // reaches or their words need.
+    final mark = _Mark.of(context, size), onChanged = this.onChanged;
+    // Each button keeps half of the room to the next one over and under it: one under another they stand their step apart, on a Mac Apple's,
+    // or as far as what a tap reaches or their words need.
     final buttons = axis == Axis.vertical
         ? Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: children,
           )
-        : Row(mainAxisSize: MainAxisSize.min, spacing: 8, children: children);
+        : Wrap(spacing: mark.beside, children: children);
     final label = this.label;
     return RadioGroup<T>(
       groupValue: groupValue,
@@ -3027,21 +3089,31 @@ class GlassRadioGroup<T> extends StatelessWidget {
         child: RawRadioGroupTraversal<T>(
           child: label == null
               ? buttons
-              : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
+              : Wrap(
+                  spacing: mark.beside,
                   children: [
-                    // Apple's: the question keeps its ink when the group is off.
-                    TonesChange(
-                      brightness: brightness,
-                      builder: (context, dark, strong) =>
-                          DefaultTextStyle.merge(
-                            style: _words(mark, _label.at(dark, strong)),
-                            child: label,
-                          ),
+                    // As high as a button, and so on the first one's line.
+                    RawTapTargetPadding(
+                      minSize: Size(
+                        0,
+                        RawTapTargets.of(context).sizeOn().height,
+                      ),
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          vertical: (mark.step - mark.box) / 2,
+                        ),
+                        // Apple's: the question keeps its ink when the group is off.
+                        child: TonesChange(
+                          brightness: brightness,
+                          builder: (context, dark, strong) =>
+                              DefaultTextStyle.merge(
+                                style: _words(mark, _label.at(dark, strong)),
+                                child: label,
+                              ),
+                        ),
+                      ),
                     ),
-                    const SizedBox(width: 8),
                     buttons,
                   ],
                 ),
