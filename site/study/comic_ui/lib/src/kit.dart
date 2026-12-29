@@ -178,7 +178,7 @@ class _ComicKit extends StudioKit {
     Widget bar({required bool counted}) => ComicTabBar(
       semanticLabel: views.label,
       // Four share a phone's width.
-      style: views.names.length > 3
+      style: context.isPhone && views.names.length > 3
           ? const ComicStyle(
               textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 14)),
               padding: WidgetStatePropertyAll(
