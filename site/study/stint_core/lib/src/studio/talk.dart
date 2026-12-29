@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../stint_core.dart';
+import '../ends_in_action.dart';
 import 'cards.dart';
 import 'edges.dart';
 import 'faces.dart';
@@ -643,19 +644,17 @@ class _WorkLineState extends State<_WorkLine> {
               onPressed: () => setState(() => open = !open),
             );
           }
-          return Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: kit.along(8),
-            children: stopped
-                ? [
-                    KitText(w.stopped, style: small),
-                    act(w.tryAgain, () => crew.start(widget.message)),
-                  ]
-                : [
-                    kit.state(RawWorkState.working, size: 18),
-                    KitText(w.atWork, style: small),
-                    act(w.stopTimer, () => crew.stop(widget.message)),
-                  ],
+          // No wider than its words: what stops it stands close behind them.
+          return IntrinsicWidth(
+            child: EndsInAction(
+              mark: stopped ? null : kit.state(RawWorkState.working, size: 18),
+              gap: kit.along(16),
+              spacing: kit.along(8),
+              action: stopped
+                  ? act(w.tryAgain, () => crew.start(widget.message))
+                  : act(w.stopTimer, () => crew.stop(widget.message)),
+              child: KitText(stopped ? w.stopped : w.atWork, style: small),
+            ),
           );
         }),
         kit.rows<TeamText>(

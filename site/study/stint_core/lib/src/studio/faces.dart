@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawWorkState;
 
 import '../../stint_core.dart';
+import '../ends_in_action.dart';
 import 'kit.dart';
 import 'studio.dart';
 
@@ -110,23 +111,29 @@ class Settled extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kit = context.kit;
-    return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: kit.down(32)),
-      child: Row(
-        spacing: kit.along(8),
-        children: [
-          kit.state(RawWorkState.done, size: 18),
-          Flexible(child: KitText(text, style: kit.text(context).quiet)),
-          if (onUndo != null)
-            kit.button(
-              context,
-              context.words.undo,
-              onUndo,
-              act: StudioAct.quiet,
-              small: true,
-            ),
-        ],
+    final words = KitText(text, style: kit.text(context).quiet);
+    final mark = kit.state(RawWorkState.done, size: 18);
+    if (onUndo == null) {
+      return ConstrainedBox(
+        constraints: BoxConstraints(minHeight: kit.down(32)),
+        child: Row(
+          spacing: kit.along(8),
+          children: [mark, Flexible(child: words)],
+        ),
+      );
+    }
+    return EndsInAction(
+      mark: mark,
+      spacing: kit.along(8),
+      minHeight: kit.down(32),
+      action: kit.button(
+        context,
+        context.words.undo,
+        onUndo,
+        act: StudioAct.quiet,
+        small: true,
       ),
+      child: words,
     );
   }
 }
