@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../cursor.dart';
 import '../grid.dart';
 import '../primitives/digits.dart';
 import '../primitives/field_cursor.dart';
@@ -258,11 +259,14 @@ class TermCalendar extends StatelessWidget {
                   !chosen &&
                   !focused &&
                   states.contains(WidgetState.pressed);
+              // A bar, an underline and an outline leave the day as it is.
+              final covered =
+                  focused && theme.cursor.shape == TermCursorShape.block;
               final ink = !day.enabled
                   ? theme.rule
                   : held
                   ? theme.background
-                  : focused
+                  : covered
                   ? (chosen ? theme.accent : theme.onAccent)
                   : chosen
                   ? theme.onAccent

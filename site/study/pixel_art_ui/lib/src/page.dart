@@ -65,8 +65,8 @@ class _Page extends StatelessWidget {
       final under =
           acts.isNotEmpty &&
           !phone &&
-          StintTextSize.of(context) > 1 &&
-          box.maxWidth / StintTextSize.of(context) < 560;
+          context.readersSize > 1 &&
+          box.maxWidth / context.readersSize < 560;
       final name = Semantics(
         header: true,
         child: PixelText(
@@ -135,12 +135,14 @@ class _Page extends StatelessWidget {
                     ?.requestFocusCallback,
               ),
               child: scroll
-                  ? SingleChildScrollView(
-                      key: context.scrollKey,
-                      child: InsidePage(
-                        child: StintRoom(
-                          padding: sides.copyWith(top: bodyTop),
-                          child: body,
+                  ? StandsAtItsEnd(
+                      child: SingleChildScrollView(
+                        key: context.scrollKey,
+                        child: InsidePage(
+                          child: StintRoom(
+                            padding: sides.copyWith(top: bodyTop),
+                            child: body,
+                          ),
                         ),
                       ),
                     )

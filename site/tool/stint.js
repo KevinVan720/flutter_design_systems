@@ -9,10 +9,20 @@ const scaleLabel = document.querySelector('.stint-bar .frame-size');
 const fullApp = document.querySelector('.stint-bar .open-preview');
 const settings = document.querySelector('#settings');
 const quickNote = settings.querySelector('#quick-note');
+const keyboardSwitch = settings.querySelector('[data-toggle="keyboard"]');
+const language = settings.querySelector('#language');
+// The devices and light and dark a second time, in the bar over the app. Only a window without room for the settings
+// beside it shows them.
+const view = document.querySelector('#view');
+const controls = selector => document.querySelectorAll('#settings ' + selector + ', #view ' + selector);
 const accentGroup = settings.querySelector('[data-set="accent"]');
 const presetGroup = settings.querySelector('[data-set="preset"]');
 const phone = drawnPhone(viewport);
-const keyboard = phoneKeyboard(viewport, settings);
+// Its switch shows what the app says of the keyboard. One that was brought up by hand is in the address until it goes.
+const keyboard = phoneKeyboard(viewport, [settings, view], up => {
+  if (!up && chosen.keyboard) forget('keyboard');
+  showSwitches();
+});
 
 // The device the app is shown on, by its width. A narrow window shows the phone, whatever the address asks for: only
 // Desktop or Tablet chosen there brings that one, small as it is, and a reload keeps the choice (the page's history
@@ -42,13 +52,16 @@ const TABLET = {width: 820, height: 1180};
 
 // The app's settings the settings' controls change in place, by message: the
 // address keeps each choice, and a new edition opens with them.
-const settingKeys = ['theme', 'preset', 'accent', 'scale', 'lang', 'density', 'motion', 'bold', 'targets', 'reader', 'keyboard'];
-const toggleValues = {motion: ['reduce', 'full'], bold: ['1', '0'], targets: ['1', '0'], reader: ['1', '0'], keyboard: ['1', '0']};
+const settingKeys = ['theme', 'preset', 'accent', 'scale', 'lang', 'density', 'motion', 'bold', 'targets', 'reader'];
+const toggleValues = {motion: ['reduce', 'full'], bold: ['1', '0'], targets: ['1', '0'], reader: ['1', '0']};
 const chosen = {};
 for (const key of settingKeys) if (params.has(key)) chosen[key] = params.get(key);
 if (!chosen.lang && params.get('dir') === 'rtl') chosen.lang = 'ar';
 if (params.has('palette')) chosen.accent = params.get('palette');
 if (params.has('brightness')) chosen.theme = params.get('brightness');
+if (params.get('adjust')) chosen.adjust = params.get('adjust');
+if (params.get('keyboard') === '1') chosen.keyboard = '1';
+else forget('keyboard');
 let effective = null;
 let pending = {};
 let openLook = null;
@@ -102,7 +115,7 @@ function sizeStudy() {
 
 function showScale(factor) {
   const percent = Math.round(factor * 100);
-  scaleLabel.textContent = 'Shown at ' + percent + '%';
+  scaleLabel.replaceChildren(element('span', '', 'Shown at '), percent + '%');
   scaleLabel.hidden = percent === 100;
 }
 
@@ -110,10 +123,13 @@ function showScale(factor) {
 let toldPhone = false;
 function tellPhone() {
   const on = onPhone();
-  document.querySelector('#phone-keyboard').hidden = !on || !mouse.matches;
+  // Only the drawn phone has the keyboard, and the app comes to it with the keyboard down.
+  keyboardSwitch.disabled = !on || !mouse.matches;
+  if (keyboardSwitch.disabled && chosen.keyboard) forget('keyboard');
+  if (!on) keyboard.forget();
+  showSwitches();
   if (on === toldPhone) return;
   toldPhone = on;
-  if (!on) keyboard.forget();
   if (openLook) send({phone: on ? '1' : '0'});
 }
 
@@ -122,27 +138,82 @@ function same(key, a, b) {
   return key === 'scale' ? Math.abs(Number(a) - Number(b)) < 0.01 : a === b;
 }
 
+function showSwitches() {
+  const state = {...chosen, ...effective};
+  for (const button of settings.querySelectorAll('[data-toggle]')) {
+    const key = button.dataset.toggle;
+    button.setAttribute('aria-pressed', button === keyboardSwitch ? keyboard.up : state[key] === toggleValues[key][0]);
+  }
+}
+
 function showChoices() {
-  const state = {keyboard: '1', ...chosen, ...effective, width: shownWidth()};
+  const state = {...chosen, ...effective, width: shownWidth()};
   const appearance = appearanceOptions(selector.selectedOptions[0], lookAppearances);
   phone.night = isDark(appearance, state.preset, state.theme);
   phone.darkFoot = appearance.darkFoot.includes(state.preset);
   keyboard.language = state.lang;
   showPalettes(offered, state.theme, state.preset);
-  for (const group of settings.querySelectorAll('[data-set]')) {
+  for (const group of controls('[data-set]')) {
     const key = group.dataset.set;
     const option = [...group.querySelectorAll('[data-value]')].find(b => same(key, b.dataset.value, state[key]));
     showChoice(group, option?.dataset.value);
   }
-  for (const button of settings.querySelectorAll('[data-toggle]')) {
-    button.setAttribute('aria-pressed', state[button.dataset.toggle] === toggleValues[button.dataset.toggle][0]);
-  }
+  showSwitches();
+  language.value = state.lang || 'en';
   stage.classList.toggle('night', state.theme === 'night');
   const notes = [];
   if (state.targets === '1') notes.push(targetsNote(effective, selector.selectedOptions[0].dataset));
   if (state.reader === '1') notes.push('Screen reader: each stop, with what it announces.');
   quickNote.textContent = notes.join(' ');
   quickNote.hidden = notes.length === 0;
+  showAdjust(state);
+}
+
+// The design system's own settings. The app never changes one by itself, so what is chosen here holds: while a slider
+// moves, its answers come a few steps behind.
+// The drawer steps aside while a finger moves a slider in it.
+for (const [type, held] of [['pointerdown', true], ['pointerup', false], ['pointercancel', false]]) {
+  addEventListener(type, event => {
+    const row = held ? event.target.closest?.('.adjust-slider') : settings.querySelector('.adjust-slider.held');
+    row?.classList.toggle('held', held);
+    settings.classList.toggle('adjusting', held && Boolean(row));
+  });
+}
+const adjust = new AdjustSection((text, held) => {
+  if (text) chosen.adjust = text;
+  else forget('adjust');
+  tellAdjust(text);
+  if (!held) rememberAdjust();
+});
+
+// At most once a frame.
+let adjustFrame = 0;
+let adjustText = '';
+function tellAdjust(text) {
+  adjustText = text;
+  adjustFrame ||= requestAnimationFrame(() => {
+    adjustFrame = 0;
+    send({adjust: adjustText});
+  });
+}
+
+function rememberAdjust() {
+  const {preset = 'default', accent} = {...chosen, ...effective};
+  keepAdjust(selector.value, {adjust: chosen.adjust || '', preset, accent});
+  if (chosen.adjust) remember({adjust: chosen.adjust});
+  else fullApp.href = frameUrl(selector.value);
+}
+
+function showAdjust(state) {
+  const look = selector.selectedOptions[0];
+  const appearance = appearanceOptions(look, lookAppearances);
+  adjust.show({
+    look: look.value,
+    style: state.preset || 'default',
+    night: isDark(appearance, state.preset, state.theme),
+    text: chosen.adjust,
+    offered: appearance.adjust,
+  });
 }
 
 // What the tap-target overlay judges against. Each look keeps its own floor (Fluent 2 Fluent's 24,
@@ -210,7 +281,7 @@ function remember(changes) {
     if (key === 'theme') address.searchParams.set('brightness', value);
   }
   if ('lang' in changes) address.searchParams.delete('dir');
-  history.replaceState(history.state, '', address);
+  history.replaceState(history.state, '', lightOrDark(address));
   fullApp.href = frameUrl(selector.value);
 }
 
@@ -227,13 +298,20 @@ function choose(key, value) {
   const appearance = appearanceOptions(selector.selectedOptions[0], lookAppearances);
   const state = {...chosen, ...effective};
   if (key === 'preset') {
+    // A style brings its own settings.
+    if (chosen.adjust) {
+      forget('adjust');
+      changes.adjust = '';
+      keepAdjust(selector.value, {});
+    }
     const theme = pairedTheme(appearance, value, state.theme);
     if (theme && theme !== state.theme) changes.theme = theme;
   } else if (key === 'theme') {
     const preset = pairedStyle(appearance, state.preset || 'default', value);
     if (preset !== (state.preset || 'default')) changes.preset = preset;
   }
-  remember(changes);
+  const {adjust: cleared, ...kept} = changes;
+  remember(kept);
   send(changes);
   showChoices();
 }
@@ -265,7 +343,7 @@ addEventListener('message', event => {
   address.searchParams.set('preset', next.preset || 'default');
   address.searchParams.set('palette', next.accent);
   address.searchParams.set('brightness', next.theme);
-  history.replaceState(history.state, '', address);
+  history.replaceState(history.state, '', lightOrDark(address));
   setLook(selector.value, {}, false);
   const palettes = [...data.palettes];
   // The edition can answer before it names its palettes.
@@ -297,6 +375,7 @@ function showStudy() {
   study.hidden = !available;
   fullApp.hidden = !available;
   settings.querySelector('.settings-body').hidden = !available;
+  view.hidden = !available;
   setLook(id, {...(chosenWidth.wide ? {width: chosenWidth.wide} : {}), ...(chosen.theme ? {theme:chosen.theme} : {})});
   if (!available) {
     studyFrame.removeAttribute('src');
@@ -339,7 +418,8 @@ function showStudy() {
     const framed = new URL(url);
     framed.searchParams.set('device', deviceName());
     if (toldPhone) framed.searchParams.set('phone', '1');
-    if (chosen.keyboard === '0' || !mouse.matches) framed.searchParams.set('keyboard', '0');
+    if (!mouse.matches) framed.searchParams.set('keyboard', 'none');
+    else if (chosen.keyboard) framed.searchParams.set('keyboard', chosen.keyboard);
     studyFrame.src = framed;
   }
   showChoices();
@@ -358,14 +438,20 @@ narrowWindow.addEventListener('change', () => {
   showChoices();
 });
 selector.value = selectedLook([...selector.options].map(o => o.value), study.dataset.start);
+function bringBack(look) {
+  const {adjust, preset, accent} = keptAdjust(look) || {};
+  if (adjust) remember({adjust, preset, ...(accent ? {accent} : {})});
+}
+if (!['adjust', 'preset', 'palette', 'accent'].some(key => params.has(key))) bringBack(selector.value);
 // Palettes belong to a look: another look opens in its own.
+// One that somebody has changed opens as they left it.
 selector.addEventListener('change', () => {
-  forget('accent');
-  forget('preset');
+  for (const key of ['accent', 'preset', 'adjust']) forget(key);
+  bringBack(selector.value);
   showStudy();
 });
 // The style and palette chips come and go with the edition; each group listens once.
-for (const group of settings.querySelectorAll('[data-set]')) {
+for (const group of controls('[data-set]')) {
   onChoice(group, value => {
     if (group.dataset.set !== 'width') return choose(group.dataset.set, value);
     if (narrowWindow.matches) {
@@ -378,8 +464,14 @@ for (const group of settings.querySelectorAll('[data-set]')) {
     showStudy();
   });
 }
+language.addEventListener('change', () => choose('lang', language.value));
 for (const button of settings.querySelectorAll('[data-toggle]')) {
   button.addEventListener('click', () => {
+    if (button === keyboardSwitch) {
+      if (keyboard.up) forget('keyboard');
+      else remember({keyboard: '1'});
+      return send({keyboard: chosen.keyboard ?? '0'});
+    }
     const [on, off] = toggleValues[button.dataset.toggle];
     choose(button.dataset.toggle, button.getAttribute('aria-pressed') === 'true' ? off : on);
   });
@@ -439,7 +531,7 @@ document.addEventListener('keydown', event => {
 // Tab and Shift+Tab go round the open drawer.
 settings.addEventListener('keydown', event => {
   if (event.key !== 'Tab' || !settings.classList.contains('open')) return;
-  const stops = [...settings.querySelectorAll('button, select, a[href]')]
+  const stops = [...settings.querySelectorAll('button, select, input, summary, a[href]')]
     .filter(stop => stop.tabIndex >= 0 && stop.getClientRects().length);
   const first = stops[0];
   const last = stops.at(-1);
@@ -453,7 +545,8 @@ settings.addEventListener('keydown', event => {
 });
 let swipe = null;
 settings.addEventListener('pointerdown', event => {
-  if (event.pointerType !== 'mouse' && settings.classList.contains('open')) {
+  // A slider is moved, and doesn't close the drawer.
+  if (event.pointerType !== 'mouse' && settings.classList.contains('open') && !event.target.closest('.adjust-row')) {
     swipe = {id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0};
   }
 });

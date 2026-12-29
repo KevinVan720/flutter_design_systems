@@ -12,14 +12,20 @@ const _below = Key('below');
 Future<ValueNotifier<String?>> _show(
   WidgetTester tester, {
   bool still = false,
+  Fluent2ThemeData? theme,
 }) async {
   final error = ValueNotifier<String?>(null);
   addTearDown(error.dispose);
   await tester.pumpWidget(
     Fluent2App(
+      light: theme,
       builder: (context, app) => MediaQuery(
         data: MediaQuery.of(context).copyWith(disableAnimations: still),
-        child: Fluent2Host(brightness: Brightness.light, child: app!),
+        child: Fluent2Host(
+          light: theme,
+          brightness: Brightness.light,
+          child: app!,
+        ),
       ),
       home: Align(
         alignment: Alignment.topLeft,
@@ -102,5 +108,25 @@ void main() {
     expect(open, greaterThan(rest));
     await tester.pumpAndSettle();
     expect(_top(tester), open);
+  });
+
+  testWidgets("a form field's error cuts in a theme without motion", (
+    tester,
+  ) async {
+    final error = await _show(
+      tester,
+      theme: Fluent2ThemeData.lapis(Brightness.light)
+          .copyWith(motion: Fluent2MotionTokens.none),
+    );
+    final rest = _top(tester);
+    for (final words in ['Give it a title', 'Give it a title ' * 8, null]) {
+      error.value = words;
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      final top = _top(tester);
+      expect(top, words == null ? rest : greaterThan(rest));
+      await tester.pumpAndSettle();
+      expect(_top(tester), top);
+    }
   });
 }

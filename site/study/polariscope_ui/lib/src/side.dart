@@ -168,7 +168,7 @@ class _SearchWell extends StatelessWidget {
       builder: (context, states, _) => _Piece(
         load: null,
         focused: states.contains(WidgetState.focused),
-        radius: 12,
+        radius: context.polar.shapes.field + 2,
         padding: EdgeInsets.zero,
         child: ConstrainedBox(
           // As high as the search of a page.
@@ -251,10 +251,13 @@ class _SideRow extends StatelessWidget {
         child: PolariscopeListTile(
           selected: open,
           onTap: onPressed,
-          style: const PolariscopeStyle(
-            minimumSize: WidgetStatePropertyAll(Size(0, 40)),
-            padding: WidgetStatePropertyAll(
+          style: PolariscopeStyle(
+            minimumSize: const WidgetStatePropertyAll(Size(0, 40)),
+            padding: const WidgetStatePropertyAll(
               EdgeInsets.symmetric(horizontal: 15, vertical: 4),
+            ),
+            borderRadius: WidgetStatePropertyAll(
+              BorderRadius.circular(context.polar.shapes.field + 2),
             ),
           ),
           // Every sign and face begins under the app's name.

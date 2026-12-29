@@ -601,7 +601,7 @@ class _KeycapKit extends StudioKit {
     final theme = context.keycapTheme;
     final walls = keycapWalls(theme, theme.controlHeight, KeycapStrength.half);
     return KeycapButton.styleFrom(
-      padding: EdgeInsets.symmetric(horizontal: math.max(4, 12 - walls.side)),
+      padding: keycapLegendPadding(theme, math.max(4, 12 - walls.side)),
       minimumSize: const Size(0, 36),
       textStyle: const TextStyle(fontWeight: FontWeight.w400),
     );

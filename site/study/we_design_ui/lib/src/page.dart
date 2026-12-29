@@ -81,28 +81,31 @@ class _Page extends StatelessWidget {
                   Padding(padding: margins.copyWith(top: 16), child: head),
                 Expanded(
                   child: scroll
-                      ? SingleChildScrollView(
-                          key: context.scrollKey,
-                          child: InsidePage(
-                            child: StintRoom(
-                              padding: margins.copyWith(
-                                top: top,
-                                bottom: 24 + (footer == null ? safe : 0),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                spacing: 16,
-                                children: [
-                                  ?head,
-                                  body,
-                                  if (!phone)
-                                    if (footer case final footer?)
-                                      Align(
-                                        alignment:
-                                            AlignmentDirectional.centerEnd,
-                                        child: footer,
-                                      ),
-                                ],
+                      ? StandsAtItsEnd(
+                          child: SingleChildScrollView(
+                            key: context.scrollKey,
+                            child: InsidePage(
+                              child: StintRoom(
+                                padding: margins.copyWith(
+                                  top: top,
+                                  bottom: 24 + (footer == null ? safe : 0),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  spacing: 16,
+                                  children: [
+                                    ?head,
+                                    body,
+                                    if (!phone)
+                                      if (footer case final footer?)
+                                        Align(
+                                          alignment:
+                                              AlignmentDirectional.centerEnd,
+                                          child: footer,
+                                        ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),

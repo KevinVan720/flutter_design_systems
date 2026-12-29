@@ -740,24 +740,26 @@ class _Page extends StatelessWidget {
               Expanded(child: _middle(body, margin)),
             ] else
               Expanded(
-                child: SingleChildScrollView(
-                  key: context.scrollKey,
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  child: InsidePage(
-                    child: held(
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          ?head,
-                          ?below,
-                          body,
-                          SizedBox(
-                            height:
-                                CivicSpacing.s48 +
-                                (footer == null ? pad.bottom : 0),
-                          ),
-                        ],
+                child: StandsAtItsEnd(
+                  child: SingleChildScrollView(
+                    key: context.scrollKey,
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    child: InsidePage(
+                      child: held(
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            ?head,
+                            ?below,
+                            body,
+                            SizedBox(
+                              height:
+                                  CivicSpacing.s48 +
+                                  (footer == null ? pad.bottom : 0),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -999,14 +1001,8 @@ class _WriteLine extends StatelessWidget {
   final Widget field, act;
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.end,
-    spacing: CivicSpacing.s12,
-    children: [
-      Expanded(child: field),
-      act,
-    ],
-  );
+  Widget build(BuildContext context) =>
+      FieldAndButton(spacing: CivicSpacing.s12, field: field, button: act);
 }
 
 /// The field one writes in, and beside it the button that sends, or listens

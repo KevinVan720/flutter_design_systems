@@ -789,7 +789,7 @@ class _ComposerBox extends StatelessWidget {
     ),
     child: ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 56),
-      child: Padding(padding: const EdgeInsets.all(6), child: child),
+      child: Padding(padding: const EdgeInsets.all(4), child: child),
     ),
   );
 }
@@ -823,55 +823,56 @@ class _Composer extends StatelessWidget {
     final colors = context.colors, style = context.type.bodyLarge!;
     final w = context.words;
     return _ComposerBox(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 8, 10),
-              child: RawEnterToSend(
-                controller: controller,
-                onSend: _send,
-                child: RawTextField(
-                  controller: controller,
-                  focusNode: focusNode,
-                  hintText: hint,
-                  minLines: 1,
-                  maxLines: 6,
-                  style: style.copyWith(color: colors.onSurface),
-                  cursorColor: colors.primary,
-                  selectionColor: colors.primary.withValues(alpha: .3),
-                  builder: (context, field) => RawTextFieldHint(
-                    field: field,
-                    hint: Text(
-                      hint,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: style.copyWith(color: colors.onSurfaceVariant),
-                    ),
-                  ),
+      child: FieldAndButton(
+        field: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 12),
+          child: RawEnterToSend(
+            controller: controller,
+            onSend: _send,
+            child: RawTextField(
+              controller: controller,
+              focusNode: focusNode,
+              hintText: hint,
+              minLines: 1,
+              maxLines: 6,
+              style: style.copyWith(color: colors.onSurface),
+              cursorColor: colors.primary,
+              selectionColor: colors.primary.withValues(alpha: .3),
+              builder: (context, field) => RawTextFieldHint(
+                field: field,
+                hint: Text(
+                  hint,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: style.copyWith(color: colors.onSurfaceVariant),
                 ),
               ),
             ),
           ),
-          ListenableBuilder(
-            listenable: controller,
-            builder: (context, _) {
-              final empty = controller.text.trim().isEmpty;
-              return empty && onVoice != null
-                  ? IconButton(
-                      tooltip: w.speak,
-                      onPressed: onVoice,
-                      icon: const Icon(Icons.mic_none),
-                    )
-                  : IconButton.filled(
-                      tooltip: w.send,
-                      onPressed: empty ? null : _send,
-                      icon: const Icon(Icons.arrow_upward),
-                    );
-            },
-          ),
-        ],
+        ),
+        button: ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) {
+            final empty = controller.text.trim().isEmpty;
+            return SizedBox(
+              width: 48,
+              child: Center(
+                heightFactor: 1,
+                child: empty && onVoice != null
+                    ? IconButton(
+                        tooltip: w.speak,
+                        onPressed: onVoice,
+                        icon: const Icon(Icons.mic_none),
+                      )
+                    : IconButton.filled(
+                        tooltip: w.send,
+                        onPressed: empty ? null : _send,
+                        icon: const Icon(Icons.arrow_upward),
+                      ),
+              ),
+            );
+          },
+        ),
       ),
     );
   }

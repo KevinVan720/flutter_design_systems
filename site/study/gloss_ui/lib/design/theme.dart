@@ -4,6 +4,7 @@ import 'package:stint_core/stint_core.dart' show shownDensity;
 import 'palettes.dart' as colors;
 import 'presets/grand_piano.dart' as piano;
 import 'presets/porcelain.dart' as recipes;
+import 'settings.dart';
 
 final sitePalettes = <RawNamedPalette>[
   for (final entry in colors.glossPalettes) entry.named,
@@ -41,14 +42,15 @@ GlossThemeData siteTheme(
 GlossThemeData siteBarTheme(String? style, GlossThemeData page) =>
     style == 'grand_piano' ? piano.grandPianoCase(page) : page;
 
-/// [siteTheme] with the density of the platform in force ([shownDensity]).
+/// [siteTheme] with what the page round it has changed ([siteSettings]) and the
+/// density of the platform in force ([shownDensity]).
 GlossThemeData siteThemeOn(
   BuildContext context,
   String? style,
   String? palette,
   Brightness brightness,
 ) {
-  final theme = siteTheme(style, palette, brightness);
+  final theme = siteSettings.on(context, siteTheme(style, palette, brightness));
   return theme.copyWith(
     density: shownDensity(
       context,

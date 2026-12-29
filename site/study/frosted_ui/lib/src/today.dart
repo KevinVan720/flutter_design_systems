@@ -762,7 +762,7 @@ class _Well extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FrostedSurface(
     material: FrostedMaterial.well,
-    borderRadius: BorderRadius.circular(FrostedCorners.r14),
+    borderRadius: BorderRadius.circular(context.corners.medium + 2),
     padding: padding,
     child: child,
   );

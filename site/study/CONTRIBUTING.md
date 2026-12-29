@@ -18,6 +18,18 @@ Read `StintController.visible` for search, intersecting filters and sort. Use it
 
 The look owns composition, field controllers, overlay presentation and how it draws interactive states. Use its public widgets and the `ui_core` behaviors they expose. Where a look needs a different visual treatment, paint the relevant `ui_core` builder with the look’s tokens. Keep keyboard traversal, list/detail routing, calendar navigation, combobox search interactions, focus restoration and semantics in those primitives. Register the look’s localized control names as well as the app strings. [Minimal Arabic control adapter](minimal_ui/lib/src/localizations.dart)
 
+## Settings under Adjust
+
+The documentation lets a reader change up to three settings of a design system while its app runs, the ones that change most of what one sees. Write them as a `LookSettings` in `lib/design/settings.dart` of the study: what makes this design system itself, such as how much Sketch’s lines wobble, and what everybody looks for, where the package has it (corner radius, border thickness, shadow). Only a public parameter can be one: what a reader sees, an app can set. A design system after a real one offers what its maker lets one set, be it a single thing: Liquid Glass has Apple’s Tint alone.
+
+- A `LookSlider` is a number between two ends, a `LookSwitch` is on or off, and a `LookChoice` is one of two to six things by name, such as the shape of Keycap’s keys. Where those go from the least to the most of one thing, as Gloss’s shine from matte to candy, `inOrder` makes them the stops of a slider. Each says how it reads its value from a theme and how it changes the theme. It has no default: a style sets it by what `read` finds in its theme.
+- Every value is something an app could ship. Look at each at 402 and 1440 pixels, in light and dark mode, in the default and in the style that goes furthest. `cornersAt` moves all corners of a scale together, within the package’s own ranges.
+- `goneWith` takes a setting away beside a value with which it does nothing: how high Northern Lights’ light stands beside none.
+- Add `siteSettings.on(context, …)` round the theme in `siteThemeOn`, and the look to `lookSettings` in `site/examples/lib/look_settings.dart`. Where the look’s app or its component previews take their theme from `siteTheme`, let them take it from `siteThemeOn`.
+- Where a setting leaves some parts as they are, its `note` says so in a few words: Buttons stay round. Where it is seen only in some places, its `where` names them, for Stint and the presets’ pages: Under menus and dialogs. A component’s page shows only what is seen there, by measure: run `node tool/adjust_acts.mjs` in `site` once the list stands ([README](../README.md#what-is-where)).
+
+`flutter test test/look_settings_test.dart` in `site/examples` fails if a value changes nothing or cuts a word, or if a style’s own value isn’t among them. On a built site `site/tool/adjust_page_test.mjs` changes them on the pages. [Sketch’s settings](sketch_ui/lib/design/settings.dart) · [An app that takes settings and no theme](liquid_glass_design_ui/lib/design/settings.dart)
+
 ## Five places and their shell
 
 | Place | Required behavior |

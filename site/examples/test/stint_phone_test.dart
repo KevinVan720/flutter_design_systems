@@ -15,12 +15,15 @@ class _Page implements PhonePage {
   Brightness? ink;
   PhoneField? seen;
   final heights = <double>[];
+  final ups = <bool>[];
   var grown = false;
 
   @override
   void bars(Brightness? ink) => this.ink = ink;
   @override
   void field(PhoneField? field) => seen = field;
+  @override
+  void up(bool up) => ups.add(up);
   @override
   void rise(double height) => heights.add(height);
   @override
@@ -156,22 +159,146 @@ void main() {
     expect(media.padding.bottom, 34);
   });
 
-  testWidgets('the switch takes effect while a field has the focus', (
+  /// Lets go of the field, for good.
+  Future<void> leave(WidgetTester tester) async {
+    await tester.pump(const Duration(seconds: 1));
+    FocusManager.instance.primaryFocus!.unfocus();
+    await tester.pump(const Duration(milliseconds: 60));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the switch brings the keyboard up without a field', (
+    tester,
+  ) async {
+    await show(tester, const TextField());
+    expect(page.ups, isEmpty);
+    expect(media.viewInsets.bottom, 0);
+
+    phone.apply({'keyboard': '1'});
+    // The page hears of it before it moves.
+    expect(page.ups, [true]);
+    expect(page.heights, isEmpty);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(page.heights.last, inExclusiveRange(150, 320));
+    expect(media.viewInsets.bottom, page.heights.last);
+    await tester.pumpAndSettle();
+    expect(media.viewInsets.bottom, StudyPhone.keyboardHeight);
+    expect(media.padding.bottom, 0);
+    expect(page.seen, isNull);
+    phone.type('a');
+    phone.type('return');
+    await tester.pumpAndSettle();
+    expect(find.text('a'), findsNothing);
+
+    phone.apply({'keyboard': '0'});
+    await tester.pumpAndSettle();
+    expect(page.ups, [true, false]);
+    expect(media.viewInsets.bottom, 0);
+    expect(media.padding.bottom, 34);
+  });
+
+  testWidgets('a field that lets go takes down what the switch brought up', (
+    tester,
+  ) async {
+    await show(tester, const TextField());
+    phone.apply({'keyboard': '1'});
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(TextField));
+    await tester.pumpAndSettle();
+    expect(page.seen, isNotNull);
+    expect(page.ups, [true]);
+    await leave(tester);
+    expect(page.ups, [true, false]);
+    expect(media.viewInsets.bottom, 0);
+  });
+
+  testWidgets('switched off, the field keeps the focus until it is pressed', (
+    tester,
+  ) async {
+    final text = [TextEditingController(), TextEditingController()];
+    for (final one in text) {
+      addTearDown(one.dispose);
+    }
+    await show(
+      tester,
+      Column(children: [for (final one in text) TextField(controller: one)]),
+    );
+    final first = find.byType(TextField).first;
+    await tester.tap(first);
+    await tester.pumpAndSettle();
+    phone.apply({'keyboard': '0'});
+    await tester.pumpAndSettle();
+    expect(page.ups, [true, false]);
+    expect(media.viewInsets.bottom, 0);
+    // The computer's own keys go on.
+    tester.testTextInput.enterText('Hi');
+    await tester.pump(const Duration(seconds: 1));
+    expect(text.first.text, 'Hi');
+    expect(page.seen, isNotNull);
+    expect(media.viewInsets.bottom, 0);
+
+    // A finger that goes over the field is no press.
+    await tester.drag(first, const Offset(0, 60));
+    await tester.pumpAndSettle();
+    expect(page.ups, [true, false]);
+    // Beside its words too.
+    await tester.tapAt(tester.getTopRight(first) + const Offset(-6, 6));
+    await tester.pumpAndSettle();
+    expect(page.ups, [true, false, true]);
+    expect(media.viewInsets.bottom, StudyPhone.keyboardHeight);
+
+    phone.apply({'keyboard': '0'});
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(TextField).last);
+    await tester.pumpAndSettle();
+    expect(page.ups, [true, false, true, false, true]);
+    expect(media.viewInsets.bottom, StudyPhone.keyboardHeight);
+  });
+
+  testWidgets('an address opens with the keyboard up', (tester) async {
+    await show(
+      tester,
+      const TextField(),
+      asked: {'phone': '1', 'keyboard': '1'},
+    );
+    await tester.pump();
+    expect(page.ups, [true]);
+    // At once: it was up before one looked.
+    expect(page.heights, [StudyPhone.keyboardHeight]);
+    expect(media.viewInsets.bottom, StudyPhone.keyboardHeight);
+  });
+
+  testWidgets('it goes with the phone, and is down when the phone is back', (
+    tester,
+  ) async {
+    await show(tester, const TextField());
+    await tester.tap(find.byType(TextField));
+    await tester.pumpAndSettle();
+    phone.apply({'phone': '0'});
+    await tester.pumpAndSettle();
+    expect(page.ups, [true, false]);
+    phone.apply({'keyboard': '1'});
+    phone.apply({'phone': '1'});
+    await tester.pumpAndSettle();
+    expect(page.ups, [true, false]);
+    expect(media.viewInsets.bottom, 0);
+    phone.apply({'keyboard': '1'});
+    await tester.pumpAndSettle();
+    expect(media.viewInsets.bottom, StudyPhone.keyboardHeight);
+  });
+
+  testWidgets('a reader with a keyboard of their own never gets it', (
     tester,
   ) async {
     await show(
       tester,
       const TextField(),
-      asked: {'phone': '1', 'keyboard': '0'},
+      asked: {'phone': '1', 'keyboard': 'none'},
     );
     await tester.tap(find.byType(TextField));
     await tester.pumpAndSettle();
-    expect(media.viewInsets.bottom, 0);
-    phone.apply({'keyboard': '1'});
-    await tester.pumpAndSettle();
-    expect(media.viewInsets.bottom, StudyPhone.keyboardHeight);
-    phone.apply({'keyboard': '0'});
-    await tester.pumpAndSettle();
+    expect(page.ups, isEmpty);
     expect(media.viewInsets.bottom, 0);
   });
 
@@ -181,6 +308,15 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(page.heights, [StudyPhone.keyboardHeight]);
+    phone.apply({'keyboard': '0'});
+    await tester.pump();
+    phone.apply({'keyboard': '1'});
+    await tester.pump();
+    expect(page.heights, [
+      StudyPhone.keyboardHeight,
+      0,
+      StudyPhone.keyboardHeight,
+    ]);
   });
 
   testWidgets('keys type into the field as a keyboard does', (tester) async {

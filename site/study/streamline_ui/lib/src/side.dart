@@ -216,7 +216,7 @@ class _Link extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: c.ink.withValues(alpha: isOpen ? .11 : 0),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(context.look.shapes.row - 2),
             ),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 34),

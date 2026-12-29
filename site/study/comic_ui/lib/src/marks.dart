@@ -163,6 +163,7 @@ class _Tile extends StatelessWidget {
         decoration: BoxDecoration(
           color: fill,
           border: Border.fromBorderSide(_ink(context, 2)),
+          borderRadius: _cornersOf(context, size),
         ),
         child: Icon(
           icon,
@@ -327,6 +328,7 @@ class _Count extends StatelessWidget {
         decoration: BoxDecoration(
           color: c.drama,
           border: Border.all(color: c.outline, width: t.rule()),
+          borderRadius: _cornersOf(context, 22),
         ),
         child: Text(
           context.words.number(count),
@@ -872,65 +874,70 @@ class _Page extends StatelessWidget {
                 .floorToDouble(),
           );
           final inset = margins + EdgeInsets.symmetric(horizontal: side);
-          return KeyedSubtree(
-            key: context.scrollKey,
-            child: ComicScaffold(
-              topBar: InsidePage(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    ComicAppBar(
-                      title: switch (note) {
-                        final note? => _Captioned(title, note),
-                        null => Text(title),
-                      },
-                      style: ComicStyle(
-                        padding: WidgetStatePropertyAll(
-                          EdgeInsets.only(left: inset.left, right: inset.right),
-                        ),
-                      ),
-                      leading: back == null
-                          ? null
-                          : _IconAct(
-                              icon: LucideIcons.arrowLeftDir,
-                              label: context.words.back,
-                              act: back,
+          return StandsAtItsEnd(
+            child: KeyedSubtree(
+              key: context.scrollKey,
+              child: ComicScaffold(
+                topBar: InsidePage(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ComicAppBar(
+                        title: switch (note) {
+                          final note? => _Captioned(title, note),
+                          null => Text(title),
+                        },
+                        style: ComicStyle(
+                          padding: WidgetStatePropertyAll(
+                            EdgeInsets.only(
+                              left: inset.left,
+                              right: inset.right,
                             ),
-                      actions: acts,
-                    ),
-                    if (under case final under?)
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          inset.left,
-                          ComicSpace.near,
-                          inset.right,
-                          scroll ? 0 : ComicSpace.near,
+                          ),
                         ),
-                        child: under,
+                        leading: back == null
+                            ? null
+                            : _IconAct(
+                                icon: LucideIcons.arrowLeftDir,
+                                label: context.words.back,
+                                act: back,
+                              ),
+                        actions: acts,
                       ),
-                  ],
-                ),
-              ),
-              scroll: scroll,
-              fullBleed: true,
-              footer: switch (footer) {
-                // It begins and ends where the page over it does.
-                final footer?
-                    when !context.isPhone && !context.comicTheme.desk =>
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: inset.left - ComicSpace.near,
-                    ),
-                    child: footer,
+                      if (under case final under?)
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            inset.left,
+                            ComicSpace.near,
+                            inset.right,
+                            scroll ? 0 : ComicSpace.near,
+                          ),
+                          child: under,
+                        ),
+                    ],
                   ),
-                final footer => footer,
-              },
-              body: InsidePage(
-                child: Padding(
-                  // What scrolls by itself runs to the window's foot.
-                  padding: scroll ? inset : inset.copyWith(bottom: 0),
-                  child: _Inset(inset, child: body),
+                ),
+                scroll: scroll,
+                fullBleed: true,
+                footer: switch (footer) {
+                  // It begins and ends where the page over it does.
+                  final footer?
+                      when !context.isPhone && !context.comicTheme.desk =>
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: inset.left - ComicSpace.near,
+                      ),
+                      child: footer,
+                    ),
+                  final footer => footer,
+                },
+                body: InsidePage(
+                  child: Padding(
+                    // What scrolls by itself runs to the window's foot.
+                    padding: scroll ? inset : inset.copyWith(bottom: 0),
+                    child: _Inset(inset, child: body),
+                  ),
                 ),
               ),
             ),

@@ -1183,23 +1183,27 @@ class TermCursorPainter extends CustomPainter {
   /// One line's width.
   final double stroke;
 
-  /// Whether the part is in inverse video already: the cursor stands on its
-  /// end cells only.
+  /// Whether the part is in inverse video already: a block stands on its end
+  /// cells only, any other cursor just inside its fill.
   final bool hollow;
 
   @override
   void paint(Canvas canvas, Size size) {
     final a = amount.clamp(0.0, 1.0);
     if (a <= 0) return;
+    final width = math.max(2.0, stroke * 2);
+    final cells = Offset.zero & size;
     termPaintCursor(
       canvas,
-      Offset.zero & size,
+      // On a fill a bar, a line and an outline stand its width inside: at its
+      // edge they would only make it smaller.
+      hollow && shape != TermCursorShape.block ? cells.deflate(width) : cells,
       color,
       a,
       grid.cellWidth,
       hollow: hollow,
       shape: shape,
-      width: math.max(2, stroke * 2),
+      width: width,
     );
     final lh = math.min(grid.lineHeight, size.height);
     canvas.save();

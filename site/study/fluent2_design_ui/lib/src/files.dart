@@ -97,7 +97,7 @@ class _FileMark extends StatelessWidget {
       width: 48,
       height: 40,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(context.corners.small),
         child: Stack(
           alignment: Alignment.center,
           fit: StackFit.expand,
@@ -161,7 +161,7 @@ class _ViewerState extends State<_Viewer> {
       label: w.text(file.name),
       image: file.picture != null,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(context.corners.large),
         child: ColoredBox(
           color: context.colors.neutralBackground3,
           child: AttachmentPicture(

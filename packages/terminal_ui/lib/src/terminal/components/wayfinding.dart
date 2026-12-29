@@ -121,11 +121,13 @@ class TermBreadcrumb extends StatelessWidget {
                       final over = termHovered(states) && !lit && !focused;
                       final words = lit
                           ? theme.background
-                          : focused
-                          ? theme.onAccent
-                          : over
-                          ? own.foregroundColor ?? theme.foreground
-                          : ink;
+                          : termCursorTextColor(
+                              theme,
+                              over
+                                  ? own.foregroundColor ?? theme.foreground
+                                  : ink,
+                              focused ? 1 : 0,
+                            );
                       return TermCursorSpan(
                         focus: focused ? 1 : 0,
                         child: ColoredBox(
@@ -869,9 +871,7 @@ class TermMenuBar extends StatelessWidget {
           size: own.tapTargetSize,
           child: termBackground(
             own,
-            lit
-                ? bar.withValues(alpha: bar.a * (1 - cursor))
-                : const Color(0x00000000),
+            lit ? termCursorFill(theme, bar, cursor) : const Color(0x00000000),
             TermCursorCells(
               focus: cursor,
               hollow: lit,
@@ -1002,9 +1002,7 @@ class TermNavigationRail extends StatelessWidget {
           );
           return termFill(
             termOutlineOf(own),
-            lit
-                ? bar.withValues(alpha: bar.a * (1 - focus))
-                : const Color(0x00000000),
+            lit ? termCursorFill(theme, bar, focus) : const Color(0x00000000),
             TermCursorCells(
               focus: focus,
               hollow: lit,

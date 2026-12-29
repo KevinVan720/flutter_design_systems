@@ -2,6 +2,7 @@ import 'package:hologram_ui/hologram_ui.dart';
 
 import 'palettes.dart' as colors;
 import 'presets/hologram_presets.dart' as recipes;
+import 'settings.dart';
 
 final sitePalettes = colors.hologramPalettes;
 final _styles = {for (final p in recipes.hologramPresets) p.id: p};
@@ -28,6 +29,14 @@ HologramThemeData siteTheme(
       ? HologramThemeData.dark(colors: c, effects: effects)
       : HologramThemeData.light(colors: c, effects: effects);
 }
+
+/// [siteTheme] with what the page round it has changed ([siteSettings]).
+HologramThemeData siteThemeOn(
+  BuildContext context,
+  String? style,
+  String? palette,
+  Brightness brightness,
+) => siteSettings.on(context, siteTheme(style, palette, brightness));
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the
 /// roles each palette's own swatches show, in their order.

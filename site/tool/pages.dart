@@ -30,6 +30,7 @@ Map<String, Object> lookAppearance(String id) {
     'stylesDarkFoot': ?look['stylesDarkFoot'],
     'stylesAlike': ?look['stylesAlike'],
     'renamedStyles': ?look['renamedStyles'],
+    if (adjustable.containsKey(id)) 'adjust': true,
   };
 }
 
@@ -128,13 +129,12 @@ String presetLink(String root) =>
     '<a class="preset-link" href="${root}presets/">About this style</a>';
 
 /// A segmented one-choice control. Each option is its value, its label and, optionally, an icon
-/// class and the language of its label.
+/// class.
 String segment(String set, String labelledBy, List<List<String>> options) {
   final buttons = [
     for (final (i, o) in options.indexed)
-      '<button type="button" class="opt" role="radio" data-value="${o[0]}" aria-checked="false" tabindex="${i == 0 ? 0 : -1}"'
-          '${o.length > 3 ? ' lang="${o[3]}"' : ''}>'
-          '${o.length > 2 && o[2].isNotEmpty ? '<i class="${o[2]}" aria-hidden="true"></i>' : ''}'
+      '<button type="button" class="opt" role="radio" data-value="${o[0]}" aria-checked="false" tabindex="${i == 0 ? 0 : -1}">'
+          '${o.length > 2 ? '<i class="${o[2]}" aria-hidden="true"></i>' : ''}'
           '<span class="lbl" data-t="${o[1]}">${o[1]}</span></button>',
   ];
   return '<div class="segc" role="radiogroup" aria-labelledby="$labelledBy" data-set="$set">${buttons.join()}</div>';
@@ -464,7 +464,7 @@ String lookFacts(String id, Json look) {
   final parts = (look['parts'] as Map).entries
       .map(
         (entry) =>
-            '<li><a href="https://pub.dev/documentation/$package/latest/${entry.value}"><code>${escape(entry.key)}</code></a></li>',
+            '<li><a href="https://pub.dev/documentation/$package/latest/${entry.value}"><code>${escape(entry.key)}</code></a>: ${escape((look['partLines'] as Map)[entry.key] as String)}</li>',
       )
       .join();
   final recipeCode = <String, String>{};
@@ -569,12 +569,12 @@ void renderStint() {
     slug: 'stint',
     title: 'Stint',
     description: intro,
-    files: ['phone.css', 'phone.js', 'keyboard.js', 'stint.js'],
+    files: ['phone.css', 'phone.js', 'keyboard.js', 'adjust.js', 'stint.js'],
     content:
         '''
       <div class="stint-app">
         <div class="stint-bar"><h1>Stint</h1><p class="lead">One team planner, built in every design system</p>
-          <span class="frame-size" hidden></span><a class="open-preview" href="../examples/?stint=$first" target="_blank" rel="noopener">Open full app <span aria-hidden="true">↗</span></a>
+          ${stintView()}<span class="frame-size" hidden></span><a class="open-preview" href="../examples/?stint=$first" target="_blank" rel="noopener" title="Open full app"><span class="words">Open full app</span> <span aria-hidden="true">↗</span></a>
           <div class="stint-tools">${lookSelect(
           'id="look" aria-label="Design system"',
           lookOptions(selected: first),
@@ -598,12 +598,29 @@ void renderStint() {
   );
 }
 
-/// The Stint page's settings, in one column: the design system, the style and
-/// palette, then the app's own settings, each as wide as the column under its
-/// name. At 1200 px and wider they sit beside the app and hold the
-/// design-system menu; below, they open as a drawer from the Customise button
-/// and name the look. Each choice changes the running app in place; the
-/// palettes stay hidden until the edition names them.
+/// The devices and light and dark as signs with a name each, in the bar over the
+/// app: a short way to two of the panel's settings where that is folded away.
+String stintView() {
+  String sign(String lines) =>
+      '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">$lines</svg>';
+  String choice(String set, String label, List<List<String>> options) =>
+      '<div class="segc" role="radiogroup" aria-label="$label" data-set="$set">${[for (final (i, [value, name, lines]) in options.indexed) '<button type="button" class="opt" role="radio" data-value="$value" aria-checked="false" tabindex="${i == 0 ? 0 : -1}" title="$name">${sign(lines)}<span class="sr-only">$name</span></button>'].join()}</div>';
+  return '<div class="view-bar" id="view">${choice('width', 'Device', [
+    ['1440', 'Desktop', '<rect x="1.5" y="2.5" width="13" height="8.6" rx="1.4"/><path d="M5.5 13.8h5"/>'],
+    ['820', 'Tablet', '<rect x="3" y="1.7" width="10" height="12.6" rx="1.6"/><path d="M7.2 12h1.6"/>'],
+    ['390', 'Phone', '<rect x="4.4" y="1.7" width="7.2" height="12.6" rx="1.7"/><path d="M7.4 12h1.2"/>'],
+  ])}${choice('theme', 'Theme', [
+    ['day', 'Light', '<circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.3M8 13.2v1.3M1.5 8h1.3M13.2 8h1.3M3.4 3.4l.9.9M11.7 11.7l.9.9M3.4 12.6l.9-.9M11.7 4.3l.9-.9"/>'],
+    ['night', 'Dark', '<path d="M13.6 9.7A5.9 5.9 0 0 1 6.3 2.4a5.9 5.9 0 1 0 7.3 7.3Z"/>'],
+  ])}</div>';
+}
+
+/// The Stint page's settings, in one column: first the design system's own, with
+/// its style, palette and density, then the system's the app runs on and those
+/// of accessibility, a row each in two boxes. At 1200 px and wider they sit
+/// beside the app and hold the design-system menu; below, they open as a drawer
+/// from the Customise button and name the look. Each choice changes the running
+/// app in place; the palettes stay hidden until the edition names them.
 String studyPanel(String first) {
   String group(
     String id,
@@ -624,8 +641,18 @@ String studyPanel(String first) {
     List<List<String>> options, [
     String extra = '',
   ]) => group('cap-$set', label, '${segment(set, 'cap-$set', options)}$extra');
+  String rows(String id, String label, List<String> rows, {String kind = ''}) =>
+      '<div class="sgroup$kind" role="group" aria-labelledby="$id"><span class="sg-title" id="$id">$label</span><div class="s-rows">${rows.join()}</div></div>';
+  String row(String set, String label, List<List<String>> options) =>
+      '<div class="s-row"><span id="cap-$set">$label</span>${segment(set, 'cap-$set', options)}</div>';
   String toggle(String key, String label) =>
-      '<button type="button" class="toggle" data-toggle="$key" aria-pressed="false">$label<i class="box" aria-hidden="true"></i></button>';
+      '<button type="button" class="s-row toggle" data-toggle="$key" aria-pressed="false"><span>$label</span><i class="box" aria-hidden="true"></i></button>';
+  const languages = [
+    ('en', 'en', 'English'),
+    ('ar', 'ar', 'العربية'),
+    ('zh', 'zh-Hans', '简体中文'),
+    ('es', 'es', 'Español'),
+  ];
   return '<section class="settings" id="settings" aria-labelledby="settings-title">'
       '<div class="s-head"><h2 id="settings-title" tabindex="-1">Customise</h2>'
       '<button type="button" class="drawer-close" aria-label="Close">×</button></div>'
@@ -634,32 +661,30 @@ String studyPanel(String first) {
       '<div class="settings-body">'
       '${chips('label-style', 'Style', 'preset')}'
       '${chips('label-palette', 'Palette', 'accent')}'
-      '${choice('width', 'Device', [
-        ['1440', 'Desktop', 'monitor'],
-        ['820', 'Tablet', 'tablet'],
-        ['390', 'Phone', 'phone'],
-      ], '<div class="toggles" id="phone-keyboard" hidden>${toggle('keyboard', 'Keyboard')}</div>')}'
-      '${choice('theme', 'Theme', [
-        ['day', 'Light'],
-        ['night', 'Dark'],
-      ])}'
-      '${choice('scale', 'Text size', [
-        ['1', '100%'],
-        ['1.5', '150%'],
-        ['2', '200%'],
-      ])}'
+      '${adjustSection()}'
       '${choice('density', 'Density', [
         ['standard', 'Standard'],
         ['compact', 'Compact'],
       ], '<span class="seg-off" hidden></span>')}'
-      '${choice('lang', 'Language', [
-        ['en', 'English', '', 'en'],
-        ['ar', 'العربية', '', 'ar'],
-        ['zh', '简体中文', '', 'zh-Hans'],
-        ['es', 'Español', '', 'es'],
-      ])}'
-      '<div class="sgroup" role="group" aria-labelledby="group-access"><span class="sg-title" id="group-access">Accessibility</span>'
-      '<div class="toggles">${[toggle('motion', 'Reduce motion'), toggle('bold', 'Bold text'), toggle('targets', 'Show tap targets'), toggle('reader', 'Show screen reader stops')].join()}</div></div>'
+      '${rows('group-system', 'System', [
+        row('width', 'Device', [
+          ['1440', 'Desktop'],
+          ['820', 'Tablet'],
+          ['390', 'Phone'],
+        ]),
+        toggle('keyboard', 'Keyboard'),
+        row('theme', 'Theme', [
+          ['day', 'Light'],
+          ['night', 'Dark'],
+        ]),
+        row('scale', 'Text size', [
+          ['1', '100%'],
+          ['1.5', '150%'],
+          ['2', '200%'],
+        ]),
+        '<div class="s-row"><label for="language">Language</label><div class="look-select"><select id="language">${[for (final (id, lang, name) in languages) '<option value="$id" lang="$lang">$name</option>'].join()}</select><span class="chevron" aria-hidden="true"></span></div></div>',
+      ], kind: ' system')}'
+      '${rows('group-access', 'Accessibility', [toggle('motion', 'Reduce motion'), toggle('bold', 'Bold text'), toggle('targets', 'Show tap targets'), toggle('reader', 'Show screen reader stops')])}'
       '<p class="quick-note" id="quick-note" hidden></p>'
       '</div></section>';
 }
@@ -697,9 +722,8 @@ void renderDiscontinued() {
         textLink('All design systems', 'looks.md'),
       ]);
     }
-    void leadOn(String path, String to, String title) => write(
-      File.fromUri(output.uri.resolve('$path/index.html')),
-      '''
+    void leadOn(String path, String to, String title) =>
+        write(File.fromUri(output.uri.resolve('$path/index.html')), '''
 <!doctype html>
 <html lang="en">
 <head>
@@ -713,8 +737,7 @@ void renderDiscontinued() {
 <p><a href="$to">${escape(title)}</a></p>
 </body>
 </html>
-''',
-    );
+''');
     for (final preset in value['presets'] as List) {
       leadOn(
         'presets/$look/$preset',
@@ -745,8 +768,7 @@ void renderNotFound() {
     title: 'Page not found',
     description: 'Find a component, design system or the Stint app in the documentation.',
     // Static hosts serve this same document at the missing URL, at any depth.
-    base:
-        '''
+    base: '''
       <meta name="robots" content="noindex">
       <script>
         const path = location.pathname.split('/');

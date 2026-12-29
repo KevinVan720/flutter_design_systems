@@ -147,7 +147,12 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
               rail: !bar,
             ),
             navigationBuilder: (context, navigation) => MinimalTheme(
-              data: siteSideTheme(c.settings.preset, c.settings.accent, t),
+              data: siteSideTheme(
+                context,
+                c.settings.preset,
+                c.settings.accent,
+                t,
+              ),
               child: switch (mode) {
                 RawNavigationMode.sidebar => _SideList(barred: _barred),
                 RawNavigationMode.rail => _Rail(

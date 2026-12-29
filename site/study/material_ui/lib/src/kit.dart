@@ -1212,17 +1212,27 @@ class _MaterialKit extends StudioKit {
     child: Row(
       spacing: 8,
       children: [
-        IconButton(
-          tooltip: context.words.cancel,
-          onPressed: onCancel,
-          icon: const Icon(Icons.close),
+        SizedBox.square(
+          dimension: 48,
+          child: Center(
+            child: IconButton(
+              tooltip: context.words.cancel,
+              onPressed: onCancel,
+              icon: const Icon(Icons.close),
+            ),
+          ),
         ),
         Expanded(child: _Sound.recording(level)),
         Text(length, style: context.type.labelLarge),
-        IconButton.filled(
-          tooltip: context.words.send,
-          onPressed: onSend,
-          icon: const Icon(Icons.arrow_upward),
+        SizedBox.square(
+          dimension: 48,
+          child: Center(
+            child: IconButton.filled(
+              tooltip: context.words.send,
+              onPressed: onSend,
+              icon: const Icon(Icons.arrow_upward),
+            ),
+          ),
         ),
       ],
     ),

@@ -138,11 +138,27 @@ Color termCursorTextColor(
         focus.clamp(0, 1),
       )!;
 
+/// The [fill] of a part in inverse video as the keyboard's focus comes ([focus],
+/// 0 to 1): a block hollows the part, so its fill clears. A bar, an underline and
+/// an outline stand on it, and its text keeps its colour ([termCursorTextColor]).
+Color termCursorFill(TermThemeData theme, Color fill, double focus) =>
+    theme.cursor.shape != TermCursorShape.block
+    ? fill
+    : fill.withValues(alpha: fill.a * (1 - focus.clamp(0, 1)));
+
+/// The cursor's colour on a part in inverse video ([filled]) and on any other: a
+/// bar, an underline and an outline that stand on a fill take its text's.
+Color termCursorColorOn(TermThemeData theme, {required bool filled}) =>
+    filled && theme.cursor.shape != TermCursorShape.block
+    ? theme.background
+    : theme.cursorColor;
+
 /// The keyboard's focus as Terminal marks it, on cells with no brackets of
 /// their own: the cursor ([TermCursorPainter]), a block of the accent over
 /// [child]'s cells with a pair of brackets cut out of its end cells, the
-/// text in [textColorOf]. [hollow] for cells in inverse video already: the
-/// cursor takes their end cells, and their fill is the part's to clear.
+/// text in [textColorOf]. [hollow] for cells in inverse video already: a block
+/// takes their end cells, and their fill is the part's to clear
+/// ([termCursorFill]); any other cursor stands on the fill.
 class TermCursorCells extends StatelessWidget {
   /// [child]'s cells under the cursor by [focus].
   const TermCursorCells({
@@ -182,7 +198,7 @@ class TermCursorCells extends StatelessWidget {
               glyphStyle: theme.textStyle,
               grid: grid,
               amount: focus,
-              color: theme.cursorColor,
+              color: termCursorColorOn(theme, filled: hollow),
               knockout: theme.onAccent,
               stroke: termStrokeWidth(theme, grid),
               hollow: hollow,

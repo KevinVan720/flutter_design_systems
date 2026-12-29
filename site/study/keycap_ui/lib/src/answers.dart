@@ -148,7 +148,7 @@ class _AnswerKey extends StatelessWidget {
     // The answer an agent would give is a whole key, and so are those beside it.
     final full = main || beside;
     final strength = full ? KeycapStrength.full : KeycapStrength.half;
-    final corner = full && theme.legend != KeycapLegendPlacement.centred;
+    final corner = theme.legend != KeycapLegendPlacement.centred;
     final quick = rawReduceMotionOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 160);

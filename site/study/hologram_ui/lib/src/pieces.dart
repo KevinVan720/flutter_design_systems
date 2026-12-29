@@ -5,9 +5,11 @@ extension _Room on BuildContext {
 }
 
 extension on HologramThemeData {
-  /// The radius of a corner that is [drawn] in Hologram's own shapes: smaller by
-  /// as much as a style's corners are.
-  double corner(double drawn) => math.min(drawn, drawn * controlRadius / 10);
+  /// The radius of a corner that is [drawn] in Hologram's own shapes: smaller or
+  /// rounder by as much as the theme's corners are.
+  double corner(double drawn) => controlRadius < 10
+      ? drawn * controlRadius / 10
+      : drawn + controlRadius - 10;
 
   /// Whether a style's cards stand without an outline.
   bool get openCards => RawStyleOf([cardStyle], const {}).sideColor?.a == 0;

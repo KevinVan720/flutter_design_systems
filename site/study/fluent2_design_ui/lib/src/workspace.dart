@@ -3,6 +3,7 @@ part of '../stint_fluent2_design.dart';
 extension _Look on BuildContext {
   Fluent2ThemeData get t => fluent2Theme;
   Fluent2Colors get colors => fluent2Theme.colors;
+  RawCornerScale get corners => fluent2Theme.shapeScheme.corners;
   bool get still => rawReduceMotionOf(this);
 
   /// Whether a quiet key has an outline, as in high contrast.
@@ -483,7 +484,7 @@ class _SearchBox extends StatelessWidget {
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
         border: Border.all(color: colors.neutralStroke1),
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(context.corners.small),
       ),
       child: _Told(
         label: w.searchOrAsk,
@@ -533,15 +534,15 @@ class _Layer extends StatelessWidget {
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
       color: context.colors.neutralStroke2,
-      borderRadius: const BorderRadiusDirectional.only(
-        topStart: Radius.circular(8),
+      borderRadius: BorderRadiusDirectional.only(
+        topStart: Radius.circular(context.corners.large),
       ),
     ),
     child: Padding(
       padding: const EdgeInsetsDirectional.only(start: 1, top: 1),
       child: ClipRRect(
-        borderRadius: const BorderRadiusDirectional.only(
-          topStart: Radius.circular(7),
+        borderRadius: BorderRadiusDirectional.only(
+          topStart: Radius.circular(math.max(0, context.corners.large - 1)),
         ),
         child: ColoredBox(
           color: context.colors.neutralBackground2,
@@ -864,7 +865,7 @@ class _ListPane extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: 2),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(context.corners.small),
                   child: row,
                 ),
               ),
@@ -1008,7 +1009,13 @@ class _Page extends StatefulWidget {
 
 class _PageState extends State<_Page> {
   /// Two pages may stand beside each other: each scrolls by its own.
-  final scroller = ScrollController();
+  final scroller = PageScroll();
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    scroller.standIn(context);
+  }
 
   @override
   void dispose() {

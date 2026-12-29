@@ -207,6 +207,7 @@ class _SearchLine extends StatelessWidget {
           decoration: BoxDecoration(
             color: _fieldFill(context),
             border: Border.fromBorderSide(_ink(context, 2)),
+            borderRadius: _cornersOf(context),
           ),
           child: Row(
             spacing: ComicSpace.close,

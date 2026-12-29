@@ -155,7 +155,7 @@ class _Timer extends StatelessWidget {
         ],
         const SizedBox(height: BrutalSpacing.regular),
         StintPair(
-          spacing: BrutalSpacing.medium,
+          spacing: _apart(context),
           first: BrutalButton(
             icon: active
                 ? const _StopSign()

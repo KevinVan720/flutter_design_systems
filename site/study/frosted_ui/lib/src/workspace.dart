@@ -314,9 +314,8 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                   );
                 }
                 if (!rail) return const _SideList();
-                return Container(
+                return _SideGlass(
                   width: 76,
-                  color: theme.glass.sidebar,
                   padding: const EdgeInsets.fromLTRB(8, 0, 8, 26),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -483,18 +482,20 @@ class _Page extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => WidePage(
-    builder: (context, beside, _) => KeyedSubtree(
-      key: context.scrollKey,
-      child: FrostedScaffold(
-        lights: true,
-        // As it is: the scaffold gives it the room of a [FrostedAppBar].
-        topBar: topBar,
-        scroll: scroll,
-        padding: beside.horizontal == 0
-            ? null
-            : FrostedInsets.screenWide.add(beside),
-        footer: footer,
-        body: InsidePage(child: body),
+    builder: (context, beside, _) => StandsAtItsEnd(
+      child: KeyedSubtree(
+        key: context.scrollKey,
+        child: FrostedScaffold(
+          lights: true,
+          // As it is: the scaffold gives it the room of a [FrostedAppBar].
+          topBar: topBar,
+          scroll: scroll,
+          padding: beside.horizontal == 0
+              ? null
+              : FrostedInsets.screenWide.add(beside),
+          footer: footer,
+          body: InsidePage(child: body),
+        ),
       ),
     ),
   );

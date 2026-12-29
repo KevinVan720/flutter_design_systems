@@ -204,56 +204,51 @@ class _Composer extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = context.type(17);
     return _ComposerBox(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(14, 7, 6, 7),
-              child: RawEnterToSend(
-                controller: controller,
-                onSend: _send,
-                child: RawTextField(
-                  controller: controller,
-                  focusNode: focusNode,
-                  hintText: hint,
-                  minLines: 1,
-                  maxLines: 6,
-                  style: style,
-                  cursorColor: context.accent,
-                  selectionColor: context.accent.withValues(alpha: .25),
-                  builder: (context, field) => RawTextFieldHint(
-                    field: field,
-                    hint: Text(
-                      hint,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: style.copyWith(color: context.quiet),
-                    ),
-                  ),
+      child: FieldAndButton(
+        field: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 6, 8),
+          child: RawEnterToSend(
+            controller: controller,
+            onSend: _send,
+            child: RawTextField(
+              controller: controller,
+              focusNode: focusNode,
+              hintText: hint,
+              minLines: 1,
+              maxLines: 6,
+              style: style,
+              cursorColor: context.accent,
+              selectionColor: context.accent.withValues(alpha: .25),
+              builder: (context, field) => RawTextFieldHint(
+                field: field,
+                hint: Text(
+                  hint,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: style.copyWith(color: context.quiet),
                 ),
               ),
             ),
           ),
-          ListenableBuilder(
-            listenable: controller,
-            builder: (context, _) {
-              final empty = controller.text.trim().isEmpty;
-              return empty && onVoice != null
-                  ? _Plain(
-                      least: const Size(44, 38),
-                      onPressed: onVoice,
-                      child: Icon(
-                        CupertinoIcons.mic,
-                        size: 24,
-                        color: context.quiet,
-                        semanticLabel: context.words.speak,
-                      ),
-                    )
-                  : _SendKey(onPressed: empty ? null : _send);
-            },
-          ),
-        ],
+        ),
+        button: ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) {
+            final empty = controller.text.trim().isEmpty;
+            return empty && onVoice != null
+                ? _Plain(
+                    least: const Size(44, 38),
+                    onPressed: onVoice,
+                    child: Icon(
+                      CupertinoIcons.mic,
+                      size: 24,
+                      color: context.quiet,
+                      semanticLabel: context.words.speak,
+                    ),
+                  )
+                : _SendKey(onPressed: empty ? null : _send);
+          },
+        ),
       ),
     );
   }

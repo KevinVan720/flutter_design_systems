@@ -64,7 +64,7 @@ class _ComposerBox extends StatelessWidget {
     ),
     child: ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 56),
-      child: Padding(padding: const EdgeInsets.all(8), child: child),
+      child: Padding(padding: const EdgeInsets.all(4), child: child),
     ),
   );
 }
@@ -98,55 +98,50 @@ class _Composer extends StatelessWidget {
     final colors = context.colors, w = context.words;
     final style = context.type.bodyLarge.copyWith(color: colors.onSurface);
     return _ComposerBox(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 8, 8),
-              child: RawEnterToSend(
-                controller: controller,
-                onSend: _send,
-                child: RawTextField(
-                  controller: controller,
-                  focusNode: focusNode,
-                  hintText: hint,
-                  minLines: 1,
-                  maxLines: 6,
-                  style: style,
-                  cursorColor: colors.primary,
-                  selectionColor: colors.primary.withValues(alpha: .3),
-                  builder: (context, field) => RawTextFieldHint(
-                    field: field,
-                    hint: Text(
-                      hint,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: style.copyWith(color: colors.onSurfaceVariant),
-                    ),
-                  ),
+      child: FieldAndButton(
+        field: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(18, 12, 8, 12),
+          child: RawEnterToSend(
+            controller: controller,
+            onSend: _send,
+            child: RawTextField(
+              controller: controller,
+              focusNode: focusNode,
+              hintText: hint,
+              minLines: 1,
+              maxLines: 6,
+              style: style,
+              cursorColor: colors.primary,
+              selectionColor: colors.primary.withValues(alpha: .3),
+              builder: (context, field) => RawTextFieldHint(
+                field: field,
+                hint: Text(
+                  hint,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: style.copyWith(color: colors.onSurfaceVariant),
                 ),
               ),
             ),
           ),
-          ListenableBuilder(
-            listenable: controller,
-            builder: (context, _) {
-              final empty = controller.text.trim().isEmpty;
-              return empty && onVoice != null
-                  ? ExpressiveIconButton(
-                      const ExpressiveIcon(ExpressiveSymbols.mic),
-                      tooltip: w.speak,
-                      onPressed: onVoice,
-                    )
-                  : ExpressiveIconButton.filled(
-                      const ExpressiveIcon(ExpressiveSymbols.arrowUpward),
-                      tooltip: w.send,
-                      onPressed: empty ? null : _send,
-                    );
-            },
-          ),
-        ],
+        ),
+        button: ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) {
+            final empty = controller.text.trim().isEmpty;
+            return empty && onVoice != null
+                ? ExpressiveIconButton(
+                    const ExpressiveIcon(ExpressiveSymbols.mic),
+                    tooltip: w.speak,
+                    onPressed: onVoice,
+                  )
+                : ExpressiveIconButton.filled(
+                    const ExpressiveIcon(ExpressiveSymbols.arrowUpward),
+                    tooltip: w.send,
+                    onPressed: empty ? null : _send,
+                  );
+          },
+        ),
       ),
     );
   }

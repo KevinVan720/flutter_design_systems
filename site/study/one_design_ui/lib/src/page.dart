@@ -295,10 +295,11 @@ class _LookAndTouch extends StatelessWidget {
       behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
       child: KeptList(
         name,
-        child: SingleChildScrollView(
-          primary: false,
-          padding: EdgeInsets.only(top: 4, bottom: 28 + foot),
-          child: InsidePage(child: child),
+        child: StandsAtItsEnd(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.only(top: 4, bottom: 28 + foot),
+            child: InsidePage(child: child),
+          ),
         ),
       ),
     );

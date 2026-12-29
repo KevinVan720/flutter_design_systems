@@ -114,7 +114,9 @@ class _StagesState extends State<Stages> {
                       for (final stage in Stage.values)
                         KeptList(
                           stage,
-                          child: _StagePage(stage, rowOf: _liftable),
+                          child: StandsAtItsEnd(
+                            child: _StagePage(stage, rowOf: _liftable),
+                          ),
                         ),
                     ],
                   ),

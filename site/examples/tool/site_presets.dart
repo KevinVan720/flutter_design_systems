@@ -19,6 +19,8 @@ import 'package:gloss_ui/gloss_ui.dart'
     show GlossGlaze, GlossPageTexture, GlossThemeData;
 import 'package:hologram_ui/hologram_ui.dart' show HologramThemeData;
 import 'package:lacquer_ui/lacquer_ui.dart' show LacquerThemeData;
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart'
+    show GlassStyle;
 import 'package:minimal_ui/minimal_ui.dart'
     show
         MinimalCardTreatment,
@@ -44,6 +46,7 @@ import 'package:stint_hyper_design/design/theme.dart' as hyper;
 import 'package:stint_keycap/design/theme.dart' as keycap;
 import 'package:stint_lacquer/design/theme.dart' as lacquer;
 import 'package:stint_ledger/design/theme.dart' as ledger;
+import 'package:stint_liquid_glass_design/design/theme.dart' as liquid_glass;
 import 'package:stint_material_expressive/design/theme.dart'
     as material_expressive;
 import 'package:stint_minimal/design/theme.dart' as minimal;
@@ -331,6 +334,14 @@ const _facts = <String, List<_Fact>>{
     _Fact('marks.stamp.shape', 'Stamp'),
     _Fact('density.vertical', 'Controls', as: _As.density),
   ],
+  'liquid_glass': [
+    _Fact('thickness', 'Bends the page', as: _As.percent),
+    _Fact('frost', 'Blurs the page', as: _As.percent),
+    _Fact('milk', 'Milkiness', as: _As.percent),
+    _Fact('shadow', 'Shadow', as: _As.percent),
+    _Fact('rim', 'Rim'),
+    _Fact('touch', 'Under a finger'),
+  ],
   'material_expressive': [
     _Fact('shapeScheme.corners.medium', 'Corners', as: _As.px),
     _Fact('density.vertical', 'Controls', as: _As.density),
@@ -421,8 +432,8 @@ const _facts = <String, List<_Fact>>{
   ],
   'sketch': [
     _Fact('shapes.corners.medium', 'Corners', as: _As.px),
-    _Fact('pen.weight', 'Pen', as: _As.percent),
-    _Fact('effects.wobble', 'Shake of the hand', as: _As.percent),
+    _Fact('pen.weight', 'Line thickness', as: _As.percent),
+    _Fact('effects.wobble', 'Line wobble', as: _As.percent),
     _Fact(
       'effects.hatch.pattern',
       'Fill',
@@ -574,6 +585,10 @@ final _looks = <String, ({Map<String, String> styles, _Theme theme})>{
     styles: ledger.siteStyles,
     theme: (style, brightness) => ledger.siteTheme(style, null, brightness),
   ),
+  'liquid_glass': (
+    styles: liquid_glass.siteStyles,
+    theme: (style, _) => liquid_glass.siteGlassStyle(style),
+  ),
   'material_expressive': (
     styles: material_expressive.siteStyles,
     theme: (style, brightness) =>
@@ -655,6 +670,23 @@ Map<String, Object?> _untold(Object theme) => switch (theme) {
         : 'dots',
   },
   HologramThemeData(:final textTheme) => {'type': textTheme.body.fontFamily},
+  // Glass has a style in place of a theme.
+  GlassStyle(:final optics, :final feel) => {
+    'thickness': optics.thickness,
+    'frost': optics.frost,
+    'milk': optics.milk,
+    'shadow': optics.shadow,
+    'rim': optics.rimFilm > 0
+        ? 'a film’s colours when pressed'
+        : optics.rimSoftness > .5
+        ? 'a soft glow'
+        : 'a fine bright line',
+    'touch': feel.growth == 0
+        ? 'keeps its shape'
+        : feel.bounciness > 1
+        ? 'swings past its place, once'
+        : 'stretches',
+  },
   LacquerThemeData(:final textTheme) => {
     'headings': textTheme.displayTypeface.family,
     'type': textTheme.typeface.family,

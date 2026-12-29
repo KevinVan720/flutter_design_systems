@@ -3,6 +3,7 @@ library;
 
 import 'package:flutter/widgets.dart';
 
+export 'src/adjust.dart';
 export 'src/assistant.dart';
 export 'src/assistant_page.dart';
 export 'src/assistant_words.dart';
@@ -19,6 +20,7 @@ export 'src/focus.dart';
 export 'src/fixtures.dart';
 export 'src/forms.dart';
 export 'src/island.dart';
+export 'src/field_and_button.dart';
 export 'src/models.dart';
 export 'src/page_turn.dart' show PageTurn;
 export 'src/panes.dart';

@@ -8,9 +8,12 @@
 // - The app keeps clear of the status bar, and of the home bar and the keyboard.
 // - A press on a field brings the keyboard up; its keys type, shift is for one letter, delete takes one away, return is
 //   the field's own, and leaving the field takes the keyboard down.
-// - The Keyboard switch works while a field has the focus, and the address keeps it.
+// - The Keyboard switch is on while the keyboard is up. It brings it up without a field too, with the keys of the app's
+//   language, and the address has it until it goes; another design system keeps it. A field turns the switch on, and off
+//   as it is left. Switched off under a field, the keyboard is back with the next press on it.
 // - The phone's signs make room for the island that HyperOS grows, and have their place back on Today.
-// - In a narrow window the switch is in the drawer, under Device. Without a mouse there is neither it nor the keyboard.
+// - In a narrow window the switch is in the drawer. On another device, and without a mouse, there is no keyboard, and the
+//   switch can't be turned.
 const SCREEN = {width: 402, height: 874};
 const KEYS_TOP = 546;
 const LOOK = 'frosted';
@@ -20,6 +23,10 @@ const app = page => page.frameLocator('#study iframe');
 
 // Waits until the app has built what a screen reader reads.
 const ready = page => app(page).locator('flt-semantics[role="button"]').first().waitFor({state: 'attached', timeout: 60000});
+
+// Whether the Keyboard switch is on, and whether the address has it.
+const switched = page => page.evaluate(() => [document.querySelector('[data-toggle="keyboard"]').getAttribute('aria-pressed') === 'true',
+  new URLSearchParams(location.search).get('keyboard')].join());
 
 // The boxes of what can be pressed, in the phone's own points.
 const controls = page => app(page).locator('flt-semantics[role="button"], flt-semantics[role="tab"], input, textarea')
@@ -96,27 +103,102 @@ const parts = {
     if (await page.evaluate(() => document.activeElement.tagName) !== 'IFRAME') wrong('a key took the focus from the field');
 
     const toggle = page.locator('[data-toggle="keyboard"]');
+    if (await switched(page) !== 'true,') wrong('it is up for a field, and its switch and the address say ' + await switched(page));
     await toggle.click();
     if (!await settled(page, false)) wrong('switched off, it stays');
-    if (new URL(page.url()).searchParams.get('keyboard') !== '0') wrong('off is not in the address');
-    await toggle.click();
-    if (!await settled(page, true)) wrong('switched on, it does not come for the field that has the focus');
+    if (await switched(page) !== 'false,') wrong('switched off, its switch and the address say ' + await switched(page));
+    await page.keyboard.type('?');
+    if (!await says('Hi o!?')) wrong('switched off, the computer\'s own keys gave "' + await field.inputValue() + '"');
+    if (await page.evaluate(() => window.keyboardAt)) wrong('a key of the computer\'s brings it back');
+    const again = await field.boundingBox();
+    await page.mouse.click(again.x + again.width / 3, again.y + again.height / 2);
+    if (!await settled(page, true)) wrong('another press on the field does not bring it back');
 
-    await page.click('[data-set="lang"] [data-value="es"]');
+    await page.focus('#language');
+    await page.selectOption('#language', 'es');
     await key('ñ').waitFor();
+    await page.waitForTimeout(600);
     if (!await settled(page, true)) wrong('another language takes it down');
 
-    await page.click('[data-set="width"] [data-value="820"]');
+    await page.click('#settings [data-set="width"] [data-value="820"]');
     await page.waitForTimeout(300);
     if (await page.locator('.phone-body').isVisible()) wrong('a tablet is drawn as a phone');
-    if (await page.locator('#phone-keyboard').isVisible()) wrong('the Keyboard switch stays on a tablet');
+    if (await toggle.isEnabled() || await switched(page) !== 'false,') wrong('the Keyboard switch can be turned on a tablet');
+  },
+
+  switch: async (open, wrong) => {
+    for (const look of ['liquid_glass', 'minimal', 'hyper']) {
+      const page = await open(1440, 'width=390&page=today&a11y=1', {look});
+      await ready(page);
+      const say = what => wrong('in ' + look + ' ' + what);
+      const toggle = page.locator('[data-toggle="keyboard"]');
+      if (await switched(page) !== 'false,') say('a page opens with the switch and the address at ' + await switched(page));
+      const screen = page.locator('#study .viewport');
+      const before = await screen.screenshot();
+      await toggle.evaluate(one => {
+        window.turns = [];
+        new MutationObserver(() => {
+          const on = one.getAttribute('aria-pressed');
+          if (window.turns.at(-1) !== on) window.turns.push(on);
+        }).observe(one, {attributes: true, attributeFilter: ['aria-pressed']});
+      });
+      await toggle.click();
+      if (!await settled(page, true)) say('the switch does not bring the keyboard up');
+      if (await switched(page) !== 'true,1') say('it is up, and the switch and the address say ' + await switched(page));
+      const [keys, whole] = await Promise.all([page.locator('.phone-keys').boundingBox(), screen.boundingBox()]);
+      if (!near((keys.y - whole.y) / whole.height * SCREEN.height, KEYS_TOP)) say('the keys are not at their place');
+      if (before.equals(await screen.screenshot())) say('nothing moves');
+      for (const [language, first, back] of [['es', 'q', 'intro'], ['ar', 'ض', 'إدخال'], ['zh', 'q', '换行'], ['en', 'q', 'return']]) {
+        await page.selectOption('#language', language);
+        const there = await page.waitForFunction(([first, back]) => {
+          const all = [...document.querySelectorAll('.phone-keys button')];
+          return all[0]?.dataset.key === first && all.at(-1).textContent === back;
+        }, [first, back], {timeout: 5000}).then(() => true, () => false);
+        if (!there) say('the keys without a field are not those of ' + language);
+      }
+      await page.locator('.phone-keys button[data-key="g"]').click();
+      await toggle.click();
+      if (!await settled(page, false)) say('the switch does not take it down');
+      if (await switched(page) !== 'false,') say('it is down, and the switch and the address say ' + await switched(page));
+      const turns = await page.evaluate(() => window.turns.join());
+      if (turns !== 'true,false') say('two presses turned the switch ' + turns);
+
+      // Opened again, and in another design system, it is up; on another device it is gone, and down on the way back.
+      await toggle.click();
+      await settled(page, true);
+      await page.reload();
+      if (!await settled(page, true)) say('the address does not open with it');
+      await ready(page);
+      await page.selectOption('#look', 'gloss');
+      await page.waitForFunction(() => !window.keyboardAt).catch(() => {});
+      if (!await settled(page, true) || await switched(page) !== 'true,1') say('another design system loses it');
+      await ready(page);
+      await page.click('#settings [data-set="width"] [data-value="1440"]');
+      await page.click('#settings [data-set="width"] [data-value="390"]');
+      await page.waitForTimeout(600);
+      if (await switched(page) !== 'false,' || await page.evaluate(() => window.keyboardAt)) say('back on the phone it is up');
+    }
+
+    // A field that is left takes it down, whoever brought it up.
+    const page = await open(1440, 'width=390&page=chat&a11y=1&keyboard=1');
+    await ready(page);
+    await settled(page, true);
+    const box = await app(page).locator('textarea, input').last().boundingBox();
+    await page.mouse.click(box.x + box.width / 3, box.y + box.height / 2);
+    await page.waitForTimeout(600);
+    if (await switched(page) !== 'true,1') wrong('a field turns the switch to ' + await switched(page));
+    const {x, y, width, height} = await page.locator('#study .viewport').boundingBox();
+    await page.mouse.click(x + width / 2, y + height * .3);
+    if (!await settled(page, false)) wrong('a press beside the field leaves it up');
+    if (await switched(page) !== 'false,') wrong('it went with the field, and the switch and the address say ' + await switched(page));
   },
 
   search: async (open, wrong) => {
     // The search on Tasks: return is the field's own, and takes the keyboard down.
     const page = await open(1440, 'width=390&page=tasks&a11y=1');
     await ready(page);
-    const field = app(page).locator('input, textarea').first();
+    // Once it has the focus, a form for the browser's own suggestions stands before it.
+    const field = app(page).locator('flt-semantics :is(input, textarea)').first();
     const box = await field.boundingBox();
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     if (!await settled(page, true)) wrong('the keyboard does not come up');
@@ -147,17 +229,14 @@ const parts = {
     await press();
     if (!await settled(page, true)) wrong('a press on the field does not bring the keyboard up');
     const toggle = page.locator('[data-toggle="keyboard"]');
-    if (await toggle.isVisible()) wrong('the switch is outside the drawer');
+    // The drawer takes the focus from the field.
     await page.click('#customise');
-    await page.waitForTimeout(350);
-    const [device, row] = await Promise.all([page.locator('[data-set="width"]').boundingBox(), toggle.boundingBox()]);
-    if (!row || row.y < device.y + device.height || row.y > device.y + device.height + 12) wrong('the switch is not under Device');
+    if (!await settled(page, false) || await switched(page) !== 'false,') wrong('the drawer opens, and it stays up');
     await toggle.click();
+    if (!await settled(page, true)) wrong('the switch in the drawer does not bring it up');
     await page.keyboard.press('Escape');
-    await settled(page, false);
-    await press();
     await page.waitForTimeout(600);
-    if (await page.evaluate(() => window.keyboardAt)) wrong('switched off, it comes');
+    if (await switched(page) !== 'true,1' || !await settled(page, true)) wrong('it goes with the drawer');
   },
 
   edge: async (open, wrong) => {
@@ -197,7 +276,7 @@ const parts = {
     await page.waitForTimeout(800);
     if (await page.evaluate(() => window.keyboardAt)) wrong('the drawn keyboard comes under a finger');
     await page.click('#customise');
-    if (await page.locator('#phone-keyboard').isVisible()) wrong('its switch is there without a mouse');
+    if (await page.locator('[data-toggle="keyboard"]').isEnabled()) wrong('its switch can be turned without a mouse');
   },
 };
 

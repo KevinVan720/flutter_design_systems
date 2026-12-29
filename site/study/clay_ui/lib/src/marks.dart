@@ -337,21 +337,23 @@ class _Page extends StatelessWidget {
     );
     if (scroll) {
       return LayoutBuilder(
-        builder: (context, box) => KeyedSubtree(
-          key: context.scrollKey,
-          child: ClayScreen(
-            topBar: InsidePage(child: topBar),
-            // As wide as the page: a button there, or the field for a comment.
-            footer: footer == null
-                ? null
-                : SizedBox(
-                    width: math.min(
-                      box.maxWidth - 2 * margin,
-                      ClayMetrics.pageWidth,
+        builder: (context, box) => StandsAtItsEnd(
+          child: KeyedSubtree(
+            key: context.scrollKey,
+            child: ClayScreen(
+              topBar: InsidePage(child: topBar),
+              // As wide as the page: a button there, or the field for a comment.
+              footer: footer == null
+                  ? null
+                  : SizedBox(
+                      width: math.min(
+                        box.maxWidth - 2 * margin,
+                        ClayMetrics.pageWidth,
+                      ),
+                      child: footer,
                     ),
-                    child: footer,
-                  ),
-            body: InsidePage(child: body),
+              body: InsidePage(child: body),
+            ),
           ),
         ),
       );
@@ -604,33 +606,28 @@ class _WriteField extends StatelessWidget {
       minLines: 1,
       maxLines: 6,
     );
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+    return FieldAndButton(
       spacing: ClaySpacing.small,
-      children: [
-        Expanded(
-          child: RawEnterToSend(
-            controller: controller,
-            onSend: _send,
-            child: triggers.isEmpty
-                ? field
-                : ClayMentions(triggers: triggers, child: field),
-          ),
-        ),
-        ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) {
-            final empty = controller.text.trim().isEmpty;
-            return empty && onVoice != null
-                ? _Key(LucideIcons.mic, label: w.speak, onPressed: onVoice)
-                : ClayIconButton.filled(
-                    tooltip: w.send,
-                    icon: const Icon(LucideIcons.arrowUp),
-                    onPressed: empty ? null : _send,
-                  );
-          },
-        ),
-      ],
+      field: RawEnterToSend(
+        controller: controller,
+        onSend: _send,
+        child: triggers.isEmpty
+            ? field
+            : ClayMentions(triggers: triggers, child: field),
+      ),
+      button: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) {
+          final empty = controller.text.trim().isEmpty;
+          return empty && onVoice != null
+              ? _Key(LucideIcons.mic, label: w.speak, onPressed: onVoice)
+              : ClayIconButton.filled(
+                  tooltip: w.send,
+                  icon: const Icon(LucideIcons.arrowUp),
+                  onPressed: empty ? null : _send,
+                );
+        },
+      ),
     );
   }
 }

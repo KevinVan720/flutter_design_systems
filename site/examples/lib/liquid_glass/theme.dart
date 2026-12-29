@@ -4,6 +4,7 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart'
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart'
     as look
     show loadGlass;
+import 'package:stint_liquid_glass_design/design/settings.dart';
 import 'package:stint_liquid_glass_design/design/theme.dart';
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
@@ -26,13 +27,16 @@ Widget wrapLook(
   TransitionBuilder builder,
   Widget home,
 ) {
-  return GlassApp(
-    brightness: brightness,
-    accent: siteAccent(palette),
-    style: siteGlassStyle(preset),
-    navigatorKey: navigator,
-    builder: builder,
-    home: home,
-    debugShowCheckedModeBanner: false,
+  return Builder(
+    builder: (context) => GlassApp(
+      brightness: brightness,
+      accent: siteAccent(palette),
+      style: siteGlassStyle(preset),
+      tintAmount: siteSettings.on(context, 0),
+      navigatorKey: navigator,
+      builder: builder,
+      home: home,
+      debugShowCheckedModeBanner: false,
+    ),
   );
 }

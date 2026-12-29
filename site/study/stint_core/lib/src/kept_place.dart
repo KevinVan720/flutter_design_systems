@@ -1,3 +1,4 @@
+import 'package:flutter/physics.dart' show nearEqual;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show rawReduceMotionOf;
 
@@ -108,9 +109,11 @@ class _InsidePageState extends State<InsidePage> {
       : PageStorage(bucket: _storage, child: widget.child);
 }
 
-/// Round a page of slivers ([CustomScrollView]) that stands where it was left. When
-/// it got shorter meanwhile it stands at its end from the first frame, where
-/// Flutter would pull it back to there. A [SingleChildScrollView] does so itself.
+/// Round what a page scrolls in ([SingleChildScrollView], [CustomScrollView]),
+/// which scrolls by a [PageScroll] then, on a computer too.
+///
+/// One that has a controller of its own makes that a [PageScroll]. The list in a
+/// [NestedScrollView] is left to that one, which scrolls it with its head.
 class StandsAtItsEnd extends StatefulWidget {
   /// [child] scrolls by the [PrimaryScrollController].
   const StandsAtItsEnd({super.key, required this.child});
@@ -123,7 +126,16 @@ class StandsAtItsEnd extends StatefulWidget {
 }
 
 class _StandsAtItsEndState extends State<StandsAtItsEnd> {
-  final _scroll = _EndController();
+  final _scroll = PageScroll();
+  late bool _isNested;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _isNested =
+        context.findAncestorWidgetOfExactType<NestedScrollView>() != null;
+    if (!_isNested) _scroll.standIn(context);
+  }
 
   @override
   void dispose() {
@@ -132,31 +144,74 @@ class _StandsAtItsEndState extends State<StandsAtItsEnd> {
   }
 
   @override
-  Widget build(BuildContext context) => PrimaryScrollController(
-    controller: _scroll,
-    automaticallyInheritForPlatforms: TargetPlatform.values.toSet(),
-    child: widget.child,
-  );
+  Widget build(BuildContext context) => _isNested
+      ? widget.child
+      : PrimaryScrollController(
+          controller: _scroll,
+          automaticallyInheritForPlatforms: TargetPlatform.values.toSet(),
+          child: widget.child,
+        );
 }
 
-class _EndController extends ScrollController {
+/// Scrolls a page whose layout never moves it: one that got shorter while it was
+/// away stands at its end from the first frame, where Flutter would pull it back to
+/// there, and one that a finger holds past its end, or that springs back from
+/// there, goes on as if nothing had been laid out. Flutter sets a
+/// [SingleChildScrollView] to its end then, and lets it run on from there, back into
+/// the page.
+class PageScroll extends ScrollController {
+  ScrollController? _around;
+
+  /// Makes the [PrimaryScrollController] that [context] is under scroll what this
+  /// one does: a tap on an iPhone's status bar leads that one to its top. A page
+  /// asks for it in [State.didChangeDependencies].
+  void standIn(BuildContext context) {
+    final around = PrimaryScrollController.shouldInherit(context, Axis.vertical)
+        ? PrimaryScrollController.maybeOf(context)
+        : null;
+    if (around == _around) return;
+    for (final list in positions) {
+      _around?.detach(list);
+      around?.attach(list);
+    }
+    _around = around;
+  }
+
+  @override
+  void attach(ScrollPosition position) {
+    super.attach(position);
+    _around?.attach(position);
+  }
+
+  @override
+  void detach(ScrollPosition position) {
+    _around?.detach(position);
+    super.detach(position);
+  }
+
   @override
   ScrollPosition createScrollPosition(
     ScrollPhysics physics,
     ScrollContext context,
     ScrollPosition? oldPosition,
-  ) => _EndPosition(
+  ) => _PagePosition(
     physics: physics,
     context: context,
     oldPosition: oldPosition,
+    initialPixels: initialScrollOffset,
+    keepScrollOffset: keepScrollOffset,
+    debugLabel: debugLabel,
   );
 }
 
-class _EndPosition extends ScrollPositionWithSingleContext {
-  _EndPosition({
+class _PagePosition extends ScrollPositionWithSingleContext {
+  _PagePosition({
     required super.physics,
     required super.context,
     super.oldPosition,
+    super.initialPixels,
+    super.keepScrollOffset,
+    super.debugLabel,
   });
 
   @override
@@ -168,6 +223,30 @@ class _EndPosition extends ScrollPositionWithSingleContext {
     }
     return super.applyContentDimensions(minScrollExtent, maxScrollExtent);
   }
+
+  @override
+  void correctBy(double correction) {
+    if (!_isPastAnEnd || !_leadsToThatEnd(pixels + correction)) {
+      super.correctBy(correction);
+    }
+  }
+
+  // Whether a finger holds it past an end, or it springs back from there.
+  bool get _isPastAnEnd =>
+      haveDimensions &&
+      outOfRange &&
+      switch (activity) {
+        DragScrollActivity() ||
+        HoldScrollActivity() ||
+        BallisticScrollActivity() => true,
+        _ => false,
+      };
+
+  // Whether [to] is the end it is past, or that end now that the page has grown. A
+  // page that got shorter is set to its end.
+  bool _leadsToThatEnd(double to) => pixels < minScrollExtent
+      ? nearEqual(to, minScrollExtent, .01)
+      : to >= maxScrollExtent - .01;
 }
 
 /// What was written, on a page under other things: the page opens at its end, as

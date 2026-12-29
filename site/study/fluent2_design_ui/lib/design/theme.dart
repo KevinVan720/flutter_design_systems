@@ -2,6 +2,7 @@ import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 import 'palettes.dart' as colors;
 import 'presets/fluent2_presets.dart' as recipes;
+import 'settings.dart';
 
 final sitePalettes = <RawNamedPalette>[
   for (final entry in colors.fluent2Palettes) entry.named,
@@ -32,6 +33,14 @@ Fluent2ThemeData siteTheme(
       .theme(brightness);
   return p == null ? base : p.theme(brightness).copyWith(colors: base.colors);
 }
+
+/// [siteTheme] with what the page round it has changed ([siteSettings]).
+Fluent2ThemeData siteThemeOn(
+  BuildContext context,
+  String? style,
+  String? palette,
+  Brightness brightness,
+) => siteSettings.on(context, siteTheme(style, palette, brightness));
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the
 /// roles each palette's own swatches show, in their order.

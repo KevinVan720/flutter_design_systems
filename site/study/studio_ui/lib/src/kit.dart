@@ -1830,42 +1830,37 @@ class _Composer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final w = context.words;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+    return FieldAndButton(
       spacing: StudioSpacing.small,
-      children: [
-        Expanded(
-          child: RawEnterToSend(
-            controller: controller,
-            onSend: _send,
-            child: StudioTextField(
-              controller: controller,
-              focusNode: focusNode,
-              hintText: hint,
-              semanticLabel: hint,
-              minLines: 1,
-              maxLines: 6,
-            ),
-          ),
+      field: RawEnterToSend(
+        controller: controller,
+        onSend: _send,
+        child: StudioTextField(
+          controller: controller,
+          focusNode: focusNode,
+          hintText: hint,
+          semanticLabel: hint,
+          minLines: 1,
+          maxLines: 6,
         ),
-        ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) {
-            final empty = controller.text.trim().isEmpty;
-            return empty && onVoice != null
-                ? StudioIconButton(
-                    icon: const Icon(LucideIcons.mic),
-                    tooltip: w.speak,
-                    onPressed: onVoice,
-                  )
-                : StudioIconButton(
-                    icon: const Icon(LucideIcons.arrowUp),
-                    tooltip: w.send,
-                    onPressed: empty ? null : _send,
-                  );
-          },
-        ),
-      ],
+      ),
+      button: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) {
+          final empty = controller.text.trim().isEmpty;
+          return empty && onVoice != null
+              ? StudioIconButton(
+                  icon: const Icon(LucideIcons.mic),
+                  tooltip: w.speak,
+                  onPressed: onVoice,
+                )
+              : StudioIconButton(
+                  icon: const Icon(LucideIcons.arrowUp),
+                  tooltip: w.send,
+                  onPressed: empty ? null : _send,
+                );
+        },
+      ),
     );
   }
 }

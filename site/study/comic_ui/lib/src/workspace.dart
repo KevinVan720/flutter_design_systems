@@ -175,8 +175,16 @@ BoxDecoration _openFace(BuildContext context) {
   return BoxDecoration(
     color: t.colors.caption,
     border: Border.all(color: t.colors.outline, width: t.rule()),
+    borderRadius: _cornersOf(context),
   );
 }
+
+/// The corners of what Stint draws itself: as a button's, and no rounder than a
+/// piece of [size] bears.
+BorderRadius _cornersOf(BuildContext context, [double size = 40]) =>
+    BorderRadius.circular(
+      math.min(context.comicTheme.shapeScheme.corners.small, size / 4),
+    );
 
 /// A place in a phone's bar or in the rail: its sign, and in the bar its name.
 class _Destination extends StatelessWidget {

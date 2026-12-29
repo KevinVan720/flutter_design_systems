@@ -439,52 +439,54 @@ class _Page extends StatelessWidget {
       ),
     );
     return LayoutBuilder(
-      builder: (context, box) => KeyedSubtree(
-        key: context.scrollKey,
-        child: KeycapScreen(
-          fullBleed: true,
-          scroll: scroll,
-          topBar: switch (topBar) {
-            final bar? => InsidePage(child: middle(bar)),
-            null => null,
-          },
-          // As wide as the page: a button there, or the field for a comment.
-          footer: switch (footer) {
-            final foot? => SizedBox(
-              width: box.maxWidth - 2 * margin,
-              child: Align(
-                heightFactor: 1,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: _widest),
-                  child: SizedBox(width: double.infinity, child: foot),
+      builder: (context, box) => StandsAtItsEnd(
+        child: KeyedSubtree(
+          key: context.scrollKey,
+          child: KeycapScreen(
+            fullBleed: true,
+            scroll: scroll,
+            topBar: switch (topBar) {
+              final bar? => InsidePage(child: middle(bar)),
+              null => null,
+            },
+            // As wide as the page: a button there, or the field for a comment.
+            footer: switch (footer) {
+              final foot? => SizedBox(
+                width: box.maxWidth - 2 * margin,
+                child: Align(
+                  heightFactor: 1,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: _widest),
+                    child: SizedBox(width: double.infinity, child: foot),
+                  ),
                 ),
               ),
-            ),
-            null => null,
-          },
-          body: InsidePage(
-            child: Builder(
-              builder: (context) => middle(
-                bleeds
-                    ? body
-                    : Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          margin,
-                          // Beside the side list a page's name has room under it.
-                          context.desk.beside
-                              ? KeycapSpacing.large
-                              : KeycapSpacing.medium,
-                          margin,
-                          scroll
-                              ? KeycapSpacing.huge +
-                                    (footer == null
-                                        ? MediaQuery.paddingOf(context).bottom
-                                        : 0)
-                              : 0,
+              null => null,
+            },
+            body: InsidePage(
+              child: Builder(
+                builder: (context) => middle(
+                  bleeds
+                      ? body
+                      : Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            margin,
+                            // Beside the side list a page's name has room under it.
+                            context.desk.beside
+                                ? KeycapSpacing.large
+                                : KeycapSpacing.medium,
+                            margin,
+                            scroll
+                                ? KeycapSpacing.huge +
+                                      (footer == null
+                                          ? MediaQuery.paddingOf(context).bottom
+                                          : 0)
+                                : 0,
+                          ),
+                          child: body,
                         ),
-                        child: body,
-                      ),
-                whole: !scroll,
+                  whole: !scroll,
+                ),
               ),
             ),
           ),
@@ -703,33 +705,28 @@ class _WriteField extends StatelessWidget {
         maxLines: 6,
       ),
     );
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+    return FieldAndButton(
       spacing: KeycapSpacing.small,
-      children: [
-        Expanded(
-          child: RawEnterToSend(
-            controller: controller,
-            onSend: _send,
-            child: triggers.isEmpty
-                ? field
-                : KeycapMentions(triggers: triggers, child: field),
-          ),
-        ),
-        ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) {
-            final empty = controller.text.trim().isEmpty;
-            return empty && onVoice != null
-                ? _FieldKey(
-                    LucideIcons.mic,
-                    label: context.words.speak,
-                    onPressed: onVoice,
-                  )
-                : _SendKey(onPressed: empty ? null : _send);
-          },
-        ),
-      ],
+      field: RawEnterToSend(
+        controller: controller,
+        onSend: _send,
+        child: triggers.isEmpty
+            ? field
+            : KeycapMentions(triggers: triggers, child: field),
+      ),
+      button: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) {
+          final empty = controller.text.trim().isEmpty;
+          return empty && onVoice != null
+              ? _FieldKey(
+                  LucideIcons.mic,
+                  label: context.words.speak,
+                  onPressed: onVoice,
+                )
+              : _SendKey(onPressed: empty ? null : _send);
+        },
+      ),
     );
   }
 }

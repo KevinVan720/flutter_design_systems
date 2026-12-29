@@ -60,7 +60,7 @@ class _AppState extends State<StintSpectrum> {
       final prefs = model.settings;
       Widget home() => _Workspace(key: workspace, model: model);
       SpectrumThemeData themed(Brightness brightness) =>
-          siteTheme(prefs.preset, prefs.accent, brightness);
+          siteThemeOn(context, prefs.preset, prefs.accent, brightness);
       return SpectrumApp(
         theme: themed(Brightness.light),
         darkTheme: themed(Brightness.dark),

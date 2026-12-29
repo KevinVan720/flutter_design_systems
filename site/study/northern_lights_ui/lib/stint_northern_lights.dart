@@ -62,8 +62,18 @@ class _AppState extends State<StintNorthernLights> {
       final prefs = model.settings;
       final home = _Workspace(key: workspace, model: model);
       return AuroraApp(
-        theme: siteTheme(prefs.preset, prefs.accent, Brightness.light),
-        darkTheme: siteTheme(prefs.preset, prefs.accent, Brightness.dark),
+        theme: siteThemeOn(
+          context,
+          prefs.preset,
+          prefs.accent,
+          Brightness.light,
+        ),
+        darkTheme: siteThemeOn(
+          context,
+          prefs.preset,
+          prefs.accent,
+          Brightness.dark,
+        ),
         brightness: switch (prefs.appearance) {
           Appearance.system => null,
           Appearance.light => Brightness.light,

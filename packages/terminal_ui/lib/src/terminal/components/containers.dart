@@ -727,6 +727,8 @@ class TermDataTable<R> extends StatelessWidget {
         headerBuilder: (context, column, sort, states) {
           final lit = states.contains(WidgetState.pressed);
           final focused = !lit && states.contains(WidgetState.focused);
+          Color under(Color rest) =>
+              termCursorTextColor(theme, rest, focused ? 1 : 0);
           final arrow = switch (sort) {
             RawSortDirection.ascending => context.termGlyphs.sortAscending,
             RawSortDirection.descending => context.termGlyphs.sortDescending,
@@ -761,17 +763,17 @@ class TermDataTable<R> extends StatelessWidget {
                         // the accent.
                         color: lit
                             ? theme.background
-                            : focused
-                            ? theme.onAccent
-                            : column.sortable && termHovered(states)
-                            ? theme.accent
-                            : sort != null
-                            ? theme.foreground
-                            : theme.dim,
+                            : under(
+                                column.sortable && termHovered(states)
+                                    ? theme.accent
+                                    : sort != null
+                                    ? theme.foreground
+                                    : theme.dim,
+                              ),
                         decoration: column.sortable && !lit
                             ? TextDecoration.underline
                             : null,
-                        decorationColor: focused ? theme.onAccent : theme.rule,
+                        decorationColor: under(theme.rule),
                       ),
                 ),
               ),
@@ -821,9 +823,11 @@ class TermDataTable<R> extends StatelessWidget {
                           },
                           held
                               ? theme.background
-                              : keys
-                              ? theme.onAccent
-                              : termHoverTextColor(theme, theme.dim, states),
+                              : termCursorTextColor(
+                                  theme,
+                                  termHoverTextColor(theme, theme.dim, states),
+                                  keys ? 1 : 0,
+                                ),
                           cursor: keys,
                         ),
                       ),
@@ -1556,9 +1560,11 @@ class TermReorderableList<T extends Object> extends StatelessWidget {
                       style: theme.textStyle
                           .merge(own.textStyle)
                           .copyWith(
-                            color: focused
-                                ? theme.onAccent
-                                : termHoverTextColor(theme, theme.dim, states),
+                            color: termCursorTextColor(
+                              theme,
+                              termHoverTextColor(theme, theme.dim, states),
+                              focused ? 1 : 0,
+                            ),
                           ),
                     ),
                   ),

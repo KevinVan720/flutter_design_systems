@@ -86,7 +86,7 @@ class _StintFrostedState extends State<StintFrosted> {
       // pointer, 44 where a finger may come.
       final height = FrostedBreakpoints.isWide(context) ? 40.0 : 44.0;
       FrostedThemeData themed(Brightness brightness) {
-        final theme = siteTheme(s.preset, s.accent, brightness);
+        final theme = siteThemeOn(context, s.preset, s.accent, brightness);
         return theme.copyWith(
           density: density,
           controlHeights: FrostedControlHeights(medium: height, large: height),

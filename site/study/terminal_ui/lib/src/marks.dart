@@ -619,7 +619,8 @@ class _Page extends StatelessWidget {
           grid.colsIn(box.maxWidth),
           column == null ? _measure : grid.colsIn(column),
         );
-        final rest = box.maxWidth - grid.cols(cols);
+        // The grid counts a cell that is a hair too narrow as a whole one.
+        final rest = math.max(0.0, box.maxWidth - grid.cols(cols));
         final left = (rest / 2).floorToDouble();
         final beside = EdgeInsets.only(left: left, right: rest - left);
         final sides = beside + EdgeInsets.symmetric(horizontal: grid.cellWidth);
@@ -661,14 +662,17 @@ class _Page extends StatelessWidget {
                   ),
                 Expanded(
                   child: scroll
-                      ? SingleChildScrollView(
-                          key: context.scrollKey,
-                          padding:
-                              beside +
-                              EdgeInsets.only(
-                                bottom: grid.lineHeight + media.padding.bottom,
-                              ),
-                          child: InsidePage(child: body),
+                      ? StandsAtItsEnd(
+                          child: SingleChildScrollView(
+                            key: context.scrollKey,
+                            padding:
+                                beside +
+                                EdgeInsets.only(
+                                  bottom:
+                                      grid.lineHeight + media.padding.bottom,
+                                ),
+                            child: InsidePage(child: body),
+                          ),
                         )
                       : Padding(padding: beside, child: body),
                 ),

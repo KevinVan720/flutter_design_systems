@@ -635,18 +635,20 @@ class _Page extends StatelessWidget {
               children: [
                 Expanded(
                   child: scroll
-                      ? SingleChildScrollView(
-                          key: context.scrollKey,
-                          child: InsidePage(
-                            child: StintRoom(
-                              padding: EdgeInsetsDirectional.fromSTEB(
-                                start,
-                                under == null ? 8 : 20,
-                                end,
-                                (phone ? 96 : 32) +
-                                    MediaQuery.paddingOf(context).bottom,
+                      ? StandsAtItsEnd(
+                          child: SingleChildScrollView(
+                            key: context.scrollKey,
+                            child: InsidePage(
+                              child: StintRoom(
+                                padding: EdgeInsetsDirectional.fromSTEB(
+                                  start,
+                                  under == null ? 8 : 20,
+                                  end,
+                                  (phone ? 96 : 32) +
+                                      MediaQuery.paddingOf(context).bottom,
+                                ),
+                                child: body,
                               ),
-                              child: body,
                             ),
                           ),
                         )

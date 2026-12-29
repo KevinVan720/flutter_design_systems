@@ -1406,7 +1406,7 @@ class _FrostedKit extends StudioKit {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: t.colorScheme.surface,
-          borderRadius: BorderRadius.circular(FrostedCorners.r18),
+          borderRadius: BorderRadius.circular(context.corners.large),
           border: Border.all(color: t.glass.rim),
           boxShadow: const [
             BoxShadow(
@@ -1434,7 +1434,7 @@ class _FrostedKit extends StudioKit {
     final t = context.frostedTheme;
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(context.corners.large - 2),
         color: over
             ? t.colorScheme.textPrimary
             : shut

@@ -10,19 +10,25 @@ Widget wrapLook(
   TransitionBuilder builder,
   Widget home,
 ) {
-  final theme = siteTheme(preset, palette, brightness);
-  return AntApp(
-    theme: theme,
-    darkTheme: theme,
-    brightness: brightness,
-    navigatorKey: navigator,
-    builder: builder,
-    // On a card's ground, as Ant Design shows its own examples: lines, tags and
-    // empty places are made for it.
-    home: Builder(
-      builder: (context) =>
-          ColoredBox(color: AntTheme.of(context).colors.container, child: home),
-    ),
-    debugShowCheckedModeBanner: false,
+  return Builder(
+    builder: (context) {
+      final theme = siteThemeOn(context, preset, palette, brightness);
+      return AntApp(
+        theme: theme,
+        darkTheme: theme,
+        brightness: brightness,
+        navigatorKey: navigator,
+        builder: builder,
+        // On a card's ground, as Ant Design shows its own examples: lines, tags and
+        // empty places are made for it.
+        home: Builder(
+          builder: (context) => ColoredBox(
+            color: AntTheme.of(context).colors.container,
+            child: home,
+          ),
+        ),
+        debugShowCheckedModeBanner: false,
+      );
+    },
   );
 }

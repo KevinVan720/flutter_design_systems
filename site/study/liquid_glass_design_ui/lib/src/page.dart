@@ -136,11 +136,17 @@ class _Page extends StatefulWidget {
 }
 
 class _PageState extends State<_Page> {
-  final _scroll = ScrollController();
+  final _scroll = PageScroll();
   final _field = ValueNotifier<double>(0);
   double _footerHigh = 0;
 
   _Pair get _ground => widget.talk && !widget.scroll ? _Ink.talk : _Ink.ground;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _scroll.standIn(context);
+  }
 
   @override
   void dispose() {

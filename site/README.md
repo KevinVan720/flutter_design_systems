@@ -97,6 +97,18 @@ own page too, twice as large (`assets/styles/`). A preset's page gets its senten
 A style that gets a new name goes into its look's `renamedStyles` in `looks.json`, the old id with the new one. Its old
 page then leads to the new one, and a link with the old id in `preset=` opens the new one, in the docs and in Stint.
 
+Under Adjust a reader changes a design system's own settings while Stint, a component or a preset runs. Each look's list is
+in its study (`study/<package>/lib/design/settings.dart`, [how to write one](study/CONTRIBUTING.md#settings-under-adjust)).
+The build reads it into `docs/adjust/<look>.json`, the sliders with every style's own values, for the page
+(`tool/adjust.js`).
+
+A component's page shows only the settings that its first example shows, for a slider that changes nothing in sight looks
+broken. `adjust_acts.json` says which those are: seen at rest, once something is open, or while it is used or pressed. Liquid
+Glass's tint is on every page that has a part of glass, for over a plain page it changes one only a little.
+After a change of a design system's settings or of such an example, `node tool/adjust_acts.mjs` measures again what has
+changed, with the settings that the last build read (Flutter on the path; a whole design system takes 3 to 15 minutes, a
+component seconds). With `--check`, as the site's checks run it, it says what it would measure.
+
 ## Links
 
 Look, component and Stint links retain the selected look, preset, palette and brightness. A documentation link such as `/docs/dialog/?look=ledger` opens the component in that look. A standalone link such as
@@ -109,7 +121,7 @@ who is on a phone or at a computer already keeps their own (`examples/lib/previe
 Wherever the site shows a phone's whole screen, it stands in the same drawn phone: the live app on the Stint page, on a
 preset's page and on a look's page, and every picture. The body is one file, `assets/phone.svg`. `tool/phone.js` draws the
 signs on the screen (the status bar, the island, the home bar) and `tool/keyboard.js` the keyboard, which comes up for a
-text field on the Stint page and a preset's. A picture has the signs in it, put there by the script that takes it, and the
+text field on the Stint page and a preset's, and with Stint's Keyboard switch. A picture has the signs in it, put there by the script that takes it, and the
 page lays the body round it. The Stint page draws the phone wherever there is room for one, in a window under 700 px with a
 mouse only: a reader on a phone sees the app itself. The app has the phone's safe areas, takes the mouse for a finger and
 says how far the keyboard is up (`examples/lib/phone.dart`). `StintIsland` in `stint_core` tells an edition where the

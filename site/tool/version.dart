@@ -7,6 +7,7 @@ const pageFiles = [
   'site.css',
   'site.js',
   'navigation.js',
+  'adjust.js',
   'stint.js',
   'phone.js',
   'keyboard.js',

@@ -24,7 +24,7 @@ export function addressOf(id, query, args, {phone = false} = {}) {
   const own = args.address?.replace('{look}', id);
   const url = new URL(own ?? (looks[id].wasm ? 'examples-wasm/' : 'examples/'), args.base);
   url.search = new URLSearchParams({
-    stint: id, ...Object.fromEntries(new URLSearchParams(query)), ...(phone ? {device: 'phone', phone: '1', keyboard: '0'} : {}),
+    stint: id, ...Object.fromEntries(new URLSearchParams(query)), ...(phone ? {device: 'phone', phone: '1', keyboard: 'none'} : {}),
   });
   return url.href;
 }

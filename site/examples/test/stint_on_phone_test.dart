@@ -26,6 +26,8 @@ class _Page implements PhonePage {
   @override
   void field(PhoneField? field) {}
   @override
+  void up(bool up) {}
+  @override
   void rise(double height) {}
 }
 

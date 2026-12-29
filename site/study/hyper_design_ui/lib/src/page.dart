@@ -152,13 +152,16 @@ class _Page extends StatelessWidget {
                   child: scroll
                       ? FadesUnder(
                           ground: context.colors.page,
-                          child: SingleChildScrollView(
-                            key: context.scrollKey,
-                            padding: margins.copyWith(
-                              top: 4,
-                              bottom: 16 + MediaQuery.paddingOf(context).bottom,
+                          child: StandsAtItsEnd(
+                            child: SingleChildScrollView(
+                              key: context.scrollKey,
+                              padding: margins.copyWith(
+                                top: 4,
+                                bottom:
+                                    16 + MediaQuery.paddingOf(context).bottom,
+                              ),
+                              child: InsidePage(child: body),
                             ),
-                            child: InsidePage(child: body),
                           ),
                         )
                       : Padding(padding: margins, child: body),

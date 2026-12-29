@@ -91,6 +91,12 @@ IconData _signOf(BuildContext context, String project) => switch (context.crew
 BorderRadius? _cornerOf(BuildContext context, double size) =>
     context.sheet.cut ? BorderRadius.circular(size * .2) : null;
 
+/// The room between two buttons, whose shadows keep off each other.
+double _apart(BuildContext context) => math.max(
+  BrutalSpacing.medium,
+  context.brutalTheme.shadow.offset.dx + BrutalSpacing.small,
+);
+
 /// A framed square with a sign in it; [solid], in ink.
 class _Tile extends StatelessWidget {
   const _Tile({required this.size, this.solid = false, required this.child});
@@ -145,6 +151,13 @@ class _Face extends StatelessWidget {
             style: BrutalStyle(
               backgroundColor: WidgetStatePropertyAll(c.surface),
               foregroundColor: WidgetStatePropertyAll(c.foreground),
+              // A thicker frame leaves the initials no room.
+              side: WidgetStatePropertyAll(
+                BorderSide(
+                  color: c.foreground,
+                  width: math.min(2, context.brutalTheme.borderWidth),
+                ),
+              ),
             ),
           )
         : Semantics(
@@ -173,6 +186,7 @@ class _Mark extends StatelessWidget {
     final asks = state == RawWorkState.needsYou;
     return BrutalTheme(
       data: theme.copyWith(
+        borderWidth: math.min(2, theme.borderWidth),
         colors: c.copyWith(
           signal: asks ? c.lead : c.foreground,
           onSignal: asks ? c.onBlock : c.paper,
@@ -617,22 +631,24 @@ class _Page extends StatelessWidget {
               child: !scroll
                   ? body
                   : LayoutBuilder(
-                      builder: (context, room) => SingleChildScrollView(
-                        key: context.scrollKey,
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        child: InsidePage(
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minHeight: room.maxHeight,
-                            ),
-                            child: Padding(
-                              padding: EdgeInsets.only(
-                                bottom:
-                                    BrutalSpacing.huge +
-                                    (footer == null ? pad.bottom : 0),
+                      builder: (context, room) => StandsAtItsEnd(
+                        child: SingleChildScrollView(
+                          key: context.scrollKey,
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          child: InsidePage(
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minHeight: room.maxHeight,
                               ),
-                              child: body,
+                              child: Padding(
+                                padding: EdgeInsets.only(
+                                  bottom:
+                                      BrutalSpacing.huge +
+                                      (footer == null ? pad.bottom : 0),
+                                ),
+                                child: body,
+                              ),
                             ),
                           ),
                         ),
@@ -868,14 +884,8 @@ class _WriteLine extends StatelessWidget {
   final Widget field, act;
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.end,
-    spacing: BrutalSpacing.medium,
-    children: [
-      Expanded(child: field),
-      act,
-    ],
-  );
+  Widget build(BuildContext context) =>
+      FieldAndButton(spacing: BrutalSpacing.medium, field: field, button: act);
 }
 
 /// The field one writes in, and beside it the button that sends, or listens
