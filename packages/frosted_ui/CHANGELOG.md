@@ -14,6 +14,8 @@
 - The cards of a `FrostedBoard` and a `FrostedThumbnail` take their corners from the theme's scale. They had a corner of
   18 in every theme.
 - What a shadow draws outside a square corner is square. It was rounded by the shadow's spread.
+- What a pointer and a finger bring to a `FrostedSelect` and a date field has the shape of the field's style. It had
+  Frosted's corner.
 - One choice of a set is one stop of Tab, at the chosen one, and the arrows, Home and End choose another, as in any group
   of radios: in a `FrostedSegmentedButton`, a `FrostedFilterChipGroup`, `FrostedChoices` and a `FrostedIconPicker`.
   Each segment, chip and icon was a stop of its own, and the arrows did nothing.

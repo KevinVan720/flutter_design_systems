@@ -2834,6 +2834,7 @@ class _FrostedSelectState<T> extends State<FrostedSelect<T>> {
           semanticLabel: label == null ? words.select : null,
           value: frostedPlainText(chosen?.label),
           radius: t.corner(RawCorner.medium, FrostedCorners.r12),
+          shape: _wellCut(t, layers),
           child: ConstrainedBox(
             constraints: layers.constraintsOr(frostedFieldHeight(context)),
             child: FrostedWell(
@@ -3285,6 +3286,14 @@ class FrostedDateRangeField extends StatelessWidget {
   }
 }
 
+// The outline a style cuts a field's well to, as [FrostedWell] draws it: what a
+// pointer, a finger and the focus bring follows it. Null for the theme's corner.
+OutlinedBorder? _wellCut(FrostedThemeData t, FrostedStyleLayers layers) =>
+    layers.given(
+      FrostedCorners.small,
+      own: t.corner(RawCorner.medium, FrostedCorners.r12),
+    );
+
 // A value chosen in a card, in a field's well: the date fields' one well.
 // [shown] (or the hint, in the tertiary text colour) with the calendar glyph
 // at its end, the error mark taking its place while the field is wrong; the
@@ -3316,6 +3325,7 @@ Widget _frostedPickedField(
     // Under its label the field names the press; the value is its value.
     value: shown,
     radius: t.corner(RawCorner.medium, FrostedCorners.r12),
+    shape: _wellCut(t, layers),
     child: ConstrainedBox(
       constraints: layers.constraintsOr(frostedFieldHeight(context)),
       child: FrostedWell(
