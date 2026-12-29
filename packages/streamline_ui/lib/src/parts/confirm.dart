@@ -454,7 +454,7 @@ class StreamlineHoldToConfirm extends StatelessWidget {
         paint: (cv, s, v) {
           final key = m.frame(
             cv,
-            rr(Offset.zero & s, keyCorner(s.height)),
+            m.end(Offset.zero & s, most: keyCorner(s.height)),
             3.6,
             seated,
             focus: v.focus,

@@ -210,7 +210,7 @@ class _SocketPainter extends CustomPainter {
 
   @override
   void paint(Canvas c, Size s) =>
-      m.seat(c, stadium(Offset.zero & s), depth: 0.45);
+      m.seat(c, m.end(Offset.zero & s), depth: 0.45);
 
   @override
   bool shouldRepaint(_SocketPainter old) => old.m != m;
@@ -436,7 +436,7 @@ class _Handle extends StatelessWidget {
             }
             final face = m.frame(
               cv,
-              stadium(Offset.zero & s),
+              m.end(Offset.zero & s),
               2.4,
               true,
               focus: v.focus,

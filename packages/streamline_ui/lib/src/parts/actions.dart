@@ -88,7 +88,7 @@ class StreamlineToolbar extends StatelessWidget {
       StreamlineTheme.of(context).toolbarStyle,
     ], const {});
     final dir = Directionality.of(context);
-    final radius = radiusOf(look, dir) ?? _radius;
+    final radius = radiusOf(look, dir) ?? Metal.of(context).corner(_radius);
     final room = look.padding(dir) ?? const EdgeInsets.all(4);
     final rim = Metal.of(context).rim(3);
     // The keys sit 7 in from the plate's edge: the bezel's 3, then 4 of
@@ -335,7 +335,7 @@ class StreamlineFloatingActionButton extends StatelessWidget {
               paint: (cv, s, v) {
                 final key = m.frame(
                   cv,
-                  rr(Offset.zero & s, keyCorner(s.height)),
+                  m.end(Offset.zero & s, most: keyCorner(s.height)),
                   4,
                   false,
                   focus: v.focus,

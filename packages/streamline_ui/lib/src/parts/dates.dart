@@ -576,7 +576,7 @@ class _Day extends StatelessWidget {
           onCurve: Curves.easeOutCubic,
           travel: (v) => 1.2 * v.press + 1.4 * v.on.clamp(0.0, 1.0),
           paint: (cv, s, v) {
-            final face = stadium(Offset.zero & s);
+            final face = m.end(Offset.zero & s);
             final t = v.on.clamp(0.0, 1.0);
             if (t < 1) {
               m.flush(cv, face, v, ground: run ? c.neutral : null);
@@ -735,7 +735,7 @@ class _Run extends CustomPainter {
   void paint(Canvas c, Size s) {
     final size = math.min(this.size, s.width);
     final (left, right) = rtl ? (end, start) : (start, end);
-    final r = stadium(
+    final r = m.end(
       Rect.fromLTRB(
         _edge(left, s.width, size),
         (s.height - size) / 2,

@@ -398,7 +398,7 @@ class _Shown extends CustomPainter {
 
   @override
   void paint(Canvas c, Size s) {
-    final face = m.frame(c, rr(Offset.zero & s, 9), 3.4, seated);
+    final face = m.frame(c, rr(Offset.zero & s, m.corner(9)), 3.4, seated);
     if (color.a < 1) _checks(c, face);
     c.rrect(face, Ink(color));
     innerShadowTop(c, face, 1.4, const Color(0x40000000));
@@ -474,7 +474,13 @@ class _SwatchKeyState extends State<_SwatchKey> {
     bool seated,
   ) {
     final t = v.on.clamp(0.0, 1.0);
-    final seat = m.frame(c, rr(Offset.zero & s, 9), 3, seated, focus: v.focus);
+    final seat = m.frame(
+      c,
+      rr(Offset.zero & s, m.corner(9)),
+      3,
+      seated,
+      focus: v.focus,
+    );
     final down = math.max(1.8 * v.press, 2.6 * t);
     final key = seat.shift(Offset(0, down));
     if (color.a < 1) _checks(c, seat);

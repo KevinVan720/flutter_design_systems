@@ -94,7 +94,7 @@ class StreamlineThumbnail extends StatelessWidget {
           RawStyleOf([style, theme.mediaStyle], const {}),
           Directionality.of(context),
         ) ??
-        _corner;
+        Metal.of(context).corner(_corner);
     return RawThumbnail(
       images: images,
       index: index,

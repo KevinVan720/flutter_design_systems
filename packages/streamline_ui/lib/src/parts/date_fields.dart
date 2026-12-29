@@ -1097,7 +1097,7 @@ class _LitSegment extends CustomPainter {
   void paint(Canvas c, Size s) {
     // Clear of the stroke or the colon on either side.
     final glass = Rect.fromLTRB(1, 11, s.width - 1, s.height - 11);
-    final pane = rr(glass, 5);
+    final pane = rr(glass, m.corner(5));
     c.rrect(pane, vgrad(glass, [lighten(m.accent, 0.08), m.accent]));
     innerShadowAll(c, pane, 1.4, const Color(0x4D000000), dy: 1);
   }

@@ -191,7 +191,7 @@ class _Disc extends CustomPainter {
 
   @override
   void paint(Canvas c, Size s) {
-    final face = m.bezel(c, stadium(Offset.zero & s), 1.5, shadow: 0.4);
+    final face = m.bezel(c, m.end(Offset.zero & s), 1.5, shadow: 0.4);
     c.rrect(
       face,
       vgrad(face.outerRect, [lighten(glass, 0.14), glass, darken(glass, 0.1)]),
@@ -790,7 +790,7 @@ class _TagClose extends StatelessWidget {
           child: MetalPart(
             states: states,
             paint: (c, s, v) {
-              final r = rr(Offset.zero & s, s.height / 2);
+              final r = m.end(Offset.zero & s);
               m
                 ..pool(c, r, v.focus)
                 ..streak(c, r, v, gloss: true);
@@ -816,7 +816,7 @@ class _Lozenge extends CustomPainter {
 
   @override
   void paint(Canvas c, Size s) {
-    final face = m.bezel(c, stadium(Offset.zero & s), 1.3, shadow: 0.3);
+    final face = m.bezel(c, m.end(Offset.zero & s), 1.3, shadow: 0.3);
     final e = m.colors.enamel;
     c.rrect(
       face,
@@ -1257,7 +1257,7 @@ class _PartsMeter extends StatelessWidget {
           onCurve: Curves.easeOut,
           paint: (c, s, v) => m.flush(
             c,
-            rr(Offset.zero & s, theme.shapes.row - 2),
+            rr(Offset.zero & s, math.max(0, theme.shapes.row - 2)),
             v,
             lamp: v.on,
           ),
@@ -1343,7 +1343,7 @@ class _Panes extends CustomPainter {
 
   @override
   void paint(Canvas c, Size s) {
-    final face = m.slot(c, rr(Offset.zero & s, 7), seated);
+    final face = m.slot(c, rr(Offset.zero & s, m.corner(7)), seated);
     double x(double at) =>
         rtl ? face.right - at * face.width : face.left + at * face.width;
     var from = 0.0;
@@ -1542,7 +1542,7 @@ class _Blank extends CustomPainter {
   void paint(Canvas c, Size s) {
     final r = circle
         ? stadium(Offset.zero & s)
-        : rr(Offset.zero & s, math.min(s.height / 2, 5));
+        : rr(Offset.zero & s, m.corner(5));
     final c0 = m.colors;
     c.rrect(r, Ink(Color.lerp(c0.enamel, c0.inkSoft, m.night ? 0.2 : 0.16)!));
     innerShadowTop(

@@ -627,8 +627,12 @@ class _TakeKeyState extends State<_TakeKey> {
             width: touch ? 38 : null,
             child: MetalPart(
               states: {if (_down) WidgetState.pressed},
-              paint: (c, s, v) =>
-                  m.catalin(c, m.seat(c, rr(Offset.zero & s, 6)), m.neutral, v),
+              paint: (c, s, v) => m.catalin(
+                c,
+                m.seat(c, rr(Offset.zero & s, m.corner(6))),
+                m.neutral,
+                v,
+              ),
               travel: (v) => v.press,
               child: Center(
                 widthFactor: touch ? null : 1,

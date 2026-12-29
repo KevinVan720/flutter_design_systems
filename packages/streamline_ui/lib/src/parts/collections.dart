@@ -593,7 +593,9 @@ class _Sheet extends StatelessWidget {
         if (!room.isFinite) return framed(held);
         if (seated) {
           return ClipRRect(
-            borderRadius: BorderRadius.circular(_HeadSeat.radius),
+            borderRadius: BorderRadius.circular(
+              Metal.of(context).corner(_HeadSeat.radius),
+            ),
             child: _SlidesUnder(child: held),
           );
         }
@@ -758,7 +760,7 @@ class _HeadSeat extends CustomPainter {
 
   @override
   void paint(Canvas c, Size s) {
-    final r = rr(Offset.zero & s, radius);
+    final r = rr(Offset.zero & s, m.corner(radius));
     c.rrect(r, Ink(darken(m.enamel, m.night ? 0.24 : 0.13)));
     innerShadowAll(
       c,
@@ -836,7 +838,7 @@ class _Heading<R> extends StatelessWidget {
               travel: _travel,
               paint: (c, s, v) {
                 // The slot it stands in.
-                final slot = rr(Offset.zero & s, 8);
+                final slot = rr(Offset.zero & s, m.corner(8));
                 c.rrect(slot.inflate(1.2), Ink(m.colors.well));
                 final key = Offset.zero & s;
                 m.pianoKey(c, key, v, v.on * _rest, first: true, last: true);
@@ -848,10 +850,10 @@ class _Heading<R> extends StatelessWidget {
                   key.top + down,
                   key.right,
                   key.bottom - 8 + down,
-                  topLeft: const Radius.circular(8),
-                  topRight: const Radius.circular(8),
-                  bottomLeft: const Radius.circular(5),
-                  bottomRight: const Radius.circular(5),
+                  topLeft: Radius.circular(m.corner(8)),
+                  topRight: Radius.circular(m.corner(8)),
+                  bottomLeft: Radius.circular(m.corner(5)),
+                  bottomRight: Radius.circular(m.corner(5)),
                 );
                 c.rrect(
                   face,
@@ -964,7 +966,10 @@ class _LedgerRow extends StatelessWidget {
           travel: (v) => math.max(1.8 * v.press, _sunk * v.on.clamp(0.0, 1.0)),
           paint: (c, s, v) => m.flush(
             c,
-            rr((Offset.zero & s).deflate(1), m.theme.shapes.row - 2),
+            rr(
+              (Offset.zero & s).deflate(1),
+              math.max(0, m.theme.shapes.row - 2),
+            ),
             v,
             latch: _sunk * v.on.clamp(0.0, 1.0),
           ),
@@ -1036,7 +1041,7 @@ class _RowChevronState extends State<_RowChevron> {
                 dimension: 30,
                 child: MetalPart(
                   states: {if (_down) WidgetState.pressed},
-                  paint: (c, s, v) => m.flush(c, stadium(Offset.zero & s), v),
+                  paint: (c, s, v) => m.flush(c, m.end(Offset.zero & s), v),
                   travel: (v) => 1.2 * v.press,
                   child: AnimatedRotation(
                     turns: widget.isOpen ? turn : 0,
