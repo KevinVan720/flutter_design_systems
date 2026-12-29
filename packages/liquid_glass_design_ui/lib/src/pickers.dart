@@ -1525,112 +1525,115 @@ class _Wheels extends StatelessWidget {
               children: [
                 Positioned.fill(
                   child: RepaintBoundary(
-                    child: RawPicker(
-                      columns: (s) => [
-                        for (final c in columns(s))
-                          RawPickerColumn(
-                            itemCount: c.names.length,
-                            itemLabel: c.names.elementAt,
-                            looping: c.looping,
-                            semanticLabel: c.label,
-                          ),
-                      ],
-                      selection: selection,
-                      onChanged: onChanged,
-                      itemExtent: extent,
-                      diameterRatio: 1.07,
-                      squeeze: squeeze,
-                      perspective: .003,
-                      useMagnifier: magnification != 1,
-                      magnification: magnification,
-                      overAndUnderCenterOpacity: .353,
-                      semanticLabel: semanticLabel,
-                      itemBuilder: (context, d) {
-                        final spot = spots[d.column];
-                        return Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            Positioned(
-                              left: spot.at - spot.middle + spot.reach,
-                              top: 0,
-                              bottom: 0,
-                              child: FractionalTranslation(
-                                translation: Offset(
-                                  -(shown[d.column].align + 1) / 2,
-                                  0,
-                                ),
-                                child: Transform.translate(
-                                  offset: const Offset(0, _lift),
-                                  child: Center(
-                                    child: Text(
-                                      d.label,
-                                      maxLines: 1,
-                                      softWrap: false,
-                                      style: _words(size, ink),
+                    child: ScrollConfiguration(
+                      behavior: _WheelScroll(ScrollConfiguration.of(context)),
+                      child: RawPicker(
+                        columns: (s) => [
+                          for (final c in columns(s))
+                            RawPickerColumn(
+                              itemCount: c.names.length,
+                              itemLabel: c.names.elementAt,
+                              looping: c.looping,
+                              semanticLabel: c.label,
+                            ),
+                        ],
+                        selection: selection,
+                        onChanged: onChanged,
+                        itemExtent: extent,
+                        diameterRatio: 1.07,
+                        squeeze: squeeze,
+                        perspective: .003,
+                        useMagnifier: magnification != 1,
+                        magnification: magnification,
+                        overAndUnderCenterOpacity: .353,
+                        semanticLabel: semanticLabel,
+                        itemBuilder: (context, d) {
+                          final spot = spots[d.column];
+                          return Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Positioned(
+                                left: spot.at - spot.middle + spot.reach,
+                                top: 0,
+                                bottom: 0,
+                                child: FractionalTranslation(
+                                  translation: Offset(
+                                    -(shown[d.column].align + 1) / 2,
+                                    0,
+                                  ),
+                                  child: Transform.translate(
+                                    offset: const Offset(0, _lift),
+                                    child: Center(
+                                      child: Text(
+                                        d.label,
+                                        maxLines: 1,
+                                        softWrap: false,
+                                        style: _words(size, ink),
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
-                        );
-                      },
-                      // The keyboard's ring round a focused wheel's middle row.
-                      columnBuilder: (context, d, wheel) => Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          wheel,
-                          Positioned(
-                            left:
-                                spots[d.column].left -
-                                spots[d.column].middle +
-                                spots[d.column].reach,
-                            width: spots[d.column].width,
-                            top: (_height - band) / 2,
-                            height: band,
-                            child: IgnorePointer(
-                              // Within the place: the wheels lie side by side, and the first and the last end at the page's margin.
-                              child: Ring(
-                                shown: d.states.contains(WidgetState.focused),
-                                lap: Ring.wide,
-                                child: const SizedBox.expand(),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      // Apple fades the rows far from the middle: whole to 55 points from it, nothing at 100 (the third rows at .53, the fourth
-                      // at .27 of the others).
-                      layoutBuilder: (context, wheels) => ShaderMask(
-                        blendMode: BlendMode.dstIn,
-                        shaderCallback: (r) => _fading(fade).createShader(r),
-                        // A wheel reaches as far to both sides of where its chosen row grows round, and takes touches in its own place only.
-                        child: Stack(
+                            ],
+                          );
+                        },
+                        // The keyboard's ring round a focused wheel's middle row.
+                        columnBuilder: (context, d, wheel) => Stack(
+                          fit: StackFit.expand,
                           children: [
-                            for (final (i, spot) in spots.indexed)
-                              Positioned(
-                                left: spot.left - _gap / 2,
-                                width: spot.width + _gap,
-                                top: 0,
-                                bottom: 0,
-                                child: Stack(
-                                  clipBehavior: Clip.none,
-                                  children: [
-                                    Positioned(
-                                      left:
-                                          spot.middle -
-                                          spot.reach -
-                                          spot.left +
-                                          _gap / 2,
-                                      width: spot.reach * 2,
-                                      top: 0,
-                                      bottom: 0,
-                                      child: wheels[i],
-                                    ),
-                                  ],
+                            wheel,
+                            Positioned(
+                              left:
+                                  spots[d.column].left -
+                                  spots[d.column].middle +
+                                  spots[d.column].reach,
+                              width: spots[d.column].width,
+                              top: (_height - band) / 2,
+                              height: band,
+                              child: IgnorePointer(
+                                // Within the place: the wheels lie side by side, and the first and the last end at the page's margin.
+                                child: Ring(
+                                  shown: d.states.contains(WidgetState.focused),
+                                  lap: Ring.wide,
+                                  child: const SizedBox.expand(),
                                 ),
                               ),
+                            ),
                           ],
+                        ),
+                        // Apple fades the rows far from the middle: whole to 55 points from it, nothing at 100 (the third rows at .53, the fourth
+                        // at .27 of the others).
+                        layoutBuilder: (context, wheels) => ShaderMask(
+                          blendMode: BlendMode.dstIn,
+                          shaderCallback: (r) => _fading(fade).createShader(r),
+                          // A wheel reaches as far to both sides of where its chosen row grows round, and takes touches in its own place only.
+                          child: Stack(
+                            children: [
+                              for (final (i, spot) in spots.indexed)
+                                Positioned(
+                                  left: spot.left - _gap / 2,
+                                  width: spot.width + _gap,
+                                  top: 0,
+                                  bottom: 0,
+                                  child: Stack(
+                                    clipBehavior: Clip.none,
+                                    children: [
+                                      Positioned(
+                                        left:
+                                            spot.middle -
+                                            spot.reach -
+                                            spot.left +
+                                            _gap / 2,
+                                        width: spot.reach * 2,
+                                        top: 0,
+                                        bottom: 0,
+                                        child: wheels[i],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -1663,6 +1666,42 @@ class _Wheels extends StatelessWidget {
       ),
     );
   }
+}
+
+// The app's scrolling, [inner], for wheels, which a gentle flick doesn't throw.
+class _WheelScroll extends ScrollBehavior {
+  const _WheelScroll(this.inner);
+
+  final ScrollBehavior inner;
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) =>
+      _WheelPhysics(parent: inner.getScrollPhysics(context));
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => inner.dragDevices;
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => inner.buildOverscrollIndicator(context, child, details);
+
+  @override
+  bool shouldNotify(_WheelScroll old) => inner != old.inner;
+}
+
+class _WheelPhysics extends ScrollPhysics {
+  const _WheelPhysics({super.parent});
+
+  @override
+  _WheelPhysics applyTo(ScrollPhysics? ancestor) =>
+      _WheelPhysics(parent: buildParent(ancestor));
+
+  // Let go of more slowly than this, Apple's wheel settles on the row it stands at; faster, it runs on as a list does.
+  @override
+  double get minFlingVelocity => 250;
 }
 
 // Apple's date and time wheels: rows 29.06 high, 1.158 close, their words 20.06 points and 1.17 times that on the chosen row, which is

@@ -41,6 +41,7 @@ This is left to you:
   lie over one, lay a dark layer between the picture and the glass, black at 35 percent as Apple's guidelines ask.
 - **A slider keeps up with a value that the app moves**, a song's place, say: the knob is there in the next frame. It ran after it on a spring.
   A value set once shows at once too; let go by a finger the knob still comes to rest as before.
+- **A wheel let go of gently stays at the row it stands at**, as on an iPhone. A slow flick used to carry it three or four rows further.
 - **A card on a sheet's or a column's glass stands off from it as an iPhone's does**, over any page: by the same step, darker in the light and
   lighter in the dark. Over a dark page in the light it was too pale.
 - **A button in the app's accent that is off keeps a trace of its colour**, and in the dark it is a little lighter, as on an iPhone.
