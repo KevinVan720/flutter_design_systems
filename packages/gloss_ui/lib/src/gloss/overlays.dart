@@ -965,11 +965,8 @@ class GlossSheetPage<T> extends Page<T> {
       ),
     );
     if (fullScreen) {
-      return PageRouteBuilder<T>(
+      return _WholePageRoute<T>(
         settings: this,
-        fullscreenDialog: true,
-        transitionDuration: const Duration(milliseconds: 380),
-        reverseTransitionDuration: const Duration(milliseconds: 300),
         pageBuilder: (context, _, _) => scoped(
           ColoredBox(color: theme.colors.page, child: current(context)),
         ),
@@ -1008,6 +1005,21 @@ class GlossSheetPage<T> extends Page<T> {
       ),
     );
   }
+}
+
+// A [GlossSheetPage] that is raised as a whole page.
+class _WholePageRoute<T> extends PageRouteBuilder<T> with RawPageRouteTimes<T> {
+  _WholePageRoute({
+    required super.pageBuilder,
+    required super.transitionsBuilder,
+    super.settings,
+  }) : super(fullscreenDialog: true);
+
+  @override
+  Duration get motionDuration => const Duration(milliseconds: 380);
+
+  @override
+  Duration get reverseMotionDuration => const Duration(milliseconds: 300);
 }
 
 /// A [GlossSheetPage]'s panel: the glaze, the grip, and the screen under

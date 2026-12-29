@@ -27,6 +27,8 @@
   plain page.
 - An entry with a submenu has its arrow in a `GlossContextMenu`. It had none, and it stood in the colour of one that is
   switched off.
+- With less motion a page is there, and gone, within 100 ms, also a `GlossSheetPage` with `fullScreen`. With an iPhone's
+  Reduce Motion it faded for as long as it otherwise moves, 380 ms.
 
 ## 5.7.0
 
