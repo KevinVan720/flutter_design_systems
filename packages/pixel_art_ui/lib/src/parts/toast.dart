@@ -101,32 +101,41 @@ class _Toast extends StatelessWidget {
                 children: [
                   PixelIcon(PixelIcons.info, color: look.glyph(c.fill.shade)),
                   const PixelGapX(4),
+                  // The action stands on the line of the words.
                   Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
                       children: [
-                        if (title != null)
-                          pixelLabel(
-                            title,
-                            style: theme.textTheme.title,
-                            color: look.words(c.text),
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (title != null)
+                                pixelLabel(
+                                  title,
+                                  style: theme.textTheme.title,
+                                  color: look.words(c.text),
+                                ),
+                              pixelLabel(
+                                t.messageWidget ?? Text(t.message),
+                                style: theme.textTheme.body,
+                                color: look.words(
+                                  title == null ? c.text : c.textMuted,
+                                ),
+                                maxLines: 3,
+                              ),
+                            ],
                           ),
-                        pixelLabel(
-                          t.messageWidget ?? Text(t.message),
-                          style: theme.textTheme.body,
-                          color: look.words(
-                            title == null ? c.text : c.textMuted,
-                          ),
-                          maxLines: 3,
                         ),
+                        if (action != null && run != null) ...[
+                          const PixelGapX(4),
+                          PixelButton.text(onPressed: run, child: action),
+                        ],
                       ],
                     ),
                   ),
-                  if (action != null && run != null) ...[
-                    const PixelGapX(4),
-                    PixelButton.text(onPressed: run, child: action),
-                  ],
                   const PixelGapX(2),
                   PixelIconButton(
                     icon: const PixelIcon(PixelIcons.close),

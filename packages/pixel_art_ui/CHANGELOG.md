@@ -12,6 +12,7 @@
   came. The same goes for a `PixelTextField` with a `semanticLabel` and a `trailing` that comes and goes.
 - `PixelSlideToConfirm` fills its track to the far side of the knob, and all of it once the knob is at the end. The
   fill stopped half-way under the knob.
+- The action of a toast stands on the line of its message, the first of several. It stood one dot over it.
 
 ## 5.6.0
 
