@@ -52,7 +52,7 @@ import 'toolbar_search.dart'
         TitleEdge,
         TitleField,
         TitleSearch;
-import 'unfold.dart' show GlassUnfold, PressSource;
+import 'unfold.dart' show GlassUnfold, PressSource, UnfoldHold;
 
 // Every number here is measured on Apple's own bars, iOS 27.2.
 
@@ -1322,7 +1322,10 @@ class _ButtonState extends State<_Button>
             selected: item.selected,
             child: button,
           )
-        : button;
+        : menu == null
+        ? button
+        // A mouse gets a desktop's menu there, from its press.
+        : UnfoldHold(mouse: !desk, child: button);
   }
 
   // What it lies on when it is on, and what is on it: white on the accent; in the dark on an iPhone and an iPad, whose accent is lighter then,

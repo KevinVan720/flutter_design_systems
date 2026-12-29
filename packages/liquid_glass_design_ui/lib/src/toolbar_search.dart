@@ -29,6 +29,7 @@ import 'group.dart';
 import 'keyboard_ride.dart';
 import 'laws.dart' show GlassKind;
 import 'margin.dart';
+import 'motion.dart' show OpenSignal, Opener;
 import 'presence.dart';
 import 'ring.dart';
 import 'run.dart' show Moves, Run, spring;
@@ -264,8 +265,12 @@ mixin _Searches<T extends StatefulWidget> on State<T> {
       _search.focusNode ??
       (_ownFocus ??= FocusNode(debugLabel: 'GlassToolbarSearch'));
 
+  // Tells its round button that it goes: Apple's is dark in the first frame of that, and then fades where it stands.
+  final _ends = OpenSignal();
+
   void _set(bool open) {
     if (open == _open) return;
+    if (!open) _ends.speak();
     setState(() => _open = open);
     _search.onOpenChanged?.call(open);
     _tellScopes();
@@ -354,6 +359,7 @@ mixin _Searches<T extends StatefulWidget> on State<T> {
         (_) => room.showScopes(this, null),
       );
     }
+    _ends.dispose();
     _withTokens?.dispose();
     _ownText?.dispose();
     _ownFocus?.dispose();
@@ -369,20 +375,24 @@ mixin _Searches<T extends StatefulWidget> on State<T> {
           signs: const {0: BarSignId(tag: #close)},
           press: (_) => _end(),
           open: _open,
-          child: GlassButton.round(
-            onPressed: _end,
-            diameter: high,
-            kind: _search.kind,
-            brightness: _search.brightness,
-            semanticLabel:
-                _search.closeLabel ??
-                RawWidgetsLocalizations.of(context).closeButtonLabel,
-            icon: BarSign(
-              index: 0,
-              child: Builder(
-                builder: (context) => searchCloseGlyph(
-                  IconTheme.of(context).color ?? const Color(0xFF000000),
-                  sign,
+          child: Opener(
+            opened: _ends,
+            atOnce: true,
+            child: GlassButton.round(
+              onPressed: _end,
+              diameter: high,
+              kind: _search.kind,
+              brightness: _search.brightness,
+              semanticLabel:
+                  _search.closeLabel ??
+                  RawWidgetsLocalizations.of(context).closeButtonLabel,
+              icon: BarSign(
+                index: 0,
+                child: Builder(
+                  builder: (context) => searchCloseGlyph(
+                    IconTheme.of(context).color ?? const Color(0xFF000000),
+                    sign,
+                  ),
                 ),
               ),
             ),

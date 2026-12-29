@@ -623,9 +623,63 @@ class SheetMotion extends ChangeNotifier {
     _from = y < 0
         ? y / (_give * (1 + y / _most))
         : goes || y <= low
-        ? y
-        : low + _unkept(y - low);
+        ? _wayOf(y)
+        : _wayOf(low) + _unkept(y - low);
     _y.put(y);
+  }
+
+  // How far a finger has to come from the full height until the sheet stands in from the sides.
+  static const _sets = 9.0;
+
+  // How much further than the finger glass goes that is pulled away.
+  static const _leads = .05;
+
+  // How far below the highest place it is where a finger has come [way] down from there, and the other way round. Apple's is laid out as wide as
+  // the screen and drawn smaller, round the middle of its foot, by as much as it stands in from the sides (see [drawnAt]). So on the way from
+  // the full height to the next place its upper edge goes further than the finger, by 10 points in the end on an iPhone Air.
+  double _downAt(double way) {
+    if (aside == 0 || way <= 0) return way;
+    final low = _rests.last, end = _wayToNext;
+    final down = end == null
+        ? way
+        : way < end
+        ? (way + _further(way, end)) / _stretches
+        : _rests[1] + way - end;
+    return down <= low || _large && _rests.length < 2
+        ? down
+        : low + (down - low) * (1 + _leads);
+  }
+
+  double _wayOf(double down) {
+    if (aside == 0 || down <= 0) return down;
+    final low = _rests.last, end = _wayToNext;
+    if (down > low && !(_large && _rests.length < 2)) {
+      return _wayOf(low) + (down - low) / (1 + _leads);
+    }
+    if (end == null) return down;
+    if (down >= _rests[1]) return end + down - _rests[1];
+    var way = down;
+    for (var i = 0; i < 8; i++) {
+      way = down * _stretches - _further(way, end);
+    }
+    return way;
+  }
+
+  // Its foot leaves the screen's meanwhile, which takes its upper edge along: so much further than it is down.
+  double get _stretches => 1 + aside / _rests[1];
+
+  // The way from the full height to the next place, where that is one.
+  double? get _wayToNext {
+    if (!_full || _rests.length < 2) return null;
+    final k = 2 * aside / across,
+        way = (_rests[1] + 2 * aside - k * (_away + aside)) / (1 - k);
+    return way > _sets ? way : null;
+  }
+
+  // How much further its upper edge has gone, on a way that ends where it stands in as far as it does.
+  double _further(double way, double end) {
+    final inset = aside * ((way - _sets) / (end - _sets)).clamp(0.0, 1.0);
+    return inset * (2 * (_away + aside - way) / across - 1);
   }
 
   /// The finger has moved by [way] since.
@@ -638,13 +692,13 @@ class SheetMotion extends ChangeNotifier {
       return notifyListeners();
     }
     if (!_held) return;
-    final low = _rests.last;
+    final low = _wayOf(_rests.last);
     _y.put(
       y < 0
           ? y * _give / (1 - y * _give / _most)
           : goes || y <= low
-          ? y
-          : low + _kept(y - low),
+          ? _downAt(y)
+          : _rests.last + _kept(y - low),
     );
     _cross();
     notifyListeners();
@@ -1028,7 +1082,12 @@ class _GlassSheetState extends State<GlassSheet>
   );
   late final _motion = SheetMotion(this)..addListener(_moved);
   TintRaise? _tint; // the tint under it greys while it is there
-  late final _touched = GlassMotion(this, SheetTouchLaws.new);
+  late final GlassMotion _touched = GlassMotion(this, (size) {
+    // As it is when the finger takes it, until its answer has run out.
+    if (_touched.idle) _solid = _motion.opaque == 1;
+    return SheetTouchLaws(size, opaque: _solid);
+  });
+  bool _solid = false;
   GlassChange? _change;
   GlassLook? _look;
   late bool _there = widget.open;

@@ -40,7 +40,7 @@ import 'source.dart' show boxIn;
 import 'submenu.dart';
 import 'tone.dart' show ColourOnGlass, GlassTextTone, glassTextStyle;
 import 'tones.dart';
-import 'unfold.dart' show GlassUnfold, PressSource;
+import 'unfold.dart' show GlassUnfold, PressSource, UnfoldHold;
 
 // Measured on Apple's context menus: where the menu comes, at the accessibility sizes, and beside the middle.
 /// Lifts [child] out of the page under a finger that rests on it, and shows a menu of [items] with it, as iOS shows a context menu.
@@ -2059,7 +2059,7 @@ class _GlassSplitButtonState extends State<GlassSplitButton> {
                       child: ColoredBox(color: ink.withValues(alpha: .18)),
                     ),
                   ),
-                  arrow,
+                  UnfoldHold(mouse: !desk, child: arrow),
                 ],
               ),
             ),

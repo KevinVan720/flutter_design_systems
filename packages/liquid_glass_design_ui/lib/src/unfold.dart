@@ -790,12 +790,7 @@ class GlassUnfold extends StatefulWidget {
   static void ask(BuildContext context, {bool keys = false}) {
     final unfold = context.findAncestorStateOfType<_GlassUnfoldState>();
     if (unfold == null) return;
-    _asking = context;
-    try {
-      unfold._askFor(keys: keys);
-    } finally {
-      _asking = null;
-    }
+    _asked(context, () => unfold._askFor(keys: keys));
   }
 
   static BuildContext? _asking;
@@ -803,6 +798,15 @@ class GlassUnfold extends StatefulWidget {
   /// The button in a [GlassUnfold]'s child that asks it to open with [ask], while it asks; null at other times.
   @internal
   static BuildContext? get asking => _asking;
+
+  static T _asked<T>(BuildContext asker, T Function() ask) {
+    _asking = asker;
+    try {
+      return ask();
+    } finally {
+      _asking = null;
+    }
+  }
 
   /// Whether a [GlassUnfold] in what [context] holds is open, or still on its way out or back: a bar that goes on scrolling stays meanwhile.
   @internal
@@ -1074,7 +1078,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
 
   void _hold(Offset at) {
     _from = at;
-    _ask(keys: false);
+    _askFor(keys: false);
   }
 
   // Asks the app to open it. The overlay opens at once, outside a build, so that the glass can go over to it in the frame that the app opens
@@ -1149,8 +1153,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
     _pulled.release(-1);
   }
 
-  // A finger opens it by a tap or by resting on it, a mouse also by pulling. Resting opens it as late as on iPhone, where a menu button gives
-  // way 390 ms into a press (ours starts 30 ms after it fires), and a tap held 267 ms opens it only as the finger lifts.
+  // A finger opens it by a tap or by resting on it, a mouse also by pulling.
   late final _gestures = <Type, GestureRecognizerFactory>{
     TapGestureRecognizer:
         GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
@@ -1159,9 +1162,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
         ),
     LongPressGestureRecognizer:
         GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
-          () => LongPressGestureRecognizer(
-            duration: const Duration(milliseconds: 330),
-          ),
+          () => LongPressGestureRecognizer(duration: _rests),
           (r) => r
             ..onLongPressStart = ((e) => _hold(e.globalPosition))
             ..onLongPressMoveUpdate = ((e) => _slide(e.globalPosition))
@@ -2117,6 +2118,61 @@ class _WordsLayer extends OwnWordsLayer {
     _photo.dispose();
     _shader?.dispose();
     super.dispose();
+  }
+}
+
+// How long a finger rests on a menu's button until it opens: as on an iPhone, where the button gives way 390 ms into a press (ours starts 30 ms
+// after this), and a tap held 267 ms opens it only as the finger lifts.
+const _rests = Duration(milliseconds: 330);
+
+/// Round a button in the child of a [GlassUnfold] whose glass is no button ([GlassUnfold.button]), which opens it with [GlassUnfold.ask] when
+/// it is tapped: a finger that rests on the button opens it too, and can go on from there to a row and choose it by letting go.
+class UnfoldHold extends StatelessWidget {
+  /// Creates it. [mouse] is off where a mouse gets another menu.
+  const UnfoldHold({super.key, this.mouse = true, required this.child});
+
+  /// Whether a mouse's button that is held opens it as a finger does.
+  final bool mouse;
+
+  /// The button.
+  final Widget child;
+
+  static const _fingers = {
+    PointerDeviceKind.touch,
+    PointerDeviceKind.stylus,
+    PointerDeviceKind.invertedStylus,
+    PointerDeviceKind.unknown,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    _GlassUnfoldState? unfold() =>
+        context.findAncestorStateOfType<_GlassUnfoldState>();
+    return Listener(
+      onPointerCancel: (_) => unfold()?._lose(),
+      child: RawGestureDetector(
+        excludeFromSemantics: true,
+        gestures: {
+          LongPressGestureRecognizer:
+              GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
+                () => LongPressGestureRecognizer(
+                  duration: _rests,
+                  supportedDevices: mouse ? null : _fingers,
+                ),
+                (r) => r
+                  ..onLongPressStart = ((e) => GlassUnfold._asked(
+                    context,
+                    () => unfold()?._hold(e.globalPosition),
+                  ))
+                  ..onLongPressMoveUpdate = ((e) =>
+                      unfold()?._slide(e.globalPosition))
+                  ..onLongPressEnd = ((e) =>
+                      unfold()?._letGo(e.globalPosition)),
+              ),
+        },
+        child: child,
+      ),
+    );
   }
 }
 

@@ -1425,6 +1425,34 @@ void main() {
       expect(field(t).size, const Size(280, 44));
     });
   });
+
+  // An iPhone Air (iOS 27.2 simulator), in the dark: the round button is 118 of 255 under the finger, and 30 as at rest in the first frame that
+  // the field goes.
+  testWidgets('the light on its close button is out as it closes', (t) async {
+    await ready0(t);
+    // Of all the glass that answers a finger here, only the close button is touched.
+    double most(double Function(GlassPose pose) of) => t
+        .widgetList<GlassMotionScope>(find.byType(GlassMotionScope))
+        .map((it) => of(it.motion?.pose ?? GlassPose.rest))
+        .reduce(math.max);
+    await t.pumpWidget(
+      screenOf([button('Filter'), const GlassToolbarSearch()]),
+    );
+    await t.pumpAndSettle();
+    await t.tap(words);
+    await t.pumpAndSettle();
+    final finger = await t.startGesture(
+      t.getCenter(find.bySemanticsLabel('Close')),
+    );
+    await t.pump(beat);
+    await t.pump(beat * 6);
+    expect(most((pose) => pose.light), greaterThan(.1));
+    await finger.up();
+    await t.pump(beat);
+    expect(most((pose) => pose.light), 0);
+    expect(most((pose) => pose.lift), 0);
+    await t.pumpAndSettle();
+  });
 }
 
 void _nothing() {}
