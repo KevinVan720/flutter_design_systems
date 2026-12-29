@@ -33,7 +33,6 @@ Move from the Hall to the Studio, then return. Try the carousel’s navigation a
 
 ```dart
 import 'package:civic_ui/civic_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class BrowseRooms extends StatefulWidget {
   const BrowseRooms({super.key});

@@ -35,7 +35,6 @@ Choose a day in November, then browse to December and choose another. The date b
 
 ```dart
 import 'package:clay_ui/clay_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class PickDay extends StatefulWidget {
   const PickDay({super.key});

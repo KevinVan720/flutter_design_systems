@@ -40,7 +40,7 @@ A page's opening panel: picture, title, burst and facts.
 - `String? sfx`: The optional printed sound effect.
 - `Widget? balloon`: Draws the text inside a speech balloon.
 - `bool compact = false`: Its short form, for a page where the job comes first: a band on a phone, a lower panel on a desktop.
-- `double? heroSize`: A title's size on a desktop, if the text wants less than the hero's.
+- `double? heroSize`: The title's size, if its text wants another than the hero's.
 
 ## `ComicTier`
 

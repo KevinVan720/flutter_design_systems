@@ -27,7 +27,6 @@ Sort by Units to put the smallest quantity first, then reverse the order. Select
 
 ```dart
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class SortStock extends StatefulWidget {
   const SortStock({super.key});
@@ -90,7 +89,6 @@ Use the arrow at the start of a row to see what was ordered. Sort by Total: an o
 
 ```dart
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class OpenOrder extends StatefulWidget {
   const OpenOrder({super.key});

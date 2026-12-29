@@ -28,7 +28,6 @@ Open Commands and search for Review. Run Review note to change the note’s stat
 
 ```dart
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class FindCommand extends StatefulWidget {
   const FindCommand({super.key});

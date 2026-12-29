@@ -25,7 +25,6 @@ Reveal Archive from the trailing side of the Route note row. Archive it and use 
 
 ```dart
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class ArchiveNote extends StatefulWidget {
   const ArchiveNote({super.key});

@@ -34,7 +34,6 @@ Adjust each end of the price filter. The readout gives the lowest and highest pr
 
 ```dart
 import 'package:carbon_ui/carbon_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class ChoosePriceRange extends StatefulWidget {
   const ChoosePriceRange({super.key});
@@ -73,7 +72,6 @@ The bars show how many rooms there are at each price. Move either end: the bars 
 
 ```dart
 import 'package:carbon_ui/carbon_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class ShowPrices extends StatefulWidget {
   const ShowPrices({super.key});

@@ -30,7 +30,6 @@ The budget totals 100 in both plans. Switch to Plan B to see ten move from Suppl
 
 ```dart
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class CompareBudgets extends StatefulWidget {
   const CompareBudgets({super.key});

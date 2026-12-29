@@ -26,7 +26,6 @@ Choose Save for the current draft. Open the adjacent menu and choose Save a copy
 
 ```dart
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class SaveOptions extends StatefulWidget {
   const SaveOptions({super.key});
