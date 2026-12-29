@@ -223,7 +223,7 @@ class _Toolbar extends StatelessWidget {
     return GlossBar(
       child: SafeArea(
         bottom: false,
-        child: FocusTraversalGroup(
+        child: StintGroup(
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: LayoutBuilder(

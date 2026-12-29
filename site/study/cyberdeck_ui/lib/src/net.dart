@@ -31,12 +31,17 @@ class _NetState extends State<_Net> with TickerProviderStateMixin {
 
   /// How many steps each agent has done, and who has just done one.
   final _done = <String, int>{};
-  Set<String> _sending = const {};
+  final _sending = <String>{};
+  StintCrew? _crew;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final crew = context.crew, c = crew.c, still = rawReduceMotionOf(context);
+    if (crew != _crew) {
+      _crew?.pictures.removeListener(_send);
+      _crew = crew..pictures.addListener(_send);
+    }
     final task = c.data.timer?.taskId;
     if (!_begun || task != _task) {
       if (task != null) {
@@ -47,22 +52,30 @@ class _NetState extends State<_Net> with TickerProviderStateMixin {
       }
       _task = task;
     }
+    _send();
+    _begun = true;
+  }
+
+  // Sends a packet for whoever has got further.
+  void _send() {
     final sending = <String>{};
-    for (final now in crew.atWork) {
+    for (final now in _crew!.atWork) {
       final done = now.done;
       if (done == null) continue;
       if (_begun && done > (_done[now.who] ?? 0)) sending.add(now.who);
       _done[now.who] = done;
     }
-    if (sending.isNotEmpty && !still) {
-      _sending = sending;
+    if (sending.isNotEmpty && !rawReduceMotionOf(context)) {
+      _sending
+        ..clear()
+        ..addAll(sending);
       _packet.forward(from: 0);
     }
-    _begun = true;
   }
 
   @override
   void dispose() {
+    _crew?.pictures.removeListener(_send);
     _plug.dispose();
     _packet.dispose();
     super.dispose();
@@ -533,78 +546,83 @@ class _NetRow extends StatelessWidget {
     final crew = context.crew, c = crew.c, w = c.words, kit = context.kit;
     final now = this.now, type = context.look.textTheme;
     final task = c.data.tasks.where((t) => t.id == now?.task).firstOrNull;
-    return ValueListenableBuilder(
-      valueListenable: crew.seconds,
-      builder: (context, _, _) {
-        final since = now == null
-            ? null
-            : w.duration(math.max(1, crew.now.difference(now.since).inMinutes));
-        final what = task == null ? w.stoppedTimer : w.text(task.title);
-        final steps = switch (now) {
-          AtWork(:final done?, :final of?) => w.countOf(done, of),
-          _ => null,
-        };
-        return RawButton(
-          onPressed: task == null ? null : () => context.host.open(task),
-          semanticLabel: [
-            crew.shortName(who),
-            what,
-            if (task != null) c.projectName(task.project),
-            ?steps,
-            ?since,
-          ].join(w.listSeparator),
-          excludeSemantics: true,
-          builder: (context, states, _) => _Lit(
-            states,
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(end: 8),
-              child: Row(
-                spacing: wide ? 12 : 10,
-                children: [
-                  kit.face(context, who, size: wide ? 36 : 30),
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          spacing: 8,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                crew.shortName(who),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: type.bodyStrong,
+    Widget row(BuildContext context) {
+      final since = now == null
+          ? null
+          : w.duration(math.max(1, crew.now.difference(now.since).inMinutes));
+      final what = task == null ? w.stoppedTimer : w.text(task.title);
+      final steps = switch (now) {
+        AtWork(:final done?, :final of?) => w.countOf(done, of),
+        _ => null,
+      };
+      return RawButton(
+        onPressed: task == null ? null : () => context.host.open(task),
+        semanticLabel: [
+          crew.shortName(who),
+          what,
+          if (task != null) c.projectName(task.project),
+          ?steps,
+          ?since,
+        ].join(w.listSeparator),
+        excludeSemantics: true,
+        builder: (context, states, _) => _Lit(
+          states,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(end: 8),
+            child: Row(
+              spacing: wide ? 12 : 10,
+              children: [
+                kit.face(context, who, size: wide ? 36 : 30),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        spacing: 8,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              crew.shortName(who),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: type.bodyStrong,
+                            ),
+                          ),
+                          if (steps ?? since case final said?)
+                            Text(
+                              said,
+                              maxLines: 1,
+                              style: type.secondary.copyWith(
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
                               ),
                             ),
-                            if (steps ?? since case final said?)
-                              Text(
-                                said,
-                                maxLines: 1,
-                                style: type.secondary.copyWith(
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                              ),
-                          ],
-                        ),
-                        Text(
-                          what,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: type.secondary,
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
+                      Text(
+                        what,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: type.secondary,
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
-        );
-      },
+        ),
+      );
+    }
+
+    return SaysHowFar(
+      now?.task ?? '',
+      builder: (context) => ValueListenableBuilder(
+        valueListenable: crew.seconds,
+        builder: (context, _, _) => row(context),
+      ),
     );
   }
 }
@@ -646,11 +664,7 @@ class _Node extends StatelessWidget {
             ),
             shape: _cut(context, 8).copyWith(
               side: BorderSide(
-                color: states.contains(WidgetState.focused)
-                    ? c.focusMark
-                    : lit
-                    ? color
-                    : c.rule,
+                color: lit ? color : c.rule,
                 width: lit ? 1.5 : 1,
               ),
             ),
@@ -677,9 +691,13 @@ class _Node extends StatelessWidget {
             ),
           ),
         );
-        return needs == 0
-            ? plate
-            : _Counted(w.number(needs), out: 5, child: plate);
+        return _Pips(
+          states,
+          legs: 8,
+          child: needs == 0
+              ? plate
+              : _Counted(w.number(needs), out: 5, child: plate),
+        );
       },
     );
   }

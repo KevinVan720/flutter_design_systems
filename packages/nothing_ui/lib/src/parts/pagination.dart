@@ -73,44 +73,46 @@ class NothingPagination extends StatelessWidget {
     final wide = math.max(height, widest.width + 18);
     final tall = math.max(height, widest.height + 8);
     widest.dispose();
-    return LayoutBuilder(
-      builder: (context, box) => RawPagination(
-        page: page,
-        count: pageCount,
-        onChanged: onChanged,
-        semanticLabel: semanticLabel,
-        window: _windowFor(box.maxWidth, wide, tall),
-        itemBuilder: (context, details) {
-          final item = details.item;
-          if (item.isGap) {
-            return SizedBox(
-              width: height,
-              height: tall,
-              child: Center(
-                child: Text(
-                  '…',
-                  style: figures.copyWith(color: part.colors.inkMuted),
+    return NothingTight(
+      child: LayoutBuilder(
+        builder: (context, box) => RawPagination(
+          page: page,
+          count: pageCount,
+          onChanged: onChanged,
+          semanticLabel: semanticLabel,
+          window: _windowFor(box.maxWidth, wide, tall),
+          itemBuilder: (context, details) {
+            final item = details.item;
+            if (item.isGap) {
+              return SizedBox(
+                width: height,
+                height: tall,
+                child: Center(
+                  child: Text(
+                    '…',
+                    style: figures.copyWith(color: part.colors.inkMuted),
+                  ),
                 ),
-              ),
+              );
+            }
+            return _number(
+              NothingPart(context, layers, details.states),
+              figures,
+              words.formatDecimal(item.first + 1),
+              open: details.current,
+              size: Size(wide, tall),
             );
-          }
-          return _number(
+          },
+          stepBuilder: (context, details) => _arrow(
             NothingPart(context, layers, details.states),
-            figures,
-            words.formatDecimal(item.first + 1),
-            open: details.current,
-            size: Size(wide, tall),
-          );
-        },
-        stepBuilder: (context, details) => _arrow(
-          NothingPart(context, layers, details.states),
-          details.step,
-          tall,
-        ),
-        layoutBuilder: (context, parts) => Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: _gap,
-          children: [?parts.previous, ...parts.items, ?parts.next],
+            details.step,
+            tall,
+          ),
+          layoutBuilder: (context, parts) => Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: _gap,
+            children: [?parts.previous, ...parts.items, ?parts.next],
+          ),
         ),
       ),
     );

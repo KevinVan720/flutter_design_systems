@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -60,7 +62,7 @@ class NothingMedia extends StatelessWidget {
     final picture = child;
     final radius =
         part.look.borderRadius?.resolve(part.direction) ??
-        BorderRadius.circular(16);
+        BorderRadius.circular(math.min(16, part.corners.card));
     Widget frame = ColoredBox(
       color: part.look.backgroundColor ?? c.disc,
       child:

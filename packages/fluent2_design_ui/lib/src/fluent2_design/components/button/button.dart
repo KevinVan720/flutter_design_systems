@@ -2046,13 +2046,11 @@ class Fluent2SplitButton extends StatelessWidget {
               face,
               Positioned.fill(
                 child: IgnorePointer(
-                  child: look.partCorners(states) == null
-                      ? Fluent2FocusRing(radius: corner(states).x)
-                      : Fluent2FocusRing(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: half(states, start: start),
-                          ),
-                        ),
+                  child: Fluent2FocusRing(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: half(states, start: start),
+                    ),
+                  ),
                 ),
               ),
             ],

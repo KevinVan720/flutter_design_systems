@@ -165,9 +165,29 @@ class _AuroraWellState extends State<AuroraWell> {
   bool _focused = false;
 
   @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_readFocus);
+  }
+
+  @override
   void dispose() {
+    FocusManager.instance.removeListener(_readFocus);
     _caret.dispose();
     super.dispose();
+  }
+
+  // Whether what is written in has the focus. A button in the box shows its own.
+  void _readFocus() {
+    var isIn = false;
+    FocusManager.instance.primaryFocus?.context?.visitAncestorElements((
+      element,
+    ) {
+      if (element.widget is RawButton) return false;
+      isIn = element == context;
+      return !isIn;
+    });
+    if (isIn != _focused) setState(() => _focused = isIn);
   }
 
   @override
@@ -196,32 +216,27 @@ class _AuroraWellState extends State<AuroraWell> {
         ),
       ),
     );
-    return Focus(
-      canRequestFocus: false,
-      skipTraversal: true,
-      includeSemantics: false,
-      onFocusChange: (has) => setState(() => _focused = has),
-      child: MouseRegion(
-        cursor: widget.onTap == null || !widget.enabled
-            ? MouseCursor.defer
-            : SystemMouseCursors.text,
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: AuroraTouch(
-          child: AuroraSurface(
-            states: states,
-            effects: part.effects,
-            caret: widget.active ? null : _caret,
-            face: auroraWellFace(part),
-            child: widget.onTap == null
-                ? box
-                : GestureDetector(
-                    behavior: HitTestBehavior.translucent,
-                    excludeFromSemantics: true,
-                    onTap: widget.enabled ? widget.onTap : null,
-                    child: box,
-                  ),
-          ),
+    return MouseRegion(
+      cursor: widget.onTap == null || !widget.enabled
+          ? MouseCursor.defer
+          : SystemMouseCursors.text,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: AuroraTouch(
+        child: AuroraSurface(
+          // Its own face shows the focus.
+          states: states.difference(const {WidgetState.focused}),
+          effects: part.effects,
+          caret: widget.active ? null : _caret,
+          face: auroraWellFace(part),
+          child: widget.onTap == null
+              ? box
+              : GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  excludeFromSemantics: true,
+                  onTap: widget.enabled ? widget.onTap : null,
+                  child: box,
+                ),
         ),
       ),
     );

@@ -116,25 +116,28 @@ class AntCommandPalette extends StatelessWidget {
             child: RawCommandPalette(
               commands: raws,
               autofocus: true,
+              focusedByKeysOnly: true,
               maxHeight: 360,
               onSelected: chosen == null
                   ? null
                   : (raw) => chosen(commands[raws.indexOf(raw)]),
-              fieldBuilder: (context, field) => DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border(bottom: BorderSide(color: c.split)),
-                ),
-                child: RawTextField(
-                  controller: field.controller,
-                  focusNode: field.focusNode,
-                  hintText:
-                      hintText ??
-                      RawWidgetsLocalizations.of(context).searchFieldLabel,
-                  onSubmitted: (_) => field.submit(),
-                  style: part.type.large.copyWith(color: c.text),
-                  cursorColor: phone ? c.primary.base : c.text,
-                  cursorWidth: phone ? 2 : 1,
-                  builder: (context, details) => Padding(
+              fieldBuilder: (context, field) => RawTextField(
+                controller: field.controller,
+                focusNode: field.focusNode,
+                hintText:
+                    hintText ??
+                    RawWidgetsLocalizations.of(context).searchFieldLabel,
+                onSubmitted: (_) => field.submit(),
+                style: part.type.large.copyWith(color: c.text),
+                cursorColor: phone ? c.primary.base : c.text,
+                cursorWidth: phone ? 2 : 1,
+                builder: (context, details) => Container(
+                  // As much room under the line as beside the rows.
+                  margin: const EdgeInsets.only(bottom: 4),
+                  decoration: BoxDecoration(
+                    border: Border(bottom: BorderSide(color: c.split)),
+                  ),
+                  child: Padding(
                     padding: EdgeInsets.fromLTRB(
                       phone ? 12 : 4,
                       phone ? 12 : 4,
@@ -171,13 +174,13 @@ class AntCommandPalette extends StatelessWidget {
               ),
               itemBuilder: (context, command, states) => AntRow(
                 label: Text(command.label),
-                // The row that Enter takes. The field has the focus, and the
-                // only ring.
-                states: {
-                  ...states.difference({WidgetState.focused}),
-                  if (!phone && states.contains(WidgetState.focused))
-                    WidgetState.hovered,
-                },
+                // The row that Enter takes, which a phone doesn't have.
+                states: phone
+                    ? states.difference({
+                        WidgetState.hovered,
+                        WidgetState.focused,
+                      })
+                    : antOptionStates(states),
                 leading: command.leading,
                 icons: icons,
                 // A phone has no keys to press.

@@ -303,28 +303,27 @@ class _RingFramePainter extends BoxPainter {
     }
     final ground = _frame.ground;
     if (ground != null && ground.a > 0) {
-      shape
-          .copyWith(
-            side: BorderSide(
-              color: ground,
-              width: _focusGap,
-              strokeAlign: BorderSide.strokeAlignOutside,
-            ),
-          )
-          .paint(canvas, rect, textDirection: direction);
+      minimalRimmed(
+        shape,
+        BorderSide(
+          color: ground,
+          width: _focusGap,
+          strokeAlign: BorderSide.strokeAlignOutside,
+        ),
+      ).paint(canvas, rect, textDirection: direction);
     }
     // A stroke aligned past "outside" stands off the edge: its inner side at
-    // the gap, its outer at gap + width, corners grown to stay concentric.
+    // the gap, its outer at gap + width, corners grown to stay concentric (a
+    // square one stays square).
     final width = _frame.width;
-    shape
-        .copyWith(
-          side: BorderSide(
-            color: ring,
-            width: width,
-            strokeAlign: 1 + 2 * _focusGap / width,
-          ),
-        )
-        .paint(canvas, rect, textDirection: direction);
+    minimalRimmed(
+      shape,
+      BorderSide(
+        color: ring,
+        width: width,
+        strokeAlign: 1 + 2 * _focusGap / width,
+      ),
+    ).paint(canvas, rect, textDirection: direction);
   }
 }
 

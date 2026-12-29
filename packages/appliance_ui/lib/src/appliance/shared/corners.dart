@@ -15,7 +15,8 @@ import '../merge.dart';
 import '../theme.dart';
 
 /// The radii [shape] gives a surface: a rounded rectangle's, a stadium's or a
-/// circle's (half the shorter side); null for any other border, which a surface
+/// circle's (half the shorter side, a corner border's at most its
+/// [RawCornerBorder.maxRadius]); null for any other border, which a surface
 /// is moulded along ([ApplianceSurfaceDecoration.shape]).
 BorderRadiusGeometry? applianceRadiiOf(ShapeBorder? shape) => switch (shape) {
   StadiumBorder() || CircleBorder() => _full,
@@ -25,8 +26,9 @@ BorderRadiusGeometry? applianceRadiiOf(ShapeBorder? shape) => switch (shape) {
     style: RawCornerStyle.round || RawCornerStyle.continuous,
     styles: null,
     full: true,
+    :final maxRadius,
   ) =>
-    _full,
+    maxRadius == null ? _full : BorderRadius.all(Radius.circular(maxRadius)),
   RawCornerBorder(
     style: RawCornerStyle.round || RawCornerStyle.continuous,
     styles: null,
@@ -39,6 +41,11 @@ BorderRadiusGeometry? applianceRadiiOf(ShapeBorder? shape) => switch (shape) {
 };
 
 const _full = BorderRadius.all(Radius.circular(double.infinity));
+
+/// The corner of what is [own] round because it is small (a link's light, a
+/// table's row, the plate of words to come): no rounder than a small key's.
+double applianceTightCorner(ApplianceThemeData theme, double own) =>
+    math.min(own, theme.radiusSmallKey);
 
 /// The outer corners [frame] gives a part made of several keys whose own
 /// corner is [radius], start and end as it reads in [direction], or null

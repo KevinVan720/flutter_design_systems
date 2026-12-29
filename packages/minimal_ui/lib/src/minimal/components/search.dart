@@ -304,6 +304,7 @@ class _MinimalSearchFieldState extends State<MinimalSearchField>
     // taps move with it.
     input = minimalCapLabel(input);
 
+    final shape = so.outlineOr(t, RawCorner.small, t.shapes.small);
     // The rim lerps to each state: focus, rest.
     final field = MinimalAnimatedBox(
       constraints: so.boxConstraints(BoxConstraints(minHeight: height)),
@@ -314,7 +315,7 @@ class _MinimalSearchFieldState extends State<MinimalSearchField>
             end: showClear ? MinimalSpacing.s2 : MinimalFieldMetrics.inset,
           ),
       decoration: minimalFrame(
-        so.outlineOr(t, RawCorner.small, t.shapes.small),
+        shape,
         // Disabled, it sinks onto the quiet fill, as a text field does.
         fill: so.backgroundColor ?? (widget.enabled ? t.card : t.sunken),
         side:
@@ -325,7 +326,7 @@ class _MinimalSearchFieldState extends State<MinimalSearchField>
             ),
         shadows: so.lift(t, toolbar ? t.shadowMd : null),
       ),
-      foregroundDecoration: minimalFocusEdge(t, shown: focused),
+      foregroundDecoration: minimalFocusEdge(t, shown: focused, shape: shape),
       builder: (context, _) => Row(
         children: [
           MinimalGlyph(

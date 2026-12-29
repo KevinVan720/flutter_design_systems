@@ -78,8 +78,15 @@ class AuroraActionSheet extends StatelessWidget {
     final part = AuroraPart(context, layers, const {});
     final c = part.colors;
     final type = part.theme.textTheme;
+    final face = AuroraFace(
+      fill: c.float,
+      hairline: 0.09,
+      radius: 20,
+      reach: 0,
+      lift: 22,
+    );
     Widget piece(List<Widget> rows) => part.surface(
-      AuroraFace(fill: c.float, hairline: 0.09, radius: 20, reach: 0, lift: 22),
+      face,
       child: Padding(
         padding: const EdgeInsets.all(5),
         child: Column(
@@ -146,17 +153,23 @@ class AuroraActionSheet extends StatelessWidget {
                 ),
               ]),
             ),
-            const SizedBox(height: 8),
-            piece([
-              _Row(
-                label:
-                    cancelLabel ??
-                    Text(RawWidgetsLocalizations.of(context).cancelButtonLabel),
-                strong: true,
-                onPressed: onCancel,
-                layers: layers,
-              ),
-            ]),
+            const SizedBox(height: _gap),
+            // Its shadow falls beside the choices, not on them.
+            ClipPath(
+              clipper: _Under(part.face(face).radius),
+              child: piece([
+                _Row(
+                  label:
+                      cancelLabel ??
+                      Text(
+                        RawWidgetsLocalizations.of(context).cancelButtonLabel,
+                      ),
+                  strong: true,
+                  onPressed: onCancel,
+                  layers: layers,
+                ),
+              ]),
+            ),
           ],
         ),
       ),
@@ -172,6 +185,28 @@ class AuroraActionSheet extends StatelessWidget {
         DiagnosticsProperty<AuroraStyle>('style', style, defaultValue: null),
       );
   }
+}
+
+// Between the choices and Cancel.
+const double _gap = 8;
+
+// All but the piece over this one, which is as wide and has corners of [radius].
+class _Under extends CustomClipper<Path> {
+  const _Under(this.radius);
+
+  final double radius;
+
+  @override
+  Path getClip(Size size) {
+    final foot = Rect.fromLTRB(0, -_gap - 4000, size.width, -_gap);
+    return Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect((Offset.zero & size).inflate(4000))
+      ..addRRect(RRect.fromRectAndRadius(foot, Radius.circular(radius)));
+  }
+
+  @override
+  bool shouldReclip(_Under old) => old.radius != radius;
 }
 
 class _Row extends StatelessWidget {

@@ -85,6 +85,7 @@ class OneTree<T extends Object> extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 2),
       child: part.surface(
         oneRowFace(part, selected: item.selected, radius: 14),
+        isQuiet: !item.selected,
         rim: false,
         child: ConstrainedBox(
           constraints: BoxConstraints(

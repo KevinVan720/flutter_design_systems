@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -120,7 +122,9 @@ class NothingCodeBlock extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final copyWord = copyLabel ?? words.copyButtonLabel;
     final copiedWord = copiedLabel ?? words.copiedLabel;
-    final face = part.face(NothingFace(fill: c.card));
+    final face = part.face(
+      NothingFace(fill: c.card, radius: math.min(16, part.corners.card)),
+    );
     final padding = part.padding(const EdgeInsets.all(14));
     final label = this.label;
     // A node of its own, so that what is copied changes nothing round it.
@@ -156,7 +160,7 @@ class NothingCodeBlock extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(1),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(face.radius - 1),
+              borderRadius: BorderRadius.circular(math.max(0, face.radius - 1)),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,

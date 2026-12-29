@@ -145,6 +145,7 @@ class _ViewerState extends State<_Viewer> {
   Widget _slide(Attachment a) {
     final theme = context.minimalTheme;
     final w = widget.c.words;
+    final corner = math.min(6.0, theme.shapeScheme.corners.small);
     // The picture whole, on a frame as wide as the column, as a thumbnail
     // stands on its own: a picture of another shape leaves no strips of the
     // sheet beside it.
@@ -154,13 +155,13 @@ class _ViewerState extends State<_Viewer> {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: theme.muted,
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(corner),
           border: Border.all(color: theme.border),
         ),
         child: Padding(
           padding: const EdgeInsets.all(1),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(5),
+            borderRadius: BorderRadius.circular(math.max(0, corner - 1)),
             child: AttachmentPicture(
               a,
               fit: BoxFit.contain,

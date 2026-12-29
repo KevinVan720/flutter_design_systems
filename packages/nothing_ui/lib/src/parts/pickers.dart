@@ -203,7 +203,7 @@ class NothingRulerPicker extends StatelessWidget {
       face: part.face(
         NothingFace(
           fill: c.disc.withValues(alpha: 0),
-          radius: 12,
+          radius: math.min(12, part.corners.control),
           focus: part.isFocused ? 1 : 0,
         ),
         rim: false,
@@ -604,7 +604,7 @@ class NothingWheelPicker extends StatelessWidget {
           face: part.face(
             NothingFace(
               fill: c.disc,
-              radius: 12,
+              radius: math.min(12, part.corners.control),
               focus: part.isFocused ? 1 : 0,
             ),
           ),

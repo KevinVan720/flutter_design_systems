@@ -115,26 +115,34 @@ class SpectrumOtpField extends StatelessWidget {
           return Align(
             alignment: AlignmentDirectional.centerStart,
             heightFactor: 1,
-            child: RawOtpField(
-              length: length,
-              controller: controller,
-              focusNode: focusNode,
-              onChanged: onChanged,
-              onCompleted: onCompleted,
-              enabled: enabled,
-              isError: wrong,
-              obscureText: obscureText,
-              autofocus: autofocus,
-              semanticLabel: semanticLabel ?? labelText,
-              // A code is read from left to right in every language.
-              textDirection: TextDirection.ltr,
-              layoutBuilder: (context, slots) => Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: gap,
-                children: slots,
+            child: _Ring(
+              builder: (context, ring) => RawOtpField(
+                length: length,
+                controller: controller,
+                focusNode: focusNode,
+                onChanged: onChanged,
+                onCompleted: onCompleted,
+                enabled: enabled,
+                isError: wrong,
+                obscureText: obscureText,
+                autofocus: autofocus,
+                semanticLabel: semanticLabel ?? labelText,
+                // A code is read from left to right in every language.
+                textDirection: TextDirection.ltr,
+                layoutBuilder: (context, slots) => Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: gap,
+                  children: slots,
+                ),
+                slotBuilder: (context, slot) => _slot(
+                  context,
+                  layers,
+                  slot,
+                  Size(wide, tall),
+                  wrong: wrong,
+                  ring: ring,
+                ),
               ),
-              slotBuilder: (context, slot) =>
-                  _slot(context, layers, slot, Size(wide, tall), wrong: wrong),
             ),
           );
         },
@@ -148,6 +156,7 @@ class SpectrumOtpField extends StatelessWidget {
     RawOtpSlot slot,
     Size size, {
     required bool wrong,
+    required bool ring,
   }) {
     final here = slot.active && slot.focused;
     final part = SpectrumPart(context, layers, {
@@ -157,20 +166,22 @@ class SpectrumOtpField extends StatelessWidget {
     });
     final c = part.colors;
     return SpectrumSurface(
-      face: part.face(
-        SpectrumFace(
-          fill: c.gray[25],
-          line: part.isDisabled
-              ? c.line
-              : wrong
-              ? c.negative[900]
-              : here
-              ? c.heading
-              : c.line,
-          lineWidth: 2,
-          radius: part.corners.control,
-        ),
-      ),
+      face: part
+          .face(
+            SpectrumFace(
+              fill: c.gray[25],
+              line: part.isDisabled
+                  ? c.line
+                  : wrong
+                  ? c.negative[900]
+                  : here
+                  ? c.heading
+                  : c.line,
+              lineWidth: 2,
+              radius: part.corners.control,
+            ),
+          )
+          .copyWith(focus: ring && here),
       child: SizedBox.fromSize(
         size: size,
         child: Center(
@@ -208,4 +219,42 @@ class SpectrumOtpField extends StatelessWidget {
         DiagnosticsProperty<SpectrumStyle>('style', style, defaultValue: null),
       );
   }
+}
+
+// Tells whether the field has the focus from the keyboard, as a text field
+// does: a press in it draws no ring.
+class _Ring extends StatefulWidget {
+  const _Ring({required this.builder});
+
+  final Widget Function(BuildContext context, bool ring) builder;
+
+  @override
+  State<_Ring> createState() => _RingState();
+}
+
+class _RingState extends State<_Ring> {
+  late final RawFocusShown _ring;
+
+  @override
+  void initState() {
+    super.initState();
+    _ring = RawFocusShown((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _ring.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    includeSemantics: false,
+    onFocusChange: _ring.onFocusChange,
+    child: widget.builder(context, _ring.value),
+  );
 }

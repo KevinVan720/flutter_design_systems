@@ -12,6 +12,7 @@ import 'package:ui_core/ui_core.dart';
 import 'button.dart';
 import 'pickers.dart' show ClayCalendar, ClayTime;
 import 'select.dart' show ClayMenuReveal;
+import 'shared/corners.dart';
 import 'shared/entry_parts.dart';
 import 'shared/glyph_slot.dart';
 import 'shared/menu.dart';
@@ -383,8 +384,14 @@ Widget _segment(
             height: pill,
             child: AnimatedClaySurface(
               decoration: focused
-                  ? ClaySurfaceDecoration.raised(c, radius: 10)
-                  : ClaySurfaceDecoration.flat(c, radius: 10).copyWith(
+                  ? ClaySurfaceDecoration.raised(
+                      c,
+                      radius: clayHeldCorner(theme, 10),
+                    )
+                  : ClaySurfaceDecoration.flat(
+                      c,
+                      radius: clayHeldCorner(theme, 10),
+                    ).copyWith(
                       color: c.clay.withValues(alpha: 0),
                       shadowOpacity: 0,
                       lightOpacity: 0,
@@ -432,7 +439,9 @@ class _CalendarBall extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = ClayTheme.of(context).colors;
+    final theme = ClayTheme.of(context);
+    final c = theme.colors;
+    final round = clayRoundEnd(theme, size / 2);
     final words = RawWidgetsLocalizations.of(context);
     return RawButton(
       onPressed: enabled ? anchor.toggle : null,
@@ -445,13 +454,13 @@ class _CalendarBall extends StatelessWidget {
           dimension: size,
           child: AnimatedClaySurface(
             decoration: enabled
-                ? ClaySurfaceDecoration.raised(c, radius: size / 2).copyWith(
+                ? ClaySurfaceDecoration.raised(c, radius: round).copyWith(
                     elevation: 0.7,
                     press: states.contains(WidgetState.pressed) || open ? 1 : 0,
                     focus: states.contains(WidgetState.focused) ? 1 : 0,
                     focusColor: c.focus,
                   )
-                : ClaySurfaceDecoration.flat(c, radius: size / 2),
+                : ClaySurfaceDecoration.flat(c, radius: round),
             child: Center(
               child: clayGlyph(
                 context,

@@ -734,7 +734,9 @@ class ApplianceDataTable<R> extends StatelessWidget {
                   ? c.keyDownBottom
                   : c.keyDownBottom.withValues(alpha: 0),
               lift: pressed ? -0.5 : 0,
-              radius: BorderRadius.circular(ApplianceSpacing.tight),
+              radius: BorderRadius.circular(
+                applianceTightCorner(theme, ApplianceSpacing.tight),
+              ),
               foreground: c.textMuted,
               focus: states.contains(WidgetState.focused)
                   ? c.focus
@@ -797,7 +799,9 @@ class ApplianceDataTable<R> extends StatelessWidget {
                     ? c.keyDownBottom
                     : c.keyDownBottom.withValues(alpha: 0),
                 lift: lit ? -0.4 : 0,
-                radius: BorderRadius.circular(ApplianceSpacing.tight),
+                radius: BorderRadius.circular(
+                  applianceTightCorner(theme, ApplianceSpacing.tight),
+                ),
                 foreground: c.text,
                 focus: row.states.contains(WidgetState.focused)
                     ? c.focus

@@ -123,9 +123,11 @@ class OneCombobox<T extends Object> extends StatelessWidget {
           field.isOpen ? RawGlyph.collapse : RawGlyph.expand,
         ),
       ),
+      highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       optionBuilder: (context, option, states) => OneMenuRow(
         label: Text(displayStringForOption(option)),
-        states: oneNextRow(states),
+        states: states,
         chosen: option == value,
         style: menuStyle,
       ),

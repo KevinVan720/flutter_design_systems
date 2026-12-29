@@ -175,12 +175,13 @@ class _SearchHollow extends StatelessWidget {
       semanticLabel: w.searchOrAsk,
       excludeSemantics: true,
       builder: (context, states, _) => AnimatedClaySurface(
-        decoration: ClaySurfaceDecoration.well(c, radius: 22).copyWith(
-          color: states.contains(WidgetState.hovered)
-              ? Color.lerp(c.well, c.clay, .4)
-              : null,
-          focus: states.contains(WidgetState.focused) ? 1 : 0,
-        ),
+        decoration: ClaySurfaceDecoration.well(c, radius: context.cornerOf(22))
+            .copyWith(
+              color: states.contains(WidgetState.hovered)
+                  ? Color.lerp(c.well, c.clay, .4)
+                  : null,
+              focus: states.contains(WidgetState.focused) ? 1 : 0,
+            ),
         child: ConstrainedBox(
           // As high as the search of a page.
           constraints: BoxConstraints(
@@ -271,7 +272,10 @@ class _SideRow extends StatelessWidget {
           final near =
               states.contains(WidgetState.hovered) ||
               states.contains(WidgetState.focused);
-          final risen = ClaySurfaceDecoration.raised(c, radius: 20);
+          final risen = ClaySurfaceDecoration.raised(
+            c,
+            radius: context.cornerOf(20),
+          );
           return AnimatedClaySurface(
             decoration: open
                 ? risen.copyWith(

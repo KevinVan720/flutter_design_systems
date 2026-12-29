@@ -4,6 +4,12 @@
 
 - A command under the pointer in a menu and in a command palette, and the one a palette opens on, has a quiet fill. The
   lamp and the lit legend are the keys' alone: before, the palette's first command looked chosen.
+- A corner scale's `fullMaxRadius` is the most a round end reaches, in an `ApplianceChip` and in every part a style gives
+  the full step. It did nothing in Appliance. Lamps, knobs, a radio key and a person's picture stay round.
+- In a theme squarer than Appliance's own, an `ApplianceBadge`, a link's light, a table's row, a date's figures and an
+  `ApplianceSkeleton` are square too. They kept corners of 4 and 5.
+- The lamp of a latching `ApplianceIconButton` whose style names its `corners` keeps clear of them. It stood where the
+  theme's corner would have left room.
 
 ## 5.9.1
 

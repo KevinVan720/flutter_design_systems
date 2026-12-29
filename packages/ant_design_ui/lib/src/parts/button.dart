@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -398,7 +400,10 @@ class AntButton extends StatelessWidget {
     }
     return ConstrainedBox(
       constraints: BoxConstraints(
-        minWidth: part.look.minimumSize?.width ?? height,
+        minWidth: math.max(
+          part.look.minimumSize?.width ?? height,
+          AntJoint.leastOf(part.context),
+        ),
         minHeight: height,
       ),
       child: Padding(
@@ -525,7 +530,7 @@ class AntButton extends StatelessWidget {
     final least = part.look.minimumSize;
     return ConstrainedBox(
       constraints: BoxConstraints(
-        minWidth: least?.width ?? 0,
+        minWidth: math.max(least?.width ?? 0, AntJoint.leastOf(part.context)),
         minHeight: least?.height ?? 0,
       ),
       child: Padding(

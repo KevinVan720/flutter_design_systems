@@ -426,7 +426,7 @@ class _FrostedPageForegroundState extends State<FrostedPageForeground> {
 /// The preset's dawn, the whole screen through: its background, then three
 /// broad glows of its lilac, rose and peach (top start, middle end, low
 /// start), each a radial gradient to nothing.
-class _LightBackdropPainter extends CustomPainter {
+class _LightBackdropPainter extends FrostedWashPainter {
   const _LightBackdropPainter({
     required this.ground,
     required this.lights,
@@ -495,7 +495,7 @@ class _LightBackdropPainter extends CustomPainter {
 
 /// The night sky: deep blue into violet down the screen, a band of green
 /// light and a violet glow low over it, and stars, fewer toward the glow.
-class _NightBackdropPainter extends CustomPainter {
+class _NightBackdropPainter extends FrostedWashPainter {
   const _NightBackdropPainter();
 
   /// The band at the top a page's title and its bar stand in.
@@ -556,6 +556,10 @@ class _NightBackdropPainter extends CustomPainter {
           ),
       );
     }
+  }
+
+  @override
+  void paintDetail(Canvas canvas, Size size) {
     // Stars: the same scatter at every size, one per 6,000 square points,
     // none in the band a page's title stands in (a star by a word reads as
     // a stray mark), coming in under it.

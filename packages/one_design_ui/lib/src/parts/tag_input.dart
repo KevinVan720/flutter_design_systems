@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -140,7 +142,13 @@ class _OneTagInputState<T extends Object> extends State<OneTagInput<T>> {
     final theme = OneTheme.of(context);
     final layers = [widget.style, theme.textFieldStyle];
     final enabled = widget.enabled;
+    final isTouch = RawTapTargets.of(context).inputOn() == RawInput.touch;
+    // A finger needs more height than a line of words has.
+    final room = isTouch
+        ? math.max(0.0, (44 - oneLineHeight(context, theme.textTheme.body)) / 2)
+        : 0.0;
     return oneField(
+      isTyped: true,
       labelText: widget.labelText,
       helperText: widget.helperText,
       errorText: widget.errorText,
@@ -166,6 +174,7 @@ class _OneTagInputState<T extends Object> extends State<OneTagInput<T>> {
             layers: layers,
             hintText: widget.values.isEmpty ? widget.hintText : null,
             enabled: enabled,
+            padding: EdgeInsets.symmetric(vertical: room),
             onSubmitted: (_) => field.submit(),
           ),
           tagBuilder: (context, value, tag) => _tag(
@@ -174,18 +183,23 @@ class _OneTagInputState<T extends Object> extends State<OneTagInput<T>> {
             focused: tag.focused,
             onDeleted: tag.onDeleted,
           ),
+          highlightFollowsPointer: true,
+          focusedByKeysOnly: true,
           optionBuilder: (context, option, states) => OneMenuRow(
             label: Text(widget.displayStringForOption(option)),
-            states: oneNextRow(states),
+            states: states,
             style: widget.menuStyle,
           ),
-          surfaceBuilder: (context, list) => Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: OneMenuPanel(
-              style: widget.menuStyle,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: list,
+          surfaceBuilder: (context, list) => OneClearOfWords(
+            side: RawCombobox.sideOf(context),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: OneMenuPanel(
+                style: widget.menuStyle,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: list,
+                ),
               ),
             ),
           ),
@@ -194,21 +208,28 @@ class _OneTagInputState<T extends Object> extends State<OneTagInput<T>> {
             enabled: enabled,
             isError: widget.errorText != null,
             onTap: _focus.requestFocus,
-            padding: EdgeInsets.symmetric(vertical: tags.isEmpty ? 3 : 6),
+            padding: EdgeInsets.symmetric(
+              vertical: isTouch
+                  ? 0
+                  : tags.isEmpty
+                  ? 3
+                  : 6,
+            ),
             child: Wrap(
               spacing: 6,
-              runSpacing: 6,
+              runSpacing: isTouch ? 0 : 6,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                ...tags,
+                for (final tag in tags)
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: isTouch ? 4 : 0),
+                    child: tag,
+                  ),
                 ConstrainedBox(
                   constraints: BoxConstraints(
                     // The hint has the whole line while there is no tag.
                     minWidth: tags.isEmpty ? double.infinity : 96,
-                    minHeight:
-                        RawTapTargets.of(context).inputOn() == RawInput.touch
-                        ? 32
-                        : 28,
+                    minHeight: isTouch ? 44 : 28,
                   ),
                   child: IntrinsicWidth(
                     child: Align(

@@ -20,6 +20,7 @@ import 'package:ui_core_test/named_date_ranges.dart';
 import 'package:ui_core_test/page_keyboard.dart';
 import 'package:ui_core_test/page_time.dart';
 import 'package:ui_core_test/panel_theme.dart';
+import 'package:ui_core_test/round_ends.dart';
 import 'package:ui_core_test/select_beside_combobox.dart';
 import 'package:ui_core_test/sheet.dart';
 import 'package:ui_core_test/small_parts.dart';
@@ -293,6 +294,15 @@ Future<void> _tabRoundCheck(WidgetTester tester) async {
 Future<void> _focusMarkCheck(WidgetTester tester) async {
   expect(
     await tester.runDesignCheck(const DesignFocusMarkCheck()),
+    hasNoDesignProblems,
+  );
+}
+
+/// [DesignEdgeShapeCheck]'s example: it presses Tab, so
+/// edge_shape_check_test.dart runs it in its shape.
+Future<void> _edgeShapeCheck(WidgetTester tester) async {
+  expect(
+    await tester.runDesignCheck(const DesignEdgeShapeCheck()),
     hasNoDesignProblems,
   );
 }
@@ -1135,6 +1145,67 @@ void _pageTime() {
   );
 }
 
+/// The design system's corners for [child].
+class PlannerCorners extends StatelessWidget {
+  /// [corners] round [child].
+  const PlannerCorners({super.key, required this.corners, required this.child});
+
+  /// The corner scale.
+  final RawCornerScale corners;
+
+  /// What has these corners.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
+}
+
+/// A chip.
+class PlannerChip extends StatelessWidget {
+  /// A chip that says [label].
+  const PlannerChip({super.key, required this.label, required this.onPressed});
+
+  /// Its words.
+  final String label;
+
+  /// Called on a press.
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Text(label);
+}
+
+/// A switch.
+class PlannerSwitch extends StatelessWidget {
+  /// A switch that is on or off.
+  const PlannerSwitch({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+
+  /// Whether it is on.
+  final bool value;
+
+  /// Told of its new value.
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.square(dimension: 20);
+}
+
+/// The round ends library's example.
+void _roundEnds() {
+  testRoundEnds(
+    app: (most, home) => PlannerCorners(
+      corners: RawCornerScale(fullMaxRadius: most),
+      child: PlannerApp(home: home),
+    ),
+    ends: {'a chip': () => PlannerChip(label: 'Draft', onPressed: () {})},
+    always: {'a switch': () => PlannerSwitch(value: true, onChanged: (_) {})},
+  );
+}
+
 /// The swipe back library's example.
 void _swipeBack() {
   testSwipeBack(
@@ -1329,6 +1400,7 @@ void main() {
     expect(_focusInViewCheck, isNotNull);
     expect(_tabRoundCheck, isNotNull);
     expect(_focusMarkCheck, isNotNull);
+    expect(_edgeShapeCheck, isNotNull);
     expect(_fillWidthCheck, isNotNull);
     expect(_textFieldNameCheck, isNotNull);
     expect(_guideline, isNotNull);
@@ -1343,6 +1415,7 @@ void main() {
     expect(_actionSheetPlace, isNotNull);
     expect(_sheetKeyboard, isNotNull);
     expect(_pageTime, isNotNull);
+    expect(_roundEnds, isNotNull);
     expect(_swipeBack, isNotNull);
     expect(_actionSheet, isNotNull);
     expect(_menuSheet, isNotNull);

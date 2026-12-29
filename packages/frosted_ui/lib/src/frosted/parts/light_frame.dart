@@ -1,3 +1,6 @@
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
@@ -16,6 +19,13 @@ class FrostedLightFrame extends SingleChildRenderObjectWidget {
 
 class _RenderLightFrame extends RenderProxyBox {
   final Set<_RenderAnchoredLight> _lights = <_RenderAnchoredLight>{};
+  final _KeptWashes _washes = _KeptWashes();
+
+  @override
+  void dispose() {
+    _washes.dispose();
+    super.dispose();
+  }
 
   @override
   void performLayout() {
@@ -28,6 +38,94 @@ class _RenderLightFrame extends RenderProxyBox {
         light.markNeedsPaint();
       }
     }
+  }
+}
+
+/// A light that is soft all over ([paint]: gradients as wide as the window),
+/// with nothing sharp in it but its [paintDetail]. A [FrostedAnchoredLight]
+/// draws the soft part once for a size and keeps it as a picture; the page
+/// over it moves without the gradients being worked out again (on the web it is
+/// painted as any other).
+abstract class FrostedWashPainter extends CustomPainter {
+  /// A const constructor for the lights' own.
+  const FrostedWashPainter();
+
+  /// What is drawn sharp over the light (the stars of a night sky).
+  void paintDetail(Canvas canvas, Size size) {}
+}
+
+// The washes painted over one frame, each kept as a picture of the screen's own
+// pixels: in a smaller one the grain a renderer lays into a gradient would
+// show as a pattern.
+class _KeptWashes {
+  // A window of a 4K screen, 33 MB; a larger one is painted anew.
+  static const double _most = 3840 * 2160;
+
+  final List<(FrostedWashPainter, ui.Image)> _pictures = [];
+  (Size, double)? _at;
+
+  /// Paints [wash] over [size] from its picture. The pictures of all but the
+  /// [shown] go.
+  void paint(
+    Canvas canvas,
+    Size size,
+    double ratio,
+    FrostedWashPainter wash, {
+    required Iterable<CustomPainter?> shown,
+  }) {
+    // On the web a picture is read back from the chip, too slow for a window
+    // that is being resized.
+    if (kIsWeb || size.width * size.height * ratio * ratio > _most) {
+      dispose();
+      wash.paint(canvas, size);
+      return;
+    }
+    if (size.isEmpty) return;
+    if (_at != (size, ratio)) dispose();
+    _at = (size, ratio);
+    _pictures.removeWhere((kept) {
+      if (shown.any((other) => _same(kept.$1, other))) return false;
+      kept.$2.dispose();
+      return true;
+    });
+    final picture = _of(wash, size, ratio);
+    final pixels = Size(picture.width.toDouble(), picture.height.toDouble());
+    canvas
+      ..save()
+      ..clipRect(Offset.zero & size)
+      ..drawImageRect(
+        picture,
+        Offset.zero & pixels,
+        Offset.zero & pixels / ratio,
+        Paint()..filterQuality = FilterQuality.low,
+      )
+      ..restore();
+  }
+
+  static bool _same(FrostedWashPainter kept, CustomPainter? other) =>
+      other.runtimeType == kept.runtimeType && !other!.shouldRepaint(kept);
+
+  ui.Image _of(FrostedWashPainter wash, Size size, double ratio) {
+    for (final (kept, picture) in _pictures) {
+      if (_same(kept, wash)) return picture;
+    }
+    final recorder = ui.PictureRecorder();
+    wash.paint(Canvas(recorder)..scale(ratio), size);
+    final recorded = recorder.endRecording();
+    final picture = recorded.toImageSync(
+      (size.width * ratio - .001).ceil(),
+      (size.height * ratio - .001).ceil(),
+    );
+    recorded.dispose();
+    _pictures.add((wash, picture));
+    return picture;
+  }
+
+  void dispose() {
+    for (final (_, picture) in _pictures) {
+      picture.dispose();
+    }
+    _pictures.clear();
   }
 }
 
@@ -81,6 +179,9 @@ class _RenderAnchoredLight extends RenderBox {
   });
 
   _RenderLightFrame? _frame;
+
+  // What it keeps with no frame above it, or a sliver between them.
+  _KeptWashes? _own;
 
   CustomPainter? _painter;
   set painter(CustomPainter? value) {
@@ -136,6 +237,7 @@ class _RenderAnchoredLight extends RenderBox {
   void dispose() {
     _boxPainter?.dispose();
     _boxPainter = null;
+    _own?.dispose();
     super.dispose();
   }
 
@@ -177,7 +279,18 @@ class _RenderAnchoredLight extends RenderBox {
     if (place != null) canvas.clipRect(offset & size);
     final origin = offset - (place ?? Offset.zero);
     canvas.translate(origin.dx, origin.dy);
-    if (_painter case final painter?) {
+    if (_painter case final FrostedWashPainter wash) {
+      (place == null ? _own ??= _KeptWashes() : _frame!._washes).paint(
+        canvas,
+        whole,
+        _configuration.devicePixelRatio ?? 1,
+        wash,
+        shown: place == null
+            ? [wash]
+            : _frame!._lights.map((light) => light._painter),
+      );
+      wash.paintDetail(canvas, whole);
+    } else if (_painter case final painter?) {
       painter.paint(canvas, whole);
     } else if (_decoration case final decoration?) {
       (_boxPainter ??= decoration.createBoxPainter(

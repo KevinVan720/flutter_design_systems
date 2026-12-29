@@ -285,6 +285,8 @@ class RawCombobox<T extends Object> extends StatefulWidget {
   /// Give it where a focused option looks stronger than a hovered one, with a
   /// ring say: a list opened with a press then shows none. With
   /// [highlightFollowsPointer] too, one option at most is focused or hovered.
+  ///
+  /// From ui_core 4.0.0 on every list tells its options so, without a flag.
   final bool focusedByKeysOnly;
 
   /// How a list that opens on its [value] without a key shows that option, with

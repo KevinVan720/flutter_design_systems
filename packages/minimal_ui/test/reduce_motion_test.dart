@@ -126,4 +126,59 @@ void main() {
     expect(tester.binding.hasScheduledFrame, isTrue, reason: 'it did not ease');
     await tester.pumpAndSettle();
   });
+
+  // An AnimatedSize of no duration changes its size as it is laid out, which a
+  // debug build reports.
+  for (final (name, motion, reduced) in [
+    ('Reduce Motion', MinimalMotion.standard, true),
+    ('a theme without motion', MinimalMotion.off, false),
+  ]) {
+    testWidgets("under $name a field's error and the side list are there, and "
+        'gone, at once', (tester) async {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(1200, 800);
+      addTearDown(tester.view.reset);
+      _ios(tester, reduced);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      final theme = MinimalThemeData.standard().copyWith(motion: motion);
+      Future<Size> show({required bool changed}) async {
+        await tester.pumpWidget(
+          MinimalApp(
+            light: theme,
+            brightness: Brightness.light,
+            home: MinimalAppShell(
+              destinations: const [
+                MinimalNavItem(Text('B'), 'Books'),
+                MinimalNavItem(Text('S'), 'Settings'),
+              ],
+              selectedIndex: 0,
+              onDestinationSelected: (_) {},
+              extended: !changed,
+              onExtendedChanged: (_) {},
+              body: Align(
+                alignment: Alignment.topLeft,
+                child: MinimalTextField(
+                  labelText: 'Name',
+                  errorText: changed ? 'Enter a name' : null,
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        return tester.getSize(find.byType(MinimalTextField));
+      }
+
+      final calm = await show(changed: false);
+      final wrong = await show(changed: true);
+      expect(wrong.height, greaterThan(calm.height));
+      expect(wrong.width, greaterThan(calm.width));
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.getSize(find.byType(MinimalTextField)), wrong);
+      expect(await show(changed: false), calm);
+    });
+  }
 }

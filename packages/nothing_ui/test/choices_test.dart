@@ -39,9 +39,7 @@ void main() {
     expect(chosen, 'in');
   });
 
-  testWidgets('the choice made is a pill with a tick before its words', (
-    tester,
-  ) async {
+  testWidgets('the choice made has a tick before its words', (tester) async {
     await show(
       tester,
       NothingSelect<String>(
@@ -59,7 +57,7 @@ void main() {
       menu.width,
       tester.getSize(find.byType(NothingSelect<String>)).width,
     );
-    final rows = find.byType(NothingChoiceRow);
+    final rows = find.byType(NothingMenuRow);
     final row = find.ancestor(
       of: find.text('Installed apps').last,
       matching: rows,
@@ -74,11 +72,12 @@ void main() {
       find.descendant(of: rows, matching: find.byType(NothingIcon)),
       findsOne,
     );
+    // On the list's own ground, as in every list a field opens.
     expect(
       DefaultTextStyle.of(tester.element(find.text('Installed apps').last))
           .style
           .color,
-      NothingColors.dark.onPlate,
+      NothingColors.dark.ink,
     );
   });
 

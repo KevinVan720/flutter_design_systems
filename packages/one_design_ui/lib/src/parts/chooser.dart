@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme/style.dart';
+import 'field.dart';
 import 'popover.dart';
 import 'select.dart' show oneOpeningMotion;
 import 'sheet.dart';
@@ -99,17 +100,20 @@ class _OneChooserState extends State<OneChooser> {
       isOpen: _sheet || anchor.isOpen,
       open: _onPhone(context) ? _showSheet : anchor.toggle,
     ),
-    overlayBuilder: (context, info) => ConstrainedBox(
-      constraints: BoxConstraints.loose(
-        Size(_widest(info), info.maxSize.height),
-      ),
-      child: OneFloating(
-        info: info,
-        style: const OneStyle(
-          padding: WidgetStatePropertyAll(EdgeInsets.all(14)),
+    overlayBuilder: (context, info) => OneClearOfWords(
+      side: info.side,
+      child: ConstrainedBox(
+        constraints: BoxConstraints.loose(
+          Size(_widest(info), info.maxSize.height),
         ),
-        child: SingleChildScrollView(
-          child: widget.builder(context, info.close),
+        child: OneFloating(
+          info: info,
+          style: const OneStyle(
+            padding: WidgetStatePropertyAll(EdgeInsets.all(14)),
+          ),
+          child: SingleChildScrollView(
+            child: widget.builder(context, info.close),
+          ),
         ),
       ),
     ),

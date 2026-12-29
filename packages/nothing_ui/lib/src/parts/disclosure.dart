@@ -10,6 +10,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'row_face.dart';
 import 'row_layout.dart';
+import 'row_place.dart';
 
 /// A row that opens what stands under it.
 ///
@@ -115,7 +116,7 @@ class NothingDisclosure extends StatelessWidget {
           enabled: details.toggle != null,
         ),
         builder: (context, states, _) => NothingPressable(
-          child: _row(NothingPart(context, layers, states), details),
+          child: _row(context, NothingPart(context, layers, states), details),
         ),
       ),
       bodyBuilder: (context, details) => AnimatedBuilder(
@@ -144,13 +145,26 @@ class NothingDisclosure extends StatelessWidget {
     );
   }
 
-  Widget _row(NothingPart part, RawDisclosureDetails details) {
+  Widget _row(
+    BuildContext context,
+    NothingPart part,
+    RawDisclosureDetails details,
+  ) {
     final c = part.colors;
     final type = part.type;
     final quiet = part.isDisabled ? c.inkOff : c.inkMuted;
     final least = part.look.minimumSize;
+    final place = NothingRowPlace.maybeOf(context)?.resolve(part.direction);
     return part.surface(
-      nothingRowFace(part),
+      nothingRowFace(part).copyWith(
+        // In a group it ends where its piece does, and at what it has opened.
+        corners: place == null || !details.isExpanded
+            ? place
+            : BorderRadius.only(
+                topLeft: place.topLeft,
+                topRight: place.topRight,
+              ),
+      ),
       rim: false,
       child: ConstrainedBox(
         constraints: BoxConstraints(

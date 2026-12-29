@@ -102,43 +102,48 @@ class _TalkViewState extends State<TalkView> {
           atEnd = following;
           seen = messages.length;
         }),
-        child: LayoutBuilder(
-          builder: (context, box) => SingleChildScrollView(
-            controller: scroll,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: box.maxHeight),
-              child: Padding(
-                padding: EdgeInsets.only(left: room.left, right: room.right),
-                child: TalkColumn(
-                  // A short talk stands at the foot, over the field.
-                  alignment: Alignment.bottomCenter,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SizedBox(height: room.top),
-                      if (messages.isEmpty) _TalkStart(talk),
-                      for (final (i, m) in messages.indexed)
-                        KeyedSubtree(
-                          key: ObjectKey(m),
-                          child: Builder(
-                            builder: (context) => kit.message(
-                              context,
-                              MessageLine(
-                                m,
-                                sides: sides,
-                                startsDay:
-                                    i == 0 ||
-                                    !_sameDay(messages[i - 1].at, m.at),
-                                follows: i > 0 && _follows(messages[i - 1], m),
-                                followed:
-                                    i + 1 < messages.length &&
-                                    _follows(m, messages[i + 1]),
+        // Tab goes through the messages before the field: what the field covers
+        // would come after it, and what has gone under the bar before the bar.
+        child: StintGroup(
+          child: LayoutBuilder(
+            builder: (context, box) => SingleChildScrollView(
+              controller: scroll,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: box.maxHeight),
+                child: Padding(
+                  padding: EdgeInsets.only(left: room.left, right: room.right),
+                  child: TalkColumn(
+                    // A short talk stands at the foot, over the field.
+                    alignment: Alignment.bottomCenter,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SizedBox(height: room.top),
+                        if (messages.isEmpty) _TalkStart(talk),
+                        for (final (i, m) in messages.indexed)
+                          KeyedSubtree(
+                            key: ObjectKey(m),
+                            child: Builder(
+                              builder: (context) => kit.message(
+                                context,
+                                MessageLine(
+                                  m,
+                                  sides: sides,
+                                  startsDay:
+                                      i == 0 ||
+                                      !_sameDay(messages[i - 1].at, m.at),
+                                  follows:
+                                      i > 0 && _follows(messages[i - 1], m),
+                                  followed:
+                                      i + 1 < messages.length &&
+                                      _follows(m, messages[i + 1]),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      SizedBox(height: room.bottom),
-                    ],
+                        SizedBox(height: room.bottom),
+                      ],
+                    ),
                   ),
                 ),
               ),

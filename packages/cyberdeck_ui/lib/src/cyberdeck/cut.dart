@@ -171,8 +171,8 @@ OutlinedBorder cyberdeckInset(OutlinedBorder border, EdgeInsetsGeometry by) =>
     };
 
 /// [border]'s corners' reach for a box of [size]: a corner border's radii,
-/// half the short side for a stadium, none for a shape with no corners to
-/// read.
+/// half the short side for a stadium, at most its
+/// [RawCornerBorder.maxRadius], none for a shape with no corners to read.
 BorderRadius cyberdeckCornerRadii(
   OutlinedBorder border,
   Size size,
@@ -180,8 +180,11 @@ BorderRadius cyberdeckCornerRadii(
 ) {
   final half = Radius.circular(size.shortestSide / 2);
   return switch (border) {
-    CyberdeckCutBorder(full: true) ||
-    RawCornerBorder(full: true) => BorderRadius.all(half),
+    CyberdeckCutBorder(full: true, corner: RawCornerBorder(:final maxRadius)) ||
+    RawCornerBorder(
+      full: true,
+      :final maxRadius,
+    ) => BorderRadius.circular(math.min(half.x, maxRadius ?? double.infinity)),
     CyberdeckCutBorder(:final borderRadius) => borderRadius.resolve(direction),
     RawCornerBorder(:final borderRadius) => borderRadius.resolve(direction),
     RoundedRectangleBorder(:final borderRadius) ||

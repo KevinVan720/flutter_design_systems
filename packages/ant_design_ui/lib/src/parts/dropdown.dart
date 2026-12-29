@@ -321,8 +321,7 @@ EdgeInsets antRowPadding(AntPart part) => EdgeInsets.symmetric(
       2,
 );
 
-// An action's row. A pointer that moves onto it takes the focus with it, so
-// that the arrow keys go on from there.
+// An action's row.
 class _Action extends StatefulWidget {
   const _Action({
     required this.item,
@@ -343,11 +342,13 @@ class _Action extends StatefulWidget {
 
 class _ActionState extends State<_Action> {
   final FocusNode _focus = FocusNode(debugLabel: 'AntDropdownItem');
+  // Whether a pointer has been on it.
+  bool _met = false;
 
   @override
   void initState() {
     super.initState();
-    // A list opens at what is on.
+    // The arrow keys go on from what is on.
     if (widget.opensHere) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _focus.requestFocus();
@@ -364,26 +365,24 @@ class _ActionState extends State<_Action> {
   @override
   Widget build(BuildContext context) {
     final item = widget.item;
-    return MouseRegion(
-      onEnter: (_) {
-        if (widget.onPressed != null) _focus.requestFocus();
-      },
-      child: RawButton(
-        focusNode: _focus,
-        onPressed: widget.onPressed,
-        checked: item.checked,
-        semanticLabel: item.label,
-        semanticHint: item is AntDropdownItem ? item.description : null,
-        excludeSemantics: true,
-        mouseCursor: AntPart.cursor([
-          widget.style,
-        ], enabled: widget.onPressed != null),
-        builder: (context, states, _) => AntRow.item(
-          item,
-          states: states,
-          icons: widget.icons,
-          style: widget.style,
-        ),
+    return RawMenuRow(
+      focusNode: _focus,
+      onPressed: widget.onPressed,
+      onPointerOver: () => _met = true,
+      checked: item.checked,
+      semanticLabel: item.label,
+      semanticHint: item is AntDropdownItem ? item.description : null,
+      mouseCursor: AntPart.cursor([
+        widget.style,
+      ], enabled: widget.onPressed != null),
+      builder: (context, states) => AntRow.item(
+        item,
+        // What is on shows that, and not that the keys start there.
+        states: widget.opensHere && !_met
+            ? states.difference(const {WidgetState.hovered})
+            : states,
+        icons: widget.icons,
+        style: widget.style,
       ),
     );
   }
@@ -451,19 +450,18 @@ class _SublistState extends State<_Sublist> {
       matchAnchorWidth: false,
       maxWidth: antDropdownWidth,
     ),
-    anchorBuilder: (context, anchor) => MouseRegion(
-      onEnter: (_) {
-        _focus.requestFocus();
-        anchor.open();
-      },
-      child: RawButton(
+    anchorBuilder: (context, anchor) => Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      includeSemantics: false,
+      onKeyEvent: (_, event) => _key(event, inside: false),
+      child: RawMenuRow(
         focusNode: _focus,
         onPressed: anchor.open,
+        onPointerOver: anchor.open,
         expanded: anchor.isOpen,
         semanticLabel: widget.item.label,
-        excludeSemantics: true,
-        onKeyEvent: (_, event) => _key(event, inside: false),
-        builder: (context, states, _) => AntRow.item(
+        builder: (context, states) => AntRow.item(
           widget.item,
           states: {...states, if (anchor.isOpen) WidgetState.hovered},
           icons: widget.icons,
@@ -487,6 +485,16 @@ class _SublistState extends State<_Sublist> {
     ),
   );
 }
+
+/// The states of an option in a list that a field opened: the row that Enter
+/// takes and the one under the pointer look the same, with no ring. Not exported.
+Set<WidgetState> antOptionStates(Set<WidgetState> states) =>
+    states.contains(WidgetState.focused)
+    ? {
+        ...states.difference(const {WidgetState.focused}),
+        WidgetState.hovered,
+      }
+    : states;
 
 /// One row: an icon, its words with a line under them, what stands at its end.
 /// Not exported.

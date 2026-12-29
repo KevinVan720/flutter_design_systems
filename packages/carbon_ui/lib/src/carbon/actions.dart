@@ -393,19 +393,20 @@ class CarbonSplitButton extends StatelessWidget {
         // 239 (`.cds--combo-button__primary-action`); the toggle square.
         final least = main ? 160 - 1 - height : height;
         final size = Size(least, height);
-        final face = CarbonFrame(
-          decoration: carbonStyledDecoration(
-            theme,
-            layered,
-            CarbonDecoration(
-              fill: fill,
-              edge: fill,
-              stroke: theme.stroke,
-              radii: theme.radiiFor(const RawCorners.all(RawCorner.none), size),
-            ),
-            corners: const RawCorners.all(RawCorner.none),
-            size: size,
+        final plane = carbonStyledDecoration(
+          theme,
+          layered,
+          CarbonDecoration(
+            fill: fill,
+            edge: fill,
+            stroke: theme.stroke,
+            radii: theme.radiiFor(const RawCorners.all(RawCorner.none), size),
           ),
+          corners: const RawCorners.all(RawCorner.none),
+          size: size,
+        );
+        final face = CarbonFrame(
+          decoration: plane,
           child: ConstrainedBox(
             constraints: carbonConstraints(
               layered,
@@ -416,6 +417,7 @@ class CarbonSplitButton extends StatelessWidget {
             child: CarbonFocusBorder(
               shown: states.contains(WidgetState.focused),
               filled: true,
+              decoration: plane,
               child: ColoredBox(
                 color:
                     layered.overlayColor?.resolve(given) ??

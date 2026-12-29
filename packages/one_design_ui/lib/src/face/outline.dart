@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawCornerBorder;
 
 import 'face.dart';
 import 'shadow.dart';
@@ -50,7 +51,7 @@ class OneOutline {
   /// The outline [by] further in; further out when negative.
   OneOutline deflate(double by) => OneOutline(
     rect.deflate(by),
-    radius <= 0 ? 0 : math.max(0, radius - by),
+    RawCornerBorder.outsetRadius(radius, -by),
     smooth: smooth,
     corners: corners,
   );

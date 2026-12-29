@@ -124,6 +124,8 @@ class AuroraCombobox<T extends Object> extends StatelessWidget {
       displayStringForOption: displayStringForOption,
       requireSelection: requireSelection,
       isOptionEnabled: isOptionEnabled,
+      highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       controller: controller,
       focusNode: focusNode,
       semanticLabel: labelText,

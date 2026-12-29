@@ -1148,6 +1148,7 @@ class ClayNumberField extends StatelessWidget {
         final pressed = button.states.contains(WidgetState.pressed);
         final hovered = button.states.contains(WidgetState.hovered);
         final ball = side - 8;
+        final round = clayRoundEnd(theme, ball / 2);
         return SizedBox.square(
           dimension: side,
           child: Center(
@@ -1155,11 +1156,8 @@ class ClayNumberField extends StatelessWidget {
               dimension: ball,
               child: AnimatedClaySurface(
                 decoration: off
-                    ? ClaySurfaceDecoration.flat(c, radius: ball / 2)
-                    : ClaySurfaceDecoration.raised(
-                        c,
-                        radius: ball / 2,
-                      ).copyWith(
+                    ? ClaySurfaceDecoration.flat(c, radius: round)
+                    : ClaySurfaceDecoration.raised(c, radius: round).copyWith(
                         press: pressed ? 1 : 0,
                         lift: hovered && !pressed ? 1 : 0,
                       ),
@@ -1783,6 +1781,7 @@ class _Tag extends StatelessWidget {
       line.height + 2 * ClaySpacing.tight,
     );
     line.dispose();
+    final round = clayRoundEnd(theme, height / 2);
     // The pill stands in a slot a finger's height (or the pill's and the
     // room round it); the key that removes it is a finger's square at the
     // pill's end.
@@ -1801,13 +1800,13 @@ class _Tag extends StatelessWidget {
                   ? ClaySurfaceDecoration.raised(
                       c,
                       color: c.risen,
-                      radius: height / 2,
+                      radius: round,
                     ).copyWith(
                       elevation: 0.6,
                       focus: tag.focused ? 1 : 0,
                       focusColor: c.focus,
                     )
-                  : ClaySurfaceDecoration.flat(c, radius: height / 2),
+                  : ClaySurfaceDecoration.flat(c, radius: round),
               child: Padding(
                 padding: EdgeInsetsDirectional.only(
                   start: ClaySpacing.medium,
@@ -1841,8 +1840,11 @@ class _Tag extends StatelessWidget {
                   child: SizedBox.square(
                     dimension: 24,
                     child: AnimatedClaySurface(
-                      decoration: ClaySurfaceDecoration.well(c, radius: 12)
-                          .copyWith(
+                      decoration:
+                          ClaySurfaceDecoration.well(
+                            c,
+                            radius: clayRoundEnd(theme, 12),
+                          ).copyWith(
                             color: lit ? null : c.well.withValues(alpha: 0),
                             shadeOpacity: lit ? null : 0,
                             lightOpacity: lit ? null : 0,

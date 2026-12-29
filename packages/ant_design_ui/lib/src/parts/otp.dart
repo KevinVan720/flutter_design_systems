@@ -134,27 +134,39 @@ class AntOtp extends StatelessWidget {
           final most =
               (room.maxWidth - (phone ? 2 : gap * (length - 1))) / length;
           final wide = most < own ? most : own;
-          return RawOtpField(
-            length: length,
-            controller: controller,
-            focusNode: focusNode,
-            onChanged: onChanged,
-            onCompleted: onCompleted,
-            enabled: enabled,
-            isError: wrong,
-            obscureText: obscureText,
-            autofocus: autofocus,
-            semanticLabel: semanticLabel ?? labelText,
-            // A code is read from left to right in every language.
-            textDirection: TextDirection.ltr,
-            layoutBuilder: (context, slots) => Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: gap,
-              children: slots,
+          return _Pointer(
+            step: wide + gap,
+            wide: wide,
+            builder: (context, over) => RawOtpField(
+              length: length,
+              controller: controller,
+              focusNode: focusNode,
+              onChanged: onChanged,
+              onCompleted: onCompleted,
+              enabled: enabled,
+              isError: wrong,
+              obscureText: obscureText,
+              autofocus: autofocus,
+              semanticLabel: semanticLabel ?? labelText,
+              // A code is read from left to right in every language.
+              textDirection: TextDirection.ltr,
+              layoutBuilder: (context, slots) => Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: gap,
+                children: slots,
+              ),
+              slotBuilder: (context, slot) => phone
+                  ? _cell(context, layers, slot, Size(wide, side))
+                  : _slot(
+                      context,
+                      layers,
+                      slot,
+                      Size(wide, side),
+                      size,
+                      box,
+                      isOver: slot.index == over,
+                    ),
             ),
-            slotBuilder: (context, slot) => phone
-                ? _cell(context, layers, slot, Size(wide, side))
-                : _slot(context, layers, slot, Size(wide, side), size, box),
           );
         },
       ),
@@ -165,10 +177,11 @@ class AntOtp extends StatelessWidget {
     BuildContext context,
     AntLayers layers,
     RawOtpSlot slot,
-    AntSize size,
-  ) => AntPart(context, layers, {
+    AntSize size, {
+    bool isOver = false,
+  }) => AntPart(context, layers, {
     if (slot.active && slot.focused) WidgetState.focused,
-    if (slot.hovered) WidgetState.hovered,
+    if (isOver) WidgetState.hovered,
     if (slot.isError) WidgetState.error,
     if (!slot.enabled) WidgetState.disabled,
   }, size: size);
@@ -179,9 +192,10 @@ class AntOtp extends StatelessWidget {
     RawOtpSlot slot,
     Size room,
     AntSize size,
-    AntFieldVariant variant,
-  ) {
-    final part = _part(context, layers, slot, size);
+    AntFieldVariant variant, {
+    required bool isOver,
+  }) {
+    final part = _part(context, layers, slot, size, isOver: isOver);
     final active = part.isFocused && !part.isDisabled;
     final style = part.text(part.words, part.ink(part.inkOwn));
     return antUnderline(
@@ -384,5 +398,38 @@ class _CaretState extends State<_Caret> {
     width: widget.width,
     height: widget.height,
     child: _shows ? ColoredBox(color: widget.color) : null,
+  );
+}
+
+// Which of the boxes a pointer is on: each is [wide], one every [step].
+class _Pointer extends StatefulWidget {
+  const _Pointer({
+    required this.step,
+    required this.wide,
+    required this.builder,
+  });
+
+  final double step, wide;
+  final Widget Function(BuildContext context, int? over) builder;
+
+  @override
+  State<_Pointer> createState() => _PointerState();
+}
+
+class _PointerState extends State<_Pointer> {
+  int? _over;
+
+  void _moved(double? x) {
+    final i = x == null ? null : x ~/ widget.step;
+    final over = i == null || x! - i * widget.step > widget.wide ? null : i;
+    if (over != _over) setState(() => _over = over);
+  }
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+    onEnter: (event) => _moved(event.localPosition.dx),
+    onHover: (event) => _moved(event.localPosition.dx),
+    onExit: (_) => _moved(null),
+    child: widget.builder(context, _over),
   );
 }

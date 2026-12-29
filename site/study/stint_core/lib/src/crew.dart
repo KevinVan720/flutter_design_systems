@@ -322,6 +322,8 @@ class StintCrew extends ChangeNotifier {
     _runs.addAll(_seedRuns());
     _seedStages();
     c.addListener(_follow);
+    // Its words change with the reader's language.
+    c.settings.addListener(_follow);
     _clock = Timer.periodic(const Duration(seconds: 1), (_) => _second());
   }
 
@@ -332,6 +334,10 @@ class StintCrew extends ChangeNotifier {
   /// The seconds since the app opened, for what shows a running clock: it
   /// alone changes each second.
   final seconds = ValueNotifier<int>(0);
+
+  /// The pictures described since the app opened: what says how far an agent is
+  /// ([SaysHowFar]) hears of the next one, and no page is built again for it.
+  final pictures = ValueNotifier<int>(0);
 
   DateTime get now => c.repository.now();
 
@@ -348,7 +354,9 @@ class StintCrew extends ChangeNotifier {
     _gone = true;
     _clock.cancel();
     c.removeListener(_follow);
+    c.settings.removeListener(_follow);
     seconds.dispose();
+    pictures.dispose();
     super.dispose();
   }
 
@@ -462,21 +470,26 @@ class StintCrew extends ChangeNotifier {
   void _second() {
     if (_gone) return;
     seconds.value++;
-    var moved = false;
+    var isDone = false;
     for (final run in [..._runs]) {
       final of = run.of;
       if (of == null || seconds.value.isOdd) continue;
       final done = run.done = run.done! + 1;
-      moved = true;
       _doing[run.task] = inEveryLanguage((w) => w.pictureOf(done, of));
+      pictures.value++;
       if (done == of) {
+        isDone = true;
         _runs.remove(run);
         _finish(run.task);
       }
     }
     if (seconds.value == 24) _novemberIsIn();
-    if (moved) _changed();
+    if (isDone) _changed();
   }
+
+  /// Whether an agent at work on [task] counts what it has done.
+  bool counts(String task) =>
+      _runs.any((run) => run.task == task && run.of != null);
 
   // Tally finishes its sum and says so in the guide's room.
   void _novemberIsIn() {

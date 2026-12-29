@@ -156,10 +156,11 @@ class _AuroraColorPickerState extends State<AuroraColorPicker> {
 
   Widget _knob(AuroraPart part, Set<WidgetState> states, HSVColor color) {
     const white = Color(0xFFFFFFFF);
+    final focused = states.contains(WidgetState.focused);
     final held =
         states.contains(WidgetState.pressed) ||
         states.contains(WidgetState.dragged) ||
-        states.contains(WidgetState.focused);
+        focused;
     return Center(
       child: AnimatedScale(
         scale: held ? 1.15 : 1,
@@ -183,6 +184,11 @@ class _AuroraColorPickerState extends State<AuroraColorPicker> {
                 decoration: BoxDecoration(
                   color: color.withAlpha(1).toColor(),
                   shape: BoxShape.circle,
+                  // The line of focus: inside the white, it shows on any
+                  // colour.
+                  border: focused
+                      ? Border.all(color: const Color(0xFF171717), width: 2)
+                      : null,
                 ),
               ),
             ),

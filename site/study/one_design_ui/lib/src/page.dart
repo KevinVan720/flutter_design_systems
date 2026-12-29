@@ -318,7 +318,7 @@ class _LookAndTouch extends StatelessWidget {
               explicitChildNodes: true,
               child: FocusTraversalOrder(
                 order: const NumericFocusOrder(2),
-                child: FocusTraversalGroup(child: half(#look, look)),
+                child: StintGroup(child: half(#look, look)),
               ),
             ),
           ),
@@ -330,7 +330,7 @@ class _LookAndTouch extends StatelessWidget {
               explicitChildNodes: true,
               child: FocusTraversalOrder(
                 order: const NumericFocusOrder(1),
-                child: FocusTraversalGroup(child: half(#touch, touch)),
+                child: StintGroup(child: half(#touch, touch)),
               ),
             ),
           ),

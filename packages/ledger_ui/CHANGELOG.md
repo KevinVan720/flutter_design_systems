@@ -10,6 +10,8 @@
 - With several lines in a `LedgerTextField` the `trailing` stands on the last one, in its middle. It stood on the first,
   too high.
 - What is typed in a `LedgerSearchField` stands in the middle in every typeface. In Plex Mono it was 0.7 px low.
+- A `LedgerIconButton` can turn from a round one into one with corners as the theme changes, and back. In debug mode it
+  threw "A circle cannot have a border radius" for each frame between the two.
 
 ## 5.8.0
 

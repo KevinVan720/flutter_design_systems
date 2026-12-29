@@ -257,7 +257,7 @@ class _MinimalColorPickerState extends State<MinimalColorPicker> {
         painter: _ChannelTrack(
           channel: channel,
           colour: colour,
-          slot: t.shapes.pill,
+          slot: minimalTrackOutline(t, const RawStyleOf([], {})),
           rim: t.border,
           checkerA: t.card,
           checkerB: t.muted,

@@ -13,6 +13,10 @@
   `CarbonButton`'s has, so it is seen: on `CarbonFollowEnd`'s button, for one. It was blue on dark grey.
 - The words in a field stand in its middle with what is beside them, at 200 % text too. With several lines the button at
   the end stays on the first one, as in Carbon's own chat field, and stands in the middle of that line.
+- The focus border and an error's have the corners of what they lie on, also where a style gives a part its own `shape`,
+  and so has the place that opens for a card in a `CarbonBoard`. They were square in a round field, and round a square
+  switch the ring was a pill. `CarbonFocusBorder` and `CarbonChoiceFocus` take the corners of a `CarbonFrame` they
+  hold, or of the `decoration` you give.
 
 ## 5.9.0
 

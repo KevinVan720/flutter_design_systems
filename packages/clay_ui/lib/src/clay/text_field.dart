@@ -703,7 +703,9 @@ class _TakeKey extends StatelessWidget {
             child: ClaySurface(
               decoration: ClaySurfaceDecoration.raised(
                 c,
-                radius: touch ? height / 2 : clayCornerBetween(theme, 7),
+                radius: touch
+                    ? clayRoundEnd(theme, height / 2)
+                    : clayCornerBetween(theme, 7),
               ).copyWith(elevation: 0.6),
               child: Padding(
                 padding: EdgeInsets.symmetric(

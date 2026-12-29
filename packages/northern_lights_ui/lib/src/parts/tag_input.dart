@@ -179,6 +179,8 @@ class _AuroraTagInputState<T extends Object> extends State<AuroraTagInput<T>> {
           errorBuilder: (context, error) =>
               auroraOptionsFailed(context, error, style: widget.menuStyle),
           displayStringForOption: widget.displayStringForOption,
+          highlightFollowsPointer: true,
+          focusedByKeysOnly: true,
           onCreate: widget.onCreate,
           maxTags: widget.maxTags,
           separators: widget.separators,

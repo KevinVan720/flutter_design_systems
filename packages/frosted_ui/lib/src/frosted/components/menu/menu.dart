@@ -423,10 +423,14 @@ class FrostedMenu<T> extends StatelessWidget {
     final navigator = FrostedHost.navigatorOf(context);
     final box = (anchor ?? context).findRenderObject()! as RenderBox;
     final overlay = navigator.overlay!.context.findRenderObject()! as RenderBox;
-    final rect = Rect.fromPoints(
-      box.localToGlobal(Offset.zero, ancestor: overlay),
-      box.localToGlobal(box.size.bottomRight(Offset.zero), ancestor: overlay),
-    );
+    // Where the control is now; null once it has gone.
+    Rect? place() => box.attached && box.hasSize && overlay.attached
+        ? MatrixUtils.transformRect(
+            box.getTransformTo(overlay),
+            Offset.zero & box.size,
+          )
+        : null;
+    final rect = place()!;
     assert(
       rect.height < overlay.size.height / 2,
       'FrostedMenu.show takes the context of the control that opens it (a '
@@ -450,17 +454,18 @@ class FrostedMenu<T> extends StatelessWidget {
           duration: motion.base,
           reverseDuration: motion.fast,
           anchor: rect,
+          place: place,
           wide: wide,
           start: fitAnchor,
           label: RawWidgetsLocalizations.of(context).modalBarrierDismissLabel,
-          builder: (menuContext) => themes.wrap(
+          builder: (menuContext, anchor) => themes.wrap(
             _MenuKeys<T>(
               items: items,
               title: title == null ? null : Text(title),
               label: semanticLabel,
               keyed: keyed,
               width: fitAnchor
-                  ? math.max(FrostedChromeMetrics.menuWidth, rect.width)
+                  ? math.max(FrostedChromeMetrics.menuWidth, anchor.width)
                   : null,
               onSelected: (value) => Navigator.of(menuContext).pop(value),
             ),
@@ -1125,6 +1130,7 @@ class _MenuRoute<T> extends PopupRoute<T> {
     required this.duration,
     required this.reverseDuration,
     required this.anchor,
+    required this.place,
     required this.wide,
     required this.label,
     required this.builder,
@@ -1133,11 +1139,14 @@ class _MenuRoute<T> extends PopupRoute<T> {
 
   final Duration duration;
   final Duration reverseDuration;
+
+  /// Where the control was as it opened the menu, and where it is now.
   final Rect anchor;
+  final ValueGetter<Rect?> place;
   final bool wide;
   final bool start;
   final String label;
-  final WidgetBuilder builder;
+  final Widget Function(BuildContext context, Rect anchor) builder;
 
   @override
   Color? get barrierColor => null;
@@ -1159,27 +1168,71 @@ class _MenuRoute<T> extends PopupRoute<T> {
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
-  ) => CustomSingleChildLayout(
-    delegate: _Below(anchor, wide, Directionality.of(context), start: start),
-    // The menu grows out of its anchor as its frost forms (FrostedPresence:
-    // the blur, tint and words together, never an Opacity over the blur),
-    // and melts as it closes.
-    child: AnimatedBuilder(
-      animation: animation,
-      child: frostedForming(
-        animation,
-        curve: Curves.easeOutCubic,
-        builder(context),
+  ) => _Following(
+    from: anchor,
+    place: place,
+    builder: (context, anchor) => CustomSingleChildLayout(
+      delegate: _Below(anchor, wide, Directionality.of(context), start: start),
+      // The menu grows out of its anchor as its frost forms (FrostedPresence:
+      // the blur, tint and words together, never an Opacity over the blur),
+      // and melts as it closes.
+      child: AnimatedBuilder(
+        animation: animation,
+        child: frostedForming(
+          animation,
+          curve: Curves.easeOutCubic,
+          builder(context, anchor),
+        ),
+        builder: (context, child) => animation.value <= 0
+            ? const SizedBox.shrink()
+            : Transform.scale(
+                scale:
+                    .94 + .06 * Curves.easeOutCubic.transform(animation.value),
+                alignment: Alignment.topCenter,
+                child: child,
+              ),
       ),
-      builder: (context, child) => animation.value <= 0
-          ? const SizedBox.shrink()
-          : Transform.scale(
-              scale: .94 + .06 * Curves.easeOutCubic.transform(animation.value),
-              alignment: Alignment.topCenter,
-              child: child,
-            ),
     ),
   );
+}
+
+// Builds a menu at the control that opened it, wherever that goes while the menu
+// is open: on a page that still slides in, in a window that gets another size.
+class _Following extends StatefulWidget {
+  const _Following({
+    required this.from,
+    required this.place,
+    required this.builder,
+  });
+
+  final Rect from;
+  final ValueGetter<Rect?> place;
+  final Widget Function(BuildContext context, Rect anchor) builder;
+
+  @override
+  State<_Following> createState() => _FollowingState();
+}
+
+class _FollowingState extends State<_Following> {
+  late Rect _at = widget.from;
+
+  @override
+  void initState() {
+    super.initState();
+    _follow();
+  }
+
+  // Looks after each frame there is, and asks for none: a control that moves
+  // brings its own.
+  void _follow() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+    final now = widget.place();
+    if (now != null && now != _at) setState(() => _at = now);
+    _follow();
+  });
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _at);
 }
 
 class _Below extends SingleChildLayoutDelegate {

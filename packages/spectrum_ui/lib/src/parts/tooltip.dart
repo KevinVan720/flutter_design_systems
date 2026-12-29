@@ -118,7 +118,14 @@ class SpectrumTooltip extends StatelessWidget {
         RawPopoverSide.end => Offset(ltr ? -4 : 4, 0),
       },
       child: CustomPaint(
-        painter: _Arrow(at, fill, tip: tip, leftToRight: ltr),
+        painter: _Arrow(
+          at,
+          fill,
+          tip: tip,
+          leftToRight: ltr,
+          room: tip + part.corners.control,
+          anchor: RawTooltipPlacement.anchorOf(context),
+        ),
         child: Padding(
           padding: switch (at) {
             RawPopoverSide.above => EdgeInsets.only(bottom: tip),
@@ -183,15 +190,29 @@ class _Arrow extends CustomPainter {
     this.color, {
     required this.tip,
     required this.leftToRight,
-  });
+    required this.room,
+    required this.anchor,
+  }) : super(repaint: anchor);
 
   final RawPopoverSide side;
   final Color color;
   final double tip;
   final bool leftToRight;
 
+  // The least from a corner of the box to the arrow's middle.
+  final double room;
+
+  // The control's middle: off the box's own where the screen's edge moved it.
+  final ValueListenable<Offset?>? anchor;
+
+  double _along(double? at, double length) => at == null || length < 2 * room
+      ? length / 2
+      : at.clamp(room, length - room);
+
   @override
   void paint(Canvas canvas, Size size) {
+    final x = _along(anchor?.value?.dx, size.width);
+    final y = _along(anchor?.value?.dy, size.height);
     final path = Path()
       ..moveTo(-5, 0)
       ..lineTo(-0.707, 4.293)
@@ -204,12 +225,12 @@ class _Arrow extends CustomPainter {
       _ => false,
     };
     final (place, turn) = switch (side) {
-      RawPopoverSide.above => (Offset(size.width / 2, size.height - tip), 0.0),
-      RawPopoverSide.below => (Offset(size.width / 2, tip), math.pi),
+      RawPopoverSide.above => (Offset(x, size.height - tip), 0.0),
+      RawPopoverSide.below => (Offset(x, tip), math.pi),
       _ =>
         atEnd
-            ? (Offset(size.width - tip, size.height / 2), -math.pi / 2)
-            : (Offset(tip, size.height / 2), math.pi / 2),
+            ? (Offset(size.width - tip, y), -math.pi / 2)
+            : (Offset(tip, y), math.pi / 2),
     };
     canvas
       ..save()
@@ -225,5 +246,7 @@ class _Arrow extends CustomPainter {
       old.side != side ||
       old.color != color ||
       old.tip != tip ||
-      old.leftToRight != leftToRight;
+      old.leftToRight != leftToRight ||
+      old.room != room ||
+      old.anchor != anchor;
 }

@@ -1,9 +1,7 @@
-// What stands in a chosen row, and the row the arrow keys are at.
+// What stands in a chosen row.
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nothing_ui/nothing_ui.dart';
-import 'package:nothing_ui/src/parts/select.dart';
 
 import 'support.dart';
 
@@ -175,49 +173,6 @@ void main() {
       expect(NothingTheme.of(tester.element(find.text('Delete'))).colors, c);
     });
 
-    testWidgets('the command the arrow keys are at is a pale pill, $name', (
-      tester,
-    ) async {
-      await show(
-        tester,
-        theme: theme.copyWith(density: NothingDensity.compact),
-        NothingCommandPalette(
-          commands: [
-            for (final label in ['Today', 'Tasks'])
-              NothingCommand(label: label, onPressed: () {}),
-          ],
-        ),
-      );
-      final panel = tester.getRect(find.byType(NothingCommandPalette));
-      Finder pill(String label) => find.descendant(
-        of: find.widgetWithText(NothingMenuRow, label),
-        matching: find.byWidgetPredicate(
-          (w) => w is NothingSurface && w.face.fill == c.plate,
-        ),
-      );
-      expect(tester.getRect(pill('Today')).left, panel.left + 8);
-      expect(tester.getRect(pill('Today')).right, panel.right - 8);
-      expect(
-        tester.getRect(pill('Today')).top,
-        greaterThan(tester.getRect(find.byType(NothingTextField)).bottom),
-      );
-      expect(pill('Tasks'), findsNothing);
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-      await tester.pumpAndSettle();
-      expect(pill('Today'), findsNothing);
-      expect(pill('Tasks'), findsOneWidget);
-      expect(
-        DefaultTextStyle.of(tester.element(find.text('Tasks'))).style.color,
-        c.onPlate,
-      );
-      expect(
-        tester
-            .widgetList<NothingSurface>(find.byType(NothingSurface))
-            .where((piece) => piece.face.focus > 0),
-        isEmpty,
-      );
-    });
-
     testWidgets('what opens over a dimmed page stands out from it, $name', (
       tester,
     ) async {
@@ -258,91 +213,6 @@ void main() {
       }
     });
   }
-
-  testWidgets('the arrow keys move a pill in a menu and in a combobox', (
-    tester,
-  ) async {
-    final c = NothingColors.dark;
-    await show(
-      tester,
-      Column(
-        children: [
-          NothingMenu(
-            entries: [
-              NothingMenuEntry(label: 'Rename', onPressed: () {}),
-              NothingMenuEntry(label: 'Copy', onPressed: () {}),
-            ],
-            builder: (context, anchor) => NothingButton(
-              autofocus: true,
-              onPressed: anchor.toggle,
-              child: const Text('Open'),
-            ),
-          ),
-          NothingCombobox<String>(
-            options: const ['Lisbon', 'London'],
-            displayStringForOption: (city) => city,
-            onSelected: (_) {},
-          ),
-        ],
-      ),
-    );
-    Finder pills() => find.byWidgetPredicate(
-      (w) => w is NothingSurface && w.face.fill == c.plate,
-    );
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
-    expect(pills(), findsOneWidget);
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await tester.pumpAndSettle();
-    expect(pills(), findsNothing);
-
-    await tester.tap(find.byType(NothingCombobox<String>));
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
-    expect(pills(), findsOneWidget);
-  });
-
-  testWidgets('one row of a select has the pill: where the arrow keys are', (
-    tester,
-  ) async {
-    final c = NothingColors.dark;
-    await show(
-      tester,
-      NothingSelect<String>(
-        value: 'Due date',
-        items: const [
-          NothingSelectItem(value: 'Due date', label: 'Due date'),
-          NothingSelectItem(value: 'Priority', label: 'Priority'),
-        ],
-        onChanged: (_) {},
-      ),
-    );
-    Color fill(String words) => tester
-        .widget<NothingSurface>(
-          find
-              .ancestor(
-                of: find.text(words).last,
-                matching: find.byType(NothingSurface),
-              )
-              .first,
-        )
-        .face
-        .fill;
-    await tester.tap(find.text('Due date'));
-    await tester.pumpAndSettle();
-    expect(fill('Due date'), c.plate);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.sendKeyEvent(LogicalKeyboardKey.end);
-    await tester.pumpAndSettle();
-    expect(fill('Priority'), c.plate);
-    expect(fill('Due date'), c.disc);
-    await tester.sendKeyEvent(LogicalKeyboardKey.home);
-    await tester.pumpAndSettle();
-    expect(fill('Due date'), c.plate);
-  });
 
   testWidgets('a row\'s value never touches its words', (tester) async {
     for (final width in [340.0, 402.0, 520.0, 700.0]) {

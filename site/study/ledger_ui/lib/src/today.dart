@@ -343,7 +343,7 @@ class _Plan extends StatelessWidget {
             note: w.progress(tasks.where((t) => t.done).length, tasks.length),
           ),
           // Tab walks the whole list before what is under it.
-          FocusTraversalGroup(
+          StintGroup(
             child: StintGripList(
               builder: (row) => LedgerReorderableList<Task>(
                 items: tasks,

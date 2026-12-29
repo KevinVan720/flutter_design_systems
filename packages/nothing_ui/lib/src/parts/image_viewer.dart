@@ -88,7 +88,9 @@ class NothingThumbnail extends StatelessWidget {
           layers,
           const {},
         ).look.borderRadius?.resolve(Directionality.of(context)) ??
-        BorderRadius.circular(16);
+        BorderRadius.circular(
+          math.min(16, NothingTheme.of(context).corners.card),
+        );
     return RawThumbnail(
       images: images,
       index: index,

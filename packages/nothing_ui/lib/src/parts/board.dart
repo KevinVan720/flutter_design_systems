@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -136,7 +138,7 @@ class NothingBoard<T extends Object> extends StatelessWidget {
           fill: c.isDark
               ? const Color(0xFF000000).withValues(alpha: 0.36)
               : c.ink.withValues(alpha: 0.075),
-          radius: part.corners.group + _inset,
+          radius: math.min(part.corners.group + _inset, part.corners.card),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -169,6 +171,8 @@ class NothingBoard<T extends Object> extends StatelessWidget {
             ? Color.lerp(c.card, c.ink, c.isDark ? 0.07 : 0)!
             : part.over(c.card),
         radius: part.corners.group,
+        // Inside: the column cuts what goes past its cards.
+        focusGap: nothingInside,
         lift: held ? 10 : 0,
       ),
       child: Padding(

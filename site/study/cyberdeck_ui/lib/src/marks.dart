@@ -227,12 +227,59 @@ class _Plate extends StatelessWidget {
   }
 }
 
-/// What is pressed without being a button of the look: lit under a pointer and
-/// a finger, outlined for the keyboard.
-class _Lit extends StatelessWidget {
-  const _Lit(this.states, {required this.child});
+/// The keyboard's focus on a part of Stint's own: the corners the look marks its
+/// own parts with, over what is in it, so that a face or a chosen row's plate
+/// doesn't hide them.
+class _Pips extends StatelessWidget {
+  const _Pips(
+    this.states, {
+    this.legs = 6,
+    this.inside = false,
+    this.on,
+    required this.child,
+  });
 
   final Set<WidgetState> states;
+
+  /// How far its corners are cut.
+  final double legs;
+
+  /// Within it, for rows that touch.
+  final bool inside;
+
+  /// The colour it lies on, where that is not the page's.
+  final Color? on;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return CyberdeckPips(
+      shown: states.contains(WidgetState.focused),
+      color: c.focus,
+      onSurfaceColor: switch (on) {
+        final on? => cyberdeckFocusColorOn(c, on),
+        null => null,
+      },
+      border: _cut(context, legs),
+      spec: inside ? CyberdeckPipSpec.row : CyberdeckPipSpec.cut(legs),
+      child: child,
+    );
+  }
+}
+
+/// What is pressed without being a button of the look: lit under a pointer and
+/// a finger, its corners marked for the keyboard.
+class _Lit extends StatelessWidget {
+  const _Lit(this.states, {this.row = false, this.on, required this.child});
+
+  final Set<WidgetState> states;
+
+  /// One of several that touch.
+  final bool row;
+
+  /// See [_Pips.on].
+  final Color? on;
   final Widget child;
 
   @override
@@ -247,16 +294,9 @@ class _Lit extends StatelessWidget {
               ? .06
               : 0,
         ),
-        shape: _cut(context, 6).copyWith(
-          side: BorderSide(
-            color: c.focusMark.withValues(
-              alpha: states.contains(WidgetState.focused) ? 1 : 0,
-            ),
-            width: 2,
-          ),
-        ),
+        shape: _cut(context, 6),
       ),
-      child: child,
+      child: _Pips(states, inside: row, on: on, child: child),
     );
   }
 }
@@ -791,7 +831,14 @@ class _Days extends StatelessWidget {
                                   : c.line,
                               shape: BeveledRectangleBorder(
                                 borderRadius: BorderRadiusDirectional.only(
-                                  topEnd: Radius.circular(minutes == 0 ? 0 : 6),
+                                  topEnd: Radius.circular(
+                                    minutes == 0
+                                        ? 0
+                                        : cornerWith(
+                                            context.look.shapeScheme.corners,
+                                            6,
+                                          ),
+                                  ),
                                 ),
                               ),
                             ),

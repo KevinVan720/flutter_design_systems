@@ -195,30 +195,39 @@ class _EntryDays extends StatelessWidget {
                       MergeSemantics(
                         child: Padding(
                           padding: EdgeInsets.symmetric(vertical: grid.art(3)),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _Emblem(entry.project, art: 16),
-                              const PixelGapX(5),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    _set(w.text(entry.note), text.row),
-                                    const PixelGapY(1),
-                                    Facts([
-                                      c.projectName(entry.project),
-                                      w.timeRange(entry),
-                                    ]),
-                                  ],
+                          child: LayoutBuilder(
+                            builder: (context, box) => Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // On a short line the words, which name the
+                                // project, have its room too.
+                                if (grid.floor(box.maxWidth) /
+                                        context.readersSize >=
+                                    130) ...[
+                                  _Emblem(entry.project, art: 16),
+                                  const PixelGapX(5),
+                                ],
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      _set(w.text(entry.note), text.row),
+                                      const PixelGapY(1),
+                                      Facts([
+                                        c.projectName(entry.project),
+                                        w.timeRange(entry),
+                                      ]),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              const PixelGapX(5),
-                              _set(
-                                w.duration(entry.end - entry.start),
-                                text.small,
-                              ),
-                            ],
+                                const PixelGapX(5),
+                                _set(
+                                  w.duration(entry.end - entry.start),
+                                  text.small,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),

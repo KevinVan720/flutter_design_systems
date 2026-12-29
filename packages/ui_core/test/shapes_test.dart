@@ -578,6 +578,71 @@ void main() {
       );
     });
 
+    test('outside a corner smaller than the distance the ring is less round, '
+        'as a shadow with a spread', () {
+      expect(RawCornerBorder.outsetRadius(0, 4), 0);
+      expect(RawCornerBorder.outsetRadius(1, 4), 1 + 4 * (1 - .75 * .75 * .75));
+      expect(RawCornerBorder.outsetRadius(4, 4), 8);
+      expect(RawCornerBorder.outsetRadius(8, 4), 12);
+      expect(RawCornerBorder.outsetRadius(8, 0), 8);
+      expect(RawCornerBorder.outsetRadius(8, -3), 5);
+      expect(RawCornerBorder.outsetRadius(2, -3), 0);
+      // No jump on the way.
+      for (var r = 0.0; r < 8; r += .01) {
+        final step =
+            RawCornerBorder.outsetRadius(r + .01, 4) -
+            RawCornerBorder.outsetRadius(r, 4);
+        expect(step, inInclusiveRange(0, .041));
+      }
+      for (final style in [RawCornerStyle.round, RawCornerStyle.continuous]) {
+        for (final r in [0.0, 1.0, 4.0, 8.0]) {
+          const ring = Rect.fromLTRB(-4, -4, 104, 64);
+          expect(
+            _border(
+              style,
+              r: r,
+            ).outset(const EdgeInsets.all(4)).getOuterPath(ring),
+            coversSameAreaAs(
+              RawCornerBorder(
+                style: style,
+                borderRadius: BorderRadius.circular(
+                  RawCornerBorder.outsetRadius(r, 4),
+                ),
+              ).getOuterPath(ring),
+              areaToCompare: ring.inflate(4),
+            ),
+          );
+        }
+      }
+      // A full corner whose most is 0 is square, and so is its ring.
+      expect(
+        (Canvas c) => const RawCornerBorder(full: true, maxRadius: 0)
+            .outset(const EdgeInsets.all(4))
+            .paintInterior(c, _rect.inflate(4), _paint),
+        paints..rrect(
+          rrect: RRect.fromRectAndRadius(_rect.inflate(4), Radius.zero),
+        ),
+      );
+    });
+
+    test('a round rectangle further out, each corner by its own radius', () {
+      expect(
+        RawCornerBorder.outsetRRect(
+          RRect.fromRectAndCorners(
+            const Rect.fromLTWH(10, 10, 80, 40),
+            topLeft: const Radius.circular(12),
+            topRight: const Radius.elliptical(12, 4),
+          ),
+          4,
+        ),
+        RRect.fromRectAndCorners(
+          const Rect.fromLTWH(6, 6, 88, 48),
+          topLeft: const Radius.circular(16),
+          topRight: const Radius.elliptical(16, 8),
+        ),
+      );
+    });
+
     test('a full border stays full inside, under its most', () {
       const box = Rect.fromLTWH(0, 0, 100, 40);
       expect(

@@ -131,6 +131,7 @@ class AuroraSelect<T extends Object> extends StatelessWidget {
       onChanged: onChanged,
       focusNode: focusNode,
       semanticLabel: labelText,
+      pointerOpenPlace: RawSelectOpenPlace.chosenNotHighlighted,
       displayStringForOption: _label,
       isOptionEnabled: (option) =>
           items.firstWhere((item) => item.value == option).enabled,
@@ -158,6 +159,7 @@ class AuroraSelect<T extends Object> extends StatelessWidget {
           states,
           shown: field.label,
           hintText: hintText,
+          icon: field.isOpen ? AuroraIcons.chevronUp : AuroraIcons.chevronDown,
         ),
       ),
       optionBuilder: (context, option, states) => AuroraMenuRow(
@@ -438,7 +440,7 @@ class AuroraMenu extends StatelessWidget {
     required bool icons,
   }) {
     final run = entry.onPressed;
-    return RawButton(
+    return RawMenuRow(
       onPressed: run == null
           ? null
           : () {
@@ -447,8 +449,7 @@ class AuroraMenu extends StatelessWidget {
             },
       checked: entry.checked,
       semanticLabel: entry.label,
-      excludeSemantics: true,
-      builder: (context, states, _) =>
+      builder: (context, states) =>
           auroraMenuEntryRow(entry, states, icons: icons, style: style),
     );
   }

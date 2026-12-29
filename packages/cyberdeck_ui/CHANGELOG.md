@@ -11,6 +11,8 @@
 - The keys in an open `CyberdeckSelect` go on from its value. They began at the first row.
 - The words in a field stand in its middle with what is beside them, at 200 % text too. With several lines the button at
   the end keeps to the last one. It stayed on the first.
+- With a corner scale's `fullMaxRadius` the brackets and the focus of a part with full corners stand at its cut, and a
+  sheet's own cut is no deeper than it. They reached half the part's height.
 
 ## 5.11.0
 

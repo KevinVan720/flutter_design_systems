@@ -149,7 +149,13 @@ class _Face extends StatelessWidget {
         child: SizedBox.square(
           dimension: size,
           child: ApplianceSurface(
-            decoration: _window(t, radius: math.max(4, size * .24)),
+            decoration: _window(
+              t,
+              radius: cornerWith(
+                t.shapeScheme.corners,
+                math.max(4, size * .24),
+              ),
+            ),
             child: Icon(sign, size: size * .54, color: t.colors.onDisplay),
           ),
         ),

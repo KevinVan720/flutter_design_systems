@@ -196,6 +196,7 @@ class CarbonCheckbox extends StatelessWidget {
         final tickSide = layered.iconSize;
         final face = CarbonChoiceFocus(
           shown: states.contains(WidgetState.focused) && !off,
+          decoration: frame,
           child: SizedBox.fromSize(
             size: side,
             child: carbonLayers(
@@ -943,6 +944,7 @@ Widget _segmentFace(
       child: CarbonFocusBorder(
         shown: states.contains(WidgetState.focused) && !off,
         filled: on,
+        decoration: on ? const CarbonDecoration(radii: radius) : null,
         child: Padding(
           padding: carbonPadding(
             layered,
@@ -1515,7 +1517,6 @@ class CarbonChip extends StatelessWidget {
             states,
             CarbonChoiceFocus(
               shown: states.contains(WidgetState.focused) && !off,
-              radius: 12,
               child: CarbonFrame(
                 decoration: carbonStyledDecoration(
                   theme,

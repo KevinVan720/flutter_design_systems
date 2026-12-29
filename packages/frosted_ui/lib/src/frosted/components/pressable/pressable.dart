@@ -170,9 +170,9 @@ class FrostedPressable extends StatelessWidget {
     // its targets: its node, its reach and its layout are that square, and
     // going inert never moves what stands round it.
     // A choice of a one-choice set is a radio, as RawSegmentedButton's.
-    return _pressable(
-      oneChoice: selected != null && FrostedOneChoice.of(context),
-    );
+    return selected != null && FrostedOneChoice.of(context)
+        ? _FrostedChoice(this)
+        : _pressable(focusNode, oneChoice: false);
   }
 
   // What a screen reader hears it as: a link, a tab, a switch, one of a
@@ -188,10 +188,10 @@ class FrostedPressable extends StatelessWidget {
         : RawButtonRole.none;
   }
 
-  Widget _pressable({required bool oneChoice}) => RawButton(
+  Widget _pressable(FocusNode? node, {required bool oneChoice}) => RawButton(
     onPressed: onPressed,
     onLongPress: onLongPress,
-    focusNode: focusNode,
+    focusNode: node,
     autofocus: autofocus,
     selected: selected ?? toggled ?? checked ?? false,
     semanticLabel: semanticLabel,
@@ -277,6 +277,42 @@ class FrostedPressable extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+  }
+}
+
+// One choice of a one-choice set: the arrows go from it to the next, which is
+// chosen then, as in any group of radios.
+class _FrostedChoice extends StatefulWidget {
+  const _FrostedChoice(this.choice);
+
+  final FrostedPressable choice;
+
+  @override
+  State<_FrostedChoice> createState() => _FrostedChoiceState();
+}
+
+class _FrostedChoiceState extends State<_FrostedChoice> {
+  FocusNode? _own;
+
+  @override
+  void dispose() {
+    _own?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final choice = widget.choice;
+    final node =
+        choice.focusNode ??
+        (_own ??= FocusNode(debugLabel: 'FrostedPressable'));
+    return RawRovingFocusItem(
+      focusNode: node,
+      enabled: choice.onPressed != null,
+      selected: choice.selected!,
+      onMovedTo: choice.selected! ? null : choice.onPressed,
+      child: choice._pressable(node, oneChoice: true),
+    );
   }
 }
 

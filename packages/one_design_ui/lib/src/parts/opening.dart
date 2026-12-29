@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 import '../face/face.dart';
 import '../face/fading.dart';
 import '../face/ground.dart';
+import '../face/outline.dart';
 import 'common.dart';
 
 /// A piece that stands over the page and grows out of what opened it as
@@ -17,6 +18,7 @@ class OneOpening extends StatelessWidget {
     required this.animation,
     this.from = Alignment.center,
     this.least = 0.88,
+    this.cuts = false,
     required this.child,
   });
 
@@ -35,6 +37,9 @@ class OneOpening extends StatelessWidget {
   /// How small it is when it begins.
   final double least;
 
+  /// Whether its round corners cut what is on it: rows from side to side.
+  final bool cuts;
+
   /// What is on it.
   final Widget child;
 
@@ -42,7 +47,11 @@ class OneOpening extends StatelessWidget {
   Widget build(BuildContext context) {
     final piece = OneGround(
       kind: OneGroundKind.card,
-      child: part.surface(face, washes: false, child: child),
+      child: part.surface(
+        face,
+        washes: false,
+        child: cuts ? OneCut(face: part.face(face), child: child) : child,
+      ),
     );
     final way = animation;
     if (way == null) return piece;
@@ -64,6 +73,36 @@ class OneOpening extends StatelessWidget {
 
   // Clear about half way through its time.
   static double _shown(double t) => t / 0.95;
+}
+
+/// Cuts [child] at the outline of the piece with [face] that it fills. Not
+/// exported.
+class OneCut extends StatelessWidget {
+  /// [child] within the corners of [face].
+  const OneCut({super.key, required this.face, required this.child});
+
+  /// The piece.
+  final OneFace face;
+
+  /// What is on it.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      ClipPath(clipper: _Cut(face.radius, face.smooth), child: child);
+}
+
+class _Cut extends CustomClipper<Path> {
+  const _Cut(this.radius, this.smooth);
+
+  final double radius, smooth;
+
+  @override
+  Path getClip(Size size) =>
+      OneOutline(Offset.zero & size, radius, smooth: smooth).toPath();
+
+  @override
+  bool shouldReclip(_Cut old) => old.radius != radius || old.smooth != smooth;
 }
 
 /// Where a piece opened as [info] says grows from: the corner next to what

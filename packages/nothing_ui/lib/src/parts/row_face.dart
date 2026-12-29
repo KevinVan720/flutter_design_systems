@@ -18,8 +18,8 @@ NothingFace nothingRowFace(
     return NothingFace(
       fill: quiet ? part.over(c.disc) : part.overSolid(c.main),
       radius: round,
-      focusGap: -3,
+      focusGap: nothingInside,
     );
   }
-  return NothingFace(fill: part.veil, radius: round, focusGap: -3);
+  return NothingFace(fill: part.veil, radius: round, focusGap: nothingInside);
 }

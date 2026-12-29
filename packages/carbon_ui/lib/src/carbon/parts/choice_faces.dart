@@ -182,27 +182,30 @@ class CarbonRadioIndicator extends StatelessWidget {
     );
     final ink = off ? c.iconDisabled : layered.iconColor ?? c.iconPrimary;
     final side = layered.iconSize ?? face.shortestSide * 4 / 9;
+    final circle = carbonStyledDecoration(
+      theme,
+      layered,
+      CarbonDecoration(
+        round: true,
+        fill: layered.backgroundColor,
+        overlayColor: layered.overlayColor?.resolve(states),
+        edge: off
+            ? c.iconDisabled
+            : wrong
+            ? c.supportError
+            : c.iconPrimary,
+      ),
+      corners: const RawCorners.all(RawCorner.full),
+      size: face,
+    );
     return SizedBox.fromSize(
       size: face,
       child: CustomPaint(
-        foregroundPainter: focused ? _RingPainter(c.focus, round: true) : null,
+        foregroundPainter: focused
+            ? _RingPainter(c.focus, circle, Directionality.of(context))
+            : null,
         child: CarbonFrame(
-          decoration: carbonStyledDecoration(
-            theme,
-            layered,
-            CarbonDecoration(
-              round: true,
-              fill: layered.backgroundColor,
-              overlayColor: layered.overlayColor?.resolve(states),
-              edge: off
-                  ? c.iconDisabled
-                  : wrong
-                  ? c.supportError
-                  : c.iconPrimary,
-            ),
-            corners: const RawCorners.all(RawCorner.full),
-            size: face,
-          ),
+          decoration: circle,
           child: Center(
             child: CarbonSpringValue(
               value: on ? 1 : 0,
@@ -228,36 +231,31 @@ class CarbonRadioIndicator extends StatelessWidget {
 // outline-offset: 1px`, round on a radio, a pill on a toggle, the box's
 // own corners on a checkbox.
 class _RingPainter extends CustomPainter {
-  const _RingPainter(this.color, {this.round = false, this.radius = 2});
+  const _RingPainter(this.color, this.plane, this.direction);
 
   final Color color;
-  final bool round;
-  final double radius;
+
+  // What it goes round.
+  final CarbonDecoration plane;
+  final TextDirection direction;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final rect = (Offset.zero & size).inflate(2);
-    final paint = Paint()
+  void paint(Canvas canvas, Size size) => canvas.drawPath(
+    carbonOutlineOutside(plane, Offset.zero & size, 2, direction),
+    Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2;
-    if (round) {
-      canvas.drawOval(rect, paint);
-    } else {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(rect, Radius.circular(radius + 2)),
-        paint,
-      );
-    }
-  }
+      ..strokeWidth = 2,
+  );
 
   @override
   bool shouldRepaint(_RingPainter old) =>
-      old.color != color || old.round != round || old.radius != radius;
+      old.color != color || old.plane != plane || old.direction != direction;
 }
 
 /// Carbon's focus ring round a small control's box: 2 px in `focus`, 1 px
-/// out from it, following its corners ([radius]; [round] for a circle).
+/// out from it, following its corners: those of [child], where that is a
+/// [CarbonFrame], else of [decoration], else [radius] ([round] for a circle).
 class CarbonChoiceFocus extends StatelessWidget {
   /// A ring round [child] while [shown].
   const CarbonChoiceFocus({
@@ -266,6 +264,7 @@ class CarbonChoiceFocus extends StatelessWidget {
     required this.child,
     this.round = false,
     this.radius = 2,
+    this.decoration,
   });
 
   /// Whether the ring shows.
@@ -280,13 +279,23 @@ class CarbonChoiceFocus extends StatelessWidget {
   /// The box's corner radius.
   final double radius;
 
+  /// The plane the ring goes round, where a style can give it another outline.
+  final CarbonDecoration? decoration;
+
   @override
   Widget build(BuildContext context) => CustomPaint(
     foregroundPainter: shown
         ? _RingPainter(
             CarbonTheme.of(context).colors.focus,
-            round: round,
-            radius: radius,
+            decoration ??
+                switch (child) {
+                  CarbonFrame(:final decoration) => decoration,
+                  _ => CarbonDecoration(
+                    round: round,
+                    radii: BorderRadius.circular(radius),
+                  ),
+                },
+            Directionality.of(context),
           )
         : null,
     child: child,
@@ -391,7 +400,7 @@ class CarbonSwitchIndicator extends StatelessWidget {
         size: size,
         child: CustomPaint(
           foregroundPainter: focused
-              ? _RingPainter(c.focus, radius: size.height / 2)
+              ? _RingPainter(c.focus, track, Directionality.of(context))
               : null,
           child: TweenAnimationBuilder<double>(
             tween: Tween(end: value ? 1 : 0),

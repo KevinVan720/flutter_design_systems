@@ -595,15 +595,35 @@ class _OfficeKit extends StudioKit {
       semanticLabel: label,
       excludeSemantics: true,
       builder: (context, states, _) => AnimatedScale(
-        scale: states.contains(WidgetState.pressed)
-            ? .94
-            : states.contains(WidgetState.focused)
-            ? 1.1
-            : 1,
+        scale: states.contains(WidgetState.pressed) ? .94 : 1,
         duration: rawReduceMotionOf(context)
             ? Duration.zero
             : const Duration(milliseconds: 90),
-        child: child,
+        // The line of focus stands round a picture, clear of its own edge.
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            child,
+            Positioned.fill(
+              left: -3,
+              top: -3,
+              right: -3,
+              bottom: -3,
+              child: IgnorePointer(
+                child: AuroraSurface(
+                  states: states.intersection(const {WidgetState.focused}),
+                  face: const AuroraFace(
+                    fill: Color(0x00000000),
+                    hairline: 0,
+                    radius: 99,
+                    reach: 0,
+                  ),
+                  child: const SizedBox.expand(),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     ),
   );

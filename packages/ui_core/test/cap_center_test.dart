@@ -788,6 +788,62 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('a text entry with a widget among its words stands where one '
+      'without does', (tester) async {
+    final controller = _WithWidget();
+    addTearDown(controller.dispose);
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    Future<double> line({required int? maxLines, required String after}) async {
+      controller
+        ..text = 'Hello'
+        ..after = after;
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(
+            child: SizedBox(
+              width: 160,
+              child: RawCapCenter(
+                capHeightFactor: .4,
+                child: EditableText(
+                  key: ValueKey((maxLines, after)),
+                  controller: controller,
+                  focusNode: focus,
+                  maxLines: maxLines,
+                  style: const TextStyle(fontSize: 28, height: 32 / 28),
+                  cursorColor: _black,
+                  backgroundCursorColor: _white,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      // The caret is drawn at the entry's place on the screen.
+      focus.requestFocus();
+      await tester.pump();
+      await tester.pump();
+      final box = tester.renderObject<RenderBox>(find.byType(RawCapCenter));
+      return tester
+          .state<EditableTextState>(find.byType(EditableText))
+          .renderEditable
+          .localToGlobal(Offset.zero, ancestor: box)
+          .dy;
+    }
+
+    for (final lines in [1, 4, null]) {
+      final plain = await line(maxLines: lines, after: '');
+      expect(plain, isNot(0));
+      expect(
+        await line(maxLines: lines, after: ' there'),
+        plain,
+        reason: '$lines lines at most',
+      );
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('told a taller box, a label that grows to two lines goes back '
       'to where it is laid out, and back to the middle at one', (tester) async {
     Future<double> shift(String words) async =>
@@ -849,4 +905,27 @@ void main() {
     expect(alone.rect.height, 36);
     handle.dispose();
   });
+}
+
+// Words of its own after what is typed, in a widget, as suggested ones stand.
+class _WithWidget extends TextEditingController {
+  String after = '';
+
+  @override
+  TextSpan buildTextSpan({
+    required BuildContext context,
+    TextStyle? style,
+    required bool withComposing,
+  }) => TextSpan(
+    style: style,
+    children: [
+      TextSpan(text: text),
+      if (after.isNotEmpty)
+        WidgetSpan(
+          alignment: PlaceholderAlignment.baseline,
+          baseline: TextBaseline.alphabetic,
+          child: Text(after),
+        ),
+    ],
+  );
 }

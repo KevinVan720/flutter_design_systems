@@ -120,7 +120,9 @@ class _WeekTape extends StatelessWidget {
                 height: 38,
                 decoration: BoxDecoration(
                   color: _projectLight(context, project),
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(
+                    cornerWith(t.shapeScheme.corners, 4),
+                  ),
                 ),
               ),
             ),

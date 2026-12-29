@@ -189,7 +189,7 @@ class OneColors with Diagnosticable {
     dots: Color(0xFFA4A4A8),
     outline: Color(0xFFC9C9CD),
     grip: Color(0xFFC9C9CD),
-    wash: Color(0x14000000),
+    wash: Color(0x1F000000),
     scrim: Color(0x30000000),
   );
 

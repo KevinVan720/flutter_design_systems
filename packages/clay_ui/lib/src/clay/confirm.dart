@@ -131,6 +131,8 @@ class ClaySlideToConfirm extends StatelessWidget {
       RawCorner.full,
     ).copyWith(focus: focused ? 1 : 0, focusColor: c.focus);
     final lump = height - 2 * _rim;
+    // What lies in the groove keeps to its corners less the rim.
+    final inside = math.max(0.0, groove.radius - _rim);
     final words = _confirmWords(theme).merge(layered.textStyle);
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: height),
@@ -221,7 +223,7 @@ class ClaySlideToConfirm extends StatelessWidget {
                     end: _rim,
                     width: lump,
                     height: lump,
-                    child: _Hollow(fill: fill),
+                    child: _Hollow(fill: fill, radius: inside),
                   ),
                 PositionedDirectional(
                   start: _rim + at,
@@ -229,6 +231,7 @@ class ClaySlideToConfirm extends StatelessWidget {
                   height: lump,
                   child: _Lump(
                     details: details,
+                    radius: inside,
                     trail: fill,
                     child: _sign(context, c, details.state),
                   ),
@@ -584,10 +587,12 @@ class _Lump extends StatelessWidget {
   const _Lump({
     required this.details,
     required this.trail,
+    required this.radius,
     required this.child,
   });
 
   final RawConfirmDetails details;
+  final double radius;
   final Color trail;
   final Widget child;
 
@@ -601,15 +606,11 @@ class _Lump extends StatelessWidget {
         details.state == RawWorkState.working ||
         details.state == RawWorkState.done;
     final face = states.contains(WidgetState.disabled)
-        ? ClaySurfaceDecoration.flat(
-            c,
-            color: c.knobDisabled,
-            radius: double.infinity,
-          )
+        ? ClaySurfaceDecoration.flat(c, color: c.knobDisabled, radius: radius)
         : ClaySurfaceDecoration.raised(
             c,
             color: c.knob,
-            radius: double.infinity,
+            radius: radius,
           ).copyWith(
             elevation: settled ? 0.35 : 1,
             press: pushed ? 1 : 0,
@@ -649,9 +650,10 @@ class _Lump extends StatelessWidget {
 
 // The place at the end that confirms: a hollow the lump would fill.
 class _Hollow extends StatelessWidget {
-  const _Hollow({required this.fill});
+  const _Hollow({required this.fill, required this.radius});
 
   final Color fill;
+  final double radius;
 
   @override
   Widget build(BuildContext context) {
@@ -668,11 +670,7 @@ class _Hollow extends StatelessWidget {
         child: Transform.scale(scale: 0.7 + 0.3 * t, child: child),
       ),
       child: ClaySurface(
-        decoration: ClaySurfaceDecoration.well(
-          c,
-          color: floor,
-          radius: double.infinity,
-        ),
+        decoration: ClaySurfaceDecoration.well(c, color: floor, radius: radius),
         child: Center(
           child: clayGlyph(
             context,

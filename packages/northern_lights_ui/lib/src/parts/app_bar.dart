@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../icons/icons.dart';
+import '../light/surface.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
@@ -267,10 +268,18 @@ class AuroraBreadcrumb extends StatelessWidget {
       mouseCursor: AuroraPart.cursor(layers),
       builder: (context, states, _) {
         final part = AuroraPart(context, layers, states);
+        // As much room before the first word as after it, past its edge.
+        final before = first ? 3.0 : 0.0;
+        final ltr = Directionality.of(context) == TextDirection.ltr;
         return AuroraPressable(
-          child: part.surface(
-            auroraLinkFace(part),
-            rim: false,
+          child: AuroraSurface(
+            states: part.states,
+            effects: part.effects,
+            overhang: EdgeInsets.only(
+              left: ltr ? before : 0,
+              right: ltr ? 0 : before,
+            ),
+            face: part.face(auroraLinkFace(part), rim: false),
             child: words(part, here: false),
           ),
         );

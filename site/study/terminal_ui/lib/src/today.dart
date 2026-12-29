@@ -240,7 +240,7 @@ class _Plan extends StatelessWidget {
               child: Text(w.noTasksToday, style: context.termTheme.dimStyle),
             )
           // Tab walks the whole list before what is under it.
-          : FocusTraversalGroup(
+          : StintGroup(
               child: TermReorderableList<Task>(
                 items: tasks,
                 labelOf: (task) => w.text(task.title),

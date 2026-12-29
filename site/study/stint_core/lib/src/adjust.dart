@@ -211,6 +211,10 @@ class LookAdjustments extends InheritedWidget {
 /// end of its range in [ranges]; one above [step] never stays under it, and one
 /// that is past its range already stays. [extraSmall] is that step's end where
 /// its range's would make a tick box round.
+///
+/// Round ends go along: from [step]'s own value on a pill is a pill, under it
+/// its corner shrinks as the others do, from 24, half of the tallest usual
+/// control, so that the first step down changes nothing abruptly.
 RawCornerScale cornersAt(
   RawCornerScale own,
   double value, {
@@ -236,6 +240,9 @@ RawCornerScale cornersAt(
   }
 
   return own.copyWith(
+    fullMaxRadius: value < from
+        ? (own.fullMaxRadius ?? _roundEnd) * value / from
+        : null,
     extraSmall: at(RawCorner.extraSmall, extraSmall ?? ranges.extraSmall.max),
     small: at(RawCorner.small, ranges.small.max),
     medium: at(RawCorner.medium, ranges.medium.max),
@@ -243,6 +250,15 @@ RawCornerScale cornersAt(
     extraLarge: at(RawCorner.extraLarge, ranges.extraLarge.max),
   );
 }
+
+/// Half of the tallest usual control: what a round end reaches before
+/// [cornersAt] holds it.
+const double _roundEnd = 24;
+
+/// A corner that is no step of the scale [corners], a row's or a mark's:
+/// [radius], as much smaller as [cornersAt] makes a round end.
+double cornerWith(RawCornerScale corners, double radius) =>
+    radius * min(1, (corners.fullMaxRadius ?? _roundEnd) / _roundEnd);
 
 /// [value] without zeros at its end: 12, 0.5.
 String _shortNumber(double value) =>

@@ -836,7 +836,10 @@ class _GroupRadioState<T> extends State<_GroupRadio<T>> {
           face,
           curve: antEaseInOut,
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: part.height),
+            constraints: BoxConstraints(
+              minWidth: AntJoint.leastOf(context),
+              minHeight: part.height,
+            ),
             child: Padding(
               padding: part.padding(
                 EdgeInsets.symmetric(

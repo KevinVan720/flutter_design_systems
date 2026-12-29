@@ -796,10 +796,13 @@ class MinimalInputOtp extends StatelessWidget {
       final active = s.active && s.focused;
       // A box 36 × 40, or as a style's `minimumSize`, `fixedSize` and
       // `maximumSize` hold it.
+      // A field's least width of 0, a style that names its height alone,
+      // says nothing of a box.
+      final least = so.minimumSize;
       final face = so.boxSize(
         Size(
-          so.minimumSize?.width ?? box.width,
-          so.minimumSize?.height ?? box.height,
+          least == null || least.width == 0 ? box.width : least.width,
+          least?.height ?? box.height,
         ),
       );
       return Container(

@@ -212,43 +212,47 @@ class _NothingSplitButtonState extends State<NothingSplitButton> {
           alpha: pressed || details.isOpen && !main ? 0.10 : 0,
         ),
         radius: outer.corners.control,
-        focus: part.isFocused ? 1 : 0,
         opacity: part.isDisabled ? 0.38 : 1,
       ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minHeight: part.height,
-          minWidth: part.height,
-        ),
-        child: Padding(
-          padding: main
-              ? outer.padding(
-                  const EdgeInsetsDirectional.fromSTEB(17, 6, 13, 6),
-                )
-              : EdgeInsets.zero,
-          child: Center(
-            widthFactor: 1,
-            heightFactor: 1,
-            child: nothingWords(
-              main
-                  ? Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (widget.icon case final glyph?) ...[
-                          glyph,
-                          const SizedBox(width: 8),
+      child: NothingInnerRing(
+        shows: part.isFocused,
+        color: ink,
+        radius: outer.corners.control,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: part.height,
+            minWidth: part.height,
+          ),
+          child: Padding(
+            padding: main
+                ? outer.padding(
+                    const EdgeInsetsDirectional.fromSTEB(17, 6, 13, 6),
+                  )
+                : EdgeInsets.zero,
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: nothingWords(
+                main
+                    ? Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (widget.icon case final glyph?) ...[
+                            glyph,
+                            const SizedBox(width: 8),
+                          ],
+                          Flexible(child: Text(widget.label)),
                         ],
-                        Flexible(child: Text(widget.label)),
-                      ],
-                    )
-                  : NothingTheme.glyph(
-                      context,
-                      details.isOpen ? RawGlyph.collapse : RawGlyph.expand,
-                    ),
-              style: outer.text(outer.theme.textTheme.label, ink),
-              icon: outer.iconInk(ink),
-              iconSize: outer.look.iconSize ?? 16,
-              textAlign: TextAlign.center,
+                      )
+                    : NothingTheme.glyph(
+                        context,
+                        details.isOpen ? RawGlyph.collapse : RawGlyph.expand,
+                      ),
+                style: outer.text(outer.theme.textTheme.label, ink),
+                icon: outer.iconInk(ink),
+                iconSize: outer.look.iconSize ?? 16,
+                textAlign: TextAlign.center,
+              ),
             ),
           ),
         ),

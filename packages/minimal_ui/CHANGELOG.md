@@ -1,3 +1,22 @@
+## 5.8.1
+
+### Fixed
+
+- A corner scale's `fullMaxRadius` is the most a chip's and a count's round ends reach. It did nothing in Minimal. The
+  tracks of a switch, a slider and a progress bar, and page dots, stay round.
+- The frame a `MinimalSearchField` draws round itself with the focus has the field's own corners, as every other field's.
+  It took the theme's.
+- No corner of a `MinimalMessageBubble` is rounder than the bubble, and none of a `MinimalPaletteSwatch` rounder than a
+  small control's: in a square theme both are square.
+- What stands outside an edge follows its corner: the keyboard's ring round a square button, and the rim of a square
+  `MinimalBadge`, are square. They were rounded by their distance.
+- In a `MinimalSegmentedButton` whose style gives it one corner all round, full for a pill, the chosen segment has it all
+  round, as with a `shape`. Its corners inside the strip kept Minimal's own, so a pill had two different ends.
+- The boxes of a `MinimalInputOtp` keep their width where the text fields' style gives a least height alone,
+  `Size(0, 32)`. They were 0 wide.
+- In a theme without motion a field's error line and the side of a `MinimalAppShell` no longer report an error in a debug
+  build as they come and go.
+
 ## 5.8.0
 
 ### Added

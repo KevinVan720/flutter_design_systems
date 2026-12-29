@@ -224,7 +224,7 @@ class NothingDataTable<R> extends StatelessWidget {
                   part,
                   selected: row.selected,
                   quiet: true,
-                  radius: 8,
+                  radius: math.min(8, part.corners.group),
                 ),
                 rim: false,
                 child: ConstrainedBox(
@@ -339,7 +339,7 @@ class NothingDataTable<R> extends StatelessWidget {
     final ink = sort != null || part.isOver ? c.ink : c.inkMuted;
     final words = Padding(
       // The words stand over the cells' own, the face a little round them.
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       child: nothingWords(
         Row(
           mainAxisSize: MainAxisSize.min,
@@ -364,7 +364,8 @@ class NothingDataTable<R> extends StatelessWidget {
       ),
     );
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+      // Its ring is clear of the line under the headings.
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
       child: Align(
         alignment: column.numeric
             ? AlignmentDirectional.centerEnd
@@ -372,7 +373,11 @@ class NothingDataTable<R> extends StatelessWidget {
         heightFactor: 1,
         child: column.sortable
             ? part.surface(
-                nothingRowFace(part, radius: 8),
+                // The ring goes round it: inside, it would lie on the words.
+                nothingRowFace(
+                  part,
+                  radius: math.min(8, part.corners.group),
+                ).copyWith(focusGap: 0),
                 rim: false,
                 child: words,
               )

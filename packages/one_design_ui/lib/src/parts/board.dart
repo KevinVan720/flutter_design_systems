@@ -178,9 +178,13 @@ class OneBoard<T extends Object> extends StatelessWidget {
         fill: held ? c.menu : rest,
         radius: _corner,
         smooth: OneFace.running,
+        // Inside: the column cuts what goes past its cards.
+        lineGap: oneInside,
         lift: held ? OneLift.low : OneLift.none,
       ),
       washes: !held,
+      // Under the pointer it is still lighter than its column.
+      isQuiet: true,
       child: Padding(
         padding: part.padding(
           const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

@@ -25,6 +25,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ui_core/ui_core.dart' show RawCornerBorder, RawCornerStyle;
 
 import 'support/plain_page.dart';
 
@@ -81,6 +82,12 @@ String _outline(Object? shape) {
       'rounded ${corners(borderRadius)}',
     RoundedSuperellipseBorder(:final borderRadius) =>
       'squircle ${corners(borderRadius)}',
+    RawCornerBorder(
+      full: false,
+      style: RawCornerStyle.round,
+      :final borderRadius,
+    ) =>
+      'rounded ${corners(borderRadius)}',
     BeveledRectangleBorder(:final borderRadius) =>
       'bevel ${corners(borderRadius)}',
     ContinuousRectangleBorder(:final borderRadius) =>
@@ -496,7 +503,7 @@ final Map<String, _Framed> _framed = {
 /// Every exported widget that draws no frame of its own, and why.
 const Map<String, String> _frameless = {
   'MinimalPaletteSwatch':
-      "a palette's sample, its corner a quarter of its size: a mark, not a "
+      "a palette's sample, its corner at most a quarter of its size: a mark, not a "
       "control's frame",
   'MinimalIcon': 'a glyph',
   'MinimalGlyph': 'a glyph',

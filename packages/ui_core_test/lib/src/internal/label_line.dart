@@ -199,24 +199,58 @@ TextPainter? freshPainter(RenderBox line) {
       ),
     // An editable lays out one line unbounded, more inside its width less
     // its caret's.
-    RenderEditable(:final text?) && final e =>
-      TextPainter(
-        text: text,
-        textAlign: e.textAlign,
-        textDirection: e.textDirection,
-        textScaler: e.textScaler,
-        maxLines: e.maxLines == 1 ? 1 : null,
-        locale: e.locale,
-        strutStyle: e.strutStyle,
-        textWidthBasis: e.textWidthBasis,
-        textHeightBehavior: e.textHeightBehavior,
-      )..layout(
-        maxWidth: e.maxLines == 1
-            ? double.infinity
-            : math.max(0.0, e.constraints.maxWidth - e.cursorWidth - 1),
-      ),
+    RenderEditable(:final text?) && final e => switch (_widgetsIn(e, text)) {
+      null => null,
+      final widgets =>
+        TextPainter(
+            text: text,
+            textAlign: e.textAlign,
+            textDirection: e.textDirection,
+            textScaler: e.textScaler,
+            maxLines: e.maxLines == 1 ? 1 : null,
+            locale: e.locale,
+            strutStyle: e.strutStyle,
+            textWidthBasis: e.textWidthBasis,
+            textHeightBehavior: e.textHeightBehavior,
+          )
+          ..setPlaceholderDimensions(widgets)
+          ..layout(
+            maxWidth: e.maxLines == 1
+                ? double.infinity
+                : math.max(0.0, e.constraints.maxWidth - e.cursorWidth - 1),
+          ),
+    },
     _ => null,
   };
+}
+
+// The boxes of the widgets among [text] in [line] (words suggested after what
+// is typed, say), as it has laid them out: none without one, and null while it
+// has yet to lay them out.
+List<PlaceholderDimensions>? _widgetsIn(RenderEditable line, InlineSpan text) {
+  final spans = <PlaceholderSpan>[];
+  text.visitChildren((span) {
+    if (span is PlaceholderSpan) spans.add(span);
+    return true;
+  });
+  if (spans.length != line.childCount) return null;
+  final found = <PlaceholderDimensions>[];
+  var child = line.firstChild;
+  for (final span in spans) {
+    if (child == null || !child.hasSize) return null;
+    found.add(
+      PlaceholderDimensions(
+        size: child.size,
+        alignment: span.alignment,
+        baseline: span.baseline,
+        baselineOffset: span.alignment == PlaceholderAlignment.baseline
+            ? child.getDryBaseline(child.constraints, span.baseline!)
+            : null,
+      ),
+    );
+    child = line.childAfter(child);
+  }
+  return found;
 }
 
 // The font size the first words of [span] are set in, unscaled (an empty

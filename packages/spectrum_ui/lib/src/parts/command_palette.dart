@@ -116,6 +116,7 @@ class SpectrumCommandPalette extends StatelessWidget {
           child: RawCommandPalette(
             commands: raws,
             autofocus: true,
+            focusedByKeysOnly: true,
             maxHeight: 360,
             onSelected: chosen == null
                 ? null
@@ -147,13 +148,14 @@ class SpectrumCommandPalette extends StatelessWidget {
             ),
             itemBuilder: (context, command, states) => SpectrumMenuRow(
               label: Text(command.label),
-              // The row that Enter takes, which a phone doesn't have. The field has
-              // the focus, and the only ring.
-              states: {
-                ...states.difference({WidgetState.focused}),
-                if (!phone && states.contains(WidgetState.focused))
-                  WidgetState.hovered,
-              },
+              // The row that Enter takes, which a phone doesn't have.
+              states: phone
+                  ? states.difference({
+                      WidgetState.hovered,
+                      WidgetState.focused,
+                    })
+                  : states,
+              isRingInside: true,
               leading: command.leading,
               columns: columns,
               size: SpectrumSize.m,

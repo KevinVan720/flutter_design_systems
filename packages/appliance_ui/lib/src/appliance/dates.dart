@@ -20,6 +20,7 @@ import 'material.dart';
 import 'overlays.dart' show ApplianceSheet, showApplianceSheet;
 import 'select.dart';
 import 'shared/control_light.dart';
+import 'shared/corners.dart';
 import 'shared/field_frame.dart';
 import 'shared/glyphs.dart';
 import 'shared/named_ranges.dart';
@@ -1567,7 +1568,9 @@ class _TimeDigits extends StatelessWidget {
                 decoration: ApplianceSurfaceDecoration(
                   top: fill,
                   bottom: fill,
-                  radius: BorderRadius.circular(ApplianceSpacing.tight),
+                  radius: BorderRadius.circular(
+                    applianceTightCorner(theme, ApplianceSpacing.tight),
+                  ),
                   focus: states.contains(WidgetState.focused)
                       ? c.focus
                       : c.focus.withValues(alpha: 0),

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -141,7 +143,7 @@ class NothingChatBubble extends StatelessWidget {
         part.surface(
           NothingFace(
             fill: mine ? c.main : c.card,
-            radius: 20,
+            radius: math.min(20, part.corners.card),
             opacity: mine && status == NothingChatStatus.sending ? 0.6 : 1,
           ),
           child: Padding(

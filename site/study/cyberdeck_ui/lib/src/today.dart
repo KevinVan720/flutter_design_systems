@@ -52,7 +52,7 @@ extension _Today on _WorkspaceState {
               sortKey: const OrdinalSortKey(3),
               child: KeyedSubtree(key: planSpot, child: const _Plan()),
             );
-            Widget column(List<Widget> parts) => FocusTraversalGroup(
+            Widget column(List<Widget> parts) => StintGroup(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: parts,
@@ -185,16 +185,19 @@ class _NetList extends StatelessWidget {
         for (final now in crew.atWork)
           if (c.data.tasks.where((t) => t.id == now.task).firstOrNull
               case final task?)
-            kit.row(
-              context,
-              leading: kit.face(context, now.who),
-              title: w.text(task.title),
-              facts: [
-                crew.shortName(now.who),
-                c.projectName(task.project),
-                if (now.of case final of?) w.countOf(now.done!, of),
-              ].join(w.dot),
-              onPressed: () => context.host.open(task),
+            SaysHowFar(
+              task.id,
+              builder: (context) => kit.row(
+                context,
+                leading: kit.face(context, now.who),
+                title: w.text(task.title),
+                facts: [
+                  crew.shortName(now.who),
+                  c.projectName(task.project),
+                  if (now.of case final of?) w.countOf(now.done!, of),
+                ].join(w.dot),
+                onPressed: () => context.host.open(task),
+              ),
             ),
       ],
     );
@@ -412,7 +415,7 @@ class _Plan extends StatelessWidget {
             )
           else
             // Tab walks the whole list before what is under it.
-            FocusTraversalGroup(
+            StintGroup(
               child: StintGripList(
                 builder: (row) => CyberdeckReorderableList<Task>(
                   style: CyberdeckStyle(

@@ -586,15 +586,17 @@ class ApplianceIconButton extends StatelessWidget {
 
 /// How round a key's top end corner is: its shape's, else its surface's.
 double _endCornerRadius(
+  ApplianceThemeData theme,
   ApplianceSurfaceDecoration decoration,
   double side,
   TextDirection dir,
 ) {
   if (decoration.circle) return side / 2;
+  final drawn = decoration.resolveCorners(theme, dir);
   final BorderRadius radius = switch (decoration.shape) {
     CircleBorder() || StadiumBorder() => BorderRadius.circular(side / 2),
     RoundedRectangleBorder(:final borderRadius) => borderRadius.resolve(dir),
-    _ => (decoration.borderRadius ?? decoration.radius).resolve(dir),
+    _ => (drawn.borderRadius ?? drawn.radius).resolve(dir),
   };
   return dir == TextDirection.rtl ? radius.topLeft.x : radius.topRight.x;
 }
@@ -611,7 +613,7 @@ Widget _latchLamp(
   required double glyph,
   required ApplianceSurfaceDecoration face,
 }) {
-  final lamp = ApplianceTheme.of(context).lamp;
+  final theme = ApplianceTheme.of(context), lamp = theme.lamp;
   final size = lamp.size - 2;
   final box = applianceLampBox(lamp.form, size);
   const inset = ApplianceSpacing.small - 2;
@@ -623,7 +625,7 @@ Widget _latchLamp(
         : inset + size / 2 * (1 - math.sqrt1_2);
     final r = math.min(
       side / 2,
-      _endCornerRadius(face, side, Directionality.of(context)),
+      _endCornerRadius(theme, face, side, Directionality.of(context)),
     );
     final into = r - reach;
     if (into <= 0 || into * math.sqrt2 <= r - ApplianceSpacing.nudge) {

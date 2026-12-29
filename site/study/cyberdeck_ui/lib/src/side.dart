@@ -54,35 +54,36 @@ class _SearchKey extends StatelessWidget {
       onPressed: onPressed,
       semanticLabel: w.searchOrAsk,
       excludeSemantics: true,
-      builder: (context, states, _) => _Plate(
-        color: context.colors.well,
-        edge: states.contains(WidgetState.focused)
-            ? context.colors.focusMark
-            : states.contains(WidgetState.hovered)
-            ? context.colors.text
-            : context.colors.edge,
-        child: SizedBox(
-          height: context.look.controlHeight,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              spacing: 8,
-              children: [
-                Icon(
-                  LucideIcons.search,
-                  size: 18,
-                  color: context.colors.textMuted,
-                ),
-                Expanded(
-                  child: Text(
-                    w.searchOrAsk,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: type.secondary,
+      builder: (context, states, _) => _Pips(
+        states,
+        child: _Plate(
+          color: context.colors.well,
+          edge: states.contains(WidgetState.hovered)
+              ? context.colors.text
+              : context.colors.edge,
+          child: SizedBox(
+            height: context.look.controlHeight,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                spacing: 8,
+                children: [
+                  Icon(
+                    LucideIcons.search,
+                    size: 18,
+                    color: context.colors.textMuted,
                   ),
-                ),
-                if (!largeText(context)) Text(keys, style: type.secondary),
-              ],
+                  Expanded(
+                    child: Text(
+                      w.searchOrAsk,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: type.secondary,
+                    ),
+                  ),
+                  if (!largeText(context)) Text(keys, style: type.secondary),
+                ],
+              ),
             ),
           ),
         ),
@@ -232,6 +233,8 @@ class _Link extends StatelessWidget {
         excludeSemantics: true,
         builder: (context, states, _) => _Lit(
           states,
+          row: true,
+          on: isOpen ? c.fill : null,
           child: DecoratedBox(
             decoration: ShapeDecoration(
               color: c.fill.withValues(alpha: isOpen ? 1 : 0),

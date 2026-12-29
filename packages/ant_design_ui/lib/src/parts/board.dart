@@ -15,6 +15,10 @@ export 'package:ui_core/ui_core.dart'
 // Between a column's edge and its cards.
 const double _inset = 8;
 
+// The room over a column's first card for the ring round it: the cards' list ends
+// there. The heading over it gives it up.
+const double _ringRoom = 4;
+
 /// A board: columns of cards that move within a column and from one to another,
 /// like the steps of a job. Each column is a grey field with white cards on it.
 /// The one in the hand is lifted, and where it will lie a dashed place waits.
@@ -120,7 +124,12 @@ class AntBoard<T extends Object> extends StatelessWidget {
       controller: controller,
       semanticLabel: semanticLabel,
       motion: const RawMotion.timed(duration: antMid, curve: antEaseInOut),
-      itemsPadding: const EdgeInsets.fromLTRB(_inset, 0, _inset, _inset),
+      itemsPadding: const EdgeInsets.fromLTRB(
+        _inset,
+        _ringRoom,
+        _inset,
+        _inset,
+      ),
       slotBuilder: (context) => AntSurface(
         face: AntFace(
           fill: c.primary.bg,
@@ -202,14 +211,14 @@ class _Heading extends StatelessWidget {
     final c = theme.colors;
     final column = details.column;
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 44),
+      constraints: const BoxConstraints(minHeight: 44 - _ringRoom),
       child: Padding(
         // The name stands over the cards' own words.
         padding: const EdgeInsetsDirectional.fromSTEB(
           _inset + 12,
           6,
           _inset,
-          6,
+          6 - _ringRoom,
         ),
         child: Row(
           children: [

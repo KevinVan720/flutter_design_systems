@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/widgets.dart';
@@ -112,5 +114,7 @@ class NothingLink extends StatelessWidget {
 
 /// The face under a link's words: nothing but the ring of focus. Not
 /// exported.
-NothingFace nothingLinkFace(NothingPart part) =>
-    NothingFace(fill: part.colors.disc.withValues(alpha: 0), radius: 5);
+NothingFace nothingLinkFace(NothingPart part) => NothingFace(
+  fill: part.colors.disc.withValues(alpha: 0),
+  radius: math.min(5, part.corners.control),
+);

@@ -89,6 +89,7 @@ class OneOtpField extends StatelessWidget {
     final layers = [style, theme.textFieldStyle];
     final wrong = errorText != null;
     return oneField(
+      isTyped: true,
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,
@@ -147,7 +148,9 @@ class OneOtpField extends StatelessWidget {
     final here = slot.active && slot.focused;
     final part = OnePart(context, layers, {
       if (here) WidgetState.focused,
-      if (wrong) WidgetState.error,
+      // Of red boxes the one that the next figure goes to is not red, or nobody
+      // sees which it is.
+      if (wrong && !here) WidgetState.error,
       if (!enabled) WidgetState.disabled,
     });
     final c = part.colors;

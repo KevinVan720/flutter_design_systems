@@ -178,17 +178,20 @@ class _Timer extends StatelessWidget {
     return StreamBuilder<DateTime>(
       stream: c.ticks(const Duration(minutes: 1)),
       initialData: c.repository.now(),
-      builder: (context, _) => _Pane(
-        done: active ? _doneOf(context, task) : 0,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            words,
-            SizedBox(height: context.isPhone ? 24 : 40),
-            digits,
-            SizedBox(height: context.isPhone ? 24 : 40),
-            acts,
-          ],
+      builder: (context, _) => SaysHowFar(
+        task?.id ?? '',
+        builder: (context) => _Pane(
+          done: active ? _doneOf(context, task) : 0,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              words,
+              SizedBox(height: context.isPhone ? 24 : 40),
+              digits,
+              SizedBox(height: context.isPhone ? 24 : 40),
+              acts,
+            ],
+          ),
         ),
       ),
     );
@@ -220,7 +223,7 @@ class _Plan extends StatelessWidget {
           Text(w.noTasksToday, style: context.kit.text(context).quiet)
         else
           // Tab walks the whole list before what is under it.
-          FocusTraversalGroup(
+          StintGroup(
             child: RawReorderableList<Task>(
               items: tasks,
               keyOf: (task) => task.id,

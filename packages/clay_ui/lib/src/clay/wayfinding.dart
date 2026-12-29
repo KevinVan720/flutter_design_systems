@@ -437,7 +437,13 @@ class ClayStepProgress extends StatelessWidget {
     final ball = layered.squareOf(32);
     // Each ball in the style's outline, line, depth and shadows.
     ClaySurfaceDecoration styled(ClaySurfaceDecoration face) =>
-        clayStyledDecoration(face, theme, layered, RawCorner.full);
+        clayStyledDecoration(
+          face,
+          theme,
+          layered,
+          RawCorner.full,
+          alwaysRound: true,
+        );
     return Semantics(
       container: true,
       label: ClayLocalizations.of(context)
@@ -728,8 +734,14 @@ class ClayPageDots extends StatelessWidget {
         width: current ? 22 : 8,
         height: 8,
         child: AnimatedClaySurface(
-          decoration: clayStyledDecoration(face, theme, shown, RawCorner.full)
-              .copyWith(
+          decoration:
+              clayStyledDecoration(
+                face,
+                theme,
+                shown,
+                RawCorner.full,
+                alwaysRound: true,
+              ).copyWith(
                 press: pressed ? 1 : 0,
                 lift: hovered && !pressed ? 0.6 : 0,
                 focus: states.contains(WidgetState.focused) ? 1 : 0,

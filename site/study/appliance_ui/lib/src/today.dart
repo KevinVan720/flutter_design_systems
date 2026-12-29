@@ -103,7 +103,7 @@ class _PlanSlip extends StatelessWidget {
           else ...[
             const SizedBox(height: 4),
             // Tab walks the whole list before what is under it.
-            FocusTraversalGroup(
+            StintGroup(
               child: RawReorderableList<Task>(
                 items: tasks,
                 shrinkWrap: true,
@@ -242,7 +242,9 @@ class _Box extends StatelessWidget {
                   color: ticked ? c.textMuted : c.text,
                   width: 1.5,
                 ),
-                borderRadius: BorderRadius.circular(3),
+                borderRadius: BorderRadius.circular(
+                  cornerWith(context.applianceTheme.shapeScheme.corners, 3),
+                ),
               ),
             ),
           ),

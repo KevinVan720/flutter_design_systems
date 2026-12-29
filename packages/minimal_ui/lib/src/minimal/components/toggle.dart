@@ -168,7 +168,7 @@ class _MinimalSwitchState extends State<MinimalSwitch> {
     // The track is a capsule by role (square under a square scale); the
     // thumb sits concentric inside it.
     final rest = RawStyleOf(layers, const {});
-    final track = rest.outline(t, RawCorner.full);
+    final track = minimalTrackOutline(t, rest);
     final geo = _geometry(rest, Directionality.of(context));
 
     final alignment =

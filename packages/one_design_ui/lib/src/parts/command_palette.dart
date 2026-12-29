@@ -118,18 +118,20 @@ class OneCommandPalette extends StatelessWidget {
           through: OneFace.barThrough,
           lift: OneLift.high,
         ),
+        cuts: true,
         child: Padding(
           // The rows go from side to side.
           padding: part.padding(const EdgeInsets.symmetric(vertical: 12)),
           child: RawCommandPalette(
             commands: raws,
             autofocus: true,
+            focusedByKeysOnly: true,
             maxHeight: 360,
             onSelected: chosen == null
                 ? null
                 : (raw) => chosen(commands[raws.indexOf(raw)]),
             fieldBuilder: (context, field) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 6),
               child: OneTextField(
                 controller: field.controller,
                 focusNode: field.focusNode,
@@ -150,7 +152,7 @@ class OneCommandPalette extends StatelessWidget {
             ),
             itemBuilder: (context, command, states) => OneMenuRow(
               label: Text(command.label),
-              states: oneNextRow(states),
+              states: states,
               leading:
                   command.leading ?? (icons ? const SizedBox(width: 20) : null),
               // A phone has no keys to press.

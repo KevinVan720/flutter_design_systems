@@ -283,6 +283,14 @@ extension MinimalCornerReading on RawStyleOf {
       : minimalHeldCorners(t, corners, own);
 }
 
+/// The outline of a track or a page's dot whose layers are [so]: a layer's own
+/// as given; else round at both ends, which says what it is, whatever the
+/// scale's `fullMaxRadius`. Square under a square scheme.
+OutlinedBorder minimalTrackOutline(MinimalThemeData t, RawStyleOf so) =>
+    so.shaped || t.shapes.square
+    ? so.outline(t, RawCorner.full)
+    : const StadiumBorder();
+
 // A capsule role squares with a square scheme.
 RawCorner _ownStep(MinimalThemeData t, RawCorner own) =>
     own == RawCorner.full && t.shapes.square ? RawCorner.none : own;
@@ -372,7 +380,8 @@ OutlinedBorder minimalHeldCell(
 /// segmented control's thumb, a menu bar's item): a key at either end takes
 /// the frame's corners on that end, every other corner the part's own
 /// [own], each shrunk by [inset] so the key stays concentric with the
-/// frame.
+/// frame. In a frame with one corner all round every key has that corner all
+/// round, as under a style's `shape`: a pill's keys are pills.
 OutlinedBorder minimalHeldKey(
   MinimalThemeData t,
   RawCorners held,
@@ -381,6 +390,18 @@ OutlinedBorder minimalHeldKey(
   required int count,
   double inset = 0,
 }) {
+  if (held
+      case RawCorners(
+        :final topStart?,
+        :final topEnd,
+        :final bottomStart,
+        :final bottomEnd,
+      )
+      when topStart == topEnd &&
+          topEnd == bottomStart &&
+          bottomStart == bottomEnd) {
+    own = topStart;
+  }
   final first = index == 0, last = index == count - 1;
   final key = RawCorners(
     topStart: first ? held.topStart : own,
@@ -450,8 +471,9 @@ BorderSide minimalLineSide(Color color, double width) =>
 
 /// What a framed part paints on [shape]: its [fill], its border ([side]) and
 /// [shadows]. A rounded rectangle paints as a [BoxDecoration], the look's
-/// own path pixel for pixel; any other outline as a [ShapeDecoration].
-/// A [side] that is [BorderSide.none] keeps the shape's own.
+/// own path pixel for pixel; any other outline, and a border outside the edge
+/// ([minimalRimmed]), as a [ShapeDecoration]. A [side] that is
+/// [BorderSide.none] keeps the shape's own.
 Decoration minimalFrame(
   OutlinedBorder shape, {
   Color? fill,
@@ -459,7 +481,7 @@ Decoration minimalFrame(
   List<BoxShadow>? shadows,
 }) {
   final rim = side == BorderSide.none ? shape.side : side;
-  if (shape is RoundedRectangleBorder) {
+  if (shape is RoundedRectangleBorder && rim.strokeOutset <= 0) {
     return BoxDecoration(
       color: fill,
       borderRadius: shape.borderRadius,
@@ -469,10 +491,19 @@ Decoration minimalFrame(
   }
   return ShapeDecoration(
     color: fill,
-    shape: shape.copyWith(side: rim),
+    shape: minimalRimmed(shape, rim),
     shadows: shadows,
   );
 }
+
+/// [shape] with [side] on it. Outside the edge a rounded rectangle's own
+/// border adds its distance to every corner, so round a square part it would
+/// be round; ui_core's keeps a square corner square.
+OutlinedBorder minimalRimmed(OutlinedBorder shape, BorderSide side) =>
+    (shape is RoundedRectangleBorder && side.strokeOutset > 0
+            ? RawCornerBorder(borderRadius: shape.borderRadius)
+            : shape)
+        .copyWith(side: side);
 
 /// [shape] grown or shrunk by [factor] (a 20 px check on a 16 px scale):
 /// its corners and border; as given at 1, or when it does not scale to an

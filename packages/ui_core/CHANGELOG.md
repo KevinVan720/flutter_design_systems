@@ -7,23 +7,33 @@
   pointer brought it. A list that opens on its chosen option shows that one as selected alone, or with
   `RawCombobox.pointerOpenPlace` as hovered too. So are the options of a `RawSelect`, and a ring round a focused option no
   longer stands in a list that was opened with a press. Off by default: the option is focused from the start, as before.
+  From 4.0.0 on it is so everywhere, without a flag.
 - `RawMenuRow`: a row for a menu that a design system builds itself in a `RawPopover` with `arrowKeyNavigation`. The
   pointer and the arrow keys have one place in the menu, so one row at most is hovered or focused, as in a `RawMenuBar`.
 - `RawCombobox.sideOf`: on which side of its field the list of a combobox or a tag input stands, for its
   `surfaceBuilder`. A list that opens upwards can keep clear of the field's label.
+- `RawCornerBorder.outsetRadius` and `outsetRRect`: the corner of a line that runs outside a part, for a focus ring, a
+  glow or a shadow's spread that a design system draws itself.
 - `RawTooltipPlacement.anchorOf`: where the control's middle is in the tip's own coordinates, for the arrow of a tip that
   the screen's edge moved aside. `sideOf` told the side alone, so an arrow stood in the middle of the tip.
 
 ### Changed
 
+- A ring outside a corner that is smaller than its distance is less round than before, and round a nearly square corner
+  nearly square: `RawCornerBorder.outset`, and so every focus ring drawn with it. Round a corner of 1 it had a radius of 1
+  and its distance, and round a square one 0.
 - `RawCapCenter` moves a text entry of several lines as it moves one of one line, however many lines it has, so a design
   system wraps every field of words in it. It left several lines where they were laid out, and in a typeface whose
   capitals stand high or low in their line a message field's words stood up to 2 px off the button beside them.
 
 ### Fixed
 
+- `RawCapCenter` round a text entry with a widget among its words, as suggested words stand after what is typed, places
+  it as one without. It failed as the caret was drawn.
 - A press on a `RawRating`, a `RawColorArea` or a row of a `RawPicker` takes the focus, as on a `RawRangeSlider`: the
   arrow keys go on from there. They did nothing until Tab had reached it.
+- A key on a `RawRating` shows the rating it gives also while a pointer rests on it. The items stayed as the pointer's
+  preview had them, beside another number.
 - On Flutter 3.47 a screen reader hears a toast that is shown as a whole page closes over the page it is on, and can press
   what it offers. With a dialog, a sheet or a menu it did already.
 - Under a finger one row at most is marked in a list whose highlight follows the pointer, and in a command palette: the row

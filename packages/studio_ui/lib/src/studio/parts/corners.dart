@@ -11,13 +11,19 @@ import '../theme.dart';
 
 /// The radii [shape] gives a part when round corners say it all, or null when they don't: a rounded rectangle's or a
 /// continuous rectangle's radii as given, a round [RawCornerBorder]'s, a stadium's or a circle's as full rounds (a
-/// corner past half the shorter side stands at the half, a pill). Any other border (a bevel, a notch, a star) is
+/// corner past half the shorter side stands at the half, a pill), a full [RawCornerBorder]'s up to its
+/// [RawCornerBorder.maxRadius]. Any other border (a bevel, a notch, a star) is
 /// drawn as its own outline: [StudioStyleFace] puts it on the surface as [StudioDecoration.shape]. [own] is the part's own
 /// corner, kept for a caller that compares.
 BorderRadiusGeometry? studioRadiiOf(ShapeBorder? shape, double own) =>
     switch (shape) {
       StadiumBorder() || CircleBorder() => _full,
-      RawCornerBorder(style: RawCornerStyle.round, full: true) => _full,
+      RawCornerBorder(
+        style: RawCornerStyle.round,
+        full: true,
+        :final maxRadius,
+      ) =>
+        _fullTo(maxRadius),
       RawCornerBorder(style: RawCornerStyle.round, :final borderRadius) =>
         borderRadius,
       RoundedRectangleBorder(:final borderRadius) => borderRadius,
@@ -30,13 +36,16 @@ BorderRadiusGeometry? studioRadiiOf(ShapeBorder? shape, double own) =>
 BorderRadiusGeometry? _anyRadii(ShapeBorder? shape) =>
     studioRadiiOf(shape, 0) ??
     switch (shape) {
-      RawCornerBorder(full: true) => _full,
+      RawCornerBorder(full: true, :final maxRadius) => _fullTo(maxRadius),
       RawCornerBorder(:final borderRadius) => borderRadius,
       BeveledRectangleBorder(:final borderRadius) => borderRadius,
       _ => null,
     };
 
 const _full = BorderRadius.all(Radius.circular(double.infinity));
+
+BorderRadiusGeometry _fullTo(double? most) =>
+    most == null ? _full : BorderRadius.all(Radius.circular(most));
 
 /// The band of Studio's suggested corners ([StudioThemeData.shapeLimits]) for the step of its own scale nearest [own]
 /// (the larger on a tie), or, for a part drawn square edge to edge (own 0), up to the smallest step's band: a helper
