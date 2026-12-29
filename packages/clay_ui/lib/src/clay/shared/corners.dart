@@ -20,6 +20,20 @@ import 'plain_corners.dart';
 double clayCornerBetween(ClayThemeData theme, double radius) =>
     radius * theme.shapeScheme.corners.medium / 16;
 
+/// The corner of a part that is round by its height, [half] of that: as far
+/// as the theme's scale lets a round end reach
+/// ([RawCornerScale.fullMaxRadius]).
+double clayRoundEnd(ClayThemeData theme, double half) =>
+    math.min(half, theme.shapeScheme.corners.fullMaxRadius ?? half);
+
+/// A corner that is no step of the scale, a dock's or a drum's row's: [radius],
+/// and in a theme that holds round ends as much smaller as it makes those of a
+/// control.
+double clayHeldCorner(ClayThemeData theme, double radius) =>
+    radius *
+    clayRoundEnd(theme, theme.controlHeight / 2) /
+    (theme.controlHeight / 2);
+
 /// The corner radius a part draws whose own corners are the step [base] (or
 /// [own], a radius between the steps): a style's `shape` as given, as
 /// Material's `ButtonStyle.shape` is; else a style's `borderRadius` when
@@ -27,14 +41,24 @@ double clayCornerBetween(ClayThemeData theme, double radius) =>
 /// are one step on every corner (a surface takes one radius, so corners that
 /// differ leave the part its own); else its own. A step is the theme's, so
 /// it follows a rounder or a squarer scheme and its lerps.
+///
+/// A full corner reaches at most the scale's [RawCornerScale.fullMaxRadius],
+/// the part's own too, but for one that is [alwaysRound]: a switch, a radio
+/// button, a person's picture.
 double clayCornerRadius(
   ClayThemeData theme,
   RawStyleOf layered,
   RawCorner base, {
   double? own,
+  bool alwaysRound = false,
 }) {
   final scale = theme.shapeScheme.corners;
-  final mine = own ?? scale.radius(base);
+  final most = alwaysRound
+      ? double.infinity
+      : scale.fullMaxRadius ?? double.infinity;
+  final mine = base == RawCorner.full
+      ? math.min(own ?? double.infinity, most)
+      : own ?? scale.radius(base);
   final shape = layered.shape;
   if (shape != null) return clayRadiusOf(shape, mine);
   final given = layered.borderRadius;
@@ -49,7 +73,8 @@ double clayCornerRadius(
   };
   if (steps.length != 1) return mine;
   final step = steps.single;
-  return step == null || step == base ? mine : scale.radius(step);
+  if (step == null || step == base) return mine;
+  return step == RawCorner.full ? most : scale.radius(step);
 }
 
 /// The outline a part draws whose own corners are the step [base] (or
@@ -81,8 +106,11 @@ OutlinedBorder? clayCornerShape(
   if (steps.length == 1) return null;
   final scale = theme.shapeScheme.corners;
   final mine = own ?? scale.radius(base);
-  Radius r(RawCorner? step) =>
-      Radius.circular(step == null ? mine : scale.radius(step));
+  Radius r(RawCorner? step) => Radius.circular(switch (step) {
+    null => mine,
+    RawCorner.full => scale.fullMaxRadius ?? double.infinity,
+    _ => scale.radius(step),
+  });
   return clayCornerBorder(
     BorderRadiusDirectional.only(
       topStart: r(corners.topStart),
@@ -179,22 +207,24 @@ ClaySurfaceDecoration claySignalDecoration(
 /// [decoration] with the corners, the outline, the line, the depth and the
 /// shadows a part's style gives it ([clayCornerRadius] from the surface's own
 /// radius, or [own], [clayCornerShape], [claySideOf], [clayAtDepth], and
-/// its `shadows` in place of the clay's own).
+/// its `shadows` in place of the clay's own). A full corner is held to the
+/// theme's scale, unless [alwaysRound] ([clayCornerRadius]).
 ClaySurfaceDecoration clayStyledDecoration(
   ClaySurfaceDecoration decoration,
   ClayThemeData theme,
   RawStyleOf layered,
   RawCorner base, {
   double? own,
+  bool alwaysRound = false,
 }) {
   final mine = own ?? decoration.radius;
-  final outlined =
-      layered.shape != null ||
-      layered.borderRadius != null ||
-      layered.corners != null;
-  final radius = outlined
-      ? clayCornerRadius(theme, layered, base, own: mine)
-      : decoration.radius;
+  final radius = clayCornerRadius(
+    theme,
+    layered,
+    base,
+    own: mine,
+    alwaysRound: alwaysRound,
+  );
   final shape = clayCornerShape(theme, layered, base, own: mine);
   final signal = claySignalSide(layered, theme);
   final side = signal ?? claySideOf(layered);

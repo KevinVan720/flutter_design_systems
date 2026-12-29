@@ -872,7 +872,7 @@ class ClaySplitView extends StatelessWidget {
                           ClaySurfaceDecoration.raised(
                             c,
                             color: layered.backgroundColor,
-                            radius: 6,
+                            radius: clayHeldCorner(theme, 6),
                           ).copyWith(elevation: 0.6),
                           theme,
                           layered,
@@ -1196,7 +1196,7 @@ class ClayReorderableList<T extends Object> extends StatelessWidget {
                                     decoration:
                                         ClaySurfaceDecoration.well(
                                           c,
-                                          radius: 18,
+                                          radius: clayRoundEnd(theme, 18),
                                         ).copyWith(
                                           lightOpacity: focused ? null : 0,
                                           shadeOpacity: focused ? null : 0,
@@ -1473,6 +1473,7 @@ class ClayPullToRefresh extends StatelessWidget {
                     theme,
                     layered,
                     RawCorner.full,
+                    alwaysRound: true,
                   ),
                   child: Center(
                     child: turning

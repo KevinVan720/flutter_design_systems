@@ -666,6 +666,7 @@ class ClayIconButton extends StatelessWidget {
         final focused = states.contains(WidgetState.focused);
         final on = isSelected ?? false;
         final side = layered.minimumSize?.height ?? theme.controlHeight - 4;
+        final round = clayRoundEnd(theme, side / 2);
         final glyph = layered.iconSize ?? 20;
         if (_kind == _IconKind.plain) {
           final colour =
@@ -683,7 +684,7 @@ class ClayIconButton extends StatelessWidget {
               child: AnimatedClaySurface(
                 // A bare glyph shows its press and its focus as a small well
                 // opening under it.
-                decoration: ClaySurfaceDecoration.well(c, radius: side / 2)
+                decoration: ClaySurfaceDecoration.well(c, radius: round)
                     .copyWith(
                       lightOpacity: pressed || focused ? null : 0,
                       shadeOpacity: pressed || focused ? null : 0,
@@ -708,7 +709,7 @@ class ClayIconButton extends StatelessWidget {
         if (disabled) {
           face = ClaySurfaceDecoration.flat(
             c,
-            radius: side / 2,
+            radius: round,
           ).copyWith(shadowOpacity: 0);
         } else if (on) {
           // Held on, the ball warms toward the accent (or takes its style's
@@ -716,10 +717,10 @@ class ClayIconButton extends StatelessWidget {
           face = ClaySurfaceDecoration.raised(
             c,
             color: layered.backgroundColor ?? clayChosenFill(c),
-            radius: side / 2,
+            radius: round,
           );
         } else {
-          face = ClaySurfaceDecoration.raised(c, color: fill, radius: side / 2);
+          face = ClaySurfaceDecoration.raised(c, color: fill, radius: round);
         }
         face =
             clayStyledDecoration(
@@ -727,7 +728,7 @@ class ClayIconButton extends StatelessWidget {
               theme,
               layered,
               RawCorner.medium,
-              own: side / 2,
+              own: round,
             ).copyWith(
               press: pressed ? 1 : 0,
               lift: states.contains(WidgetState.hovered) ? 0.6 : 0,

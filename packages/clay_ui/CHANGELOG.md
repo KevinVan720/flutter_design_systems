@@ -1,3 +1,12 @@
+## 5.9.1
+
+### Fixed
+
+- A corner scale's `fullMaxRadius` is the most a round end reaches, in buttons, icon buttons, chips, tags, counts, tabs,
+  search fields, days, a stepper's keys, page keys and a step to confirm. It did nothing in Clay. What is between the
+  steps, the dock of a `ClayNavigationBar` and the chosen row of a drum, goes along. A switch, a slider, a progress
+  bar, a radio button and a person's picture stay round.
+
 ## 5.9.0
 
 ### Added

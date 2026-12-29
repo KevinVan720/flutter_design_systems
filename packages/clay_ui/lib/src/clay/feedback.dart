@@ -72,6 +72,7 @@ class ClayProgressBar extends StatelessWidget {
       theme,
       layered,
       RawCorner.full,
+      alwaysRound: true,
     );
     return Semantics(
       label: semanticLabel,
@@ -399,6 +400,7 @@ class _ClaySpinnerState extends State<ClaySpinner>
               theme,
               layered,
               RawCorner.full,
+              alwaysRound: true,
             ),
             child: AnimatedBuilder(
               animation: _turn,

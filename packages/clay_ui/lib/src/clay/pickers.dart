@@ -691,12 +691,15 @@ class _PickerField extends StatelessWidget {
                       decoration: enabled
                           ? ClaySurfaceDecoration.raised(
                               c,
-                              radius: ball / 2,
+                              radius: clayRoundEnd(theme, ball / 2),
                             ).copyWith(
                               elevation: 0.7,
                               press: pressed || open ? 1 : 0,
                             )
-                          : ClaySurfaceDecoration.flat(c, radius: ball / 2),
+                          : ClaySurfaceDecoration.flat(
+                              c,
+                              radius: clayRoundEnd(theme, ball / 2),
+                            ),
                       child: Center(
                         child: clayGlyph(
                           context,
@@ -1151,7 +1154,10 @@ Widget _drums(
                 ),
                 child: AnimatedClaySurface(
                   decoration: shared
-                      ? ClaySurfaceDecoration.flat(c, radius: 14).copyWith(
+                      ? ClaySurfaceDecoration.flat(
+                          c,
+                          radius: clayHeldCorner(theme, 14),
+                        ).copyWith(
                           color: c.clay.withValues(alpha: 0),
                           shadowOpacity: 0,
                           lightOpacity: 0,
@@ -1164,7 +1170,7 @@ Widget _drums(
                       : _styledPill(
                           theme,
                           layered,
-                          _pill(c, column.states, layered?.backgroundColor),
+                          _pill(theme, column.states, layered?.backgroundColor),
                         ),
                 ),
               ),
@@ -1187,15 +1193,21 @@ ClaySurfaceDecoration _styledPill(
     : clayStyledDecoration(pill, theme, layered, RawCorner.medium);
 
 ClaySurfaceDecoration _pill(
-  ClayColors c,
+  ClayThemeData theme,
   Set<WidgetState> states, [
   Color? fill,
-]) => ClaySurfaceDecoration.raised(c, color: fill ?? c.risen, radius: 14)
-    .copyWith(
-      elevation: 0.6,
-      focus: states.contains(WidgetState.focused) ? 1 : 0,
-      focusColor: c.focus,
-    );
+]) {
+  final c = theme.colors;
+  return ClaySurfaceDecoration.raised(
+    c,
+    color: fill ?? c.risen,
+    radius: clayHeldCorner(theme, 14),
+  ).copyWith(
+    elevation: 0.6,
+    focus: states.contains(WidgetState.focused) ? 1 : 0,
+    focusColor: c.focus,
+  );
+}
 
 // The drums stand in the middle of their well, however wide it is laid.
 // A range in a field, in the language's own order: each end as a day and a
@@ -1419,7 +1431,11 @@ class ClayTimePicker extends StatelessWidget {
     final minutes = [for (var m = 0; m < 60; m += minuteInterval) m];
     final minuteAt = math.max(0, minutes.indexWhere((m) => m >= value.minute));
     final pill = clayErrorFace(
-      _styledPill(theme, layered, _pill(c, const {}, layered.backgroundColor)),
+      _styledPill(
+        theme,
+        layered,
+        _pill(theme, const {}, layered.backgroundColor),
+      ),
       c,
       error: wrong,
       focused: false,
@@ -1741,8 +1757,14 @@ class ClayTimeField extends StatelessWidget {
                     height: pill,
                     child: AnimatedClaySurface(
                       decoration: focused
-                          ? _pill(c, const {}).copyWith(radius: 10)
-                          : ClaySurfaceDecoration.flat(c, radius: 10).copyWith(
+                          ? _pill(
+                              theme,
+                              const {},
+                            ).copyWith(radius: clayHeldCorner(theme, 10))
+                          : ClaySurfaceDecoration.flat(
+                              c,
+                              radius: clayHeldCorner(theme, 10),
+                            ).copyWith(
                               color: c.clay.withValues(alpha: 0),
                               shadowOpacity: 0,
                               lightOpacity: 0,
@@ -1996,7 +2018,7 @@ class _ClayColorPickerState extends State<ClayColorPicker> {
                       decoration: ClaySurfaceDecoration.raised(
                         c,
                         color: hsv.toColor(),
-                        radius: 18,
+                        radius: clayRoundEnd(theme, 18),
                       ),
                     ),
                   ),

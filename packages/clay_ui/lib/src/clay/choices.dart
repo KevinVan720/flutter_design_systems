@@ -839,6 +839,7 @@ class ClayRadioMark extends StatelessWidget {
       theme,
       layered,
       RawCorner.full,
+      alwaysRound: true,
       own: side / 2,
     );
     final rimmed = clayErrorFace(
@@ -1237,6 +1238,7 @@ class _ClaySwitchState extends State<ClaySwitch>
                           theme,
                           layered,
                           RawCorner.full,
+                          alwaysRound: true,
                           own: size.height / 2,
                         ).copyWith(
                           focus: focused ? 1 : 0,
