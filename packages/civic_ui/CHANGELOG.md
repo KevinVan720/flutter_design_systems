@@ -1,3 +1,11 @@
+## 5.9.1
+
+### Fixed
+
+- The list of a `CivicSelect`, a `CivicCombobox` and a `CivicMultiSelect`, and the calendar of a date picker, are as
+  round as the field they open from, where an app gives its fields a rounder corner than its controls have. They kept a
+  control's.
+
 ## 5.9.0
 
 ### Added

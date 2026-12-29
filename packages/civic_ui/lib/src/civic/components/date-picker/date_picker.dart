@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/corners.dart';
 import '../../parts/field_frame.dart';
 import '../../parts/paint.dart';
 import '../../parts/segment_well.dart';
@@ -232,6 +233,7 @@ class _CivicDatePickerState extends State<CivicDatePicker> {
         widget.errorText != null ||
         RawInputDecorator.isErrorOf(context);
     return _CalendarButton(
+      field: [widget.style, t.textFieldStyle],
       label:
           widget.chooseLabel ??
           civicLocalizedText(
@@ -283,6 +285,7 @@ class _CivicDatePickerState extends State<CivicDatePicker> {
 class _CalendarButton extends StatelessWidget {
   const _CalendarButton({
     required this.label,
+    required this.field,
     required this.builder,
     required this.around,
     this.months = 1,
@@ -292,6 +295,9 @@ class _CalendarButton extends StatelessWidget {
   });
 
   final String label;
+
+  /// The styles of the field the calendar opens from.
+  final List<CivicStyle?> field;
   final Widget Function(BuildContext context, VoidCallback close) builder;
   final Widget Function(Widget Function() button) around;
   final int months;
@@ -360,7 +366,7 @@ class _CalendarButton extends StatelessWidget {
               color: face,
               hairline: t.floatingEdge,
               dark: t.isDark,
-              shape: t.shapeScheme.corners.border(RawCorner.small),
+              shape: civicFieldPanelOutline(t, RawStyleOf(field, const {})),
             ),
             child: CivicTheme(
               data: t.copyWith(background: face),
@@ -646,6 +652,7 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
         CivicLayout.medium + beside;
     final months = wide ? 2 : 1;
     return _CalendarButton(
+      field: [widget.style, context.civicTheme.textFieldStyle],
       label:
           widget.chooseLabel ??
           civicLocalizedText(
