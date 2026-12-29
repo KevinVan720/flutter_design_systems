@@ -146,13 +146,16 @@ class _ProjectTrack extends StatelessWidget {
                 ),
                 Expanded(
                   flex: 24,
-                  child: ExcludeSemantics(
-                    child: TeamFaces(
-                      ['maya', ...crew.roomOf(id).members],
-                      size: 26,
-                      gap: 4,
-                      face: (who) => _Face(who, size: 26),
-                      more: (count) => _Face.more(count, size: 26),
+                  child: Semantics(
+                    label: teamWords(context, id),
+                    child: ExcludeSemantics(
+                      child: TeamFaces(
+                        ['maya', ...crew.roomOf(id).members],
+                        size: 26,
+                        gap: 4,
+                        face: (who) => _Face(who, size: 26),
+                        more: (count) => _Face.more(count, size: 26),
+                      ),
                     ),
                   ),
                 ),

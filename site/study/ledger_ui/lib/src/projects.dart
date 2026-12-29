@@ -238,6 +238,7 @@ class _AccountLine extends StatelessWidget {
           w.stageName(plan.stage),
           w.usedOfBudget(used, plan.budget),
           if (needs > 0) w.waitingForYou(needs),
+          teamWords(context, id),
         ].join(w.listSeparator),
         child: Padding(
           padding: const EdgeInsets.symmetric(

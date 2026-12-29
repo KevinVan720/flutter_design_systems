@@ -165,6 +165,7 @@ class _ProjectPanel extends StatelessWidget {
         w.stageName(plan.stage),
         '${w.due} ${w.shortDate(plan.end)}',
         if (needs > 0) w.waitingForYou(needs),
+        teamWords(context, id),
       ].join(w.listSeparator),
       excludeSemantics: true,
       builder: (context, states, _) => _Pressed(

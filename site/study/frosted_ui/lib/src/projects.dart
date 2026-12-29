@@ -146,6 +146,7 @@ class _ProjectCard extends StatelessWidget {
         c.projectName(id),
         w.stageName(plan.stage),
         if (needs > 0) w.waitingForYou(needs),
+        teamWords(context, id),
       ].join(w.listSeparator),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -85,6 +85,18 @@ void main() {
           findsNothing,
           reason: where,
         );
+        // A card says how many they are; their names would be a long wait.
+        if (own[look] != null || find.byType(TeamFaces).evaluate().isNotEmpty) {
+          expect(
+            find.semantics.byPredicate(
+              (node) =>
+                  node.label.contains('Field guide') &&
+                  node.label.contains('5 people, 3 agents'),
+            ),
+            findsOne,
+            reason: where,
+          );
+        }
         for (final line in lines.evaluate()) {
           final whole = find.byElementPredicate((e) => e == line);
           final room = tester.getRect(whole);

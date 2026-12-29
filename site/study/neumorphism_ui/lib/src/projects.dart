@@ -118,6 +118,7 @@ class _ProjectPiece extends StatelessWidget {
           w.stageName(plan.stage),
           '${w.due} ${w.shortDate(plan.end)}',
           if (needs > 0) w.waitingForYou(needs),
+          teamWords(context, id),
         ].join(w.listSeparator),
         child: Padding(
           padding: const EdgeInsets.all(24),

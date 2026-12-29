@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../stint_core.dart';
 import 'studio.dart';
 
 /// Who is on a project, on one line at every width: as many faces as have room, and
@@ -230,6 +231,15 @@ class _RenderWordsAndTeam extends RenderBox
   @override
   void paint(PaintingContext context, Offset offset) =>
       defaultPaint(context, offset);
+}
+
+/// How many people and agents are on [project], which the words of its card end with:
+/// all their names would be a long wait, and stand in the project itself.
+String teamWords(BuildContext context, String project) {
+  final members = context.crew.roomOf(project).members;
+  final helpers = members.where((who) => agentOf(who) != null).length;
+  // Maya is on every one of her projects.
+  return context.words.teamCount(1 + members.length - helpers, helpers);
 }
 
 /// What stands on a face: the name of [who], or how many [more] there are, in two
