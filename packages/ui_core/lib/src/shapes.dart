@@ -81,12 +81,28 @@ _Fullness _lerpFullness(_Fullness a, _Fullness b, double t) => (
 // sides where that circle does, √(r² + 2rd) − d from the corner, a little
 // under r either way (past an outset of half the radius, where that circle
 // leaves the sides, it goes on growing with the outset).
-double _concentric(RawCornerStyle style, double r, double d) => switch (style) {
-  RawCornerStyle.round || RawCornerStyle.continuous => r - d,
-  RawCornerStyle.bevel => r - (2 - math.sqrt2) * d,
-  RawCornerStyle.notch || RawCornerStyle.step => r,
-  RawCornerStyle.concave => math.sqrt(math.max(r * r + 2 * r * d, 0)) - d,
-};
+//
+// Further out than its radius, a corner keeps a part of that alone
+// ([_shareOutside]).
+double _concentric(RawCornerStyle style, double r, double d) {
+  final to = switch (style) {
+    RawCornerStyle.round || RawCornerStyle.continuous => r - d,
+    RawCornerStyle.bevel => r - (2 - math.sqrt2) * d,
+    RawCornerStyle.notch || RawCornerStyle.step => r,
+    RawCornerStyle.concave => math.sqrt(math.max(r * r + 2 * r * d, 0)) - d,
+  };
+  return d < 0 ? r + (to - r) * _shareOutside(r, -d) : to;
+}
+
+// How much of its way outwards a corner of [r] takes at a distance of [d]: all of
+// it from r = d on, none at 0 and no jump between, as browsers round the shadow of
+// a box that has a spread. A line round a square corner is square, and round a
+// nearly square one nearly square.
+double _shareOutside(double r, double d) {
+  if (r >= d) return 1;
+  final short = r / d - 1;
+  return 1 + short * short * short;
+}
 
 // Every corner style as this many cubics, for a morph between two styles.
 const int _morphPieces = 8;
@@ -507,8 +523,40 @@ class RawCornerBorder extends OutlinedBorder {
 
   /// The ring [by] outside this one, its corners concentric with these:
   /// given the rect inflated by [by] (a focus ring's gap and half its
-  /// stroke, for a ring drawn on its centre line). See [inset].
+  /// stroke, for a ring drawn on its centre line). Round a corner smaller than
+  /// [by] it is less round than that, and round a square one square
+  /// ([outsetRadius]). See [inset].
   RawCornerBorder outset(EdgeInsetsGeometry by) => inset(by * -1);
+
+  /// The radius of a line that runs [by] outside a round corner of [radius]: a
+  /// focus ring, a glow, a shadow's spread.
+  ///
+  /// It is [radius] and [by], so that the line keeps its distance all round. Round
+  /// a corner smaller than [by] it is less, down to 0 round a square one: a square
+  /// button has a square ring. It is what browsers do with a shadow's spread, and
+  /// has no jump between.
+  ///
+  /// A [RawCornerBorder] does it by itself in [outset], and [outsetRRect] for the
+  /// four corners of an [RRect].
+  static double outsetRadius(double radius, double by) {
+    assert(by >= 0);
+    return radius <= 0 ? 0 : radius + by * _shareOutside(radius, by);
+  }
+
+  /// [rrect] with its sides [by] further out, each corner's radius as
+  /// [outsetRadius] has it. [RRect.inflate] adds [by] to all of them, and rounds a
+  /// square one.
+  static RRect outsetRRect(RRect rrect, double by) {
+    Radius out(Radius r) =>
+        Radius.elliptical(outsetRadius(r.x, by), outsetRadius(r.y, by));
+    return RRect.fromRectAndCorners(
+      rrect.outerRect.inflate(by),
+      topLeft: out(rrect.tlRadius),
+      topRight: out(rrect.trRadius),
+      bottomRight: out(rrect.brRadius),
+      bottomLeft: out(rrect.blRadius),
+    );
+  }
 
   @override
   EdgeInsetsGeometry get dimensions => EdgeInsets.all(side.strokeInset);

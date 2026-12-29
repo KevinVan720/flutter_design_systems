@@ -12,11 +12,16 @@
   pointer and the arrow keys have one place in the menu, so one row at most is hovered or focused, as in a `RawMenuBar`.
 - `RawCombobox.sideOf`: on which side of its field the list of a combobox or a tag input stands, for its
   `surfaceBuilder`. A list that opens upwards can keep clear of the field's label.
+- `RawCornerBorder.outsetRadius` and `outsetRRect`: the corner of a line that runs outside a part, for a focus ring, a
+  glow or a shadow's spread that a design system draws itself.
 - `RawTooltipPlacement.anchorOf`: where the control's middle is in the tip's own coordinates, for the arrow of a tip that
   the screen's edge moved aside. `sideOf` told the side alone, so an arrow stood in the middle of the tip.
 
 ### Changed
 
+- A ring outside a corner that is smaller than its distance is less round than before, and round a nearly square corner
+  nearly square: `RawCornerBorder.outset`, and so every focus ring drawn with it. Round a corner of 1 it had a radius of 1
+  and its distance, and round a square one 0.
 - `RawCapCenter` moves a text entry of several lines as it moves one of one line, however many lines it has, so a design
   system wraps every field of words in it. It left several lines where they were laid out, and in a typeface whose
   capitals stand high or low in their line a message field's words stood up to 2 px off the button beside them.
