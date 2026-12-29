@@ -1592,9 +1592,9 @@ class _ClayKit extends StudioKit {
               // The words say it.
               icon: switch (choice.leading) {
                 final leading? => ExcludeSemantics(child: leading),
-                null when choice.chosen => const Icon(LucideIcons.check),
                 null => null,
               },
+              checked: choice.chosen ? true : null,
               isDestructiveAction: choice.danger,
               onPressed: () => chosen = choice.value,
             ),
