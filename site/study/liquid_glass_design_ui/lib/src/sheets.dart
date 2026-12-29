@@ -133,7 +133,7 @@ class _SheetBodyState extends State<_SheetBody> {
           child: SingleChildScrollView(
             child: _Measured(
               onSize: (size) {
-                if (mounted) widget.onHigh?.call(_gap(context) + _barHigh(context) + size.height);
+                if (mounted) widget.onHigh?.call(_gap(context) + _barHigh(context) + size.height + (GlassSizes.isDesktopOf(context) ? _footHigh : 0));
               },
               child: Padding(
                 padding: _sides(context).copyWith(bottom: math.max(MediaQuery.paddingOf(context).bottom, 12)),
@@ -142,6 +142,7 @@ class _SheetBodyState extends State<_SheetBody> {
             ),
           ),
         ),
+        if (GlassSizes.isDesktopOf(context)) _foot(context),
       ],
     ),
   );
@@ -155,15 +156,56 @@ class _SheetBodyState extends State<_SheetBody> {
     );
   }
 
-  /// The room round its bar, and how high that is.
-  double _gap(BuildContext context) => GlassSizes.isDesktopOf(context) ? 12 : 16;
-  double _barHigh(BuildContext context) => GlassSizes.isDesktopOf(context) ? 36 : 44;
+  /// The room round its bar, how high that is, and a Mac's foot: a line, and buttons of 24 with 20 round them.
+  double _gap(BuildContext context) => GlassSizes.isDesktopOf(context) ? 0 : 16;
+  double _barHigh(BuildContext context) => GlassSizes.isDesktopOf(context) ? 48 : 44;
+  static const _footHigh = 64.5;
 
-  /// The cross at its start, the title in its middle, and the tinted check at its end where something is to be kept.
+  /// A Mac's sheet has its ways out at its foot, by their names, the main one last.
+  Widget _foot(BuildContext context) => ListenableBuilder(
+    listenable: _ways,
+    builder: (context, _) {
+      final kit = context.kit, w = context.words, ways = _ways.value;
+      final closes = ways != null && ways.other.$1 == w.cancel;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          kit.rule(context)!,
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                kit.button(context, ways == null ? w.close : w.cancel, closes ? ways.other.$2 : () => Navigator.pop(context)),
+                if (ways != null) kit.button(context, ways.main.$1, ways.ready ? ways.main.$2 : null, act: StudioAct.main),
+              ],
+            ),
+          ),
+        ],
+      );
+    },
+  );
+
+  /// The cross at its start, the title in its middle, and the tinted check at its end where something is to be kept; on a Mac the title alone,
+  /// over the words of the form.
   Widget _bar(BuildContext context) => ListenableBuilder(
     listenable: _ways,
     builder: (context, _) {
-      final w = context.words, ways = _ways.value, desk = GlassSizes.isDesktopOf(context);
+      final w = context.words, ways = _ways.value;
+      if (GlassSizes.isDesktopOf(context)) {
+        return Container(
+          height: _barHigh(context),
+          alignment: AlignmentDirectional.centerStart,
+          padding: EdgeInsets.symmetric(horizontal: _sides(context).left + _inset(context).left),
+          child: Semantics(
+            header: true,
+            child: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.kit.text(context).name),
+          ),
+        );
+      }
       final closes = ways != null && ways.other.$1 == w.cancel;
       return Padding(
         padding: EdgeInsets.all(_gap(context)).copyWith(bottom: 0),
@@ -185,7 +227,7 @@ class _SheetBodyState extends State<_SheetBody> {
                 widget.title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: desk ? 15 : 17, fontWeight: FontWeight.w600),
+                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
               ),
             ),
             trailing: ways == null
