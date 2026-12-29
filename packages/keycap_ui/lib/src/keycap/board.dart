@@ -7,7 +7,6 @@ import 'package:ui_core/ui_core.dart';
 
 import 'cap.dart';
 import 'parts/backlight.dart';
-import 'parts/key_switch.dart';
 import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart'
@@ -93,7 +92,6 @@ class KeycapBoard<T extends Object> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
-    final c = theme.colors;
     return RawBoard<T>(
       columns: columns,
       labelOf: labelOf,
@@ -114,13 +112,9 @@ class KeycapBoard<T extends Object> extends StatelessWidget {
         KeycapSpacing.small,
         KeycapSpacing.medium,
       ),
-      // The switch with no cap on it.
-      slotBuilder: (context) => CustomPaint(
-        painter: KeycapSwitchPainter(
-          hole: c.wellShade,
-          stem: c.textMuted,
-          radius: theme.radius(RawCorner.extraSmall),
-        ),
+      // Where the card goes: a hollow of its size.
+      slotBuilder: (context) => KeycapWell(
+        radius: BorderRadius.circular(theme.radius(RawCorner.small)),
         child: const SizedBox.expand(),
       ),
       columnBuilder: (context, column, cards) =>
