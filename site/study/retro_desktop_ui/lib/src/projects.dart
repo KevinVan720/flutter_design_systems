@@ -56,7 +56,7 @@ class _Folders extends StatelessWidget {
     final delivered = plans.where((plan) => plan.delivered).toList();
     return LayoutBuilder(
       builder: (context, box) {
-        final width = box.maxWidth / MediaQuery.textScalerOf(context).scale(1);
+        final width = _Page.roomOf(context, box);
         final across = math.min(
           under.length,
           width >= 780

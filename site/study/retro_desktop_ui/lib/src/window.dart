@@ -59,6 +59,13 @@ class _Page extends StatelessWidget {
   /// The machine's scroll bar, which stands at the window's end.
   static const bar = 16.0;
 
+  /// How wide what a page holds is, for its columns. In a window it is told by
+  /// the window's own width, less what the machine's own frame takes: a look
+  /// with a slimmer or a heavier frame arranges a page no other way.
+  static double roomOf(BuildContext context, BoxConstraints box) =>
+      (_WindowWidth.of(context) ?? box.maxWidth) /
+      MediaQuery.textScalerOf(context).scale(1);
+
   @override
   Widget build(BuildContext context) {
     final t = context.desk, inset = marginsOf(context);
@@ -135,38 +142,57 @@ class _Page extends StatelessWidget {
                 ],
               ),
             )
-          : RetroDesktopWindowScope(
-              active: frame?.active ?? true,
-              compact: false,
-              child: RetroDesktopWindow(
-                title: Text(title, maxLines: 1),
-                onClose: frame?.onClose,
-                info: facts.isEmpty ? null : Text(facts.first),
-                infoEnd: facts.length < 2
-                    ? null
-                    : Padding(
-                        padding: EdgeInsetsDirectional.only(end: end),
-                        child: Text(facts.skip(1).join(context.words.dot)),
-                      ),
-                toolbar: back == null && acts.isEmpty && views == null
-                    ? null
-                    : _Tools(
-                        back: back,
-                        views: views,
-                        acts: acts,
-                        start: edge.left,
-                        end: bar + edge.right,
-                      ),
-                fills: true,
-                padding: EdgeInsetsDirectional.only(
-                  start: inset.left,
-                  end: bar == 0 ? inset.right : 0,
-                ).resolve(Directionality.of(context)),
-                child: inside,
+          : LayoutBuilder(
+              builder: (context, box) => _WindowWidth(
+                // 14: the machine's own frame, both its sides.
+                box.maxWidth - 14 - inset.horizontal - bar,
+                child: RetroDesktopWindowScope(
+                  active: frame?.active ?? true,
+                  compact: false,
+                  child: RetroDesktopWindow(
+                    title: Text(title, maxLines: 1),
+                    onClose: frame?.onClose,
+                    info: facts.isEmpty ? null : Text(facts.first),
+                    infoEnd: facts.length < 2
+                        ? null
+                        : Padding(
+                            padding: EdgeInsetsDirectional.only(end: end),
+                            child: Text(facts.skip(1).join(context.words.dot)),
+                          ),
+                    toolbar: back == null && acts.isEmpty && views == null
+                        ? null
+                        : _Tools(
+                            back: back,
+                            views: views,
+                            acts: acts,
+                            start: edge.left,
+                            end: bar + edge.right,
+                          ),
+                    fills: true,
+                    padding: EdgeInsetsDirectional.only(
+                      start: inset.left,
+                      end: bar == 0 ? inset.right : 0,
+                    ).resolve(Directionality.of(context)),
+                    child: inside,
+                  ),
+                ),
               ),
             ),
     );
   }
+}
+
+/// How wide a page's window is inside the machine's own frame ([_Page.roomOf]).
+class _WindowWidth extends InheritedWidget {
+  const _WindowWidth(this.width, {required super.child});
+
+  final double width;
+
+  static double? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_WindowWidth>()?.width;
+
+  @override
+  bool updateShouldNotify(_WindowWidth old) => width != old.width;
 }
 
 /// The room a talk leaves at its window's end, for the scroll bar and the margin.
