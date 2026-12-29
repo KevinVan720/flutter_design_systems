@@ -9,6 +9,8 @@
 - **A button in the app's accent that is off keeps a trace of its colour**, and in the dark it is a little lighter, as on an iPhone.
 - **A line of words stands where an iPhone and an iPad have it**, to the pixel, in buttons, segments, bars and fields, and what holds it is as
   high as theirs. A line of Chinese, Japanese or Arabic no longer makes a button higher.
+- **`showGlassSheet` brings up a sheet and hands back what it was closed with**, as `showGlassAlert` does now too: give an answer a
+  `GlassAlertAction.value`.
 - **`errorText` says what is wrong under a field**: `GlassTextField`, `GlassNumberField`, `GlassComboBox`, `GlassTagInput`,
   `GlassDatePicker` and `GlassMenuPicker`. A screen reader hears the words as they come, and the field as invalid.
 - **`GlassApp` takes what other Flutter apps do**: `onGenerateTitle`, `localeResolutionCallback` and `localeListResolutionCallback`,
