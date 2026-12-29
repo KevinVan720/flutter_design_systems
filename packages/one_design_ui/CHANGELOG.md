@@ -2,6 +2,11 @@
 
 ### Fixed
 
+- An open list marks one row besides the chosen one: the one under the pointer or the finger, or the one the arrow keys
+  are on, which alone has a line round it. The chosen row has a tick, the same in a select and in a combobox. Two rows
+  could be grey at once.
+- The grey of a row ends at the round corners of its list, and in an action sheet it goes from side to side.
+- What opens over a field, a list, a calendar or a clock, leaves the field's name whole. It covered half of it.
 - A field's name is blue only while you write in the field, not when a list opens from it or a button in it has the
   focus.
 - One line of words stands in the middle of a field for several, with the button beside it, and a button keeps to the

@@ -114,9 +114,11 @@ class OneMentions extends StatelessWidget {
       },
       loadingBuilder: oneSearching,
       errorBuilder: oneSearchFailed,
+      highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       optionBuilder: (context, option, states) => OneMenuRow(
         label: _Option(option),
-        states: oneNextRow(states),
+        states: states,
         style: own,
         leading: option.leading,
         trailing: option.isList

@@ -132,6 +132,7 @@ class OneSelect<T extends Object> extends StatelessWidget {
       displayStringForOption: _label,
       isOptionEnabled: (option) =>
           items.firstWhere((item) => item.value == option).enabled,
+      pointerOpenPlace: RawSelectOpenPlace.chosenNotHighlighted,
       presentation: RawSelectPopover<T>(
         motion: oneOpeningMotion,
         consumeOutsideTaps: true,
@@ -240,20 +241,16 @@ class OneMenuPanel extends StatelessWidget {
         through: OneFace.barThrough,
         lift: OneLift.high,
       ),
+      cuts: true,
       child: child,
     );
   }
 }
 
-/// [states] of a row that Enter takes while the keys are in a field: it is grey
-/// and has no ring. Not exported.
-Set<WidgetState> oneNextRow(Set<WidgetState> states) => {
-  for (final state in states)
-    state == WidgetState.focused ? WidgetState.hovered : state,
-};
-
-/// A row of a menu: darker from side to side under the pointer or the keyboard,
-/// in the accent with a tick when it is the one chosen. Not exported.
+/// A row of a menu and of every list that a field opens: in the accent with a
+/// tick when it is the one chosen. The one that a press or Enter would take is
+/// darker from side to side, and has the outline of focus in place of that once
+/// the arrow keys have moved to it. Not exported.
 class OneMenuRow extends StatelessWidget {
   /// A row in [states].
   const OneMenuRow({
@@ -320,8 +317,9 @@ class OneMenuRow extends StatelessWidget {
       child: part.surface(
         OneFace(
           fill: c.menu.withValues(alpha: 0),
-          radius: isFree || part.isFocused ? 14 : 0,
-          lineGap: -3,
+          radius: isFree || part.isFocused ? 16 : 0,
+          // Within the round corners of the menu.
+          lineGap: isFree ? oneInside : -5,
         ),
         child: ConstrainedBox(
           constraints: BoxConstraints(
@@ -472,7 +470,7 @@ class OneMenu extends StatelessWidget {
     required bool icons,
   }) {
     final run = entry.onPressed;
-    return RawButton(
+    return RawMenuRow(
       onPressed: run == null
           ? null
           : () {
@@ -481,8 +479,7 @@ class OneMenu extends StatelessWidget {
             },
       checked: entry.checked,
       semanticLabel: entry.label,
-      excludeSemantics: true,
-      builder: (context, states, _) =>
+      builder: (context, states) =>
           oneMenuEntryRow(entry, states, icons: icons, style: style),
     );
   }
@@ -556,9 +553,10 @@ class OneMenuLine extends StatelessWidget {
   );
 }
 
-/// The closed field of a select or a date: what is chosen, and [icon]. While
-/// it [isCovered] by its list nothing of its words looks out at the list's
-/// corners. Not exported.
+/// The closed field of a select or a date: what is chosen, and [icon]. Its line
+/// says what a pointer and the keyboard do to it, as any field's does, and that it
+/// [isOpen]. While it [isCovered] by its list nothing of its words looks out at
+/// the list's corners. Not exported.
 Widget oneChoiceField(
   BuildContext context,
   List<OneStyle?> layers,
@@ -566,44 +564,44 @@ Widget oneChoiceField(
   required String? shown,
   required String? hintText,
   OneIconData icon = OneIcons.chevronDown,
+  bool isOpen = false,
   bool isCovered = false,
 }) {
-  // Nor does its darker ground.
-  final part = OnePart(
-    context,
-    layers,
-    isCovered
-        ? states.difference(const {WidgetState.pressed, WidgetState.hovered})
-        : states,
-  );
+  final shownStates = {
+    ...states.difference(const {WidgetState.pressed, WidgetState.hovered}),
+    if (isOpen) WidgetState.focused,
+  };
+  final part = OnePart(context, layers, shownStates);
   final c = part.colors;
   final least = part.look.minimumSize;
   // A style's line goes round it, in place of the one under it.
   final isBoxed = part.look.side != null || part.look.shadows != null;
-  final own = OneFace(
-    fill: c.wash.withValues(alpha: 0),
-    radius: part.isFocused || isBoxed ? 8 : 4,
-  );
+  final own = OneFace(fill: c.wash.withValues(alpha: 0), radius: 8);
   return OnePressable(
     child: part.surface(
       isBoxed
           ? part.rimmedField(
               own,
-              says: part.isError ? c.danger : null,
+              says: part.isError
+                  ? c.danger
+                  : part.isFocused
+                  ? c.ink
+                  : null,
               width: 2,
             )
           : own,
       rim: false,
+      ring: false,
       child: OneFieldLine(
         isBoxed: isBoxed,
         line: part.look.sideColor,
         part: OnePart(context, [
           for (final layer in layers) oneItemStyle(layer),
-        ], states.difference(const {WidgetState.focused})),
+        ], shownStates),
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minWidth: least?.width ?? 0,
-            minHeight: least?.height ?? part.height(36),
+            minHeight: least?.height ?? oneFieldHeight(context, part),
           ),
           child: Padding(
             padding: part.padding(
