@@ -784,4 +784,37 @@ void main() {
       }
     });
   }
+
+  for (final direction in TextDirection.values) {
+    testWidgets('the line between two buttons of a dialog is clear of both, '
+        '${direction.name}', (tester) async {
+      await show(
+        tester,
+        direction: direction,
+        OneDialog(
+          title: const Text('Delete the note?'),
+          actions: [
+            OneButton(onPressed: () {}, child: const Text('Cancel')),
+            OneButton(onPressed: () {}, child: const Text('Delete')),
+          ],
+        ),
+      );
+      final line = tester.getRect(
+        find.byWidgetPredicate((w) => '${w.runtimeType}' == 'OneSplit'),
+      );
+      final faces = [
+        for (final word in ['Cancel', 'Delete'])
+          tester.getRect(
+            find
+                .ancestor(
+                  of: find.text(word),
+                  matching: find.byType(OneSurface),
+                )
+                .first,
+          ),
+      ]..sort((a, b) => a.left.compareTo(b.left));
+      expect(line.left - faces.first.right, greaterThanOrEqualTo(3));
+      expect(faces.last.left - line.right, greaterThanOrEqualTo(3));
+    });
+  }
 }
