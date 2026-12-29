@@ -11,6 +11,8 @@
 - In a round theme the box of a `BrutalCheckbox` keeps a square's corners, 5 at the most. With a corner of 16 it was as
   good as a circle and read as a radio. A `shape` or `corners` in its own style still says otherwise; `corners` was not
   read in a theme with a `shape`.
+- With less motion a page that closes is gone within 100 ms, also a `BrutalSheetPage` with `fullScreen`. With an
+  iPhone's Reduce Motion it stood there unchanged for 200 ms.
 
 ## 5.7.0
 

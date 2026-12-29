@@ -603,11 +603,8 @@ class BrutalSheetPage<T> extends Page<T> {
       ),
     );
     if (fullScreen) {
-      return PageRouteBuilder<T>(
+      return _WholePageRoute<T>(
         settings: this,
-        fullscreenDialog: true,
-        transitionDuration: const Duration(milliseconds: 240),
-        reverseTransitionDuration: const Duration(milliseconds: 200),
         pageBuilder: (context, _, _) => scoped(
           ColoredBox(color: theme.colors.paper, child: current(context)),
         ),
@@ -633,6 +630,21 @@ class BrutalSheetPage<T> extends Page<T> {
       ),
     );
   }
+}
+
+// A [BrutalSheetPage] that is raised as a whole page.
+class _WholePageRoute<T> extends PageRouteBuilder<T> with RawPageRouteTimes<T> {
+  _WholePageRoute({
+    required super.pageBuilder,
+    required super.transitionsBuilder,
+    super.settings,
+  }) : super(fullscreenDialog: true);
+
+  @override
+  Duration get motionDuration => const Duration(milliseconds: 240);
+
+  @override
+  Duration get reverseMotionDuration => const Duration(milliseconds: 200);
 }
 
 /// A sheet page's surface round its screen: the sheet's fill under a heavy
