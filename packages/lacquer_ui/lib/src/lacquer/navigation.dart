@@ -10,7 +10,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'actions.dart' show LacquerButtonGroup, LacquerSplitButton;
 import 'button.dart';
+import 'popovers.dart' show LacquerTooltip;
 import 'border.dart';
 import 'corners.dart';
 import 'paint.dart';
@@ -19,6 +21,16 @@ import 'states.dart';
 import 'tracking.dart';
 import 'ornaments.dart';
 import 'theme.dart';
+
+// Whether [key] is drawn out to its own edge, as a key with words is: at the
+// bar's end it stands on the page's margin. A sign alone, and words without a
+// ground, keep clear room round themselves, which stands in the margin.
+bool _reachesItsEdge(Widget key) => switch (key) {
+  LacquerButton(:final isDrawnRound) => isDrawnRound,
+  LacquerButtonGroup() || LacquerSplitButton() => true,
+  LacquerTooltip(:final child) => _reachesItsEdge(child),
+  _ => false,
+};
 
 /// A page's top bar: a back button when [onBack] is given, then [leading]
 /// when given, its [title] in Marcellus, its [actions] at its end, and under it the theme's frame
@@ -103,7 +115,9 @@ class LacquerAppBar extends StatelessWidget {
               null => EdgeInsetsDirectional.only(
                 top: media.padding.top,
                 start: back == null ? margin : margin - 10,
-                end: margin - 8,
+                end: actions.isNotEmpty && _reachesItsEdge(actions.last)
+                    ? margin
+                    : margin - 8,
               ),
             },
             child: ConstrainedBox(
