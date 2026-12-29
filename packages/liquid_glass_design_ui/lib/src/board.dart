@@ -85,7 +85,7 @@ const _card = Tones(
 /// )
 /// ```
 ///
-/// A card is flat: grey, or white on a page that is grey itself ([GlassHost.color]). A column has no ground of its own, only a bold heading,
+/// A card is flat: grey, or white on a page that is grey itself ([GlassHost.pageColor]). A column has no ground of its own, only a bold heading,
 /// with a [RawBoardColumn.trailing] such as a button at its end; none of it is glass. On a phone a column takes most of the width, the next
 /// one peeks in, and the board comes to rest at a column; on an iPad and with a Mac's sizes ([GlassSizes]) columns of one width stand side
 /// by side and scroll sideways where they don't all fit.

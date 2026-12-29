@@ -37,7 +37,10 @@
 //   npx --prefix site/tool playwright-core install chromium-headless-shell
 //   python3 site/tool/serve.py &
 //   node site/tool/page_layout_test.mjs [--base URL] [--widths 360,1440] [--pages stint,home] [--browser path/to/chrome]
-//                                       [--shots dir]
+//                                       [--shots dir] [--letters 104]
+//
+// Linux draws some words up to 3% wider than a Mac. --letters 104 draws every word 4% larger than it is, so that a page
+// that leans on a Mac's widths fails there too.
 //
 // It exits with 1 when a check fails, and names each as page, width and what is wrong. With --shots, each page is saved
 // there at each width.
@@ -53,6 +56,7 @@ const {values: args} = parseArgs({
     pages: {type: 'string'},
     browser: {type: 'string'},
     shots: {type: 'string'},
+    letters: {type: 'string'},
   },
 });
 const base = args.base.endsWith('/') ? args.base : args.base + '/';
@@ -66,6 +70,7 @@ const PAGES = Object.entries({
   'stint-tablet': 'stint/?look=civic&width=820',
   'stint-expressive': 'stint/?look=material_expressive&width=1440&lang=ar',
   component: 'button/?look=lacquer',
+  'component-styles': 'button/?look=minimal',
   'component-long': 'date-range-picker/?look=material_expressive',
   'component-reference': 'action-sheet/?look=cupertino',
   look: 'looks/fluent2/',
@@ -230,6 +235,12 @@ function readRows() {
     if (getComputedStyle(grid).display === 'grid') {
       const widths = cells.filter(c => getComputedStyle(c).gridColumnEnd !== '-1').map(c => Math.round(box(c).width));
       if (Math.max(...widths) - Math.min(...widths) > 1) problems.push(`${grid.className}: columns of ${[...new Set(widths)].join(', ')} px`);
+    } else if (grid.matches('.chips')) {
+      // They may take a second row; none gives up its own room.
+      for (const cell of cells) {
+        const room = box(cell).right - box(cell.querySelector('.lbl')).right;
+        if (room < 8) problems.push(`chips: ${named(cell)} has ${room.toFixed(1)} px after its words`);
+      }
     } else if (cells.some(c => Math.abs(box(c).top - box(cells[0]).top) > 1)) {
       problems.push(`${grid.className}: wraps`);
     }
@@ -353,6 +364,16 @@ function readSettings(large) {
 }
 
 const browser = await chromium.launch(args.browser ? {executablePath: args.browser} : {});
+async function openTab(options) {
+  const tab = await browser.newPage(options);
+  if (args.letters) {
+    await tab.route(/\/site\.css/, async route => {
+      const css = await (await route.fetch()).text();
+      await route.fulfill({contentType: 'text/css', body: css.replaceAll('@font-face {', `@font-face {\n  size-adjust: ${args.letters}%;`)});
+    });
+  }
+  return tab;
+}
 const failures = [];
 let checks = 0;
 const check = (page, width, problems) => {
@@ -377,7 +398,7 @@ async function open(tab, name, path) {
 
 for (const [name, path] of PAGES) {
   for (const width of WIDTHS) {
-    const tab = await browser.newPage({viewport: {width, height: heightFor(width)}});
+    const tab = await openTab({viewport: {width, height: heightFor(width)}});
     // Liquid Glass's pictures are looked at without its apps, which this browser would draw without a graphics card.
     if (name === 'look-pictures') await tab.route('**/examples-wasm/**', route => route.abort());
     // What a page copies is read here, not put on the clipboard of whoever runs this.
@@ -710,7 +731,7 @@ async function presetPage(tab) {
 for (const [look, about] of Object.entries(JSON.parse(fs.readFileSync(new URL('../looks.json', import.meta.url))))) {
   if (args.pages && !args.pages.split(',').includes('preset')) break;
   for (const [old, now] of Object.entries(about.renamedStyles ?? {})) {
-    const tab = await browser.newPage({viewport: {width: 1440, height: 900}});
+    const tab = await openTab({viewport: {width: 1440, height: 900}});
     const problems = [];
     await tab.goto(`${base}presets/${look}/${old}/?theme=night`);
     await tab.waitForURL(`**/presets/${look}/${now}/?theme=night`, {timeout: 15000})
@@ -731,7 +752,7 @@ for (const [look, about] of Object.entries(JSON.parse(fs.readFileSync(new URL('.
   if (args.pages && !args.pages.split(',').includes('look')) break;
   const [[, own], ...others] = Object.entries(about.styles ?? {x: ''});
   if (!others.length) continue;
-  const tab = await browser.newPage({viewport: {width: 1440, height: 900}});
+  const tab = await openTab({viewport: {width: 1440, height: 900}});
   await tab.route('**/examples*/**', route => route.abort());
   await tab.goto(`${base}looks/${look}/`);
   const shows = await tab.evaluate(() => [
@@ -768,7 +789,7 @@ if (!args.pages || args.pages.split(',').includes('phone')) {
 
 // One window, dragged narrow and wide again.
 for (const [name, path] of PAGES.filter(([name]) => ['home', 'stint-expressive', 'component'].includes(name))) {
-  const tab = await browser.newPage({viewport: {width: 1600, height: 900}});
+  const tab = await openTab({viewport: {width: 1600, height: 900}});
   await open(tab, name, path);
   const steps = [];
   for (let width = 1600; width >= 360; width -= 20) steps.push(width);

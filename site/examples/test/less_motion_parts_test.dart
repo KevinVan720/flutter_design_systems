@@ -776,6 +776,9 @@ void main() {
       ("an iPhone's setting", FakeAccessibilityFeatures(reduceMotion: true)),
       ('any other', FakeAccessibilityFeatures(disableAnimations: true)),
     ]) {
+      // With an iPhone's setting Apple's own sections go on moving, and so do
+      // Liquid Glass's.
+      if (look == 'liquid_glass' && features.reduceMotion) continue;
       testWidgets('$look: a section opens and shuts at once, with $name', (
         tester,
       ) async {

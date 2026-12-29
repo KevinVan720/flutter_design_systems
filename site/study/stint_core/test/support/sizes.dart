@@ -289,15 +289,17 @@ class DrawnPage {
         final own = names.firstOrNull;
         var face = picture.faceOf(box, sign: own == null && !searches);
         // Its own letters are no face, and neither is its sign. A face ends under
-        // the words, too: an edge over them alone is that of the row before.
+        // the words, too: an edge over them alone is that of the row before. One
+        // end that is the sign's is a face too faint to read there, as white on
+        // white glass is.
         if (face case final drawn?) {
           final alone = own == null
               ? drawn.$2 - drawn.$1 <= 22 ||
                     signs.any(
                       (sign) =>
                           sign.inflate(1).contains(box.center) &&
-                          drawn.$1 >= sign.top - 1 &&
-                          drawn.$2 <= sign.bottom + 1,
+                          (drawn.$1 >= sign.top - 1 ||
+                              drawn.$2 <= sign.bottom + 1),
                     )
               : drawn.$1 > own.box.top - 2 || drawn.$2 < own.box.bottom + 2;
           if (alone || covered) face = null;

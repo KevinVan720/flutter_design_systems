@@ -99,6 +99,7 @@ Look at these in your app after the update.
 - A `GlassSwitch` loses its colour as fast as an iPhone's, and the light on the close button of a search goes out as the search closes.
 - A confirmation dialog stands as far from the edge of the screen as an iPhone's.
 - An iPhone's Reduce Motion reaches `GlassComposer`, `GlassPasswordField`, `GlassComboBox` and `GlassTagInput` too.
+- Where a device shows no animations, the title of a `GlassTable`'s column has its colour back at once as you let go of it.
 - The buttons of a `GlassRadioGroup` follow its `brightness`, not only its question.
 
 ## 0.6.2

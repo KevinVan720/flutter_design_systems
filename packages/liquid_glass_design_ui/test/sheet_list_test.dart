@@ -271,7 +271,7 @@ void main() {
       }
       expect(
         t.getRect(list).top,
-        lessThan(20),
+        closeTo(GlassNavigationBar.bareTop, 1.5),
         reason: 'up to the higher place',
       );
       expect(scrolled(t), greaterThan(50), reason: 'then the list');

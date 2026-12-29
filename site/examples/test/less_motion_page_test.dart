@@ -1,6 +1,7 @@
 // With less motion a page opens and closes where it stands, in every look: with the
 // setting of Android and the web, and with an iPhone's, which Flutter hands over
-// apart from it.
+// apart from it. With an iPhone's Apple's own pages go on coming in from the side,
+// and so do Liquid Glass's.
 import 'package:design_system_examples/ant/theme.dart' as ant;
 import 'package:design_system_examples/appliance/theme.dart' as appliance;
 import 'package:design_system_examples/brutal/theme.dart' as brutal;
@@ -210,6 +211,7 @@ void main() {
       ("an iPhone's setting", FakeAccessibilityFeatures(reduceMotion: true)),
       ('any other', FakeAccessibilityFeatures(disableAnimations: true)),
     ]) {
+      if (look == 'liquid_glass' && features.reduceMotion) continue;
       testWidgets('$look: a page opens and closes in its place, with '
           '$setting', (tester) async {
         tester.platformDispatcher.accessibilityFeaturesTestValue = features;
