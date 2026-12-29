@@ -2,6 +2,6 @@
   "widget": "HyperTimeline",
   "parameters": {
     "entries": "The events, from the top down. Each `HyperTimelineEntry` has a title, and can have a time, details, a status, and a mark of its own such as `HyperWorkMark`.",
-    "style": "The levers for the marks: `accent` colours the finished ones, and `corners: 0` makes them square."
+    "style": "The feel for the marks: `accent` colours the finished ones, and `corners: 0` makes them square."
   }
 }

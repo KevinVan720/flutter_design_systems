@@ -35,7 +35,7 @@ class HyperDialog extends StatelessWidget {
   /// Its buttons, the main one last.
   final List<Widget> actions;
 
-  /// Its look over [HyperThemeData.dialogStyle]: the levers, the face, the
+  /// Its look over [HyperThemeData.dialogStyle]: the feel, the face, the
   /// title's words, the corner, the padding and the largest size.
   final HyperStyle? style;
 

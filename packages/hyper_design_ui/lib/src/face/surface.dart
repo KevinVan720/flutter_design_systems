@@ -61,7 +61,7 @@ class HyperSurface extends StatefulWidget {
   /// Its states: what a pointer, a press and the keyboard do to it.
   final Set<WidgetState> states;
 
-  /// Its levers; the theme's when null.
+  /// Its feel; the theme's when null.
   final HyperFeel? feel;
 
   /// How small it gets under a finger, 1 being its own size; null for a piece

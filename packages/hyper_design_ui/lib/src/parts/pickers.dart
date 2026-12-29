@@ -110,7 +110,7 @@ class HyperRulerPicker extends StatelessWidget {
   /// Called as a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Its look over [HyperThemeData.pickerStyle]: the levers, the face, the
+  /// Its look over [HyperThemeData.pickerStyle]: the feel, the face, the
   /// figures and the corner.
   final HyperStyle? style;
 
@@ -319,7 +319,7 @@ class HyperDialPicker extends StatelessWidget {
   /// Called as a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Its look over [HyperThemeData.pickerStyle]: the levers, the knob and the
+  /// Its look over [HyperThemeData.pickerStyle]: the feel, the knob and the
   /// figures.
   final HyperStyle? style;
 
@@ -645,7 +645,7 @@ class HyperWheelPicker extends StatelessWidget {
   /// Whether the first wheel takes the focus when it opens.
   final bool autofocus;
 
-  /// Its look over [HyperThemeData.pickerStyle]: the levers and the words.
+  /// Its look over [HyperThemeData.pickerStyle]: the feel and the words.
   final HyperStyle? style;
 
   @override

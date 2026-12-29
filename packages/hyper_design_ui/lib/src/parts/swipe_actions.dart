@@ -72,7 +72,7 @@ class HyperSwipeActions extends StatelessWidget {
   /// Called when it opens or closes.
   final ValueChanged<bool>? onOpenChanged;
 
-  /// Its look over [HyperThemeData.swipeActionsStyle]: the levers, the
+  /// Its look over [HyperThemeData.swipeActionsStyle]: the feel, the
   /// actions' face, their words and icons, and the corner.
   final HyperStyle? style;
 

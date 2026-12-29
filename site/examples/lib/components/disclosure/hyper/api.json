@@ -11,6 +11,6 @@
     "onExpansionChanged": "Called with true when it opens and false when it closes.",
     "enabled": "Whether the heading can be pressed.",
     "maintainState": "Whether the content keeps its state while it is closed.",
-    "style": "The levers for this row: `press` is how dark it gets under a finger. Its text style, icon and padding can change too."
+    "style": "The feel for this row: `press` is how dark it gets under a finger. Its text style, icon and padding can change too."
   }
 }

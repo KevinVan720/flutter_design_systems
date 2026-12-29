@@ -14,6 +14,6 @@
     "hideOnBlur": "Whether to hide the password again when you leave the field.",
     "textInputAction": "The action key on a phone's keyboard.",
     "autofillHints": "What a password manager may fill in, such as `AutofillHints.newPassword`.",
-    "style": "The levers for this field: `corners` is how round it is, and `accent` colours the line round it while you type."
+    "style": "The feel for this field: `corners` is how round it is, and `accent` colours the line round it while you type."
   }
 }

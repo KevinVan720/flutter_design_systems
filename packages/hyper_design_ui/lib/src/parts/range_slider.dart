@@ -81,7 +81,7 @@ class HyperRangeSlider extends StatelessWidget {
   /// Called as a drag ends.
   final ValueChanged<HyperRangeValues>? onChangeEnd;
 
-  /// Its look over [HyperThemeData.sliderStyle]: the levers, the bar's and
+  /// Its look over [HyperThemeData.sliderStyle]: the feel, the bar's and
   /// the knobs' colours.
   final HyperStyle? style;
 

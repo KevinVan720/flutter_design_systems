@@ -42,7 +42,7 @@ class HyperLink extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [HyperThemeData.linkStyle]: the levers, the words, the
+  /// Its look over [HyperThemeData.linkStyle]: the feel, the words, the
   /// padding and the cursor.
   final HyperStyle? style;
 

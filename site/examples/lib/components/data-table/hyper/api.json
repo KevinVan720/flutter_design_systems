@@ -8,6 +8,6 @@
     "flexOf": "The share of the width a column gets. By default 1.",
     "selectAllLabel": "The name of the box that selects the whole page, for a screen reader.",
     "detailBuilder": "Builds what opens below a row.",
-    "style": "The levers for this table: `press` is how dark a row gets under a finger. `textStyle` and `padding` are for the cells."
+    "style": "The feel for this table: `press` is how dark a row gets under a finger. `textStyle` and `padding` are for the cells."
   }
 }

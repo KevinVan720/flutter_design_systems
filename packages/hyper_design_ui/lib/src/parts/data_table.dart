@@ -82,7 +82,7 @@ class HyperDataTable<R> extends StatelessWidget {
   /// localized "Select all" when null.
   final String? selectAllLabel;
 
-  /// Its look over [HyperThemeData.dataTableStyle]: the levers, the
+  /// Its look over [HyperThemeData.dataTableStyle]: the feel, the
   /// rows' face, the cells' words and padding, and the cursor.
   final HyperStyle? style;
 

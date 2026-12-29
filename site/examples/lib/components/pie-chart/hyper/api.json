@@ -7,7 +7,7 @@
     "size": "The diameter of the ring.",
     "valueFormat": "How the value of the picked part is written.",
     "onActiveSliceChanged": "Called with the picked part.",
-    "style": "The levers for this chart: `accent` is the colour of the first slice."
+    "style": "The feel for this chart: `accent` is the colour of the first slice."
   },
   "keyboardNote": "Point at a part to read it. The other parts step back."
 }

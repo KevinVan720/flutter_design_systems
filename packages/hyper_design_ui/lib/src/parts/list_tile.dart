@@ -146,7 +146,7 @@ class HyperListTile extends StatelessWidget {
   /// Its states when it is pressed, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [HyperThemeData.listTileStyle]: the levers, the face, the
+  /// Its look over [HyperThemeData.listTileStyle]: the feel, the face, the
   /// words, the icons, the corner, the padding, the least size and the cursor.
   final HyperStyle? style;
 

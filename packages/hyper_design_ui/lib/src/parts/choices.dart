@@ -313,7 +313,7 @@ class HyperCheckbox extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [HyperThemeData.checkboxStyle]: the levers, the box,
+  /// Its look over [HyperThemeData.checkboxStyle]: the feel, the box,
   /// the tick ([HyperStyle.iconColor]), the words and the cursor.
   final HyperStyle? style;
 
@@ -409,7 +409,7 @@ class HyperRadio<T> extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [HyperThemeData.radioStyle]: the levers, the tick
+  /// Its look over [HyperThemeData.radioStyle]: the feel, the tick
   /// ([HyperStyle.iconColor]), the words and the cursor.
   final HyperStyle? style;
 
@@ -680,7 +680,7 @@ class HyperSwitch extends StatefulWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [HyperThemeData.switchStyle]: the levers, the track, the
+  /// Its look over [HyperThemeData.switchStyle]: the feel, the track, the
   /// knob ([HyperStyle.iconColor]), the words and the cursor.
   final HyperStyle? style;
 

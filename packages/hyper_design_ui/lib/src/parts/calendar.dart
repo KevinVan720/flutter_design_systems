@@ -126,7 +126,7 @@ class HyperCalendar extends StatefulWidget {
   /// Whether a day takes the focus when it opens.
   final bool autofocus;
 
-  /// Its look over [HyperThemeData.calendarStyle]: the levers, the chosen
+  /// Its look over [HyperThemeData.calendarStyle]: the feel, the chosen
   /// day's face and the figures.
   final HyperStyle? style;
 

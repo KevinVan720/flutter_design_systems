@@ -46,7 +46,7 @@ class HyperBadge extends StatelessWidget {
   /// without it.
   final String? semanticLabel;
 
-  /// Its look over [HyperThemeData.badgeStyle]: the levers, the
+  /// Its look over [HyperThemeData.badgeStyle]: the feel, the
   /// face and the words.
   final HyperStyle? style;
 

@@ -9,6 +9,6 @@
     "iconsOnly": "Whether to show only the icons. A screen reader still reads the labels.",
     "expand": "Whether the toggles share the whole width.",
     "semanticLabel": "The name of the group, for a screen reader.",
-    "style": "The levers for this group: `accent` colours the labels that are on, `corners: 0` makes the group square, and `glass` changes it over a picture."
+    "style": "The feel for this group: `accent` colours the labels that are on, `corners: 0` makes the group square, and `glass` changes it over a picture."
   }
 }

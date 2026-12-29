@@ -84,7 +84,7 @@ class HyperSegmentedButton<T> extends StatelessWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
-  /// Its look over [HyperThemeData.segmentedStyle]: the levers, the words
+  /// Its look over [HyperThemeData.segmentedStyle]: the feel, the words
   /// and the cursor; [HyperStyle.backgroundColor] in [WidgetState.selected] is
   /// the pill's colour.
   final HyperStyle? style;

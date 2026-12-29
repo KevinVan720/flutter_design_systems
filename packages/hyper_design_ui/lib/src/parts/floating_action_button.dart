@@ -60,7 +60,7 @@ class HyperFloatingActionButton extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [HyperThemeData.floatingActionButtonStyle]: the levers, the
+  /// Its look over [HyperThemeData.floatingActionButtonStyle]: the feel, the
   /// face, the words, the icon and its size, the corner, the padding and the
   /// cursor.
   final HyperStyle? style;

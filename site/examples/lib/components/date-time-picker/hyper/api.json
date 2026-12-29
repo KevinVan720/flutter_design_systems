@@ -14,6 +14,6 @@
     "alwaysUse24HourFormat": "Whether to use the 24-hour format. Null follows the device.",
     "clearable": "Whether the calendar has a button to clear the date and time.",
     "focusNode": "The focus node of the field.",
-    "style": "The levers for this field: `corners` is how round it is, and `press` how dark it gets under a finger. `calendarStyle` is for the calendar that opens."
+    "style": "The feel for this field: `corners` is how round it is, and `press` how dark it gets under a finger. `calendarStyle` is for the calendar that opens."
   }
 }

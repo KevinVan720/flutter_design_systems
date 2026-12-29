@@ -9,6 +9,6 @@
     "showSeconds": "Whether to show seconds as well.",
     "alwaysUse24HourFormat": "Whether to use the 24-hour format. Null follows the device.",
     "semanticLabel": "The name of the field, for a screen reader. By default the label.",
-    "style": "The levers for this field: `corners` is how round it is, and `accent` colours the line round it while you type."
+    "style": "The feel for this field: `corners` is how round it is, and `accent` colours the line round it while you type."
   }
 }

@@ -8,7 +8,7 @@
     "barrierDismissible": "Whether a tap outside closes the sheet.",
     "maxWidth": "The largest width on a wide screen.",
     "actions": "Buttons at the bottom of the sheet.",
-    "style": "The levers for this sheet: `corners` is how round its upper corners are."
+    "style": "The feel for this sheet: `corners` is how round its upper corners are."
   },
   "keyboardNote": "Drag the sheet down, press Escape or tap outside it to close it."
 }

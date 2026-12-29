@@ -132,7 +132,7 @@ class HyperScaffold extends StatefulWidget {
   /// [HyperScene] says.
   final HyperBackdrop? backdrop;
 
-  /// The places' look over [HyperThemeData.navigationStyle]: the levers, the
+  /// The places' look over [HyperThemeData.navigationStyle]: the feel, the
   /// words, the icons and the cursor; [HyperStyle.backgroundColor] in
   /// [WidgetState.selected] is the pill under the open place.
   final HyperStyle? style;

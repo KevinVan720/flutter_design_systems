@@ -35,7 +35,7 @@ class HyperStepProgress extends StatelessWidget {
   /// done.
   final int currentStep;
 
-  /// Its look over [HyperThemeData.stepProgressStyle]: the levers, the faces and the
+  /// Its look over [HyperThemeData.stepProgressStyle]: the feel, the faces and the
   /// words.
   final HyperStyle? style;
 

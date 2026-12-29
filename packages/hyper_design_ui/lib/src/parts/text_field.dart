@@ -158,7 +158,7 @@ class HyperTextField extends StatefulWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [HyperThemeData.textFieldStyle]: the levers, the box, the
+  /// Its look over [HyperThemeData.textFieldStyle]: the feel, the box, the
   /// text, the icons, the corner, the padding and the least size.
   final HyperStyle? style;
 

@@ -49,7 +49,7 @@ class HyperPagination extends StatelessWidget {
   /// Its name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [HyperThemeData.paginationStyle]: the levers, the pill and
+  /// Its look over [HyperThemeData.paginationStyle]: the feel, the pill and
   /// the figures.
   final HyperStyle? style;
 
@@ -244,7 +244,7 @@ class HyperPageDots extends StatelessWidget {
   /// are.
   final String Function(int index, int count)? pageLabel;
 
-  /// Its look over [HyperThemeData.pageDotsStyle]: the levers and the
+  /// Its look over [HyperThemeData.pageDotsStyle]: the feel and the
   /// dots' face.
   final HyperStyle? style;
 

@@ -5,6 +5,6 @@
     "maxLines": "The largest number of lines before the text scrolls. The default, 1, is a single line.",
     "labelText": "The label above the field.",
     "onChanged": "Called with the text as it changes.",
-    "style": "The levers for this field: `corners` is how round it is, and `accent` colours the line round it while you type."
+    "style": "The feel for this field: `corners` is how round it is, and `accent` colours the line round it while you type."
   }
 }

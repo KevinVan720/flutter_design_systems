@@ -16,7 +16,7 @@ import '../theme/theme.dart';
 
 // What every part shares. Not exported.
 
-/// One part at its states: its style, its levers and what its states say.
+/// One part at its states: its style, its feel and what its states say.
 class HyperPart {
   /// The part whose styles are [layers] (the first wins), in [states].
   HyperPart(BuildContext context, List<HyperStyle?> layers, this.states)
@@ -49,13 +49,13 @@ class HyperPart {
   /// Whether the system asks for more contrast.
   final bool isStrong;
 
-  /// Its levers.
+  /// Its feel.
   late final HyperFeel feel;
 
   /// The look's colours.
   HyperColors get colors => theme.colors;
 
-  /// Its accent: the lever's, or the theme's.
+  /// Its accent: the feel's, or the theme's.
   Color get accent => feel.accent ?? colors.accent;
 
   /// Words and icons on [accent].
@@ -128,7 +128,7 @@ class HyperPart {
     );
   }
 
-  /// [own] with what the style and the levers give, with [rim] the style's line
+  /// [own] with what the style and the feel give, with [rim] the style's line
   /// and shadows too, and the outline of keyboard focus.
   HyperFace face(HyperFace own, {bool rim = true}) {
     final given = look.borderRadius?.resolve(direction).topLeft.x;

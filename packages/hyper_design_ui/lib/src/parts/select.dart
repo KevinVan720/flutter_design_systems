@@ -101,7 +101,7 @@ class HyperSelect<T extends Object> extends StatelessWidget {
   /// The field's states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// The field's look over [HyperThemeData.selectStyle]: the levers, the
+  /// The field's look over [HyperThemeData.selectStyle]: the feel, the
   /// box, the words, the arrows, the corner, the padding and the cursor.
   final HyperStyle? style;
 
@@ -422,7 +422,7 @@ class HyperMenu extends StatelessWidget {
   /// What a screen reader calls the menu.
   final String? semanticLabel;
 
-  /// Its look over [HyperThemeData.menuStyle]: the levers, the piece, the
+  /// Its look over [HyperThemeData.menuStyle]: the feel, the piece, the
   /// words and the icons.
   final HyperStyle? style;
 

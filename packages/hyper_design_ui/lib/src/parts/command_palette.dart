@@ -86,7 +86,7 @@ class HyperCommandPalette extends StatelessWidget {
   /// [HyperCommand.onPressed].
   final ValueChanged<HyperCommand>? onSelected;
 
-  /// Its look over [HyperThemeData.commandPaletteStyle]: the levers, the
+  /// Its look over [HyperThemeData.commandPaletteStyle]: the feel, the
   /// face, the rows' words, the corner and the padding.
   final HyperStyle? style;
 

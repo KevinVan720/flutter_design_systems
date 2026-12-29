@@ -5,7 +5,7 @@
     "pageCount": "The number of pages.",
     "onChanged": "Called with the chosen page. Null disables the buttons.",
     "semanticLabel": "The name of the page buttons, for a screen reader.",
-    "style": "The levers for the pages: `corners: 0` makes the background of the current one square, and `press` is how dark one gets under a finger."
+    "style": "The feel for the pages: `corners: 0` makes the background of the current one square, and `press` is how dark one gets under a finger."
   },
   "keyboardNote": "A grey pill lies under the current page. On a narrow screen fewer page numbers show, so the buttons stay on one line."
 }

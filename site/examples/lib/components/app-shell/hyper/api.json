@@ -11,7 +11,7 @@
     "bar": "Whether a phone's bar floats over the page (`HyperBarPlace.floating`) or stands at its foot from side to side (`HyperBarPlace.fixed`).",
     "backdrop": "A picture behind the page. The bar, the cards and the list at the side are glass over it.",
     "body": "The content of the chosen page.",
-    "style": "The levers for the bar and the rail: `corners: 0` makes them square, `lift` is how strong their shadow is, and `glass` what shows through them."
+    "style": "The feel for the bar and the rail: `corners: 0` makes them square, `lift` is how strong their shadow is, and `glass` what shows through them."
   },
   "keyboardNote": "In a window at least 760 wide the pages stand in a list at the side. When the list is put away, they stand in a small bar at the top."
 }

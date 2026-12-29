@@ -131,7 +131,7 @@ void main() {
     await clear(tester);
   });
 
-  test('levers between two others', () {
+  test('a feel between two others', () {
     const a = HyperFeel(corners: 1, accent: _green);
     const b = HyperFeel(corners: 0, accent: _red);
     final half = HyperFeel.lerp(a, b, 0.5);

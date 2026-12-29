@@ -11,6 +11,6 @@
     "errorText": "An error message under the options.",
     "direction": "Whether the options are in a column, or in a row that wraps.",
     "semanticLabel": "The name of the group for a screen reader, when there is no `labelText`.",
-    "style": "The levers for the options: `accent` colours the chosen one and its tick."
+    "style": "The feel for the options: `accent` colours the chosen one and its tick."
   }
 }

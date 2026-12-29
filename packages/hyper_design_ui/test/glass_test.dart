@@ -90,7 +90,7 @@ Future<double> _range(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('glass blurs what lies behind it, the levers turn it', (
+  testWidgets('glass blurs what lies behind it, the feel turns it', (
     tester,
   ) async {
     await show(tester, _over(_glass()));

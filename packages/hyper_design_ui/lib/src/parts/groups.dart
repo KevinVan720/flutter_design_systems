@@ -157,7 +157,7 @@ class HyperButtonGroup extends StatelessWidget {
   /// The group's name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [HyperThemeData.buttonStyle]: the levers, the
+  /// Its look over [HyperThemeData.buttonStyle]: the feel, the
   /// buttons' words and icons, and the padding.
   final HyperStyle? style;
 
@@ -279,7 +279,7 @@ class HyperToggleGroup<T> extends StatelessWidget {
   /// The group's name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [HyperThemeData.toggleGroupStyle]: the levers, the faces,
+  /// Its look over [HyperThemeData.toggleGroupStyle]: the feel, the faces,
   /// words and icons of the options, and the padding.
   final HyperStyle? style;
 

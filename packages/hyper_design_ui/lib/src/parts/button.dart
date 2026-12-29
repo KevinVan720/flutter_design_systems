@@ -142,7 +142,7 @@ class HyperButton extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [HyperThemeData.buttonStyle]: the levers, the face, the
+  /// Its look over [HyperThemeData.buttonStyle]: the feel, the face, the
   /// words, the icon, the corner, the padding, the least size and the cursor.
   final HyperStyle? style;
 
@@ -396,7 +396,7 @@ class HyperIconButton extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [HyperThemeData.iconButtonStyle]: the levers, the face,
+  /// Its look over [HyperThemeData.iconButtonStyle]: the feel, the face,
   /// the icon and its size, the corner, the least size and the cursor.
   final HyperStyle? style;
 

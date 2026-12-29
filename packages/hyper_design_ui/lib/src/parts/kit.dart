@@ -75,7 +75,7 @@ class HyperAvatar extends StatelessWidget {
   /// Their name for a screen reader, where it does not stand beside it.
   final String? semanticLabel;
 
-  /// Its look over [HyperThemeData.avatarStyle]: the levers, the face and the
+  /// Its look over [HyperThemeData.avatarStyle]: the feel, the face and the
   /// letters.
   final HyperStyle? style;
 

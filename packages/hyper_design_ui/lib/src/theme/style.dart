@@ -8,7 +8,7 @@ import 'theme.dart';
 /// A part reads its own `style` first, then its theme slot, then the look's own
 /// values.
 ///
-/// * [RawStyle.slots] with [HyperFeel.slot] is the part's levers, value by
+/// * [RawStyle.slots] with [HyperFeel.slot] is the part's feel, value by
 ///   value over the app's: `HyperFeel(accent: green).asStyle()` makes one part
 ///   green, or one kind of part on the theme.
 /// * [RawStyle.backgroundColor] is the face, [RawStyle.foregroundColor] the

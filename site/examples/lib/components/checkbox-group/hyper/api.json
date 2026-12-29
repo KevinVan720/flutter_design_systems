@@ -12,6 +12,6 @@
     "required": "Whether at least one option must be checked. A screen reader says so.",
     "selectAllLabel": "The label of a box that checks every option. Null leaves that box out.",
     "direction": "Whether the boxes are in a column, or in a row that wraps.",
-    "style": "The levers for all its checkboxes, as on a single `HyperCheckbox`."
+    "style": "The feel for all its checkboxes, as on a single `HyperCheckbox`."
   }
 }

@@ -38,7 +38,7 @@ class HyperTag extends StatelessWidget {
   /// under them.
   final HyperTone tone;
 
-  /// Its look over [HyperThemeData.tagStyle]: the levers, the face, the words,
+  /// Its look over [HyperThemeData.tagStyle]: the feel, the face, the words,
   /// the icon, the corner and the padding.
   final HyperStyle? style;
 

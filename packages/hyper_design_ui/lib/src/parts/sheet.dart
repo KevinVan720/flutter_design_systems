@@ -163,7 +163,7 @@ class HyperSheet extends StatelessWidget {
   /// its top.
   final ScrollController? scrollController;
 
-  /// Its look over [HyperThemeData.sheetStyle]: the levers, the
+  /// Its look over [HyperThemeData.sheetStyle]: the feel, the
   /// face, the title's words, the corner and the padding.
   final HyperStyle? style;
 
