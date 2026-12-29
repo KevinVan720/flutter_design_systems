@@ -45,31 +45,32 @@ return RawButton(
       least.width,
       brutalGrownHeight(context, least.height),
     );
+    // The face's words: the label's own colour is ink, which on
+    // signal in dark mode would be light words on orange.
+    final type = theme.textTheme.label
+        .copyWith(
+          color: held
+              ? theme.colors.onColor(face.foreground)
+              : face.foreground,
+        )
+        .merge(layered.textStyle);
+    final box = brutalBox(layered, minimum);
+// ...
     final words = DefaultTextStyle.merge(
-      // The face's words: the label's own colour is ink, which on
-      // signal in dark mode would be light words on orange.
-      style: theme.textTheme.label
-          .copyWith(
-            color: held
-                ? theme.colors.onColor(face.foreground)
-                : face.foreground,
-          )
-          .merge(layered.textStyle),
-      maxLines: 1,
+      style: type,
+      maxLines: room.lines,
       overflow: TextOverflow.ellipsis,
-      child: child is Text
-          ? RawCapCenter(
-              capHeightFactor: BrutalTheme.of(context).capHeightFactor,
-              child: child,
-            )
-          : child,
-    );
+// ...
+              child: RawCapCenter(
+                capHeightFactor: BrutalTheme.of(context).capHeightFactor,
+                child: child,
+              ),
 // ...
     return brutalTapTarget(
       context,
       layered,
       child: ConstrainedBox(
-        constraints: brutalBox(layered, minimum),
+        constraints: box,
 ```
 
 - `RawButton` carries the press, keys, focus and semantics, and the pointer's
@@ -77,8 +78,9 @@ return RawButton(
   app's language, as its value rather than turning off.
 - The builder resolves the style layers for the states, computes one face,
   and draws it. Nothing in it remembers anything.
-- A label in words is centred by its capitals (`RawCapCenter`), and the
-  control stands at the theme's one control height unless the style asks for
+- A label in words is centred by its capitals (`RawCapCenter`), and a long one
+  takes a second line where the control has room for it before it is cut.
+- The control stands at the theme's one control height unless the style asks for
   another, grown by as much as the reader's text grows the body line
   (`brutalGrownHeight`, on ui_core's `RawControlBox.grownHeight`), so a
   button, a field and a select side by side stay one height.
@@ -94,7 +96,8 @@ final navigator = Navigator.of(context, rootNavigator: useRootNavigator);
 final carried = _Carried(context, navigator.context);
 return navigator.push(
   _NeumorphicDialogRoute<T>(
-    barrierColor: neumorphicVeil(carried.theme.colors),
+    barrierBuilder: (context, animation) =>
+        carried.wrap(NeumorphicVeil(animation: animation)),
     barrierLabel: closeLabel ?? NeumorphicLocalizations.of(context).close,
     barrierDismissible: barrierDismissible,
     motion: RawMotion.spring(
@@ -118,9 +121,14 @@ return navigator.push(
 ```
 
 - `RawModalDialogRoute` (here a subclass) carries the barrier, Escape, back,
-  focus trap and focus return; the design gives the veil's colour, the
-  spring from its motion tokens, and the transition.
-- The opener's themes are carried into the route.
+  focus trap and focus return; the design paints the veil and gives the spring
+  from its motion tokens and the transition.
+- The opener's themes are carried into the route by Flutter's
+  `InheritedTheme.capture` (in `_Carried`). It takes those that stand between
+  the opener and the navigator along; the app's own stays above both, so an open
+  dialog follows it when it changes, from light to dark. A copy of the theme,
+  read as the dialog opens, would stay as it was.
+- The veil is dressed the same way, as it has the ground's colour.
 - The barrier's name comes from the design's localizations.
 
 ## Focus that raises the surface instead of outlining it (neumorphism_ui)
