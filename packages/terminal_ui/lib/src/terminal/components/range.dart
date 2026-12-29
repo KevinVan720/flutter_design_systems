@@ -820,11 +820,13 @@ class _PartsMeter extends StatelessWidget {
       final fill = _fillOf(theme, own, i, part.color);
       final picked = details.active == i;
       final cursor = picked && details.states.contains(WidgetState.focused);
-      final ink = cursor
-          ? theme.onAccent
-          : picked && details.activeBy != null
-          ? theme.accent
-          : words.color ?? theme.foreground;
+      Color under(Color rest) =>
+          termCursorTextColor(theme, rest, cursor ? 1 : 0);
+      final ink = under(
+        picked && details.activeBy != null
+            ? theme.accent
+            : words.color ?? theme.foreground,
+      );
       final said = words.copyWith(color: ink);
       return RawPartsMeterItem(
         index: i,
@@ -841,11 +843,7 @@ class _PartsMeter extends StatelessWidget {
                     maxLines: 1,
                     softWrap: false,
                     style: words.copyWith(
-                      color: cursor
-                          ? theme.onAccent
-                          : free
-                          ? theme.dim
-                          : fill.color,
+                      color: under(free ? theme.dim : fill.color),
                     ),
                   ),
                   SizedBox(width: grid.cellWidth),
@@ -865,7 +863,7 @@ class _PartsMeter extends StatelessWidget {
                         painter: _LeaderPainter(
                           grid: grid,
                           after: grid.widthOf(part.label),
-                          color: cursor ? theme.onAccent : theme.rule,
+                          color: under(theme.rule),
                           textDirection: Directionality.of(context),
                         ),
                         child: Text(part.label, style: said),

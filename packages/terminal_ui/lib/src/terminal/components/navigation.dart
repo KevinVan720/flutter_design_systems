@@ -111,9 +111,7 @@ class _Inverse extends StatelessWidget {
         tint: chosen || press <= 0
             ? null
             : words.withValues(alpha: words.a * 0.3 * press.clamp(0, 1)),
-        color: chosen
-            ? ground.withValues(alpha: ground.a * (1 - cursor.clamp(0, 1)))
-            : ground,
+        color: chosen ? termCursorFill(theme, ground, cursor) : ground,
         amount: amount,
       ),
       child: TermCursorCells(

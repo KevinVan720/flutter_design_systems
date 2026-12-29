@@ -157,9 +157,11 @@ class _Line extends StatelessWidget {
     final pressed = states.contains(WidgetState.pressed);
     final quiet = pressed
         ? theme.background
-        : states.contains(WidgetState.focused)
-        ? theme.onAccent
-        : theme.dim;
+        : termCursorTextColor(
+            theme,
+            theme.dim,
+            states.contains(WidgetState.focused) ? 1 : 0,
+          );
     final leading = option.leading;
     final subtitle = option.subtitle;
     return LayoutBuilder(

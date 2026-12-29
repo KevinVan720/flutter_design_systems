@@ -16,6 +16,7 @@ import '../primitives/box.dart';
 import '../primitives/control.dart';
 import '../primitives/style_slots.dart';
 
+import '../cursor.dart';
 import '../style.dart';
 import '../theme.dart';
 import '../localizations.dart';
@@ -410,15 +411,17 @@ class _Item extends StatelessWidget {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
     final cw = grid.cellWidth;
+    // Under a cursor that is a block the row is in inverse video.
+    final inverse = lit && theme.cursor.shape == TermCursorShape.block;
     final ink = !enabled
         ? theme.rule
-        : lit
+        : inverse
         ? theme.onAccent
         : own.foregroundColor ?? theme.foreground;
     final words = theme.textStyle.merge(own.textStyle).copyWith(color: ink);
     // A matched letter: the accent, bold; on the inverse row, bold and
     // underlined in the row's own ink, so it reads on either ground.
-    final hit = lit
+    final hit = inverse
         ? words.copyWith(
             fontWeight: FontWeight.w700,
             decoration: TextDecoration.underline,
@@ -491,7 +494,7 @@ class _Item extends StatelessWidget {
                   shortcut,
                   style: TermStyle(
                     foregroundColor: WidgetStatePropertyAll(
-                      lit ? theme.onAccent : theme.dim,
+                      inverse ? theme.onAccent : theme.dim,
                     ),
                   ),
                 ),
