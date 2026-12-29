@@ -163,6 +163,7 @@ class _Tile extends StatelessWidget {
         decoration: BoxDecoration(
           color: fill,
           border: Border.fromBorderSide(_ink(context, 2)),
+          borderRadius: _cornersOf(context, size),
         ),
         child: Icon(
           icon,
@@ -327,6 +328,7 @@ class _Count extends StatelessWidget {
         decoration: BoxDecoration(
           color: c.drama,
           border: Border.all(color: c.outline, width: t.rule()),
+          borderRadius: _cornersOf(context, 22),
         ),
         child: Text(
           context.words.number(count),

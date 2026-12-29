@@ -64,7 +64,12 @@ class _AppState extends State<StintComic> {
         builder: (_) => _Workspace(key: workspace, model: model),
       );
       ComicThemeData themed(Brightness brightness) {
-        final theme = siteTheme(prefs.preset, prefs.accent, brightness);
+        final theme = siteThemeOn(
+          context,
+          prefs.preset,
+          prefs.accent,
+          brightness,
+        );
         if (prefs.compact) return theme.copyWith(density: ComicDensity.compact);
         return theme;
       }

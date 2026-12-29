@@ -1,5 +1,6 @@
 import 'package:brutal_ui/brutal_ui.dart' show BrutalThemeData;
 import 'package:clay_ui/clay_ui.dart' show ClayThemeData;
+import 'package:comic_ui/comic_ui.dart' show ComicThemeData;
 import 'package:flutter/widgets.dart' show Brightness;
 import 'package:frosted_ui/frosted_ui.dart' show FrostedThemeData;
 import 'package:gloss_ui/gloss_ui.dart' show GlossThemeData;
@@ -10,6 +11,8 @@ import 'package:stint_brutal/design/settings.dart' as brutal;
 import 'package:stint_brutal/design/theme.dart' as brutal;
 import 'package:stint_clay/design/settings.dart' as clay;
 import 'package:stint_clay/design/theme.dart' as clay;
+import 'package:stint_comic/design/settings.dart' as comic;
+import 'package:stint_comic/design/theme.dart' as comic;
 import 'package:stint_core/stint_core.dart'
     show
         LookChoice,
@@ -43,6 +46,11 @@ final lookSettings = <String, SiteLook>{
     clay.siteSettings,
     clay.siteStyles.keys,
     (style, brightness) => clay.siteTheme(style, null, brightness),
+  ),
+  'comic': SiteLook<ComicThemeData>(
+    comic.siteSettings,
+    comic.siteStyles.keys,
+    (style, brightness) => comic.siteTheme(style, null, brightness),
   ),
   'frosted': SiteLook<FrostedThemeData>(
     frosted.siteSettings,
