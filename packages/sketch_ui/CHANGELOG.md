@@ -19,6 +19,7 @@
 - The action of a toast stands on the line of its message, the first of several. It stood up to two pixels beside it.
 - New `colors` in `SketchThemeData.copyWith` change the text's colours alone. The typefaces, sizes and weights you had set
   in the `textTheme` went back to Sketch's own.
+- A `SketchNumberField` takes a tap over its whole height. A tap over or under the number did nothing.
 
 ## 5.6.0
 
