@@ -682,8 +682,9 @@ Future<T?> _pushSheet<T>(
   final dressed = hologramRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
-      // Clear of a phone's status bar.
+      // Clear of a phone's status bar, and over its navigation bar.
       useSafeArea: true,
+      coversNavigationBar: true,
       dialogFrom: dialogFrom,
       motion: theme.motion.travel,
       snapSizes: snapSizes,
@@ -935,109 +936,95 @@ class HologramActionSheet extends StatelessWidget {
     final says = message;
     return SafeArea(
       top: false,
-      child: Padding(
-        // Room at the window's foot; round a dialog the route leaves it.
-        padding: EdgeInsets.all(
-          RawBottomSheetRoute.isDialogOf(context) ? 0 : 12,
-        ),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 440),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // More actions than fit scroll under the title.
-              Flexible(
-                child: HologramSurface(
-                  kind: HologramSurfaceKind.float,
-                  color: look.sideColor,
-                  effects: look.effects,
-                  radius: hologramRadiusOf(
-                    look,
-                    hologramRounder(theme.panelRadius, 2),
-                  ),
-                  build: animation,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: RawScrollingBody(
-                      minChildHeight: hologramFieldRoom(context),
-                      top: heading == null && says == null
-                          ? null
-                          : Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    16,
-                                    8,
-                                    16,
-                                    4,
-                                  ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      if (heading != null)
-                                        Semantics(
-                                          header: true,
-                                          child: DefaultTextStyle(
-                                            style: theme.textTheme.label
-                                                .copyWith(
-                                                  color:
-                                                      look.foregroundColor ??
-                                                      c.ink,
-                                                )
-                                                .merge(look.textStyle),
-                                            child: heading,
-                                          ),
-                                        ),
-                                      if (says != null) ...[
-                                        if (heading != null)
-                                          const SizedBox(height: 4),
-                                        DefaultTextStyle(
-                                          style: theme.textTheme.caption
-                                              .copyWith(color: c.inkMuted),
-                                          child: says,
-                                        ),
-                                      ],
-                                    ],
+      // Its own margin, or the home bar's room where that is more; round a dialog
+      // the route leaves the room.
+      minimum: EdgeInsets.all(RawBottomSheetRoute.isDialogOf(context) ? 0 : 12),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
+        // More actions than fit scroll under the title.
+        child: HologramSurface(
+          kind: HologramSurfaceKind.float,
+          color: look.sideColor,
+          effects: look.effects,
+          radius: hologramRadiusOf(
+            look,
+            hologramRounder(theme.panelRadius, 2),
+          ),
+          build: animation,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: RawScrollingBody(
+              minChildHeight: hologramFieldRoom(context),
+              top: heading == null && says == null
+                  ? null
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (heading != null)
+                                Semantics(
+                                  header: true,
+                                  child: DefaultTextStyle(
+                                    style: theme.textTheme.label
+                                        .copyWith(
+                                          color: look.foregroundColor ?? c.ink,
+                                        )
+                                        .merge(look.textStyle),
+                                    child: heading,
                                   ),
                                 ),
-                                const MenuRule(),
+                              if (says != null) ...[
+                                if (heading != null) const SizedBox(height: 4),
+                                DefaultTextStyle(
+                                  style: theme.textTheme.caption.copyWith(
+                                    color: c.inkMuted,
+                                  ),
+                                  child: says,
+                                ),
                               ],
-                            ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final action in actions)
-                            RawButton(
-                              onPressed: action.onPressed,
-                              semanticLabel: action.semanticLabel,
-                              builder: (context, states, _) => HologramMenuRow(
-                                label: action.label,
-                                states: states,
-                                leading: action.icon,
-                                isDestructiveAction: action.isDestructiveAction,
-                                style: style,
-                              ),
-                            ),
-                        ],
-                      ),
+                            ],
+                          ),
+                        ),
+                        const MenuRule(),
+                      ],
                     ),
-                  ),
+              // On the panel: a key of light alone lets the page through.
+              bottom: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+                child: HologramButton(
+                  onPressed: onCancel,
+                  child:
+                      cancelLabel ??
+                      Text(
+                        RawWidgetsLocalizations.of(context).cancelButtonLabel,
+                      ),
                 ),
               ),
-              const SizedBox(height: 10),
-              HologramButton(
-                onPressed: onCancel,
-                child:
-                    cancelLabel ??
-                    Text(RawWidgetsLocalizations.of(context).cancelButtonLabel),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final action in actions)
+                    RawButton(
+                      onPressed: action.onPressed,
+                      semanticLabel: action.semanticLabel,
+                      builder: (context, states, _) => HologramMenuRow(
+                        label: action.label,
+                        states: states,
+                        leading: action.icon,
+                        isDestructiveAction: action.isDestructiveAction,
+                        style: style,
+                      ),
+                    ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
