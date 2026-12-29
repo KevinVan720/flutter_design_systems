@@ -20,7 +20,7 @@
 // - The Presets page has six pictures on a line from 1200 px up and two on a phone, each the whole of a phone's screen in
 //   the drawn phone, whose proportions it keeps; its filter, its search (a kit's name too) and its Dark switch change what it shows, and the address keeps them.
 //   Copy code on a preset's page copies that preset's file, and its preview is drawn whole in the page: on the drawn
-//   phone, or a desktop's, from one to the other without starting again.
+//   phone, or a desktop's, from one to the other without starting again. A preset's old name leads to the preset.
 // - A look's page has its two apps on two drawn phones, side by side and whole, and each phone hears its own app alone.
 //   Its pictures of a phone, where it has some, stand in the drawn phone.
 // - The phone on the Stint page, its keyboard and its island (phone_test.mjs).
@@ -586,6 +586,25 @@ async function presetPage(tab) {
   await tab.click('.preset-code [data-copy-preset]');
   if (await tab.evaluate(() => window.copiedText) !== code) problems.push('Copy code does not copy ' + file);
   return problems;
+}
+
+// A preset's old name ("renamedStyles" in looks.json) still leads to it: its page, and a link to a page that shows it.
+for (const [look, about] of Object.entries(JSON.parse(fs.readFileSync(new URL('../looks.json', import.meta.url))))) {
+  if (args.pages && !args.pages.split(',').includes('preset')) break;
+  for (const [old, now] of Object.entries(about.renamedStyles ?? {})) {
+    const tab = await browser.newPage({viewport: {width: 1440, height: 900}});
+    const problems = [];
+    await tab.goto(`${base}presets/${look}/${old}/?theme=night`);
+    await tab.waitForURL(`**/presets/${look}/${now}/?theme=night`, {timeout: 15000})
+      .catch(() => problems.push('its old page stays at ' + tab.url()));
+    for (const path of [`stint/?look=${look}&preset=${old}`, `looks/${look}/?preset=${old}`, `button/?look=${look}&preset=${old}`]) {
+      await tab.goto(base + path);
+      await tab.waitForFunction(now => document.querySelector('[data-set="preset"] [aria-checked="true"]')?.dataset.value === now,
+        now, {timeout: 60000}).catch(() => problems.push(path + ' does not choose ' + now));
+    }
+    check(`${look}'s ${old}, now ${now}`, 1440, problems);
+    await tab.close();
+  }
 }
 
 if (!args.pages || args.pages.split(',').includes('phone')) {

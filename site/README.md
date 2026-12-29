@@ -94,6 +94,9 @@ own page too, twice as large (`assets/styles/`). A preset's page gets its senten
 `description` in its recipe, or from `styleLines` in `looks.json`; its code from the recipe, cut to that preset alone
 (`tool/whole_preset.dart`); and what it changes from its theme, by the list in `examples/tool/site_presets.dart`.
 
+A style that gets a new name goes into its look's `renamedStyles` in `looks.json`, the old id with the new one. Its old
+page then leads to the new one, and a link with the old id in `preset=` opens the new one, in the docs and in Stint.
+
 ## Links
 
 Look, component and Stint links retain the selected look, preset, palette and brightness. A documentation link such as `/docs/dialog/?look=ledger` opens the component in that look. A standalone link such as

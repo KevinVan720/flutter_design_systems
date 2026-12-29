@@ -296,6 +296,7 @@ function appearanceOptions(option, all = {}) {
     styleColours: part('styleColours') || {},
     pairs: part('stylePairs') || {},
     dark: part('stylesDark') || [],
+    renamed: part('renamedStyles') || {},
   };
 }
 
@@ -303,6 +304,11 @@ function appearanceOptions(option, all = {}) {
 // Arcade.
 function isDark(appearance, style, theme) {
   return theme === 'night' || appearance.dark.includes(style);
+}
+
+// What a style is called now: an address may still name it as it was.
+function styleNow(appearance, style) {
+  return appearance.renamed?.[style] ?? style;
 }
 
 // Carbon's themes come in pairs, one by day and one by night (White with Gray 100, Gray 10 with

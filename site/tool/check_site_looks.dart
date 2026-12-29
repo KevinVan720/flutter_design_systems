@@ -102,6 +102,20 @@ void main(List<String> args) {
   for (final MapEntry(key: name, value: members) in grouped.entries) {
     if (members.isEmpty) problems.add('no look is in the group $name');
   }
+  for (final id in ours) {
+    final styles = looks[id]!['styles'] as Map;
+    for (final MapEntry(key: old, value: now)
+        in ((looks[id]!['renamedStyles'] as Map?) ?? const {}).entries) {
+      if (styles.containsKey(old)) {
+        problems.add('looks.json renames $id’s $old, which is a style still');
+      }
+      if (!styles.containsKey(now)) {
+        problems.add(
+          'looks.json renames $id’s $old to $now, which is no style',
+        );
+      }
+    }
+  }
   problems.addAll(readmeGroups(site.parent, looks, groups));
   final expected = [...ours, ...references.keys];
   final components =
@@ -177,6 +191,12 @@ void main(List<String> args) {
     };
     for (final id in expected) {
       read('looks/$id/index.html');
+      for (final MapEntry(key: old, value: now)
+          in ((looks[id]!['renamedStyles'] as Map?) ?? const {}).entries) {
+        if (!read('presets/$id/$old/index.html').contains("'../$now/'")) {
+          problems.add('presets/$id/$old/ does not lead to $now');
+        }
+      }
       if (!home.contains('href="./looks/$id/"')) {
         problems.add('the home page does not list $id');
       }

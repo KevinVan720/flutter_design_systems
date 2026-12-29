@@ -650,6 +650,14 @@ void generateRoutes([String build = 'all']) {
       'const android = {${[for (final id in studyPackages.keys)
         if (looks[id]!['phone'] == 'android') "'$id'"].join(', ')}};',
       '',
+      '/// The old names of styles that have a new one, by look: "renamedStyles" in',
+      '/// looks.json.',
+      'const renamedStyles = <String, Map<String, String>>{',
+      for (final id in studyPackages.keys)
+        if (looks[id]!['renamedStyles'] case final Json renamed)
+          "  '$id': {${[for (final e in renamed.entries) "'${e.key}': '${e.value}'"].join(', ')}},",
+      '};',
+      '',
       'Future<Widget?> openStudy(String look, StintLaunch launch) async {',
       '  switch (look) {',
       for (final MapEntry(key: id, value: package) in studyPackages.entries)

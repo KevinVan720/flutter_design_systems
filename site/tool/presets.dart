@@ -221,6 +221,38 @@ void renderPresets() {
       ]);
     }
   }
+  for (final MapEntry(key: look, value: about) in looks.entries) {
+    for (final MapEntry(key: old, value: now)
+        in ((about['renamedStyles'] as Json?) ?? const {}).entries) {
+      _renamedPage(look, old, now as String);
+    }
+  }
+}
+
+/// The old address of a style that has a new name ("renamedStyles" in
+/// looks.json) leads to the new one, with what it asked for.
+void _renamedPage(String look, String old, String now) {
+  final name = escape(looks[look]!['styles'][now] as String);
+  write(File.fromUri(output.uri.resolve('presets/$look/$old/index.html')), '''
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$name</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="${docsUrl}presets/$look/$now/">
+<script>location.replace('../$now/' + location.search + location.hash);</script>
+<noscript><meta http-equiv="refresh" content="0; url=../$now/"></noscript>
+</head>
+<body>
+<p>This preset is now called <a href="../$now/">$name</a>.</p>
+</body>
+</html>
+''');
+  textFile('presets/$look/$old.md', [
+    'This preset is now called ${textLink(looks[look]!['styles'][now] as String, 'presets/$look/$now.md')}.',
+  ]);
 }
 
 /// A setting's value on the page, a colour with a dot of it.

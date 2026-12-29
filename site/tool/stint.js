@@ -312,6 +312,8 @@ function showStudy() {
   const appearance = appearanceOptions(option, lookAppearances);
   const styles = appearance.styles;
   if (!styles.length && appearance.colors.length && 'preset' in chosen) forget('preset');
+  const now = styleNow(appearance, chosen.preset);
+  if (now !== chosen.preset) remember({preset: now});
   if (chosen.theme) {
     const preset = pairedStyle(appearance, chosen.preset || 'default', chosen.theme);
     if (preset !== (chosen.preset || 'default')) remember({preset});
