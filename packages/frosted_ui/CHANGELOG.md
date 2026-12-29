@@ -5,6 +5,9 @@
 - From 600 wide the button in a `FrostedScaffold`'s footer is as wide as its words, at the end of the page's column. It
   was as wide as the page, on a computer too. On a phone it is, as before. With `expand` it is up to 320 wide, as
   before.
+- A menu of words alone is as wide as they are, 180 at least: one `FrostedMenu.show` opens (it was always 288), a
+  `FrostedContextMenu`'s and a `FrostedMenuBar`'s (240), and a `FrostedSplitButton`'s (288). A `FrostedMenu` with a
+  title or with notes at its rows' ends keeps its 288, and so does one that stands in a page.
 
 ### Fixed
 

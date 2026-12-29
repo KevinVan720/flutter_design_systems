@@ -240,7 +240,7 @@ class FrostedMenuBar extends StatelessWidget {
 }
 
 /// A row of a Frosted menu (the menu bar's, a context menu's): the panel's
-/// row, 240 wide with the panel's inset, its check or its glyph, and its
+/// row, 180 to 240 wide with the panel's inset, its check or its glyph, and its
 /// submenu's arrow or its shortcut at the end. Where one of the menu's rows
 /// has a glyph ([glyphs]) the others keep its column.
 Widget _menuRow(
@@ -251,8 +251,12 @@ Widget _menuRow(
 }) {
   final t = context.frostedTheme;
   final shortcut = entry.shortcut;
-  return SizedBox(
-    width: 240 - 2 * FrostedChromeMetrics.menuInset,
+  return ConstrainedBox(
+    constraints: const BoxConstraints(
+      minWidth:
+          FrostedChromeMetrics.menuLeast - 2 * FrostedChromeMetrics.menuInset,
+      maxWidth: 240 - 2 * FrostedChromeMetrics.menuInset,
+    ),
     child: FrostedPanelRow(
       label: entry.labelWidget ?? Text(entry.label),
       leading: entry.leading,

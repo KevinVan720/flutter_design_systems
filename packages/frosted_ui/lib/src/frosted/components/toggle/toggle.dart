@@ -619,9 +619,15 @@ class FrostedSplitButton extends StatelessWidget {
           ),
         );
       },
-      itemBuilder: (context, action, states) => SizedBox(
-        width:
-            FrostedChromeMetrics.menuWidth - 2 * FrostedChromeMetrics.menuInset,
+      itemBuilder: (context, action, states) => ConstrainedBox(
+        constraints: const BoxConstraints(
+          minWidth:
+              FrostedChromeMetrics.menuLeast -
+              2 * FrostedChromeMetrics.menuInset,
+          maxWidth:
+              FrostedChromeMetrics.menuWidth -
+              2 * FrostedChromeMetrics.menuInset,
+        ),
         child: FrostedPanelRow(
           label: Text(action.label),
           states: states,
@@ -632,11 +638,13 @@ class FrostedSplitButton extends StatelessWidget {
       surfaceBuilder: (context, info, items) => FrostedPanel(
         presence: info.animation,
         child: FrostedMenuWake(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: FrostedChromeMetrics.menuItemsGap,
-            children: items,
+          child: IntrinsicWidth(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: FrostedChromeMetrics.menuItemsGap,
+              children: items,
+            ),
           ),
         ),
       ),

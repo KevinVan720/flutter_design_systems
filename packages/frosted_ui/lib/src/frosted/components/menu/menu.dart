@@ -383,7 +383,9 @@ class FrostedMenu<T> extends StatelessWidget {
   /// The items, in order.
   final List<FrostedMenuItem<T>> items;
 
-  /// The menu's width; null keeps Frosted's 288.
+  /// The menu's width; null keeps Frosted's 288. One [show] raises with words
+  /// alone, no caption and no notes at the rows' ends, is as wide as its words
+  /// then, 180 to 288.
   final double? width;
 
   /// Called with the chosen item's value.
@@ -538,6 +540,39 @@ class FrostedMenu<T> extends StatelessWidget {
       tops: shaped || (i == 0 && head == null),
       bottoms: shaped || i == items.length - 1,
     );
+    // Signs take the check's column where nothing needs it.
+    final marks =
+        items.every((item) => item.leading == null) ||
+        items.any((item) => item.checked || item.hue != null);
+    final rows = [
+      for (final (i, item) in items.indexed)
+        _MenuRow(
+          key: item.key,
+          index: i,
+          place: _place,
+          focusNode: _rows?[i],
+          autofocus: i == _focused,
+          label: item.label,
+          semanticLabel: item._said,
+          outline: rowCut(i),
+          marks: marks,
+          leading: item.leading,
+          hue: item.hue,
+          end: item.trailing,
+          checked: item.checked,
+          destructive: item.isDestructiveAction,
+          onTap: item.enabled ? () => onSelected(item.value) : null,
+        ),
+    ];
+    final most = _grown(context, width ?? FrostedChromeMetrics.menuWidth);
+    final words =
+        _place != null &&
+        width == null &&
+        head == null &&
+        items.every(
+          (item) =>
+              item.trailing == null && frostedPlainText(item.label) != null,
+        );
     return Semantics(
       scopesRoute: true,
       namesRoute: true,
@@ -546,8 +581,11 @@ class FrostedMenu<T> extends StatelessWidget {
       child: DefaultTextStyle(
         // What an app puts here reads Frosted's typeface.
         style: frostedMaterialBodyStyle(context.frostedTheme),
-        child: SizedBox(
-          width: _grown(context, width ?? FrostedChromeMetrics.menuWidth),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: words ? FrostedChromeMetrics.menuLeast : most,
+            maxWidth: most,
+          ),
           child: FrostedGlass(
             material: FrostedMaterial.slab,
             radius: BorderRadius.circular(corner),
@@ -567,62 +605,40 @@ class FrostedMenu<T> extends StatelessWidget {
             // A long menu scrolls within the screen under its own one bar; a
             // menu standing in a page that gives it all the height it wants
             // lays every row out.
-            child: LayoutBuilder(
-              builder: (context, box) {
-                // Signs take the check's column where nothing needs it.
-                final marks =
-                    items.every((item) => item.leading == null) ||
-                    items.any((item) => item.checked || item.hue != null);
-                final rows = [
-                  for (final (i, item) in items.indexed)
-                    _MenuRow(
-                      key: item.key,
-                      index: i,
-                      place: _place,
-                      focusNode: _rows?[i],
-                      autofocus: i == _focused,
-                      label: item.label,
-                      semanticLabel: item._said,
-                      outline: rowCut(i),
-                      marks: marks,
-                      leading: item.leading,
-                      hue: item.hue,
-                      end: item.trailing,
-                      checked: item.checked,
-                      destructive: item.isDestructiveAction,
-                      onTap: item.enabled ? () => onSelected(item.value) : null,
-                    ),
-                ];
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: FrostedChromeMetrics.menuItemsGap,
-                  children: [
-                    if (head != null)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          FrostedChromeMetrics.menuHeadSide,
-                          FrostedChromeMetrics.menuHeadTop,
-                          FrostedChromeMetrics.menuHeadSide,
-                          FrostedChromeMetrics.menuHeadBottom,
-                        ),
-                        // `.cap.menu-h`: 12 on .cap's 15.6 line (12px/1.3).
-                        child: frostedText(
-                          context,
-                          head,
-                          t.textTheme.labelMedium.line(15.6),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    if (box.hasBoundedHeight)
-                      Flexible(child: _MenuScroll(rows: rows))
-                    else
-                      ...rows,
-                  ],
-                );
-              },
-            ),
+            child: words
+                ? IntrinsicWidth(child: _MenuScroll(rows: rows))
+                : LayoutBuilder(
+                    builder: (context, box) {
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: FrostedChromeMetrics.menuItemsGap,
+                        children: [
+                          if (head != null)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                FrostedChromeMetrics.menuHeadSide,
+                                FrostedChromeMetrics.menuHeadTop,
+                                FrostedChromeMetrics.menuHeadSide,
+                                FrostedChromeMetrics.menuHeadBottom,
+                              ),
+                              // `.cap.menu-h`: 12 on .cap's 15.6 line (12px/1.3).
+                              child: frostedText(
+                                context,
+                                head,
+                                t.textTheme.labelMedium.line(15.6),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          if (box.hasBoundedHeight)
+                            Flexible(child: _MenuScroll(rows: rows))
+                          else
+                            ...rows,
+                        ],
+                      );
+                    },
+                  ),
           ),
         ),
       ),
