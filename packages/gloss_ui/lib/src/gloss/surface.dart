@@ -641,18 +641,26 @@ void _paintMould(
 }
 
 /// Applies the outline, border, depth, shadows and pigment of a styled surface.
+/// For [alwaysRound] see [glossCornersOf].
 GlossSurfaceDecoration glossStyledDecoration(
   GlossSurfaceDecoration face,
   GlossThemeData theme,
   RawStyleOf styles,
   TextDirection direction, {
   RawCorner step = RawCorner.full,
+  bool alwaysRound = false,
 }) {
   if (styles.backgroundColor != null) {
     face = face.glazed(styles.backgroundColor!);
   }
   return face.copyWith(
-    corners: glossCornersOf(theme, styles, step, direction),
+    corners: glossCornersOf(
+      theme,
+      styles,
+      step,
+      direction,
+      alwaysRound: alwaysRound,
+    ),
     shape: glossMould(styles, theme),
     side: styles.side,
     edge: styles.sideColor,

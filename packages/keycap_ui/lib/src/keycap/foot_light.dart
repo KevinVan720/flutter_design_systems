@@ -5,6 +5,7 @@
 library;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// How far the foot light shows all round the foot.
 const double keycapFootSpill = 2;
@@ -14,6 +15,19 @@ const double keycapFootSpillAlpha = 0.4;
 
 /// How far below the foot the light along the front reaches.
 const double keycapFootFront = 5.5;
+
+/// [outline] round [rect], which reaches past a part's [foot] as light does: its
+/// corners lie as far outside the part's, and a square one stays square.
+Path keycapLightOutline(
+  OutlinedBorder outline,
+  Rect foot,
+  Rect rect,
+  TextDirection direction,
+) {
+  final by = (rect.width - foot.width) / 2;
+  final around = RawCornerBorder.maybeFrom(outline)?.outset(EdgeInsets.all(by));
+  return (around ?? outline).getOuterPath(rect, textDirection: direction);
+}
 
 /// Paints the backlight spilling from under [foot] in [color]: faint all
 /// round and full along the front, where the part stands off the plate, so
@@ -30,13 +44,16 @@ void paintKeycapFootLight(
   if (color.a == 0) return;
   final put = draw ?? canvas.drawRRect;
   put(
-    foot.inflate(keycapFootSpill),
+    RawCornerBorder.outsetRRect(foot, keycapFootSpill),
     Paint()
       ..color = color.withValues(alpha: color.a * keycapFootSpillAlpha)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
   );
   put(
-    foot.shift(const Offset(0, keycapFootFront)).inflate(1.5),
+    RawCornerBorder.outsetRRect(
+      foot.shift(const Offset(0, keycapFootFront)),
+      1.5,
+    ),
     Paint()
       ..color = color
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.8),
@@ -69,12 +86,13 @@ class KeycapFootLight extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (color.a == 0 || size.isEmpty) return;
+    final foot = inset.deflateRect(Offset.zero & size);
     paintKeycapFootLight(
       canvas,
-      RRect.fromRectXY(inset.deflateRect(Offset.zero & size), 0, 0),
+      RRect.fromRectXY(foot, 0, 0),
       color,
       draw: (rect, paint) => canvas.drawPath(
-        outline.getOuterPath(rect.outerRect, textDirection: direction),
+        keycapLightOutline(outline, foot, rect.outerRect, direction),
         paint,
       ),
     );

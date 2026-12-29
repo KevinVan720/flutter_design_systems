@@ -1071,7 +1071,9 @@ class NeumorphicDateTimePicker extends StatelessWidget {
         return DecoratedBox(
           decoration: BoxDecoration(
             color: on ? c.quiet.withValues(alpha: .45) : null,
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(
+              math.min(4, NeumorphicTheme.of(context).shapes.least),
+            ),
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 2),

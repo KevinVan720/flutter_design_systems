@@ -564,7 +564,7 @@ class _FrostedKit extends StudioKit {
     required Widget child,
   }) => FrostedPressable(
     onPressed: onPressed,
-    radius: 14,
+    radius: context.cornerOf(14),
     semanticLabel: label,
     excludeChild: true,
     child: child,
@@ -1039,7 +1039,7 @@ class _FrostedKit extends StudioKit {
     required VoidCallback onSend,
   }) => FrostedSurface(
     material: FrostedMaterial.well,
-    borderRadius: BorderRadius.circular(24),
+    borderRadius: BorderRadius.circular(context.cornerOf(24)),
     padding: const EdgeInsets.all(4),
     child: Row(
       spacing: 10,

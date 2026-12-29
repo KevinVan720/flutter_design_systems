@@ -358,8 +358,8 @@ class NeumorphicMessageBubble extends StatelessWidget {
     final t = NeumorphicTheme.of(context);
     final c = t.colors;
     final type = t.textTheme;
-    final round = const Radius.circular(NeumorphicRadii.well);
-    final tight = const Radius.circular(NeumorphicRadii.least);
+    final round = Radius.circular(t.shapes.well);
+    final tight = Radius.circular(math.min(t.shapes.least, t.shapes.well));
     // The sender's side tightens where the run goes on.
     final top = d.opensRun ? round : tight;
     final bottom = d.closesRun ? round : tight;

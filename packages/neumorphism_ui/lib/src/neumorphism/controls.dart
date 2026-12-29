@@ -1577,9 +1577,9 @@ class _ActButtonState extends State<_ActButton> {
     final glyph = act.glyph;
     var shape =
         look.shape ??
-        (!widget.round &&
-                widget.size == NeumorphicButtonSize.small &&
-                !widget.wide
+        (widget.round
+            ? neumorphicHeldKey(t)
+            : widget.size == NeumorphicButtonSize.small && !widget.wide
             ? t.shapes.capsule
             : null);
     // The outline the act's face is drawn to, and the one it is laid out by: its own, so an app's corners redraw it
@@ -2545,7 +2545,7 @@ class NeumorphicLink extends StatelessWidget {
         autofocus: autofocus,
         style: style,
         themeStyle: themeStyle,
-        shape: faced ? null : t.shapes.corner(4),
+        shape: faced ? null : t.shapes.corner(math.min(4, t.shapes.least)),
         pressRelief: faced,
         onPressed: busy ? null : onPressed,
         enabled: busy ? onPressed != null : null,
@@ -2867,7 +2867,7 @@ class NeumorphicRoundButton extends StatelessWidget {
         };
         final look = neumorphicStyleOf([style, t.iconButtonStyle], states);
         final faceSize = faceMinimum(look);
-        var shape = look.shape ?? t.shapes.circle();
+        var shape = look.shape ?? neumorphicHeldKey(t) ?? t.shapes.circle();
         if (shape is NeumorphicBorder) {
           shape = shape.fit(Size.square(faceSize));
         }
@@ -3045,7 +3045,7 @@ class NeumorphicRoundButton extends StatelessWidget {
                   pressRelief: false,
                   style: style,
                   themeStyle: t.iconButtonStyle,
-                  shape: t.shapes.circle(),
+                  shape: neumorphicHeldKey(t) ?? t.shapes.circle(),
                   onPressed: onPressed,
                   semanticLabel: semanticLabel,
                   semanticValue: badgeLabel ?? neumorphicStringOf(badge),
@@ -4782,7 +4782,7 @@ class NeumorphicSendButton extends StatelessWidget {
       t.density.height(34),
       math.max(rest.minimumSize?.width ?? 0, rest.minimumSize?.height ?? 0),
     );
-    var shape = rest.shape;
+    var shape = rest.shape ?? neumorphicHeldKey(t);
     if (shape is NeumorphicBorder) shape = shape.fit(Size.square(diameter));
     // A send key ends its line: its face stands on the end keyline unless its slot says otherwise.
     final place =
@@ -5752,6 +5752,7 @@ class _NumberFigureState extends State<_NumberFigure>
             ),
             child: NeumorphicSurface(
               cast: NeumorphicSurfaceLevel.groove,
+              shape: neumorphicHeldKey(t),
               radius: t.density.height(_numberFace) / 2,
               states: {
                 if (field.states.contains(WidgetState.focused))
@@ -6080,7 +6081,7 @@ class NeumorphicSwitch extends StatelessWidget {
         button: false,
         style: NeumorphicStyle.layered([neumorphicOwnCorners, style]),
         themeStyle: t.switchStyle,
-        shape: t.shapes.capsule,
+        shape: neumorphicTrack(t),
         onPressed: onChanged == null ? null : () => onChanged!(!value),
         radius: 16,
         focusSize: size,
@@ -6106,7 +6107,7 @@ class NeumorphicSwitch extends StatelessWidget {
             // would read an off switch's ground-coloured track by its thumb alone.
             final paint = RepaintBoundary(
               child: AnimatedNeumorphicShape(
-                shape: look.shape ?? t.shapes.capsule,
+                shape: look.shape ?? neumorphicTrack(t),
                 builder: (context, border) => TweenAnimationBuilder<double>(
                   tween: Tween(
                     end: focused
@@ -6860,7 +6861,7 @@ class _NeumorphicSliderState extends State<NeumorphicSlider> {
                   themeStyle: t.sliderStyle,
                   // Its focus is the thumb's, lifted by the face below; the thumb drags, so the pointer is grab, and
                   // grabbing while held.
-                  shape: t.shapes.capsule,
+                  shape: neumorphicTrack(t),
                   showFocus: false,
                   button: false,
                   pressRelief: false,
@@ -6936,7 +6937,7 @@ class _NeumorphicSliderState extends State<NeumorphicSlider> {
                           return NeumorphicOutOfUse(
                             off: !enabled,
                             child: AnimatedNeumorphicShape(
-                              shape: look.shape ?? t.shapes.capsule,
+                              shape: look.shape ?? neumorphicTrack(t),
                               builder: (context, border) => CustomPaint(
                                 painter: _SliderPainter(
                                   at,
@@ -7074,7 +7075,7 @@ class NeumorphicProgress extends StatelessWidget {
             track.height,
             26,
             rtl,
-            border: neumorphicCut(context, look, t.shapes.capsule),
+            border: neumorphicCut(context, look, neumorphicTrack(t)),
             knobBorder: t.shapes.circle(26),
             fill: look.backgroundColor,
             side: look.side,

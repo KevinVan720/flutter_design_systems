@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
 import '../glyphs.dart';
+import '../parts/corner.dart';
 import '../parts/face.dart';
 import '../parts/field_text.dart';
 import '../parts/ink_on.dart';
@@ -281,7 +282,7 @@ class FrostedSnackBar extends StatelessWidget {
                       child: FrostedPressable(
                         onPressed: onAction,
                         semanticLabel: frostedPlainText(actionLabel),
-                        radius: act / 2,
+                        radius: t.roundEnd(act / 2),
                         child: Container(
                           height: act,
                           padding: const EdgeInsets.symmetric(
@@ -290,7 +291,9 @@ class FrostedSnackBar extends StatelessWidget {
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: t.toast.action,
-                            borderRadius: BorderRadius.circular(act / 2),
+                            borderRadius: BorderRadius.circular(
+                              t.roundEnd(act / 2),
+                            ),
                           ),
                           child: frostedText(
                             context,

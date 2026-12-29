@@ -39,8 +39,13 @@ GlossThemeData siteTheme(
 
 /// The theme of the app's bars over a page in [page]: the toolbar and the source
 /// list, or a phone's two bars.
-GlossThemeData siteBarTheme(String? style, GlossThemeData page) =>
-    style == 'grand_piano' ? piano.grandPianoCase(page) : page;
+GlossThemeData siteBarTheme(
+  BuildContext context,
+  String? style,
+  GlossThemeData page,
+) => style == 'grand_piano'
+    ? siteSettings.on(context, piano.grandPianoCase(page))
+    : page;
 
 /// [siteTheme] with what the page round it has changed ([siteSettings]) and the
 /// density of the platform in force ([shownDensity]).

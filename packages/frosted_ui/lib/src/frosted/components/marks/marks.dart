@@ -10,6 +10,7 @@ import '../../glyphs.dart';
 import '../../chrome_metrics.dart';
 import '../../format.dart';
 import '../../parts/cap.dart';
+import '../../parts/corner.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/hit_slop.dart';
@@ -520,7 +521,7 @@ class FrostedTag extends StatelessWidget {
         height: height,
         child: FrostedGlass(
           material: FrostedMaterial.paint,
-          radius: BorderRadius.circular(height / 2),
+          radius: BorderRadius.circular(t.roundEnd(height / 2)),
           color: glass ? t.sheens.pillFill : t.toneTint(tone),
           ring: glass ? t.sheens.pillRing : null,
           shadows: glass

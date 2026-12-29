@@ -26,13 +26,17 @@ const double glossFullCorner = 1e6;
 /// surface's own frame (start on the left: a surface's painter turns right to
 /// left), or null when it gives none and the part keeps its own.
 ///
-/// Shape, explicit radius, then corner steps determine the round outline.
+/// Shape, explicit radius, then corner steps determine the round outline. A
+/// full corner reaches as far as the theme's scale lets it
+/// (`RawCornerScale.fullMaxRadius`), a part's own too; not one that is
+/// [alwaysRound], as a switch, a radio button or a person's picture is.
 BorderRadius? glossCornersOf(
   GlossThemeData theme,
   RawStyleOf layered,
   RawCorner own,
-  TextDirection direction,
-) {
+  TextDirection direction, {
+  bool alwaysRound = false,
+}) {
   final chosen = glossShapeStyle(layered);
   final shape = chosen.shape;
   if (shape != null) return _radiiOf(shape, direction);
@@ -41,12 +45,17 @@ BorderRadius? glossCornersOf(
     return _radiiOf(RoundedRectangleBorder(borderRadius: radius), direction);
   }
   final override = chosen.corners;
-  if (override == null) return null;
-  final held = override.over(RawCorners.all(own));
   final scale = theme.shapeScheme.corners;
+  final most = alwaysRound ? null : scale.fullMaxRadius;
+  if (override == null) {
+    return own == RawCorner.full && most != null
+        ? BorderRadius.circular(most)
+        : null;
+  }
+  final held = override.over(RawCorners.all(own));
   Radius at(RawCorner? step) => switch (step ?? RawCorner.none) {
     RawCorner.none => Radius.zero,
-    RawCorner.full => const Radius.circular(glossFullCorner),
+    RawCorner.full => Radius.circular(most ?? glossFullCorner),
     final s => Radius.circular(scale.radius(s)),
   };
   return BorderRadius.only(
@@ -56,6 +65,15 @@ BorderRadius? glossCornersOf(
     bottomRight: at(held.bottomEnd),
   );
 }
+
+/// The corners of a round part that no style reaches, a field's bead or a day,
+/// as [theme]'s scale holds a full corner; null, whole, where it doesn't.
+BorderRadius? glossRoundEnds(GlossThemeData theme) => glossCornersOf(
+  theme,
+  const RawStyleOf([], {}),
+  RawCorner.full,
+  TextDirection.ltr,
+);
 
 /// [radii] drawn [by] further in, each corner concentric with its own (a
 /// square one stays square): a plate inside a part whose corners an app

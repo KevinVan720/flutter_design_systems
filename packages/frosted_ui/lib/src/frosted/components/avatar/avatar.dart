@@ -129,7 +129,7 @@ class FrostedAvatar extends StatelessWidget {
     final s = FrostedStyleLayers(style, t.components.avatar, {
       if (selected) WidgetState.selected,
     }, t);
-    final cut = s.given(FrostedCorners.full);
+    final cut = s.given(FrostedCorners.full, alwaysRound: true);
     final fill = s.fill;
     final (edge, edges) = s.edgeOf(t.glass.edge, FrostedStrokes.regular);
     // Not chosen ([dimmed]), the disc stands at the quieter share, washed

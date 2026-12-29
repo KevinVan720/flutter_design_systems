@@ -128,6 +128,7 @@ class _FrostedLinearProgressIndicatorState
     );
     final fillCut = track.within(
       FrostedCorners.full,
+      alwaysRound: true,
       own: h / 2,
       by: frostedSideWidth(track.side),
       height: h,

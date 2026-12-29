@@ -373,6 +373,7 @@ class _CivicSelectState<T> extends State<CivicSelect<T>> {
           overlayBuilder: (context, info) => FadeTransition(
             opacity: info.animation.drive(_unit),
             child: _CivicSelectList<T>(
+              field: [widget.style, t.selectStyle],
               items: widget.items,
               value: widget.value,
               maxHeight: info.maxSize.height,
@@ -394,12 +395,14 @@ class _CivicSelectState<T> extends State<CivicSelect<T>> {
 
 class _CivicSelectList<T> extends StatefulWidget {
   const _CivicSelectList({
+    required this.field,
     required this.items,
     required this.value,
     required this.maxHeight,
     required this.onChosen,
   });
 
+  final List<CivicStyle?> field;
   final List<CivicSelectItem<T>> items;
   final T? value;
   final double maxHeight;
@@ -494,6 +497,7 @@ class _CivicSelectListState<T> extends State<_CivicSelectList<T>> {
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: widget.maxHeight),
       child: CivicOptionSurface(
+        field: widget.field,
         child: Focus(
           canRequestFocus: false,
           skipTraversal: true,

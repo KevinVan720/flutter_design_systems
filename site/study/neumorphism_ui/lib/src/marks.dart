@@ -551,11 +551,15 @@ class _ViewsState extends State<_Views> with TickerProviderStateMixin {
         Widget strip(BuildContext context) {
           final height =
               40 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.6);
+          final round = math.min(
+            height / 2,
+            context.plaster.shapes.corners.fullMaxRadius ?? double.infinity,
+          );
           return SizedBox(
             height: height.toDouble(),
             child: NeumorphicSurface(
               cast: NeumorphicSurfaceLevel.part,
-              radius: height / 2,
+              radius: round,
               child: RawTabBar(
                 controller: tabs,
                 semanticLabel: views.label,
@@ -571,7 +575,7 @@ class _ViewsState extends State<_Views> with TickerProviderStateMixin {
                 ],
                 indicatorBuilder: (context, _) => NeumorphicSurface(
                   cast: NeumorphicSurfaceLevel.groove,
-                  radius: height / 2,
+                  radius: round,
                   live: true,
                   child: const SizedBox.expand(),
                 ),

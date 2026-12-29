@@ -33,7 +33,7 @@ class _SideList extends StatelessWidget {
             child: FrostedPressable(
               onPressed: act,
               semanticLabel: add,
-              radius: 20,
+              radius: context.cornerOf(20),
               child: SizedBox(
                 width: 40,
                 height: 40,
@@ -248,12 +248,12 @@ class _SideRow extends StatelessWidget {
           // white face easing into a clear dark one passes through grey.
           builder: (context, states, _) => FrostedFocusRing(
             shown: states.contains(WidgetState.focused),
-            radius: 20,
+            radius: context.cornerOf(20),
             child: Container(
               constraints: const BoxConstraints(minHeight: 40),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(context.cornerOf(20)),
                 color: selected
                     ? t.glass.navCurrent
                     : states.contains(WidgetState.hovered) ||

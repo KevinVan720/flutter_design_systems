@@ -23,6 +23,25 @@ OutlinedBorder neumorphicCut(
     neumorphicRadii(own, look.borderRadius) ??
     neumorphicCornered(context, own, look.corners);
 
+/// The outline of a round key, one that holds a glyph, once [t] holds a round end under half of a control's height: as
+/// round as the pills beside it. Null until then, when it is a circle.
+OutlinedBorder? neumorphicHeldKey(NeumorphicThemeData t) =>
+    (t.shapeScheme.corners.fullMaxRadius ?? _end) < _end
+    ? t.shapes.capsule
+    : null;
+
+/// The groove a thumb, a value or a knob runs in: round at its ends whatever corners [t] has, and square where a round
+/// end is 0.
+OutlinedBorder neumorphicTrack(NeumorphicThemeData t) {
+  final most = t.shapeScheme.corners.fullMaxRadius ?? _end;
+  return most > 0 && most < _end
+      ? const NeumorphicStadiumBorder(maxRadius: _end)
+      : t.shapes.capsule;
+}
+
+// Half of a control's height: what a round end reaches in the look's own scale.
+const double _end = 24;
+
 /// [own] with each corner at [radii]: a rounded outline whose corners are the radii given, square ones too. Null when
 /// no radii are given.
 OutlinedBorder? neumorphicRadii(

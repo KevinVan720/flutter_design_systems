@@ -99,12 +99,11 @@ class CivicSwitch extends StatelessWidget {
         final focused = states.contains(WidgetState.focused);
         final ink =
             so.foregroundColor ?? (disabled ? t.textDisabled : t.textPrimary);
-        // An app's size and outline as given; the knob follows the outline,
-        // concentric.
+        // An app's size and outline as given, the knob concentric in it; else
+        // the corners a check's box has, the knob's in its size.
         final size = civicAskedSize(so, trackSize);
-        final outline = civicGivesOutline(so)
-            ? civicShape(t, so, RawCorner.none)
-            : null;
+        final given = civicGivesOutline(so);
+        final outline = civicFieldOutline(t, so, most: size.height / 4);
         final direction = Directionality.of(context);
         Widget track = CivicSpringValue(
           value: focused ? 1 : 0,
@@ -151,6 +150,7 @@ class CivicSwitch extends StatelessWidget {
                 cross: disabled ? t.disabledFill : t.background,
                 direction: direction,
                 outline: outline,
+                concentric: given,
               ),
             ),
           ),
@@ -238,6 +238,7 @@ class _KnobPainter extends CustomPainter {
     required this.cross,
     required this.direction,
     this.outline,
+    this.concentric = false,
   });
 
   final double on;
@@ -246,8 +247,10 @@ class _KnobPainter extends CustomPainter {
   final Color cross;
   final TextDirection direction;
 
-  // An app's outline for the track: the knob takes it, concentric.
+  // The track's outline, which the knob takes: [concentric], or smaller by as
+  // much as it is lower.
   final OutlinedBorder? outline;
+  final bool concentric;
 
   // Civic's track is 36 tall with its knob 8 in; an app's track keeps the
   // knob's share.
@@ -267,12 +270,11 @@ class _KnobPainter extends CustomPainter {
         : inset + along;
     final r = Rect.fromLTWH(x, inset, side, side);
     if (outline case final shape?) {
+      final own = concentric
+          ? civicInset(shape, inset, direction)
+          : shape.scale(side / size.height);
       canvas.drawPath(
-        civicInset(
-          shape,
-          inset,
-          direction,
-        ).getOuterPath(r, textDirection: direction),
+        own.getOuterPath(r, textDirection: direction),
         Paint()..color = knob,
       );
     } else {
@@ -318,5 +320,6 @@ class _KnobPainter extends CustomPainter {
       old.tick != tick ||
       old.cross != cross ||
       old.direction != direction ||
-      old.outline != outline;
+      old.outline != outline ||
+      old.concentric != concentric;
 }

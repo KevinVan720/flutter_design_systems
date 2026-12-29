@@ -19,6 +19,7 @@ import 'helpers/pointer_depth.dart';
 import 'helpers/relief.dart';
 import 'helpers/text_entry.dart' show neumorphicGrownHeight;
 import 'helpers/whole_words.dart';
+import 'shapes.dart' show NeumorphicShapes;
 import 'styled.dart';
 import 'theme.dart';
 import 'work_mark.dart';
@@ -120,6 +121,7 @@ class NeumorphicSlideToConfirm extends StatelessWidget {
         details.state == RawWorkState.done;
     final (floor, onFloor) = _floorOf(c, look, isDestructiveAction);
     final knob = height - 2 * _rim;
+    final held = neumorphicHeldKey(t);
     final motion = NeumorphicMotion.of(context);
     return NeumorphicOutOfUse(
       off: states.contains(WidgetState.disabled),
@@ -218,7 +220,13 @@ class NeumorphicSlideToConfirm extends StatelessWidget {
                   elevation: neumorphicElevation(t, look),
                   flat: NeumorphicFlatScope.of(context),
                   groove: neumorphicCut(context, look, t.shapes.capsule),
-                  round: neumorphicCut(context, look, t.shapes.circle(knob)),
+                  round: neumorphicCut(
+                    context,
+                    look,
+                    held == null
+                        ? t.shapes.circle(knob)
+                        : NeumorphicShapes.nested(held, _rim),
+                  ),
                   side: neumorphicBorderSide(t, look, c.edge, 1.5),
                   floor: floor,
                   own: look.backgroundColor != null || isDestructiveAction,

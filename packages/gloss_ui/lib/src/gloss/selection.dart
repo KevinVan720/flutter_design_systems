@@ -143,6 +143,7 @@ class GlossRangeSlider extends StatelessWidget {
       theme,
       trackStyleOf,
       direction,
+      alwaysRound: true,
     );
 
     final enabled = onChanged != null;
@@ -210,6 +211,7 @@ class GlossRangeSlider extends StatelessWidget {
                           theme,
                           thumb.at(states),
                           direction,
+                          alwaysRound: true,
                         ).copyWith(
                           travel: states.contains(WidgetState.pressed)
                               ? 0.6

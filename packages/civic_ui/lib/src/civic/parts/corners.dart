@@ -96,6 +96,27 @@ OutlinedBorder? civicFieldOutline(
       : corners.copyWith(small: radius).border(RawCorner.small);
 }
 
+/// The outline of what a field opens under it, a list or a calendar: a control's
+/// corners, or the field's own where its style [field] makes that rounder, up
+/// to the scale's large step.
+OutlinedBorder civicFieldPanelOutline(CivicThemeData t, RawStyleOf field) {
+  final corners = t.shapeScheme.corners;
+  final given = civicGivesOutline(field)
+      ? RawCornerBorder.maybeFrom(civicShape(t, field, RawCorner.none))
+      : null;
+  final radius = given == null
+      ? 0.0
+      : given.full
+      ? corners.large
+      : math.min(
+          given.borderRadius.resolve(TextDirection.ltr).topLeft.x,
+          corners.large,
+        );
+  return corners
+      .copyWith(small: math.max(corners.small, radius))
+      .border(RawCorner.small);
+}
+
 /// [shape] with the corners it doesn't reach squared: its start two unless
 /// [start], its end two unless [end], its bottom two unless [bottom]. A part
 /// joined to another (a split button's halves) meets it square at the seam,

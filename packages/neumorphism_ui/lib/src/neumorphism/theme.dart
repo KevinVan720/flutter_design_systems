@@ -1521,8 +1521,9 @@ class NeumorphicThemeData with Diagnosticable {
   /// step: the least corner (6) [RawCorner.extraSmall]; a latch's cap and a small mark holding a figure (8)
   /// [RawCorner.small]; a control you press or type in (12) [RawCorner.medium], a chip (2 less) and a well (2 more)
   /// moving with it, so a control stays concentric in its well; a slab, a card on the wall, the menu and a sheet (20)
-  /// [RawCorner.large]. A one-line capsule (a chip, a switch's track, a badge) stays a capsule, its end capped at 24 for
-  /// enlarged text, and a radio's, a dome's and a dial's round is the part's geometry. [RawShapeScheme.depth] is the
+  /// [RawCorner.large]. A one-line capsule (a chip, a badge) stays a capsule, its end capped at 24 for enlarged text; under
+  /// 24 [RawCornerScale.fullMaxRadius] holds a round key too, which is a circle until then. A switch's track, a radio's, a
+  /// dome's and a dial's round is the part's geometry. [RawShapeScheme.depth] is the
   /// relief's: how far the light and the shadow stand off every cast and pressed surface and how wide they blur, 1 as
   /// the look was designed. Neumorphism draws no stroke: its edge is the relief.
   ///

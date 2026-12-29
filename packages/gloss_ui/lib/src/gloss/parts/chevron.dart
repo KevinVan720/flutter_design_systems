@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../surface.dart';
+import 'corners.dart';
 import '../theme.dart';
 
 /// The chevron of a field or key that opens a list: it turns over as the
@@ -104,14 +105,17 @@ class GlossDialBead extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = GlossTheme.of(context).colors;
+    final theme = GlossTheme.of(context);
+    final c = theme.colors;
+    final corners = glossRoundEnds(theme);
     return SizedBox.square(
       dimension: size,
       child: AnimatedGlossSurface(
         decoration: enabled
             ? GlossSurfaceDecoration.pearl(c)
-                  .copyWith(travel: pressed || open ? 1 : 0)
+                  .copyWith(corners: corners, travel: pressed || open ? 1 : 0)
             : GlossSurfaceDecoration.pearl(c).copyWith(
+                corners: corners,
                 lens: 0,
                 lift: 0,
                 glow: const Color(0x00000000),

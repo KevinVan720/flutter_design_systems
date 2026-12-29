@@ -4,18 +4,26 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
+import 'corners.dart';
 import 'paint.dart';
 import 'glyph_slot.dart';
 import 'style_slots.dart' show civicInsideLine;
 
 /// The surface shared by select and combobox lists: what floats in Civic,
 /// as a menu, a popover and a dialog do: the field's surface (in dark mode the
-/// raised band, its options on it), a control's corners, a hairline round
-/// it and the soft shadow, at the field's width under it. The 2 pt text colour edge
-/// stays the field's alone.
+/// raised band, its options on it), a control's corners or its field's
+/// ([civicFieldPanelOutline]), a hairline round it and the soft shadow, at the
+/// field's width under it. The 2 pt text colour edge stays the field's alone.
 class CivicOptionSurface extends StatelessWidget {
   /// Clips [child] to the inside of the list's edge.
-  const CivicOptionSurface({super.key, required this.child});
+  const CivicOptionSurface({
+    super.key,
+    this.field = const [],
+    required this.child,
+  });
+
+  /// The styles of the field that opens it, to be as round as that.
+  final List<CivicStyle?> field;
 
   /// The scrolling list of options.
   final Widget child;
@@ -24,7 +32,7 @@ class CivicOptionSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.civicTheme;
     final face = t.isDark ? t.surface : t.background;
-    final shape = t.shapeScheme.corners.border(RawCorner.small);
+    final shape = civicFieldPanelOutline(t, RawStyleOf(field, const {}));
     return DecoratedBox(
       decoration: civicFloating(
         color: face,

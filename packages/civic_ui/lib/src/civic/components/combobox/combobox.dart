@@ -166,7 +166,10 @@ class CivicCombobox<T extends Object> extends StatelessWidget {
       ),
       surfaceBuilder: (context, list) => Padding(
         padding: const EdgeInsets.only(top: CivicSpacing.s8),
-        child: CivicOptionSurface(child: list),
+        child: CivicOptionSurface(
+          field: [style, t.textFieldStyle],
+          child: list,
+        ),
       ),
       emptyBuilder: (context) =>
           _Note(RawWidgetsLocalizations.of(context).noResultsLabel),

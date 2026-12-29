@@ -10,6 +10,7 @@ import '../../glyphs.dart';
 import '../../chrome_metrics.dart';
 import '../../localizations.dart';
 import '../../parts/bleed.dart';
+import '../../parts/corner.dart';
 import '../../parts/own_pointer.dart';
 import '../../parts/cap.dart';
 import '../../parts/chosen_plate.dart';
@@ -198,7 +199,8 @@ class FrostedFilterChipGroup<T> extends StatelessWidget {
       // between them. Choosing one fades its chosen glass in where it
       // stands (brighter glass, level with the chip: no outline, no lift)
       // while the chip left fades back to its faint glass.
-      final round = BorderRadius.circular(height / 2);
+      final corner = t.roundEnd(height / 2);
+      final round = BorderRadius.circular(corner);
       // A chip is at least its touch target wide (the floor, 40), its
       // words centred: a short one ("All") in a wider target stood 6 past
       // the line's keyline, and its neighbours 12 further off.
@@ -265,7 +267,7 @@ class FrostedFilterChipGroup<T> extends StatelessWidget {
         onPressed: onChanged == null ? null : () => onChanged!(item.value),
         semanticLabel: frostedPlainText(item.label),
         selected: on,
-        radius: height / 2,
+        radius: corner,
         child: FrostedPageForegroundScope.onFill(context, face),
       );
     }
@@ -954,7 +956,7 @@ class FrostedSwitch extends StatelessWidget {
         ? inset.left
         : inset.right;
     // A capsule round its knob unless a style cuts it to its own outline.
-    final cut = s.cut(FrostedCorners.full);
+    final cut = s.cut(FrostedCorners.full, alwaysRound: true);
     final radius = FrostedStyleLayers.radiusOf(cut, height, height / 2);
     final fill = s.fill;
     final side = s.side;
@@ -1319,7 +1321,7 @@ class FrostedQuickActions extends StatelessWidget {
             dimension: round,
             child: FrostedGlass(
               material: FrostedMaterial.paint,
-              radius: BorderRadius.circular(round / 2),
+              radius: BorderRadius.circular(t.roundEnd(round / 2)),
               color: t.glass.fillHigh,
               sheen: t.glass.rim,
               shadows: [_edge(t)],

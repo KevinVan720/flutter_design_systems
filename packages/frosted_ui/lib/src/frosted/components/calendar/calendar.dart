@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/corner.dart';
 import '../../parts/error_field.dart';
 import '../../chrome_metrics.dart';
 import '../../glyphs.dart';
@@ -611,7 +612,7 @@ class _FrostedMonths extends StatelessWidget {
           dimension: cell,
           child: FrostedGlass(
             material: FrostedMaterial.paint,
-            radius: BorderRadius.circular(cell / 2),
+            radius: BorderRadius.circular(t.roundEnd(cell / 2)),
             color: ends ? null : (lit ? t.glass.tint : null),
             gradients: ends ? [t.colorScheme.buttonFill] : const <Gradient>[],
             sheen: ends ? t.colorScheme.buttonSheen : null,
@@ -639,14 +640,14 @@ class _FrostedMonths extends StatelessWidget {
         if (day.isToday) {
           face = FrostedTodayRing(
             chosen: ends,
-            radius: cell / 2,
+            radius: t.roundEnd(cell / 2),
             onChosen: t.colorScheme.onButton,
             child: face,
           );
         }
         face = FrostedFocusRing(
           shown: states.contains(WidgetState.focused),
-          radius: cell / 2,
+          radius: t.roundEnd(cell / 2),
           child: face,
         );
         face = FrostedDim(off: !day.enabled, child: face);
@@ -715,8 +716,10 @@ class _FrostedMonths extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   color: band,
                                   borderRadius:
-                                      const BorderRadiusDirectional.horizontal(
-                                        end: Radius.circular(cell / 2),
+                                      BorderRadiusDirectional.horizontal(
+                                        end: Radius.circular(
+                                          t.roundEnd(cell / 2),
+                                        ),
                                       ).resolve(Directionality.of(context)),
                                 ),
                               ),
@@ -861,13 +864,14 @@ class _NamedRange extends StatelessWidget {
     final height = beside
         ? frostedGrownHeight(context, 36, words)
         : _chipHeight(context);
-    final round = BorderRadius.circular(height / 2);
+    final corner = t.roundEnd(height / 2);
+    final round = BorderRadius.circular(corner);
     return FrostedPressable(
       focusNode: range.focusNode,
       onPressed: range.onPressed,
       semanticLabel: range.label,
       selected: on,
-      radius: height / 2,
+      radius: corner,
       child: FrostedDim(
         off: range.onPressed == null,
         child: SizedBox(
