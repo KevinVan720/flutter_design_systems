@@ -15,6 +15,8 @@
 - A `RawMenuEntry` is drawn as given in a `NeumorphicContextMenu` and a `NeumorphicMenuBar`: its `leading` stands before
   its words. It was left out. So was the `labelWidget` of a title in the bar.
 - An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+- With less motion a `NeumorphicPageRoute` that closes is gone within 100 ms. With an iPhone's Reduce Motion it stood
+  there unchanged for 120 ms.
 
 ## 5.9.1
 

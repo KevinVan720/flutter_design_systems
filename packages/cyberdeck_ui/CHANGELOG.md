@@ -18,6 +18,8 @@
   and its check at the end, and in the bar one that destroys something is in the danger colour. They were left out.
 - A press on a `CyberdeckOtpField`, or on what has a `CyberdeckTooltip`, no longer reaches what lies behind it.
 - An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+- With less motion a page is there, and gone, within 100 ms. With an iPhone's Reduce Motion it faded for as long as it
+  is otherwise cut in, 220 ms.
 
 ## 5.10.0
 

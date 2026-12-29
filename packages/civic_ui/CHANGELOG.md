@@ -18,6 +18,7 @@
 - With less motion a `CivicActionBar` has its height at once and fades in, and the two panes of a `CivicSplitView` on a
   phone fade in their place. The bar grew and the panes slid.
 - An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+- With less motion the arrow of a `CivicAccordion` points the other way at once. It turned.
 
 ## 5.8.0
 

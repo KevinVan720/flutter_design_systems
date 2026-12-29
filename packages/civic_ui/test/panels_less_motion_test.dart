@@ -1,5 +1,6 @@
-// With less motion a CivicActionBar has its height at once and a CivicSplitView's
-// panes fade in their place, all within 100 ms.
+// With less motion a CivicActionBar has its height at once, a CivicSplitView's
+// panes fade in their place, all within 100 ms, and a CivicAccordion's arrow
+// points the other way at once.
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -78,5 +79,43 @@ void main() {
     expect(shows(tester, record), moreOrLessEquals(1, epsilon: 0.01));
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(record), there);
+  });
+
+  testWidgets("an accordion's arrow points the other way at once", (
+    tester,
+  ) async {
+    calm(tester);
+    await tester.pumpWidget(
+      const CivicApp(
+        home: Align(
+          alignment: Alignment.topLeft,
+          child: CivicAccordion(
+            sections: [
+              CivicAccordionSection(title: 'Larder', child: Text('Shelves')),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // Which way what stands beside "Show" and "Hide" is turned.
+    List<double> ways() => [
+      for (final mark in tester.widgetList<Transform>(
+        find.descendant(
+          of: find.byType(CivicAccordion),
+          matching: find.byType(Transform),
+        ),
+      ))
+        mark.transform.entry(0, 0),
+    ];
+
+    final shut = ways();
+    await tester.tap(find.text('Larder'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    final open = ways();
+    expect(open, isNot(shut));
+    await tester.pumpAndSettle();
+    expect(ways(), open);
   });
 }

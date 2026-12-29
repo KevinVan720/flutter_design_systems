@@ -67,11 +67,13 @@ void testPageTime({
       );
       await tester.pump(const Duration(seconds: 1));
 
-      // The picture on the screen, a quarter as large.
+      // The picture on the screen, half as large: at that size every edge of
+      // the screen falls between two pixels, so the page under a new one can't
+      // show through the last of them.
       Future<Uint8List> picture() async => (await tester.runAsync(() async {
         final box =
             screen.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-        final image = await box.toImage(pixelRatio: 0.25);
+        final image = await box.toImage(pixelRatio: 0.5);
         final bytes = await image.toByteData();
         image.dispose();
         return bytes!.buffer.asUint8List();

@@ -10,6 +10,8 @@
   wide as its words, in the middle.
 - A screen reader hears the entry and the button of a sized `KeycapTextField` apart. It heard them as one.
 - An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+- With less motion a page is there, and gone, within 100 ms. With an iPhone's Reduce Motion it faded for as long as it
+  otherwise moves, 300 ms.
 
 ## 5.8.0
 
