@@ -1,3 +1,10 @@
+## 5.11.1
+
+### Changed
+
+- The light behind a page, day or night, is drawn once for a window and kept as a picture. Its gradients were worked out
+  anew for every frame of a page that scrolls. Nothing looks different. On the web it is drawn as before.
+
 ## 5.11.0
 
 ### Changed
