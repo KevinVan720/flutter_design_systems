@@ -1,3 +1,10 @@
+## 5.10.0
+
+### Changed
+
+- On a phone the button in a `LacquerScreen`'s footer is as wide as the page, as the buttons in a sheet's footer are. It was
+  as wide as its words, in the middle.
+
 ## 5.9.0
 
 ### Added
