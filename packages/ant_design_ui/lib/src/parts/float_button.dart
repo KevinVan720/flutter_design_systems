@@ -106,7 +106,7 @@ class AntFloatButton extends StatelessWidget {
                     : off
                     ? c.border
                     : part.pick(c.border, c.primary.hover, c.primary.active),
-                radius: square ? part.corners.base : double.infinity,
+                radius: square ? part.corners.base : part.roundEnd,
                 shadows: AntElevation.floating.shadows(isDark: c.isDark),
                 veil: phone && part.isPressed && !off ? antVeil : null,
               ),
