@@ -1577,7 +1577,7 @@ class _Wedge extends StatelessWidget {
     flipX: Directionality.of(context) == TextDirection.rtl,
     child: AnimatedRotation(
       turns: open ? 0 : -0.25,
-      duration: MediaQuery.maybeDisableAnimationsOf(context) ?? false
+      duration: rawReduceMotionOf(context)
           ? Duration.zero
           : const Duration(milliseconds: 140),
       child: StudioGlyph(

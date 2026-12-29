@@ -20,6 +20,9 @@
   `RawFormField`, `RawGlyph`, `RawGlyphs`, `RawMotion`, `RawNamedPalette`, `RawSpringMotion`, `RawTapTargetScope`,
   `RawTapTargets`, `RawTextField`, `RawThemeExtension`, `RawThemeExtensions` and `RawTypeface`, which the README and the
   docs tell a page to use. It had to import ui_core for them.
+- An iPhone's Reduce Motion reaches the spinner, the skeleton, the progress bar, sheets, the tab bar, the knob and the
+  change of theme. They moved on; only Android's setting and the web's reached them.
+- With less motion a page fades in where it stands. It slid in from the side.
 
 ## 5.6.0
 

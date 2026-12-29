@@ -175,7 +175,7 @@ class StudioFloatingKey extends StatelessWidget {
           child: icon,
         );
         return AnimatedContainer(
-          duration: MediaQuery.maybeDisableAnimationsOf(context) ?? false
+          duration: rawReduceMotionOf(context)
               ? Duration.zero
               : const Duration(milliseconds: 120),
           decoration: BoxDecoration(
@@ -948,9 +948,7 @@ class StudioSplitKey extends StatelessWidget {
                   : Center(
                       child: AnimatedRotation(
                         turns: open ? 0.5 : 0,
-                        duration:
-                            MediaQuery.maybeDisableAnimationsOf(context) ??
-                                false
+                        duration: rawReduceMotionOf(context)
                             ? Duration.zero
                             : const Duration(milliseconds: 160),
                         child: StudioGlyph(

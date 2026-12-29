@@ -1820,9 +1820,7 @@ class _AnimatedStudioThemeState
 
   @override
   Widget build(BuildContext context) => StudioTheme(
-    data: MediaQuery.maybeDisableAnimationsOf(context) ?? false
-        ? widget.data
-        : _data!.evaluate(animation),
+    data: rawReduceMotionOf(context) ? widget.data : _data!.evaluate(animation),
     child: widget.child,
   );
 }

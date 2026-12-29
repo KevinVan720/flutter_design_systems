@@ -3,6 +3,7 @@
 library;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show rawReduceMotionOf;
 
 /// The stepper glyph a field with choices shows at its end: a small pair
 /// of wedges, up and down, easing to a new [color].
@@ -16,7 +17,7 @@ class StudioStepperGlyph extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<Color?>(
     tween: ColorTween(end: color),
-    duration: MediaQuery.maybeDisableAnimationsOf(context) ?? false
+    duration: rawReduceMotionOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 140),
     builder: (context, color, _) => CustomPaint(

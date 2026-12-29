@@ -448,7 +448,7 @@ class StudioSheetPage<T> extends Page<T> {
       Animation<double> _,
       Widget child,
     ) {
-      final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+      final reduce = rawReduceMotionOf(context);
       if (reduce) return FadeTransition(opacity: animation, child: child);
       return SlideTransition(
         position: Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero)

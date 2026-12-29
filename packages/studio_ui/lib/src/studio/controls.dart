@@ -825,7 +825,7 @@ class _StudioKnobState extends State<StudioKnob>
             // burns brighter; let go, both ease back.
             child: TweenAnimationBuilder<double>(
               tween: Tween(end: _held ? 1 : 0),
-              duration: MediaQuery.maybeDisableAnimationsOf(context) ?? false
+              duration: rawReduceMotionOf(context)
                   ? Duration.zero
                   : const Duration(milliseconds: 120),
               builder: (context, grip, _) => AnimatedBuilder(

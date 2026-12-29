@@ -64,6 +64,7 @@ class _StudioPageChange extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    final still = rawReduceMotionOf(context);
     // The rails: fast off the mark, settling without a bounce.
     final slide = studioCurved(
       animation,
@@ -79,7 +80,8 @@ class _StudioPageChange extends StatelessWidget {
       animation: Listenable.merge([animation, secondary]),
       child: child,
       builder: (context, child) {
-        final away = 1 - slide.value;
+        // With less motion it only fades, in its place.
+        final away = still ? 0.0 : 1 - slide.value;
         final offset = rises
             ? Offset(0, StudioPageTransitionsBuilder.travel * away)
             : Offset(
