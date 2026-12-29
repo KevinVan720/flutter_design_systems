@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -387,24 +390,40 @@ class _AuroraTextFieldState extends State<AuroraTextField> {
         ],
       ],
     );
-    // A button stands on the last line, where the text goes on.
+    // A button stands on the last line, where the text goes on. A finger's is
+    // higher than that line, and has the room over and under the words then.
     final line =
         MediaQuery.textScalerOf(context).scale(words.fontSize!) *
             words.height! +
         room.vertical;
+    final more = button
+        ? math.max(
+            0.0,
+            (RawTapTargets.of(context).inputOn() == RawInput.touch ? 44 : 30) -
+                line,
+          )
+        : 0.0;
     final row = Padding(
       padding: EdgeInsets.only(left: room.left, right: room.right),
       child: button
           ? Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Expanded(child: text),
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: more / 2),
+                    child: text,
+                  ),
+                ),
                 const SizedBox(width: 4),
-                ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: line),
-                  child: Center(
-                    widthFactor: 1,
-                    heightFactor: 1,
+                // As high as the line, whatever it is itself: the words stay
+                // where they are as it comes.
+                SizedBox(
+                  height: line + more,
+                  child: OverflowBox(
+                    fit: OverflowBoxFit.deferToChild,
+                    minHeight: 0,
+                    maxHeight: double.infinity,
                     child: widget.trailing,
                   ),
                 ),
@@ -426,7 +445,10 @@ class _AuroraTextFieldState extends State<AuroraTextField> {
         // Several lines begin at the top of a field an app makes taller; a first
         // line alone stands in the middle, as in a field for one line.
         child: oneLine
-            ? ConstrainedBox(constraints: size, child: row)
+            ? ConstrainedBox(
+                constraints: size,
+                child: Align(heightFactor: 1, child: row),
+              )
             : Align(
                 alignment: AlignmentDirectional.topStart,
                 heightFactor: 1,

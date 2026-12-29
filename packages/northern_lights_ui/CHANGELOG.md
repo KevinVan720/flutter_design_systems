@@ -18,6 +18,8 @@
   grew a little.
 - The line round the first word of an `AuroraBreadcrumb` keeps clear of it. It touched the first letter.
 - In an `AuroraActionSheet` the choices stand on an even ground. The shadow of Cancel fell on the last ones.
+- The words of an `AuroraTextField` stay where they are as the button at its end comes. On a phone they went 2 px down
+  with the first letter in an `AuroraSearchField`, and 1 px in a message field with a send button.
 - The first arrow key in the open list of an `AuroraSelect` goes to the row beside the chosen one. It went to the chosen
   one, where nothing moved.
 
