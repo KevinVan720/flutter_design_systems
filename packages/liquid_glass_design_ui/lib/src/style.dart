@@ -43,6 +43,19 @@ class GlassFeel {
   /// Apple's.
   static const standard = GlassFeel();
 
+  /// This one with some of it changed.
+  GlassFeel copyWith({
+    double? rigidity,
+    double? bounciness,
+    double? stickiness,
+    double? growth,
+  }) => GlassFeel(
+    rigidity: rigidity ?? this.rigidity,
+    bounciness: bounciness ?? this.bounciness,
+    stickiness: stickiness ?? this.stickiness,
+    growth: growth ?? this.growth,
+  );
+
   /// [spring] with this feel: for motion of your own that should move as the glass does.
   SpringDescription spring(SpringDescription spring) {
     if (this == standard) return spring;
@@ -148,6 +161,27 @@ class GlassOptics {
   /// Apple's.
   static const standard = GlassOptics();
 
+  /// This one with some of it changed.
+  GlassOptics copyWith({
+    double? clarity,
+    double? frost,
+    double? thickness,
+    double? rimLight,
+    double? shadow,
+    double? milk,
+    double? rimSoftness,
+    double? rimFilm,
+  }) => GlassOptics(
+    clarity: clarity ?? this.clarity,
+    frost: frost ?? this.frost,
+    thickness: thickness ?? this.thickness,
+    rimLight: rimLight ?? this.rimLight,
+    shadow: shadow ?? this.shadow,
+    milk: milk ?? this.milk,
+    rimSoftness: rimSoftness ?? this.rimSoftness,
+    rimFilm: rimFilm ?? this.rimFilm,
+  );
+
   @override
   bool operator ==(Object other) =>
       other is GlassOptics &&
@@ -201,12 +235,15 @@ GlassOptics barOptics(GlassOptics o) {
 /// GlassApp(style: GlassStyle.ice, home: const Home())
 /// ```
 ///
-/// or made from optics and a feel:
+/// or made from optics and a feel, or from another one with [copyWith]:
 ///
 /// ```dart
 /// const lens = GlassStyle(
 ///   optics: GlassOptics(frost: .4, thickness: 2),
 ///   feel: GlassFeel(bounciness: 0),
+/// );
+/// final clearerIce = GlassStyle.ice.copyWith(
+///   optics: GlassStyle.ice.optics.copyWith(milk: .3),
 /// );
 /// ```
 ///
@@ -257,6 +294,10 @@ class GlassStyle {
     ),
     feel: GlassFeel(bounciness: 1.05, stickiness: 1.1),
   );
+
+  /// This one with some of it changed.
+  GlassStyle copyWith({GlassOptics? optics, GlassFeel? feel}) =>
+      GlassStyle(optics: optics ?? this.optics, feel: feel ?? this.feel);
 
   @override
   bool operator ==(Object other) =>

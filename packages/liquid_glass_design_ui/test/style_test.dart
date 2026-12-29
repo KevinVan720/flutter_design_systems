@@ -15,6 +15,21 @@ void main() {
   SceneBinding.instance;
   const frame = Duration(milliseconds: 16);
 
+  test('a style made from another keeps what isn\'t named', () {
+    const ice = GlassStyle.ice, optics = GlassOptics(milk: .3);
+    expect(ice.copyWith(), ice);
+    expect(ice.copyWith(optics: optics).feel, ice.feel);
+    expect(ice.copyWith(feel: GlassFeel.standard).optics, ice.optics);
+    expect(ice.optics.copyWith(), ice.optics);
+    expect(ice.optics.copyWith(milk: .3).frost, ice.optics.frost);
+    expect(
+      optics.copyWith(clarity: .1),
+      const GlassOptics(clarity: .1, milk: .3),
+    );
+    expect(ice.feel.copyWith(growth: 1).rigidity, ice.feel.rigidity);
+    expect(ice.feel.copyWith(), ice.feel);
+  });
+
   test('the standard feel moves as measured, untouched', () {
     const spring = (rate: 18.6, damping: .998);
     expect(GlassFeel.standard.rated(spring), spring);
