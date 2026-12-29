@@ -20,6 +20,9 @@ class Preset {
   /// The kit it is after.
   late final credit = (_look['styleCredits'] as Json?)?[style] as Json?;
 
+  /// What Stint draws for it by itself, which its code doesn't bring.
+  late final note = (_look['styleNotes'] as Json?)?[style] as String?;
+
   /// What it is, in one sentence: from its recipe, or from looks.json where the
   /// recipe says nothing.
   late final line = isDefault
@@ -277,7 +280,7 @@ void _presetPage(Preset preset, List<Preset> others) {
         <div class="preset-about">
           <section><h2>About</h2><dl><div><dt>Design system</dt><dd><a href="${root}looks/${preset.look}/">${escape(preset.lookName)}</a></dd></div>${credit == null ? '' : '<div><dt>After</dt><dd>${external(credit['url'], escape(credit['after']))} <small>${escape(credit['licence'])}</small></dd></div>'}<div><dt>Package</dt><dd><a href="https://pub.dev/packages/$package"><code>$package</code></a></dd></div></dl></section>
           ${changes.isEmpty ? '' : '<section><h2>What it changes</h2><dl>${changes.join()}</dl></section>'}
-          <section><h2>Use it</h2><p>Add <code>$package</code>. The code below runs as it is; in an app of your own, give the same settings to <code>$app</code>. It uses the design system’s public settings only, so everything in it is yours to change.</p></section>
+          <section><h2>Use it</h2><p>Add <code>$package</code>. The code below runs as it is; in an app of your own, give the same settings to <code>$app</code>. It uses the design system’s public settings only, so everything in it is yours to change.</p>${preset.note == null ? '' : '<p>${escape(preset.note!)}</p>'}</section>
         </div>
       </div>
       <div class="workbench preset-code"><div class="source-head"><span class="filename">${escape(preset.file)}</span><button type="button" class="copy" data-copy-preset>Copy code</button></div><pre tabindex="0" aria-label="Dart source"><code>${code.toHtml()}</code></pre></div>
@@ -298,7 +301,7 @@ void _presetPage(Preset preset, List<Preset> others) {
           .join('\n'),
     ],
     '## Its code',
-    'It runs as it is; in an app of your own, give the same settings to `$app`.',
+    'It runs as it is; in an app of your own, give the same settings to `$app`.${preset.note == null ? '' : ' ${preset.note}'}',
     codeBlock(preset.code),
   ]);
 }

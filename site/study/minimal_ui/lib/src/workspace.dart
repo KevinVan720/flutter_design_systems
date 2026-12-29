@@ -285,16 +285,14 @@ class _WindowBar extends StatelessWidget {
 }
 
 /// How far a phone's tabs run down into the safe area under them: all the way
-/// where the current one stands on a square plate, which would end above the
-/// window's foot.
+/// where the current one stands on a plate, which fills its tab and would end
+/// above the window's foot.
 double _tabFoot(BuildContext context) {
   final t = context.minimalTheme;
   final plate = t.components.navigationBar?.backgroundColor?.resolve(const {
     WidgetState.selected,
   });
-  return (plate?.a ?? 0) > 0 && t.shapeScheme.corners.small == 0
-      ? MediaQuery.paddingOf(context).bottom
-      : 0;
+  return (plate?.a ?? 0) > 0 ? MediaQuery.paddingOf(context).bottom : 0;
 }
 
 /// A place in a phone's bar or in the rail: its sign, and in the bar its name.
@@ -366,7 +364,10 @@ class _Destination extends StatelessWidget {
               ? t.ring
               : t.background.withValues(alpha: 0),
         ),
-        borderRadius: BorderRadius.circular(t.shapeScheme.corners.small),
+        // A plate in the bar fills its tab, from edge to edge.
+        borderRadius: !rail && plated
+            ? null
+            : BorderRadius.circular(t.shapeScheme.corners.small),
       ),
       child: rail
           ? Center(child: glyph)

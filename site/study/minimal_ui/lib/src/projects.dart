@@ -159,6 +159,7 @@ class _ProjectLine extends StatelessWidget {
     final t = context.minimalTheme, text = context.kit.text(context);
     final crew = context.crew, c = crew.c, w = c.words, id = plan.project;
     final used = c.minutesOn(id), needs = crew.needsIn(id);
+    final over = used > plan.budget;
     final share = plan.budget == 0 ? 0.0 : (used / plan.budget).clamp(0.0, 1.0);
     return StintRow(
       reach: const EdgeInsets.symmetric(horizontal: MinimalSpacing.s12),
@@ -200,18 +201,22 @@ class _ProjectLine extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: MinimalSpacing.s8,
                 children: [
-                  Text(w.usedOfBudget(used, plan.budget), style: text.small),
+                  Text(
+                    w.usedOfBudget(used, plan.budget),
+                    style: over && !t.hasRed
+                        ? text.late(text.small)
+                        : text.small,
+                  ),
                   SizedBox(
-                    height: 3,
+                    // Without a red, what is over is a thicker bar.
+                    height: over && !t.hasRed ? 8 : 3,
                     child: ColoredBox(
                       color: t.border,
                       child: FractionallySizedBox(
                         alignment: AlignmentDirectional.centerStart,
                         widthFactor: share,
                         child: ColoredBox(
-                          color: used > plan.budget
-                              ? t.destructive
-                              : t.foreground,
+                          color: over ? t.destructive : t.foreground,
                         ),
                       ),
                     ),

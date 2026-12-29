@@ -595,6 +595,12 @@ class _PageRoom extends InheritedWidget {
   bool updateShouldNotify(_PageRoom old) => width != old.width;
 }
 
+/// What a style has to say that something is late or wrong.
+extension _Reds on MinimalThemeData {
+  /// Whether it has a colour for it. Without one, weight and form say it.
+  bool get hasRed => destructiveText != foreground;
+}
+
 /// Durations on one line of Geist Mono. The face draws every space as wide as
 /// a digit, and Minimal narrows only the one a line may break at; so that one
 /// stands between a number and its unit, and the wide one after the unit.

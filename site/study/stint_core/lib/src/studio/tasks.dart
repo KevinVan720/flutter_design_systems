@@ -767,7 +767,7 @@ class TaskCard extends StatelessWidget {
                 task.due == studyToday && !task.done
                     ? w.today
                     : w.shortDate(task.due),
-                style: text.small.copyWith(color: late ? text.bad : null),
+                style: late ? text.late(text.small) : text.small,
               ),
             ),
             still

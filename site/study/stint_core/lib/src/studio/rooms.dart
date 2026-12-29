@@ -221,7 +221,7 @@ class RoomFacts extends StatelessWidget {
               padding: EdgeInsets.only(top: kit.down(8)),
               child: KitText(
                 w.budgetUntil(until, short: short),
-                style: text.quiet.copyWith(color: short ? text.bad : null),
+                style: short ? text.late(text.quiet) : text.quiet,
               ),
             ),
         ],

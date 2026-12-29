@@ -2185,7 +2185,8 @@
       "metro_map": "Metro map",
       "pinboard": "Pinboard",
       "control_room": "Control room",
-      "data_centre": "Data centre"
+      "data_centre": "Data centre",
+      "e_reader": "E-reader"
     },
     "styleCredits": {
       "bento": {
@@ -2280,7 +2281,18 @@
           "licence": "OpenSans-OFL.txt",
           "sets": "everything"
         }
+      ],
+      "e_reader": [
+        {
+          "family": "Literata",
+          "file": "Literata.ttf",
+          "licence": "Literata-OFL.txt",
+          "sets": "everything"
+        }
       ]
+    },
+    "styleNotes": {
+      "e_reader": "Stint adds the bold, underlined words and the thicker bar where something is late."
     },
     "styleSides": {
       "swiss_poster": "swissPosterSide",
@@ -2649,6 +2661,32 @@
             "#161d26"
           ]
         }
+      ],
+      "e_reader": [
+        {
+          "id": "e_reader_lamp",
+          "name": "Warm lamp",
+          "day": [
+            "#2a1f12",
+            "#ebdcbb"
+          ],
+          "night": [
+            "#ebcf9a",
+            "#1c150c"
+          ]
+        },
+        {
+          "id": "e_reader_white",
+          "name": "White",
+          "day": [
+            "#000000",
+            "#ffffff"
+          ],
+          "night": [
+            "#ffffff",
+            "#000000"
+          ]
+        }
       ]
     },
     "parts": {
@@ -2667,7 +2705,8 @@
       "metro_map": "minimal_presets.dart#metroMapStyle",
       "pinboard": "minimal_presets.dart#pinboardStyle",
       "control_room": "minimal_presets.dart#controlRoomStyle",
-      "data_centre": "minimal_presets.dart#dataCentreStyle"
+      "data_centre": "minimal_presets.dart#dataCentreStyle",
+      "e_reader": "minimal_presets.dart#eReaderStyle"
     }
   },
   "neumorphism": {

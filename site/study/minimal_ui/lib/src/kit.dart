@@ -74,6 +74,13 @@ class _MinimalKit extends StudioKit {
       good: t.successText,
       goodGround: t.successSubtle,
       bad: t.destructiveText,
+      lateForm: t.hasRed
+          ? null
+          : const TextStyle(
+              fontWeight: FontWeight.w700,
+              decoration: TextDecoration.underline,
+              decorationThickness: 2,
+            ),
     );
   }
 
