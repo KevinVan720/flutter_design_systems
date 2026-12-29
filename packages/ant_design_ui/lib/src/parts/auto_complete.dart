@@ -152,6 +152,7 @@ class AntAutoComplete<T extends Object> extends StatelessWidget {
     displayStringForOption: displayStringForOption,
     requireSelection: requireSelection,
     isOptionEnabled: isOptionEnabled,
+    highlightFollowsPointer: true,
     controller: controller,
     focusNode: focusNode,
     semanticLabel: labelText ?? semanticLabel,
@@ -179,7 +180,7 @@ class AntAutoComplete<T extends Object> extends StatelessWidget {
       icons: iconOf != null,
       chosen: option == value,
       strongWhenChosen: true,
-      states: states,
+      states: antOptionStates(states),
       style: popupStyle,
     ),
     surfaceBuilder: (context, list) =>

@@ -116,6 +116,7 @@ class AntCommandPalette extends StatelessWidget {
             child: RawCommandPalette(
               commands: raws,
               autofocus: true,
+              focusedByKeysOnly: true,
               maxHeight: 360,
               onSelected: chosen == null
                   ? null
@@ -171,13 +172,13 @@ class AntCommandPalette extends StatelessWidget {
               ),
               itemBuilder: (context, command, states) => AntRow(
                 label: Text(command.label),
-                // The row that Enter takes. The field has the focus, and the
-                // only ring.
-                states: {
-                  ...states.difference({WidgetState.focused}),
-                  if (!phone && states.contains(WidgetState.focused))
-                    WidgetState.hovered,
-                },
+                // The row that Enter takes, which a phone doesn't have.
+                states: phone
+                    ? states.difference({
+                        WidgetState.hovered,
+                        WidgetState.focused,
+                      })
+                    : antOptionStates(states),
                 leading: command.leading,
                 icons: icons,
                 // A phone has no keys to press.

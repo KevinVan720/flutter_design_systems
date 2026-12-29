@@ -1,3 +1,12 @@
+## 1.1.1
+
+### Fixed
+
+- The rows of an open list have no ring, as Ant Design's own: the row that Enter takes is filled, as the one under the
+  pointer is, and it is one row. An `AntAutoComplete`, an `AntMultiSelect` and an `AntMentions` drew a blue ring round it
+  and filled a second one under the pointer; an `AntSelect` drew the ring after an arrow key.
+- In an `AntDropdown` one row at most is filled or ringed, the last one the pointer or an arrow key went to.
+
 ## 1.1.0
 
 ### Changed
