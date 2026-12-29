@@ -421,7 +421,11 @@ class OneBottomRoute<T> extends RawBottomSheetRoute<T> with OneRouteFade<T> {
     super.barrierDismissible,
     super.barrierColor,
     super.semanticLabel,
-  }) : super(motion: OneMotion.sheet);
+  }) : super(
+         // Over the navigation bar, as on every phone.
+         coversNavigationBar: true,
+         motion: OneMotion.sheet,
+       );
 
   // At the foot it doesn't fade, and is built as if it did: what is typed in it
   // stays when it goes to the middle of a window that grows.
