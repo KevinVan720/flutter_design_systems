@@ -37,11 +37,29 @@ class LedgerSurfaceStyle {
     LedgerSurfaceStyle b,
     double t,
   ) => LedgerSurfaceStyle(
-    decoration: BoxDecoration.lerp(a.decoration, b.decoration, t)!,
+    decoration: _between(a.decoration, b.decoration, t),
     foregroundColor: Color.lerp(a.foregroundColor, b.foregroundColor, t)!,
     quiet: Color.lerp(a.quiet, b.quiet, t),
     rule: Color.lerp(a.rule, b.rule, t),
   );
+
+  /// Half-way from a round face to one with corners, Flutter's own mix is round and has corners, which it then refuses to
+  /// paint. A round one has none.
+  static BoxDecoration _between(BoxDecoration a, BoxDecoration b, double t) {
+    final mixed = BoxDecoration.lerp(a, b, t)!;
+    if (mixed.shape != BoxShape.circle || mixed.borderRadius == null) {
+      return mixed;
+    }
+    return BoxDecoration(
+      color: mixed.color,
+      image: mixed.image,
+      border: mixed.border,
+      boxShadow: mixed.boxShadow,
+      gradient: mixed.gradient,
+      backgroundBlendMode: mixed.backgroundBlendMode,
+      shape: mixed.shape,
+    );
+  }
 
   @override
   bool operator ==(Object other) =>
