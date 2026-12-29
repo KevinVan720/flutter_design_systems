@@ -69,6 +69,20 @@ void main() {
     }
   });
 
+  // "Done" was a sliver at the edge.
+  testWidgets('the four stages of the tasks fit on a small phone', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=tasks', width: 360);
+    final stages = find.byType(ExpressiveSegmentedButton<int>);
+    final line = tester.getRect(stages);
+    final done = tester.getRect(
+      find.descendant(of: stages, matching: find.textContaining(w.done)),
+    );
+    expect(line.width, moreOrLessEquals(360 - 2 * line.left, epsilon: 3));
+    expect(done.right, lessThan(line.right));
+  });
+
   // It lay over the bar's middle: Tasks, Projects and Chats were gone while it
   // showed.
   testWidgets("on a phone what was done is said over the bar's places", (

@@ -672,8 +672,22 @@ class _Views extends StatelessWidget {
               [for (var i = 0; i < count; i++) widthOf(i, counted: counted)]
                   .every((width) => width <= box.maxWidth / count);
           final fills = wide && fits(counted: false);
+          // Where one doesn't fit in an equal part, each takes what its words
+          // need and a share of the rest.
+          final rest =
+              box.maxWidth -
+              [for (var i = 0; i < count; i++) widthOf(i, counted: false) - 2]
+                  .reduce((a, b) => a + b);
+          final shares = wide && !fills && rest >= 0;
+          final side = fills
+              ? _side
+              : shares
+              ? _side + rest / count / 2
+              : 20.0;
           final counted =
-              views.counts != null && (!fills || fits(counted: true));
+              views.counts != null &&
+              !shares &&
+              (!fills || fits(counted: true));
           final group = ExpressiveSegmentedButton<int>(
             value: views.open,
             onChanged: (i) {
@@ -683,7 +697,7 @@ class _Views extends StatelessWidget {
             expand: fills,
             style: ExpressiveComponentThemeData(
               padding: WidgetStatePropertyAll(
-                EdgeInsets.symmetric(horizontal: fills ? _side : 20),
+                EdgeInsets.symmetric(horizontal: side),
               ),
             ),
             segments: [
@@ -709,7 +723,7 @@ class _Views extends StatelessWidget {
                 ),
             ],
           );
-          return fills
+          return fills || shares
               ? group
               : SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
