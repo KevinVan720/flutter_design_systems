@@ -1208,7 +1208,7 @@ class _GlassSliderState extends State<GlassSlider>
     _value = widget.value;
     final share = _share, room = _motion.room;
     if ((share - was).abs() < 1e-9) return;
-    if (room != null) _motion.go(room.middle(share));
+    if (room != null) _motion.put(room.middle(share));
   }
 
   @override
@@ -1885,7 +1885,7 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
     for (var i = 0; i < 2; i++) {
       final room = _knobs[i].room, share = _shown(i);
       if (room != null && (share - was[i]).abs() > 1e-9) {
-        _knobs[i].go(room.middle(share));
+        _knobs[i].put(room.middle(share));
       }
     }
   }

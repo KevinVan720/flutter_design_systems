@@ -475,17 +475,20 @@ void main() {
       expect(lens(t), rectMoreOrLessEquals(rest, epsilon: .02));
     });
 
-    testWidgets('goes to a new value by itself, but not from under a finger', (
+    testWidgets('is at a new value at once, but not from under a finger', (
       t,
     ) async {
       await t.pumpWidget(one());
       final from = lens(t).center.dx;
       value = 120;
       await t.pumpWidget(one());
-      await t.pump(frame);
-      expect(lens(t).center.dx, lessThan(from + 60));
+      // As one whose value moves in every frame, by a clip that plays, say: it doesn't lag behind.
+      final end = lens(t).center;
+      expect(end.dx, greaterThan(from + 60));
+      expect(t.binding.hasScheduledFrame, isFalse);
       await t.pumpAndSettle();
-      final end = lens(t).center, finger = await t.startGesture(end);
+      expect(lens(t).center, end);
+      final finger = await t.startGesture(end);
       await t.pump(const Duration(milliseconds: 300));
       value = 20;
       await t.pumpWidget(one());

@@ -814,6 +814,9 @@ class LensMotion extends ChangeNotifier {
     _start();
   }
 
+  /// The app has it at [x] now: it is there at once, as fast as the app moves it, or where something moves it already goes there from that.
+  void put(double x) => _ticker.isActive ? go(x) : jump(x);
+
   /// It glides to [x] flat, neither stretched nor swaying: where a pointer's click chose a place, which lifts nothing.
   void glide(double x) {
     go(x, speed: 0);
