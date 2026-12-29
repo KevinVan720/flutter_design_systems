@@ -8,6 +8,8 @@
 - `package:neumorphism_ui/neumorphism_ui.dart` exports ui_core's `RawCarouselController`, `RawTapTargetScope`,
   `RawTapTargets` and `RawTextField`, which the README and the docs tell a page to use. It had to import ui_core for
   them.
+- A key with words in a page's bar stays on the page where text is large. At 360 wide with text at 200 % it ran over
+  the end.
 
 ## 5.9.0
 
