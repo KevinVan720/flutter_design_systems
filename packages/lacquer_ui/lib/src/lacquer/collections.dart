@@ -1683,7 +1683,7 @@ class LacquerTree<T extends Object> extends StatelessWidget {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final still = rawReduceMotionOf(context);
     return RawTree<T>(
       controller: controller,
       labelOf: labelOf,

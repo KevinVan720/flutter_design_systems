@@ -33,6 +33,8 @@
   it runs along an outline of your own, as it does in the side column.
 - Keyboard focus on the chosen place of a side column can be seen: its two lines stand further in. They lay on the line
   inlaid in the tile.
+- An iPhone's Reduce Motion reaches the page change, the spinner, the skeleton and a tree's arrows. They moved on; only
+  Android's setting and the web's reached them.
 
 ## 5.8.0
 
