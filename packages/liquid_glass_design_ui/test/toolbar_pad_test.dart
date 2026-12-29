@@ -364,11 +364,11 @@ void main() {
   }
 
   for (final (device, size, high, wide) in [
-    ('a phone', _phone, 48.0, 5 + 42 + 14 + 42 + 5),
-    ('an iPad', _pad, 44.0, 4 + 40 + 16 + 40 + 4),
+    ('a phone', _phone, 48.0, 5 + 42 + 14 + 40 + 5),
+    ('an iPad', _pad, 44.0, 4 + 40 + 16 + 38 + 4),
   ]) {
-    testWidgets("$device's icons are 26, as Apple's, in places as wide as "
-        'for one of 24', (t) async {
+    testWidgets("$device's icons are 26, as Apple's, and a sign of 24 has "
+        'as much room beside it', (t) async {
       GlassButtonGroup group(Key key) => GlassButtonGroup(
         key: key,
         items: [
@@ -383,7 +383,7 @@ void main() {
       const top = ValueKey('top'), foot = ValueKey('foot');
       await show(t, [group(foot)], size: size, top: [group(top)]);
       for (final (key, room) in [
-        (top, const Size(4 + 40 + 16 + 40 + 4, 44)),
+        (top, const Size(4 + 40 + 16 + 38 + 4, 44)),
         (foot, Size(wide.toDouble(), high)),
       ]) {
         final it = find.byKey(key);
