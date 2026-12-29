@@ -4,6 +4,8 @@
 
 - The boxes of a `MinimalInputOtp` keep their width where the text fields' style gives a least height alone,
   `Size(0, 32)`. They were 0 wide.
+- In a theme without motion a field's error line and the side of a `MinimalAppShell` no longer report an error in a debug
+  build as they come and go.
 
 ## 5.8.0
 

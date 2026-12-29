@@ -312,8 +312,8 @@ class MinimalAppShell extends StatelessWidget {
         border: rtl ? Border(left: rule) : Border(right: rule),
         boxShadow: so.lift(t, null),
       ),
-      // Under Reduce Motion it folds at once.
-      child: context.minimalStill
+      // Under Reduce Motion, or in a theme without motion, it folds at once.
+      child: MinimalMotion.of(context).slow == Duration.zero
           ? side
           : AnimatedSize(
               duration: MinimalMotion.of(context).slow,

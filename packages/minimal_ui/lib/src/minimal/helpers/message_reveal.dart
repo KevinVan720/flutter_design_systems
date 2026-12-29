@@ -5,7 +5,6 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
 
@@ -27,11 +26,12 @@ class MinimalMessageReveal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Still (Reduce Motion), the line is there or not at once.
-    if (rawReduceMotionOf(context)) {
+    final duration = MinimalMotion.of(context).base;
+    // Still (Reduce Motion, or a theme without motion), the line is there or
+    // not at once: an AnimatedSize of no duration changes as it is laid out.
+    if (duration == Duration.zero) {
       return KeyedSubtree(key: ValueKey<Object?>(id), child: child);
     }
-    final duration = MinimalMotion.of(context).base;
     return AnimatedSize(
       duration: duration,
       curve: MinimalMotion.of(context).curve,
