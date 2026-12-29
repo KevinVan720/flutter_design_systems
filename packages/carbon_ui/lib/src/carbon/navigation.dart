@@ -1247,7 +1247,8 @@ class CarbonScaffold extends StatelessWidget {
 /// same column.
 ///
 /// On a phone (under 600 wide) the footer stands fixed at the window's foot,
-/// in the thumb's reach, the page scrolling under its line. From 600 wide,
+/// in the thumb's reach and as wide as the page, the page scrolling under its
+/// line. From 600 wide,
 /// beside a rail or a side column, its keys stand at the column's end, as
 /// Material's persistent footer buttons stand at the end, and follow the
 /// body, as a form's Save follows its fields: right under the body's end
@@ -1282,9 +1283,10 @@ class CarbonScreen extends StatelessWidget {
   /// Its top bar.
   final Widget? topBar;
 
-  /// Keys at its foot (a form's Save): fixed at the window's foot on a
-  /// phone; from 600 wide at the column's end, right under the body (at the
-  /// window's foot once the body is taller than the window).
+  /// Keys at its foot (a form's Save): on a phone fixed at the window's foot,
+  /// one key as wide as the page; from 600 wide as wide as they are, at the
+  /// column's end, right under the body (at the window's foot once the body is
+  /// taller than the window).
   ///
   /// Two keys or more go in a [Wrap] that ends them, [CarbonSpacing.spacing04]
   /// apart, and wraps them onto a second line on a narrow window, the main
@@ -1422,10 +1424,12 @@ class CarbonScreen extends StatelessWidget {
                           room?.right ?? margin,
                           CarbonSpacing.spacing05 + media.padding.bottom,
                         ),
-                        child: Align(
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: foot,
-                        ),
+                        child: media.size.width < 600
+                            ? SizedBox(width: double.infinity, child: foot)
+                            : Align(
+                                alignment: AlignmentDirectional.centerEnd,
+                                child: foot,
+                              ),
                       ),
                     ),
                   ),
