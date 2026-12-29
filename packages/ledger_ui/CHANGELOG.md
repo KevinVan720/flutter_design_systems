@@ -1,12 +1,15 @@
-## 5.7.1
+## 5.8.0
+
+### Changed
+
+- Without a theme of its own an app has the platform's density: compact on a computer, standard on a phone, as
+  `LedgerThemeData.light()` and `.dark()` always had. `LedgerApp`, `LedgerHost` and `LedgerThemeData.fromPalette` with
+  Ledger's own palette took the phone's on every device. `density: LedgerDensity.standard` puts it back.
 
 ### Fixed
 
 - A toast leaves as much room after its action as before its mark. It left 10 more.
   `LedgerChromeMetrics.toastActionPadding` is 10 for that, and was 14.
-- On a computer an app without a theme of its own has the heights of a computer. `LedgerApp` and `LedgerHost` without a
-  theme, and `LedgerThemeData.fromPalette` with Ledger's own palette, had a phone's. For those set `density` to
-  `LedgerDensity.standard`.
 - `package:ledger_ui/ledger_ui.dart` exports ui_core's `RawCarouselController`, `RawDensity`, `RawForm`, `RawGlyph`,
   `RawGlyphs`, `RawMotionScope`, `RawNamedPalette`, `RawTextField`, `RawTypeface` and `RawWidgetsLocalizations`, which
   the README and the docs tell a page to use. It had to import ui_core for them.
