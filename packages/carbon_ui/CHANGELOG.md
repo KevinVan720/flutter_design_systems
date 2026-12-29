@@ -13,6 +13,8 @@
 
 ### Fixed
 
+- `CarbonApp` and `CarbonHost` paint Carbon's background under every page, also where the device asks for less motion.
+  There an app's page without a `CarbonScreen` had none, and on the web the light words of dark mode stood on white.
 - New `colors` in `CarbonThemeData.copyWith` change the text's colours alone, on a phone too. The typefaces, sizes and
   weights you had set in the `textTheme` went back to Carbon's own.
 - A `CarbonNumberField` takes a tap over its whole height. A tap over or under the number did nothing.
