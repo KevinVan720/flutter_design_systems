@@ -70,8 +70,10 @@ class _TalkViewState extends State<TalkView> {
 
   void _toEnd() => WidgetsBinding.instance.addPostFrameCallback((_) {
     if (!scroll.hasClients) return;
+    final end = scroll.position.maxScrollExtent;
+    if (rawReduceMotionOf(context)) return scroll.jumpTo(end);
     scroll.animateTo(
-      scroll.position.maxScrollExtent,
+      end,
       duration: const Duration(milliseconds: 320),
       curve: Curves.easeOutCubic,
     );
