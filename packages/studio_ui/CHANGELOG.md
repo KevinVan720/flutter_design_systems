@@ -7,6 +7,11 @@
   `showStudioBottomSheet`, `showStudioActionSheet` and `StudioSheetPage` sets the width; null keeps them at the foot
   of every window.
 
+### Fixed
+
+- New `colors`, or a new `display`, in `StudioThemeData.copyWith` change the text's colours alone. The sizes and weights
+  you had set in the `textTheme` went back to Studio's own.
+
 ## 5.6.0
 
 ### Added
