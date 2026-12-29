@@ -1750,10 +1750,21 @@ class _ClockLine extends StatelessWidget {
           semanticLabel: label,
           width: 280,
           alignEnd: true,
-          builder: (context, anchor) => ApplianceButton(
-            style: _DeviceKit.small,
-            onPressed: anchor.toggle,
-            child: Text(time, semanticsLabel: '$label: $time'),
+          // Two lines of a form touch: their keys don't, and all times are as
+          // wide.
+          builder: (context, anchor) => Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: ApplianceButton(
+              style: _DeviceKit.small,
+              onPressed: anchor.toggle,
+              child: Text(
+                time,
+                semanticsLabel: '$label: $time',
+                style: const TextStyle(
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
           ),
           content: (context, close) => ApplianceTimePicker(
             semanticLabel: label,

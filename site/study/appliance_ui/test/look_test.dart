@@ -1,4 +1,5 @@
-import 'package:appliance_ui/appliance_ui.dart' show applianceLoadFonts;
+import 'package:appliance_ui/appliance_ui.dart'
+    show ApplianceButton, applianceLoadFonts;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,7 @@ import 'package:stint_core/stint_core.dart';
 import 'package:stint_core/studio.dart' show TeamFaces;
 
 import '../../stint_core/test/support/ends.dart';
+import '../../stint_core/test/support/entries.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Appliance's own on the pages: the running task on one display, the
@@ -26,6 +28,7 @@ void main() {
   checkBoard(studio);
   checkNewProject(studio);
   checkOpenRow(studio);
+  checkTimeKeys(studio, ApplianceButton);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {

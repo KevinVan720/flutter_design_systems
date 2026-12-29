@@ -2,7 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_parts.dart' show GlossGroundScope;
-import 'package:gloss_ui/gloss_ui.dart' show GlossBar, GlossColors, GlossTheme;
+import 'package:gloss_ui/gloss_ui.dart'
+    show GlossBar, GlossButton, GlossColors, GlossTheme;
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_gloss/design/presets/grand_piano.dart' as piano;
 import 'package:stint_gloss/design/theme.dart';
@@ -11,6 +12,7 @@ import 'package:stint_gloss/stint_gloss.dart';
 import 'package:ui_core/ui_core.dart' show RawButton;
 
 import '../../stint_core/test/support/ends.dart';
+import '../../stint_core/test/support/entries.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Gloss's own on the pages: the toolbar over the window, the source list,
@@ -26,6 +28,7 @@ void main() {
   checkBoard(studio);
   checkNewProject(studio);
   checkOpenRow(studio);
+  checkTimeKeys(studio, GlossButton);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {

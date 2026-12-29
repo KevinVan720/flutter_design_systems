@@ -1689,7 +1689,7 @@ class _ClockLine extends StatelessWidget {
           // Two lines of a form touch: the bezels of their keys don't, and
           // all times are as wide.
           builder: (context, toggle, open) => Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
+            padding: const EdgeInsets.symmetric(vertical: 6),
             child: StudioButton(
               Text(
                 time,

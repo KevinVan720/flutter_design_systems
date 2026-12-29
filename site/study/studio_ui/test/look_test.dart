@@ -12,6 +12,7 @@ import 'package:studio_ui/studio_ui.dart'
     show StudioButton, StudioMeter, studioLoadFonts;
 
 import '../../stint_core/test/support/ends.dart';
+import '../../stint_core/test/support/entries.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Studio's own on the pages: the running task on the transport, the
@@ -29,6 +30,7 @@ void main() {
   checkBoard(studio);
   checkNewProject(studio);
   checkOpenRow(studio);
+  checkTimeKeys(studio, StudioButton, bezel: 2);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {

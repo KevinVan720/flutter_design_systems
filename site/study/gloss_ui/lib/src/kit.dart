@@ -1723,7 +1723,14 @@ class _ClockLine extends StatelessWidget {
             builder: (context, toggle, open) => GlossButton(
               style: _GlossKit.small,
               onPressed: toggle,
-              child: Text(time, semanticsLabel: '$label: $time'),
+              // All times are as wide.
+              child: Text(
+                time,
+                semanticsLabel: '$label: $time',
+                style: const TextStyle(
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
+              ),
             ),
             content: (context, close) => GlossTimePicker(
               semanticLabel: label,

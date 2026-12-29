@@ -1,6 +1,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:stint_core/studio.dart';
 
 import 'screen.dart';
 
@@ -47,4 +48,42 @@ void checkEntries(StudioTester studio) {
       });
     }
   }
+}
+
+/// Where a time of day stands on a [key] of its own, the keys of "Starts" and
+/// "Ends" have air between them and are as wide as each other. A look draws a
+/// key's [bezel] outside its box.
+void checkTimeKeys(StudioTester studio, Type key, {double bezel = 0}) {
+  testWidgets('the keys of an entry\'s times stand apart', (tester) async {
+    for (final width in [390.0, 1280.0]) {
+      await studio.open(tester, 'page=time', width: width);
+      final host = tester
+          .widget<StudioScope>(find.byType(StudioScope).first)
+          .host
+          .currentState!;
+      // ignore: unawaited_futures
+      host.addTime();
+      await settle(tester);
+      Rect keyOf(String time) => tester.getRect(
+        find.ancestor(of: find.text(time), matching: find.byType(key)).last,
+      );
+      final starts = keyOf('09:00'), ends = keyOf('10:00');
+      final reason = 'at ${width.round()}';
+      expect(
+        ends.top - starts.bottom - 2 * bezel,
+        greaterThanOrEqualTo(8),
+        reason: reason,
+      );
+      expect(
+        ends.width,
+        moreOrLessEquals(starts.width, epsilon: .1),
+        reason: reason,
+      );
+      expect(
+        ends.left,
+        moreOrLessEquals(starts.left, epsilon: .1),
+        reason: reason,
+      );
+    }
+  });
 }
