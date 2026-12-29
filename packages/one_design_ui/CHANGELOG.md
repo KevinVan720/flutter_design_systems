@@ -33,6 +33,7 @@
   as with the keyboard.
 - A picture under the pointer or a finger gets a little darker, not nearly black.
 - A letter in place of an icon takes the icon's colour in a button that is on. It was black on blue.
+- The value of a dial stands clear of the figures inside the ring. It lay against two of them.
 
 ## 1.0.1
 

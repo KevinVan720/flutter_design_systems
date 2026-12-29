@@ -751,4 +751,37 @@ void main() {
     final box = tester.getRect(find.byType(OneSegmentedButton<int>));
     expect(box.top - name.bottom, greaterThanOrEqualTo(6));
   });
+
+  for (final value in [21.0, 20.5]) {
+    testWidgets('the value of a dial stands clear of its figures, $value', (
+      tester,
+    ) async {
+      await show(
+        tester,
+        OneDialPicker(
+          value: value,
+          min: 10,
+          max: 30,
+          step: 0.5,
+          semanticLabel: 'Warmth',
+          format: (value, _) =>
+              '${value == value.roundToDouble() ? value.round() : value} °C',
+          onChanged: (_) {},
+        ),
+      );
+      final words = find.descendant(
+        of: find.byType(OneDialPicker),
+        matching: find.byType(Text),
+      );
+      final boxes = [
+        for (final word in words.evaluate())
+          tester.getRect(find.byWidget(word.widget)),
+      ]..sort((a, b) => a.height.compareTo(b.height));
+      final big = boxes.removeLast();
+      expect(boxes, hasLength(5));
+      for (final box in boxes) {
+        expect(big.overlaps(box), isFalse, reason: '$big over $box');
+      }
+    });
+  }
 }

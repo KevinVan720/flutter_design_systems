@@ -375,6 +375,7 @@ class OneDialPicker extends StatelessWidget {
         details.sweepAngle * (span == 0 ? 0 : (at - details.min) / span);
     final ring = size / 2 - _thick / 2;
     final at = details.valueAngle;
+    final ticks = size < 150 ? const <RawScaleTick>[] : details.ticks;
     return SizedBox.square(
       dimension: size,
       child: OnePressable(
@@ -406,24 +407,28 @@ class OneDialPicker extends StatelessWidget {
                 height: _thick,
                 child: Center(child: OneRingKnob(part: part)),
               ),
-              if (size >= 150)
-                for (final tick in details.ticks)
-                  _figure(
-                    part,
-                    scaler,
-                    tick.label,
-                    angleOf(tick.value),
-                    ring - _thick / 2 - 5,
+              Positioned.fill(
+                child: CustomMultiChildLayout(
+                  delegate: _DialWords(
+                    angles: [for (final tick in ticks) angleOf(tick.value)],
+                    edge: ring - _thick / 2 - 5,
                   ),
-              Center(
-                child: Text(
-                  details.label,
-                  style: part.text(
-                    part.theme.textTheme.largeTitle.copyWith(
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                  children: [
+                    for (final (i, tick) in ticks.indexed)
+                      LayoutId(id: i, child: _figure(part, scaler, tick.label)),
+                    LayoutId(
+                      id: _DialWords.value,
+                      child: Text(
+                        details.label,
+                        style: part.text(
+                          part.theme.textTheme.largeTitle.copyWith(
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                          part.ink(c.ink),
+                        ),
+                      ),
                     ),
-                    part.ink(c.ink),
-                  ),
+                  ],
                 ),
               ),
             ],
@@ -436,27 +441,14 @@ class OneDialPicker extends StatelessWidget {
   // As thick as a slider.
   static const double _thick = 14;
 
-  // A figure inside the ring: its box stands as far out along [angle] as it
-  // can with its farthest corner inside [edge].
-  Widget _figure(
-    OnePart part,
-    TextScaler scaler,
-    String label,
-    double angle,
-    double edge,
-  ) => Positioned.fill(
-    child: CustomSingleChildLayout(
-      delegate: _Inside(angle: angle, edge: edge),
-      child: Text(
-        label,
-        maxLines: 1,
-        softWrap: false,
-        textScaler: scaler,
-        style: part.theme.textTheme.caption.copyWith(
-          color: part.ink(part.colors.inkMuted),
-          fontFeatures: const [FontFeature.tabularFigures()],
-        ),
-      ),
+  Widget _figure(OnePart part, TextScaler scaler, String label) => Text(
+    label,
+    maxLines: 1,
+    softWrap: false,
+    textScaler: scaler,
+    style: part.theme.textTheme.caption.copyWith(
+      color: part.ink(part.colors.inkMuted),
+      fontFeatures: const [FontFeature.tabularFigures()],
     ),
   );
 
@@ -472,17 +464,46 @@ class OneDialPicker extends StatelessWidget {
   }
 }
 
-class _Inside extends SingleChildLayoutDelegate {
-  const _Inside({required this.angle, required this.edge});
+// The figures inside a dial's ring and its value among them.
+class _DialWords extends MultiChildLayoutDelegate {
+  _DialWords({required this.angles, required this.edge});
 
-  final double angle, edge;
+  static const Object value = 'value';
+
+  final List<double> angles;
+  final double edge;
 
   @override
-  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
-      constraints.loosen();
+  void performLayout(Size size) {
+    final middle = size.height / 2;
+    var over = 0.0, under = size.height;
+    for (final (i, angle) in angles.indexed) {
+      final child = layoutChild(i, BoxConstraints.loose(size));
+      final at = _place(size, child, angle);
+      positionChild(i, at);
+      if (at.dy + child.height <= middle) {
+        over = math.max(over, at.dy + child.height);
+      } else if (at.dy >= middle) {
+        under = math.min(under, at.dy);
+      }
+    }
+    // The value stands in the middle, or between the figures over and under the
+    // middle where it would touch them there.
+    final words = layoutChild(value, BoxConstraints.loose(size));
+    final half = words.height / 2;
+    final clear = middle - half - over >= 4 && under - middle - half >= 4;
+    positionChild(
+      value,
+      Offset(
+        (size.width - words.width) / 2,
+        (clear ? middle : (over + under) / 2) - half,
+      ),
+    );
+  }
 
-  @override
-  Offset getPositionForChild(Size size, Size child) {
+  // As far out along [angle] as the box can stand with its farthest corner
+  // inside [edge].
+  Offset _place(Size size, Size child, double angle) {
     final x = math.cos(angle), y = math.sin(angle);
     final reach = (x * child.width / 2).abs() + (y * child.height / 2).abs();
     final corner =
@@ -496,7 +517,8 @@ class _Inside extends SingleChildLayoutDelegate {
   }
 
   @override
-  bool shouldRelayout(_Inside old) => old.angle != angle || old.edge != edge;
+  bool shouldRelayout(_DialWords old) =>
+      !listEquals(old.angles, angles) || old.edge != edge;
 }
 
 class _DialPainter extends CustomPainter {
