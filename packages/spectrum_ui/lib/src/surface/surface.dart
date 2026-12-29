@@ -283,7 +283,7 @@ class RenderSpectrumSurface extends RenderProxyBox {
     if (line == null || line.a <= 0 || f.lineWidth <= 0) return;
     canvas.drawRRect(
       f.lineOutside
-          ? box.inflate(f.lineWidth / 2)
+          ? RawCornerBorder.outsetRRect(box, f.lineWidth / 2)
           : box.deflate(f.lineWidth / 2),
       Paint()
         ..style = PaintingStyle.stroke
@@ -323,7 +323,10 @@ class RenderSpectrumSurface extends RenderProxyBox {
       }
       for (final shadow in own) {
         canvas.drawRRect(
-          box.shift(shadow.offset).inflate(shadow.spreadRadius),
+          RawCornerBorder.outsetRRect(
+            box.shift(shadow.offset),
+            shadow.spreadRadius,
+          ),
           shadow.toPaint(),
         );
       }
@@ -350,7 +353,9 @@ class RenderSpectrumSurface extends RenderProxyBox {
       final box = f.boxIn(_drawn.shift(offset));
       final out = f.focusGap + _ring / 2;
       context.canvas.drawRRect(
-        out >= 0 ? box.inflate(out) : _inside(box.deflate(-out), 7),
+        out >= 0
+            ? RawCornerBorder.outsetRRect(box, out)
+            : _inside(box.deflate(-out), 7),
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = _ring
