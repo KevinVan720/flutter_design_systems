@@ -378,6 +378,7 @@ class _TerminalKit extends StudioKit {
             ? [title, ?facts].join(context.words.listSeparator)
             : null,
         titleCols: titleCols,
+        stacked: under ? true : null,
         trailing: end,
         action: act,
         selected: selected,
@@ -388,16 +389,6 @@ class _TerminalKit extends StudioKit {
         onTap: onPressed,
       );
       // Its words a cell in, as in a frame.
-      if (under) {
-        return Align(
-          alignment: AlignmentDirectional.centerStart,
-          heightFactor: 1,
-          child: SizedBox(
-            width: grid.cols(TermListTile.besideCols - 1),
-            child: row,
-          ),
-        );
-      }
       return pane != null
           ? row
           : Padding(

@@ -48,6 +48,33 @@ void main() {
     });
   }
 
+  // Between a phone and a computer the sums stood ten cells before the end.
+  testWidgets('the sums of the report stand at the end of their frame', (
+    tester,
+  ) async {
+    for (final width in [402.0, 600.0, 660.0]) {
+      await studio.open(tester, 'page=report', width: width);
+      final pane = find
+          .ancestor(
+            of: drawn('Maya Reed').last,
+            matching: find.byType(TermPane),
+          )
+          .first;
+      // Maya's own row opens nothing; the others open a chat.
+      for (final sum in ['15h 45m', '31h 45m', '1h 34m']) {
+        final words = find.descendant(
+          of: pane,
+          matching: find.text(sum, findRichText: true),
+        );
+        expect(
+          tester.getRect(pane).right - tester.getRect(words.last).right,
+          inInclusiveRange(9, 2.5 * 9),
+          reason: '$sum at ${width.round()}',
+        );
+      }
+    }
+  });
+
   testWidgets('the panes of a page begin and end on one edge', (tester) async {
     for (final width in [402.0, 1440.0]) {
       for (final page in ['today', 'time', 'report', 'detail', 'settings']) {
