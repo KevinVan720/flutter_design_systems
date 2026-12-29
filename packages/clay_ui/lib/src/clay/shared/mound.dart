@@ -14,9 +14,9 @@ import '../theme.dart';
 /// that; in dark mode, where a groove is as dark as clay gets, the well's floor
 /// catches a little light instead, so its shaded lip shows.
 ///
-/// A theme's line ([ClayThemeData.edge]) runs round it in every state, as
-/// round any piece. A part that is bare words at rest (a segment, a tab)
-/// gives that line as [edge]: it comes and goes with the clay.
+/// A theme's line ([ClayThemeData.edge]) comes and goes with the clay: what is
+/// bare at rest has none. A part with a line of its own gives it as [edge], and
+/// it does the same.
 ClaySurfaceDecoration clayMound(
   ClayColors c,
   Set<WidgetState> states, {

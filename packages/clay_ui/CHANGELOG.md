@@ -1,3 +1,10 @@
+## 5.8.1
+
+### Fixed
+
+- `ClayThemeData.edge` is a line round what is clay. It was drawn too round what has none at rest: a row of a list, a
+  plain icon. It comes there with the clay, under a pointer, the keyboard or a press.
+
 ## 5.8.0
 
 ### Added

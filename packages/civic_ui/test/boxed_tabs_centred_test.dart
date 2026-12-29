@@ -1,5 +1,4 @@
 import 'package:civic_ui/civic_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // A boxed tab holds its name in the middle of its box; an underlined one keeps
