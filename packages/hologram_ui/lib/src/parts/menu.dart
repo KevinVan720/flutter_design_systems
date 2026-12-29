@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -51,7 +53,8 @@ class HologramPanel extends StatelessWidget {
       kind: HologramSurfaceKind.float,
       color: look.sideColor,
       effects: look.effects,
-      radius: radius ?? hologramRadiusOf(look, theme.panelRadius - 2),
+      radius:
+          radius ?? hologramRadiusOf(look, math.max(0, theme.panelRadius - 2)),
       build: animation,
       buildDown: buildDown,
       child: child,

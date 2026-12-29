@@ -467,7 +467,7 @@ class _Part extends StatelessWidget {
         states: still ? lit.difference(const {WidgetState.hovered}) : lit,
         color: look.sideColor,
         effects: look.effects,
-        radius: theme.controlRadius - 3,
+        radius: math.max(0, theme.controlRadius - 3),
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minWidth: iconOnly

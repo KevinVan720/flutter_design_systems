@@ -16,6 +16,8 @@
 
 - With less motion the tick of a `HologramCheckbox` and the point of a radio are there with the choice. They were drawn
   over the whole time of the move.
+- An app with corners under 4 (`controlRadius`, `panelRadius`) can use the segmented control, the file upload, a panel
+  and the text menu: what stands inside them has no corner below none, which couldn't be drawn.
 
 ## 5.6.0
 
