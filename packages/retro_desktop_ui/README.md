@@ -102,7 +102,8 @@ rest.
   dotted rectangle for focus, the hourglass while busy).
 - **Signature options.** On the theme, each over the appearance's: `desktop` (`RetroDesktopPattern.dither`,
   `.solid()`, `.checker`, `.bricks`, `.weave`, a `.bitmap` of your own rows or a tiled `.image`), `titleBar`
-  (pinstripes, band, gradient, dither or plain; the title centred or at the start; boxes or buttons), `bevel` (depth,
+  (pinstripes, band, gradient, dither or plain; the title centred or at the start; boxes or buttons; a band's or a
+  gradient's own colour on the window in use and on one behind it), `bevel` (depth,
   hard or soft, in on press), `busy` (wristwatch or hourglass), `scrollArrows` (split, together or none), `strokes`
   (the line widths), `focus` (any width, gap and colour, outside or inside, dotted) and `shapes`.
 - **Type.** A theme's `typeface` sets other typefaces for a brand or a script the bundled ones lack, each a
