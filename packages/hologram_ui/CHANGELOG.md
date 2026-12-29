@@ -21,6 +21,7 @@
   cut off in a line at each end.
 - An app with corners under 4 (`controlRadius`, `panelRadius`) can use the segmented control, the file upload, a panel
   and the text menu: what stands inside them has no corner below none, which couldn't be drawn.
+- With less motion a page is there, and gone, within 100 ms. With an iPhone's Reduce Motion it faded for 240 ms.
 
 ## 5.6.0
 
