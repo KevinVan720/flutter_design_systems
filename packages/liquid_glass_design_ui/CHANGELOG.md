@@ -1,7 +1,7 @@
 ## 0.6.3
 
-- **The action of a toast stands on the line of its message**, the first of several, in every script. In Arabic it stood 1.6 over it, and an
-  `actionWidget` in another size stood beside it too.
+- **The action of a toast stands on the line of its message**, in every script. In Arabic it stood 1.6 over it, and an `actionWidget` in another
+  size stood beside it too. Beside a title or several lines it stands in the middle, as before.
 
 ## 0.6.2
 

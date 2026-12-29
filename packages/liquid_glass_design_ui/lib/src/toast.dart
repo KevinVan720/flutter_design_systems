@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -623,6 +624,9 @@ class _Inside extends StatelessWidget {
             : null;
     // On a Mac as high as a bar's glass, words of 13: ours.
     final desk = GlassSizes.isDesktopOf(context), side = desk ? 14.0 : 22.0;
+    final size = desk ? 13.0 : 15.0,
+        height = desk ? 16 / 13 : 1.25,
+        line = MediaQuery.textScalerOf(context).scale(size) * height;
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: desk ? 36 : 52),
       child: Padding(
@@ -632,8 +636,8 @@ class _Inside extends StatelessWidget {
         ),
         child: DefaultTextStyle.merge(
           style: TextStyle(
-            fontSize: desk ? 13 : 15,
-            height: desk ? 16 / 13 : 1.25,
+            fontSize: size,
+            height: height,
             color: ink,
             decoration: TextDecoration.none,
           ),
@@ -651,12 +655,11 @@ class _Inside extends StatelessWidget {
                     padding: EdgeInsetsDirectional.only(end: desk ? 8 : 10),
                     child: icon,
                   ),
-                // No wider than its words, up to the most a toast may be; the action right after them, on their line.
+                // No wider than its words, up to the most a toast may be; the action right after them.
                 Flexible(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
+                  child: _WordsAndAction(
+                    // Half a line more than one.
+                    tall: 16 + 1.5 * line,
                     children: [
                       Flexible(
                         child: Padding(
@@ -677,8 +680,7 @@ class _Inside extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if (action != null) ...[
-                        const SizedBox(width: 10),
+                      if (action != null)
                         _Action(
                           label: toast.actionLabel!,
                           dark: dark,
@@ -686,7 +688,6 @@ class _Inside extends StatelessWidget {
                           act: act,
                           child: action,
                         ),
-                      ],
                     ],
                   ),
                 ),
@@ -696,6 +697,103 @@ class _Inside extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+// A toast's words and its action: on one line where the words have one, whatever their script or size, and beside the middle of several.
+class _WordsAndAction extends Row {
+  const _WordsAndAction({required this.tall, required super.children})
+    : super(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        spacing: 10,
+      );
+
+  // Words higher than this have several lines.
+  final double tall;
+
+  @override
+  _RenderWordsAndAction createRenderObject(BuildContext context) =>
+      _RenderWordsAndAction(tall, getEffectiveTextDirection(context)!, spacing);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderWordsAndAction renderObject,
+  ) {
+    super.updateRenderObject(context, renderObject);
+    renderObject.tall = tall;
+  }
+}
+
+class _RenderWordsAndAction extends RenderFlex {
+  _RenderWordsAndAction(this._tall, TextDirection way, double spacing)
+    : super(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        textDirection: way,
+        spacing: spacing,
+      );
+
+  double _tall;
+  set tall(double value) {
+    if (value == _tall) return;
+    _tall = value;
+    markNeedsLayout();
+  }
+
+  bool _several = false;
+
+  @override
+  CrossAxisAlignment get crossAxisAlignment =>
+      _several ? CrossAxisAlignment.center : super.crossAxisAlignment;
+
+  @override
+  void performLayout() {
+    _several = false;
+    super.performLayout();
+    if (firstChild!.size.height <= _tall) return;
+    _several = true;
+    super.performLayout();
+  }
+
+  // As it will be laid out, for whoever asks before.
+  void _foresee(BoxConstraints constraints) {
+    final words = firstChild!, action = lastChild!;
+    final beside = identical(words, action)
+        ? 0.0
+        : spacing +
+              action
+                  .getDryLayout(
+                    BoxConstraints(maxHeight: constraints.maxHeight),
+                  )
+                  .width;
+    final height = words
+        .getDryLayout(
+          BoxConstraints(
+            maxWidth: math.max(constraints.maxWidth - beside, 0),
+            maxHeight: constraints.maxHeight,
+          ),
+        )
+        .height;
+    _several = height > _tall;
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    _foresee(constraints);
+    return super.computeDryLayout(constraints);
+  }
+
+  @override
+  double? computeDryBaseline(
+    BoxConstraints constraints,
+    TextBaseline baseline,
+  ) {
+    _foresee(constraints);
+    return super.computeDryBaseline(constraints, baseline);
   }
 }
 
