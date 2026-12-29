@@ -241,7 +241,7 @@ RawCornerScale cornersAt(
 
   return own.copyWith(
     fullMaxRadius: value < from
-        ? (own.fullMaxRadius ?? 24) * value / from
+        ? (own.fullMaxRadius ?? _roundEnd) * value / from
         : null,
     extraSmall: at(RawCorner.extraSmall, extraSmall ?? ranges.extraSmall.max),
     small: at(RawCorner.small, ranges.small.max),
@@ -250,6 +250,15 @@ RawCornerScale cornersAt(
     extraLarge: at(RawCorner.extraLarge, ranges.extraLarge.max),
   );
 }
+
+/// Half of the tallest usual control: what a round end reaches before
+/// [cornersAt] holds it.
+const double _roundEnd = 24;
+
+/// A corner that is no step of the scale [corners], a row's or a mark's:
+/// [radius], as much smaller as [cornersAt] makes a round end.
+double cornerWith(RawCornerScale corners, double radius) =>
+    radius * min(1, (corners.fullMaxRadius ?? _roundEnd) / _roundEnd);
 
 /// [value] without zeros at its end: 12, 0.5.
 String _shortNumber(double value) =>
