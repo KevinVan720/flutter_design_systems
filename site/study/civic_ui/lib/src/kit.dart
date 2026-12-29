@@ -458,16 +458,14 @@ class _CivicKit extends StudioKit {
     Widget? sign,
     bool small = false,
     bool wide = false,
-  }) {
-    final button = _Act(
-      label,
-      onPressed: onPressed,
-      act: act,
-      sign: sign,
-      small: small,
-    );
-    return wide ? SizedBox(width: double.infinity, child: button) : button;
-  }
+  }) => _Act(
+    label,
+    onPressed: onPressed,
+    act: act,
+    sign: sign,
+    small: small,
+    wide: wide,
+  );
 
   @override
   Widget run(List<Widget> buttons) => Wrap(
