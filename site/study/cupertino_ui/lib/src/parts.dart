@@ -832,10 +832,10 @@ class _FoldState extends State<_Fold> {
                         ),
                       ),
                       AnimatedRotation(
-                        turns: open ? .25 : 0,
+                        turns: open ? context.down : 0,
                         duration: duration,
                         child: Icon(
-                          CupertinoIcons.chevron_forward,
+                          CupertinoIcons.forward,
                           size: 16,
                           color: context.quiet,
                         ),

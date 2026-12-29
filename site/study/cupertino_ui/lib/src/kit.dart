@@ -592,12 +592,12 @@ class _CupertinoKit extends StudioKit {
             children: [
               Flexible(child: Text(label, style: text(context).quiet)),
               AnimatedRotation(
-                turns: open ? .25 : 0,
+                turns: open ? context.down : 0,
                 duration: context.still
                     ? Duration.zero
                     : const Duration(milliseconds: 200),
                 child: Icon(
-                  CupertinoIcons.chevron_forward,
+                  CupertinoIcons.forward,
                   size: 13,
                   color: context.quiet,
                 ),
