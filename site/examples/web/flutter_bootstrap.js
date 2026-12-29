@@ -12,18 +12,27 @@ const config = {
   // isolation headers, which GitHub Pages doesn't send, it is slower there than the JavaScript build.
   wasmAllowList: { webkit: true },
 };
+// A preview opened by itself fills the page, so that Flutter hears of a phone's keyboard: it takes no notice of one for an
+// app in an element. With a width in its address it has an element that wide, in native pixels even in a smaller browser.
+const wide = () => {
+  const width = new URLSearchParams(location.hash.split('?')[1]).get('width');
+  return ['390', '1440'].includes(width) ? width + 'px' : null;
+};
 if (window === window.parent) {
-  // The standalone specimen uses native pixels even in a smaller browser.
-  const host = document.createElement('div');
-  host.id = 'preview';
-  document.body.append(host);
-  function sizePreview() {
-    const width = new URLSearchParams(location.hash.split('?')[1]).get('width');
-    host.style.width = ['390', '1440'].includes(width) ? width + 'px' : '100%';
+  const width = wide();
+  if (width) {
+    const host = document.createElement('div');
+    host.id = 'preview';
+    host.style.width = width;
+    document.body.append(host);
+    config.hostElement = host;
   }
-  sizePreview();
-  window.addEventListener('hashchange', sizePreview);
-  config.hostElement = host;
+  // The app can't move from the page into an element, or back.
+  window.addEventListener('hashchange', () => {
+    const now = wide();
+    if (Boolean(now) !== Boolean(width)) location.reload();
+    else if (now) config.hostElement.style.width = now;
+  });
 }
 // Stint's Chinese is Simplified, and the engine picks its font for Chinese by the browser's language: a browser set to
 // Japanese, Korean or Traditional Chinese would draw some of the characters in those forms.
