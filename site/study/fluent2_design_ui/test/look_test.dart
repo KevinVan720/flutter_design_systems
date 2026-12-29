@@ -21,6 +21,7 @@ void main() {
   checkEnds(studio);
   checkFacesAtEnds(studio);
   checkBoard(studio);
+  checkNewProject(studio);
 
   testWidgets('one bar over every page begins the same things, what the page '
       'begins first', (tester) async {

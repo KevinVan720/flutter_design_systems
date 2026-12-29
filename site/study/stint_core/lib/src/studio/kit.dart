@@ -918,6 +918,10 @@ abstract class StudioKit {
     required (String, VoidCallback) main,
   });
 
+  /// Whether the [ways] out of a form stand in the head of its sheet, in sight
+  /// whatever scrolls under it.
+  bool get waysInHead => false;
+
   /// The [ways] out of a form, which is [ready] once it has what it can't do
   /// without. Pressed before, its button says what is missing, unless a look
   /// lets it sleep until then.

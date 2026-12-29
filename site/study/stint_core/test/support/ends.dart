@@ -161,6 +161,34 @@ void checkOpenRow(StudioTester studio) {
   });
 }
 
+/// The two ways out of a new project stand in sight in a laptop's window, under
+/// the fields: where these are higher than the dialog, they scroll.
+void checkNewProject(StudioTester studio) {
+  testWidgets('the ways out of a new project stay in sight', (tester) async {
+    const w = StintWords();
+    final whole = <String, double>{};
+    for (final height in [1600.0, 900.0, 720.0]) {
+      await studio.open(tester, 'page=projects', width: 1280, height: height);
+      tester
+          .widget<StudioScope>(find.byType(StudioScope).first)
+          .host
+          .currentState!
+          .newProject();
+      await settle(tester);
+      for (final way in [w.cancel, w.createProject]) {
+        final seen = [
+          for (final key in control(way).evaluate())
+            if (!key.flagsCollection.isHidden) placeOf(key),
+        ];
+        expect(seen, isNotEmpty, reason: '$way at $height');
+        // What an edge cuts is lower than it is where all has room.
+        final high = whole.putIfAbsent(way, () => seen.last.height);
+        expect(seen.last.height, closeTo(high, .5), reason: '$way at $height');
+      }
+    }
+  });
+}
+
 /// The stages of the tasks stand in one row on a phone, all in one size at every
 /// size of text: where one has no room, all are smaller, not that one alone.
 void checkOneSize(StudioTester studio) {

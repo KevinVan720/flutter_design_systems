@@ -21,6 +21,7 @@ void main() {
   checkEnds(studio);
   checkFacesAtEnds(studio);
   checkBoard(studio);
+  checkNewProject(studio);
   checkOpenRow(studio);
 
   // In a low window the projects and the chats have no room at the side.

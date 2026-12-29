@@ -20,6 +20,7 @@ void main() {
   checkEnds(studio);
   checkFacesAtEnds(studio);
   checkBoard(studio);
+  checkNewProject(studio);
 
   // The glyphs in sight, by whether they play.
   Iterable<bool> glyphs(WidgetTester tester) => [

@@ -19,6 +19,7 @@ void main() {
 
   checkFacesAtEnds(studio);
   checkBoard(studio);
+  checkNewProject(studio);
   checkOpenRow(studio);
 
   Rect key(WidgetTester tester, String label) => tester.getRect(

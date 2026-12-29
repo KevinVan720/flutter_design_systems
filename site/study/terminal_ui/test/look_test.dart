@@ -21,6 +21,7 @@ void main() {
 
   checkFacesAtEnds(studio);
   checkBoard(studio);
+  checkNewProject(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {

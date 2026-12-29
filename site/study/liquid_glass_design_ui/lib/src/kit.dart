@@ -339,6 +339,9 @@ class _GlassKit extends StudioKit {
   @override
   Widget ways(BuildContext context, {required (String, VoidCallback) other, required (String, VoidCallback) main}) => _Ways(other: other, main: main);
 
+  @override
+  bool get waysInHead => true;
+
   /// A form's tick sleeps until the form can be kept.
   @override
   Widget until(Widget ways, {required bool ready}) => ways is _Ways ? _Ways(other: ways.other, main: ways.main, ready: ready) : ways;

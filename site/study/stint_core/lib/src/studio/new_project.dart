@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -112,7 +114,7 @@ class _ProjectFormState extends State<ProjectForm> {
   Widget build(BuildContext context) {
     final kit = context.kit, w = c.words, crew = widget.crew;
     const other = 'other';
-    return kit.form(context, [
+    final fields = [
       if (isNew) ...[
         kit.write(
           context,
@@ -186,14 +188,112 @@ class _ProjectFormState extends State<ProjectForm> {
           value: plan,
           onChanged: (v) => setState(() => plan = v),
         ),
-      kit.until(
-        kit.ways(
-          context,
-          other: (w.cancel, () => Navigator.pop(context)),
-          main: isNew ? (w.createProject, _create) : (w.save, _save),
-        ),
-        ready: !isNew || name.trim().isNotEmpty,
+    ];
+    final ways = kit.until(
+      kit.ways(
+        context,
+        other: (w.cancel, () => Navigator.pop(context)),
+        main: isNew ? (w.createProject, _create) : (w.save, _save),
       ),
-    ]);
+      ready: !isNew || name.trim().isNotEmpty,
+    );
+    return context.isPhone || kit.waysInHead
+        ? kit.form(context, [...fields, ways])
+        : _WaysInSight(
+            fields: kit.form(context, fields),
+            ways: ways,
+            line: kit.line(context),
+            gap: kit.between(14),
+          );
   }
+}
+
+/// A form in a dialog whose [ways] out stand in sight under its [fields]: where the
+/// dialog has no room for both, the fields scroll by themselves.
+class _WaysInSight extends StatefulWidget {
+  const _WaysInSight({
+    required this.fields,
+    required this.ways,
+    required this.line,
+    required this.gap,
+  });
+
+  final Widget fields, ways;
+
+  /// What the fields scroll under: it says that there are more of them.
+  final Widget line;
+  final double gap;
+
+  @override
+  State<_WaysInSight> createState() => _WaysInSightState();
+}
+
+class _WaysInSightState extends State<_WaysInSight> {
+  /// How high both may be together; null while they have the room they want.
+  double? room;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Another window or another size of text: it is measured again.
+    MediaQuery.sizeOf(context);
+    MediaQuery.textScalerOf(context);
+    room = null;
+  }
+
+  // Every look has its own dialog, and each scrolls what is too high for it: what
+  // it would scroll by is what the fields have to give.
+  void _measure(Duration _) {
+    if (!mounted) return;
+    var over = 0.0;
+    context.visitAncestorElements((element) {
+      if (element case StatefulElement(state: ScrollableState(:final position))
+          when position.axis == Axis.vertical &&
+              position.hasContentDimensions) {
+        over += position.maxScrollExtent;
+      }
+      return true;
+    });
+    if (over < .5) return;
+    setState(() => room = math.max(0, context.size!.height - over));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback(_measure);
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: room ?? double.infinity),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Flexible(
+            child: ClipRect(
+              clipper: const _UpAndDown(),
+              child: SingleChildScrollView(
+                clipBehavior: Clip.none,
+                child: widget.fields,
+              ),
+            ),
+          ),
+          if (room != null) widget.line,
+          SizedBox(height: widget.gap),
+          widget.ways,
+        ],
+      ),
+    );
+  }
+}
+
+/// Cuts what scrolls at its top and foot, and leaves the edges and the shadows of
+/// the fields whole at the sides.
+class _UpAndDown extends CustomClipper<Rect> {
+  const _UpAndDown();
+
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTRB(-32, 0, size.width + 32, size.height);
+
+  @override
+  bool shouldReclip(_UpAndDown oldClipper) => false;
 }

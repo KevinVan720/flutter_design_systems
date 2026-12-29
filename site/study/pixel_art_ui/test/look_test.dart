@@ -146,6 +146,7 @@ void main() {
   checkEnds(studio);
   checkFacesAtEnds(studio);
   checkBoard(studio);
+  checkNewProject(studio);
   checkOpenRow(studio);
 
   // On a tablet the track ran over the whole page, with the two at its start.

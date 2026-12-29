@@ -20,6 +20,7 @@ void main() {
   checkEnds(studio);
   checkFacesAtEnds(studio);
   checkBoard(studio);
+  checkNewProject(studio);
   checkOpenRow(studio);
 
   testWidgets("on a phone all that Today has to press starts under the page's "

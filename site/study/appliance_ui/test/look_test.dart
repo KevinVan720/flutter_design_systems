@@ -24,6 +24,7 @@ void main() {
   checkEnds(studio);
   checkFacesAtEnds(studio);
   checkBoard(studio);
+  checkNewProject(studio);
   checkOpenRow(studio);
 
   for (final style in siteStyles.keys) {
