@@ -7,7 +7,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show PredictiveBackEvent, SwipeEdge;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawPlatformScope, SwipeBackPageTransitionsBuilder;
+    show
+        RawPageRouteTimes,
+        RawPlatformScope,
+        SwipeBackPageTransitionsBuilder,
+        rawReduceMotionOf;
 
 import '../internal/flutter/cupertino_page_transition.dart'
     show CupertinoPageTransition, CupertinoSlidePageTransitionsBuilder;
@@ -107,7 +111,10 @@ class ExpressivePageTransitionsBuilder extends PageTransitionsBuilder {
 /// Navigator.of(context).push(ExpressivePageRoute<void>(builder: (context) => const BookPage()))
 /// ```
 class ExpressivePageRoute<T> extends PageRoute<T>
-    with ExpressivePredictiveBackRoute<T>, ExpressiveBackHandleRoute<T> {
+    with
+        RawPageRouteTimes<T>,
+        ExpressivePredictiveBackRoute<T>,
+        ExpressiveBackHandleRoute<T> {
   /// A route for the page [builder] builds.
   ExpressivePageRoute({
     required this.builder,
@@ -138,12 +145,9 @@ class ExpressivePageRoute<T> extends PageRoute<T>
   TargetPlatform get predictiveBackPlatform => _at;
 
   @override
-  Duration get transitionDuration => _slides(_at)
+  Duration get motionDuration => _slides(_at)
       ? ExpressivePage.cupertinoDuration
       : ExpressivePage.fadeForwardsDuration;
-
-  @override
-  Duration get reverseTransitionDuration => transitionDuration;
 
   @override
   Color? get barrierColor => null;
@@ -181,9 +185,12 @@ class ExpressivePageRoute<T> extends PageRoute<T>
   ) {
     final platform = _platform = RawPlatformScope.of(context);
     if (_slides(platform)) {
-      // The Cupertino slide, with ui_core's edge swipe round it.
-      return const SwipeBackPageTransitionsBuilder(
-        CupertinoSlidePageTransitionsBuilder(),
+      // The Cupertino slide, with ui_core's edge swipe round it; under Reduce
+      // Motion the page fades in its place.
+      return SwipeBackPageTransitionsBuilder(
+        rawReduceMotionOf(context)
+            ? const _FadeInPlace()
+            : const CupertinoSlidePageTransitionsBuilder(),
       ).buildTransitions<T>(
         this,
         context,
@@ -218,6 +225,20 @@ class _ExpressivePageRoute<T> extends ExpressivePageRoute<T> {
 
   @override
   Widget _child(BuildContext context) => (settings as ExpressivePage<T>).child;
+}
+
+// A page under Reduce Motion: a fade, in the time of the route.
+class _FadeInPlace extends PageTransitionsBuilder {
+  const _FadeInPlace();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => FadeTransition(opacity: animation, child: child);
 }
 
 /// A page route whose system back gesture is Android's predictive back
@@ -388,7 +409,9 @@ Widget? _delegatedPageTransition(
   Animation<double> secondaryAnimation,
   bool allowSnapshotting,
   Widget? child,
-) => _slides(RawPlatformScope.of(context))
+) => rawReduceMotionOf(context)
+    ? child
+    : _slides(RawPlatformScope.of(context))
     ? CupertinoPageTransition.delegatedTransition(
         context,
         animation,
@@ -586,12 +609,19 @@ class _PredictiveBackTransitionState
       final value = widget.animation.value;
       final sign = Directionality.of(context) == TextDirection.ltr ? 1 : -1;
       final rise = widget.rise;
-      var offset = rise
+      // Under Reduce Motion the page fades in its place. One that rises has
+      // no springs then, and follows a finger as ever.
+      final still = !rise && rawReduceMotionOf(context);
+      var offset = rise || still
           ? Offset.zero
           : Offset(_kTravel * (1 - _travel.value) * sign, 0);
       var lift = rise ? Offset(0, 1 - value) : Offset.zero;
       var scale = 1.0;
-      var opacity = rise ? 1.0 : _fade.value;
+      var opacity = rise
+          ? 1.0
+          : still
+          ? value
+          : _fade.value;
       BorderRadius? corners;
       final gesture = route.popGestureInProgress && route._startEvent != null;
       if (gesture) {
@@ -698,12 +728,18 @@ class _FadeForwardsInState extends State<_FadeForwardsIn> {
     animation: widget.animation,
     builder: (context, child) {
       final sign = Directionality.of(context) == TextDirection.ltr ? 1 : -1;
+      final still = rawReduceMotionOf(context);
       return IgnorePointer(
         // A page on its way out takes no taps.
         ignoring: widget.animation.status == AnimationStatus.reverse,
         child: Transform.translate(
-          offset: Offset(_kTravel * (1 - _travel.value) * sign, 0),
-          child: Opacity(opacity: _fade.value, child: child),
+          offset: still
+              ? Offset.zero
+              : Offset(_kTravel * (1 - _travel.value) * sign, 0),
+          child: Opacity(
+            opacity: still ? widget.animation.value : _fade.value,
+            child: child,
+          ),
         ),
       );
     },
@@ -754,7 +790,9 @@ class _FadeForwardsBeneathState extends State<_FadeForwardsBeneath> {
     builder: (context, child) {
       final sign = Directionality.of(context) == TextDirection.ltr ? 1 : -1;
       return Transform.translate(
-        offset: Offset(-_kTravel * _travel.value * sign, 0),
+        offset: rawReduceMotionOf(context)
+            ? Offset.zero
+            : Offset(-_kTravel * _travel.value * sign, 0),
         child: child,
       );
     },

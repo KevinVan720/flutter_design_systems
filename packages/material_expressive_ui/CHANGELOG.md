@@ -7,6 +7,8 @@
   `WidgetState.selected`.
 - A tooltip goes as a menu, a dialog or another page opens over its page, also when a screen reader pressed the button. A
   persistent one stays.
+- With less motion a page fades in its place, within 100 ms, and the one under it stands still. With an iPhone's Reduce
+  Motion both still slid.
 
 ## 5.6.1
 
