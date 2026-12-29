@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../icons/icons.dart';
 import '../surface/face.dart';
+import '../surface/surface.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -63,7 +64,7 @@ class _Mark extends StatelessWidget {
 Widget _ring(NothingPart part, {required bool on}) {
   final c = part.colors;
   final own = part.look.backgroundColor ?? c.pick;
-  return SizedBox.square(
+  final ring = SizedBox.square(
     dimension: 20,
     child: CustomPaint(
       painter: _RingPainter(
@@ -80,6 +81,16 @@ Widget _ring(NothingPart part, {required bool on}) {
         focus: part.isFocused && !part.isDisabled ? c.ink : null,
       ),
     ),
+  );
+  final look = part.look;
+  if (look.side == null && look.sideColor == null && look.shadows == null) {
+    return ring;
+  }
+  return NothingSurface(
+    face: part.rimmed(
+      NothingFace(fill: c.pick.withValues(alpha: 0), radius: double.infinity),
+    ),
+    child: ring,
   );
 }
 
