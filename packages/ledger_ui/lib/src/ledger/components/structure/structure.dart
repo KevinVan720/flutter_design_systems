@@ -1419,11 +1419,6 @@ class _Fact extends StatelessWidget {
               text: '${parts.decimalSeparator}${parts.cents}',
               style: TextStyle(
                 fontSize: cents,
-                // `.fact .v .c` keeps the figure's line in px (`.v`'s
-                // 28px/30px): the cents' own half-leading
-                // drops the line's foot under the figure's, as CSS's
-                // inline box does (3.4 deeper at 28/18).
-                height: line / cents,
                 // `.v.pos .c`: the green at .75; else the second ink.
                 color: fact.tone == LedgerTone.moneyIn
                     ? t.moneyIn.withValues(alpha: .75)
@@ -1447,15 +1442,28 @@ class _Fact extends StatelessWidget {
           const SizedBox(height: _valueTop),
           // A figure wider than its column is set smaller, never cut. It
           // reads left to right in any page, its sign before it ("−6%").
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerStart,
-            child: Text.rich(
-              value,
-              maxLines: 1,
-              softWrap: false,
-              textDirection: TextDirection.ltr,
-              style: figure,
+          // Its line is as tall as the figure's own, with cents or without
+          // and set smaller or not, so the notes of a row stand level.
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight:
+                  MediaQuery.textScalerOf(context).scale(figure.fontSize!) *
+                  figure.height!,
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text.rich(
+                value,
+                maxLines: 1,
+                softWrap: false,
+                textDirection: TextDirection.ltr,
+                style: figure,
+                strutStyle: StrutStyle.fromTextStyle(
+                  figure,
+                  forceStrutHeight: true,
+                ),
+              ),
             ),
           ),
           const SizedBox(height: _noteTop),

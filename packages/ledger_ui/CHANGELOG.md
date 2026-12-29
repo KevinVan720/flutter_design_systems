@@ -9,6 +9,11 @@
   amounts keeps its 300.
 - A `LedgerMenu` in which nothing is ticked keeps no empty place for the tick.
 
+### Fixed
+
+- The notes under a row of `LedgerFacts` stand level. Under an amount with cents the note stood 3 px lower than under a
+  count, and under a figure set smaller to fit its column it stood higher.
+
 ## 5.7.1
 
 ### Added
