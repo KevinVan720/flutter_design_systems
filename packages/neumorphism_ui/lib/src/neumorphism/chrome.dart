@@ -2184,7 +2184,9 @@ class NeumorphicAppBar extends StatelessWidget {
             children: [
               for (var i = 0; i < actions.length; i++) ...[
                 if (i > 0) const SizedBox(width: 8),
-                actions[i],
+                // Large text in a narrow window: a key takes the room there
+                // is, and its words with it.
+                Flexible(child: actions[i]),
               ],
             ],
           );
@@ -2215,11 +2217,16 @@ class NeumorphicAppBar extends StatelessWidget {
               (t.desk
                   ? const EdgeInsets.fromLTRB(48, 16, 48, 0)
                   : const EdgeInsets.fromLTRB(20, 12, 20, 0)),
-          child: Row(
+          child: NeumorphicFitRow(
+            fill: 1,
+            gap: 10,
+            // The title keeps some of the line beside large words.
+            fillShare: .3,
             children: [
               exit,
-              const SizedBox(width: 10),
-              Expanded(
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                heightFactor: 1,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
@@ -2248,7 +2255,7 @@ class NeumorphicAppBar extends StatelessWidget {
                   ],
                 ),
               ),
-              if (end != null) ...[const SizedBox(width: 10), end],
+              ?end,
             ],
           ),
         ),
