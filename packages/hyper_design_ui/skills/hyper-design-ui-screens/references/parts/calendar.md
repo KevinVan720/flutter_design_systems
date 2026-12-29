@@ -34,7 +34,6 @@ An inline calendar keeps a month on the page, where people choose a day.
 Choose a day in November, then browse to December and choose another. The date below the calendar follows the selection.
 
 ```dart
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:hyper_design_ui/hyper_design_ui.dart';
 
 class PickDay extends StatefulWidget {

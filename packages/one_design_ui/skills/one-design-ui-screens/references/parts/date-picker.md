@@ -34,7 +34,6 @@ A date picker takes one day, chosen from a calendar or typed.
 Set a due date in November. Some looks open a calendar from a field, others display it in place, and Civic takes the date as three numbers.
 
 ```dart
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:one_design_ui/one_design_ui.dart';
 
 class SetDueDate extends StatefulWidget {
