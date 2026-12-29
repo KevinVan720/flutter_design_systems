@@ -1,3 +1,10 @@
+## 5.9.0
+
+### Changed
+
+- On a phone the key in a `KeycapScreen`'s footer is as wide as the page, as the keys in a sheet's footer are. It was as
+  wide as its words, in the middle.
+
 ## 5.8.0
 
 ### Added

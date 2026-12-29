@@ -43,6 +43,7 @@ import 'helpers/field_list.dart' show NeumorphicFieldListOpen;
 import 'helpers/moulded.dart';
 import 'helpers/group_rows.dart' show NeumorphicGroupRowScope;
 import 'helpers/actions.dart' show neumorphicInActionBar;
+import 'helpers/page_foot.dart';
 import 'helpers/relief.dart';
 import 'helpers/slot.dart';
 
@@ -2327,6 +2328,19 @@ class NeumorphicButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // In a page's foot the foot says how wide the key is, unless a bar of keys there does.
+    if (!NeumorphicPageFoot.holds(context) || neumorphicInActionBar(context)) {
+      return _key(context, wide: wide);
+    }
+    return LayoutBuilder(
+      builder: (context, box) => _key(
+        context,
+        wide: NeumorphicPageFoot.wideIn(context, box, wide: wide) ?? wide,
+      ),
+    );
+  }
+
+  Widget _key(BuildContext context, {required bool wide}) {
     final mark =
         icon ??
         (isDestructiveAction

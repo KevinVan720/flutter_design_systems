@@ -408,11 +408,7 @@ class _TitleBar extends StatelessWidget {
           (s) => s.foregroundColor,
           states,
         ) ??
-        (t.titleBar.highlighted && active
-            ? c.onHighlight
-            : active || strong
-            ? c.text
-            : c.textTertiary);
+        _titleInk(t, active, strong: strong);
     final wordsStyle = t.textTheme.chrome
         .merge(
           RetroDesktopStyle.first(
@@ -622,7 +618,29 @@ Color _titleFill(
       (s) => s.backgroundColor,
       {if (active) WidgetState.selected},
     ) ??
-    (active ? t.colors.highlight : t.colors.platinumDark);
+    (active
+        ? t.titleBar.color ?? t.colors.highlight
+        : t.titleBar.inactiveColor ?? t.colors.platinumDark);
+
+/// The title's ink on [_titleFill], and on the window's grey for the other finishes; [strong] keeps an inactive one
+/// from going quiet.
+Color _titleInk(RetroDesktopThemeData t, bool active, {required bool strong}) {
+  final c = t.colors, bar = t.titleBar;
+  if (active && bar.highlighted) {
+    final fill = bar.color;
+    return bar.textColor ??
+        (fill == null
+            ? c.onHighlight
+            : RawPalette.mostReadable([c.onHighlight, c.text], on: [fill]));
+  }
+  final quiet = active || strong ? c.text : c.textTertiary;
+  final fill = bar.highlighted ? bar.inactiveColor : null;
+  if (active || fill == null) return quiet;
+  return bar.inactiveTextColor ??
+      (RawPalette.contrastRatio(quiet, fill) >= 4.5
+          ? quiet
+          : RawPalette.mostReadable([c.onHighlight, c.text], on: [fill]));
+}
 
 /// [child] on the title bar's background: [fill] for a band, [fill] running to the machine's grey toward the end for a
 /// gradient, and the bar's own grey for the other finishes.

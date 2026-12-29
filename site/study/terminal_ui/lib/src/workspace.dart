@@ -123,10 +123,8 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: crew,
     builder: (context, _) {
-      final ink = context.termTheme;
       if (!c.signedIn) {
-        return ColoredBox(
-          color: ink.background,
+        return TermPageGround(
           child: Center(
             child: TermEmptyState(
               title: Text(w.signedOut),
@@ -163,8 +161,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         ],
         step: c.tourStep,
         onStepChanged: c.showTourStep,
-        child: ColoredBox(
-          color: ink.background,
+        child: TermPageGround(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

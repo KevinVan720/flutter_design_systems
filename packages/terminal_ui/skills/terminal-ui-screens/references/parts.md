@@ -40,6 +40,8 @@ All in [drawing.md](parts/drawing.md).
 - `TermSpinnerFrames`: The signs a wait runs through. First `frames`, without its name. Takes `interval`.
 - `TermBarGlyphs`: What bars are drawn in. Needs `full`, `empty`. Takes `partials`.
 - `TermCrt`: A tube's glow and lines over the screen; off by itself. Takes `glow`, `glowRadius`, `scanlines`, `scanlinePitch`, `tint`, `vignette`.
+- `TermPagePattern`: Bars printed across the page, under what stands on it; none by itself. Needs `color`. Takes `lines`, `gap`.
+- `TermPageGround`: The page's ground with its bars, for a page of your own that is no screen or scaffold. Needs `child`.
 
 ## Actions
 

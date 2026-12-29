@@ -183,8 +183,8 @@ class _ScarfPageState extends State<ScarfPage> {
 - `KeycapScreen` is every page. Its body scrolls by itself, in the page's margins: put no `ListView` and no `Expanded`
   round it. `maxWidth:` of `KeycapScreen` is 1200 for a page of two columns and 760 for a form; left out, it is 1040.
   For a long list set `scroll: false` on it and give it a `ListView.builder`.
-- A page with an act of its own (Save) has it as `footer:` of its `KeycapScreen`. On a phone it is as wide as the page:
-  `SizedBox(width: phone ? double.infinity : null, child: …)`, with `phone` for a window under 600.
+- A page with an act of its own (Save) has it as `footer:` of its `KeycapScreen`. On a phone it is as wide as the page,
+  from 600 wide as wide as its words, at the end.
 - Another page: `Navigator.of(context).push(KeycapPageRoute<void>(builder: (context) => const ScarfPage()))`. Its
   `KeycapAppBar` takes `onBack: () => Navigator.of(context).pop()`.
 

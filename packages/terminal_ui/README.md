@@ -84,8 +84,9 @@ Terminal ships one palette, its own: `TermThemeData.dark()`, the dark screen wit
   buttons and toggle bands, checks, radios, chips, switches and a control's cells), `cursor` (`TermCursor`: a block, a
   bar, an underline or an outline, blinking or steady), `spinner` (`TermSpinnerFrames.braille`, `.dots`, `.line` or
   `.pulse`), `bars` (`TermBarGlyphs.blocks`, `.shades`, `.ascii`, `.braille`, `.dots` or your own full and empty
-  cells) and `crt` (`TermCrt`: a tube's glow, scanlines, tint and shaded corners; `.off` is Terminal's own, `.subtle`
-  keeps the app's colours, `.phosphor` and `.amber` tint the screen).
+  cells), `crt` (`TermCrt`: a tube's glow, scanlines, tint and shaded corners; `.off` is Terminal's own, `.subtle`
+  keeps the app's colours, `.phosphor` and `.amber` tint the screen) and `pagePattern` (`TermPagePattern`: bars printed
+  across the page, as on a line printer's paper, that move with it as it scrolls; `.none` is Terminal's own).
 - **One part, or every part.** Every part takes a `style:` (a `TermStyle`) over its part theme in `TermThemeData`, one
   a part and one a kind of button (`filledButtonStyle`), over Terminal's own drawing.
 - **Parts of your own.** The painters the parts are drawn with (`TermFramePainter`, `TermBracketLabel`, `TermCellLabel`,

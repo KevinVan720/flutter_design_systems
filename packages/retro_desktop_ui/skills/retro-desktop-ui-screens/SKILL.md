@@ -279,8 +279,9 @@ build it from the parts that exist, in the theme's colours and text styles.
 Each rule has a way to check it.
 
 1. **Every part of a page is a window.** It has a title, an icon and, where there is something to count, a line in
-   `status:` of `RetroDesktopWindow`. Nothing else lies on the desk but `RetroDesktopDeskIcon`.
-   *Check: no words and no control stand straight on the desk's pattern.*
+   `status:` of `RetroDesktopWindow`. Nothing else lies on the desk but `RetroDesktopDeskIcon`. Words outside a window
+   take the desk's ink, white in light mode: over a ground of your own, set their colour with it.
+   *Check: no words and no control stand straight on the desk's pattern, and no `ColoredBox` stands in for a window.*
 2. **One active window.** `active:` of `RetroDesktopDesktop` names it. *Check: one striped title bar on the page.*
 3. **Grey is the machine, white is yours.** Text to read, rows and fields stand in a white sunken box: put
    text and a `RetroDesktopList` in a `RetroDesktopWell`; tables and fields bring their own. Buttons, labels and figures stand on the grey.

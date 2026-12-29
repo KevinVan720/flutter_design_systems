@@ -38,12 +38,30 @@ A tube's glow and lines over the screen; off by itself.
 
 `TermCrt(…)`
 
-- `double glow = 0`: How strongly bright text bleed light round them, 0 to 1.
+- `double glow = 0`: How strongly bright text and fills bleed light round them, 0 to 1.
 - `double glowRadius = 3`: How far the glow reaches, in logical pixels.
 - `double scanlines = 0`: How dark the lines across the screen are, 0 to 1.
 - `double scanlinePitch = 3`: The lines' pitch, in logical pixels: one line every this many.
 - `Color? tint`: The phosphor's colour: the screen turns to its shades, each colour as bright as it was; null keeps the app's colours.
 - `double vignette = 0`: How much the corners fall into shade, 0 to 1.
+
+## `TermPagePattern`
+
+Bars printed across the page, under what stands on it; none by itself.
+
+`TermPagePattern(…)`
+
+- `required Color color`: The bars' colour, over the page's own ground.
+- `double lines = 1`: How high a bar is, in lines of the grid.
+- `double gap = 2`: The plain page between two bars, in lines of the grid; the page begins with it.
+
+## `TermPageGround`
+
+The page's ground with its bars, for a page of your own that is no screen or scaffold.
+
+`TermPageGround(…)`
+
+- `required Widget child`: What stands on the page.
 
 ## Its pieces
 

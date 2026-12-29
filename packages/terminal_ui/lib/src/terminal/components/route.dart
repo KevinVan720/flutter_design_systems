@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
+import 'page_ground.dart';
 
 /// The platform builders for Terminal page transitions. A route fades in
 /// on push and cuts back on pop. On iOS it also supports swiping back
@@ -177,7 +178,6 @@ class _TermScreenChange extends StatelessWidget {
     // The screen clears before the new one is drawn: its ground is solid
     // from the first frame, so the screen it covers never shows through,
     // whatever route that one is.
-    final ground = theme?.background;
     final change = AnimatedBuilder(
       animation: Listenable.merge([animation, secondaryAnimation]),
       builder: (context, child) {
@@ -199,6 +199,6 @@ class _TermScreenChange extends StatelessWidget {
       },
       child: child,
     );
-    return ground == null ? change : ColoredBox(color: ground, child: change);
+    return theme == null ? change : TermPageGround(child: change);
   }
 }

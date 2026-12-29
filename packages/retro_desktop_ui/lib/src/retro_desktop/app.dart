@@ -213,6 +213,11 @@ class RetroDesktopScrollBehavior extends ScrollBehavior {
 /// at [density] (as [RetroDesktopHost] builds them). An app already on `MaterialApp` or `CupertinoApp` keeps it and
 /// gives [RetroDesktopHost] as its `builder:` instead.
 ///
+/// A page lies on the desk, and words straight on it take the desk's ink, white on the violet of light mode. Put a page
+/// in a [RetroDesktopWindow] or a [RetroDesktopSurface], where words take the ink of their ground. Where you paint a
+/// ground yourself, set the words' colour with it: a `DefaultTextStyle.merge` with `colors.text` in the `ColoredBox` of
+/// `colors.platinum`.
+///
 /// ```dart
 /// RetroDesktopApp(title: 'Shelf', home: const Center(child: Text('Stoner')))
 /// ```

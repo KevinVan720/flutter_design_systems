@@ -1,3 +1,13 @@
+## 5.9.0
+
+### Added
+
+- `RetroDesktopTitleBar.color` and `inactiveColor`: the colour of a band or a gradient on the window in use and on one
+  behind it. It was the highlight always, so a window's bar could have no other colour than its buttons. `textColor` and
+  `inactiveTextColor` set the title on them; left out, it takes the ink that reads there.
+- The docs of `RetroDesktopApp` and the skill say which ink words take: the desk's outside a window, and how to set it on
+  a ground of your own.
+
 ## 5.8.1
 
 ### Added
