@@ -13,6 +13,8 @@
   form's text fields.
 - `KeycapBacklight.mainOnly` lights only the main action and what is chosen. `KeycapThemeData.sockets` set to false lays
   the keys on a card without a socket round them.
+- A skill for coding agents, `keycap-ui-screens`: which part to use for what, their names and parameters, what makes a
+  screen Keycap, and a checklist. `dart run skills@ get --skill keycap-ui-screens` puts it in your app.
 
 ### Changed
 

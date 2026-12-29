@@ -10,6 +10,8 @@
   chosen segment's line: `BorderSide.none` leaves a filled segment without one.
 - `side` in a section header's style, or in `MinimalComponentThemes.sectionHeader` for all: a rule over the heading. The
   header's own room stands between the two.
+- A skill for coding agents, `minimal-ui-screens`: which part to use for what, their names and parameters, what makes
+  a screen Minimal, and a checklist. `dart run skills@ get --skill minimal-ui-screens` puts it in your app.
 
 ### Changed
 

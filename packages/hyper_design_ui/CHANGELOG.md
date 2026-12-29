@@ -1,5 +1,10 @@
 ## 0.4.0
 
+### Added
+
+- A skill for coding agents, `hyper-design-ui-screens`: which part to use for what, their names and parameters, what
+  makes a screen HyperOS, and a checklist. `dart run skills@ get --skill hyper-design-ui-screens` puts it in your app.
+
 ### Changed
 
 - In a window from 600 wide an action sheet stands in the middle, as HyperOS's dialogs do on a large screen. On a

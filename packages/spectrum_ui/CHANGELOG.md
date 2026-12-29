@@ -1,5 +1,10 @@
 ## 0.2.0
 
+### Added
+
+- A skill for coding agents, `spectrum-ui-screens`: which part to use for what, their names and parameters, what makes
+  a screen Adobe Spectrum, and a checklist. `dart run skills@ get --skill spectrum-ui-screens` puts it in your app.
+
 ### Changed
 
 - In a window from 600 wide a bottom sheet and an action sheet are a modal in the middle: Adobe keeps a tray for small

@@ -1,5 +1,11 @@
 ## 5.8.1
 
+### Added
+
+- A skill for coding agents, `retro-desktop-ui-screens`: which part to use for what, their names and parameters, what
+  makes a screen Retro Desktop, and a checklist. `dart run skills@ get --skill retro-desktop-ui-screens` puts it in
+  your app.
+
 ### Fixed
 
 - A field keeps the focus, and a phone its keyboard, when the theme changes between a plain desk and a patterned one.

@@ -1,5 +1,11 @@
 ## 5.9.1
 
+### Added
+
+- A skill for coding agents, `neumorphism-ui-screens`: which part to use for what, their names and parameters, what
+  makes a screen Neumorphism, and a checklist. `dart run skills@ get --skill neumorphism-ui-screens` puts it in your
+  app.
+
 ### Fixed
 
 - Under a `segmentedButtonStyle` that speaks of the chosen segment alone, or only of words, the places at rest in a

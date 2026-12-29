@@ -1,5 +1,10 @@
 ## 5.10.0
 
+### Added
+
+- A skill for coding agents, `cyberdeck-ui-screens`: which part to use for what, their names and parameters, what
+  makes a screen Cyberpunk, and a checklist. `dart run skills@ get --skill cyberdeck-ui-screens` puts it in your app.
+
 ### Changed
 
 - A `CyberdeckScreen` stands in the middle of a wide window, with its bar and its footer, the open grid on both sides

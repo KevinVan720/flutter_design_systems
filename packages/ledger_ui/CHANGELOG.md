@@ -1,5 +1,10 @@
 ## 5.7.1
 
+### Added
+
+- A skill for coding agents, `ledger-ui-screens`: which part to use for what, their names and parameters, what makes a
+  screen Ledger, and a checklist. `dart run skills@ get --skill ledger-ui-screens` puts it in your app.
+
 ### Fixed
 
 - A toast leaves as much room after its action as before its mark. It left 10 more.

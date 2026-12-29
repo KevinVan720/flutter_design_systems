@@ -1,11 +1,15 @@
 ## 0.3.1
 
-- A toast leaves as much room after its action as before its message. It left 10 more.
-- New `colors` in `NothingThemeData.copyWith` colour the text too. It kept the old ones: dark words on a dark page. The
-  typeface, sizes, weights and colours you had set in the `textTheme` stay.
+### Added
+
+- A skill for coding agents, `nothing-ui-screens`: which part to use for what, their names and parameters, what makes
+  a screen Nothing OS, and a checklist. `dart run skills@ get --skill nothing-ui-screens` puts it in your app.
 
 ### Fixed
 
+- A toast leaves as much room after its action as before its message. It left 10 more.
+- New `colors` in `NothingThemeData.copyWith` colour the text too. It kept the old ones: dark words on a dark page. The
+  typeface, sizes, weights and colours you had set in the `textTheme` stay.
 - `package:nothing_ui/nothing_ui.dart` exports ui_core's `RawTapTargetScope`, `RawTapTargets` and `RawTypeface`, which
   the README and the docs tell a page to use. It had to import ui_core for them.
 

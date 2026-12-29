@@ -1,5 +1,11 @@
 ## 5.6.1
 
+### Added
+
+- A skill for coding agents, `material-expressive-ui-screens`: which part to use for what, their names and parameters,
+  what makes a screen Material 3 Expressive, and a checklist. `dart run skills@ get --skill
+  material-expressive-ui-screens` puts it in your app.
+
 ### Fixed
 
 - The knob of `ExpressiveSlideToConfirm`, held at the end, stays clear of the round track: its corners stood on the

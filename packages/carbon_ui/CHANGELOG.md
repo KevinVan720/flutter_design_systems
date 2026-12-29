@@ -1,5 +1,10 @@
 ## 5.8.0
 
+### Added
+
+- A skill for coding agents, `carbon-ui-screens`: which part to use for what, their names and parameters, what makes a
+  screen IBM Carbon, and a checklist. `dart run skills@ get --skill carbon-ui-screens` puts it in your app.
+
 ### Changed
 
 - In a window from 600 wide a bottom sheet and an action sheet stand in the middle, with no grip. The bottom sheet did

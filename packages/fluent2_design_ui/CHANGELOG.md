@@ -1,5 +1,11 @@
 ## 5.8.0
 
+### Added
+
+- A skill for coding agents, `fluent2-design-ui-screens`: which part to use for what, their names and parameters, what
+  makes a screen Fluent, and a checklist. `dart run skills@ get --skill fluent2-design-ui-screens` puts it in your
+  app.
+
 ### Changed
 
 - In a window from 600 wide an action sheet stands in the middle. It stood at the foot, 140 beside the middle. On a

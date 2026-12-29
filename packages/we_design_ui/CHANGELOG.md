@@ -1,5 +1,10 @@
 ## 0.1.1
 
+### Added
+
+- A skill for coding agents, `we-design-ui-screens`: which part to use for what, their names and parameters, what
+  makes a screen WeUI, and a checklist. `dart run skills@ get --skill we-design-ui-screens` puts it in your app.
+
 ### Fixed
 
 - The description on pub.dev is short enough to be shown whole.
