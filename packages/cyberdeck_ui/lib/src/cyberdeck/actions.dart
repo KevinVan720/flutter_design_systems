@@ -581,13 +581,26 @@ class CyberdeckSplitButton extends StatelessWidget {
                 horizontal: CyberdeckSpacing.regular,
                 vertical: CyberdeckSpacing.small,
               ),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: cyberdeckEntryLabel(
-                  action.label,
-                  action.labelWidget,
-                  style: theme.textTheme.body.copyWith(color: ink),
-                ),
+              child: Row(
+                children: [
+                  if (cyberdeckIconColumn(action.leading, [
+                        for (final other in actions) other.leading,
+                      ])
+                      case final icon?) ...[
+                    IconTheme.merge(
+                      data: IconThemeData(size: 16, color: ink),
+                      child: icon,
+                    ),
+                    const SizedBox(width: CyberdeckSpacing.small),
+                  ],
+                  Expanded(
+                    child: cyberdeckEntryLabel(
+                      action.label,
+                      action.labelWidget,
+                      style: theme.textTheme.body.copyWith(color: ink),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

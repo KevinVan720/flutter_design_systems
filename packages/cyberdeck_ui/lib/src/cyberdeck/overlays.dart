@@ -1858,6 +1858,9 @@ class CyberdeckMenu extends StatelessWidget {
                     _DeckMenuRow(
                       style: style,
                       item: item,
+                      icon: cyberdeckIconColumn(item.icon, [
+                        for (final other in items) other.icon,
+                      ]),
                       onSelected: () {
                         info.close();
                         item.onPressed?.call();
@@ -1938,12 +1941,23 @@ bool _entriesInWords(List<RawMenuEntry> entries) => entries.every(
       _entriesInWords(entry.children ?? const []),
 );
 
-/// The row of [entry] in a menu bar's menu or a context menu, in [states]:
-/// its glyph, its words, its check, and its shortcut or its submenu's
-/// chevron at the end.
+/// The entries of the menu that [entry] stands in: [menu] or a submenu of it.
+List<RawMenuEntry> _menuOf(RawMenuEntry entry, List<RawMenuEntry> menu) {
+  if (menu.contains(entry)) return menu;
+  for (final other in menu) {
+    final found = _menuOf(entry, other.children ?? const []);
+    if (found.isNotEmpty) return found;
+  }
+  return const [];
+}
+
+/// The row of [entry] of [menu] or a submenu of it, a menu bar's or a context
+/// menu's, in [states]: its glyph, its words, its check, and its shortcut or
+/// its submenu's chevron at the end.
 Widget cyberdeckMenuEntryRow(
   BuildContext context,
   RawMenuEntry entry,
+  List<RawMenuEntry> menu,
   Set<WidgetState> states, {
   CyberdeckStyle? style,
 }) {
@@ -1968,7 +1982,10 @@ Widget cyberdeckMenuEntryRow(
             ),
         child: Row(
           children: [
-            if (entry.leading case final leading?) ...[
+            if (cyberdeckIconColumn(entry.leading, [
+                  for (final other in _menuOf(entry, menu)) other.leading,
+                ])
+                case final leading?) ...[
               IconTheme.merge(
                 data: IconThemeData(
                   size: row.iconSize ?? 16,
@@ -2027,10 +2044,13 @@ class _DeckMenuRow extends StatelessWidget {
   const _DeckMenuRow({
     required this.item,
     required this.onSelected,
+    this.icon,
     this.style,
   });
 
   final CyberdeckMenuItem item;
+  // The item's own, or an empty place where another of the menu's has one.
+  final Widget? icon;
   final VoidCallback onSelected;
   final CyberdeckStyle? style;
 
@@ -2063,13 +2083,13 @@ class _DeckMenuRow extends StatelessWidget {
                   ),
               child: Row(
                 children: [
-                  if (item.icon != null) ...[
+                  if (icon case final icon?) ...[
                     IconTheme.merge(
                       data: IconThemeData(
                         size: layered.iconSize ?? 16,
                         color: layered.iconColor ?? ink,
                       ),
-                      child: item.icon!,
+                      child: icon,
                     ),
                     const SizedBox(width: CyberdeckSpacing.small),
                   ],
@@ -2196,7 +2216,7 @@ class CyberdeckContextMenu extends StatelessWidget {
         ),
       ),
       itemBuilder: (context, entry, level, states) =>
-          cyberdeckMenuEntryRow(context, entry, states, style: style),
+          cyberdeckMenuEntryRow(context, entry, entries, states, style: style),
       child: child,
     );
   }

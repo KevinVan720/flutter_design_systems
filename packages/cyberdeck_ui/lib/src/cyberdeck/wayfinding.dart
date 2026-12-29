@@ -769,6 +769,7 @@ class CyberdeckMenuBar extends StatelessWidget {
           return cyberdeckMenuEntryRow(
             context,
             entry,
+            menus,
             states,
             style: menuStyle,
           );

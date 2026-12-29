@@ -79,6 +79,12 @@ Widget cyberdeckEntryLabel(String label, Widget? own, {TextStyle? style}) =>
     ? Text(label, style: style)
     : DefaultTextStyle.merge(style: style, child: own);
 
+/// A menu row's [own] icon. Where it has none and another of its menu's [icons]
+/// is there, an empty place as wide, so that the words of a menu start at one
+/// edge.
+Widget? cyberdeckIconColumn(Widget? own, Iterable<Widget?> icons) =>
+    own ?? (icons.any((icon) => icon != null) ? const Icon(null) : null);
+
 /// [child] set in [style]: a [Text] of a string in the look's lettering
 /// (capitals when [caps] and [CyberdeckLettering.capitals]); any other widget
 /// laid out as given, [style] the default for any [Text] inside it. The
