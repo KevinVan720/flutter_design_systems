@@ -980,7 +980,6 @@ class _AntSearchState extends State<AntSearch> {
     final whole = !joined
         ? field
         : Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(child: field),
               // One line between them, not two.

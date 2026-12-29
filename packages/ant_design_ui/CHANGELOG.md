@@ -15,6 +15,7 @@
 - The pointer lights the edge of the one box of an `AntOtp` that it is on. All of them lit up.
 - The first row of an `AntCommandPalette` keeps off the line under the search by as much as the rows keep off the sides.
   It touched the line.
+- Under a finger the button of an `AntSearch` stands on the field's line. It hung 4 px lower.
 
 ## 1.1.0
 
