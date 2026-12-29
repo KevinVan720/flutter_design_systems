@@ -8,6 +8,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import 'action_bar.dart';
@@ -869,9 +870,15 @@ class _RawDialogState extends State<RawAlertDialog> {
     final scrolled = m.pixels > m.minScrollExtent;
     final overflows = m.maxScrollExtent > m.minScrollExtent;
     if (scrolled == _scrolled && overflows == _overflows) return;
-    setState(() {
-      _scrolled = scrolled;
-      _overflows = overflows;
+    _scrolled = scrolled;
+    _overflows = overflows;
+    if (SchedulerBinding.instance.schedulerPhase !=
+        SchedulerPhase.persistentCallbacks) {
+      return setState(() {});
+    }
+    // Told during layout, by content that springs back to its end.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() {});
     });
   }
 

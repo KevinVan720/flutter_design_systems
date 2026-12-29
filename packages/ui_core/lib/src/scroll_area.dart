@@ -7,6 +7,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -286,11 +287,24 @@ class _RawScrollAreaState extends State<RawScrollArea> {
     super.dispose();
   }
 
+  // A setState that may come during layout: content that became shorter lets
+  // the scroll view spring back to its end there.
+  void _put(VoidCallback change) {
+    if (SchedulerBinding.instance.schedulerPhase !=
+        SchedulerPhase.persistentCallbacks) {
+      return setState(change);
+    }
+    change();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
   bool _onScroll(ScrollNotification n) {
     if (n.depth != 0 || n.metrics.axis != widget.axis) return false;
     if (n is ScrollStartNotification || n is ScrollUpdateNotification) {
       _hide?.cancel();
-      if (!_scrolling) setState(() => _scrolling = true);
+      if (!_scrolling) _put(() => _scrolling = true);
     } else if (n is ScrollEndNotification) {
       _hide?.cancel();
       _hide = Timer(widget.timeToFade, () {

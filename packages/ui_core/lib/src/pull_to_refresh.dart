@@ -9,6 +9,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
@@ -239,7 +240,15 @@ class RawRefreshIndicatorState extends State<RawRefreshIndicator>
       }
     } else if (n is ScrollEndNotification ||
         (n is ScrollUpdateNotification && n.dragDetails == null)) {
-      _release();
+      if (SchedulerBinding.instance.schedulerPhase !=
+          SchedulerPhase.persistentCallbacks) {
+        _release();
+      } else {
+        // A list that changed under the finger ends its scroll during layout.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _release();
+        });
+      }
     }
     return false;
   }
