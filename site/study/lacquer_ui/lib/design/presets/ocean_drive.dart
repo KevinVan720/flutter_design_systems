@@ -1,8 +1,8 @@
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// The hotels along the beach, each with its own paint by day and its own neon
-/// by night.
+/// The hotels along the beach, each with its own paint in light mode and its own
+/// neon in dark mode.
 enum OceanDrive {
   /// Aqua walls and flamingo awnings; orange neon with aqua signs.
   flamingo(
@@ -66,20 +66,20 @@ enum OceanDrive {
   /// Its name as a person reads it.
   final String label;
 
-  /// By day: the page, the bars, the lines round every panel, small headings,
-  /// and the main button with its words.
+  /// In light mode: the page, the bars, the lines round every panel, small
+  /// headings, and the main button with its words.
   final Color wall, awning, strips, signs, paint, onPaint;
 
-  /// By night: the page, the lines round every panel, small headings, and what
-  /// is chosen.
+  /// In dark mode: the page, the lines round every panel, small headings, and
+  /// what is chosen.
   final Color street, tube, secondTube, plate;
 }
 
-/// Ocean Drive: the hotels at the beach of Miami. By day three pastels, painted
-/// walls, cream panels and awnings, with three strips round every panel; by
-/// night the building goes dark, its stepped outline is a neon tube that lights
-/// the wall round it, and the small signs have another gas. Titles and figures
-/// in Poiret One, deep steps at the corners, buttons with round ends.
+/// Ocean Drive: the hotels at the beach of Miami. In light mode three pastels,
+/// painted walls, cream panels and awnings, with three strips round every panel;
+/// in dark mode the stepped outline is a neon tube that lights the wall round
+/// it, and the small signs have another gas. Titles and figures in Poiret One,
+/// deep steps at the corners, buttons with round ends.
 LacquerThemeData oceanDrive(
   Brightness brightness, [
   OceanDrive hotel = OceanDrive.flamingo,
@@ -172,7 +172,8 @@ LacquerThemeData oceanDrive(
       polish: 0,
     ),
   ).copyWith(
-    // The tube lights the wall round a card; by day the sun lays a soft shade.
+    // The tube lights the wall round a card; in light mode the sun lays a soft
+    // shade.
     cardStyle: LacquerStyle(
       shadows: WidgetStatePropertyAll([
         night

@@ -29,7 +29,8 @@ package when `ui_core`, `ui_core_test` or the layout review changes. A pull requ
 the workspace fails: add it to the members in the root `pubspec.yaml`. CI also runs:
 
 - `dart format --output=none --set-exit-if-changed packages tool`;
-- `bash tool/internal_words.sh`, which keeps project-internal names out of the core packages and the root docs;
+- `bash tool/internal_words.sh`, which keeps project-internal names out of the core packages and the root docs, and
+  has light and dark mode called that wherever somebody reads of them;
 - `bash tool/readme_counts.sh`, which holds the README's numbers against `packages/`: the looks and ui_core's version;
 - `ui_core_test` resolved outside the workspace at the lowest versions its ranges allow (`flutter pub downgrade`),
   then analyzed;

@@ -2486,8 +2486,8 @@ MinimalThemeData controlRoomStyle(MinimalThemeData palette) {
   );
 }
 
-/// The dark side of a control room, by day too: Control room over slate, the
-/// current place on a plate of the palette's colour, in a phone's bar in a
+/// The dark side of a control room, in light mode too: Control room over slate,
+/// the current place on a plate of the palette's colour, in a phone's bar in a
 /// light shade of it.
 MinimalThemeData controlRoomSide(MinimalThemeData palette) {
   final colors = palette.colors;
@@ -2779,8 +2779,9 @@ MinimalThemeData dataCentreStyle(MinimalThemeData palette) {
   );
 }
 
-/// The dark bar across the top of the window, by day too: the app's name, the
-/// search and the account stand in it. On a phone it is the page's own bar.
+/// The dark bar across the top of the window, in light mode too: the app's
+/// name, the search and the account stand in it. On a phone it is the page's own
+/// bar.
 MinimalThemeData dataCentreBar(MinimalThemeData palette) {
   final night = dataCentreColors(Brightness.dark);
   const ground = Color(0xFF0F141A);
