@@ -8,7 +8,7 @@ void main() => checkPages(
       StintLedger(launch: launch, repository: repository),
   loadFonts: ledgerLoadFonts,
   sizesUnless: const {
-    '"The new names stay" stands 15':
+    '"The new names stay" stands 20':
         'the notice itself stands in the middle, with a mark before its words',
     '("Attachments:':
         'where files are dropped is a field with room of its own at its sides',
