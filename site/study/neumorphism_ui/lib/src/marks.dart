@@ -403,16 +403,18 @@ class _Page extends StatelessWidget {
               removeTop: true,
               child: _Fades(
                 child: scroll
-                    ? SingleChildScrollView(
-                        key: context.scrollKey,
-                        child: InsidePage(
-                          child: held(
-                            StintRoom(
-                              padding: side.copyWith(
-                                top: 22,
-                                bottom: 40 + media.padding.bottom,
+                    ? StandsAtItsEnd(
+                        child: SingleChildScrollView(
+                          key: context.scrollKey,
+                          child: InsidePage(
+                            child: held(
+                              StintRoom(
+                                padding: side.copyWith(
+                                  top: 22,
+                                  bottom: 40 + media.padding.bottom,
+                                ),
+                                child: body,
                               ),
-                              child: body,
                             ),
                           ),
                         ),

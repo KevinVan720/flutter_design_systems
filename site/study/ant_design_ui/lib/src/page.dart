@@ -57,17 +57,19 @@ class _Page extends StatelessWidget {
                   ),
                 Expanded(
                   child: scroll
-                      ? SingleChildScrollView(
-                          key: context.scrollKey,
-                          padding: margins.copyWith(
-                            top: side,
-                            bottom: side + (footer == null ? safe : 0),
-                          ),
-                          child: InsidePage(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              spacing: context.look.metrics.base,
-                              children: [?head, body],
+                      ? StandsAtItsEnd(
+                          child: SingleChildScrollView(
+                            key: context.scrollKey,
+                            padding: margins.copyWith(
+                              top: side,
+                              bottom: side + (footer == null ? safe : 0),
+                            ),
+                            child: InsidePage(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                spacing: context.look.metrics.base,
+                                children: [?head, body],
+                              ),
                             ),
                           ),
                         )

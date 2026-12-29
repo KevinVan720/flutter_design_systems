@@ -119,23 +119,25 @@ class _Page extends StatelessWidget {
                   ...over,
                 Expanded(
                   child: scroll
-                      ? SingleChildScrollView(
-                          key: context.scrollKey,
-                          keyboardDismissBehavior:
-                              ScrollViewKeyboardDismissBehavior.onDrag,
-                          child: InsidePage(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                if (!phone) ...over,
-                                StintRoom(
-                                  padding: margins.copyWith(
-                                    top: phone ? 20 : 0,
-                                    bottom: 48 + foot,
+                      ? StandsAtItsEnd(
+                          child: SingleChildScrollView(
+                            key: context.scrollKey,
+                            keyboardDismissBehavior:
+                                ScrollViewKeyboardDismissBehavior.onDrag,
+                            child: InsidePage(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (!phone) ...over,
+                                  StintRoom(
+                                    padding: margins.copyWith(
+                                      top: phone ? 20 : 0,
+                                      bottom: 48 + foot,
+                                    ),
+                                    child: body,
                                   ),
-                                  child: body,
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         )

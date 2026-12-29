@@ -267,7 +267,13 @@ class _Scrolls extends StatefulWidget {
 }
 
 class _ScrollsState extends State<_Scrolls> {
-  final controller = ScrollController();
+  final controller = PageScroll();
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    controller.standIn(context);
+  }
 
   @override
   void dispose() {

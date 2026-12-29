@@ -537,7 +537,13 @@ class _Page extends StatefulWidget {
 
 class _PageState extends State<_Page> {
   /// Two pages may stand beside each other: each scrolls by its own.
-  final scroller = ScrollController();
+  final scroller = PageScroll();
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    scroller.standIn(context);
+  }
 
   @override
   void dispose() {

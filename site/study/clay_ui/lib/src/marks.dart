@@ -337,21 +337,23 @@ class _Page extends StatelessWidget {
     );
     if (scroll) {
       return LayoutBuilder(
-        builder: (context, box) => KeyedSubtree(
-          key: context.scrollKey,
-          child: ClayScreen(
-            topBar: InsidePage(child: topBar),
-            // As wide as the page: a button there, or the field for a comment.
-            footer: footer == null
-                ? null
-                : SizedBox(
-                    width: math.min(
-                      box.maxWidth - 2 * margin,
-                      ClayMetrics.pageWidth,
+        builder: (context, box) => StandsAtItsEnd(
+          child: KeyedSubtree(
+            key: context.scrollKey,
+            child: ClayScreen(
+              topBar: InsidePage(child: topBar),
+              // As wide as the page: a button there, or the field for a comment.
+              footer: footer == null
+                  ? null
+                  : SizedBox(
+                      width: math.min(
+                        box.maxWidth - 2 * margin,
+                        ClayMetrics.pageWidth,
+                      ),
+                      child: footer,
                     ),
-                    child: footer,
-                  ),
-            body: InsidePage(child: body),
+              body: InsidePage(child: body),
+            ),
           ),
         ),
       );

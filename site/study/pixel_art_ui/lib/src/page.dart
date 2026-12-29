@@ -135,12 +135,14 @@ class _Page extends StatelessWidget {
                     ?.requestFocusCallback,
               ),
               child: scroll
-                  ? SingleChildScrollView(
-                      key: context.scrollKey,
-                      child: InsidePage(
-                        child: StintRoom(
-                          padding: sides.copyWith(top: bodyTop),
-                          child: body,
+                  ? StandsAtItsEnd(
+                      child: SingleChildScrollView(
+                        key: context.scrollKey,
+                        child: InsidePage(
+                          child: StintRoom(
+                            padding: sides.copyWith(top: bodyTop),
+                            child: body,
+                          ),
                         ),
                       ),
                     )
