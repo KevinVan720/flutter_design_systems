@@ -593,7 +593,10 @@ class RenderAuroraSurface extends RenderProxyBox {
     _keepOutside(canvas, _shadowReach);
     for (final shadow in shadows) {
       canvas.drawRRect(
-        box.shift(shadow.offset).inflate(shadow.spreadRadius),
+        RawCornerBorder.outsetRRect(
+          box.shift(shadow.offset),
+          shadow.spreadRadius,
+        ),
         shadow.toPaint()
           ..color = shadow.color.withValues(alpha: shadow.color.a * shown),
       );
@@ -711,7 +714,7 @@ class RenderAuroraSurface extends RenderProxyBox {
     // For Increase Contrast the line is twice as wide.
     final width = _strong ? auroraFocusLine * 2 : auroraFocusLine;
     final edge = _focusOutside
-        ? box.inflate(_outer - width / 2)
+        ? RawCornerBorder.outsetRRect(box, _outer - width / 2)
         : box.deflate(width / 2);
     _stroke(canvas, edge, width, ink, alpha * m.line);
   }
