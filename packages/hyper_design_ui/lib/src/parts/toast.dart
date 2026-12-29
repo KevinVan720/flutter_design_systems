@@ -81,7 +81,7 @@ class _Toast extends StatelessWidget {
               EdgeInsetsDirectional.fromSTEB(
                 18,
                 9,
-                action == null ? 14 : 9.6,
+                action == null ? 18 : 9.6,
                 9,
               ),
             ),

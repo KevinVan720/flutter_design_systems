@@ -219,6 +219,7 @@ class HyperSegmentedButton<T> extends StatelessWidget {
           fill: c.card.withValues(alpha: 0),
           radius: part.feel.corners == 0 ? 0 : 100,
           line: part.isFocused ? 1 : 0,
+          lineGap: -2,
         ),
         child: ConstrainedBox(
           constraints: BoxConstraints(

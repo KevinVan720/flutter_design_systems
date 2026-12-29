@@ -23,13 +23,18 @@
   every grey, whatever accent you set. On a `HyperRangeSlider`, a `HyperColorPicker` and the main half of a
   `HyperSplitButton` the accent hid it, and it was cut off beside the other half.
 - The ring of the keyboard stands apart from what it goes round and from what is beside it: in a bar of tools, a list, a
-  table, a pie chart. In a field with a button in it, it goes round one of them and no longer round both.
+  table, a pie chart, a message that was not sent. In a `HyperSegmentedButton` and in the small bar of a wide window it
+  lies on the piece's own edge. In a field with a button in it, it goes round one of them and no longer round both.
 - The ring round the first card of a `HyperBoard`'s column is whole. The list cut its top.
 - A letter in a round `HyperIconButton` takes the button's colour, and one that is on in a `HyperToolbar` is as round as
   its bar.
 - The words of a field for several lines, and the button at its end, stand in the middle while there is one line. With
   more, the button keeps to the last one, at every text size.
 - The rows of a long list of choices scroll under the edge of the list, and no longer end short of it.
+- A row of `HyperAnimatedRows` in a group, and the head of an open `HyperDisclosure`, have the corners of their block
+  and no others.
+- The words of a toast without a button stand in its middle. They stood 2 to the right.
+- The names of a `HyperNavigationRail` stand clear of the edge of their piece.
 
 ## 1.0.1
 

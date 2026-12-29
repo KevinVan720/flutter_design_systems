@@ -195,12 +195,16 @@ class HyperChatBubble extends StatelessWidget {
                     ),
                   ),
                 if (retry != null)
-                  DefaultTextStyle(
-                    style: type.caption,
-                    child: HyperLink(
-                      onPressed: retry,
-                      child: Text(
-                        RawWidgetsLocalizations.of(context).retryButtonLabel,
+                  Padding(
+                    // The line of focus round it touches no word.
+                    padding: const EdgeInsetsDirectional.only(start: 4),
+                    child: DefaultTextStyle(
+                      style: type.caption,
+                      child: HyperLink(
+                        onPressed: retry,
+                        child: Text(
+                          RawWidgetsLocalizations.of(context).retryButtonLabel,
+                        ),
                       ),
                     ),
                   ),

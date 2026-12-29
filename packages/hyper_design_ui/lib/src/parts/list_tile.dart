@@ -378,6 +378,19 @@ class HyperRowArrow extends StatelessWidget {
   );
 }
 
+/// Of [block], the corners of a place that holds several rows, those of its
+/// first and its last row. Not exported.
+HyperRoundedCorners hyperRowCorners(
+  HyperRoundedCorners block, {
+  required bool isFirst,
+  required bool isLast,
+}) => switch ((isFirst && block.topLeft, isLast && block.bottomLeft)) {
+  (true, true) => HyperRoundedCorners.all,
+  (true, false) => HyperRoundedCorners.top,
+  (false, true) => HyperRoundedCorners.bottom,
+  (false, false) => HyperRoundedCorners.none,
+};
+
 /// Where a row stands in its group: the first and the last one have the
 /// card's corners. Not exported.
 class HyperRowPlace extends InheritedWidget {

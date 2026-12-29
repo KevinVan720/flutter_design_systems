@@ -547,14 +547,17 @@ class _HyperScaffoldState extends State<HyperScaffold> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              HyperIconButton.plain(
-                style: const HyperStyle(
-                  minimumSize: WidgetStatePropertyAll(Size(46, 38)),
+              // As the places beside it: the line of focus on its own edge.
+              HyperToolbarScope(
+                child: HyperIconButton.plain(
+                  style: const HyperStyle(
+                    minimumSize: WidgetStatePropertyAll(Size(46, 38)),
+                  ),
+                  icon: const HyperIcon(HyperIcons.sidebar, size: 22),
+                  semanticLabel: RawWidgetsLocalizations.of(context)
+                      .showSidebarTooltip,
+                  onPressed: () => setState(() => _side = true),
                 ),
-                icon: const HyperIcon(HyperIcons.sidebar, size: 22),
-                semanticLabel: RawWidgetsLocalizations.of(context)
-                    .showSidebarTooltip,
-                onPressed: () => setState(() => _side = true),
               ),
               // Wider than the window, the places scroll.
               Flexible(
@@ -1295,6 +1298,7 @@ class HyperNavigationRail extends StatelessWidget {
                           destination: destination,
                           open: index == selectedIndex,
                           wide: extended,
+                          least: 60,
                           states: states,
                           layers: layers,
                         ),
@@ -1400,6 +1404,7 @@ class _Place extends StatelessWidget {
     required this.states,
     required this.layers,
     this.fills = false,
+    this.least = 0,
   });
 
   final HyperDestination destination;
@@ -1407,6 +1412,9 @@ class _Place extends StatelessWidget {
 
   /// Whether it brings its own face when it is open: no pill lies under it.
   final bool fills;
+
+  /// How wide it is at least with its name under its icon.
+  final double least;
 
   final Set<WidgetState> states;
   final List<HyperStyle?> layers;
@@ -1485,7 +1493,7 @@ class _Place extends StatelessWidget {
   );
 
   Widget _stack(HyperPart part, TextStyle style) => ConstrainedBox(
-    constraints: const BoxConstraints(minHeight: 54),
+    constraints: BoxConstraints(minWidth: least, minHeight: 54),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
       child: HyperWords(

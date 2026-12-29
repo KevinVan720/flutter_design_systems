@@ -4,7 +4,8 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyper_design_ui/hyper_design_ui.dart';
-import 'package:hyper_design_ui/src/face/outline.dart' show HyperOutline;
+import 'package:hyper_design_ui/src/face/outline.dart'
+    show HyperOutline, HyperRoundedCorners;
 import 'package:hyper_design_ui/src/face/ring.dart';
 import 'package:hyper_design_ui/src/parts/popover.dart';
 import 'package:hyper_design_ui/src/parts/select.dart';
@@ -43,6 +44,13 @@ List<Rect> _rings(WidgetTester tester, Finder at) => [
     if ((element.widget as HyperSurface).face.line > 0)
       tester.getRect(find.byWidget(element.widget)),
 ];
+
+// The piece that [words] stand on.
+HyperSurface _pieceOf(WidgetTester tester, String words) => tester.widget(
+  find
+      .ancestor(of: find.text(words), matching: find.byType(HyperSurface))
+      .first,
+);
 
 // Whether a field's box has the line of the caret.
 bool _framed(WidgetTester tester, Finder at) => tester
@@ -269,6 +277,193 @@ void main() {
     expect(wide.last, closeTo(wide.first, 1));
     expect(wide.last, closeTo(370, 16));
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+  testWidgets('a moving row keeps to the corners of its block', (tester) async {
+    await show(
+      tester,
+      HyperListGroup(
+        children: [
+          HyperAnimatedRows<String>(
+            items: const ['Studio', 'Guide', 'Notes'],
+            itemBuilder: (context, item) => _row(item),
+          ),
+        ],
+      ),
+    );
+    for (final (words, corners) in const [
+      ('Studio', HyperRoundedCorners.top),
+      ('Guide', HyperRoundedCorners.none),
+      ('Notes', HyperRoundedCorners.bottom),
+    ]) {
+      expect(_pieceOf(tester, words).corners, corners, reason: words);
+    }
+    await clear(tester);
+  });
+
+  testWidgets('an open row is square towards what it opens', (tester) async {
+    for (final open in [true, false]) {
+      await show(
+        tester,
+        HyperListGroup(
+          children: [
+            HyperDisclosure(
+              key: ValueKey(open),
+              initiallyExpanded: open,
+              title: const Text('Pickup'),
+              child: const Text('At the front desk.'),
+            ),
+          ],
+        ),
+      );
+      expect(
+        _pieceOf(tester, 'Pickup').corners,
+        open ? HyperRoundedCorners.top : HyperRoundedCorners.all,
+      );
+    }
+    await clear(tester);
+  });
+
+  testWidgets('a card that is held never has the colour of the page', (
+    tester,
+  ) async {
+    await show(tester, HyperListGroup(children: [_row('Studio')]));
+    final at = _beside(tester, 'Studio');
+    final hold = await tester.startGesture(at, kind: PointerDeviceKind.mouse);
+    await wait(tester);
+    final picture = await seen(tester);
+    final page = colorAt(tester, picture, const Offset(390, 800));
+    expect(near(colorAt(tester, picture, at), page, 0.03), isFalse);
+    await hold.up();
+    await clear(tester);
+  });
+
+  testWidgets('in a bar the line of focus stays on the piece', (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(980, 900);
+    addTearDown(tester.view.reset);
+    Iterable<HyperSurface> lines() => tester
+        .widgetList<HyperSurface>(find.byType(HyperSurface))
+        .where((surface) => surface.face.line > 0);
+    await tester.pumpWidget(
+      HyperApp(
+        home: HyperScaffold(
+          destinations: [
+            for (final label in ['Today', 'Tasks'])
+              HyperDestination(
+                icon: const HyperIcon(HyperIcons.home),
+                label: label,
+              ),
+          ],
+          selectedIndex: 0,
+          onDestinationSelected: (_) {},
+          body: const SizedBox(),
+        ),
+      ),
+    );
+    await wait(tester);
+    await _key(tester, LogicalKeyboardKey.tab);
+    expect(lines().single.face.lineGap, lessThanOrEqualTo(-2));
+    await show(
+      tester,
+      HyperSegmentedButton<String>(
+        segments: const [
+          HyperSegment(value: 'Week', label: 'Week'),
+          HyperSegment(value: 'Month', label: 'Month'),
+        ],
+        value: 'Week',
+        onChanged: (_) {},
+      ),
+    );
+    await _key(tester, LogicalKeyboardKey.tab);
+    expect(lines().single.face.lineGap, lessThanOrEqualTo(-2));
+    await clear(tester);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+  testWidgets("the line round a message's button keeps off the words", (
+    tester,
+  ) async {
+    await show(
+      tester,
+      const HyperChatBubble(
+        side: HyperChatSide.outgoing,
+        text: 'And the map.',
+        status: HyperChatStatus.failed,
+        onRetry: _nothing,
+      ),
+    );
+    final link = find.byType(HyperLink);
+    final piece = tester.getRect(
+      find.descendant(of: link, matching: find.byType(HyperSurface)).first,
+    );
+    final words = tester.getRect(
+      find
+          .descendant(
+            of: find.byType(HyperChatBubble),
+            matching: find.byWidgetPredicate(
+              (w) => w is Text && w.data != 'And the map.',
+            ),
+          )
+          .first,
+    );
+    // The line is 2.5 wide, 2.5 from the piece.
+    expect(piece.left - words.right, greaterThanOrEqualTo(7));
+    await clear(tester);
+  });
+
+  testWidgets('the words of a toast stand in its middle', (tester) async {
+    late BuildContext page;
+    await show(
+      tester,
+      Builder(
+        builder: (context) {
+          page = context;
+          return const SizedBox(height: 200);
+        },
+      ),
+    );
+    showHyperToast(page, const Text('Revision 1 saved'));
+    await wait(tester);
+    final words = find.text('Revision 1 saved');
+    final piece = tester.getRect(
+      find.ancestor(of: words, matching: find.byType(HyperSurface)).first,
+    );
+    expect(tester.getCenter(words).dx, closeTo(piece.center.dx, 0.5));
+    await clear(tester);
+  });
+
+  testWidgets("a rail's words stand clear of the edge of their piece", (
+    tester,
+  ) async {
+    await show(
+      tester,
+      SizedBox(
+        height: 400,
+        child: HyperNavigationRail(
+          destinations: const [
+            HyperDestination(icon: HyperIcon(HyperIcons.home), label: 'Home'),
+            HyperDestination(
+              icon: HyperIcon(HyperIcons.search),
+              label: 'Search',
+            ),
+          ],
+          selectedIndex: 0,
+          onDestinationSelected: (_) {},
+        ),
+      ),
+    );
+    for (final label in ['Home', 'Search']) {
+      final piece = tester.getRect(
+        find
+            .ancestor(of: find.text(label), matching: find.byType(HyperSurface))
+            .first,
+      );
+      final words = tester.getRect(find.text(label));
+      expect(words.left - piece.left, greaterThanOrEqualTo(8), reason: label);
+      expect(piece.right - words.right, greaterThanOrEqualTo(8));
+    }
+    await clear(tester);
+  });
 
   testWidgets('a button in a field has the one line round it', (tester) async {
     final at = find.byType(HyperTimeField);
