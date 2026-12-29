@@ -257,21 +257,16 @@ class _Writes extends StatelessWidget {
           hintText: hint,
         ),
       );
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+      return FieldAndButton(
         spacing: 8,
-        children: [
-          Expanded(
-            child: triggers.isEmpty
-                ? field
-                : RetroDesktopMentions(triggers: triggers, child: field),
-          ),
-          _IconAct(
-            icon: speaks ? LucideIcons.mic : LucideIcons.arrowUp,
-            label: speaks ? w.speak : w.send,
-            act: speaks ? onVoice : send,
-          ),
-        ],
+        field: triggers.isEmpty
+            ? field
+            : RetroDesktopMentions(triggers: triggers, child: field),
+        button: _IconAct(
+          icon: speaks ? LucideIcons.mic : LucideIcons.arrowUp,
+          label: speaks ? w.speak : w.send,
+          act: speaks ? onVoice : send,
+        ),
       );
     },
   );

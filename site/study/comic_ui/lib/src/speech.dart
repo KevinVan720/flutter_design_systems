@@ -304,22 +304,17 @@ class _Writes extends StatelessWidget {
       );
       return _WithKey(
         sleeps: onVoice == null,
-        row: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
+        row: FieldAndButton(
           spacing: ComicSpace.close,
-          children: [
-            Expanded(
-              child: triggers.isEmpty
-                  ? field
-                  : ComicMentions(triggers: triggers, child: field),
-            ),
-            _IconAct(
-              icon: speaks ? LucideIcons.mic : LucideIcons.arrowUp,
-              label: speaks ? w.speak : w.send,
-              act: speaks ? onVoice : send,
-              main: !speaks,
-            ),
-          ],
+          field: triggers.isEmpty
+              ? field
+              : ComicMentions(triggers: triggers, child: field),
+          button: _IconAct(
+            icon: speaks ? LucideIcons.mic : LucideIcons.arrowUp,
+            label: speaks ? w.speak : w.send,
+            act: speaks ? onVoice : send,
+            main: !speaks,
+          ),
         ),
       );
     },
