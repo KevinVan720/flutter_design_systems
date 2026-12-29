@@ -6,6 +6,12 @@
   item, in `BrutalMenu`, `BrutalContextMenu`, `BrutalMenuBar` and a `BrutalSplitButton`'s menu. The rows' texts keep one
   edge, and a screen reader says that it is chosen.
 
+### Fixed
+
+- In a round theme the box of a `BrutalCheckbox` keeps a square's corners, 5 at the most. With a corner of 16 it was as
+  good as a circle and read as a radio. A `shape` or `corners` in its own style still says otherwise; `corners` was not
+  read in a theme with a `shape`.
+
 ## 5.7.0
 
 ### Added

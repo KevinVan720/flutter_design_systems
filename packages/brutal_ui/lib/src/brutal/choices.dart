@@ -193,6 +193,24 @@ class BrutalCheckbox extends StatelessWidget {
   }
 }
 
+// The theme's corners [radius] on a checkbox's box: [scale] of them, none
+// rounder than [most].
+BorderRadius _boxCorners(
+  BuildContext context,
+  BorderRadiusGeometry radius,
+  double scale,
+  double most,
+) {
+  final r = radius.resolve(Directionality.of(context)) * scale;
+  Radius held(Radius corner) => corner.clamp(maximum: Radius.circular(most));
+  return BorderRadius.only(
+    topLeft: held(r.topLeft),
+    topRight: held(r.topRight),
+    bottomLeft: held(r.bottomLeft),
+    bottomRight: held(r.bottomRight),
+  );
+}
+
 // A checkbox's box in its states: text colour with a paper check while
 // checked (a paper bar, mixed), turning over under a press; its rule red in
 // error; the inset focus rule under the keyboard. [target] gives it the
@@ -264,21 +282,42 @@ class _CheckFace extends StatelessWidget {
                       )
                     : c.foreground.withValues(alpha: 0),
                 // A box never reads as a radio: it takes the theme's corners
-                // at its own size against a control's, and a fully round
-                // theme shape rounds its corners only. Its own style's shape
-                // still wins.
-                shape: switch (theme.shape) {
-                  StadiumBorder() || CircleBorder() => RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(side / 4),
-                  ),
-                  final RoundedRectangleBorder s => s.copyWith(
-                    borderRadius: s.borderRadius * (side / theme.controlHeight),
-                  ),
-                  final BeveledRectangleBorder s => s.copyWith(
-                    borderRadius: s.borderRadius * (side / theme.controlHeight),
-                  ),
-                  _ => null,
-                },
+                // at its own size against a control's, to 5 in a box of 24,
+                // and a fully round theme shape rounds its corners only. Its
+                // own style's shape or corners still win.
+                shape: layered.corners != null
+                    ? null
+                    : switch (theme.shape) {
+                        StadiumBorder() ||
+                        CircleBorder() => RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(5 * side / 24),
+                        ),
+                        final RoundedRectangleBorder s => s.copyWith(
+                          borderRadius: _boxCorners(
+                            context,
+                            s.borderRadius,
+                            side / theme.controlHeight,
+                            5 * side / 24,
+                          ),
+                        ),
+                        final RoundedSuperellipseBorder s => s.copyWith(
+                          borderRadius: _boxCorners(
+                            context,
+                            s.borderRadius,
+                            side / theme.controlHeight,
+                            5 * side / 24,
+                          ),
+                        ),
+                        final BeveledRectangleBorder s => s.copyWith(
+                          borderRadius: _boxCorners(
+                            context,
+                            s.borderRadius,
+                            side / theme.controlHeight,
+                            5 * side / 24,
+                          ),
+                        ),
+                        _ => null,
+                      },
               ),
             ),
             child: _Spring(
