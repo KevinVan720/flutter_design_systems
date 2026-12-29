@@ -191,15 +191,22 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                 child: page,
               ),
             if (_begin case final begin?)
-              PositionedDirectional(end: 16, bottom: 16, child: begin),
+              // What was done is said over the button and the bar.
+              PositionedDirectional(
+                end: 16,
+                bottom: 16,
+                child: RawToasterKeepClear(child: begin),
+              ),
           ],
         ),
       ),
       if (!opened)
-        ExpressiveNavigationBar(
-          selectedIndex: Place.tabs.indexOf(c.place.inBar),
-          onDestinationSelected: (i) => go(Place.tabs[i]),
-          destinations: [for (final place in Place.tabs) _item(place)],
+        RawToasterKeepClear(
+          child: ExpressiveNavigationBar(
+            selectedIndex: Place.tabs.indexOf(c.place.inBar),
+            onDestinationSelected: (i) => go(Place.tabs[i]),
+            destinations: [for (final place in Place.tabs) _item(place)],
+          ),
         ),
     ],
   );

@@ -69,6 +69,21 @@ void main() {
     }
   });
 
+  // It lay over the bar's middle: Tasks, Projects and Chats were gone while it
+  // showed.
+  testWidgets("on a phone what was done is said over the bar's places", (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=today', height: 1600);
+    await press(tester, w.keep);
+    await tester.pump(const Duration(seconds: 1));
+    final said = tester.getRect(find.byType(ExpressiveSnackBar));
+    final bar = tester.getRect(find.byType(ExpressiveNavigationBar));
+    expect(said.bottom, lessThanOrEqualTo(bar.top));
+    final begin = tester.getRect(find.byType(ExpressiveFabMenu));
+    expect(said.overlaps(begin), isFalse);
+  });
+
   testWidgets('a task that is checked off opens into a flower', (tester) async {
     await studio.open(tester, 'page=today', width: 1440, height: 1200);
     int open() =>
