@@ -36,6 +36,7 @@ import 'run.dart';
 import 'scroll_edge.dart';
 import 'shade.dart';
 import 'sizes.dart';
+import 'status_bar.dart';
 import 'toggle_group.dart';
 import 'tone.dart' show GlassStep, GlassStepFill, Toned;
 import 'tones.dart';
@@ -2331,7 +2332,8 @@ class GlassNavigationBar extends StatefulWidget {
   /// there, and one without has its title on a line of its own under the buttons, in the middle, the bar [lineHeight] higher.
   final bool smallTitle;
 
-  /// What scrolls under the bar, for a [large] title to go up with it, and for the soft edge to come once something is under the bar.
+  /// What scrolls under the bar, for a [large] title to go up with it, and for the soft edge to come once something is under the bar. A tap on
+  /// an iPhone's status bar takes it to its top.
   final ScrollController? controller;
 
   /// Whether the bar goes away while the page of [controller] scrolls down, as on iOS, and comes back, by the rules a [GlassTabBar] that
@@ -3139,6 +3141,8 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                       child: Stack(
                         clipBehavior: Clip.none,
                         children: [
+                          if (bar.controller case final list?)
+                            StatusBarTop(controller: list),
                           if (!NoScrollEdge.of(context) &&
                               (under > 0
                                   ? bar.scrollEdge || dense || contrast

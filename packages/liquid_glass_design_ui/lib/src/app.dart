@@ -1110,9 +1110,12 @@ class GlassPageRoute<T> extends PageRoute<T> {
   ) => Semantics(
     scopesRoute: true,
     explicitChildNodes: true,
-    child: PageGround(
-      own: pageColor,
-      child: _bars.wrap(ScreenHolder(child: Builder(builder: builder))),
+    // A tap on the status bar takes the page's list to its top; one with a controller of its own is its bar's.
+    child: RawStatusBarScrollToTop(
+      child: PageGround(
+        own: pageColor,
+        child: _bars.wrap(ScreenHolder(child: Builder(builder: builder))),
+      ),
     ),
   );
 

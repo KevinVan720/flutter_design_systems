@@ -40,6 +40,7 @@ import 'ring.dart';
 import 'run.dart';
 import 'sizes.dart';
 import 'source.dart';
+import 'status_bar.dart';
 import 'stays_under.dart';
 import 'tone.dart';
 import 'traversal.dart';
@@ -1049,7 +1050,8 @@ class GlassSheet extends StatefulWidget {
   /// opaque, it is then the grouped page colour under the cards rather than white, as Apple's sheet is under a Form.
   final bool grouped;
 
-  /// What lies on it. It is as wide as the sheet, which is as high as this wants to be, up to the room there is.
+  /// What lies on it. It is as wide as the sheet, which is as high as this wants to be, up to the room there is. While the sheet is open, a tap
+  /// on an iPhone's status bar takes a list on it to its top, one with no controller of its own.
   final WidgetBuilder content;
 
   /// What is there before.
@@ -1081,6 +1083,9 @@ class _GlassSheetState extends State<GlassSheet>
     skipTraversal: true,
   );
   late final _motion = SheetMotion(this)..addListener(_moved);
+  // The list on it, where that has no controller of its own: the sheet's and not the page's, so that a tap on the status bar takes it alone to
+  // its top.
+  final _list = ScrollController(debugLabel: 'GlassSheet');
   TintRaise? _tint; // the tint under it greys while it is there
   late final GlassMotion _touched = GlassMotion(this, (size) {
     // Opaque when the finger takes it, it stays as it is until the answer has run out. Glass answers less as it turns opaque.
@@ -1486,6 +1491,7 @@ class _GlassSheetState extends State<GlassSheet>
     }
     _source?.lent = false;
     _passage?.dispose();
+    _list.dispose();
     _inside.dispose();
     _child.dispose();
     _motion.dispose();
@@ -2138,10 +2144,13 @@ class _GlassSheetState extends State<GlassSheet>
                                                                           ? _coverTop
                                                                           : 0,
                                                                     ),
-                                                                    child: Builder(
-                                                                      builder:
-                                                                          widget
-                                                                              .content,
+                                                                    child: PrimaryScrollController(
+                                                                      controller:
+                                                                          _list,
+                                                                      child: Builder(
+                                                                        builder:
+                                                                            widget.content,
+                                                                      ),
                                                                     ),
                                                                   ),
                                                                 ),
@@ -2166,6 +2175,7 @@ class _GlassSheetState extends State<GlassSheet>
                           },
                         ),
                       ),
+                      if (!_clear) StatusBarTop(controller: _list),
                     ],
                   ),
                 ),

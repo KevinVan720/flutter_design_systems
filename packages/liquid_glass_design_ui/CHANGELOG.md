@@ -6,6 +6,8 @@
 - **So they can where clear glass is off** (`GlassSettings(glass: false)`): on a button, a tab bar, a search field, a one-time code, a split button
   and words in a toolbar they were black on dark grey in light mode.
 - **A `GlassButtonGroup` of clear glass without its glass shows its words with Increase Contrast.** They were white on a white page.
+- **A tap on an iPhone's status bar takes the list in front to its top**: a page's list that has no controller, the one that is a
+  `GlassNavigationBar`'s `controller`, and, while a `GlassSheet` is open, the list on it.
 
 ## 1.0.0
 
