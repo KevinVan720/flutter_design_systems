@@ -1118,43 +1118,55 @@ class _Toast extends StatelessWidget {
                     constraints: const BoxConstraints(minHeight: 48),
                     child: Row(
                       children: [
+                        // The action stands on the line of the words.
                         Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: SketchSpacing.small,
-                            ),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                if (t.title != null)
-                                  Text(
-                                    t.title!,
-                                    style: theme.textTheme.label
-                                        .merge(layered.textStyle)
-                                        .copyWith(color: ink),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              Expanded(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: SketchSpacing.small,
                                   ),
-                                Text(
-                                  t.message,
-                                  style: theme.textTheme.body
-                                      .copyWith(color: ink)
-                                      .merge(layered.textStyle),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      if (t.title != null)
+                                        Text(
+                                          t.title!,
+                                          style: theme.textTheme.label
+                                              .merge(layered.textStyle)
+                                              .copyWith(color: ink),
+                                        ),
+                                      Text(
+                                        t.message,
+                                        style: theme.textTheme.body
+                                            .copyWith(color: ink)
+                                            .merge(layered.textStyle),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              if (t.actionLabel != null &&
+                                  details.runAction != null) ...[
+                                const SizedBox(width: SketchSpacing.small),
+                                SketchButton.text(
+                                  onPressed: details.runAction!,
+                                  style: RawStyle(
+                                    foregroundColor: WidgetStatePropertyAll(
+                                      action,
+                                    ),
+                                  ),
+                                  child: Text(t.actionLabel!),
                                 ),
                               ],
-                            ),
+                            ],
                           ),
                         ),
-                        if (t.actionLabel != null &&
-                            details.runAction != null) ...[
-                          const SizedBox(width: SketchSpacing.small),
-                          SketchButton.text(
-                            onPressed: details.runAction!,
-                            style: RawStyle(
-                              foregroundColor: WidgetStatePropertyAll(action),
-                            ),
-                            child: Text(t.actionLabel!),
-                          ),
-                        ],
                         SketchIconButton(
                           icon: sketchGlyph(
                             context,
