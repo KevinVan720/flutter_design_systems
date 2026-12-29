@@ -62,7 +62,7 @@ final siteSettings = LookSettings<LacquerThemeData>([
     to: 20,
     step: 1,
     unit: ' px',
-    note: 'Of cards and dialogs',
+    where: 'Of cards and dialogs',
     read: (theme) => theme.shapeScheme.corners.medium,
     set: (theme, value) => theme.copyWith(
       shapeScheme: theme.shapeScheme.copyWith(corners: _corners(theme, value)),

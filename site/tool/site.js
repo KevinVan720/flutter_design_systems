@@ -121,7 +121,8 @@ function renderSettings() {
     example.querySelector('.stage').classList.toggle('large-type', state.scale === '2');
   }
   setLook(select.value, state);
-  adjust.show({look: select.value, style: state.preset, palette: state.palette, text: state.adjust, offered: appearance.adjust});
+  adjust.show({look: select.value, style: state.preset, palette: state.palette, night: isDark(appearance, state.preset, state.theme),
+    text: state.adjust, offered: appearance.adjust, on: {component: page.page, phone: state.width === '390'}});
 }
 
 async function renderLook(id) {

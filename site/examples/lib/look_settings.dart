@@ -279,6 +279,7 @@ class SiteLook<T> {
             'name': s.name,
             'values': s.values,
             'note': ?s.note,
+            'where': ?s.where,
             if (s.goneWith case (final id, final value))
               'goneWith': [id, value],
             ...switch (s) {
@@ -307,6 +308,8 @@ class SiteLook<T> {
         for (final style in styles)
           style: {
             'values': values(style),
+            // A style may have one of its own in the dark.
+            if (_dark(style) case final dark when dark.isNotEmpty) 'dark': dark,
             'code': {
               for (final MapEntry(key: id, value: code) in all[style]!.entries)
                 if (!alike.contains(id)) id: code,
@@ -324,6 +327,18 @@ class SiteLook<T> {
             },
           },
       },
+    };
+  }
+
+  /// The values in dark mode that [style] doesn't have in the light.
+  Map<String, String> _dark(String style) {
+    final light = values(style);
+    return {
+      for (final MapEntry(key: id, :value) in values(
+        style,
+        brightness: Brightness.dark,
+      ).entries)
+        if (value != light[id]) id: value,
     };
   }
 

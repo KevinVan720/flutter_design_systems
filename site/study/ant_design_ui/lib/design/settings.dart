@@ -52,7 +52,7 @@ final siteSettings = LookSettings<AntThemeData>([
   LookSlider(
     id: 'height',
     name: 'Base Control Height',
-    note: 'On a computer',
+    where: 'On a computer',
     from: 28,
     to: 40,
     step: 2,

@@ -55,7 +55,7 @@ final siteSettings = LookSettings<BrutalThemeData>([
   LookSlider(
     id: 'corner',
     name: 'Corner radius',
-    note: 'From 1 px on, fields stand apart',
+    where: 'From 1 px on, fields stand apart',
     from: 0,
     to: 16,
     step: 1,

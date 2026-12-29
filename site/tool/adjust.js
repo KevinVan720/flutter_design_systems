@@ -59,10 +59,13 @@ class AdjustSection {
     this.copy = this.root.querySelector('.adjust-copy');
     this.told = told;
     this.values = new Map();
+    // What has been changed since the section was built.
+    this.stay = new Set();
     this.reset.addEventListener('click', () => {
       // The button goes with what it undoes: the focus stays in the section.
       const next = this.root.querySelector('summary, input, .toggle, [role="radio"][tabindex="0"]');
       this.values.clear();
+      this.stay.clear();
       cleared();
       told('', false);
       this.draw();
@@ -72,13 +75,15 @@ class AdjustSection {
   }
 
   // Shows the settings of [look] in [style], with [text] changed. [compact] is what the page's own control for the
-  // density says, where it has one. A look without settings of its own is not [offered].
-  async show({look, style, palette, text = '', compact = false, offered}) {
-    this.chosen = {look, style, palette, compact};
+  // density says, where it has one. A look without settings of its own is not [offered]. On a component's page [on] says
+  // which one it is, and whether it is shown on a phone: only what is seen there stands in the section.
+  async show({look, style, palette, night, text = '', compact = false, offered, on = null}) {
+    this.chosen = {look, style, palette, night, compact, on};
     this.values = readAdjust(text);
     if (!offered || this.drawn !== look) {
       this.data = null;
       this.drawn = null;
+      this.stay.clear();
       this.rows.replaceChildren();
       this.copy.hidden = true;
       this.root.hidden = !this.root.querySelector('.adjust-density');
@@ -153,13 +158,10 @@ class AdjustSection {
     this.rows.replaceChildren(...this.data.settings.map(setting => {
       const row = element('div', 'adjust-row');
       row.dataset.kind = setting.kind;
-      row.append(this[setting.kind](setting));
-      if (setting.note) {
-        const note = element('small', '', setting.note);
-        note.id = 'adjust-note-' + setting.id;
-        row.append(note);
-        row.querySelector('[data-setting]').setAttribute('aria-describedby', note.id);
-      }
+      const note = element('small');
+      note.id = 'adjust-note-' + setting.id;
+      row.append(this[setting.kind](setting), note);
+      row.querySelector('[data-setting]').setAttribute('aria-describedby', note.id);
       return row;
     }));
   }
@@ -220,9 +222,10 @@ class AdjustSection {
     return this.choice(setting);
   }
 
-  // The style's own value of [setting].
+  // The style's own value of [setting], which may be another in the dark.
   own(setting) {
-    return this.data.styles[this.chosen.style].values[setting.id];
+    const {values, dark = {}} = this.data.styles[this.chosen.style];
+    return this.chosen.night && dark[setting.id] || values[setting.id];
   }
 
   valueOf(setting) {
@@ -234,6 +237,26 @@ class AdjustSection {
     if (!setting.goneWith) return false;
     const [id, value] = setting.goneWith;
     return this.valueOf(this.data.settings.find(other => other.id === id)) === value;
+  }
+
+  // When a component's page shows [setting], as site/adjust_acts.json has it: r at rest, o once something is open or
+  // used, p while it is pressed, h with the pointer on it, - never.
+  seen(setting) {
+    const {on} = this.chosen;
+    const acts = on && this.data.acts?.[on.component];
+    if (!acts) return 'r';
+    return (acts[setting.id] || '----')[(on.phone ? 2 : 0) + (this.chosen.night ? 1 : 0)];
+  }
+
+  // The line under [setting]: when it is seen on this page, else what its list says.
+  note(setting) {
+    const seen = {
+      o: 'opens' in this.root.dataset ? 'Once it is open' : 'Once it is used',
+      p: 'While it is pressed',
+      h: 'Under the pointer',
+      '-': 'Not seen on this page',
+    }[this.seen(setting)];
+    return seen || setting.note || (this.chosen.on ? '' : setting.where) || '';
   }
 
   set(setting, value, held = false) {
@@ -258,12 +281,19 @@ class AdjustSection {
 
   draw() {
     let changed = this.chosen.compact ? 1 : 0;
+    const shown = [], ground = [];
     for (const setting of this.data?.settings || []) {
       const control = this.rows.querySelector('[data-setting="' + setting.id + '"]');
       const value = this.valueOf(setting);
       const row = control.closest('.adjust-row');
-      row.hidden = this.gone(setting);
+      // What somebody has changed stays in sight, to be taken back, also while it passes the style's own value.
+      if (this.values.has(setting.id)) this.stay.add(setting.id);
+      row.hidden = this.gone(setting) || this.seen(setting) === '-' && !this.stay.has(setting.id) && setting.kind !== 'ground';
       if (row.hidden) continue;
+      (setting.kind === 'ground' ? ground : shown).push(setting);
+      const note = row.querySelector('small');
+      note.textContent = this.note(setting);
+      note.hidden = !note.textContent;
       if (this.values.has(setting.id) && setting.kind !== 'ground') changed++;
       if (setting.kind === 'switch') {
         control.setAttribute('aria-pressed', value === 'on');
@@ -280,9 +310,15 @@ class AdjustSection {
         showChoice(control, value);
       }
     }
+    // The ground alone changes nothing of the look.
+    for (const setting of ground) this.rows.querySelector('[data-setting="' + setting.id + '"]').closest('.adjust-row').hidden = !shown.length;
+    if (this.chosen.on && this.data) {
+      this.root.hidden = !shown.length;
+      if (this.root.hidden) this.root.open = false;
+    }
     this.reset.hidden = changed === 0 && !this.values.size;
     if (this.count) {
-      this.count.textContent = changed ? changed + ' changed' : (this.data?.settings || []).map(setting => setting.name).join(', ');
+      this.count.textContent = changed ? changed + ' changed' : shown.map(setting => setting.name).join(', ');
       this.count.classList.toggle('changed', changed > 0);
     }
     if (this.opener) this.opener.textContent = changed ? 'Adjust, ' + changed + ' changed' : 'Adjust';

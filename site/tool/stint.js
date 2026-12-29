@@ -194,15 +194,16 @@ function rememberAdjust() {
 
 function showAdjust(state) {
   const look = selector.selectedOptions[0];
-  const offered = appearanceOptions(look, lookAppearances).adjust;
+  const appearance = appearanceOptions(look, lookAppearances);
   const compact = state.density === 'compact' && look.dataset.density !== 'false';
   adjust.show({
     look: look.value,
     style: state.preset || 'default',
     palette: ['preset', 'look', undefined].includes(state.accent) ? 'preset' : state.accent,
+    night: isDark(appearance, state.preset, state.theme),
     text: chosen.adjust,
     compact,
-    offered,
+    offered: appearance.adjust,
   });
 }
 

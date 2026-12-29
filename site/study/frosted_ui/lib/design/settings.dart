@@ -31,7 +31,7 @@ final siteSettings = LookSettings<FrostedThemeData>([
   LookChoice(
     id: 'glass',
     name: 'Glass',
-    note: 'Clearest over the photo',
+    where: 'Clearest over the photo',
     options: const {
       'ultraThin': 'Clear',
       'thin': 'Thin',

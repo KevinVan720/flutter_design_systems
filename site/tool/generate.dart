@@ -1043,7 +1043,10 @@ void renderComponent(String slug, String root, String relativeFile) {
       'styleRows':
           chipRow('label-style', 'Style', 'preset', link: presetLink(root)) +
           chipRow('label-palette', 'Palette', 'palette') +
-          adjustSection(folded: true),
+          adjustSection(
+            folded: true,
+            opens: component.opens != null || component.group == 'Overlays',
+          ),
       'firstLook': id,
       'firstLookName': escape(looks[id]!['name']),
       'firstLookPackage': looks[id]!['package'],

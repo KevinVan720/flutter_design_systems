@@ -27,7 +27,7 @@ The documentation lets a reader change three to six settings of a design system 
 - `goneWith` takes a setting away beside a value with which it does nothing: the spacing of a hatching beside a flat fill.
 - Where a plain page shows little of the design system, a `LookGround` puts something else behind it, as Liquid Glass does with a photograph. It is no part of the theme, so the copied code doesn’t name it.
 - Add `siteSettings.on(context, …)` round the theme in `siteThemeOn`, and the look to `lookSettings` in `site/examples/lib/look_settings.dart`. Where the look’s app or its component previews take their theme from `siteTheme`, let them take it from `siteThemeOn`.
-- Where a setting shows only on some parts, or leaves some as they are, its `note` says so in a few words.
+- Where a setting leaves some parts as they are, its `note` says so in a few words: Buttons stay round. Where it is seen only in some places, its `where` names them, for Stint and the presets’ pages: Under menus and dialogs. A component’s page shows only what is seen there, by measure: run `node tool/adjust_acts.mjs` in `site` once the list stands ([README](../README.md#what-is-where)).
 
 `flutter test test/look_settings_test.dart` in `site/examples` fails if a value changes nothing or cuts a word, or if a style’s own value isn’t among them. On a built site `site/tool/adjust_test.mjs` analyses the code of every style and palette with every end and choice. [Sketch’s settings](sketch_ui/lib/design/settings.dart) · [An app that takes settings and no theme](liquid_glass_design_ui/lib/design/settings.dart)
 

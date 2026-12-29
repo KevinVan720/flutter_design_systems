@@ -310,6 +310,9 @@ jobs:
       - name: Every page keeps its rows at every width
         if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 1 }}
         run: node site/tool/page_layout_test.mjs
+      - name: Under Adjust a page shows what these examples show
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 1 }}
+        run: node site/tool/adjust_acts.mjs --check
       - name: The code that Adjust gives is Dart without a fault
         if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 1 }}
         run: node site/tool/adjust_test.mjs build/site/docs

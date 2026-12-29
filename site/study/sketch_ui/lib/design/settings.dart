@@ -52,7 +52,7 @@ final siteSettings = LookSettings<SketchThemeData>([
   LookChoice(
     id: 'pattern',
     name: 'Pattern',
-    note: 'On charts and progress bars',
+    where: 'On charts and progress bars',
     options: const {
       'lines': 'Lines',
       'crossed': 'Crossed',

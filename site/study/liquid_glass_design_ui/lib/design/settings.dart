@@ -66,7 +66,7 @@ final siteSettings = LookSettings<SiteGlass>(
       unit: '%',
       first: 'Stiff',
       last: 'Lively',
-      note: 'Under a finger',
+      where: 'Under a finger',
       read: (glass) => (glass.style.feel.stickiness * 100).clamp(0, 110),
       set: (glass, value) => (style: GlassStyle(optics: glass.style.optics, feel: _feel(value)), tint: glass.tint),
       code: (_, value) => {'style.feel': _feelCode(_feel(value))},

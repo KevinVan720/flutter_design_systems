@@ -12,6 +12,12 @@ final adjustable = () {
       : <String, Json>{};
 }();
 
+/// Which setting is seen on which component's page (tool/adjust_acts.mjs).
+final _acts = () {
+  final file = File.fromUri(site.uri.resolve('adjust_acts.json'));
+  return file.existsSync() ? readJson(file.uri) : <String, dynamic>{};
+}();
+
 /// Where adjust.js writes what is changed: in the samples' own code no name is
 /// like it.
 const _changedPlace = 'whatIsChanged()';
@@ -130,7 +136,14 @@ void renderAdjust() {
     final look = looks[id]!;
     write(
       File.fromUri(output.uri.resolve('adjust/$id.json')),
-      jsonEncode(settings),
+      jsonEncode({
+        ...settings,
+        'acts': {
+          for (final MapEntry(key: slug, :value)
+              in ((_acts[id] as Json?) ?? const {}).entries)
+            slug: (value! as Json)['seen'],
+        },
+      }),
     );
     write(
       File.fromUri(output.uri.resolve('adjust/$id-code.json')),
@@ -151,9 +164,11 @@ void renderAdjust() {
 /// page's own control for it, where it has one. [folded], it opens from its
 /// title, which names the settings, or says how many are changed. In a window
 /// too small for it and an example it docks at the foot, where Done closes it.
+/// [opens], the page's component opens something.
 String adjustSection({
   String density = '',
   bool folded = false,
+  bool opens = false,
   String heading = 'h3',
 }) {
   const reset =
@@ -162,6 +177,6 @@ String adjustSection({
       '<div class="adjust-bar"><div class="adjust-copy" hidden><button type="button" class="copy">Copy theme</button><pre tabindex="0" aria-label="The theme in Dart" hidden><code></code></pre></div>${folded ? reset : ''}<button type="button" class="adjust-done">Done</button></div>';
   final body = '<div class="adjust-rows"></div>$density$bar';
   return folded
-      ? '<details class="adjust" id="adjust" hidden><summary><span class="prow-label">Adjust</span><span class="adjust-count"></span></summary><div class="adjust-body"><div class="sg-head"><h2 class="sg-title">Adjust</h2></div>$body</div></details>'
+      ? '<details class="adjust" id="adjust"${opens ? ' data-opens' : ''} hidden><summary><span class="prow-label">Adjust</span><span class="adjust-count"></span></summary><div class="adjust-body"><div class="sg-head"><h2 class="sg-title">Adjust</h2></div>$body</div></details>'
       : '<div class="adjust sgroup" id="adjust" hidden><div class="sg-head"><$heading class="sg-title">Adjust</$heading>$reset</div>$body</div>';
 }

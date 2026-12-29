@@ -120,7 +120,15 @@ if (live) {
     code.innerHTML = written ? changedCode.innerHTML.replace(changedPlace, () => written.replace(/[&<>]/g, sign => '&#' + sign.charCodeAt(0) + ';')) : ownCode;
   }
   adjust?.dock('(max-width: 900px)', () => live.querySelector('.preset-stage'), document.querySelector('.adjust-open'));
-  adjust?.show({look: live.dataset.look, style: live.dataset.style, palette: 'preset', text: changes, offered: true}).then(() => {
+  const showAdjust = () => adjust?.show({
+    look: live.dataset.look,
+    style: live.dataset.style,
+    palette: 'preset',
+    night: theme === 'night' || 'dark' in live.dataset,
+    text: changes,
+    offered: true,
+  });
+  showAdjust()?.then(() => {
     if (changes) showChanges();
   });
   const fit = () => {
@@ -176,6 +184,7 @@ if (live) {
     onChoice(lightSwitch, value => {
       showTheme(value);
       keep('theme', value === 'night' ? value : '');
+      showAdjust();
       show();
     });
   }

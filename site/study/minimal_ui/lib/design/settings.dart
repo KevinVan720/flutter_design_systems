@@ -43,7 +43,7 @@ final siteSettings = LookSettings<MinimalThemeData>([
   LookSwitch(
     id: 'shadow',
     name: 'Shadows',
-    note: 'Under menus and dialogs',
+    where: 'Under menus and dialogs',
     read: (theme) => theme.elevation != MinimalElevation.none,
     set: (theme, on) => theme.copyWith(
       elevation: !on

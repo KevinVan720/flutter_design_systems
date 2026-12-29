@@ -36,7 +36,7 @@ final siteSettings = LookSettings<CivicThemeData>([
   LookSlider(
     id: 'outline',
     name: 'Outline',
-    note: 'Of checkboxes and fields',
+    where: 'Of checkboxes and fields',
     from: 1,
     to: 3,
     step: .5,

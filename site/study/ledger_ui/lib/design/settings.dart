@@ -34,7 +34,7 @@ final siteSettings = LookSettings<LedgerThemeData>([
   LookChoice(
     id: 'leaders',
     name: 'Leaders',
-    note: 'Between a name and its sum',
+    where: 'Between a name and its sum',
     options: const {'dots': 'Dots', 'rule': 'Line', 'none': 'None'},
     read: _leader,
     set: (theme, value) => value == _leader(theme)

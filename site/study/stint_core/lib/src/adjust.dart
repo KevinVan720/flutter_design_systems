@@ -16,6 +16,7 @@ sealed class LookSetting<T> {
     required this.id,
     required this.name,
     this.note,
+    this.where,
     this.goneWith,
   });
 
@@ -25,9 +26,12 @@ sealed class LookSetting<T> {
   /// Its name as a person reads it.
   final String name;
 
-  /// One short line under it: where it shows, if a page seldom does, or what it
-  /// leaves as it is.
+  /// One short line under it: what it leaves as it is, or what goes with it.
   final String? note;
+
+  /// Where it is seen, if a page seldom shows it, in a line of its own. A
+  /// component's page has no need of it: it shows only what is seen there.
+  final String? where;
 
   /// The setting, by its id, and its value with which this one does nothing and
   /// goes away: a pattern's size with no pattern.
@@ -63,6 +67,7 @@ final class LookSlider<T> extends LookSetting<T> {
     this.first,
     this.last,
     super.note,
+    super.where,
     super.goneWith,
   });
 
@@ -107,6 +112,7 @@ final class LookSwitch<T> extends LookSetting<T> {
     required this._set,
     required this._code,
     super.note,
+    super.where,
     super.goneWith,
   });
 
@@ -139,6 +145,7 @@ final class LookChoice<T> extends LookSetting<T> {
     required this._set,
     required this._code,
     super.note,
+    super.where,
     super.goneWith,
   });
 

@@ -171,6 +171,31 @@ await check('What an address names and the look doesn’t have is dropped', 'sti
   }
 });
 
+await check('A component’s page shows only the settings that are seen there', 'button/minimal/', {}, async page => {
+  const shown = () => page.locator('#adjust .adjust-row:visible [data-setting]').evaluateAll(all => all.map(one => one.dataset.setting));
+  const under = id => page.locator('#adjust .adjust-row:has([data-setting="' + id + '"]) small');
+  await page.waitForFunction(() => document.querySelector('#adjust [data-setting="corner"]'));
+  assert.equal(await page.locator('.adjust-count').textContent(), 'Corner radius, Border thickness');
+  await page.click('#adjust summary');
+  assert.deepEqual(await shown(), ['corner', 'border']);
+  // What is changed elsewhere stays, to be taken back.
+  await page.goto(args.base + 'button/minimal/?adjust=shadow-off');
+  await page.waitForFunction(() => document.querySelector('#adjust [data-setting="shadow"]'));
+  await page.click('#adjust summary');
+  assert.deepEqual(await shown(), ['corner', 'border', 'shadow']);
+  assert.equal(await under('shadow').textContent(), 'Not seen on this page');
+  assert.match(await copied(page), /MinimalElevation\.none/);
+  await page.click('.adjust-reset');
+  assert.deepEqual(await shown(), ['corner', 'border']);
+  // A dialog's shadow is seen once it is open, and in the light alone.
+  await page.goto(args.base + 'dialog/minimal/');
+  await page.waitForFunction(() => document.querySelector('#adjust [data-setting="shadow"]'));
+  await page.click('#adjust summary');
+  assert.equal(await under('shadow').textContent(), 'Once it is open');
+  await page.click('.example [data-setting="theme"]');
+  assert.equal(await slider(page, 'shadow').isVisible(), false, 'nobody sees a shadow in the dark');
+});
+
 // Every slider in the dock, and the example above it.
 const docked = async (page, picture) => {
   const at = await page.evaluate(picture => {

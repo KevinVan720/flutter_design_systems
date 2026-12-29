@@ -56,7 +56,7 @@ final siteSettings = LookSettings<SiteExpressive>(
     LookChoice(
       id: 'motion',
       name: 'Motion scheme',
-      note: 'Press something to see it',
+      where: 'Press something to see it',
       options: const {'expressive': 'Expressive', 'standard': 'Standard'},
       read: (site) => site.theme.motion.scheme.name,
       set: (site, value) => (
