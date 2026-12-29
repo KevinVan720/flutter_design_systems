@@ -148,7 +148,8 @@ class _TaskPageState extends State<TaskPage> {
             sign: kit.sign(StudioSign.check),
             wide: phone,
           );
-    final under = phone || create == null
+    final foot = phone || kit.createIsFooter;
+    final under = foot || create == null
         ? null
         : Align(
             alignment: AlignmentDirectional.centerEnd,
@@ -183,7 +184,7 @@ class _TaskPageState extends State<TaskPage> {
       ],
       footer: commenting
           ? _writeComment(context)
-          : phone
+          : foot
           ? create
           : null,
       body: body,
