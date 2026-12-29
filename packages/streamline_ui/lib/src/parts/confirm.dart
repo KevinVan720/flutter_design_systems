@@ -497,7 +497,11 @@ class StreamlineHoldToConfirm extends StatelessWidget {
             if (share > 0)
               Positioned.fill(
                 child: ClipRect(
-                  clipper: _From.share(share, inset: 3.6, rtl: rtl),
+                  clipper: _From.share(
+                    share,
+                    inset: seated ? 3.6 : m.rim(3.6),
+                    rtl: rtl,
+                  ),
                   child: Padding(
                     padding: room,
                     child: Center(child: face(over)),

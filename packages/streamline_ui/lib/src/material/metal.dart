@@ -311,8 +311,19 @@ class Metal {
     }
   }
 
-  /// A chrome bezel round [r] with a rolled inner lip; returns the face.
+  /// How wide a rim is that is [w] in Streamline's own shapes: all of them
+  /// scale from the theme's [StreamlineShapes.bezel], a card's.
+  double rim(double w) => w * theme.shapes.bezel / 3;
+
+  /// What a rim of [w] takes from a plate's room when the theme's is wider, so
+  /// that what the plate holds stays as clear of it.
+  EdgeInsets rimRoom(double w) => EdgeInsets.all(math.max(0, rim(w) - w));
+
+  /// A chrome bezel round [r] with a rolled inner lip, [w] wide in
+  /// Streamline's own shapes; returns the face.
   RRect bezel(Canvas c, RRect r, double w, {double shadow = 1}) {
+    // A small part keeps half its width for its face.
+    w = math.min(rim(w), math.max(w, math.min(r.width, r.height) / 4));
     softShadow(
       c,
       r,

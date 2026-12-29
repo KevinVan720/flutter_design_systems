@@ -75,12 +75,15 @@ class StreamlineMenuSurface extends StatelessWidget {
           constraints: const BoxConstraints(minWidth: 200),
           // Rows that do not all fit slide under the rim, which shades the
           // edge they go on past.
-          child: RimScroll(
-            inset: 3,
-            radius: m.theme.shapes.menu,
-            rowExtent: _rowExtent,
-            rowLead: 8,
-            child: child,
+          child: Padding(
+            padding: m.rimRoom(3),
+            child: RimScroll(
+              inset: math.min(3, m.rim(3)),
+              radius: m.theme.shapes.menu - m.rimRoom(3).left,
+              rowExtent: _rowExtent,
+              rowLead: 8,
+              child: child,
+            ),
           ),
         ),
       ),
@@ -811,7 +814,7 @@ class StreamlineMenuBar extends StatelessWidget {
         painter: _PlatePainter(m, theme.shapes.row + 4),
         child: StreamlineSeat(
           child: Padding(
-            padding: const EdgeInsets.all(6),
+            padding: m.rimRoom(3) + const EdgeInsets.all(6),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               spacing: 2,

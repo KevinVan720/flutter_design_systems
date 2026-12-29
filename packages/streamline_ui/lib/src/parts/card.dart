@@ -62,8 +62,11 @@ class StreamlineCard extends StatelessWidget {
       painter: _CardPainter(m, m.theme.shapes.card),
       child: StreamlineSeat(
         child: Padding(
-          padding:
-              _padding ?? look.padding(Directionality.of(context)) ?? padding,
+          padding: m
+              .rimRoom(3)
+              .add(
+                _padding ?? look.padding(Directionality.of(context)) ?? padding,
+              ),
           child: AppContent.inked(context, look, child),
         ),
       ),
@@ -139,12 +142,15 @@ class StreamlineDialog extends StatelessWidget {
         painter: _DialogPainter(m, theme.shapes.dialog),
         child: StreamlineSeat(
           child: RawScrollingBody(
-            padding:
-                RawStyleOf([
-                  style,
-                  theme.dialogStyle,
-                ], const {}).padding(Directionality.of(context)) ??
-                const EdgeInsets.all(32),
+            padding: m
+                .rimRoom(5)
+                .add(
+                  RawStyleOf([
+                        style,
+                        theme.dialogStyle,
+                      ], const {}).padding(Directionality.of(context)) ??
+                      const EdgeInsets.all(32),
+                ),
             minChildHeight: streamlineFieldRoom(context),
             top: Column(
               mainAxisSize: MainAxisSize.min,

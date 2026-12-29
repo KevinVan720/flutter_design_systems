@@ -98,7 +98,9 @@ class StreamlineThumbnail extends StatelessWidget {
     return RawThumbnail(
       images: images,
       index: index,
-      borderRadius: BorderRadius.circular(math.max(0, radius - _rim)),
+      borderRadius: BorderRadius.circular(
+        math.max(0, radius - Metal.of(context).rim(_rim)),
+      ),
       semanticLabel: semanticLabel,
       focusNode: focusNode,
       autofocus: autofocus,
@@ -168,6 +170,7 @@ class _Picture extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = Metal.of(context);
     RRect outline(Size s) => rr(Offset.zero & s, radius);
+    final inset = m.rim(rim);
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -179,9 +182,9 @@ class _Picture extends StatelessWidget {
             Ink(m.colors.dial),
           ),
           child: Padding(
-            padding: EdgeInsets.all(rim),
+            padding: EdgeInsets.all(inset),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(math.max(0, radius - rim)),
+              borderRadius: BorderRadius.circular(math.max(0, radius - inset)),
               child: child,
             ),
           ),
@@ -189,7 +192,7 @@ class _Picture extends StatelessWidget {
         MetalPart(
           states: {...states}..remove(WidgetState.focused),
           paint: (c, s, v) {
-            final face = outline(s).deflate(rim);
+            final face = outline(s).deflate(inset);
             innerShadowAll(
               c,
               face,

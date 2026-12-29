@@ -56,7 +56,9 @@ class _Plate extends StatelessWidget {
       ),
       child: StreamlineSeat(
         child: Padding(
-          padding: look?.padding(Directionality.of(context)) ?? padding,
+          padding: m
+              .rimRoom(rim)
+              .add(look?.padding(Directionality.of(context)) ?? padding),
           child: DefaultTextStyle.merge(
             style: (small ? theme.textTheme.small : theme.textTheme.body)
                 .copyWith(color: c.ink),

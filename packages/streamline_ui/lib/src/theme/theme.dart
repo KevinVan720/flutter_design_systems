@@ -241,7 +241,10 @@ class StreamlineShapes with Diagnosticable {
   /// A dialog's chrome frame.
   final double dialog;
 
-  /// The width of a card's chrome bezel; keys and fields scale from it.
+  /// The width of a card's chrome bezel. Every other rim scales from it: a
+  /// dialog's, a key's, a field's, a picture's. What a card, a menu or a dialog
+  /// holds moves in with a wider one, and a small part keeps at least half its
+  /// width for its face. A part set in a seat has no bezel of its own.
   final double bezel;
 
   /// A copy with the given values replaced.
