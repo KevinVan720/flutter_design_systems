@@ -48,121 +48,117 @@ class _SideList extends StatelessWidget {
         ],
       ),
     );
-    // What stands behind the window shows through it, blurred.
-    return SizedBox(
+    return _SideGlass(
       width: 256,
-      child: FrostedSurface(
-        material: FrostedMaterial.bar,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 12, 16),
-              // On the page title's line, and its button's end on the search's.
-              child: StintSideName(
-                middle: _titleLine(context),
-                child: Row(
-                  spacing: 10,
-                  children: [
-                    const Icon(LucideIcons.layers3, size: 21),
-                    Expanded(
-                      child: Text(
-                        'Stint',
-                        maxLines: 1,
-                        style: context.type.titleLarge,
-                      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 12, 16),
+            // On the page title's line, and its button's end on the search's.
+            child: StintSideName(
+              middle: _titleLine(context),
+              child: Row(
+                spacing: 10,
+                children: [
+                  const Icon(LucideIcons.layers3, size: 21),
+                  Expanded(
+                    child: Text(
+                      'Stint',
+                      maxLines: 1,
+                      style: context.type.titleLarge,
                     ),
-                    Builder(
-                      builder: (anchor) => FrostedButton(
-                        icon: const Icon(LucideIcons.plus),
-                        onPressed: () => host.startNew(anchor),
-                        child: Text(w.startNew),
-                      ),
+                  ),
+                  Builder(
+                    builder: (anchor) => FrostedButton(
+                      icon: const Icon(LucideIcons.plus),
+                      onPressed: () => host.startNew(anchor),
+                      child: Text(w.startNew),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-            Padding(
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: KeyedSubtree(
+              key: context.frosted.commandSpot,
+              child: FrostedSearchLink(
+                hintText: w.searchOrAsk,
+                onPressed: context.frosted.openSearch,
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Expanded(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: KeyedSubtree(
-                key: context.frosted.commandSpot,
-                child: FrostedSearchLink(
-                  hintText: w.searchOrAsk,
-                  onPressed: context.frosted.openSearch,
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    place(
-                      Place.today,
-                      count: needs,
-                      counted: w.questionCount(needs),
-                    ),
-                    place(Place.tasks),
-                    place(Place.time),
-                    heading(w.projects, w.newProject, host.newProject),
-                    for (final project in c.projects)
-                      _SideRow(
-                        label: c.projectName(project.id),
-                        lead: Icon(_signOf(context, project.id).$1),
-                        selected:
-                            c.place == Place.projects &&
-                            c.openedProject == project.id,
-                        count: crew.roomOf(project.id).unread,
-                        counted: w.unreadCount(crew.roomOf(project.id).unread),
-                        onPressed: () => host.openRoom(project.id),
-                      ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  place(
+                    Place.today,
+                    count: needs,
+                    counted: w.questionCount(needs),
+                  ),
+                  place(Place.tasks),
+                  place(Place.time),
+                  heading(w.projects, w.newProject, host.newProject),
+                  for (final project in c.projects)
                     _SideRow(
-                      label: w.allProjects,
-                      lead: const Icon(LucideIcons.layoutGrid),
+                      label: c.projectName(project.id),
+                      lead: Icon(_signOf(context, project.id).$1),
                       selected:
-                          c.place == Place.projects && c.openedProject == null,
-                      onPressed: () => host.go(Place.projects),
+                          c.place == Place.projects &&
+                          c.openedProject == project.id,
+                      count: crew.roomOf(project.id).unread,
+                      counted: w.unreadCount(crew.roomOf(project.id).unread),
+                      onPressed: () => host.openRoom(project.id),
                     ),
-                    heading(w.nameOf(Place.chats), w.newChat, host.newChat),
-                    FrostedAnimatedRows<Talk>(
-                      items: crew.chats,
-                      keyOf: (talk) => talk.id,
-                      itemBuilder: (context, talk) => _ChatSideRow(talk),
+                  _SideRow(
+                    label: w.allProjects,
+                    lead: const Icon(LucideIcons.layoutGrid),
+                    selected:
+                        c.place == Place.projects && c.openedProject == null,
+                    onPressed: () => host.go(Place.projects),
+                  ),
+                  heading(w.nameOf(Place.chats), w.newChat, host.newChat),
+                  FrostedAnimatedRows<Talk>(
+                    items: crew.chats,
+                    keyOf: (talk) => talk.id,
+                    itemBuilder: (context, talk) => _ChatSideRow(talk),
+                  ),
+                  if (c.place == Place.chats &&
+                      (c.openedChat == null || c.openedChat == 'new'))
+                    _SideRow(
+                      label: w.newChat,
+                      lead: const Icon(LucideIcons.squarePen),
+                      selected: true,
+                      onPressed: host.newChat,
                     ),
-                    if (c.place == Place.chats &&
-                        (c.openedChat == null || c.openedChat == 'new'))
-                      _SideRow(
-                        label: w.newChat,
-                        lead: const Icon(LucideIcons.squarePen),
-                        selected: true,
-                        onPressed: host.newChat,
-                      ),
-                    const SizedBox(height: 16),
-                  ],
-                ),
+                  const SizedBox(height: 16),
+                ],
               ),
             ),
-            const _Hairline(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-              child: _SideRow(
-                label: c.personName('maya'),
-                spoken: '${w.settings}, ${c.personName('maya')}',
-                lead: const _Face('maya', size: 24),
-                end: Icon(
-                  LucideIcons.settings,
-                  size: 18,
-                  color: context.ink.textSecondary,
-                ),
-                selected: c.place == Place.settings,
-                onPressed: () => host.go(Place.settings),
+          ),
+          const _Hairline(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+            child: _SideRow(
+              label: c.personName('maya'),
+              spoken: '${w.settings}, ${c.personName('maya')}',
+              lead: const _Face('maya', size: 24),
+              end: Icon(
+                LucideIcons.settings,
+                size: 18,
+                color: context.ink.textSecondary,
               ),
+              selected: c.place == Place.settings,
+              onPressed: () => host.go(Place.settings),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -310,6 +306,45 @@ class _SideRow extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The ground of the column at the side, the glass's own tint. Where a picture
+/// stands behind the window it is glass and blurs it, so that the words read.
+/// Over soft light a blur changes nothing one sees, so there is none.
+class _SideGlass extends StatelessWidget {
+  const _SideGlass({
+    required this.width,
+    required this.child,
+    this.padding = EdgeInsets.zero,
+  });
+
+  final double width;
+  final EdgeInsets padding;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.frostedTheme, behind = t.backdrop;
+    final picture =
+        behind.image != null ||
+        switch (behind.decoration) {
+          BoxDecoration(image: _?) => true,
+          _ => false,
+        };
+    return SizedBox(
+      width: width,
+      child: picture
+          ? FrostedSurface(
+              material: FrostedMaterial.bar,
+              padding: padding,
+              child: child,
+            )
+          : ColoredBox(
+              color: t.glass.sidebar,
+              child: Padding(padding: padding, child: child),
+            ),
     );
   }
 }
