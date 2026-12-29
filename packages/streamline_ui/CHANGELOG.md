@@ -1,3 +1,10 @@
+## 5.7.1
+
+### Fixed
+
+- A picture or rows flush in a `StreamlineCard`, with `padding: EdgeInsets.zero`, stand inside its chrome bezel and take
+  its corners. They covered the bezel, and stood out past the corners.
+
 ## 5.7.0
 
 ### Added
