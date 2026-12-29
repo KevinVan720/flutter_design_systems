@@ -45,7 +45,8 @@ final _figure = RegExp(r'^[\d\s.,:/+%hm–-]+$');
 /// ways, on a computer, a tablet and a phone.
 ///
 /// [unless] holds what a look does otherwise on purpose: a piece of the line that
-/// says it, and the reason.
+/// says it, with the window's width before it where it is so at one width only,
+/// and the reason.
 void checkSwitches(
   StudioTester studio, {
   Map<String, String> unless = const {},
@@ -116,7 +117,8 @@ void checkSwitches(
         for (final to in [...views.skip(1), views.first]) {
           void found(String fault) {
             final whole = '$page, to "$to": $fault';
-            if (!unless.keys.any(whole.contains)) faults.add(whole);
+            final here = '${width.round()}: $whole';
+            if (!unless.keys.any(here.contains)) faults.add(whole);
           }
 
           final node = theSwitch()[to]!, place = placeOf(node);
