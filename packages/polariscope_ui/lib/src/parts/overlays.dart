@@ -16,6 +16,7 @@ import '../theme/style.dart';
 import 'button.dart';
 import 'common.dart';
 import 'field_room.dart';
+import 'route_theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawPopoverAlign;
 
@@ -677,6 +678,7 @@ Future<T?> showPolariscopeBottomSheet<T>({
   double? dialogFrom = 600,
 }) {
   final theme = PolariscopeTheme.of(context);
+  final dressed = polariscopeRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       // Clear of a phone's status bar.
@@ -686,9 +688,8 @@ Future<T?> showPolariscopeBottomSheet<T>({
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel,
-      builder: (context, details) => PolariscopeTheme(
-        data: theme,
-        child: Align(
+      builder: (context, details) => dressed(
+        Align(
           alignment: Alignment.bottomCenter,
           heightFactor: 1,
           child: ConstrainedBox(
@@ -808,6 +809,7 @@ Future<T?> showPolariscopeSideSheet<T>({
   bool barrierDismissible = true,
 }) {
   final theme = PolariscopeTheme.of(context);
+  final dressed = polariscopeRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       edge: edge,
@@ -815,9 +817,8 @@ Future<T?> showPolariscopeSideSheet<T>({
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel,
-      builder: (context, sheet) => PolariscopeTheme(
-        data: theme,
-        child: PolariscopeSideSheet(
+      builder: (context, sheet) => dressed(
+        PolariscopeSideSheet(
           title: title,
           footer: footer,
           edge: edge,
@@ -1068,6 +1069,7 @@ Future<void> showPolariscopeActionSheet({
   double? dialogFrom = 600,
 }) async {
   final theme = PolariscopeTheme.of(context);
+  final dressed = polariscopeRouteTheme(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<PolariscopeSheetAction>(
         RawBottomSheetRoute<PolariscopeSheetAction>(
@@ -1076,9 +1078,8 @@ Future<void> showPolariscopeActionSheet({
           dialogFrom: dialogFrom,
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,
-          builder: (context, details) => PolariscopeTheme(
-            data: theme,
-            child: Align(
+          builder: (context, details) => dressed(
+            Align(
               alignment: Alignment.bottomCenter,
               heightFactor: 1,
               // The choices hand a drag at their top to the sheet.

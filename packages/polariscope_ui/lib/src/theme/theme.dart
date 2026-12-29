@@ -1164,16 +1164,43 @@ class PolariscopeThemeData with Diagnosticable {
   }
 }
 
+/// [child] in [data], what a part makes of the theme round it. Not exported.
+Widget polariscopePartTheme({
+  required PolariscopeThemeData data,
+  required Widget child,
+}) => PolariscopeTheme._ofPart(data: data, child: child);
+
+/// Where a route opened from [context] takes its themes: outside the part of the
+/// look [context] stands in. What a part makes of the theme round it, as for the
+/// words on a plate, stays in the part. Not exported.
+BuildContext polariscopeThemesFrom(BuildContext context) {
+  var from = context;
+  context.visitAncestorElements((element) {
+    final scope = element.widget;
+    if (scope is! PolariscopeTheme) return true;
+    if (scope._ofPart) from = element;
+    return scope._ofPart;
+  });
+  return from;
+}
+
 /// Gives the parts below it a [PolariscopeThemeData].
 ///
 /// {@category Theme}
 class PolariscopeTheme extends InheritedTheme
     with RawRebuildWhenSystemFontsChangeMixin {
   /// Gives [data] to [child].
-  const PolariscopeTheme({super.key, required this.data, required super.child});
+  const PolariscopeTheme({super.key, required this.data, required super.child})
+    : _ofPart = false;
+
+  const PolariscopeTheme._ofPart({required this.data, required super.child})
+    : _ofPart = true;
 
   /// The theme.
   final PolariscopeThemeData data;
+
+  // Whether a part put it round what is in it.
+  final bool _ofPart;
 
   /// Polariscope's minimum tap targets: 32 by 32 for a finger, the height of its small button and its chips, and
   /// 24 by 24 for a pointer. A part drawn smaller (a checkbox's box, a page

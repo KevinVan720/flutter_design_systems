@@ -67,7 +67,7 @@ Widget dressed(
       bands: look.bands ?? outer?.piece?.bands,
       corner: onPlate ? corner ?? outer?.piece?.corner : null,
     ),
-    child: PolariscopeTheme(
+    child: polariscopePartTheme(
       data: plain
           ? app
           : _themeOf(app, layers, ground, oneInk, onPlate ? null : corner),
@@ -229,7 +229,7 @@ class AppContent extends StatelessWidget {
     return _Dressed(
       app: null,
       piece: null,
-      child: PolariscopeTheme(data: app, child: child),
+      child: polariscopePartTheme(data: app, child: child),
     );
   }
 }

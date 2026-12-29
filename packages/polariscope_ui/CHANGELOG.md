@@ -15,6 +15,7 @@
   the year.
 - With less motion a page that closes is gone within 100 ms. With an iPhone's Reduce Motion it stood there unchanged for
   320 ms.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
 
 ## 5.6.0
 
