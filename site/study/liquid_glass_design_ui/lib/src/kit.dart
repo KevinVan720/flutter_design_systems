@@ -117,6 +117,10 @@ class _GlassKit extends StudioKit {
         : _Page(title: title, back: back, acts: acts, scroll: scroll, fills: body is _TalkFrame, footer: footer, most: whole || title == context.words.tasks ? 1200 : 760, body: body),
   );
 
+  /// The tick in a sheet's head is what makes a new task, in every window.
+  @override
+  bool get createIsFooter => true;
+
   /// What belongs to a page has an inspector in a Mac's window; elsewhere the page has a view for it.
   @override
   Widget sided(

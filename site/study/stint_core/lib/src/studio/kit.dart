@@ -375,6 +375,10 @@ abstract class StudioKit {
   /// How wide the fields beside a task's words are.
   double get fieldsWidth => 340;
 
+  /// Whether [page] gets the button of a new task as its footer in every window,
+  /// as it does on a phone, rather than under the task's fields.
+  bool get createIsFooter => false;
+
   // Words and marks.
 
   StudioText text(BuildContext context);
