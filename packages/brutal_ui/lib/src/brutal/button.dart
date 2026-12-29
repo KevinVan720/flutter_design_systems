@@ -18,6 +18,7 @@ import 'shared/pointer_rule.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
+import 'shared/words_room.dart';
 
 enum _ButtonKind { framed, filled, text }
 
@@ -267,30 +268,33 @@ class BrutalButton extends StatelessWidget {
             final Text label => label.style,
             _ => null,
           }),
-          height: box.maxHeight - 2 * theme.borderWidth,
         );
         final words = DefaultTextStyle.merge(
           style: type,
           maxLines: room.lines,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
-          child: child is Text
-              ? Padding(
-                  padding: EdgeInsets.symmetric(
-                    // Two lines stand clear of the rule. One line keeps the
-                    // height it had: this is the room it leaves in it.
-                    vertical:
-                        text ||
-                            layered.padding(Directionality.of(context)) != null
-                        ? 0
-                        : room.spare(minimum.height - 2 * theme.borderWidth),
-                  ),
-                  child: RawCapCenter(
+          child: BrutalWordsRoom(
+            // Two lines stand clear of the rule. One line keeps the height it
+            // had: this is the room it leaves in it.
+            room:
+                child is! Text ||
+                    text ||
+                    layered.padding(Directionality.of(context)) != null
+                ? 0
+                : room.spare(minimum.height - 2 * theme.borderWidth),
+            line: room.line,
+            lines: switch (child) {
+              Text(:final maxLines?) => maxLines,
+              _ => room.lines,
+            },
+            child: child is Text
+                ? RawCapCenter(
                     capHeightFactor: BrutalTheme.of(context).capHeightFactor,
                     child: child,
-                  ),
-                )
-              : child,
+                  )
+                : child,
+          ),
         );
         final row = Row(
           mainAxisSize: MainAxisSize.min,
@@ -392,17 +396,16 @@ class BrutalButton extends StatelessWidget {
 /// The lines a button's words may take. What a button does is worth a second
 /// line before an ellipsis, and a third in the large text a reader asked for.
 class _LabelRoom {
-  _LabelRoom(BuildContext context, TextStyle type, {required double height}) {
+  _LabelRoom(BuildContext context, TextStyle type) {
     final scaler = MediaQuery.textScalerOf(context);
     line = scaler.scale(type.fontSize ?? 16) * (type.height ?? 1.25);
-    final most = scaler.scale(16) > 20 ? 3 : 2;
-    lines = height.isFinite ? (height / line).floor().clamp(1, most) : most;
+    lines = scaler.scale(16) > 20 ? 3 : 2;
   }
 
   /// One line's height.
   late final double line;
 
-  /// How many lines there may be, in a style's own height as many as it holds.
+  /// How many lines there may be.
   late final int lines;
 
   /// What one line leaves over and under it in [height], 6 at the most.
