@@ -226,9 +226,7 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
     // Open already, from the press of the click that asks.
     if (open && _deskAt != null) return;
     if (open && !_open && deskMenuFor(context, kind)) {
-      return _openDesk(
-        keys: widget.shown == null ? kind == null : widget.keys,
-      );
+      return _openDesk(keys: widget.shown == null ? kind == null : widget.keys);
     }
     if (open == _open) return;
     setState(() {
