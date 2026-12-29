@@ -60,20 +60,6 @@ final siteSettings = LookSettings<ApplianceThemeData>([
           'const ApplianceTexture(kind: ApplianceTextureKind.$value${_loud.contains(value) ? ', strength: 0.6' : ''})',
     },
   ),
-  LookChoice(
-    id: 'lamp',
-    name: 'Lamps',
-    options: const {'dot': 'Dot', 'pill': 'Pill', 'square': 'Square'},
-    read: _lamp,
-    set: (theme, value) => value == _lamp(theme)
-        ? theme
-        : theme.copyWith(
-            lamp: theme.lamp.copyWith(
-              form: ApplianceLampForm.values.byName(value),
-            ),
-          ),
-    code: (_, value) => {'lamp.form': 'ApplianceLampForm.$value'},
-  ),
 ], compact: 'ApplianceDensity.compact');
 
 /// Under words these are drawn weaker.
@@ -85,13 +71,6 @@ String _surface(ApplianceThemeData theme) => switch (theme.texture.kind) {
   ApplianceTextureKind.stipple => 'grain',
   ApplianceTextureKind.satin => 'smooth',
   final kind => kind.name,
-};
-
-/// A ring this small is a dot, and a bar is a longer pill.
-String _lamp(ApplianceThemeData theme) => switch (theme.lamp.form) {
-  ApplianceLampForm.ring => 'dot',
-  ApplianceLampForm.bar => 'pill',
-  final form => form.name,
 };
 
 RawCornerScale _corners(ApplianceThemeData theme, double value) => cornersAt(

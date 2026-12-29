@@ -168,15 +168,11 @@ class _Key extends StatelessWidget {
   Widget build(BuildContext context) => ClayTooltip(
     message: hint ?? label,
     child: plain
-        // Without a body it has no outline either.
-        ? ClayTheme(
-            data: context.clayTheme.copyWith(edge: BorderSide.none),
-            child: ClayIconButton.plain(
-              style: _slot,
-              tooltip: label,
-              icon: Icon(icon),
-              onPressed: onPressed,
-            ),
+        ? ClayIconButton.plain(
+            style: _slot,
+            tooltip: label,
+            icon: Icon(icon),
+            onPressed: onPressed,
           )
         : ClayIconButton(
             tooltip: label,
@@ -486,24 +482,20 @@ class _Switch extends StatelessWidget {
         ),
         child: Padding(
           padding: const EdgeInsets.all(_inset),
-          // The trough has the outline, not every tab in it.
-          child: ClayTheme(
-            data: theme.copyWith(edge: BorderSide.none),
-            child: ClayTabBar(
-              style: ClayStyle(
-                maximumSize: WidgetStatePropertyAll(
-                  Size(double.infinity, theme.controlHeight - 2 * _inset),
-                ),
-                // Four on a phone keep one size of word.
-                padding: const WidgetStatePropertyAll(
-                  EdgeInsets.symmetric(horizontal: ClaySpacing.tight),
-                ),
+          child: ClayTabBar(
+            style: ClayStyle(
+              maximumSize: WidgetStatePropertyAll(
+                Size(double.infinity, theme.controlHeight - 2 * _inset),
               ),
-              expand: wide,
-              selectedIndex: open,
-              onTap: onChanged,
-              tabs: tabs,
+              // Four on a phone keep one size of word.
+              padding: const WidgetStatePropertyAll(
+                EdgeInsets.symmetric(horizontal: ClaySpacing.tight),
+              ),
             ),
+            expand: wide,
+            selectedIndex: open,
+            onTap: onChanged,
+            tabs: tabs,
           ),
         ),
       ),

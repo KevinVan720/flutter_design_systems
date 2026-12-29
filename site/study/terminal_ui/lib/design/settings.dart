@@ -15,7 +15,12 @@ final siteSettings = LookSettings<TermThemeData>([
       'dashed': 'Dashed',
       'ascii': 'ASCII',
     },
-    read: (theme) => _nameOf(_boxes, theme.box),
+    read: (theme) =>
+        _boxes.entries
+            .where((entry) => entry.value == theme.box)
+            .firstOrNull
+            ?.key ??
+        'light',
     set: (theme, value) => theme.copyWith(box: _boxes[value]),
     code: (_, value) => {'box': 'TermBoxSet.$value'},
   ),
@@ -71,24 +76,6 @@ final siteSettings = LookSettings<TermThemeData>([
       },
     },
   ),
-  LookChoice(
-    id: 'bars',
-    name: 'Progress bars',
-    options: const {
-      'blocks': 'Blocks',
-      'dots': 'Dots',
-      'braille': 'Braille',
-      'line': 'Line',
-      'ascii': 'ASCII',
-    },
-    read: (theme) => _nameOf(_bars, theme.bars),
-    set: (theme, value) => theme.copyWith(bars: _bars[value]),
-    code: (_, value) => {
-      'bars': value == 'line'
-          ? "const TermBarGlyphs(full: '━', empty: '─')"
-          : 'TermBarGlyphs.$value',
-    },
-  ),
 ]);
 
 const _boxes = {
@@ -99,18 +86,6 @@ const _boxes = {
   'dashed': TermBoxSet.dashed,
   'ascii': TermBoxSet.ascii,
 };
-
-const _bars = {
-  'blocks': TermBarGlyphs.blocks,
-  'dots': TermBarGlyphs.dots,
-  'braille': TermBarGlyphs.braille,
-  'line': TermBarGlyphs(full: '━', empty: '─'),
-  'ascii': TermBarGlyphs.ascii,
-};
-
-String _nameOf<T>(Map<String, T> all, T own) =>
-    all.entries.where((entry) => entry.value == own).firstOrNull?.key ??
-    all.keys.first;
 
 /// With more glow, dark words on a filled button run into it.
 const _weak = TermCrt(glow: .1, scanlines: .15, vignette: .12);

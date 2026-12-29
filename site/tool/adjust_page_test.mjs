@@ -53,25 +53,18 @@ async function copied(page) {
 await check('Stint: a slider changes the running app', 'stint/?look=sketch&preset=marker', {}, async page => {
   await told(page, '');
   assert.equal(await words(page, 'wobble'), '60%', 'Marker’s own value');
-  assert.equal(await slider(page, 'hatch').isVisible(), false, 'a flat fill has no hatching');
-  await page.click('#adjust [data-setting="pattern"] [data-value="dots"]');
-  await told(page, 'pattern-dots');
-  assert.equal(await slider(page, 'hatch').isVisible(), true);
-  assert.match(await copied(page), /hatch: theme\.effects\.hatch\.copyWith\(\s*pattern: SketchHatchPattern\.dots/);
-  await page.click('.adjust-reset');
-  await told(page, '');
   const app = page.frameLocator('iframe').locator('body');
   await app.evaluate(body => { body.dataset.kept = 'yes'; });
   await press(page, 'wobble', 'ArrowRight', 3);
-  await press(page, 'corner', 'Home');
-  await told(page, 'wobble-90_corner-0');
+  await press(page, 'line', 'Home');
+  await told(page, 'wobble-90_line-60');
   assert.equal(await app.getAttribute('data-kept'), 'yes', 'the app was loaded again');
-  assert.equal(adjusted(page), 'wobble-90_corner-0');
+  assert.equal(adjusted(page), 'wobble-90_line-60');
   const code = await copied(page);
   assert.match(code, /adjusted\(themeFor\(Brightness\.light\)\)/);
   assert.match(code, /effects: theme\.effects\.copyWith\(wobble: 0\.9\)/);
   await page.reload();
-  await told(page, 'wobble-90_corner-0');
+  await told(page, 'wobble-90_line-60');
   assert.equal(await words(page, 'wobble'), '90%', 'after a reload');
   await page.click('.adjust-reset');
   await told(page, '');
@@ -96,7 +89,17 @@ await check('Stint: a style brings its own, another look its own, and the first 
   await page.click('[data-set="preset"] [data-value="print_hand"]');
   await told(page, '');
   assert.equal(await words(page, 'curve'), '60%', 'Print hand’s own');
-  assert.equal(await words(page, 'corner'), '6 px');
+  assert.equal(await words(page, 'line'), '85%');
+});
+
+await check('Stint: a setting goes away with the value that leaves it nothing to do', 'stint/?look=northern_lights', {}, async page => {
+  await told(page, '');
+  assert.equal(await slider(page, 'height').isVisible(), true);
+  await press(page, 'light', 'Home');
+  await told(page, 'light-0');
+  assert.equal(await slider(page, 'height').isVisible(), false, 'no light has no height');
+  await press(page, 'light', 'ArrowRight');
+  assert.equal(await slider(page, 'height').isVisible(), true);
 });
 
 await check('Stint: in Liquid Glass one sets how tinted the glass is, and nothing else', 'stint/?look=liquid_glass&preset=ice&adjust=bend-200_tint-20_behind-photo', {}, async page => {
@@ -140,20 +143,20 @@ await check('A component’s page: in place, without a step in the history', 'bu
   await page.click('#adjust summary');
   const [frame, steps] = [await page.locator('iframe').first().elementHandle(), await page.evaluate(() => history.length)];
   await (await frame.contentFrame()).evaluate(() => { document.body.dataset.kept = 'yes'; });
-  const box = await slider(page, 'corner').boundingBox();
+  const box = await slider(page, 'line').boundingBox();
   await page.mouse.move(box.x + 8, box.y + box.height / 2);
   await page.mouse.down();
   for (let i = 1; i <= 20; i++) await page.mouse.move(box.x + 8 + i * (box.width - 16) / 20, box.y + box.height / 2);
   await page.mouse.up();
   await page.waitForTimeout(300);
   const at = await (await frame.contentFrame()).evaluate(() => [location.hash, document.body.dataset.kept]);
-  assert.match(at[0], /adjust=corner-14/);
+  assert.match(at[0], /adjust=line-200/);
   assert.equal(at[1], 'yes', 'the example was loaded again');
   assert.equal(await page.evaluate(() => history.length), steps, 'steps in the history');
-  assert.equal(adjusted(page), 'corner-14');
+  assert.equal(adjusted(page), 'line-200');
   assert.equal(await page.locator('.adjust-count').textContent(), '1 changed');
-  assert.match(await copied(page), /corners\.copyWith\(/);
-  assert.match(await page.locator('a[href*="stint/"][data-follow-look]').first().getAttribute('href'), /adjust=corner-14/);
+  assert.match(await copied(page), /pen: theme\.pen\.copyWith\(weight: 2\)/);
+  assert.match(await page.locator('a[href*="stint/"][data-follow-look]').first().getAttribute('href'), /adjust=line-200/);
 });
 
 await check('What an address names and the look doesn’t have is dropped', 'stint/?look=minimal&adjust=corners-24_corner-999_border-2', {}, async page => {
@@ -232,7 +235,7 @@ await check('A preset’s page on a phone: the sliders dock under the picture', 
   await page.click('.adjust-open');
   await page.waitForTimeout(300);
   await docked(page, '.preset-frame');
-  await press(page, 'corner', 'Home');
+  await press(page, 'line', 'Home');
   await page.click('.adjust-done');
   assert.equal(await page.locator('#adjust').isVisible(), false);
   assert.equal(await page.locator('.adjust-open').textContent(), 'Adjust, 1 changed');

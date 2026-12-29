@@ -134,7 +134,11 @@ class _DeskKit extends StudioKit {
 
   @override
   Widget state(RawWorkState state, {double? size, String? label}) =>
-      _WorkMark(state: state, size: size ?? 20, semanticLabel: label ?? '');
+      LacquerWorkMark(
+        state: state,
+        size: size ?? 20,
+        semanticLabel: label ?? '',
+      );
 
   @override
   Widget badge(int count, String label) => Builder(

@@ -27,32 +27,6 @@ final siteSettings = LookSettings<CyberdeckThemeData>([
     code: (theme, value) =>
         cornersCode('shapeScheme.corners', _corners(theme, value)),
   ),
-  LookChoice(
-    id: 'cuts',
-    name: 'Cut corners',
-    goneWith: ('cut', '0'),
-    options: const {'all': 'All', 'diagonal': 'Diagonal', 'single': 'One'},
-    read: (theme) => theme.cuts.name,
-    set: (theme, value) =>
-        theme.copyWith(cuts: CyberdeckCuts.values.byName(value)),
-    code: (_, value) => {'cuts': 'CyberdeckCuts.$value'},
-  ),
-  LookChoice(
-    id: 'line',
-    name: 'Outline',
-    options: const {
-      'solid': 'Solid',
-      'dashed': 'Dashed',
-      'doubled': 'Double',
-      'brackets': 'Corners',
-      'rail': 'Rail',
-      'glow': 'Glow',
-    },
-    read: (theme) => theme.lineStyle.name,
-    set: (theme, value) =>
-        theme.copyWith(lineStyle: CyberdeckLineStyle.values.byName(value)),
-    code: (_, value) => {'lineStyle': 'CyberdeckLineStyle.$value'},
-  ),
   LookSlider(
     id: 'width',
     name: 'Outline width',

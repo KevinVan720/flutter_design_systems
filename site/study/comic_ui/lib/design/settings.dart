@@ -1,12 +1,6 @@
 import 'package:comic_ui/comic_ui.dart';
 import 'package:stint_core/stint_core.dart'
-    show
-        LookChoice,
-        LookSettings,
-        LookSlider,
-        cornersAt,
-        cornersCode,
-        shortNumber;
+    show LookSettings, LookSlider, cornersAt, cornersCode, shortNumber;
 import 'package:ui_core/ui_core.dart'
     show RawBand, RawCorner, RawCornerScale, RawShapeRanges;
 
@@ -51,44 +45,7 @@ final siteSettings = LookSettings<ComicThemeData>([
         theme.copyWith(print: theme.print.copyWith(depth: value / 100)),
     code: (_, value) => {'print.depth': shortNumber(value / 100)},
   ),
-  LookChoice(
-    id: 'pattern',
-    name: 'Pattern',
-    options: const {
-      'dots': 'Dots',
-      'fine': 'Fine dots',
-      'lines': 'Lines',
-      'crossed': 'Crosshatch',
-      'stipple': 'Stipple',
-      'flat': 'Flat',
-    },
-    read: _pattern,
-    set: (theme, value) => value == _pattern(theme)
-        ? theme
-        : theme.copyWith(screen: _screens[value]!.$1),
-    code: (_, value) => {'screen': _screens[value]!.$2},
-  ),
 ], compact: 'ComicDensity.compact');
-
-const _screens = <String, (ComicScreen, String)>{
-  'dots': (ComicDots(), 'const ComicDots()'),
-  'fine': (
-    ComicDots(pitch: 5, radius: 1.2),
-    'const ComicDots(pitch: 5, radius: 1.2)',
-  ),
-  'lines': (ComicLines(), 'const ComicLines()'),
-  'crossed': (ComicCrosshatch(), 'const ComicCrosshatch()'),
-  'stipple': (ComicStipple(), 'const ComicStipple()'),
-  'flat': (ComicScreen.flat, 'ComicScreen.flat'),
-};
-
-String _pattern(ComicThemeData theme) => switch (theme.screen) {
-  ComicDots(:final pitch) => pitch < 7 ? 'fine' : 'dots',
-  ComicLines() => 'lines',
-  ComicCrosshatch() => 'crossed',
-  ComicStipple() => 'stipple',
-  _ => 'flat',
-};
 
 RawCornerScale _corners(ComicThemeData theme, double value) => cornersAt(
   theme.shapeScheme.corners,

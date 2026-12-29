@@ -284,8 +284,6 @@ class _SideRow extends StatelessWidget {
                     shadowOpacity: 0,
                     shadeOpacity: 0,
                     lightOpacity: 0,
-                    // Without a body it has no outline either.
-                    side: BorderSide.none,
                     color: near
                         ? Color.lerp(c.background, c.clay, .6)
                         : c.background.withValues(alpha: 0),

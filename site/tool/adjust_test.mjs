@@ -41,7 +41,7 @@ for (const file of readdirSync(join(docs, 'adjust')).filter(name => !name.endsWi
         values: new Map(changed.map(([setting, value]) => [setting.id, value])),
       });
       const written = section.written(program.changed, program.beside);
-      // Alone, a pattern's size without a pattern.
+      // Alone, how high a light stands that is off.
       if (!written && changed.every(([setting]) => section.gone(setting))) return;
       if (!written) throw new Error(look + ' ' + key + ': nothing is written for ' + changed.map(([s]) => s.id));
       write(key + '_' + i, program.changed.replace(changedPlace, () => written) + '\n');

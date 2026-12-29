@@ -154,40 +154,26 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                   ],
                 ),
               )
-            : ClayTheme(
-                // An outline goes round the open place alone.
-                data: context.clayTheme.copyWith(
-                  navigationBarStyle: ClayStyle(
-                    side: WidgetStateProperty.resolveWith(
-                      (states) => states.contains(WidgetState.selected)
-                          ? null
-                          : BorderSide.none,
-                    ),
-                  ),
-                ),
-                child: ClayScaffold(
-                  destinations: [
-                    for (final place in places)
-                      ClayDestination(
-                        icon: _Waits(
-                          waitingIn(place),
-                          child: kit.sign(signOfPlace(place)),
-                        ),
-                        // What the bead stands for is said.
-                        label: _saying(
-                          w.nameOf(place),
-                          waitingIn(place) > 0 ? waitingWords(place) : null,
-                        ),
+            : ClayScaffold(
+                destinations: [
+                  for (final place in places)
+                    ClayDestination(
+                      icon: _Waits(
+                        waitingIn(place),
+                        child: kit.sign(signOfPlace(place)),
                       ),
-                  ],
-                  selectedIndex: places.indexOf(
-                    phone ? c.place.inBar : c.place,
-                  ),
-                  onDestinationSelected: (i) => go(places[i]),
-                  showNavigation: !opened,
-                  action: _startNew,
-                  body: body,
-                ),
+                      // What the bead stands for is said.
+                      label: _saying(
+                        w.nameOf(place),
+                        waitingIn(place) > 0 ? waitingWords(place) : null,
+                      ),
+                    ),
+                ],
+                selectedIndex: places.indexOf(phone ? c.place.inBar : c.place),
+                onDestinationSelected: (i) => go(places[i]),
+                showNavigation: !opened,
+                action: _startNew,
+                body: body,
               ),
       );
     },

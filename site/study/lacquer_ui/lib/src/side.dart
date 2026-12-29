@@ -504,7 +504,7 @@ class _Hole extends StatelessWidget {
                     spacing: 6,
                     children: [
                       if (marked)
-                        _WorkMark(
+                        LacquerWorkMark(
                           state: state!,
                           size: 16,
                           semanticLabel: '',

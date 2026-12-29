@@ -45,16 +45,6 @@ final siteSettings = LookSettings<LacquerThemeData>([
     ),
     code: (_, value) => {'ornament.inlay': 'LacquerInlay.$value'},
   ),
-  LookChoice(
-    id: 'corners',
-    name: 'Corners',
-    options: const {'setback': 'Stepped', 'notch': 'Notched', 'clip': 'Cut'},
-    read: (theme) => theme.ornament.step.name,
-    set: (theme, value) => theme.copyWith(
-      ornament: theme.ornament.copyWith(step: LacquerStep.values.byName(value)),
-    ),
-    code: (_, value) => {'ornament.step': 'LacquerStep.$value'},
-  ),
   LookSlider(
     id: 'corner',
     name: 'Corner size',

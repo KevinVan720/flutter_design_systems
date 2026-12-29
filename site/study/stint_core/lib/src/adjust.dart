@@ -34,7 +34,7 @@ sealed class LookSetting<T> {
   final String? where;
 
   /// The setting, by its id, and its value with which this one does nothing and
-  /// goes away: a pattern's size with no pattern.
+  /// goes away: how high a light stands with no light.
   final (String id, String value)? goneWith;
 
   /// Every value it can have. The first and the last are its ends; all are
@@ -233,7 +233,7 @@ class LookAdjustments extends InheritedWidget {
       context.dependOnInheritedWidgetOfExactType<LookAdjustments>()?.values ??
       const {};
 
-  /// The values of an address: `corner-12_pattern-dots`.
+  /// The values of an address: `corner-12_surface-grain`.
   static Map<String, String> parse(String? text) => {
     for (final part in (text ?? '').split('_'))
       if (part.indexOf('-') case final at when at > 0)

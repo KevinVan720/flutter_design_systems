@@ -44,19 +44,6 @@ final siteSettings = LookSettings<NeumorphicThemeData>([
         theme.copyWith(relief: theme.relief.copyWith(blur: value / 100)),
     code: (_, value) => {'relief.blur': shortNumber(value / 100)},
   ),
-  LookSlider(
-    id: 'contrast',
-    name: 'Contrast',
-    // With next to none the package draws a fine line round every part.
-    from: 10,
-    to: 150,
-    step: 10,
-    unit: '%',
-    read: (theme) => (theme.relief.intensity ?? 1) * 100,
-    set: (theme, value) =>
-        theme.copyWith(relief: theme.relief.copyWith(intensity: value / 100)),
-    code: (_, value) => {'relief.intensity': shortNumber(value / 100)},
-  ),
 ], compact: 'NeumorphicDensity.compact');
 
 RawCornerScale _corners(NeumorphicThemeData theme, double value) => cornersAt(

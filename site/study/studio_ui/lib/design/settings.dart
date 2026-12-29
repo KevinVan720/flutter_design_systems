@@ -1,11 +1,5 @@
 import 'package:stint_core/stint_core.dart'
-    show
-        LookChoice,
-        LookSettings,
-        LookSlider,
-        cornersAt,
-        cornersCode,
-        shortNumber;
+    show LookChoice, LookSettings, LookSlider, cornersAt, cornersCode;
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core/ui_core.dart' show RawCorner, RawCornerScale;
 
@@ -54,18 +48,6 @@ final siteSettings = LookSettings<StudioThemeData>([
     ),
     code: (theme, value) =>
         cornersCode('shapeScheme.corners', _corners(theme, value)),
-  ),
-  LookSlider(
-    id: 'grain',
-    name: 'Grain',
-    from: 0,
-    to: 150,
-    step: 10,
-    unit: '%',
-    first: 'None',
-    read: (theme) => theme.textureStrength * 100,
-    set: (theme, value) => theme.copyWith(textureStrength: value / 100),
-    code: (_, value) => {'textureStrength': shortNumber(value / 100)},
   ),
 ], compact: 'StudioDensity.compact');
 

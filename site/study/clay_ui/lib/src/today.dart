@@ -308,29 +308,6 @@ class _Plan extends StatelessWidget {
   }
 }
 
-/// One ring round it where the theme has an outline: the cup inside the mark
-/// would have a second.
-class _TickBox extends StatelessWidget {
-  const _TickBox({required this.done});
-
-  final bool done;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.clayTheme;
-    return ClayTheme(
-      data: theme.copyWith(edge: BorderSide.none),
-      child: ClayCheckMark(
-        value: done,
-        states: const {},
-        style: RawStyleOf([
-          ClayStyle(side: WidgetStatePropertyAll(theme.edge)),
-        ], const {}),
-      ),
-    );
-  }
-}
-
 class _PlanPiece extends StatelessWidget {
   const _PlanPiece(this.task);
 
@@ -366,7 +343,7 @@ class _PlanPiece extends StatelessWidget {
                   width: 36,
                   child: Center(
                     heightFactor: 1,
-                    child: _TickBox(done: task.done),
+                    child: ClayCheckMark(value: task.done, states: const {}),
                   ),
                 ),
                 Expanded(

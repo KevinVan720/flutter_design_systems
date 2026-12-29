@@ -314,8 +314,9 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                   );
                 }
                 if (!rail) return const _SideList();
-                return _SideGlass(
+                return Container(
                   width: 76,
+                  color: theme.glass.sidebar,
                   padding: const EdgeInsets.fromLTRB(8, 0, 8, 26),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,

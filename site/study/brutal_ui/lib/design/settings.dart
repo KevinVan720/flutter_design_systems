@@ -1,6 +1,6 @@
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:stint_core/stint_core.dart'
-    show LookChoice, LookSettings, LookSlider, shortNumber;
+    show LookSettings, LookSlider, shortNumber;
 
 /// What the documentation lets a reader change in Brutalism.
 final siteSettings = LookSettings<BrutalThemeData>([
@@ -32,25 +32,6 @@ final siteSettings = LookSettings<BrutalThemeData>([
       'shadow.offset':
           'const Offset(${shortNumber(value)}, ${shortNumber(value)})',
     },
-  ),
-  LookChoice(
-    id: 'pattern',
-    name: 'Shadow pattern',
-    options: const {
-      'solid': 'Solid',
-      'hatched': 'Hatched',
-      'striped': 'Striped',
-      'dotted': 'Dotted',
-      'outline': 'Outline',
-    },
-    goneWith: ('shadow', '0'),
-    read: (theme) => theme.shadow.fill.name,
-    set: (theme, value) => theme.copyWith(
-      shadow: theme.shadow.copyWith(
-        fill: BrutalShadowFill.values.byName(value),
-      ),
-    ),
-    code: (_, value) => {'shadow.fill': 'BrutalShadowFill.$value'},
   ),
   LookSlider(
     id: 'corner',

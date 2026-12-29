@@ -788,35 +788,3 @@ class _StartsWithState extends State<_StartsWith> {
   @override
   Widget build(BuildContext context) => widget.builder(context, controller);
 }
-
-/// What an agent is at. Its small seal has stepped corners in every style: with
-/// the theme's notched ones a question looks like a red cross.
-class _WorkMark extends StatelessWidget {
-  const _WorkMark({
-    required this.state,
-    required this.size,
-    required this.semanticLabel,
-    this.style,
-  });
-
-  final RawWorkState state;
-  final double size;
-  final String semanticLabel;
-  final LacquerStyle? style;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.lacquerTheme;
-    return LacquerTheme(
-      data: theme.copyWith(
-        ornament: theme.ornament.copyWith(step: LacquerStep.setback),
-      ),
-      child: LacquerWorkMark(
-        state: state,
-        size: size,
-        semanticLabel: semanticLabel,
-        style: style,
-      ),
-    );
-  }
-}

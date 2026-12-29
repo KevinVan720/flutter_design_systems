@@ -199,10 +199,17 @@ void main() {
     });
   }
 
+  test('no design system offers more than three settings', () {
+    expect([
+      for (final MapEntry(key: id, value: look) in lookSettings.entries)
+        if (look.settings.all.length > 3) id,
+    ], isEmpty);
+  });
+
   test('an address keeps what is changed', () {
-    expect(LookAdjustments.parse('corner-12_pattern-dots'), {
+    expect(LookAdjustments.parse('corner-12_surface-grain'), {
       'corner': '12',
-      'pattern': 'dots',
+      'surface': 'grain',
     });
     expect(LookAdjustments.parse('corner-0.5_x_-3'), {'corner': '0.5'});
     expect(LookAdjustments.parse(null), isEmpty);

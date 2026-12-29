@@ -1,12 +1,6 @@
 import 'package:clay_ui/clay_ui.dart';
 import 'package:stint_core/stint_core.dart'
-    show
-        LookChoice,
-        LookSettings,
-        LookSlider,
-        cornersAt,
-        cornersCode,
-        shortNumber;
+    show LookSettings, LookSlider, cornersAt, cornersCode, shortNumber;
 import 'package:ui_core/ui_core.dart'
     show RawBand, RawCorner, RawCornerScale, RawShapeRanges;
 
@@ -53,46 +47,7 @@ final siteSettings = LookSettings<ClayThemeData>([
         theme.copyWith(relief: theme.relief.copyWith(shadow: value / 100)),
     code: (_, value) => {'relief.shadow': shortNumber(value / 100)},
   ),
-  LookSlider(
-    id: 'outline',
-    name: 'Outline',
-    from: 0,
-    to: 1.5,
-    step: .5,
-    unit: ' px',
-    first: 'None',
-    read: (theme) => theme.edge.width,
-    set: (theme, value) => theme.copyWith(
-      edge: value == 0
-          ? BorderSide.none
-          : theme.edge.width > 0
-          ? theme.edge.copyWith(width: value)
-          : BorderSide(color: theme.colors.text, width: value),
-    ),
-    code: (theme, value) => {
-      'edge': value == 0
-          ? 'BorderSide.none'
-          : theme.edge.width > 0
-          ? 'theme.edge.copyWith(width: ${shortNumber(value)})'
-          : 'BorderSide(color: theme.colors.text, width: ${shortNumber(value)})',
-    },
-  ),
-  LookChoice(
-    id: 'finish',
-    name: 'Finish',
-    options: const {'matte': 'Matte', 'gloss': 'Shiny'},
-    read: _finish,
-    set: (theme, value) =>
-        value == _finish(theme) ? theme : theme.copyWith(sheen: _sheens[value]),
-    code: (_, value) => {'sheen': 'ClaySheen.$value'},
-  ),
 ], compact: 'ClayDensity.compact');
-
-const _sheens = {'matte': ClaySheen.matte, 'gloss': ClaySheen.gloss};
-
-/// Between satin and gloss the eye finds no difference.
-String _finish(ClayThemeData theme) =>
-    theme.sheen.kind == ClaySheenKind.matte ? 'matte' : 'gloss';
 
 RawCornerScale _corners(ClayThemeData theme, double value) => cornersAt(
   theme.shapeScheme.corners,

@@ -53,44 +53,6 @@ final siteSettings = LookSettings<KeycapThemeData>([
     set: (theme, value) => theme.copyWith(wellDepth: value),
     code: (_, value) => {'wellDepth': shortNumber(value)},
   ),
-  LookChoice(
-    id: 'letters',
-    name: 'Letters',
-    options: const {'centred': 'Centred', 'topStart': 'Top corner'},
-    read: (theme) => theme.legend.name,
-    set: (theme, value) =>
-        theme.copyWith(legend: KeycapLegendPlacement.values.byName(value)),
-    code: (_, value) => {'legend': 'KeycapLegendPlacement.$value'},
-  ),
-  LookChoice(
-    id: 'light',
-    name: 'Backlight',
-    options: const {
-      'own': 'As the style',
-      'pink': 'Pink',
-      'green': 'Green',
-      'amber': 'Amber',
-    },
-    read: _light,
-    set: (theme, value) => value == _light(theme)
-        ? theme
-        : theme.copyWith(
-            backlight: switch (_colors[value]) {
-              final color? => KeycapBacklight(
-                mode: KeycapBacklightMode.under,
-                color: Color(color),
-              ),
-              _ => theme.backlight,
-            },
-          ),
-    code: (_, value) => {
-      'backlight': switch (_colors[value]) {
-        final color? =>
-          'const KeycapBacklight(mode: KeycapBacklightMode.under, color: Color(0x${color.toRadixString(16).toUpperCase()}))',
-        _ => 'theme.backlight',
-      },
-    },
-  ),
 ], compact: 'KeycapDensity.compact');
 
 const _profiles = {
@@ -107,15 +69,6 @@ String _shape(KeycapThemeData theme) => switch (theme.profile.front) {
   < .25 => 'classic',
   _ => 'tall',
 };
-
-const _colors = {'pink': 0xFFFF3FB4, 'green': 0xFF24B47E, 'amber': 0xFFFFA726};
-
-String _light(KeycapThemeData theme) =>
-    _colors.entries
-        .where((entry) => Color(entry.value) == theme.backlight.color)
-        .firstOrNull
-        ?.key ??
-    'own';
 
 RawCornerScale _corners(KeycapThemeData theme, double value) => cornersAt(
   theme.shapeScheme.corners,
