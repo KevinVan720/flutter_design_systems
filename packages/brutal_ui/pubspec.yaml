@@ -1,7 +1,7 @@
 name: brutal_ui
 description: >-
   Brutalism for Flutter, a neo-brutalist design system: heavy black rules, square corners, a hard shadow under what you can press and one flat colour block a screen.
-version: 5.8.0
+version: 5.8.1
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/brutal/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/brutal_ui
@@ -41,7 +41,7 @@ dev_dependencies:
     sdk: flutter
   leak_tracker_flutter_testing: any
   material_ui: ^1.9.0
-  ui_core_test: ^2.11.0
+  ui_core_test: ^2.12.0
 
 flutter:
   fonts:

@@ -1,3 +1,10 @@
+## 5.8.1
+
+### Fixed
+
+- The buttons and chips of the example's preset Pop sticker name the full corner step instead of a `StadiumBorder`: with
+  a `fullMaxRadius` in `BrutalThemeData.cornerScale` they are no rounder than that.
+
 ## 5.8.0
 
 ### Added
