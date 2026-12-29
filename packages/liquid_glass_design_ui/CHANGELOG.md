@@ -10,14 +10,16 @@
   `GlassNavigationBar`'s `controller`, and, while a `GlassSheet` is open, the list on it.
 - **A `GlassPopover` from a button in a bar grows out of the button's glass and lies over it**, as a menu does. It hung under the button by a
   tail. On a page it points at its button as before.
+- **The answers of a `GlassConfirmationDialog` that opens out of a bar's button are right from the start.** They were almost black until it was
+  open.
 - **A picture before a row's words keeps its proportions** in menus, sidebars, trees, command palettes and suggestions. A square one was
   squashed.
 - **A Mac's menu opened with a click marks no row** until the pointer or a key goes to one, also with a screen reader on and from a button
   that shows a `GlassContextMenu`.
-- **On an iPad** the sidebar of tabs that lies over the page is lighter in light mode, ends in a clean edge without a shadow on the page, and
-  a place in it goes faint under a finger. In the sidebar of a `GlassSplitView` the chosen place is named heavier, and the headings and
-  counts are plain grey. A `GlassConfirmationDialog` is wider, a form sheet's shadow is lighter, and page dots, the word in a search field in
-  a bar and a menu from a bar are as Apple's.
+- **On an iPad** the sidebar of tabs that lies over the page is lighter in light mode, ends in a clean edge without a shadow on the page, Hide
+  Sidebar ends where its places do, and a place in it goes faint under a finger. In the sidebar of a `GlassSplitView` the chosen place is
+  named heavier, and the headings and counts are plain grey. A `GlassConfirmationDialog` is wider, a form sheet's shadow is lighter, and page
+  dots, the word in a search field in a bar and a menu from a bar are as Apple's.
 - **Segments that are as wide as their words, and tabs along the top, are as wide as Apple's.**
 - **The half of a `GlassStepper` under a finger shows on a photograph too.**
 - **The keyboard's ring on a row lies within the row**, with a Mac's sizes: in a list, a table, a sidebar and a `GlassTabBar.rail` it lay on the

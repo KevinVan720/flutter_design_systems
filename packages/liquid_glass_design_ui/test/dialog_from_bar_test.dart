@@ -1,9 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/glass.dart';
+import 'package:liquid_glass_design_ui/src/programs.dart';
 import 'package:liquid_glass_design_ui/src/source.dart';
 
 import 'scene.dart';
@@ -370,6 +373,29 @@ void main() {
     await t.pumpAndSettle();
     expect(answer, findsNothing);
   });
+
+  // What lies on glass that unfolds is drawn in a layer of its own, where a step from the glass has nothing to be a step from.
+  for (final (name, size) in [
+    ('an iPhone', const Size(402, 874)),
+    ('an iPad', const Size(834, 1210)),
+  ]) {
+    testWidgets(
+      'its answers are never darker as it opens than once it is: $name',
+      (t) async {
+        screen(t, size);
+        await t.runAsync(() => GlassPrograms.bring(GlassProgram.values));
+        await t.pumpWidget(app());
+        await t.pumpAndSettle();
+        await t.tapAt(t.getCenter(find.byKey(button)));
+        final page = await see(t), way = await film(t, 45);
+        await t.pumpAndSettle();
+        final there = await see(t),
+            at = t.getCenter(answer) - const Offset(80, 0),
+            darkest = [for (final seen in way) seen.at(at)].reduce(math.min);
+        expect(darkest, greaterThan(math.min(page.at(at), there.at(at)) - 25));
+      },
+    );
+  }
 
   // Anywhere else it points at what asked.
   for (final (name, at, desk, two) in [

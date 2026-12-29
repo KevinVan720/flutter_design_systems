@@ -183,6 +183,21 @@ void main() {
     );
   }
 
+  for (final way in TextDirection.values) {
+    testWidgets('Hide Sidebar ends where its places do, ${way.name}', (
+      t,
+    ) async {
+      await pad(t, app(), size: eleven, way: way);
+      await t.tap(find.bySemanticsLabel('Show Sidebar'));
+      await t.pumpAndSettle();
+      final hide = t.getRect(find.bySemanticsLabel('Hide Sidebar'));
+      expect(
+        way == TextDirection.ltr ? hide.right : eleven.width - hide.left,
+        264,
+      );
+    });
+  }
+
   testWidgets('a place chosen in it sends it back, and so does Hide Sidebar', (
     t,
   ) async {

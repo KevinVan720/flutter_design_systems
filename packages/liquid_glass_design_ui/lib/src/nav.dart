@@ -2852,10 +2852,12 @@ class GlassSidebar<T> extends StatelessWidget {
                                               (desk
                                                   ? _sideButton +
                                                         (_tabsKey - key) / 2
-                                                  : safe.top > 0
+                                                  : head > 0
                                                   ? _tabsButton
                                                   : _tabsBare),
-                                          end: _tabsEnd,
+                                          end: (side?.over ?? false) && !desk
+                                              ? _tabRows.insetEnd
+                                              : _tabsEnd,
                                         ),
                                         // Read in the sidebar's direction, whatever the app's around it: the buttons first, Hide Sidebar last.
                                         child: Semantics(
@@ -5040,6 +5042,7 @@ class _GlassSplitViewState extends State<GlassSplitView>
                     width: sideWide,
                     child: _SideMorph(
                       morph: at,
+                      over: true,
                       words: _source.words,
                       strip: _source.glass,
                       child: Shortcuts(
@@ -5258,9 +5261,18 @@ class _Morph {
 
 // How far a sidebar of tabs over the page has grown out of its strip, with a picture of the strip's names; none beside the page.
 class _SideMorph extends InheritedWidget {
-  const _SideMorph({this.morph, this.words, this.strip, required super.child});
+  const _SideMorph({
+    this.morph,
+    this.over = false,
+    this.words,
+    this.strip,
+    required super.child,
+  });
 
   final _Morph? morph;
+
+  // Whether it lies over the page: Hide Sidebar ends where its places do then.
+  final bool over;
   final ({ui.Image image, Rect at})? words;
 
   // The strip's kind of glass and its tint.
@@ -5273,7 +5285,10 @@ class _SideMorph extends InheritedWidget {
 
   @override
   bool updateShouldNotify(_SideMorph old) =>
-      old.morph != morph || old.words != words || old.strip != strip;
+      old.morph != morph ||
+      old.over != over ||
+      old.words != words ||
+      old.strip != strip;
 }
 
 // The shade on the page under a sidebar over it. In light the glass of the sidebar sees a page with half of it, as Apple's.
