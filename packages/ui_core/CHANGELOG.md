@@ -16,6 +16,8 @@
 
 ### Fixed
 
+- A press or a drag on a `RawRating` takes the focus, as on a `RawRangeSlider`: the arrow keys go on from there. They did
+  nothing until Tab had reached it.
 - On Flutter 3.47 a screen reader hears a toast that is shown as a whole page closes over the page it is on, and can press
   what it offers. With a dialog, a sheet or a menu it did already.
 - Under a finger one row at most is marked in a list whose highlight follows the pointer, and in a command palette: the row

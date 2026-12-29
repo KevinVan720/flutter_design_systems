@@ -348,6 +348,7 @@ class _RawRatingState extends State<RawRating> {
   }
 
   void _dragStart(Offset global) {
+    _node.requestFocus();
     widget.onChangeStart?.call(widget.value);
     _dragged = widget.value;
     _preview = null;
@@ -493,6 +494,7 @@ class _RawRatingState extends State<RawRating> {
                 : null,
             onTapUp: _interactive
                 ? (details) {
+                    _node.requestFocus();
                     final at = _valueAt(details.globalPosition);
                     if (at != null) _change(at);
                   }

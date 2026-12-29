@@ -186,6 +186,29 @@ void main() {
       expect(_host.ends, ['start 3.0', 'end 2.0']);
     });
 
+    testWidgets('a press takes the keyboard: the arrow keys go on from there', (
+      tester,
+    ) async {
+      await tester.pumpWidget(harness(const _Host(value: 1)));
+      await tester.tapAt(_on(tester, 2, 0.5));
+      await tester.pump();
+      expect(_host.value, 3);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      expect(_host.value, 4);
+    });
+
+    testWidgets('a drag takes the keyboard, too', (tester) async {
+      await tester.pumpWidget(harness(const _Host(value: 1)));
+      final drag = await tester.startGesture(_on(tester, 3, 0.5));
+      await drag.moveTo(_on(tester, 1, 0.5));
+      await tester.pump();
+      await drag.up();
+      await tester.pump();
+      expect(_host.value, 2);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      expect(_host.value, 3);
+    });
+
     testWidgets('half steps: the first half of an item is a half', (
       tester,
     ) async {
