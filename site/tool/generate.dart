@@ -1013,6 +1013,7 @@ void main(List<String> args) {
   renderDirectories();
   renderPresets();
   renderStint();
+  renderDiscontinued();
   renderNotFound();
   llmsText();
   stdout.writeln(

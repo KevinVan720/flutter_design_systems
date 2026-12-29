@@ -65,8 +65,6 @@ workspace:
   - packages/streamline_ui/example
   - packages/liquid_glass_design_ui
   - packages/liquid_glass_design_ui/example
-  - packages/backlit_ui
-  - packages/backlit_ui/example
   - packages/northern_lights_ui
   - packages/northern_lights_ui/example
   - packages/nothing_ui

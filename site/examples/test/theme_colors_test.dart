@@ -3,8 +3,6 @@
 // text theme is an app's to set and is made of the theme's colours. Each look's
 // own test asks the same of more of its styles.
 import 'package:appliance_ui/appliance_ui.dart' show ApplianceThemeData;
-import 'package:backlit_ui/backlit_ui.dart'
-    show BacklitTextTheme, BacklitThemeData;
 import 'package:brutal_ui/brutal_ui.dart' show BrutalThemeData;
 import 'package:carbon_ui/carbon_ui.dart' show CarbonThemeData;
 import 'package:clay_ui/clay_ui.dart' show ClayThemeData;
@@ -48,12 +46,6 @@ void main() {
       final own = light.textTheme.copyWith(
         body: light.textTheme.body.merge(_own),
       );
-      final now = light.copyWith(textTheme: own).copyWith(colors: dark.colors);
-      return (own.body, now.textTheme.body, dark.textTheme.body);
-    },
-    'backlit': () {
-      final light = BacklitThemeData.light(), dark = BacklitThemeData.dark();
-      final own = BacklitTextTheme.from(light.colors, typeface: _typeface);
       final now = light.copyWith(textTheme: own).copyWith(colors: dark.colors);
       return (own.body, now.textTheme.body, dark.textTheme.body);
     },

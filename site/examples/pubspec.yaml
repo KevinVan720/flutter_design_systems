@@ -49,7 +49,6 @@ dependencies:
   carbon_ui: ^5.8.0
   pixel_art_ui: ^5.7.0
   polariscope_ui: ^5.6.0
-  backlit_ui: ^0.4.0
   liquid_glass_design_ui: ^0.6.2
   stint_material:
     path: ../study/material_ui
@@ -115,8 +114,6 @@ dependencies:
     path: ../study/pixel_art_ui
   stint_polariscope:
     path: ../study/polariscope_ui
-  stint_backlit:
-    path: ../study/backlit_ui
   stint_northern_lights:
     path: ../study/northern_lights_ui
   stint_nothing:

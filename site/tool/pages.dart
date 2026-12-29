@@ -630,6 +630,50 @@ String studyPanel(String first) {
       '</div></section>';
 }
 
+/// The addresses of a look that has no new versions (site/discontinued.json):
+/// its page says so, and those of its presets lead there.
+void renderDiscontinued() {
+  final gone = readJson(site.uri.resolve('discontinued.json'))
+      .cast<String, Json>();
+  for (final MapEntry(key: look, :value) in gone.entries) {
+    final name = escape(value['name']), package = value['package'];
+    pageFile(
+      'looks/$look/index.html',
+      root: '../../',
+      slug: 'looks/$look',
+      title: '${value['name']} is discontinued',
+      description:
+          '${value['name']} is discontinued. Find another design system for Flutter.',
+      base: '<meta name="robots" content="noindex">',
+      content:
+          '''
+      <h1>$name is discontinued</h1>
+      <p class="lead">Version ${value['version']} stays on <a href="https://pub.dev/packages/$package">pub.dev</a> and gets no new versions.</p>
+      ${actions(['<a class="primary-link" href="../">All design systems</a>'])}''',
+    );
+    for (final preset in value['presets'] as List) {
+      write(
+        File.fromUri(output.uri.resolve('presets/$look/$preset/index.html')),
+        '''
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$name is discontinued</title>
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url=../../../looks/$look/">
+</head>
+<body>
+<p><a href="../../../looks/$look/">$name is discontinued</a></p>
+</body>
+</html>
+''',
+      );
+    }
+  }
+}
+
 void renderNotFound() {
   pageFile(
     '404.html',

@@ -1,7 +1,0 @@
-{
-  "widget": "BacklitKbd",
-  "parameters": {
-    "label": "The key’s name, such as `Esc`.",
-    "semanticLabel": "What a screen reader says for a sign such as `⌘`."
-  }
-}

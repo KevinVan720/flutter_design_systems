@@ -1,9 +1,0 @@
-{
-  "widget": "BacklitNavigationBar",
-  "parameters": {
-    "destinations": "The places, each an icon and a label.",
-    "selectedIndex": "The place shown.",
-    "onDestinationSelected": "Receives the chosen place's index."
-  },
-  "keyboardNote": "The bar glows. The chosen place is brighter, and the light at its edge glides to the next one."
-}

@@ -4,10 +4,6 @@
   "title": "Dial picker",
   "phonePreviewHeight": 270,
   "lookPreviewHeights": {
-    "backlit": {
-      "previewHeight": 330,
-      "phonePreviewHeight": 330
-    },
     "weui": {
       "phonePreviewHeight": 290
     }

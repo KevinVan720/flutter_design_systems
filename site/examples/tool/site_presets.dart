@@ -19,7 +19,6 @@ import 'package:gloss_ui/gloss_ui.dart'
 import 'package:minimal_ui/minimal_ui.dart' show MinimalThemeData;
 import 'package:nothing_ui/nothing_ui.dart' show NothingThemeData;
 import 'package:stint_appliance/design/theme.dart' as appliance;
-import 'package:stint_backlit/design/theme.dart' as backlit;
 import 'package:stint_brutal/design/theme.dart' as brutal;
 import 'package:stint_carbon/design/theme.dart' as carbon;
 import 'package:stint_civic/design/theme.dart' as civic;
@@ -94,12 +93,6 @@ const _facts = <String, List<_Fact>>{
     ),
     _Fact('knob.form', 'Knobs'),
     _Fact('moulding.travel', 'Key travel', as: _As.px),
-  ],
-  'backlit': [
-    _Fact('effects.light', 'Light', as: _As.percent),
-    _Fact('effects.reach', 'Reach', as: _As.percent),
-    _Fact('effects.gap', 'Gap to the wall', as: _As.percent),
-    _Fact('effects.run', 'Light along a line', as: _As.percent),
   ],
   'brutal': [
     _Fact('shape', 'Corners', as: _As.radius, or: '0'),
@@ -459,10 +452,6 @@ final _looks = <String, ({Map<String, String> styles, _Theme theme})>{
   'appliance': (
     styles: appliance.siteStyles,
     theme: (style, brightness) => appliance.siteTheme(style, null, brightness),
-  ),
-  'backlit': (
-    styles: backlit.siteStyles,
-    theme: (style, brightness) => backlit.siteTheme(style, null, brightness),
   ),
   'brutal': (
     styles: brutal.siteStyles,

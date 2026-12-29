@@ -2,11 +2,6 @@
   "order": 53,
   "group": "Navigation",
   "title": "App shell",
-  "lookPreviewHeights": {
-    "backlit": {
-      "phonePreviewHeight": 380
-    }
-  },
   "examples": {
     "navigate-workspace": "Navigate a workspace"
   }

@@ -6,7 +6,6 @@ import 'dart:io';
 
 import 'package:design_system_examples/ant/theme.dart' as ant;
 import 'package:design_system_examples/appliance/theme.dart' as appliance;
-import 'package:design_system_examples/backlit/theme.dart' as backlit;
 import 'package:design_system_examples/brutal/theme.dart' as brutal;
 import 'package:design_system_examples/carbon/theme.dart' as carbon;
 import 'package:design_system_examples/civic/theme.dart' as civic;
@@ -51,7 +50,6 @@ import 'package:flutter_test/flutter_test.dart';
 const apps = {
   'ant': ant.wrapLook,
   'appliance': appliance.wrapLook,
-  'backlit': backlit.wrapLook,
   'brutal': brutal.wrapLook,
   'carbon': carbon.wrapLook,
   'civic': civic.wrapLook,

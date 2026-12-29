@@ -14,7 +14,6 @@ const references = {'material': 'Material', 'cupertino': 'Cupertino'};
 const designSystems = [
   'ant',
   'appliance',
-  'backlit',
   'brutal',
   'carbon',
   'civic',

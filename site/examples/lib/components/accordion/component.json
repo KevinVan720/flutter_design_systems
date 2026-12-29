@@ -4,9 +4,6 @@
   "title": "Accordion",
   "phonePreviewHeight": 300,
   "lookPreviewHeights": {
-    "backlit": {
-      "phonePreviewHeight": 330
-    },
     "civic": {
       "previewHeight": 410,
       "phonePreviewHeight": 430

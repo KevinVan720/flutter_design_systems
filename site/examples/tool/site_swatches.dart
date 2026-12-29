@@ -13,7 +13,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_ant_design/design/theme.dart' as ant;
 import 'package:stint_appliance/design/theme.dart' as appliance;
-import 'package:stint_backlit/design/theme.dart' as backlit;
 import 'package:stint_brutal/design/theme.dart' as brutal;
 import 'package:stint_carbon/design/theme.dart' as carbon;
 import 'package:stint_civic/design/theme.dart' as civic;
@@ -75,11 +74,6 @@ final looks =
         swatches: appliance.siteSwatches,
         palettes: appliance.sitePalettes,
         styles: appliance.siteStyles,
-      ),
-      'backlit': (
-        swatches: backlit.siteSwatches,
-        palettes: backlit.sitePalettes,
-        styles: backlit.siteStyles,
       ),
       'brutal': (
         swatches: brutal.siteSwatches,

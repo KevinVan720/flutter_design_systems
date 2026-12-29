@@ -27,7 +27,6 @@ String presetSample(String id, Json look, String style, String palette) {
   }
   if (id == 'carbon') return carbonSample(look, style, palette);
   if (id == 'ant') return antSample(look, palette);
-  if (id == 'backlit') return backlitSample(style, palette);
   if (recipeStyles[id]?.contains(style) ?? false) {
     return recipeStyleSample(look, style, palette);
   }
@@ -438,28 +437,6 @@ void main() => runApp(
   StreamlineApp(
     theme: themeFor(Brightness.light),
     darkTheme: themeFor(Brightness.dark),
-    home: const Center(child: Text('Hello')),
-  ),
-);''';
-}
-
-// Backlit: a style is a set of effects, a site palette a pair of lamps; both
-// are the package's own.
-String backlitSample(String style, String palette) {
-  final given = [
-    if (palette != 'preset' && palette != 'daylight')
-      'lamps: BacklitLamps.$palette',
-    if (style != 'default') 'effects: BacklitEffects.$style',
-  ];
-  final settings = given.isEmpty
-      ? '()'
-      : '(\n      ${given.map((line) => '$line,').join('\n      ')}\n    )';
-  return '''import 'package:backlit_ui/backlit_ui.dart';
-
-void main() => runApp(
-  BacklitApp(
-    theme: BacklitThemeData.light$settings,
-    darkTheme: BacklitThemeData.dark$settings,
     home: const Center(child: Text('Hello')),
   ),
 );''';

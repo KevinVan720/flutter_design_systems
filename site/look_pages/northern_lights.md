@@ -10,7 +10,6 @@ The colours stand in separate patches with dark between them, so no two edges lo
 
 **Use instead:**
 
-- [Backlit](../backlit/) for a few large controls, such as a player or the controls of a home. Its light falls on the wall round a part.
 - [Minimal](../minimal/) for the same calm page without coloured light.
 - [Hologram](../hologram/) for an app that should look like science fiction.
 
