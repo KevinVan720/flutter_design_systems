@@ -168,10 +168,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // What is said at the foot stands in the middle of the page.
-          const RawToasterKeepClear(
-            edge: RawKeepClearEdge.start,
-            child: _SideList(),
-          ),
+          const StintSide(child: _SideList()),
           Expanded(child: page),
         ],
       );
@@ -206,8 +203,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (!opened)
-            RawToasterKeepClear(
-              edge: RawKeepClearEdge.start,
+            StintSide(
               child: SafeArea(
                 right: false,
                 left: false,

@@ -184,10 +184,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                   children: [
                     // What was done is said in the middle of the page, not of
                     // the page and the list beside it.
-                    RawToasterKeepClear(
-                      edge: RawKeepClearEdge.start,
-                      child: _Side(this),
-                    ),
+                    StintSide(child: _Side(this)),
                     Expanded(child: page),
                   ],
                 ),

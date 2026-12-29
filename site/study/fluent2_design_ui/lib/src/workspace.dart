@@ -251,8 +251,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // What was done is said over the page, not over the places.
-                RawToasterKeepClear(
-                  edge: RawKeepClearEdge.start,
+                StintSide(
                   child: MediaQuery.withClampedTextScaling(
                     maxScaleFactor: 1.3,
                     child: _places(),

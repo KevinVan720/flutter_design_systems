@@ -148,10 +148,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         // Notices stand in the middle of the window.
-                        const RawToasterKeepClear(
-                          edge: RawKeepClearEdge.start,
-                          child: _DeskIcons(),
-                        ),
+                        const StintSide(child: _DeskIcons()),
                         Expanded(
                           child: Padding(
                             padding: const EdgeInsets.symmetric(

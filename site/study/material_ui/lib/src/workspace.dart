@@ -190,7 +190,9 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
               ? page
               : Row(
                   children: [
-                    SafeArea(right: false, child: _rail(places)),
+                    StintSide(
+                      child: SafeArea(right: false, child: _rail(places)),
+                    ),
                     Expanded(child: page),
                   ],
                 ),

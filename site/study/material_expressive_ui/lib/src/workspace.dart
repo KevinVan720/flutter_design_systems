@@ -211,8 +211,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
       children: [
         // What was done is said in the middle of the page, not of the page and
         // the rail beside it.
-        RawToasterKeepClear(
-          edge: RawKeepClearEdge.start,
+        StintSide(
           child: SafeArea(
             right: false,
             // Its names keep their lines beside the pages' large text.
