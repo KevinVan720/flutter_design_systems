@@ -1083,11 +1083,12 @@ class _GlassSheetState extends State<GlassSheet>
   late final _motion = SheetMotion(this)..addListener(_moved);
   TintRaise? _tint; // the tint under it greys while it is there
   late final GlassMotion _touched = GlassMotion(this, (size) {
-    // As it is when the finger takes it, until its answer has run out.
+    // Opaque when the finger takes it, it stays as it is until the answer has run out. Glass answers less as it turns opaque.
     if (_touched.idle) _solid = _motion.opaque == 1;
-    return SheetTouchLaws(size, opaque: _solid);
+    return SheetTouchLaws(size, opaque: _covered = _solid ? 1 : _motion.opaque);
   });
   bool _solid = false;
+  double _covered = 0;
   GlassChange? _change;
   GlassLook? _look;
   late bool _there = widget.open;
@@ -1373,6 +1374,9 @@ class _GlassSheetState extends State<GlassSheet>
     if (_motion.clear != _clear) setState(() => _clear = _motion.clear);
     _greys();
     _sinkUnder();
+    if (!_touched.idle && !_solid && _covered != _motion.opaque) {
+      _touched.renew();
+    }
     if (!_motion.carried || _motion.pulled > 0) {
       _touched.carried = Offset(
         0,

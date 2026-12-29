@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/glass.dart' show GlassPane;
+import 'package:liquid_glass_design_ui/src/motion.dart' show GlassPose;
 
 // A sheet at the full height of the room, as Apple's at its large height (iPhone 17
 // Pro Max simulator, iOS 27.2). There it is opaque, white or 28, 28, 30 in the dark, and as wide as the screen from the safe area to the
@@ -160,6 +161,9 @@ void main() {
       await pull(560, way);
       expect(at, closeTo(apple, .7), reason: 'glass, $way down');
     }
+    // Up from there past the middle, where it has turned white: as far as on the way down.
+    await pull(480, -230);
+    expect(-at!, closeTo(223.5, .7), reason: 'up, turned white');
     await grab(t);
     await t.pumpAndSettle();
     expect(top(t), 62);
@@ -175,6 +179,41 @@ void main() {
       await pull(100, way);
       expect(at, closeTo(apple, .7), reason: 'opaque, $way down');
     }
+  });
+
+  // Apple's glass grows and follows a little under a finger; once it has turned white, it lies where an opaque sheet does.
+  testWidgets('the glass answers a finger until it is white', (t) async {
+    await show(t, const [.5652, 1], size: const Size(420, 912));
+    GlassPose pose() => t.widget<GlassPane>(pane).motion!.pose;
+    final finger = await t.startGesture(const Offset(100, 480));
+    Future<void> up(int steps) async {
+      for (var i = 0; i < steps; i++) {
+        await finger.moveBy(const Offset(0, -10));
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      await t.pump(const Duration(milliseconds: 600));
+      await t.pump(const Duration(milliseconds: 600));
+    }
+
+    await up(16);
+    expect(shown(t), 0);
+    expect(pose().scaleY, greaterThan(1.008));
+    expect(pose().shift.dy, lessThan(-3));
+    await up(7);
+    expect(shown(t), 1);
+    expect(pose().scaleY, closeTo(1, 1e-3));
+    expect(pose().shift.dy, closeTo(0, .05));
+    // And as glass again on the way back.
+    for (var i = 0; i < 16; i++) {
+      await finger.moveBy(const Offset(0, 10));
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    await t.pump(const Duration(milliseconds: 600));
+    await t.pump(const Duration(milliseconds: 600));
+    expect(shown(t), 0);
+    expect(pose().scaleY, greaterThan(1.008));
+    await finger.up();
+    await t.pumpAndSettle();
   });
 
   testWidgets(
