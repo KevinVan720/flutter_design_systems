@@ -421,7 +421,7 @@ class NothingMenuRow extends StatelessWidget {
     final own = marked
         ? c.onPlate
         : isDestructiveAction
-        ? part.danger
+        ? part.dangerText
         : c.ink;
     final ink = part.ink(own);
     final fill = part.look.backgroundColor;

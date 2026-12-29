@@ -46,10 +46,11 @@ class NothingColors with Diagnosticable {
     required this.glass,
     required this.onGlass,
     required this.danger,
+    Color? dangerText,
     required this.success,
     required this.warning,
     required this.scrim,
-  });
+  }) : dangerText = dangerText ?? danger;
 
   /// The colours of the light look.
   static const NothingColors light = NothingColors(
@@ -122,6 +123,7 @@ class NothingColors with Diagnosticable {
     glass: Color(0x99343434),
     onGlass: Color(0x1BFFFFFF),
     danger: Color(0xFFEC232B),
+    dangerText: Color(0xFFFF7075),
     success: Color(0xFF3DDB84),
     warning: Color(0xFFFEC700),
     scrim: Color(0x99000000),
@@ -217,8 +219,12 @@ class NothingColors with Diagnosticable {
   /// The disc under the open place of that bar.
   final Color onGlass;
 
-  /// What is wrong, and what destroys something.
+  /// What is wrong, and what destroys something: a face, a line, a dot.
   final Color danger;
+
+  /// [danger] for words and signs, paler in the dark so that they can be read;
+  /// [danger] itself when it is not given.
+  final Color dangerText;
 
   /// What went well.
   final Color success;
@@ -264,12 +270,14 @@ class NothingColors with Diagnosticable {
       tick: toInk(0.66),
       glass: card,
       danger: Color.lerp(danger, ink, isDark ? 0.68 : 0.54),
+      dangerText: Color.lerp(dangerText, ink, 0.54),
       success: Color.lerp(success, ink, 0.54),
       warning: Color.lerp(warning, ink, 0.54),
     );
   }
 
-  /// A copy with the colours given changed.
+  /// A copy with the colours given changed. A [danger] without a [dangerText]
+  /// is for both.
   NothingColors copyWith({
     Brightness? brightness,
     Color? page,
@@ -302,6 +310,7 @@ class NothingColors with Diagnosticable {
     Color? glass,
     Color? onGlass,
     Color? danger,
+    Color? dangerText,
     Color? success,
     Color? warning,
     Color? scrim,
@@ -337,6 +346,7 @@ class NothingColors with Diagnosticable {
     glass: glass ?? this.glass,
     onGlass: onGlass ?? this.onGlass,
     danger: danger ?? this.danger,
+    dangerText: dangerText ?? danger ?? this.dangerText,
     success: success ?? this.success,
     warning: warning ?? this.warning,
     scrim: scrim ?? this.scrim,
@@ -373,6 +383,7 @@ class NothingColors with Diagnosticable {
     glass,
     onGlass,
     danger,
+    dangerText,
     success,
     warning,
     scrim,
@@ -414,6 +425,7 @@ class NothingColors with Diagnosticable {
       glass: l(a.glass, b.glass),
       onGlass: l(a.onGlass, b.onGlass),
       danger: l(a.danger, b.danger),
+      dangerText: l(a.dangerText, b.dangerText),
       success: l(a.success, b.success),
       warning: l(a.warning, b.warning),
       scrim: l(a.scrim, b.scrim),
@@ -458,11 +470,11 @@ enum NothingTone {
   /// It is wrong, or destroys something.
   danger;
 
-  /// Its colour among [colors]; the ink for [neutral].
+  /// Its colour among [colors] for words and signs; the ink for [neutral].
   Color of(NothingColors colors) => switch (this) {
     neutral => colors.ink,
     success => colors.success,
     warning => colors.warning,
-    danger => colors.danger,
+    danger => colors.dangerText,
   };
 }

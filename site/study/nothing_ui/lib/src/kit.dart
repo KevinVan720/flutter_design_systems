@@ -78,7 +78,7 @@ class _NothingKit extends StudioKit {
       faint: c.inkMuted,
       good: c.success,
       goodGround: c.success.withValues(alpha: .14),
-      bad: c.danger,
+      bad: c.dangerText,
     );
   }
 

@@ -189,7 +189,13 @@ class NothingButton extends StatelessWidget {
     final ink = part.ink(switch (_kind) {
       _Kind.primary => isDestructiveAction ? const Color(0xFFFFFFFF) : c.onMain,
       _Kind.accent => c.onAccent,
-      _ => isDestructiveAction ? part.danger : c.ink,
+      // On a grey disc the red goes further still, or it can't be read.
+      _Kind.soft when isDestructiveAction && c.isDark => Color.lerp(
+        part.dangerText,
+        c.ink,
+        0.4,
+      )!,
+      _ => isDestructiveAction ? part.dangerText : c.ink,
     }, solid: solid);
     final height = expand ? part.wideHeight : part.height;
     final least = part.look.minimumSize;

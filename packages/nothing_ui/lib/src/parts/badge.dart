@@ -113,6 +113,7 @@ class NothingBadge extends StatelessWidget {
     return NothingFace(
       fill: switch (tone) {
         NothingTone.neutral => active ? c.accent : c.main,
+        NothingTone.danger => c.danger,
         _ => tone.of(c),
       },
       radius: double.infinity,
