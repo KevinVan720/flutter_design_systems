@@ -116,14 +116,24 @@ class HologramMenuRow extends StatelessWidget {
       ...states,
       if (states.contains(WidgetState.focused)) WidgetState.hovered,
     }..remove(WidgetState.focused);
+    final light = isDestructiveAction ? c.danger : look.sideColor;
+    final radius = hologramCorner(theme, 8);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 6),
       child: HologramSurface(
         kind: HologramSurfaceKind.quiet,
         states: lit,
-        color: isDestructiveAction ? c.danger : look.sideColor,
+        color: light,
         effects: look.effects,
-        radius: hologramCorner(theme, 8),
+        light: hologramSetIn(
+          theme,
+          HologramSurfaceKind.quiet,
+          lit,
+          color: light,
+          effects: look.effects,
+          radius: radius,
+        ),
+        radius: radius,
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: theme.density.height(40)),
           child: Padding(
