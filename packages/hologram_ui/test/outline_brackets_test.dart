@@ -20,6 +20,7 @@ Future<_Lit> _show(
   HologramEffects effects, {
   HologramSurfaceKind kind = HologramSurfaceKind.plane,
   Set<WidgetState> states = const {},
+  Widget? part,
 }) async {
   final theme = HologramThemeData.dark().copyWith(effects: effects);
   await tester.pumpWidget(
@@ -29,13 +30,15 @@ Future<_Lit> _show(
       home: Center(
         child: RepaintBoundary(
           key: _shot,
-          child: HologramSurface(
-            key: _part,
-            kind: kind,
-            states: states,
-            radius: 2,
-            child: SizedBox.fromSize(size: _size),
-          ),
+          child:
+              part ??
+              HologramSurface(
+                key: _part,
+                kind: kind,
+                states: states,
+                radius: 2,
+                child: SizedBox.fromSize(size: _size),
+              ),
         ),
       ),
     ),
@@ -99,6 +102,26 @@ void main() {
       expect(cut(middle, 0), whole(middle, 0));
     });
   }
+
+  testWidgets('a chip keeps its whole outline before it is chosen', (
+    tester,
+  ) async {
+    Future<_Lit> chip(HologramEffects effects) => _show(
+      tester,
+      effects,
+      part: UnconstrainedBox(
+        child: HologramChip(label: const Text('Planning'), onSelected: (_) {}),
+      ),
+    );
+    final whole = await chip(bare);
+    final top = tester
+        .getRect(find.byType(HologramSurface))
+        .shift(-tester.getTopLeft(find.byKey(_shot)))
+        .topCenter;
+    final cut = await chip(brackets);
+    expect(whole(top.dx, top.dy), greaterThan(.2));
+    expect(cut(top.dx, top.dy), whole(top.dx, top.dy));
+  });
 
   testWidgets('focus burns the bottom edge between two brackets', (
     tester,
