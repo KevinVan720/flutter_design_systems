@@ -193,7 +193,7 @@ void lookText(String id) {
     ],
     if (palettes.isNotEmpty) ...[
       '## Palettes',
-      '${palettes.map((palette) => palette['name']).join(', ')}. ${palettes.first['name']} is $name’s own.${look['shipsPalettes'] == true
+      '${palettes.map((palette) => palette['name']).join(', ')}. ${palettes.first['name']} is ${ofLook(name)} own.${look['shipsPalettes'] == true
           ? ' The others come with the package too.'
           : palettes.length > 1 && File.fromUri(folder.uri.resolve('palettes.dart')).existsSync()
           ? ' The others are in ${recipeLinks(['palettes.dart'])}, to copy into the app.'

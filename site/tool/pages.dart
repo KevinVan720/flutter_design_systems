@@ -494,7 +494,7 @@ String lookFacts(String id, Json look) {
       ? 'All ${numberWord(palettes.length).toLowerCase()} come with the package.'
       : presets
       ? '$name ships its default palette. These ${numberWord(palettes.length - 1).toLowerCase()} additional palettes use the package’s public API.'
-      : '${palettes.first} is $name’s own palette. The ${numberWord(palettes.length - 1).toLowerCase()} others use the package’s public API.';
+      : '${palettes.first} is ${ofLook(name)} own palette. The ${numberWord(palettes.length - 1).toLowerCase()} others use the package’s public API.';
   // What the theme can be given, each with what a person sees of it, where a look tells it.
   final settings = look['settings'] as Map?;
   final themeSettings = settings == null
@@ -520,7 +520,7 @@ String lookFacts(String id, Json look) {
         ].join()}<figcaption>${escape(caption)}</figcaption></figure>\n';
   return '''
 <section class="look-facts" id="styles"><h2>${presets ? 'Style presets' : 'Palettes'}</h2>
-<p>${presets ? 'Compare the same Stint workspace in $name’s default style and a preset. ${own.isEmpty ? 'Choose a palette for both, or keep each preset’s own colours.' : 'Choose a palette, or keep each preset’s own colours.'}' : 'The Stint workspace in $name. Choose a palette and a brightness.'}</p>
+<p>${presets ? 'Compare the same Stint workspace in ${ofLook(name)} default style and a preset. ${own.isEmpty ? 'Choose a palette for both, or keep each preset’s own colours.' : 'Choose a palette, or keep each preset’s own colours.'}' : 'The Stint workspace in $name. Choose a palette and a brightness.'}</p>
 $sideBySide<div class="rows gallery-rows">${chipRow('label-gallery-style', 'Style', 'preset', link: presetLink('../../'))}${chipRow('label-gallery-palette', 'Palette', 'palette')}<div class="prow"><span class="prow-label" id="label-brightness">Brightness</span><div>${segment('brightness', 'label-brightness', [
     ['day', 'Light'],
     ['night', 'Dark'],

@@ -277,7 +277,7 @@ void _presetPage(Preset preset, List<Preset> others) {
         <div class="preset-about">
           <section><h2>About</h2><dl><div><dt>Look</dt><dd><a href="${root}looks/${preset.look}/">${escape(preset.lookName)}</a></dd></div>${credit == null ? '' : '<div><dt>After</dt><dd>${external(credit['url'], escape(credit['after']))} <small>${escape(credit['licence'])}</small></dd></div>'}<div><dt>Package</dt><dd><a href="https://pub.dev/packages/$package"><code>$package</code></a></dd></div></dl></section>
           ${changes.isEmpty ? '' : '<section><h2>What it changes</h2><dl>${changes.join()}</dl></section>'}
-          <section><h2>Use it</h2><p>Add <code>$package</code>, then put the code below into your app and give its theme to <code>$app</code>. It uses the look’s public settings only, so everything in it is yours to change.</p></section>
+          <section><h2>Use it</h2><p>Add <code>$package</code>. The code below runs as it is; in an app of your own, give the same settings to <code>$app</code>. It uses the look’s public settings only, so everything in it is yours to change.</p></section>
         </div>
       </div>
       <div class="workbench preset-code"><div class="source-head"><span class="filename">${escape(preset.file)}</span><button type="button" class="copy" data-copy-preset>Copy code</button></div><pre tabindex="0" aria-label="Dart source"><code>${code.toHtml()}</code></pre></div>
@@ -298,7 +298,7 @@ void _presetPage(Preset preset, List<Preset> others) {
           .join('\n'),
     ],
     '## Its code',
-    'It runs as it is; give its theme to the `$app` of your app.',
+    'It runs as it is; in an app of your own, give the same settings to `$app`.',
     codeBlock(preset.code),
   ]);
 }

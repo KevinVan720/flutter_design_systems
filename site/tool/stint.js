@@ -156,7 +156,7 @@ function targetsNote(app, look) {
     : '; ' + look.name + ' sets no minimum of its own';
   const lead = 'Larger tap targets: 40 by 40 under a finger' + own + '. ';
   if (app.input !== 'pointer') return lead + 'Green meets it, ' + rest;
-  if (!Number(app.floor)) return lead + 'A pointer reaches the controls here, at ' + look.name + '’s own sizes.';
+  if (!Number(app.floor)) return lead + 'A pointer reaches the controls here, at ' + look.name + (/[^sS]s$/.test(look.name) ? '’' : '’s') + ' own sizes.';
   return lead + 'A pointer reaches the controls here: green meets the ' + square(app.floor) + ' pointer minimum, ' + rest;
 }
 

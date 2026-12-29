@@ -526,6 +526,23 @@ List<String> texts(
     dotAll: true,
   );
   final block = RegExp(r'```dart\n(.*?)\n```', dotAll: true);
+  // A word said twice, and a name in the plural with an ending too many.
+  final code = RegExp(r'```.*?```', dotAll: true);
+  final slip = RegExp(r'\b([A-Za-z]+) \1\b|\w+[^\WsS]s’s\b');
+  for (final file in docs.listSync(recursive: true).whereType<File>()) {
+    if (!file.path.endsWith('.md')) continue;
+    final slips = {
+      for (final m in slip.allMatches(
+        file.readAsStringSync().replaceAll(code, ''),
+      ))
+        m[0]!,
+    };
+    for (final words in slips) {
+      problems.add(
+        '${file.path.substring(docs.path.length + 1)} says "$words"',
+      );
+    }
+  }
   final llms = read('llms.txt');
   read('index.md');
   read('looks.md');

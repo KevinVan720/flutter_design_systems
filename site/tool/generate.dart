@@ -219,6 +219,10 @@ String commandBox(String html) =>
 /// [skillWords] on a page, with the [command] as the page marks it up.
 String skillHtml(String command) => '<p>$skillWords</p>${commandBox(command)}';
 
+/// A look's [name] with the ending that says something is its own: Minimal’s, Gloss’s, Northern Lights’.
+String ofLook(String name) =>
+    RegExp(r'[^sS]s$').hasMatch(name) ? '$name’' : '$name’s';
+
 String escape(String value) => const HtmlEscape().convert(value);
 String inlineCode(String value) => escape(
   value,
