@@ -6,6 +6,8 @@
 - A `side` for `WidgetState.selected` in `MinimalTabBar`'s style, where it is another than the strip's, is the colour and
   width of the line under the current tab; `BorderSide.none` leaves the tab without one. The line always had the colour
   of the tab's words.
+- Six more presets in the example, as code to copy: Swiss poster, Metro map, Pinboard, Control room, Data centre and
+  E-reader. Merge looks more like a code host.
 
 ## 5.7.0
 
