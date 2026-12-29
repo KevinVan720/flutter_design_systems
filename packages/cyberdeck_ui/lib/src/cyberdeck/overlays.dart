@@ -1912,6 +1912,91 @@ BorderSide cyberdeckMenuSide(CyberdeckThemeData theme, RawStyleOf layered) =>
   return (fill: fill, ink: ink, active: active);
 }
 
+/// The row of [entry] in a menu bar's menu or a context menu, in [states]:
+/// its glyph, its words, its check, and its shortcut or its submenu's
+/// chevron at the end.
+Widget cyberdeckMenuEntryRow(
+  BuildContext context,
+  RawMenuEntry entry,
+  Set<WidgetState> states, {
+  CyberdeckStyle? style,
+}) {
+  final theme = CyberdeckTheme.of(context);
+  final c = theme.colors;
+  final row = RawStyleOf([style, theme.menuStyle], states);
+  final (:fill, :ink, :active) = cyberdeckMenuRowColors(theme, row, {
+    ...states,
+    // An open submenu's entry stays lit while the keys are in the submenu.
+    if (states.contains(WidgetState.selected)) WidgetState.hovered,
+  }, loss: entry.isDestructiveAction);
+  return ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: 40),
+    child: ColoredBox(
+      color: fill,
+      child: Padding(
+        padding:
+            row.padding(Directionality.of(context)) ??
+            const EdgeInsets.symmetric(
+              horizontal: CyberdeckSpacing.regular,
+              vertical: CyberdeckSpacing.small,
+            ),
+        child: Row(
+          children: [
+            if (entry.leading case final leading?) ...[
+              IconTheme.merge(
+                data: IconThemeData(
+                  size: row.iconSize ?? 16,
+                  color: row.iconColor ?? ink,
+                ),
+                child: leading,
+              ),
+              const SizedBox(width: CyberdeckSpacing.small),
+            ],
+            Expanded(
+              child: cyberdeckEntryLabel(
+                entry.label,
+                entry.labelWidget,
+                style: cyberdeckTextOf(
+                  theme.textTheme.body.copyWith(color: ink),
+                  row.textStyle,
+                ),
+              ),
+            ),
+            if (entry.checked ?? false) ...[
+              const SizedBox(width: CyberdeckSpacing.medium),
+              cyberdeckGlyph(
+                context,
+                RawGlyph.check,
+                size: row.iconSize ?? 16,
+                color: ink,
+              ),
+            ],
+            if (entry.shortcut != null) ...[
+              const SizedBox(width: CyberdeckSpacing.medium),
+              Text(
+                entry.shortcut!,
+                style: theme.textTheme.mono.copyWith(
+                  fontSize: 11,
+                  color: active ? ink : c.textMuted,
+                ),
+              ),
+            ],
+            if (entry.isSubmenu) ...[
+              const SizedBox(width: CyberdeckSpacing.small),
+              cyberdeckGlyph(
+                context,
+                RawGlyph.chevronEnd,
+                size: 14,
+                color: ink,
+              ),
+            ],
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 class _DeckMenuRow extends StatelessWidget {
   const _DeckMenuRow({
     required this.item,
@@ -2033,7 +2118,6 @@ class CyberdeckContextMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
-    final dir = Directionality.of(context);
     final layered = RawStyleOf([style, theme.menuStyle], const {});
     final border = cyberdeckBorder(
       theme,
@@ -2079,60 +2163,8 @@ class CyberdeckContextMenu extends StatelessWidget {
           ),
         ),
       ),
-      itemBuilder: (context, entry, level, states) {
-        final row = RawStyleOf([style, theme.menuStyle], states);
-        final (:fill, :ink, :active) = cyberdeckMenuRowColors(
-          theme,
-          row,
-          states,
-          loss: entry.isDestructiveAction,
-        );
-        return ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 40),
-          child: ColoredBox(
-            color: fill,
-            child: Padding(
-              padding:
-                  row.padding(dir) ??
-                  const EdgeInsets.symmetric(
-                    horizontal: CyberdeckSpacing.regular,
-                    vertical: CyberdeckSpacing.small,
-                  ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: cyberdeckEntryLabel(
-                      entry.label,
-                      entry.labelWidget,
-                      style: cyberdeckTextOf(
-                        theme.textTheme.body.copyWith(color: ink),
-                        row.textStyle,
-                      ),
-                    ),
-                  ),
-                  if (entry.shortcut != null) ...[
-                    const SizedBox(width: CyberdeckSpacing.medium),
-                    Text(
-                      entry.shortcut!,
-                      style: theme.textTheme.mono.copyWith(
-                        fontSize: 11,
-                        color: active ? ink : c.textMuted,
-                      ),
-                    ),
-                  ],
-                  if (entry.isSubmenu)
-                    cyberdeckGlyph(
-                      context,
-                      RawGlyph.chevronEnd,
-                      size: 14,
-                      color: ink,
-                    ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
+      itemBuilder: (context, entry, level, states) =>
+          cyberdeckMenuEntryRow(context, entry, states, style: style),
       child: child,
     );
   }

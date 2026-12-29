@@ -28,6 +28,7 @@ import 'tell.dart';
 import 'theme.dart';
 import 'knobs.dart' show ComicSpace;
 import 'parts/cap_label.dart';
+import 'parts/content.dart' show comicText;
 import 'parts/style_guard.dart';
 import 'parts/menu_rows.dart';
 import 'action_rows.dart' show comicRaisedSurface;
@@ -46,7 +47,8 @@ const Set<WidgetState> _none = {};
 const Set<WidgetState> _focused = {WidgetState.focused};
 
 /// A row of menus across the head of a desktop window, each dropping a list of commands with their keys; arrow keys
-/// walk the bar and the lists. An entry's `data`, a widget (an `Icon`, an image) or an `IconData`, is drawn beside its text.
+/// walk the bar and the lists. An entry's `leading` stands before its text; without one its `data` does, a widget (an
+/// `Icon`, an image) or an `IconData`.
 ///
 /// ```dart
 /// ComicMenuBar(menus: [RawMenuEntry(label: 'File', children: [RawMenuEntry(label: 'New', shortcut: ComicKbd.labelOf(context, const SingleActivator(LogicalKeyboardKey.keyN, control: true)))])])
@@ -124,20 +126,11 @@ class ComicMenuBar extends StatelessWidget {
         ),
         itemBuilder: (context, entry, level, states) {
           if (level == RawMenuLevel.menu) {
-            return comicMenuRow(
+            return comicMenuEntryRow(
+              entry,
               states,
-              (states) => ComicMenuRowBox(
-                states: states,
-                label: Text(entry.label),
-                icon: _glyphOf(entry.data),
-                checked: entry.checked == true,
-                isDestructiveAction: entry.isDestructiveAction,
-                trailing: entry.isSubmenu
-                    ? ComicGlyph(RawGlyph.chevronEnd, size: look.iconSize ?? 18)
-                    : entry.shortcut == null
-                    ? null
-                    : Text(entry.shortcut!),
-              ),
+              icon: _glyphOf(entry.data),
+              arrowSize: look.iconSize,
             );
           }
           final lit = _lit(states), off = states.contains(WidgetState.disabled);
@@ -171,9 +164,9 @@ class ComicMenuBar extends StatelessWidget {
                   child: Center(
                     widthFactor: 1,
                     heightFactor: 1,
-                    child: Text(
-                      entry.label,
-                      style: comicDisplayFor(
+                    child: comicText(
+                      entry.labelWidget ?? Text(entry.label),
+                      comicDisplayFor(
                         entry.label,
                         t.type.button.merge(look.textStyle),
                         locale: Localizations.maybeLocaleOf(context),

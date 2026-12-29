@@ -15,6 +15,8 @@
   for ends that one line never has, and a "3" stood in a bead of 42.
 - An entry that destroys something is in the danger colour, its words and its glyph: in a menu, a field's list, a menu of
   commands and on an action sheet. Its words had the ink of all the others.
+- A `RawMenuEntry` is drawn as given in a `NeumorphicContextMenu` and a `NeumorphicMenuBar`: its `leading` stands before
+  its words. It was left out. So was the `labelWidget` of a title in the bar.
 
 ## 5.9.1
 

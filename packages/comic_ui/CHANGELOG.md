@@ -1,3 +1,10 @@
+## 5.11.0
+
+### Fixed
+
+- An entry is drawn as given in a `ComicContextMenu` and a `ComicMenuBar`: in the bar its `leading` and its
+  `labelWidget`, in the context menu its check and the arrow of a submenu. They were left out.
+
 ## 5.10.0
 
 ### Added
