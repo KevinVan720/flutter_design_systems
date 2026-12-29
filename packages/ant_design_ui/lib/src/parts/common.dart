@@ -199,6 +199,32 @@ class AntPart {
   );
 }
 
+/// The side of a page round a menu: its ground, and whether its words are white.
+/// Not exported.
+class AntSideScope extends InheritedWidget {
+  /// The side round [child].
+  const AntSideScope({
+    super.key,
+    required this.ground,
+    required this.dark,
+    required super.child,
+  });
+
+  /// Its ground.
+  final Color ground;
+
+  /// Whether the words on it are white.
+  final bool dark;
+
+  /// The side round [context], if there is one.
+  static AntSideScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AntSideScope>();
+
+  @override
+  bool updateShouldNotify(AntSideScope old) =>
+      old.ground != ground || old.dark != dark;
+}
+
 /// What a finger lays over a phone's part while it holds it.
 const Color antVeil = Color(0x14000000);
 

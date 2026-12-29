@@ -324,6 +324,57 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('with mergeSemantics false its parts are heard apart, and it '
+        'has its size and its taps all the same', (tester) async {
+      final semantics = tester.ensureSemantics();
+      var entered = 0, cleared = 0;
+      Widget part(String label, double width, VoidCallback onTap) => Semantics(
+        container: true,
+        button: true,
+        label: label,
+        onTap: onTap,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: SizedBox(width: width, height: 20),
+        ),
+      );
+      Widget field({required bool merges}) => Directionality(
+        textDirection: TextDirection.ltr,
+        child: Center(
+          child: RawTapTargetPadding(
+            minSize: const Size(0, 40),
+            mergeSemantics: merges,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                part('Name', 120, () => entered++),
+                part('Clear', 20, () => cleared++),
+              ],
+            ),
+          ),
+        ),
+      );
+      // What is in a node of its own, and not merged into another.
+      List<String> heard() => [
+        for (final label in ['Name', 'Clear'])
+          for (final node in find.semantics.byLabel(label).evaluate())
+            if (!node.isMergedIntoParent) label,
+      ];
+      await tester.pumpWidget(field(merges: true));
+      expect(heard(), isEmpty);
+      await tester.pumpWidget(field(merges: false));
+      expect(heard(), ['Name', 'Clear']);
+      final box = tester.getRect(find.byType(RawTapTargetPadding));
+      expect(box.size, const Size(140, 40));
+      // Over the parts a tap goes to the middle, where the entry is.
+      await tester.tapAt(box.topRight + const Offset(-4, 3));
+      expect((entered, cleared), (1, 0));
+      await tester.tapAt(box.centerRight - const Offset(4, 0));
+      expect((entered, cleared), (1, 1));
+      semantics.dispose();
+    });
+
     testWidgets('a face over the floor keeps its own size', (tester) async {
       await tester.pumpWidget(
         const Align(

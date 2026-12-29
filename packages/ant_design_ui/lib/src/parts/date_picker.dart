@@ -143,7 +143,11 @@ class AntDatePicker extends StatelessWidget {
     final long =
         alwaysUse24HourFormat ?? MediaQuery.alwaysUse24HourFormatOf(context);
     final entry = _Entry(
-      layers: [style, AntTheme.of(context).inputStyle],
+      layers: antFieldLayers(
+        style,
+        AntTheme.of(context).inputStyle,
+        AntFormScope.variantOf(context, variant),
+      ),
       size: AntFormScope.sizeOf(context, size),
       variant: AntFormScope.variantOf(context, variant),
       enabled: change != null,
@@ -486,7 +490,11 @@ class _AntDateRangePickerState extends State<AntDateRangePicker> {
     final words = RawWidgetsLocalizations.of(context);
     final span = widget.value;
     final entry = _Entry(
-      layers: [widget.style, AntTheme.of(context).inputStyle],
+      layers: antFieldLayers(
+        widget.style,
+        AntTheme.of(context).inputStyle,
+        AntFormScope.variantOf(context, widget.variant),
+      ),
       size: AntFormScope.sizeOf(context, widget.size),
       variant: AntFormScope.variantOf(context, widget.variant),
       enabled: change != null,
@@ -675,7 +683,11 @@ class AntTimePicker extends StatelessWidget {
     final long =
         alwaysUse24HourFormat ?? MediaQuery.alwaysUse24HourFormatOf(context);
     final entry = _Entry(
-      layers: [style, AntTheme.of(context).inputStyle],
+      layers: antFieldLayers(
+        style,
+        AntTheme.of(context).inputStyle,
+        AntFormScope.variantOf(context, variant),
+      ),
       size: AntFormScope.sizeOf(context, size),
       variant: AntFormScope.variantOf(context, variant),
       enabled: change != null,
@@ -1072,13 +1084,11 @@ class _OpensState extends State<_Opens> {
                 part,
                 variant: entry.variant,
                 active: active,
-                child: part.surface(
-                  AntJoint.faceOf(
+                child: AntSurface(
+                  face: AntJoint.faceOf(
                     part,
                     antFieldFace(part, variant: entry.variant, active: active),
                   ),
-                  ring: false,
-                  rim: false,
                   child: Padding(
                     padding: part.padding(
                       EdgeInsets.symmetric(
@@ -1143,12 +1153,12 @@ class _OpensState extends State<_Opens> {
       semanticLabel: widget.label,
       mouseCursor: MouseCursor.defer,
       builder: (context, states, _) => IgnorePointer(
-        child: part.surface(
-          AntFace(
+        // The box of the style is the field's alone.
+        child: AntSurface(
+          face: AntFace(
             radius: part.corners.xs,
             focus: states.contains(WidgetState.focused),
           ),
-          ring: false,
           child: AntIcon(
             widget.icon,
             size: part.look.iconSize ?? part.em,

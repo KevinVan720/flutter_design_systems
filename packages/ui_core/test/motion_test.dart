@@ -98,13 +98,52 @@ void main() {
           stiffness: stiffness,
         );
         expect(spatial.mass, 1);
-        expect(spatial.stiffness, stiffness);
-        expect(spatial.damping, 2 * math.sqrt(stiffness), reason: 'ζ = 1');
+        expect(spatial.stiffness, greaterThanOrEqualTo(stiffness));
+        expect(
+          spatial.damping,
+          closeTo(2 * math.sqrt(spatial.stiffness), 1e-9),
+          reason: 'ζ = 1',
+        );
       }
     });
 
+    test('without its bounce a spring takes no longer than with it', () {
+      for (final (ratio, stiffness) in [
+        ..._tokens,
+        // Springs that swing so little that they settle long before one that
+        // creeps up to its end, soft and stiff.
+        (0.884, 200.0),
+        (0.9, 273.4),
+        (0.9, 1400.0),
+        (0.95, 120.0),
+        (0.7, 900.0),
+        (0.9, 20000.0),
+      ]) {
+        final token = RawMotion.spring(
+          dampingRatio: ratio,
+          stiffness: stiffness,
+        );
+        expect(
+          RawMotion.durationOf(token, mode: RawMotionMode.reduced),
+          lessThanOrEqualTo(RawMotion.durationOf(token)),
+          reason: '$ratio/$stiffness',
+        );
+        final path = RawMotion.curveOf(token, mode: RawMotionMode.reduced);
+        for (var t = 0.0; t <= 1; t += .02) {
+          expect(path.transform(t), lessThanOrEqualTo(1));
+        }
+      }
+      // One that is quicker without its bounce keeps its stiffness.
+      expect(
+        const RawMotionPolicy(mode: RawMotionMode.reduced)
+            .spatial(dampingRatio: 0.5, stiffness: 300)
+            .stiffness,
+        300,
+      );
+    });
+
     test('under Reduce Motion an effects spring is a short fade: no '
-        'overshoot, settled within 150 ms', () {
+        'overshoot, settled within 100 ms', () {
       const policy = RawMotionPolicy(mode: RawMotionMode.reduced);
       for (final (ratio, stiffness) in [
         ..._tokens,
@@ -120,10 +159,10 @@ void main() {
         expect(effects.stiffness, k, reason: '$ratio/$stiffness');
         expect(effects.damping, 2 * math.sqrt(k), reason: 'ζ = 1');
         final fade = rawSpringSimulation(effects, from: 0, to: 1);
-        for (var t = 0.0; t < .15; t += .005) {
+        for (var t = 0.0; t < .1; t += .005) {
           expect(fade.x(t), lessThanOrEqualTo(1), reason: 'no overshoot');
         }
-        expect(fade.isDone(.15), isTrue, reason: '$ratio/$stiffness at 150 ms');
+        expect(fade.isDone(.1), isTrue, reason: '$ratio/$stiffness at 100 ms');
         // Not cut to an instant: one 120 Hz frame in, it is not half way.
         expect(fade.x(1 / 120), lessThan(.5), reason: 'a fade, not a cut');
       }
@@ -208,6 +247,24 @@ void main() {
           const FakeAccessibilityFeatures();
       await tester.pump();
       expect(seen, [false, true, false]);
+    });
+
+    testWidgets('a spinner that reads it in didChangeDependencies stops and '
+        'starts as iOS\'s Reduce Motion is switched', (tester) async {
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await tester.pumpWidget(
+        MediaQuery.fromView(view: tester.view, child: const _Spinner()),
+      );
+      final turn = tester.state<_SpinnerState>(find.byType(_Spinner)).turn;
+      expect(turn.isAnimating, isTrue);
+      for (final reduce in [true, false, true]) {
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            FakeAccessibilityFeatures(reduceMotion: reduce);
+        await tester.pump();
+        expect(turn.isAnimating, !reduce);
+      }
     });
 
     test('equal policies share a hash; reduced and full differ', () {
@@ -306,4 +363,35 @@ void main() {
       expect(controller.value, 0.0);
     });
   });
+}
+
+// A design system's spinner, which starts and stops as its dependencies change.
+class _Spinner extends StatefulWidget {
+  const _Spinner();
+
+  @override
+  State<_Spinner> createState() => _SpinnerState();
+}
+
+class _SpinnerState extends State<_Spinner>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController turn = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 1),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    rawReduceMotionOf(context) ? turn.stop() : turn.repeat();
+  }
+
+  @override
+  void dispose() {
+    turn.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RotationTransition(turns: turn);
 }

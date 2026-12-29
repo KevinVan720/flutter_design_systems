@@ -18,7 +18,7 @@ A split button joins an action with a menu of its variants.
 - `required List<RawSplitAction> actions`: The other actions, shown in the menu.
 - `Widget? icon`: An icon before the text.
 - `SpectrumButtonVariant variant = SpectrumButtonVariant.primary`: Its colour, as a `SpectrumButton`'s.
-- `SpectrumFillStyle fillStyle = SpectrumFillStyle.fill`: Filled, or an edge.
+- `SpectrumFillStyle? fillStyle`: Filled, or an edge; when null, as `SpectrumThemeData.outlinedButtons` says of its `variant`.
 - `SpectrumSize size = SpectrumSize.m`: How large it is.
 - `String? menuLabel`: The name of the menu button, for a screen reader.
 - `SpectrumStyle? menuStyle`: The menu's look over `SpectrumThemeData.menuStyle`.

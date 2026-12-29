@@ -26,6 +26,7 @@ class RawSplitAction {
     required this.onPressed,
     this.labelWidget,
     this.leading,
+    this.checked,
     this.data,
   });
 
@@ -42,6 +43,10 @@ class RawSplitAction {
 
   /// Runs it, after the menu closed; null disables it.
   final VoidCallback? onPressed;
+
+  /// Its check, for an action that toggles: a screen reader hears it, and the
+  /// item builder draws it. Null: none.
+  final bool? checked;
 
   /// Whether it can be pressed: it has [onPressed].
   bool get enabled {
@@ -291,6 +296,7 @@ class RawSplitButton extends StatelessWidget {
                     }
                   : null,
               semanticLabel: a.label,
+              checked: a.checked,
               builder: (context, states) => itemBuilder(context, a, states),
             ),
         ]),

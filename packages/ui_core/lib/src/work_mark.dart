@@ -83,7 +83,7 @@ typedef RawWorkMarkBuilder = Widget Function(
 /// work is under way [RawWorkMarkDetails.turn] goes round once every
 /// [turnTime]; nothing ticks in the other states.
 ///
-/// Under Reduce Motion the drawings pass into each other within 150 ms and
+/// Under Reduce Motion the drawings pass into each other within 100 ms and
 /// nothing turns.
 ///
 /// ## Screen reader

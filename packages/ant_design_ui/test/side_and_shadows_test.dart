@@ -1,6 +1,7 @@
 // A style's side and its shadows reach every box: the width of the line, and
 // shadows in place of the part's own.
 import 'package:ant_design_ui/ant_design_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
@@ -25,6 +26,12 @@ AntThemeData _theme(AntFormFactor form) =>
       collapseStyle: _style,
       tableStyle: _style,
     );
+
+const _hours = AntCollapse<int>(
+  panels: [
+    AntCollapsePanel(value: 0, title: Text('Hours'), child: Text('By quarter')),
+  ],
+);
 
 /// The faces with the line of the style in [part].
 Iterable<AntFace> _rims(WidgetTester tester, Finder part) => tester
@@ -52,6 +59,7 @@ void main() {
     'input': (const AntInput(), 1),
     'card': (const AntCard(child: Text('Harbour film')), 1),
     'tag': (const AntTag(child: Text('Late')), 1),
+    'collapse': (_hours, 1),
     // The track and the chosen piece, and no line round each word.
     'segmented': (
       const AntSegmented<int>(
@@ -103,17 +111,111 @@ void main() {
     });
   }
 
-  testWidgets('a field without a box takes none from the theme', (
-    tester,
-  ) async {
-    for (final variant in [
-      AntFieldVariant.borderless,
-      AntFieldVariant.underlined,
-    ]) {
-      final part = AntInput(variant: variant);
-      await show(tester, part, theme: _theme(AntFormFactor.desktop));
-      expect(_rims(tester, find.byWidget(part)), isEmpty, reason: variant.name);
+  final fields = <String, Widget Function(AntFieldVariant variant)>{
+    'input': (variant) => AntInput(variant: variant, hintText: 'Task'),
+    'number': (variant) =>
+        AntInputNumber(variant: variant, value: 2, onChanged: _anyNumber),
+    'number between its buttons': (variant) => AntInputNumber(
+      variant: variant,
+      controls: AntNumberControls.sides,
+      value: 2,
+      onChanged: _anyNumber,
+    ),
+    'select': (variant) => AntSelect<int>(
+      variant: variant,
+      value: 0,
+      onChanged: _any,
+      options: const [AntSelectOption(value: 0, label: 'By day')],
+    ),
+    'select of several': (variant) => AntMultiSelect<String>(
+      variant: variant,
+      values: const ['By day'],
+      onChanged: (_) {},
+      options: const ['By day', 'By week'],
+    ),
+    'date': (variant) => AntDatePicker(
+      variant: variant,
+      value: null,
+      onChanged: (_) {},
+      firstDate: DateTime(2026),
+      lastDate: DateTime(2027),
+    ),
+    'code': (variant) => AntOtp(variant: variant, length: 4),
+  };
+  final boxed = AntStyle(
+    backgroundColor: const WidgetStatePropertyAll(Color(0xFFFFEEDD)),
+    side: _style.side,
+    shadows: _style.shadows,
+    padding: const WidgetStatePropertyAll(
+      EdgeInsets.symmetric(horizontal: 30, vertical: 20),
+    ),
+    foregroundColor: const WidgetStatePropertyAll(Color(0xFF335577)),
+  );
+  // How each of its boxes looks.
+  Iterable<AntFace> faces(WidgetTester tester, Widget part) => tester
+      .widgetList<AntSurface>(
+        find.descendant(
+          of: find.byWidget(part),
+          matching: find.byType(AntSurface),
+        ),
+      )
+      .map((surface) => surface.face);
+  for (final form in AntFormFactor.values) {
+    for (final MapEntry(key: name, value: field) in fields.entries) {
+      // A phone's code has its box always.
+      if (form == AntFormFactor.mobile && name == 'code') continue;
+      testWidgets('$name without a box takes none from the theme, '
+          '${form.name}', (tester) async {
+        final plain = AntThemeData.light(formFactor: form);
+        final part = field(AntFieldVariant.borderless);
+        await show(tester, part, theme: plain);
+        final size = tester.getSize(find.byWidget(part));
+        await show(
+          tester,
+          part,
+          theme: plain.copyWith(inputStyle: boxed, selectStyle: boxed),
+        );
+        expect(tester.getSize(find.byWidget(part)), size);
+        for (final face in faces(tester, part)) {
+          expect(face.line, isNot(_ink));
+          expect(face.fill, isNot(const Color(0xFFFFEEDD)));
+          expect(face.shadows, isEmpty);
+        }
+      });
     }
+  }
+
+  for (final MapEntry(key: name, value: field) in fields.entries) {
+    testWidgets('$name with a line under it has the theme\'s there, and none '
+        'round it', (tester) async {
+      final part = field(AntFieldVariant.underlined);
+      await show(
+        tester,
+        part,
+        theme: AntThemeData.light(formFactor: AntFormFactor.desktop)
+            .copyWith(inputStyle: _style, selectStyle: _style),
+      );
+      for (final face in faces(tester, part)) {
+        expect(face.line, isNot(_ink));
+      }
+      final unders = tester
+          .widgetList<DecoratedBox>(
+            find.descendant(
+              of: find.byWidget(part),
+              matching: find.byType(DecoratedBox),
+            ),
+          )
+          .map((box) => (box.decoration as BoxDecoration).border)
+          .whereType<Border>()
+          .where((border) => border.top == BorderSide.none);
+      expect(unders.map((border) => border.bottom), contains(_side));
+    });
+  }
+
+  testWidgets('a date has one box, and none round its button', (tester) async {
+    final part = fields['date']!(AntFieldVariant.outlined);
+    await show(tester, part, theme: _theme(AntFormFactor.desktop));
+    expect(_rims(tester, find.byWidget(part)), hasLength(1));
   });
 
   testWidgets('the line is 3 wide, the shadow round the box', (tester) async {
@@ -156,20 +258,118 @@ void main() {
     expect(face.lineWidth, 0);
   });
 
-  testWidgets('a header of a collapse has no box of its own', (tester) async {
-    const part = AntCollapse<int>(
-      panels: [
-        AntCollapsePanel(
-          value: 0,
-          title: Text('Hours'),
-          child: Text('By quarter'),
+  testWidgets('on a phone a collapse has its two lines, or a side round it', (
+    tester,
+  ) async {
+    final phone = AntThemeData.light(formFactor: AntFormFactor.mobile);
+    // Its corner, the middle of its left edge and of its top.
+    Future<List<Color>> edges(AntThemeData theme) async {
+      await show(tester, _hours, theme: theme);
+      final box = tester.getRect(find.byWidget(_hours));
+      return [
+        await pixel(tester, box.topLeft + const Offset(0.5, 0.5)),
+        await pixel(tester, box.centerLeft + const Offset(1.5, 0)),
+        await pixel(tester, box.topCenter + const Offset(0, 0.5)),
+      ];
+    }
+
+    final line = phone.colors.border, ground = phone.colors.container;
+    expect(await edges(phone), [line, ground, line]);
+    expect(
+      await edges(
+        phone.copyWith(
+          collapseStyle: const AntStyle(side: WidgetStatePropertyAll(_side)),
         ),
-      ],
+      ),
+      [isNot(_ink), _ink, _ink],
     );
-    await show(tester, part, theme: _theme(AntFormFactor.desktop));
-    expect(_rims(tester, find.byWidget(part)), hasLength(1));
+    // No side is no line at all.
+    expect(
+      await edges(
+        phone.copyWith(
+          collapseStyle: const AntStyle(
+            side: WidgetStatePropertyAll(BorderSide.none),
+          ),
+        ),
+      ),
+      [ground, ground, ground],
+    );
+  });
+
+  testWidgets('the button in a phone\'s message is as its words', (
+    tester,
+  ) async {
+    final phone = AntThemeData.light(formFactor: AntFormFactor.mobile);
+    late BuildContext page;
+    Future<(AntFace, Color)> button(AntThemeData theme) async {
+      await show(
+        tester,
+        Builder(
+          builder: (context) {
+            page = context;
+            return const SizedBox(height: 20);
+          },
+        ),
+        theme: theme,
+      );
+      final message = showAntMessage(
+        page,
+        const Text('The task is gone'),
+        actionLabel: const Text('Undo'),
+        onAction: _none,
+      );
+      await tester.pumpAndSettle();
+      final face = tester
+          .widget<AntSurface>(
+            find.descendant(
+              of: find.byType(AntButton),
+              matching: find.byType(AntSurface),
+            ),
+          )
+          .face;
+      final ink = tester
+          .renderObject<RenderParagraph>(find.text('Undo'))
+          .text
+          .style!
+          .color!;
+      message.dismiss();
+      await tester.pumpAndSettle();
+      return (face, ink);
+    }
+
+    const white = Color(0xFFFFFFFF);
+    for (final theme in [
+      phone,
+      // Dark words on the main button, and a dark pen round every button.
+      phone.copyWith(
+        mobile: phone.mobile.copyWith(
+          colors: phone.mobile.colors.copyWith(onSolid: _ink),
+        ),
+        buttonStyle: _style,
+      ),
+    ]) {
+      final (face, ink) = await button(theme);
+      expect(ink, white);
+      expect((face.line, face.lineWidth), (white, 1));
+      expect(face.shadows, isEmpty);
+    }
+    // The words of a message's own style go for its button too.
+    final (face, ink) = await button(
+      phone.copyWith(
+        messageStyle: const AntStyle(
+          foregroundColor: WidgetStatePropertyAll(_under),
+        ),
+      ),
+    );
+    expect((face.line, ink), (_under, _under));
+  });
+
+  testWidgets('a header of a collapse has no box of its own', (tester) async {
+    await show(tester, _hours, theme: _theme(AntFormFactor.desktop));
+    expect(_rims(tester, find.byWidget(_hours)), hasLength(1));
   });
 }
 
 void _none() {}
 void _any(int value) {}
+void _anyNumber(num? value) {}

@@ -1,3 +1,30 @@
+## 1.1.0
+
+### Changed
+
+- `AntSider.dark` and `AntMenu.dark` may be left out. The side's ground then says whether its words are white: the
+  theme's `AntColors.sider`, or the one of its style. A menu in it is as dark as the side and stands on its ground. A
+  theme with a light `sider` had white words on it unless every side and every menu said `dark: false`. A menu that
+  gave no `dark` in a dark side was a white box in it; give `dark: false` for that one.
+- What stands in an `AntSider`'s `header` and `footer` has the colour of the menu's words, unless it has one of its
+  own.
+
+### Fixed
+
+- Under an open name of a dark `AntMenu`, and at the foot of an `AntSider` that can be drawn in, the ground is a darker
+  and a lighter step of the theme's `sider`. Both were deep blue on a side of any colour.
+- An `AntCollapse` on a phone has a style's `side` all round it, with its corners. It showed as two strokes, one over
+  it and one under it.
+- The button in a phone's message has the colour of the words over it, its line too. It took `AntColors.onSolid`, dark
+  on the dark notice where the main button has dark words, and the line of the theme's `buttonStyle`.
+- A field with `AntFieldVariant.borderless` has no box whatever the theme's `inputStyle` or `selectStyle` says: no
+  line, no ground, no shadow and no room at its edge. A `side` in the theme drew a box round it, on a phone too. The
+  words, the icons and the least height still come from the theme.
+- A field with `AntFieldVariant.underlined` has the theme's `side` as the line under it and none round it. It had a
+  thin line on all four sides, and so had every such field that is off.
+- The calendar's button in an `AntDatePicker`, an `AntDateRangePicker` and an `AntTimePicker` no longer takes the
+  ground, the line and the shadow of the theme's `inputStyle`; they are the field's alone.
+
 ## 1.0.0
 
 The names stay as they are until 2.0. Some change once more before that, so that a part, a parameter or a style is called

@@ -1,9 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../icons/icons.dart';
 import '../icons/marks.dart';
+import '../surface/face.dart';
 import '../surface/surface.dart';
 import '../theme/scale.dart';
 import '../theme/style.dart';
@@ -44,7 +47,7 @@ class SpectrumSplitButton extends StatelessWidget {
     required this.actions,
     this.icon,
     this.variant = SpectrumButtonVariant.primary,
-    this.fillStyle = SpectrumFillStyle.fill,
+    this.fillStyle,
     this.size = SpectrumSize.m,
     this.menuLabel,
     this.style,
@@ -66,8 +69,9 @@ class SpectrumSplitButton extends StatelessWidget {
   /// Its colour, as a [SpectrumButton]'s.
   final SpectrumButtonVariant variant;
 
-  /// Filled, or an edge.
-  final SpectrumFillStyle fillStyle;
+  /// Filled, or an edge; when null, as [SpectrumThemeData.outlinedButtons] says
+  /// of its [variant].
+  final SpectrumFillStyle? fillStyle;
 
   /// How large it is.
   final SpectrumSize size;
@@ -84,6 +88,8 @@ class SpectrumSplitButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final layers = [style, SpectrumTheme.of(context).buttonStyle];
+    final outlined = _buttonOf(SpectrumPart(context, layers, const {}))
+        .isOutlined;
     return RawSplitButton(
       label: label,
       onPressed: onPressed,
@@ -102,7 +108,7 @@ class SpectrumSplitButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           // The page shows between the two halves.
-          spacing: _isOutline ? 0 : 1,
+          spacing: outlined ? 0 : 1,
           children: [
             Flexible(child: _target(context, main)),
             _target(context, arrow),
@@ -150,7 +156,9 @@ class SpectrumSplitButton extends StatelessWidget {
     child: half,
   );
 
-  bool get _isOutline => fillStyle == SpectrumFillStyle.outline;
+  ({SpectrumFace face, Color ink, bool isOutlined}) _buttonOf(
+    SpectrumPart part,
+  ) => spectrumButtonFace(part, variant: variant, fillStyle: fillStyle);
 
   Widget _half(
     BuildContext context,
@@ -158,12 +166,10 @@ class SpectrumSplitButton extends StatelessWidget {
     RawSplitButtonDetails details,
   ) {
     final main = details.part == RawSplitPart.main;
-    final (:face, :ink) = spectrumButtonFace(
-      part,
-      variant: variant,
-      fillStyle: fillStyle,
+    final (:face, :ink, :isOutlined) = _buttonOf(part);
+    final round = Radius.circular(
+      math.min(part.corners.button, part.heightOf(context) / 2),
     );
-    final round = Radius.circular(part.heightOf(context) / 2);
     final corners = BorderRadiusDirectional.horizontal(
       start: main ? round : Radius.zero,
       end: main ? Radius.zero : round,
@@ -181,7 +187,7 @@ class SpectrumSplitButton extends StatelessWidget {
               inset: part.height / 2,
             )
           : SizedBox(
-              width: part.height + (_isOutline ? 4 : 2),
+              width: part.height + (isOutlined ? 4 : 2),
               height: part.heightOf(context),
               child: Center(
                 child: RotatedBox(
@@ -195,7 +201,7 @@ class SpectrumSplitButton extends StatelessWidget {
               ),
             ),
     );
-    if (main || !_isOutline) return half;
+    if (main || !isOutlined) return half;
     // Its edge lies on the other half's: one line between the two.
     return SizedBox(
       width: part.height + 2,

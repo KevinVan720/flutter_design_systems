@@ -176,18 +176,18 @@ void main() {
     });
   }
 
-  test('under Reduce Motion a fade keeps the curve and ends within 150 ms', () {
+  test('under Reduce Motion a fade keeps the curve and ends within 100 ms', () {
     final fade = const RawMotionPolicy(mode: RawMotionMode.reduced)
         .simulationOf(_exact, from: 0, to: 1, effects: true);
-    for (var ms = 0; ms <= 150; ms += 25) {
+    for (var ms = 0; ms <= 100; ms += 20) {
       expect(
         fade.x(ms / 1000),
-        moreOrLessEquals(Curves.easeOut.transform(ms / 150), epsilon: 0.001),
+        moreOrLessEquals(Curves.easeOut.transform(ms / 100), epsilon: 0.001),
         reason: '$ms ms in',
       );
     }
-    expect(fade.isDone(0.149), isFalse);
-    expect(fade.isDone(0.15), isTrue);
+    expect(fade.isDone(0.099), isFalse);
+    expect(fade.isDone(0.1), isTrue);
   });
 
   test('with motion off it lands at once', () {

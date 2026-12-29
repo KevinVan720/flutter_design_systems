@@ -584,13 +584,15 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
           enabled: widget.enabled,
           focusNode: _focus,
           // A well the style sizes takes that box, and keeps the touch floor
-          // round it when it is drawn under it.
+          // round it when it is drawn under it. Its entry and the keys at its
+          // ends stay apart for a screen reader.
           child:
               layered.fixedSize == null &&
                   layered.minimumSize == null &&
                   layered.maximumSize == null
               ? well
               : RawTapTargetPadding(
+                  mergeSemantics: false,
                   // Start-aligned, so a width the style gives holds in a form
                   // that stretches its fields.
                   child: Align(

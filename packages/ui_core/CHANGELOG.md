@@ -1,3 +1,37 @@
+## 3.20.0
+
+### Added
+
+- `RawTapTargetPadding(mergeSemantics: false)`: a tap target round something that holds several controls, a field with a
+  button at its end. It has the size and takes the taps, and a screen reader hears each part by itself.
+- `RawSplitAction.checked`: a check on an action in a `RawSplitButton`'s menu, as `RawMenuEntry.checked` has it. A
+  screen reader hears it.
+
+### Changed
+
+- With less motion a `RawDisclosure`, alone or in a `RawAccordion`, has its height at once and what is in it fades in
+  within 100 ms; it shuts at once. It ran on the design system's own spring, so that its words were cut on the way or its
+  room jumped at the end. `RawDisclosureDetails.animation` is 0 or 1 there, and an arrow that turns by it turns at once.
+- With less motion the knob of a `RawSlideToConfirm` that is let go half-way is back at its start at once, and so is the
+  fill of a `RawHoldToConfirm`.
+
+### Fixed
+
+- With less motion a popover, a menu, a list, a hover card and a toast are gone in the time of a short fade, as a dialog
+  and a sheet are. They ran on the design system's own spring, without its swing, and so took longer than with motion.
+- With less motion every fade ends within 100 ms: `RawMotionPolicy.reducedEffectsStiffness` is 8600, and
+  `RawMotion.drive` and `durationOf` give an effect 100 ms at most. It was 150. The page of a `RawPageRoute` or a
+  `RawPage` fades in that time too; on an iPhone it took as long as the design system's own transition.
+- With less motion the bar of a `RawAdaptiveShell` goes and comes at once as a page opens over its place and closes, as
+  the places themselves change. It slid out and in on the design system's own spring.
+- With less motion a move never takes longer than with it. A spring without its bounce often did: it crept up to its end
+  for up to a quarter of a second more. `RawMotionPolicy.spatial` gives a stiffer one then.
+- A spinner or a skeleton that is on the screen stops as somebody switches an iPhone's Reduce Motion on. Who reads
+  `rawReduceMotionOf`, `RawMotionScope.of` or `RawMotionPolicy.of` hears the change in `didChangeDependencies` too, as
+  with Android and the web; it came as a build alone.
+- A tooltip goes as a menu, a dialog or another page opens over the page it is on, also when a screen reader pressed the
+  button and no pointer came down. It went only for a `RawPopover` of the button's own.
+
 ## 3.19.0
 
 ### Added

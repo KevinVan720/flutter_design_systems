@@ -1,3 +1,10 @@
+## 2.11.0
+
+### Added
+
+- `testTooltip` tests that a tooltip goes as a page opens over it, a menu or a dialog, while the mouse still rests on its
+  button. It needs ui_core 3.20.0.
+
 ## 2.10.0
 
 ### Added

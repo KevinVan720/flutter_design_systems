@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../icons/icons.dart';
 import '../surface/face.dart';
+import '../surface/surface.dart';
 import '../theme/metrics.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -149,7 +150,7 @@ class AntSelect<T extends Object> extends StatelessWidget {
     final own = AntFormScope.sizeOf(context, size);
     final box = AntFormScope.variantOf(context, variant);
     final theme = AntTheme.of(context);
-    final layers = [style, theme.selectStyle];
+    final layers = antFieldLayers(style, theme.selectStyle, box);
     final wrong = errorText != null || RawInputDecorator.isErrorOf(context);
     final icons = options.any((option) => option.icon != null);
     final name = labelText ?? semanticLabel;
@@ -340,13 +341,11 @@ class AntSelect<T extends Object> extends StatelessWidget {
       part,
       variant: variant,
       active: active,
-      child: part.surface(
-        AntJoint.faceOf(
+      child: AntSurface(
+        face: AntJoint.faceOf(
           part,
           antFieldFace(part, variant: variant, active: active),
-        ).copyWith(focus: false),
-        ring: false,
-        rim: false,
+        ),
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minWidth: least?.width ?? 0,
