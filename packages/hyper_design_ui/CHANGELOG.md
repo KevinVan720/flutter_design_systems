@@ -1,3 +1,10 @@
+## 1.0.2
+
+### Fixed
+
+- The hair of shadow round a raised piece, a menu or a slider's knob, takes a phone less time to draw. It was so
+  slightly blurred that Flutter's renderer took the long way for it, anew for every frame. It looks the same.
+
 ## 1.0.1
 
 ### Fixed
