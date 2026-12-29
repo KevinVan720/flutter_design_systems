@@ -18,6 +18,7 @@ import '../../parts/menu_surface.dart';
 import '../../parts/sizes.dart';
 import '../../parts/well.dart';
 import '../../parts/windows.dart';
+import '../../parts/words_room.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../menu/menu.dart';
@@ -863,21 +864,16 @@ final class Fluent2ButtonLook {
   ) {
     final own = Fluent2StyleOf(layers, states);
     final style = type(states, color);
-    final fixed = own.fixedSize?.height;
-    final room = Fluent2LabelRoom(
-      context,
-      style,
-      height: fixed != null && fixed.isFinite
-          ? fixed
-          : own.maximumSize?.height ?? double.infinity,
-    );
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        vertical:
-            child is Text && own.padding(Directionality.of(context)) == null
-            ? room.spare(height)
-            : 0,
-      ),
+    final room = Fluent2LabelRoom(context, style);
+    return Fluent2WordsRoom(
+      room: child is Text && own.padding(Directionality.of(context)) == null
+          ? room.spare(height)
+          : 0,
+      line: room.line,
+      lines: switch (child) {
+        Text(:final maxLines?) => maxLines,
+        _ => room.lines,
+      },
       child: fluent2CapCentred(
         fluent2Text(
           child,
