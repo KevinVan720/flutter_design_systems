@@ -114,6 +114,37 @@ const _redFill = Tones(
 /// The dim over the page under an alert or a lifted context menu, light and dark: white to 204, and to about half.
 const glassDimLight = Color(0x33000000), glassDimDark = Color(0x7D000000);
 
+/// That dim over a page, as [animation] brings an alert or a command palette of [brightness] over it.
+class PageDim extends StatelessWidget {
+  /// Creates it.
+  const PageDim({super.key, required this.animation, this.brightness});
+
+  /// How far that has come.
+  final Animation<double> animation;
+
+  /// Light or dark; the page's when null.
+  final Brightness? brightness;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark =
+            (brightness ?? MediaQuery.platformBrightnessOf(context)) ==
+            Brightness.dark,
+        dim = dark ? glassDimDark : glassDimLight;
+    return AnimatedBuilder(
+      animation: animation,
+      builder: (context, _) {
+        // Apple's dim leads the spring a little at first: .31 of it in 34 ms, .57 in 67.
+        final way = 1 - math.pow(1 - animation.value.clamp(0.0, 1.0), 1.3);
+        return ColoredBox(
+          color: dim.withValues(alpha: dim.a * way),
+          child: const SizedBox.expand(),
+        );
+      },
+    );
+  }
+}
+
 // Measured on Apple's.
 /// The outline of the alert and of the confirmation dialog: 35 at the corners (fit over 14 rows).
 const glassAlertShape = GlassShape.rounded(35);
@@ -865,9 +896,6 @@ Future<Object?> showGlassAlert(
   Brightness? brightness,
 }) async {
   final (navigator, look) = navigatorOver(context);
-  final dark =
-      (brightness ?? MediaQuery.platformBrightnessOf(context)) ==
-      Brightness.dark;
   // The tint under it greys while it comes and is there, and comes back as it starts to go.
   final dim = TintDimScope.maybeOf(context);
   GlassAlertAction? chosen;
@@ -875,18 +903,8 @@ Future<Object?> showGlassAlert(
     isAlert: true,
     semanticLabel: title,
     // Painted by itself: Flutter's own barrier eases its colour, which the spring already does.
-    barrierBuilder: (context, animation) => AnimatedBuilder(
-      animation: animation,
-      builder: (context, _) {
-        // Apple's dim leads the spring a little at first: .31 of it in 34 ms, .57 in 67.
-        final dim = dark ? glassDimDark : glassDimLight,
-            way = 1 - math.pow(1 - animation.value.clamp(0.0, 1.0), 1.3);
-        return ColoredBox(
-          color: dim.withValues(alpha: dim.a * way),
-          child: const SizedBox.expand(),
-        );
-      },
-    ),
+    barrierBuilder: (context, animation) =>
+        look(PageDim(animation: animation, brightness: brightness)),
     motion: _comes,
     closeMotion: _goes,
     builder: (context, details) => look(

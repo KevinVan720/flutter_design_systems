@@ -130,6 +130,10 @@ class _Accent extends InheritedWidget {
   bool updateShouldNotify(_Accent oldWidget) => accent != oldWidget.accent;
 }
 
+/// [child] with [accent] as its page's, where there is one.
+Widget withAccent(GlassAccent? accent, Widget child) =>
+    accent == null ? child : _Accent(accent: accent, child: child);
+
 /// The page's accent at [context]: an app's own, or the system's blue.
 GlassAccent pageAccent(BuildContext context) =>
     context.dependOnInheritedWidgetOfExactType<_Accent>()?.accent ??

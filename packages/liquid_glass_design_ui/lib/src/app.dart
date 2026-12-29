@@ -13,6 +13,7 @@ import 'glass.dart';
 import 'ground.dart';
 import 'hand.dart';
 import 'moving_page.dart';
+import 'over_all.dart' show HostLook;
 import 'page_beneath.dart';
 import 'page_zoom.dart';
 import 'programs.dart';
@@ -20,7 +21,7 @@ import 'run.dart';
 import 'scroll_owner.dart';
 import 'sizes.dart';
 import 'source.dart' show Source, fillOf, placeIn, sourceIn;
-import 'style.dart' show GlassStyle;
+import 'style.dart' show GlassSettings, GlassStyle;
 import 'toast.dart';
 import 'tones.dart' show GlassAccent, pageInk;
 import 'traversal.dart';
@@ -138,9 +139,6 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
         dark =
             (asked ?? MediaQuery.platformBrightnessOf(context)) ==
             Brightness.dark;
-    final ink = pageInk(context)
-            .at(dark ? 1 : 0, GlassScope.highContrastOf(context) ? 1 : 0),
-        desk = GlassSizes.isDesktopOf(context);
     final ground =
         widget.pageColor ??
         (dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF));
@@ -171,20 +169,11 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
         // What repaints above the routes alone, such as the overlay putting in or taking out entries that draw nothing, then leaves the
         // ground's own picture as it was, so the glass on the page isn't captured again.
         child: RepaintBoundary(
-          child: DefaultTextStyle(
-            // A browser's fonts lack ⌘ and its like: ui_core's font of them comes after the page's, whatever the app's typeface.
-            style: const RawTypeface().apply(
-              SystemTextStyle(
-                fontFamily: SystemTextStyle.nameFor(
-                  Directionality.maybeOf(context) ?? TextDirection.ltr,
-                ),
-                fontSize: Sizes.of(context).body,
-                color: ink,
-                decoration: TextDecoration.none,
-              ).merge(widget.textStyle),
-            ),
-            child: IconTheme(
-              data: IconThemeData(color: ink, size: desk ? 17 : 22),
+          child: _HostWords(
+            dark: dark,
+            style: widget.textStyle,
+            child: HostLook(
+              look: _look(widget),
               child: widget.toasts
                   ? GlassToaster(brightness: asked, child: child)
                   : child,
@@ -231,9 +220,73 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
     );
   }
 
+  // What [host] gives the parts on it, without its ground, round something that opens from there elsewhere in the app.
+  static Widget Function(Widget child) _look(GlassHost host) =>
+      (child) => Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(platformBrightness: host.brightness),
+          child: withAccent(
+            host.accent,
+            GlassSettings(
+              style: host.style,
+              tintAmount: host.tintAmount,
+              child: Builder(
+                builder: (context) => _HostWords(
+                  dark:
+                      MediaQuery.platformBrightnessOf(context) ==
+                      Brightness.dark,
+                  style: host.textStyle,
+                  child: child,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
   // How far a finger goes before a list takes it, as on an iPhone: the list then stays that far behind it and no further (iOS 27.2: 300
   // points in 1.2 s move the page 284, 60 in 3 s move it 50). Android tells its own.
   static const _slack = 10.0;
+}
+
+// Words and icons in the ink of a page.
+class _HostWords extends StatelessWidget {
+  const _HostWords({
+    required this.dark,
+    required this.style,
+    required this.child,
+  });
+
+  final bool dark;
+  final TextStyle? style;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = pageInk(context)
+        .at(dark ? 1 : 0, GlassScope.highContrastOf(context) ? 1 : 0);
+    return DefaultTextStyle(
+      // A browser's fonts lack ⌘ and its like: ui_core's font of them comes after the page's, whatever the app's typeface.
+      style: const RawTypeface().apply(
+        SystemTextStyle(
+          fontFamily: SystemTextStyle.nameFor(
+            Directionality.maybeOf(context) ?? TextDirection.ltr,
+          ),
+          fontSize: Sizes.of(context).body,
+          color: ink,
+          decoration: TextDecoration.none,
+        ).merge(style),
+      ),
+      child: IconTheme(
+        data: IconThemeData(
+          color: ink,
+          size: GlassSizes.isDesktopOf(context) ? 17 : 22,
+        ),
+        child: child,
+      ),
+    );
+  }
 }
 
 // The page's colour.

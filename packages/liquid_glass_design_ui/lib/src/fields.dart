@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'alert.dart' show glassDimDark, glassDimLight;
+import 'alert.dart' show PageDim;
 import 'bar.dart' show GlassBarPlace, GlassNavigationBar, inGlassBar;
 import 'bar_flight.dart' show BarSign;
 import 'built_in_words.dart';
@@ -4263,9 +4263,6 @@ Future<void> showGlassCommandPalette(
   Brightness? brightness,
 }) async {
   final (navigator, look) = navigatorOver(context);
-  final dark =
-      (brightness ?? MediaQuery.platformBrightnessOf(context)) ==
-      Brightness.dark;
   GlassCommand? chosen;
   void Function()? close;
   final offered = [
@@ -4289,17 +4286,8 @@ Future<void> showGlassCommandPalette(
       semanticLabel:
           semanticLabel ??
           RawWidgetsLocalizations.of(context).commandPaletteLabel,
-      barrierBuilder: (context, animation) => AnimatedBuilder(
-        animation: animation,
-        builder: (context, _) {
-          final dim = dark ? glassDimDark : glassDimLight,
-              way = 1 - math.pow(1 - animation.value.clamp(0.0, 1.0), 1.3);
-          return ColoredBox(
-            color: dim.withValues(alpha: dim.a * way),
-            child: const SizedBox.expand(),
-          );
-        },
-      ),
+      barrierBuilder: (context, animation) =>
+          look(PageDim(animation: animation, brightness: brightness)),
       motion: _paletteComes,
       closeMotion: _paletteGoes,
       builder: (_, details) => look(

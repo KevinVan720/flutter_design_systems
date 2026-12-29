@@ -52,6 +52,9 @@ This is left to you:
   high as theirs. A line of Chinese, Japanese or Arabic no longer makes a button higher.
 - **`showGlassSheet` brings up a sheet and hands back what it was closed with**, as `showGlassAlert` does now too: give an answer a
   `GlassAlertAction.value`.
+- **A sheet, an alert, a command palette and a menu that a function opens have the look of a `GlassHost` round what opened them**, its brightness,
+  accent and style. They had the app's. And on a page with a `Navigator` of its own, as under a tab bar that stays over all pages, they turn dark
+  with the app while they are open.
 - **`showGlassMenu` opens a menu out of any widget**, for a menu that something other than its button opens, a row's own key or a shortcut, and ends
   once the menu closes.
 - **`GlassButton.plain` is a button without glass**, for a sign or words inside a page, as "Show all" over a list: in the app's accent or a colour
