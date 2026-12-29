@@ -99,6 +99,22 @@ void main() {
     }
   });
 
+  // The last of eight stood alone on a second line, beside the day.
+  testWidgets('who is on a project stands on one line, over the day', (
+    tester,
+  ) async {
+    for (final width in [640.0, 740.0, 834.0, 1024.0, 1366.0, 1440.0, 1920.0]) {
+      await studio.open(tester, 'page=projects', width: width, height: 1600);
+      final teams = find.byWidgetPredicate(
+        (it) => it is Wrap && it.children.length > 4,
+      );
+      expect(teams, findsNWidgets(3), reason: 'at $width');
+      for (final team in teams.evaluate()) {
+        expect(team.size!.height, 26, reason: 'at $width');
+      }
+    }
+  });
+
   testWidgets('Enter sends what is written to an agent', (tester) async {
     await studio.open(tester, 'page=chat&id=quill', width: 1440);
     final field = find.byType(EditableText).last;
