@@ -26,10 +26,11 @@ A menu bar holds all the commands of an app in a row of named menus.
 - `VoidCallback? onPressed`: What it does; null with no `children` disables it.
 - `List<PolariscopeMenuEntry>? children`: Its submenu.
 - `Widget? icon`: An icon before the words.
+- `bool? checked`: Whether it is the choice in force: a check at its end, and a screen reader says so.
 - `String? shortcut`: The keys that do it too, as words (`Ctrl+S`).
 - `bool isDestructiveAction = false`: Whether it destroys something.
 
-`PolariscopeMenuEntry.divider(…)`: A line between groups of items. Without `label`, `labelWidget`, `onPressed`, `children`, `icon`, `shortcut`, `isDestructiveAction`.
+`PolariscopeMenuEntry.divider(…)`: A line between groups of items. Without `label`, `labelWidget`, `onPressed`, `children`, `icon`, `checked`, `shortcut`, `isDestructiveAction`.
 
 ## Run an editing command
 

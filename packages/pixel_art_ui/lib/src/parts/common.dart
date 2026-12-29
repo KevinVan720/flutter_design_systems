@@ -140,13 +140,17 @@ class PixelGapY extends StatelessWidget {
 }
 
 /// What an avatar whose disc is [disc] shows of its [initials] in [style], and
-/// how wide that is: letters that would touch the disc's edge show as one.
+/// how wide that is: letters that would touch the disc's edge show as one. It
+/// goes by the widest pair, so that all discs of one size have as many letters,
+/// a narrow IP as a wide MR. [count]: a figure after a row of avatars, which
+/// goes by itself.
 (String, double) pixelAvatarLetters(
   PixelGrid grid,
   int disc,
   String initials,
-  TextStyle style,
-) {
+  TextStyle style, {
+  bool count = false,
+}) {
   double widthOf(String s) {
     final painter = TextPainter(
       text: TextSpan(text: s, style: style),
@@ -160,8 +164,11 @@ class PixelGapY extends StatelessWidget {
 
   if (initials.isEmpty) return ('', 0);
   final width = widthOf(initials);
+  final widest = count || initials.characters.length < 2
+      ? width
+      : math.max(width, widthOf('MM'));
   // At the letters' height the disc's stepped edge stands 2 pixels in.
-  if (grid.ceil(width) + 4 <= disc) return (initials, width);
+  if (grid.ceil(widest) + 4 <= disc) return (initials, width);
   final first = initials.characters.first;
   return (first, widthOf(first));
 }

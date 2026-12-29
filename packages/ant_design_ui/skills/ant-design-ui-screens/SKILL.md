@@ -156,18 +156,11 @@ class _OrdersPageState extends State<OrdersPage> {
     return AntLayout(
       sider: AntSider(
         collapsed: narrow,
-        header: SizedBox(
+        header: const SizedBox(
           height: 64,
-          child: Center(
-            child: AntIcon(
-              AntIcons.shopOutlined,
-              size: 28,
-              color: theme.colors.onSolid,
-            ),
-          ),
+          child: Center(child: AntIcon(AntIcons.shopOutlined, size: 28)),
         ),
         child: AntMenu<int>(
-          dark: true,
           collapsed: narrow,
           semanticLabel: 'Places',
           value: place,

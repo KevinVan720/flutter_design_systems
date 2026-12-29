@@ -44,6 +44,16 @@ class Fluent2ContextMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
     final icons = entries.any((e) => e.leading != null);
+    // The entries of the menu that [entry] stands in: this one's, or a submenu's.
+    List<RawMenuEntry> menuOf(RawMenuEntry entry, List<RawMenuEntry> menu) {
+      if (menu.contains(entry)) return menu;
+      for (final other in menu) {
+        final found = menuOf(entry, other.children ?? const []);
+        if (found.isNotEmpty) return found;
+      }
+      return const [];
+    }
+
     return RawContextMenu(
       semanticLabel: semanticLabel,
       menuChildren: entries,
@@ -53,6 +63,8 @@ class Fluent2ContextMenu extends StatelessWidget {
         icon: entry.leading,
         icons: icons,
         secondary: entry.shortcut,
+        checks: menuOf(entry, entries).any((e) => e.checked != null),
+        checked: entry.checked ?? false,
         danger: entry.isDestructiveAction,
         states: {...states, if (entry.onPressed == null) WidgetState.disabled},
         ring: true,

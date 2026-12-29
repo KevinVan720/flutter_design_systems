@@ -1,3 +1,11 @@
+## 5.6.2
+
+### Fixed
+
+- A `listTileTheme` that fills the chosen rows of a list no longer fills every row whose switch or checkbox is on. Those
+  are settings, not choices; a radio's row is one and keeps the fill. A row's own `style` still sees
+  `WidgetState.selected`.
+
 ## 5.6.1
 
 ### Added

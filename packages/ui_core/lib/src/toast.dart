@@ -726,11 +726,14 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
 
   // Back to 0, its status says so, as a route's animation does.
   TickerFuture _run(AnimationController presence, double target) {
-    final simulation = RawMotionPolicy.of(context).simulationOf(
+    final policy = RawMotionPolicy.of(context);
+    final simulation = policy.simulationOf(
       widget._token,
       from: presence.value,
       to: target,
       velocity: presence.velocity,
+      // Under reduced motion as short as a fade, whatever the look's own.
+      effects: policy.reduceMotion,
     );
     return target == 0
         ? presence.animateBackWith(simulation)

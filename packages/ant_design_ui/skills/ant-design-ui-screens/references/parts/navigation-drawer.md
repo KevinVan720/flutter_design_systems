@@ -17,7 +17,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `ValueChanged<bool>? onCollapsed`: Called with whether it is to be drawn in: a bar at its foot when given.
 - `double width = 200`: How wide it is.
 - `double collapsedWidth = 80`: How wide it is drawn in.
-- `bool dark = true`: Whether it is dark, in a light app too.
+- `bool? dark`: Whether its words are white, in a light app too. When null, its ground says it.
 - `Widget? header`: What stands over the menu and does not scroll: the app's sign.
 - `Widget? footer`: What stands under the menu and does not scroll.
 - `String? semanticLabel`: What a screen reader says of the bar that draws it in.
@@ -72,7 +72,6 @@ class _SwitchDestinationState extends State<SwitchDestination> {
       children: [
         AntSider(
           child: AntMenu<String>(
-            dark: true,
             value: selected,
             onChanged: (next) => setState(() => selected = next),
             items: const [

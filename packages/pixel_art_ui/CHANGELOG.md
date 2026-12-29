@@ -1,3 +1,10 @@
+## 5.7.1
+
+### Fixed
+
+- Avatars of one size have as many letters, whoever they are. A small one had one letter for most and kept two for a
+  narrow pair: M, S, N and IP in one list.
+
 ## 5.7.0
 
 ### Added

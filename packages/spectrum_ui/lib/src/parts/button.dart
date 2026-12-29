@@ -75,7 +75,7 @@ class SpectrumButton extends StatelessWidget {
     this.onLongPress,
     this.icon,
     this.variant = SpectrumButtonVariant.primary,
-    this.fillStyle = SpectrumFillStyle.fill,
+    this.fillStyle,
     this.size = SpectrumSize.m,
     this.staticColor,
     this.pending = false,
@@ -94,7 +94,7 @@ class SpectrumButton extends StatelessWidget {
     required String this.semanticLabel,
     this.onLongPress,
     this.variant = SpectrumButtonVariant.primary,
-    this.fillStyle = SpectrumFillStyle.fill,
+    this.fillStyle,
     this.size = SpectrumSize.m,
     this.staticColor,
     this.pending = false,
@@ -119,9 +119,10 @@ class SpectrumButton extends StatelessWidget {
   /// What it is for.
   final SpectrumButtonVariant variant;
 
-  /// Whether it is filled or has an edge alone. One for a paid plan or for an
-  /// artificial intelligence is always filled.
-  final SpectrumFillStyle fillStyle;
+  /// Whether it is filled or has an edge alone; when null, as
+  /// [SpectrumThemeData.outlinedButtons] says of its [variant]. One for a paid
+  /// plan or for an artificial intelligence is always filled.
+  final SpectrumFillStyle? fillStyle;
 
   /// How large it is.
   final SpectrumSize size;
@@ -182,8 +183,15 @@ class SpectrumButton extends StatelessWidget {
       variant == SpectrumButtonVariant.premium ||
       variant == SpectrumButtonVariant.genai;
 
+  bool _isOutlined(SpectrumThemeData theme) =>
+      !_isColourful &&
+      switch (fillStyle) {
+        null => theme.outlinedButtons.contains(variant),
+        final own => own == SpectrumFillStyle.outline,
+      };
+
   SpectrumFace _face(SpectrumPart part) {
-    final outlined = fillStyle == SpectrumFillStyle.outline && !_isColourful;
+    final outlined = _isOutlined(part.theme);
     return SpectrumFace(
       fill: _fill(part, outlined: outlined),
       gradient: _isColourful && !part.isDisabled ? _gradient(part) : null,
@@ -194,7 +202,7 @@ class SpectrumButton extends StatelessWidget {
   }
 
   Widget _pill(SpectrumPart part, {required bool waits}) {
-    final outlined = fillStyle == SpectrumFillStyle.outline && !_isColourful;
+    final outlined = _isOutlined(part.theme);
     final ink = _ink(part, outlined: outlined);
     final only = child == null;
     return part.surface(
@@ -311,7 +319,7 @@ class SpectrumButton extends StatelessWidget {
         EnumProperty<SpectrumFillStyle>(
           'fillStyle',
           fillStyle,
-          defaultValue: SpectrumFillStyle.fill,
+          defaultValue: null,
         ),
       )
       ..add(
@@ -325,12 +333,12 @@ class SpectrumButton extends StatelessWidget {
   }
 }
 
-/// The face and the ink of a [SpectrumButton] at [part]'s states, for a button
-/// of several pieces. Not exported.
-({SpectrumFace face, Color ink}) spectrumButtonFace(
+/// The face and the ink of a [SpectrumButton] at [part]'s states, and whether it
+/// has an edge alone, for a button of several pieces. Not exported.
+({SpectrumFace face, Color ink, bool isOutlined}) spectrumButtonFace(
   SpectrumPart part, {
   required SpectrumButtonVariant variant,
-  required SpectrumFillStyle fillStyle,
+  required SpectrumFillStyle? fillStyle,
   SpectrumStaticColor? staticColor,
 }) {
   final button = SpectrumButton(
@@ -340,12 +348,11 @@ class SpectrumButton extends StatelessWidget {
     staticColor: staticColor,
     child: const SizedBox(),
   );
+  final outlined = button._isOutlined(part.theme);
   return (
     face: button._face(part),
-    ink: button._ink(
-      part,
-      outlined: fillStyle == SpectrumFillStyle.outline && !button._isColourful,
-    ),
+    ink: button._ink(part, outlined: outlined),
+    isOutlined: outlined,
   );
 }
 

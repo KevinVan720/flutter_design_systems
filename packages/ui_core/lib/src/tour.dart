@@ -231,7 +231,7 @@ class RawTour extends StatefulWidget {
   /// are there, and gone, at once.
   ///
   /// Null: the card fades with the barrier, in 150 ms. Under reduced motion
-  /// the tour comes and goes within that time, whatever the motion.
+  /// the tour comes and goes within 100 ms, whatever the motion.
   final RawMotion? motion;
 
   /// The screen the tour walks over.

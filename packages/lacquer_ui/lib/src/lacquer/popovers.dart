@@ -25,12 +25,18 @@ class LacquerMenuItem {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.checked,
     this.shortcut,
     this.isDestructiveAction = false,
   });
 
   /// Its text.
   final Widget label;
+
+  /// Whether it is the choice in force: its text heavier with a brass check at
+  /// the row's end, as a select's chosen item, and a screen reader says so.
+  /// Null where the item is no choice.
+  final bool? checked;
 
   /// What it does; null shows it off.
   final VoidCallback? onPressed;
@@ -262,9 +268,11 @@ class _MenuListState extends State<_MenuList> {
                   autofocus: i == _first,
                   semanticLabel: lacquerTextOf(item.label),
                   excludeSemantics: lacquerTextOf(item.label) != null,
+                  checked: item.checked,
                   builder: (context, states, _) => LacquerMenuRow(
                     label: item.label,
                     style: widget.style,
+                    chosen: item.checked ?? false,
                     enabled: item.onPressed != null,
                     isDestructiveAction: item.isDestructiveAction,
                     leading: item.icon,
@@ -350,6 +358,7 @@ class LacquerContextMenu extends StatelessWidget {
           label: lacquerTextOf(item.label) ?? '',
           onPressed: item.onPressed,
           shortcut: item.shortcut,
+          checked: item.checked,
           isDestructiveAction: item.isDestructiveAction,
           data: item,
         ),
@@ -360,6 +369,7 @@ class LacquerContextMenu extends StatelessWidget {
         label: item?.label ?? Text(entry.label),
         style: style,
         enabled: entry.onPressed != null,
+        chosen: entry.checked ?? false,
         leading: item?.icon,
         trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
         isDestructiveAction: entry.isDestructiveAction,

@@ -116,6 +116,62 @@ void main() {
     semantics.dispose();
   });
 
+  // What an app opens as a page over the button's: a menu, a dialog, a sheet.
+  // It takes no mouse here, so that nothing but its coming hides the tip.
+  Widget paged({required bool inBranch}) {
+    final page = Builder(
+      builder: (context) => Center(
+        child: tipped(
+          key(() => Navigator.of(context, rootNavigator: true).push(_Over())),
+        ),
+      ),
+    );
+    return harness(
+      inBranch
+          ? RawAdaptiveShell.branches(
+              mode: RawNavigationMode.bar,
+              destinations: const [
+                RawNavigationDestination(
+                  label: 'Tasks',
+                  icon: Icon(IconData(0xe318)),
+                ),
+              ],
+              selectedIndex: 0,
+              onDestinationSelected: (_) {},
+              destinationBuilder: (context, destination, details) =>
+                  Text(destination.label),
+              navigationBuilder: (context, details) => const SizedBox(),
+              branches: [(_) => page],
+            )
+          : page,
+    );
+  }
+
+  for (final inBranch in [false, true]) {
+    testWidgets('a tip goes as its button opens a page over it'
+        '${inBranch ? ', from a page of a shell' : ''}', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(paged(inBranch: inBranch));
+      await tester.pumpAndSettle();
+      final mouse = await hover(tester, const Duration(milliseconds: 500));
+      expect(find.text('tip'), findsOne);
+      press(tester);
+      await wait(tester);
+      expect(find.text('Delete'), findsOne);
+      expect(find.text('tip'), findsNothing);
+
+      // Back on the page, it comes again.
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await wait(tester);
+      await mouse.moveTo(Offset.zero);
+      await wait(tester);
+      await mouse.moveTo(tester.getCenter(find.byKey(_key)));
+      await wait(tester);
+      expect(find.text('tip'), findsOne);
+      semantics.dispose();
+    });
+  }
+
   testWidgets("a tip for the keys' focus goes as Enter opens the menu", (
     tester,
   ) async {
@@ -126,4 +182,22 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await menuAlone(tester);
   });
+}
+
+class _Over extends PopupRoute<void> {
+  @override
+  Color? get barrierColor => null;
+  @override
+  bool get barrierDismissible => false;
+  @override
+  String? get barrierLabel => null;
+  @override
+  Duration get transitionDuration => Duration.zero;
+
+  @override
+  Widget buildModalBarrier() => const SizedBox.shrink();
+
+  @override
+  Widget buildPage(BuildContext context, _, _) =>
+      const IgnorePointer(child: Center(child: Text('Delete')));
 }

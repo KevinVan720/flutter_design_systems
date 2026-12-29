@@ -1158,7 +1158,7 @@ Widget _timeSegment(
               kind: HologramSurfaceKind.segment,
               states: const {WidgetState.selected},
               effects: look.effects,
-              radius: 6,
+              radius: hologramCorner(theme, 6),
               child: words,
             )
           : words,

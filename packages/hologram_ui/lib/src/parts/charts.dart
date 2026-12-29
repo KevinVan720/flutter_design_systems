@@ -224,7 +224,7 @@ class _Readout extends StatelessWidget {
     return IgnorePointer(
       child: HologramSurface(
         kind: HologramSurfaceKind.float,
-        radius: 8,
+        radius: hologramCorner(theme, 8),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           child: Column(

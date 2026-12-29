@@ -287,6 +287,10 @@ class RawTapTargetScope extends InheritedTheme {
 /// reaches a child only inside its parent, while a screen reader outlines,
 /// and Flutter's tap-target guidelines pass, the wider box.
 ///
+/// What holds controls of its own, a field with a button at its end, is not one
+/// control: with [mergeSemantics] false it has the target's size and its taps,
+/// and each part keeps its own node.
+///
 /// The child is laid out under the constraints the target is given, as if
 /// nothing stood round it; the target grows round it as far as they let.
 ///
@@ -326,6 +330,7 @@ class RawTapTargetPadding extends SingleChildRenderObjectWidget {
     super.key,
     this.minSize,
     this.alignment = AlignmentDirectional.center,
+    this.mergeSemantics = true,
     required Widget super.child,
   });
 
@@ -337,6 +342,10 @@ class RawTapTargetPadding extends SingleChildRenderObjectWidget {
   /// edges this names; [AlignmentDirectional.center] by default.
   final AlignmentGeometry alignment;
 
+  /// Whether what [child] says is one node, the target's size. Defaults to true;
+  /// false for a child with several controls in it, each heard by itself.
+  final bool mergeSemantics;
+
   Size _floor(BuildContext context) =>
       minSize ?? RawTapTargets.of(context).sizeOn();
 
@@ -347,6 +356,7 @@ class RawTapTargetPadding extends SingleChildRenderObjectWidget {
         alignment: alignment,
         textDirection: Directionality.maybeOf(context),
         devicePixelRatio: _ratio(context),
+        mergeSemantics: mergeSemantics,
       ).._merged = FaceScope.isIn(context);
 
   static double _ratio(BuildContext context) =>
@@ -364,6 +374,7 @@ class RawTapTargetPadding extends SingleChildRenderObjectWidget {
       ..alignment = alignment
       ..textDirection = Directionality.maybeOf(context)
       ..devicePixelRatio = _ratio(context)
+      ..mergeSemantics = mergeSemantics
       .._mergeInto(face: FaceScope.isIn(context));
     // Flutter keeps, for each semantics node, the place on the screen of the
     // nodes under it, and works it out again only for what was laid out
@@ -391,6 +402,13 @@ class RawTapTargetPadding extends SingleChildRenderObjectWidget {
           'alignment',
           alignment,
           defaultValue: AlignmentDirectional.center,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'mergeSemantics',
+          value: mergeSemantics,
+          ifFalse: 'parts heard apart',
         ),
       );
   }
@@ -440,6 +458,7 @@ class RenderTapTargetPadding extends RenderShiftedBox {
     AlignmentGeometry alignment = AlignmentDirectional.center,
     TextDirection? textDirection,
     double devicePixelRatio = 1,
+    bool mergeSemantics = true,
     RenderBox? child,
   }) : assert(minSize.isFinite, 'a tap target is finite: $minSize'),
        assert(devicePixelRatio > 0, 'a pixel ratio is positive'),
@@ -452,6 +471,9 @@ class RenderTapTargetPadding extends RenderShiftedBox {
        // ignore: prefer_initializing_formals
        _textDirection = textDirection,
        _devicePixelRatio = devicePixelRatio,
+       // As _alignment.
+       // ignore: prefer_initializing_formals
+       _mergeSemantics = mergeSemantics,
        super(child);
 
   /// Device pixels to a logical one: the child stands on whole device
@@ -595,6 +617,15 @@ class RenderTapTargetPadding extends RenderShiftedBox {
     _visibleRect = at & child.size;
   }
 
+  /// Whether what the child says is one node, the target's size.
+  bool get mergeSemantics => _mergeSemantics;
+  bool _mergeSemantics;
+  set mergeSemantics(bool value) {
+    if (_mergeSemantics == value) return;
+    _mergeSemantics = value;
+    markNeedsSemanticsUpdate();
+  }
+
   // Whether it is in the visible box of a named button, which is the node.
   bool _merged = false;
   void _mergeInto({required bool face}) {
@@ -609,7 +640,7 @@ class RenderTapTargetPadding extends RenderShiftedBox {
   @override
   void describeSemanticsConfiguration(SemanticsConfiguration config) {
     super.describeSemanticsConfiguration(config);
-    if (child == null || _merged) return;
+    if (child == null || _merged || !mergeSemantics) return;
     config
       ..isSemanticBoundary = true
       ..isMergingSemanticsOfDescendants = true;

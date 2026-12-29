@@ -1,3 +1,26 @@
+## 5.8.0
+
+### Added
+
+- `GlossMenuItem.checked`: the choice in force has its text in jade and a tick at the end of its row, as a select's chosen
+  row, in `GlossMenu`, `GlossMenuBar` and, from `RawMenuEntry.checked`, `GlossContextMenu`. The rows' texts keep one edge,
+  and a screen reader says that it is chosen.
+
+### Changed
+
+- The tick of a `GlossMenuRow` stands after its `trailing`, at the row's end. It stood before it.
+
+### Fixed
+
+- A `GlossMessageBubble` has the corners of the theme's `shapeScheme` (its `large` step, 18 by default). It kept 18
+  whatever the theme said.
+- A `GlossSwitch` that is off takes the theme's finish, as the wells and the cards do. It stayed a cool grey on a warm page.
+- With less motion the page behind a dialog or a sheet darkens and lightens with it, in one short fade. It darkened after
+  the panel had come, and as the panel closed it stayed dark and was then bright at once.
+- `depth` in the style of a button, or of another raised part, shows. It moved only the faint shadow under a key; now a key
+  under 1 is flatter with less light on it, and one above 1 rounder with more. Without a `depth`, or at 1, a key is as it
+  was. An app that sets one sees its keys change.
+
 ## 5.7.0
 
 ### Added

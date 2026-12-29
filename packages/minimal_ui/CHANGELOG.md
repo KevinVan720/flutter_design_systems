@@ -1,3 +1,19 @@
+## 5.8.0
+
+### Added
+
+- `MinimalElevation.withStrength`: the theme's shadows with one number, 0 for none, 1 as they are, 2 twice as dark.
+- A `side` for `WidgetState.selected` in `MinimalTabBar`'s style, where it is another than the strip's, is the colour and
+  width of the line under the current tab; `BorderSide.none` leaves the tab without one. The line always had the colour
+  of the tab's words.
+- Six more presets in the example, as code to copy: Swiss poster, Metro map, Pinboard, Control room, Data centre and
+  E-reader. Merge looks more like a code host.
+
+### Fixed
+
+- A `MinimalSplitButton`'s menu shows `MinimalMenuItem.selected`, as `MinimalMenu` does, and a screen reader says that it is
+  chosen. It was left out.
+
 ## 5.7.0
 
 ### Added

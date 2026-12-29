@@ -29,12 +29,18 @@ class CarbonMenuItem {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.checked,
     this.shortcut,
     this.isDestructiveAction = false,
   });
 
   /// Its text.
   final String label;
+
+  /// Whether it is the choice in force: a checkmark at its start, where every
+  /// row of a menu with choices keeps a column for it, and a screen reader says
+  /// so. Null where the item is no choice.
+  final bool? checked;
 
   /// What it does; null shows it off.
   final VoidCallback? onPressed;
@@ -175,9 +181,11 @@ class CarbonMenu extends StatelessWidget {
                           i == items.indexWhere((x) => x.onPressed != null),
                       semanticLabel: item.label,
                       excludeSemantics: true,
+                      checked: item.checked,
                       builder: (context, states, _) => CarbonMenuRow(
                         styles: menu,
                         label: item.label,
+                        checked: carbonMenuMark(items, item),
                         enabled: item.onPressed != null,
                         isDestructiveAction: item.isDestructiveAction,
                         // Carbon parts a danger action from the rest.
@@ -280,12 +288,13 @@ class CarbonContextMenu extends StatelessWidget {
             label: item.label,
             onPressed: item.onPressed,
             shortcut: item.shortcut,
+            checked: item.checked,
             isDestructiveAction: item.isDestructiveAction,
             data: item,
           ),
       ],
       itemBuilder: (context, entry, level, states) =>
-          carbonMenuEntryRow(entry, states, styles: menu),
+          carbonMenuEntryRow(entry, states, items: items, styles: menu),
       surfaceBuilder: (context, info, rows) => CarbonPanelReveal(
         animation: info.animation,
         below: info.side != RawPopoverSide.above,

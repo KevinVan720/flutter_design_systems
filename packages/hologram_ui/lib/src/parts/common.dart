@@ -14,6 +14,12 @@ double hologramRadiusOf(RawStyleOf look, double fallback) {
   return r.resolve(TextDirection.ltr).topLeft.x;
 }
 
+/// The corner of a small part whose own is [own] while a control's is 10: in
+/// proportion as [HologramThemeData.controlRadius] makes the controls rounder
+/// or squarer.
+double hologramCorner(HologramThemeData theme, double own) =>
+    own * theme.controlRadius / 10;
+
 /// Round a button that lies over what scrolls under it: its key is raised
 /// ([HologramSurface.raised]), so the rows never show through its words.
 class RaisedKeys extends InheritedWidget {

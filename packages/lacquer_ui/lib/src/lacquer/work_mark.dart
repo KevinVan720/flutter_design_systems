@@ -115,7 +115,11 @@ class _SealPainter extends CustomPainter {
     final plate = lacquerCutPath(
       rect,
       BorderRadius.circular(s * .24),
-      step: theme.ornament.step,
+      // Two corners cut square at a quarter of so small a plate leave a cross:
+      // with that ornament the seal keeps the stepped cut.
+      step: theme.ornament.step == LacquerStep.notch
+          ? LacquerStep.setback
+          : theme.ornament.step,
     );
     final pen = Paint()
       ..style = PaintingStyle.stroke

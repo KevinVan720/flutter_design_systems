@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../surface/face.dart';
-import '../surface/sight.dart';
 import '../surface/surface.dart';
 import '../theme/palette.dart';
 import '../theme/shape.dart';
@@ -92,7 +91,7 @@ class AntTooltip extends StatelessWidget {
           excluding: message != null,
           child: _build(context, animation),
         ),
-        child: RawTooltipFocusTrigger(child: _GoesUnder(child: child)),
+        child: RawTooltipFocusTrigger(child: child),
       ),
     ),
   );
@@ -159,37 +158,6 @@ class AntTooltip extends StatelessWidget {
       ..add(EnumProperty<AntHue>('hue', hue, defaultValue: null))
       ..add(DiagnosticsProperty<AntStyle>('style', style, defaultValue: null));
   }
-}
-
-// The tip goes as a menu or a dialog opens over its page. ui_core takes it down
-// for a list that its own popover opens; pressed by a screen reader, the control
-// has no pointer come down that would do it for the others.
-class _GoesUnder extends StatefulWidget {
-  const _GoesUnder({required this.child});
-
-  final Widget child;
-
-  @override
-  State<_GoesUnder> createState() => _GoesUnderState();
-}
-
-class _GoesUnderState extends State<_GoesUnder> {
-  bool _inUse = true;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final inUse = AntSight.of(context);
-    if (inUse == _inUse) return;
-    _inUse = inUse;
-    if (inUse) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && !_inUse) RawTooltip.dismissAllToolTips();
-    }, debugLabel: 'AntTooltip.under');
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
 }
 
 /// The tooltip's dark box round [child], always there: over a slider's handle.

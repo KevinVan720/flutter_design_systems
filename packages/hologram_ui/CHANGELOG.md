@@ -1,3 +1,24 @@
+## 5.7.0
+
+### Added
+
+- `HologramEffects.outline`: how much of a part's outline stands between its corners. 1 is the whole line, as before; 0
+  leaves a bracket at each corner, as a head-up display marks a thing. Panels, menus, dialogs, buttons, fields and what
+  is chosen in a bar have it; the main action, a chip, a tick box and a switch keep their whole line.
+
+### Changed
+
+- `HologramThemeData.controlRadius` reaches the small parts too: a menu's rows, tabs, the places of a bar, tick boxes, a
+  field's keys and a message's bubble keep their corners in proportion to it. They kept their own, round among square
+  controls. At the default of 10 everything is as it was.
+
+### Fixed
+
+- With less motion the tick of a `HologramCheckbox` and the point of a radio are there with the choice. They were drawn
+  over the whole time of the move.
+- An app with corners under 4 (`controlRadius`, `panelRadius`) can use the segmented control, the file upload, a panel
+  and the text menu: what stands inside them has no corner below none, which couldn't be drawn.
+
 ## 5.6.0
 
 ### Added

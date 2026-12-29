@@ -46,7 +46,7 @@ Every page: its top bar, its scrolling body, its footer for a form's Save.
 
 - `required Widget body`: The page's content.
 - `Widget? topBar`: Its top bar.
-- `Widget? footer`: Keys at its foot (a form's Save): fixed at the window's foot on a phone; from 600 wide at the column's end, right under the body (at the window's foot once the body is taller than the window).
+- `Widget? footer`: Keys at its foot (a form's Save): fixed at the window's foot on a phone, one key as wide as the page; from 600 wide at the column's end, right under the body (at the window's foot once the body is taller than the window).
 - `bool scroll = true`: Whether the body scrolls.
 - `bool fullBleed = false`: Whether the body runs edge to edge, with no margin.
 - `double? maxWidth`: The widest the body stands; null: the style's `RawStyle.maximumSize` width, else `pageWidth`.

@@ -16,7 +16,7 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart' show SpringSimulation, Tolerance;
-import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
+import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/widgets.dart';
 
 /// Whether motion is reduced at [context]: the reader asked for it (Android's
@@ -26,9 +26,9 @@ import 'package:flutter/widgets.dart';
 /// or an app's [RawMotionScope] asks for reduced motion or none
 /// ([RawMotionScope.of] is not [RawMotionMode.full]).
 ///
-/// [context] builds again when any of them changes. A change of iOS's comes
-/// as a build, not as `didChangeDependencies`, so a State reads it in
-/// `build` or as it acts, not once in `didChangeDependencies`.
+/// [context] hears it when any of them changes, as it hears a change of the
+/// theme: a State in `didChangeDependencies`, where it starts and stops what
+/// turns, and then in `build`.
 ///
 /// ```dart
 /// rawReduceMotionOf(context)
@@ -56,9 +56,9 @@ enum RawMotionMode {
   full,
 
   /// Reduced, as a reader's Reduce Motion asks: a spatial spring is
-  /// critically damped (nothing overshoots), a timed one keeps its time on a
-  /// curve that does not overshoot, an effects motion (a fade, a colour)
-  /// ends within 150 ms; parts that hold still under Reduce Motion (a
+  /// critically damped (nothing overshoots) and no slower, a timed one keeps
+  /// its time on a curve that does not overshoot, an effects motion (a fade, a
+  /// colour) ends within 100 ms; parts that hold still under Reduce Motion (a
   /// carousel, a page transition) hold still.
   reduced,
 
@@ -117,7 +117,7 @@ class RawMotionScope extends InheritedTheme {
 
 // iOS's Reduce Motion: MediaQuery's data has no field for it, so MediaQuery
 // tells no one when it alone changes. Read from the platform; each context
-// that read it is built again when it changes.
+// that read it is told when it changes, as an inherited widget tells it.
 final class _PlatformReduceMotion with WidgetsBindingObserver {
   _PlatformReduceMotion._() : _value = _read() {
     WidgetsBinding.instance.addObserver(this);
@@ -138,6 +138,8 @@ final class _PlatformReduceMotion with WidgetsBindingObserver {
       .reduceMotion;
 
   bool _value;
+  // Whether the next frame tells its readers.
+  bool _due = false;
   final List<WeakReference<Element>> _readers = [];
   final Expando<bool> _reading = Expando();
   int _pruneAt = 64;
@@ -160,20 +162,25 @@ final class _PlatformReduceMotion with WidgetsBindingObserver {
     final value = _read();
     if (value == _value) return;
     _value = value;
-    // Mid-build an element may be marked only under the one building.
-    if (SchedulerBinding.instance.schedulerPhase ==
-        SchedulerPhase.persistentCallbacks) {
-      SchedulerBinding.instance.addPostFrameCallback((_) => _rebuild());
-    } else {
-      _rebuild();
-    }
+    _readers.removeWhere(_gone);
+    if (_due || _readers.isEmpty) return;
+    _due = true;
+    SchedulerBinding.instance.scheduleFrameCallback((_) => _tell());
   }
 
-  void _rebuild() {
-    _readers.removeWhere(_gone);
-    for (final reader in _readers) {
-      reader.target?.markNeedsBuild();
-    }
+  // Before the frame builds, in a build of its own: only there may an element
+  // be told that what it depends on has changed.
+  void _tell() {
+    _due = false;
+    final binding = WidgetsBinding.instance;
+    final root = binding.rootElement;
+    if (root == null) return;
+    binding.buildOwner!.buildScope(root, () {
+      _readers.removeWhere(_gone);
+      for (final reader in _readers) {
+        reader.target?.didChangeDependencies();
+      }
+    });
   }
 }
 
@@ -198,10 +205,11 @@ SpringDescription rawSpring({
 /// Under reduced motion ([RawMotionMode.reduced]) every SPATIAL
 /// spring — one that moves, resizes or reshapes something — is critically
 /// damped: ζ = 1 at the token's stiffness, so nothing overshoots or
-/// bounces and it still arrives on the token's timescale. EFFECTS springs
+/// bounces, or at a greater one where it would settle later than the token's
+/// own does: without its bounce a move never takes longer. EFFECTS springs
 /// (opacity, colour) become a short fade: critically damped at no less than
 /// [reducedEffectsStiffness], so a fade or a colour change settles within
-/// 150 ms and nothing lingers, without being cut to an instant change (an
+/// 100 ms and nothing lingers, without being cut to an instant change (an
 /// instant change reads as a flash). A token already faster keeps its
 /// stiffness. With motion off ([RawMotionMode.off]) both give a spring that
 /// lands at once: [rawSpringSimulation] (and so [RawSpringDrive.springTo])
@@ -234,8 +242,9 @@ class RawMotionPolicy {
   bool get reduceMotion => mode != RawMotionMode.full;
 
   /// The spring a spatial token (ζ, k) runs under this policy: the token's
-  /// own, critically damped (ζ = 1, same k) under reduced motion, or one that
-  /// lands at once with motion off.
+  /// own; under reduced motion critically damped (ζ = 1), at k or at what it
+  /// takes to settle no later than the token's own; or one that lands at once
+  /// with motion off.
   SpringDescription spatial({
     required double dampingRatio,
     required double stiffness,
@@ -244,14 +253,42 @@ class RawMotionPolicy {
       dampingRatio: dampingRatio,
       stiffness: stiffness,
     ),
-    RawMotionMode.reduced => rawSpring(dampingRatio: 1, stiffness: stiffness),
+    RawMotionMode.reduced => rawSpring(
+      dampingRatio: 1,
+      stiffness: _calmStiffness(dampingRatio, stiffness),
+    ),
     RawMotionMode.off => _landing,
   };
 
+  // The stiffness at which a critically damped spring settles no later than the
+  // spring of [dampingRatio] and [stiffness]. One that swings a little is
+  // within its tolerance sooner than one that creeps up to its end.
+  static double _calmStiffness(double dampingRatio, double stiffness) {
+    if (dampingRatio >= 1) return stiffness;
+    final token = (dampingRatio, stiffness);
+    if (_calm[token] case final known?) return known;
+    Duration settling(double ratio, double k) =>
+        _SpringCurve(rawSpring(dampingRatio: ratio, stiffness: k)).settling;
+    final own = settling(dampingRatio, stiffness);
+    var k = stiffness;
+    if (settling(1, k) > own) {
+      final omega = _criticalSettling / (own.inMicroseconds / 1e6);
+      k = math.max(k, omega * omega);
+      // A very stiff one is held by its speed at the end, not by its place.
+      while (settling(1, k) > own && k < stiffness * 16) {
+        k *= 1.02;
+      }
+    }
+    if (_calm.length >= 256) _calm.clear();
+    return _calm[token] = k;
+  }
+
+  static final Map<(double, double), double> _calm = {};
+
   /// The least stiffness an effects spring runs at under reduced motion:
-  /// critically damped at k = 3800 (Material's fastest effects token), a
-  /// spring settles within [rawSpringTolerance] in 150 ms.
-  static const double reducedEffectsStiffness = 3800;
+  /// critically damped at k = 8600, a spring settles within
+  /// [rawSpringTolerance] in 100 ms.
+  static const double reducedEffectsStiffness = 8600;
 
   /// The spring an effects token (ζ, k) runs under this policy: the token's
   /// own, under reduced motion a short fade, critically damped (ζ = 1) at k
@@ -533,7 +570,7 @@ sealed class RawMotion with Diagnosticable {
   /// travel across the controller's range and its share for part of one
   /// (as `AnimationController.animateTo` does); reduced, a move keeps its
   /// time on a curve that does not overshoot ([Curves.easeInOut] in place of
-  /// one that does) and an effect ends within 150 ms. [none], or [mode]
+  /// one that does) and an effect ends within 100 ms. [none], or [mode]
   /// [RawMotionMode.off], sets the controller to [target] at once. A travel
   /// down runs as `animateBack` does, so the controller ends dismissed at
   /// its lower bound. A controller at rest on [target] stays there, its
@@ -581,7 +618,7 @@ sealed class RawMotion with Diagnosticable {
     }
   }
 
-  static const Duration _reducedEffects = Duration(milliseconds: 150);
+  static const Duration _reducedEffects = Duration(milliseconds: 100);
 
   static TickerFuture _land(AnimationController controller, double target) {
     controller.value = target;
@@ -642,7 +679,7 @@ sealed class RawMotion with Diagnosticable {
   /// through a whole travel.
   ///
   /// A timed token gives its duration (reduced, an effect's is at most
-  /// 150 ms). A spring gives its settling time: how long [drive] runs it
+  /// 100 ms). A spring gives its settling time: how long [drive] runs it
   /// from rest across a whole travel, under the spring [RawMotionPolicy]
   /// gives for [mode], until it is within [rawSpringTolerance] of its end
   /// (to a millisecond; at most a minute). [none], or [mode]
@@ -846,7 +883,7 @@ final class RawTimedMotion extends RawMotion {
   /// Set it to follow an original's curve. When a finger or a new target
   /// turns the movement on its way, it goes on from there on the spring, at
   /// the speed it has. Under Reduce Motion it runs as [drive] says: a fade ends
-  /// within 150 ms.
+  /// within 100 ms.
   final bool exact;
 
   // The time and the curve of a whole travel, there or [back], under [mode].

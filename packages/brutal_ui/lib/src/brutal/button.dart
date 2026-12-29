@@ -785,6 +785,7 @@ class BrutalSplitButton extends StatelessWidget {
             label: brutalTextOf(item.label) ?? '',
             labelWidget: item.label,
             onPressed: item.onPressed,
+            checked: item.checked,
             data: item,
           ),
       ],
@@ -886,6 +887,7 @@ class BrutalSplitButton extends StatelessWidget {
           label: item.label,
           icon: item.icon,
           states: states,
+          chosen: action.checked ?? false,
           isDestructiveAction: item.isDestructiveAction,
           trailing: switch (item.shortcutLabel(context)) {
             final keys? => Text(keys),

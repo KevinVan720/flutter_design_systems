@@ -1,6 +1,10 @@
+import 'dart:ui' show CheckedState;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+import 'package:minimal_ui/src/minimal/helpers/kit_paint.dart'
+    show MinimalKitRow;
 
 import 'support/centred_host.dart';
 
@@ -121,6 +125,43 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Save as…'), findsOneWidget);
     });
+
+    testWidgets(
+      'the chosen action has its check, and a screen reader says so',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        await tester.pumpWidget(
+          centredHost(
+            MinimalSplitButton(
+              'Merge',
+              onPressed: () {},
+              actions: [
+                for (final name in ['Squash all', 'Rebase all'])
+                  MinimalMenuItem(
+                    name,
+                    selected: name == 'Squash all',
+                    onPressed: () {},
+                  ),
+              ],
+            ),
+          ),
+        );
+        await tester.tap(find.byType(MinimalIcon));
+        await tester.pumpAndSettle();
+        final rows = tester.widgetList<MinimalKitRow>(
+          find.byType(MinimalKitRow),
+        );
+        expect([for (final row in rows) row.checked], [true, false]);
+        expect(
+          tester
+              .getSemantics(find.text('Squash all'))
+              .flagsCollection
+              .isChecked,
+          CheckedState.isTrue,
+        );
+        semantics.dispose();
+      },
+    );
   });
 }
 

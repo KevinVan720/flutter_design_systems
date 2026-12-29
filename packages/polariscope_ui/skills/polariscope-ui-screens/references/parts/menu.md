@@ -28,10 +28,11 @@ A menu is a list of commands or choices that opens from a button.
 - `VoidCallback? onPressed`: What it does; null with no `children` disables it.
 - `List<PolariscopeMenuEntry>? children`: Its submenu.
 - `Widget? icon`: An icon before the words.
+- `bool? checked`: Whether it is the choice in force: a check at its end, and a screen reader says so.
 - `String? shortcut`: The keys that do it too, as words (`Ctrl+S`).
 - `bool isDestructiveAction = false`: Whether it destroys something.
 
-`PolariscopeMenuEntry.divider(…)`: A line between groups of items. Without `label`, `labelWidget`, `onPressed`, `children`, `icon`, `shortcut`, `isDestructiveAction`.
+`PolariscopeMenuEntry.divider(…)`: A line between groups of items. Without `label`, `labelWidget`, `onPressed`, `children`, `icon`, `checked`, `shortcut`, `isDestructiveAction`.
 
 Used with it: [`PolariscopeButton`](button.md).
 

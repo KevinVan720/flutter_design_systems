@@ -1,3 +1,10 @@
+## 1.0.1
+
+### Fixed
+
+- The strokes of a date in `AuroraDateField` stand in the middle between its parts. On a phone the last one touched the
+  year.
+
 ## 1.0.0
 
 The names stay as they are until 2.0. Some change once more before that, so that a part, a parameter or a style is called
@@ -14,6 +21,8 @@ the same in every look.
   line and shadow. They had no effect. A calendar, a table, a row and a link have no box and take none of them; in a
   theme a button of words alone does not either.
 - A style's `foregroundColor` colours the names in `AuroraStepProgress`. They kept the look's own colour.
+- In the dark, light that lies on a picture or on a page, as in `AuroraImageViewer` and under an `AuroraLink`, leaves no
+  hole where it ends. It could where the page is drawn without a graphics chip, as in a test's picture.
 
 ### Moving from 0.x
 

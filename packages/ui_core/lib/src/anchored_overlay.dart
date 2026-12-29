@@ -1510,11 +1510,14 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   // The surface's presence to [target] on [token], from where it is.
   // Back to 0, its status says so, as a route's animation does.
   TickerFuture _run(double target, RawMotion token) {
-    final simulation = RawMotionPolicy.of(context).simulationOf(
+    final policy = RawMotionPolicy.of(context);
+    final simulation = policy.simulationOf(
       token,
       from: _presence.value,
       to: target,
       velocity: _presence.velocity,
+      // Under reduced motion as short as a fade, whatever the look's own.
+      effects: policy.reduceMotion,
     );
     return target == 0
         ? _presence.animateBackWith(simulation)

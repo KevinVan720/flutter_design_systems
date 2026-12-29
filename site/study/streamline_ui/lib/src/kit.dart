@@ -1696,7 +1696,7 @@ class _StreamlineKit extends StudioKit {
                 ),
                 null => null,
               },
-              labelWidget: choice.chosen ? _Chosen(choice.label) : null,
+              checked: choice.chosen ? true : null,
               isDestructiveAction: choice.danger,
               onPressed: () => chosen = choice.value,
             ),

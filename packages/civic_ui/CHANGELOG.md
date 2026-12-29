@@ -1,3 +1,18 @@
+## 5.9.0
+
+### Added
+
+- `CivicMenuItem.checked`: the choice in force has bold words and a tick at the end of its row, as a select's chosen
+  answer. The rows' words keep one edge, and a screen reader says that it is chosen.
+
+### Fixed
+
+- `CivicContextMenu` shows which entry is `checked`; only a screen reader told.
+- A boxed tab (`CivicTabForm.boxed`) has its name in the middle of its box; it stood high where the lettering is lower
+  than the tab.
+- A `CivicTabBar` that is taken away before it was ever laid out, on a page that is gone in the next frame, goes without an
+  error.
+
 ## 5.8.0
 
 ### Added

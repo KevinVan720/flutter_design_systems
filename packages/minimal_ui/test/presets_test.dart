@@ -53,6 +53,9 @@ List<MinimalStyle?> _parts(MinimalThemeData t) {
   ];
 }
 
+bool _even(BorderRadiusGeometry corners) =>
+    corners is BorderRadius && corners == BorderRadius.all(corners.topLeft);
+
 Future<void> _pump(
   WidgetTester tester,
   MinimalThemeData theme,
@@ -103,8 +106,8 @@ void main() {
   });
 
   test('every preset builds by day and by night, each its own', () {
-    expect(minimalPresets, hasLength(8));
-    expect(minimalPresets.map((p) => p.id).toSet(), hasLength(8));
+    expect(minimalPresets, hasLength(14));
+    expect(minimalPresets.map((p) => p.id).toSet(), hasLength(14));
     for (final b in Brightness.values) {
       final own = minimalPresets.first.theme(b);
       expect(own, MinimalThemeData.standard(b));
@@ -188,14 +191,24 @@ void main() {
         // A density step the look draws.
         expect(t.density.vertical, inInclusiveRange(-2, 2), reason: why);
         expect(t.density.horizontal, inInclusiveRange(-2, 2), reason: why);
-        // The same corner on every side: a part takes the scale's, a
-        // capsule or a line.
+        // The same corner on every side: a part takes the scale's, one of
+        // its own that is even, a circle, a capsule or a line.
         for (final part in _parts(t)) {
           expect(part?.borderRadius, isNull, reason: why);
           expect(part?.corners, isNull, reason: why);
           expect(
             part?.shape?.resolve(const {}),
-            anyOf(isNull, isA<StadiumBorder>(), isA<LinearBorder>()),
+            anyOf(
+              isNull,
+              isA<StadiumBorder>(),
+              isA<LinearBorder>(),
+              isA<CircleBorder>(),
+              isA<RoundedRectangleBorder>().having(
+                (shape) => _even(shape.borderRadius),
+                'one corner on every side',
+                isTrue,
+              ),
+            ),
             reason: why,
           );
         }

@@ -1,5 +1,10 @@
 ## 5.11.0
 
+### Added
+
+- `CyberdeckMenuItem.checked`: the choice in force has a check at the end of its row in `CyberdeckMenu`, before the keys.
+  The rows' texts keep one edge, and a screen reader says that it is chosen.
+
 ### Changed
 
 - On a phone the button in a `CyberdeckScreen`'s footer is as wide as the page. It was as wide as its words, in the

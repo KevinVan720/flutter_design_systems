@@ -1,3 +1,27 @@
+## 5.10.0
+
+### Added
+
+- `LacquerColors.shagreen` and `LacquerColors.focusOverlay` can be set, in the constructor and in `copyWith`: the colour of
+  a switch that is on, and the polish of a field that is typed in. Both were the look's own green and gold in every
+  lacquer.
+- `LacquerCard` reads `shadows` from its style and from `LacquerThemeData.cardStyle`, a glow round a card for example. It
+  has none unless given; a card inside another frame takes only its own. For one or two cards on a page, not for a list:
+  a phone draws a blur along stepped corners anew in every frame.
+- `LacquerMenuItem.checked`: the choice in force has heavier text and a brass check at the end of its row, as a select's
+  chosen item, in `LacquerMenu`, `LacquerContextMenu` and `LacquerMenuBar`. The rows' texts keep one edge, and a screen
+  reader says that it is chosen.
+
+### Changed
+
+- On a phone the button in a `LacquerScreen`'s footer is as wide as the page, as the buttons in a sheet's footer are. It was
+  as wide as its words, in the middle.
+
+### Fixed
+
+- A `LacquerWorkMark` keeps its stepped corners with `LacquerStep.notch`. On so small a plate two corners cut square left a
+  cross.
+
 ## 5.9.0
 
 ### Added

@@ -577,7 +577,7 @@ class _StripState extends State<_Strip> {
                   opacity: chosen || states.isNotEmpty ? 1 : 0.5,
                   duration: const Duration(milliseconds: 180),
                   child: _Picture(
-                    radius: 6,
+                    radius: hologramCorner(HologramTheme.of(context), 6),
                     states: states,
                     chosen: chosen,
                     child: details.thumbnail(i),

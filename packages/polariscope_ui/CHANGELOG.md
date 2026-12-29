@@ -1,3 +1,19 @@
+## 5.7.0
+
+### Added
+
+- `PolariscopeMenuEntry.checked`: the choice in force has a check at the end of its row, in `PolariscopeMenu`,
+  `PolariscopeContextMenu` and `PolariscopeMenuBar`. The rows' words keep one edge, the keys start on it, and a screen
+  reader says that it is chosen.
+
+### Fixed
+
+- The bands a piece was cast with no longer depend on the graphics chip. One of them squared a number under 0 in a way
+  that GPUs may each answer differently, so a phone could colour what is clear, or leave a hole. Where it came out right,
+  nothing changes.
+- The strokes of a date in `PolariscopeDateField` stand in the middle between its parts. On a phone the last one touched
+  the year.
+
 ## 5.6.0
 
 ### Added

@@ -1736,6 +1736,7 @@ class CyberdeckMenuItem {
     this.semanticLabel,
     this.onPressed,
     this.icon,
+    this.checked,
     this.shortcut,
     this.isDestructiveAction = false,
   });
@@ -1751,6 +1752,10 @@ class CyberdeckMenuItem {
 
   /// A leading icon, any widget, sized and coloured by the row's `IconTheme`.
   final Widget? icon;
+
+  /// Whether it is the choice in force: a check at the row's end, before the
+  /// keys, and a screen reader says so. Null where the item is no choice.
+  final bool? checked;
 
   /// Optional keyboard shortcut hint (e.g. `Text('Ctrl+D')`), in the
   /// read-out surface.
@@ -2036,6 +2041,7 @@ class _DeckMenuRow extends StatelessWidget {
       mouseCursor: cyberdeckCursor([style, theme.menuStyle]),
       onPressed: item.onPressed == null ? null : onSelected,
       semanticLabel: item.semanticLabel ?? cyberdeckSemanticLabelOf(item.label),
+      checked: item.checked,
       builder: (context, states, _) {
         final layered = RawStyleOf([style, theme.menuStyle], states);
         final (:fill, :ink, :active) = cyberdeckMenuRowColors(
@@ -2076,6 +2082,15 @@ class _DeckMenuRow extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (item.checked ?? false) ...[
+                    const SizedBox(width: CyberdeckSpacing.medium),
+                    cyberdeckGlyph(
+                      context,
+                      RawGlyph.check,
+                      size: layered.iconSize ?? 16,
+                      color: ink,
+                    ),
+                  ],
                   if (item.shortcut case final keys?) ...[
                     const SizedBox(width: CyberdeckSpacing.medium),
                     cyberdeckText(

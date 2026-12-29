@@ -6,6 +6,11 @@
   words, at the end of the page's column. It stood at the start, and on a phone it was as wide as its words. With
   `expand` it is up to 320 wide from 600, at the end too.
 
+### Fixed
+
+- A `Fluent2ContextMenu` shows `RawMenuEntry.checked`: the check in Fluent's own check column, which every row of a menu with
+  choices keeps, as in `Fluent2Menu`. It was left out.
+
 ## 5.8.0
 
 ### Added

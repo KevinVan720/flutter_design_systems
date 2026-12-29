@@ -212,7 +212,11 @@ class MinimalSplitButton extends StatelessWidget {
       minimumSize: Size.zero,
       actions: [
         for (final a in menu)
-          RawSplitAction(label: a.label, onPressed: a.onPressed),
+          RawSplitAction(
+            label: a.label,
+            onPressed: a.onPressed,
+            checked: a.selected ? true : null,
+          ),
       ],
       layoutBuilder: (context, mainHalf, toggle) {
         final so = RawStyleOf(layers, const {});
@@ -269,6 +273,8 @@ class MinimalSplitButton extends StatelessWidget {
           states: states,
           label: Text(item.label),
           icon: item.icon,
+          checked: item.selected,
+          choosing: menu.any((item) => item.selected),
           destructive: item.isDestructiveAction,
           trailing: keys == null ? null : MinimalKbd.shortcut(keys),
           ring: true,

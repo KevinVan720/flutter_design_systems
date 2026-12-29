@@ -14,6 +14,7 @@ import 'package:flutter/widgets.dart';
 import 'anchored_overlay.dart';
 import 'internal/anchor_open.dart';
 import 'internal/focus_visible.dart';
+import 'internal/page_in_use.dart';
 import 'internal/placement.dart';
 
 /// Shows the tooltip round it while its child has the keyboard's focus, as
@@ -26,8 +27,9 @@ import 'internal/placement.dart';
 /// tip shows at once; when the focus leaves, the tip it showed goes, and a
 /// Tab from one tipped control to the next shows the next one's. Escape hides
 /// it (a hovered tip too, from Flutter 3.50), and a tip that shows goes as its
-/// control opens a [RawPopover], a menu or a panel: pressed by a screen reader,
-/// the control has no pointer come down that would hide it.
+/// control opens a [RawPopover], or as a menu, a dialog or a page opens over the
+/// one it is on: pressed by a screen reader, the control has no pointer come
+/// down that would hide it.
 ///
 /// Put the [RawTooltip] in a [RawTooltipSemantics], so that a screen reader
 /// hears the tip with the control, and a control's own name once.
@@ -63,19 +65,21 @@ class _RawTooltipFocusTriggerState extends State<RawTooltipFocusTrigger> {
   // Whether the control has the focus, as last told.
   bool _focused = false;
 
-  // Whether the control opened a popover that still shows.
-  bool _open = false;
+  // Whether the control opened a popover that still shows, and whether its page
+  // is the one in front.
+  bool _open = false, _inUse = true;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final open = AnchorOpen.of(context);
-    if (open == _open) return;
+    final open = AnchorOpen.of(context), inUse = PageInUse.of(context);
+    final opened = open && !_open, covered = !inUse && _inUse;
     _open = open;
-    if (!open) return;
+    _inUse = inUse;
+    if (!opened && !covered) return;
     // An open tip also takes the first Escape from what the control opened.
     SchedulerBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_open) return;
+      if (!mounted || !_open && _inUse) return;
       if (_shown) _hide();
       RawTooltip.dismissAllToolTips();
     }, debugLabel: 'RawTooltipFocusTrigger.open');

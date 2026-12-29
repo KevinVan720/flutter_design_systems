@@ -75,8 +75,9 @@ HologramMaterialize(animation: animation, child: HologramDialog(title: const Tex
 a faint ghost of each edge, a jitter on error and a dimmed raster row on press, more parallax); `HologramEffects.plain` turns them down to a flat panel with a
 lit edge. Reduce Motion stops every motion, and at rest nothing draws a frame.
 
-Two more change the drawing itself. `pitch` is how far apart the scan lines stand: 3 is fine, 6 is coarse. `fill` is how
+Three more change the drawing itself. `pitch` is how far apart the scan lines stand: 3 is fine, 6 is coarse. `fill` is how
 much of its plane a part shows at rest: at 0 only its outline is left, and a hover, a press and a choice still light it.
+`outline` is how much of that outline stands between the corners: at 0 a bracket is left at each, as in a head-up display.
 
 ```dart
 HologramApp(effects: HologramEffects.fullProjection, home: ...)

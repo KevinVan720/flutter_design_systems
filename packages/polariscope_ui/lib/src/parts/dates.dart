@@ -944,19 +944,17 @@ Widget _segment(
       ? c.selection.withValues(alpha: c.selection.a * 2.4)
       : null;
   final pane = Relief.maybeOf(context);
+  final style = theme.textTheme.body.copyWith(
+    color: !enabled
+        ? c.annealedInk
+        : segment.isPlaceholder
+        ? c.inkSoft
+        : c.ink,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
   Widget words = Padding(
     padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
-    child: ReliefText(
-      segment.text,
-      style: theme.textTheme.body.copyWith(
-        color: !enabled
-            ? c.annealedInk
-            : segment.isPlaceholder
-            ? c.inkSoft
-            : c.ink,
-        fontFeatures: const [FontFeature.tabularFigures()],
-      ),
-    ),
+    child: ReliefText(segment.text, style: style),
   );
   if (highlight != null && pane != null) {
     words = Relief(ground: Color.alphaBlend(highlight, pane), child: words);
@@ -965,14 +963,34 @@ Widget _segment(
   // round its figures; the window gives up its own room above and below
   // for it (_segmentWindow).
   return RawTapTargetPadding(
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: highlight,
-        borderRadius: BorderRadius.circular(6),
+    child: Padding(
+      padding: EdgeInsets.symmetric(horizontal: _besideFigures(context, style)),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: highlight,
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: words,
       ),
-      child: words,
     ),
   );
+}
+
+// The room beside a segment that brings two figures to the reach's width. The
+// four of a year are as wide without it: they have it too, so that the strokes
+// of a date stand in the middle between its parts.
+double _besideFigures(BuildContext context, TextStyle style) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: RawWidgetsLocalizations.of(context).formatDecimal(0) * 2,
+      style: DefaultTextStyle.of(context).style.merge(style),
+    ),
+    textScaler: MediaQuery.textScalerOf(context),
+    textDirection: TextDirection.ltr,
+  )..layout();
+  final two = painter.width + 4;
+  painter.dispose();
+  return math.max(0, (RawTapTargets.of(context).sizeOn().width - two) / 2);
 }
 
 Widget _literal(BuildContext context, String literal, bool enabled) {

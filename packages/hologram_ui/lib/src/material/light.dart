@@ -92,6 +92,7 @@ class HologramLight with Diagnosticable {
     this.fill = 0,
     this.ink = 0,
     this.edge = 0,
+    this.outline = 1,
     this.sides = const (top: 1.0, right: 1.0, bottom: 1.0, left: 1.0),
     this.bloom = 0,
     this.bloomRadius = 6,
@@ -153,6 +154,10 @@ class HologramLight with Diagnosticable {
 
   /// The edge line's strength.
   final double edge;
+
+  /// How much of the edge line stands between the corners, 0 to 1: 0 leaves a
+  /// bracket at each ([HologramEffects.outline]).
+  final double outline;
 
   /// The edge's weight on each side (a tab's open top, a bar's one edge).
   final ({double top, double right, double bottom, double left}) sides;
@@ -330,6 +335,7 @@ class HologramLight with Diagnosticable {
       fill: u.fill,
       ink: u.ink,
       edge: u.edge,
+      outline: _bracketed.contains(kind) ? e.outline : 1,
       sides: u.sides,
       bloom: u.bloom,
       bloomRadius: u.bloomRadius,
@@ -363,6 +369,7 @@ class HologramLight with Diagnosticable {
     double? fill,
     double? ink,
     double? edge,
+    double? outline,
     ({double top, double right, double bottom, double left})? sides,
     double? bloom,
     double? bloomRadius,
@@ -386,6 +393,7 @@ class HologramLight with Diagnosticable {
     fill: fill ?? this.fill,
     ink: ink ?? this.ink,
     edge: edge ?? this.edge,
+    outline: outline ?? this.outline,
     sides: sides ?? this.sides,
     bloom: bloom ?? this.bloom,
     bloomRadius: bloomRadius ?? this.bloomRadius,
@@ -416,6 +424,7 @@ class HologramLight with Diagnosticable {
       fill: l(a.fill, b.fill),
       ink: l(a.ink, b.ink),
       edge: l(a.edge, b.edge),
+      outline: l(a.outline, b.outline),
       sides: (
         top: l(a.sides.top, b.sides.top),
         right: l(a.sides.right, b.sides.right),
@@ -449,6 +458,7 @@ class HologramLight with Diagnosticable {
       other.fill == fill &&
       other.ink == ink &&
       other.edge == edge &&
+      other.outline == outline &&
       other.sides == sides &&
       other.bloom == bloom &&
       other.bloomRadius == bloomRadius &&
@@ -474,6 +484,7 @@ class HologramLight with Diagnosticable {
     fill,
     ink,
     edge,
+    outline,
     sides,
     bloom,
     bloomRadius,
@@ -504,6 +515,7 @@ class HologramLight with Diagnosticable {
       ..add(DoubleProperty('fill', fill))
       ..add(DoubleProperty('ink', ink, defaultValue: 0))
       ..add(DoubleProperty('edge', edge))
+      ..add(DoubleProperty('outline', outline, defaultValue: 1))
       ..add(DoubleProperty('bloom', bloom))
       ..add(DoubleProperty('beam', beam, defaultValue: 0));
   }
@@ -562,6 +574,17 @@ class _Role {
 }
 
 const Set<HologramSurfaceKind> _raised = {
+  HologramSurfaceKind.float,
+  HologramSurfaceKind.sheet,
+};
+
+// What [HologramEffects.outline] leaves in brackets: a box round something. The
+// others' outline is their shape, or one edge of a bar.
+const Set<HologramSurfaceKind> _bracketed = {
+  HologramSurfaceKind.plane,
+  HologramSurfaceKind.control,
+  HologramSurfaceKind.quiet,
+  HologramSurfaceKind.segment,
   HologramSurfaceKind.float,
   HologramSurfaceKind.sheet,
 };

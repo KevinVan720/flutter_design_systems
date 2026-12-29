@@ -153,6 +153,72 @@ void main() {
     }
   }
 
+  testWidgets('with less motion the bar goes and comes at once', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(reduceMotion: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final keys = [for (final _ in _destinations) GlobalKey<NavigatorState>()];
+    Widget shell({bool showNavigation = true}) => harness(
+      RawAdaptiveShell.branches(
+        mode: RawNavigationMode.bar,
+        showNavigation: showNavigation,
+        destinations: _destinations,
+        selectedIndex: 0,
+        onDestinationSelected: (_) {},
+        destinationBuilder: (context, destination, details) =>
+            Text(destination.label),
+        navigationBuilder: (context, details) => SizedBox(
+          key: const ValueKey('bar'),
+          height: 64,
+          child: Row(children: details.destinations),
+        ),
+        navigatorKeys: keys,
+        branches: [
+          (context) => const SizedBox.expand(key: ValueKey('root')),
+          (context) => const SizedBox(),
+        ],
+      ),
+    );
+    await tester.pumpWidget(shell());
+    await tester.pumpAndSettle();
+    void stands({required bool shown}) {
+      expect(_rect(tester, 'bar').top, shown ? 636 : 700);
+      expect(_rect(tester, 'root').bottom, shown ? 636 : 700);
+    }
+
+    stands(shown: true);
+    await tester.pumpWidget(shell(showNavigation: false));
+    stands(shown: false);
+    await tester.pumpWidget(shell());
+    stands(shown: true);
+
+    // The same as a page opens on the place and closes again.
+    keys[0].currentState!
+        .push(
+          PageRouteBuilder<void>(
+            pageBuilder: (context, _, _) =>
+                const SizedBox.expand(key: ValueKey('detail')),
+          ),
+        )
+        .ignore();
+    await tester.pump();
+    await tester.pump();
+    expect(_rect(tester, 'bar').top, 700);
+    expect(_rect(tester, 'detail').bottom, 700);
+    await tester.pumpAndSettle();
+    keys[0].currentState!.pop();
+    await tester.pump();
+    await tester.pump();
+    stands(shown: true);
+    await tester.pumpAndSettle();
+    stands(shown: true);
+  });
+
   for (final extendBody in [false, true]) {
     testWidgets('what stands at the page\'s foot rides on the bar'
         '${extendBody ? ', the bar over the page' : ''}', (tester) async {

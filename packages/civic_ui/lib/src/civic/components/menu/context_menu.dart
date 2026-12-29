@@ -58,6 +58,7 @@ class CivicContextMenu extends StatelessWidget {
         icon: entry.leading,
         glyphColumn: glyphs,
         trailing: entry.shortcut,
+        checked: entry.checked ?? false,
         destructive: entry.isDestructiveAction,
         style: style,
       ),

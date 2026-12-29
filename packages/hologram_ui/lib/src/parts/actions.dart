@@ -88,7 +88,7 @@ class HologramLink extends StatelessWidget {
               if (states.contains(WidgetState.focused)) WidgetState.focused,
             },
             effects: look.effects,
-            radius: 4,
+            radius: hologramCorner(theme, 4),
             child: DefaultTextStyle.merge(
               style: theme.textTheme.body
                   .copyWith(
@@ -467,7 +467,7 @@ class _Part extends StatelessWidget {
         states: still ? lit.difference(const {WidgetState.hovered}) : lit,
         color: look.sideColor,
         effects: look.effects,
-        radius: theme.controlRadius - 3,
+        radius: math.max(0, theme.controlRadius - 3),
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minWidth: iconOnly
@@ -1026,7 +1026,7 @@ class HologramKbd extends StatelessWidget {
           kind: HologramSurfaceKind.chip,
           color: look.sideColor,
           effects: look.effects,
-          radius: 6,
+          radius: hologramCorner(theme, 6),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 24),
             child: Padding(

@@ -18,6 +18,7 @@ import 'package:flutter/widgets.dart';
 import 'above_keyboard.dart';
 import 'internal/kept_clear.dart';
 import 'internal/key_owner.dart';
+import 'internal/page_in_use.dart';
 import 'internal/panes.dart';
 import 'internal/roving_focus.dart';
 import 'list_detail.dart' show RawListDetail;
@@ -1054,12 +1055,18 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
       widget.branches != null && (_paged[widget.selectedIndex] ?? false);
 
   // Springs the bar in or away as [RawAdaptiveShell.showNavigation] and a
-  // page pushed on the selected branch say.
+  // page pushed on the selected branch say; at once with less motion, as the
+  // branches change.
   void _syncBar() {
     final shown = widget.showNavigation && !(widget.hideBarOnPush && _pushed);
     if (shown == _barShown) return;
     _barShown = shown;
     if (!shown) _over.barHasRoom = false;
+    if (rawReduceMotionOf(context)) {
+      _over.barHasRoom = shown;
+      _visibility.value = shown ? 1 : 0;
+      return;
+    }
     _visibility.animateWith(
       rawSpringSimulation(
         RawMotionPolicy.of(context).springOf(widget._token),
@@ -1256,19 +1263,21 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
         _branchDepth(i, notification.canHandlePop);
         return true;
       },
-      child: Navigator(
-        key: _navigatorKey(i),
-        observers: [
-          _pages[i] ??= _BranchPages((paged) => _branchPaged(i, paged)),
-        ],
-        onGenerateInitialRoutes: (navigator, name) => [
-          PageRouteBuilder<void>(
-            settings: RouteSettings(name: name),
-            transitionDuration: Duration.zero,
-            reverseTransitionDuration: Duration.zero,
-            pageBuilder: (context, _, _) => widget.branches![i](context),
-          ),
-        ],
+      child: PageInUse(
+        child: Navigator(
+          key: _navigatorKey(i),
+          observers: [
+            _pages[i] ??= _BranchPages((paged) => _branchPaged(i, paged)),
+          ],
+          onGenerateInitialRoutes: (navigator, name) => [
+            PageRouteBuilder<void>(
+              settings: RouteSettings(name: name),
+              transitionDuration: Duration.zero,
+              reverseTransitionDuration: Duration.zero,
+              pageBuilder: (context, _, _) => widget.branches![i](context),
+            ),
+          ],
+        ),
       ),
     );
     final transition = widget.transitionBuilder;

@@ -356,7 +356,6 @@ class _PlacesState extends State<_Places> {
           AntSider(
             collapsed: narrow,
             child: AntMenu<int>(
-              dark: true,
               collapsed: narrow,
               value: layout.selectedIndex,
               onChanged: layout.onChanged == null ? null : _choose,
@@ -408,13 +407,16 @@ class _OverKeyboard extends StatelessWidget {
 }
 
 /// The side of an [AntLayout]: a column with the app's sign and its menu, dark
-/// or white, that can be drawn in to its icons.
+/// or light, that can be drawn in to its icons.
+///
+/// An [AntMenu] in it is dark or light with it, and what stands in its [header]
+/// and its [footer] has the colour of the menu's words.
 ///
 /// ```dart
 /// AntSider(
 ///   collapsed: narrow,
 ///   onCollapsed: (next) => setState(() => narrow = next),
-///   child: AntMenu(dark: true, collapsed: narrow, items: places, ...),
+///   child: AntMenu(collapsed: narrow, items: places, ...),
 /// )
 /// ```
 ///
@@ -427,7 +429,7 @@ class AntSider extends StatelessWidget {
     this.onCollapsed,
     this.width = 200,
     this.collapsedWidth = 80,
-    this.dark = true,
+    this.dark,
     this.header,
     this.footer,
     this.semanticLabel,
@@ -447,8 +449,11 @@ class AntSider extends StatelessWidget {
   /// How wide it is drawn in.
   final double collapsedWidth;
 
-  /// Whether it is dark, in a light app too.
-  final bool dark;
+  /// Whether it has white words on [AntColors.sider], in a light app too, or
+  /// dark ones on [AntColors.container]. When null, its ground says it, the
+  /// theme's [AntColors.sider] or the one of [style]: white words on a dark
+  /// ground, dark ones on a light one.
+  final bool? dark;
 
   /// What stands over the menu and does not scroll: the app's sign.
   final Widget? header;
@@ -459,7 +464,8 @@ class AntSider extends StatelessWidget {
   /// What a screen reader says of the bar that draws it in.
   final String? semanticLabel;
 
-  /// Its look over [AntThemeData.siderStyle]: the ground.
+  /// Its look over [AntThemeData.siderStyle]: the ground, and the words in the
+  /// [header] and the [footer].
   final AntStyle? style;
 
   /// The menu.
@@ -471,9 +477,25 @@ class AntSider extends StatelessWidget {
     final layers = [style, theme.siderStyle];
     final part = AntPart(context, layers, const {});
     final c = part.colors;
-    final fill = part.look.backgroundColor ?? (dark ? c.sider : c.container);
+    final fill =
+        part.look.backgroundColor ??
+        (this.dark ?? true ? c.sider : c.container);
+    final dark =
+        this.dark ??
+        Color.alphaBlend(fill, c.container).computeLuminance() < 0.5;
     final change = onCollapsed;
-    final top = header, foot = footer;
+    // The words over and under the menu have the colour of those in it.
+    final ink = part.ink(dark ? const Color(0xFFFFFFFF) : c.text);
+    Widget? inked(Widget? child) => child == null
+        ? null
+        : IconTheme.merge(
+            data: IconThemeData(color: ink),
+            child: DefaultTextStyle.merge(
+              style: TextStyle(color: ink),
+              child: child,
+            ),
+          );
+    final top = inked(header), foot = inked(footer);
     // Drawn out, it uncovers the menu as wide as it will be: its rows need that
     // room from the first frame on.
     final inside = collapsed ? null : width - (dark ? 0 : 1);
@@ -496,7 +518,13 @@ class AntSider extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ?top,
-              Expanded(child: SingleChildScrollView(child: child)),
+              Expanded(
+                child: AntSideScope(
+                  ground: fill,
+                  dark: dark,
+                  child: SingleChildScrollView(child: child),
+                ),
+              ),
               ?foot,
               if (change != null)
                 RawButton(
@@ -512,7 +540,6 @@ class AntSider extends StatelessWidget {
                   mouseCursor: SystemMouseCursors.click,
                   builder: (context, states, _) {
                     final part = AntPart(context, layers, states);
-                    final ink = dark ? const Color(0xFFFFFFFF) : c.text;
                     final ltr = part.direction == TextDirection.ltr;
                     return AntSurface(
                       face: AntFace(
@@ -520,7 +547,11 @@ class AntSider extends StatelessWidget {
                           part.isHovered || part.isPressed
                               ? c.fillQuaternary
                               : c.fillQuaternary.withValues(alpha: 0),
-                          dark ? const Color(0xFF002140) : fill,
+                          !dark
+                              ? fill
+                              : fill == const Color(0xFF001529)
+                              ? const Color(0xFF002140)
+                              : Color.alphaBlend(const Color(0x14FFFFFF), fill),
                         ),
                         radius: 0,
                         focus: part.isFocused,
@@ -554,7 +585,7 @@ class AntSider extends StatelessWidget {
     properties
       ..add(FlagProperty('collapsed', value: collapsed, ifTrue: 'drawn in'))
       ..add(DoubleProperty('width', width))
-      ..add(FlagProperty('dark', value: dark, ifTrue: 'dark'))
+      ..add(FlagProperty('dark', value: dark, ifTrue: 'dark', ifFalse: 'light'))
       ..add(DiagnosticsProperty<AntStyle>('style', style, defaultValue: null));
   }
 }

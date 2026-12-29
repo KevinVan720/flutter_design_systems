@@ -855,6 +855,7 @@ class StudioSplitKey extends StatelessWidget {
           RawSplitAction(
             label: studioPlainText(a.label) ?? '',
             onPressed: a.onPressed,
+            checked: a.checked,
             data: a,
           ),
       ],
@@ -970,6 +971,8 @@ class StudioSplitKey extends StatelessWidget {
           isDestructiveAction: a?.isDestructiveAction ?? false,
           trailing: a?.shortcut == null ? null : Text(a!.shortcut!),
           states: states,
+          chosen: action.checked ?? false,
+          showLamp: action.checked != null,
         );
       },
       surfaceBuilder: (context, info, items) => FadeTransition(

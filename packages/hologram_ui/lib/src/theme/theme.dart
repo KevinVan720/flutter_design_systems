@@ -320,7 +320,9 @@ class HologramThemeData with Diagnosticable {
   /// padding in a part's style is taken as it is, and tap targets stay.
   final HologramDensity density;
 
-  /// A control's corner radius (10).
+  /// A control's corner radius (10). The small parts, a menu's row, a tab, a
+  /// place in a bar, a tick box, a key in a field and a message's bubble, keep
+  /// theirs in proportion to it.
   final double controlRadius;
 
   /// A card's, a menu's or a dialog's corner radius (14).

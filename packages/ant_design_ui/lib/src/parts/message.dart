@@ -225,6 +225,15 @@ class _Message extends StatelessWidget {
                   size: AntSize.small,
                   ghost: true,
                   onPressed: details.runAction,
+                  // As the words over it, whatever a button is in the theme.
+                  style: AntStyle(
+                    backgroundColor: WidgetStatePropertyAll(
+                      ink.withValues(alpha: 0),
+                    ),
+                    foregroundColor: WidgetStatePropertyAll(ink),
+                    side: WidgetStatePropertyAll(BorderSide(color: ink)),
+                    shadows: const WidgetStatePropertyAll([]),
+                  ),
                   child: action,
                 ),
             ],

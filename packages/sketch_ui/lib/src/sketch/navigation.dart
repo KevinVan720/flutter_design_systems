@@ -1286,7 +1286,7 @@ class SketchScaffold extends StatelessWidget {
 /// same column.
 ///
 /// On a phone (under 600 wide) the footer stands fixed at the window's foot,
-/// in the thumb's reach, the page scrolling under its line. From 600 wide,
+/// in the thumb's reach and as wide as the page, which scrolls under its line. From 600 wide,
 /// beside a rail or a side column, its keys stand at the column's end, as
 /// Material's persistent footer buttons stand at the end, and follow the
 /// body, as a form's Save follows its fields: right under the body's end
@@ -1323,7 +1323,7 @@ class SketchScreen extends StatelessWidget {
   final Widget? topBar;
 
   /// Keys at its foot (a form's Save): fixed at the window's foot on a
-  /// phone; from 600 wide at the column's end, right under the body (at the
+  /// phone, one key as wide as the page; from 600 wide at the column's end, right under the body (at the
   /// window's foot once the body is taller than the window).
   ///
   /// Two keys or more go in a [Wrap] that ends them, [SketchSpacing.medium]
@@ -1481,10 +1481,14 @@ class SketchScreen extends StatelessWidget {
                           room?.right ?? margin,
                           SketchSpacing.regular + media.padding.bottom,
                         ),
-                        child: Align(
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: foot,
-                        ),
+                        // One key is as wide as the page on a phone, in the
+                        // thumb's reach, and as wide as it is on a wider one.
+                        child: media.size.width < 600
+                            ? SizedBox(width: double.infinity, child: foot)
+                            : Align(
+                                alignment: AlignmentDirectional.centerEnd,
+                                child: foot,
+                              ),
                       ),
                     ),
                   ),
