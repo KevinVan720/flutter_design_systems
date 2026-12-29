@@ -105,6 +105,7 @@ class _NothingSurfaceState extends State<NothingSurface>
     to: _to,
     clock: _clock,
     ink: NothingTheme.of(context).colors.ink,
+    page: NothingTheme.of(context).colors.page,
     opacity: widget.opacity,
     overhang: widget.overhang,
     child: widget.child,
@@ -117,6 +118,7 @@ class _Piece extends SingleChildRenderObjectWidget {
     required this.to,
     required this.clock,
     required this.ink,
+    required this.page,
     required this.opacity,
     required this.overhang,
     super.child,
@@ -124,7 +126,7 @@ class _Piece extends SingleChildRenderObjectWidget {
 
   final NothingFace from, to;
   final Animation<double>? clock, opacity;
-  final Color ink;
+  final Color ink, page;
   final EdgeInsets overhang;
 
   @override
@@ -162,6 +164,7 @@ class RenderNothingSurface extends RenderProxyBox {
         was.clock != piece.clock ||
         was.opacity != piece.opacity ||
         was.ink != piece.ink ||
+        was.page != piece.page ||
         was.overhang != piece.overhang) {
       markNeedsPaint();
     }
@@ -256,6 +259,17 @@ class RenderNothingSurface extends RenderProxyBox {
     }
   }
 
+  // On a piece nearer to the ink than to the page the ring inside it has the
+  // page's colour, or it can't be seen.
+  Color _ringInk(NothingFace f) {
+    final fill = f.fill;
+    if (f.focusGap >= 0 || fill.a * f.opacity < 0.5) return _piece.ink;
+    final light = fill.computeLuminance();
+    final toInk = (light - _piece.ink.computeLuminance()).abs();
+    final toPage = (light - _piece.page.computeLuminance()).abs();
+    return toInk < toPage ? _piece.page : _piece.ink;
+  }
+
   // A ring inside a row is round at every corner, also where the row is not.
   static RRect _inside(RRect box) {
     Radius round(Radius own) => Radius.circular(math.max(own.x, 8));
@@ -327,7 +341,7 @@ class RenderNothingSurface extends RenderProxyBox {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = _ring
-          ..color = _piece.ink.withValues(alpha: f.focus * shown),
+          ..color = _ringInk(f).withValues(alpha: f.focus * shown),
       );
     }
   }

@@ -177,33 +177,35 @@ class NothingButtonGroup extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       label: semanticLabel,
-      child: _tray(
-        context,
-        NothingPart(context, layers, const {}),
-        expanded: expand,
-        children: [
-          for (final item in items)
-            RawButton(
-              onPressed: item.onPressed,
-              semanticLabel: item.label,
-              excludeSemantics: true,
-              mouseCursor: NothingPart.cursor(
-                layers,
-                enabled: item.onPressed != null,
+      child: NothingTight(
+        child: _tray(
+          context,
+          NothingPart(context, layers, const {}),
+          expanded: expand,
+          children: [
+            for (final item in items)
+              RawButton(
+                onPressed: item.onPressed,
+                semanticLabel: item.label,
+                excludeSemantics: true,
+                mouseCursor: NothingPart.cursor(
+                  layers,
+                  enabled: item.onPressed != null,
+                ),
+                builder: (context, states, _) {
+                  final part = NothingPart(context, layers, states);
+                  return _piece(
+                    part,
+                    NothingFace(fill: part.veil, radius: part.corners.control),
+                    label: item.label,
+                    icon: item.icon,
+                    iconOnly: iconsOnly,
+                    ink: (part, _) => part.ink(part.colors.ink),
+                  );
+                },
               ),
-              builder: (context, states, _) {
-                final part = NothingPart(context, layers, states);
-                return _piece(
-                  part,
-                  NothingFace(fill: part.veil, radius: part.corners.control),
-                  label: item.label,
-                  icon: item.icon,
-                  iconOnly: iconsOnly,
-                  ink: (part, _) => part.ink(part.colors.ink),
-                );
-              },
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -287,48 +289,50 @@ class NothingToggleGroup<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final layers = [style, NothingTheme.of(context).toggleGroupStyle];
     final byValue = {for (final option in options) option.value: option};
-    return RawSegmentedButton<T>(
-      options: [for (final option in options) option.value],
-      selected: selected,
-      onSelectionChanged: onSelectionChanged,
-      multiSelectionEnabled: multiSelectionEnabled,
-      emptySelectionAllowed: emptySelectionAllowed,
-      isEnabled: (value) => byValue[value]!.enabled,
-      labelOf: (value) =>
-          byValue[value]!.semanticLabel ?? byValue[value]!.label,
-      semanticLabel: semanticLabel,
-      minimumSize: Size.zero,
-      mouseCursor: NothingPart.cursor(
-        layers,
-        enabled: onSelectionChanged != null,
+    return NothingTight(
+      child: RawSegmentedButton<T>(
+        options: [for (final option in options) option.value],
+        selected: selected,
+        onSelectionChanged: onSelectionChanged,
+        multiSelectionEnabled: multiSelectionEnabled,
+        emptySelectionAllowed: emptySelectionAllowed,
+        isEnabled: (value) => byValue[value]!.enabled,
+        labelOf: (value) =>
+            byValue[value]!.semanticLabel ?? byValue[value]!.label,
+        semanticLabel: semanticLabel,
+        minimumSize: Size.zero,
+        mouseCursor: NothingPart.cursor(
+          layers,
+          enabled: onSelectionChanged != null,
+        ),
+        layoutBuilder: (context, items) => _tray(
+          context,
+          NothingPart(context, layers, const {}),
+          expanded: expand,
+          children: items,
+        ),
+        itemBuilder: (context, value, states) {
+          final option = byValue[value]!;
+          final part = NothingPart(context, layers, states);
+          final on = states.contains(WidgetState.selected);
+          return _piece(
+            part,
+            nothingToggleFace(part, on: on),
+            label: option.label,
+            icon: option.icon,
+            iconOnly: iconsOnly,
+            on: on,
+            ink: (part, on) => part.ink(
+              on
+                  ? part.colors.onMain
+                  : part.isOver
+                  ? part.colors.ink
+                  : part.quietInk,
+              solid: on,
+            ),
+          );
+        },
       ),
-      layoutBuilder: (context, items) => _tray(
-        context,
-        NothingPart(context, layers, const {}),
-        expanded: expand,
-        children: items,
-      ),
-      itemBuilder: (context, value, states) {
-        final option = byValue[value]!;
-        final part = NothingPart(context, layers, states);
-        final on = states.contains(WidgetState.selected);
-        return _piece(
-          part,
-          nothingToggleFace(part, on: on),
-          label: option.label,
-          icon: option.icon,
-          iconOnly: iconsOnly,
-          on: on,
-          ink: (part, on) => part.ink(
-            on
-                ? part.colors.onMain
-                : part.isOver
-                ? part.colors.ink
-                : part.quietInk,
-            solid: on,
-          ),
-        );
-      },
     );
   }
 

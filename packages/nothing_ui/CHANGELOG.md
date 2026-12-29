@@ -1,3 +1,16 @@
+## 1.0.2
+
+### Fixed
+
+- The ring of focus is whole and seen on every part: on a chosen row, which is as dark as it was, on a board's first
+  card, whose column cut it, round a pie chart, where it lay on the edge, and on pieces side by side, where it lay over
+  the next. A slider has it round the handle that moves, a colour picker round its knob, and a picked cell of a heat
+  map is the only one in its map to have it.
+- A row under the pointer is darker than its card and than the page. It had the page's colour and seemed to go away.
+- A question under the pointer keeps the round corners of its group, and a row of an action sheet stays within the
+  sheet's.
+- A letter in place of an icon takes the icon's colour in a button that is on. It was black on black.
+
 ## 1.0.1
 
 ### Fixed

@@ -208,7 +208,9 @@ class NothingHeatmap extends StatelessWidget {
               ),
             ),
           ),
-        NothingPlotFocus(part: part, plot: d.grid.deflate(_gap / 2)),
+        // A picked cell has the ring.
+        if (picked == null)
+          NothingPlotFocus(part: part, plot: d.grid.deflate(_gap / 2)),
         if (picked != null)
           NothingReadout(
             part: part,

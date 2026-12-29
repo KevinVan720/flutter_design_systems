@@ -262,7 +262,7 @@ class _Tab extends StatelessWidget {
             fill: part.isPressed ? part.veil : c.ink.withValues(alpha: 0),
             radius: 8,
             focus: part.isFocused ? 1 : 0,
-            focusGap: -4,
+            focusGap: nothingInside,
           ),
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: part.isCompact ? 42 : 46),

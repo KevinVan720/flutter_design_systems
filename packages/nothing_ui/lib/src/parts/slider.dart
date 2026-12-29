@@ -460,7 +460,6 @@ class NothingValueTrack extends StatelessWidget {
           empty: shown(empty),
           onFull: shown(Color.alphaBlend(empty, c.card)),
           onEmpty: shown(c.main),
-          focus: part.isFocused && inset > 0 && !thin ? c.ink : null,
           direction: part.direction,
         ),
       ),
@@ -479,7 +478,6 @@ class _TrackPainter extends CustomPainter {
     required this.empty,
     required this.onFull,
     required this.onEmpty,
-    required this.focus,
     required this.direction,
   });
 
@@ -490,7 +488,6 @@ class _TrackPainter extends CustomPainter {
   final double gap;
   final int? divisions;
   final Color full, empty, onFull, onEmpty;
-  final Color? focus;
   final TextDirection direction;
 
   @override
@@ -542,15 +539,6 @@ class _TrackPainter extends CustomPainter {
         );
       }
     }
-    if (focus case final ink?) {
-      canvas.drawRRect(
-        RRect.fromLTRBR(-3, -3, w + 3, h + 3, Radius.circular(h / 2 + 3)),
-        paint
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..color = ink,
-      );
-    }
   }
 
   @override
@@ -564,7 +552,6 @@ class _TrackPainter extends CustomPainter {
       old.empty != empty ||
       old.onFull != onFull ||
       old.onEmpty != onEmpty ||
-      old.focus != focus ||
       old.direction != direction;
 }
 
@@ -576,17 +563,19 @@ Widget nothingKnob(BuildContext context, NothingPart part) {
       (part.isPressed || part.states.contains(WidgetState.dragged));
   final color = part.look.iconColor ?? part.look.backgroundColor;
   return Center(
-    child: AnimatedContainer(
-      duration: rawReduceMotionOf(context)
-          ? Duration.zero
-          : const Duration(milliseconds: 120),
-      width: held ? 2 : 4,
-      height: 44,
-      decoration: BoxDecoration(
-        color: (color ?? part.colors.main).withValues(
-          alpha: part.isDisabled ? 0.38 : 1,
-        ),
-        borderRadius: BorderRadius.circular(2),
+    child: NothingSurface(
+      face: NothingFace(
+        fill: color ?? part.colors.main,
+        radius: 2,
+        opacity: part.isDisabled ? 0.38 : 1,
+        focus: part.isFocused && !part.isDisabled ? 1 : 0,
+      ),
+      child: AnimatedContainer(
+        duration: rawReduceMotionOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 120),
+        width: held ? 2 : 4,
+        height: 44,
       ),
     ),
   );

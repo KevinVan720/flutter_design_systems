@@ -99,8 +99,8 @@ class NothingRating extends StatelessWidget {
 
   Widget _star(NothingPart part, RawRatingItemDetails star) {
     final c = part.colors;
-    // The star that a press here would give.
-    final here = part.isPressed || part.isFocused;
+    // The star that a press here would give. The keyboard has its ring.
+    final here = part.isPressed;
     final ink = part.iconInk(c.ink);
     final full = CustomPaint(
       size: Size.square(size),

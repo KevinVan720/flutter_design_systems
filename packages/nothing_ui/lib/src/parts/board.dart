@@ -169,6 +169,8 @@ class NothingBoard<T extends Object> extends StatelessWidget {
             ? Color.lerp(c.card, c.ink, c.isDark ? 0.07 : 0)!
             : part.over(c.card),
         radius: part.corners.group,
+        // Inside: the column cuts what goes past its cards.
+        focusGap: nothingInside,
         lift: held ? 10 : 0,
       ),
       child: Padding(

@@ -154,10 +154,11 @@ class _NothingColorPickerState extends State<NothingColorPicker> {
 
   Widget _knob(NothingPart part, Set<WidgetState> states, HSVColor color) {
     const white = Color(0xFFFFFFFF);
+    final focused = states.contains(WidgetState.focused);
     final held =
         states.contains(WidgetState.pressed) ||
         states.contains(WidgetState.dragged) ||
-        states.contains(WidgetState.focused);
+        focused;
     return Center(
       child: AnimatedScale(
         scale: held ? 1.15 : 1,
@@ -169,6 +170,13 @@ class _NothingColorPickerState extends State<NothingColorPicker> {
             fill: part.look.iconColor ?? white,
             radius: 12,
             lift: 4,
+            // It stands on any colour: a dark line with a white one round it.
+            shadows: focused
+                ? const [
+                    BoxShadow(color: white, spreadRadius: 4),
+                    BoxShadow(color: Color(0xFF1B1B1B), spreadRadius: 2),
+                  ]
+                : null,
           ),
           child: SizedBox.square(
             dimension: 24,

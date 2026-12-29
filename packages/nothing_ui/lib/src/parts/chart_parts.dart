@@ -112,7 +112,12 @@ class NothingReadout extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 260),
               child: NothingSurface(
-                face: NothingFace(fill: c.menu, radius: 12, lift: 16),
+                face: NothingFace(
+                  fill: c.menu,
+                  line: part.openEdge,
+                  radius: math.min(12, part.corners.menu),
+                  lift: 16,
+                ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
