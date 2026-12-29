@@ -17,6 +17,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart'
     show GlossGlaze, GlossPageTexture, GlossThemeData;
+import 'package:hologram_ui/hologram_ui.dart' show HologramThemeData;
 import 'package:lacquer_ui/lacquer_ui.dart' show LacquerThemeData;
 import 'package:minimal_ui/minimal_ui.dart' show MinimalThemeData;
 import 'package:nothing_ui/nothing_ui.dart' show NothingThemeData;
@@ -252,6 +253,7 @@ const _facts = <String, List<_Fact>>{
     _Fact('family', 'Type', as: _As.font),
   ],
   'hologram': [
+    _Fact('type', 'Type', as: _As.font),
     _Fact('effects.raster', 'Raster', as: _As.percent),
     _Fact('effects.bloom', 'Glow', as: _As.percent),
     _Fact('effects.depth', 'Depth', as: _As.percent),
@@ -639,6 +641,7 @@ Map<String, Object?> _untold(Object theme) => switch (theme) {
         ? 'plain'
         : 'dots',
   },
+  HologramThemeData(:final textTheme) => {'type': textTheme.body.fontFamily},
   LacquerThemeData(:final textTheme) => {
     'headings': textTheme.displayTypeface.family,
     'type': textTheme.typeface.family,
