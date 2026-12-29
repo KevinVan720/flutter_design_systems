@@ -1051,6 +1051,9 @@
       "square": "Square",
       "high_contrast": "High contrast"
     },
+    "stylesAlike": [
+      "square"
+    ],
     "styleCredits": {
       "high_contrast": {
         "after": "Fluent’s high-contrast theme",
@@ -1412,6 +1415,7 @@
       ]
     },
     "stylesAlike": [
+      "full_projection",
       "plain"
     ],
     "paletteOptions": [
