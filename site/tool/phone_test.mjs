@@ -147,13 +147,9 @@ const parts = {
     await press();
     if (!await settled(page, true)) wrong('a press on the field does not bring the keyboard up');
     const toggle = page.locator('[data-toggle="keyboard"]');
-    if (await toggle.isVisible()) wrong('the switch is outside the drawer');
-    await page.click('#customise');
-    await page.waitForTimeout(350);
-    const [device, row] = await Promise.all([page.locator('[data-set="width"]').boundingBox(), toggle.boundingBox()]);
-    if (!row || row.y < device.y + device.height || row.y > device.y + device.height + 12) wrong('the switch is not under Device');
+    const [device, sign] = await Promise.all([page.locator('[data-set="width"]').boundingBox(), toggle.boundingBox()]);
+    if (!sign || Math.abs(sign.y - device.y) > 1) wrong('the switch does not stand beside the devices');
     await toggle.click();
-    await page.keyboard.press('Escape');
     await settled(page, false);
     await press();
     await page.waitForTimeout(600);
