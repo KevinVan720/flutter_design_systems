@@ -48,6 +48,8 @@ This is left to you:
   high as theirs. A line of Chinese, Japanese or Arabic no longer makes a button higher.
 - **`showGlassSheet` brings up a sheet and hands back what it was closed with**, as `showGlassAlert` does now too: give an answer a
   `GlassAlertAction.value`.
+- **`showGlassMenu` opens a menu out of any widget**, for a menu that something other than its button opens, a row's own key or a shortcut, and ends
+  once the menu closes.
 - **`GlassButton.plain` is a button without glass**, for a sign or words inside a page, as "Show all" over a list: in the app's accent or a colour
   of its own, no larger than what is on it, and pale while a finger holds it, as an iPhone's is.
 - **`errorText` says what is wrong under a field**: `GlassTextField`, `GlassNumberField`, `GlassComboBox`, `GlassTagInput`,
