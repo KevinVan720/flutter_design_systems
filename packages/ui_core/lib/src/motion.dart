@@ -56,9 +56,9 @@ enum RawMotionMode {
   full,
 
   /// Reduced, as a reader's Reduce Motion asks: a spatial spring is
-  /// critically damped (nothing overshoots), a timed one keeps its time on a
-  /// curve that does not overshoot, an effects motion (a fade, a colour)
-  /// ends within 100 ms; parts that hold still under Reduce Motion (a
+  /// critically damped (nothing overshoots) and no slower, a timed one keeps
+  /// its time on a curve that does not overshoot, an effects motion (a fade, a
+  /// colour) ends within 100 ms; parts that hold still under Reduce Motion (a
   /// carousel, a page transition) hold still.
   reduced,
 
@@ -205,7 +205,8 @@ SpringDescription rawSpring({
 /// Under reduced motion ([RawMotionMode.reduced]) every SPATIAL
 /// spring — one that moves, resizes or reshapes something — is critically
 /// damped: ζ = 1 at the token's stiffness, so nothing overshoots or
-/// bounces and it still arrives on the token's timescale. EFFECTS springs
+/// bounces, or at a greater one where it would settle later than the token's
+/// own does: without its bounce a move never takes longer. EFFECTS springs
 /// (opacity, colour) become a short fade: critically damped at no less than
 /// [reducedEffectsStiffness], so a fade or a colour change settles within
 /// 100 ms and nothing lingers, without being cut to an instant change (an
@@ -241,8 +242,9 @@ class RawMotionPolicy {
   bool get reduceMotion => mode != RawMotionMode.full;
 
   /// The spring a spatial token (ζ, k) runs under this policy: the token's
-  /// own, critically damped (ζ = 1, same k) under reduced motion, or one that
-  /// lands at once with motion off.
+  /// own; under reduced motion critically damped (ζ = 1), at k or at what it
+  /// takes to settle no later than the token's own; or one that lands at once
+  /// with motion off.
   SpringDescription spatial({
     required double dampingRatio,
     required double stiffness,
@@ -251,9 +253,37 @@ class RawMotionPolicy {
       dampingRatio: dampingRatio,
       stiffness: stiffness,
     ),
-    RawMotionMode.reduced => rawSpring(dampingRatio: 1, stiffness: stiffness),
+    RawMotionMode.reduced => rawSpring(
+      dampingRatio: 1,
+      stiffness: _calmStiffness(dampingRatio, stiffness),
+    ),
     RawMotionMode.off => _landing,
   };
+
+  // The stiffness at which a critically damped spring settles no later than the
+  // spring of [dampingRatio] and [stiffness]. One that swings a little is
+  // within its tolerance sooner than one that creeps up to its end.
+  static double _calmStiffness(double dampingRatio, double stiffness) {
+    if (dampingRatio >= 1) return stiffness;
+    final token = (dampingRatio, stiffness);
+    if (_calm[token] case final known?) return known;
+    Duration settling(double ratio, double k) =>
+        _SpringCurve(rawSpring(dampingRatio: ratio, stiffness: k)).settling;
+    final own = settling(dampingRatio, stiffness);
+    var k = stiffness;
+    if (settling(1, k) > own) {
+      final omega = _criticalSettling / (own.inMicroseconds / 1e6);
+      k = math.max(k, omega * omega);
+      // A very stiff one is held by its speed at the end, not by its place.
+      while (settling(1, k) > own && k < stiffness * 16) {
+        k *= 1.02;
+      }
+    }
+    if (_calm.length >= 256) _calm.clear();
+    return _calm[token] = k;
+  }
+
+  static final Map<(double, double), double> _calm = {};
 
   /// The least stiffness an effects spring runs at under reduced motion:
   /// critically damped at k = 8600, a spring settles within

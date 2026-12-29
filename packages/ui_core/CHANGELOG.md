@@ -20,6 +20,8 @@
 - With less motion every fade ends within 100 ms: `RawMotionPolicy.reducedEffectsStiffness` is 8600, and
   `RawMotion.drive` and `durationOf` give an effect 100 ms at most. It was 150. The page of a `RawPageRoute` or a
   `RawPage` fades in that time too; on an iPhone it took as long as the design system's own transition.
+- With less motion a move never takes longer than with it. A spring without its bounce often did: it crept up to its end
+  for up to a quarter of a second more. `RawMotionPolicy.spatial` gives a stiffer one then.
 - A spinner or a skeleton that is on the screen stops as somebody switches an iPhone's Reduce Motion on. Who reads
   `rawReduceMotionOf`, `RawMotionScope.of` or `RawMotionPolicy.of` hears the change in `didChangeDependencies` too, as
   with Android and the web; it came as a build alone.

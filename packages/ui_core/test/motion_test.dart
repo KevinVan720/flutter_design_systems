@@ -98,9 +98,48 @@ void main() {
           stiffness: stiffness,
         );
         expect(spatial.mass, 1);
-        expect(spatial.stiffness, stiffness);
-        expect(spatial.damping, 2 * math.sqrt(stiffness), reason: 'ζ = 1');
+        expect(spatial.stiffness, greaterThanOrEqualTo(stiffness));
+        expect(
+          spatial.damping,
+          closeTo(2 * math.sqrt(spatial.stiffness), 1e-9),
+          reason: 'ζ = 1',
+        );
       }
+    });
+
+    test('without its bounce a spring takes no longer than with it', () {
+      for (final (ratio, stiffness) in [
+        ..._tokens,
+        // Springs that swing so little that they settle long before one that
+        // creeps up to its end, soft and stiff.
+        (0.884, 200.0),
+        (0.9, 273.4),
+        (0.9, 1400.0),
+        (0.95, 120.0),
+        (0.7, 900.0),
+        (0.9, 20000.0),
+      ]) {
+        final token = RawMotion.spring(
+          dampingRatio: ratio,
+          stiffness: stiffness,
+        );
+        expect(
+          RawMotion.durationOf(token, mode: RawMotionMode.reduced),
+          lessThanOrEqualTo(RawMotion.durationOf(token)),
+          reason: '$ratio/$stiffness',
+        );
+        final path = RawMotion.curveOf(token, mode: RawMotionMode.reduced);
+        for (var t = 0.0; t <= 1; t += .02) {
+          expect(path.transform(t), lessThanOrEqualTo(1));
+        }
+      }
+      // One that is quicker without its bounce keeps its stiffness.
+      expect(
+        const RawMotionPolicy(mode: RawMotionMode.reduced)
+            .spatial(dampingRatio: 0.5, stiffness: 300)
+            .stiffness,
+        300,
+      );
     });
 
     test('under Reduce Motion an effects spring is a short fade: no '
