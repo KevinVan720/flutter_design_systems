@@ -18,6 +18,8 @@
 - A spinner or a skeleton that is on the screen stops as somebody switches an iPhone's Reduce Motion on. Who reads
   `rawReduceMotionOf`, `RawMotionScope.of` or `RawMotionPolicy.of` hears the change in `didChangeDependencies` too, as
   with Android and the web; it came as a build alone.
+- A tooltip goes as a menu, a dialog or another page opens over the page it is on, also when a screen reader pressed the
+  button and no pointer came down. It went only for a `RawPopover` of the button's own.
 
 ## 3.19.0
 

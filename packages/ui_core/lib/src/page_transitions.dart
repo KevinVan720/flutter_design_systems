@@ -11,6 +11,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
 import 'internal/gesture_focus.dart';
+import 'internal/page_in_use.dart';
 import 'internal/route_spring.dart';
 import 'motion.dart';
 import 'platform.dart';
@@ -529,7 +530,7 @@ mixin _RawPageTransitions<T> on PageRoute<T> {
   ) => Semantics(
     scopesRoute: true,
     explicitChildNodes: true,
-    child: _content(context),
+    child: PageInUse(child: _content(context)),
   );
 
   @override
