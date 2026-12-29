@@ -47,7 +47,7 @@ class _TurningState extends State<_Turning>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final calm = MediaQuery.disableAnimationsOf(context);
+    final calm = rawReduceMotionOf(context);
     if (calm) {
       _c.stop();
     } else if (!_c.isAnimating) {
@@ -66,7 +66,7 @@ class _TurningState extends State<_Turning>
     animation: _c,
     builder: (context, _) => widget.builder(
       context,
-      MediaQuery.disableAnimationsOf(context) ? widget.still : _c.value,
+      rawReduceMotionOf(context) ? widget.still : _c.value,
     ),
   );
 }
@@ -236,7 +236,7 @@ class KeycapProgressBar extends StatelessWidget {
               )
             : TweenAnimationBuilder<double>(
                 tween: Tween(end: v.clamp(0.0, 1.0)),
-                duration: MediaQuery.disableAnimationsOf(context)
+                duration: rawReduceMotionOf(context)
                     ? Duration.zero
                     : const Duration(milliseconds: 240),
                 curve: Curves.easeOutCubic,

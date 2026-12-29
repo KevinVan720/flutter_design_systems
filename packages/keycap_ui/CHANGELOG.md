@@ -45,6 +45,8 @@
   `RawDensity`, `RawForm`, `RawGlyph`, `RawGlyphs`, `RawMotion`, `RawRadioGroupTraversal`, `RawStyle`, `RawStyleOf`,
   `RawTextField`, `RawThemeExtension`, `RawThemeExtensions`, `RawTypeface` and `RawWidgetsLocalizations`, which the
   README and the docs tell a page to use. It had to import ui_core for them.
+- An iPhone's Reduce Motion reaches the page change, the spinner and the progress bar. They moved on; only Android's
+  setting and the web's reached them.
 
 ## 5.7.0
 
