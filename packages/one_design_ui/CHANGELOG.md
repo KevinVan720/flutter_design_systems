@@ -25,6 +25,7 @@ the same in every look.
   at its sides.
 - A style's `foregroundColor` colours the names in `OneStepProgress` and the large title of `OneSliverAppBar`, and its
   `iconColor` the arrow of `OneDisclosure`. They kept the look's own colour.
+- The sign at the end of a time, date, password or number field ends where its line does. It ended up to 12 before it.
 
 ### Moving from 0.x
 
