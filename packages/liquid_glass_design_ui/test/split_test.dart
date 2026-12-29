@@ -843,7 +843,10 @@ void main() {
     )) {
       if (box is! DecoratedBox) {
         final look = (box as dynamic).look;
-        return (look as dynamic).color as Color?;
+        // None of its own where it is a step from the glass.
+        return (look as dynamic).step == null
+            ? (look as dynamic).color as Color?
+            : null;
       }
       if (box.decoration case ShapeDecoration(:final color?)) return color;
     }
