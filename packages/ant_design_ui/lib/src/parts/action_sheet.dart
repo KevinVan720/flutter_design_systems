@@ -182,6 +182,7 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) => RawButton(
     onPressed: onPressed,
     selected: strong,
+    semanticSelected: strong ? true : null,
     mouseCursor: AntPart.cursor(layers, enabled: onPressed != null),
     builder: (context, states, _) {
       final part = AntPart(context, [antInnerStyle(layers)], states);
