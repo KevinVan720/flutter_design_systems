@@ -8,6 +8,11 @@
 - The docs of `RetroDesktopApp` and the skill say which ink words take: the desk's outside a window, and how to set it on
   a ground of your own.
 
+### Fixed
+
+- An entry of a `RetroDesktopMenuBar` is drawn as given: its `leading` stands before its words, and its `labelWidget` in
+  place of its label. Both were left out.
+
 ## 5.8.1
 
 ### Added
