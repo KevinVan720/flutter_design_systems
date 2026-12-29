@@ -2621,7 +2621,7 @@ transforms:
     changes:
       - kind: 'replacedBy'
         newElement:
-          uris: ['neumorphism_parts.dart']
+          uris: ['neumorphism_ui.dart', 'neumorphism_parts.dart']
           field: 'widgetsDelegate'
           inClass: 'RawWidgetsLocalizations'
           static: true

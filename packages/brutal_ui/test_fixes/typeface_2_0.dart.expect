@@ -1,4 +1,4 @@
-import 'package:brutal_ui/brutal_parts.dart';
+import 'package:brutal_ui/brutal_ui.dart';
 
 // 2.0.0 takes ui_core's typeface: BrutalTypeface is RawTypeface.
 const RawTypeface face = RawTypeface(family: 'A', capHeight: 0.7);
