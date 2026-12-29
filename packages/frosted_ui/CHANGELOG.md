@@ -18,6 +18,8 @@
   and its `labelWidget` in place of its label. Both were left out.
 - An empty checkbox, radio, switch or field keeps its line in a theme whose `FrostedRim.strength` is under 1. It faded
   with the panes' edge light, and in dark mode nothing else said where it was.
+- With less motion a page that closes is gone within 100 ms. With an iPhone's Reduce Motion it stood there unchanged for
+  250 ms.
 
 ## 5.10.1
 
