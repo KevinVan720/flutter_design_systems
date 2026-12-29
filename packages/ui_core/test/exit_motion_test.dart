@@ -233,4 +233,67 @@ void main() {
     await tester.tap(find.text('Open'));
     await _leavesWithItsMotion(tester);
   });
+
+  for (final ios in [false, true]) {
+    testWidgets(
+      'with less motion${ios ? ', as iOS sets it,' : ''} a popover and '
+      'a toast are gone in the time of a short fade',
+      (tester) async {
+        if (ios) iosReduceMotion(tester);
+        // The motion of a look whose parts take their time.
+        const slow = RawMotion.spring(dampingRatio: .8, stiffness: 200);
+        Future<void> isShort() async {
+          await tester.pumpAndSettle();
+          expect(find.byKey(_surface), findsOneWidget);
+          _close();
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 40));
+          expect(_animation.value, inExclusiveRange(.01, .9));
+          await tester.pump(const Duration(milliseconds: 60));
+          await tester.pump();
+          expect(find.byKey(_surface), findsNothing);
+        }
+
+        await tester.pumpWidget(
+          harness(
+            reduceMotion: !ios,
+            Center(
+              child: RawPopover(
+                motion: slow,
+                semanticLabel: 'Options',
+                anchorBuilder: (context, anchor) => RawButton(
+                  onPressed: anchor.toggle,
+                  builder: (context, states, _) => plainFace('Open'),
+                ),
+                overlayBuilder: (context, info) =>
+                    _drawn(info.animation, info.close),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('Open'));
+        await isShort();
+
+        await tester.pumpWidget(
+          harness(
+            reduceMotion: !ios,
+            RawToaster(
+              motion: slow,
+              toastBuilder: (context, toast) =>
+                  _drawn(toast.animation, toast.dismiss),
+              child: Builder(
+                builder: (context) => RawButton(
+                  onPressed: () => RawToaster.of(context)
+                      .show(const RawToast(message: 'Saved', duration: null)),
+                  builder: (context, states, _) => plainFace('Save'),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('Save'));
+        await isShort();
+      },
+    );
+  }
 }

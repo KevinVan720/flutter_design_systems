@@ -18,6 +18,7 @@ import 'internal/announce.dart';
 import 'internal/heading_level.dart';
 import 'internal/option_list.dart';
 import 'internal/painted_barrier.dart';
+import 'internal/palette_field.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'pressable.dart';
@@ -511,16 +512,18 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
         // A field's node, as a RawInputDecorator's: the words the look draws
         // beside its text field (a "Search" before it) name the text field
         // on its one node, read once.
-        child: RawInputDecorator(
-          builder: (context, parts) => parts.control,
-          child: widget.fieldBuilder(
-            context,
-            RawComboboxField(
-              controller: _text,
-              focusNode: _focus,
-              submit: _run,
-              // The palette's list always shows.
-              isOpen: true,
+        child: PaletteField(
+          child: RawInputDecorator(
+            builder: (context, parts) => parts.control,
+            child: widget.fieldBuilder(
+              context,
+              RawComboboxField(
+                controller: _text,
+                focusNode: _focus,
+                submit: _run,
+                // The palette's list always shows.
+                isOpen: true,
+              ),
             ),
           ),
         ),

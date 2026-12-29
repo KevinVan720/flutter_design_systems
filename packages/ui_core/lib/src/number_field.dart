@@ -134,7 +134,9 @@ typedef RawNumberFieldLayoutBuilder = Widget Function(
 /// on the web with semantics on) reaches no node in the button's place.
 /// Inside a
 /// [RawInputDecorator] it takes the field's name, help and error, and the field
-/// adds no node of its own that says them.
+/// adds no node of its own that says them. On the web Flutter writes the number
+/// into the page only while the field has the focus: a button pressed with a
+/// mouse leaves the old number there for a screen reader until it has it.
 ///
 /// That node takes its value from the input's, merged into it. An input
 /// that says itself whether it is enabled (Material's `TextField`) merges

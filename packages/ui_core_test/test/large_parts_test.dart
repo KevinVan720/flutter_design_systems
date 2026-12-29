@@ -24,6 +24,16 @@ Widget _track(BuildContext context, RawConfirmDetails details) {
       color: _ground(context),
       child: Stack(
         children: [
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _Filling(
+                details.progress,
+                ink.withValues(alpha: .15),
+                Directionality.of(context),
+                knob: 56,
+              ),
+            ),
+          ),
           Padding(
             // Up to the end the knob is not at.
             padding: EdgeInsetsDirectional.only(
@@ -71,15 +81,19 @@ Widget _filling(BuildContext context, RawConfirmDetails details) => CustomPaint(
 );
 
 class _Filling extends CustomPainter {
-  const _Filling(this.progress, this.color, this.direction);
+  const _Filling(this.progress, this.color, this.direction, {this.knob = 0});
 
   final double progress;
   final Color color;
   final TextDirection direction;
+  // How wide the knob is that goes over what is filled: it is filled to its far
+  // side.
+  final double knob;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final width = size.width * progress;
+    if (progress <= 0) return;
+    final width = knob + (size.width - knob) * progress;
     canvas.drawRect(
       Rect.fromLTWH(
         direction == TextDirection.ltr ? 0 : size.width - width,

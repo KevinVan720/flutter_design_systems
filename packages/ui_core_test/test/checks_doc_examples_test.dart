@@ -17,6 +17,9 @@ import 'package:ui_core_test/key_signs.dart';
 import 'package:ui_core_test/large_parts.dart';
 import 'package:ui_core_test/named_date_ranges.dart';
 import 'package:ui_core_test/page_keyboard.dart';
+import 'package:ui_core_test/page_time.dart';
+import 'package:ui_core_test/panel_theme.dart';
+import 'package:ui_core_test/sheet.dart';
 import 'package:ui_core_test/small_parts.dart';
 import 'package:ui_core_test/status_bar.dart';
 import 'package:ui_core_test/swipe_back.dart';
@@ -789,10 +792,21 @@ class PlannerShell extends StatelessWidget {
 /// A text field.
 class PlannerField extends StatelessWidget {
   /// A field.
-  const PlannerField({super.key, required this.labelText});
+  const PlannerField({
+    super.key,
+    this.labelText = '',
+    this.controller,
+    this.focusNode,
+  });
 
   /// Its name.
   final String labelText;
+
+  /// Its words.
+  final TextEditingController? controller;
+
+  /// Its focus.
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) => Text(labelText);
@@ -813,7 +827,42 @@ Future<T?> showPlannerSheet<T>({
   required BuildContext context,
   required Widget title,
   required WidgetBuilder builder,
+  double? dialogFrom = 600,
 }) async => null;
+
+/// The sheet library's example.
+void _sheetPlace() {
+  testSheetPlace(
+    app: (home) => PlannerApp(home: home),
+    open: (context, builder) => showPlannerSheet<void>(
+      context: context,
+      title: const Text('New task'),
+      builder: builder,
+    ),
+    openAtFoot: (context, builder) => showPlannerSheet<void>(
+      context: context,
+      title: const Text('New task'),
+      dialogFrom: null,
+      builder: builder,
+    ),
+    field: (controller, focusNode) =>
+        PlannerField(controller: controller, focusNode: focusNode),
+  );
+}
+
+/// testActionSheetPlace's example.
+void _actionSheetPlace() {
+  testActionSheetPlace(
+    app: (home) => PlannerApp(home: home),
+    open: (context, rows) => showPlannerActionSheet(
+      context: context,
+      title: const Text('Move to'),
+      actions: [
+        for (final row in rows) PlannerSheetAction(row, onPressed: () {}),
+      ],
+    ),
+  );
+}
 
 /// testSheetKeyboard's example.
 void _sheetKeyboard() {
@@ -888,11 +937,71 @@ void _menuSheet() {
   );
 }
 
+/// A theme of its own round a part of the page.
+class PlannerTheme extends StatelessWidget {
+  /// Light or dark round [child].
+  const PlannerTheme({
+    super.key,
+    required this.brightness,
+    required this.child,
+  });
+
+  /// Light or dark.
+  final Brightness brightness;
+
+  /// The part of the page.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
+}
+
+/// A card.
+class PlannerCard extends StatelessWidget {
+  /// A card with [child] on it.
+  const PlannerCard({super.key, required this.child});
+
+  /// What is on it.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
+}
+
+/// The panel theme library's example.
+void _panelTheme() {
+  testPanelTheme(
+    app: (brightness, home) => PlannerApp(brightness: brightness, home: home),
+    theme: (brightness, child) =>
+        PlannerTheme(brightness: brightness, child: child),
+    card: (child) => PlannerCard(child: child),
+    panels: {
+      'a sheet': (context, words) => showPlannerSheet<void>(
+        context: context,
+        title: const Text('New task'),
+        builder: (context) => Text(words),
+      ),
+    },
+    controls: {
+      'a select': (words) =>
+          PlannerSelect(options: ['Rename', words], onChanged: (_) {}),
+    },
+  );
+}
+
 /// A page route of the design system.
 class PlannerPageRoute<T> extends PageRouteBuilder<T> {
   /// A page of [builder].
   PlannerPageRoute({required WidgetBuilder builder})
     : super(pageBuilder: (context, _, _) => builder(context));
+}
+
+/// The page time library's example.
+void _pageTime() {
+  testPageTime(
+    app: PlannerApp.new,
+    route: (builder) => PlannerPageRoute<void>(builder: builder),
+  );
 }
 
 /// The swipe back library's example.
@@ -1088,10 +1197,14 @@ void main() {
     expect(_statusBar, isNotNull);
     expect(_figures, isNotNull);
     expect(_pageKeyboard, isNotNull);
+    expect(_sheetPlace, isNotNull);
+    expect(_actionSheetPlace, isNotNull);
     expect(_sheetKeyboard, isNotNull);
+    expect(_pageTime, isNotNull);
     expect(_swipeBack, isNotNull);
     expect(_actionSheet, isNotNull);
     expect(_menuSheet, isNotNull);
+    expect(_panelTheme, isNotNull);
     expect(_toast, isNotNull);
     expect(_hint, isNotNull);
     expect(_tooltip, isNotNull);

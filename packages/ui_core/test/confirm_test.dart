@@ -196,6 +196,19 @@ void main() {
       expect(details.states, isNot(contains(WidgetState.pressed)));
     });
 
+    testWidgets('let go too early under Reduce Motion, it is at its start at '
+        'once', (tester) async {
+      await tester.pumpWidget(slide(still: true));
+      final finger = await tester.startGesture(knob(tester));
+      await finger.moveBy(const Offset(40, 0));
+      await finger.moveBy(const Offset(60, 0));
+      await tester.pump();
+      expect(details.progress, greaterThan(.2));
+      await finger.up();
+      await tester.pump();
+      expect(details.progress, 0);
+    });
+
     testWidgets('a press on the track leaves the knob where the keys have '
         'brought it', (tester) async {
       await tester.pumpWidget(slide());
@@ -488,6 +501,19 @@ void main() {
       await tester.pump();
       expect(confirmed, 1);
       await finger.up();
+    });
+
+    testWidgets('let go early under Reduce Motion, it is empty at once', (
+      tester,
+    ) async {
+      await tester.pumpWidget(hold(still: true));
+      final finger = await tester.startGesture(tester.getCenter(button));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(details.progress, greaterThan(.3));
+      await finger.up();
+      await tester.pump();
+      expect(details.progress, 0);
     });
 
     testWidgets('Space held fills it, let go runs back', (tester) async {

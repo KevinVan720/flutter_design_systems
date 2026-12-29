@@ -2,7 +2,7 @@ name: ui_core_test
 description: >-
   Widget-test checks for Flutter UIs: semantics roles, text field names, tap targets, cursors, label
   centring, contrast, clipped words and shadows.
-version: 2.9.0
+version: 2.11.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/ui_core_test
@@ -25,8 +25,9 @@ dependencies:
   flutter_test:
     sdk: flutter
   # small_parts.dart and large_parts.dart test what a look draws on the Raw parts of 3.15 and 3.16, page_keyboard.dart
-  # a page over the shell of 3.17, tooltip.dart what RawTooltipSemantics of 3.18 says.
-  ui_core: ">=3.18.0 <4.0.0"
+  # a page over the shell of 3.17, tooltip.dart what RawTooltipSemantics of 3.18 says, sheet.dart a sheet with the
+  # dialogFrom of 3.19; tooltip.dart a tooltip that goes as a page opens over it, as those of 3.20 do.
+  ui_core: ">=3.20.0 <4.0.0"
 
 dev_dependencies:
   cupertino_ui: ^1.0.0

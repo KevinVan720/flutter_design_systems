@@ -45,6 +45,7 @@ class SmallParts {
     this.arrivingText,
     this.followEnd,
     this.followEndAt,
+    this.followEndCell = 0,
     this.followEndInset,
     this.workMark,
     this.workMarkApart,
@@ -100,6 +101,11 @@ class SmallParts {
     Widget child,
   )?
   followEndAt;
+
+  /// How wide a cell is where the design system sets everything on a grid of
+  /// them: the way back of [followEndAt] then stands on the nearest one, up to
+  /// a cell from its place.
+  final double followEndCell;
 
   /// The same round the list `child`, its way back at `alignment` and `inset`
   /// from the edges, as a page gives it whose column stands further in.
@@ -159,7 +165,9 @@ void testSmallParts(SmallParts parts, {Future<void> Function()? loadFonts}) {
   if (parts.counter != null) t.counter(parts.counter!);
   if (parts.arrivingText != null) t.arriving(parts.arrivingText!);
   if (parts.followEnd != null) t.follow(parts.followEnd!);
-  if (parts.followEndAt != null) t.followAt(parts.followEndAt!);
+  if (parts.followEndAt != null) {
+    t.followAt(parts.followEndAt!, parts.followEndCell);
+  }
   if (parts.followEndInset != null) t.followInset(parts.followEndInset!);
   if (parts.workMark != null) t.mark(parts.workMark!);
   if (parts.timeline != null) t.timeline(parts.timeline!, parts.workMark!);
@@ -609,7 +617,9 @@ class _Tests {
 
   void followAt(
     Widget Function(ScrollController, AlignmentGeometry, Widget) build,
+    double cell,
   ) {
+    Matcher near(double value) => moreOrLessEquals(value, epsilon: 1 + cell);
     testWidgets('followed list: the way back stands where it is told, as far '
         'from every edge', (tester) async {
       final handle = tester.ensureSemantics();
@@ -622,15 +632,15 @@ class _Tests {
           (scroll, list) => build(scroll, alignment, list),
         );
         final (left, _, right, foot) = await gaps(Alignment.bottomCenter);
-        expect(left, _near(right), reason: '$locale: in the middle');
+        expect(left, near(right), reason: '$locale: in the middle');
         final end = await gaps(AlignmentDirectional.bottomEnd);
         final start = await gaps(AlignmentDirectional.topStart);
         final (atEnd, atStart) = locale == _ar
             ? (end.$1, start.$3)
             : (end.$3, start.$1);
-        expect(atEnd, _near(foot), reason: '$locale: from the end');
+        expect(atEnd, near(foot), reason: '$locale: from the end');
         expect(end.$4, _near(foot), reason: '$locale: from the foot');
-        expect(atStart, _near(foot), reason: '$locale: from the start');
+        expect(atStart, near(foot), reason: '$locale: from the start');
         expect(start.$2, _near(foot), reason: '$locale: from the top');
       }
       handle.dispose();

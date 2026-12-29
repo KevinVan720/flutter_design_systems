@@ -4,7 +4,7 @@
 // multiple and collapsible policies.
 import 'dart:ui' show Tristate;
 
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -25,6 +25,7 @@ Widget _disclosure({
   bool heading = false,
   bool maintainState = false,
   RawMotion motion = const RawMotion.spring(dampingRatio: 1, stiffness: 700),
+  bool followsReduceMotion = true,
   FocusNode? fieldNode,
   FocusNode? headerNode,
   List<double>? seen,
@@ -39,6 +40,7 @@ Widget _disclosure({
   heading: heading,
   maintainState: maintainState,
   motion: motion,
+  followsReduceMotion: followsReduceMotion,
   headerBuilder: (context, d) => RawButton(
     focusNode: headerNode,
     onPressed: d.toggle,
@@ -123,6 +125,126 @@ void main() {
     await tester.tap(find.text('Shipping'));
     await tester.pump();
     expect(_body('Shipping'), findsNothing);
+  });
+
+  for (final ios in [false, true]) {
+    testWidgets(
+      'with less motion${ios ? ', as iOS sets it,' : ''} its height is '
+      'there at once and what it holds fades in; shut, it is gone at once',
+      (tester) async {
+        if (ios) iosReduceMotion(tester);
+        const slow = RawMotion.spring(dampingRatio: .6, stiffness: 120);
+        await tester.pumpWidget(
+          harness(
+            reduceMotion: !ios,
+            RawAccordion<String>(
+              multiple: false,
+              child: Column(
+                children: [
+                  _disclosure(value: 'a', motion: slow),
+                  _disclosure(title: 'Returns', value: 'b', motion: slow),
+                ],
+              ),
+            ),
+          ),
+        );
+        Iterable<int?> faint() =>
+            tester.layers.whereType<OpacityLayer>().map((layer) => layer.alpha);
+
+        Future<void> opens(String title, {required String shut}) async {
+          await tester.tap(find.text(title));
+          await tester.pump();
+          expect(tester.getSize(find.byType(ClipRect)).height, 100);
+          expect(_body(title), findsOneWidget);
+          expect(_body(shut), findsNothing);
+          await tester.pump(const Duration(milliseconds: 40));
+          expect(faint(), [inExclusiveRange(20, 250)]);
+          await tester.pump(const Duration(milliseconds: 60));
+          expect(faint(), isEmpty);
+          expect(tester.binding.hasScheduledFrame, isFalse);
+        }
+
+        await opens('Shipping', shut: 'Returns');
+        await opens('Returns', shut: 'Shipping');
+        await tester.tap(find.text('Returns'));
+        await tester.pump();
+        expect(_body('Returns'), findsNothing);
+      },
+    );
+  }
+
+  for (final follows in [true, false]) {
+    for (final ios in [false, true]) {
+      testWidgets(
+        '${follows ? 'following' : 'not following'} less motion'
+        '${ios ? ', as iOS sets it' : ''}, it ${follows ? 'is open at once' : 'opens and shuts as with motion'}',
+        (tester) async {
+          // Its presence in every frame as it opens and shuts.
+          Future<List<double>> run({required bool less}) async {
+            if (ios) iosReduceMotion(tester, on: less);
+            final seen = <double>[];
+            await tester.pumpWidget(const SizedBox());
+            await tester.pumpWidget(
+              harness(
+                reduceMotion: less && !ios,
+                _disclosure(followsReduceMotion: follows, seen: seen),
+              ),
+            );
+            for (var i = 0; i < 2; i++) {
+              await tester.tap(find.text('Shipping'));
+              await tester.pump();
+              for (var frame = 0; frame < 40; frame++) {
+                await tester.pump(const Duration(milliseconds: 16));
+                if (!follows) {
+                  expect(tester.layers.whereType<OpacityLayer>(), isEmpty);
+                }
+              }
+            }
+            expect(_body('Shipping'), findsNothing);
+            return seen;
+          }
+
+          final moving = await run(less: false);
+          final less = await run(less: true);
+          expect(moving.where((at) => at > 0 && at < 1), isNotEmpty);
+          expect(less, follows ? everyElement(anyOf(0, 1)) : moving);
+        },
+      );
+    }
+  }
+
+  testWidgets('with motion off it opens and shuts at once, whether it follows '
+      'less motion or not', (tester) async {
+    for (final follows in [true, false]) {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(
+        harness(
+          RawMotionScope(
+            mode: RawMotionMode.off,
+            child: _disclosure(followsReduceMotion: follows),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Shipping'));
+      await tester.pump();
+      expect(tester.getSize(find.byType(ClipRect)).height, 100);
+      expect(tester.layers.whereType<OpacityLayer>(), isEmpty);
+      await tester.tap(find.text('Shipping'));
+      await tester.pump();
+      expect(_body('Shipping'), findsNothing);
+    }
+  });
+
+  testWidgets('with motion nothing fades in it, and it is no layer', (
+    tester,
+  ) async {
+    await tester.pumpWidget(harness(_disclosure()));
+    await tester.tap(find.text('Shipping'));
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(tester.layers.whereType<OpacityLayer>(), isEmpty);
+    }
+    expect(_body('Shipping'), findsOneWidget);
   });
 
   testWidgets('controlled: expanded decides, and a press only tells', (

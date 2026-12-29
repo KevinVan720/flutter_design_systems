@@ -3,7 +3,8 @@
 /// content's own height. A drag moves it with the finger, the scroll view
 /// inside handing the drag over at its top; let go, it settles on a size or
 /// slides away. Focus moves into it and back as it closes; Escape, Android's
-/// back and a barrier tap close it.
+/// back and a barrier tap close it. On a wide window it can stand in the
+/// middle instead, as a dialog.
 library;
 
 import 'dart:async';
@@ -52,6 +53,7 @@ class RawBottomSheetDetails {
     required this.dragging,
     required this.scrollController,
     required this.close,
+    this.isDialog = false,
   });
 
   /// The sheet's presence on the route's spring: 0 gone, 1 open, for the
@@ -82,6 +84,12 @@ class RawBottomSheetDetails {
   /// and its `onOpenChangeRequested` hears [RawOpenChangeReason.close]: a
   /// close button.
   final VoidCallback close;
+
+  /// Whether it stands in the middle of a wide window, as a dialog
+  /// ([RawBottomSheetRoute.dialogFrom]), rather than at the foot: every corner
+  /// of the panel shows, and nothing drags it. A widget deeper in the panel
+  /// asks [RawBottomSheetRoute.isDialogOf].
+  final bool isDialog;
 }
 
 /// Drives an open [RawBottomSheetRoute]'s size from outside it, as
@@ -185,6 +193,15 @@ abstract interface class _SheetHost {
 /// content supplies its own autofocus. A screen reader hears
 /// it named by [semanticLabel], and can dismiss it.
 ///
+/// In a window at least [dialogFrom] wide it stands in the middle as a dialog:
+/// there the foot of the window is far from what opened it, and a mouse has
+/// nothing to fling. It fades in where it stands, no drag moves it, its
+/// [RawBottomSheetDragHandle] draws nothing, and a screen reader hears a
+/// dialog. It is as tall as its content, or its largest of [snapSizes], and at
+/// most the window less 16 all round, the insets and the keyboard. The panel is
+/// told so by [RawBottomSheetDetails.isDialog]. It follows the window while it
+/// is open, its state kept: made narrower, the sheet goes to the foot.
+///
 /// The haptics table ([RawHaptics]) plays `thresholdCrossed` as a drag
 /// passes the point where letting go closes it, and `selectionChanged` as a
 /// drag settles it on another size.
@@ -211,6 +228,7 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
     this.enableDrag = true,
     this.useSafeArea = false,
     this.coversNavigationBar = false,
+    this.dialogFrom,
     this.motion,
     this.closeMotion,
     @Deprecated(
@@ -267,6 +285,13 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
          closeStiffness: closeStiffness,
        );
 
+  /// Whether the sheet [context] is in stands in the middle of a wide window as
+  /// a dialog ([dialogFrom]), for a widget of its panel that has no
+  /// [RawBottomSheetDetails]. False outside a sheet.
+  static bool isDialogOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_SheetScope>()?.isDialog ??
+      false;
+
   static bool _ascending(List<double> sizes) {
     for (var i = 1; i < sizes.length; i++) {
       if (sizes[i] <= sizes[i - 1]) return false;
@@ -300,6 +325,11 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
   /// navigation bar, for a design system whose sheets cover the bar. Defaults
   /// to false: it stands on the bar.
   final bool coversNavigationBar;
+
+  /// The window's width from which it stands in the middle as a dialog, such as
+  /// 600: a computer's window and a tablet, not a phone. Null, the default: it
+  /// rises from the foot in every window.
+  final double? dialogFrom;
 
   /// How it opens, settles and closes: a spring ([RawMotion.spring]); a timed
   /// token or [RawMotion.none] runs as [RawMotionPolicy.simulationOf] gives it.
@@ -399,6 +429,8 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
   bool _armed = false;
   // The size the drag began at.
   double _from = 1;
+  // It stands in the middle of a wide window, as the page was last built.
+  bool _dialog = false;
   // Popped or taken away: it is on its way out, or out, and a finger still on
   // it moves it no more.
   bool _gone = false;
@@ -569,7 +601,7 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
   // -- The drag --------------------------------------------------------
 
   void _dragStart() {
-    if (_dragging.value || !isCurrent) return;
+    if (_dialog || _dragging.value || !isCurrent) return;
     controller!.stop();
     _size!.stop();
     _dragged = true;
@@ -641,6 +673,17 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
       if (_disposed || !_dragging.value) return;
       _dragEnd(0);
     }, debugLabel: 'RawBottomSheetRoute.dragAbandon');
+  }
+
+  // The window grew wide under a drag: nothing drags a dialog, so the finger has
+  // it no more and it is open.
+  void _dragDrop() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_disposed || !_dragging.value) return;
+      _dragging.value = false;
+      navigator?.didStopUserGesture();
+      if (!_gone) _settle(_nearest(_from), 0, _min * _unit, _unit);
+    }, debugLabel: 'RawBottomSheetRoute.dragDrop');
   }
 
   // A drag past this speed, in logical pixels a second, is a fling: it
@@ -732,6 +775,8 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
   ) {
     final words = RawWidgetsLocalizations.of(context);
     final media = MediaQuery.of(context);
+    final dialog = _dialog = _standsInMiddle(context);
+    if (dialog && _dragging.value) _dragDrop();
     final top = useSafeArea ? media.padding.top : 0.0;
     Widget panel = ValueListenableBuilder<bool>(
       valueListenable: _dragging,
@@ -746,22 +791,30 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
           dragging: dragging,
           scrollController: _scroll,
           close: _close,
+          isDialog: dialog,
         ),
       ),
     );
     if (enableDrag) {
+      // In the middle it stays in the tree and does nothing, so that the panel
+      // keeps its state as the window's width changes.
       panel = GestureDetector(
-        behavior: HitTestBehavior.opaque,
+        behavior: dialog
+            ? HitTestBehavior.deferToChild
+            : HitTestBehavior.opaque,
         dragStartBehavior: DragStartBehavior.down,
-        onVerticalDragStart: (_) => _dragStart(),
-        onVerticalDragUpdate: (d) =>
-            _dragUpdate(d.primaryDelta ?? 0, stretch: true),
-        onVerticalDragEnd: (d) => _dragEnd(d.primaryVelocity ?? 0),
-        onVerticalDragCancel: () => _dragEnd(0),
+        onVerticalDragStart: dialog ? null : (_) => _dragStart(),
+        onVerticalDragUpdate: dialog
+            ? null
+            : (d) => _dragUpdate(d.primaryDelta ?? 0, stretch: true),
+        onVerticalDragEnd: dialog
+            ? null
+            : (d) => _dragEnd(d.primaryVelocity ?? 0),
+        onVerticalDragCancel: dialog ? null : () => _dragEnd(0),
         child: panel,
       );
     }
-    final sheet = _SheetScope(host: _host, child: panel);
+    final sheet = _SheetScope(host: _host, isDialog: dialog, child: panel);
     // It stands on the shell's navigation bar the nearest toaster keeps
     // clear (not on a page's foot, which it covers), or on the keyboard
     // where that is taller; the bar under it takes the bottom inset.
@@ -771,23 +824,37 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
       KeptFloorBuilder(
         route: this,
         builder: (context, kept) {
-          final floor = coversNavigationBar ? 0.0 : kept;
+          final floor = coversNavigationBar || dialog ? 0.0 : kept;
           _under = math.max(media.viewInsets.bottom, floor);
           return Padding(
-            padding: EdgeInsets.only(top: top, bottom: _under),
+            padding: dialog
+                ? const EdgeInsets.all(_besideDialog) +
+                      media.padding.copyWith(
+                        bottom: math.max(_under, media.padding.bottom),
+                      )
+                : EdgeInsets.only(top: top, bottom: _under),
             child: _SheetLayout(
               route: this,
+              isDialog: dialog,
               child: Semantics(
                 container: true,
                 scopesRoute: true,
                 namesRoute: true,
                 explicitChildNodes: true,
-                label: semanticLabel ?? words.bottomSheetLabel,
+                role: dialog ? SemanticsRole.dialog : SemanticsRole.none,
+                label:
+                    semanticLabel ??
+                    (dialog ? words.dialogLabel : words.bottomSheetLabel),
                 onDismiss: () => _close(RawOpenChangeReason.escape),
                 child: MediaQuery(
                   data: KeptFloorBuilder.standingOn(media, floor)
                       .removeViewInsets(removeBottom: true)
-                      .removePadding(removeTop: useSafeArea),
+                      .removePadding(
+                        removeTop: useSafeArea || dialog,
+                        removeLeft: dialog,
+                        removeRight: dialog,
+                        removeBottom: dialog,
+                      ),
                   child: sheet,
                 ),
               ),
@@ -806,7 +873,23 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
     Widget child,
   ) => _spring.reduced && !_dragged
       ? FadeTransition(opacity: animation, child: child)
+      : _standsInMiddle(context)
+      ? FadeTransition(opacity: animation.drive(_dialogFade), child: child)
       : child;
+
+  // What a dialog leaves free round it at the least.
+  static const double _besideDialog = 16;
+
+  // Solid by half its way, so that a flat face is not seen through for long; a
+  // spring may pass 1.
+  static final Animatable<double> _dialogFade = Animatable.fromCallback(
+    (t) => (t * 2).clamp(0.0, 1.0),
+  );
+
+  bool _standsInMiddle(BuildContext context) {
+    final from = dialogFrom;
+    return from != null && MediaQuery.widthOf(context) >= from;
+  }
 }
 
 /// A [RawBottomSheetRoute] as a page of a [Navigator]'s page list, so a
@@ -845,6 +928,7 @@ class RawBottomSheetPage<T> extends Page<T> {
     this.enableDrag = true,
     this.useSafeArea = false,
     this.coversNavigationBar = false,
+    this.dialogFrom,
     this.motion,
     this.closeMotion,
     @Deprecated(
@@ -900,6 +984,10 @@ class RawBottomSheetPage<T> extends Page<T> {
   /// Whether it stands on the screen's foot, over the navigation bar
   /// ([RawBottomSheetRoute.coversNavigationBar]). Defaults to false.
   final bool coversNavigationBar;
+
+  /// The window's width from which it stands in the middle as a dialog
+  /// ([RawBottomSheetRoute.dialogFrom]); null: never.
+  final double? dialogFrom;
 
   /// How it opens, settles and closes: a spring ([RawMotion.spring]); a timed
   /// token or [RawMotion.none] runs as [RawMotionPolicy.simulationOf] gives it.
@@ -979,6 +1067,7 @@ class _PageBasedRawBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
         enableDrag: page.enableDrag,
         useSafeArea: page.useSafeArea,
         coversNavigationBar: page.coversNavigationBar,
+        dialogFrom: page.dialogFrom,
         motion: page.motion,
         closeMotion: page.closeMotion,
         dampingRatio: page.dampingRatio,
@@ -1152,7 +1241,7 @@ class _SizeShare extends Animation<double>
 
   @override
   double get value {
-    final size = route._size?.value ?? route._min;
+    final size = route._dialog ? route._max : route._size?.value ?? route._min;
     if (route._snaps) return size.clamp(0.0, 1.0);
     final room = route._room;
     if (room <= 0) return 1;
@@ -1190,7 +1279,7 @@ class _RouteHost implements _SheetHost {
   ValueListenable<bool> get dragging => route._dragging;
 
   @override
-  bool get canDrag => route.enableDrag;
+  bool get canDrag => route.enableDrag && !route._dialog;
 
   @override
   void dragStart() => route._dragStart();
@@ -1210,7 +1299,8 @@ class _SheetDrag implements SheetDragTarget {
 
   @override
   bool get canGrow =>
-      route.animation!.value < 1 || (route._size?.value ?? 1) < route._max;
+      !route._dialog &&
+      (route.animation!.value < 1 || (route._size?.value ?? 1) < route._max);
 
   @override
   bool get atLargest => !canGrow;
@@ -1230,22 +1320,44 @@ class _SheetDrag implements SheetDragTarget {
 }
 
 // Lays the panel out at its size, at the room's foot, slid down by how far
-// it is from open.
+// it is from open; or in the room's middle, a little under it until it is open.
 class _SheetLayout extends SingleChildRenderObjectWidget {
-  const _SheetLayout({required this.route, required super.child});
+  const _SheetLayout({
+    required this.route,
+    required this.isDialog,
+    required super.child,
+  });
 
   final RawBottomSheetRoute<Object?> route;
+  final bool isDialog;
 
   // One route, one layout: the route is the same in every build.
   @override
   _RenderSheetLayout createRenderObject(BuildContext context) =>
-      _RenderSheetLayout(route);
+      _RenderSheetLayout(route, isDialog);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderSheetLayout renderObject,
+  ) => renderObject.isDialog = isDialog;
 }
 
 class _RenderSheetLayout extends RenderShiftedBox {
-  _RenderSheetLayout(this._route) : super(null);
+  _RenderSheetLayout(this._route, this._isDialog) : super(null);
 
   final RawBottomSheetRoute<Object?> _route;
+
+  bool get isDialog => _isDialog;
+  bool _isDialog;
+  set isDialog(bool value) {
+    if (_isDialog == value) return;
+    _isDialog = value;
+    markNeedsLayout();
+  }
+
+  // How far under its place a dialog begins.
+  static const double _dialogRise = 24;
 
   Listenable? _listening;
 
@@ -1280,7 +1392,7 @@ class _RenderSheetLayout extends RenderShiftedBox {
     final route = _route;
     final room = size.height;
     route._room = room;
-    final units = route._size?.value ?? route._min;
+    final units = _isDialog ? route._max : route._size?.value ?? route._min;
     double height;
     if (route._snaps) {
       height = (units.clamp(0.0, 1.0)) * room;
@@ -1301,30 +1413,44 @@ class _RenderSheetLayout extends RenderShiftedBox {
       route._content = height;
     }
     // The barrier's node stops at the sheet's top (and the keyboard under
-    // it), as Material's modal bottom sheet's does.
-    route._barrierClip.value = EdgeInsets.only(
-      bottom: math.min(height + route._under, room + route._under),
-    );
+    // it), as Material's modal bottom sheet's does; round a dialog it is whole.
+    route._barrierClip.value = _isDialog
+        ? EdgeInsets.zero
+        : EdgeInsets.only(
+            bottom: math.min(height + route._under, room + route._under),
+          );
     final c = route.animation!.value;
     final shown = route._spring.reduced && !route._dragged
         ? 1.0
         : c.clamp(0.0, 1.0);
     final data = child.parentData! as BoxParentData;
-    data.offset = Offset(0, room - height * shown);
+    data.offset = Offset(
+      0,
+      _isDialog
+          // On whole pixels, so that its words and lines stay sharp.
+          ? ((room - height) / 2).roundToDouble() + _dialogRise * (1 - shown)
+          : room - height * shown,
+    );
   }
 
   @override
   bool hitTestSelf(Offset position) => false;
 }
 
-// The open sheet, for its drag handle.
+// The open sheet, for its drag handle and its panel.
 class _SheetScope extends InheritedWidget {
-  const _SheetScope({required this.host, required super.child});
+  const _SheetScope({
+    required this.host,
+    required this.isDialog,
+    required super.child,
+  });
 
   final _SheetHost host;
+  final bool isDialog;
 
   @override
-  bool updateShouldNotify(_SheetScope oldWidget) => host != oldWidget.host;
+  bool updateShouldNotify(_SheetScope oldWidget) =>
+      host != oldWidget.host || isDialog != oldWidget.isDialog;
 }
 
 class _GrowIntent extends Intent {
@@ -1341,7 +1467,8 @@ class _ShrinkIntent extends Intent {
 /// focused, and a screen reader's increase and decrease. Put it in a
 /// [RawBottomSheetRoute]'s panel. Its states take
 /// [WidgetState.dragged] while a finger drags the sheet, as Material's
-/// sheet's drag handle does.
+/// sheet's drag handle does. In a sheet that stands in the middle of a wide
+/// window ([RawBottomSheetRoute.dialogFrom]) it draws nothing.
 ///
 /// ```dart
 /// RawBottomSheetDragHandle(
@@ -1393,9 +1520,9 @@ class RawBottomSheetDragHandle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final host = context
-        .dependOnInheritedWidgetOfExactType<_SheetScope>()
-        ?.host;
+    final sheet = context.dependOnInheritedWidgetOfExactType<_SheetScope>();
+    if (sheet != null && sheet.isDialog) return const SizedBox.shrink();
+    final host = sheet?.host;
     final words = RawWidgetsLocalizations.of(context);
     final label = semanticLabel ?? words.dragHandleLabel;
     if (host == null) {

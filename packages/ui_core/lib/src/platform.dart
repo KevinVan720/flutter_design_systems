@@ -36,7 +36,9 @@ import 'text_selection.dart' show RawTextMagnifier, RawTextSelectionMenu;
 /// What the device does stays the device's, as it does under Material: a
 /// text field's editing keys (Flutter's own) and spell check, iOS's own edit
 /// menu, shortcut labels ([rawShortcutLabel]), the system font's proportions
-/// and [RawDensity.adaptivePlatformDensity].
+/// and [RawDensity.adaptivePlatformDensity]. So a design system's controls stand
+/// as close as the device they run on asks: an app that shows a phone on a
+/// computer sets the density in the theme too.
 ///
 /// Scroll physics are [ScrollConfiguration]'s. A host that changes the
 /// platform for them too sets it there as well, as `MaterialApp`'s scroll

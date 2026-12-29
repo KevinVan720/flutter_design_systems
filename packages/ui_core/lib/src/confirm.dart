@@ -84,6 +84,11 @@ const Duration _failedTime = Duration(seconds: 3);
 // How long a knob shows where to take hold.
 const Duration _pointTime = Duration(milliseconds: 260);
 
+// How the knob and the fill move: with less motion they are where they go at
+// once.
+RawMotionMode _modeOfMoves(BuildContext context) =>
+    rawReduceMotionOf(context) ? RawMotionMode.off : RawMotionMode.full;
+
 // What both share: the work, the words, the focus and the second way.
 mixin _Confirming<W extends StatefulWidget> on State<W> {
   RawConfirmCallback? get onConfirm;
@@ -422,7 +427,8 @@ class RawSlideToConfirm extends StatefulWidget {
   /// Whether it takes the focus when it first shows.
   final bool autofocus;
 
-  /// How the knob goes where no finger takes it.
+  /// How the knob goes where no finger takes it; with less motion it is there
+  /// at once.
   final RawMotion motion;
 
   @override
@@ -519,7 +525,7 @@ class _RawSlideToConfirmState extends State<RawSlideToConfirm>
 
   void _go(double to) {
     _keyed = to;
-    widget.motion.drive(_at, to, mode: RawMotionScope.of(context));
+    widget.motion.drive(_at, to, mode: _modeOfMoves(context));
   }
 
   @override
@@ -806,7 +812,7 @@ class RawHoldToConfirm extends StatefulWidget {
   /// Whether it takes the focus when it first shows.
   final bool autofocus;
 
-  /// How it runs back.
+  /// How it runs back; with less motion it is back at once.
   final RawMotion motion;
 
   @override
@@ -882,7 +888,7 @@ class _RawHoldToConfirmState extends State<RawHoldToConfirm>
     _heldKey = null;
     pressed = false;
     if (_full.value > 0) {
-      widget.motion.drive(_full, 0, mode: RawMotionScope.of(context));
+      widget.motion.drive(_full, 0, mode: _modeOfMoves(context));
     }
   }
 

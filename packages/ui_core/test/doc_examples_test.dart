@@ -735,6 +735,8 @@ final Map<String, DocExample> _examples = {
     transitionsBuilder: const FadeUpwardsPageTransitionsBuilder(),
     builder: (context) => const Text('Recipe'),
   ),
+  'RawPageRouteTimes': (context) =>
+      NotesPageRoute<void>(builder: (context) => const Text('Recipe')),
   'RawRoutePresentation': (context) => Builder(
     builder: (context) {
       final at = RawRoutePresentation.of(context);
@@ -2245,4 +2247,35 @@ class LookTooltip extends StatelessWidget {
       child: child,
     ),
   );
+}
+
+class NotesPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
+  NotesPageRoute({required this.builder});
+
+  final WidgetBuilder builder;
+
+  @override
+  Duration get motionDuration => const Duration(milliseconds: 320);
+
+  @override
+  Color? get barrierColor => null;
+
+  @override
+  String? get barrierLabel => null;
+
+  @override
+  bool get maintainState => true;
+
+  @override
+  Widget buildPage(BuildContext context, _, _) => builder(context);
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    _,
+    Widget child,
+  ) => rawReduceMotionOf(context)
+      ? FadeTransition(opacity: animation, child: child)
+      : ScaleTransition(scale: animation, child: child);
 }

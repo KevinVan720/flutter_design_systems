@@ -24,6 +24,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/gestures.dart';
@@ -43,6 +44,8 @@ class LargeParts {
   const LargeParts({
     required this.app,
     this.slideToConfirm,
+    this.slideFillInset = 0,
+    this.slideKnobLikeTrack = false,
     this.holdToConfirm,
     this.mentions,
     this.thumbnail,
@@ -67,6 +70,14 @@ class LargeParts {
   /// Its part on [RawSlideToConfirm].
   final Widget Function(String label, FutureOr<void> Function() onConfirm)?
   slideToConfirm;
+
+  /// How far what fills the track of [slideToConfirm] stands from the track's
+  /// edge; null where nothing fills behind the knob.
+  final double? slideFillInset;
+
+  /// Whether the knob of [slideToConfirm], held, has the empty track's colour
+  /// in it: where it stands is then not taken for track.
+  final bool slideKnobLikeTrack;
 
   /// Its part on [RawHoldToConfirm].
   final Widget Function(String label, FutureOr<void> Function() onConfirm)?
@@ -134,7 +145,12 @@ class LargeParts {
 void testLargeParts(LargeParts parts, {Future<void> Function()? loadFonts}) {
   if (loadFonts != null) setUpAll(loadFonts);
   final t = _Tests(parts);
-  if (parts.slideToConfirm case final build?) t.slide(build);
+  if (parts.slideToConfirm case final build?) {
+    t.slide(build);
+    if (parts.slideFillInset case final inset?) {
+      t.slideFill(build, inset, likeTrack: parts.slideKnobLikeTrack);
+    }
+  }
   if (parts.holdToConfirm case final build?) t.hold(build);
   if (parts.mentions case final build?) t.mentions(build);
   if (parts.thumbnail case final build?) t.viewer(build);
@@ -438,6 +454,142 @@ class _Tests {
     });
 
     fits('slide to confirm', () => build('Zum Bezahlen schieben', () {}));
+  }
+
+  // What the knob leaves behind it, read from what is drawn: the track's own
+  // colour doesn't show between the knob's two sides, over and under it, nor
+  // anywhere once the knob is at the end.
+  void slideFill(
+    Widget Function(String, FutureOr<void> Function()) build,
+    double inset, {
+    required bool likeTrack,
+  }) {
+    for (final locale in [_en, _ar]) {
+      testWidgets(
+        "slide to confirm: what is filled goes to the knob's far side "
+        'and at the end is the whole track, ${locale.languageCode}',
+        (tester) async {
+          sized(tester, const Size(402, 800));
+          final work = Completer<void>();
+          final shot = GlobalKey();
+          await tester.pumpWidget(
+            page(
+              RepaintBoundary(
+                key: shot,
+                // Seen in the round corners, it is no track.
+                child: ColoredBox(
+                  color: const Color(0xFF00B050), // [_Track._page]
+                  child: build('Pay', () => work.future),
+                ),
+              ),
+              locale: locale,
+            ),
+          );
+          await tester.pumpAndSettle();
+          final slide = find.byType(RawSlideToConfirm);
+          final part = tester.getRect(slide);
+          final extent = tester.widget<RawSlideToConfirm>(slide).thumbExtent;
+          final way = part.width - extent;
+          final rtl = locale == _ar;
+          Future<_Track> read() => _Track.read(tester, shot, slide, rtl: rtl);
+          // A sign that turns never settles by itself.
+          Future<void> settle([int tenths = 5]) async {
+            for (var i = 0; i < tenths; i++) {
+              await tester.pump(const Duration(milliseconds: 100));
+            }
+          }
+
+          final rest = await read();
+          final empty = rest.commonest(
+            Rect.fromLTRB(
+              extent + 8,
+              part.height * .3,
+              part.width - 12,
+              part.height * .7,
+            ),
+          );
+          final track = rest.boxOf(empty).deflate(inset);
+          final middle = track.center.dy;
+          // The knob at rest, row by row. Only one with the track's colour in it
+          // is left out of what is measured: what another leaves free is track.
+          final knob = rest.knobIn(
+            Rect.fromLTWH(0, track.top, extent, track.height),
+            empty,
+          );
+
+          final plain =
+              rest.unfilled(
+                rest,
+                empty,
+                Rect.fromCenter(
+                  center: Offset(extent / 2, middle),
+                  width: extent * .6,
+                  height: extent * .6,
+                ),
+              ) !=
+              null;
+          final moving = plain || likeTrack ? knob : null;
+          final square = rest.hasCorners(track, empty);
+
+          final hand = await tester.startGesture(
+            part.topLeft +
+                Offset(rtl ? part.width - extent / 2 : extent / 2, middle),
+            kind: PointerDeviceKind.mouse,
+          );
+          var gone = 0.0;
+          for (final share in [.1, .25, .4, .6, .75, .9]) {
+            final by = way * share - gone;
+            gone = way * share;
+            await hand.moveBy(Offset(rtl ? -by : by, 0));
+            await settle();
+            final round = math.min(extent, track.height) / 2;
+            expect(
+              rest.unfilled(
+                await read(),
+                empty,
+                // To the knob's far edge, a little inside its own extent.
+                Rect.fromLTRB(
+                  gone,
+                  track.top,
+                  gone + extent - inset - 3,
+                  track.bottom,
+                ),
+                knob: moving,
+                at: gone,
+                // The filled piece may end in a round of its own.
+                within: square
+                    ? null
+                    : (Offset(gone + extent / 2, middle), round),
+              ),
+              isNull,
+              reason:
+                  'track that is not filled by the knob at $share of its way',
+            );
+          }
+          await hand.moveBy(Offset((rtl ? -1 : 1) * (way - gone + 8), 0));
+          await settle();
+          expect(
+            rest.unfilled(await read(), empty, track, knob: moving, at: way),
+            isNull,
+            reason: 'track that is not filled with the knob at the end',
+          );
+          await hand.up();
+          for (final (state, next) in [
+            ('while it works', work.complete),
+            ('once it is done', () {}),
+          ]) {
+            await settle(12);
+            expect(
+              rest.unfilled(await read(), empty, track, knob: knob, at: way),
+              isNull,
+              reason: 'track that is not filled $state',
+            );
+            next();
+          }
+          await tester.pumpAndSettle();
+        },
+      );
+    }
   }
 
   void hold(Widget Function(String, FutureOr<void> Function()) build) {
@@ -1249,5 +1401,159 @@ class _Tests {
     });
 
     fits('meter', () => at((_) {}));
+  }
+}
+
+// A slide to confirm as it is drawn, measured from the end the knob starts at.
+class _Track {
+  _Track._(this._pixels, this._origin, this.size, this._words, this._rtl);
+
+  static Future<_Track> read(
+    WidgetTester tester,
+    GlobalKey shot,
+    Finder slide, {
+    required bool rtl,
+  }) async {
+    final boundary =
+        shot.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final pixels = await DrawnPixels.read(boundary, 1, tester.runAsync);
+    final part = tester.getRect(slide);
+    final words = [
+      for (final text in tester.renderObjectList<RenderParagraph>(
+        find.descendant(of: slide, matching: find.byType(RichText)),
+      ))
+        // Words may lie on a patch of paper of their own, an icon does not.
+        (text.localToGlobal(-part.topLeft) & text.size).inflate(
+          text.text.toPlainText().length > 1 ? 16 : 3,
+        ),
+    ];
+    return _Track._(
+      pixels,
+      part.topLeft - boundary.localToGlobal(Offset.zero),
+      part.size,
+      [
+        for (final box in words)
+          rtl
+              ? Rect.fromLTRB(
+                  part.width - box.right,
+                  box.top,
+                  part.width - box.left,
+                  box.bottom,
+                )
+              : box,
+      ],
+      rtl,
+    );
+  }
+
+  final DrawnPixels _pixels;
+  final Offset _origin;
+  final Size size;
+  final List<Rect> _words;
+  final bool _rtl;
+
+  // Behind the part, in its round corners: no track.
+  static const int _page = 0x00B050FF;
+
+  int _at(int x, int y) => _pixels.pixelAt(
+    _origin.dx + (_rtl ? size.width - 1 - x : x) + .5,
+    _origin.dy + y + .5,
+  );
+
+  bool _isWord(int x, int y) =>
+      _words.any((box) => box.contains(Offset(x + .5, y + .5)));
+
+  static bool _alike(int a, int b) => DrawnPixels.alike(a, b, by: 6);
+
+  // The colour most of [box] is, the words left out.
+  int commonest(Rect box) {
+    final counts = <int, int>{};
+    for (var y = box.top.ceil(); y < box.bottom; y++) {
+      for (var x = box.left.ceil(); x < box.right; x++) {
+        if (_isWord(x, y)) continue;
+        final color = _at(x, y);
+        counts[color] = (counts[color] ?? 0) + 1;
+      }
+    }
+    return counts.entries.reduce((a, b) => b.value > a.value ? b : a).key;
+  }
+
+  // The smallest box round all that is [color].
+  Rect boxOf(int color) => _box(Offset.zero & size, (x, y) {
+    return _alike(_at(x, y), color);
+  });
+
+  // Whether [box] is [color] up to its corners.
+  bool hasCorners(Rect box, int color) =>
+      _alike(_at(box.right.floor() - 3, box.top.ceil() + 2), color);
+
+  // How far from [slot]'s start the last pixel that is not [color] stands in each
+  // row, or in one of the two rows over and under it: pressed, a knob sinks a
+  // little.
+  Map<int, int> knobIn(Rect slot, int color) {
+    final ends = <int, int>{};
+    for (var y = slot.top.floor(); y < slot.bottom; y++) {
+      var last = 0;
+      for (var x = slot.left.floor(); x < slot.right; x++) {
+        if (!_alike(_at(x, y), color)) last = x + 1;
+      }
+      for (var row = y - 2; row <= y + 2; row++) {
+        ends[row] = math.max(ends[row] ?? 0, last);
+      }
+    }
+    return ends;
+  }
+
+  Rect _box(Rect within, bool Function(int x, int y) isPart) {
+    Rect? box;
+    for (var y = within.top.floor(); y < within.bottom; y++) {
+      for (var x = within.left.floor(); x < within.right; x++) {
+        if (!isPart(x, y)) continue;
+        final pixel = Rect.fromLTWH(x + 0, y + 0, 1, 1);
+        box = box?.expandToInclude(pixel) ?? pixel;
+      }
+    }
+    return box ?? within;
+  }
+
+  // What of [box] is the track's [empty] colour here at rest and in [now] too, in
+  // lines of 8 pixels and more, across or down: hatching leaves less between two
+  // strokes. Null when nothing is.
+  String? unfilled(
+    _Track now,
+    int empty,
+    Rect box, {
+    Map<int, int>? knob,
+    double at = 0,
+    (Offset, double)? within,
+  }) {
+    bool isOpen(int x, int y) {
+      final point = Offset(x + .5, y + .5);
+      return !(knob != null && x + 1 > at && x < at + (knob[y] ?? 0)) &&
+          (within == null || (point - within.$1).distance < within.$2 - 1) &&
+          _at(x, y) != _page &&
+          _alike(_at(x, y), empty) &&
+          _alike(now._at(x, y), empty) &&
+          !_isWord(x, y) &&
+          !now._isWord(x, y);
+    }
+
+    final (left, right) = (box.left.ceil(), box.right.floor());
+    final (top, bottom) = (box.top.ceil(), box.bottom.floor());
+    for (var y = top; y < bottom; y++) {
+      var run = 0;
+      for (var x = left; x < right; x++) {
+        run = isOpen(x, y) ? run + 1 : 0;
+        if (run == 8) return '${x - 7} to ${x + 1} from the start, $y down';
+      }
+    }
+    for (var x = left; x < right; x++) {
+      var run = 0;
+      for (var y = top; y < bottom; y++) {
+        run = isOpen(x, y) ? run + 1 : 0;
+        if (run == 8) return '$x from the start, ${y - 7} to ${y + 1} down';
+      }
+    }
+    return null;
   }
 }
