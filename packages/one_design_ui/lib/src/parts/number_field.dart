@@ -165,13 +165,18 @@ class OneNumberField extends StatelessWidget {
                   ),
                 ),
         ),
-        buttonBuilder: (context, button) => oneFieldKey(
+        // Moved on in their boxes: the field takes a tap as far as it goes.
+        buttonBuilder: (context, button) => oneAtLineEnd(
           context,
-          OneIcon(
-            button.isIncrement ? OneIcons.add : OneIcons.remove,
-            applyTextScaling: false,
+          oneFieldKey(
+            context,
+            OneIcon(
+              button.isIncrement ? OneIcons.add : OneIcons.remove,
+              applyTextScaling: false,
+            ),
+            button.states,
           ),
-          button.states,
+          scales: false,
         ),
         layoutBuilder: (context, field, less, more) => OneWell(
           layers: layers,
@@ -181,9 +186,9 @@ class OneNumberField extends StatelessWidget {
           child: Row(
             children: [
               Expanded(child: field),
-              oneAtLineEnd(context, less, scales: false),
+              less,
               const SizedBox(width: 2),
-              oneAtLineEnd(context, more, scales: false),
+              more,
             ],
           ),
         ),
