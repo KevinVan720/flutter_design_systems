@@ -333,6 +333,12 @@ class DrawnPage {
           names.isNotEmpty &&
           box.width >= 200 &&
           box.height <= 160 &&
+          // A row that a dock cuts off has no edge to read there.
+          names.every(
+            (said) =>
+                said.box.top >= box.top - 1 &&
+                said.box.bottom <= box.bottom + 1,
+          ) &&
           // What floats over the page is no part of its columns, and neither
           // are the cards of a board, whose columns are cards themselves.
           !names.first.floats &&
