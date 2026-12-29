@@ -1873,7 +1873,12 @@ class _ControlRow extends StatelessWidget {
       autofocus: autofocus,
       focusTarget: focusTarget,
       style: style,
-      componentStyle: t.listTileTheme,
+      // A radio's row is chosen among others, as a list's row is. A row whose
+      // checkbox or switch is on is not: the list's colours for what is chosen
+      // are not for it.
+      componentStyle: role == ExpressivePressRole.radio
+          ? t.listTileTheme
+          : _notChosen(t.listTileTheme),
       // ListItemShapes.shapeForInteraction, as ExpressiveListTile: no
       // selected shape (a checked control is not a selected item).
       shapes: expressiveListItemPressShapes(t.shapes),
@@ -1922,6 +1927,33 @@ class _ControlRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// [theme] for a row that is on without being chosen: as it is at rest, under a
+/// pointer or a press, never as it is for [WidgetState.selected].
+ExpressiveComponentThemeData _notChosen(ExpressiveComponentThemeData theme) {
+  if (theme.isEmpty) return theme;
+  WidgetStateProperty<T?>? rest<T>(WidgetStateProperty<T?>? slot) =>
+      slot == null
+      ? null
+      : WidgetStateProperty.resolveWith(
+          (states) => slot.resolve(states.difference({WidgetState.selected})),
+        );
+  return theme.copyWith(
+    backgroundColor: rest(theme.backgroundColor),
+    foregroundColor: rest(theme.foregroundColor),
+    outline: rest(theme.outline),
+    overlayColor: rest(theme.overlayColor),
+    side: rest(theme.side),
+    shape: rest(theme.shape),
+    corners: rest(theme.corners),
+    textStyle: rest(theme.textStyle),
+    iconSize: rest(theme.iconSize),
+    iconColor: rest(theme.iconColor),
+    borderRadius: rest(theme.borderRadius),
+    elevation: rest(theme.elevation),
+    shadows: rest(theme.shadows),
+  );
 }
 
 /// A checkbox with its label, the whole row the touch target.
