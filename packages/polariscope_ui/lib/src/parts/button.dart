@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -77,6 +78,11 @@ class PolariscopeButton extends StatelessWidget {
   }) : _kind = _Kind.text;
 
   final _Kind _kind;
+
+  /// Whether it is drawn round, out to its own edge, where [PolariscopeButton.text]
+  /// keeps clear room round its words.
+  @internal
+  bool get isDrawnRound => _kind != _Kind.text;
 
   /// What a press does; null disables the button.
   final VoidCallback? onPressed;
