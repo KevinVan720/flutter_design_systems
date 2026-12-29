@@ -7,6 +7,8 @@
 
 ### Fixed
 
+- In a round theme the box of a `SketchCheckbox` keeps a square's corners, 5 at the most. It became a circle and read as
+  a radio. Its own style still says otherwise.
 - On a phone one key in a `SketchScreen`'s footer is as wide as the page, in the thumb's reach. It was as wide as its
   words, at the end; from 600 wide it still is.
 
