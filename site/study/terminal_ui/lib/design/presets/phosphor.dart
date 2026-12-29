@@ -1,7 +1,6 @@
-// Phosphor: one glowing colour on a black tube, and by day the printer's green paper with paler panes on it. Heavy
-// frames, a block cursor that holds still, 16-point letters on 24-point lines, shaded bars, by night a glow with fine
-// scanlines, and screens that cut rather than fade. Nothing has a second hue: a state is a sign, a word or a block
-// turned round.
+// Phosphor: one glowing colour on a black tube, and by day the printer's paper with its green bars. Heavy frames, a
+// block cursor that holds still, 16-point letters on 24-point lines, shaded bars, by night a glow with fine scanlines,
+// and screens that cut rather than fade. Nothing has a second hue: a state is a sign, a word or a block turned round.
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'preset.dart';
@@ -10,8 +9,8 @@ import 'preset.dart';
 const TermPreset phosphor = TermPreset(
   name: 'Phosphor',
   description:
-      "One glowing colour on a black tube, and by day the printer's green paper: heavy frames, bigger letters, a "
-      'steady block cursor and no second hue anywhere.',
+      "One glowing colour on a black tube, and by day the printer's paper with green bars: heavy frames, bigger "
+      'letters, a steady block cursor and no second hue anywhere.',
   palette: RawNamedPalette(
     id: 'phosphor',
     label: 'Amber',
@@ -89,13 +88,14 @@ TermPalette _tube({
 
 TermThemeData _style(TermThemeData base) {
   final dark = base.brightness == Brightness.dark;
-  // By day a pane is paler than the page it lies on.
-  final pane = dark
+  // By day the green is printed on paler paper, one line in three.
+  final paper = dark
       ? null
       : Color.lerp(base.background, const Color(0xFFFFFFFF), .62);
   return base.copyWith(
-    surface: pane,
-    paneStyle: TermStyle.from(backgroundColor: pane),
+    background: paper,
+    surface: paper,
+    pagePattern: dark ? null : TermPagePattern(color: base.background, gap: 2),
     grid: const TermGrid(fontSize: 16, lineHeight: 24),
     box: TermBoxSet.heavy,
     cursor: const TermCursor(steady: true),
