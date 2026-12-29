@@ -14,6 +14,8 @@
 
 ### Fixed
 
+- In a round theme the box of a `LacquerCheckbox` keeps a square's corners, 5 at the most. It became a circle and read
+  as a radio. Its own style still says otherwise.
 - On a phone the button in a `LacquerScreen`'s footer is as wide as the page, as the buttons in a sheet's footer are. It was
   as wide as its words, in the middle.
 - A `LacquerWorkMark` keeps its stepped corners with `LacquerStep.notch`. On so small a plate two corners cut square left a
