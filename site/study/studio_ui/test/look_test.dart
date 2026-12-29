@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -118,6 +119,23 @@ void main() {
     expect(ends.top - starts.bottom, greaterThanOrEqualTo(6));
     expect(ends.left, moreOrLessEquals(starts.left, epsilon: .5));
     expect(ends.width, moreOrLessEquals(starts.width, epsilon: .5));
+  });
+
+  // "Open studio · 57m over the 4…"
+  testWidgets('the transport says whole how the time stands', (tester) async {
+    for (final width in [600.0, 640.0, 719.0, 720.0, 834.0, 1280.0]) {
+      await studio.open(tester, 'page=tasks', width: width);
+      final over = find.textContaining('57m over the 45m estimate');
+      expect(over, findsWidgets, reason: 'at $width');
+      final line = tester.renderObject<RenderParagraph>(
+        find.descendant(of: over.first, matching: find.byType(RichText)),
+      );
+      expect(
+        line.didExceedMaxLines,
+        isFalse,
+        reason: '${line.text.toPlainText()} at $width, ${line.size}',
+      );
+    }
   });
 
   testWidgets('Enter sends what is written to an agent', (tester) async {
