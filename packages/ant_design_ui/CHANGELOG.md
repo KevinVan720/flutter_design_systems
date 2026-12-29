@@ -12,6 +12,7 @@
   red of a delete turned pale.
 - `package:ant_design_ui/ant_design_ui.dart` exports ui_core's `RawTapTargetScope` and `RawTapTargets`, which the README
   and the docs tell a page to use. It had to import ui_core for them.
+- An `AntDropdown` opens at a control wider than 360: it threw, and no list came. The list is 360 wide there.
 
 ## 0.1.0
 
