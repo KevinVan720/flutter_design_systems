@@ -6,6 +6,12 @@
   or night, is drawn once for a window and kept as a picture; its gradients were worked out anew for every frame.
   Nothing looks different. On the web it is drawn as before.
 
+### Fixed
+
+- One choice of a set is one stop of Tab, at the chosen one, and the arrows, Home and End choose another, as in any group
+  of radios: in a `FrostedSegmentedButton`, a `FrostedFilterChipGroup`, `FrostedChoices` and a `FrostedIconPicker`.
+  Each segment, chip and icon was a stop of its own, and the arrows did nothing.
+
 ## 5.11.0
 
 ### Changed
