@@ -441,6 +441,16 @@ for (const [name, path] of PAGES) {
           const off = document.querySelector('.comp-bar .look-select').getBoundingClientRect().left - row.querySelector('.chips').getBoundingClientRect().left;
           return Math.abs(off) > 1 ? [`the design system stands ${off.toFixed(1)} px beside the choices under it`] : [];
         }));
+        // Under Desktop every design system draws a desktop's parts, however narrow the place.
+        check(name, width, await tab.evaluate(() => {
+          const example = document.querySelector('.example'), app = example.querySelector('iframe'), place = example.querySelector('.viewport');
+          const drawn = app.getBoundingClientRect(), around = place.getBoundingClientRect();
+          return [
+            ...(example.querySelector('[data-width="1440"]').getAttribute('aria-pressed') === 'true' && app.contentWindow.innerWidth < 600 ?
+              [`Desktop shows an app ${app.contentWindow.innerWidth} px wide`] : []),
+            ...(Math.abs(drawn.width - around.width) > 1 || Math.abs(drawn.height - around.height) > 1 ? ['the preview does not fill its place'] : []),
+          ];
+        }));
       }
       if (name === 'look-pictures') check(name, width, await tab.evaluate(phonePictures));
 
