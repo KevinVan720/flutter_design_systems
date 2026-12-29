@@ -17,7 +17,6 @@ extension _Time on _WorkspaceState {
               w.addEntry,
               addTime,
               sign: kit.sign(StudioSign.add),
-              small: true,
             ),
         ],
         under: _Switch(

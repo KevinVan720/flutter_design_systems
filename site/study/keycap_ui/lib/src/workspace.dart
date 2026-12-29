@@ -3,6 +3,21 @@ part of '../stint_keycap.dart';
 extension _Look on BuildContext {
   /// The app round the page, as Keycap has it.
   _WorkspaceState get desk => host as _WorkspaceState;
+
+  /// How high the bar over a page is: a phone's is Keycap's own, which stands
+  /// under its status bar. In a wider window its keys are clear of the edge, and
+  /// on the line of the one over the places beside the page.
+  double get barHeight {
+    if (isPhone) return KeycapAppBar.height;
+    final theme = keycapTheme;
+    final key = KeycapMetrics.grown(
+      this,
+      keycapHeight(theme, KeycapStrength.half),
+      theme.textTheme.label,
+    );
+    final clear = desk.beside ? KeycapSpacing.medium : KeycapSpacing.regular;
+    return math.max(KeycapAppBar.height, key + 2 * clear);
+  }
 }
 
 class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {

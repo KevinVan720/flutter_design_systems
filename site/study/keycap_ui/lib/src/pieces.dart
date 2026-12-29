@@ -16,24 +16,6 @@ class _On extends InheritedWidget {
   bool updateShouldNotify(_On oldWidget) => ground != oldWidget.ground;
 }
 
-/// Round a key: on a card it sits in a socket, whose edge is the one that ends
-/// where the words over and under it do.
-class _Socket extends StatelessWidget {
-  const _Socket({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => _On.of(context) == _Ground.desk
-      ? child
-      : Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: KeycapSpacing.hairline,
-          ),
-          child: child,
-        );
-}
-
 /// A title over a part of a page, and what stands at its end.
 class _Heading extends StatelessWidget {
   const _Heading(this.title, {this.end});
@@ -216,7 +198,7 @@ class _Days extends StatelessWidget {
       height: height,
       child: KeycapCap(
         decoration: keycapSeriesFace(theme, color, picked: false),
-        walls: theme.profile.walls(height),
+        walls: keycapWalls(theme, height),
       ),
     );
     final over = minutes % 60;
