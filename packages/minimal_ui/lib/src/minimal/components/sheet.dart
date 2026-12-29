@@ -162,7 +162,24 @@ class MinimalBottomSheet extends StatelessWidget {
     this.trailing,
     this.accessory,
     this.style,
-  });
+  }) : _below = 0;
+
+  // The card a route raises: what it holds ends [_below] above the card's own
+  // bottom at the least, clear of a phone's home bar.
+  const MinimalBottomSheet._raised({
+    this.title,
+    this.subtitle,
+    required this.child,
+    this.safe = false,
+    this.floating = false,
+    this.leading,
+    this.trailing,
+    this.accessory,
+    required this._below,
+  }) : closable = true,
+       style = null;
+
+  final double _below;
 
   /// The title.
   final Widget? title;
@@ -297,11 +314,16 @@ class MinimalBottomSheet extends StatelessWidget {
   static AnimationStyle motionOf(BuildContext context) =>
       context.minimalStill ? AnimationStyle.noAnimation : motion;
 
-  /// The gap below a sheet that is [floating].
-  static double bottomGap(BuildContext context) => math.max(
-    MinimalChromeMetrics.sheetInset,
-    MediaQuery.paddingOf(context).bottom,
-  );
+  /// The gap below a sheet that is [floating]: as at its sides, or above the
+  /// buttons of an Android phone.
+  static double bottomGap(BuildContext context) {
+    final system = MediaQuery.paddingOf(context).bottom;
+    return system > _swipeHandle ? system : MinimalChromeMetrics.sheetInset;
+  }
+
+  // An iPhone keeps 34 for the handle, an Android phone less, and 48 for its
+  // three buttons.
+  static const double _swipeHandle = 40;
 
   /// The most the height of a sheet can be.
   static double cap(BuildContext context, {required bool floating}) =>
@@ -324,11 +346,11 @@ class MinimalBottomSheet extends StatelessWidget {
   }) {
     final t = context.minimalTheme;
     // Measured on the presenting screen, not inside the route.
-    final gap = floating ? bottomGap(context) : 0.0;
     final maxHeight = cap(context, floating: floating);
     return RawBottomSheetRoute<T>(
-      // Clear of a phone's status bar.
+      // Clear of a phone's status bar, and over its navigation bar.
       useSafeArea: true,
+      coversNavigationBar: true,
       dialogFrom: dialogFrom,
       motion: const RawMotion.spring(
         dampingRatio: MinimalChromeMetrics.routeDamping,
@@ -340,7 +362,7 @@ class MinimalBottomSheet extends StatelessWidget {
       builder: (sheetContext, details) => _rising(
         floating: floating,
         dialog: details.isDialog,
-        gap: gap,
+        gap: floating ? bottomGap(sheetContext) : 0,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: maxHeight),
           child: _PageCard(
@@ -475,11 +497,11 @@ class MinimalBottomSheet extends StatelessWidget {
       ),
       bottom: hasFooter
           ? Padding(
-              padding: const EdgeInsets.fromLTRB(
+              padding: EdgeInsets.fromLTRB(
                 MinimalChromeMetrics.sheetPad,
                 MinimalSpacing.s16,
                 MinimalChromeMetrics.sheetPad,
-                MinimalSpacing.s12,
+                math.max(MinimalSpacing.s12, _below),
               ),
               child: Container(
                 padding: const EdgeInsets.only(top: MinimalSpacing.s12),
@@ -491,7 +513,7 @@ class MinimalBottomSheet extends StatelessWidget {
                 ),
               ),
             )
-          : const SizedBox.square(dimension: MinimalChromeMetrics.sheetPad),
+          : SizedBox(height: math.max(MinimalChromeMetrics.sheetPad, _below)),
       child: body,
     );
 
@@ -563,7 +585,6 @@ Future<T?> showMinimalBottomSheet<T>(
   double? dialogFrom = 600,
 }) {
   final t = context.minimalTheme;
-  final gap = floating ? MinimalBottomSheet.bottomGap(context) : 0.0;
   final maxHeight = MinimalBottomSheet.cap(context, floating: floating);
   final navigator = Navigator.of(context, rootNavigator: true);
   // The root navigator may stand above the page's own scopes, so the tokens
@@ -571,8 +592,9 @@ Future<T?> showMinimalBottomSheet<T>(
   final themes = InheritedTheme.capture(from: context, to: navigator.context);
   return navigator.push<T>(
     RawBottomSheetRoute<T>(
-      // Clear of a phone's status bar.
+      // Clear of a phone's status bar, and over its navigation bar.
       useSafeArea: true,
+      coversNavigationBar: true,
       dialogFrom: dialogFrom,
       motion: const RawMotion.spring(
         dampingRatio: MinimalChromeMetrics.routeDamping,
@@ -586,29 +608,35 @@ Future<T?> showMinimalBottomSheet<T>(
       // sheet page of the same content stand the same height. On a wide
       // window the card stands centred, at most
       // [MinimalBottomSheet.centredWidth] wide.
-      builder: (sheetContext, details) => themes.wrap(
-        MinimalBottomSheet._rising(
-          floating: floating,
-          dialog: details.isDialog,
-          gap: gap,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: maxHeight),
-            child: PrimaryScrollController(
-              controller: details.scrollController,
-              child: MinimalBottomSheet(
-                title: title,
-                subtitle: subtitle,
-                leading: leading,
-                trailing: trailing,
-                accessory: accessory,
-                floating: floating || details.isDialog,
-                safe: !floating && !details.isDialog,
-                child: builder(sheetContext),
+      builder: (sheetContext, details) {
+        final gap = floating ? MinimalBottomSheet.bottomGap(sheetContext) : 0.0;
+        return themes.wrap(
+          MinimalBottomSheet._rising(
+            floating: floating,
+            dialog: details.isDialog,
+            gap: gap,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: maxHeight),
+              child: PrimaryScrollController(
+                controller: details.scrollController,
+                child: MinimalBottomSheet._raised(
+                  title: title,
+                  subtitle: subtitle,
+                  leading: leading,
+                  trailing: trailing,
+                  accessory: accessory,
+                  floating: floating || details.isDialog,
+                  safe: !floating && !details.isDialog,
+                  below: floating && !details.isDialog
+                      ? MediaQuery.paddingOf(sheetContext).bottom - gap
+                      : 0,
+                  child: builder(sheetContext),
+                ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     ),
   );
 }
