@@ -20,7 +20,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `Widget? label`: What the group asks, before the buttons (after them, right to left), on the first one's line.
 - `Axis axis = Axis.vertical`: One under another, or side by side.
 - `GlassControlSize size = GlassControlSize.regular`: How large its buttons are drawn.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark, for the question and the buttons; the platform's when null.
 
 ## Its pieces
 
@@ -34,7 +34,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `GlassControlSize? size`: How large it is drawn; its `GlassRadioGroup`'s size when null, else regular.
 - `FocusNode? focusNode`: Its focus node, when the caller moves focus itself.
 - `bool autofocus = false`: Whether it takes the focus when it is first shown.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; its `GlassRadioGroup`'s when null, else the platform's.
 
 ## Choose a delivery method
 

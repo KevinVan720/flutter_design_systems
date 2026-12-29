@@ -26,8 +26,8 @@ A search field narrows a list to what matches the words typed into it.
 - `bool autofocus = false`
 - `GlassKind kind = GlassKind.regular`: Regular or clear glass.
 - `Brightness? brightness`: Light or dark; the platform's when null.
-- `bool opened = false`: Whether it is built with its round button out already, as where it takes the place of a tab bar's search button that has opened into it.
-- `double apart = 12`: How far its round button lies from the field.
+
+`GlassSearchField.internal(…)`: The same, with what only this package's own parts set. Also takes `bool opened = false`, `double apart = 12`.
 
 ## Its pieces
 

@@ -12,7 +12,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 ## How it is made
 
-`showGlassAlert(context, …)` gives `Future<void>`: Shows an alert over the page, in the middle of the screen; an answer puts it away and runs as it goes.
+`showGlassAlert(context, …)` gives `Future<Object?>`: Shows an alert over the page, in the middle of the screen; an answer puts it away and runs as it goes.
 
 - `BuildContext context`
 - `required String title`: What it asks or tells.

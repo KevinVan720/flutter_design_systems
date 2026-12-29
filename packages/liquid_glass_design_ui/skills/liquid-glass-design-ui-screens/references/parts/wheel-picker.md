@@ -7,7 +7,7 @@ A wheel picker turns through a list of values, one step at a time.
 **Use instead:**
 
 - [`GlassMenuPicker`](select.md) for a list without such an order.
-- [`GlassRuler`](ruler-picker.md) for a number in a long range.
+- [`GlassRulerPicker`](ruler-picker.md) for a number in a long range.
 - [`GlassDatePicker`](time-picker.md) for a time of day.
 
 ## How it is made

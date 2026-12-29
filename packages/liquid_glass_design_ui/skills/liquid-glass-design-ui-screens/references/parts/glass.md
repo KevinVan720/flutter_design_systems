@@ -10,15 +10,14 @@ One pane, for a control of your own that floats over the page.
 - `GlassShape shape = const GlassShape.capsule()`: Its outline.
 - `Brightness? brightness`: Light or dark glass; the platform's when null.
 - `Color? tint`: A colour to dye the glass in, for what matters most on a screen.
-- `GlassFade? fade`: What the `tint` is on its way to, while something presented greys it.
 - `GlassTouch? touch`: How it answers a finger; not at all when null.
 - `bool shown = true`: Whether it is there.
 - `Key? from`: The glass this one comes out of and goes back into, by its key: a `Glass`, a `GlassButton` or a `GlassButtonGroup`, looked up in this one's `GlassGroup`, however far away.
 - `Object? union`: Glass of one union in its `GlassGroup` is drawn as one glass, as Apple's glassEffectUnion does: in the shape of the first of it, fitted over the box around all of it as SwiftUI fits a shape to a frame, so that a capsule, round glass too, spans it with round ends and other corners keep theirs.
-- `Key? name`: The key it goes by in its group where that isn't its own: a `GlassButton`'s.
-- `Color? face`: Off glass (`GlassSettings.glass`), what it is filled with instead of the colours of glass, with no rim and no shadow: a `GlassButton`'s own face, or nothing where the button draws its face itself.
 - `ValueListenable<GlassTail?>? tail`: Its tail, if any, which comes out of its box.
 - `Widget? child`: What is on the glass.
+
+`Glass.internal(…)`: The same, with what only this package's own parts set. Also takes `GlassFade? fade`, `Key? name`, `Color? face`.
 
 ## `GlassGroup`
 
@@ -27,12 +26,13 @@ Lets panes near each other flow together.
 `GlassGroup(…)`
 
 - `double spacing = 8`: How near glass has to be to other glass, in points, to reach for it.
-- `bool lean = true`: Whether glass that comes out of a neighbour leans both over to its side and back meanwhile, as Apple's containers do.
 - `Widget? child`
 
-`GlassGroup.melting(…)`: Glass that turns into other glass: where pieces overlap, their outlines run into each other over `melt` points. Also takes `required double melt`. Without `spacing`, `lean`.
+`GlassGroup.internal(…)`: The same, with what only this package's own parts set. Also takes `bool lean = true`.
 
-`GlassGroup.held(…)`: The glass of a bar, whose pieces rest `spacing` apart: each is by itself, and only while a finger holds one of them, and until that has come to rest, it flows together with the one beside it that it grows up to. Without `lean`.
+`GlassGroup.melting(…)`: Glass that turns into other glass: where pieces overlap, their outlines run into each other over `melt` points. Also takes `required double melt`. Without `spacing`.
+
+`GlassGroup.held(…)`: The glass of a bar, whose pieces rest `spacing` apart: each is by itself, and only while a finger holds one of them, and until that has come to rest, it flows together with the one beside it that it grows up to.
 
 ## `GlassStyle`
 

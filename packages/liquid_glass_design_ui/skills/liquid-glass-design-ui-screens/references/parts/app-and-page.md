@@ -11,25 +11,33 @@ The app itself: the page's colour under the glass, page motion, toasts.
 - `Map<String, Widget Function(BuildContext)> routes = const {}`: The named pages.
 - `String? initialRoute`: The route to open first.
 - `RouteFactory? onGenerateRoute`: Builds a route by name.
+- `InitialRouteListFactory? onGenerateInitialRoutes`: Builds the routes the app opens with.
 - `RouteFactory? onUnknownRoute`: Builds a route no other way could.
+- `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`: Hears whether there is a page to go back to.
 - `List<NavigatorObserver> navigatorObservers = const []`: The navigator's observers.
 - `TransitionBuilder? builder`: Wraps every page, on the glass's ground.
 - `String title = ''`: The app's name for the platform.
+- `GenerateAppTitle? onGenerateTitle`: The app's name in the language in force; `title` when null.
 - `Brightness? brightness`: Light or dark; the platform's when null.
 - `GlassAccent? accent`: See `GlassHost.accent`.
 - `double? tintAmount`: See `GlassHost.tintAmount`.
-- `Color? color`: See `GlassHost.color`.
+- `Color? pageColor`: See `GlassHost.pageColor`.
 - `TextStyle? textStyle`: See `GlassHost.textStyle`.
 - `Locale? locale`: The locale; the platform's when null.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own localizations; ui_core's words follow them.
+- `LocaleListResolutionCallback? localeListResolutionCallback`: Chooses the locale from those the user prefers.
+- `LocaleResolutionCallback? localeResolutionCallback`: Chooses the locale where `localeListResolutionCallback` doesn't.
 - `Iterable<Locale> supportedLocales = const [Locale('en', 'US')]`: The locales the app speaks.
+- `ScrollBehavior? scrollBehavior`: See `GlassHost.scrollBehavior`; `GlassScrollBehavior` when null.
+- `bool showPerformanceOverlay = false`: Whether Flutter's bars of how long the frames take show.
+- `bool showSemanticsDebugger = false`: Whether the app shows as a screen reader hears it.
 - `bool debugShowCheckedModeBanner = true`: Whether the debug banner shows.
 - `Map<ShortcutActivator, Intent>? shortcuts`: The app's own shortcuts.
 - `Map<Type, Action<Intent>>? actions`: The app's own actions.
 - `String? restorationScopeId`: The restoration scope's id.
 - `bool glassWithoutWasm = false`: See `GlassHost.glassWithoutWasm`.
 
-`GlassApp.router(…)`: An app of a router. Also takes `required RouterConfig<Object> routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onUnknownRoute`, `navigatorObservers`.
+`GlassApp.router(…)`: An app of a router: its `routerConfig`, or its parts, of which it needs at least the `routerDelegate`. Also takes `RouterConfig<Object>? routerConfig`, `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
 
 ## `GlassPageRoute`
 

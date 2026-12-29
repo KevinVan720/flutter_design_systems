@@ -12,17 +12,18 @@ A date-time picker takes a day and a time as one answer.
 - `required ValueChanged<DateTime>? onChanged`: Called with the day or time chosen, the other part of `value` kept; null: it can't be used.
 - `required DateTime firstDate`: The earliest day the calendar offers.
 - `required DateTime lastDate`: The latest day the calendar offers.
-- `GlassDateWheelMode mode = GlassDateWheelMode.date`: A day (`GlassDateWheelMode.date`), a time, or a day and a time.
+- `GlassDatePickerMode mode = GlassDatePickerMode.date`: A day (`GlassDatePickerMode.date`), a time, or a day and a time.
 - `DateTime? currentDate`: Today, its number in the accent colour on a faint disc of it in the calendar; null: the device's today.
-- `bool Function(DateTime)? selectable`: Which days the calendar lets be chosen, beside the bounds; null for all.
-- `bool? use24HourFormat`: A 24-hour clock; null: the platform's choice.
+- `bool Function(DateTime)? selectableDayPredicate`: Which days the calendar lets be chosen, beside the bounds; null for all.
+- `bool? alwaysUse24HourFormat`: A 24-hour clock; null: the platform's choice.
 - `GlassTextFieldStyle? fieldStyle`: With a Mac's sizes, what the typed day and time lie in: a white box with a line (`GlassTextFieldStyle.bordered`) when null, or a grey capsule (`GlassTextFieldStyle.filled`).
 - `String? semanticLabel`: What a screen reader calls it, as the label beside it reads.
+- `String? errorText`: What is wrong with the day or the time, in words under it, or null.
 - `Brightness? brightness`: Light or dark; the platform's when null.
 
 ## Its pieces
 
-`GlassDateWheelMode`: `date`, `time`, `dateAndTime`
+`GlassDatePickerMode`: `date`, `time`, `dateAndTime`
 
 `GlassTextFieldStyle`: `filled`, `bordered`, `glass`, `plain`
 
@@ -52,7 +53,7 @@ class _ScheduleCallState extends State<ScheduleCall> {
       const Text('Call starts'),
       GlassDatePicker(
         semanticLabel: 'Call starts',
-        mode: GlassDateWheelMode.dateAndTime,
+        mode: GlassDatePickerMode.dateAndTime,
         value: starts,
         firstDate: DateTime(2026, 11),
         lastDate: DateTime(2026, 12, 31),

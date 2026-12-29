@@ -4,7 +4,7 @@
 
 Asks a question in the middle of the screen.
 
-`showGlassAlert(context, …)` gives `Future<void>`: Shows an alert over the page, in the middle of the screen; an answer puts it away and runs as it goes.
+`showGlassAlert(context, …)` gives `Future<Object?>`: Shows an alert over the page, in the middle of the screen; an answer puts it away and runs as it goes.
 
 - `BuildContext context`
 - `required String title`
@@ -21,9 +21,29 @@ One answer of an alert.
 
 - `required String label`: Its words, and what a screen reader calls it.
 - `required VoidCallback? onPressed`: What it does; off when null.
-- `bool destructive = false`: Whether it destroys or removes something: its words are red.
+- `bool isDestructiveAction = false`: Whether it destroys or removes something: its words are red.
 - `bool cancel = false`: Whether it puts the question away without doing anything.
-- `bool preferred = false`: Whether it is the answer an alert suggests, as Save once a name is typed: filled with the accent, its words white, and Return chooses it wherever the keyboard is in the alert.
+- `bool isDefaultAction = false`: Whether it is the answer an alert suggests, as Save once a name is typed: filled with the accent, its words white, and Return chooses it wherever the keyboard is in the alert.
+- `Object? value`: What `showGlassAlert` hands back when it is chosen, for an app that would rather wait for the answer than give each something to do:
+
+## `showGlassSheet`
+
+Brings a sheet up from code and hands back its answer.
+
+`showGlassSheet<T>(context, …)` gives `Future<T?>`: Brings a `GlassSheet` up over the page, with what `builder` makes on it, and hands back what it was closed with.
+
+- `BuildContext context`
+- `required WidgetBuilder builder`
+- `Key? from`
+- `List<double>? heights`
+- `Size cardSize = const Size(580, 660)`
+- `double margin = 8`
+- `Color? barrierColor`
+- `bool dismissible = true`
+- `bool? grabber`
+- `bool grouped = false`
+- `String? semanticLabel`
+- `Brightness? brightness`
 
 ## `GlassSheet`
 
@@ -39,8 +59,8 @@ What rises from the foot of a phone, and stands in the middle of a computer's wi
 - `Brightness? brightness`: Light or dark glass; the platform's when null.
 - `GlassTouch? touch = const GlassTouch()`: How the glass answers a finger.
 - `double margin = 8`: How far it stays away from the sides of the overlay.
-- `Size card = const Size(580, 660)`: The room it has in the middle of a screen that is wider.
-- `Color? shade`: What lies over the page under it.
+- `Size cardSize = const Size(580, 660)`: The room it has in the middle of a screen that is wider.
+- `Color? barrierColor`: What lies over the page under it.
 - `String? semanticLabel`: What a screen reader calls it.
 - `List<double>? heights`: The heights it can rest at: up to 1 each is a share of the room there is, and from 40 it is that many points above the safe area at the foot of the screen, which lies under them, as with SwiftUI's `.height`.
 - `double? height`: The one of `heights` it is at.
@@ -51,6 +71,18 @@ What rises from the foot of a phone, and stands in the middle of a computer's wi
 - `bool grouped = false`: Whether what lies on it is an inset grouped list, `GlassListSection`s as a SwiftUI Form's: at the full height of the room, where it is opaque, it is then the grouped page colour under the cards rather than white, as Apple's sheet is under a Form.
 - `required WidgetBuilder content`: What lies on it.
 - `required Widget child`: What is there before.
+
+## `showGlassMenu`
+
+Opens a menu out of the widget that asks, as from a row's own key.
+
+`showGlassMenu(context, …)` gives `Future<void>`: Opens a menu of `items` out of the widget at `context`, and ends once the menu closes: after the item that was chosen has been called, or after a tap beside it, Escape or the system's back.
+
+- `BuildContext context`
+- `required List<GlassMenuItem> items`
+- `bool fixedOrder = false`
+- `String? semanticLabel`
+- `Brightness? brightness`
 
 ## `GlassToastAnchor`
 
@@ -88,14 +120,14 @@ Commands on a right click or a long press.
 - `required String label`: What the row says, and what a screen reader says; null for a divider.
 - `String? subtitle`: A second line under the `label`, smaller and grey, as an iOS menu's subtitle: what the row stands for now, such as how many filters are on.
 - `Widget? icon`: Comes before the `label`.
-- `required VoidCallback? onSelected`: Called when the row is chosen, once the menu has begun to close.
-- `bool destructive = false`: Whether it destroys something: it is red in the iOS menu; a desktop's menu draws it as any row, as a Mac does.
+- `required VoidCallback? onPressed`: Called when the row is chosen, once the menu has begun to close.
+- `bool isDestructiveAction = false`: Whether it destroys something: it is red in the iOS menu; a desktop's menu draws it as any row, as a Mac does.
 - `bool? checked`: Whether it is on, for a row that toggles: a check before it, and a screen reader hears it checked.
 - `MenuSerializableShortcut? shortcut`: Its keys, which a desktop's menu shows at its end ("⌘ R" on a Mac).
 
-`GlassMenuItem.submenu(…)`: A row named `label` that opens `items`: over a phone's menu, under a heading of the same name; on a wider screen and on a desktop, beside the row. Also takes `required List<GlassMenuItem> items`. Without `onSelected`, `destructive`, `checked`, `shortcut`.
+`GlassMenuItem.submenu(…)`: A row named `label` that opens `items`: over a phone's menu, under a heading of the same name; on a wider screen and on a desktop, beside the row. Also takes `required List<GlassMenuItem> items`. Without `onPressed`, `isDestructiveAction`, `checked`, `shortcut`.
 
-`GlassMenuItem.divider(…)`: A line that sets the rows before it apart from the rows after it. Without `label`, `subtitle`, `icon`, `onSelected`, `destructive`, `checked`, `shortcut`.
+`GlassMenuItem.divider(…)`: A line that sets the rows before it apart from the rows after it. Without `label`, `subtitle`, `icon`, `onPressed`, `isDestructiveAction`, `checked`, `shortcut`.
 
 `GlassShape.capsule()`
 

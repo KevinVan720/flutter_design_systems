@@ -27,7 +27,7 @@ A password field hides what is typed into it, and shows it when asked.
 - `ValueChanged<String>? onSubmitted`: Called by the keyboard's action key.
 - `VoidCallback? onEditingComplete`: Called when editing is done.
 - `String? semanticLabel`: What a screen reader calls the field.
-- `String? error`: What was wrong with the password: the field empties and says so under it until a character is typed.
+- `String? errorText`: What was wrong with the password: the field empties and says so under it until a character is typed.
 - `Brightness? brightness`: Light or dark; the platform's when null.
 
 ## Its pieces

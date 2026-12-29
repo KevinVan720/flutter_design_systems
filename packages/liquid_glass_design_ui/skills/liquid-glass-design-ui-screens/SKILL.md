@@ -160,7 +160,7 @@ class _WalksPageState extends State<WalksPage> {
         GlassAlertAction(label: 'Keep', cancel: true, onPressed: () {}),
         GlassAlertAction(
           label: 'Delete',
-          destructive: true,
+          isDestructiveAction: true,
           onPressed: () {
             setState(() => walks.remove(walk));
             GlassToaster.show(
@@ -231,7 +231,7 @@ class _WalksPageState extends State<WalksPage> {
                       GlassSwipeAction(
                         label: 'Delete',
                         icon: const Icon(LucideIcons.trash2),
-                        destructive: true,
+                        isDestructiveAction: true,
                         onPressed: () => _delete(i),
                       ),
                     ],
@@ -284,7 +284,7 @@ class _WalksPageState extends State<WalksPage> {
 - Another page: `Navigator.of(context).push(GlassPageRoute<void>(builder: (context) => const WalksPage()))`, with
   `GlassBarItem.back` in the `leading:` of its `GlassNavigationBar`. An opened page covers the tab bar.
 - A form is checked when it is sent: its Save has `onPressed: null` on its `GlassBarItem` until what is asked for is
-  there, and what is wrong stands under the fields, in the `footer:` of their `GlassListSection`.
+  there, and what is wrong stands under its field, in the `errorText:` of the `GlassTextField`.
 
 ## Which part
 
@@ -306,7 +306,7 @@ class _WalksPageState extends State<WalksPage> {
 | The same facts of several records | `GlassTable`; `GlassTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `GlassCounter` | a text that jumps |
 | A headline figure | `GlassStat` | large text in a `GlassCard` |
-| Commands on one thing | `GlassContextMenu`, or a `GlassMenu` on its button | a row of buttons |
+| Commands on one thing | `GlassContextMenu`, a `GlassMenu` on its button, or `showGlassMenu` from a row's own key | a row of buttons |
 | An answer that is needed before going on (delete, discard) | `showGlassAlert` | `GlassSheet`, `GlassToaster.show` |
 | A short task or form that leaves the page in place | `GlassSheet` | `showGlassAlert`: it is for one question |
 | Details of an item beside the page, on a desktop | `GlassInspector` | `showGlassAlert` |
@@ -332,8 +332,9 @@ class _WalksPageState extends State<WalksPage> {
 | A row that opens a page | `GlassListRow` with `accessory: GlassRowAccessory.chevron` | a button in the row |
 | Two or three views of one page | `GlassSegmentedControl` with `tabs: true` | a second `GlassTabBar` |
 | Buttons of a bar | `GlassButtonGroup`: those that belong together share one glass | single buttons in a row |
+| A sign or words to press inside the page | `GlassButton.plain`, without glass | a `GlassButton` in a row |
 | The one thing that matters most on a page | `tint:` on one `GlassButton` | `tint:` on several |
-| A form over the page | `GlassSheet`: from the foot of a phone, in the middle of a computer's window | `showGlassAlert` with fields |
+| A form over the page | `showGlassSheet`: from the foot of a phone, in the middle of a computer's window | `showGlassAlert` with fields |
 | A control of your own over a photograph or a map | `Glass` with `touch:` | a half-clear `Container` |
 
 Every part, by group, is in [references/parts.md](references/parts.md). A part missing there is missing in the package:
@@ -371,7 +372,8 @@ Each rule has a way to check it.
 7. **Panes of one bar have one height.** *Check: they stand on one middle line, and no fine control lies on a large pane of
    its own.*
 8. **Rows are plain in a long list.** Glass over a page costs a little each frame; hundreds of rows are a
-   `GlassSliverListSection`. *Check: no `GlassButton` in the row of a list.*
+   `GlassSliverListSection`. *Check: the only button in the row of a list is a
+   `GlassButton.plain`.*
 9. **A width for reading.** A page of several parts is at most 1200 wide, a form or one list 760, in the middle of the room
    the sidebar leaves. *Check at 1440 and 2560.*
 

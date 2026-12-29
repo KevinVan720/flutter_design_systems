@@ -17,13 +17,13 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `required DateTime firstDate`: The earliest day it offers.
 - `required DateTime lastDate`: The latest day it offers.
 - `DateTime? currentDate`: Today, its number in the accent colour on a faint disc of it; null: the device's today.
-- `bool Function(DateTime)? selectable`: Which days can be chosen, beside the bounds; null for all.
+- `bool Function(DateTime)? selectableDayPredicate`: Which days can be chosen, beside the bounds; null for all.
 - `bool showTime = false`: Whether a row under the weeks shows `value`'s time, in a capsule that opens its wheels on glass, as SwiftUI's graphical date picker with the hour and minute does.
 - `String? timeLabel`: The words at the start of the time's row; "Time", in the app's language, when null.
-- `bool? use24HourFormat`: Whether the time is shown in 24 hours; null: as the platform shows it.
+- `bool? alwaysUse24HourFormat`: Whether the time is shown in 24 hours; null: as the platform shows it.
 - `Brightness? brightness`: Light or dark; the platform's when null.
 
-`GlassCalendar.range(…)`: Creates a calendar to choose a stretch of days in: the first tap its first day, the next its last (or, before the first, a new first day); `range` chosen, its end null while only its first day is. Also takes `required RawDateRange? range`, `required ValueChanged<RawDateRange>? onRangeChanged`, `List<RawNamedDateRange> namedRanges = const []`. Without `value`, `onChanged`, `showTime`, `timeLabel`, `use24HourFormat`.
+`GlassCalendar.range(…)`: Creates a calendar to choose a stretch of days in: the first tap its first day, the next its last (or, before the first, a new first day); `range` chosen, its end null while only its first day is. Also takes `required RawDateRange? range`, `required ValueChanged<RawDateRange>? onRangeChanged`, `List<RawNamedDateRange> namedRanges = const []`. Without `value`, `onChanged`, `showTime`, `timeLabel`, `alwaysUse24HourFormat`.
 
 ## Choose a day on the calendar
 

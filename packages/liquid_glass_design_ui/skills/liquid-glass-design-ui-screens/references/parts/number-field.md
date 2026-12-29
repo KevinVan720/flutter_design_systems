@@ -7,7 +7,7 @@ A number field takes a number, typed or changed in steps.
 **Use instead:**
 
 - [`GlassSlider`](slider.md) when a rough value will do.
-- [`GlassRuler`](ruler-picker.md) for a value people look for on a scale, such as a weight.
+- [`GlassRulerPicker`](ruler-picker.md) for a value people look for on a scale, such as a weight.
 - [`GlassTextField`](text-field.md) for digits that are not an amount, such as a phone number.
 
 ## How it is made
@@ -30,6 +30,7 @@ A number field takes a number, typed or changed in steps.
 - `GlassTextFieldStyle? fieldStyle`: The field's look: with a Mac's sizes a white box with a line (`GlassTextFieldStyle.bordered`), elsewhere a grey capsule (`GlassTextFieldStyle.filled`), when null.
 - `String? semanticLabel`: What a screen reader calls it; the label's words when null.
 - `String Function(double)? semanticFormatterCallback`: How a screen reader says the numbers a step goes to ("3 guests"); the number when null.
+- `String? errorText`: What is wrong with the number, in words under it, or null.
 - `Brightness? brightness`: Light or dark; the platform's when null.
 
 ## Its pieces

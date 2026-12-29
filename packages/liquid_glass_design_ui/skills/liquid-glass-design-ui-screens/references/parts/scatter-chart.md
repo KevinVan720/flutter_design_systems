@@ -18,7 +18,7 @@ A scatter chart sets each item at the place of its two values, one across and on
 - `bool includesZero = true`: Whether both scales reach 0.
 - `RawChartValueFormat? valueFormat`: How the values are written; null: the reader's numbers.
 - `RawChartFormat? formatX`: How x's numbers are written; null: the reader's numbers.
-- `ValueChanged<({int index, int series})?>? onSelected`: Called with the point picked (its series and its place in it), or null when the pick goes.
+- `ValueChanged<RawChartPointRef?>? onSelected`: Called with the point picked (its series and its place in it), or null when the pick goes.
 - `GlassChartCalloutBuilder? calloutBuilder`: What the callout over a picked point shows; null: a `GlassChartCallout` of its x and value.
 - `bool enabled = true`: Whether a finger, a mouse or the keyboard picks a point.
 - `Brightness? brightness`: Light or dark; the platform's when null.

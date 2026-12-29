@@ -22,8 +22,8 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 - `Brightness? brightness`: Light or dark glass; the platform's when null.
 - `GlassTouch? touch = const GlassTouch()`: How the glass answers a finger.
 - `double margin = 8`: How far it stays away from the sides of the overlay.
-- `Size card = const Size(580, 660)`: The room it has in the middle of a screen that is wider.
-- `Color? shade`: What lies over the page under it.
+- `Size cardSize = const Size(580, 660)`: The room it has in the middle of a screen that is wider.
+- `Color? barrierColor`: What lies over the page under it.
 - `String? semanticLabel`: What a screen reader calls it.
 - `List<double>? heights`: The heights it can rest at, each a share of the room there is, from 0 to 1; it opens at the lowest.
 - `double? height`: The one of `heights` it is at.

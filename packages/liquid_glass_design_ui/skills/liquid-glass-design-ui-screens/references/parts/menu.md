@@ -20,13 +20,9 @@ A menu is a list of commands or choices that opens from a button.
 - `Brightness? brightness`: Light or dark; the platform's when null.
 - `String? semanticLabel`: What a screen reader calls the button and the menu.
 - `bool fixedOrder = false`: Keeps the rows from the top down where the menu opens upwards. Without it the first row is the one nearest the button, on phones and iPads.
-- `bool button = true`: Whether the glass is the button that opens the menu.
-- `bool glass = true`: Whether the button is glass.
-- `double? below`: Where set, the menu opens under its button, its top this many points under the button's middle, where there is room for it there.
-- `double? over`: Where set, the button shows the value checked, and a desktop's menu opens over it as a Mac's pop-up does, the checked row over the button's words, which start this many points in from its leading side.
-- `bool underAsker = false`: Whether a desktop's menu hangs under the button in `child` that asked for it with `GlassUnfold.ask`, not under the whole glass: a bar's ··· or », or a button of a group with a menu.
-- `bool framed = false`: Off `glass`, whether `child` draws its own frame and its own press, as a Mac's pop-up button: it doesn't fade while held, and the keyboard's ring lies round its edge.
 - `required Widget child`: What is on the button.
+
+`GlassMenu.internal(…)`: The same, with what only this package's own parts set. Also takes `bool button = true`, `bool glass = true`, `double? below`, `double? over`, `bool underAsker = false`, `bool framed = false`, `bool? shown`, `ValueChanged<bool>? onShownChanged`, `bool keys = false`.
 
 ## Its pieces
 
@@ -37,14 +33,14 @@ A menu is a list of commands or choices that opens from a button.
 - `required String label`: What the row says, and what a screen reader says; null for a divider.
 - `String? subtitle`: A second line under the `label`, smaller and grey, as an iOS menu's subtitle: what the row stands for now, such as how many filters are on.
 - `Widget? icon`: Comes before the `label`.
-- `required VoidCallback? onSelected`: Called when the row is chosen, once the menu has begun to close.
-- `bool destructive = false`: Whether it destroys something: it is red in the iOS menu; a desktop's menu draws it as any row, as a Mac does.
+- `required VoidCallback? onPressed`: Called when the row is chosen, once the menu has begun to close.
+- `bool isDestructiveAction = false`: Whether it destroys something: it is red in the iOS menu; a desktop's menu draws it as any row, as a Mac does.
 - `bool? checked`: Whether it is on, for a row that toggles: a check before it, and a screen reader hears it checked.
 - `MenuSerializableShortcut? shortcut`: Its keys, which a desktop's menu shows at its end ("⌘ R" on a Mac).
 
-`GlassMenuItem.submenu(…)`: A row named `label` that opens `items`: over a phone's menu, under a heading of the same name; on a wider screen and on a desktop, beside the row. Also takes `required List<GlassMenuItem> items`. Without `onSelected`, `destructive`, `checked`, `shortcut`.
+`GlassMenuItem.submenu(…)`: A row named `label` that opens `items`: over a phone's menu, under a heading of the same name; on a wider screen and on a desktop, beside the row. Also takes `required List<GlassMenuItem> items`. Without `onPressed`, `isDestructiveAction`, `checked`, `shortcut`.
 
-`GlassMenuItem.divider(…)`: A line that sets the rows before it apart from the rows after it. Without `label`, `subtitle`, `icon`, `onSelected`, `destructive`, `checked`, `shortcut`.
+`GlassMenuItem.divider(…)`: A line that sets the rows before it apart from the rows after it. Without `label`, `subtitle`, `icon`, `onPressed`, `isDestructiveAction`, `checked`, `shortcut`.
 
 `GlassShape.capsule()`
 
@@ -81,7 +77,7 @@ class _SortFilesState extends State<SortFiles> {
             GlassMenuItem(
               label: sort,
               checked: order == sort,
-              onSelected: () => setState(() => order = sort),
+              onPressed: () => setState(() => order = sort),
             ),
         ],
         child: const Padding(

@@ -1,4 +1,4 @@
-# Ruler picker: `GlassRuler`
+# Ruler picker: `GlassRulerPicker`
 
 A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape measure.
 
@@ -11,7 +11,7 @@ A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape
 
 ## How it is made
 
-`GlassRuler(…)`
+`GlassRulerPicker(…)`
 
 - `required double value`: The value under the fixed place, from `min` to `max`.
 - `required ValueChanged<double>? onChanged`: Called as the scale slides, by a finger, a mouse, a wheel or a throw, and for keys and screen readers.
@@ -20,7 +20,7 @@ A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape
 - `required double min`: The values at the two ends.
 - `required double max`: The values at the two ends.
 - `double? interval`: How far apart two marks are: one kilogram.
-- `int major = 10`: Every how many marks one is darker: ten.
+- `int majorEvery = 10`: Every how many marks one is darker: ten.
 - `double? step`: How far an arrow key or a screen reader goes at once; `interval` when null.
 - `double? origin`: A value marked with a dot beside the scale, as Photos marks no turn at all.
 - `Axis axis = Axis.horizontal`: Which way the scale runs.
@@ -57,7 +57,7 @@ class _SetWeightState extends State<SetWeight> {
       children: [
         Text('${kg.round()} kg'),
         const SizedBox(height: 12),
-        GlassRuler(
+        GlassRulerPicker(
           semanticLabel: 'Weight',
           semanticFormatterCallback: (kg) => '${kg.round()} kg',
           min: 30,

@@ -30,7 +30,7 @@ Swipe actions are commands that appear when a row is pulled aside.
 - `required Widget icon`: The symbol on the capsule, mostly an `Icon`: white, 20 points on a capsule of the usual size.
 - `required VoidCallback onPressed`: What it does.
 - `Color? color`: The capsule's colour.
-- `bool destructive = false`: Whether it deletes or does something else that cannot be undone: red when `color` is null, and a full swipe slides the row away before it runs.
+- `bool isDestructiveAction = false`: Whether it deletes or does something else that cannot be undone: red when `color` is null, and a full swipe slides the row away before it runs.
 
 Used with it: [`GlassButton`](icon-button.md), [`GlassList`](app-and-page.md), [`GlassListRow`](list-row.md), [`GlassListSection`](section-header.md).
 

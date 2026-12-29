@@ -23,10 +23,10 @@ A popover is a small panel beside the thing that opened it.
 - `GlassPopoverPlace? place`: Where it goes, when its caller decides that rather than the popover: given the box of `child`, the size of the glass and the room there is inside `margin`, all in one space, it says where the glass's top left corner goes and where it grows from.
 - `GlassPopoverFeel feel = const GlassPopoverFeel()`: How it comes and goes.
 - `String? semanticLabel`: What a screen reader calls it.
-- `bool greysTint = true`: Whether the tint of what lies under it is grey while it is there, as iOS greys it under a popover; what lies on it keeps its colour.
-- `bool flows = false`: Whether it grows out of the glass of `child` and goes back into it where that is one piece of glass in a bar, as a menu does out of its button: over it, without a tail.
 - `required WidgetBuilder content`: What lies on it.
 - `required Widget child`: What it points at.
+
+`GlassPopover.internal(…)`: The same, with what only this package's own parts set. Also takes `bool greysTint = true`, `bool flows = false`.
 
 ## Its pieces
 

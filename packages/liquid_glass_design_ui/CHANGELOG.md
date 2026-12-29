@@ -58,6 +58,8 @@ This is left to you:
   `scrollBehavior`, `onGenerateInitialRoutes`, `onNavigationNotification`, `showPerformanceOverlay` and `showSemanticsDebugger`; and
   `GlassApp.router` a router in parts. `GlassHost.scrollBehavior` is new too.
 - `copyWith` for `GlassStyle`, `GlassOptics` and `GlassFeel`.
+- A skill for coding agents, `liquid-glass-design-ui-screens`: which part to use for what, a page to start from, what makes a screen Liquid Glass,
+  and a checklist.
 - An iPhone's Reduce Motion reaches `GlassComposer`, `GlassPasswordField`, `GlassComboBox` and `GlassTagInput` too.
 - The buttons of a `GlassRadioGroup` follow its `brightness` too, not only its question.
 - **A `GlassPopover` with one line of words is as high as an iPhone's**, as high as its two round corners, with the words in its middle.

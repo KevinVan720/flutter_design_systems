@@ -37,6 +37,7 @@ A form field puts a label, a hint and an error message around one input.
 - `Widget? trailing`: Comes after the text, such as a button that clears it.
 - `TextAlign textAlign = TextAlign.start`: Where the words and the hint lie across the field: at its end for a number, as Apple's are.
 - `String? suggestion`: How the text could read: all of it, with what is typed so far.
+- `String? errorText`: What is wrong with the words, in words under it, or null.
 - `Brightness? brightness`: Light or dark; the platform's when null.
 
 ## Its pieces

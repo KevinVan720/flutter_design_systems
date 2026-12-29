@@ -28,8 +28,8 @@ A command palette finds a command by its name and runs it.
 - `Widget? icon`: Comes before the `label`.
 - `SingleActivator? shortcut`: The keys that do it too, shown at the end of its row as a Mac shows them (⇧⌘N), and told to a screen reader.
 - `List<String> keywords = const []`: Other words it is found by.
-- `required VoidCallback? onSelected`: Called when it is chosen.
-- `bool destructive = false`: Whether it destroys something: it is red.
+- `required VoidCallback? onPressed`: Called when it is chosen.
+- `bool isDestructiveAction = false`: Whether it destroys something: it is red.
 
 Used with it: [`GlassButton`](icon-button.md).
 
@@ -61,11 +61,11 @@ class _FindCommandState extends State<FindCommand> {
           commands: [
             GlassCommand(
               label: 'Review note',
-              onSelected: () => setState(() => reviewed = true),
+              onPressed: () => setState(() => reviewed = true),
             ),
             GlassCommand(
               label: 'Reset note',
-              onSelected: () => setState(() => reviewed = false),
+              onPressed: () => setState(() => reviewed = false),
             ),
           ],
         ),

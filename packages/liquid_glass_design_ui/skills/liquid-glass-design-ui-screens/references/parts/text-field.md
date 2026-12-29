@@ -37,6 +37,7 @@ A text field takes an answer of a few words on one line.
 - `Widget? trailing`: Comes after the text, such as a button that clears it.
 - `TextAlign textAlign = TextAlign.start`: Where the words and the hint lie across the field: at its end for a number, as Apple's are.
 - `String? suggestion`: The whole text as it could go on. The part after the caret shows in a faint grey.
+- `String? errorText`: What is wrong with the words, in words under it, or null.
 - `Brightness? brightness`: Light or dark; the platform's when null.
 
 ## Its pieces
