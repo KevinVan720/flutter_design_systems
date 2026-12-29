@@ -128,9 +128,11 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
           child: Center(
             child: TermEmptyState(
               title: Text(w.signedOut),
-              action: TermButton.filled(
-                label: Text(w.returnToStudio),
-                onPressed: () => c.signIn(true),
+              action: _Key(
+                TermButton.filled(
+                  label: Text(w.returnToStudio),
+                  onPressed: () => c.signIn(true),
+                ),
               ),
             ),
           ),

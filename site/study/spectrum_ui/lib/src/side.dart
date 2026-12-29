@@ -154,79 +154,82 @@ class _SideRow extends StatelessWidget {
       RawWorkState.paused => true,
       _ => false,
     };
-    return RawButton(
-      onPressed: onPressed,
-      selected: isOpen,
-      semanticSelected: isOpen,
-      semanticLabel: [
-        label,
-        if (count > 0) ?counted,
-        if (marked) context.words.agentState(state!),
-      ].join(context.words.listSeparator),
-      excludeSemantics: true,
-      builder: (context, states, _) {
-        final hovered = states.contains(WidgetState.hovered);
-        final ink = isOpen || hovered || states.contains(WidgetState.pressed)
-            ? c.body
-            : c.subdued;
-        return SpectrumSurface(
-          face: SpectrumFace(
-            fill: c.layer1.withValues(alpha: 0),
-            radius: context.look.corners.control,
-            focus: states.contains(WidgetState.focused),
-            focusGap: -2,
-          ),
-          child: Stack(
-            alignment: AlignmentDirectional.centerStart,
-            children: [
-              ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 32),
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 8, 6),
-                  child: Row(
-                    spacing: 8,
-                    children: [
-                      IconTheme.merge(
-                        data: IconThemeData(size: 20, color: ink),
-                        child: sign,
-                      ),
-                      Expanded(
-                        child: Text(
-                          label,
-                          style: words.copyWith(
-                            color: ink,
-                            fontWeight: isOpen ? FontWeight.w700 : null,
-                            fontVariations: isOpen
-                                ? const [FontVariation.weight(700)]
-                                : null,
+    return StintOpenRow(
+      open: isOpen,
+      child: RawButton(
+        onPressed: onPressed,
+        selected: isOpen,
+        semanticSelected: isOpen,
+        semanticLabel: [
+          label,
+          if (count > 0) ?counted,
+          if (marked) context.words.agentState(state!),
+        ].join(context.words.listSeparator),
+        excludeSemantics: true,
+        builder: (context, states, _) {
+          final hovered = states.contains(WidgetState.hovered);
+          final ink = isOpen || hovered || states.contains(WidgetState.pressed)
+              ? c.body
+              : c.subdued;
+          return SpectrumSurface(
+            face: SpectrumFace(
+              fill: c.layer1.withValues(alpha: 0),
+              radius: context.look.corners.control,
+              focus: states.contains(WidgetState.focused),
+              focusGap: -2,
+            ),
+            child: Stack(
+              alignment: AlignmentDirectional.centerStart,
+              children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 32),
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 8, 6),
+                    child: Row(
+                      spacing: 8,
+                      children: [
+                        IconTheme.merge(
+                          data: IconThemeData(size: 20, color: ink),
+                          child: sign,
+                        ),
+                        Expanded(
+                          child: Text(
+                            label,
+                            style: words.copyWith(
+                              color: ink,
+                              fontWeight: isOpen ? FontWeight.w700 : null,
+                              fontVariations: isOpen
+                                  ? const [FontVariation.weight(700)]
+                                  : null,
+                            ),
                           ),
                         ),
-                      ),
-                      if (marked) SpectrumWorkMark(state: state!, size: 16),
-                      if (count > 0)
-                        SpectrumNotificationBadge(
-                          count: count,
-                          semanticLabel: '',
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-              if (isOpen || hovered)
-                PositionedDirectional(
-                  start: 4,
-                  child: DecoratedBox(
-                    decoration: ShapeDecoration(
-                      shape: const StadiumBorder(),
-                      color: c.gray[isOpen ? 800 : 400],
+                        if (marked) SpectrumWorkMark(state: state!, size: 16),
+                        if (count > 0)
+                          SpectrumNotificationBadge(
+                            count: count,
+                            semanticLabel: '',
+                          ),
+                      ],
                     ),
-                    child: const SizedBox(width: 2, height: 18),
                   ),
                 ),
-            ],
-          ),
-        );
-      },
+                if (isOpen || hovered)
+                  PositionedDirectional(
+                    start: 4,
+                    child: DecoratedBox(
+                      decoration: ShapeDecoration(
+                        shape: const StadiumBorder(),
+                        color: c.gray[isOpen ? 800 : 400],
+                      ),
+                      child: const SizedBox(width: 2, height: 18),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }

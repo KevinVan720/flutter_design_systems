@@ -583,71 +583,75 @@ class _Source extends StatelessWidget {
       RawWorkState.paused => true,
       _ => false,
     };
-    return RawButton(
-      onPressed: onPressed,
-      selected: selected,
-      semanticSelected: selected ? true : null,
-      excludeSemantics: true,
-      semanticLabel: [
-        spoken ?? label,
-        if (count > 0) w.unreadCount(count),
-        if (marked) w.agentState(state!),
-      ].join(w.listSeparator),
-      builder: (context, states, _) {
-        final line = ConstrainedBox(
-          constraints: BoxConstraints(minHeight: t.density.height(34)),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-            child: Row(
-              spacing: 10,
-              children: [
-                Icon(sign, size: 17, color: selected ? c.onJade : c.jadeText),
-                Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: _name(t).copyWith(color: selected ? c.onJade : null),
+    return StintOpenRow(
+      open: selected,
+      child: RawButton(
+        onPressed: onPressed,
+        selected: selected,
+        semanticSelected: selected ? true : null,
+        excludeSemantics: true,
+        semanticLabel: [
+          spoken ?? label,
+          if (count > 0) w.unreadCount(count),
+          if (marked) w.agentState(state!),
+        ].join(w.listSeparator),
+        builder: (context, states, _) {
+          final line = ConstrainedBox(
+            constraints: BoxConstraints(minHeight: t.density.height(34)),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+              child: Row(
+                spacing: 10,
+                children: [
+                  Icon(sign, size: 17, color: selected ? c.onJade : c.jadeText),
+                  Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: _name(t)
+                          .copyWith(color: selected ? c.onJade : null),
+                    ),
                   ),
-                ),
-                if (marked)
-                  selected
-                      ? Container(
-                          padding: const EdgeInsets.all(2),
-                          decoration: BoxDecoration(
-                            color: c.page,
-                            shape: BoxShape.circle,
-                          ),
-                          child: GlossWorkMark(
+                  if (marked)
+                    selected
+                        ? Container(
+                            padding: const EdgeInsets.all(2),
+                            decoration: BoxDecoration(
+                              color: c.page,
+                              shape: BoxShape.circle,
+                            ),
+                            child: GlossWorkMark(
+                              state: state!,
+                              size: 14,
+                              semanticLabel: '',
+                            ),
+                          )
+                        : GlossWorkMark(
                             state: state!,
-                            size: 14,
+                            size: 16,
                             semanticLabel: '',
                           ),
-                        )
-                      : GlossWorkMark(
-                          state: state!,
-                          size: 16,
-                          semanticLabel: '',
-                        ),
-                if (count > 0) _Bead(count, on: selected ? c.jadeText : null),
-              ],
+                  if (count > 0) _Bead(count, on: selected ? c.jadeText : null),
+                ],
+              ),
             ),
-          ),
-        );
-        return selected
-            ? AnimatedGlossSurface(
-                decoration: _lit(
-                  c,
-                  GlossSurfaceDecoration.gel(
+          );
+          return selected
+              ? AnimatedGlossSurface(
+                  decoration: _lit(
                     c,
-                    radius: context.glossTheme.corner(9),
-                  ).copyWith(lift: .15),
-                  states,
-                ),
-                child: line,
-              )
-            : _RowFace(states, radius: 9, child: line);
-      },
+                    GlossSurfaceDecoration.gel(
+                      c,
+                      radius: context.glossTheme.corner(9),
+                    ).copyWith(lift: .15),
+                    states,
+                  ),
+                  child: line,
+                )
+              : _RowFace(states, radius: 9, child: line);
+        },
+      ),
     );
   }
 }

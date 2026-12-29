@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show rawReduceMotionOf;
 
 import 'models.dart' show Place;
 import 'page_turn.dart' show PlaceOfPage;
@@ -165,4 +166,95 @@ class _EndPosition extends ScrollPositionWithSingleContext {
     }
     return super.applyContentDimensions(minScrollExtent, maxScrollExtent);
   }
+}
+
+/// What was written, on a page under other things: the page opens at its end, as
+/// a chat does, follows to what is added there, and stands where it was once
+/// this has gone.
+class OpensAtEnd extends StatefulWidget {
+  /// [child], with [count] things written in it.
+  const OpensAtEnd({
+    super.key,
+    required this.count,
+    required this.own,
+    required this.child,
+  });
+
+  /// How much there is in it.
+  final int count;
+
+  /// Whether the last one is the reader's own.
+  final bool own;
+
+  /// What was written.
+  final Widget child;
+
+  @override
+  State<OpensAtEnd> createState() => _OpensAtEndState();
+}
+
+class _OpensAtEndState extends State<OpensAtEnd> {
+  ScrollPosition? page;
+
+  /// Where the page stood before, and where its end is.
+  double before = 0, end = 0;
+
+  /// Whether it goes to its end however far that is.
+  bool follows = false;
+  int runs = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    final position = context
+        .findAncestorStateOfType<ScrollableState>()
+        ?.position;
+    if (position == null || position.axis != Axis.vertical) return;
+    page = position;
+    if (position.hasPixels) before = position.pixels;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) position.jumpTo(end = position.maxScrollExtent);
+    });
+  }
+
+  @override
+  void didUpdateWidget(OpensAtEnd oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // To what the reader adds, from wherever they are.
+    if (widget.own && widget.count > oldWidget.count) follows = true;
+  }
+
+  Future<void> _follow() async {
+    final page = this.page;
+    if (!mounted || page == null) return;
+    final stays = follows || page.pixels >= end - 1;
+    end = page.maxScrollExtent;
+    if (!stays || page.pixels >= end - .5) return;
+    if (rawReduceMotionOf(context)) return page.jumpTo(end);
+    follows = true;
+    final run = ++runs;
+    await page.animateTo(
+      end,
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeOutCubic,
+    );
+    if (run == runs) follows = false;
+  }
+
+  @override
+  void dispose() {
+    // The page stays, with something else on it.
+    if (page case final page? when page.hasPixels) page.correctPixels(before);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      NotificationListener<SizeChangedLayoutNotification>(
+        onNotification: (_) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => _follow());
+          return true;
+        },
+        child: SizeChangedLayoutNotifier(child: widget.child),
+      );
 }

@@ -305,74 +305,77 @@ class _SideRow extends StatelessWidget {
       RawWorkState.paused => true,
       _ => false,
     };
-    return RawButton(
-      onPressed: onPressed,
-      selected: open,
-      semanticSelected: open,
-      semanticLabel: [
-        spoken ?? label,
-        if (count > 0) ?counted,
-        if (marked) context.words.agentState(state!),
-      ].join(context.words.listSeparator),
-      excludeSemantics: true,
-      builder: (context, states, _) {
-        final t = context.civicTheme, text = context.kit.text(context);
-        final focused = states.contains(WidgetState.focused);
-        final lit =
-            states.contains(WidgetState.hovered) ||
-            states.contains(WidgetState.pressed);
-        final ink = focused ? t.onFocus : t.textPrimary;
-        return Container(
-          constraints: BoxConstraints(minHeight: high),
-          decoration: BoxDecoration(
-            color: focused
-                ? t.focus
-                : open
-                ? t.background
-                : null,
-            border: BorderDirectional(
-              start: BorderSide(
-                color: open
-                    ? (focused ? t.onFocus : t.action)
-                    : t.action.withValues(alpha: 0),
-                width: 6,
+    return StintOpenRow(
+      open: open,
+      child: RawButton(
+        onPressed: onPressed,
+        selected: open,
+        semanticSelected: open,
+        semanticLabel: [
+          spoken ?? label,
+          if (count > 0) ?counted,
+          if (marked) context.words.agentState(state!),
+        ].join(context.words.listSeparator),
+        excludeSemantics: true,
+        builder: (context, states, _) {
+          final t = context.civicTheme, text = context.kit.text(context);
+          final focused = states.contains(WidgetState.focused);
+          final lit =
+              states.contains(WidgetState.hovered) ||
+              states.contains(WidgetState.pressed);
+          final ink = focused ? t.onFocus : t.textPrimary;
+          return Container(
+            constraints: BoxConstraints(minHeight: high),
+            decoration: BoxDecoration(
+              color: focused
+                  ? t.focus
+                  : open
+                  ? t.background
+                  : null,
+              border: BorderDirectional(
+                start: BorderSide(
+                  color: open
+                      ? (focused ? t.onFocus : t.action)
+                      : t.action.withValues(alpha: 0),
+                  width: 6,
+                ),
               ),
             ),
-          ),
-          padding: const EdgeInsetsDirectional.only(
-            start: 14,
-            end: CivicSpacing.s16,
-          ),
-          child: Row(
-            spacing: CivicSpacing.s12,
-            children: [
-              SizedBox(
-                width: 24,
-                child: IconTheme.merge(
-                  data: IconThemeData(color: ink),
-                  child: Center(child: mark),
-                ),
-              ),
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: (open ? text.name : text.body).copyWith(
-                    color: ink,
-                    decoration: lit ? TextDecoration.underline : null,
-                    decorationColor: ink,
-                    decorationThickness: 2,
+            padding: const EdgeInsetsDirectional.only(
+              start: 14,
+              end: CivicSpacing.s16,
+            ),
+            child: Row(
+              spacing: CivicSpacing.s12,
+              children: [
+                SizedBox(
+                  width: 24,
+                  child: IconTheme.merge(
+                    data: IconThemeData(color: ink),
+                    child: Center(child: mark),
                   ),
                 ),
-              ),
-              if (marked) CivicWorkMark(state: state!, size: 24),
-              if (count > 0) _Count(count, waits: waits, label: ''),
-              ?end,
-            ],
-          ),
-        );
-      },
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: (open ? text.name : text.body).copyWith(
+                      color: ink,
+                      decoration: lit ? TextDecoration.underline : null,
+                      decorationColor: ink,
+                      decorationThickness: 2,
+                    ),
+                  ),
+                ),
+                if (marked) CivicWorkMark(state: state!, size: 24),
+                if (count > 0) _Count(count, waits: waits, label: ''),
+                ?end,
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }

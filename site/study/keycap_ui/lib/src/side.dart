@@ -250,51 +250,54 @@ class _SideRow extends StatelessWidget {
       RawWorkState.paused => true,
       _ => false,
     };
-    return RawButton(
-      onPressed: onPressed,
-      selected: open,
-      semanticSelected: open,
-      semanticLabel: [
-        spoken ?? label,
-        if (count > 0) ?counted,
-        if (marked) context.words.agentState(state!),
-      ].join(context.words.listSeparator),
-      excludeSemantics: true,
-      builder: (context, states, _) => AnimatedKeycapCap(
-        decoration: _placeFace(
-          theme,
-          open: open,
-          pressed: states.contains(WidgetState.pressed),
-          focused: states.contains(WidgetState.focused),
-        ),
-        walls: keycapWalls(theme, 40, KeycapStrength.half),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 30),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Row(
-              spacing: 10,
-              children: [
-                IconTheme.merge(
-                  data: IconThemeData(
-                    color: open ? c.latchedLegend : c.textMuted,
+    return StintOpenRow(
+      open: open,
+      child: RawButton(
+        onPressed: onPressed,
+        selected: open,
+        semanticSelected: open,
+        semanticLabel: [
+          spoken ?? label,
+          if (count > 0) ?counted,
+          if (marked) context.words.agentState(state!),
+        ].join(context.words.listSeparator),
+        excludeSemantics: true,
+        builder: (context, states, _) => AnimatedKeycapCap(
+          decoration: _placeFace(
+            theme,
+            open: open,
+            pressed: states.contains(WidgetState.pressed),
+            focused: states.contains(WidgetState.focused),
+          ),
+          walls: keycapWalls(theme, 40, KeycapStrength.half),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 30),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Row(
+                spacing: 10,
+                children: [
+                  IconTheme.merge(
+                    data: IconThemeData(
+                      color: open ? c.latchedLegend : c.textMuted,
+                    ),
+                    child: SizedBox(width: 24, child: Center(child: mark)),
                   ),
-                  child: SizedBox(width: 24, child: Center(child: mark)),
-                ),
-                Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: (open ? text.name : text.row).copyWith(
-                      color: open ? c.latchedLegend : null,
+                  Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: (open ? text.name : text.row).copyWith(
+                        color: open ? c.latchedLegend : null,
+                      ),
                     ),
                   ),
-                ),
-                if (marked) KeycapWorkMark(state: state!, size: 18),
-                if (count > 0) KeycapBadge(count: count, semanticLabel: ''),
-                ?end,
-              ],
+                  if (marked) KeycapWorkMark(state: state!, size: 18),
+                  if (count > 0) KeycapBadge(count: count, semanticLabel: ''),
+                  ?end,
+                ],
+              ),
             ),
           ),
         ),

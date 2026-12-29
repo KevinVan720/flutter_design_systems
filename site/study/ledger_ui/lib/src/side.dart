@@ -257,56 +257,61 @@ class _ContentsLine extends StatelessWidget {
             : t.textPrimary,
       ),
     );
-    return LedgerPressable(
-      onTap: onPressed,
-      selected: selected,
-      borderRadius: corners,
-      rulesFocus: false,
-      semanticLabel: [
-        spoken ?? label,
-        if (count > 0) ?counted,
-        if (marked) context.words.agentState(state!),
-      ].join(context.words.listSeparator),
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 36),
-        padding: const EdgeInsets.symmetric(
-          horizontal: _Contents._inset,
-          vertical: LedgerSpacing.s6,
-        ),
-        decoration: selected
-            ? BoxDecoration(
-                color: t.selectedFill,
-                borderRadius: corners,
-                border: Border.all(color: t.selectedRing),
-              )
-            : BoxDecoration(
-                borderRadius: corners,
-                border: Border.all(color: t.selectedRing.withValues(alpha: 0)),
-              ),
-        child: count == 0 && !marked
-            ? Row(
-                children: [
-                  Expanded(child: name),
-                  ?end,
-                ],
-              )
-            : LedgerLeaderLine(
-                centred: true,
-                start: name,
-                end: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: LedgerSpacing.s6,
-                  children: [
-                    if (marked) LedgerWorkMark(state: state!, size: 16),
-                    if (count > 0)
-                      LedgerCounter(
-                        count,
-                        format: context.words.number,
-                        style: t.amount.copyWith(color: t.accentText),
-                      ),
-                  ],
+    return StintOpenRow(
+      open: selected,
+      child: LedgerPressable(
+        onTap: onPressed,
+        selected: selected,
+        borderRadius: corners,
+        rulesFocus: false,
+        semanticLabel: [
+          spoken ?? label,
+          if (count > 0) ?counted,
+          if (marked) context.words.agentState(state!),
+        ].join(context.words.listSeparator),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 36),
+          padding: const EdgeInsets.symmetric(
+            horizontal: _Contents._inset,
+            vertical: LedgerSpacing.s6,
+          ),
+          decoration: selected
+              ? BoxDecoration(
+                  color: t.selectedFill,
+                  borderRadius: corners,
+                  border: Border.all(color: t.selectedRing),
+                )
+              : BoxDecoration(
+                  borderRadius: corners,
+                  border: Border.all(
+                    color: t.selectedRing.withValues(alpha: 0),
+                  ),
                 ),
-              ),
+          child: count == 0 && !marked
+              ? Row(
+                  children: [
+                    Expanded(child: name),
+                    ?end,
+                  ],
+                )
+              : LedgerLeaderLine(
+                  centred: true,
+                  start: name,
+                  end: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: LedgerSpacing.s6,
+                    children: [
+                      if (marked) LedgerWorkMark(state: state!, size: 16),
+                      if (count > 0)
+                        LedgerCounter(
+                          count,
+                          format: context.words.number,
+                          style: t.amount.copyWith(color: t.accentText),
+                        ),
+                    ],
+                  ),
+                ),
+        ),
       ),
     );
   }

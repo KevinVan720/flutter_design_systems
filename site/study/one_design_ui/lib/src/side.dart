@@ -16,16 +16,19 @@ extension _Side on _WorkspaceState {
       ),
     _SideName(w.nameOf(Place.chats)),
     for (final talk in crew.chats)
-      OneSideItem(
+      StintOpenRow(
         key: ValueKey(talk.id),
-        icon: TalkFace(talk, size: 22),
-        label: switch (talk.only) {
-          final who? => crew.shortName(who),
-          null => crew.titleOf(talk),
-        },
-        badge: _new(talk.unread),
-        selected: c.place == Place.chats && c.openedChat == talk.id,
-        onPressed: () => openTalk(talk.id),
+        open: c.place == Place.chats && c.openedChat == talk.id,
+        child: OneSideItem(
+          icon: TalkFace(talk, size: 22),
+          label: switch (talk.only) {
+            final who? => crew.shortName(who),
+            null => crew.titleOf(talk),
+          },
+          badge: _new(talk.unread),
+          selected: c.place == Place.chats && c.openedChat == talk.id,
+          onPressed: () => openTalk(talk.id),
+        ),
       ),
   ];
 

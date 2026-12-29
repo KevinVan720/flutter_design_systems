@@ -15,16 +15,19 @@ extension _Side on _WorkspaceState {
       ),
     HyperSectionHeader(title: Text(w.nameOf(Place.chats))),
     for (final talk in crew.chats)
-      HyperSideItem(
+      StintOpenRow(
         key: ValueKey(talk.id),
-        icon: TalkFace(talk, size: 24),
-        label: switch (talk.only) {
-          final who? => crew.shortName(who),
-          null => crew.titleOf(talk),
-        },
-        badge: _new(talk.unread),
-        selected: c.place == Place.chats && c.openedChat == talk.id,
-        onPressed: () => openTalk(talk.id),
+        open: c.place == Place.chats && c.openedChat == talk.id,
+        child: HyperSideItem(
+          icon: TalkFace(talk, size: 24),
+          label: switch (talk.only) {
+            final who? => crew.shortName(who),
+            null => crew.titleOf(talk),
+          },
+          badge: _new(talk.unread),
+          selected: c.place == Place.chats && c.openedChat == talk.id,
+          onPressed: () => openTalk(talk.id),
+        ),
       ),
   ];
 

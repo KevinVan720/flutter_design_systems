@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +12,7 @@ import 'package:studio_ui/studio_ui.dart'
     show StudioButton, StudioMeter, studioLoadFonts;
 
 import '../../stint_core/test/support/ends.dart';
+import '../../stint_core/test/support/entries.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Studio's own on the pages: the running task on the transport, the
@@ -24,6 +28,9 @@ void main() {
   checkEnds(studio);
   checkFacesAtEnds(studio);
   checkBoard(studio);
+  checkNewProject(studio);
+  checkOpenRow(studio);
+  checkTimeKeys(studio, StudioButton, bezel: 2);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {
@@ -116,6 +123,107 @@ void main() {
     expect(ends.top - starts.bottom, greaterThanOrEqualTo(6));
     expect(ends.left, moreOrLessEquals(starts.left, epsilon: .5));
     expect(ends.width, moreOrLessEquals(starts.width, epsilon: .5));
+  });
+
+  // "Open studio · 57m over the 4…"
+  testWidgets('the transport says whole how the time stands', (tester) async {
+    for (final width in [600.0, 640.0, 719.0, 720.0, 834.0, 1280.0]) {
+      await studio.open(tester, 'page=tasks', width: width);
+      final over = find.textContaining('57m over the 45m estimate');
+      expect(over, findsWidgets, reason: 'at $width');
+      final line = tester.renderObject<RenderParagraph>(
+        find.descendant(of: over.first, matching: find.byType(RichText)),
+      );
+      expect(
+        line.didExceedMaxLines,
+        isFalse,
+        reason: '${line.text.toPlainText()} at $width, ${line.size}',
+      );
+    }
+  });
+
+  // In Arabic they stood on two lines.
+  testWidgets('how long somebody is at work stands on one line', (
+    tester,
+  ) async {
+    for (final language in StintLanguage.values) {
+      for (final width in [402.0, 1440.0]) {
+        await studio.open(
+          tester,
+          'page=today&lang=${language.name}',
+          width: width,
+        );
+        final w = StintWords(language);
+        final crew = tester
+            .widget<StudioScope>(find.byType(StudioScope).first)
+            .host
+            .currentState!
+            .crew;
+        for (final now in crew.atWork) {
+          final said = find.text(
+            w.duration(math.max(1, crew.now.difference(now.since).inMinutes)),
+          );
+          expect(said, findsWidgets);
+          for (final text in said.evaluate()) {
+            final line = tester.renderObject<RenderParagraph>(
+              find.descendant(
+                of: find.byWidget(text.widget),
+                matching: find.byType(RichText),
+              ),
+            );
+            expect(
+              line.size.width,
+              greaterThanOrEqualTo(line.getMaxIntrinsicWidth(double.infinity)),
+              reason: '${now.who} in ${language.name} at $width',
+            );
+          }
+        }
+      }
+    }
+  });
+
+  // "2h 30m3h" on a phone 360 wide.
+  testWidgets('the hours over the days keep apart', (tester) async {
+    for (final language in StintLanguage.values) {
+      for (final width in [360.0, 402.0, 834.0]) {
+        await studio.open(
+          tester,
+          'page=time&lang=${language.name}',
+          width: width,
+        );
+        final w = StintWords(language);
+        final c = tester
+            .widget<StudioScope>(find.byType(StudioScope).first)
+            .host
+            .currentState!
+            .crew
+            .c;
+        // Those of one line under each other's names.
+        final lines = <List<Rect>>[];
+        for (final minutes in {...c.dailyMinutes(c.week)}) {
+          if (minutes == 0) continue;
+          for (final text in [w.duration(minutes), w.hours(minutes)]) {
+            for (final at in find.text(text).evaluate()) {
+              final place = tester.getRect(find.byWidget(at.widget));
+              final line = lines.where(
+                (line) => (line.first.center.dy - place.center.dy).abs() < 4,
+              );
+              line.isEmpty ? lines.add([place]) : line.first.add(place);
+            }
+          }
+        }
+        final days = lines.reduce((a, b) => b.length > a.length ? b : a)
+          ..sort((a, b) => a.left.compareTo(b.left));
+        expect(days.length, greaterThan(2));
+        for (var i = 1; i < days.length; i++) {
+          expect(
+            days[i].left - days[i - 1].right,
+            greaterThanOrEqualTo(4),
+            reason: '${language.name} at $width',
+          );
+        }
+      }
+    }
   });
 
   testWidgets('Enter sends what is written to an agent', (tester) async {

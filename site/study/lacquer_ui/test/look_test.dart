@@ -1,13 +1,16 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lacquer_ui/lacquer_ui.dart' show LacquerCard;
+import 'package:lacquer_ui/lacquer_ui.dart'
+    show LacquerButton, LacquerCard, LacquerDialog;
 import 'package:stint_core/stint_core.dart';
+import 'package:stint_core/studio.dart' show StudioScope;
 import 'package:stint_lacquer/design/theme.dart';
 import 'package:stint_lacquer/fonts.dart';
 import 'package:stint_lacquer/stint_lacquer.dart';
 
 import '../../stint_core/test/support/ends.dart';
+import '../../stint_core/test/support/entries.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is Art Deco's own on the pages: the clock over the desk, programmes that
@@ -23,6 +26,43 @@ void main() {
   checkEnds(studio);
   checkFacesAtEnds(studio);
   checkBoard(studio);
+  checkNewProject(studio);
+  checkOpenRow(studio);
+  checkTimeKeys(studio, LacquerButton);
+
+  // The dialog's own words stand in the middle, and the form's stood there too.
+  testWidgets('the words of a form start at the start in a dialog', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=time', width: 1280);
+    // ignore: unawaited_futures
+    tester
+        .widget<StudioScope>(find.byType(StudioScope).first)
+        .host
+        .currentState!
+        .addTime();
+    await settle(tester);
+    final dialog = find.byType(LacquerDialog);
+    double startOf(String words) => tester
+        .getRect(
+          find
+              .descendant(
+                of: dialog,
+                matching: find.text(words, findRichText: true),
+              )
+              .last,
+        )
+        .left;
+    final labels = [w.starts, w.ends].map(startOf);
+    expect(labels.toSet(), hasLength(1));
+    final aligns = tester
+        .widgetList<RichText>(
+          find.descendant(of: dialog, matching: find.byType(RichText)),
+        )
+        .where((text) => text.text.toPlainText() == w.starts)
+        .map((text) => text.textAlign);
+    expect(aligns, everyElement(TextAlign.start));
+  });
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {

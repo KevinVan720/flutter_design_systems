@@ -255,75 +255,78 @@ class _SideRow extends StatelessWidget {
       RawWorkState.paused => true,
       _ => false,
     };
-    return RawButton(
-      onPressed: onPressed,
-      selected: open,
-      semanticSelected: open,
-      semanticLabel: [
-        spoken ?? label,
-        if (count > 0) ?counted,
-        if (marked) context.words.agentState(state!),
-      ].join(context.words.listSeparator),
-      excludeSemantics: true,
-      builder: (context, states, _) {
-        final near =
-            states.contains(WidgetState.hovered) ||
-            states.contains(WidgetState.focused);
-        final risen = ClaySurfaceDecoration.raised(c, radius: 20);
-        return AnimatedClaySurface(
-          decoration: open
-              ? risen.copyWith(
-                  press: states.contains(WidgetState.pressed) ? .6 : 0,
-                  focus: states.contains(WidgetState.focused) ? 1 : 0,
-                  focusColor: c.focus,
-                )
-              : risen.copyWith(
-                  elevation: 0,
-                  shadowOpacity: 0,
-                  shadeOpacity: 0,
-                  lightOpacity: 0,
-                  color: near
-                      ? Color.lerp(c.background, c.clay, .6)
-                      : c.background.withValues(alpha: 0),
-                  focus: states.contains(WidgetState.focused) ? 1 : 0,
-                  focusColor: c.focus,
-                ),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 40),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: ClaySpacing.tight,
-              ),
-              child: Row(
-                spacing: 10,
-                children: [
-                  IconTheme.merge(
-                    data: IconThemeData(
-                      color: open ? c.accentText : c.textSecondary,
-                    ),
-                    child: SizedBox(width: 28, child: Center(child: mark)),
+    return StintOpenRow(
+      open: open,
+      child: RawButton(
+        onPressed: onPressed,
+        selected: open,
+        semanticSelected: open,
+        semanticLabel: [
+          spoken ?? label,
+          if (count > 0) ?counted,
+          if (marked) context.words.agentState(state!),
+        ].join(context.words.listSeparator),
+        excludeSemantics: true,
+        builder: (context, states, _) {
+          final near =
+              states.contains(WidgetState.hovered) ||
+              states.contains(WidgetState.focused);
+          final risen = ClaySurfaceDecoration.raised(c, radius: 20);
+          return AnimatedClaySurface(
+            decoration: open
+                ? risen.copyWith(
+                    press: states.contains(WidgetState.pressed) ? .6 : 0,
+                    focus: states.contains(WidgetState.focused) ? 1 : 0,
+                    focusColor: c.focus,
+                  )
+                : risen.copyWith(
+                    elevation: 0,
+                    shadowOpacity: 0,
+                    shadeOpacity: 0,
+                    lightOpacity: 0,
+                    color: near
+                        ? Color.lerp(c.background, c.clay, .6)
+                        : c.background.withValues(alpha: 0),
+                    focus: states.contains(WidgetState.focused) ? 1 : 0,
+                    focusColor: c.focus,
                   ),
-                  Expanded(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: (open ? text.name : text.row).copyWith(
-                        fontSize: 15,
-                        height: 20 / 15,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 40),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: ClaySpacing.tight,
+                ),
+                child: Row(
+                  spacing: 10,
+                  children: [
+                    IconTheme.merge(
+                      data: IconThemeData(
+                        color: open ? c.accentText : c.textSecondary,
+                      ),
+                      child: SizedBox(width: 28, child: Center(child: mark)),
+                    ),
+                    Expanded(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: (open ? text.name : text.row).copyWith(
+                          fontSize: 15,
+                          height: 20 / 15,
+                        ),
                       ),
                     ),
-                  ),
-                  if (marked) ClayWorkMark(state: state!, size: 18),
-                  if (count > 0) ClayBadge(count: count, semanticLabel: ''),
-                  ?end,
-                ],
+                    if (marked) ClayWorkMark(state: state!, size: 18),
+                    if (count > 0) ClayBadge(count: count, semanticLabel: ''),
+                    ?end,
+                  ],
+                ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

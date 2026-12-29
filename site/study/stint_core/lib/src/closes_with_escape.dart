@@ -6,10 +6,19 @@ import 'package:flutter/widgets.dart';
 /// key takes it first.
 class ClosesWithEscape extends StatefulWidget {
   /// Calls [close] for [child].
-  const ClosesWithEscape({super.key, required this.close, required this.child});
+  const ClosesWithEscape({
+    super.key,
+    required this.close,
+    this.fromFields = false,
+    required this.child,
+  });
 
   /// Closes it, or asks first.
   final VoidCallback close;
+
+  /// Whether the key closes it from a field in it too, as in a search, whose field
+  /// has no use for it: a field takes the key and asks to dismiss what is round it.
+  final bool fromFields;
 
   /// What was opened.
   final Widget child;
@@ -62,5 +71,17 @@ class _ClosesWithEscapeState extends State<ClosesWithEscape> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) => widget.fromFields
+      ? Actions(
+          actions: {
+            DismissIntent: CallbackAction<DismissIntent>(
+              onInvoke: (_) {
+                widget.close();
+                return null;
+              },
+            ),
+          },
+          child: widget.child,
+        )
+      : widget.child;
 }

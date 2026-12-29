@@ -20,6 +20,7 @@ void main() {
   checkEnds(studio);
   checkFacesAtEnds(studio);
   checkBoard(studio);
+  checkNewProject(studio);
 
   // The glyphs in sight, by whether they play.
   Iterable<bool> glyphs(WidgetTester tester) => [
@@ -106,6 +107,16 @@ void main() {
         reason: lang,
       );
     }
+  });
+
+  // It marked Today there.
+  testWidgets('in Settings no place of the bar is marked', (tester) async {
+    await studio.open(tester, 'page=settings', width: 834);
+    final bar = tester.widget<NothingScaffold>(find.byType(NothingScaffold));
+    expect(bar.selectedIndex, -1);
+    await studio.open(tester, 'page=time', width: 834);
+    final time = tester.widget<NothingScaffold>(find.byType(NothingScaffold));
+    expect(time.destinations[time.selectedIndex].label, w.nameOf(Place.time));
   });
 
   testWidgets('the open row of the side list stands whole in sight', (

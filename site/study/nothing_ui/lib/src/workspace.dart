@@ -126,7 +126,8 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                             : null,
                       ),
                   ],
-                  selectedIndex: math.max(0, places.indexOf(c.place.inBar)),
+                  // None is open in Settings, which is no place of the bar.
+                  selectedIndex: places.indexOf(c.place),
                   onDestinationSelected: (i) => go(places[i]),
                   body: body,
                 ),

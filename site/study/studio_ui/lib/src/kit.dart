@@ -1396,7 +1396,10 @@ class _DeskKit extends StudioKit {
     builder: (context, box) => StudioBoard<Task>(
       semanticLabel: label,
       columns: columns,
-      columnWidth: math.max(leastStage(context), ((box.maxWidth - 36) / 4).floorToDouble()),
+      columnWidth: math.max(
+        leastStage(context),
+        ((box.maxWidth - 36) / 4).floorToDouble(),
+      ),
       keyOf: (task) => task.id,
       labelOf: (task) => context.words.text(task.title),
       canMove: canMove,
@@ -1695,7 +1698,7 @@ class _ClockLine extends StatelessWidget {
           // Two lines of a form touch: the bezels of their keys don't, and
           // all times are as wide.
           builder: (context, toggle, open) => Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
+            padding: const EdgeInsets.symmetric(vertical: 6),
             child: StudioButton(
               Text(
                 time,

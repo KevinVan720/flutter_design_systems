@@ -313,55 +313,58 @@ class _SessionKey extends StatelessWidget {
         : quiet
         ? ink.legendMuted
         : ink.legend;
-    return RawButton(
-      onPressed: onPressed,
-      selected: selected,
-      semanticSelected: selected ? true : null,
-      excludeSemantics: true,
-      semanticLabel: [
-        spoken ?? label,
-        if (count > 0) ?counted,
-        if (marked) context.words.agentState(state!),
-      ].join(context.words.listSeparator),
-      builder: (context, states, _) => AnimatedStudioSurface(
-        states: states,
-        decoration: selected
-            ? _keyFace(t, states, lit: true)
-            : _slot(t, states, radius: t.radiusKey),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: t.density.height(36)),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            child: Row(
-              spacing: StudioSpacing.small,
-              children: [
-                if (sign case final sign?)
-                  context.kit.sign(sign, size: 18, color: color),
-                Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: t.textTheme.label.copyWith(color: color),
-                  ),
-                ),
-                if (marked)
-                  state == RawWorkState.working
-                      ? _Bars(who: agent!, size: 16)
-                      : StudioWorkMark(state: state!, size: 16),
-                if (count > 0) ...[
-                  StudioCounter(
-                    value: count,
-                    format: (value) => context.words.number(value.toInt()),
-                    textStyle: t.textTheme.label.copyWith(
-                      color: ink.litLegend,
-                      fontWeight: FontWeight.w600,
+    return StintOpenRow(
+      open: selected,
+      child: RawButton(
+        onPressed: onPressed,
+        selected: selected,
+        semanticSelected: selected ? true : null,
+        excludeSemantics: true,
+        semanticLabel: [
+          spoken ?? label,
+          if (count > 0) ?counted,
+          if (marked) context.words.agentState(state!),
+        ].join(context.words.listSeparator),
+        builder: (context, states, _) => AnimatedStudioSurface(
+          states: states,
+          decoration: selected
+              ? _keyFace(t, states, lit: true)
+              : _slot(t, states, radius: t.radiusKey),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: t.density.height(36)),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: Row(
+                spacing: StudioSpacing.small,
+                children: [
+                  if (sign case final sign?)
+                    context.kit.sign(sign, size: 18, color: color),
+                  Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.textTheme.label.copyWith(color: color),
                     ),
                   ),
-                  const StudioLamp(on: true, size: 7),
+                  if (marked)
+                    state == RawWorkState.working
+                        ? _Bars(who: agent!, size: 16)
+                        : StudioWorkMark(state: state!, size: 16),
+                  if (count > 0) ...[
+                    StudioCounter(
+                      value: count,
+                      format: (value) => context.words.number(value.toInt()),
+                      textStyle: t.textTheme.label.copyWith(
+                        color: ink.litLegend,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const StudioLamp(on: true, size: 7),
+                  ],
+                  ?end,
                 ],
-                ?end,
-              ],
+              ),
             ),
           ),
         ),

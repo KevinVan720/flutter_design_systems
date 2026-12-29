@@ -22,6 +22,7 @@ void main() {
   checkEnds(studio);
   checkFacesAtEnds(studio);
   checkBoard(studio);
+  checkNewProject(studio);
   checkHoursTable(studio);
 
   testWidgets('the places stand beside the page, and are drawn in', (

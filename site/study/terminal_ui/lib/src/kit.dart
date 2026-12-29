@@ -322,7 +322,9 @@ class _TerminalKit extends StudioKit {
       };
       // What a short name takes with its sign, and what the facts have beside it.
       const short = 25;
+      // Facts of several lines have none: a list of them stands under its names.
       final besideShort =
+          (trailing != null || act != null || (factLines ?? 1) == 1) &&
           grid.widthOf(title) + (leading == null ? 0 : grid.cols(2)) <=
               grid.cols(short) &&
           facts != null &&
@@ -494,7 +496,9 @@ class _TerminalKit extends StudioKit {
     title: Text(title),
     message: stintText(body),
     glyph: sign == null ? const Text('∅') : Text(_signIn(context, sign)),
-    action: act == null ? null : TermButton(label: Text(act), onPressed: onAct),
+    action: act == null
+        ? null
+        : _Key(TermButton(label: Text(act), onPressed: onAct)),
   );
 
   @override
@@ -511,9 +515,11 @@ class _TerminalKit extends StudioKit {
     status: TermStatus.error,
     title: Text(title),
     message: Text(help),
-    action: TermButton(
-      label: Text(RawWidgetsLocalizations.of(context).retryButtonLabel),
-      onPressed: onRetry,
+    action: _Key(
+      TermButton(
+        label: Text(RawWidgetsLocalizations.of(context).retryButtonLabel),
+        onPressed: onRetry,
+      ),
     ),
   );
 
@@ -531,11 +537,13 @@ class _TerminalKit extends StudioKit {
     bool wide = false,
   }) {
     final button = act == StudioAct.main
-        ? TermButton.filled(label: Text(label), onPressed: onPressed)
-        : TermButton(
-            label: Text(label),
-            isDestructiveAction: act == StudioAct.danger,
-            onPressed: onPressed,
+        ? _Key(TermButton.filled(label: Text(label), onPressed: onPressed))
+        : _Key(
+            TermButton(
+              label: Text(label),
+              isDestructiveAction: act == StudioAct.danger,
+              onPressed: onPressed,
+            ),
           );
     // Only a phone has buttons as wide as the page.
     return wide && !context.isPhone
@@ -637,17 +645,26 @@ class _TerminalKit extends StudioKit {
       anchorBuilder: (context, anchor) => ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: MediaQuery.sizeOf(context).width / 2,
+          minHeight: context.termTheme.brackets.button.isNone
+              ? grid.lines(2)
+              : 0,
         ),
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          child: TermButton(
-            label: Text.rich(
-              TextSpan(
-                text: '$name ${context.termGlyphs.dropdown}',
-                semanticsLabel: '$label: $name',
+          child: _Key(
+            TermButton(
+              label: Text.rich(
+                TextSpan(
+                  text: '$name ${context.termGlyphs.dropdown}',
+                  semanticsLabel: '$label: $name',
+                ),
               ),
+              // A block is one line high: under each other they keep apart.
+              style: context.termTheme.brackets.button.isNone
+                  ? TermStyle.from(minimumSize: Size(0, grid.lineHeight))
+                  : null,
+              onPressed: anchor.toggle,
             ),
-            onPressed: anchor.toggle,
           ),
         ),
       ),
@@ -737,14 +754,16 @@ class _TerminalKit extends StudioKit {
           selected: on ?? false,
           onSelected: onPressed == null ? null : (_) => onPressed(),
         )
-      : TermButton(
-          label: Text.rich(
-            TextSpan(
-              text: '$label ${context.termGlyphs.close}',
-              semanticsLabel: remove.$1,
+      : _Key(
+          TermButton(
+            label: Text.rich(
+              TextSpan(
+                text: '$label ${context.termGlyphs.close}',
+                semanticsLabel: remove.$1,
+              ),
             ),
+            onPressed: remove.$2,
           ),
-          onPressed: remove.$2,
         );
 
   // What a person fills in.

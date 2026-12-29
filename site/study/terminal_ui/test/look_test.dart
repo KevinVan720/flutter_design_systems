@@ -21,6 +21,7 @@ void main() {
 
   checkFacesAtEnds(studio);
   checkBoard(studio);
+  checkNewProject(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {
@@ -90,6 +91,55 @@ void main() {
     }
   });
 
+  // In this style a button is a block: those of the settings grew into one.
+  testWidgets('in Modern TUI the blocks keep apart and in line', (
+    tester,
+  ) async {
+    Rect faceOf(Finder button) => tester.getRect(
+      find.descendant(of: button, matching: find.byType(CustomPaint)).first,
+    );
+    for (final width in [402.0, 1440.0]) {
+      await studio.open(
+        tester,
+        'page=settings&preset=modern_tui',
+        width: width,
+      );
+      final picks = [
+        for (final pick
+            in find
+                .ancestor(
+                  of: find.byWidgetPredicate(
+                    (widget) =>
+                        widget is RichText &&
+                        widget.text
+                            .toPlainText(includeSemanticsLabels: false)
+                            .endsWith(' ▾'),
+                  ),
+                  matching: find.byType(TermButton),
+                )
+                .evaluate())
+          faceOf(find.byWidget(pick.widget)),
+      ]..sort((a, b) => a.top.compareTo(b.top));
+      expect(picks.length, greaterThan(2));
+      for (var i = 1; i < picks.length; i++) {
+        expect(picks[i].top - picks[i - 1].bottom, greaterThan(8));
+        expect(picks[i].right, picks[i - 1].right);
+      }
+
+      await studio.open(tester, 'page=today&preset=modern_tui', width: width);
+      // On a wide page they stand at its end.
+      if (width > 1000) continue;
+      final stop = faceOf(find.widgetWithText(TermButton, w.stopTimer).first);
+      final over = tester.getRect(find.textContaining('57m over the').first);
+      // The painter leaves its own first cell empty.
+      final cell = tester
+          .element(find.byType(TermPane).first)
+          .termGrid
+          .cellWidth;
+      expect(stop.left + cell, moreOrLessEquals(over.left, epsilon: .5));
+    }
+  });
+
   // "Fieldwork · 478h…", where the row has a count at its end.
   testWidgets('beside a short name the facts of a row are read whole', (
     tester,
@@ -120,6 +170,31 @@ void main() {
       }
     }
     expect(all, isEmpty);
+  });
+
+  // Quill's stood beside its name, those of the others under theirs.
+  testWidgets("the agents' rows in Settings are alike", (tester) async {
+    for (final width in [402.0, 834.0, 1024.0, 1280.0, 1440.0, 1920.0]) {
+      await studio.open(tester, 'page=settings', width: width);
+      final facts = find.descendant(
+        of: find.byType(TermListTile),
+        matching: find.textContaining('Asks first to', findRichText: true),
+      );
+      final tops = {
+        for (final fact in facts.evaluate())
+          (tester.getTopLeft(find.byWidget(fact.widget)).dy -
+                  tester
+                      .getTopLeft(
+                        find.ancestor(
+                          of: find.byWidget(fact.widget),
+                          matching: find.byType(TermListTile),
+                        ),
+                      )
+                      .dy)
+              .round(),
+      };
+      expect(tops, hasLength(1), reason: '${width.round()}');
+    }
   });
 
   testWidgets('a room is a log: when, who and what in three columns', (
