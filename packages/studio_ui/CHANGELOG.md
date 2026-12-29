@@ -1,3 +1,13 @@
+## 5.8.1
+
+### Fixed
+
+- A corner scale's `fullMaxRadius` is the most a round end reaches, in a `StudioFloatingKey` and in every part a style
+  gives the full step. It did nothing in Studio. Lamps, knobs, a radio button and a person's picture stay round.
+- A `StudioBadge` has the corners of a readout's window and a `StudioWorkMark` a key's, whatever the theme's scale. They
+  kept Studio's own. So does the dish of a `StudioKeyForm.mechanical` key in a theme squarer than Studio's: it is square
+  on a square key.
+
 ## 5.8.0
 
 ### Added

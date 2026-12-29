@@ -268,6 +268,7 @@ class _Clip extends StatelessWidget {
               alpha: running ? .16 : .09,
             ),
             line: ink.displayLine,
+            corner: cornerWith(context.studioTheme.shapeScheme.corners, 4),
             head: running ? ink.danger : null,
             rtl: Directionality.of(context) == TextDirection.rtl,
           ),
@@ -285,12 +286,13 @@ class _ClipPainter extends CustomPainter {
     required this.wave,
     required this.region,
     required this.line,
+    required this.corner,
     required this.head,
     required this.rtl,
   });
 
   final int seed;
-  final double planned, recorded;
+  final double planned, recorded, corner;
   final Color wave, region, line;
 
   /// The head that records, where the task runs.
@@ -314,7 +316,7 @@ class _ClipPainter extends CustomPainter {
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTWH(0, 0, plan, size.height),
-        const Radius.circular(4),
+        Radius.circular(corner),
       ),
       Paint()..color = region,
     );
@@ -353,6 +355,7 @@ class _ClipPainter extends CustomPainter {
       old.wave != wave ||
       old.region != region ||
       old.line != line ||
+      old.corner != corner ||
       old.head != head ||
       old.rtl != rtl;
 }
@@ -387,7 +390,10 @@ class _Face extends StatelessWidget {
           dimension: size,
           child: StudioSurface(
             decoration: t.colors.readoutDecoration.copyWith(
-              radius: math.max(4, size * .2),
+              radius: cornerWith(
+                t.shapeScheme.corners,
+                math.max(4, size * .2),
+              ),
             ),
             child: Icon(sign, size: size * .54, color: t.colors.readoutLit),
           ),

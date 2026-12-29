@@ -162,7 +162,12 @@ class StudioFloatingKey extends StatelessWidget {
           theme.components.floatingKey,
         ], states);
         final side = layered.heightOf(56);
-        final face = layered.on(_litFace(c, states, side / 2));
+        // Round, or as round as the theme's scale lets a full corner be.
+        final corner = math.min(
+          side / 2,
+          theme.shapeScheme.corners.fullMaxRadius ?? double.infinity,
+        );
+        final face = layered.on(_litFace(c, states, corner));
         final light = face.foreground ?? c.onLitKey;
         final on = !states.contains(WidgetState.disabled);
         final pressed = states.contains(WidgetState.pressed);
@@ -179,7 +184,7 @@ class StudioFloatingKey extends StatelessWidget {
               ? Duration.zero
               : const Duration(milliseconds: 120),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(side / 2),
+            borderRadius: BorderRadius.circular(corner),
             boxShadow: [
               BoxShadow(
                 color: c.shadow.withValues(alpha: night ? 0.6 : 0.28),
