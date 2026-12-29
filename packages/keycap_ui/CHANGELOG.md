@@ -9,6 +9,7 @@
 - On a phone the key in a `KeycapScreen`'s footer is as wide as the page, as the keys in a sheet's footer are. It was as
   wide as its words, in the middle.
 - A screen reader hears the entry and the button of a sized `KeycapTextField` apart. It heard them as one.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
 
 ## 5.8.0
 
