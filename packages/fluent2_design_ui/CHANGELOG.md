@@ -12,6 +12,8 @@
   choices keeps, as in `Fluent2Menu`. It was left out.
 - An entry with a submenu has its arrow in a `Fluent2ContextMenu`. It had none, and it stood in the colour of one that
   is switched off.
+- An unchosen tab of a `Fluent2TabList` has its line only under the pointer, as Fluent's. At rest it drew one in
+  `transparentStroke`, seen in a theme that gives that token a colour.
 
 ## 5.8.0
 
