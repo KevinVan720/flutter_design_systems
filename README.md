@@ -92,7 +92,8 @@ agent.
 
 ## Feedback
 
-Most looks are at version 5. The newest ones are at 0.x, where a name can still change from one release to the next.
+Most looks are at version 5, the newest at version 1: a name stays until the next whole number. Liquid Glass and
+Northern Lights are at 0.x, where a name can still change from one release to the next.
 If a component is missing, a name reads wrong or a control looks off at some size, open an issue and say which package,
 which component and the screen size.
 

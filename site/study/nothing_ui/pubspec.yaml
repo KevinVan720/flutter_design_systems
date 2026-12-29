@@ -7,7 +7,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  nothing_ui: ^0.3.1
+  nothing_ui: ^1.0.0
   ui_core: ^3.19.0
   stint_core:
     path: ../stint_core

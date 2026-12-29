@@ -2,7 +2,7 @@ name: we_design_ui
 description: >-
   An independent Flutter version of WeUI, the open-source design system of WeChat's pages and mini programs, in light
   and dark. Not affiliated with or endorsed by Tencent.
-version: 0.1.1
+version: 1.0.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/weui/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/weui/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/we_design_ui
