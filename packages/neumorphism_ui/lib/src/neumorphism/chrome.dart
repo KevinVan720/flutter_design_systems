@@ -520,12 +520,7 @@ class NeumorphicRailLink extends StatelessWidget {
               t.density.padding(
                 const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               );
-          final face =
-              selected ||
-              look.backgroundColor != null ||
-              look.side != null ||
-              look.sideColor != null ||
-              look.shape != null;
+          final face = selected || _drawsFace(look);
           return ConstrainedBox(
             constraints: BoxConstraints(
               minHeight: math.max(
@@ -1225,10 +1220,7 @@ class _TabFace extends StatelessWidget {
     final pad = _BarRoom.tightOf(context)
         ? tightInset.copyWith(top: dense.top, bottom: dense.bottom)
         : dense;
-    final styled =
-        !(style?.isEmpty ?? true) ||
-        !(neumorphicUnsized(t.segmentedButtonStyle)?.isEmpty ?? true);
-    return on || styled
+    return on || _drawsFace(look)
         ? NeumorphicSurface(
             cast: on
                 ? NeumorphicSurfaceLevel.groove
@@ -1240,12 +1232,26 @@ class _TabFace extends StatelessWidget {
             padding: pad,
             child: Center(heightFactor: 1, child: column),
           )
-        : Padding(
-            padding: pad,
-            child: Center(heightFactor: 1, child: column),
+        : neumorphicSized(
+            look,
+            Padding(
+              padding: look.padding(Directionality.of(context)) ?? pad,
+              child: Center(heightFactor: 1, child: column),
+            ),
           );
   }
 }
+
+/// Whether a place at rest has a face in [look]: only where its style gives it something to draw. One that speaks of the
+/// chosen place alone, or of words and sizes, leaves the others flat on the bar.
+bool _drawsFace(RawStyleOf look) =>
+    look.backgroundColor != null ||
+    look.side != null ||
+    look.sideColor != null ||
+    look.shape != null ||
+    look.depth != null ||
+    look.shadows != null ||
+    look.backgroundBuilder != null;
 
 /// What a destination on the sidebar shows in the states of the pressable round it (its [NeumorphicStatesScope]).
 class _NavRowFace extends StatelessWidget {
@@ -1306,13 +1312,10 @@ class _NavRowFace extends StatelessWidget {
     final pad = t.density.padding(
       const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
     );
-    final styled =
-        !(style?.isEmpty ?? true) ||
-        !(neumorphicUnsized(t.segmentedButtonStyle)?.isEmpty ?? true);
     return ConstrainedBox(
       key: item.key,
       constraints: BoxConstraints(minHeight: t.density.height(48)),
-      child: on || styled
+      child: on || _drawsFace(look)
           ? NeumorphicSurface(
               cast: on
                   ? NeumorphicSurfaceLevel.groove
@@ -1323,7 +1326,13 @@ class _NavRowFace extends StatelessWidget {
               padding: pad,
               child: row,
             )
-          : Padding(padding: pad, child: row),
+          : neumorphicSized(
+              look,
+              Padding(
+                padding: look.padding(Directionality.of(context)) ?? pad,
+                child: row,
+              ),
+            ),
     );
   }
 }

@@ -1,3 +1,11 @@
+## 5.9.1
+
+### Fixed
+
+- Under a `segmentedButtonStyle` that speaks of the chosen segment alone, or only of words, the places at rest in a
+  `NeumorphicNavigationBar`, a `NeumorphicNavigationRail` and a `NeumorphicNavigationDrawer` stay flat. A raised plate stood
+  under each. A style that gives them a fill, an edge, a shape or a depth draws it as before.
+
 ## 5.9.0
 
 ### Added
