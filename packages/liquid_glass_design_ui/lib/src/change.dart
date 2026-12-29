@@ -83,6 +83,20 @@ GlassLook lookOf(
   );
 }
 
+/// The colour of a pane of [kind] at [context] that isn't glass and has no tint, [dark] from light (0) to dark mode (1): opaque, so that what
+/// lies on it can be drawn in a colour of its own rather than as a step from what is under it. Null where the panes are glass.
+Color? groundOffGlass(BuildContext context, GlassKind kind, double dark) {
+  if (isGlass(context)) return null;
+  final contrast = Needs.of(context).contrast;
+  Color fill({required bool dark}) => GlassLaws.plainOf(
+    kind,
+    dark: dark,
+    dense: true,
+    contrast: contrast,
+  ).withValues(alpha: 1);
+  return Color.lerp(fill(dark: false), fill(dark: true), dark);
+}
+
 /// Glass right under it is a large pane that words are read on: a sheet's, an alert's, a menu's, a popover's, a column's. In a style with a
 /// material of its own such a pane is a thin layer of it, [thin] of the way: 1 for a sheet, an alert or a popover, .75 for a menu, which
 /// keeps a quarter of the style's own light on its rim. It is as light or dark as the page all over, up to its rim, with its words in the

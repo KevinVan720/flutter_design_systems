@@ -19,6 +19,7 @@ import 'edit_menu.dart' show GlassEditMenu, systemEditItems;
 import 'faint.dart';
 import 'field_error.dart';
 import 'glass.dart';
+import 'ground.dart';
 import 'group.dart';
 import 'reach.dart';
 import 'hover.dart' show presentsAsDesktop;
@@ -576,6 +577,9 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
                     : null,
                 bordered ? (desk ? _deskLine : _line).at(dark, strong) : null,
                 desk && bordered ? 1 : 1 / dpr,
+                ground: GlassWords.of(context) == null
+                    ? Ground.of(context)
+                    : null,
               ),
 
               child: child,
@@ -797,8 +801,9 @@ class _FieldPainter extends GlassStep {
     this.strength,
     this.fill,
     this.line,
-    this.lineWidth,
-  );
+    this.lineWidth, {
+    this.ground,
+  });
 
   final GlassShape shape;
   // How far to the dark the filled field's steps have gone, 0 to 1, and how much of them it takes (half when off).
@@ -808,6 +813,19 @@ class _FieldPainter extends GlassStep {
   final Color? line;
   // How wide the line is.
   final double lineWidth;
+  // The page's or the card's colour under a filled field, where it is known.
+  final Color? ground;
+
+  // The step to the dark by [levels] as a share of black, which comes to the same over the ground; null where that isn't known, or is too dark
+  // for the step. A share of black needs no copy of what is behind it, as the step does (see [glassStepPaint]).
+  Color? _shade(int levels) {
+    final ground = this.ground;
+    if (ground == null) return null;
+    final share = levels / 85 / (ground.r + ground.g + ground.b);
+    return share < .5
+        ? Color.from(alpha: share, red: 0, green: 0, blue: 0)
+        : null;
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -821,12 +839,13 @@ class _FieldPainter extends GlassStep {
       final down = (_darker * (1 - dark) * strength).round(),
           up = (_lighter * dark * strength).round();
       if (down > 0) {
-        canvas.drawPath(
-          path,
-          Paint()
-            ..color = Color.fromARGB(255, down, down, down)
-            ..blendMode = BlendMode.difference,
-        );
+        canvas.drawPath(path, switch (_shade(down)) {
+          final shade? => Paint()..color = shade,
+          null =>
+            Paint()
+              ..color = Color.fromARGB(255, down, down, down)
+              ..blendMode = BlendMode.difference,
+        });
       }
       if (up > 0) {
         canvas.drawPath(
@@ -876,6 +895,7 @@ class _FieldPainter extends GlassStep {
     fill,
     line,
     lineWidth,
+    ground: ground,
   );
 
   @override
@@ -885,7 +905,8 @@ class _FieldPainter extends GlassStep {
       old.strength != strength ||
       old.fill != fill ||
       old.line != line ||
-      old.lineWidth != lineWidth;
+      old.lineWidth != lineWidth ||
+      old.ground != ground;
 }
 
 /// Small marks drawn as lines: a lens, a cross in a disc, a cross, a minus and a plus.
@@ -1601,6 +1622,14 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
                                                     : GlassTextTone.secondary,
                                                 opacity: opacity,
                                                 blur: blur,
+                                                // Off glass the field's own pane, opaque, is what lies under it.
+                                                ground: widget.filled
+                                                    ? null
+                                                    : groundOffGlass(
+                                                        context,
+                                                        widget.kind,
+                                                        dark,
+                                                      ),
                                                 child: words!,
                                               ),
                                             );
