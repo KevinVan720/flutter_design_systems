@@ -2267,7 +2267,8 @@ class _PointedState extends State<_Pointed> {
 
   @override
   Widget build(BuildContext context) => MouseRegion(
-    opaque: false,
+    // Hit where its child is, so a press goes no further than the field.
+    hitTestBehavior: HitTestBehavior.deferToChild,
     onEnter: (_) => setState(() => _on = true),
     onExit: (_) => setState(() => _on = false),
     child: widget.builder(context, _on),

@@ -1714,7 +1714,8 @@ class _DeckTipGuardState extends State<_DeckTipGuard> {
       includeSemantics: false,
       onFocusChange: _focusChanged,
       child: MouseRegion(
-        opaque: false,
+        // Hit where its child is, so a press goes no further than the button.
+        hitTestBehavior: HitTestBehavior.deferToChild,
         onExit: (_) => _release(),
         child: Listener(
           onPointerDown: (event) {
