@@ -194,7 +194,8 @@ class _TimerLine extends StatelessWidget {
     final line = LayoutBuilder(
       builder: (context, box) {
         final width = box.maxWidth / MediaQuery.textScalerOf(context).scale(1);
-        if (width >= 700) {
+        // Two keys, each as wide as one may be, fill a narrower line whole.
+        if (width >= 640) {
           return Row(
             spacing: MinimalSpacing.s16,
             children: [
@@ -220,7 +221,18 @@ class _TimerLine extends StatelessWidget {
                 Expanded(flex: 2, child: clock),
               ],
             ),
-            StintPair(first: start(wide: true), second: turn(wide: true)),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: 2 * MinimalLayout.controlMax + 8,
+                ),
+                child: StintPair(
+                  first: start(wide: true),
+                  second: turn(wide: true),
+                ),
+              ),
+            ),
           ],
         );
       },

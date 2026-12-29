@@ -1,5 +1,4 @@
 import 'package:flutter/rendering.dart' show RenderParagraph;
-import 'package:flutter/widgets.dart' show RichText, TextSelection;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:stint_core/stint_core.dart';
@@ -72,6 +71,33 @@ void main() {
       }
     });
   }
+
+  // Between 780 and 880 the two keys of Metro map's timer stood apart, each as
+  // wide as a key may be, and ended before the card did.
+  testWidgets('the timer has its keys beside each other', (tester) async {
+    for (final style in siteStyles.keys) {
+      for (var width = 640.0; width <= 960; width += 40) {
+        await studio.open(tester, 'page=today&preset=$style', width: width);
+        final keys = [
+          for (final word in [w.stopTimer, w.switchTask])
+            tester.getRect(
+              find
+                  .ancestor(
+                    of: find.text(word).first,
+                    matching: find.byType(DecoratedBox),
+                  )
+                  .first,
+            ),
+        ];
+        final gap = keys.last.left - keys.first.right;
+        expect(
+          gap,
+          inInclusiveRange(0, 17),
+          reason: '$style at ${width.round()}',
+        );
+      }
+    }
+  });
 
   testWidgets('a page begins where its title does', (tester) async {
     for (final width in [1440.0, 1920.0]) {
