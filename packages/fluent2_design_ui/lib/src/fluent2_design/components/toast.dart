@@ -400,46 +400,55 @@ class Fluent2Toast extends StatelessWidget {
                   color: ink,
                 ),
               ),
+              // The action stands on the line of the words.
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: t.spacing.xs,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  spacing: t.spacing.s,
                   children: [
-                    if (head != null)
-                      fluent2Text(
-                        head,
-                        style: t.body1Strong.merge(look.textStyle),
-                      ),
-                    fluent2Text(
-                      message,
-                      style: (head == null ? t.body1Strong : t.body1).merge(
-                        look.textStyle,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: t.spacing.xs,
+                        children: [
+                          if (head != null)
+                            fluent2Text(
+                              head,
+                              style: t.body1Strong.merge(look.textStyle),
+                            ),
+                          fluent2Text(
+                            message,
+                            style: (head == null ? t.body1Strong : t.body1)
+                                .merge(look.textStyle),
+                          ),
+                        ],
                       ),
                     ),
+                    if (label != null)
+                      Padding(
+                        // Clear of the words, which it stands close behind.
+                        padding: EdgeInsetsDirectional.only(start: t.spacing.s),
+                        child: Fluent2Pressable(
+                          onPressed: onAction,
+                          semanticLabel: fluent2PlainText(label),
+                          radius: t.radiusSmall,
+                          builder: (context, states) => fluent2Text(
+                            label,
+                            maxLines: 1,
+                            style: t.body1Strong.c(
+                              states.press.pick(
+                                t.colors.brandForegroundLink,
+                                t.colors.brandForegroundLinkHover,
+                                t.colors.brandForegroundLinkPressed,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
-              if (label != null)
-                Padding(
-                  // Clear of the words, which it stands close behind.
-                  padding: EdgeInsetsDirectional.only(start: t.spacing.s),
-                  child: Fluent2Pressable(
-                    onPressed: onAction,
-                    semanticLabel: fluent2PlainText(label),
-                    radius: t.radiusSmall,
-                    builder: (context, states) => fluent2Text(
-                      label,
-                      maxLines: 1,
-                      style: t.body1Strong.c(
-                        states.press.pick(
-                          t.colors.brandForegroundLink,
-                          t.colors.brandForegroundLinkHover,
-                          t.colors.brandForegroundLinkPressed,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
             ],
           ),
         ),
