@@ -6,6 +6,7 @@ import 'package:frosted_ui/frosted_ui.dart' show FrostedThemeData;
 import 'package:gloss_ui/gloss_ui.dart' show GlossThemeData;
 import 'package:keycap_ui/keycap_ui.dart' show KeycapThemeData;
 import 'package:minimal_ui/minimal_ui.dart' show MinimalThemeData;
+import 'package:neumorphism_ui/neumorphism_ui.dart' show NeumorphicThemeData;
 import 'package:sketch_ui/sketch_ui.dart' show SketchThemeData;
 import 'package:stint_brutal/design/settings.dart' as brutal;
 import 'package:stint_brutal/design/theme.dart' as brutal;
@@ -31,6 +32,8 @@ import 'package:stint_liquid_glass_design/design/settings.dart' as liquid_glass;
 import 'package:stint_liquid_glass_design/design/theme.dart' as liquid_glass;
 import 'package:stint_minimal/design/settings.dart' as minimal;
 import 'package:stint_minimal/design/theme.dart' as minimal;
+import 'package:stint_neumorphism/design/settings.dart' as neumorphism;
+import 'package:stint_neumorphism/design/theme.dart' as neumorphism;
 import 'package:stint_sketch/design/settings.dart' as sketch;
 import 'package:stint_sketch/design/theme.dart' as sketch;
 
@@ -76,6 +79,11 @@ final lookSettings = <String, SiteLook>{
     minimal.siteSettings,
     minimal.siteStyles.keys,
     (style, brightness) => minimal.siteTheme(style, null, brightness),
+  ),
+  'neumorphism': SiteLook<NeumorphicThemeData>(
+    neumorphism.siteSettings,
+    neumorphism.siteStyles.keys,
+    (style, brightness) => neumorphism.siteTheme(style, null, brightness),
   ),
   'sketch': SiteLook<SketchThemeData>(
     sketch.siteSettings,
