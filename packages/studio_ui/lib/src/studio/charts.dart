@@ -7,6 +7,7 @@
 library;
 
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -1301,9 +1302,10 @@ class StudioPieChart extends StatelessWidget {
           holeRadius: .7,
           formatValue: (v) => _figure(words, v),
           builder: (context, pie) => glass(
-            CustomPaint(
-              painter: _RingPainter(
+            _RingPaint(
+              painter: (glow) => _RingPainter(
                 pie: pie,
+                glow: glow,
                 lights: lights,
                 unlit: c.onReadout.withValues(alpha: 0.08),
                 glows: glows,
@@ -1373,9 +1375,116 @@ class StudioPieChart extends StatelessWidget {
 // The ring as ui_core lays it out, as a meter's ring of lamps: each lamp lit
 // in the light of the share it stands in, the picked share's lamps glowing
 // (on a dark glass), the lamps of no share unlit.
+// Paints a ring, and keeps its lamps' glow for as long as it is there.
+class _RingPaint extends StatefulWidget {
+  const _RingPaint({required this.painter, required this.child});
+
+  final CustomPainter Function(_LampGlow glow) painter;
+  final Widget child;
+
+  @override
+  State<_RingPaint> createState() => _RingPaintState();
+}
+
+class _RingPaintState extends State<_RingPaint> {
+  final _LampGlow _glow = _LampGlow();
+
+  @override
+  void dispose() {
+    _glow.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(painter: widget.painter(_glow), child: widget.child);
+}
+
+/// The glow round a ring's lamps, which are all alike: one is blurred, once
+/// for a size, and kept as a white picture. A phone's renderer would blur each
+/// of them in passes of its own, once more for every frame the ring is in.
+class _LampGlow {
+  static const double _blur = 3;
+  // How far the blur reaches, and its pixels to a logical one: it is soft.
+  static const double _reach = 4 * _blur;
+  static const double _scale = 2;
+
+  final Map<(double, double, double), ui.Image> _pictures = {};
+
+  /// The glow of the lamp that starts at [from] and runs [sweep] along the
+  /// circle in [ring], [width] wide, in [color].
+  void paint(
+    Canvas canvas,
+    Rect ring,
+    double from,
+    double sweep,
+    double width,
+    Color color,
+  ) {
+    // The lamp at three o'clock, round the ring's centre.
+    final radius = ring.width / 2;
+    final outer = radius + width / 2;
+    final half = outer * math.sin(sweep / 2) + _reach;
+    final box = Rect.fromLTRB(
+      radius - width / 2 - _reach,
+      -half,
+      outer + _reach,
+      half,
+    );
+    final picture = _pictures[(radius, width, sweep)] ??= () {
+      // The lamps at rest and the picked ones: more are of a size gone by.
+      if (_pictures.length >= 4) dispose();
+      final recorder = ui.PictureRecorder();
+      Canvas(recorder)
+        ..scale(_scale)
+        ..translate(-box.left, -box.top)
+        ..drawArc(
+          Rect.fromCircle(center: Offset.zero, radius: radius),
+          -sweep / 2,
+          sweep,
+          false,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = width
+            ..color = const Color(0xFFFFFFFF)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, _blur),
+        );
+      final recorded = recorder.endRecording();
+      final picture = recorded.toImageSync(
+        (box.width * _scale).ceil(),
+        (box.height * _scale).ceil(),
+      );
+      recorded.dispose();
+      return picture;
+    }();
+    canvas
+      ..save()
+      ..translate(ring.center.dx, ring.center.dy)
+      ..rotate(from + sweep / 2)
+      ..drawImageRect(
+        picture,
+        Offset.zero & (box.size * _scale),
+        box,
+        Paint()
+          ..colorFilter = ColorFilter.mode(color, BlendMode.srcIn)
+          ..filterQuality = FilterQuality.low,
+      )
+      ..restore();
+  }
+
+  /// Lets the pictures go; the next paint makes them anew.
+  void dispose() {
+    for (final picture in _pictures.values) {
+      picture.dispose();
+    }
+    _pictures.clear();
+  }
+}
+
 class _RingPainter extends CustomPainter {
   _RingPainter({
     required this.pie,
+    required this.glow,
     required this.lights,
     required this.unlit,
     required this.glows,
@@ -1389,6 +1498,7 @@ class _RingPainter extends CustomPainter {
   final Color? focus;
 
   final RawPieChartDetails pie;
+  final _LampGlow glow;
   final List<Color> lights;
   final Color unlit;
   final bool glows;
@@ -1430,12 +1540,13 @@ class _RingPainter extends CustomPainter {
       final picked = i != null && i == lit;
       void arc(Paint p) => canvas.drawArc(rect, from, step - gap, false, p);
       if (i != null && glows) {
-        arc(
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = width + (picked ? 6 : 3)
-            ..color = colour.withValues(alpha: picked ? .4 : .2)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+        glow.paint(
+          canvas,
+          rect,
+          from,
+          step - gap,
+          width + (picked ? 6 : 3),
+          colour.withValues(alpha: picked ? .4 : .2),
         );
       }
       arc(
@@ -1463,6 +1574,7 @@ class _RingPainter extends CustomPainter {
   @override
   bool shouldRepaint(_RingPainter old) =>
       old.pie != pie ||
+      old.glow != glow ||
       !listEquals(old.lights, lights) ||
       old.unlit != unlit ||
       old.glows != glows ||
