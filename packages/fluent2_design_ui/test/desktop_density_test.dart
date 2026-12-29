@@ -146,6 +146,7 @@ final _entries = <_Entry>[
     ),
     hint: 'Message',
     words: 'On my way',
+    capitals: true,
   ),
   _Entry(
     'number field',
