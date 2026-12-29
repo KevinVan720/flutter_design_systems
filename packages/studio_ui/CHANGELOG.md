@@ -1,3 +1,10 @@
+## 5.8.1
+
+### Fixed
+
+- A picture or rows flush in a `StudioPanel` or a `StudioDisplay`, with `padding: EdgeInsets.zero`, take its corners and
+  leave its edge line clear. They covered both, and stood out past the corners.
+
 ## 5.8.0
 
 ### Added

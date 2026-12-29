@@ -71,7 +71,11 @@ export 'studio/select.dart'
 export 'studio/signature.dart';
 export 'studio/sound_bars.dart';
 export 'studio/surface.dart'
-    hide StudioDecorationPainter, paintStudioDecoration, paintStudioFocusLight;
+    hide
+        StudioDecorationPainter,
+        StudioFlush,
+        paintStudioDecoration,
+        paintStudioFocusLight;
 export 'studio/swap.dart';
 export 'studio/text_field.dart' hide StudioFieldLabel, StudioFieldMessage;
 export 'studio/theme.dart';
