@@ -1,3 +1,4 @@
+import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_civic/design/theme.dart';
 import 'package:stint_civic/fonts.dart';
@@ -37,6 +38,20 @@ void main() {
     await press(tester, w.switchTask);
     expect(words(tester), contains(w.search));
     expect(words(tester), isNot(contains('Find a page or action')));
+  });
+
+  testWidgets('by night a name stands in the middle of Wayfinding’s band', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=tasks&preset=wayfinding&theme=dark');
+    final bar = find.byType(CivicTopBar);
+    final top = MediaQuery.paddingOf(tester.element(bar)).top;
+    final band = tester.getRect(bar);
+    final name = find.descendant(of: bar, matching: find.text(w.tasks));
+    expect(
+      tester.getCenter(name).dy,
+      closeTo((band.top + top + band.bottom) / 2, 1),
+    );
   });
 
   for (final style in siteStyles.keys) {

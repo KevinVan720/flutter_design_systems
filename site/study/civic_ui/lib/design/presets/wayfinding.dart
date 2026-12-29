@@ -78,9 +78,12 @@ CivicThemeData _style(CivicThemeData base) {
     actionEdge: base.action,
     buttonEdge: base.buttonFill,
     secondaryEdge: second,
+    // A black line under the yellow band by day. Elsewhere the line would have
+    // the band's own colour, and the page's name would stand high in it: none.
     topBarStyle: CivicStyle.from(
       backgroundColor: sign,
       foregroundColor: onSign,
+      side: own && !night ? null : BorderSide.none,
     ),
     // The keyboard's place is blue where yellow is on every wall.
     focus: own ? Color(night ? 0xFF7DB4FF : 0xFF0B57C4) : null,
