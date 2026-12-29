@@ -1,10 +1,3 @@
-## 5.7.1
-
-### Fixed
-
-- A picture or rows flush in a `StreamlineCard`, with `padding: EdgeInsets.zero`, stand inside its chrome bezel and take
-  its corners. They covered the bezel, and stood out past the corners.
-
 ## 5.7.0
 
 ### Added
@@ -22,6 +15,8 @@
 - With less motion a page that closes is gone within 100 ms. With an iPhone's Reduce Motion it stood there unchanged for
   320 ms.
 - An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+- A picture or rows flush in a `StreamlineCard`, with `padding: EdgeInsets.zero`, stand inside its chrome bezel and take
+  its corners. They covered the bezel, and stood out past the corners.
 
 ## 5.6.0
 

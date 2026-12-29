@@ -1,11 +1,3 @@
-## 2.12.0
-
-### Added
-
-- `DesignBlurCheck` names what draws a blur whose sigma is 0.5 or less. Impeller takes it for no blur, and then blurs it
-  the long way, in passes of its own, in every frame. One such shadow under each of seven keys took more than half of
-  their page's time on the raster thread; 0.51 looks the same.
-
 ## 2.11.0
 
 ### Added
@@ -17,6 +9,9 @@
 - `panel_theme.dart` with `testPanelTheme`: an open dialog, sheet or menu follows the app's theme when it changes, and
   one opened from a part of the page with a theme of its own keeps that. It goes by what is drawn, so it finds a copy of
   the theme, the page's text style taken along and a part's own colours alike.
+- `DesignBlurCheck` names what draws a blur whose sigma is 0.5 or less. Impeller takes it for no blur, and then blurs it
+  the long way, in passes of its own, in every frame. One such shadow under each of seven keys took more than half of
+  their page's time on the raster thread; 0.51 looks the same.
 
 ## 2.10.0
 

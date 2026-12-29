@@ -1,14 +1,3 @@
-## 3.20.1
-
-### Fixed
-
-- With less motion a chosen tab is there at once: the marker under it, the page and the strip that scrolls to it.
-  `RawTabController.animateTo` took only the bounce out, and the marker went all the way.
-- With less motion a `RawChart` and a `RawPieChart` draw new values at once. Their bars and lines moved for 300 ms.
-- A calendar that opens from a `RawPopover` in a low window, where its panel has to scroll, opens at the top if the
-  chosen day shows there. It stood scrolled by the panel's padding, its head at the panel's edge. A day out of sight is
-  brought in, with half of the next week.
-
 ## 3.20.0
 
 ### Added
@@ -47,6 +36,12 @@
 - A tooltip goes as a menu, a dialog or another page opens over the page it is on, also when a screen reader pressed the
   button and no pointer came down, and also where the page is in a `Navigator` of its own, a router's shell or a tab. It
   went only for a `RawPopover` of the button's own.
+- With less motion a chosen tab is there at once: the marker under it, the page and the strip that scrolls to it.
+  `RawTabController.animateTo` took only the bounce out, and the marker went all the way.
+- With less motion a `RawChart` and a `RawPieChart` draw new values at once. Their bars and lines moved for 300 ms.
+- A calendar that opens from a `RawPopover` in a low window, where its panel has to scroll, opens at the top if the
+  chosen day shows there. It stood scrolled by the panel's padding, its head at the panel's edge. A day out of sight is
+  brought in, with half of the next week.
 
 ## 3.19.0
 

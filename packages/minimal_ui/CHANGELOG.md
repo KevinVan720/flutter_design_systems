@@ -1,11 +1,3 @@
-## 5.8.1
-
-### Fixed
-
-- The hour and minute columns of a `MinimalTimePicker`, and of a `MinimalDatePicker` that sets a time, are as high as they
-  are drawn, and in a sheet they share its width. On a phone the sheet they open in stood nearly as tall as the screen,
-  mostly empty.
-
 ## 5.8.0
 
 ### Added
@@ -29,6 +21,9 @@
   time of its motion was over.
 - A side sheet opened from a part of the page with a theme of its own wears that theme, as a dialog does. It wore the
   app's.
+- The hour and minute columns of a `MinimalTimePicker`, and of a `MinimalDatePicker` that sets a time, are as high as they
+  are drawn, and in a sheet they share its width. On a phone the sheet they open in stood nearly as tall as the screen,
+  mostly empty.
 
 ## 5.7.0
 
@@ -604,4 +599,3 @@ Run `dart fix --apply` first: it makes the renames below. Then:
 - First release of Minimal as a package; the theme; the knobs; the parts; behaviour from ui_core; every size of
   screen; states at idle size; text entry built one way; sign-in buttons; the host library; Geist and Geist Mono
   bundled (SIL OFL 1.1), loaded by `minimalLoadFonts()`.
-

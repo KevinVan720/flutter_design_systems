@@ -1,10 +1,3 @@
-## 5.7.1
-
-### Fixed
-
-- The corner of a `PolariscopeListTile` follows `PolariscopeShapes.control`, as a button's does. It was 12 whatever the
-  theme said, and still is with the look's own shapes.
-
 ## 5.7.0
 
 ### Added
@@ -23,6 +16,8 @@
 - With less motion a page that closes is gone within 100 ms. With an iPhone's Reduce Motion it stood there unchanged for
   320 ms.
 - An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+- The corner of a `PolariscopeListTile` follows `PolariscopeShapes.control`, as a button's does. It was 12 whatever the
+  theme said, and still is with the look's own shapes.
 
 ## 5.6.0
 

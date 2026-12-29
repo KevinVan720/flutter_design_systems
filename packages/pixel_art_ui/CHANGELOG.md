@@ -1,11 +1,3 @@
-## 5.7.2
-
-### Fixed
-
-- The parts of a `PixelMeter.parts` are told apart where the palette has fewer inks than the meter has parts: the second
-  of an ink and those after it are drawn in a dither each, in the bar and in the legend. In one ink five parts looked
-  the same. Where every part has an ink of its own nothing changes.
-
 ## 5.7.1
 
 ### Fixed
@@ -15,6 +7,9 @@
 - With less motion a page that closes is gone within 100 ms. With an iPhone's Reduce Motion it stood there unchanged for
   all four of its frames, a third of a second.
 - An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+- The parts of a `PixelMeter.parts` are told apart where the palette has fewer inks than the meter has parts: the second
+  of an ink and those after it are drawn in a dither each, in the bar and in the legend. In one ink five parts looked
+  the same. Where every part has an ink of its own nothing changes.
 
 ## 5.7.0
 
