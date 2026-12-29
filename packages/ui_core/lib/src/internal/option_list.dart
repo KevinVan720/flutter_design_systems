@@ -493,7 +493,7 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
       oldWidget.keys._detach(this);
       widget.keys._attach(this);
     }
-    if (!listEquals(oldWidget.options, widget.options)) {
+    if (!_same(oldWidget)) {
       _highlighted = widget.start;
       _by = _HighlightedBy.typing;
       _reveal.forget();
@@ -505,6 +505,22 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
     widget.keys._detach(this);
     _reveal.dispose();
     super.dispose();
+  }
+
+  // Whether the options are those of [old]: the same ones, or a page's own built
+  // anew, which say the same.
+  bool _same(RawOptionList<T> old) {
+    if (identical(old.options, widget.options)) return true;
+    if (old.options.length != _count) return false;
+    for (final (i, before) in old.options.indexed) {
+      final now = widget.options[i];
+      if (before != now &&
+          old.displayStringForOption(before) !=
+              widget.displayStringForOption(now)) {
+        return false;
+      }
+    }
+    return true;
   }
 
   int get _count => widget.options.length;
@@ -612,6 +628,14 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
           final follows = widget.highlightFollowsPointer;
           Widget item = RawButton(
             onPressed: enabled ? () => widget.onSelected(option) : null,
+            // A finger's press takes the highlight, as a mouse's hover has.
+            onStatesChanged: follows
+                ? (states) {
+                    if (states.contains(WidgetState.pressed)) {
+                      _moveTo(index, _HighlightedBy.pointer);
+                    }
+                  }
+                : null,
             selected: option == widget.value,
             semanticSelected: option == widget.value,
             builder: (context, states, _) =>

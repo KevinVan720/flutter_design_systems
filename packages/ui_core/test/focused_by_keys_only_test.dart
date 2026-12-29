@@ -304,6 +304,25 @@ void main() {
     expect(ran?.label, 'Banana');
   });
 
+  testWidgets('a row that a finger holds takes the highlight', (tester) async {
+    await tester.pumpWidget(_combobox());
+    await openByPress(tester);
+    expect(_marks(), {'Apple': _quiet});
+    var finger = await tester.startGesture(tester.getCenter(_row('Cherry')));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(_seen['Cherry'], contains(WidgetState.pressed));
+    expect(_marks(), {'Cherry': _quiet});
+    await finger.cancel();
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(_palette());
+    await tester.pumpAndSettle();
+    finger = await tester.startGesture(tester.getCenter(_row('Cherry')));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(_marks(), {'Cherry': _quiet});
+    await finger.cancel();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('off, the highlighted option is focused from the start', (
     tester,
   ) async {

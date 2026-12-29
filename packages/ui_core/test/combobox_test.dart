@@ -61,6 +61,13 @@ Widget _combobox({
   optionBuilder: _option,
 );
 
+// An option with no equality of its own.
+class _City {
+  const _City(this.name);
+
+  final String name;
+}
+
 Widget _page(Widget child, {TextDirection direction = TextDirection.ltr}) =>
     harness(
       Align(
@@ -414,6 +421,47 @@ void main() {
     await tester.pumpAndSettle();
     expect(_listed(), _fruit);
     expect(_litOne(), 'Apple');
+  });
+
+  testWidgets('an open list shows the options as the page builds them now, and '
+      'keeps its place when they say the same', (tester) async {
+    Widget page(List<String> names) {
+      final cities = [for (final name in names) _City(name)];
+      return _page(
+        RawCombobox<_City>(
+          options: cities,
+          value: cities[1],
+          displayStringForOption: (city) => city.name,
+          fieldBuilder: (context, field) => plainField(
+            key: _fieldKey,
+            controller: field.controller,
+            focusNode: field.focusNode,
+          ),
+          optionBuilder: (context, city, states) =>
+              _option(context, city.name, states),
+        ),
+      );
+    }
+
+    await tester.pumpWidget(page(const ['Lisbon', 'Vienna', 'Rome']));
+    await tester.tap(find.byKey(_fieldKey));
+    await tester.pumpAndSettle();
+    expect(_seen['Vienna'], contains(WidgetState.selected));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    expect(_seen['Rome'], contains(WidgetState.focused));
+    // Built anew, with no equality of their own.
+    await tester.pumpWidget(page(const ['Lisbon', 'Vienna', 'Rome']));
+    await tester.pumpAndSettle();
+    expect(_seen['Vienna'], contains(WidgetState.selected));
+    expect(_seen['Rome'], contains(WidgetState.focused));
+    // Others: they show, and the highlight is on the value again.
+    await tester.pumpWidget(page(const ['Lisbon', 'Vienna', 'Paris']));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('option-Rome')), findsNothing);
+    expect(find.byKey(const ValueKey('option-Paris')), findsOneWidget);
+    expect(_seen['Vienna'], contains(WidgetState.selected));
+    expect(_seen['Vienna'], contains(WidgetState.focused));
   });
 
   testWidgets('highlightFollowsPointer: the pointer moves the highlight, the '

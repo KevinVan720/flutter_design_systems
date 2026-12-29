@@ -39,11 +39,11 @@ import 'pressable.dart';
 ///
 /// {@category Overlays & routes}
 class RawMenuRow extends StatefulWidget {
-  /// A row [semanticLabel]led, that [onPressed] presses; null disables it.
+  /// A row that [onPressed] presses; null disables it.
   const RawMenuRow({
     super.key,
     required this.onPressed,
-    required this.semanticLabel,
+    this.semanticLabel,
     required this.builder,
     this.focusNode,
     this.semanticHint,
@@ -74,8 +74,9 @@ class RawMenuRow extends StatefulWidget {
   /// Presses it; null disables it.
   final VoidCallback? onPressed;
 
-  /// What a screen reader calls it.
-  final String semanticLabel;
+  /// What a screen reader calls it, in place of the text inside it. Null: that
+  /// text.
+  final String? semanticLabel;
 
   /// What a screen reader adds (its shortcut).
   final String? semanticHint;
@@ -108,7 +109,7 @@ class RawMenuRow extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
-      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         ObjectFlagProperty<
           Widget Function(BuildContext context, Set<WidgetState> states)
@@ -199,7 +200,13 @@ class _RawMenuRowState extends State<RawMenuRow> {
       expanded: widget.expanded,
       semanticLabel: widget.semanticLabel,
       semanticHint: widget.semanticHint,
-      excludeSemantics: true,
+      excludeSemantics: widget.semanticLabel != null,
+      // A finger's press takes the place, as a mouse's hover has.
+      onStatesChanged: shared == null
+          ? null
+          : (states) {
+              if (states.contains(WidgetState.pressed)) _over(shared);
+            },
       builder: (context, states, _) {
         if (shared == null) return widget.builder(context, states);
         return ListenableBuilder(

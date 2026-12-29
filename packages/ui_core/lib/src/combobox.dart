@@ -624,8 +624,10 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
   // then the matches.
   List<T> _shown(Iterable<Object> matches) {
     final found = matches.cast<T>().toList();
-    if (_edited || _query.trim().isEmpty) return found;
-    return widget.search == null ? widget.options.toList() : (_all ?? found);
+    if (_edited) return found;
+    // The page's own as they are now: those found are from when it opened.
+    if (widget.search == null) return widget.options.toList();
+    return _query.trim().isEmpty ? found : (_all ?? found);
   }
 
   bool _enabled(T option) => widget.isOptionEnabled?.call(option) ?? true;

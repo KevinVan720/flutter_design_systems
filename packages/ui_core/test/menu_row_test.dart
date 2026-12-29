@@ -107,6 +107,44 @@ void main() {
     expect(find.text('Rename'), findsNothing);
   });
 
+  testWidgets('a row that a finger holds takes the place from the keys', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_menu());
+    await tester.tap(find.byKey(_button));
+    await tester.pumpAndSettle();
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    expect(_lit(), {'Rename': WidgetState.focused});
+    final finger = await tester.startGesture(
+      tester.getCenter(find.text('Delete')),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(_seen['Delete'], contains(WidgetState.pressed));
+    expect(_lit(), {'Delete': WidgetState.hovered});
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(_ran, ['Delete']);
+  });
+
+  testWidgets('without a label a screen reader hears the words in it', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      harness(
+        RawMenuRow(
+          onPressed: () {},
+          builder: (context, states) => const Text('Rename'),
+        ),
+      ),
+    );
+    expect(
+      tester.getSemantics(find.byType(RawMenuRow)),
+      isSemantics(label: 'Rename', isButton: true, hasTapAction: true),
+    );
+    semantics.dispose();
+  });
+
   testWidgets(
     'with highlightFollowsPointer false each row has its own states',
     (tester) async {

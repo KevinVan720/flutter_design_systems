@@ -14,6 +14,10 @@
 
 ### Fixed
 
+- Under a finger one row at most is marked in a list whose highlight follows the pointer, and in a command palette: the row
+  that is held takes the highlight. It stayed on the first one, beside the held one.
+- A `RawCombobox` that is open shows its `options` as the page builds them now. It showed the ones it had as it opened, so
+  that a chosen option built anew, with no equality of its own, lost its mark.
 - In a `RawSelect`'s list that an arrow key has moved in, a row under the pointer is `WidgetState.hovered` again as the
   pointer moves. It stayed `WidgetState.focused`, so a keyboard's ring followed the pointer.
 

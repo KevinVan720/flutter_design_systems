@@ -496,6 +496,16 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
     rawAnnounce(context, _shown[i].label);
   }
 
+  // The pointer is on the command at [i], or a finger holds it.
+  void _point(int i) {
+    if (i >= _shown.length || !_shown[i].enabled) return;
+    if (_highlight == i && !_byKey) return;
+    setState(() {
+      _highlight = i;
+      _byKey = false;
+    });
+  }
+
   void _run([RawCommand? command]) {
     final c =
         command ?? (_highlight < _shown.length ? _shown[_highlight] : null);
@@ -576,15 +586,14 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
             onHover: (event) {
               // Not a finger's hover: the web sends one as a finger lifts, and no
               // exit follows it.
-              if (event.kind == PointerDeviceKind.touch) return;
-              if (!c.enabled || (_highlight == i && !_byKey)) return;
-              setState(() {
-                _highlight = i;
-                _byKey = false;
-              });
+              if (event.kind != PointerDeviceKind.touch) _point(i);
             },
             child: RawButton(
               onPressed: c.enabled ? () => _run(c) : null,
+              // A finger's press takes the highlight, as a mouse's hover has.
+              onStatesChanged: (states) {
+                if (states.contains(WidgetState.pressed)) _point(i);
+              },
               mouseCursor: widget.mouseCursor,
               semanticSelected: lit,
               builder: (context, states, _) => widget.itemBuilder(context, c, {
