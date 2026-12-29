@@ -11,7 +11,8 @@
 
 - `StreamlineSlideToConfirm` fills its track to the far side of the knob, and all of it once the knob is at the end.
   The fill stopped half-way under the knob.
-- The action of a toast stands on the line of its message, the first of several. It stood up to two pixels beside it.
+- The action of a toast stands on the line of its message. It stood up to two pixels beside it. Beside several lines it
+  stands in their middle, as before.
 - New `colors` in `StreamlineThemeData.copyWith` change the text's colours alone. The sizes and weights you had set in the
   `textTheme` went back to Streamline's own.
 - A key with words at the end of a page's bar stands on the page's margin; it stood 8 outside it.
