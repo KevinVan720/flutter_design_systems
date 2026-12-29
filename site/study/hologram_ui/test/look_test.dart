@@ -70,6 +70,52 @@ void main() {
     expect(light(tester, drawn('Print attendance sheets').first).$1, 1);
   });
 
+  testWidgets(
+    'on the head-up display the work is a line, in two past the plan',
+    (tester) async {
+      Finder named(String name) =>
+          find.byWidgetPredicate((widget) => '${widget.runtimeType}' == name);
+      Finder strokes(Finder words) => find.descendant(
+        of: find.descendant(
+          of: find.ancestor(of: words, matching: named('_Pane')).first,
+          matching: named('_Course'),
+        ),
+        matching: find.byType(ColoredBox),
+      );
+      await studio.open(tester, 'page=tasks&preset=head_up', width: 1440);
+      expect(named('_Light'), findsNothing);
+      final [plan, work] = [
+        for (final line in strokes(drawn('Edit the walking route')).evaluate())
+          line.size!,
+      ];
+      expect(
+        tester.getRect(drawn('Edit the walking route').first).left,
+        tester
+            .getRect(
+              find
+                  .ancestor(
+                    of: drawn('Edit the walking route').first,
+                    matching: named('_Pane'),
+                  )
+                  .first,
+            )
+            .left,
+      );
+      expect(plan.height, lessThan(work.height));
+      expect(work.width, inExclusiveRange(0, plan.width));
+
+      await studio.open(tester, 'page=today&preset=head_up', width: 1440);
+      final [all, planned, over] = [
+        for (final line in strokes(drawn(w.switchTask)).evaluate())
+          tester.getRect(find.byElementPredicate((e) => e == line)),
+      ];
+      expect(planned.left, all.left);
+      expect(over.left, greaterThan(planned.right));
+      expect(over.right, moreOrLessEquals(all.right));
+      expect(over.height, greaterThan(planned.height));
+    },
+  );
+
   testWidgets('of an agent at work the pictures it has done are lit', (
     tester,
   ) async {

@@ -375,7 +375,7 @@ class _ProjectorKit extends StudioKit {
     required EdgeInsets padding,
   }) => HologramSurface(
     kind: HologramSurfaceKind.control,
-    radius: 10,
+    radius: context.holo.corner(10),
     child: Padding(padding: padding, child: child),
   );
 
@@ -1402,7 +1402,7 @@ class _ProjectorKit extends StudioKit {
       kind: HologramSurfaceKind.control,
       states: {if (over) WidgetState.selected, if (shut) WidgetState.disabled},
       raised: true,
-      radius: 12,
+      radius: context.holo.corner(12),
       child: Center(
         child: Text(
           label,

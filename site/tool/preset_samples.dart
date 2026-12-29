@@ -450,6 +450,10 @@ void main() => runApp(
 // Hologram's styles are how much of the projection shows (its effects); a
 // palette gives the light its hue and chroma.
 String hologramSample(Json look, String style, String palette) {
+  final source = (look['recipeSources'] as Map)[style] as String?;
+  if (source?.split('#') case [final file, final theme]) {
+    return hologramThemeSample(file, theme, palette);
+  }
   final first = ((look['paletteOptions'] as List).first as Map)['id'];
   final named = palette != 'preset' && palette != first;
   final arguments = [
@@ -467,6 +471,32 @@ HologramThemeData themeFor(Brightness brightness) =>
     brightness == Brightness.dark
     ? HologramThemeData.dark($arguments)
     : HologramThemeData.light($arguments);
+
+void main() => runApp(
+  HologramApp(
+    theme: themeFor(Brightness.light),
+    darkTheme: themeFor(Brightness.dark),
+    home: const Center(child: Text('Hello')),
+  ),
+);''';
+}
+
+// A style of Hologram with a theme of its own: in its own colours, or in a
+// palette's.
+String hologramThemeSample(String file, String theme, String palette) {
+  final named = palette != 'preset';
+  final imports = [
+    "import 'package:hologram_ui/hologram_ui.dart';",
+    if (named) "import 'palettes.dart' as palettes;",
+    "import 'presets/$file' as preset;",
+  ].join('\n');
+  final arguments = named
+      ? "\n      brightness,\n      colors: palettes.hologramPaletteColors('$palette', brightness),\n    "
+      : 'brightness';
+  return '''$imports
+
+HologramThemeData themeFor(Brightness brightness) =>
+    preset.$theme($arguments);
 
 void main() => runApp(
   HologramApp(

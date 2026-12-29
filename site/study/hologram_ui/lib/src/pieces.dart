@@ -4,6 +4,15 @@ extension _Room on BuildContext {
   HologramThemeData get holo => HologramTheme.of(this);
 }
 
+extension on HologramThemeData {
+  /// The radius of a corner that is [drawn] in Hologram's own shapes: smaller by
+  /// as much as a style's corners are.
+  double corner(double drawn) => math.min(drawn, drawn * controlRadius / 10);
+
+  /// Whether a style's cards stand without an outline.
+  bool get openCards => RawStyleOf([cardStyle], const {}).sideColor?.a == 0;
+}
+
 /// How much of a task is done, 1 for the whole: of an agent's as many as it
 /// has gone through, of anybody else's the time on it of its estimate.
 double _doneOf(BuildContext context, Task task) {
@@ -55,6 +64,58 @@ class _Light extends StatelessWidget {
   }
 }
 
+/// The line over a pane without an outline: thin for what was planned, strong
+/// from its start as far as [done] goes, and in two parts past the plan.
+class _Course extends StatelessWidget {
+  const _Course(this.done, {required this.states});
+
+  final double done;
+  final Set<WidgetState> states;
+
+  @override
+  Widget build(BuildContext context) {
+    final line = context.holo.colors.light;
+    final touched =
+        states.contains(WidgetState.hovered) ||
+        states.contains(WidgetState.focused);
+    Widget stroke(double height, Color color) => SizedBox(
+      width: double.infinity,
+      height: height,
+      child: ColoredBox(color: color),
+    );
+    return ExcludeSemantics(
+      child: Stack(
+        children: [
+          stroke(1, line.withValues(alpha: touched ? 1 : .45)),
+          if (done > 1)
+            // Past the plan it breaks, and goes on heavier.
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
+              children: [
+                Expanded(flex: 1000, child: stroke(3, line)),
+                Expanded(
+                  flex: ((done - 1) * 1000).ceil(),
+                  child: stroke(8, line),
+                ),
+              ],
+            )
+          else
+            AnimatedFractionallySizedBox(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 420),
+              curve: Curves.easeOutCubic,
+              alignment: AlignmentDirectional.centerStart,
+              widthFactor: done.clamp(0, 1),
+              child: stroke(3, line),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 /// The lowest [share] of a box.
 class _Risen extends CustomClipper<Rect> {
   const _Risen(this.share);
@@ -94,6 +155,25 @@ class _Pane extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.holo, radius = theme.panelRadius;
+    if (theme.openCards && !floats) {
+      final room = padding.resolve(Directionality.of(context));
+      return Stack(
+        fit: StackFit.passthrough,
+        children: [
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            child: _Course(done, states: states),
+          ),
+          // Its words begin where its line does.
+          StintRoom(
+            padding: EdgeInsets.only(top: room.top, bottom: room.bottom),
+            child: child,
+          ),
+        ],
+      );
+    }
     return Stack(
       fit: StackFit.passthrough,
       children: [
@@ -397,10 +477,10 @@ class _Board extends StatelessWidget {
                   _side,
                   32 + _foot,
                 ),
-                slotBuilder: (_) => const HologramSurface(
+                slotBuilder: (context) => HologramSurface(
                   kind: HologramSurfaceKind.control,
-                  radius: 14,
-                  child: SizedBox.expand(),
+                  radius: context.holo.corner(14),
+                  child: const SizedBox.expand(),
                 ),
                 columnBuilder: (context, column, cards) => Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -436,7 +516,13 @@ class _Board extends StatelessWidget {
                 itemBuilder: (context, task, details) {
                   final stage = crew.stageOf(task);
                   final inside = Padding(
-                    padding: const EdgeInsets.all(14),
+                    // Under a line alone the words begin where it does.
+                    padding: EdgeInsets.symmetric(
+                      vertical: 14,
+                      horizontal: context.holo.openCards && !details.isDragged
+                          ? 0
+                          : 14,
+                    ),
                     child: SizedBox(
                       width: double.infinity,
                       child: _Quiet(child: card(task)),
@@ -508,7 +594,7 @@ class _Days extends StatelessWidget {
               height: planned,
               child: HologramSurface(
                 effects: theme.effects.copyWith(fill: 0),
-                radius: 6,
+                radius: theme.corner(6),
                 child: const SizedBox.expand(),
               ),
             ),
@@ -520,7 +606,7 @@ class _Days extends StatelessWidget {
                   ? HologramSurfaceKind.track
                   : HologramSurfaceKind.plane,
               states: {if (i == today) WidgetState.selected},
-              radius: done < 3 ? 1.5 : 6,
+              radius: theme.corner(done < 3 ? 1.5 : 6),
               child: const SizedBox.expand(),
             ),
           ),

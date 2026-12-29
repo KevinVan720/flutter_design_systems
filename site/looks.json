@@ -1334,7 +1334,21 @@
     "styles": {
       "default": "Default",
       "full_projection": "Full projection",
-      "plain": "Plain"
+      "plain": "Plain",
+      "head_up": "Head-up display"
+    },
+    "styleLines": {
+      "head_up": "A pilot’s instruments on the windscreen: one thin green line, square corners and nothing filled."
+    },
+    "styleFonts": {
+      "head_up": [
+        {
+          "family": "B612",
+          "sets": "everything",
+          "file": "B612.ttf",
+          "licence": "B612-OFL.txt"
+        }
+      ]
     },
     "stylesAlike": [
       "plain"
@@ -1431,7 +1445,8 @@
     },
     "recipeSources": {
       "full_projection": "hologram_presets.dart",
-      "plain": "hologram_presets.dart"
+      "plain": "hologram_presets.dart",
+      "head_up": "head_up_display.dart#headUpDisplay"
     }
   },
   "hyper": {

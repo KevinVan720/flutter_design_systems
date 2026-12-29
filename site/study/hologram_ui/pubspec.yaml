@@ -18,3 +18,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    # In lib, so that they have one path here and in the app that embeds it.
+    - packages/stint_hologram/assets/B612.ttf
+    - packages/stint_hologram/assets/B612-OFL.txt

@@ -197,7 +197,7 @@ class _Tabs extends StatelessWidget {
                 ...states.difference(const {WidgetState.hovered}),
                 if (i == open) WidgetState.selected,
               },
-              radius: 8,
+              radius: theme.corner(8),
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: high - 6),
                 child: Padding(
@@ -240,7 +240,7 @@ class _Tabs extends StatelessWidget {
     );
     return HologramSurface(
       kind: HologramSurfaceKind.control,
-      radius: 10,
+      radius: theme.corner(10),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 3),
         child: RawTabGroup<int>(
