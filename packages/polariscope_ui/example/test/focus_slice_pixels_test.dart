@@ -1,6 +1,8 @@
 // A focused key in a group of keys takes the tint over its slice of the
 // piece: out to the piece's own outline at its end, square at the groove,
-// measured off the pixels.
+// measured off the pixels. The colours of the plastic run on under the tint,
+// so the corners are read as an area, not at one point: how much one point
+// changes hangs on the band that crosses it.
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -70,23 +72,43 @@ void main() {
       await tester.pumpAndSettle();
       final g = tester.getRect(find.byType(PolariscopeButtonGroup));
       final area = g.inflate(4);
+      // Every pixel of [r]: how much the focus changes it.
+      List<int> changes(
+        List<int> Function(Offset) lit,
+        List<int> Function(Offset) rest,
+        Rect r,
+      ) => [
+        for (var y = r.top + 0.25; y < r.bottom; y += 1 / _dpr)
+          for (var x = r.left + 0.25; x < r.right; x += 1 / _dpr)
+            _change(lit(Offset(x, y)), rest(Offset(x, y))),
+      ];
       final rest = await _grab(tester, area);
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pumpAndSettle();
       final lit = await _grab(tester, area);
-      // Beside the groove between the two keys: at the middle, and up in the
-      // corner the groove makes with the piece's top edge.
+      // Beside the groove between the two keys: at the middle, and in the
+      // corners the groove makes with the piece's top and bottom edges. A
+      // key's own corner of 14 would leave those clear.
       final groove = g.left + g.width / 2;
-      // A key's corner of 14 would leave that corner clear.
-      final middle = Offset(groove - 2, g.center.dy);
-      final corner = Offset(groove - 2, g.top + 4);
-      final tint = _change(lit(middle), rest(middle));
-      expect(tint, greaterThan(4), reason: '$field: the key takes the tint');
-      expect(
-        _change(lit(corner), rest(corner)),
-        greaterThan(tint / 2),
-        reason: '$field: the tint reaches the groove\'s corner',
-      );
+      const side = 6.0;
+      for (final (place, top) in [
+        ('at the middle', g.center.dy - side / 2),
+        ('in the corner over the groove', g.top + 1),
+        ('in the corner under the groove', g.bottom - 1 - side),
+      ]) {
+        final own = Rect.fromLTWH(groove - 1 - side, top, side, side);
+        final next = Rect.fromLTWH(groove + 1, top, side, side);
+        expect(
+          changes(lit, rest, own).reduce(math.min),
+          greaterThan(2),
+          reason: '$field: the tint fills the key $place',
+        );
+        expect(
+          changes(lit, rest, next).reduce(math.max),
+          lessThan(2),
+          reason: '$field: the key beside it takes none $place',
+        );
+      }
     });
   }
 }
