@@ -15,6 +15,7 @@ the same in every look.
   `localeListResolutionCallback`, `localeResolutionCallback`, `showPerformanceOverlay` and `showSemanticsDebugger`.
   `OneApp.router` also takes the parts of a router one by one.
 - `headingLevel` on `OneDisclosure`, `focusNode` and `autofocus` on `OneDialPicker` and `OneRulerPicker`.
+- `OneThemeData.lerp`: a theme between two, for an animation from one to the other.
 
 ### Fixed
 
