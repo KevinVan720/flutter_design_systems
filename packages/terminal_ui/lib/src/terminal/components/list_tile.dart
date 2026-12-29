@@ -32,8 +32,8 @@ import 'pane.dart';
 /// From [besideCols] cells wide (a desk's pane) it is one line, [subtitle]
 /// beside [title] as a column (where it starts: [titleCols]); narrower (a
 /// phone, a narrow window or pane, whatever the pointer) it is two lines,
-/// [subtitle] under [title]. Under a finger it is two lines tall either way,
-/// its minimum. [trailing] takes at most half the row; in a two-line row with
+/// [subtitle] under [title]; [stacked] decides it whatever the width. Under a
+/// finger it is two lines tall either way, its minimum. [trailing] takes at most half the row; in a two-line row with
 /// a [subtitle] it stands at the end of the second line, in every row, and
 /// where the subtitle and it don't both fit (an author on a phone at large
 /// text), on a third line of its own, at the end, as it goes under the
@@ -88,6 +88,7 @@ class TermListTile extends StatelessWidget {
     this.semanticLabel,
     this.style,
     this.titleCols,
+    this.stacked,
     this.option = false,
     this.action,
   });
@@ -131,6 +132,12 @@ class TermListTile extends StatelessWidget {
   /// number, so their subtitles start in one column: a list of short names
   /// with long messages gives the messages the space.
   final int? titleCols;
+
+  /// Whether the [subtitle] stands under the [title], on a row as wide as
+  /// this one is; null: under it where the row has fewer than [besideCols]
+  /// cells. A list whose subtitles have several lines says true, so that they
+  /// keep them on a tablet, their ends at the frame's.
+  final bool? stacked;
 
   /// Called on a press, Return or Space; null: the row only shows.
   final VoidCallback? onTap;
@@ -558,7 +565,7 @@ class TermListTile extends StatelessWidget {
                     // tall either way, its floor.
                     final stacked =
                         box.hasBoundedWidth &&
-                        box.maxWidth < grid.cols(besideCols);
+                        (this.stacked ?? box.maxWidth < grid.cols(besideCols));
                     final width = box.maxWidth - 2 * cw;
                     final plan = stacked
                         ? _stack(context, grid, width)
@@ -734,7 +741,7 @@ class TermListTile extends StatelessWidget {
   // Whether the row stands its words on more than one line at [width]
   // (its gutters counted): a narrow row whose words don't share one line.
   bool _manyLines(BuildContext context, TermGrid grid, double width) =>
-      width < grid.cols(besideCols) &&
+      (stacked ?? width < grid.cols(besideCols)) &&
       _stack(context, grid, width - 2 * grid.cellWidth).lines > 1;
 
   // [words]' lines where it is plain `Text` that doesn't stand whole on one
@@ -946,6 +953,7 @@ class TermListTile extends StatelessWidget {
       ..add(ObjectFlagProperty<VoidCallback>.has('onTap', onTap))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(IntProperty('titleCols', titleCols, defaultValue: null))
+      ..add(DiagnosticsProperty<bool>('stacked', stacked, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('action', action, defaultValue: null));
   }
 }

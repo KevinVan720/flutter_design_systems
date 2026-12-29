@@ -5,6 +5,8 @@
 - `TermThemeData.pagePattern` (`TermPagePattern`): bars printed across the page in a colour of their own, as on a line
   printer's paper. They stand under the page's words and what opens over it, and move with it as it scrolls. None by
   default. `TermPageGround` draws them for a page of your own that is neither a `TermScreen` nor in a `TermScaffold`.
+- `TermListTile.stacked`: the subtitle stands under the title on a wide row too, or beside it on a narrow one. Without it
+  the row's width decides, as before.
 
 ### Fixed
 
