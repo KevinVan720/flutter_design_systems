@@ -3446,8 +3446,9 @@ class _ChevronPainter extends CustomPainter {
 /// A row of a [GlassListSection] that opens to show more rows under it, as SwiftUI's DisclosureGroup in a list.
 ///
 /// The [title] has a chevron at the end, in the ink, that turns to point down as it opens. Its rows ([children], [GlassListRow]s) are set in
-/// 20 points; they come into place as the rows under them move down, and fade in, on a spring of 0.3 s (also with Reduce Motion, as Apple's).
-/// A tap anywhere on the title opens and shuts it; so do Enter and Space. A [controller] opens and shuts it from code.
+/// 20 points; they come into place as the rows under them move down, and fade in, on a spring of 0.3 s (also with Reduce Motion, as Apple's;
+/// at once where the device shows no animations). A tap anywhere on the title opens and shuts it; so do Enter and Space. A [controller]
+/// opens and shuts it from code.
 ///
 /// ```dart
 /// GlassDisclosure(
@@ -3512,7 +3513,10 @@ class GlassDisclosure extends StatelessWidget {
         onExpansionChanged: onExpansionChanged,
         controller: controller,
         enabled: enabled,
-        motion: const RawMotion.spring(dampingRatio: 1, stiffness: _stiffness),
+        // Without animations it is at once as it will be; with Reduce Motion it moves, as Apple's.
+        motion: Moves.of(context) == Moves.none
+            ? RawMotion.none
+            : const RawMotion.spring(dampingRatio: 1, stiffness: _stiffness),
         followsReduceMotion: false,
         headerBuilder: (context, details) => RawButton(
           reach: rowReach,
@@ -3921,7 +3925,7 @@ class _TableTitle extends StatefulWidget {
 class _TableTitleState extends State<_TableTitle>
     with SingleTickerProviderStateMixin {
   // Apple's title goes to 0.216 of its ink while held, and back on a critically damped spring of 0.44 s when let go, with Reduce Motion
-  // too (four runs, responses 0.42 to 0.465, rms 0.009 to 0.024).
+  // too (four runs, responses 0.42 to 0.465, rms 0.009 to 0.024). Without animations it is whole at once.
   static final _back = SpringDescription(
     mass: 1,
     stiffness: math.pow(2 * math.pi / .44, 2).toDouble(),
@@ -3940,6 +3944,8 @@ class _TableTitleState extends State<_TableTitle>
   void _changed(Set<WidgetState> states) {
     if (states.contains(WidgetState.pressed)) {
       _down.value = 1;
+    } else if (Moves.of(context) == Moves.none) {
+      _down.value = 0;
     } else if (_down.value > 0 && !_down.isAnimating) {
       _down.animateWith(
         SpringSimulation(

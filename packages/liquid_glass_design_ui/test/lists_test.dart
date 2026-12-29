@@ -900,9 +900,11 @@ void main() {
         addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
         await ready(t);
         // Where the row under it lies, picture by picture, as it opens and as it shuts.
+        // [none]: by the device's own setting, as Android's "Remove animations".
         Future<List<double>> way({
           bool calm = false,
           bool still = false,
+          bool none = false,
         }) async {
           t.platformDispatcher.accessibilityFeaturesTestValue =
               FakeAccessibilityFeatures(reduceMotion: calm);
@@ -910,7 +912,15 @@ void main() {
           await t.pumpWidget(
             RawMotionScope(
               mode: still ? RawMotionMode.off : RawMotionMode.full,
-              child: _on(more()),
+              child: _on(
+                Builder(
+                  builder: (context) => MediaQuery(
+                    data: MediaQuery.of(context)
+                        .copyWith(disableAnimations: calm || none),
+                    child: more(),
+                  ),
+                ),
+              ),
             ),
           );
           await t.pumpAndSettle();
@@ -929,6 +939,7 @@ void main() {
         final moving = await way(), still = await way(still: true);
         expect(moving.toSet().length, greaterThan(12));
         expect(still.toSet(), hasLength(2));
+        expect(await way(none: true), still);
         expect(await way(calm: true), moving);
       },
     );
@@ -1328,6 +1339,37 @@ void main() {
         expect(ink(), moreOrLessEquals(1, epsilon: .002));
       },
     );
+
+    testWidgets('without animations a title let go is whole at once', (
+      t,
+    ) async {
+      await _wide(t);
+      await t.pumpWidget(
+        RawMotionScope(mode: RawMotionMode.off, child: _table()),
+      );
+      double ink() => t
+          .widget<FadeTransition>(
+            find
+                .ancestor(
+                  of: find.text('Country'),
+                  matching: find.byType(FadeTransition),
+                )
+                .first,
+          )
+          .opacity
+          .value;
+      final finger = await t.startGesture(t.getCenter(find.text('Country')));
+      await t.pump();
+      expect(ink(), moreOrLessEquals(.216, epsilon: .001));
+      await finger.up();
+      final seen = <double>{};
+      for (var i = 0; i < 40; i++) {
+        await t.pump(const Duration(milliseconds: 16));
+        seen.add(double.parse(ink().toStringAsFixed(3)));
+      }
+      expect(seen.difference({.216, 1.0}), isEmpty);
+      expect(ink(), 1);
+    });
 
     testWidgets(
       'the keyboard reaches the titles, then the rows; Enter sorts, Space chooses',
