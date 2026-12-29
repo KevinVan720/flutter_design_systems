@@ -16,9 +16,10 @@
 // - Stint's bar is one row down to 700 px. Where the settings are folded away it has the devices and light and dark, as
 //   high as the menu beside them and always in step with the settings.
 // - Stint's settings are one column: every control as wide as it, segments and palettes of equal width, no name cut. The
-//   rows of the system and of accessibility are of one height, their controls of one size and on one start and one end
-//   edge, each with its middle on its name's; so they are in letters 4 percent wider. In text of one and a half and
-//   twice the size every control stays in its box, and the three devices on one line. Another device moves nothing.
+//   rows of the system and of accessibility are of one height, their controls of one size, in equal shares and on one
+//   start and one end edge, each with its middle on its name's; so they are in letters 4 percent wider. In text of one
+//   and a half and twice the size every control stays in its box, and the three devices on one line. Another device
+//   moves nothing.
 // - Copy page and the link beside it stand on one line and never take a line from the page's title. The button copies the
 //   page's text for the chosen look.
 // - The Presets page has six pictures on a line from 1200 px up and two on a phone, each the whole of a phone's screen in
@@ -341,7 +342,11 @@ function readSettings(large) {
       if (off(one.height, row)) problems.push(says + `a row ${one.height} px high`);
       if (off(words.left, around.left + 12)) problems.push(says + `its name begins ${words.left - around.left - 1} px inside the box`);
       if (off((words.top + words.bottom) / 2, (at.top + at.bottom) / 2)) problems.push(says + 'its middle is off its name\'s');
-      if (!control.matches('.box') && (off(at.width, 182) || off(at.height, inner))) problems.push(says + `${at.width} × ${at.height} px`);
+      if (control.matches('.box')) continue;
+      if (off(at.width, 198) || off(at.height, inner)) problems.push(says + `${at.width} × ${at.height} px`);
+      const shares = [...control.querySelectorAll('.opt')].map(part => part.getBoundingClientRect());
+      if (shares.some(share => off(share.width, 198 / shares.length))) problems.push(says + 'choices of ' + shares.map(share => share.width).join(', ') + ' px');
+      if (parts.some((part, i) => Math.min(part.left - shares[i].left, shares[i].right - part.right) < 5)) problems.push(says + 'a word less than 5 px from the edge of its share');
     }
   }
   return problems;

@@ -579,26 +579,26 @@ h2.look-group { margin-top: 32px; font-size: 19px; }
 /* What the app runs on, apart from the design system's own settings. */
 .system { margin-top: 5px; padding-top: 13px; border-top: 1px solid var(--line); }
 /* The settings of the system and of accessibility: rows of one box, each with its name at the start and its control at
-   the end. The controls are of one size, so that both their edges run down the box in a line. In large text they go under
-   their names. */
+   the end. The controls are of one size and their choices of equal shares, so that their edges run down the box in a line. In
+   large text they go under their names. */
 .s-rows { --row: 36px; --inner: 26px; --words: 12.5px; margin-top: 3px; border: 1px solid var(--edge); border-radius: var(--corner); background: var(--paper); }
-.s-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; width: 100%; min-height: var(--row); padding: 5px 8px 5px 11px; color: var(--ink); font-size: 13px; line-height: calc(20/13); text-align: start; }
+.s-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; width: 100%; min-height: var(--row); padding: 5px 8px 5px 11px; color: var(--ink); font-size: 13px; line-height: calc(20/13); text-align: start; }
 .s-row > :last-child { margin-inline-start: auto; }
 /* Drawn over the row above, a line takes none of a row's height. */
 .s-row + .s-row { box-shadow: 0 -1px var(--line); }
-.s-row .segc { --in: 0px; --round: 6px; display: flex; min-width: 182px; max-width: 100%; font-size: var(--words); }
+.s-row .segc { --in: 0px; --round: 6px; display: flex; min-width: 198px; max-width: 100%; font-size: var(--words); }
 .s-row .segc::before { background: var(--rail); }
-.s-row .segc .opt { flex: 1 0 auto; min-height: var(--inner); padding: 0 4px; font-size: inherit; }
+.s-row .segc .opt { flex: 1 0 0; min-width: max-content; min-height: var(--inner); padding: 0; font-size: inherit; }
 /* A choice is pressed in all of its row's height. */
 .s-row .segc .opt::after { content: ""; position: absolute; inset: -5px 0; }
-.s-row .look-select { min-width: 182px; }
+.s-row .look-select { min-width: 198px; }
 .s-row select { height: auto; min-height: var(--inner); padding: 0 24px 0 10px; border-radius: 6px; background: var(--rail); font-size: var(--words); }
 .s-row .chevron { right: 10px; }
 @media (max-width: 1199px), (pointer: coarse) { .s-rows { --row: 44px; --inner: 34px; --words: 13px; } }
 @container (max-width: 13em) {
   .s-row { padding-inline: 5px; }
   .s-row:not(.toggle) > * { flex: 1 0 100%; }
-  .s-row .segc .opt { padding-inline: 0; }
+  .s-row .segc .opt { padding-inline: 2px; }
 }
 .toggle { flex-wrap: nowrap; }
 .toggle:first-child { border-start-start-radius: 7px; border-start-end-radius: 7px; }
