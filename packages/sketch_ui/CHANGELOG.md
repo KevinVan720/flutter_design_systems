@@ -18,7 +18,8 @@
 
 - `SketchSlideToConfirm` fills its track to the far side of the knob, and all of it once the knob is at the end. The
   fill stopped half-way under the knob.
-- The action of a toast stands on the line of its message, the first of several. It stood up to two pixels beside it.
+- The action of a toast stands on the line of its message. It stood up to two pixels beside it. Beside several lines it
+  stands in their middle, as before.
 - New `colors` in `SketchThemeData.copyWith` change the text's colours alone. The typefaces, sizes and weights you had set
   in the `textTheme` went back to Sketch's own.
 - A `SketchNumberField` takes a tap over its whole height. A tap over or under the number did nothing.
