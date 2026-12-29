@@ -1264,7 +1264,8 @@ class KeycapScreen extends StatelessWidget {
   /// Its top bar.
   final Widget? topBar;
 
-  /// Keys at its foot (a form's Save).
+  /// Keys at its foot (a form's Save): on a phone as wide as the page, from 600
+  /// wide as wide as they are, at the end of the page's column.
   final Widget? footer;
 
   /// Whether the body scrolls.
@@ -1397,7 +1398,7 @@ class KeycapScreen extends StatelessWidget {
                                   alignment: AlignmentDirectional.centerEnd,
                                   child: foot,
                                 )
-                              : foot,
+                              : SizedBox(width: double.infinity, child: foot),
                         ),
                       ),
                     ),
