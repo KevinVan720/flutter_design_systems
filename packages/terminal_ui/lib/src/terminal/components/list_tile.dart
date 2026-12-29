@@ -310,7 +310,7 @@ class TermListTile extends StatelessWidget {
                     ? theme
                     : TermThemeData.lerp(
                         theme,
-                        _inverseOf(
+                        termInverseOf(
                           theme,
                           own.backgroundColor ??
                               (pointer ? theme.accent : null),
@@ -953,61 +953,6 @@ class _Stack {
   final int lines;
 }
 
-// The inverse-video themes already worked out ([_inverseOf]), each with its
-// bar's own colour: a frame of the springs works out none again.
-final _inverses = Expando<(Color?, TermThemeData)>();
-
-// [theme] in inverse video on the chosen bar ([ground], or the words' ink):
-// the words' ink and the ground swapped, and each colour that says something
-// (the accent of a tick, of a held or a pointed bracket and of the cursor; a
-// status) at the tone of its hue that reads as words there.
-TermThemeData _inverseOf(TermThemeData theme, Color? ground) {
-  if (_inverses[theme] case (final on, final inverse) when on == ground) {
-    return inverse;
-  }
-  final bar = Color.alphaBlend(ground ?? theme.foreground, theme.background);
-  Color reads(Color role, [Color? tint]) =>
-      RawPalette.readableTone(role, on: [bar, ?tint], ratio: 4.5);
-  // A status stands on the bar and on a tag's ground, which is a wash of the
-  // status itself over the bar: its tone settles in a few turns.
-  Color status(Color role) {
-    var ink = reads(role);
-    for (var turn = 0; turn < 6; turn++) {
-      ink = reads(role, termTagGround(ink, theme.foreground));
-    }
-    return ink;
-  }
-
-  // A line stands halfway to the words; nearer the bar where a neutral tag's
-  // words would not read on its ground, a wash of the line.
-  var rule = Color.lerp(theme.rule, theme.background, 0.5)!;
-  final neutral = termNeutralTagGround(rule, theme.foreground);
-  if (RawPalette.contrastRatio(theme.background, neutral) < 4.5) {
-    rule = RawPalette.readableTone(theme.rule, on: [bar], ratio: 3);
-  }
-  final accent = reads(theme.accent);
-  final inverse = theme.copyWith(
-    foreground: theme.background,
-    background: theme.foreground,
-    surface: theme.foreground,
-    dim: theme.background,
-    dimOnShade: theme.background,
-    dimOnFill: theme.background,
-    rule: rule,
-    accent: accent,
-    onAccent: RawPalette.mostReadable(
-      [theme.foreground, theme.background],
-      on: [accent],
-    ),
-    success: status(theme.success),
-    danger: status(theme.danger),
-    warning: status(theme.warning),
-    info: status(theme.info),
-  );
-  _inverses[theme] = (ground, inverse);
-  return inverse;
-}
-
 // A row and the control at its end on one bar, chosen, held or under the
 // keys' cursor: the control stands on the row, outside its press and its
 // merged node, and is drawn in inverse video where the bar is. The keys'
@@ -1119,13 +1064,13 @@ class _ActionRowState extends State<_ActionRow> {
                 ? theme
                 : TermThemeData.lerp(
                     theme,
-                    _inverseOf(theme, own.backgroundColor),
+                    termInverseOf(theme, own.backgroundColor),
                     turned,
                   );
             if (block && cursor > 0) {
               ink = TermThemeData.lerp(
                 ink,
-                _inverseOf(theme, own.sideColor ?? theme.cursorColor),
+                termInverseOf(theme, own.sideColor ?? theme.cursorColor),
                 cursor,
               );
             }

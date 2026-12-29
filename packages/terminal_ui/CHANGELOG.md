@@ -1,3 +1,10 @@
+## 5.10.0
+
+### Fixed
+
+- On the bar of a chosen row a `TermAvatar`, and a sign in a colour of the palette, stand in a tone that reads there. In
+  a `TermMenu` a sign before the words kept the page's colours: dark blue on black in light mode.
+
 ## 5.9.0
 
 ### Added

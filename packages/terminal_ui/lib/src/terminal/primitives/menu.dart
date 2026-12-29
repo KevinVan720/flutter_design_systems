@@ -9,8 +9,10 @@ import 'package:ui_core/ui_core.dart';
 
 import 'danger_mark.dart';
 import 'menu_marks.dart';
+import 'on_ink.dart';
 import 'reveal.dart';
 
+import '../cursor.dart';
 import '../style.dart';
 import 'style_slots.dart';
 import '../theme.dart';
@@ -133,6 +135,13 @@ class TermMenuRow extends StatelessWidget {
         // In a framed menu, the frame's corners less the inset, and no line
         // of the menu's own round each row.
         final nest = termNestOf(context, style, states);
+        // What the row's signs stand on: the bar, but where the keys' cursor
+        // clears it; else the cursor's own block.
+        final under = lit
+            ? (hollow && cursor > 0 ? null : bar)
+            : cursor > 0 && theme.cursor.shape == TermCursorShape.block
+            ? theme.cursorColor
+            : null;
         return termBackgroundAs(
           nest == null
               ? termOutlineOf(own)
@@ -142,7 +151,11 @@ class TermMenuRow extends StatelessWidget {
           TermCursorCells(
             focus: cursor,
             hollow: hollow,
-            child: _rowCells(context, own, words, lit, onCursor),
+            // In inverse video with the words, as in a list's row.
+            child: TermTheme(
+              data: under == null ? theme : termInverseOf(theme, under),
+              child: _rowCells(context, theme, own, words, lit, onCursor),
+            ),
           ),
         );
       },
@@ -165,12 +178,12 @@ class TermMenuRow extends StatelessWidget {
 
   Widget _rowCells(
     BuildContext context,
+    TermThemeData theme,
     RawStyleOf own,
     Color words,
     bool lit,
     Color Function(Color rest) onCursor,
   ) {
-    final theme = TermTheme.of(context);
     final text = theme.textStyle.merge(own.textStyle);
     final grid = context.termGrid;
     final cw = grid.cellWidth;
