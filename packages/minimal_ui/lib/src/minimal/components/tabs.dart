@@ -100,7 +100,9 @@ class MinimalTabBar extends StatefulWidget {
   /// pressed overlay and focus ring, and `tapTargetSize` raises each tab's
   /// target. For each tab's state (`selected`, `disabled`), `foreground`
   /// colours its label and, on the current tab, the underline, `iconColor` and
-  /// `iconSize` set its glyph and `textStyle` merges over its label.
+  /// `iconSize` set its glyph and `textStyle` merges over its label. A `side`
+  /// for `selected`, where it is another than the strip's, is the underline's
+  /// own colour and width: `BorderSide.none` leaves the label alone.
   final MinimalStyle? style;
 
   @override
@@ -302,6 +304,8 @@ class _MinimalTabBarState extends State<MinimalTabBar>
         if (hovered) WidgetState.hovered,
         if (!enabled) WidgetState.disabled,
       });
+      // A line of its own under the current tab, where its style has one.
+      final line = selected && so.side != strip.side ? so.side : null;
       final quiet = so.foregroundColor ?? t.mutedForeground;
       final inkTo =
           so.foregroundColor ??
@@ -408,10 +412,14 @@ class _MinimalTabBarState extends State<MinimalTabBar>
               child: AnimatedContainer(
                 duration: MinimalMotion.of(context).fast,
                 curve: MinimalMotion.of(context).curve,
-                height: _underline,
+                height: switch (line) {
+                  null => _underline,
+                  BorderSide(style: BorderStyle.none) => 0,
+                  _ => line.width,
+                },
                 decoration: BoxDecoration(
                   color: selected
-                      ? inkTo
+                      ? line?.color ?? inkTo
                       : (so.foregroundColor ?? t.foreground).withValues(
                           alpha: 0,
                         ),

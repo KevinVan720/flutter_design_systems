@@ -1,3 +1,11 @@
+## 5.8.0
+
+### Added
+
+- A `side` for `WidgetState.selected` in `MinimalTabBar`'s style, where it is another than the strip's, is the colour and
+  width of the line under the current tab; `BorderSide.none` leaves the tab without one. The line always had the colour
+  of the tab's words.
+
 ## 5.7.0
 
 ### Added
