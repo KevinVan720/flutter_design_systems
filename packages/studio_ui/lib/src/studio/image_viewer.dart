@@ -12,6 +12,7 @@ import 'component_themes.dart';
 import 'feedback.dart';
 import 'glyphs.dart';
 import 'pointer_light.dart';
+import 'route_theme.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -205,16 +206,7 @@ Future<int?> showStudioImageViewer(
 }) {
   final theme = StudioTheme.of(context);
   final navigator = Navigator.of(context, rootNavigator: true);
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
-  Widget dressed(Widget child) => themes.wrap(
-    StudioTheme(
-      data: theme,
-      child: DefaultTextStyle(
-        style: theme.textTheme.body.copyWith(color: theme.colors.legend),
-        child: child,
-      ),
-    ),
-  );
+  final dressed = studioRouteTheme(context);
   return navigator.push(
     RawImageViewerRoute(
       images: images,

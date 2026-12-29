@@ -16,6 +16,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'parts/corners.dart';
 import 'parts/curved.dart';
+import 'route_theme.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'lettering.dart';
@@ -73,6 +74,7 @@ Future<T?> showStudioDialog<T>({
   bool isAlert = false,
 }) {
   final theme = StudioTheme.of(context);
+  final dressed = studioRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
       motion: RawMotion.spring(
@@ -82,9 +84,8 @@ Future<T?> showStudioDialog<T>({
       isAlert: isAlert,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
-      builder: (context, details) => StudioTheme(
-        data: theme,
-        child: RawAboveKeyboard(
+      builder: (context, details) => dressed(
+        RawAboveKeyboard(
           child: SafeArea(
             child: Center(
               child: Padding(
@@ -314,6 +315,7 @@ Future<T?> showStudioBottomSheet<T>({
   double? dialogFrom = 600,
 }) {
   final theme = StudioTheme.of(context);
+  final dressed = studioRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       // Clear of a phone's status bar.
@@ -326,9 +328,8 @@ Future<T?> showStudioBottomSheet<T>({
       barrierColor: theme.colors.scrim,
       barrierDismissible: barrierDismissible,
       semanticLabel: title,
-      builder: (context, details) => StudioTheme(
-        data: theme,
-        child: _AtTheFoot(
+      builder: (context, details) => dressed(
+        _AtTheFoot(
           onTap: barrierDismissible ? details.close : null,
           child: StudioSheet(
             title: switch (title) {
@@ -435,9 +436,9 @@ class StudioSheetPage<T> extends Page<T> {
       return page is StudioSheetPage ? page.child : child;
     }
 
-    Widget scoped(Widget child) => StudioTheme(
-      data: theme,
-      child: RawRoutePresentationScope(
+    final dressed = studioRouteTheme(context, rootNavigator: false);
+    Widget scoped(Widget child) => dressed(
+      RawRoutePresentationScope(
         presentation: RawRoutePresentation.sheet,
         child: child,
       ),
@@ -467,9 +468,12 @@ class StudioSheetPage<T> extends Page<T> {
           scopesRoute: true,
           explicitChildNodes: true,
           child: scoped(
-            StudioSurface(
-              decoration: theme.colors.panelDecoration.copyWith(radius: 0),
-              child: current(context),
+            Builder(
+              builder: (context) => StudioSurface(
+                decoration: StudioTheme.of(context).colors.panelDecoration
+                    .copyWith(radius: 0),
+                child: current(context),
+              ),
             ),
           ),
         ),
