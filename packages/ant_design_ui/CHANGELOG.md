@@ -10,6 +10,9 @@
   placements at one end of the control. It stood in the middle of the box.
 - What is clear is as even with a shadow as without: on an `AntSurface` whose `fill` lets the page through, its shadows
   showed inside the box.
+- The calendar's and the clock's button at the end of an `AntDatePicker`, `AntDateRangePicker` and `AntTimePicker` shows its
+  own ring alone when Tab reaches it. The field had its blue edge round it as well.
+- The pointer lights the edge of the one box of an `AntOtp` that it is on. All of them lit up.
 
 ## 1.1.0
 

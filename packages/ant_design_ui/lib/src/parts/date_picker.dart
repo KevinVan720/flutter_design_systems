@@ -1075,30 +1075,31 @@ class _OpensState extends State<_Opens> {
               scheduleMicrotask(() => _pointer = false);
               if (entry.enabled && !anchor.isOpen) open(byKeyboard: false);
             },
-            child: Focus(
-              canRequestFocus: false,
-              skipTraversal: true,
-              includeSemantics: false,
-              onFocusChange: (has) => setState(() => _inside = has),
-              child: antUnderline(
-                part,
-                variant: entry.variant,
-                active: active,
-                child: AntSurface(
-                  face: AntJoint.faceOf(
-                    part,
-                    antFieldFace(part, variant: entry.variant, active: active),
-                  ),
-                  child: Padding(
-                    padding: part.padding(
-                      EdgeInsets.symmetric(
-                        horizontal: antFieldEdge(part, entry.variant),
-                        vertical: (part.height - line).clamp(0, 99) / 2,
-                      ),
+            child: antUnderline(
+              part,
+              variant: entry.variant,
+              active: active,
+              child: AntSurface(
+                face: AntJoint.faceOf(
+                  part,
+                  antFieldFace(part, variant: entry.variant, active: active),
+                ),
+                child: Padding(
+                  padding: part.padding(
+                    EdgeInsets.symmetric(
+                      horizontal: antFieldEdge(part, entry.variant),
+                      vertical: (part.height - line).clamp(0, 99) / 2,
                     ),
-                    child: Row(
-                      children: [
-                        Expanded(
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        // The button beside it shows its own focus.
+                        child: Focus(
+                          canRequestFocus: false,
+                          skipTraversal: true,
+                          includeSemantics: false,
+                          onFocusChange: (has) => setState(() => _inside = has),
                           child: ClipRect(
                             clipBehavior: Clip.none,
                             child: Align(
@@ -1108,10 +1109,10 @@ class _OpensState extends State<_Opens> {
                             ),
                           ),
                         ),
-                        const SizedBox(width: 4),
-                        _button(part, anchor.isOpen, open),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(width: 4),
+                      _button(part, anchor.isOpen, open),
+                    ],
                   ),
                 ),
               ),
