@@ -49,7 +49,7 @@ export 'carbon/mentions.dart';
 export 'carbon/navigation.dart';
 export 'carbon/overlays.dart';
 export 'carbon/page_transitions.dart';
-export 'carbon/layer.dart';
+export 'carbon/layer.dart' hide carbonOutlineOutside;
 export 'carbon/pickers.dart';
 export 'carbon/popovers.dart';
 export 'carbon/ruler_picker.dart';

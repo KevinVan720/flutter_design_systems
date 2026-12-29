@@ -862,8 +862,27 @@ class CarbonCard extends StatelessWidget {
                 states.contains(WidgetState.hovered)
             ? c.layerHoverAt(CarbonLayer.levelOf(context) + 1)
             : null);
+    final plane = carbonStyledDecoration(
+      theme,
+      layered,
+      carbonSurface(
+        context,
+        overlayColor: wash,
+        radii: theme.radiiFor(
+          const RawCorners.all(RawCorner.medium),
+          const Size(320, 160),
+        ),
+      ).copyWith(
+        rules: featured
+            ? [CarbonLine(side: CarbonSide.top, color: c.interactive, width: 2)]
+            : null,
+      ),
+      corners: const RawCorners.all(RawCorner.medium),
+      size: const Size(320, 160),
+    );
     return CarbonFocusBorder(
       shown: states.contains(WidgetState.focused),
+      decoration: plane,
       child: carbonSized(
         layered,
         carbonLayers(
@@ -871,30 +890,7 @@ class CarbonCard extends StatelessWidget {
           states,
           CarbonFrame(
             spring: carbonSpring(layered),
-            decoration: carbonStyledDecoration(
-              theme,
-              layered,
-              carbonSurface(
-                context,
-                overlayColor: wash,
-                radii: theme.radiiFor(
-                  const RawCorners.all(RawCorner.medium),
-                  const Size(320, 160),
-                ),
-              ).copyWith(
-                rules: featured
-                    ? [
-                        CarbonLine(
-                          side: CarbonSide.top,
-                          color: c.interactive,
-                          width: 2,
-                        ),
-                      ]
-                    : null,
-              ),
-              corners: const RawCorners.all(RawCorner.medium),
-              size: const Size(320, 160),
-            ),
+            decoration: plane,
             child: Padding(
               padding:
                   padding ??
