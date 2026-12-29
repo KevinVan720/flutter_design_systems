@@ -145,6 +145,7 @@ class _ProjectDial extends StatelessWidget {
       ],
     );
     final foot = Row(
+      spacing: 12,
       children: [
         Expanded(
           child: ExcludeSemantics(
