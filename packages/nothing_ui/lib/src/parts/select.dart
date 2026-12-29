@@ -167,6 +167,7 @@ class NothingSelect<T extends Object> extends StatelessWidget {
       displayStringForOption: _label,
       isOptionEnabled: (option) =>
           items.firstWhere((item) => item.value == option).enabled,
+      pointerOpenPlace: RawSelectOpenPlace.chosenNotHighlighted,
       presentation: RawSelectPopover<T>(
         motion: nothingOpeningMotion,
         placement: RawPopoverPlacement(
@@ -176,16 +177,18 @@ class NothingSelect<T extends Object> extends StatelessWidget {
         surfaceBuilder: (context, info, menu) {
           final list = menu.buildList(
             context,
-            padding: const EdgeInsets.all(8),
+            padding: _pill
+                ? const EdgeInsets.all(8)
+                : const EdgeInsets.symmetric(vertical: 6),
           );
-          return NothingMenuPanel(
+          final panel = NothingMenuPanel(
             animation: info.animation,
             alignment: _pill
                 ? info.side == RawPopoverSide.above
                       ? AlignmentDirectional.bottomStart
                       : AlignmentDirectional.topStart
                 : nothingOpensFrom(info),
-            choices: true,
+            isFilter: _pill,
             style: menuStyle,
             child: _pill
                 ? ConstrainedBox(
@@ -194,6 +197,9 @@ class NothingSelect<T extends Object> extends StatelessWidget {
                   )
                 : list,
           );
+          return _pill
+              ? panel
+              : NothingClearOfWords(side: info.side, child: panel);
         },
       ),
       fieldBuilder: (context, field) => RawButton(
@@ -220,15 +226,24 @@ class NothingSelect<T extends Object> extends StatelessWidget {
                 states,
                 shown: field.label,
                 hintText: hintText,
+                isOpen: field.isOpen,
               ),
       ),
-      optionBuilder: (context, option, states) => NothingChoiceRow(
-        label: Text(_label(option)),
-        states: states,
-        chosen: option == value,
-        small: _pill,
-        style: menuStyle,
-      ),
+      optionBuilder: (context, option, states) => _pill
+          ? NothingChoiceRow(
+              label: Text(_label(option)),
+              states: states,
+              chosen: option == value,
+              small: true,
+              style: menuStyle,
+            )
+          : NothingMenuRow(
+              label: Text(_label(option)),
+              states: states,
+              // While nothing is chosen the words need no room for a tick.
+              chosen: value == null ? null : option == value,
+              style: menuStyle,
+            ),
     );
     if (_pill) return select;
     return nothingField(
@@ -321,7 +336,7 @@ class NothingMenuPanel extends StatelessWidget {
     super.key,
     this.animation,
     this.alignment = Alignment.topCenter,
-    this.choices = false,
+    this.isFilter = false,
     this.style,
     required this.child,
   });
@@ -332,8 +347,9 @@ class NothingMenuPanel extends StatelessWidget {
   /// The side toward what opened it, which keeps its place as it grows.
   final AlignmentGeometry alignment;
 
-  /// Whether it holds choices rather than actions: it is as grey as the page.
-  final bool choices;
+  /// Whether it is the short list of a [NothingSelect.pill]: in the light it is
+  /// as grey as the page.
+  final bool isFilter;
 
   /// Its look over [NothingThemeData.menuStyle].
   final NothingStyle? style;
@@ -354,7 +370,10 @@ class NothingMenuPanel extends StatelessWidget {
       animation: animation,
       alignment: alignment,
       face: NothingFace(
-        fill: choices ? part.colors.page : part.colors.menu,
+        fill: isFilter && !part.colors.isDark
+            ? part.colors.page
+            : part.colors.menu,
+        line: part.openEdge,
         radius: part.corners.menu,
         lift: 6,
       ),
@@ -363,8 +382,9 @@ class NothingMenuPanel extends StatelessWidget {
   }
 }
 
-/// A row of a menu, across its whole width; a tick stands on the one chosen,
-/// and the one the arrow keys are at is a pale pill.
+/// A row of a menu and of every list that a field opens: a tick stands on the
+/// one chosen, and the one that a press or Return would take is a pale pill,
+/// with the ring of focus once the arrow keys have moved to it.
 class NothingMenuRow extends StatelessWidget {
   /// A row in [states].
   const NothingMenuRow({
@@ -375,6 +395,7 @@ class NothingMenuRow extends StatelessWidget {
     this.leading,
     this.trailing,
     this.isDestructiveAction = false,
+    this.inset = 6,
     this.style,
   });
 
@@ -398,16 +419,19 @@ class NothingMenuRow extends StatelessWidget {
   /// Whether it destroys something.
   final bool isDestructiveAction;
 
+  /// How far the pill stands in from the sides.
+  final double inset;
+
   /// Its look over [NothingThemeData.menuStyle].
   final NothingStyle? style;
 
   @override
   Widget build(BuildContext context) {
-    final part = NothingPart(
-      context,
-      [style, NothingTheme.of(context).menuStyle],
-      {...states, if (chosen ?? false) WidgetState.selected},
-    );
+    final layers = [style, NothingTheme.of(context).menuStyle];
+    final part = NothingPart(context, layers, {
+      ...states,
+      if (chosen ?? false) WidgetState.selected,
+    });
     const tick = NothingIcon(NothingIcons.tick, size: 24);
     final lead =
         leading ??
@@ -417,36 +441,37 @@ class NothingMenuRow extends StatelessWidget {
           false => const SizedBox(width: 24),
         };
     final c = part.colors;
-    final marked = part.isFocused && !part.isDisabled;
-    final own = marked
-        ? c.onPlate
-        : isDestructiveAction
-        ? part.dangerText
-        : c.ink;
+    final own = isDestructiveAction ? part.dangerText : c.ink;
     final ink = part.ink(own);
-    final fill = part.look.backgroundColor;
-    final pill = fill ?? (part.isPressed ? part.overSolid(c.plate) : c.plate);
+    // A ground that the style has for a state is the pill's; the one it has for
+    // every state is the panel's.
+    final given = part.look.backgroundColor;
+    final rest = NothingPart(context, layers, const {}).look.backgroundColor;
+    final mark = given == rest ? null : given;
     final room = part.padding(
       EdgeInsets.symmetric(horizontal: part.isCompact ? 16 : 22, vertical: 8),
     );
+    final aside = EdgeInsets.only(
+      left: math.min(inset, room.left),
+      right: math.min(inset, room.right),
+    );
     return NothingPressable(
       minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
-      child: NothingSurface(
-        face: NothingFace(
-          fill: marked ? c.ink.withValues(alpha: 0) : fill ?? part.veil,
-          radius: 0,
-        ),
-        child: _pill(
-          pill,
-          room,
-          shown: marked,
+      child: Padding(
+        padding: aside,
+        child: NothingSurface(
+          face: NothingFace(
+            fill: mark ?? part.rowMark,
+            radius: math.min(12, part.corners.menu),
+            focus: part.isFocused && !part.isDisabled ? 1 : 0,
+            focusGap: -2,
+          ),
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: part.menuRowHeight),
             child: Padding(
-              padding: (room - const EdgeInsets.symmetric(horizontal: _aside))
-                  .clamp(EdgeInsets.zero, room),
+              padding: room - aside,
               child: NothingOnFill(
-                fill: marked ? pill : null,
+                fill: mark,
                 ink: ink,
                 child: nothingWords(
                   Row(
@@ -464,11 +489,11 @@ class NothingMenuRow extends StatelessWidget {
                         const SizedBox(width: 20),
                         DefaultTextStyle.merge(
                           style: TextStyle(
-                            color: marked
-                                ? ink.withValues(alpha: 0.76 * ink.a)
-                                : c.inkMuted.withValues(
+                            color: mark == null
+                                ? c.inkMuted.withValues(
                                     alpha: part.isDisabled ? 0.38 : 1,
-                                  ),
+                                  )
+                                : ink.withValues(alpha: 0.76 * ink.a),
                           ),
                           child: end,
                         ),
@@ -490,33 +515,10 @@ class NothingMenuRow extends StatelessWidget {
       ),
     );
   }
-
-  // How far the pill stands in from the menu's sides.
-  static const double _aside = 8;
-
-  Widget _pill(
-    Color color,
-    EdgeInsets room, {
-    required bool shown,
-    required Widget child,
-  }) => Padding(
-    padding: EdgeInsets.only(
-      left: math.min(_aside, room.left),
-      right: math.min(_aside, room.right),
-    ),
-    child: NothingSurface(
-      face: NothingFace(
-        fill: shown ? color : color.withValues(alpha: 0),
-        radius: 21,
-      ),
-      child: child,
-    ),
-  );
 }
 
-/// One choice in the menu of a select; the one chosen is a pill with a tick
-/// before its words, and so without a tick is the one the arrow keys are at.
-/// Not exported.
+/// One choice in the short list of a [NothingSelect.pill]: the one chosen is a
+/// dark pill with a tick before its words. Not exported.
 class NothingChoiceRow extends StatelessWidget {
   /// A row in [states].
   const NothingChoiceRow({
@@ -545,27 +547,6 @@ class NothingChoiceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!chosen) return _build(context, false);
-    final own = Focus.maybeOf(context);
-    return ListenableBuilder(
-      listenable: FocusManager.instance,
-      builder: (context, _) {
-        final at = FocusManager.instance.primaryFocus;
-        return _build(
-          context,
-          own != null &&
-              at != own &&
-              at?.parent == own.parent &&
-              FocusManager.instance.highlightMode ==
-                  FocusHighlightMode.traditional,
-        );
-      },
-    );
-  }
-
-  // [aside]: the arrow keys are at another row, so that one has the pill and
-  // this one, though chosen, only a grey face and its tick.
-  Widget _build(BuildContext context, bool aside) {
     final part = NothingPart(
       context,
       [
@@ -575,22 +556,19 @@ class NothingChoiceRow extends StatelessWidget {
       {...states, if (chosen) WidgetState.selected},
     );
     final c = part.colors;
-    final filled = !aside && (chosen || part.isFocused && !part.isDisabled);
-    final ink = part.ink(filled ? c.onPlate : c.ink);
+    final ink = part.ink(chosen ? c.onPlate : c.ink);
     final face = part.face(
       NothingFace(
-        fill: filled
-            ? part.overSolid(c.plate)
-            : aside
-            ? c.disc
-            : part.veil,
-        radius: 21,
+        fill: chosen ? part.overSolid(c.plate) : part.rowMark,
+        radius: math.min(21, part.corners.control),
+        // On the dark one it would not be seen.
+        focusGap: chosen ? 2 : -2,
       ),
     );
     return NothingPressable(
       minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
       child: NothingSurface(
-        face: face.copyWith(focus: 0),
+        face: face,
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: part.isCompact ? 38 : 48),
           child: Padding(
@@ -712,7 +690,7 @@ class NothingMenu extends StatelessWidget {
     required bool kept,
   }) {
     final run = entry.onPressed;
-    return RawButton(
+    return RawMenuRow(
       onPressed: run == null
           ? null
           : () {
@@ -721,8 +699,7 @@ class NothingMenu extends StatelessWidget {
             },
       checked: entry.checked,
       semanticLabel: entry.label,
-      excludeSemantics: true,
-      builder: (context, states, _) =>
+      builder: (context, states) =>
           nothingMenuEntryRow(entry, states, keepsRoom: kept, style: style),
     );
   }
@@ -818,17 +795,45 @@ class NothingMenuLine extends StatelessWidget {
   }
 }
 
-/// The closed field of a select or a date: what is chosen, and [icon]. Not
+/// The arrow at the end of a field that opens a list, which turns with it. Not
 /// exported.
+class NothingOpenArrow extends StatelessWidget {
+  /// The arrow of a list that [isOpen] or not.
+  const NothingOpenArrow({super.key, required this.isOpen});
+
+  /// Whether the list is open.
+  final bool isOpen;
+
+  @override
+  Widget build(BuildContext context) => AnimatedRotation(
+    turns: isOpen ? 0.5 : 0,
+    duration: rawReduceMotionOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 200),
+    curve: nothingEase,
+    child: IconTheme.merge(
+      data: const IconThemeData(size: 20),
+      child: NothingTheme.glyph(context, RawGlyph.expand),
+    ),
+  );
+}
+
+/// The closed field of a select or a date: what is chosen, and [icon] or the
+/// arrow of a list. Not exported.
 Widget nothingChoiceField(
   BuildContext context,
   List<NothingStyle?> layers,
   Set<WidgetState> states, {
   required String? shown,
   required String? hintText,
-  NothingIconData icon = NothingIcons.chevronDown,
+  NothingIconData? icon,
+  bool isOpen = false,
 }) {
-  final part = NothingPart(context, layers, states);
+  // While what it opened stands there, it is in use.
+  final part = NothingPart(context, layers, {
+    ...states,
+    if (isOpen) WidgetState.focused,
+  });
   final c = part.colors;
   final least = part.look.minimumSize;
   return NothingPressable(
@@ -847,7 +852,7 @@ Widget nothingChoiceField(
               EdgeInsetsDirectional.fromSTEB(
                 part.isCompact ? 14 : 16,
                 8,
-                part.isCompact ? 12 : 14,
+                part.isCompact ? 14 : 16,
                 8,
               ),
             ),
@@ -867,7 +872,12 @@ Widget nothingChoiceField(
                 ),
               ),
               const SizedBox(width: 10),
-              NothingIcon(icon, size: 20, color: part.iconInk(c.inkMuted)),
+              IconTheme.merge(
+                data: IconThemeData(color: part.iconInk(c.inkMuted)),
+                child: icon == null
+                    ? NothingOpenArrow(isOpen: isOpen)
+                    : NothingIcon(icon, size: 20),
+              ),
             ],
           ),
         ),

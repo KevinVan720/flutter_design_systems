@@ -115,48 +115,117 @@ Widget _frame(
   final quiet = theme.textTheme.secondary.copyWith(
     color: c.inkMuted.withValues(alpha: parts.enabled ? 1 : 0.38),
   );
-  return Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (label != null) ...[
-        nothingWords(
-          parts.required
-              ? Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Flexible(child: label),
-                    const ExcludeSemantics(child: Text(' *')),
-                  ],
-                )
-              : label,
-          style: quiet,
-        ),
-        const SizedBox(height: 8),
-      ],
-      parts.control,
-      if (error != null) ...[
-        const SizedBox(height: 8),
-        ExcludeSemantics(
-          child: nothingWords(
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Padding(
-                  padding: EdgeInsets.only(top: 0.5),
-                  child: NothingIcon(NothingIcons.error, size: 18),
-                ),
-                const SizedBox(width: 6),
-                Expanded(child: Text(error)),
-              ],
-            ),
-            style: quiet.copyWith(color: c.dangerText),
+  return _Frame(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (label != null) ...[
+          nothingWords(
+            parts.required
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(child: label),
+                      const ExcludeSemantics(child: Text(' *')),
+                    ],
+                  )
+                : label,
+            style: quiet,
           ),
-        ),
-      ] else if (helper != null && !parts.isError) ...[
-        const SizedBox(height: 8),
-        ExcludeSemantics(child: nothingWords(Text(helper), style: quiet)),
+          const SizedBox(height: 8),
+        ],
+        _Control(child: parts.control),
+        if (error != null) ...[
+          const SizedBox(height: 8),
+          ExcludeSemantics(
+            child: nothingWords(
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.only(top: 0.5),
+                    child: NothingIcon(NothingIcons.error, size: 18),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(child: Text(error)),
+                ],
+              ),
+              style: quiet.copyWith(color: c.dangerText),
+            ),
+          ),
+        ] else if (helper != null && !parts.isError) ...[
+          const SizedBox(height: 8),
+          ExcludeSemantics(child: nothingWords(Text(helper), style: quiet)),
+        ],
       ],
-    ],
+    ),
   );
+}
+
+// A field, and the control in it: how far down the control begins is how high
+// the name over it is.
+class _Frame extends StatelessWidget {
+  const _Frame({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
+}
+
+class _Control extends StatelessWidget {
+  const _Control({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
+}
+
+/// What opens beside the control of a field: it stands past the field's name over
+/// the control or past the line under it, not half on them. Not exported.
+class NothingClearOfWords extends StatelessWidget {
+  /// [child], clear of the field's words.
+  const NothingClearOfWords({
+    super.key,
+    required this.side,
+    required this.child,
+  });
+
+  /// The side of the control that it opens on.
+  final RawPopoverSide? side;
+
+  /// What opens.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final (:over, :under) = _words(context);
+    return Padding(
+      padding: switch (side) {
+        RawPopoverSide.above => EdgeInsets.only(bottom: over),
+        RawPopoverSide.below => EdgeInsets.only(top: under),
+        _ => EdgeInsets.zero,
+      },
+      child: child,
+    );
+  }
+
+  // How high the words over and under the control are that [context] opened
+  // from.
+  static ({double over, double under}) _words(BuildContext context) {
+    RenderObject? control, frame;
+    context.visitAncestorElements((element) {
+      final widget = element.widget;
+      if (widget is _Control) control ??= element.findRenderObject();
+      if (widget is _Frame) frame = element.findRenderObject();
+      return frame == null;
+    });
+    if ((control, frame) case (final RenderBox own, final RenderBox all)) {
+      final over = own.localToGlobal(Offset.zero, ancestor: all).dy;
+      return (over: over, under: all.size.height - over - own.size.height);
+    }
+    return (over: 0, under: 0);
+  }
 }

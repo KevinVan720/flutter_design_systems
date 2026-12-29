@@ -2,6 +2,11 @@
 
 ### Fixed
 
+- An open list marks one row besides the chosen one: the one under the pointer or the finger, or the one the arrow keys
+  are on, which alone has a ring. The chosen row has a tick, the same in a select and in a combobox. A select had a
+  heavy dark bar on it and a second grey row.
+- In the dark an open list is lighter than the page, with an edge. It was darker and looked like a hole.
+- What opens over a field, a list, a calendar or a clock, leaves the field's name whole.
 - The ring of focus is whole and seen on every part: on a chosen row, which is as dark as it was, on a board's first
   card, whose column cut it, round a pie chart, where it lay on the edge, and on pieces side by side, where it lay over
   the next. A slider has it round the handle that moves, a colour picker round its knob, and a picked cell of a heat

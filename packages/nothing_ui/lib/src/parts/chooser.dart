@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 import '../theme/style.dart';
 import 'calendar.dart';
 import 'dialog.dart';
+import 'field.dart';
 import 'opening.dart';
 import 'popover.dart';
 import 'sheet.dart';
@@ -114,22 +115,25 @@ class _NothingChooserState extends State<NothingChooser> {
           field <= info.maxSize.width &&
           field >= _least(context);
       final child = widget.builder(context, info.close);
-      return ConstrainedBox(
-        constraints: BoxConstraints.loose(info.maxSize)
-            .tighten(width: spread ? field : null),
-        child: NothingFloating(
-          animation: info.animation,
-          alignment: nothingOpensFrom(info),
-          clip: widget.dialogBuilder != null,
-          style: NothingStyle(
-            padding: WidgetStatePropertyAll(
-              widget.dialogBuilder == null
-                  ? const EdgeInsets.all(12)
-                  : EdgeInsets.zero,
+      return NothingClearOfWords(
+        side: info.side,
+        child: ConstrainedBox(
+          constraints: BoxConstraints.loose(info.maxSize)
+              .tighten(width: spread ? field : null),
+          child: NothingFloating(
+            animation: info.animation,
+            alignment: nothingOpensFrom(info),
+            clip: widget.dialogBuilder != null,
+            style: NothingStyle(
+              padding: WidgetStatePropertyAll(
+                widget.dialogBuilder == null
+                    ? const EdgeInsets.all(12)
+                    : EdgeInsets.zero,
+              ),
             ),
-          ),
-          child: SingleChildScrollView(
-            child: spread ? NothingSpread(child: child) : child,
+            child: SingleChildScrollView(
+              child: spread ? NothingSpread(child: child) : child,
+            ),
           ),
         ),
       );
