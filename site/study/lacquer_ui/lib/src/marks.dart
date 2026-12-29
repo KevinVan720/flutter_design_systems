@@ -702,27 +702,31 @@ class _Pick<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.lacquerTheme;
     final name = options.firstWhere((o) => o.$1 == value).$2;
-    return _MenuOver<T>(
-      label: label,
-      value: value,
+    return LacquerMenu(
+      semanticLabel: label,
+      alignEnd: true,
       items: [
-        for (final (option, name) in options) (option, name, null, false),
+        for (final (option, name) in options)
+          LacquerMenuItem(
+            label: Text(name),
+            checked: option == value,
+            onPressed: () => onChanged(option),
+          ),
       ],
-      onChosen: onChanged,
       // Its slot reaches past the line's end, where its arrow stands.
-      anchorBuilder: (context, anchor) => Transform.translate(
+      builder: (context, toggle, open) => Transform.translate(
         offset: Offset(
           Directionality.of(context) == TextDirection.rtl ? -10 : 10,
           0,
         ),
         child: RawButton(
-          onPressed: anchor.toggle,
+          onPressed: toggle,
           semanticLabel: '$label: $name',
           excludeSemantics: true,
-          expanded: anchor.isOpen,
+          expanded: open,
           builder: (context, states, _) => _RowFace(
             states,
-            chosen: anchor.isOpen,
+            chosen: open,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
               child: Row(
@@ -750,81 +754,6 @@ class _Pick<T> extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Art Deco's menu, opened from [anchorBuilder].
-class _MenuOver<T> extends StatelessWidget {
-  const _MenuOver({
-    required this.label,
-    this.alignEnd = true,
-    this.value,
-    required this.items,
-    required this.onChosen,
-    required this.anchorBuilder,
-  });
-
-  final String label;
-  final T? value;
-
-  /// Each with its words, what leads them, and whether it destroys something.
-  final List<(T, String, Widget?, bool)> items;
-  final ValueChanged<T> onChosen;
-  final RawOverlayAnchorBuilder anchorBuilder;
-
-  /// Whether it ends where its key does, as a key at the end of a line needs.
-  final bool alignEnd;
-
-  @override
-  Widget build(BuildContext context) => RawPopover(
-    semanticLabel: label,
-    arrowKeyNavigation: true,
-    placement: RawPopoverPlacement(
-      align: alignEnd ? RawPopoverAlign.end : RawPopoverAlign.start,
-      gap: LacquerSpacing.tight,
-      margin: LacquerSpacing.small,
-      matchAnchorWidth: false,
-    ),
-    motion: context.lacquerTheme.motion.panel,
-    anchorBuilder: anchorBuilder,
-    overlayBuilder: (context, info) => LacquerMenuReveal(
-      animation: info.animation,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minWidth: 200,
-          maxWidth: math.min(320, info.maxSize.width),
-        ),
-        child: IntrinsicWidth(
-          child: LacquerMenuPanel(
-            maxHeight: info.maxSize.height,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (option, name, leading, danger) in items)
-                  RawButton(
-                    checked: value == null ? null : option == value,
-                    semanticLabel: name,
-                    excludeSemantics: true,
-                    onPressed: () {
-                      info.close();
-                      onChosen(option);
-                    },
-                    builder: (context, states, _) => LacquerMenuRow(
-                      label: Text(name),
-                      chosen: value != null && option == value,
-                      highlighted: states.contains(WidgetState.focused),
-                      hovered: states.contains(WidgetState.hovered),
-                      isDestructiveAction: danger,
-                      leading: leading,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
 }
 
 /// A field that starts with [value].

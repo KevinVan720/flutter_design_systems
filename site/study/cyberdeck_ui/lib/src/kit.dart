@@ -1645,6 +1645,7 @@ class _CyberKit extends StudioKit {
     required List<StudioChoice<T>> choices,
   }) async {
     T? chosen;
+    final isChoice = choices.any((choice) => choice.chosen);
     await openAt(
       anchor,
       label: label,
@@ -1673,9 +1674,7 @@ class _CyberKit extends StudioKit {
                 ),
                 null => null,
               },
-              shortcut: choice.chosen
-                  ? Icon(LucideIcons.check, size: 16, color: context.lit)
-                  : null,
+              checked: isChoice ? choice.chosen : null,
               isDestructiveAction: choice.danger,
               onPressed: () => chosen = choice.value,
             ),

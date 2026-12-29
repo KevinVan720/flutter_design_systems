@@ -1503,27 +1503,36 @@ class _DeskKit extends StudioKit {
   }) async {
     T? chosen;
     final atEnd = standsAtEnd(anchor);
+    final isChoice = choices.any((choice) => choice.chosen);
     await openAt(
       anchor,
       label: label,
-      menu: (context, builder) => _MenuOver<int>(
-        label: label,
+      menu: (context, builder) => StudioMenu(
         alignEnd: atEnd,
-        value: switch (choices.indexWhere((choice) => choice.chosen)) {
-          -1 => null,
-          final i => i,
-        },
+        semanticLabel: label,
         items: [
-          for (final (i, choice) in choices.indexed)
-            StudioMenuEntry(
-              value: i,
+          for (final choice in choices)
+            StudioMenuItem(
               label: Text(choice.label),
-              icon: choice.leading,
+              // The words say it.
+              icon: choice.leading == null
+                  ? null
+                  : ExcludeSemantics(child: choice.leading),
+              checked: isChoice ? choice.chosen : null,
               isDestructiveAction: choice.danger,
+              onPressed: () => chosen = choice.value,
             ),
         ],
-        onChosen: (i) => chosen = choices[i].value,
-        anchorBuilder: builder,
+        builder: (context, toggle, open) => builder(
+          context,
+          RawOverlayAnchor(
+            controller: MenuController(),
+            isOpen: open,
+            open: toggle,
+            close: toggle,
+            toggle: toggle,
+          ),
+        ),
       ),
     );
     return chosen;

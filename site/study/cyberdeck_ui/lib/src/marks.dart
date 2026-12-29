@@ -451,9 +451,7 @@ class _Pick extends StatelessWidget {
       for (final (i, name) in names.indexed)
         CyberdeckMenuItem(
           label: Text(name),
-          shortcut: i == value
-              ? Icon(LucideIcons.check, size: 16, color: context.lit)
-              : null,
+          checked: i == value,
           onPressed: () => onChanged(i),
         ),
     ],
