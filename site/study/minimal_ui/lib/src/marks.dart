@@ -194,6 +194,26 @@ class _Group extends StatelessWidget {
         );
 }
 
+/// A page's own bar on a phone, in the theme of the bar across the window where
+/// a style has one.
+class _InBar extends StatelessWidget {
+  const _InBar({required this.child});
+
+  final Widget child;
+
+  static MinimalThemeData? themeOf(BuildContext context) {
+    if (!context.isPhone) return null;
+    final prefs = context.crew.c.settings;
+    return siteBarTheme(prefs.preset, prefs.accent, context.minimalTheme);
+  }
+
+  @override
+  Widget build(BuildContext context) => switch (themeOf(context)) {
+    final theme? => MinimalTheme(data: theme, child: child),
+    null => child,
+  };
+}
+
 /// A page's head. Beside the app's own list a page stands on its place, and has a
 /// way back only where the page itself gives one.
 class _Head extends StatelessWidget {
@@ -214,25 +234,27 @@ class _Head extends StatelessWidget {
     final pushed =
         back == null &&
         (ModalRoute.of(context)?.impliesAppBarDismissal ?? false);
-    return MinimalAppBar(
-      title: title,
-      subtitle: facts,
-      large: false,
-      leading: pushed ? const SizedBox.shrink() : back,
-      // The bar leaves a gap after what leads it, and after nothing too.
-      style: pushed
-          ? const MinimalStyle(
-              padding: WidgetStatePropertyAll(
-                EdgeInsetsDirectional.only(
-                  start:
-                      MinimalChromeMetrics.gutter -
-                      MinimalChromeMetrics.barCrumbGap,
-                  end: MinimalChromeMetrics.gutter,
+    return _InBar(
+      child: MinimalAppBar(
+        title: title,
+        subtitle: facts,
+        large: false,
+        leading: pushed ? const SizedBox.shrink() : back,
+        // The bar leaves a gap after what leads it, and after nothing too.
+        style: pushed
+            ? const MinimalStyle(
+                padding: WidgetStatePropertyAll(
+                  EdgeInsetsDirectional.only(
+                    start:
+                        MinimalChromeMetrics.gutter -
+                        MinimalChromeMetrics.barCrumbGap,
+                    end: MinimalChromeMetrics.gutter,
+                  ),
                 ),
-              ),
-            )
-          : null,
-      actions: acts,
+              )
+            : null,
+        actions: acts,
+      ),
     );
   }
 }
@@ -484,35 +506,77 @@ class _Page extends StatelessWidget {
     return WidePage(
       builder: (context, beside, width) => KeyedSubtree(
         key: context.scrollKey,
-        child: MinimalScaffold(
-          topBar: switch (topBar) {
-            final bar? => InsidePage(child: bar),
-            null => null,
-          },
-          scroll: scroll,
-          maxWidth: whole
-              // Never null: the bar would be laid out in another way, and its
-              // tabs be made anew.
-              ? column ?? width
-              : math.min(column ?? measure, width),
-          padding: MinimalInsets.gutter.copyWith(
-            top: above,
-            bottom: MinimalSpacing.s32,
-          ),
-          footer: footer,
-          body: InsidePage(
-            child: scroll
-                ? body
-                : _PageRoom(
-                    width: width + beside.horizontal,
-                    child: Padding(
-                      padding: MinimalInsets.gutter.copyWith(top: above),
-                      child: body,
+        child: _UnderStatus(
+          child: MinimalScaffold(
+            topBar: switch (topBar) {
+              final bar? => InsidePage(child: bar),
+              null => null,
+            },
+            scroll: scroll,
+            maxWidth: whole
+                // Never null: the bar would be laid out in another way, and its
+                // tabs be made anew.
+                ? column ?? width
+                : math.min(column ?? measure, width),
+            padding: MinimalInsets.gutter.copyWith(
+              top: above,
+              bottom: MinimalSpacing.s32,
+            ),
+            footer: footer,
+            body: InsidePage(
+              child: scroll
+                  ? body
+                  : _PageRoom(
+                      width: width + beside.horizontal,
+                      child: Padding(
+                        padding: MinimalInsets.gutter.copyWith(top: above),
+                        child: body,
+                      ),
                     ),
-                  ),
+            ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// A phone's page under the clock and the battery: their ground is the page's,
+/// or that of its bar where a style prints the bar in another colour.
+class _UnderStatus extends StatelessWidget {
+  const _UnderStatus({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final bar = _InBar.themeOf(context);
+    final top = MediaQuery.paddingOf(context).top;
+    if (bar == null || top == 0) return child;
+    return Stack(
+      children: [
+        Positioned.fill(
+          top: top,
+          child: MediaQuery.removePadding(
+            context: context,
+            removeTop: true,
+            child: child,
+          ),
+        ),
+        // A pixel over the bar's edge, which may fall between two of the screen's.
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: top + 1,
+          child: IgnorePointer(
+            child: StintUnderSigns(
+              ground: bar.background,
+              child: ColoredBox(color: bar.background),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

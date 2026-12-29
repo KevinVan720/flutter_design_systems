@@ -6,29 +6,32 @@ extension _Today on _WorkspaceState {
   Widget today() {
     final phone = context.isPhone;
     return _Page(
-      topBar: MinimalAppBar(
-        title: w.today,
-        subtitle: '${w.weekday(studyToday)}${w.dot}${w.shortDate(studyToday)}',
-        large: false,
-        actions: [
-          if (searchAct case final search?)
-            KeyedSubtree(key: commandSpot, child: search),
-          // A phone's bar has no place for New and for Settings.
-          if (phone) ...[
-            Builder(
-              builder: (anchor) => _IconAct(
-                icon: LucideIcons.plus,
-                label: w.startNew,
-                act: () => startNew(anchor),
+      topBar: _InBar(
+        child: MinimalAppBar(
+          title: w.today,
+          subtitle:
+              '${w.weekday(studyToday)}${w.dot}${w.shortDate(studyToday)}',
+          large: false,
+          actions: [
+            if (searchAct case final search?)
+              KeyedSubtree(key: commandSpot, child: search),
+            // A phone's bar has no place for New and for Settings.
+            if (phone) ...[
+              Builder(
+                builder: (anchor) => _IconAct(
+                  icon: LucideIcons.plus,
+                  label: w.startNew,
+                  act: () => startNew(anchor),
+                ),
               ),
-            ),
-            _IconAct(
-              icon: LucideIcons.settings2,
-              label: w.settings,
-              act: () => go(Place.settings),
-            ),
+              _IconAct(
+                icon: LucideIcons.settings2,
+                label: w.settings,
+                act: () => go(Place.settings),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
       body: WhenReady(
         this,

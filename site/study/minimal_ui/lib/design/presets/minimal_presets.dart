@@ -1,4 +1,4 @@
-// Eleven ways to make Minimal an app's own, written with the look's public API
+// Twelve ways to make Minimal an app's own, written with the look's public API
 // only (README "Make it yours"). Each preset is a style and its own colours,
 // apart: the style (corners, lines, type, density, cards, dividers, depth,
 // icon stroke and part themes) reads colours by role only, so it lays over
@@ -11,11 +11,11 @@
 // your brand and change what you like; none is part of the package's API.
 //
 // Magazine's headings are set in Bodoni Moda and Dairy's in Outfit, all of
-// Swiss poster in Inter Tight, of Metro map in Cabin and of Pinboard in Plus
-// Jakarta Sans, each under the SIL Open Font License: copy the file and its
-// licence and list it under `fonts:` in your own pubspec.yaml. The Cabin here
-// has figures of equal width, cut from its narrower widths, for clocks and
-// columns, and the Plus Jakarta Sans a wider word space.
+// Swiss poster in Inter Tight, of Metro map in Cabin, of Pinboard in Plus
+// Jakarta Sans and of Data centre in Open Sans, each under the SIL Open Font
+// License: copy the file and its licence and list it under `fonts:` in your own
+// pubspec.yaml. The Cabin here has figures of equal width, cut from its narrower
+// widths, for clocks and columns, and the Plus Jakarta Sans a wider word space.
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -31,6 +31,7 @@ class MinimalPreset {
     required this.style,
     this.palettes = const [],
     this.side,
+    this.bar,
   });
 
   /// A short id (`console`).
@@ -59,11 +60,15 @@ class MinimalPreset {
   /// they are not as the page is: an app wraps them in a [MinimalTheme] with it.
   final MinimalThemeData Function(MinimalThemeData palette)? side;
 
+  /// Its style for a bar across the top of the window over a palette's theme,
+  /// where it has one: the app's name, its search and the account stand in it.
+  final MinimalThemeData Function(MinimalThemeData palette)? bar;
+
   /// The preset in its own colours.
   MinimalThemeData theme(Brightness brightness) => style(colors(brightness));
 }
 
-/// The look as it ships, then the eleven presets.
+/// The look as it ships, then the twelve presets.
 const minimalPresets = <MinimalPreset>[
   MinimalPreset(
     id: 'minimal',
@@ -187,6 +192,17 @@ const minimalPresets = <MinimalPreset>[
     style: controlRoomStyle,
     side: controlRoomSide,
     palettes: controlRoomPalettes,
+  ),
+  MinimalPreset(
+    id: 'data_centre',
+    name: 'Data centre',
+    description:
+        'The console of a large computer service: a dark bar across the '
+        'window, white panels with round corners, and pills drawn in blue.',
+    colors: dataCentreColors,
+    style: dataCentreStyle,
+    bar: dataCentreBar,
+    palettes: dataCentrePalettes,
   ),
 ];
 
@@ -2447,6 +2463,267 @@ const controlRoomPalettes = <MinimalPresetPalette>[
       border: Color(0xFF404854),
       borderStrong: Color(0xFF5F6B7C),
       danger: Color(0xFFFA999C),
+    ),
+  ),
+];
+
+/// Data centre's colours: blue on white, on near black in the dark.
+MinimalThemeData dataCentreColors(Brightness brightness) =>
+    dataCentrePalettes.first.theme(brightness);
+
+/// Data centre, after Cloudscape: outlined panels with corners of 16 under
+/// bold headings, fields with corners of 8, and buttons that are pills drawn
+/// in the accent. [dataCentreBar] is the dark bar over it. Set in Open Sans.
+MinimalThemeData dataCentreStyle(MinimalThemeData palette) {
+  final colors = palette.colors;
+  final text = palette.text;
+  final accent = colors.primaryText;
+  TextStyle face(TextStyle s) => s.copyWith(
+    fontFamily: 'Open Sans',
+    fontFamilyFallback: [?s.fontFamily, ...?s.fontFamilyFallback],
+    letterSpacing: 0,
+    wordSpacing: 0,
+  );
+  TextStyle head(TextStyle s, double size, double line) => face(
+    s,
+  ).copyWith(fontWeight: FontWeight.w700, fontSize: size, height: line / size);
+  const pill = WidgetStatePropertyAll<OutlinedBorder>(StadiumBorder());
+  const tall = WidgetStatePropertyAll(Size.fromHeight(32));
+  final drawn = WidgetStatePropertyAll(BorderSide(color: accent, width: 2));
+  final edge = WidgetStatePropertyAll(BorderSide(color: colors.border));
+  final line = WidgetStatePropertyAll(BorderSide(color: colors.borderStrong));
+  const button = MinimalStyle(
+    shape: pill,
+    fixedSize: tall,
+    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 20)),
+  );
+  const eight = WidgetStatePropertyAll<OutlinedBorder>(
+    RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(8))),
+  );
+  // At least this tall: a text area grows past it.
+  final field = MinimalStyle(
+    shape: eight,
+    side: line,
+    minimumSize: const WidgetStatePropertyAll(Size(0, 32)),
+  );
+  // What is chosen is drawn in the accent on a breath of it.
+  final tint = Color.alphaBlend(
+    accent.withValues(alpha: .08),
+    colors.background,
+  );
+  final chosen = WidgetStateProperty.resolveWith(
+    (states) => states.contains(WidgetState.selected) ? tint : null,
+  );
+  final onChosen = WidgetStateProperty.resolveWith(
+    (states) => states.contains(WidgetState.selected) ? accent : null,
+  );
+  final panel = MinimalStyle(side: edge);
+  // The current place is said in the accent and in bold, on no plate.
+  final here = MinimalStyle(
+    side: edge,
+    backgroundColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.selected)
+          ? colors.background.withValues(alpha: 0)
+          : null,
+    ),
+    foregroundColor: onChosen,
+  );
+  return palette.copyWith(
+    shapeScheme: const RawShapeScheme(
+      corners: RawCornerScale(
+        extraSmall: 4,
+        small: 8,
+        medium: 16,
+        large: 16,
+        extraLarge: 16,
+      ),
+    ),
+    elevation: MinimalElevation.of(palette.brightness).copyWith(sm: const []),
+    cardTreatment: MinimalCardTreatment.raised,
+    iconStroke: 2,
+    text: text.copyWith(
+      hero: head(text.hero, 42, 48),
+      display: head(text.display, 28, 36),
+      h1: head(text.h1, 24, 30),
+      h2: head(text.h2, 20, 24),
+      h3: head(text.h3, 16, 20),
+      bodyLarge: face(text.bodyLarge),
+      body: face(text.body),
+      bodySmall: face(text.bodySmall),
+      caption: face(text.caption),
+      mono: face(text.mono),
+      figure: face(text.figure).copyWith(fontWeight: FontWeight.w700),
+      control: face(text.control).copyWith(fontWeight: FontWeight.w700),
+      label: head(text.label, 14, 20).copyWith(color: colors.foreground),
+    ),
+    components: palette.components.copyWith(
+      primaryButton: button,
+      secondaryButton: button.copyWith(
+        side: drawn,
+        foregroundColor: WidgetStatePropertyAll(accent),
+        iconColor: WidgetStatePropertyAll(accent),
+      ),
+      ghostButton: button.copyWith(
+        foregroundColor: WidgetStatePropertyAll(accent),
+        iconColor: WidgetStatePropertyAll(accent),
+      ),
+      destructiveButton: button,
+      card: panel,
+      dialog: panel,
+      menu: MinimalStyle(shape: eight, side: line),
+      snackBar: panel,
+      bottomSheet: panel,
+      sheet: panel,
+      textField: field,
+      searchField: field,
+      select: field,
+      datePicker: field,
+      composer: field,
+      segmentedButton: MinimalStyle(
+        fixedSize: tall,
+        side: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? BorderSide(color: accent, width: 2)
+              : BorderSide(color: colors.borderStrong),
+        ),
+        backgroundColor: chosen,
+        foregroundColor: onChosen,
+      ),
+      chip: MinimalStyle(backgroundColor: chosen, foregroundColor: onChosen),
+      filter: MinimalStyle(
+        shape: pill,
+        backgroundColor: chosen,
+        foregroundColor: onChosen,
+      ),
+      progress: MinimalStyle(foregroundColor: WidgetStatePropertyAll(accent)),
+      barChart: MinimalStyle(
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? accent
+              : Color.lerp(accent, colors.background, .6),
+        ),
+      ),
+      tabBar: MinimalStyle(foregroundColor: onChosen),
+      navigationBar: here,
+      navigationRail: here,
+      navigationDrawer: here,
+    ),
+  );
+}
+
+/// The dark bar across the top of the window, by day too: the app's name, the
+/// search and the account stand in it. On a phone it is the page's own bar.
+MinimalThemeData dataCentreBar(MinimalThemeData palette) {
+  final night = dataCentreColors(Brightness.dark);
+  const ground = Color(0xFF0F141A);
+  final dark = palette.brightness == Brightness.dark;
+  return dataCentreStyle(
+    night.copyWith(
+      colors: night.colors.copyWith(
+        background: dark ? ground : const Color(0xFF161D26),
+        card: dark ? ground : const Color(0xFF161D26),
+        primary: dark ? palette.colors.primary : null,
+        primaryText: dark ? palette.colors.primaryText : null,
+      ),
+    ),
+  );
+}
+
+/// Data centre's palettes: the colour of what can be pressed.
+const dataCentrePalettes = <MinimalPresetPalette>[
+  MinimalPresetPalette(
+    id: 'data_centre',
+    name: 'Blue',
+    neutral: Color(0xFF656871),
+    light: MinimalPresetPage(
+      primary: Color(0xFF006CE0),
+      ink: Color(0xFF0F141A),
+      quiet: Color(0xFF565962),
+      page: Color(0xFFFFFFFF),
+      card: Color(0xFFFFFFFF),
+      muted: Color(0xFFEBEBF0),
+      sunken: Color(0xFFF6F6F9),
+      border: Color(0xFFC6C6CD),
+      borderStrong: Color(0xFF8C8C94),
+      danger: Color(0xFFC40000),
+      successText: Color(0xFF00752B),
+      warning: Color(0xFF8A5300),
+      primaryText: Color(0xFF0064D0),
+    ),
+    dark: MinimalPresetPage(
+      primary: Color(0xFF42B4FF),
+      ink: Color(0xFFEBEBF0),
+      quiet: Color(0xFFB4B4BB),
+      page: Color(0xFF161D26),
+      card: Color(0xFF161D26),
+      muted: Color(0xFF2B3442),
+      sunken: Color(0xFF1B232D),
+      border: Color(0xFF424650),
+      borderStrong: Color(0xFF8C8C94),
+      danger: Color(0xFFFF7A7A),
+    ),
+  ),
+  MinimalPresetPalette(
+    id: 'data_centre_violet',
+    name: 'Violet',
+    neutral: Color(0xFF656871),
+    light: MinimalPresetPage(
+      primary: Color(0xFF7300E5),
+      ink: Color(0xFF0F141A),
+      quiet: Color(0xFF565962),
+      page: Color(0xFFFFFFFF),
+      card: Color(0xFFFFFFFF),
+      muted: Color(0xFFEBEBF0),
+      sunken: Color(0xFFF6F6F9),
+      border: Color(0xFFC6C6CD),
+      borderStrong: Color(0xFF8C8C94),
+      danger: Color(0xFFC40000),
+      successText: Color(0xFF00752B),
+      warning: Color(0xFF8A5300),
+    ),
+    dark: MinimalPresetPage(
+      primary: Color(0xFFBF80FF),
+      ink: Color(0xFFEBEBF0),
+      quiet: Color(0xFFB4B4BB),
+      page: Color(0xFF161D26),
+      card: Color(0xFF161D26),
+      muted: Color(0xFF2B3442),
+      sunken: Color(0xFF1B232D),
+      border: Color(0xFF424650),
+      borderStrong: Color(0xFF8C8C94),
+      danger: Color(0xFFFF7A7A),
+    ),
+  ),
+  MinimalPresetPalette(
+    id: 'data_centre_green',
+    name: 'Green',
+    neutral: Color(0xFF656871),
+    light: MinimalPresetPage(
+      primary: Color(0xFF00802F),
+      ink: Color(0xFF0F141A),
+      quiet: Color(0xFF565962),
+      page: Color(0xFFFFFFFF),
+      card: Color(0xFFFFFFFF),
+      muted: Color(0xFFEBEBF0),
+      sunken: Color(0xFFF6F6F9),
+      border: Color(0xFFC6C6CD),
+      borderStrong: Color(0xFF8C8C94),
+      danger: Color(0xFFC40000),
+      successText: Color(0xFF00752B),
+      warning: Color(0xFF8A5300),
+      primaryText: Color(0xFF007A2C),
+    ),
+    dark: MinimalPresetPage(
+      primary: Color(0xFF2BB534),
+      ink: Color(0xFFEBEBF0),
+      quiet: Color(0xFFB4B4BB),
+      page: Color(0xFF161D26),
+      card: Color(0xFF161D26),
+      muted: Color(0xFF2B3442),
+      sunken: Color(0xFF1B232D),
+      border: Color(0xFF424650),
+      borderStrong: Color(0xFF8C8C94),
+      danger: Color(0xFFFF7A7A),
     ),
   ),
 ];

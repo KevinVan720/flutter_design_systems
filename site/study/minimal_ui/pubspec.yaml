@@ -31,3 +31,5 @@ flutter:
     - packages/stint_minimal/assets/Cabin-OFL.txt
     - packages/stint_minimal/assets/PlusJakartaSans.ttf
     - packages/stint_minimal/assets/PlusJakartaSans-OFL.txt
+    - packages/stint_minimal/assets/OpenSans.ttf
+    - packages/stint_minimal/assets/OpenSans-OFL.txt

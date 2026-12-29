@@ -7,25 +7,27 @@ extension _Projects on _WorkspaceState {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        MinimalAppBar(
-          title: w.projects,
-          large: false,
-          actions: [
-            if (context.isPhone)
-              _IconAct(
-                icon: LucideIcons.plus,
-                label: w.newProject,
-                act: newProject,
-              )
-            else
-              MinimalButton(
-                variant: MinimalButtonVariant.secondary,
-                icon: const Icon(LucideIcons.plus),
-                onPressed: newProject,
-                child: Text(w.newProject),
-              ),
-            ?searchAct,
-          ],
+        _InBar(
+          child: MinimalAppBar(
+            title: w.projects,
+            large: false,
+            actions: [
+              if (context.isPhone)
+                _IconAct(
+                  icon: LucideIcons.plus,
+                  label: w.newProject,
+                  act: newProject,
+                )
+              else
+                MinimalButton(
+                  variant: MinimalButtonVariant.secondary,
+                  icon: const Icon(LucideIcons.plus),
+                  onPressed: newProject,
+                  child: Text(w.newProject),
+                ),
+              ?searchAct,
+            ],
+          ),
         ),
         _BarTabs(
           key: projectTabs,

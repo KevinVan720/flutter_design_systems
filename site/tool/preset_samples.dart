@@ -21,8 +21,10 @@ List<String> palettesOf(Json look, String style) => [
 // Each sample imports the same public recipe as the live preview. A recipe
 // may take a colour set, a complete theme, or just a brightness.
 String presetSample(String id, Json look, String style, String palette) {
-  if ((look['styleSides'] as Map?)?[style] case final String side) {
-    return sideSample(look, style, side, palette);
+  final side = (look['styleSides'] as Map?)?[style] as String?;
+  final bar = (look['styleBars'] as Map?)?[style] as String?;
+  if (side != null || bar != null) {
+    return partThemeSample(look, style, palette, side: side, bar: bar);
   }
   if (palette != 'preset' &&
       ((look['stylePalettes'] as Map?)?.containsKey(style) ?? false)) {
@@ -164,9 +166,15 @@ ${id == 'ledger' ? "    currency: 'USD',\n" : ''}    home: const Center(child: T
 );''';
 }
 
-// A style whose sidebar and tab bar stand in a theme of their own ("styleSides"
-// in looks.json): the shell takes that one, and the page inside it the other.
-String sideSample(Json look, String style, String side, String palette) {
+// A style whose sidebar and tab bar ("styleSides" in looks.json) or whose bar
+// across the window ("styleBars") stands in a theme of its own.
+String partThemeSample(
+  Json look,
+  String style,
+  String palette, {
+  String? side,
+  String? bar,
+}) {
   final package = look['package'] as String;
   final name = (look['theme'] as String).replaceAll('ThemeData', '');
   final word = '${name[0].toLowerCase()}${name.substring(1)}';
@@ -204,7 +212,12 @@ ${wide ? '    final width = MediaQuery.sizeOf(context).width;\n' : ''}    return
   }
 }
 
-/// The sidebar and the tab bar have a theme of their own, the page the app's.
+${side != null ? _sideHome(name, side) : _barHome(name, bar!)}''';
+}
+
+// The shell takes the side's theme, and the page inside it the app's.
+String _sideHome(String name, String side) =>
+    '''/// The sidebar and the tab bar have a theme of their own, the page the app's.
 class Home extends StatelessWidget {
   const Home({super.key});
 
@@ -230,7 +243,50 @@ class Home extends StatelessWidget {
     );
   }
 }''';
-}
+
+// The bar takes its theme, and all that is under it the app's.
+String _barHome(String name, String bar) =>
+    '''/// The bar across the window has a theme of its own, the rest the app's.
+class Home extends StatelessWidget {
+  const Home({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final page = ${name}Theme.of(context);
+    final bar = preset.$bar(colorsFor(page.brightness));
+    return Column(
+      children: [
+        ${name}Theme(
+          data: bar,
+          child: ColoredBox(
+            color: bar.background,
+            child: const SafeArea(
+              bottom: false,
+              child: ${name}AppBar(title: 'Studio', large: false),
+            ),
+          ),
+        ),
+        Expanded(
+          child: MediaQuery.removePadding(
+            context: context,
+            removeTop: true,
+            child: ${name}AppShell(
+              destinations: const [
+                ${name}NavItem(Icon(LucideIcons.calendar), 'Today'),
+                ${name}NavItem(Icon(LucideIcons.folder), 'Projects'),
+              ],
+              selectedIndex: 0,
+              onDestinationSelected: (index) {},
+              body: ${name}Scaffold(
+                body: Text('Good morning, Maya', style: page.text.display),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}''';
 
 String styleSample(String id, String style, String symbol, String? base) {
   final recipe = 'preset.$symbol';

@@ -2184,7 +2184,8 @@
       "swiss_poster": "Swiss poster",
       "metro_map": "Metro map",
       "pinboard": "Pinboard",
-      "control_room": "Control room"
+      "control_room": "Control room",
+      "data_centre": "Data centre"
     },
     "styleCredits": {
       "bento": {
@@ -2226,6 +2227,11 @@
         "after": "Blueprint",
         "url": "https://blueprintjs.com",
         "licence": "Apache-2.0"
+      },
+      "data_centre": {
+        "after": "Cloudscape",
+        "url": "https://cloudscape.design",
+        "licence": "Apache-2.0"
       }
     },
     "styleFonts": {
@@ -2266,11 +2272,22 @@
           "licence": "PlusJakartaSans-OFL.txt",
           "sets": "everything"
         }
+      ],
+      "data_centre": [
+        {
+          "family": "Open Sans",
+          "file": "OpenSans.ttf",
+          "licence": "OpenSans-OFL.txt",
+          "sets": "everything"
+        }
       ]
     },
     "styleSides": {
       "swiss_poster": "swissPosterSide",
       "control_room": "controlRoomSide"
+    },
+    "styleBars": {
+      "data_centre": "dataCentreBar"
     },
     "paletteOptions": [
       {
@@ -2606,6 +2623,32 @@
             "#15181d"
           ]
         }
+      ],
+      "data_centre": [
+        {
+          "id": "data_centre_violet",
+          "name": "Violet",
+          "day": [
+            "#7300e5",
+            "#ffffff"
+          ],
+          "night": [
+            "#bf80ff",
+            "#161d26"
+          ]
+        },
+        {
+          "id": "data_centre_green",
+          "name": "Green",
+          "day": [
+            "#00802f",
+            "#ffffff"
+          ],
+          "night": [
+            "#2bb534",
+            "#161d26"
+          ]
+        }
       ]
     },
     "parts": {
@@ -2623,7 +2666,8 @@
       "swiss_poster": "minimal_presets.dart#swissPosterStyle",
       "metro_map": "minimal_presets.dart#metroMapStyle",
       "pinboard": "minimal_presets.dart#pinboardStyle",
-      "control_room": "minimal_presets.dart#controlRoomStyle"
+      "control_room": "minimal_presets.dart#controlRoomStyle",
+      "data_centre": "minimal_presets.dart#dataCentreStyle"
     }
   },
   "neumorphism": {
