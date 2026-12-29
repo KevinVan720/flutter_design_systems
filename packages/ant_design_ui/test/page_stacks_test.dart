@@ -13,11 +13,21 @@ void _window(WidgetTester tester, Size size) {
 }
 
 class _App extends StatefulWidget {
-  const _App({this.sider, this.hideBarOnPush = true, this.keys});
+  const _App({
+    this.sider,
+    this.header,
+    this.hideBarOnPush = true,
+    this.showBack = true,
+    this.keys,
+    this.page = _task,
+  });
 
-  final Widget? sider;
-  final bool hideBarOnPush;
+  final Widget? sider, header;
+  final bool hideBarOnPush, showBack;
   final List<GlobalKey<NavigatorState>>? keys;
+
+  // What a press on Open shows.
+  final WidgetBuilder page;
 
   @override
   State<_App> createState() => _AppState();
@@ -41,25 +51,28 @@ class _AppState extends State<_App> {
       selectedIndex: place,
       onChanged: (next) => setState(() => place = next),
       sider: widget.sider,
+      header: widget.header,
+      showBack: widget.showBack,
       hideBarOnPush: widget.hideBarOnPush,
       navigatorKeys: widget.keys,
-      branches: [(_) => const _First(), (_) => const Text('All tasks')],
+      branches: [(_) => _First(widget.page), (_) => const Text('All tasks')],
     ),
   );
 }
 
+Widget _task(BuildContext context) =>
+    const Center(child: AntInput(labelText: 'The task'));
+
 class _First extends StatelessWidget {
-  const _First();
+  const _First(this.page);
+
+  final WidgetBuilder page;
 
   @override
   Widget build(BuildContext context) => Center(
     child: AntButton(
-      onPressed: () => Navigator.push(
-        context,
-        AntPageRoute<void>(
-          builder: (_) => const Center(child: AntInput(labelText: 'The task')),
-        ),
-      ),
+      onPressed: () =>
+          Navigator.push(context, AntPageRoute<void>(builder: page)),
       child: const Text('Open'),
     ),
   );
@@ -235,6 +248,141 @@ void main() {
     expect([
       for (final name in ['Today', 'Tasks']) tester.getRect(_place(name)),
     ], places);
+    semantics.dispose();
+  });
+
+  // The way back that a page has by itself.
+  final back = find.descendant(
+    of: find.byType(AntButton),
+    matching: find.text('Back'),
+  );
+
+  testWidgets('a computer: an opened page leads back at its head', (
+    tester,
+  ) async {
+    _window(tester, _computer);
+    await tester.pumpWidget(
+      const _App(header: AntNavBar(title: Text('Garden'))),
+    );
+    await tester.pumpAndSettle();
+    expect(back, findsNothing);
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    final head = tester.getRect(find.widgetWithText(AntButton, 'Back'));
+    expect(head.top, tester.getRect(find.byType(AntNavBar)).bottom + 12);
+    // Its arrow is on the line of what stands 24 from the side.
+    expect(
+      tester
+          .getRect(
+            find.descendant(
+              of: find.widgetWithText(AntButton, 'Back'),
+              matching: find.byType(AntIcon),
+            ),
+          )
+          .left,
+      closeTo(200 + 24, 1),
+    );
+    await tester.tap(back);
+    await tester.pumpAndSettle();
+    expect(find.text('Open').hitTestable(), findsOneWidget);
+    expect(back, findsNothing);
+  });
+
+  for (final (name, app) in <(String, Widget)>[
+    (
+      'a bar on the page',
+      _App(
+        page: (_) => const Column(
+          children: [
+            AntNavBar(title: Text('Water')),
+            Text('The page'),
+          ],
+        ),
+      ),
+    ),
+    (
+      'a breadcrumb on the page',
+      _App(
+        page: (_) => Column(
+          children: [
+            AntBreadcrumb(
+              items: [
+                AntBreadcrumbItem(label: 'Tasks', onPressed: () {}),
+                const AntBreadcrumbItem(label: 'Water'),
+              ],
+            ),
+            const Text('The page'),
+          ],
+        ),
+      ),
+    ),
+    (
+      'a breadcrumb in the header',
+      _App(
+        header: AntBreadcrumb(
+          items: [
+            AntBreadcrumbItem(label: 'Tasks', onPressed: () {}),
+            const AntBreadcrumbItem(label: 'Water'),
+          ],
+        ),
+        page: (_) => const Text('The page'),
+      ),
+    ),
+    ('the app', _App(showBack: false, page: (_) => const Text('The page'))),
+  ]) {
+    testWidgets('a computer: $name leads back in its place', (tester) async {
+      _window(tester, _computer);
+      await tester.pumpWidget(app);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open'));
+      // From the first frame on.
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 40));
+        expect(back, findsNothing);
+      }
+      expect(find.text('The page'), findsOneWidget);
+    });
+  }
+
+  testWidgets('a phone has the bar of the page alone', (tester) async {
+    _window(tester, _phone);
+    await tester.pumpWidget(const _App());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    expect(back, findsNothing);
+    // The same page in a computer's window has its way back.
+    tester.view.physicalSize = _computer;
+    await tester.pumpAndSettle();
+    expect(back, findsOneWidget);
+  });
+
+  testWidgets('drawn in to its icons, the side keeps the badges', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    _window(tester, const Size(900, 700));
+    await tester.pumpWidget(const _App());
+    await tester.pumpAndSettle();
+    final figure = tester.getRect(find.text('3'));
+    final sign = tester.getRect(
+      find.descendant(
+        of: find.byType(AntSider),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is AntIcon && widget.icon == AntIcons.checkOutlined,
+        ),
+      ),
+    );
+    expect(figure.center.dx, closeTo(sign.right, 1));
+    expect(figure.center.dy, closeTo(sign.top, 2));
+    expect(
+      find.semantics.byPredicate(
+        (node) => node.label == 'Tasks, 3',
+        describeMatch: (_) => 'Tasks, 3',
+      ),
+      findsOne,
+    );
     semantics.dispose();
   });
 }

@@ -11,6 +11,8 @@ the same in every look.
 
 ### Fixed
 
+- A collapsed `AntMenu` shows an `AntBadge` given as `extra` on the icon, and a screen reader hears it. It showed only
+  in the open menu.
 - The hand no longer shows over an arrow of an `AntCarousel` that leads nowhere and is not there to see.
 
 ### Moving from 0.x
