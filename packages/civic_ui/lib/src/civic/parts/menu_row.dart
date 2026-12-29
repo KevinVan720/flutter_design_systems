@@ -220,6 +220,7 @@ class CivicMenuPanel extends StatelessWidget {
     const inset = 1.0;
     final face = so.backgroundColor ?? (t.isDark ? t.surface : t.background);
     final shape = civicShape(t, so, RawCorner.small);
+    final side = civicSignalSide(t, so) ?? so.side;
     final room =
         so.padding(Directionality.of(context)) ??
         const EdgeInsets.symmetric(
@@ -241,21 +242,26 @@ class CivicMenuPanel extends StatelessWidget {
             dark: t.isDark,
             shape: shape,
             shadows: so.shadows,
-            side: civicSignalSide(t, so) ?? so.side,
+            side: side,
           ),
-          child: Padding(
-            padding: room,
-            // As wide as its widest row, within its bounds; the rows take the
-            // panel's face for their page. In an app's outline, they stand
-            // inside its corners, concentric.
-            child: civicGivesOutline(so)
-                ? civicClipInside(
-                    context,
-                    shape,
-                    math.min(room.left, room.right),
-                    rows,
-                  )
-                : ClipRect(child: rows),
+          child: civicInsideLine(
+            context,
+            shape,
+            side?.width ?? CivicMetrics.hairline,
+            Padding(
+              padding: room,
+              // As wide as its widest row, within its bounds; the rows take the
+              // panel's face for their page. In an app's outline, they stand
+              // inside its corners, concentric.
+              child: civicGivesOutline(so)
+                  ? civicClipInside(
+                      context,
+                      shape,
+                      math.min(room.left, room.right),
+                      rows,
+                    )
+                  : ClipRect(child: rows),
+            ),
           ),
         ),
       ),

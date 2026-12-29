@@ -19,6 +19,8 @@
   phone fade in their place. The bar grew and the panes slid.
 - An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
 - With less motion the arrow of a `CivicAccordion` points the other way at once. It turned.
+- In a theme with rounder corners the line round a `CivicMenu`, a `CivicContextMenu` and the list of a `CivicSelect`, a
+  `CivicCombobox` or a `CivicMultiSelect` is whole. Their rows covered it at the four corners.
 
 ## 5.8.0
 

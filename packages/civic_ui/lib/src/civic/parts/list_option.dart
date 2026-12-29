@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 import '../theme.dart';
 import 'paint.dart';
 import 'glyph_slot.dart';
+import 'style_slots.dart' show civicInsideLine;
 
 /// The surface shared by select and combobox lists: what floats in Civic,
 /// as a menu, a popover and a dialog do: the field's surface (in dark mode the
@@ -23,24 +24,30 @@ class CivicOptionSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.civicTheme;
     final face = t.isDark ? t.surface : t.background;
+    final shape = t.shapeScheme.corners.border(RawCorner.small);
     return DecoratedBox(
       decoration: civicFloating(
         color: face,
         hairline: t.floatingEdge,
         dark: t.isDark,
-        shape: t.shapeScheme.corners.border(RawCorner.small),
+        shape: shape,
       ),
-      child: Padding(
-        // The options' faces stop inside the hairline, clear of the
-        // rounded corners above and below.
-        padding: const EdgeInsets.symmetric(
-          vertical: CivicSpacing.s4,
-          horizontal: 1,
-        ),
-        child: ClipRect(
-          child: CivicTheme(
-            data: t.copyWith(background: face),
-            child: child,
+      child: civicInsideLine(
+        context,
+        shape,
+        CivicMetrics.hairline,
+        Padding(
+          // The options' faces stop inside the hairline, clear of the
+          // rounded corners above and below.
+          padding: const EdgeInsets.symmetric(
+            vertical: CivicSpacing.s4,
+            horizontal: 1,
+          ),
+          child: ClipRect(
+            child: CivicTheme(
+              data: t.copyWith(background: face),
+              child: child,
+            ),
           ),
         ),
       ),
