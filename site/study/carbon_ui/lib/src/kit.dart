@@ -1011,7 +1011,8 @@ class _CarbonKit extends StudioKit {
           RawTapTargetPadding(
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: faceInset),
-              child: _Lit(states, child: child),
+              // The ring keeps off the picture, which may be as blue as it.
+              child: _Lit(states, ring: const EdgeInsets.all(-4), child: child),
             ),
           ),
     ),

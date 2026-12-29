@@ -9,6 +9,8 @@
   or a `CarbonTagInput` without a value marks no row until a key does, and Enter takes nothing before that.
 - A command palette and `CarbonMentions` mark one row, the pointer's or the keys'. They were two.
 - A date field and a select keep the focus outline while what they opened has the keys.
+- The focus border of a `CarbonIconButton` with a dark fill has a line in the background's colour within it, as a filled
+  `CarbonButton`'s has, so it is seen: on `CarbonFollowEnd`'s button, for one. It was blue on dark grey.
 - The words in a field stand in its middle with what is beside them, at 200 % text too. With several lines the button at
   the end stays on the first one, as in Carbon's own chat field, and stands in the middle of that line.
 

@@ -239,9 +239,12 @@ class _AiLabel extends StatelessWidget {
 /// What is pressed without being a button of Carbon's: lit under a pointer and
 /// a finger, outlined for the keyboard.
 class _Lit extends StatelessWidget {
-  const _Lit(this.states, {required this.child});
+  const _Lit(this.states, {this.ring = EdgeInsets.zero, required this.child});
 
   final Set<WidgetState> states;
+
+  /// How far in from the edge the focus's ring lies.
+  final EdgeInsets ring;
   final Widget child;
 
   @override
@@ -249,6 +252,7 @@ class _Lit extends StatelessWidget {
     final c = context.colors;
     return CarbonFocusBorder(
       shown: states.contains(WidgetState.focused),
+      inset: ring,
       child: ColoredBox(
         color: states.contains(WidgetState.pressed)
             ? c.backgroundActive
