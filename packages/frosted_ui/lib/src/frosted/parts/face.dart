@@ -1717,7 +1717,11 @@ class _FacePainter extends CustomPainter {
     canvas
       ..save()
       ..clipRRect(face)
-      ..drawDRRect(face.inflate(by.distance), face.shift(by), paint)
+      ..drawDRRect(
+        RawCornerBorder.outsetRRect(face, by.distance),
+        face.shift(by),
+        paint,
+      )
       ..restore();
   }
 
