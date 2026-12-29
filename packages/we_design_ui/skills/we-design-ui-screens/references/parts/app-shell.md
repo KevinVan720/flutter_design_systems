@@ -29,7 +29,7 @@ Used with it: [`WeAvatar`](avatar.md), [`WeDestination`](page.md), [`WeIcon`](pa
 
 ## Navigate a workspace
 
-Choose Search, then switch between phone and desktop. Observe where the look places navigation and whether the current page stays selected.
+Choose Search, then switch between phone and desktop. See where the design system puts the navigation, and that the page stays open.
 
 ```dart
 import 'package:we_design_ui/we_design_ui.dart';

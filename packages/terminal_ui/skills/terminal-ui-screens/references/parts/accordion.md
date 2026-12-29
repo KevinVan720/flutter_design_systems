@@ -25,7 +25,7 @@ Used with it: [`TermDisclosure`](disclosure.md).
 
 ## Read delivery questions
 
-Delivery times starts open. Open Returns: where the look keeps one answer open at a time, Delivery times closes. Open Payment, then press it again to close it.
+Delivery times starts open. Open Returns: where the design system keeps one answer open at a time, Delivery times closes. Open Payment, then press it again to close it.
 
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';

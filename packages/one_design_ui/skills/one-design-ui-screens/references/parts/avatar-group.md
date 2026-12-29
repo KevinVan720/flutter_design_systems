@@ -23,7 +23,7 @@ Used with it: [`OneAvatar`](avatar.md), [`OneButton`](button.md).
 
 ## Invite a reviewer
 
-Start with Ana and Jo. Invite Kim to see how the look fits a third reviewer, then remove Kim.
+Start with Ana and Jo. Invite Kim to see how the design system fits a third reviewer, then remove Kim.
 
 ```dart
 import 'package:one_design_ui/one_design_ui.dart';

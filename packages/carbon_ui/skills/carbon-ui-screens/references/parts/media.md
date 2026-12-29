@@ -23,7 +23,7 @@ Used with it: [`CarbonButton`](button.md), [`CarbonSlider`](slider.md).
 
 ## Resize a missing cover
 
-A route guide has no cover image. Switch between a wide and a square frame to see how the look draws its fallback at each size.
+A route guide has no cover image. Switch between a wide and a square frame to see how the design system draws its fallback at each size.
 
 ```dart
 import 'package:carbon_ui/carbon_ui.dart';

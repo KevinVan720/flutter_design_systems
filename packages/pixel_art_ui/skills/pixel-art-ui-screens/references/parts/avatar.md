@@ -16,7 +16,7 @@ An avatar stands for a person, with a photo or initials.
 - `String? initials`: The person's initials, printed on the tile.
 - `Widget? child`: A picture in place of the initials.
 - `int size = 20`: Its side, in art pixels.
-- `int tone = 0`: Which of the look's tile colours it takes.
+- `int tone = 0`: Which of the design system's tile colours it takes.
 - `String? semanticLabel`: The person's name, for a screen reader.
 
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md).

@@ -28,7 +28,7 @@ Used with it: [`AntAvatar`](avatar.md), [`AntButton`](icon-button.md).
 
 ## Invite a reviewer
 
-Start with Ana and Jo. Invite Kim to see how the look fits a third reviewer, then remove Kim.
+Start with Ana and Jo. Invite Kim to see how the design system fits a third reviewer, then remove Kim.
 
 ```dart
 import 'package:ant_design_ui/ant_design_ui.dart';

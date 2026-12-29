@@ -30,7 +30,7 @@ Used with it: [`SpectrumDestination`](page.md), [`SpectrumIcon`](page.md).
 
 ## Navigate a workspace
 
-Choose Search, then switch between phone and desktop. Observe where the look places navigation and whether the current page stays selected.
+Choose Search, then switch between phone and desktop. See where the design system puts the navigation, and that the page stays open.
 
 ```dart
 import 'package:spectrum_ui/spectrum_ui.dart';

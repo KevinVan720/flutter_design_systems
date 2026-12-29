@@ -21,7 +21,7 @@ Used with it: [`GlossAvatar`](avatar.md), [`GlossButton`](button.md).
 
 ## Invite a reviewer
 
-Start with Ana and Jo. Invite Kim to see how the look fits a third reviewer, then remove Kim.
+Start with Ana and Jo. Invite Kim to see how the design system fits a third reviewer, then remove Kim.
 
 ```dart
 import 'package:gloss_ui/gloss_ui.dart';

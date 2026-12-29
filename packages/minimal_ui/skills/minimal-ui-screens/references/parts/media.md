@@ -37,7 +37,7 @@ Used with it: [`MinimalButton`](button.md), [`MinimalSlider`](slider.md).
 
 ## Resize a missing cover
 
-A route guide has no cover image. Switch between a wide and a square frame to see how the look draws its fallback at each size.
+A route guide has no cover image. Switch between a wide and a square frame to see how the design system draws its fallback at each size.
 
 ```dart
 import 'package:minimal_ui/minimal_ui.dart';

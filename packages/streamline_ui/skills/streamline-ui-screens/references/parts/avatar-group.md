@@ -23,7 +23,7 @@ Used with it: [`StreamlineAvatar`](avatar.md), [`StreamlineButton`](button.md).
 
 ## Invite a reviewer
 
-Start with Ana and Jo. Invite Kim to see how the look fits a third reviewer, then remove Kim.
+Start with Ana and Jo. Invite Kim to see how the design system fits a third reviewer, then remove Kim.
 
 ```dart
 import 'package:streamline_ui/streamline_ui.dart';

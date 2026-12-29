@@ -32,7 +32,7 @@ Used with it: [`ClayButton`](button.md).
 
 ## Confirm a save
 
-Press Save draft twice. Each confirmation includes its revision number, so you can see whether this look stacks, queues or replaces a message.
+Press Save draft twice. Each confirmation includes its revision number, so you can see whether this design system stacks, queues or replaces a message.
 
 ```dart
 import 'package:clay_ui/clay_ui.dart';
