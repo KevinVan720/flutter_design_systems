@@ -4,6 +4,10 @@
 
 - `Fluent2SharedColors.copyWith`, `toMap` and `Fluent2SharedColors.fromMap`: Fluent's shared palette with a colour of
   your own, without naming the other 149.
+- High contrast. While the system asks for more contrast, an app draws in Fluent's high-contrast colours by itself:
+  white words and lines on black, one bright blue for what is under the pointer or chosen, no shadows and no see-through
+  panels, in both flavours. `Fluent2ThemeData.highContrast` is that theme, to offer as a choice of the app's own. An app
+  that has its own puts a `MediaQuery` with `highContrast: false` above its `Fluent2App`.
 
 ### Changed
 
