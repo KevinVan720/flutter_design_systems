@@ -66,6 +66,7 @@ void main() {
 
 final _frame = GlobalKey();
 
+/// The app as `main.dart` sets it up: give it the same `theme:` and `darkTheme:`.
 Widget _app(Widget screen, Brightness brightness, TextDirection direction) =>
     RepaintBoundary(
       key: _frame,

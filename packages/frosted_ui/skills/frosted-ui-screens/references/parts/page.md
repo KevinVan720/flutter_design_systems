@@ -62,7 +62,7 @@ Pushes a page.
 - `required WidgetBuilder builder`: Builds the page, under its scaffold.
 - `RouteSettings? settings`
 - `bool maintainState = true`
-- `bool fullscreenDialog = false`: {@template flutter.widgets.PageRoute.fullscreenDialog} Whether this page route is a full-screen dialog.
+- `bool fullscreenDialog = false`: Whether this page route is a full-screen dialog.
 - `bool allowSnapshotting = true`
 
 ## `FrostedButtonRow`

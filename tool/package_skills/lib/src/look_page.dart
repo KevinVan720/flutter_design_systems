@@ -62,6 +62,16 @@ class LookPage {
   String get fontLoader =>
       _head['fontLoader'] as String? ?? json['fontLoader']! as String;
 
+  /// Whether the look writes in the device's own typeface. A test has none, so
+  /// the screens' test loads one.
+  bool get systemTypeface => _head['systemTypeface'] as bool? ?? false;
+
+  /// How wide a page's content stands on a wide window, and where.
+  String get width =>
+      _head['width'] as String? ??
+      'On a wide window the content is at most 1200 wide and stands in the '
+          'middle, a form at most 760.';
+
   /// The theme's class.
   String get theme => _head['theme'] as String? ?? json['theme']! as String;
 

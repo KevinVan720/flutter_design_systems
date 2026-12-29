@@ -115,6 +115,7 @@ class _RoomsPageState extends State<RoomsPage> {
       ),
     );
     return FrostedScaffold(
+      maxWidth: 1200,
       topBar: FrostedAppBar(
         title: const Text('Rooms'),
         caption: Text('${booked.length} booked today'),
@@ -205,6 +206,20 @@ class _RoomsPageState extends State<RoomsPage> {
 Every part, by group, is in [references/parts.md](references/parts.md). A part missing there is missing in the package:
 build it from the parts that exist, in the theme's colours and text styles.
 
+## On every screen
+
+- **Width.** On a wide window the content is at most 1200 wide and stands in the middle, a form at most 760.
+  Nothing is stretched to fill the room that is left.
+- **One line, one height.** A field, a select and a button beside each other have the same size.
+- **A dialog** stands in the middle of a computer's window. What rises from the foot is for a phone.
+- **A phone's edges.** No word and no control lies under the clock or the home bar, or behind the keyboard: the page's
+  bars see to it, and a page without them stands in a `SafeArea`.
+- **Languages.** Name the languages the app speaks in `supportedLocales:` of `FrostedApp`. The parts' own words and the
+  direction of reading then follow the device; without it a reader of Arabic gets the page from left to right.
+- **The hand.** A mouse shows it over everything that can be pressed. The parts do so by themselves; over a press area
+  of your own set `SystemMouseCursors.click`.
+- **The app's own colours** (a brand's, a project's, a person's) stay as they are given: not tinted, not darkened.
+
 ## What makes a screen Frosted
 
 Each rule has a way to check it.
@@ -235,11 +250,12 @@ Each rule has a way to check it.
    `FrostedSpacing.s24` between groups inside one pane, `FrostedSpacing.s8` between a large figure and its note;
    `FrostedScaffold` and the panes bring their own margins.
    *Check: no other number in a `SizedBox`, a `Padding` or the `spacing:` of a `Row` or `Column`.*
-9. **The window's width, used.** From 1024 panes stand in two or three columns and fill the window; groups of settings do
-   too, and a list with a total and filters has those in one column and its rows in the other. Only a page that is one
+9. **The window's width, used.** From 1024 panes stand in two or three columns, together at most 1200 wide
+   (`maxWidth: 1200` on `FrostedScaffold`); groups of settings do too, and a list with a total and filters has those in one column and its rows in the other. Only a page that is one
    form, or one list and nothing else, keeps `maxWidth: 760` on `FrostedScaffold`. `FrostedStat` tiles in one row all
    have the same parts (each a `change:`, or none; each a `history:`, or none): that alone makes them equally high.
-   *Check at 1440: no field is wider than 760, and no page of several panes is one narrow column beside an empty half.*
+   *Check at 1440: no field is wider than 760, and no page of several panes is one narrow column beside an empty half; at 2560
+   nothing is wider than 1200.*
 
 ## Never
 

@@ -216,7 +216,7 @@ Future<Map<String, String>> buildSkill(
     files['references/theme.md'] = _tidy(
       '# Colours, text styles, distances, icons\n\n'
       '`theme` is `${page.section('Theme')}`.\n\n'
-      '${[for (final MapEntry(key: name, value: reach) in page.lists.entries) '## `$name`: `$reach`\n\n${_values(library.values(name))}\n'].join('\n')}',
+      '${[for (final MapEntry(key: name, value: reach) in page.lists.entries) '## `$name`: `$reach`\n\n${_values(library.values(name, reach))}\n'].join('\n')}',
     );
   }
   return files;
@@ -384,6 +384,29 @@ String _fill(String template, Map<String, String> fields) =>
 String _tidy(String text) =>
     '${text.replaceAll(RegExp(r'\n{3,}'), '\n\n').trim()}\n';
 
+/// Loads a look's own fonts with [loader], and Flutter's Roboto for the device's
+/// typeface.
+String _withRoboto(String loader) =>
+    r'''
+() async {
+    await loadFonts();
+    // The words are in the device's typeface. A test has none: Flutter's Roboto
+    // stands in for it.
+    final flutter = Platform.resolvedExecutable
+        .split(RegExp(r'bin[/\\]cache'))
+        .first;
+    final roboto = FontLoader('Roboto');
+    for (final weight in ['Regular', 'Medium', 'Bold']) {
+      roboto.addFont(
+        File('${flutter}bin/cache/artifacts/material_fonts/Roboto-$weight.ttf')
+            .readAsBytes()
+            .then(ByteData.sublistView),
+      );
+    }
+    await roboto.load();
+  }'''
+        .replaceFirst('loadFonts', loader);
+
 /// The simple values a template takes from a look's page.
 extension on LookPage {
   Map<String, String> get fields => {
@@ -391,7 +414,8 @@ extension on LookPage {
     'package': package,
     'name': name,
     'app': app,
-    'fontLoader': fontLoader,
+    'width': width,
+    'fonts': systemTypeface ? _withRoboto(fontLoader) : fontLoader,
     'description': description,
   };
 }

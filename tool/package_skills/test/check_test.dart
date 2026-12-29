@@ -1,0 +1,113 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:package_skills/package_skills.dart';
+import 'package:path/path.dart' as p;
+
+void main() {
+  final workspace = Workspace.find();
+
+  test('every look with a page has its test', () {
+    expect(
+      [
+        for (final look in workspace.written)
+          if (!File(
+            p.join(workspace.tool, 'test', 'looks', '${look}_test.dart'),
+          ).existsSync())
+            look,
+      ],
+      isEmpty,
+      reason: "Copy another look's: test/looks/frosted_test.dart",
+    );
+  });
+
+  group('a list names', () {
+    late final PackageLibrary library;
+    setUpAll(() async {
+      library = await PackageLibrary.open(workspace, 'ant_design_ui');
+    });
+
+    List<String> names(String type, String reach) => [
+      for (final (name, _) in library.values(type, reach)) name,
+    ];
+
+    test("an object's values where the way leads through one", () {
+      expect(
+        names('AntColors', 'theme.colors.primary'),
+        allOf(contains('primary'), isNot(contains('daybreak'))),
+      );
+    });
+
+    test("the class's own where the way names the class", () {
+      expect(
+        names('AntIcons', 'AntIcon(AntIcons.plusOutlined)'),
+        contains('plusOutlined'),
+      );
+    });
+  });
+
+  group("the screens' test loads Roboto", () {
+    for (final (look, loads) in [('ant', true), ('frosted', false)]) {
+      test('$look: $loads', () async {
+        final page = LookPage.read(workspace, look);
+        final files = await buildSkill(
+          workspace,
+          page,
+          await PackageLibrary.open(workspace, page.package),
+        );
+        expect(
+          files['assets/screens_test.dart'],
+          loads ? contains('Roboto-') : isNot(contains('Roboto-')),
+        );
+      });
+    }
+  });
+
+  group('the check finds', () {
+    final page = LookPage.read(workspace, 'frosted');
+    late final PackageLibrary library;
+    setUpAll(() async {
+      library = await PackageLibrary.open(workspace, page.package);
+    });
+
+    Future<List<String>> faults(String text) =>
+        checkSkill(page, library, {'SKILL.md': text});
+
+    test('nothing in text that is right', () async {
+      expect(
+        await faults(
+          'A `FrostedCard` takes `onPressed:`; `FrostedButton.quiet`, '
+          '`FrostedListSection(title: …)`, `theme.textTheme.bodySmall`.',
+        ),
+        isEmpty,
+      );
+    });
+
+    test('a mark for dartdoc', () async {
+      expect(await faults('`{@template a.b}` Whether it opens.'), [
+        contains('{@template a.b}'),
+      ]);
+    });
+
+    for (final (what, text, name) in [
+      ('a class', 'Use `FrostedThing`.', 'FrostedThing'),
+      ('a constructor', 'Use `FrostedButton.loud`.', 'loud'),
+      ('a parameter in a call', 'Use `FrostedCard(glow: 2)`.', 'glow'),
+      ('a parameter by itself', '`FrostedCard` takes `glow:`.', 'glow'),
+      ('a text style', 'Use `theme.textTheme.huge`.', 'huge'),
+      (
+        'a name in code',
+        "```dart\nimport 'package:frosted_ui/frosted_ui.dart';\n"
+            'const card = FrostedCard(glow: 2, child: Text(""));\n```',
+        'glow',
+      ),
+      ('a link', 'See [cards](references/cards.md).', 'references/cards.md'),
+    ]) {
+      test('$what that does not exist', () async {
+        final found = await faults(text);
+        expect(found, isNotEmpty);
+        expect(found.join('\n'), contains(name));
+      });
+    }
+  });
+}

@@ -19,7 +19,7 @@ final screens = <String, Widget Function()>{
 };
 
 void main() {
-  setUpAll({{fontLoader}});
+  setUpAll({{fonts}});
 
   for (final MapEntry(key: name, value: screen) in screens.entries) {
     for (final width in [360.0, 1440.0]) {
@@ -66,6 +66,7 @@ void main() {
 
 final _frame = GlobalKey();
 
+/// The app as `main.dart` sets it up: give it the same `theme:` and `darkTheme:`.
 Widget _app(Widget screen, Brightness brightness, TextDirection direction) =>
     RepaintBoundary(
       key: _frame,

@@ -131,7 +131,7 @@ jobs:
           shards() {
             case "$1" in
               liquid_glass_design_ui | material_expressive_ui) echo 4 ;;
-              neumorphism_ui | retro_desktop_ui) echo 2 ;;
+              neumorphism_ui | retro_desktop_ui | package_skills) echo 2 ;;
               *) echo 1 ;;
             esac
           }
