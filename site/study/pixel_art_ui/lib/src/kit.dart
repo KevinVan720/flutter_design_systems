@@ -1403,7 +1403,7 @@ class _PixelKit extends StudioKit {
     // How wide a column is, and whether its cards keep a narrow margin.
     (int, bool) columnOf(double width) {
       final room = grid.floor(width), stages = columns.length;
-      final scale = StintTextSize.of(context), least = (84 * scale).round();
+      final scale = context.readersSize, least = (84 * scale).round();
       final all = (room - 5 * (stages - 1)) ~/ stages;
       if (all >= least) return (all, false);
       // Fewer, with the next one's heading in sight.

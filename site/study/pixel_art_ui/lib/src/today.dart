@@ -8,7 +8,7 @@ extension _Today on _WorkspaceState {
     title: w.today,
     facts: [if (!context.isPhone) w.greeting],
     acts: [
-      if (!context.isPhone && !largeText(context))
+      if (!context.isPhone && context.readersSize < 1.4)
         _set(
           [w.weekday(studyToday), w.shortDate(studyToday)].join(' '),
           context.px.textTheme.title,
