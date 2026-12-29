@@ -26,6 +26,12 @@ AntThemeData _theme(AntFormFactor form) =>
       tableStyle: _style,
     );
 
+const _hours = AntCollapse<int>(
+  panels: [
+    AntCollapsePanel(value: 0, title: Text('Hours'), child: Text('By quarter')),
+  ],
+);
+
 /// The faces with the line of the style in [part].
 Iterable<AntFace> _rims(WidgetTester tester, Finder part) => tester
     .widgetList<AntSurface>(
@@ -52,6 +58,7 @@ void main() {
     'input': (const AntInput(), 1),
     'card': (const AntCard(child: Text('Harbour film')), 1),
     'tag': (const AntTag(child: Text('Late')), 1),
+    'collapse': (_hours, 1),
     // The track and the chosen piece, and no line round each word.
     'segmented': (
       const AntSegmented<int>(
@@ -250,18 +257,47 @@ void main() {
     expect(face.lineWidth, 0);
   });
 
-  testWidgets('a header of a collapse has no box of its own', (tester) async {
-    const part = AntCollapse<int>(
-      panels: [
-        AntCollapsePanel(
-          value: 0,
-          title: Text('Hours'),
-          child: Text('By quarter'),
+  testWidgets('on a phone a collapse has its two lines, or a side round it', (
+    tester,
+  ) async {
+    final phone = AntThemeData.light(formFactor: AntFormFactor.mobile);
+    // Its corner, the middle of its left edge and of its top.
+    Future<List<Color>> edges(AntThemeData theme) async {
+      await show(tester, _hours, theme: theme);
+      final box = tester.getRect(find.byWidget(_hours));
+      return [
+        await pixel(tester, box.topLeft + const Offset(0.5, 0.5)),
+        await pixel(tester, box.centerLeft + const Offset(1.5, 0)),
+        await pixel(tester, box.topCenter + const Offset(0, 0.5)),
+      ];
+    }
+
+    final line = phone.colors.border, ground = phone.colors.container;
+    expect(await edges(phone), [line, ground, line]);
+    expect(
+      await edges(
+        phone.copyWith(
+          collapseStyle: const AntStyle(side: WidgetStatePropertyAll(_side)),
         ),
-      ],
+      ),
+      [isNot(_ink), _ink, _ink],
     );
-    await show(tester, part, theme: _theme(AntFormFactor.desktop));
-    expect(_rims(tester, find.byWidget(part)), hasLength(1));
+    // No side is no line at all.
+    expect(
+      await edges(
+        phone.copyWith(
+          collapseStyle: const AntStyle(
+            side: WidgetStatePropertyAll(BorderSide.none),
+          ),
+        ),
+      ),
+      [ground, ground, ground],
+    );
+  });
+
+  testWidgets('a header of a collapse has no box of its own', (tester) async {
+    await show(tester, _hours, theme: _theme(AntFormFactor.desktop));
+    expect(_rims(tester, find.byWidget(_hours)), hasLength(1));
   });
 }
 
