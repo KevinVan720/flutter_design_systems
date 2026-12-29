@@ -9,10 +9,13 @@ const scaleLabel = document.querySelector('.stint-bar .frame-size');
 const fullApp = document.querySelector('.stint-bar .open-preview');
 const settings = document.querySelector('#settings');
 const quickNote = settings.querySelector('#quick-note');
+// The device, light or dark and the phone's keyboard stand in the bar over the app, the rest among the settings.
+const view = document.querySelector('#view');
+const controls = selector => document.querySelectorAll('#settings ' + selector + ', #view ' + selector);
 const accentGroup = settings.querySelector('[data-set="accent"]');
 const presetGroup = settings.querySelector('[data-set="preset"]');
 const phone = drawnPhone(viewport);
-const keyboard = phoneKeyboard(viewport, settings);
+const keyboard = phoneKeyboard(viewport, [settings, view]);
 
 // The device the app is shown on, by its width. A narrow window shows the phone, whatever the address asks for: only
 // Desktop or Tablet chosen there brings that one, small as it is, and a reload keeps the choice (the page's history
@@ -129,12 +132,12 @@ function showChoices() {
   phone.darkFoot = appearance.darkFoot.includes(state.preset);
   keyboard.language = state.lang;
   showPalettes(offered, state.theme, state.preset);
-  for (const group of settings.querySelectorAll('[data-set]')) {
+  for (const group of controls('[data-set]')) {
     const key = group.dataset.set;
     const option = [...group.querySelectorAll('[data-value]')].find(b => same(key, b.dataset.value, state[key]));
     showChoice(group, option?.dataset.value);
   }
-  for (const button of settings.querySelectorAll('[data-toggle]')) {
+  for (const button of controls('[data-toggle]')) {
     button.setAttribute('aria-pressed', state[button.dataset.toggle] === toggleValues[button.dataset.toggle][0]);
   }
   stage.classList.toggle('night', state.theme === 'night');
@@ -297,6 +300,7 @@ function showStudy() {
   study.hidden = !available;
   fullApp.hidden = !available;
   settings.querySelector('.settings-body').hidden = !available;
+  view.hidden = !available;
   setLook(id, {...(chosenWidth.wide ? {width: chosenWidth.wide} : {}), ...(chosen.theme ? {theme:chosen.theme} : {})});
   if (!available) {
     studyFrame.removeAttribute('src');
@@ -365,7 +369,7 @@ selector.addEventListener('change', () => {
   showStudy();
 });
 // The style and palette chips come and go with the edition; each group listens once.
-for (const group of settings.querySelectorAll('[data-set]')) {
+for (const group of controls('[data-set]')) {
   onChoice(group, value => {
     if (group.dataset.set !== 'width') return choose(group.dataset.set, value);
     if (narrowWindow.matches) {
@@ -378,7 +382,7 @@ for (const group of settings.querySelectorAll('[data-set]')) {
     showStudy();
   });
 }
-for (const button of settings.querySelectorAll('[data-toggle]')) {
+for (const button of controls('[data-toggle]')) {
   button.addEventListener('click', () => {
     const [on, off] = toggleValues[button.dataset.toggle];
     choose(button.dataset.toggle, button.getAttribute('aria-pressed') === 'true' ? off : on);

@@ -4,7 +4,7 @@
 // A key is typed as it goes down. Pressing one never takes the browser's focus from the app, where the computer's own
 // keys go on typing. Tab reaches the keys as one stop, and the arrow keys move among them.
 //
-// [viewport] is the phone's, and a press in [settings] leaves the focus in the field.
+// [viewport] is the phone's, and a press in one of [settings] leaves the focus in the field.
 function phoneKeyboard(viewport, settings) {
   // In the phone's points. The keys stand on four lines, 54 apart.
   const TOP = 546;
@@ -312,7 +312,7 @@ function phoneKeyboard(viewport, settings) {
 
   // A press on a setting leaves the focus in the field, so that the keyboard stays up through another mode or language,
   // and comes and goes with its own switch.
-  settings.addEventListener('mousedown', event => {
+  for (const part of settings) part.addEventListener('mousedown', event => {
     if (field && event.target.closest('button')) event.preventDefault();
   });
 

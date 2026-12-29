@@ -85,7 +85,7 @@ if (live) {
   const tools = live.querySelector('.preset-tools');
   const devices = tools.querySelector('[data-set="width"]');
   const phone = drawnPhone(box);
-  const keyboard = phoneKeyboard(box, tools);
+  const keyboard = phoneKeyboard(box, [tools]);
   // Under a finger a field brings up the reader's own keyboard, and the drawn one stays away.
   const mouse = matchMedia('(any-hover: hover)').matches;
   // As tall as a phone may be on a page and still be seen whole.

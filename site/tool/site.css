@@ -475,9 +475,22 @@ h2.look-group { margin-top: 32px; font-size: 19px; }
 .stint-app { display: flex; flex: 1; flex-direction: column; min-width: 0; padding: 0 var(--gutter) var(--gutter); }
 .stint-bar { display: flex; flex: none; align-items: center; gap: 14px; min-height: 56px; }
 .stint-bar h1 { font-size: 20px; letter-spacing: -.035em; line-height: var(--control); }
-.stint-bar .lead { flex: 1; min-width: 0; max-width: none; margin: 0; overflow: hidden; color: var(--muted); font-size: 14px; line-height: var(--control); text-overflow: ellipsis; white-space: nowrap; }
+.stint-bar .lead { min-width: 0; max-width: none; margin: 0; overflow: hidden; color: var(--muted); font-size: 14px; line-height: var(--control); text-overflow: ellipsis; white-space: nowrap; }
 .stint-bar .frame-size { font-size: 13px; white-space: nowrap; }
-.stint-bar .open-preview { display: inline-flex; align-items: center; gap: 4px; min-height: var(--control); font-size: 14px; white-space: nowrap; }
+.stint-bar .open-preview { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: var(--control); font-size: 14px; white-space: nowrap; }
+.stint-bar .frame-size, .stint-bar .frame-size[hidden] + .open-preview { margin-inline-start: auto; }
+/* What the app is seen on, after the page's name: nothing beside it moves as the phone's keyboard comes and goes. */
+.view-bar { display: flex; flex: none; align-items: center; gap: 8px; }
+.view-bar[hidden] { display: none; }
+.view-bar .segc { display: flex; }
+.view-bar .segc::before { inset: 0; }
+.view-bar .segc .opt::before { inset: 3px; border-radius: 6px; }
+.view-bar :is(.opt, .bar-toggle) { gap: 7px; min-height: var(--control); padding: 0 11px; }
+.view-bar svg { flex: none; width: 16px; height: 16px; }
+.bar-toggle { display: inline-flex; align-items: center; border: 1px solid var(--edge); border-radius: var(--corner); background: var(--paper); color: #51584a; font-size: 13px; white-space: nowrap; }
+.bar-toggle[hidden] { display: none; }
+.bar-toggle:hover { background: var(--hover); }
+.bar-toggle[aria-pressed=true] { border-color: var(--chosen-edge); background: #e1e8d9; color: var(--chosen); font-weight: 600; }
 .stint-tools { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .stint-tools .look-select { width: 210px; }
 .customise { display: inline-flex; flex: none; align-items: center; gap: 8px; min-height: var(--control); padding: 0 13px; border: 1px solid var(--edge); border-radius: var(--corner); background: var(--paper); font-size: 14px; }
@@ -535,8 +548,32 @@ html.locked { overflow: hidden; }
   .settings { position: fixed; z-index: 40; inset-block: 0; right: 0; width: min(340px, calc(100vw - 40px)); border: 0; box-shadow: -14px 0 34px #0003; transform: translateX(100%); visibility: hidden; transition: transform .22s ease, visibility 0s .22s; }
   .settings.open { transform: none; visibility: visible; transition: transform .22s ease; touch-action: pan-y; }
 }
-@media (max-width: 1000px) {
-  .stint-bar .lead { visibility: hidden; }
+/* The bar over Stint, from wide to narrow: its line goes first, then the words beside the signs, how large the app is
+   drawn, and the words of the link. Under 700 it has a second row. */
+@media (max-width: 1599px) { .stint-bar .lead { display: none; } }
+@media (max-width: 1179px) {
+  .view-bar .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .view-bar :is(.opt, .bar-toggle) { padding: 0 10px; }
+}
+@media (min-width: 700px) and (max-width: 919px), (max-width: 559px) { .stint-bar .frame-size { display: none; } .stint-bar .open-preview { margin-inline-start: auto; } }
+@media (min-width: 700px) and (max-width: 799px), (max-width: 479px) {
+  .stint-bar .open-preview { width: var(--control); border: 1px solid var(--edge); border-radius: var(--corner); background: var(--paper); text-decoration: none; }
+  .stint-bar .open-preview:hover { background: var(--hover); }
+  .stint-bar .open-preview .words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (min-width: 700px) and (max-width: 919px) {
+  .stint-tools { flex: 0 1 330px; flex-wrap: nowrap; }
+  .stint-tools .look-select { flex: 1 1 0; width: auto; }
+}
+@media (max-width: 699px) {
+  .stint-bar { flex-wrap: wrap; gap: 0 12px; min-height: 0; padding-block: 6px 10px; }
+  .stint-tools { flex: 1 0 100%; margin-top: 8px; }
+  .stint-tools .look-select { flex: 1 1 9em; width: auto; }
+}
+@media (max-width: 400px) {
+  .stint-bar { column-gap: 9px; }
+  .view-bar { gap: 6px; }
+  .view-bar :is(.opt, .bar-toggle) { padding: 0 7px; }
 }
 @media (prefers-reduced-motion: reduce) { .settings, .scrim, .toggle .box, .toggle .box::after { transition: none; } }
 
@@ -592,14 +629,6 @@ html.locked { overflow: hidden; }
   .step .look-select { display: flex; margin-top: 10px; }
 
   .stint-app { padding-bottom: 0; }
-  .stint-bar { flex-wrap: wrap; gap: 0 12px; min-height: 0; padding-block: 8px 12px; }
-  .stint-bar .lead { display: none; }
-  .stint-bar .frame-size { margin-inline-start: auto; }
-  .stint-bar .open-preview { min-height: 36px; }
-  .stint-bar .frame-size[hidden] + .open-preview { margin-inline-start: auto; }
-  .stint-bar h1 { line-height: 36px; }
-  .stint-tools { flex: 1 0 100%; }
-  .stint-tools .look-select { flex: 1 1 9em; width: auto; }
   .study .stage { inset-inline: calc(-1 * var(--gutter)); border-width: 1px 0 0; border-radius: 0; }
 }
 /* Stint has no directory beside it: Documentation in its header leads there. On a phone it is in the menu, as elsewhere. */
