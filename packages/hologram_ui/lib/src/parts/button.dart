@@ -75,6 +75,11 @@ class HologramButton extends StatelessWidget {
 
   final _Kind _kind;
 
+  /// Whether it is drawn round, out to its own edge, where [HologramButton.text]
+  /// keeps clear room round its words.
+  @internal
+  bool get isDrawnRound => _kind != _Kind.text;
+
   /// Called on a tap or Enter; null disables the button.
   final VoidCallback? onPressed;
 

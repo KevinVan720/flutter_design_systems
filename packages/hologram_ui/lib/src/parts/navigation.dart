@@ -8,8 +8,20 @@ import '../material/light.dart';
 import '../material/surface.dart';
 import '../theme/effects.dart';
 import '../theme/theme.dart';
+import 'actions.dart' show HologramButtonGroup, HologramSplitButton;
 import 'button.dart';
+import 'overlays.dart' show HologramTooltip;
 import 'common.dart';
+
+// Whether [key] is drawn out to its own edge, as a key with words is: at the
+// bar's end it stands on the page's margin. A sign alone, and words without a
+// ground, keep clear room round themselves, which stands in the margin.
+bool _reachesItsEdge(Widget key) => switch (key) {
+  HologramButton(:final isDrawnRound) => isDrawnRound,
+  HologramButtonGroup() || HologramSplitButton() => true,
+  HologramTooltip(:final child) => _reachesItsEdge(child),
+  _ => false,
+};
 
 /// A page's bar: its name on the room, with a line of light along its foot,
 /// a back key when the page was pushed, and the page's keys at the end.
@@ -76,7 +88,7 @@ class HologramAppBar extends StatelessWidget {
           padding: EdgeInsetsDirectional.fromSTEB(
             back == null ? 16 : 6,
             6 + MediaQuery.paddingOf(context).top,
-            8,
+            actions.isNotEmpty && _reachesItsEdge(actions.last) ? 16 : 8,
             6,
           ),
           child: ConstrainedBox(
