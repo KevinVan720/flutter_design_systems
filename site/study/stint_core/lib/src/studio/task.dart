@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../stint_core.dart';
+import '../kept_place.dart';
 import 'cards.dart';
 import 'faces.dart';
 import 'kit.dart';
@@ -231,7 +232,11 @@ class _TaskPageState extends State<TaskPage> {
                     wide: true,
                   ),
                 if (commenting)
-                  kit.threadAlone(context, _comments(context))
+                  OpensAtEnd(
+                    count: c.thread(task.id).length,
+                    own: c.thread(task.id).lastOrNull?.comment.person == 'maya',
+                    child: kit.threadAlone(context, _comments(context)),
+                  )
                 else
                   ..._work(context, d, facts: _about(context, d)),
                 ?under,

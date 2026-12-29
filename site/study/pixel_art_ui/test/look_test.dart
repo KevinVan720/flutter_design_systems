@@ -45,6 +45,26 @@ void main() {
 
   // In Arabic at 800 the bar at the foot was 18 px too long.
   // "Now: Edit the walking ro…"
+  // They began at their start, the last one's time behind the field.
+  testWidgets('the comments of a task open at their end, as a chat does', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=detail', width: 360, height: 640);
+    await press(tester, starting(w.comments));
+    final page = Scrollable.of(tester.element(find.byType(TaskThread)))
+        .position;
+    expect(page.maxScrollExtent, greaterThan(0));
+    expect(page.pixels, page.maxScrollExtent);
+    final before = page.maxScrollExtent;
+    await write(tester, w.writeComment, 'The paper is ordered.');
+    await press(tester, w.send);
+    expect(page.maxScrollExtent, greaterThan(before));
+    expect(page.pixels, page.maxScrollExtent);
+    // The task itself is read from its top.
+    await press(tester, starting(w.details));
+    expect(page.pixels, 0);
+  });
+
   testWidgets('what everybody does now is read whole on a small phone', (
     tester,
   ) async {
