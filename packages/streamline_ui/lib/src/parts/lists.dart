@@ -420,7 +420,7 @@ class _Handle extends StatelessWidget {
       height: 40,
       child: TweenAnimationBuilder<double>(
         tween: Tween(end: shown ? 1 : 0),
-        duration: MediaQuery.disableAnimationsOf(context)
+        duration: rawReduceMotionOf(context)
             ? Duration.zero
             : m.theme.motion.release,
         curve: Curves.easeOut,
@@ -939,7 +939,7 @@ class _TreeRow<T extends Object> extends StatelessWidget {
     final theme = m.theme;
     final c = theme.colors;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final reduce = rawReduceMotionOf(context);
     final icon = this.icon;
     return ConstrainedBox(
       constraints: BoxConstraints(

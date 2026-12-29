@@ -100,7 +100,7 @@ class StreamlineGauge extends StatelessWidget {
     final m = Metal.of(context);
     final seated = streamlineSeated(context, StreamlineGauge);
     final words = label;
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final still = rawReduceMotionOf(context);
     return SizedBox.square(
       dimension: size,
       child: RawGauge(

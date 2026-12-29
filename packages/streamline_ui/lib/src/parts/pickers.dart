@@ -113,7 +113,7 @@ class StreamlineDialPicker extends StatelessWidget {
 
   Widget _build(BuildContext context) {
     final m = Metal.of(context);
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final still = rawReduceMotionOf(context);
     final scaler = MediaQuery.textScalerOf(context);
     final side = size * (scaler.scale(16) / 16).clamp(1.0, 1.6);
     final steps = (max - min) / step;

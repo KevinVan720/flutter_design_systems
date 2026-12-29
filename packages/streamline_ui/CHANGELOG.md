@@ -24,6 +24,8 @@
 - A key with words at the end of a page's bar stands on the page's margin; it stood 8 outside it.
 - `package:streamline_ui/streamline_ui.dart` exports ui_core's `RawTapTargetScope` and `RawTapTargets`, which the README
   and the docs tell a page to use. It had to import ui_core for them.
+- An iPhone's Reduce Motion reaches the page change, dialogs, menus, the command palette, the spinner, the progress bar,
+  the gauge and the switch. They moved on; only Android's setting and the web's reached them.
 
 ## 5.5.0
 

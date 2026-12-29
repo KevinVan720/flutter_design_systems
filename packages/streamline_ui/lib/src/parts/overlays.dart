@@ -66,7 +66,7 @@ class _Plate extends StatelessWidget {
       ),
     );
     final a = animation;
-    if (a != null && !(MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
+    if (a != null && !rawReduceMotionOf(context)) {
       plate = SlideTransition(
         position: a.drive(
           Tween(begin: Offset(0, above ? 0.03 : -0.03), end: Offset.zero),
@@ -1202,7 +1202,7 @@ Future<void> showStreamlineCommandPalette(
   String? hintText,
 }) async {
   final theme = StreamlineTheme.of(context);
-  final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  final reduce = rawReduceMotionOf(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<StreamlineCommand>(
         RawModalDialogRoute<StreamlineCommand>(

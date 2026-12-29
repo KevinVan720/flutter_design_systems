@@ -86,7 +86,7 @@ class StreamlineMenuSurface extends StatelessWidget {
       ),
     );
     final a = animation;
-    if (a != null && !(MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
+    if (a != null && !rawReduceMotionOf(context)) {
       plate = SlideTransition(
         position: a.drive(
           Tween(begin: const Offset(0, -0.03), end: Offset.zero),

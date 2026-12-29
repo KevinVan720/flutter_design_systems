@@ -391,7 +391,7 @@ class _StreamlinePageTransitions extends PageTransitionsBuilder {
       color: StreamlineTheme.of(context).colors.page,
       child: child,
     );
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return page;
+    if (rawReduceMotionOf(context)) return page;
     const ease = Cubic(0.2, 0.7, 0.25, 1);
     final direction = Directionality.of(context);
     return SlideTransition(

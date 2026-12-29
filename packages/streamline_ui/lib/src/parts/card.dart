@@ -248,7 +248,7 @@ Future<T?> showStreamlineDialog<T>({
   String? semanticLabel,
 }) {
   final theme = StreamlineTheme.of(context);
-  final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  final reduce = rawReduceMotionOf(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
       isAlert: isAlert,
@@ -361,9 +361,7 @@ class _ProgressState extends State<StreamlineProgressBar>
   }
 
   void _sync() {
-    final busy =
-        widget.value == null &&
-        !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    final busy = widget.value == null && !rawReduceMotionOf(context);
     if (busy && !_chase.isAnimating) {
       _chase.repeat();
     } else if (!busy && _chase.isAnimating) {
@@ -400,8 +398,7 @@ class _ProgressState extends State<StreamlineProgressBar>
           child: f != null
               ? TweenAnimationBuilder<double>(
                   tween: Tween(end: f.clamp(0.0, 1.0)),
-                  duration:
-                      MediaQuery.maybeDisableAnimationsOf(context) ?? false
+                  duration: rawReduceMotionOf(context)
                       ? Duration.zero
                       : const Duration(milliseconds: 600),
                   curve: Curves.easeOut,

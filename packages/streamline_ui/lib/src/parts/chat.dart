@@ -339,7 +339,7 @@ class _StatusLamp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = Metal.of(context);
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final still = rawReduceMotionOf(context);
     final tone = status == StreamlineChatStatus.failed
         ? StreamlineTone.danger
         : StreamlineTone.success;
