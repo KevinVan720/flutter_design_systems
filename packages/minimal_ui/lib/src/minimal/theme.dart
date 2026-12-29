@@ -263,6 +263,28 @@ class MinimalElevation with Diagnosticable {
   }) =>
       MinimalElevation(sm: sm ?? this.sm, md: md ?? this.md, lg: lg ?? this.lg);
 
+  /// These shadows [strength] times as strong: 0 casts none, 1 leaves them as
+  /// they are, 2 makes them twice as dark, up to a colour with nothing left to
+  /// see through. Their offsets and blurs stay.
+  ///
+  /// ```dart
+  /// theme.copyWith(elevation: theme.elevation.withStrength(0.5))
+  /// ```
+  MinimalElevation withStrength(double strength) {
+    assert(strength >= 0);
+    if (strength == 1) return this;
+    if (strength == 0) return none;
+    List<BoxShadow> cast(List<BoxShadow> shadows) => [
+      for (final shadow in shadows)
+        shadow.copyWith(
+          color: shadow.color.withValues(
+            alpha: math.min(1, shadow.color.a * strength),
+          ),
+        ),
+    ];
+    return MinimalElevation(sm: cast(sm), md: cast(md), lg: cast(lg));
+  }
+
   /// Between [a] and [b], shadow by shadow.
   static MinimalElevation lerp(
     MinimalElevation a,
