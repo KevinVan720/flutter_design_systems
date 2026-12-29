@@ -58,6 +58,8 @@ Future<T?> showCivicBottomSheet<T>({
   final dressed = civicRouteTheme(context, rootNavigator: useRootNavigator);
   return Navigator.of(context, rootNavigator: useRootNavigator).push(
     RawBottomSheetRoute<T>(
+      // Over the navigation bar, as on every phone.
+      coversNavigationBar: true,
       dialogFrom: dialogFrom,
       motion: RawMotion.spring(
         dampingRatio: civicSpringOf(context.civicTheme.motion.panel)
@@ -464,6 +466,7 @@ class _BottomPanel extends StatelessWidget {
         dark: t.isDark,
         shape: shape,
         shadows: so.shadows,
+        atBottom: !dialog,
       ),
       child: ClipPath.shape(
         shape: shape,
