@@ -44,6 +44,7 @@ Widget _box(
     constraints: layered.boxOf(BoxConstraints(maxWidth: width)),
     child: BrutalSurface(
       decoration: face,
+      clipBehavior: Clip.antiAlias,
       child: RawScrollingBody(
         childMayScroll: true,
         minChildHeight: brutalFieldRoom(context),
@@ -668,6 +669,7 @@ Future<T?> showBrutalActionSheet<T>({
                   foreground: c.foreground,
                 ),
               ),
+              clipBehavior: Clip.antiAlias,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,

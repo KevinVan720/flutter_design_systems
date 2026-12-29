@@ -245,6 +245,8 @@ class BrutalDialog extends StatelessWidget {
         constraints: layered.boxOf(const BoxConstraints(maxWidth: maxWidth)),
         child: BrutalSurface(
           decoration: face,
+          // Its cells lie on the frame: they take its corners.
+          clipBehavior: Clip.antiAlias,
           child: RawScrollingBody(
             minChildHeight: brutalFieldRoom(context),
             top: Padding(
@@ -709,7 +711,11 @@ class _SheetFrame extends StatelessWidget {
                 : 0),
       ),
       child: framed
-          ? BrutalSurface(decoration: face, child: sized)
+          ? BrutalSurface(
+              decoration: face,
+              clipBehavior: Clip.antiAlias,
+              child: sized,
+            )
           : ColoredBox(
               color: face.fill,
               child: Column(
@@ -956,7 +962,11 @@ class BrutalSheet extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.only(bottom: afoot ? BrutalSpacing.large : 0),
           child: framed
-              ? BrutalSurface(decoration: face, child: panel)
+              ? BrutalSurface(
+                  decoration: face,
+                  clipBehavior: Clip.antiAlias,
+                  child: panel,
+                )
               // The heavy rule is its top edge, so a height it is given
               // (a presenter that drags it) reaches its panel whole.
               : Container(
@@ -1152,6 +1162,7 @@ class _Toast extends StatelessWidget {
                   : c.foreground.withValues(alpha: 0),
             ),
           ),
+          clipBehavior: Clip.antiAlias,
           child: IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -1086,6 +1086,7 @@ class BrutalAvatar extends StatelessWidget {
               foreground: words,
             ),
           ),
+          clipBehavior: Clip.antiAlias,
           child: image == null
               ? initials
               : Image(
@@ -1459,6 +1460,7 @@ class BrutalMedia extends StatelessWidget {
               foreground: c.foreground,
             ),
           ),
+          clipBehavior: Clip.antiAlias,
           child: image == null
               ? standIn
               : Image(

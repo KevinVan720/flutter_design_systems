@@ -59,6 +59,7 @@ class BrutalRuledSurface extends StatelessWidget {
     required this.states,
     required this.decoration,
     this.motion,
+    this.clipBehavior = Clip.none,
     this.child,
   });
 
@@ -70,6 +71,10 @@ class BrutalRuledSurface extends StatelessWidget {
 
   /// How it moves: null for the theme's [BrutalMotion.press].
   final RawMotion? motion;
+
+  /// Whether [child] is cut to the surface's shape
+  /// ([BrutalSurface.clipBehavior]).
+  final Clip clipBehavior;
 
   /// What stands on the surface.
   final Widget? child;
@@ -97,6 +102,7 @@ class BrutalRuledSurface extends StatelessWidget {
       child: AnimatedBrutalSurface(
         decoration: decoration,
         motion: motion,
+        clipBehavior: clipBehavior,
         child: child,
       ),
     );

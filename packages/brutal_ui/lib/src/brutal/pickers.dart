@@ -761,6 +761,7 @@ class _PickerField extends StatelessWidget {
                     : rule.withValues(alpha: 0),
               ),
             ),
+            clipBehavior: Clip.antiAlias,
             child: Row(
               children: [
                 Expanded(
@@ -1896,6 +1897,7 @@ class _BrutalColorPickerState extends State<BrutalColorPicker> {
           foreground: c.foreground,
         ),
       ),
+      clipBehavior: Clip.antiAlias,
       child: child,
     );
     final picker = RawColorPicker(

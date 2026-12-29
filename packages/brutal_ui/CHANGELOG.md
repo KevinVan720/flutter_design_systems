@@ -16,6 +16,9 @@
 - With less motion a page that closes is gone within 100 ms, also a `BrutalSheetPage` with `fullScreen`. With an
   iPhone's Reduce Motion it stood there unchanged for 200 ms.
 - An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+- Under a round theme, what lies flush in a box takes its corners: the actions of a dialog, the held cells of a sheet,
+  an action sheet, a toast, a select, a date and time field and a tag, the end cells of an input group, the colour
+  picker's field, and a picture in its frame, an avatar, a card or a popover. They stood out square over the rule.
 
 ## 5.7.0
 
