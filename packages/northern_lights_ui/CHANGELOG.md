@@ -17,6 +17,7 @@
 - The handles of an `AuroraColorPicker` have a dark line inside their white one while the keyboard is on them. They only
   grew a little.
 - The line round the first word of an `AuroraBreadcrumb` keeps clear of it. It touched the first letter.
+- In an `AuroraActionSheet` the choices stand on an even ground. The shadow of Cancel fell on the last ones.
 - The first arrow key in the open list of an `AuroraSelect` goes to the row beside the chosen one. It went to the chosen
   one, where nothing moved.
 

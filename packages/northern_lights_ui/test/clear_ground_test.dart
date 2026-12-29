@@ -6,6 +6,8 @@ import 'package:northern_lights_ui/northern_lights_ui.dart';
 import 'support.dart';
 
 void main() {
+  double shade(Color color) => (color.r + color.g + color.b) / 3;
+
   for (final theme in [AuroraThemeData.light(), AuroraThemeData.dark()]) {
     testWidgets('a clear piece, ${theme.colors.isDark ? 'dark' : 'light'}', (
       tester,
@@ -30,4 +32,31 @@ void main() {
       expect(await middle(shadow: true), await middle(shadow: false));
     });
   }
+
+  testWidgets('no shadow of Cancel on the choices over it', (tester) async {
+    await show(
+      tester,
+      Padding(
+        padding: const EdgeInsets.all(24),
+        child: AuroraActionSheet(
+          actions: [
+            AuroraSheetAction('Pin', onPressed: () {}),
+            AuroraSheetAction('Unpin', onPressed: () {}),
+          ],
+          onCancel: () {},
+        ),
+      ),
+      theme: AuroraThemeData.light(),
+    );
+    final first = tester.getRect(find.text('Pin'));
+    final last = tester.getRect(find.text('Unpin'));
+    final side = last.left - 60;
+    expect(
+      shade(await pixel(tester, Offset(side, last.bottom + 6))),
+      moreOrLessEquals(
+        shade(await pixel(tester, Offset(side, first.center.dy))),
+        epsilon: 0.004,
+      ),
+    );
+  });
 }
