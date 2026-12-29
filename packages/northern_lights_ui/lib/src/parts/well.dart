@@ -209,7 +209,8 @@ class _AuroraWellState extends State<AuroraWell> {
         onExit: (_) => setState(() => _hovered = false),
         child: AuroraTouch(
           child: AuroraSurface(
-            states: states,
+            // Its own face shows the focus.
+            states: states.difference(const {WidgetState.focused}),
             effects: part.effects,
             caret: widget.active ? null : _caret,
             face: auroraWellFace(part),

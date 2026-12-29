@@ -6,6 +6,9 @@
   else. It had the line of keyboard focus too, however the list was opened. The line comes with an arrow key, here and in
   the lists of an `AuroraTagInput`, an `AuroraMentions` and an `AuroraCommandPalette`.
 - In an open list or menu one row at most is lit, the last one the pointer or an arrow key went to.
+- The place of the keyboard shows wherever it is: an `AuroraSurface` that is told it has the focus draws its line, and a
+  piece whose edge is a line already, as the chosen part of an `AuroraSegmentedButton` without the light, has it round it.
+  There was nothing to see on some of them.
 - The first arrow key in the open list of an `AuroraSelect` goes to the row beside the chosen one. It went to the chosen
   one, where nothing moved.
 

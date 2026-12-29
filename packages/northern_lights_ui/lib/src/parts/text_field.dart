@@ -418,7 +418,8 @@ class _AuroraTextFieldState extends State<AuroraTextField> {
     );
     return AuroraTouch(
       child: AuroraSurface(
-        states: states,
+        // Its own face shows the focus.
+        states: states.difference(const {WidgetState.focused}),
         effects: part.effects,
         caret: _caret,
         face: auroraWellFace(part),
