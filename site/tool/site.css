@@ -239,13 +239,13 @@ h3.sg-title { font-weight: 400; letter-spacing: 0; }
 .adjust.sgroup:not(.docked) .adjust-bar { display: none; }
 .adjust-done, .adjust-open { display: none; }
 /* On a component's page, folded under the style and the palette. */
-summary:has(> .prow-label) { display: grid; grid-template-columns: 76px minmax(0,1fr) auto; column-gap: 12px; align-items: center; min-height: 40px; cursor: pointer; list-style: none; font-size: 13px; }
+summary:has(> .prow-label) { display: grid; grid-template-columns: var(--label, 76px) minmax(0,1fr) auto; column-gap: 12px; align-items: center; min-height: 40px; cursor: pointer; list-style: none; font-size: 13px; }
 summary:has(> .prow-label)::-webkit-details-marker { display: none; }
 summary:has(> .prow-label)::after { content: ""; width: 7px; height: 7px; margin: 0 5px 4px 0; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
 details[open] > summary:has(> .prow-label)::after { margin-bottom: -4px; transform: rotate(225deg); }
 .adjust-count { overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
 .adjust-count.changed { color: var(--chosen); font-weight: 600; }
-.adjust-body { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-inline-start: 88px; padding-bottom: 8px; }
+.adjust-body { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-inline-start: calc(var(--label, 76px) + 12px); padding-bottom: 8px; }
 .adjust-body .adjust-rows { display: flex; flex: 1 0 100%; flex-wrap: wrap; align-items: flex-start; gap: 2px 28px; }
 .adjust-body .adjust-row { flex: 0 1 200px; }
 .adjust-body .adjust-row:has(.chips) { flex-basis: auto; }
