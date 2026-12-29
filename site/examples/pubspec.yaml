@@ -50,7 +50,7 @@ dependencies:
   pixel_art_ui: ^5.6.0
   polariscope_ui: ^5.5.0
   backlit_ui: ^0.3.0
-  liquid_glass_design_ui: ^0.6.1
+  liquid_glass_design_ui: ^1.0.0
   stint_material:
     path: ../study/material_ui
   stint_cupertino:

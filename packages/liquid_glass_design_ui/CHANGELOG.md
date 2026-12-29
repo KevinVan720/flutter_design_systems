@@ -1,6 +1,6 @@
 ## 1.0.0
 
-The names are final with this version: from here on nothing goes or gets another name before 2.0.
+The names are final with this version: from here on nothing goes or gets another name before 2.0. It needs ui_core 3.20.
 
 ### Moving to 1.0
 

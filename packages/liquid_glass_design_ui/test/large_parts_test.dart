@@ -26,6 +26,8 @@ void main() {
       ),
       slideToConfirm: (label, onConfirm) =>
           GlassSlideToConfirm(label: label, onConfirm: onConfirm),
+      // Behind the glass of the knob nothing fills.
+      slideFillInset: null,
       holdToConfirm: (label, onConfirm) =>
           GlassHoldToConfirm(label: label, onConfirm: onConfirm),
       thumbnail: (images, index) =>
