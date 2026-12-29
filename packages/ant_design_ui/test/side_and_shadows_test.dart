@@ -1,0 +1,175 @@
+// A style's side and its shadows reach every box: the width of the line, and
+// shadows in place of the part's own.
+import 'package:ant_design_ui/ant_design_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support.dart';
+
+const _ink = Color(0xFF2C2C2C), _under = Color(0xFFE0409F);
+const _side = BorderSide(color: _ink, width: 3);
+const _shadow = BoxShadow(color: _under, offset: Offset(4, 4));
+const _style = AntStyle(
+  side: WidgetStatePropertyAll(_side),
+  shadows: WidgetStatePropertyAll([_shadow]),
+);
+
+AntThemeData _theme(AntFormFactor form) =>
+    AntThemeData.light(formFactor: form).copyWith(
+      buttonStyle: _style,
+      inputStyle: _style,
+      selectStyle: _style,
+      cardStyle: _style,
+      segmentedStyle: _style,
+      tagStyle: _style,
+      listStyle: _style,
+      collapseStyle: _style,
+      tableStyle: _style,
+    );
+
+/// The faces with the line of the style in [part].
+Iterable<AntFace> _rims(WidgetTester tester, Finder part) => tester
+    .widgetList<AntSurface>(
+      find.descendant(
+        of: part,
+        matching: find.byType(AntSurface),
+        matchRoot: true,
+      ),
+    )
+    .map((surface) => surface.face)
+    .where((face) => face.line == _ink && face.lineWidth == 3);
+
+void main() {
+  final boxes = <String, (Widget, int)>{
+    'button': (const AntButton(onPressed: _none, child: Text('Send')), 1),
+    'dashed button': (
+      const AntButton(
+        onPressed: _none,
+        type: AntButtonType.dashed,
+        child: Text('Send'),
+      ),
+      1,
+    ),
+    'input': (const AntInput(), 1),
+    'card': (const AntCard(child: Text('Harbour film')), 1),
+    'tag': (const AntTag(child: Text('Late')), 1),
+    // The track and the chosen piece, and no line round each word.
+    'segmented': (
+      const AntSegmented<int>(
+        segments: [
+          AntSegment(value: 0, label: 'Day'),
+          AntSegment(value: 1, label: 'Week'),
+        ],
+        value: 0,
+        onChanged: _any,
+      ),
+      2,
+    ),
+  };
+  for (final form in AntFormFactor.values) {
+    for (final MapEntry(key: name, value: (part, count)) in boxes.entries) {
+      testWidgets('$name has the side and the shadows, ${form.name}', (
+        tester,
+      ) async {
+        await show(tester, part, theme: _theme(form));
+        final rims = _rims(tester, find.byWidget(part));
+        expect(rims, hasLength(count));
+        for (final face in rims) {
+          expect(face.shadows, const [_shadow]);
+        }
+      });
+    }
+
+    testWidgets('what has no box takes none from the theme, ${form.name}', (
+      tester,
+    ) async {
+      for (final type in [AntButtonType.text, AntButtonType.link]) {
+        final part = AntButton(
+          onPressed: _none,
+          type: type,
+          child: const Text('Send'),
+        );
+        await show(tester, part, theme: _theme(form));
+        expect(_rims(tester, find.byWidget(part)), isEmpty, reason: type.name);
+      }
+      // One that is given a style of its own has it.
+      const own = AntButton(
+        onPressed: _none,
+        type: AntButtonType.text,
+        style: _style,
+        child: Text('Send'),
+      );
+      await show(tester, own, theme: _theme(form));
+      expect(_rims(tester, find.byWidget(own)), hasLength(1));
+    });
+  }
+
+  testWidgets('a field without a box takes none from the theme', (
+    tester,
+  ) async {
+    for (final variant in [
+      AntFieldVariant.borderless,
+      AntFieldVariant.underlined,
+    ]) {
+      final part = AntInput(variant: variant);
+      await show(tester, part, theme: _theme(AntFormFactor.desktop));
+      expect(_rims(tester, find.byWidget(part)), isEmpty, reason: variant.name);
+    }
+  });
+
+  testWidgets('the line is 3 wide, the shadow round the box', (tester) async {
+    // A filled button is clear: its shadow must not show through.
+    const part = AntButton(
+      onPressed: _none,
+      type: AntButtonType.filled,
+      child: Text('Send'),
+    );
+    await show(tester, part, theme: _theme(AntFormFactor.desktop));
+    final box = tester.getRect(find.byWidget(part));
+    final y = box.center.dy.floorToDouble();
+    expect(await pixel(tester, Offset(box.left + 1, y)), _ink);
+    expect(await pixel(tester, Offset(box.left + 2.5, y)), _ink);
+    expect(await pixel(tester, Offset(box.left + 5, y)), isNot(_ink));
+    expect(await pixel(tester, Offset(box.left + 5, y)), isNot(_under));
+    expect(await pixel(tester, Offset(box.right + 2, y)), _under);
+  });
+
+  testWidgets('a side of no style takes the line away', (tester) async {
+    const part = AntCard(
+      style: AntStyle(side: WidgetStatePropertyAll(BorderSide.none)),
+      child: Text('Harbour film'),
+    );
+    await show(
+      tester,
+      part,
+      theme: AntThemeData.light(formFactor: AntFormFactor.desktop),
+    );
+    final face = tester
+        .widget<AntSurface>(
+          find
+              .descendant(
+                of: find.byWidget(part),
+                matching: find.byType(AntSurface),
+              )
+              .first,
+        )
+        .face;
+    expect(face.lineWidth, 0);
+  });
+
+  testWidgets('a header of a collapse has no box of its own', (tester) async {
+    const part = AntCollapse<int>(
+      panels: [
+        AntCollapsePanel(
+          value: 0,
+          title: Text('Hours'),
+          child: Text('By quarter'),
+        ),
+      ],
+    );
+    await show(tester, part, theme: _theme(AntFormFactor.desktop));
+    expect(_rims(tester, find.byWidget(part)), hasLength(1));
+  });
+}
+
+void _none() {}
+void _any(int value) {}

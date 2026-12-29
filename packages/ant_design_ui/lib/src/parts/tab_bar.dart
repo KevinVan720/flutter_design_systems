@@ -98,9 +98,8 @@ class AntTabBar extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: part.look.backgroundColor ?? c.container,
-        border: line
-            ? Border(top: BorderSide(color: part.look.sideColor ?? c.border))
-            : null,
+        border: line ? Border(top: part.rimOr(c.border)) : null,
+        boxShadow: part.look.shadows,
       ),
       child: SafeArea(
         top: false,

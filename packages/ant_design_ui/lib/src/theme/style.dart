@@ -10,6 +10,10 @@ import 'theme.dart';
 /// * [RawStyle.backgroundColor] is the face, [RawStyle.sideColor] the line on
 ///   its edge, [RawStyle.foregroundColor] the words and [RawStyle.iconColor]
 ///   the icons on it.
+/// * [RawStyle.side] is that line with a width of its own, and
+///   [RawStyle.shadows] the shadows in place of the part's. They go round the
+///   box of a part; what has no box, such as a text button, takes none
+///   from the theme, and the lines inside a part keep their width.
 /// * [RawStyle.borderRadius] is each corner's radius.
 /// * [RawStyle.padding], [RawStyle.minimumSize], [RawStyle.textStyle] (merged
 ///   over the part's own), [RawStyle.iconSize] and [RawStyle.mouseCursor].

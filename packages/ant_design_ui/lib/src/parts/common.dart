@@ -119,13 +119,42 @@ class AntPart {
   /// The words' colour where nothing else says one.
   Color get inkOwn => isDisabled ? colors.textQuaternary : colors.text;
 
-  /// [own] with what the style gives and, with [ring], the ring of focus.
-  AntFace face(AntFace own, {bool ring = true}) => own.copyWith(
-    fill: look.backgroundColor,
-    line: look.sideColor,
-    corners: look.borderRadius?.resolve(direction),
-    focus: ring && isFocused && !isDisabled ? true : null,
+  /// The colour of the line the style draws round the part: its side's, or its
+  /// side colour.
+  Color? get rimColor => look.side?.color ?? look.sideColor;
+
+  /// How wide that line is; null where the style has no side.
+  double? get rimWidth => switch (look.side) {
+    null => null,
+    BorderSide(style: BorderStyle.none) => 0,
+    final side => side.width,
+  };
+
+  /// The line round the part in a border: the style's, or one of 1 in [own].
+  BorderSide rimOr(Color own) => rimWidth == 0
+      ? BorderSide.none
+      : BorderSide(color: rimColor ?? own, width: rimWidth ?? 1);
+
+  /// [own] with the side and the shadows of the style alone, where a part puts
+  /// the rest of it on by itself.
+  AntFace rimmed(AntFace own) => own.copyWith(
+    line: look.side?.color,
+    lineWidth: rimWidth,
+    isRimmed: look.side == null && look.shadows == null ? null : true,
+    shadows: look.shadows,
   );
+
+  /// [own] with what the style gives, with [rim] its side and shadows too, and
+  /// with [ring] the ring of focus.
+  AntFace face(AntFace own, {bool ring = true, bool rim = true}) {
+    final face = own.copyWith(
+      fill: look.backgroundColor,
+      line: look.sideColor,
+      corners: look.borderRadius?.resolve(direction),
+      focus: ring && isFocused && !isDisabled ? true : null,
+    );
+    return rim ? rimmed(face) : face;
+  }
 
   /// The corners of [own] once the style has had its say.
   BorderRadius cornersOf(AntFace own) =>
@@ -154,15 +183,16 @@ class AntPart {
       (enabled ? SystemMouseCursors.click : SystemMouseCursors.forbidden);
 
   /// A piece with [own] as this part's face; without the [ring] of focus where
-  /// something else shows it.
+  /// something else shows it, and without the [rim] on a piece of a box.
   Widget surface(
     AntFace own, {
     Duration duration = antMid,
     Curve curve = Curves.ease,
     bool ring = true,
+    bool rim = true,
     Widget? child,
   }) => AntSurface(
-    face: face(own, ring: ring),
+    face: face(own, ring: ring, rim: rim),
     duration: duration,
     curve: curve,
     child: child,
@@ -298,9 +328,18 @@ AntStyle antInnerStyle(List<AntStyle?> layers) =>
 AntStyle? antItemStyle(AntStyle? style) => style?.copyWith(
   backgroundColor: const WidgetStatePropertyAll(null),
   sideColor: const WidgetStatePropertyAll(null),
+  side: const WidgetStatePropertyAll(null),
   borderRadius: const WidgetStatePropertyAll(null),
   padding: const WidgetStatePropertyAll(null),
   minimumSize: const WidgetStatePropertyAll(null),
+  shadows: const WidgetStatePropertyAll(null),
+);
+
+/// [style], a theme's, without its side and its shadows: for a button that has
+/// no box to put them round.
+AntStyle? antBoxlessStyle(AntStyle? style) => style?.copyWith(
+  side: const WidgetStatePropertyAll(null),
+  shadows: const WidgetStatePropertyAll(null),
 );
 
 /// Tells [builder] whether a part that has the focus shows it: after a key, and

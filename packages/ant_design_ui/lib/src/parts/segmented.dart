@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -101,6 +103,8 @@ class AntSegmented<T> extends StatelessWidget {
     final chosen = AntPart(context, layers, const {WidgetState.selected});
     final byValue = {for (final segment in segments) segment.value: segment};
     final radius = part.isMobile ? part.corners.xs : part.radius;
+    // The pieces stand inside the line.
+    final room = math.max(2.0, part.rimWidth ?? 0);
     return RawSegmentedButton<T>(
       options: [for (final segment in segments) segment.value],
       selected: {if (index >= 0) value},
@@ -119,33 +123,39 @@ class AntSegmented<T> extends StatelessWidget {
         states: states,
         layers: layers,
         size: size,
+        room: room,
       ),
       layoutBuilder: (context, items) => AntSurface(
-        face: AntFace(
-          fill:
-              part.look.backgroundColor ??
-              (part.isMobile ? c.fillTertiary : c.layout),
-          radius: radius,
-          corners: part.look.borderRadius?.resolve(part.direction),
+        face: part.rimmed(
+          AntFace(
+            fill:
+                part.look.backgroundColor ??
+                (part.isMobile ? c.fillTertiary : c.layout),
+            radius: radius,
+            corners: part.look.borderRadius?.resolve(part.direction),
+          ),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(2),
+          padding: EdgeInsets.all(room),
           child: AntGlideRow(
             index: index,
             expand: block,
             piece: AntSurface(
-              face: AntFace(
-                fill:
-                    chosen.look.backgroundColor ??
-                    (part.isMobile
-                        ? c.container
-                        : c.isDark
-                        ? c.fillSecondary
-                        : c.elevated),
-                radius: antThumbRadius(part),
-                corners: chosen.look.borderRadius?.resolve(part.direction),
-                shadows: (part.isMobile ? AntElevation.thumb : AntElevation.low)
-                    .shadows(isDark: c.isDark),
+              face: chosen.rimmed(
+                AntFace(
+                  fill:
+                      chosen.look.backgroundColor ??
+                      (part.isMobile
+                          ? c.container
+                          : c.isDark
+                          ? c.fillSecondary
+                          : c.elevated),
+                  radius: antThumbRadius(part),
+                  corners: chosen.look.borderRadius?.resolve(part.direction),
+                  shadows:
+                      (part.isMobile ? AntElevation.thumb : AntElevation.low)
+                          .shadows(isDark: c.isDark),
+                ),
               ),
             ),
             children: items,
@@ -184,12 +194,14 @@ class _Segment<T> extends StatelessWidget {
     required this.states,
     required this.layers,
     required this.size,
+    required this.room,
   });
 
   final AntSegment<T> segment;
   final Set<WidgetState> states;
   final List<AntStyle?> layers;
   final AntSize size;
+  final double room;
 
   @override
   Widget build(BuildContext context) {
@@ -217,7 +229,9 @@ class _Segment<T> extends StatelessWidget {
         radius: antThumbRadius(part),
       ),
       child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: phone ? 28 : part.height - 4),
+        constraints: BoxConstraints(
+          minHeight: phone ? 32 - 2 * room : part.height - 2 * room,
+        ),
         child: Padding(
           padding: EdgeInsets.symmetric(
             horizontal: phone || size != AntSize.small ? 11 : 7,
@@ -229,7 +243,9 @@ class _Segment<T> extends StatelessWidget {
               style: part.text(
                 phone
                     ? part.type.small
-                    : part.words.copyWith(height: (part.height - 4) / part.em),
+                    : part.words.copyWith(
+                        height: (part.height - 2 * room) / part.em,
+                      ),
                 ink,
               ),
               icon: part.iconInk(ink),

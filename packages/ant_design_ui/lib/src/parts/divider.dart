@@ -79,20 +79,21 @@ class AntDivider extends StatelessWidget {
     ], const {});
     final c = part.colors;
     final phone = part.isMobile;
-    final line = part.look.sideColor ?? (phone ? c.border : c.split);
+    final side = part.rimOr(phone ? c.border : c.split);
+    final line = side.color, thick = side.width;
     if (direction == Axis.vertical) {
       final em = DefaultTextStyle.of(context).style.fontSize ?? 14;
       return Padding(
         padding: part.padding(EdgeInsets.symmetric(horizontal: phone ? 16 : 8)),
         child: SizedBox(
-          width: 1,
+          width: thick,
           height: MediaQuery.textScalerOf(context).scale(em) * 0.9,
           child: CustomPaint(painter: _Line(line, dashed: dashed)),
         ),
       );
     }
     Widget rule() => SizedBox(
-      height: 1,
+      height: thick,
       width: double.infinity,
       child: CustomPaint(painter: _Line(line, dashed: dashed, along: true)),
     );
@@ -115,6 +116,7 @@ class AntDivider extends StatelessWidget {
           ? rule()
           : _Worded(
               line: line,
+              thick: thick,
               dashed: dashed,
               before: switch (align) {
                 AntDividerAlign.start => phone ? 0.1 : 0.05,
@@ -193,6 +195,7 @@ class _Line extends CustomPainter {
 class _Worded extends SingleChildRenderObjectWidget {
   const _Worded({
     required this.line,
+    required this.thick,
     required this.dashed,
     required this.before,
     required this.direction,
@@ -200,6 +203,7 @@ class _Worded extends SingleChildRenderObjectWidget {
   });
 
   final Color line;
+  final double thick;
   final bool dashed;
   final double before;
   final TextDirection direction;
@@ -252,14 +256,14 @@ class _RenderWorded extends RenderShiftedBox {
     final words = child!;
     final left = (words.parentData! as BoxParentData).offset.dx;
     final right = left + words.size.width;
-    final y = (size.height / 2 - 0.5).roundToDouble();
+    final y = ((size.height - _own.thick) / 2).roundToDouble();
     final rule = _Line(_own.line, dashed: _own.dashed, along: true);
     for (final (from, to) in [(0.0, left), (right, size.width)]) {
       if (to <= from) continue;
       context.canvas
         ..save()
         ..translate(offset.dx + from, offset.dy + y);
-      rule.paint(context.canvas, Size(to - from, 1));
+      rule.paint(context.canvas, Size(to - from, _own.thick));
       context.canvas.restore();
     }
     super.paint(context, offset);

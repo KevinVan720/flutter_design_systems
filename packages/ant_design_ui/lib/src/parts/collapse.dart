@@ -139,7 +139,7 @@ class AntCollapse<T> extends StatelessWidget {
       radius: phone ? 0 : part.corners.lg,
       corners: part.look.borderRadius?.resolve(part.direction),
     );
-    final edge = BorderSide(color: line);
+    final edge = part.rimOr(c.border);
     return RawAccordion<T>(
       expanded: expanded,
       initiallyExpanded: initiallyExpanded,
@@ -151,11 +151,13 @@ class AntCollapse<T> extends StatelessWidget {
           border: phone && !ghost ? Border.symmetric(horizontal: edge) : null,
         ),
         child: AntSurface(
-          face: face,
+          face: framed ? part.rimmed(face) : face,
           child: Padding(
             padding: framed
                 ? const EdgeInsets.all(1)
-                : EdgeInsets.symmetric(vertical: phone && !ghost ? 1 : 0),
+                : EdgeInsets.symmetric(
+                    vertical: phone && !ghost ? edge.width : 0,
+                  ),
             child: ClipRRect(
               borderRadius: phone ? BorderRadius.zero : part.cornersOf(face),
               child: Column(
@@ -350,6 +352,7 @@ class AntCollapse<T> extends StatelessWidget {
         // Inside: the next title leaves no room for a ring.
         focusGap: -3,
       ),
+      rim: false,
       child: antPale(
         part,
         Padding(

@@ -143,11 +143,13 @@ class AntSlideToConfirm extends StatelessWidget {
                 (failed ? _signRoom(context) : 0) >
             box.maxWidth - 2 * start;
         return AntSurface(
-          face: AntFace(
-            fill: Color.alphaBlend(c.fillTertiary, c.container),
-            line: failed ? hue.base : c.border,
-            radius: part.corners.base,
-            focus: part.isFocused,
+          face: part.rimmed(
+            AntFace(
+              fill: Color.alphaBlend(c.fillTertiary, c.container),
+              line: failed ? hue.base : c.border,
+              radius: part.corners.base,
+              focus: part.isFocused,
+            ),
           ),
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: height),

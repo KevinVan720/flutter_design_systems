@@ -346,6 +346,7 @@ class AntSelect<T extends Object> extends StatelessWidget {
           antFieldFace(part, variant: variant, active: active),
         ).copyWith(focus: false),
         ring: false,
+        rim: false,
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minWidth: least?.width ?? 0,

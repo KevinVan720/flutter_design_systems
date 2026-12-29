@@ -14,6 +14,9 @@
 
 ### Fixed
 
+- A style's `side` and `shadows` are drawn: the width of the line round a button, a field, a card, a menu or a dialog,
+  and shadows of your own. Both had no effect. In a theme they leave out text and link buttons and the fields without a
+  box.
 - What fills `AntHoldToConfirm` while it is held stays inside the line round the button. It lay over the line, and the
   red of a delete turned pale.
 - `package:ant_design_ui/ant_design_ui.dart` exports ui_core's `RawTapTargetScope` and `RawTapTargets`, which the README

@@ -608,11 +608,11 @@ AntFace antFieldFace(
       AntFieldVariant.underlined => AntFace(fill: clear, radius: radius),
     };
   }
-  return face.copyWith(
-    fill: part.look.backgroundColor,
-    line: part.look.sideColor,
-    corners: part.look.borderRadius?.resolve(part.direction),
-  );
+  final hasBox = switch (variant) {
+    AntFieldVariant.outlined || AntFieldVariant.filled => true,
+    AntFieldVariant.borderless || AntFieldVariant.underlined => false,
+  };
+  return part.face(face, ring: false, rim: hasBox);
 }
 
 /// [child] with the one line of an underlined field. Not exported.

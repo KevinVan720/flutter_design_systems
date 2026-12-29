@@ -205,7 +205,7 @@ class AntAlert extends StatelessWidget {
             ),
           };
     final ink = part.ink(own);
-    final edge = part.look.sideColor ?? line;
+    final edge = part.rimOr(line);
     final words = part.text(part.type.base.copyWith(height: 22 / 15), ink);
     final more = description;
     return ClipRRect(
@@ -214,7 +214,7 @@ class AntAlert extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: part.look.backgroundColor ?? fill,
-          border: Border.symmetric(horizontal: BorderSide(color: edge)),
+          border: Border.symmetric(horizontal: edge),
         ),
         child: Padding(
           padding: part.padding(

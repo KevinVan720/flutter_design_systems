@@ -595,13 +595,15 @@ class _AntEntryBoxState extends State<AntEntryBox> {
     return antPale(
       part,
       AntSurface(
-        face: AntFace(
-          fill: part.look.backgroundColor ?? c.container.withValues(alpha: 0),
-          line: part.look.sideColor,
-          radius: part.corners.base,
-          corners: part.look.borderRadius?.resolve(part.direction),
-          focus: _ring.value && _focused,
-          focusGap: 3,
+        face: part.rimmed(
+          AntFace(
+            fill: part.look.backgroundColor ?? c.container.withValues(alpha: 0),
+            line: part.look.sideColor,
+            radius: part.corners.base,
+            corners: part.look.borderRadius?.resolve(part.direction),
+            focus: _ring.value && _focused,
+            focusGap: 3,
+          ),
         ),
         child: Padding(
           padding: part.padding(EdgeInsets.zero),
@@ -1025,13 +1027,15 @@ class _AntSearchState extends State<AntSearch> {
     return antPale(
       part,
       AntSurface(
-        face: AntFace(
-          fill:
-              part.look.backgroundColor ??
-              (active ? c.container : c.fillTertiary),
-          line: part.look.sideColor ?? (active ? c.primary.base : null),
-          radius: 6,
-          corners: part.look.borderRadius?.resolve(part.direction),
+        face: part.rimmed(
+          AntFace(
+            fill:
+                part.look.backgroundColor ??
+                (active ? c.container : c.fillTertiary),
+            line: part.look.sideColor ?? (active ? c.primary.base : null),
+            radius: 6,
+            corners: part.look.borderRadius?.resolve(part.direction),
+          ),
         ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 32),

@@ -1078,6 +1078,7 @@ class _OpensState extends State<_Opens> {
                     antFieldFace(part, variant: entry.variant, active: active),
                   ),
                   ring: false,
+                  rim: false,
                   child: Padding(
                     padding: part.padding(
                       EdgeInsets.symmetric(

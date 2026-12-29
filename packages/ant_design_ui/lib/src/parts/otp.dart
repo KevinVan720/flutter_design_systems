@@ -184,6 +184,7 @@ class AntOtp extends StatelessWidget {
       child: part.surface(
         antFieldFace(part, variant: variant, active: active),
         ring: false,
+        rim: false,
         child: SizedBox.fromSize(
           size: room,
           child: Center(
@@ -213,14 +214,12 @@ class AntOtp extends StatelessWidget {
     final c = part.colors;
     final first = slot.index == 0, last = slot.index == length - 1;
     final radius = part.look.borderRadius?.resolve(TextDirection.ltr);
-    final line = BorderSide(
-      color:
-          part.look.sideColor ??
-          (part.isError
-              ? c.error.base
-              : slot.focused && slot.enabled
-              ? c.primary.base
-              : c.border),
+    final line = part.rimOr(
+      part.isError
+          ? c.error.base
+          : slot.focused && slot.enabled
+          ? c.primary.base
+          : c.border,
     );
     final inner = BorderSide(color: part.look.sideColor ?? c.border);
     final style = part.text(
