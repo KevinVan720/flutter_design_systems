@@ -100,7 +100,7 @@ export 'src/parts/status.dart' show AntStatus;
 export 'src/parts/steps.dart' show AntStep, AntStepStatus, AntSteps;
 export 'src/parts/swap.dart';
 export 'src/parts/swipe_action.dart';
-export 'src/parts/tab_bar.dart';
+export 'src/parts/tab_bar.dart' show AntTabBar, AntTabBarItem;
 export 'src/parts/table.dart' show AntTable, AntTableColumn;
 export 'src/parts/tabs.dart';
 export 'src/parts/tag.dart';

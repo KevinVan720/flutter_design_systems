@@ -67,3 +67,17 @@ AntLayout(
   child: page,
 )
 ```
+
+`AntLayout.branches` makes the side and the bar from one list of places. Each place keeps the pages opened in it while another shows:
+
+```dart
+AntLayout.branches(
+  items: const [
+    AntTabBarItem(label: 'Tasks', icon: AntIcon(AntIcons.checkOutlined)),
+    AntTabBarItem(label: 'Team', icon: AntIcon(AntIcons.teamOutlined)),
+  ],
+  selectedIndex: place,
+  onChanged: (index) => setState(() => place = index),
+  branches: [(context) => const TasksPage(), (context) => const TeamPage()],
+)
+```
