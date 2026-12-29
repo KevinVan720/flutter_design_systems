@@ -1676,7 +1676,8 @@ class _DeviceKit extends StudioKit {
               // As far under the title as one field under another.
               content: Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: Builder(builder: parts),
+                // In a form a select is as wide as the fields.
+                child: ApplianceForm(child: Builder(builder: parts)),
               ),
             ),
           );
