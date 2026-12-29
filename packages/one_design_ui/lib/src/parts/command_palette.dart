@@ -12,6 +12,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'opening.dart';
+import 'route_theme.dart';
 import 'select.dart';
 import 'text_field.dart';
 
@@ -198,6 +199,7 @@ Future<void> showOneCommandPalette(
   OneStyle? style,
 }) async {
   final theme = OneTheme.of(context);
+  final dressed = oneRouteTheme(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<OneCommand>(
         OneDialogRoute<OneCommand>(
@@ -205,9 +207,8 @@ Future<void> showOneCommandPalette(
           semanticLabel: RawWidgetsLocalizations.of(context)
               .commandPaletteLabel,
           barrierColor: theme.colors.scrim,
-          builder: (context, details) => OneTheme(
-            data: theme,
-            child: RawAboveKeyboard(
+          builder: (context, details) => dressed(
+            RawAboveKeyboard(
               child: SafeArea(
                 child: _PalettePlace(
                   child: Padding(

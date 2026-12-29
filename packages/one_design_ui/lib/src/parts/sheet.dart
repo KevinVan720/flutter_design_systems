@@ -12,6 +12,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
+import 'route_theme.dart';
 
 // The grip at a bottom sheet's top: it grows a little while it is held.
 class _Grip extends StatelessWidget {
@@ -264,6 +265,7 @@ Future<T?> showOneBottomSheet<T>({
   OneStyle? style,
 }) {
   final theme = OneTheme.of(context);
+  final dressed = oneRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     OneBottomRoute<T>(
       snapSizes: snapSizes,
@@ -272,9 +274,8 @@ Future<T?> showOneBottomSheet<T>({
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel,
-      builder: (context, details) => OneTheme(
-        data: theme,
-        child: Align(
+      builder: (context, details) => dressed(
+        Align(
           alignment: Alignment.bottomCenter,
           heightFactor: 1,
           child: ConstrainedBox(
@@ -422,6 +423,7 @@ Future<T?> showOneSideSheet<T>({
   OneStyle? style,
 }) {
   final theme = OneTheme.of(context);
+  final dressed = oneRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     _SideRoute<T>(
       edge: edge,
@@ -429,9 +431,8 @@ Future<T?> showOneSideSheet<T>({
       barrierDismissible: barrierDismissible,
       barrierColor: barrierColor ?? theme.colors.page.withValues(alpha: 0),
       semanticLabel: semanticLabel,
-      builder: (context, sheet) => OneTheme(
-        data: theme,
-        child: RawAboveKeyboard(
+      builder: (context, sheet) => dressed(
+        RawAboveKeyboard(
           child: OneSideSheet(
             title: title,
             actions: actions,

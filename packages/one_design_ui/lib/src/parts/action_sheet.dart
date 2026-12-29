@@ -9,6 +9,7 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 import 'list_tile.dart';
+import 'route_theme.dart';
 
 /// One choice of an [OneActionSheet].
 ///
@@ -215,6 +216,7 @@ Future<void> showOneActionSheet({
   OneStyle? style,
 }) async {
   final theme = OneTheme.of(context);
+  final dressed = oneRouteTheme(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<OneSheetAction>(
         OneBottomRoute<OneSheetAction>(
@@ -222,9 +224,8 @@ Future<void> showOneActionSheet({
           dialogFrom: dialogFrom,
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,
-          builder: (context, details) => OneTheme(
-            data: theme,
-            child: Align(
+          builder: (context, details) => dressed(
+            Align(
               alignment: Alignment.bottomCenter,
               heightFactor: 1,
               child: OneActionSheet(
