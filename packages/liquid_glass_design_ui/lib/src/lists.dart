@@ -3416,7 +3416,7 @@ class GlassDisclosure extends StatelessWidget {
               child: Align(
                 alignment: Alignment.topCenter,
                 heightFactor: shown,
-                child: Opacity(opacity: shown, child: child),
+                child: Strength(strength: shown, child: child),
               ),
             );
           },
@@ -4238,7 +4238,7 @@ class _TableRowState extends State<_TableRow>
                 child: Align(
                   alignment: Alignment.topCenter,
                   heightFactor: shown,
-                  child: Opacity(opacity: shown, child: child),
+                  child: Strength(strength: shown, child: child),
                 ),
               );
             },
@@ -5186,7 +5186,7 @@ class _GlassEmptyStateActionState extends State<GlassEmptyStateAction> {
                     style: TextStyle(color: _third.at(dark, strong)),
                   ),
                 )
-              : Opacity(opacity: held ? .3 : 1, child: Text(widget.label)),
+              : Strength(strength: held ? .3 : 1, child: Text(widget.label)),
         ),
       );
     },

@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/faint.dart' show Strength;
 import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 // What a colour well and a compact date picker show while they are pressed: on a phone and an iPad what Apple's do, on a desktop nothing: a day is
@@ -47,10 +48,10 @@ void main() {
       );
       final well = find.byType(GlassColorWell);
       double left() => t
-          .widgetList<Opacity>(
-            find.descendant(of: well, matching: find.byType(Opacity)),
+          .widgetList<Strength>(
+            find.descendant(of: well, matching: find.byType(Strength)),
           )
-          .fold(1, (all, o) => all * o.opacity);
+          .fold(1, (all, o) => all * o.strength);
       expect(left(), 1);
       final press = await t.startGesture(t.getCenter(well), kind: kind);
       await t.pump(const Duration(milliseconds: 150));

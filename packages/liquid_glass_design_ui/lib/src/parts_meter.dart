@@ -14,11 +14,12 @@ import 'package:ui_core/ui_core.dart'
         RawPartsMeterItem;
 
 import 'charts.dart' show chartTones;
+import 'faint.dart';
 import 'fields.dart' show firstLetterWay;
 import 'glass.dart';
 import 'progress.dart' show GlassMeter;
 import 'ring.dart';
-import 'run.dart' show Moves;
+import 'run.dart' show Eased, Moves;
 import 'sizes.dart';
 import 'tones.dart';
 
@@ -248,11 +249,11 @@ class _Lit extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => AnimatedOpacity(
-    opacity: lit ? 1 : .35,
-    duration: Moves.of(context) == Moves.none
-        ? Duration.zero
-        : const Duration(milliseconds: 150),
+  Widget build(BuildContext context) => Eased(
+    to: lit ? 1 : .35,
+    seconds: Moves.of(context) == Moves.none ? 0 : .15,
+    curve: Curves.linear,
+    builder: (context, share, child) => Strength(strength: share, child: child),
     child: child,
   );
 }

@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 // ignore: implementation_imports
-import 'package:liquid_glass_design_ui/src/faint.dart' show Faint;
+import 'package:liquid_glass_design_ui/src/faint.dart' show Faint, Strength;
 // ignore: implementation_imports
 import 'package:liquid_glass_design_ui/src/ring.dart' show Ring;
 
@@ -1736,13 +1736,13 @@ void main() {
         await t.pump(const Duration(milliseconds: 50));
         expect(
           t
-              .widget<Opacity>(
+              .widget<Strength>(
                 find.ancestor(
                   of: find.text('Plan a Trip'),
-                  matching: find.byType(Opacity),
+                  matching: find.byType(Strength),
                 ),
               )
-              .opacity,
+              .strength,
           .3,
         );
         await held.up();

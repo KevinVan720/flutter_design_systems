@@ -1665,8 +1665,8 @@ class _ClearMarkState extends State<_ClearMark> {
         if (there == 0 && !widget.shown) return const SizedBox.shrink();
         final mark = SizedBox.square(
           dimension: widget.box,
-          child: Opacity(
-            opacity: (_down ? .25 : 1) * there,
+          child: Strength(
+            strength: (_down ? .25 : 1) * there,
             child: Transform.scale(
               scale: moves == Moves.all ? .7 + .3 * there : 1,
               child: Center(

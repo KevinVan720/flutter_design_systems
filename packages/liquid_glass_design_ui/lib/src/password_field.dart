@@ -12,6 +12,7 @@ import 'package:ui_core/ui_core.dart'
         RawPasswordReveal,
         RawTapTargetPadding;
 
+import 'faint.dart';
 import 'fields.dart' show GlassTextField, GlassTextFieldStyle, fieldStyleOf;
 import 'glass.dart' show GlassScope, GlassShape;
 import 'ring.dart';
@@ -345,8 +346,8 @@ class _EyeState extends State<_Eye> {
             final alpha = !on
                 ? .25
                 : ui.lerpDouble(.5 + .05 * dark, .78, strong)!;
-            return Opacity(
-              opacity: states.contains(WidgetState.pressed) ? .4 : 1,
+            return Strength(
+              strength: states.contains(WidgetState.pressed) ? .4 : 1,
               child: Ring(
                 shown: _focused,
                 shape: const GlassShape.rounded(6),

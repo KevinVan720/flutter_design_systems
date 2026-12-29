@@ -9,6 +9,7 @@ import 'package:ui_core/ui_core.dart'
 import 'bar.dart' show GlassBarPlace;
 import 'built_in_words.dart';
 import 'button.dart';
+import 'faint.dart';
 import 'fields.dart' show ComposerField, GlassTextField, GlassTextFieldStyle;
 import 'glass.dart';
 import 'margin.dart';
@@ -485,8 +486,8 @@ class _SendKeyState extends State<_SendKey>
                   ).drive(Tween(begin: .6, end: 1)),
                   child: FadeTransition(
                     opacity: _in,
-                    child: Opacity(
-                      opacity: states.contains(WidgetState.pressed) ? .6 : 1,
+                    child: Strength(
+                      strength: states.contains(WidgetState.pressed) ? .6 : 1,
                       child: Ring(
                         shown: _focused,
                         child: SizedBox.fromSize(
@@ -724,8 +725,8 @@ class _RemoveState extends State<_Remove> {
         final focused = states.contains(WidgetState.focused);
         if (focused != _focused) setState(() => _focused = focused);
       },
-      builder: (context, states, _) => Opacity(
-        opacity: states.contains(WidgetState.pressed) ? .6 : 1,
+      builder: (context, states, _) => Strength(
+        strength: states.contains(WidgetState.pressed) ? .6 : 1,
         child: Ring(
           shown: _focused,
           shape: const GlassShape.capsule(),

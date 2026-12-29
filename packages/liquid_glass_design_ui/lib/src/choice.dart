@@ -11,6 +11,7 @@ import 'package:ui_core/ui_core.dart'
 
 import 'change.dart';
 import 'dim.dart' show greyShare;
+import 'faint.dart';
 import 'glass.dart';
 import 'hover.dart';
 import 'laws.dart' show GlassKind;
@@ -653,7 +654,7 @@ class _GlassChoiceState extends State<GlassChoice>
         ? .47
         : .2,
     curve: Curves.easeOut,
-    builder: (context, share, child) => Opacity(opacity: share, child: child),
+    builder: (context, share, child) => Strength(strength: share, child: child),
     child: RepaintBoundary(
       child: widget._own
           // As wide as the wider one of its two looks.

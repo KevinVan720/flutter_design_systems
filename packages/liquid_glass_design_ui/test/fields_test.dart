@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 // ignore: implementation_imports
 import 'package:liquid_glass_design_ui/src/desk_menu.dart' show ShortcutKeySign;
+import 'package:liquid_glass_design_ui/src/faint.dart' show Strength;
 import 'package:liquid_glass_design_ui/src/ring.dart' show Ring;
 import 'package:ui_core/ui_core.dart'
     show RawPalette, RawPlatformScope, RawTapTargetScope;
@@ -743,10 +744,10 @@ void main() {
           moreOrLessEquals(23.4, epsilon: .1),
         );
         double strong() => t
-            .widget<Opacity>(
-              find.descendant(of: mark, matching: find.byType(Opacity)).first,
+            .widget<Strength>(
+              find.descendant(of: mark, matching: find.byType(Strength)).first,
             )
-            .opacity;
+            .strength;
         expect(strong(), 1);
         final finger = await t.startGesture(t.getCenter(mark));
         await t.pump(const Duration(milliseconds: 100));

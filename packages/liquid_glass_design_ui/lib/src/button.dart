@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'bar.dart' show bareInBar, glassBarText, inGlassBar;
+import 'faint.dart';
 import 'style.dart' show isGlass;
 import 'change.dart';
 import 'concentric.dart';
@@ -459,8 +460,8 @@ class _GlassButtonState extends State<GlassButton>
     }
     // Off glass in a bar it has no background, as Apple's hidesSharedBackground leaves a bar's button, and is fainter while held.
     if (tint == null && bareInBar(context)) {
-      return Opacity(
-        opacity: states.contains(WidgetState.pressed) ? .3 : 1,
+      return Strength(
+        strength: states.contains(WidgetState.pressed) ? .3 : 1,
         child: face,
       );
     }

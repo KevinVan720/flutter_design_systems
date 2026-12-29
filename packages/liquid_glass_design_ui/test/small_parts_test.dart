@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/faint.dart' show Strength;
 import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 import 'package:ui_core_test/small_parts.dart';
 
@@ -250,12 +251,12 @@ void main() {
     testWidgets('without a stagger they set out together', (t) async {
       await ready(t);
       double there(String digit) => t
-          .widget<Opacity>(
+          .widget<Strength>(
             find
-                .ancestor(of: find.text(digit), matching: find.byType(Opacity))
+                .ancestor(of: find.text(digit), matching: find.byType(Strength))
                 .first,
           )
-          .opacity;
+          .strength;
       for (final stagger in [null, Duration.zero]) {
         Widget at(int value) => stage(
           stagger == null
@@ -342,12 +343,12 @@ void main() {
     ) async {
       await ready(t);
       double there() => t
-          .widget<Opacity>(
+          .widget<Strength>(
             find
-                .ancestor(of: find.text('9'), matching: find.byType(Opacity))
+                .ancestor(of: find.text('9'), matching: find.byType(Strength))
                 .first,
           )
-          .opacity;
+          .strength;
       await t.pumpWidget(at(1118));
       await t.pumpAndSettle();
       await t.pumpWidget(at(1119));

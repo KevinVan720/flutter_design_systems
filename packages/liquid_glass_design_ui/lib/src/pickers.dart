@@ -4155,9 +4155,9 @@ class _GlassColorWellState extends State<GlassColorWell> {
                     dark: dark,
                   ),
                 )
-              : Opacity(
+              : Strength(
                   // Apple's is half there while pressed, at once.
-                  opacity: states.contains(WidgetState.pressed) ? .5 : 1,
+                  strength: states.contains(WidgetState.pressed) ? .5 : 1,
                   child: CustomPaint(
                     size: Size.square(wide ? 35.5 : 28),
                     painter: _WellPainter(c, _edge(c, dark), wide: wide),

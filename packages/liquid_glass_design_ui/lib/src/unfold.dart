@@ -1288,8 +1288,8 @@ class _GlassUnfoldState extends State<GlassUnfold>
             motion: _motion,
             away: _away,
             open: widget.open,
-            child: Opacity(
-              opacity: _down && !widget.framed ? .3 : 1,
+            child: Strength(
+              strength: _down && !widget.framed ? .3 : 1,
               child: _named,
             ),
           ),
