@@ -49,7 +49,7 @@ const lacquerPresets = <LacquerPreset>[
     id: 'brand_house',
     name: 'Brand house',
     description:
-        "A brand's own faces and green, a setback fret, a wider main "
+        "A brand's own typefaces and green, a setback fret, a wider main "
         'button.',
     theme: brandHouse,
   ),

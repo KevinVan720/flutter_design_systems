@@ -25,7 +25,7 @@ AuroraThemeData.dark(
 )
 ```
 
-What is wrong stays red with every set.
+Errors stay red with every set.
 
 ## Turn the light down
 
@@ -63,7 +63,7 @@ A set of your own changes only the values it gives:
 | `drift` | How fast the colours of a running part move. |
 | `curtain` | How high the curtain of light over a running panel hangs. |
 
-Without light every state still shows: what is chosen has a brighter face, the main action a solid one, and what is wrong is red. People who ask their system for more contrast get this form whatever the app sets.
+Without light every state still shows: what is chosen has a brighter face, the main action a solid one, and an error is red. People who ask their system for more contrast get this form whatever the app sets.
 
 ## Give the light room
 

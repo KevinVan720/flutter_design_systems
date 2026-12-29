@@ -196,9 +196,9 @@ void renderPresets() {
       <p class="lead">$intro</p></div>
       <div class="preset-bar"><div class="filters" role="group" aria-label="Show">${chip('all', 'All', count(pictured.values.expand((l) => l)))}${[for (final MapEntry(key: group, value: looks) in pictured.entries) chip(group.id, group.name, count(looks))].join()}</div>
         ${_lightSwitch('presets-light')}
-        <label class="search"><span class="search-icon" aria-hidden="true"></span><input type="search" id="find-preset" autocomplete="off" placeholder="Find a preset" aria-label="Find a preset, design system or kit"></label></div>
+        <label class="search"><span class="search-icon" aria-hidden="true"></span><input type="search" id="find-preset" autocomplete="off" placeholder="Find a preset" aria-label="Find a preset or design system"></label></div>
       <p class="sr-only" role="status" id="preset-count"></p>
-      <p id="no-preset" hidden>No preset is called that. Try a design system or a kit, such as Minimal or HeroUI.</p>
+      <p id="no-preset" hidden>No preset has that name. Try a design system, such as Minimal, or what a preset is after, such as HeroUI.</p>
       ${[for (final MapEntry(key: group, value: looks) in pictured.entries) _presetGroup(group, looks)].join('\n')}''',
   );
   textFile(textPath('presets'), [
@@ -209,7 +209,7 @@ void renderPresets() {
       [
         for (final look in looks)
           for (final preset in look)
-            '- ${textLink('${preset.name}, ${preset.lookName}', '${preset.path}.md')}${preset.credit == null ? '' : ', after ${preset.credit!['after']}'}: ${preset.line}',
+            '- ${textLink('${preset.name}, ${preset.lookName}', '${preset.path}.md')}${preset.credit == null || preset.line.startsWith('After ') ? '' : ', after ${preset.credit!['after']}'}: ${preset.line}',
       ].join('\n'),
     ],
   ]);

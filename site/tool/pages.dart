@@ -513,8 +513,8 @@ String lookFacts(String id, Json look) {
   final palettesNote = shipped
       ? 'All ${numberWord(palettes.length).toLowerCase()} come with the package.'
       : presets
-      ? '$name ships its default palette. These ${numberWord(palettes.length - 1).toLowerCase()} additional palettes use the package’s public API.'
-      : '${palettes.first} is ${ofLook(name)} own palette. The ${numberWord(palettes.length - 1).toLowerCase()} others use the package’s public API.';
+      ? '$name comes with its own palette. The ${numberWord(palettes.length - 1).toLowerCase()} others are Dart code to copy into your app.'
+      : '${palettes.first} is ${ofLook(name)} own palette. The ${numberWord(palettes.length - 1).toLowerCase()} others are Dart code to copy into your app.';
   // What the theme can be given, each with what a person sees of it, where a look tells it.
   final settings = look['settings'] as Map?;
   final themeSettings = settings == null
@@ -537,7 +537,7 @@ String lookFacts(String id, Json look) {
         ].join()}<figcaption>${escape(caption)}</figcaption></figure>\n';
   return '''
 <section class="look-facts" id="styles"><h2>${presets ? 'Style presets' : 'Palettes'}</h2>
-<p>${presets ? 'Compare the same Stint workspace in ${ofLook(name)} default style and a preset. ${ownPalettes.isEmpty ? 'Choose a palette for both, or keep each preset’s own colours.' : 'Choose a palette, or keep each preset’s own colours.'}' : 'The Stint workspace in $name. Choose a palette and a brightness.'}</p>
+<p>${presets ? 'Compare Stint, a team planner, in ${ofLook(name)} default style and in a preset. ${ownPalettes.isEmpty ? 'Choose a palette for both, or keep each preset’s own colours.' : 'Choose a palette, or keep each preset’s own colours.'}' : 'Stint, a team planner, in $name. Choose a palette and a brightness.'}</p>
 $sideBySide<div class="rows gallery-rows">${chipRow('label-gallery-style', 'Style', 'preset', link: presetLink('../../'))}${chipRow('label-gallery-palette', 'Palette', 'palette')}<div class="prow"><span class="prow-label" id="label-brightness">Brightness</span><div>${segment('brightness', 'label-brightness', [
     ['day', 'Light'],
     ['night', 'Dark'],
@@ -545,8 +545,8 @@ $sideBySide<div class="rows gallery-rows">${chipRow('label-gallery-style', 'Styl
 <div class="preset-pair">${presets ? '<figure><figcaption>Default</figcaption>${app('Default Stint workspace')}</figure>\n' : ''}<figure><figcaption id="preset-name"${presets ? '' : ' hidden'}></figcaption>${app(presets ? 'Selected preset in Stint' : 'Stint workspace')}</figure></div>
 ${styleCreditsHtml(id, look)}<p><a class="second-link" id="gallery-stint" href="../../stint/?look=$id">Open this ${presets ? 'style' : 'palette'} in Stint →</a></p>
 <h3>Use this ${presets ? 'preset' : 'palette'}</h3><pre tabindex="0"><code id="preset-code"></code></pre>$sampleTemplates
-<details id="style-recipe"><summary>See the selected style’s Dart recipe</summary><pre tabindex="0"><code id="selected-recipe"></code></pre></details>$recipeTemplates
-${shipped ? '' : '<details><summary>Download the Dart recipes</summary><ul>$recipeLinks</ul>$fontDownloads</details>'}
+<details id="style-recipe"><summary>See the style’s Dart code</summary><pre tabindex="0"><code id="selected-recipe"></code></pre></details>$recipeTemplates
+${shipped ? '' : '<details><summary>Download the Dart files</summary><ul>$recipeLinks</ul>$fontDownloads</details>'}
 ${look['corners'] == null ? '' : '<p>${escape(look['corners'])}</p>'}
 ${presets ? '</section>\n<section class="look-facts" id="palettes"><h2>Palettes</h2><p>' : '<p id="palettes">'}$palettesNote$ownPalettes Select a swatch to preview it above.</p>
 <div id="palette-swatches" class="swatch-grid"></div>

@@ -172,7 +172,7 @@ void lookText(String id) {
         : codeBlock(lookSetups[id]!),
     if (preset != null) ...[
       '## Style presets',
-      '${styles.values.first} is the package’s own.${recipes.isEmpty ? '' : ' The others are Dart recipes to copy into the app, all in ${recipeLinks({for (final recipe in recipes.values) 'presets/${recipe.split('#').first}'})}, each alone behind its link.'}',
+      '${styles.values.first} is the package’s own.${recipes.isEmpty ? '' : ' The others are Dart code to copy into the app: ${recipeLinks({for (final recipe in recipes.values) 'presets/${recipe.split('#').first}'})}. Each link leads to one of them.'}',
       [
         for (final style in styles.keys.cast<String>())
           if (Preset(id, style) case final own)

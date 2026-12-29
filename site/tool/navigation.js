@@ -276,7 +276,7 @@ function showPresetLink(row, look, appearance, style, theme) {
   const url = new URL(page.root + 'presets/' + look + '/' + style + '/', location.href);
   if (theme === 'night') url.searchParams.set('theme', theme);
   link.href = withReaderMode(url);
-  link.textContent = 'About ' + name;
+  link.textContent = 'About ' + (name === 'Default' ? 'the default style' : name);
 }
 
 // A look's style presets and palettes. Flutter's own libraries have no presets. The page's own look has them in its

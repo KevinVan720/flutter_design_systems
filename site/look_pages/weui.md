@@ -44,7 +44,7 @@ A reader whose device asks for more contrast gets it without a switch.
 
 ## Another colour
 
-The main button, the open place and what is on are green. A colour of your own takes its place everywhere:
+The main button, the open tab and what is switched on are green. A colour of your own takes its place everywhere:
 
 ```dart
 WeThemeData.light(accent: const Color(0xFF1485EE))

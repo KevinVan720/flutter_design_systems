@@ -211,7 +211,7 @@ const minimalPresets = <MinimalPreset>[
     id: 'e_reader',
     name: 'E-reader',
     description:
-        'A screen of paper and ink: a book face, firm outlines, no shadow and '
+        'A screen of paper and ink: a book typeface, firm outlines, no shadow and '
         'no motion, and what is chosen printed in reverse.',
     colors: eReaderColors,
     style: eReaderStyle,

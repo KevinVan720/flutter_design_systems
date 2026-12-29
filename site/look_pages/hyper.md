@@ -1,4 +1,4 @@
-A button grows into its menu, and on a page with a picture cards and bars turn to glass by themselves. It suits an app that people open many times a day, such as weather, music or notes, on a phone and in its tablet and desktop windows.
+A button grows into its menu, and on a page with a picture cards and bars turn to glass by themselves. It suits an app that people open many times a day, such as weather, music or notes, on phones, tablets and desktops.
 
 ## A page with a large title
 
@@ -26,9 +26,9 @@ CustomScrollView(
 
 ## A bar that floats
 
-`HyperScaffold` puts the places of an app in a bar that floats over the page, with room for one round button beside it. A finger can carry the pill from place to place. From 760 wide the places stand in a list at the side.
+`HyperScaffold` puts the main pages of an app in a bar that floats over the page, with room for one round button beside it. A finger can drag the pill from one to another. From 760 wide they stand in a list at the side.
 
-For a bar that stands at the foot from side to side, set it for the whole app:
+For a bar as wide as the window, at its foot, set it for the whole app:
 
 ```dart
 HyperThemeData.light(
@@ -109,7 +109,7 @@ HyperCard(
 | `bend` | How far the edge of a card bends the picture behind it: 0 is a flat edge. |
 | `bendDepth` | How wide that edge is. |
 
-Every number except those of the colours is a multiple: 1 is the look as designed.
+Every number except those of the colours is a multiple: 1 is as designed.
 
 The theme also takes a `density`, which makes rows and controls lower, and a `typeface` of your own. For other greys, change the colours and give the words the same ones:
 

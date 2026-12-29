@@ -54,7 +54,7 @@ AntLayout(
 )
 ```
 
-`AntLayout.branches` makes the side and the bar from one list of places. Each place keeps the pages opened in it while another shows:
+`AntLayout.branches` makes the side and the bar from one list of the app's main pages. Each keeps what was opened in it while another shows:
 
 ```dart
 AntLayout.branches(
