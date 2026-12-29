@@ -314,32 +314,34 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                   );
                 }
                 if (!rail) return const _SideList();
-                return Container(
+                return SizedBox(
                   width: 76,
-                  color: theme.glass.sidebar,
-                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 26),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 5,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 14),
-                        // On the page title's line.
-                        child: StintSideName(
-                          middle: _titleLine(context),
-                          child: Builder(
-                            builder: (anchor) => Center(
-                              child: _IconAct(
-                                icon: LucideIcons.plus,
-                                label: w.startNew,
-                                act: () => startNew(anchor),
+                  child: FrostedSurface(
+                    material: FrostedMaterial.bar,
+                    padding: const EdgeInsets.fromLTRB(8, 0, 8, 26),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 5,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 14),
+                          // On the page title's line.
+                          child: StintSideName(
+                            middle: _titleLine(context),
+                            child: Builder(
+                              builder: (anchor) => Center(
+                                child: _IconAct(
+                                  icon: LucideIcons.plus,
+                                  label: w.startNew,
+                                  act: () => startNew(anchor),
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                      ...n.destinations,
-                    ],
+                        ...n.destinations,
+                      ],
+                    ),
                   ),
                 );
               },

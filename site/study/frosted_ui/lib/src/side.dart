@@ -8,7 +8,6 @@ class _SideList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final crew = context.crew, c = crew.c, w = c.words, host = context.host;
-    final t = context.frostedTheme;
     final needs = crew.needs.length;
     Widget place(Place place, {int count = 0, String? counted}) => _SideRow(
       label: w.nameOf(place),
@@ -49,118 +48,121 @@ class _SideList extends StatelessWidget {
         ],
       ),
     );
-    return Container(
+    // What stands behind the window shows through it, blurred.
+    return SizedBox(
       width: 256,
-      color: t.glass.sidebar,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 12, 16),
-            // On the page title's line, and its button's end on the search's.
-            child: StintSideName(
-              middle: _titleLine(context),
-              child: Row(
-                spacing: 10,
-                children: [
-                  const Icon(LucideIcons.layers3, size: 21),
-                  Expanded(
-                    child: Text(
-                      'Stint',
-                      maxLines: 1,
-                      style: context.type.titleLarge,
+      child: FrostedSurface(
+        material: FrostedMaterial.bar,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 12, 16),
+              // On the page title's line, and its button's end on the search's.
+              child: StintSideName(
+                middle: _titleLine(context),
+                child: Row(
+                  spacing: 10,
+                  children: [
+                    const Icon(LucideIcons.layers3, size: 21),
+                    Expanded(
+                      child: Text(
+                        'Stint',
+                        maxLines: 1,
+                        style: context.type.titleLarge,
+                      ),
                     ),
-                  ),
-                  Builder(
-                    builder: (anchor) => FrostedButton(
-                      icon: const Icon(LucideIcons.plus),
-                      onPressed: () => host.startNew(anchor),
-                      child: Text(w.startNew),
+                    Builder(
+                      builder: (anchor) => FrostedButton(
+                        icon: const Icon(LucideIcons.plus),
+                        onPressed: () => host.startNew(anchor),
+                        child: Text(w.startNew),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: KeyedSubtree(
-              key: context.frosted.commandSpot,
-              child: FrostedSearchLink(
-                hintText: w.searchOrAsk,
-                onPressed: context.frosted.openSearch,
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          Expanded(
-            child: SingleChildScrollView(
+            Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  place(
-                    Place.today,
-                    count: needs,
-                    counted: w.questionCount(needs),
-                  ),
-                  place(Place.tasks),
-                  place(Place.time),
-                  heading(w.projects, w.newProject, host.newProject),
-                  for (final project in c.projects)
+              child: KeyedSubtree(
+                key: context.frosted.commandSpot,
+                child: FrostedSearchLink(
+                  hintText: w.searchOrAsk,
+                  onPressed: context.frosted.openSearch,
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    place(
+                      Place.today,
+                      count: needs,
+                      counted: w.questionCount(needs),
+                    ),
+                    place(Place.tasks),
+                    place(Place.time),
+                    heading(w.projects, w.newProject, host.newProject),
+                    for (final project in c.projects)
+                      _SideRow(
+                        label: c.projectName(project.id),
+                        lead: Icon(_signOf(context, project.id).$1),
+                        selected:
+                            c.place == Place.projects &&
+                            c.openedProject == project.id,
+                        count: crew.roomOf(project.id).unread,
+                        counted: w.unreadCount(crew.roomOf(project.id).unread),
+                        onPressed: () => host.openRoom(project.id),
+                      ),
                     _SideRow(
-                      label: c.projectName(project.id),
-                      lead: Icon(_signOf(context, project.id).$1),
+                      label: w.allProjects,
+                      lead: const Icon(LucideIcons.layoutGrid),
                       selected:
-                          c.place == Place.projects &&
-                          c.openedProject == project.id,
-                      count: crew.roomOf(project.id).unread,
-                      counted: w.unreadCount(crew.roomOf(project.id).unread),
-                      onPressed: () => host.openRoom(project.id),
+                          c.place == Place.projects && c.openedProject == null,
+                      onPressed: () => host.go(Place.projects),
                     ),
-                  _SideRow(
-                    label: w.allProjects,
-                    lead: const Icon(LucideIcons.layoutGrid),
-                    selected:
-                        c.place == Place.projects && c.openedProject == null,
-                    onPressed: () => host.go(Place.projects),
-                  ),
-                  heading(w.nameOf(Place.chats), w.newChat, host.newChat),
-                  FrostedAnimatedRows<Talk>(
-                    items: crew.chats,
-                    keyOf: (talk) => talk.id,
-                    itemBuilder: (context, talk) => _ChatSideRow(talk),
-                  ),
-                  if (c.place == Place.chats &&
-                      (c.openedChat == null || c.openedChat == 'new'))
-                    _SideRow(
-                      label: w.newChat,
-                      lead: const Icon(LucideIcons.squarePen),
-                      selected: true,
-                      onPressed: host.newChat,
+                    heading(w.nameOf(Place.chats), w.newChat, host.newChat),
+                    FrostedAnimatedRows<Talk>(
+                      items: crew.chats,
+                      keyOf: (talk) => talk.id,
+                      itemBuilder: (context, talk) => _ChatSideRow(talk),
                     ),
-                  const SizedBox(height: 16),
-                ],
+                    if (c.place == Place.chats &&
+                        (c.openedChat == null || c.openedChat == 'new'))
+                      _SideRow(
+                        label: w.newChat,
+                        lead: const Icon(LucideIcons.squarePen),
+                        selected: true,
+                        onPressed: host.newChat,
+                      ),
+                    const SizedBox(height: 16),
+                  ],
+                ),
               ),
             ),
-          ),
-          const _Hairline(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-            child: _SideRow(
-              label: c.personName('maya'),
-              spoken: '${w.settings}, ${c.personName('maya')}',
-              lead: const _Face('maya', size: 24),
-              end: Icon(
-                LucideIcons.settings,
-                size: 18,
-                color: context.ink.textSecondary,
+            const _Hairline(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+              child: _SideRow(
+                label: c.personName('maya'),
+                spoken: '${w.settings}, ${c.personName('maya')}',
+                lead: const _Face('maya', size: 24),
+                end: Icon(
+                  LucideIcons.settings,
+                  size: 18,
+                  color: context.ink.textSecondary,
+                ),
+                selected: c.place == Place.settings,
+                onPressed: () => host.go(Place.settings),
               ),
-              selected: c.place == Place.settings,
-              onPressed: () => host.go(Place.settings),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
