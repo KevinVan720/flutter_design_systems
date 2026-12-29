@@ -6,8 +6,21 @@ import '../icons/icons.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
+import 'groups.dart' show BacklitButtonGroup;
+import 'split_button.dart' show BacklitSplitButton;
+import 'tooltip.dart' show BacklitTooltip;
 import 'common.dart';
 import 'link.dart' show backlitLinkFace;
+
+// Whether [key] is drawn out to its own edge, as a key with words is: at the
+// bar's end it stands on the page's margin. A sign alone, and words without a
+// ground, keep clear room round themselves, which stands in the margin.
+bool _reachesItsEdge(Widget key) => switch (key) {
+  BacklitButton(:final isDrawnRound) => isDrawnRound,
+  BacklitButtonGroup() || BacklitSplitButton() => true,
+  BacklitTooltip(:final child) => _reachesItsEdge(child),
+  _ => false,
+};
 
 /// The bar at the top of a page: its name, a way back and the page's actions.
 ///
@@ -77,7 +90,12 @@ class BacklitAppBar extends StatelessWidget {
         bottom: false,
         child: Padding(
           padding: part.padding(
-            EdgeInsetsDirectional.fromSTEB(back == null ? 22 : 12, 10, 12, 10),
+            EdgeInsetsDirectional.fromSTEB(
+              back == null ? 22 : 12,
+              10,
+              actions.isNotEmpty && _reachesItsEdge(actions.last) ? 22 : 12,
+              10,
+            ),
           ),
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: part.height),
