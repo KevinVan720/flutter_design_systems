@@ -1,4 +1,11 @@
-## 5.8.1
+## 5.9.0
+
+### Added
+
+- `CarbonMenuItem.checked`: the choice in force has a checkmark at the start of its row, in `CarbonMenu`,
+  `CarbonContextMenu` and `CarbonMenuBar`. As in Carbon's own menu, every row of a menu with choices keeps a column for it,
+  so the rows' texts keep one edge; a menu without choices is as it was. A screen reader says which is chosen.
+  `CarbonMenuRow.checked` draws the same in a menu of your own.
 
 ### Changed
 

@@ -1022,6 +1022,7 @@ class CarbonMenuBar extends StatelessWidget {
                   label: item.label,
                   onPressed: item.onPressed,
                   shortcut: item.shortcut,
+                  checked: item.checked,
                   isDestructiveAction: item.isDestructiveAction,
                   data: item,
                 ),
@@ -1063,7 +1064,15 @@ class CarbonMenuBar extends StatelessWidget {
       },
       itemBuilder: (context, entry, level, states) {
         if (level == RawMenuLevel.menu) {
-          return carbonMenuEntryRow(entry, states, styles: menu);
+          return carbonMenuEntryRow(
+            entry,
+            states,
+            items: [
+              for (final menu in menus)
+                if (menu.items.contains(entry.data)) ...menu.items,
+            ],
+            styles: menu,
+          );
         }
         final layered = RawStyleOf(layers, states);
         final open =
