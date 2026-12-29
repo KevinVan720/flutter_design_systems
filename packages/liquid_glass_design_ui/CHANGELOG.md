@@ -16,6 +16,12 @@
   button as narrow as an iPhone's: see `GlassBarItem.icon`.
 - A menu picker, a toggle group, a counter, a disclosure, a table's row with details and a few more parts have no layer of their own in the
   scene any more while nothing of them is faded.
+- **A menu in a bar opens under a finger that rests on its button**, as on an iPhone: the finger goes on from there to a row and chooses it by
+  letting go. It opened only when the finger left, as the menu of a `GlassSplitButton` did too.
+- **A sheet goes with the finger as an iPhone's does.** Its upper edge comes along to the point on the way down from the full height, where it
+  hung up to 7 points behind, and a sheet that fills the screen no longer grows a little when it is touched.
+- The colour of a `GlassSwitch` goes off as fast as on an iPhone, and the light on the close button of a search is out as soon as the search
+  closes.
 - **The action of a toast stands on the line of its message**, in every script. In Arabic it stood 1.6 over it, and an `actionWidget` in another
   size stood beside it too. Beside a title or several lines it stands in the middle, as before.
 
