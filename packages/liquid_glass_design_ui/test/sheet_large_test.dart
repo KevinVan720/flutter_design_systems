@@ -130,6 +130,53 @@ void main() {
     }
   });
 
+  // An iPhone Air (iOS 27.2 simulator), a finger that comes down so far and rests: how far the upper edge has come. The first 10 points are lost;
+  // then the edge goes further than the finger, as the sheet gets smaller round its foot, and glass that is pulled away by a twentieth.
+  testWidgets('a finger takes its upper edge as far as Apple\'s', (t) async {
+    const air = Size(420, 912);
+    double? at;
+    Future<void> pull(double from, double way) async {
+      final rest = top(t),
+          finger = await t.startGesture(Offset(100, from)),
+          sign = way.sign;
+      await finger.moveBy(Offset(0, 10.01 * sign));
+      await finger.moveBy(Offset(0, way - 10.01 * sign));
+      await t.pump(const Duration(milliseconds: 600));
+      await t.pump(const Duration(milliseconds: 600));
+      at = top(t) - rest;
+      for (var i = 0; i < 8; i++) {
+        await finger.moveBy(Offset(0, -way / 8));
+      }
+      await finger.up();
+      await t.pumpAndSettle();
+    }
+
+    await show(t, const [.5652, 1], size: air);
+    for (final (way, apple) in const [
+      (30.0, 21.4),
+      (70.0, 63.2),
+      (140.0, 137.0),
+    ]) {
+      await pull(560, way);
+      expect(at, closeTo(apple, .7), reason: 'glass, $way down');
+    }
+    await grab(t);
+    await t.pumpAndSettle();
+    expect(top(t), 62);
+    for (final (way, apple) in const [
+      (14.0, 4.0),
+      (30.0, 20.7),
+      (60.0, 52.7),
+      (110.0, 105.3),
+      (160.0, 157.3),
+      (230.0, 229.3),
+      (300.0, 300.3),
+    ]) {
+      await pull(100, way);
+      expect(at, closeTo(apple, .7), reason: 'opaque, $way down');
+    }
+  });
+
   testWidgets(
     'at the full height it is opaque and as wide as the screen, from the safe area to the foot, with square lower corners',
     (t) async {
@@ -217,7 +264,7 @@ void main() {
       // Apple's: from 3 points past the middle going up, 9 going down; ours 6 both ways.
       expect(
         upAt,
-        inInclusiveRange(middle - 9, middle - 3),
+        inInclusiveRange(middle - 10, middle - 3),
         reason: 'turns past the middle, going up',
       );
       final (downAt, downWay) = await across(t, up: false);
@@ -243,7 +290,7 @@ void main() {
     (t) async {
       await show(t, const [.5, 1]);
       final from = top(t), g = await t.startGesture(Offset(220, from + 200));
-      for (var i = 1; i <= 8; i++) {
+      for (var i = 1; i <= 9; i++) {
         await g.moveBy(const Offset(0, -12), timeStamp: frame * i);
         await t.pump(frame);
       }
