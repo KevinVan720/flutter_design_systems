@@ -198,12 +198,16 @@ class NeumorphicStadiumBorder extends NeumorphicBorder {
   const NeumorphicStadiumBorder({super.side, this.maxRadius = 24})
     : assert(maxRadius >= 0);
 
-  /// The greatest end radius; used to reserve the content's safe inset.
+  /// The greatest end radius: enlarged text makes the pill higher, and its ends stop rounding here.
   final double maxRadius;
+
+  // The end of one line is half its height, whatever the cap: a pill of up to 48 draws 24 at most. Its words keep clear
+  // of that end, so a higher cap (a scale made rounder) makes no pill bigger.
+  static const double _lineEnd = 24;
 
   @override
   EdgeInsetsGeometry get dimensions =>
-      EdgeInsets.all(_cut(maxRadius) + side.strokeInset);
+      EdgeInsets.all(_cut(math.min(maxRadius, _lineEnd)) + side.strokeInset);
 
   @override
   RRect _outline(Rect rect, [TextDirection? textDirection]) =>

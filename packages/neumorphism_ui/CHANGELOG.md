@@ -10,6 +10,8 @@
 - A menu is as wide as its words, from 180: `showNeumorphicMenu`, a `NeumorphicMenu` in place, a `NeumorphicContextMenu`
   and a `NeumorphicMenuBar`. It was about 290 whatever stood in it, twice as wide as "Delete chat". A `width` given is
   kept.
+- A rounder scale, `corners.scaled(1.6)` or a `fullMaxRadius` over 24, makes no badge, chip or tag bigger: they kept room
+  for ends that one line never has, and a "3" stood in a bead of 42.
 - An entry that destroys something is in the danger colour, its words and its glyph: in a menu, a field's list, a menu of
   commands and on an action sheet. Its words had the ink of all the others.
 
