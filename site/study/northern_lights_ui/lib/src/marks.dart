@@ -791,41 +791,36 @@ class _WriteField extends StatelessWidget {
       minLines: 1,
       maxLines: 6,
     );
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+    return FieldAndButton(
       spacing: 10,
-      children: [
-        Expanded(
-          child: RawEnterToSend(
-            controller: controller,
-            onSend: _send,
-            child: triggers.isEmpty
-                ? field
-                : AuroraMentions(triggers: triggers, child: field),
-          ),
-        ),
-        ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) {
-            final empty = controller.text.trim().isEmpty;
-            return empty && onVoice != null
-                ? _Key(
-                    AuroraIcons.microphone,
-                    label: w.speak,
-                    raised: true,
-                    onPressed: onVoice,
-                  )
-                : AuroraTooltip(
-                    message: w.send,
-                    child: AuroraIconButton.primary(
-                      icon: const AuroraIcon(AuroraIcons.arrowUp),
-                      semanticLabel: w.send,
-                      onPressed: empty ? null : _send,
-                    ),
-                  );
-          },
-        ),
-      ],
+      field: RawEnterToSend(
+        controller: controller,
+        onSend: _send,
+        child: triggers.isEmpty
+            ? field
+            : AuroraMentions(triggers: triggers, child: field),
+      ),
+      button: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) {
+          final empty = controller.text.trim().isEmpty;
+          return empty && onVoice != null
+              ? _Key(
+                  AuroraIcons.microphone,
+                  label: w.speak,
+                  raised: true,
+                  onPressed: onVoice,
+                )
+              : AuroraTooltip(
+                  message: w.send,
+                  child: AuroraIconButton.primary(
+                    icon: const AuroraIcon(AuroraIcons.arrowUp),
+                    semanticLabel: w.send,
+                    onPressed: empty ? null : _send,
+                  ),
+                );
+        },
+      ),
     );
   }
 }

@@ -705,33 +705,28 @@ class _WriteField extends StatelessWidget {
         maxLines: 6,
       ),
     );
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+    return FieldAndButton(
       spacing: KeycapSpacing.small,
-      children: [
-        Expanded(
-          child: RawEnterToSend(
-            controller: controller,
-            onSend: _send,
-            child: triggers.isEmpty
-                ? field
-                : KeycapMentions(triggers: triggers, child: field),
-          ),
-        ),
-        ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) {
-            final empty = controller.text.trim().isEmpty;
-            return empty && onVoice != null
-                ? _FieldKey(
-                    LucideIcons.mic,
-                    label: context.words.speak,
-                    onPressed: onVoice,
-                  )
-                : _SendKey(onPressed: empty ? null : _send);
-          },
-        ),
-      ],
+      field: RawEnterToSend(
+        controller: controller,
+        onSend: _send,
+        child: triggers.isEmpty
+            ? field
+            : KeycapMentions(triggers: triggers, child: field),
+      ),
+      button: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) {
+          final empty = controller.text.trim().isEmpty;
+          return empty && onVoice != null
+              ? _FieldKey(
+                  LucideIcons.mic,
+                  label: context.words.speak,
+                  onPressed: onVoice,
+                )
+              : _SendKey(onPressed: empty ? null : _send);
+        },
+      ),
     );
   }
 }

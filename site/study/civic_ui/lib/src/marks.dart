@@ -1001,14 +1001,8 @@ class _WriteLine extends StatelessWidget {
   final Widget field, act;
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.end,
-    spacing: CivicSpacing.s12,
-    children: [
-      Expanded(child: field),
-      act,
-    ],
-  );
+  Widget build(BuildContext context) =>
+      FieldAndButton(spacing: CivicSpacing.s12, field: field, button: act);
 }
 
 /// The field one writes in, and beside it the button that sends, or listens

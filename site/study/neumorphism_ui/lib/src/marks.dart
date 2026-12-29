@@ -809,43 +809,38 @@ class _WriteField extends StatelessWidget {
         maxLines: 6,
       ),
     );
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+    return FieldAndButton(
       spacing: 10,
-      children: [
-        Expanded(
-          child: RawEnterToSend(
-            controller: controller,
-            onSend: _send,
-            child: triggers.isEmpty
-                ? field
-                : NeumorphicMentions(triggers: triggers, child: field),
-          ),
-        ),
-        ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) {
-            final empty = controller.text.trim().isEmpty;
-            return NeumorphicTooltip(
-              message: empty && onVoice != null ? w.speak : w.send,
-              child: empty && onVoice != null
-                  ? NeumorphicRoundButton(
-                      const Icon(LucideIcons.mic),
-                      size: _Key.size,
-                      iconSize: 20,
-                      semanticLabel: w.speak,
-                      onPressed: onVoice,
-                    )
-                  : NeumorphicRoundButton.filled(
-                      const Icon(LucideIcons.arrowUp),
-                      size: _Key.size,
-                      semanticLabel: w.send,
-                      onPressed: empty ? null : _send,
-                    ),
-            );
-          },
-        ),
-      ],
+      field: RawEnterToSend(
+        controller: controller,
+        onSend: _send,
+        child: triggers.isEmpty
+            ? field
+            : NeumorphicMentions(triggers: triggers, child: field),
+      ),
+      button: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) {
+          final empty = controller.text.trim().isEmpty;
+          return NeumorphicTooltip(
+            message: empty && onVoice != null ? w.speak : w.send,
+            child: empty && onVoice != null
+                ? NeumorphicRoundButton(
+                    const Icon(LucideIcons.mic),
+                    size: _Key.size,
+                    iconSize: 20,
+                    semanticLabel: w.speak,
+                    onPressed: onVoice,
+                  )
+                : NeumorphicRoundButton.filled(
+                    const Icon(LucideIcons.arrowUp),
+                    size: _Key.size,
+                    semanticLabel: w.send,
+                    onPressed: empty ? null : _send,
+                  ),
+          );
+        },
+      ),
     );
   }
 }

@@ -823,45 +823,41 @@ class _Composer extends StatelessWidget {
     final colors = context.colors, style = context.type.bodyLarge!;
     final w = context.words;
     return _ComposerBox(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 12),
-              child: RawEnterToSend(
-                controller: controller,
-                onSend: _send,
-                child: RawTextField(
-                  controller: controller,
-                  focusNode: focusNode,
-                  hintText: hint,
-                  minLines: 1,
-                  maxLines: 6,
-                  style: style.copyWith(color: colors.onSurface),
-                  cursorColor: colors.primary,
-                  selectionColor: colors.primary.withValues(alpha: .3),
-                  builder: (context, field) => RawTextFieldHint(
-                    field: field,
-                    hint: Text(
-                      hint,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: style.copyWith(color: colors.onSurfaceVariant),
-                    ),
-                  ),
+      child: FieldAndButton(
+        field: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 12),
+          child: RawEnterToSend(
+            controller: controller,
+            onSend: _send,
+            child: RawTextField(
+              controller: controller,
+              focusNode: focusNode,
+              hintText: hint,
+              minLines: 1,
+              maxLines: 6,
+              style: style.copyWith(color: colors.onSurface),
+              cursorColor: colors.primary,
+              selectionColor: colors.primary.withValues(alpha: .3),
+              builder: (context, field) => RawTextFieldHint(
+                field: field,
+                hint: Text(
+                  hint,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: style.copyWith(color: colors.onSurfaceVariant),
                 ),
               ),
             ),
           ),
-          ListenableBuilder(
-            listenable: controller,
-            builder: (context, _) {
-              final empty = controller.text.trim().isEmpty;
-              return OnLastLine(
-                style: style,
-                room: 12,
-                width: 48,
+        ),
+        button: ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) {
+            final empty = controller.text.trim().isEmpty;
+            return SizedBox(
+              width: 48,
+              child: Center(
+                heightFactor: 1,
                 child: empty && onVoice != null
                     ? IconButton(
                         tooltip: w.speak,
@@ -873,10 +869,10 @@ class _Composer extends StatelessWidget {
                         onPressed: empty ? null : _send,
                         icon: const Icon(Icons.arrow_upward),
                       ),
-              );
-            },
-          ),
-        ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }
