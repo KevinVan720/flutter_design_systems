@@ -261,6 +261,8 @@ What is drawn wrong, from the painted pixels where only they show it (each check
   doesn't leave.
 - `DesignFocusMarkCheck` goes through a page with Tab and names a control that hardly shows it has the focus, and a
   focus ring that is cut at a side by the list it is in or the row beside it.
+- `DesignEdgeShapeCheck` goes through a page with Tab and names a focus ring, an error's line, or what a pointer or a
+  finger brings, that hasn't the corners of the control it is drawn on.
 - `DesignFillWidthCheck` lays a part without a width (a placeholder, a progress bar, a divider, a text field) out in a
   `Column` from its start, a list, an `Expanded` and, where it has a width of its own, a `Row`, and names one that
   throws, draws nothing or stands narrower than its room.

@@ -18,6 +18,9 @@
 - `round_ends.dart` with `testRoundEnds`: a corner scale's `fullMaxRadius` is the most a round end reaches, in every
   control that is a pill or a circle by the scale's full step, and what is round by nature, a switch or a radio button,
   stays as it is. It reads the corners a part draws.
+- `DesignEdgeShapeCheck` goes through a page with Tab and names a line or a fill at a control's edge that hasn't the
+  control's own corners: its focus ring, an error's line, what a pointer or a finger brings. Outside a corner the right
+  radius is `RawCornerBorder.outsetRadius`. It needs ui_core 3.21.0.
 
 ## 2.11.0
 
