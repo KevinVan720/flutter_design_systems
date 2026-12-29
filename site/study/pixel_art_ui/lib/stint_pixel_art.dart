@@ -65,7 +65,12 @@ class _StintPixelArtState extends State<StintPixelArt> {
     builder: (context, _) {
       final settings = model.settings;
       PixelThemeData themed(Brightness brightness) {
-        final theme = siteTheme(settings.preset, settings.accent, brightness);
+        final theme = siteThemeOn(
+          context,
+          settings.preset,
+          settings.accent,
+          brightness,
+        );
         return settings.compact
             ? theme.copyWith(density: PixelDensity.compact)
             : theme;

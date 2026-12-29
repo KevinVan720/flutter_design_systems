@@ -8,6 +8,7 @@ import 'package:hologram_ui/hologram_ui.dart' show HologramThemeData;
 import 'package:keycap_ui/keycap_ui.dart' show KeycapThemeData;
 import 'package:minimal_ui/minimal_ui.dart' show MinimalThemeData;
 import 'package:neumorphism_ui/neumorphism_ui.dart' show NeumorphicThemeData;
+import 'package:pixel_art_ui/pixel_art_ui.dart' show PixelThemeData;
 import 'package:sketch_ui/sketch_ui.dart' show SketchThemeData;
 import 'package:stint_brutal/design/settings.dart' as brutal;
 import 'package:stint_brutal/design/theme.dart' as brutal;
@@ -37,6 +38,8 @@ import 'package:stint_minimal/design/settings.dart' as minimal;
 import 'package:stint_minimal/design/theme.dart' as minimal;
 import 'package:stint_neumorphism/design/settings.dart' as neumorphism;
 import 'package:stint_neumorphism/design/theme.dart' as neumorphism;
+import 'package:stint_pixel_art/design/settings.dart' as pixel_art;
+import 'package:stint_pixel_art/design/theme.dart' as pixel_art;
 import 'package:stint_sketch/design/settings.dart' as sketch;
 import 'package:stint_sketch/design/theme.dart' as sketch;
 
@@ -92,6 +95,11 @@ final lookSettings = <String, SiteLook>{
     neumorphism.siteSettings,
     neumorphism.siteStyles.keys,
     (style, brightness) => neumorphism.siteTheme(style, null, brightness),
+  ),
+  'pixel_art': SiteLook<PixelThemeData>(
+    pixel_art.siteSettings,
+    pixel_art.siteStyles.keys,
+    (style, brightness) => pixel_art.siteTheme(style, null, brightness),
   ),
   'sketch': SiteLook<SketchThemeData>(
     sketch.siteSettings,
