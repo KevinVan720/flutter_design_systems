@@ -27,8 +27,8 @@ TextStyle frostedInkWord(FrostedThemeData t, TextStyle style) {
   );
 }
 
-/// The ink of a check on a [fill] of the app's own: the words', where it reads
-/// there, else the one that does.
+/// The ink of a check, or of a radio's dot, on a [fill] of the app's own: the
+/// words', where it reads there, else the one that does.
 Color frostedCheckOn(FrostedThemeData t, Color fill) {
   final under = Color.alphaBlend(fill, t.colorScheme.background);
   final words = t.colorScheme.textPrimary;

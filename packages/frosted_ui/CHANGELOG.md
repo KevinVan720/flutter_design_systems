@@ -2,9 +2,9 @@
 
 ### Fixed
 
-- The tick of a `FrostedCheckbox` with a `fill` of its own is in the words' colour, or in the one that reads on the
-  fill, as a `FrostedSwitch`'s check is. On a dark fill in light mode, and on a pale one in dark mode, it couldn't be
-  seen.
+- The tick of a `FrostedCheckbox` and the dot of a `FrostedRadio` with a `fill` of their own are in the words' colour,
+  or in the one that reads on the fill, as a `FrostedSwitch`'s check is. On a dark fill in light mode, and on a pale one
+  in dark mode, they couldn't be seen.
 
 ## 5.11.0
 
