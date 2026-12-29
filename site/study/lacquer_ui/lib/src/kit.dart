@@ -1679,9 +1679,13 @@ class _DeskKit extends StudioKit {
             builder: (context) => LacquerDialog(
               title: Text(title),
               // As far under the title as one field under another.
+              // The title stands in the middle, a form's words don't.
               content: Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: Builder(builder: parts),
+                child: DefaultTextStyle.merge(
+                  textAlign: TextAlign.start,
+                  child: Builder(builder: parts),
+                ),
               ),
             ),
           );
