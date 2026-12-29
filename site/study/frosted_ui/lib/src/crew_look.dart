@@ -5,6 +5,9 @@ extension _Look on BuildContext {
   _WorkspaceState get frosted => host as _WorkspaceState;
 
   FrostedTextTheme get type => frostedTheme.textTheme;
+
+  /// The corners of what Stint draws itself.
+  RawCornerScale get corners => frostedTheme.shapeScheme.corners;
   FrostedColorScheme get ink => frostedTheme.colorScheme;
 
   // One size for each of a page's words, wherever it stands: 16 for a name and

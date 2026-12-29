@@ -1,6 +1,7 @@
 import 'package:brutal_ui/brutal_ui.dart' show BrutalThemeData;
 import 'package:clay_ui/clay_ui.dart' show ClayThemeData;
 import 'package:flutter/widgets.dart' show Brightness;
+import 'package:frosted_ui/frosted_ui.dart' show FrostedThemeData;
 import 'package:keycap_ui/keycap_ui.dart' show KeycapThemeData;
 import 'package:minimal_ui/minimal_ui.dart' show MinimalThemeData;
 import 'package:sketch_ui/sketch_ui.dart' show SketchThemeData;
@@ -16,6 +17,8 @@ import 'package:stint_core/stint_core.dart'
         LookSettings,
         LookSlider,
         LookSwitch;
+import 'package:stint_frosted/design/settings.dart' as frosted;
+import 'package:stint_frosted/design/theme.dart' as frosted;
 import 'package:stint_keycap/design/settings.dart' as keycap;
 import 'package:stint_keycap/design/theme.dart' as keycap;
 import 'package:stint_liquid_glass_design/design/settings.dart' as liquid_glass;
@@ -37,6 +40,11 @@ final lookSettings = <String, SiteLook>{
     clay.siteSettings,
     clay.siteStyles.keys,
     (style, brightness) => clay.siteTheme(style, null, brightness),
+  ),
+  'frosted': SiteLook<FrostedThemeData>(
+    frosted.siteSettings,
+    frosted.siteStyles.keys,
+    (style, brightness) => frosted.siteTheme(style, null, brightness),
   ),
   'keycap': SiteLook<KeycapThemeData>(
     keycap.siteSettings,
