@@ -97,6 +97,17 @@ or for a single one.
 On a phone `HyperScaffold` shows an app's places in a floating bar with the main action beside it. From 760 wide they are
 a list at the side, which can be put away for a small bar at the top.
 
+`HyperScaffold.branches` keeps a navigator for each place. A page opens with `HyperPageRoute`, or as a `HyperPage` in a
+router's list. In an app that stands on another app widget, one `HyperHost` goes round every page:
+
+```dart
+MaterialApp(
+  localizationsDelegates: RawWidgetsLocalizations.delegates,
+  builder: (context, page) => HyperHost(child: page!),
+  home: const Today(),
+)
+```
+
 ## Documentation
 
 - [The look's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hyper/): when to use it, glass over a picture and everything that can be changed.

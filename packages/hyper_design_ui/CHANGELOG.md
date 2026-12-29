@@ -6,6 +6,15 @@ the same in every look.
 ### Added
 
 - `clearable` on `HyperDateTimePicker`: the calendar has a button that takes the day and the time away.
+- `HyperScaffold.branches` keeps a navigator for each place: a page opened in one is still there when you come back. A
+  press on the open place goes back to its first page. On a phone the pages of two places go past side by side.
+- `HyperHost` gives a `MaterialApp`, a `CupertinoApp` or a `WidgetsApp` the theme, the toasts and the page's colour, in its
+  `builder`.
+- `HyperPage` is a page in a router's list. It comes and goes as a `HyperPageRoute` does.
+- `HyperApp` takes `onGenerateTitle`, `color`, `onGenerateInitialRoutes`, `onNavigationNotification`,
+  `localeListResolutionCallback`, `localeResolutionCallback`, `showPerformanceOverlay` and `showSemanticsDebugger`.
+  `HyperApp.router` also takes the parts of a router one by one.
+- `headingLevel` on `HyperDisclosure`, `focusNode` and `autofocus` on `HyperDialPicker` and `HyperRulerPicker`.
 
 ### Fixed
 

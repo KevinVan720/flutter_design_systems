@@ -4,7 +4,12 @@ library;
 
 export 'package:flutter/widgets.dart';
 export 'package:ui_core/ui_core.dart'
-    show RawButton, RawNamedDateRange, RawTapTargetScope, RawTapTargets;
+    show
+        RawButton,
+        RawNamedDateRange,
+        RawTapTargetScope,
+        RawTapTargets,
+        RawWidgetsLocalizations;
 
 export 'src/app.dart';
 export 'src/face/face.dart';
@@ -14,7 +19,7 @@ export 'src/face/scene.dart' show HyperBackdrop, HyperScene;
 export 'src/face/surface.dart' show HyperSurface;
 export 'src/face/touch.dart';
 export 'src/icons/icons.dart' show HyperIcon, HyperIconData, HyperIcons;
-export 'src/page_route.dart';
+export 'src/page_route.dart' hide HyperPlaceScope;
 export 'src/parts/accordion.dart';
 export 'src/parts/action_sheet.dart';
 export 'src/parts/animated_rows.dart';

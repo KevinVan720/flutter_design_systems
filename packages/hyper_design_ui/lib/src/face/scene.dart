@@ -318,6 +318,45 @@ class _Ground extends InheritedWidget {
 bool hyperHasGround(BuildContext context) =>
     context.dependOnInheritedWidgetOfExactType<_Ground>()?.backdrop != null;
 
+/// A piece that floats over a scene, in the look for [backdrop]; in the plain one
+/// while [isOff], where a plain page lies between the two. Not exported.
+class HyperOffScene extends StatelessWidget {
+  /// Gives [child] the look for what is behind it.
+  const HyperOffScene({
+    super.key,
+    required this.isOff,
+    required this.backdrop,
+    required this.child,
+  });
+
+  /// Whether a plain page lies over the scene.
+  final bool isOff;
+
+  /// The scene's ground.
+  final HyperBackdrop? backdrop;
+
+  /// The piece.
+  final Widget child;
+
+  static final HyperPicture _none = HyperPicture();
+
+  @override
+  Widget build(BuildContext context) {
+    final ground = context.dependOnInheritedWidgetOfExactType<_Ground>();
+    final isPlain = isOff || ground == null;
+    return HyperSceneTheme(
+      backdrop: isOff ? null : backdrop,
+      child: _Ground(
+        backdrop: isPlain ? null : ground.backdrop,
+        size: isPlain ? Size.zero : ground.size,
+        scene: isPlain ? () => null : ground.scene,
+        picture: isPlain ? _none : ground.picture,
+        child: child,
+      ),
+    );
+  }
+}
+
 /// The piece of the scene's ground that lies behind it, painted again: what a
 /// page goes under at its bar. Not exported.
 class HyperGroundSlice extends StatelessWidget {

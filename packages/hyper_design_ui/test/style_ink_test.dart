@@ -42,9 +42,8 @@ void main() {
             HyperSliverAppBar(
               title: Text('Notes'),
               largeTitle: Text('All notes'),
-              style: HyperStyle(
-                foregroundColor: WidgetStatePropertyAll(_ink),
-              ),
+              isLarge: true,
+              style: HyperStyle(foregroundColor: WidgetStatePropertyAll(_ink)),
             ),
           ],
         ),
