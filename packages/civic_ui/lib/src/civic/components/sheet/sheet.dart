@@ -7,6 +7,7 @@ import '../../parts/corners.dart';
 import '../../parts/dialog_actions.dart';
 import '../../parts/menu_row.dart';
 import '../../parts/paint.dart';
+import '../../parts/route_theme.dart';
 import '../../parts/spring.dart';
 import '../../theme.dart';
 import '../button/button.dart';
@@ -73,6 +74,7 @@ Future<T?> showCivicBottomSheet<T>({
   double? dialogFrom = 600,
 }) {
   final t = CivicTheme.of(context);
+  final dressed = civicRouteTheme(context, rootNavigator: useRootNavigator);
   return Navigator.of(context, rootNavigator: useRootNavigator).push(
     RawBottomSheetRoute<T>(
       dialogFrom: dialogFrom,
@@ -88,9 +90,8 @@ Future<T?> showCivicBottomSheet<T>({
       barrierDismissible: isDismissible,
       barrierColor: _scrim(t),
       semanticLabel: semanticLabel ?? civicTextOf(title),
-      builder: (sheetContext, details) => CivicTheme(
-        data: t,
-        child: PopScope<T>(
+      builder: (sheetContext, details) => dressed(
+        PopScope<T>(
           canPop: isDismissible,
           child: _BottomPanel(
             title: title,
@@ -153,6 +154,7 @@ Future<T?> showCivicSideSheet<T>({
   final phone =
       (MediaQuery.maybeSizeOf(context)?.width ?? CivicLayout.medium) <
       CivicLayout.medium;
+  final dressed = civicRouteTheme(context, rootNavigator: useRootNavigator);
   return Navigator.of(context, rootNavigator: useRootNavigator).push(
     RawSideSheetRoute<T>(
       motion: RawMotion.spring(
@@ -165,9 +167,8 @@ Future<T?> showCivicSideSheet<T>({
       barrierDismissible: isDismissible,
       barrierColor: _scrim(t),
       semanticLabel: semanticLabel ?? civicTextOf(title),
-      builder: (sheetContext, info) => CivicTheme(
-        data: t,
-        child: PopScope<T>(
+      builder: (sheetContext, info) => dressed(
+        PopScope<T>(
           canPop: isDismissible,
           child: _SidePanel(
             title: title,
