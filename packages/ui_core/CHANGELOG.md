@@ -11,6 +11,8 @@
   pointer and the arrow keys have one place in the menu, so one row at most is hovered or focused, as in a `RawMenuBar`.
 - `RawCombobox.sideOf`: on which side of its field the list of a combobox or a tag input stands, for its
   `surfaceBuilder`. A list that opens upwards can keep clear of the field's label.
+- `RawTooltipPlacement.anchorOf`: where the control's middle is in the tip's own coordinates, for the arrow of a tip that
+  the screen's edge moved aside. `sideOf` told the side alone, so an arrow stood in the middle of the tip.
 
 ### Fixed
 

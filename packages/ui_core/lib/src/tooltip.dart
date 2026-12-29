@@ -357,6 +357,18 @@ class RawTooltipPlacement extends StatefulWidget {
   static RawPopoverSide? sideOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_TipSide>()?.notifier?.value;
 
+  /// Where the control's middle is, in the coordinates of the tip at [context],
+  /// from inside a [RawTooltipPlacement]'s tooltip: null outside one. A tip that
+  /// the screen's edge moved aside has it off its own middle.
+  ///
+  /// Its value is null before the tip was laid out, and is set as it is, before it
+  /// is painted. So a `CustomPainter` given it as its `repaint` listenable, which
+  /// reads it in `paint`, points an arrow at the control from the first frame on,
+  /// as with [RawPopoverInfo.surfaceRect]. A widget can't build from it: paint the
+  /// arrow instead.
+  static ValueListenable<Offset?>? anchorOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_TipSide>()?.anchor;
+
   @override
   State<RawTooltipPlacement> createState() => _RawTooltipPlacementState();
 
@@ -375,6 +387,7 @@ class RawTooltipPlacement extends StatefulWidget {
 
 class _RawTooltipPlacementState extends State<RawTooltipPlacement> {
   final ValueNotifier<RawPopoverSide?> _side = ValueNotifier(null);
+  final ValueNotifier<Offset?> _anchor = ValueNotifier(null);
   TextDirection _direction = TextDirection.ltr;
   MediaQueryData? _view;
   EdgeInsets _padding = EdgeInsets.zero;
@@ -385,6 +398,7 @@ class _RawTooltipPlacementState extends State<RawTooltipPlacement> {
   @override
   void dispose() {
     _side.dispose();
+    _anchor.dispose();
     super.dispose();
   }
 
@@ -432,7 +446,9 @@ class _RawTooltipPlacementState extends State<RawTooltipPlacement> {
       }, debugLabel: 'RawTooltipPlacement.side');
       SchedulerBinding.instance.ensureVisualUpdate();
     }
-    return layout.getPositionForChild(tip.overlaySize, tip.tooltipSize);
+    final at = layout.getPositionForChild(tip.overlaySize, tip.tooltipSize);
+    _anchor.value = tip.target - at;
+    return at;
   }
 
   // The overlay's own view (the keyboard and the safe area as it has them),
@@ -453,11 +469,18 @@ class _RawTooltipPlacementState extends State<RawTooltipPlacement> {
     _open = AnchorOpen.of(context);
     return _TipSide(
       notifier: _side,
+      anchor: _anchor,
       child: Builder(builder: (context) => widget.builder(context, _position)),
     );
   }
 }
 
 class _TipSide extends InheritedNotifier<ValueNotifier<RawPopoverSide?>> {
-  const _TipSide({required super.notifier, required super.child});
+  const _TipSide({
+    required super.notifier,
+    required this.anchor,
+    required super.child,
+  });
+
+  final ValueListenable<Offset?> anchor;
 }
