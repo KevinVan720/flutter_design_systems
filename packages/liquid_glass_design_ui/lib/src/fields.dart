@@ -2926,7 +2926,7 @@ class GlassRadio<T> extends StatefulWidget {
   /// Whether it takes the focus when it is first shown.
   final bool autofocus;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; its [GlassRadioGroup]'s when null, else the platform's.
   final Brightness? brightness;
 
   @override
@@ -2979,7 +2979,7 @@ class _GlassRadioState<T> extends State<GlassRadio<T>>
                   vertical: (mark.step - mark.box) / 2,
                 ),
                 child: TonesChange(
-                  brightness: widget.brightness,
+                  brightness: widget.brightness ?? scope?.brightness,
                   builder: (context, dark, strong) => _Labelled(
                     mark: mark,
                     off: !enabled,
@@ -3024,16 +3024,20 @@ class _GlassRadioState<T> extends State<GlassRadio<T>>
 class _RadioScope extends InheritedWidget {
   const _RadioScope({
     required this.size,
+    required this.brightness,
     required this.enabled,
     required super.child,
   });
 
   final GlassControlSize size;
+  final Brightness? brightness;
   final bool enabled;
 
   @override
   bool updateShouldNotify(_RadioScope old) =>
-      old.size != size || old.enabled != enabled;
+      old.size != size ||
+      old.brightness != brightness ||
+      old.enabled != enabled;
 }
 
 /// Radio buttons that choose one value, laid out as a Mac lays out SwiftUI's `Picker` in the radio group style: its [label] first, then
@@ -3086,7 +3090,7 @@ class GlassRadioGroup<T> extends StatelessWidget {
   /// How large its buttons are drawn.
   final GlassControlSize size;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark, for the question and the buttons; the platform's when null.
   final Brightness? brightness;
 
   @override
@@ -3107,6 +3111,7 @@ class GlassRadioGroup<T> extends StatelessWidget {
       onChanged: onChanged ?? (_) {},
       child: _RadioScope(
         size: size,
+        brightness: brightness,
         enabled: onChanged != null,
         child: RawRadioGroupTraversal<T>(
           child: label == null

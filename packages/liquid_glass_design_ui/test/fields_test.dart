@@ -1432,6 +1432,36 @@ void main() {
     );
 
     testWidgets(
+      'a radio group\'s brightness is that of its question and of its buttons',
+      (t) async {
+        await t.pumpWidget(
+          stage(
+            GlassRadioGroup<int>(
+              groupValue: 0,
+              onChanged: (_) {},
+              label: const Text('Size'),
+              brightness: Brightness.dark,
+              children: const [
+                GlassRadio(value: 0, label: Text('Small')),
+                GlassRadio(
+                  value: 1,
+                  brightness: Brightness.light,
+                  label: Text('Medium'),
+                ),
+              ],
+            ),
+          ),
+        );
+        double light(String words) =>
+            DefaultTextStyle.of(t.element(find.text(words))).style.color!
+                .computeLuminance();
+        expect(light('Size'), greaterThan(.9));
+        expect(light('Small'), greaterThan(.9));
+        expect(light('Medium'), lessThan(.1), reason: 'its own');
+      },
+    );
+
+    testWidgets(
       'a radio group: a tap on a button or its words chooses it, the arrows move the choice, one Tab stop for the group',
       (t) async {
         int? value = 1;
