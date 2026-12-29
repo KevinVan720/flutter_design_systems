@@ -48,10 +48,48 @@ void main() {
     });
   }
 
+  testWidgets('a pill an app gives a button keeps the room its ends ask for', (
+    tester,
+  ) async {
+    Future<double> width(double end) async {
+      await tester.pumpWidget(
+        NeumorphicApp(
+          home: Center(
+            child: NeumorphicButton(
+              style: NeumorphicStyle(
+                shape: WidgetStatePropertyAll(
+                  NeumorphicStadiumBorder(maxRadius: end),
+                ),
+              ),
+              onPressed: () {},
+              child: const Text('Save'),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return tester.getSize(find.byType(NeumorphicButton)).width;
+    }
+
+    expect(await width(40), greaterThan(await width(24)));
+  });
+
+  test('nor does the pill set in another grow', () {
+    final own = NeumorphicThemeData.porcelain().shapeScheme.corners;
+    EdgeInsetsGeometry room(double factor) => NeumorphicShapes.inset(
+      NeumorphicShapes(own.scaled(factor)).capsule,
+      4,
+    ).dimensions;
+    expect(room(1.6), room(1));
+  });
+
   test('a square pill keeps no room for its ends', () {
-    expect(
-      const NeumorphicStadiumBorder(maxRadius: 0).dimensions,
-      EdgeInsets.zero,
-    );
+    final own = NeumorphicThemeData.porcelain().shapeScheme.corners;
+    for (final pill in [
+      const NeumorphicStadiumBorder(maxRadius: 0),
+      NeumorphicShapes(own.scaled(0)).capsule,
+    ]) {
+      expect(pill.dimensions, EdgeInsets.zero);
+    }
   });
 }
