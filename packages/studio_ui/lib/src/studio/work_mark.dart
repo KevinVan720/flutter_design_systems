@@ -76,6 +76,9 @@ class StudioWorkMark extends StatelessWidget {
           legend: layered.foregroundColor ?? c.litLegend,
           lamp: layered.iconColor ?? c.indicator,
           sign: theme.textTheme.label,
+          rounder:
+              theme.radiusKey /
+              StudioThemeData.defaultShapeScheme.corners.medium,
         ),
       ),
     );
@@ -103,6 +106,7 @@ class _PushButtonPainter extends CustomPainter {
     required this.legend,
     required this.lamp,
     required this.sign,
+    required this.rounder,
   }) : super(repaint: details.repaint);
 
   final RawWorkMarkDetails details;
@@ -112,6 +116,9 @@ class _PushButtonPainter extends CustomPainter {
   final Color legend;
   final Color lamp;
   final TextStyle sign;
+
+  // How round the theme's keys are, as a multiple of Studio's own.
+  final double rounder;
 
   double _share(RawWorkState state) => details.shareOf(state).clamp(0.0, 1.0);
 
@@ -142,7 +149,7 @@ class _PushButtonPainter extends CustomPainter {
         key.copyWith(
           fill: fill,
           fillLow: low,
-          radius: side * .24,
+          radius: side * .24 * rounder,
           presence: there.clamp(0, 1),
         ),
         light,

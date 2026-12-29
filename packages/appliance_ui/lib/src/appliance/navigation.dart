@@ -331,7 +331,8 @@ class ApplianceBadge extends StatelessWidget {
             ApplianceSurfaceDecoration.well(
               c,
               fill: look.backgroundColor ?? c.display,
-              radius: 5,
+              // Two thirds of a key's, and 5 at the most.
+              radius: math.min(5, theme.radiusKey * 2 / 3),
             ),
           ),
         ),

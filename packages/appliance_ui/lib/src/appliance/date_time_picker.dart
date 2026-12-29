@@ -15,6 +15,7 @@ import 'material.dart';
 import 'overlays.dart' show ApplianceSheet, showApplianceSheet;
 import 'select.dart' show ApplianceMenuPlate, ApplianceMenuReveal;
 import 'shared/control_light.dart';
+import 'shared/corners.dart';
 import 'shared/field_frame.dart';
 import 'shared/glyphs.dart';
 import 'theme.dart';
@@ -440,7 +441,7 @@ Widget _segment(BuildContext context, RawDateSegmentDetails segment) {
           color: on
               ? c.signal.withValues(alpha: 0.22)
               : c.signal.withValues(alpha: 0),
-          borderRadius: const BorderRadius.all(Radius.circular(4)),
+          borderRadius: BorderRadius.circular(applianceTightCorner(theme, 4)),
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(

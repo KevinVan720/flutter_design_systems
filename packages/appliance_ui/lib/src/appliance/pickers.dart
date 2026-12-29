@@ -859,9 +859,14 @@ class ApplianceChip extends StatelessWidget {
       final down =
           (latches && selected) || states.contains(WidgetState.pressed);
       final disabled = states.contains(WidgetState.disabled);
+      // Round ends, or as round as the theme's scale lets them be.
+      final corner = math.min(
+        h / 2,
+        theme.shapeScheme.corners.fullMaxRadius ?? double.infinity,
+      );
       final base = down
-          ? ApplianceSurfaceDecoration.keyDown(c, radius: h / 2)
-          : ApplianceSurfaceDecoration.key(c, radius: h / 2);
+          ? ApplianceSurfaceDecoration.keyDown(c, radius: corner)
+          : ApplianceSurfaceDecoration.key(c, radius: corner);
       final face = layered.on(
         (disabled && !down ? base.asDisabled(c) : base).copyWith(
           foreground: disabled ? c.textDisabled : c.text,
