@@ -1,6 +1,6 @@
 name: keycap_ui
 description: >-
-  Flutter controls drawn as mechanical keyboard keycaps: sculpted keys that travel when pressed, latching choices and wells, in Keycap's classic colours or your own.
+  Flutter controls drawn as the keys of a mechanical keyboard: they go down when pressed and stay down when chosen, and fields are set into the case, in classic colours or yours.
 version: 5.9.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/keycap/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap/
