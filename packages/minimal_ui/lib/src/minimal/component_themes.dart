@@ -365,8 +365,8 @@ class MinimalComponentThemes with Diagnosticable {
   /// cell's filter).
   final MinimalStyle? stat;
 
-  /// `MinimalSectionHeader`: the band's space and height, the label's colour and
-  /// type, the chevron and tap target.
+  /// `MinimalSectionHeader`: the band's space and height, a rule over it, the
+  /// label's colour and type, the chevron and tap target.
   final MinimalStyle? sectionHeader;
 
   /// `MinimalFormSection`: the title's colour and text style, the rule over the rows and

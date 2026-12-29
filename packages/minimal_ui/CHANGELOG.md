@@ -5,6 +5,8 @@
 - A `backgroundColor` for `WidgetState.selected` in `MinimalComponentThemes.navigationDrawer` sets the current place on a
   plate, in `MinimalNavigationDrawer` and in the sidebar of `MinimalAppShell`. `foregroundColor` and `shape` go with it.
   Without one the place says itself in colour, as before.
+- `side` in a section header's style, or in `MinimalComponentThemes.sectionHeader` for all: a rule over the heading. The
+  header's own room stands between the two.
 
 ### Changed
 

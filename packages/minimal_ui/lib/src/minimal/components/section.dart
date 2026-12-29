@@ -65,7 +65,7 @@ class MinimalSection extends StatelessWidget {
 
   /// The header's style, handed to its [MinimalSectionHeader] (over
   /// `components.sectionHeader`): `padding` the band's space (in place of
-  /// the gutter's), `minimumSize`, `maximumSize` and `fixedSize` its
+  /// the gutter's), `side` (or `edge`) a rule over it, `minimumSize`, `maximumSize` and `fixedSize` its
   /// height, `foreground` and `textStyle` the heading's colour and text style,
   /// `iconColor` and `iconSize` the chevron, and `tapTargetSize` the
   /// press target. The content is the caller's: the section draws no
