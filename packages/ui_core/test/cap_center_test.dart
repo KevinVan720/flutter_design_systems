@@ -735,6 +735,59 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('a text entry of several lines stands where one of one line '
+      'does, and stays there as lines come', (tester) async {
+    final controller = TextEditingController(text: 'Hello');
+    addTearDown(controller.dispose);
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    // How far down its box the first line starts, as drawn.
+    Future<double> line({required int? maxLines, int? minLines}) async {
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(
+            child: SizedBox(
+              width: 160,
+              child: RawCapCenter(
+                // Low capitals: Roboto's need hardly a move.
+                capHeightFactor: .4,
+                child: RawTextEntryBox(
+                  minHeight: 48,
+                  controller: controller,
+                  maxLines: maxLines,
+                  child: EditableText(
+                    controller: controller,
+                    focusNode: focus,
+                    maxLines: maxLines,
+                    minLines: minLines,
+                    style: const TextStyle(fontSize: 28, height: 32 / 28),
+                    cursorColor: _black,
+                    backgroundCursorColor: _white,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final box = tester.renderObject<RenderBox>(find.byType(RawCapCenter));
+      final entry = tester
+          .state<EditableTextState>(find.byType(EditableText))
+          .renderEditable;
+      return entry.localToGlobal(Offset.zero, ancestor: box).dy;
+    }
+
+    final one = await line(maxLines: 1);
+    expect(one, isNot(moreOrLessEquals(8, epsilon: .5)), reason: 'moved');
+    expect(await line(maxLines: 6), one);
+    expect(await line(maxLines: 6, minLines: 3), one);
+    controller.text = 'One\nTwo\nThree';
+    expect(await line(maxLines: 6), one, reason: 'three lines');
+    expect(await line(maxLines: null), one, reason: 'no limit');
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('told a taller box, a label that grows to two lines goes back '
       'to where it is laid out, and back to the middle at one', (tester) async {
     Future<double> shift(String words) async =>

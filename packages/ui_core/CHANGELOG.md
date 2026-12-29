@@ -14,6 +14,12 @@
 - `RawTooltipPlacement.anchorOf`: where the control's middle is in the tip's own coordinates, for the arrow of a tip that
   the screen's edge moved aside. `sideOf` told the side alone, so an arrow stood in the middle of the tip.
 
+### Changed
+
+- `RawCapCenter` moves a text entry of several lines as it moves one of one line, however many lines it has, so a design
+  system wraps every field of words in it. It left several lines where they were laid out, and in a typeface whose
+  capitals stand high or low in their line a message field's words stood up to 2 px off the button beside them.
+
 ### Fixed
 
 - A press on a `RawRating`, a `RawColorArea` or a row of a `RawPicker` takes the focus, as on a `RawRangeSlider`: the
