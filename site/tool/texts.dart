@@ -153,9 +153,9 @@ void lookText(String id) {
       files.map((file) => '[`$file`]($code$file)').join(', ');
   textFile(textPath('looks', id), [
     '# $name',
-    lookLine(id),
+    lookOpening(id),
     '${group.name}: ${group.line[0].toLowerCase()}${group.line.substring(1)}',
-    look['note'] as String?,
+    lookNote(id),
     lookWordsText(id),
     [
       '- Package: [`$package`](https://pub.dev/packages/$package)',

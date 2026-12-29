@@ -1,17 +1,4 @@
-## The idea
-
-Everything on the page is a neutral grey, and light lies in the edges. The edge near the pointer opens and shows its colours, and a press sends them along the edge. What is chosen, running or in use is lit from its lower edge.
-
-The colours stand in separate patches with dark between them, so no two edges look the same.
-
-## When to use it
-
-**Use it** for an app that people work in for a while and that should still feel alive, such as a planner, an editor or a tool for developers.
-
-**Use instead:**
-
-- [Minimal](../minimal/) for the same calm page without coloured light.
-- [Hologram](../hologram/) for an app that should look like science fiction.
+The colours stand in separate patches with dark between them, so no two edges are alike. It suits an app that people work in for a while, such as a planner, an editor or a tool for developers.
 
 ## The colours of the light
 

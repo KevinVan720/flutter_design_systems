@@ -326,7 +326,7 @@ void renderDirectories() {
       referenceGroup,
     ].firstWhere((group) => group.looks.any((look) => look.key == id));
     final lead = reference == null
-        ? 'Explore the controls in $name and the Dart code behind them.'
+        ? inlineCode(lookOpening(id)!)
         : 'Flutter’s own $reference library, <code>$package</code>, shown beside the design systems for comparison. Each component page shows the $reference widget a Flutter developer would reach for, or says that $reference has none.';
     lookText(id);
     pageFile(
@@ -344,7 +344,7 @@ void renderDirectories() {
           '''
       <div class="breadcrumb"><a href="../">Design systems</a> <span aria-hidden="true">/</span> ${escape(group.name)}</div>
       <div class="page-head"><h1>$name</h1>${pageText('../../', textPath('looks', id))}
-      <p class="lead">$lead</p>${e.value['note'] == null ? '' : '\n      <p class="look-note">${escape(e.value['note'])}</p>'}</div>
+      <p class="lead">$lead</p>${lookNote(id) == null ? '' : '\n      <p class="look-note">${escape(lookNote(id)!)}</p>'}</div>
       <div class="look-bar"><div class="look-pick">${lookPicker('look-directory', selected: id)}</div></div>
       ${actions(['<a class="primary-link" data-follow-look href="../../stint/?look=$id">${studyPackages.containsKey(id) ? 'Try Stint' : 'Explore Stint'} <span aria-hidden="true">→</span></a>', '<div class="look-links">${external('https://pub.dev/packages/$package', 'On pub.dev')}${reference == null ? external('$repository/tree/main/packages/$package', 'Source on GitHub') : ''}</div>'])}
       ${lookWordsHtml(id)}
@@ -728,7 +728,8 @@ void renderNotFound() {
     title: 'Page not found',
     description: 'Find a component, design system or the Stint app in the documentation.',
     // Static hosts serve this same document at the missing URL, at any depth.
-    base: '''
+    base:
+        '''
       <meta name="robots" content="noindex">
       <script>
         const path = location.pathname.split('/');

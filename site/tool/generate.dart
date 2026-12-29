@@ -243,9 +243,35 @@ String html(String source) => markdown.markdownToHtml(
 
 /// What a look's page says of the look itself, where it has something to
 /// explain (`look_pages/<look>.md`): Markdown whose links lead from that page.
-String? lookWords(String id) {
+/// The words before its first heading go on from the package's own line at the
+/// top of the page ([lookOpening]); this is the rest.
+String? lookWords(String id) => _lookPage(id)?.$2;
+
+/// The first paragraph of a look's page: the line its package has on pub.dev,
+/// then what only the page says, in two sentences at most.
+String? lookOpening(String id) =>
+    [?lookLine(id), ?_lookPage(id)?.$1].join(' ').trimOrNull;
+
+/// Who made the design a look is after, where the package's own line hasn't
+/// said so already.
+String? lookNote(String id) => lookLine(id)?.contains('affiliated') ?? false
+    ? null
+    : looks[id]!['note'] as String?;
+
+(String?, String?)? _lookPage(String id) {
   final file = File.fromUri(site.uri.resolve('look_pages/$id.md'));
-  return file.existsSync() ? named(file.readAsStringSync()).trim() : null;
+  if (!file.existsSync()) return null;
+  final text = named(file.readAsStringSync()).trim();
+  final first = RegExp('^## ', multiLine: true).firstMatch(text)?.start;
+  return (
+    text.substring(0, first ?? text.length).trimOrNull,
+    text.substring(first ?? text.length).trimOrNull,
+  );
+}
+
+extension on String {
+  /// This without the room round it, or null when that leaves nothing.
+  String? get trimOrNull => trim().isEmpty ? null : trim();
 }
 
 /// [lookWords] as the page shows them: a section for each heading, their Dart

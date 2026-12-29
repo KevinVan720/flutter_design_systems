@@ -1,18 +1,4 @@
-## The idea
-
-A page is a pale grey ground with white cards on it. Little is drawn: no lines round things, and one blue for what is on and for the main action.
-
-The character is in how it moves and in what floats. The name of a page is large and shrinks into the bar as you read on. A button grows into its menu. On a page with a picture, cards and bars turn to glass by themselves.
-
-## When to use it
-
-**Use it** for an app on a phone that people open many times a day, such as weather, music, notes or the settings of a device, and for its tablet and desktop windows.
-
-**Use instead:**
-
-- [{frosted}](../frosted/) for glass panels everywhere, on a plain page too.
-- [Minimal](../minimal/) for a website or a tool on a desktop that should not call attention to itself.
-- [{material_expressive}](../material_expressive/) for an app that should feel at home on Android.
+A button grows into its menu, and on a page with a picture cards and bars turn to glass by themselves. It suits an app that people open many times a day, such as weather, music or notes, on a phone and in its tablet and desktop windows.
 
 ## A page with a large title
 
