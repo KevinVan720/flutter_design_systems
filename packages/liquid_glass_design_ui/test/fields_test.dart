@@ -2676,6 +2676,114 @@ void main() {
     );
 
     testWidgets(
+      'commands with a section stand together under its name, those without one first; what is typed brings the section with the best answer up; a screen reader hears the names as headings',
+      (t) async {
+        final handle = t.ensureSemantics();
+        await ready(t);
+        GlassCommand command(String label, [String? section]) => GlassCommand(
+          label: label,
+          section: section,
+          onPressed: () => ran.add(label),
+        );
+        await t.pumpWidget(
+          routed(
+            offered: [
+              command('Print the plan', 'File'),
+              command('Go to Plans', 'Go'),
+              command('Help'),
+              command('Save', 'File'),
+              command('Plan a week', 'Go'),
+            ],
+          ),
+        );
+        await open(t);
+        List<String> shown() => [
+          for (final text in t.widgetList<Text>(
+            find.descendant(
+              of: find.byType(SingleChildScrollView),
+              matching: find.byType(Text),
+            ),
+          ))
+            text.data!,
+        ];
+        expect(shown(), [
+          'Help',
+          'File',
+          'Print the plan',
+          'Save',
+          'Go',
+          'Go to Plans',
+          'Plan a week',
+        ]);
+        for (final name in ['File', 'Go']) {
+          expect(
+            t.getSemantics(find.text(name)),
+            isSemantics(label: name, isHeader: true),
+          );
+        }
+        expect(
+          t.getSemantics(find.text('Save')),
+          isSemantics(label: 'Save', isButton: true),
+        );
+        // The arrows go from command to command, over the headings.
+        expect(markedOn(t), 'Help');
+        for (final next in ['Print the plan', 'Save', 'Go to Plans']) {
+          await t.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+          await t.pump();
+          expect(markedOn(t), next);
+        }
+        await type(t, 'plan');
+        expect(shown(), [
+          'Go',
+          'Plan a week',
+          'Go to Plans',
+          'File',
+          'Print the plan',
+        ]);
+        expect(markedOn(t), 'Plan a week');
+        await t.testTextInput.receiveAction(TextInputAction.go);
+        await t.pumpAndSettle();
+        expect(ran, ['Plan a week']);
+        handle.dispose();
+      },
+    );
+
+    testWidgets(
+      'on the way up a section\'s first command brings its name into sight with it',
+      (t) async {
+        await ready(t);
+        await t.pumpWidget(
+          routed(
+            offered: [
+              for (final section in ['One', 'Two', 'Three'])
+                for (var i = 0; i < 9; i++)
+                  GlassCommand(
+                    label: '$section $i',
+                    section: section,
+                    onPressed: () {},
+                  ),
+            ],
+          ),
+        );
+        await open(t);
+        final box = t.getRect(find.byType(SingleChildScrollView));
+        await t.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+        await t.pumpAndSettle();
+        expect(markedOn(t), 'Three 8');
+        while (markedOn(t) != 'Two 0') {
+          await t.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+          await t.pumpAndSettle();
+        }
+        expect(t.getRect(find.text('Two')).top, greaterThanOrEqualTo(box.top));
+        while (markedOn(t) != 'One 0') {
+          await t.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+          await t.pumpAndSettle();
+        }
+        expect(t.getRect(find.text('One')).top, greaterThanOrEqualTo(box.top));
+      },
+    );
+
+    testWidgets(
       'it comes larger and settles from its top, the page dimming; with less motion it only fades',
       (t) async {
         for (final calm in [false, true]) {

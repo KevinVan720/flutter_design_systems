@@ -3659,6 +3659,7 @@ class GlassCommand {
     this.icon,
     this.shortcut,
     this.keywords = const [],
+    this.section,
     required this.onPressed,
     this.isDestructiveAction = false,
   });
@@ -3675,6 +3676,9 @@ class GlassCommand {
 
   /// Other words it is found by.
   final List<String> keywords;
+
+  /// The heading it stands under, together with all that have the same one ("Go to"). Those without one come before all headings.
+  final String? section;
 
   /// Called when it is chosen. It is grey, passed over by the arrows and can't be chosen when null.
   final VoidCallback? onPressed;
@@ -3699,6 +3703,16 @@ List<GlassCommand> _found(List<GlassCommand> all, String typed) {
     ...hits.where((c) => c.label.toLowerCase().startsWith(start)),
     ...hits.where((c) => !c.label.toLowerCase().startsWith(start)),
   ];
+}
+
+// [all] with those of one section together, the sections in the order of their first command and those without one before them.
+List<GlassCommand> _bySection(List<GlassCommand> all) {
+  if (all.every((c) => c.section == null)) return all;
+  final sections = <String?, List<GlassCommand>>{null: []};
+  for (final c in all) {
+    (sections[c.section] ??= []).add(c);
+  }
+  return [for (final commands in sections.values) ...commands];
 }
 
 // Keys as a Mac's menus show them: the modifiers in the Mac's order, then the key.
@@ -3758,7 +3772,8 @@ const _red = Tones(
 /// it first. One of them is marked, the first at first: the up and down arrows move the mark (round from the last to the first), on a desktop a
 /// pointer moves it too, and Enter chooses the marked one; a tap chooses the one under it. The keyboard stays in the field throughout. A screen
 /// reader hears each command as a button, with its keys, and the marked one as selected. On a wide screen it has the sizes of an iPad's
-/// menu. Needs a [GlassScope] above it.
+/// menu. Commands with a [GlassCommand.section] stand under its name, also while one types: the section with the best answer first. Needs a
+/// [GlassScope] above it.
 ///
 /// ```dart
 /// GlassCommandPalette(
@@ -3816,7 +3831,7 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
   final _focus = FocusNode(debugLabel: 'GlassCommandPalette');
   final _scroll = ScrollController();
   final _keys = <GlassCommand, GlobalKey>{};
-  late List<GlassCommand> _shown = widget.commands;
+  late List<GlassCommand> _shown = _bySection(widget.commands);
   late int? _mark = _from(-1, 1);
 
   // The commands its height was found for: a new object where they are others.
@@ -3850,7 +3865,7 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
 
   // What is typed found again, the first that can be chosen marked.
   void _refilter() {
-    _shown = _found(widget.commands, _text.text);
+    _shown = _bySection(_found(widget.commands, _text.text));
     _mark = _from(-1, 1);
     _keys.removeWhere((c, _) => !_shown.contains(c));
   }
@@ -3902,8 +3917,18 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
             ? _paletteWide
             : _palettePhone,
         holds = sizes != _palettePhone;
-    final (:words, :least, :inset, :apart, :side, :box, :icon, :lens, :round) =
-        sizes;
+    final (
+      :words,
+      :least,
+      :inset,
+      :apart,
+      :side,
+      :box,
+      :icon,
+      :lens,
+      :round,
+      :head,
+    ) = sizes;
     final room = scaler.scale(box),
         icons = widget.commands.any((c) => c.icon != null);
     return TonesChange(
@@ -3920,8 +3945,10 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
           final c = _shown[i], act = c.onPressed, keys = c.shortcut;
           final full = c.isDestructiveAction ? _red.at(dark, strong) : ink,
               color = act == null ? full.withValues(alpha: full.a * .3) : full;
-          return MergeSemantics(
-            key: _keys.putIfAbsent(c, GlobalKey.new),
+          final under = c.section,
+              heads =
+                  under != null && (i == 0 || _shown[i - 1].section != under);
+          final line = MergeSemantics(
             child: Semantics(
               button: true,
               enabled: act != null,
@@ -4013,6 +4040,39 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
                 ),
               ),
             ),
+          );
+          return KeyedSubtree(
+            key: _keys.putIfAbsent(c, GlobalKey.new),
+            child: !heads
+                ? line
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          side,
+                          i == 0 ? _headFirst : _headOver,
+                          side,
+                          _headUnder,
+                        ),
+                        child: Semantics(
+                          header: true,
+                          child: DefaultGlassTextTone(
+                            tone: GlassTextTone.secondary,
+                            child: Text(
+                              under,
+                              style: TextStyle(
+                                fontSize: head,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      line,
+                    ],
+                  ),
           );
         }
 
@@ -4202,7 +4262,7 @@ class _RenderHolds extends RenderProxyBox {
 }
 
 // The command palette's measures: its words, the least height of a row, the room round the rows, between a row's parts and beside them, the
-// boxes and the size of its icons, its lens, and its corners.
+// boxes and the size of its icons, its lens, its corners, and the words of a section's heading.
 typedef _PaletteSizes = ({
   double words,
   double least,
@@ -4213,10 +4273,20 @@ typedef _PaletteSizes = ({
   double icon,
   double lens,
   double round,
+  double head,
 });
+
+// The room over a section's heading, over the first one, and between it and its commands.
+const _headOver = 12.0, _headFirst = 4.0, _headUnder = 4.0;
+
 // How high a palette is at least for its field and one whole command, at the words' size: a row is as tall as its line and 6 over and
-// under it, or as its icon's box; the field as its line and 10, or its lens's box; each no lower than its least.
-double _paletteLeast(BuildContext context, {required bool icons}) {
+// under it, or as its icon's box; the field as its line and 10, or its lens's box; each no lower than its least. A section's heading over it
+// shows whole too.
+double _paletteLeast(
+  BuildContext context, {
+  required bool icons,
+  required bool sections,
+}) {
   final sizes = GlassSizes.isDesktopOf(context)
       ? _paletteDesktop
       : MediaQuery.sizeOf(context).shortestSide >= 600
@@ -4224,23 +4294,31 @@ double _paletteLeast(BuildContext context, {required bool icons}) {
       : _palettePhone;
   final scaler = MediaQuery.textScalerOf(context),
       text = DefaultTextStyle.of(context);
-  final line = TextPainter(
-    text: TextSpan(
-      text: ' ',
-      style: text.style.merge(TextStyle(fontSize: sizes.words)),
-    ),
-    textDirection: TextDirection.ltr,
-    textScaler: scaler,
-    textHeightBehavior: text.textHeightBehavior,
-  )..layout();
-  final tall = line.height, lens = scaler.scale(sizes.box), least = sizes.least;
-  line.dispose();
+  double lineOf(double size) {
+    final line = TextPainter(
+      text: TextSpan(
+        text: ' ',
+        style: text.style.merge(TextStyle(fontSize: size)),
+      ),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+      textHeightBehavior: text.textHeightBehavior,
+    )..layout();
+    final high = line.height;
+    line.dispose();
+    return high;
+  }
+
+  final tall = lineOf(sizes.words),
+      lens = scaler.scale(sizes.box),
+      least = sizes.least;
   final field = math.max(least + 6, math.max(tall + 20, lens)),
       row = math.max(least, math.max(tall + 12, icons ? lens : 0.0));
   return 2 * sizes.inset +
       field +
       1 / MediaQuery.devicePixelRatioOf(context) +
       6 +
+      (sections ? _headFirst + lineOf(sizes.head) + _headUnder : 0) +
       row;
 }
 
@@ -4254,6 +4332,7 @@ const _PaletteSizes _palettePhone = (
   icon: 22,
   lens: 19,
   round: 34,
+  head: 13,
 );
 const _PaletteSizes _paletteWide = (
   words: 15,
@@ -4265,6 +4344,7 @@ const _PaletteSizes _paletteWide = (
   icon: 20,
   lens: 17,
   round: 28,
+  head: 13,
 );
 const _PaletteSizes _paletteDesktop = (
   words: 13,
@@ -4276,6 +4356,7 @@ const _PaletteSizes _paletteDesktop = (
   icon: 16,
   lens: 14,
   round: 20,
+  head: 11,
 );
 
 // The mark behind a marked command: round at its ends up to 24 points.
@@ -4339,6 +4420,7 @@ Future<void> showGlassCommandPalette(
         icon: c.icon,
         shortcut: c.shortcut,
         keywords: c.keywords,
+        section: c.section,
         isDestructiveAction: c.isDestructiveAction,
         onPressed: c.onPressed == null
             ? null
@@ -4387,6 +4469,7 @@ Future<void> showGlassCommandPalette(
                     _paletteLeast(
                       context,
                       icons: commands.any((c) => c.icon != null),
+                      sections: commands.any((c) => c.section != null),
                     );
                 if (short > 0) {
                   final rise = math.min(short, math.max(0.0, top - 8));

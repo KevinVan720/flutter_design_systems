@@ -61,6 +61,9 @@ This is left to you:
   start.
 - **`showGlassCommandPalette` is a panel of at most 480 points on an iPad and a Mac**, however long the window is: past that its commands
   scroll. And its glass stays as high as it opened while one types. A phone's is as it was.
+- **`GlassCommand.section` puts a palette's commands under headings**: those with the same one stand together, also while one types.
+- **A grey button off glass (`GlassSettings(glass: false)`) on a sheet or a popover is a step from the glass it lies on**, as Apple's is. It
+  was as light as that, and hardly to be seen.
 - **`showGlassMenu` opens a menu out of any widget**, for a menu that something other than its button opens, a row's own key or a shortcut, and ends
   once the menu closes.
 - **`GlassButton.plain` is a button without glass**, for a sign or words inside a page, as "Show all" over a list: in the app's accent or a colour
