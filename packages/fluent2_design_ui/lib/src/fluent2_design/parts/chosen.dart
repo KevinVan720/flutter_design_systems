@@ -39,6 +39,33 @@ Color fluent2RowFill(
         resting,
       );
 
+/// The text colour of a row's words in [press], on the row's own fill in that
+/// state: `neutralForeground1` with its hover, pressed and, while the row is
+/// [chosen], selected steps.
+Color fluent2RowInk(
+  Fluent2Colors c,
+  Fluent2Press press, {
+  required bool chosen,
+}) => press.pick(
+  chosen ? c.neutralForeground1Selected : c.neutralForeground1,
+  c.neutralForeground1Hover,
+  c.neutralForeground1Pressed,
+  c.neutralForegroundDisabled,
+);
+
+/// [fluent2RowInk] for a row's second words and its glyph: the steps of
+/// `neutralForeground2`.
+Color fluent2RowQuietInk(
+  Fluent2Colors c,
+  Fluent2Press press, {
+  required bool chosen,
+}) => press.pick(
+  chosen ? c.neutralForeground2Selected : c.neutralForeground2,
+  c.neutralForeground2Hover,
+  c.neutralForeground2Pressed,
+  c.neutralForegroundDisabled,
+);
+
 /// The text colour of a chosen row's check in [press]: the brand's, out of use the
 /// disabled text colour.
 Color fluent2ChosenColor(Fluent2Colors c, Fluent2Press press) =>

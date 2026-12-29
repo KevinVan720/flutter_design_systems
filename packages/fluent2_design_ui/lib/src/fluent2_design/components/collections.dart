@@ -5,6 +5,7 @@ import 'package:ui_core/ui_core.dart';
 import 'badge/badge.dart';
 import '../icons.dart';
 import '../localizations.dart';
+import '../parts/chosen.dart';
 import '../parts/layer.dart';
 import '../parts/measure.dart';
 import '../parts/well.dart';
@@ -266,12 +267,18 @@ class Fluent2DataGrid<R> extends StatelessWidget {
                       top: t.spacing.mNudge,
                       bottom: t.spacing.mNudge,
                     ),
-                    child: Text(
-                      cell(row, column),
-                      style: column.numeric ? t.body1.figuresIn(t) : t.body1,
-                      textAlign: column.numeric
-                          ? TextAlign.end
-                          : TextAlign.start,
+                    // In the colour its row gives it.
+                    child: Builder(
+                      builder: (context) => Text(
+                        cell(row, column),
+                        style: (column.numeric ? t.body1.figuresIn(t) : t.body1)
+                            .copyWith(
+                              color: DefaultTextStyle.of(context).style.color,
+                            ),
+                        textAlign: column.numeric
+                            ? TextAlign.end
+                            : TextAlign.start,
+                      ),
                     ),
                   ),
                   rowBuilder: (context, row, cells) {
@@ -289,6 +296,7 @@ class Fluent2DataGrid<R> extends StatelessWidget {
                             fluent2SubtleStep(t, c.subtleBackgroundHover),
                             fluent2SubtleStep(t, c.subtleBackgroundPressed),
                           );
+                    final ink = fluent2RowInk(c, press, chosen: row.selected);
                     return Stack(
                       fit: StackFit.passthrough,
                       children: [
@@ -323,7 +331,13 @@ class Fluent2DataGrid<R> extends StatelessWidget {
                                   ),
                                 for (final (i, column)
                                     in controller.columns.indexed)
-                                  box(column, cells[i]),
+                                  box(
+                                    column,
+                                    DefaultTextStyle.merge(
+                                      style: TextStyle(color: ink),
+                                      child: cells[i],
+                                    ),
+                                  ),
                               ],
                             ),
                           ),

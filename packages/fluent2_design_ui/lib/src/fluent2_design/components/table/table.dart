@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import '../../icons.dart';
 import '../../localizations.dart';
 import '../../parts/cap_label.dart';
+import '../../parts/chosen.dart';
 import '../../parts/well.dart';
 import '../../styled.dart';
 import '../../theme.dart';
@@ -612,6 +613,8 @@ class _TableRowView extends StatelessWidget {
               fluent2SubtleStep(t, t.colors.subtleBackgroundHover),
               fluent2SubtleStep(t, t.colors.subtleBackgroundPressed),
             );
+      // A chosen row keeps its fill under the pointer, and its words theirs.
+      final step = on ? Fluent2Press.rest : shown;
       // The row's fill eases between states, as every Fluent 2 surface's
       // does.
       return fluent2EasedColors(
@@ -641,6 +644,8 @@ class _TableRowView extends StatelessWidget {
                         : const Fluent2TableCell(''),
                     numeric: column.numeric,
                     small: small,
+                    ink: fluent2RowInk(t.colors, step, chosen: on),
+                    quiet: fluent2RowQuietInk(t.colors, step, chosen: on),
                   ),
                 ),
             ],
@@ -719,11 +724,17 @@ class _CellView extends StatelessWidget {
     required this.cell,
     required this.numeric,
     required this.small,
+    required this.ink,
+    required this.quiet,
   });
 
   final Fluent2TableCell cell;
   final bool numeric;
   final bool small;
+
+  /// The colour of its words, and of its description and media.
+  final Color ink;
+  final Color quiet;
 
   @override
   Widget build(BuildContext context) {
@@ -737,7 +748,7 @@ class _CellView extends StatelessWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       textAlign: numeric ? TextAlign.end : TextAlign.start,
-      style: numeric ? main.figuresIn(t) : main,
+      style: (numeric ? main.figuresIn(t) : main).c(ink),
     );
     // Words alone stand on the row's middle by their capitals.
     final words = Column(
@@ -752,7 +763,7 @@ class _CellView extends StatelessWidget {
             description,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: t.caption1.c(t.textSecondary),
+            style: t.caption1.c(quiet),
           ),
       ],
     );
@@ -771,7 +782,7 @@ class _CellView extends StatelessWidget {
         children: [
           if (media != null)
             IconTheme.merge(
-              data: IconThemeData(size: glyph, color: t.textSecondary),
+              data: IconThemeData(size: glyph, color: quiet),
               child: media,
             ),
           Expanded(child: words),

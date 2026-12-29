@@ -14,6 +14,10 @@
   is switched off.
 - An unchosen tab of a `Fluent2TabList` has its line only under the pointer, as Fluent's. At rest it drew one in
   `transparentStroke`, seen in a theme that gives that token a colour.
+- The words and icons of a chosen row, and of the one under the pointer, take the colours a theme gives those states
+  (`neutralForeground1Selected`, `neutralForeground2Hover` and the others): in `Fluent2ListItem`,
+  `Fluent2NavigationDrawer`, `Fluent2Table`, `Fluent2DataGrid` and `Fluent2Pagination`. They kept the colours they have
+  at rest. In Fluent's own theme a row's second line and its icon are a step darker then, as in `Fluent2Tree`.
 
 ## 5.8.0
 
