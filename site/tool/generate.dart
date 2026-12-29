@@ -651,6 +651,7 @@ void generateRoutes([String build = 'all']) {
   // browser: what adds files needs one.
   final typedImports = <String>[];
   final typed = <String>[];
+  final fonts = <String>[];
   for (final MapEntry(key: id, value: look) in looks.entries) {
     if (!built(id)) continue;
     final exampleImports = <String>[];
@@ -708,6 +709,7 @@ void generateRoutes([String build = 'all']) {
       ...typedBuilders,
       '  }),',
     ]);
+    fonts.add("  '$id': $id.${look['fontLoader']},");
     imports.add("import 'generated/$id.dart' deferred as $id;");
     loaders.add(
       "  '$id': () async {\n    await $id.loadLibrary();\n    return $id.load();\n  },",
@@ -746,6 +748,11 @@ void generateRoutes([String build = 'all']) {
       '/// Each look with the examples of the components a reader types in.',
       'final typedExamples = <String, PreviewLook>{',
       ...typed,
+      '};',
+      '',
+      '/// What loads the fonts of each look before one of its previews is shown.',
+      'final fontLoaders = <String, Future<void> Function()>{',
+      ...fonts,
       '};',
       '',
     ].join('\n'),
