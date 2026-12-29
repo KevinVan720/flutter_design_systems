@@ -22,6 +22,7 @@ final _theme = WeThemeData.light().copyWith(
   iconButtonStyle: _style,
   linkStyle: _style,
   listTileStyle: _style,
+  meterStyle: _style,
   segmentedStyle: _style,
   selectStyle: _style,
   tagStyle: _style,
@@ -85,6 +86,7 @@ void main() {
       icon: WeIcon(WeIcons.close),
       semanticLabel: 'Close',
     ),
+    'meter': const WeMeter(value: 0.4, semanticLabel: 'Seats'),
     'link': const WeLink(onPressed: _none, child: Text('More')),
     'row': const WeListTile(title: Text('Harbour film'), onTap: _none),
     'calendar': WeCalendar(
