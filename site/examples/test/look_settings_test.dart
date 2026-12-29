@@ -15,8 +15,22 @@ import 'package:stint_core/studio.dart';
 const _phone = Size(402, 874), _computer = Size(1440, 900);
 const _places = [Place.today, Place.tasks, Place.projects, Place.settings];
 
-/// Those that show only while something moves.
-const _moving = {'liquid_glass: move'};
+/// Those that show only while something moves, and those of a shader that a
+/// test doesn't load.
+const _unseen = {
+  'liquid_glass: move',
+  'northern_lights: drift',
+  'hologram: lines',
+};
+
+/// Those that may arrange a page anew: with rounded corners Brutalism's fields
+/// can't share their lines any more, and larger words need more lines on a phone.
+const _rearranging = {
+  'brutal: corner',
+  'phone, ant: text',
+  'phone, spectrum: scale',
+  'phone, terminal: text',
+};
 
 /// The values whose pictures are looked at: a slider's ends, each of the others.
 Iterable<String> _shown(LookSetting<Object?> setting) => setting is LookSlider
@@ -75,33 +89,47 @@ void main() {
     });
 
     testWidgets('$id: every setting changes the picture', (tester) async {
-      final app = await _open(tester, id, _computer);
-      final first = await _pictures(tester);
-      final again = await _pictures(tester);
-      // An agent at work shows its seconds: such a page changes by itself.
-      final steady = [
-        for (final (i, picture) in first.indexed)
-          if (listEquals(again[i], picture)) i,
+      final own = look.values('default');
+      var left = [
+        for (final setting in look.settings.all)
+          if (!_unseen.contains('$id: ${setting.id}'))
+            for (final value in _shown(setting))
+              if (value != own[setting.id]) (setting, value),
       ];
-      expect(steady.length, greaterThan(1));
-      for (final setting in look.settings.all) {
-        if (_moving.contains('$id: ${setting.id}')) continue;
-        final own = look.values('default')[setting.id];
-        for (final value in _shown(setting)) {
-          if (value == own) continue;
+      // First where a reader mostly sees it. What shows in dark mode alone, or
+      // under a finger, says so in its note.
+      for (final (size, appearance) in [
+        (_computer, Appearance.light),
+        (_computer, Appearance.dark),
+        (_phone, Appearance.light),
+      ]) {
+        if (left.isEmpty) break;
+        final app = await _open(tester, id, size, appearance: appearance);
+        final first = await _pictures(tester);
+        final again = await _pictures(tester);
+        // An agent at work shows its seconds: such a page changes by itself.
+        final steady = [
+          for (final (i, picture) in first.indexed)
+            if (listEquals(again[i], picture)) i,
+        ];
+        expect(steady.length, greaterThan(1));
+        final same = <(LookSetting<Object?>, String)>[];
+        for (final (setting, value) in left) {
           await _adjust(tester, app, {setting.id: value});
           final now = await _pictures(tester);
-          expect(
-            [
-              for (final i in steady)
-                if (!listEquals(now[i], first[i])) _places[i],
-            ],
-            isNotEmpty,
-            reason: '${setting.name} at $value changes nothing',
-          );
+          if (steady.every((i) => listEquals(now[i], first[i]))) {
+            same.add((setting, value));
+          }
         }
+        for (final (setting, _) in same) {
+          expect(setting.note, isNotNull, reason: '${setting.name} is hidden');
+        }
+        left = same;
+        await _close(tester);
       }
-      await _close(tester);
+      expect([
+        for (final (setting, value) in left) '${setting.name} at $value',
+      ], isEmpty);
     });
 
     for (final (device, size) in [('phone', _phone), ('computer', _computer)]) {
@@ -119,6 +147,32 @@ void main() {
           await _adjust(tester, app, values);
           expect(tester.takeException(), isNull, reason: name);
           expect((await _cut(tester)).difference(own), isEmpty, reason: name);
+        }
+        await _close(tester);
+      });
+
+      testWidgets('$id, $device: a setting never changes how a page is '
+          'arranged', (tester) async {
+        final app = await _open(tester, id, size);
+        var own = await _arranged(tester);
+        for (final setting in look.settings.all) {
+          final said = '$id: ${setting.id}';
+          if (_rearranging.contains(said) ||
+              _rearranging.contains('$device, $said')) {
+            continue;
+          }
+          for (final value in _shown(setting)) {
+            await _adjust(tester, app, {setting.id: value});
+            final now = await _arranged(tester);
+            var other = _otherwise(own, now);
+            if (other.isNotEmpty) {
+              // Its people and agents work on, so the lists may have moved.
+              await _adjust(tester, app, const {});
+              own = await _arranged(tester);
+              other = _otherwise(own, now);
+            }
+            expect(other, isEmpty, reason: '${setting.name} at $value');
+          }
         }
         await _close(tester);
       });
@@ -164,7 +218,7 @@ void main() {
 
 /// Stint at ten o'clock, for good: its timer shows the seconds.
 class _StillLaunch extends StintLaunch {
-  const _StillLaunch();
+  const _StillLaunch({super.appearance});
 
   @override
   StintRepository createRepository() =>
@@ -176,6 +230,7 @@ Future<Widget> _open(
   String look,
   Size size, {
   Map<String, String> values = const {},
+  Appearance appearance = Appearance.light,
 }) async {
   tester.view
     ..physicalSize = size
@@ -186,7 +241,7 @@ Future<Widget> _open(
       const FakeAccessibilityFeatures(disableAnimations: true);
   addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
   final app = await tester.runAsync(
-    () => studies.openStudy(look, const _StillLaunch()),
+    () => studies.openStudy(look, _StillLaunch(appearance: appearance)),
   );
   await _adjust(tester, app!, values);
   // What a look paints with may take a moment to load.
@@ -244,6 +299,44 @@ Future<List<Uint8List>> _pictures(WidgetTester tester) async {
     );
   }
   return all;
+}
+
+final _letters = RegExp(r'[\p{L}\d]', unicode: true);
+
+/// The words of [now] that stand otherwise than in [own].
+List<String> _otherwise(Map<String, String> own, Map<String, String> now) => [
+  for (final MapEntry(key: words, value: way) in now.entries)
+    if (own[words] case final before? when before != way)
+      '$words: $before, now $way',
+];
+
+/// How the words on [_places] stand to those before them: under them, or beside
+/// them, as in the next column. Signs and initials don't count.
+Future<Map<String, String>> _arranged(WidgetTester tester) async {
+  final arranged = <String, String>{};
+  for (final place in _places) {
+    await _host(tester).go(place);
+    await _rest(tester);
+    (String, Rect)? before;
+    for (final words in tester.renderObjectList<RenderParagraph>(
+      find.byType(RichText),
+    )) {
+      final said = words.text.toPlainText();
+      if (_letters.allMatches(said).length < 3 || words.size.isEmpty) continue;
+      final at = MatrixUtils.transformRect(
+        words.getTransformTo(null),
+        Offset.zero & words.size,
+      );
+      if (before case (final other, final rect)) {
+        arranged.putIfAbsent(
+          '${place.name}: $other | $said',
+          () => at.top >= rect.bottom - 1 ? 'under' : 'beside',
+        );
+      }
+      before = (said, at);
+    }
+  }
+  return arranged;
 }
 
 /// The words on [_places] that are cut off.
