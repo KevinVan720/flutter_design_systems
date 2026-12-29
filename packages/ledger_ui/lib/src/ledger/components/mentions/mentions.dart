@@ -73,7 +73,8 @@ class LedgerMentions extends StatelessWidget {
         RawPalette.readableTone(ink(mention), on: [tint(mention)], ratio: 4.5);
     return RawMentions(
       triggers: triggers,
-      highlightFollowsPointer: false,
+      highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       pieceStyle: (mention) => TextStyle(color: read(mention)),
       // Ruled under, as a word marked in a book is.
       pieceDecoration: (mention) => BoxDecoration(
@@ -210,12 +211,8 @@ class _Line extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final ink = so.foregroundColor ?? t.textPrimary;
-    final reached =
-        states.contains(WidgetState.focused) ||
-        states.contains(WidgetState.selected);
-    return ColoredBox(
-      // The line the arrow keys are on is on the menu's darker paper.
-      color: reached ? t.menuSelected : t.menuSelected.withAlpha(0),
+    return LedgerOptionWash(
+      states: states,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minHeight: t.density.height(
@@ -244,10 +241,7 @@ class _Line extends StatelessWidget {
                     children: [
                       LedgerOptionLabel(
                         Text(title),
-                        // A mouse that lies still on a line has not chosen it.
-                        states: {...states, if (reached) WidgetState.focused}
-                          ..remove(WidgetState.selected)
-                          ..remove(WidgetState.hovered),
+                        states: states,
                         style: so.textStyleIn(t.rowTitle, ink),
                       ),
                       if (subtitle case final said?)

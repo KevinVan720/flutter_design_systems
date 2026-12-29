@@ -100,12 +100,15 @@ Finder _row(String words) => find.byWidgetPredicate(
       (w.label as Text).data == words,
 );
 String? _lit(WidgetTester t) {
-  final lit = [
-    for (final row in t.widgetList<LedgerOptionRow>(
-      find.byType(LedgerOptionRow),
-    ))
-      if (row.states.contains(WidgetState.focused)) (row.label as Text).data!,
+  final rows = t.widgetList<LedgerOptionRow>(find.byType(LedgerOptionRow));
+  List<String> having(Set<WidgetState> any) => [
+    for (final row in rows)
+      if (row.states.any(any.contains)) (row.label as Text).data!,
   ];
+  // Until something moves, a list opened on its value has no mark but the
+  // chosen one's; it is hovered until an arrow moves it, then focused.
+  var lit = having({WidgetState.focused, WidgetState.hovered});
+  if (lit.isEmpty) lit = having({WidgetState.selected});
   return lit.length == 1 ? lit.single : null;
 }
 

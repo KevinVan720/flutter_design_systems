@@ -173,10 +173,11 @@ class LedgerCombobox<T extends Object> extends StatelessWidget {
       options: options,
       search: search,
       debounceDuration: debounceDuration,
-      // The pointer's mark (an underline) and the keyboard's (the double
-      // rule) differ on purpose, and only the chosen option stands on the
-      // menu's paper, ticked: a pointer leaves the keyboard's place alone.
-      highlightFollowsPointer: false,
+      // One row is current, the pointer's or the keyboard's: its words
+      // underlined, on the double rule once an arrow key has moved it. Only
+      // the chosen option stands on the menu's paper, ticked.
+      highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       value: value,
       displayStringForOption: _words,
       onSelected: onSelected,
@@ -225,7 +226,7 @@ class LedgerCombobox<T extends Object> extends StatelessWidget {
         },
         states: states,
       ),
-      surfaceBuilder: ledgerOptionPaper,
+      surfaceBuilder: ledgerFieldPaper,
       // "No results" on the same paper at the field's width, as its options
       // stand: a slip as wide as its words read as a different list.
       emptyBuilder: (context) => SizedBox(
