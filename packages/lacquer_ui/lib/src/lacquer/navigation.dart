@@ -1,8 +1,8 @@
 /// Lacquer's navigation: the top bar (its title in Marcellus over the
 /// theme's frame band), the places at a phone's foot, down a rail on a
-/// tablet and in a side column on a desk, the current one on the lacquer
-/// plaque a chosen tab stands on (behind its glyph in the bar and the rail,
-/// along its row in the column), the scaffold that chooses between them by
+/// tablet and in a side column on a desk, the current one on a plaque of
+/// lacquer (behind its glyph in the bar and the rail, along its row in the
+/// column), the scaffold that chooses between them by
 /// width, and the screen a page stands in.
 library;
 
@@ -244,7 +244,7 @@ class LacquerDestination {
 }
 
 // A place in the bar or the rail: its glyph and name stacked; the current
-// one's glyph on the tabs' lacquer plaque, light on it, its name in brass.
+// one's glyph on a plaque of lacquer, light on it, its name in brass.
 Widget _stacked(
   BuildContext context,
   LacquerDestination d,
@@ -321,9 +321,10 @@ Widget _stacked(
   );
 }
 
-// The plaque of lacquer behind the current place's glyph (its filet arch in
-// light brass, flat, no sheen or stringing: quieter than a page's primary),
-// and keyboard focus as the end lines either side of it.
+// The plaque of lacquer behind the current place's glyph (its filet whole, in
+// light brass, for it stands on no line as a tab does; flat, no sheen or
+// stringing: quieter than a page's primary), and keyboard focus as the end
+// lines either side of it.
 class _PlacePainter extends CustomPainter {
   const _PlacePainter(
     this.theme,
@@ -353,6 +354,7 @@ class _PlacePainter extends CustomPainter {
       plaque,
       theme,
       t,
+      shape: LacquerTrimShape.filet,
       outline: outline,
       direction: direction,
     );
@@ -376,7 +378,7 @@ class _PlacePainter extends CustomPainter {
 }
 
 // A place in the side column: its glyph and name in a row; the current one
-// on the tabs' lacquer plaque, its words light on it.
+// on a plaque of lacquer, its filet whole, its words light on it.
 Widget _row(
   BuildContext context,
   LacquerDestination d,
@@ -423,7 +425,6 @@ Widget _row(
               stroke: theme.stroke,
               trim: theme.trim,
               trimColor: c.lineOnLacquer.withValues(alpha: t),
-              trimShape: LacquerTrimShape.arch,
             ),
             Directionality.of(context),
           ),

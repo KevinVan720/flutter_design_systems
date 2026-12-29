@@ -22,6 +22,9 @@
 - `package:lacquer_ui/lacquer_ui.dart` exports ui_core's `RawCarouselController`, `RawForm`, `RawGlyph`, `RawGlyphs`,
   `RawMotion`, `RawNamedPalette`, `RawStyle`, `RawTextField`, `RawThemeExtension`, `RawThemeExtensions` and
   `RawTypeface`, which the README and the docs tell a page to use. It had to import ui_core for them.
+- The line inlaid in the chosen place of a `LacquerNavigationBar`, a rail and a side column goes all the way round. It was
+  open at the foot, as on a tab, which stands on a line of its own, and the tile looked cut off. In the bar and the rail
+  it runs along an outline of your own, as it does in the side column.
 
 ## 5.8.0
 
