@@ -23,6 +23,7 @@ import 'package:ui_core_test/panel_theme.dart';
 import 'package:ui_core_test/select_beside_combobox.dart';
 import 'package:ui_core_test/sheet.dart';
 import 'package:ui_core_test/small_parts.dart';
+import 'package:ui_core_test/states_read.dart';
 import 'package:ui_core_test/status_bar.dart';
 import 'package:ui_core_test/swipe_back.dart';
 import 'package:ui_core_test/text_actions.dart';
@@ -1041,6 +1042,24 @@ void _fieldLine() {
   );
 }
 
+/// The states_read library's example.
+void _statesRead() {
+  testStatesRead(
+    loadFonts: () => loadFontManifest(package: 'planner_ui'),
+    apps: {
+      'light': (child) => PlannerApp(home: child),
+      'dark': (child) => PlannerApp(brightness: Brightness.dark, home: child),
+    },
+    parts: {
+      'select': () => PlannerSelect(
+        options: const ['Draft', 'Review', 'Final'],
+        value: 'Review',
+        onChanged: (_) {},
+      ),
+    },
+  );
+}
+
 /// testMenuSheet's example.
 void _menuSheet() {
   testMenuSheet(
@@ -1329,6 +1348,7 @@ void main() {
     expect(_menuSheet, isNotNull);
     expect(_selectBesideCombobox, isNotNull);
     expect(_fieldLine, isNotNull);
+    expect(_statesRead, isNotNull);
     expect(_panelTheme, isNotNull);
     expect(_toast, isNotNull);
     expect(_hint, isNotNull);
