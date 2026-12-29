@@ -21,6 +21,7 @@ import '../primitives/field_room.dart';
 import 'dialog.dart';
 import 'key_hint.dart';
 import 'pane.dart';
+import 'route_theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawPopoverAlign;
 
@@ -90,7 +91,7 @@ class _TermSideSheetRoute<T> extends RawSideSheetRoute<T> {
     required super.builder,
     super.edge,
     super.width,
-    super.barrierColor,
+    super.barrierBuilder,
     super.barrierLabel,
     super.semanticLabel,
     required TermMotion motion,
@@ -132,21 +133,21 @@ Future<T?> showTermSideSheet<T>({
   String? semanticLabel,
   bool useRootNavigator = true,
 }) {
-  final theme = TermTheme.of(context);
   final grid = context.termGrid;
   final navigator = Navigator.of(context, rootNavigator: useRootNavigator);
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
+  final dressed = termRouteTheme(context, rootNavigator: useRootNavigator);
   return navigator.push<T>(
     _TermSideSheetRoute<T>(
       motion: context.termTheme.motion,
       edge: edge,
       width: grid.cols(cols),
-      barrierColor: theme.background.withValues(alpha: 0.72),
+      barrierBuilder: (context, animation) =>
+          dressed(TermVeil(animation: animation)),
       barrierLabel: RawWidgetsLocalizations.of(context)
           .modalBarrierDismissLabel,
       semanticLabel: semanticLabel,
       builder: (context, info) =>
-          themes.wrap(SafeArea(child: Builder(builder: builder))),
+          dressed(SafeArea(child: Builder(builder: builder))),
     ),
   );
 }

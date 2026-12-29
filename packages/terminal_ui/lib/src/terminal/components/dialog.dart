@@ -19,6 +19,7 @@ import '../localizations.dart';
 import 'button.dart';
 import 'key_hint.dart';
 import 'pane.dart';
+import 'route_theme.dart';
 import 'text_field.dart';
 
 /// A dialog's surface: a raised pane, its line doubled (it has the focus), its
@@ -151,9 +152,8 @@ Future<T?> _pushSurface<T>(
   required Widget Function(Widget child) page,
   required WidgetBuilder builder,
 }) {
-  final theme = TermTheme.of(context);
   final navigator = Navigator.of(context, rootNavigator: useRootNavigator);
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
+  final dressed = termRouteTheme(context, rootNavigator: useRootNavigator);
   return navigator.push<T>(
     RawModalDialogRoute<T>(
       motion: RawMotion.spring(
@@ -163,10 +163,11 @@ Future<T?> _pushSurface<T>(
       barrierDismissible: barrierDismissible,
       isAlert: isAlert,
       semanticLabel: semanticLabel,
-      barrierColor: theme.background.withValues(alpha: 0.72),
+      barrierBuilder: (context, animation) =>
+          dressed(TermVeil(animation: animation)),
       builder: (routeContext, details) => FadeTransition(
         opacity: details.animation,
-        child: themes.wrap(page(Builder(builder: builder))),
+        child: dressed(page(Builder(builder: builder))),
       ),
     ),
   );
@@ -752,16 +753,16 @@ Future<T?> showTermSheet<T>({
   bool useRootNavigator = true,
   double? dialogFrom = 600,
 }) {
-  final theme = TermTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);
   final navigator = Navigator.of(context, rootNavigator: useRootNavigator);
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
+  final dressed = termRouteTheme(context, rootNavigator: useRootNavigator);
   return navigator.push<T>(
     _TermSheetRoute<T>(
       dialogFrom: dialogFrom,
       motion: context.termTheme.motion,
       barrierDismissible: barrierDismissible,
-      barrierColor: theme.background.withValues(alpha: 0.72),
+      barrierBuilder: (context, animation) =>
+          dressed(TermVeil(animation: animation)),
       barrierLabel: words.modalBarrierDismissLabel,
       semanticLabel: isAlert
           ? semanticLabel ?? words.alertDialogLabel
@@ -814,7 +815,7 @@ Future<T?> showTermSheet<T>({
         // panel already stands, and its presence is always complete).
         final presence = ModalRoute.of(context)!.animation!;
         final stands = dialog || details.animation == kAlwaysCompleteAnimation;
-        return themes.wrap(
+        return dressed(
           AnimatedBuilder(
             animation: presence,
             builder: (context, child) => FractionalTranslation(
@@ -839,7 +840,7 @@ class _TermSheetRoute<T> extends RawBottomSheetRoute<T> {
   _TermSheetRoute({
     required super.builder,
     required super.barrierDismissible,
-    required super.barrierColor,
+    required super.barrierBuilder,
     required super.barrierLabel,
     super.semanticLabel,
     required super.dialogFrom,

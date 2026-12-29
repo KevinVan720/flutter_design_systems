@@ -22,6 +22,7 @@ import '../localizations.dart';
 import 'key_hint.dart';
 import 'editing.dart';
 import 'pane.dart';
+import 'route_theme.dart';
 
 /// Where [query] matched [text], as [rawMatchScore] ranks it: the
 /// prefix, the word or the run of letters it found, or each letter in
@@ -533,17 +534,16 @@ Future<void> showTermCommandPalette({
   String? initialQuery,
   int cols = 64,
 }) async {
-  final theme = TermTheme.of(context);
   final grid = context.termGrid;
   final navigator = Navigator.of(context, rootNavigator: true);
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
+  final dressed = termRouteTheme(context);
   final still = rawReduceMotionOf(context);
   final chosen = await navigator.push<RawCommand>(
-    RawDialogRoute<RawCommand>(
+    _PaletteRoute(
       barrierDismissible: true,
       barrierLabel: RawWidgetsLocalizations.of(context)
           .commandPaletteBarrierLabel,
-      barrierColor: theme.background.withValues(alpha: 0.72),
+      dressed: dressed,
       transitionDuration: still
           ? Duration.zero
           : context.termTheme.motion.screen,
@@ -551,7 +551,7 @@ Future<void> showTermCommandPalette({
         opacity: animation.drive(CurveTween(curve: Curves.easeOut)),
         child: child,
       ),
-      pageBuilder: (routeContext, _, _) => themes.wrap(
+      pageBuilder: (routeContext, _, _) => dressed(
         RawAboveKeyboard(
           child: SafeArea(
             child: RawSteadyAlign(
@@ -584,6 +584,33 @@ Future<void> showTermCommandPalette({
     ),
   );
   chosen?.onPressed?.call();
+}
+
+// Its veil in the theme it is dressed in, as a dialog's.
+class _PaletteRoute extends RawDialogRoute<RawCommand> {
+  _PaletteRoute({
+    required super.pageBuilder,
+    required this.dressed,
+    super.barrierDismissible,
+    super.barrierLabel,
+    super.transitionDuration,
+    super.transitionBuilder,
+  }) : super(barrierColor: null);
+
+  final Widget Function(Widget child) dressed;
+
+  @override
+  Widget buildModalBarrier() => Stack(
+    fit: StackFit.expand,
+    children: [
+      IgnorePointer(
+        child: ExcludeSemantics(
+          child: dressed(TermVeil(animation: animation!)),
+        ),
+      ),
+      super.buildModalBarrier(),
+    ],
+  );
 }
 
 // The palette over the screen, owning its query's controller.
