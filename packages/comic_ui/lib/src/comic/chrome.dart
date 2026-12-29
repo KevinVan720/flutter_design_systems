@@ -1054,7 +1054,8 @@ class ComicScaffold extends StatelessWidget {
   /// Usually `ComicAppBar`: a pushed page's way back and title.
   final Widget? topBar;
 
-  /// What stands fixed at a pushed page's foot (the one action).
+  /// What stands fixed at a pushed page's foot (the one action): as wide as the page on a phone, from 600 wide as wide as
+  /// its words, at the end of the page's column.
   final Widget? footer;
 
   /// False: [body] takes the height left and scrolls itself.
@@ -1218,7 +1219,7 @@ class ComicScaffold extends StatelessWidget {
                         ),
                         child: SafeArea(
                           top: false,
-                          // On a desktop the act ends where the page's column ends.
+                          // From 600 wide the act is as wide as its words and ends where the page's column ends.
                           child: _OnMeasure(
                             measure: sheet ? double.infinity : measure,
                             child: Padding(
@@ -1228,7 +1229,7 @@ class ComicScaffold extends StatelessWidget {
                                     : ComicSpace.near,
                                 vertical: ComicSpace.near,
                               ),
-                              child: t.desk && !sheet
+                              child: t.width >= 600 && !sheet
                                   ? Align(
                                       alignment: AlignmentDirectional.centerEnd,
                                       heightFactor: 1,

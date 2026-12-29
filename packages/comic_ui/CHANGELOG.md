@@ -1,5 +1,10 @@
 ## 5.11.0
 
+### Changed
+
+- On a tablet the button in a `ComicScaffold`'s footer stands at the end of the page, as it does on a computer. It stood
+  at the start.
+
 ### Fixed
 
 - An entry is drawn as given in a `ComicContextMenu` and a `ComicMenuBar`: in the bar its `leading` and its
