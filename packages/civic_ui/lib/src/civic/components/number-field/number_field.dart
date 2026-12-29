@@ -163,9 +163,7 @@ class CivicNumberField extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       child: number,
     );
-    if (labelText == null && helperText == null && errorText == null) {
-      return row;
-    }
+    // Without words, too: the input then leaves its node to the number's.
     return RawInputDecorator(
       labelText: labelText,
       helperText: helperText,
