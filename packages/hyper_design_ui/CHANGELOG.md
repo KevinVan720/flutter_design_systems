@@ -15,6 +15,7 @@ the same in every look.
   `localeListResolutionCallback`, `localeResolutionCallback`, `showPerformanceOverlay` and `showSemanticsDebugger`.
   `HyperApp.router` also takes the parts of a router one by one.
 - `headingLevel` on `HyperDisclosure`, `focusNode` and `autofocus` on `HyperDialPicker` and `HyperRulerPicker`.
+- `HyperThemeData.lerp`: a theme between two, for an animation from one to the other.
 
 ### Fixed
 
