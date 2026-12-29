@@ -9,6 +9,11 @@ import 'faces.dart';
 import 'palettes.dart';
 import 'support/painted.dart';
 
+// Read at a phone's three pixels to a point. A stroke is thinner on Linux than
+// on a Mac, so more of the fill's light falls on it: 5.0 and 4.8 to 1 against
+// 5.8 and 5.3. At one pixel to a point it is 3.9 on Linux, 5.5 and 5.1 on a Mac.
+const _ratio = 3.0;
+
 void main() {
   setUpAll(loadFaces);
 
@@ -21,8 +26,8 @@ void main() {
       tester,
     ) async {
       tester.view
-        ..physicalSize = const Size(400, 200)
-        ..devicePixelRatio = 1;
+        ..physicalSize = const Size(400, 200) * _ratio
+        ..devicePixelRatio = _ratio;
       addTearDown(tester.view.reset);
       const frame = ValueKey('frame');
       final theme = termPreset(id, Brightness.dark);
@@ -56,16 +61,24 @@ void main() {
         ),
       );
       await tester.pump(const Duration(seconds: 1));
-      final pixels = await paintedPixels(tester, find.byKey(frame));
-      final words = tester
-          .getRect(find.text('Send now'))
-          .shift(-tester.getTopLeft(find.byKey(frame)));
+      final pixels = await paintedPixels(
+        tester,
+        find.byKey(frame),
+        pixelRatio: _ratio,
+      );
+      final wide = (300 * _ratio).round();
+      final corner = tester.getTopLeft(find.byKey(frame));
+      final label = tester.getRect(find.text('Send now'));
+      final words = Rect.fromPoints(
+        (label.topLeft - corner) * _ratio,
+        (label.bottomRight - corner) * _ratio,
+      );
       // The darkest and the brightest pixel under the words: a letter's
       // stroke and the fill.
       var dark = const Color(0xFFFFFFFF), light = const Color(0xFF000000);
       for (var y = words.top.ceil(); y < words.bottom; y++) {
         for (var x = words.left.ceil(); x < words.right; x++) {
-          final i = (y * 300 + x) * 4;
+          final i = (y * wide + x) * 4;
           final at = Color.fromARGB(
             255,
             pixels[i],

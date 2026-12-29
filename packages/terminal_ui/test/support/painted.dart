@@ -12,11 +12,16 @@ import 'package:flutter_test/flutter_test.dart';
 /// largest move of any channel.
 typedef PaintedChange = ({double strong, double any, int most});
 
-/// The pixels of the repaint boundary [frame] finds, as RGBA.
-Future<Uint8List> paintedPixels(WidgetTester tester, Finder frame) async {
+/// The pixels of the repaint boundary [frame] finds, as RGBA, [pixelRatio] to
+/// a point.
+Future<Uint8List> paintedPixels(
+  WidgetTester tester,
+  Finder frame, {
+  double pixelRatio = 1,
+}) async {
   final boundary = tester.renderObject<RenderRepaintBoundary>(frame);
   return (await tester.runAsync(() async {
-    final image = await boundary.toImage();
+    final image = await boundary.toImage(pixelRatio: pixelRatio);
     final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
     image.dispose();
     return data!.buffer.asUint8List();

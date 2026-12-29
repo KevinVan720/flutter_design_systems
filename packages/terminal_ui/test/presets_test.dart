@@ -1,8 +1,9 @@
-// Terminal's five style presets (example/lib/presets), each a style with no colours of its own and its own palette by
-// day and by night: each builds, differs from Terminal's own and keeps to Terminal's laws; between them they show the
-// options within those laws; each style leaves a palette's colours as they are; the chosen tab, chip and row stand
-// apart in its own palette, in Terminal's and in another preset's; and each is drawn in its own colours on the preset
-// page (a deploy form and its runs) at a phone's width and a desk's, with each preset's parts side by side.
+// Terminal's five style presets (example/lib/presets), each a style with no colours of its own and its own palette in
+// light and dark mode, Phosphor with a whole screen's: each builds, differs from Terminal's own and keeps to
+// Terminal's laws; between them they show the options within those laws; each style leaves a palette's colours as they
+// are; the chosen tab, chip and row stand apart in its own palette, in Terminal's and in another preset's; and each is
+// drawn in its own colours on the preset page (a deploy form and its runs) at a phone's width and a desk's, with each
+// preset's parts side by side.
 // ignore_for_file: avoid_relative_lib_imports
 
 import 'package:flutter_test/flutter_test.dart';
@@ -12,7 +13,8 @@ import '../example/lib/presets/preset_page.dart';
 import '../example/lib/presets/presets.dart';
 import 'faces.dart';
 
-String _mode(Brightness b) => b == Brightness.light ? 'day' : 'night';
+String _mode(Brightness b) =>
+    b == Brightness.light ? 'light mode' : 'dark mode';
 
 /// Every part style a theme sets.
 List<TermStyle> _styles(TermThemeData t) => [
@@ -23,7 +25,7 @@ List<TermStyle> _styles(TermThemeData t) => [
 void main() {
   setUpAll(loadFaces);
 
-  test('every preset builds by day and by night, each its own', () {
+  test('every preset builds in light and dark mode, each its own', () {
     expect(termStylePresets, hasLength(6));
     expect(termStylePresets.first.palette, TermThemeData.defaultPalette);
     for (final p in termStylePresets.skip(1)) {
@@ -36,13 +38,29 @@ void main() {
         expect(theme.copyWith(), theme, reason: p.name);
         expect(TermThemeData.lerp(own, theme, 1), theme, reason: p.name);
         expect(TermThemeData.lerp(own, theme, .5), isA<TermThemeData>());
-        expect(theme.accent, p.palette.swatchesFor(b).first, reason: p.name);
+        // Its palette's first swatch, or its own screen's accent.
+        final screen = p.colors?.call(b);
+        expect(
+          theme.accent,
+          screen == null
+              ? p.palette.swatchesFor(b).first
+              : TermThemeData.from(screen, brightness: b).accent,
+          reason: p.name,
+        );
+        // Each palette drawn for it is a screen of its own.
+        for (final drawn in p.palettes) {
+          final other = p.theme(b, palette: drawn);
+          expect(other.accent, isNot(theme.accent), reason: drawn.id);
+          expect(other.background, isNot(theme.background), reason: drawn.id);
+        }
         // More than colour: its style alone differs from Terminal's own.
         expect(p.style(own), isNot(own), reason: p.name);
       }
     }
   });
 
+  // Phosphor prints its page in light mode: the palette's ground is the colour
+  // of the bars, on a paler paper.
   test("a preset's style leaves the palette's colours as they are", () {
     Map<String, Color> colours(TermThemeData t) => {
       'background': t.background,
@@ -61,8 +79,23 @@ void main() {
       for (final palette in [TermThemeData.defaultPalette, bbs.palette]) {
         for (final b in Brightness.values) {
           final base = TermThemeData.fromPalette(palette, b);
-          expect(colours(p.style(base)), colours(base), reason: p.name);
-          expect(p.style(base).crt.tint, isNull, reason: p.name);
+          final styled = p.style(base);
+          final printed = p == phosphor && b == Brightness.light;
+          expect(colours(styled), {
+            ...colours(base),
+            if (printed) ...{
+              'background': styled.background,
+              'surface': styled.background,
+            },
+          }, reason: p.name);
+          if (printed) {
+            expect(styled.pagePattern.color, base.background);
+            expect(
+              styled.background.computeLuminance(),
+              greaterThan(base.background.computeLuminance()),
+            );
+          }
+          expect(styled.crt.tint, isNull, reason: p.name);
         }
       }
     }
@@ -150,7 +183,16 @@ void main() {
         {for (final t in themes) t.grid.fontSize}.length,
         greaterThanOrEqualTo(3),
       );
-      expect({for (final t in themes) t.crt}, {TermCrt.off, TermCrt.subtle});
+      // Only Phosphor stands behind glass, in dark mode.
+      for (final p in termStylePresets) {
+        for (final b in Brightness.values) {
+          expect(
+            p.theme(b).crt.isOff,
+            p != phosphor || b == Brightness.light,
+            reason: p.name,
+          );
+        }
+      }
       expect({for (final t in themes) t.motion}.length, 2);
     },
   );
@@ -158,7 +200,7 @@ void main() {
   for (final p in termStylePresets) {
     for (final b in Brightness.values) {
       for (final (width, height) in const [(402.0, 1100.0), (1440.0, 600.0)]) {
-        testWidgets('${p.name} by ${_mode(b)} at ${width.toInt()} builds', (
+        testWidgets('${p.name} in ${_mode(b)} at ${width.toInt()} builds', (
           tester,
         ) async {
           await _pump(
@@ -174,22 +216,22 @@ void main() {
     }
   }
 
-  // Each preset's parts side by side, by day and by night: checks, radios and switches on and off, a field with its
+  // Each preset's parts side by side, in light and dark mode: checks, radios and switches on and off, a field with its
   // label and its error, both buttons, tabs, chips, a tag, a toggle band and a pane's rows.
   for (final p in termStylePresets) {
     for (final b in Brightness.values) {
-      testWidgets('${p.name} by ${_mode(b)}: its parts', (tester) async {
+      testWidgets('${p.name} in ${_mode(b)}: its parts', (tester) async {
         await _pump(tester, p.theme, b, const Size(1040, 420), const _Parts());
         expect(tester.takeException(), isNull);
       });
     }
   }
 
-  // Each preset's chosen chip and filled button, left to right and right to left, by day and by night: each fill clear
+  // Each preset's chosen chip and filled button, left to right and right to left, in both modes: each fill clear
   // inside its brackets, the same ground on both sides.
   for (final p in termStylePresets) {
     for (final b in Brightness.values) {
-      testWidgets('${p.name} by ${_mode(b)}: a fill inside its brackets', (
+      testWidgets('${p.name} in ${_mode(b)}: a fill inside its brackets', (
         tester,
       ) async {
         await _pump(
@@ -204,7 +246,7 @@ void main() {
     }
   }
 
-  // The chosen tab, chip and row in each preset, by day and by night: in its own colours, then its style in
+  // The chosen tab, chip and row in each preset, in light and dark mode: in its own colours, then its style in
   // Terminal's own palette and in the next preset's; each stands apart from the rest at a glance.
   for (final (i, p) in termStylePresets.indexed) {
     // The next preset's palette; after the last, the first that is not
@@ -222,7 +264,7 @@ void main() {
     ]) {
       for (final b in Brightness.values) {
         testWidgets(
-          '${p.name}${tag.replaceAll('_', ' ')} by ${_mode(b)}: the chosen tab, chip and row',
+          '${p.name}${tag.replaceAll('_', ' ')} in ${_mode(b)}: the chosen tab, chip and row',
           (tester) async {
             await _pump(
               tester,
