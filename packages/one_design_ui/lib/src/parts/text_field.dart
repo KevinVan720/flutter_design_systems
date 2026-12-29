@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -11,7 +13,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
 import 'screen.dart' show OneScreen;
-import 'well.dart' show OneFieldButton, OneFieldEnd;
+import 'well.dart' show OneFieldButton, OneFieldEnd, oneFieldKeyTarget;
 
 /// A text field: its name, the text and a line under it, which gets darker while
 /// the field has the caret.
@@ -273,11 +275,7 @@ class _OneTextFieldState extends State<OneTextField> {
     });
     final floats = OneFieldShape.maybeOf(context)?.floats ?? false;
     final words = steady.text(
-      widget.isFloating
-          ? theme.textTheme.bodyStrong.copyWith(fontSize: 15.2)
-          : floats
-          ? theme.textTheme.bodyStrong
-          : theme.textTheme.body,
+      floats ? theme.textTheme.bodyStrong : theme.textTheme.body,
       steady.ink(c.ink),
     );
     final raw = RawTextField(
@@ -313,6 +311,7 @@ class _OneTextFieldState extends State<OneTextField> {
       builder: (context, details) => _well(context, details, layers, words),
     );
     return oneField(
+      isTyped: true,
       // One node for the name and the entry: it stays the same node as a
       // button comes and goes at the end of the field.
       labelText: widget.labelText ?? widget.semanticLabel,
@@ -351,23 +350,36 @@ class _OneTextFieldState extends State<OneTextField> {
     );
     final least = part.look.minimumSize;
     final button = widget.trailing is OneFieldButton;
-    final room = part.padding(
+    final given = part.padding(
       onLine
           ? EdgeInsets.symmetric(vertical: 6, horizontal: part.fieldInset)
           : widget.isFloating
           ? EdgeInsetsDirectional.fromSTEB(19, 13, button ? 8 : 19, 13)
           : EdgeInsetsDirectional.fromSTEB(17, 12, button ? 8 : 17, 12),
     );
-    final tall = EdgeInsets.only(top: room.top, bottom: room.bottom);
-    // Beside a line: in its middle. Beside several: at the first.
-    Widget beside(Widget child) =>
-        oneLine ? child : Padding(padding: tall, child: child);
     final size = BoxConstraints(
       minWidth: least?.width ?? 0,
       minHeight:
           least?.height ??
-          part.height(shape?.height ?? (widget.isFloating ? 50 : 36)),
+          (onLine
+              ? oneFieldHeight(context, part)
+              : part.height(shape?.height ?? 50)),
     );
+    // Of several lines each is as far from the edge next to it as a line alone
+    // is in the middle of the field, and so is a button at the last.
+    final line = oneLine ? 0.0 : oneLineHeight(context, words);
+    final lowest = math.max(
+      size.minHeight,
+      button ? oneFieldKeyTarget(context) : 0,
+    );
+    final more = oneLine
+        ? 0.0
+        : math.max(0.0, lowest - line - given.vertical) / 2;
+    final room = given + EdgeInsets.symmetric(vertical: more);
+    final tall = EdgeInsets.only(top: room.top, bottom: room.bottom);
+    // Beside a line: in its middle. Beside several: at the first.
+    Widget beside(Widget child) =>
+        oneLine ? child : Padding(padding: tall, child: child);
     final row = Padding(
       padding: EdgeInsets.only(left: room.left, right: room.right),
       child: Row(
@@ -415,10 +427,8 @@ class _OneTextFieldState extends State<OneTextField> {
           ),
           if (button) ...[
             const SizedBox(width: 4),
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: oneLine ? 0 : size.minHeight,
-              ),
+            SizedBox(
+              height: oneLine ? null : line + 2 * room.bottom,
               child: Center(
                 widthFactor: 1,
                 heightFactor: 1,
@@ -554,7 +564,7 @@ class _TakeButtonState extends State<_TakeButton> {
 
 /// The line under what takes something in: a text field, a select, a number.
 /// Not exported.
-class OneFieldLine extends StatelessWidget {
+class OneFieldLine extends StatefulWidget {
   /// A line under [child], as [part]'s states say.
   const OneFieldLine({
     super.key,
@@ -577,8 +587,24 @@ class OneFieldLine extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    if (isBoxed) return child;
+  State<OneFieldLine> createState() => _OneFieldLineState();
+}
+
+class _OneFieldLineState extends State<OneFieldLine> {
+  bool _over = false;
+
+  @override
+  Widget build(BuildContext context) => widget.isBoxed
+      ? widget.child
+      : MouseRegion(
+          hitTestBehavior: HitTestBehavior.translucent,
+          onEnter: (_) => setState(() => _over = true),
+          onExit: (_) => setState(() => _over = false),
+          child: _lined(context),
+        );
+
+  Widget _lined(BuildContext context) {
+    final OneFieldLine(:part, :child) = widget;
     final c = part.colors;
     final fill = part.look.backgroundColor;
     final line = part.isError
@@ -587,6 +613,8 @@ class OneFieldLine extends StatelessWidget {
         ? c.ink
         : part.isDisabled
         ? c.off.withValues(alpha: 0.4)
+        : _over
+        ? c.inkMuted
         : c.off;
     final face = part.rimmedField(
       part.face(
@@ -621,7 +649,9 @@ class OneFieldLine extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: part.isError ? line : this.line ?? face.rim?.color ?? line,
+              color: part.isError
+                  ? line
+                  : widget.line ?? face.rim?.color ?? line,
               width: width.clamp(1.0, 2.0),
             ),
           ),

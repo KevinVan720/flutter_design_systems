@@ -1,3 +1,21 @@
+## 1.0.2
+
+### Fixed
+
+- A field's name is blue only while you write in the field, not when a list opens from it or a button in it has the
+  focus.
+- One line of words stands in the middle of a field for several, with the button beside it, and a button keeps to the
+  last of more lines. The words stood up to 9 too low.
+- The words in a floating field are regular, as in any other field, and the time under a message is quiet. They were
+  semibold.
+- Every field of one line is one height. With a finger one with a button at its end was higher.
+- The name that a `OneField` gives to segments, chips or a slider stands clear of them. It lay on their edge.
+- A field with neither a line nor a ground of its own has no frame in any state.
+- A button at the end of a field has the line of focus alone. The one under the field got thicker too.
+- A press on the words of a `OneTagInput` reaches them once. It came twice, which Flutter reports as an error while you
+  develop.
+- An hour of one figure stands at its colon on a phone too.
+
 ## 1.0.1
 
 ### Fixed

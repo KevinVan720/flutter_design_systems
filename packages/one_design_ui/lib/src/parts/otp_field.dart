@@ -89,6 +89,7 @@ class OneOtpField extends StatelessWidget {
     final layers = [style, theme.textFieldStyle];
     final wrong = errorText != null;
     return oneField(
+      isTyped: true,
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,

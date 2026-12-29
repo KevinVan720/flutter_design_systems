@@ -11,10 +11,10 @@ import 'every_part.dart';
 void _any(Object? value) {}
 
 /// What a finger reaches of a part: as much as is drawn of it. The parts of a
-/// date stand as close as in a written one.
+/// date stand as close as in a written one; a press beside them goes to the first.
 Size _finger(String name) =>
     name.contains('date') || name.contains('day') || name.contains('time')
-    ? const Size(24, 36)
+    ? const Size(12, 36)
     : const Size(40, 36);
 
 /// What stands under a field, read with it.
