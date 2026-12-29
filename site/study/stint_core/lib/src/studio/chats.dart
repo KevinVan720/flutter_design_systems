@@ -553,7 +553,8 @@ class TeamList extends StatelessWidget {
         w.metaLine([c.roleOf(who), w.weekHours(crew.weekOf(who))]),
         now,
       ].join('\n'),
-      factLines: 3,
+      // Two, and each may need a second on a small phone in wide letters.
+      factLines: 5,
       trailing: trailing,
       onPressed: onPressed,
     );
