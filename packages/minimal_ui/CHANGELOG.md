@@ -2,6 +2,10 @@
 
 ### Fixed
 
+- The frame a `MinimalSearchField` draws round itself with the focus has the field's own corners, as every other field's.
+  It took the theme's.
+- What stands outside an edge follows its corner: the keyboard's ring round a square button, and the rim of a square
+  `MinimalBadge`, are square. They were rounded by their distance.
 - In a `MinimalSegmentedButton` whose style gives it one corner all round, full for a pill, the chosen segment has it all
   round, as with a `shape`. Its corners inside the strip kept Minimal's own, so a pill had two different ends.
 - The boxes of a `MinimalInputOtp` keep their width where the text fields' style gives a least height alone,

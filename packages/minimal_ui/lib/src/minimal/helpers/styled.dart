@@ -463,8 +463,9 @@ BorderSide minimalLineSide(Color color, double width) =>
 
 /// What a framed part paints on [shape]: its [fill], its border ([side]) and
 /// [shadows]. A rounded rectangle paints as a [BoxDecoration], the look's
-/// own path pixel for pixel; any other outline as a [ShapeDecoration].
-/// A [side] that is [BorderSide.none] keeps the shape's own.
+/// own path pixel for pixel; any other outline, and a border outside the edge
+/// ([minimalRimmed]), as a [ShapeDecoration]. A [side] that is
+/// [BorderSide.none] keeps the shape's own.
 Decoration minimalFrame(
   OutlinedBorder shape, {
   Color? fill,
@@ -472,7 +473,7 @@ Decoration minimalFrame(
   List<BoxShadow>? shadows,
 }) {
   final rim = side == BorderSide.none ? shape.side : side;
-  if (shape is RoundedRectangleBorder) {
+  if (shape is RoundedRectangleBorder && rim.strokeOutset <= 0) {
     return BoxDecoration(
       color: fill,
       borderRadius: shape.borderRadius,
@@ -482,10 +483,19 @@ Decoration minimalFrame(
   }
   return ShapeDecoration(
     color: fill,
-    shape: shape.copyWith(side: rim),
+    shape: minimalRimmed(shape, rim),
     shadows: shadows,
   );
 }
+
+/// [shape] with [side] on it. Outside the edge a rounded rectangle's own
+/// border adds its distance to every corner, so round a square part it would
+/// be round; ui_core's keeps a square corner square.
+OutlinedBorder minimalRimmed(OutlinedBorder shape, BorderSide side) =>
+    (shape is RoundedRectangleBorder && side.strokeOutset > 0
+            ? RawCornerBorder(borderRadius: shape.borderRadius)
+            : shape)
+        .copyWith(side: side);
 
 /// [shape] grown or shrunk by [factor] (a 20 px check on a 16 px scale):
 /// its corners and border; as given at 1, or when it does not scale to an
