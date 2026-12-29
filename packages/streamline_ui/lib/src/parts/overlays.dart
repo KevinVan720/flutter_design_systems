@@ -496,11 +496,15 @@ Widget _sheetBody(
 /// The enamel of a sheet: a chrome-framed panel whose frame runs on past
 /// the screen's [edges].
 class _SheetPainter extends CustomPainter {
-  _SheetPainter(this.m, this.radius, this.edges);
+  _SheetPainter(this.m, this.radius, this.edges, {this.endsAtFoot = false});
 
   final Metal m;
   final double radius;
   final EdgeInsets edges;
+
+  /// Whether what runs on past the foot is cut there: over a bar the sheet
+  /// stands on, it would lie on the bar.
+  final bool endsAtFoot;
 
   @override
   void paint(Canvas c, Size s) {
@@ -510,12 +514,21 @@ class _SheetPainter extends CustomPainter {
       s.width + edges.right,
       s.height + edges.bottom,
     );
+    if (endsAtFoot) {
+      c.clipRect(Rect.fromLTRB(-_far, -_far, s.width + _far, s.height));
+    }
     m.panel(c, rr(panel, radius), 3);
   }
 
   @override
   bool shouldRepaint(_SheetPainter old) =>
-      old.m != m || old.radius != radius || old.edges != edges;
+      old.m != m ||
+      old.radius != radius ||
+      old.edges != edges ||
+      old.endsAtFoot != endsAtFoot;
+
+  // Past any shadow.
+  static const double _far = 1000;
 }
 
 /// A bottom sheet: an enamel panel risen from the foot of the screen, its
@@ -583,7 +596,12 @@ class StreamlineSheet extends StatelessWidget {
     final r = m.theme.shapes.dialog;
     final dialog = RawBottomSheetRoute.isDialogOf(context);
     return InkPaint(
-      painter: _SheetPainter(m, r, EdgeInsets.only(bottom: dialog ? 0 : r)),
+      painter: _SheetPainter(
+        m,
+        r,
+        EdgeInsets.only(bottom: dialog ? 0 : r),
+        endsAtFoot: !dialog,
+      ),
       child: StreamlineSeat(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(22, 0, 22, 0),

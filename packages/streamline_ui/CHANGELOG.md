@@ -8,6 +8,8 @@
 ### Fixed
 
 - `StreamlineMenu` shows an entry's `labelWidget`. It showed the label's words; the menu bar and the context menu had it.
+- A bottom sheet over a tab bar ends at the bar. Its frame, which runs on past the screen's edge, lay over the bar's top
+  and cut its signs.
 
 ## 5.6.0
 
