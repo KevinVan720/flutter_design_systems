@@ -902,6 +902,7 @@ class BrutalMenuBar extends StatelessWidget {
                   labelWidget: item.label,
                   onPressed: item.onPressed,
                   shortcut: item.shortcutLabel(context),
+                  checked: item.checked,
                   data: item,
                   isDestructiveAction: item.isDestructiveAction,
                 ),
@@ -981,6 +982,7 @@ class BrutalMenuBar extends StatelessWidget {
             icon: item?.icon,
             isDestructiveAction: entry.isDestructiveAction,
             states: states,
+            chosen: entry.checked ?? false,
             trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
           );
         }

@@ -36,6 +36,7 @@ class BrutalMenuItem {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.checked,
     this.shortcut,
     this.activator,
     this.isDestructiveAction = false,
@@ -46,6 +47,11 @@ class BrutalMenuItem {
 
   /// What choosing it does; null disables it.
   final VoidCallback? onPressed;
+
+  /// Whether it is the choice in force, in a menu, a context menu or a menu bar:
+  /// its text bold with a square mark at the row's end, as a select's chosen
+  /// item, and a screen reader says so. Null where the item is no choice.
+  final bool? checked;
 
   /// A glyph before the text.
   final Widget? icon;
@@ -205,6 +211,7 @@ class BrutalMenuRow extends StatelessWidget {
     this.trailing,
     this.isDestructiveAction = false,
     this.checked = false,
+    this.chosen = false,
     this.style,
   });
 
@@ -226,6 +233,10 @@ class BrutalMenuRow extends StatelessWidget {
   /// Whether it is on: a square mark at its start. A list's chosen row is
   /// also [WidgetState.selected] in [states], which text colours it.
   final bool checked;
+
+  /// Whether it is a menu's choice in force: its text bold, with a square mark
+  /// at its end, so that every row's text begins on one edge.
+  final bool chosen;
 
   /// Its style, over [BrutalThemeData.menuStyle].
   ///
@@ -323,7 +334,12 @@ class BrutalMenuRow extends StatelessWidget {
                 Expanded(
                   child: brutalSlot(
                     label,
-                    layered.text(theme.textTheme.body.copyWith(color: words)),
+                    layered.text(
+                      theme.textTheme.body.copyWith(
+                        color: words,
+                        fontWeight: chosen ? FontWeight.w700 : null,
+                      ),
+                    ),
                     (w, s) => RawCapCenter(
                       capHeightFactor: BrutalTheme.of(context).capHeightFactor,
                       child: Text(
@@ -347,6 +363,13 @@ class BrutalMenuRow extends StatelessWidget {
                       data: IconThemeData(size: 16, color: words),
                       child: trailing!,
                     ),
+                  ),
+                ],
+                if (chosen) ...[
+                  const SizedBox(width: BrutalSpacing.medium),
+                  SizedBox.square(
+                    dimension: 12,
+                    child: ColoredBox(color: words),
                   ),
                 ],
               ],
@@ -386,6 +409,7 @@ class BrutalMenuRow extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('checked', value: checked, ifTrue: 'checked'))
+      ..add(FlagProperty('chosen', value: chosen, ifTrue: 'chosen'))
       ..add(
         DiagnosticsProperty<BrutalStyle>('style', style, defaultValue: null),
       );
@@ -550,12 +574,14 @@ class _MenuListState extends State<_MenuList> {
                       item.onPressed!();
                     },
               focusNode: _nodes[i],
+              checked: item.checked,
               semanticLabel: brutalTextOf(item.label),
               excludeSemantics: brutalTextOf(item.label) != null,
               builder: (context, states, _) => BrutalMenuRow(
                 label: item.label,
                 icon: item.icon,
                 states: states,
+                chosen: item.checked ?? false,
                 isDestructiveAction: item.isDestructiveAction,
                 trailing: switch (item.shortcutLabel(context)) {
                   final keys? => Text(keys),
@@ -616,6 +642,7 @@ class BrutalContextMenu extends StatelessWidget {
             labelWidget: item.label,
             onPressed: item.onPressed,
             shortcut: item.shortcutLabel(context),
+            checked: item.checked,
             data: item,
             isDestructiveAction: item.isDestructiveAction,
           ),
@@ -627,6 +654,7 @@ class BrutalContextMenu extends StatelessWidget {
           icon: item?.icon,
           isDestructiveAction: entry.isDestructiveAction,
           states: states,
+          chosen: entry.checked ?? false,
           trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
           style: style,
         );
