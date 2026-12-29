@@ -296,7 +296,9 @@ class ClayDataTable<R> extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (chevrons > 0) SizedBox(width: chevrons),
+              // In as the rows' plates are, so that the box, the names and the
+              // cells stand in one line, clear of the slab's corner.
+              SizedBox(width: math.max(ClaySpacing.tight, chevrons)),
               if (selectable)
                 RawButton(
                   onPressed: controller.pageRows.isEmpty
@@ -314,7 +316,7 @@ class ClayDataTable<R> extends StatelessWidget {
                       radius: clayCornerBetween(theme, 10),
                     ),
                     child: SizedBox(
-                      width: _box,
+                      width: _box - 4,
                       child: Center(
                         child: mark(switch (page) {
                           RawDataTableSelection.all => true,

@@ -16,6 +16,8 @@
   otherwise moves, 340 ms.
 - With less motion a `ClaySheetPage` with `fullScreen` fades in its place. It rose from the foot of the screen.
 - An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+- In a `ClayDataTable` the checkbox over the rows stands over theirs, and in one without checkboxes a heading over its
+  cells. They stood 2 and 4 further out, and under the pointer their clay reached over the slab's round corner.
 
 ## 5.8.0
 
