@@ -19,7 +19,12 @@ import 'package:gloss_ui/gloss_ui.dart'
     show GlossGlaze, GlossPageTexture, GlossThemeData;
 import 'package:hologram_ui/hologram_ui.dart' show HologramThemeData;
 import 'package:lacquer_ui/lacquer_ui.dart' show LacquerThemeData;
-import 'package:minimal_ui/minimal_ui.dart' show MinimalThemeData;
+import 'package:minimal_ui/minimal_ui.dart'
+    show
+        MinimalCardTreatment,
+        MinimalComponentThemes,
+        MinimalStyle,
+        MinimalThemeData;
 import 'package:nothing_ui/nothing_ui.dart' show NothingThemeData;
 import 'package:stint_ant_design/design/theme.dart' as ant;
 import 'package:stint_appliance/design/theme.dart' as appliance;
@@ -334,7 +339,7 @@ const _facts = <String, List<_Fact>>{
   ],
   'minimal': [
     _Fact('hairline', 'Lines', as: _As.px),
-    _Fact('cardTreatment', 'Cards', words: {'inset': 'set in'}),
+    _Fact('cards', 'Cards', words: {'inset': 'set in'}),
     _Fact('shapeScheme.corners.small', 'Corners', as: _As.px),
     _Fact('mainButton', 'Main button'),
     _Fact('deleteButton', 'Delete button'),
@@ -621,7 +626,7 @@ Map<String, Object?> _untold(Object theme) => switch (theme) {
       GlossGlaze.candy => 'candy',
       GlossGlaze.satin => 'satin',
       GlossGlaze.matte => 'matte',
-      _ => 'its own',
+      _ => 'lacquer',
     },
     'pageTexture': switch (theme.pageTexture) {
       GlossPageTexture.plain => 'plain',
@@ -648,9 +653,23 @@ Map<String, Object?> _untold(Object theme) => switch (theme) {
   },
   MinimalThemeData(:final colors, :final components) => {
     'headings': theme.text.h1.fontFamily,
+    // A raised card shows what its style and the shadows make of it.
+    'cards': switch (theme.cardTreatment) {
+      MinimalCardTreatment.raised => switch (components.card) {
+        MinimalStyle(:final side?)
+            when (side.resolve(const {})?.width ?? 0) > 0 =>
+          'outlined',
+        final card
+            when (card?.shadows?.resolve(const {}) ?? theme.shadowSm).isEmpty =>
+          'filled',
+        _ => 'raised',
+      },
+      final its => its.name,
+    },
     'mainButton':
-        components.primaryButton?.backgroundColor?.resolve(const {}) ==
-            colors.success
+        colors.success != colors.foreground &&
+            components.primaryButton?.backgroundColor?.resolve(const {}) ==
+                colors.success
         ? 'green'
         : 'the accent',
     'deleteButton':
@@ -809,6 +828,33 @@ void main() {
       isEmpty,
       reason: 'a style names the typeface it brings among what it changes',
     );
+    // What a page says of a preset is what its picture shows.
+    expect(
+      [
+        for (final MapEntry(key: look, value: its) in changes.entries)
+          for (final MapEntry(key: style, value: lines) in its.entries)
+            if (lines.any((line) => line.last == 'its own')) '$look, $style',
+      ],
+      isEmpty,
+      reason: '"its own" says nothing',
+    );
+    for (final MapEntry(key: style, value: lines)
+        in changes['minimal']!.entries) {
+      final theme =
+          _looks['minimal']!.theme(style, Brightness.light) as MinimalThemeData;
+      final MinimalComponentThemes(:card, :primaryButton) = theme.components;
+      if (lines.any((line) => line.last == 'green')) {
+        final key = primaryButton!.backgroundColor!.resolve(const {})!;
+        expect(
+          HSVColor.fromColor(key).saturation,
+          greaterThan(.3),
+          reason: style,
+        );
+      }
+      if (lines.any((line) => line.first == 'Cards' && line.last == 'raised')) {
+        expect(card?.side?.resolve(const {})?.width ?? 0, 0, reason: style);
+      }
+    }
     expect(
       [
         for (final MapEntry(key: look, value: facts) in _facts.entries)
