@@ -17,7 +17,7 @@ export 'src/app.dart';
 export 'src/page_route.dart';
 export 'src/icons/icons.dart' show NothingIcon, NothingIconData, NothingIcons;
 export 'src/surface/face.dart';
-export 'src/surface/surface.dart' show NothingSurface, RenderNothingSurface;
+export 'src/surface/surface.dart' show NothingSurface;
 export 'src/parts/accordion.dart';
 export 'src/parts/action_sheet.dart';
 export 'src/parts/animated_rows.dart';

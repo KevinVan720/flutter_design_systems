@@ -55,7 +55,7 @@ NothingThemeData siteThemeOn(
     TargetPlatform.macOS || TargetPlatform.windows || TargetPlatform.linux
         when MediaQuery.sizeOf(context).width >= 900 =>
       NothingDensity.compact,
-    _ => NothingDensity.comfortable,
+    _ => NothingDensity.standard,
   },
 );
 

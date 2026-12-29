@@ -103,7 +103,7 @@ class _FocusPageState extends State<FocusPage> {
             ),
           ),
           NothingButton.accent(
-            wide: true,
+            expand: true,
             onPressed: _toggle,
             child: Text(running ? 'Stop' : 'Start'),
           ),
@@ -206,7 +206,7 @@ class _FocusPageState extends State<FocusPage> {
   `NothingSliverListGroup`. A page that doesn't scroll is a `Column` with a `NothingAppBar`.
 - Because the page scrolls, its height has no end: a `Row` in it keeps `crossAxisAlignment: CrossAxisAlignment.start`.
 - The act stands by what it acts on, as in the card above. An act for the whole page is a `NothingFloatingActionButton` on
-  a phone and `action:` of `NothingScaffold` with places; a form has it under its last field, `wide: true` on
+  a phone and `action:` of `NothingScaffold` with places; a form has it under its last field, `expand: true` on
   `NothingButton.primary`.
 - Two to five main places: `NothingScaffold.branches` with a page for each. It is a floating bar on a phone, a rail from 600
   and a sidebar from 1024.

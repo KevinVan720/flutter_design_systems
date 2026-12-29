@@ -59,7 +59,7 @@ class _ExampleState extends State<Example> {
                   Padding(
                     padding: const EdgeInsets.all(16),
                     child: NothingSegmentedButton<NothingFigures>(
-                      expanded: true,
+                      expand: true,
                       semanticLabel: 'Figures',
                       segments: const [
                         NothingSegment(

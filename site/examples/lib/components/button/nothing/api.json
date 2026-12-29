@@ -7,7 +7,7 @@
     "onLongPress": "Called when the button is held down.",
     "isDestructiveAction": "Whether the action deletes or ends something. The label turns red.",
     "loading": "Whether the action is still running. Dots take the label's place, and presses are ignored.",
-    "wide": "Whether the button fills the width, a little taller, for buttons under each other in a dialog.",
+    "expand": "Whether the button fills the width, a little taller, for buttons under each other in a dialog.",
     "semanticLabel": "What a screen reader reads instead of the label."
   },
   "keyboardNote": "`NothingButton.primary` is for the main action. `NothingButton.accent` has the accent colour and is for the one thing that matters on a page. `NothingButton.soft` has a quiet fill, for a second wide button in a dialog. `NothingButton.text` has no edge."

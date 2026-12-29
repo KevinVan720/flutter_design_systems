@@ -65,7 +65,7 @@ class NothingSegmentedButton<T> extends StatelessWidget {
     required this.segments,
     required this.value,
     required this.onChanged,
-    this.expanded = false,
+    this.expand = false,
     this.semanticLabel,
     this.style,
   });
@@ -80,7 +80,7 @@ class NothingSegmentedButton<T> extends StatelessWidget {
   final ValueChanged<T>? onChanged;
 
   /// Whether it is as wide as its place.
-  final bool expanded;
+  final bool expand;
 
   /// What a screen reader calls it.
   final String? semanticLabel;
@@ -153,7 +153,7 @@ class NothingSegmentedButton<T> extends StatelessWidget {
         child: NothingGlideRow(
           index: chosen,
           equal: true,
-          expand: expanded,
+          expand: expand,
           stacks: true,
           piece: Padding(
             padding: const EdgeInsets.symmetric(vertical: 2),

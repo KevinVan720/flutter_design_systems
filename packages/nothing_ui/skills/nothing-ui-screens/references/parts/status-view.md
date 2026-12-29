@@ -15,20 +15,13 @@ A status view says what happened to a part of the page and what people can do ab
 
 - `required Widget title`: What happened, in a few words.
 - `Widget? message`: What to do next.
-- `NothingIconData? icon`: The icon above the title. By default it follows the tone.
+- `Widget? icon`: The icon above the title. By default it follows the tone.
 - `Widget? picture`: A `NothingDotPicture` in a frame, instead of the icon.
 - `NothingTone tone = NothingTone.neutral`: The kind of message: neutral, success, warning or danger. It sets the icon and its colour.
 - `List<Widget> actions = const []`: Buttons under the message.
 - `bool compact = false`: Whether to use a smaller icon and title, for a small panel.
 
 ## Its pieces
-
-`NothingIconData(path, …)`
-
-- `String path`: The SVG path data.
-- `bool directional = false`: Whether it points along the reading direction, and is mirrored from right to left.
-
-`NothingIconData.symbol(…)`: The path data of a Material Symbol, as its SVG file has it (a box 960 by 960 that ends at 0), filled.
 
 `NothingTone`: `neutral`, `success`, `warning`, `danger`
 

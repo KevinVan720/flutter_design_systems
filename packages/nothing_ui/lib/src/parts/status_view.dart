@@ -17,7 +17,7 @@ import 'common.dart';
 ///
 /// ```dart
 /// NothingStatusView(
-///   icon: NothingIcons.folder,
+///   icon: const NothingIcon(NothingIcons.folder),
 ///   title: const Text('No projects yet'),
 ///   message: const Text('Start one, or bring one in from a file.'),
 ///   actions: [
@@ -48,7 +48,7 @@ class NothingStatusView extends StatelessWidget {
   final Widget? message;
 
   /// The icon over it; the [tone]'s own when null, none for a neutral one.
-  final NothingIconData? icon;
+  final Widget? icon;
 
   /// A [NothingDotPicture] in the frame, in place of the icon; a [compact] view
   /// shows the icon.
@@ -75,14 +75,13 @@ class NothingStatusView extends StatelessWidget {
     ], const {});
     final c = part.colors;
     final type = part.type;
-    final glyph =
-        icon ??
-        switch (tone) {
-          NothingTone.neutral => null,
-          NothingTone.success => NothingIcons.success,
-          NothingTone.warning => NothingIcons.warning,
-          NothingTone.danger => NothingIcons.error,
-        };
+    final own = switch (tone) {
+      NothingTone.neutral => null,
+      NothingTone.success => NothingIcons.success,
+      NothingTone.warning => NothingIcons.warning,
+      NothingTone.danger => NothingIcons.error,
+    };
+    final glyph = icon ?? (own == null ? null : NothingIcon(own));
     final faint = part.iconInk(
       tone == NothingTone.neutral ? c.inkFaint : tone.of(c),
     );
@@ -109,15 +108,17 @@ class NothingStatusView extends StatelessWidget {
                       child: SizedBox.square(
                         dimension: 40,
                         child: Center(
-                          child: NothingIcon(
-                            glyph,
-                            size: part.look.iconSize ?? 18,
-                            applyTextScaling: false,
-                            color: part.iconInk(
-                              tone == NothingTone.neutral
-                                  ? c.inkMuted
-                                  : tone.of(c),
+                          child: IconTheme.merge(
+                            data: IconThemeData(
+                              size: part.look.iconSize ?? 18,
+                              applyTextScaling: false,
+                              color: part.iconInk(
+                                tone == NothingTone.neutral
+                                    ? c.inkMuted
+                                    : tone.of(c),
+                              ),
                             ),
+                            child: glyph,
                           ),
                         ),
                       ),
@@ -125,13 +126,15 @@ class NothingStatusView extends StatelessWidget {
                     const SizedBox(height: 12),
                   ],
                 ] else if (picture == null && glyph != null) ...[
-                  NothingIcon(
-                    glyph,
-                    size: part.look.iconSize ?? 48,
-                    applyTextScaling: false,
-                    color: part.iconInk(
-                      tone == NothingTone.neutral ? c.inkMuted : tone.of(c),
+                  IconTheme.merge(
+                    data: IconThemeData(
+                      size: part.look.iconSize ?? 48,
+                      applyTextScaling: false,
+                      color: part.iconInk(
+                        tone == NothingTone.neutral ? c.inkMuted : tone.of(c),
+                      ),
                     ),
+                    child: glyph,
                   ),
                   const SizedBox(height: 10),
                 ] else if (picture != null) ...[

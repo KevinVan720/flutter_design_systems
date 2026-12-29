@@ -17,7 +17,7 @@ class _ReviewOrderState extends State<ReviewOrder> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          NothingStepProgress(steps: steps, current: step),
+          NothingStepProgress(steps: steps, currentStep: step),
           const SizedBox(height: 12),
           Text('Step ${step + 1}: ${steps[step]}'),
           const SizedBox(height: 12),

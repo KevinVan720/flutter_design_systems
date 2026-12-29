@@ -140,7 +140,7 @@ class NothingButtonGroup extends StatelessWidget {
     super.key,
     required this.items,
     this.iconsOnly = false,
-    this.expanded = false,
+    this.expand = false,
     this.semanticLabel,
     this.style,
   });
@@ -152,7 +152,7 @@ class NothingButtonGroup extends StatelessWidget {
   final bool iconsOnly;
 
   /// Whether they share the whole width.
-  final bool expanded;
+  final bool expand;
 
   /// The group's name for a screen reader.
   final String? semanticLabel;
@@ -171,7 +171,7 @@ class NothingButtonGroup extends StatelessWidget {
       child: _tray(
         context,
         NothingPart(context, layers, const {}),
-        expanded: expanded,
+        expanded: expand,
         children: [
           for (final item in items)
             RawButton(
@@ -204,7 +204,7 @@ class NothingButtonGroup extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('items', items.length))
-      ..add(FlagProperty('expanded', value: expanded, ifTrue: 'expanded'))
+      ..add(FlagProperty('expand', value: expand, ifTrue: 'expand'))
       ..add(
         DiagnosticsProperty<NothingStyle>('style', style, defaultValue: null),
       );
@@ -240,7 +240,7 @@ class NothingToggleGroup<T> extends StatelessWidget {
     this.multiSelectionEnabled = true,
     this.emptySelectionAllowed = true,
     this.iconsOnly = false,
-    this.expanded = false,
+    this.expand = false,
     this.semanticLabel,
     this.style,
   });
@@ -264,19 +264,19 @@ class NothingToggleGroup<T> extends StatelessWidget {
   final bool iconsOnly;
 
   /// Whether they share the whole width.
-  final bool expanded;
+  final bool expand;
 
   /// The group's name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [NothingThemeData.toggleStyle]: the faces, words
+  /// Its look over [NothingThemeData.toggleGroupStyle]: the faces, words
   /// and icons of the options, the padding and, with
   /// [NothingStyle.minimumSize], how high it is.
   final NothingStyle? style;
 
   @override
   Widget build(BuildContext context) {
-    final layers = [style, NothingTheme.of(context).toggleStyle];
+    final layers = [style, NothingTheme.of(context).toggleGroupStyle];
     final byValue = {for (final option in options) option.value: option};
     return RawSegmentedButton<T>(
       options: [for (final option in options) option.value],
@@ -296,7 +296,7 @@ class NothingToggleGroup<T> extends StatelessWidget {
       layoutBuilder: (context, items) => _tray(
         context,
         NothingPart(context, layers, const {}),
-        expanded: expanded,
+        expanded: expand,
         children: items,
       ),
       itemBuilder: (context, value, states) {

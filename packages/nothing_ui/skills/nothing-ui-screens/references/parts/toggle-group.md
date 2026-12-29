@@ -20,7 +20,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 - `bool multiSelectionEnabled = true`: Whether several can be on at once.
 - `bool emptySelectionAllowed = true`: Whether all of them can be off.
 - `bool iconsOnly = false`: Whether to show only the icons. A screen reader still reads the labels.
-- `bool expanded = false`: Whether the toggles share the whole width.
+- `bool expand = false`: Whether the toggles share the whole width.
 - `String? semanticLabel`: The name of the group, for a screen reader.
 
 ## Its pieces

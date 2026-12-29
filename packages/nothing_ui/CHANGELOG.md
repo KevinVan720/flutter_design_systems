@@ -1,3 +1,35 @@
+## 1.0.0
+
+The names stay as they are until 2.0. Some change once more before that, so that a part, a parameter or a style is called
+the same in every look.
+
+### Added
+
+- `clearable` on `NothingDateTimePicker`: the calendar has a button that takes the day and the time away.
+
+### Moving from 0.x
+
+Set the constraint to `^1.0.0` and run `dart fix --apply`. It makes these changes:
+
+| 0.x | 1.0 |
+| --- | --- |
+| `NothingButton.wide` | `expand` |
+| `NothingSegmentedButton.expanded`, `NothingToggleGroup.expanded`, `NothingButtonGroup.expanded` | `expand` |
+| `NothingPagination.count` | `pageCount` |
+| `NothingStepProgress.current` | `currentStep` |
+| `NothingRadioGroup.legendText`, `NothingCheckboxGroup.legendText` | `labelText` |
+| `NothingThemeData.stepStyle` | `stepProgressStyle` |
+| `NothingThemeData.toggleStyle` | `toggleGroupStyle` |
+
+These are yours to make; the analyzer names each place:
+
+| 0.x | 1.0 |
+| --- | --- |
+| `NothingDensity.comfortable` | `NothingDensity.standard` |
+| `NothingStatusView(icon: NothingIcons.folder)` | `icon: const NothingIcon(NothingIcons.folder)`: any widget can be the icon |
+| `NothingDateTimePicker.onChanged` with a `DateTime` | with a `DateTime?`: null when the day and the time are cleared |
+| `RenderNothingSurface` | not in the library any more: it had no use outside |
+
 ## 0.3.1
 
 ### Added

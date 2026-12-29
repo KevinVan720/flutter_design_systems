@@ -74,12 +74,12 @@ class NothingThemeData with Diagnosticable {
     this.avatarStyle,
     this.floatingActionButtonStyle,
     this.linkStyle,
-    this.toggleStyle,
+    this.toggleGroupStyle,
     this.toolbarStyle,
     this.appBarStyle,
     this.paginationStyle,
     this.pageDotsStyle,
-    this.stepStyle,
+    this.stepProgressStyle,
     this.tooltipStyle,
     this.popoverStyle,
     this.sheetStyle,
@@ -158,12 +158,12 @@ class NothingThemeData with Diagnosticable {
     NothingStyle? avatarStyle,
     NothingStyle? floatingActionButtonStyle,
     NothingStyle? linkStyle,
-    NothingStyle? toggleStyle,
+    NothingStyle? toggleGroupStyle,
     NothingStyle? toolbarStyle,
     NothingStyle? appBarStyle,
     NothingStyle? paginationStyle,
     NothingStyle? pageDotsStyle,
-    NothingStyle? stepStyle,
+    NothingStyle? stepProgressStyle,
     NothingStyle? tooltipStyle,
     NothingStyle? popoverStyle,
     NothingStyle? sheetStyle,
@@ -242,12 +242,12 @@ class NothingThemeData with Diagnosticable {
     avatarStyle: avatarStyle,
     floatingActionButtonStyle: floatingActionButtonStyle,
     linkStyle: linkStyle,
-    toggleStyle: toggleStyle,
+    toggleGroupStyle: toggleGroupStyle,
     toolbarStyle: toolbarStyle,
     appBarStyle: appBarStyle,
     paginationStyle: paginationStyle,
     pageDotsStyle: pageDotsStyle,
-    stepStyle: stepStyle,
+    stepProgressStyle: stepProgressStyle,
     tooltipStyle: tooltipStyle,
     popoverStyle: popoverStyle,
     sheetStyle: sheetStyle,
@@ -324,12 +324,12 @@ class NothingThemeData with Diagnosticable {
     NothingStyle? avatarStyle,
     NothingStyle? floatingActionButtonStyle,
     NothingStyle? linkStyle,
-    NothingStyle? toggleStyle,
+    NothingStyle? toggleGroupStyle,
     NothingStyle? toolbarStyle,
     NothingStyle? appBarStyle,
     NothingStyle? paginationStyle,
     NothingStyle? pageDotsStyle,
-    NothingStyle? stepStyle,
+    NothingStyle? stepProgressStyle,
     NothingStyle? tooltipStyle,
     NothingStyle? popoverStyle,
     NothingStyle? sheetStyle,
@@ -408,12 +408,12 @@ class NothingThemeData with Diagnosticable {
     avatarStyle: avatarStyle,
     floatingActionButtonStyle: floatingActionButtonStyle,
     linkStyle: linkStyle,
-    toggleStyle: toggleStyle,
+    toggleGroupStyle: toggleGroupStyle,
     toolbarStyle: toolbarStyle,
     appBarStyle: appBarStyle,
     paginationStyle: paginationStyle,
     pageDotsStyle: pageDotsStyle,
-    stepStyle: stepStyle,
+    stepProgressStyle: stepProgressStyle,
     tooltipStyle: tooltipStyle,
     popoverStyle: popoverStyle,
     sheetStyle: sheetStyle,
@@ -645,7 +645,7 @@ class NothingThemeData with Diagnosticable {
   final NothingStyle? linkStyle;
 
   /// Every [NothingToggleGroup]'s look.
-  final NothingStyle? toggleStyle;
+  final NothingStyle? toggleGroupStyle;
 
   /// Every [NothingToolbar]'s bar.
   final NothingStyle? toolbarStyle;
@@ -660,7 +660,7 @@ class NothingThemeData with Diagnosticable {
   final NothingStyle? pageDotsStyle;
 
   /// Every [NothingStepProgress]' look.
-  final NothingStyle? stepStyle;
+  final NothingStyle? stepProgressStyle;
 
   /// Every [NothingTooltip]'s look.
   final NothingStyle? tooltipStyle;
@@ -724,12 +724,12 @@ class NothingThemeData with Diagnosticable {
     NothingStyle? avatarStyle,
     NothingStyle? floatingActionButtonStyle,
     NothingStyle? linkStyle,
-    NothingStyle? toggleStyle,
+    NothingStyle? toggleGroupStyle,
     NothingStyle? toolbarStyle,
     NothingStyle? appBarStyle,
     NothingStyle? paginationStyle,
     NothingStyle? pageDotsStyle,
-    NothingStyle? stepStyle,
+    NothingStyle? stepProgressStyle,
     NothingStyle? tooltipStyle,
     NothingStyle? popoverStyle,
     NothingStyle? sheetStyle,
@@ -841,12 +841,12 @@ class NothingThemeData with Diagnosticable {
     floatingActionButtonStyle:
         floatingActionButtonStyle ?? this.floatingActionButtonStyle,
     linkStyle: linkStyle ?? this.linkStyle,
-    toggleStyle: toggleStyle ?? this.toggleStyle,
+    toggleGroupStyle: toggleGroupStyle ?? this.toggleGroupStyle,
     toolbarStyle: toolbarStyle ?? this.toolbarStyle,
     appBarStyle: appBarStyle ?? this.appBarStyle,
     paginationStyle: paginationStyle ?? this.paginationStyle,
     pageDotsStyle: pageDotsStyle ?? this.pageDotsStyle,
-    stepStyle: stepStyle ?? this.stepStyle,
+    stepProgressStyle: stepProgressStyle ?? this.stepProgressStyle,
     tooltipStyle: tooltipStyle ?? this.tooltipStyle,
     popoverStyle: popoverStyle ?? this.popoverStyle,
     sheetStyle: sheetStyle ?? this.sheetStyle,
@@ -885,12 +885,12 @@ class NothingThemeData with Diagnosticable {
     avatarStyle,
     floatingActionButtonStyle,
     linkStyle,
-    toggleStyle,
+    toggleGroupStyle,
     toolbarStyle,
     appBarStyle,
     paginationStyle,
     pageDotsStyle,
-    stepStyle,
+    stepProgressStyle,
     tooltipStyle,
     popoverStyle,
     sheetStyle,

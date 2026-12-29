@@ -110,7 +110,7 @@ void main() {
 
     expect(
       await height(NothingDensity.compact),
-      lessThan(await height(NothingDensity.comfortable)),
+      lessThan(await height(NothingDensity.standard)),
     );
   });
 }
