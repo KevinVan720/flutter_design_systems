@@ -283,13 +283,17 @@ class _RoomTasks extends StatelessWidget {
                   aside: w.number(of.length),
                   rows: [
                     for (final task in of)
-                      kit.row(
-                        context,
-                        leading: kit.state(workOf(stage)),
-                        title: w.text(task.title),
-                        facts: crew.doingOf(task.id) ?? w.shortDate(task.due),
-                        act: GiveTo(task),
-                        onPressed: () => context.host.open(task, from: project),
+                      SaysHowFar(
+                        task.id,
+                        builder: (context) => kit.row(
+                          context,
+                          leading: kit.state(workOf(stage)),
+                          title: w.text(task.title),
+                          facts: crew.doingOf(task.id) ?? w.shortDate(task.due),
+                          act: GiveTo(task),
+                          onPressed: () =>
+                              context.host.open(task, from: project),
+                        ),
                       ),
                   ],
                 ),

@@ -241,9 +241,12 @@ class _ProjectorKit extends StudioKit {
         );
       case StudioCard.agent:
         final task = context.host.c.draft?.task;
-        return _Pane(
-          done: task == null ? 0 : _doneOf(context, task),
-          child: child,
+        return SaysHowFar(
+          task?.id ?? '',
+          builder: (context) => _Pane(
+            done: task == null ? 0 : _doneOf(context, task),
+            child: child,
+          ),
         );
       case StudioCard.picked:
         return _Pane(

@@ -67,25 +67,28 @@ class AtWorkNow extends StatelessWidget {
           final task = c.data.tasks.where((t) => t.id == now.task).firstOrNull;
           // Deleted, it has no row to leave with.
           if (task == null) return const SizedBox.shrink();
-          return kit.atWork(
-            context,
-            who: now.who,
-            title: w.text(task.title),
-            facts: [
-              crew.shortName(now.who),
-              c.projectName(task.project),
-              if (now.of case final of?) w.countOf(now.done!, of),
-            ].join(w.dot),
-            time: ValueListenableBuilder(
-              valueListenable: crew.seconds,
-              builder: (context, _, _) => KitText(
-                w.duration(
-                  math.max(1, crew.now.difference(now.since).inMinutes),
+          return SaysHowFar(
+            task.id,
+            builder: (context) => kit.atWork(
+              context,
+              who: now.who,
+              title: w.text(task.title),
+              facts: [
+                crew.shortName(now.who),
+                c.projectName(task.project),
+                if (now.of case final of?) w.countOf(now.done!, of),
+              ].join(w.dot),
+              time: ValueListenableBuilder(
+                valueListenable: crew.seconds,
+                builder: (context, _, _) => KitText(
+                  w.duration(
+                    math.max(1, crew.now.difference(now.since).inMinutes),
+                  ),
+                  style: kit.text(context).small,
                 ),
-                style: kit.text(context).small,
               ),
+              onPressed: () => context.host.open(task),
             ),
-            onPressed: () => context.host.open(task),
           );
         },
       ),
