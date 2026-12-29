@@ -102,11 +102,14 @@ class KeycapDialog extends StatelessWidget {
                 ? null
                 : Padding(
                     padding: const EdgeInsets.only(top: KeycapSpacing.large),
-                    child: RawActionBar(
-                      spacing: KeycapSpacing.small,
-                      overflowSpacing: KeycapSpacing.small,
-                      expanded: narrow,
-                      children: actions,
+                    child: KeycapKeyLine(
+                      keys: actions,
+                      child: RawActionBar(
+                        spacing: KeycapSpacing.small,
+                        overflowSpacing: KeycapSpacing.small,
+                        expanded: narrow,
+                        children: actions,
+                      ),
                     ),
                   ),
             child: DefaultTextStyle.merge(
@@ -386,11 +389,14 @@ class KeycapSheet extends StatelessWidget {
                           ),
                           // Sharing the foot while they fit, else stacked, the
                           // main key on top.
-                          child: RawActionBar(
-                            spacing: KeycapSpacing.small,
-                            overflowSpacing: KeycapSpacing.small,
-                            expanded: true,
-                            children: footer,
+                          child: KeycapKeyLine(
+                            keys: footer,
+                            child: RawActionBar(
+                              spacing: KeycapSpacing.small,
+                              overflowSpacing: KeycapSpacing.small,
+                              expanded: true,
+                              children: footer,
+                            ),
                           ),
                         )
                       : null,

@@ -1540,6 +1540,41 @@ class KeycapProfile with Diagnosticable {
   }
 }
 
+/// How much of a key shows. Every part is a full key unless an app says
+/// otherwise: for all of them in [KeycapThemeData.strength], for one kind in its
+/// component theme and for one key in its style ([keycapStrength],
+/// `KeycapButton.styleFrom(strength:)`).
+///
+/// ```dart
+/// // Quiet keys, and one that leads.
+/// KeycapThemeData.light().copyWith(
+///   strength: KeycapStrength.half,
+///   accentButtonStyle: KeycapButton.styleFrom(strength: KeycapStrength.full),
+/// )
+/// ```
+enum KeycapStrength {
+  /// The whole cap: the profile's walls, its dish and its finish.
+  full,
+
+  /// A shallower cap in the colour of the ground it stands on, its walls, dish,
+  /// finish and shadow the [KeycapThemeData.halfDepth] share of a full one's,
+  /// no higher than 44.
+  half,
+
+  /// The flattest cap: a narrow front wall, a level, plain top and a small
+  /// shadow, for what stands in rows.
+  low,
+}
+
+/// The slot of a part's style for its [KeycapStrength].
+///
+/// ```dart
+/// KeycapStyle(slots: {keycapStrength: WidgetStatePropertyAll(KeycapStrength.low)})
+/// ```
+const RawStyleSlot<KeycapStrength> keycapStrength = RawStyleSlot(
+  'keycap.strength',
+);
+
 /// Where a key button's text is printed on its cap
 /// ([KeycapThemeData.legend]).
 enum KeycapLegendPlacement {
@@ -1606,7 +1641,9 @@ class KeycapFinish with Diagnosticable {
   }
 }
 
-/// Which keys a backlight shines from ([KeycapBacklight.mode]).
+/// Which keys a backlight shines from ([KeycapBacklight.mode]). By
+/// default the lamp reaches every key the mode names; with
+/// [KeycapBacklight.mainOnly] only the main action and what is chosen.
 enum KeycapBacklightMode {
   /// None.
   off,
@@ -1654,6 +1691,7 @@ class KeycapBacklight with Diagnosticable {
     this.color,
     this.strength = 1,
     this.glow = KeycapGlow.halo,
+    this.mainOnly = false,
   });
 
   /// No backlight.
@@ -1687,6 +1725,12 @@ class KeycapBacklight with Diagnosticable {
   /// line in the seam.
   final KeycapGlow glow;
 
+  /// Whether it lights the foot of nothing but the main action (a full accent
+  /// key) and the key that is chosen in a row, a bar or a list, the others
+  /// keeping their plain line: for a screen of many keys on which one is to
+  /// stand out. By default every key [mode] names is lit.
+  final bool mainOnly;
+
   /// The light it sheds in [colors].
   Color lightIn(KeycapColors colors) {
     final c = color ?? colors.backlight;
@@ -1699,11 +1743,13 @@ class KeycapBacklight with Diagnosticable {
     Color? color,
     double? strength,
     KeycapGlow? glow,
+    bool? mainOnly,
   }) => KeycapBacklight(
     mode: mode ?? this.mode,
     color: color ?? this.color,
     strength: strength ?? this.strength,
     glow: glow ?? this.glow,
+    mainOnly: mainOnly ?? this.mainOnly,
   );
 
   /// Between [a] and [b] by [t]; the mode switches at the middle.
@@ -1714,6 +1760,7 @@ class KeycapBacklight with Diagnosticable {
       color: Color.lerp(a.color, b.color, t),
       strength: lerpDouble(a.strength, b.strength, t)!,
       glow: t < 0.5 ? a.glow : b.glow,
+      mainOnly: t < 0.5 ? a.mainOnly : b.mainOnly,
     );
   }
 
@@ -1723,10 +1770,11 @@ class KeycapBacklight with Diagnosticable {
       other.mode == mode &&
       other.color == color &&
       other.strength == strength &&
-      other.glow == glow;
+      other.glow == glow &&
+      other.mainOnly == mainOnly;
 
   @override
-  int get hashCode => Object.hash(mode, color, strength, glow);
+  int get hashCode => Object.hash(mode, color, strength, glow, mainOnly);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -1737,7 +1785,8 @@ class KeycapBacklight with Diagnosticable {
       ..add(DoubleProperty('strength', strength, defaultValue: 1))
       ..add(
         EnumProperty<KeycapGlow>('glow', glow, defaultValue: KeycapGlow.halo),
-      );
+      )
+      ..add(FlagProperty('mainOnly', value: mainOnly, ifTrue: 'main only'));
   }
 }
 
@@ -1763,6 +1812,10 @@ class KeycapThemeData with Diagnosticable {
     this.legend = KeycapLegendPlacement.centred,
     this.finish = KeycapFinish.smooth,
     this.wellDepth = KeycapMetrics.plateDepth,
+    this.strength = KeycapStrength.full,
+    this.halfDepth = 0.45,
+    this.sockets = true,
+    this.tabTray = false,
     this.backlight = KeycapBacklight.accent,
     this.tapTargets = RawTapTargets.fallback,
     this.glyphs = lucide,
@@ -1925,6 +1978,26 @@ class KeycapThemeData with Diagnosticable {
   /// shows more of the plate along its top; at 0 only its floor and its edge
   /// are left.
   final double wellDepth;
+
+  /// How much of a key every part is that says nothing of its own
+  /// ([keycapStrength]): full by default.
+  final KeycapStrength strength;
+
+  /// How deep a [KeycapStrength.half] key is as a share of a full one, in its
+  /// walls, dish, finish and shadow: 0.45 by default. At 1 it is as deep as the
+  /// full one, at 0 flat.
+  final double halfDepth;
+
+  /// Whether a key on a card or a sheet sits in a socket cut into it, as by
+  /// default, or lies on it: calmer on a card with many keys, or on a card an
+  /// app draws itself.
+  final bool sockets;
+
+  /// Whether tabs and segmented buttons lie in one tray, the chosen one a key
+  /// and the others plain words, as for the views of a small window; by default
+  /// each is a key. One row says it for itself with
+  /// [KeycapSegmentedButton.tray] or [KeycapTabBar.tray].
+  final bool tabTray;
 
   /// The keyboard's backlight: the accent key's, in dark mode, by default. Off
   /// under the platform's high contrast whatever this says.
@@ -2257,6 +2330,10 @@ class KeycapThemeData with Diagnosticable {
     KeycapLegendPlacement? legend,
     KeycapFinish? finish,
     double? wellDepth,
+    KeycapStrength? strength,
+    double? halfDepth,
+    bool? sockets,
+    bool? tabTray,
     KeycapBacklight? backlight,
     RawTapTargets? tapTargets,
     RawGlyphs? glyphs,
@@ -2349,6 +2426,10 @@ class KeycapThemeData with Diagnosticable {
     legend: legend ?? this.legend,
     finish: finish ?? this.finish,
     wellDepth: wellDepth ?? this.wellDepth,
+    strength: strength ?? this.strength,
+    halfDepth: halfDepth ?? this.halfDepth,
+    sockets: sockets ?? this.sockets,
+    tabTray: tabTray ?? this.tabTray,
     backlight: backlight ?? this.backlight,
     tapTargets: tapTargets ?? this.tapTargets,
     glyphs: glyphs ?? this.glyphs,
@@ -2522,6 +2603,10 @@ class KeycapThemeData with Diagnosticable {
       legend: t < 0.5 ? a.legend : b.legend,
       finish: KeycapFinish.lerp(a.finish, b.finish, t),
       wellDepth: lerpDouble(a.wellDepth, b.wellDepth, t)!,
+      strength: t < 0.5 ? a.strength : b.strength,
+      halfDepth: lerpDouble(a.halfDepth, b.halfDepth, t)!,
+      sockets: t < 0.5 ? a.sockets : b.sockets,
+      tabTray: t < 0.5 ? a.tabTray : b.tabTray,
       backlight: KeycapBacklight.lerp(a.backlight, b.backlight, t),
       tapTargets: t < 0.5 ? a.tapTargets : b.tapTargets,
       glyphs: RawGlyphs.lerp(a.glyphs, b.glyphs, t),
@@ -2615,6 +2700,10 @@ class KeycapThemeData with Diagnosticable {
       other.legend == legend &&
       other.finish == finish &&
       other.wellDepth == wellDepth &&
+      other.strength == strength &&
+      other.halfDepth == halfDepth &&
+      other.sockets == sockets &&
+      other.tabTray == tabTray &&
       other.backlight == backlight &&
       other.tapTargets == tapTargets &&
       other.glyphs == glyphs &&
@@ -2632,6 +2721,10 @@ class KeycapThemeData with Diagnosticable {
     legend,
     finish,
     wellDepth,
+    strength,
+    halfDepth,
+    sockets,
+    tabTray,
     backlight,
     tapTargets,
     glyphs,
@@ -2658,6 +2751,16 @@ class KeycapThemeData with Diagnosticable {
           defaultValue: KeycapMetrics.plateDepth,
         ),
       )
+      ..add(
+        EnumProperty<KeycapStrength>(
+          'strength',
+          strength,
+          defaultValue: KeycapStrength.full,
+        ),
+      )
+      ..add(DoubleProperty('halfDepth', halfDepth, defaultValue: 0.45))
+      ..add(FlagProperty('sockets', value: sockets, ifFalse: 'no sockets'))
+      ..add(FlagProperty('tabTray', value: tabTray, ifTrue: 'tabs in a tray'))
       ..add(DiagnosticsProperty<KeycapBacklight>('backlight', backlight))
       ..add(DiagnosticsProperty<RawTapTargets>('tapTargets', tapTargets))
       ..add(

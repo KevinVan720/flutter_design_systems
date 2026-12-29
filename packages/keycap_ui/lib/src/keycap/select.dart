@@ -78,6 +78,7 @@ class KeycapSelect<T> extends StatefulWidget {
     this.helperText,
     this.errorText,
     this.focusNode,
+    this.well = false,
     this.style,
   });
 
@@ -120,7 +121,11 @@ class KeycapSelect<T> extends StatefulWidget {
   /// The key's focus node.
   final FocusNode? focusNode;
 
-  /// Overrides for the key, over [KeycapThemeData.selectStyle].
+  /// Whether it lies in a well, as a form's text fields do, not on a key: for a
+  /// form in which people type as well as choose.
+  final bool well;
+
+  /// Overrides, over [KeycapThemeData.selectStyle].
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -189,7 +194,8 @@ class _KeycapSelectState<T> extends State<KeycapSelect<T>> {
         ),
       ),
     ).height;
-    final walls = theme.profile.walls(theme.controlHeight);
+    final strength = keycapStrengthOf(theme, sized);
+    final walls = keycapWalls(theme, theme.controlHeight, strength);
     // The error of a field round it, as its own.
     final wrongField = RawInputDecorator.isErrorOf(context);
 
@@ -233,6 +239,18 @@ class _KeycapSelectState<T> extends State<KeycapSelect<T>> {
           excludeSemantics: true,
           isError: errorText != null || widget.error != null || wrongField,
           builder: (context, states, _) {
+            if (widget.well) {
+              return KeycapChoiceWell(
+                states: states,
+                open: open,
+                enabled: enabled,
+                wrong: errorText != null || widget.error != null || wrongField,
+                empty: chosen == null,
+                style: style,
+                icon: RawGlyph.dropdown,
+                child: chosen?.label ?? widget.hint ?? Text(hintText ?? ''),
+              );
+            }
             final layered = RawStyleOf(
               [style, theme.selectStyle],
               {
@@ -241,10 +259,13 @@ class _KeycapSelectState<T> extends State<KeycapSelect<T>> {
                   WidgetState.error,
               },
             );
-            var face = keycapKeyDecoration(theme, KeycapKind.alpha, {
-              ...states,
-              if (open) WidgetState.focused,
-            });
+            var face = keycapKeyDecoration(
+              theme,
+              KeycapKind.alpha,
+              {...states, if (open) WidgetState.focused},
+              strength: strength,
+              ground: KeycapGroundScope.of(context),
+            );
             if (open && !states.contains(WidgetState.pressed)) {
               // Held down while its list is open, in its own plastic.
               face = face.copyWith(travel: keycapLatchTravel);
@@ -283,7 +304,7 @@ class _KeycapSelectState<T> extends State<KeycapSelect<T>> {
                                 KeycapSpacing.medium +
                                 theme.density.paddingDelta / 2,
                             end: KeycapSpacing.small + 2,
-                          ).add(keycapLegendPadding(theme, 0)),
+                          ).add(keycapLegendPadding(theme, 0, strength)),
                       child: keycapLegendPlaced(
                         theme,
                         Row(
@@ -311,6 +332,7 @@ class _KeycapSelectState<T> extends State<KeycapSelect<T>> {
                             ),
                           ],
                         ),
+                        strength,
                       ),
                     ),
                   ),
@@ -368,6 +390,124 @@ class _KeycapSelectState<T> extends State<KeycapSelect<T>> {
       child: box,
     );
     return field;
+  }
+}
+
+/// A form's field that holds a value picked from a list, a month or a clock: a
+/// text field's well with the value at its start and the sign of what it opens
+/// at its end; focused or open, it has the field's light.
+class KeycapChoiceWell extends StatelessWidget {
+  /// A well round [child].
+  const KeycapChoiceWell({
+    super.key,
+    required this.states,
+    required this.open,
+    required this.enabled,
+    required this.wrong,
+    required this.empty,
+    required this.style,
+    required this.icon,
+    this.iconSize = 18,
+    required this.child,
+  });
+
+  /// The field's states.
+  final Set<WidgetState> states;
+
+  /// Whether what it opens is open.
+  final bool open;
+
+  /// Whether it can be pressed.
+  final bool enabled;
+
+  /// Whether its value is wrong.
+  final bool wrong;
+
+  /// Whether [child] is the hint, not a value.
+  final bool empty;
+
+  /// Overrides, over [KeycapThemeData.selectStyle].
+  final KeycapStyle? style;
+
+  /// The sign of what it opens.
+  final RawGlyph icon;
+
+  /// The sign's size.
+  final double iconSize;
+
+  /// The value.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = KeycapTheme.of(context);
+    final c = theme.colors;
+    final layered = RawStyleOf(
+      [style, theme.selectStyle, theme.textFieldStyle],
+      {...states, if (wrong) WidgetState.error},
+    );
+    return RawTapTargetPadding(
+      minSize: layered.tapTargetSize,
+      child: keycapSized(
+        layered,
+        SizedBox(
+          height: KeycapMetrics.grown(
+            context,
+            layered.minimumSize?.height ?? theme.controlHeight,
+            theme.textTheme.body,
+          ),
+          child: KeycapWell(
+            outlineStyle: layered,
+            radius: BorderRadius.circular(theme.radius(RawCorner.small)),
+            backgroundColor:
+                layered.backgroundColor ??
+                (enabled ? null : Color.lerp(c.well, c.background, 0.6)),
+            borderColor:
+                enabled && (open || states.contains(WidgetState.focused))
+                ? keycapFocusLight(c)
+                : null,
+            clip: false,
+            child: Padding(
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  EdgeInsets.symmetric(
+                    horizontal:
+                        KeycapSpacing.medium + theme.density.paddingDelta / 2,
+                  ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: RawCapCenter(
+                      child: keycapText(
+                        child,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.body
+                            .merge(layered.textStyle)
+                            .copyWith(
+                              color: !enabled
+                                  ? c.textDisabled
+                                  : empty
+                                  ? c.textMuted
+                                  : layered.foregroundColor ?? c.text,
+                            ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: KeycapSpacing.small),
+                  keycapGlyph(
+                    context,
+                    icon,
+                    size: layered.iconSize ?? iconSize,
+                    color: enabled ? c.textMuted : c.textDisabled,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

@@ -251,27 +251,30 @@ class _KeycapTourCard extends StatelessWidget {
               const SizedBox(height: KeycapSpacing.regular),
               // Skip at the start, Back and Next at the end; one under another
               // where a row does not fit.
-              OverflowBar(
-                alignment: tour.isLast
-                    ? MainAxisAlignment.end
-                    : MainAxisAlignment.spaceBetween,
-                overflowAlignment: OverflowBarAlignment.end,
-                overflowSpacing: KeycapSpacing.small,
-                spacing: KeycapSpacing.small,
-                children: [
-                  if (!tour.isLast)
-                    KeycapButton.text(
-                      key: const ValueKey('skip'),
-                      onPressed: tour.skip,
-                      child: Text(words.tourSkipButtonLabel),
+              KeycapKeyLine(
+                keys: [back, next],
+                child: OverflowBar(
+                  alignment: tour.isLast
+                      ? MainAxisAlignment.end
+                      : MainAxisAlignment.spaceBetween,
+                  overflowAlignment: OverflowBarAlignment.end,
+                  overflowSpacing: KeycapSpacing.small,
+                  spacing: KeycapSpacing.small,
+                  children: [
+                    if (!tour.isLast)
+                      KeycapButton.text(
+                        key: const ValueKey('skip'),
+                        onPressed: tour.skip,
+                        child: Text(words.tourSkipButtonLabel),
+                      ),
+                    OverflowBar(
+                      overflowAlignment: OverflowBarAlignment.end,
+                      overflowSpacing: KeycapSpacing.small,
+                      spacing: KeycapSpacing.small,
+                      children: [?back, next],
                     ),
-                  OverflowBar(
-                    overflowAlignment: OverflowBarAlignment.end,
-                    overflowSpacing: KeycapSpacing.small,
-                    spacing: KeycapSpacing.small,
-                    children: [?back, next],
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),

@@ -1639,7 +1639,7 @@ class KeycapRefresh extends StatelessWidget {
             size: cap,
             child: KeycapCap(
               decoration: face,
-              walls: theme.profile.walls(cap.height),
+              walls: keycapWalls(theme, cap.height),
               seated: false,
               child: Center(
                 child: KeycapSpinner(

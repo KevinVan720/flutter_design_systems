@@ -66,7 +66,7 @@ class KeycapThumbnail extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final layers = [style, theme.mediaStyle];
-    final walls = theme.profile.walls(40);
+    final walls = keycapWalls(theme, 40);
     return RawThumbnail(
       images: images,
       index: index,

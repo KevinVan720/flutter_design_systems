@@ -90,6 +90,10 @@ Every value Keycap draws is open.
 - **Density.** `RawDensity.standard` (48 px keys), `.comfortable` (44) and `.compact` (40); `KeycapDensity` is the
   same type under Keycap's name.
 - **Profile.** `profile:` sets every cap's walls and top.
+- **Strength.** `strength:` sets how much of a key shows: `KeycapStrength.full` (the default), `.half` (shallower, in the
+  colour of what it stands on) or `.low` (the flattest, for rows of small keys). Set it for the whole app, for one kind
+  of key or for one key. Keys side by side share the strongest one's: Keycap's own rows do, and `KeycapKeyLine` does it
+  for a row of yours.
 - **Legends.** `legend:` prints a key button's text `KeycapLegendPlacement.centred` (the default), `.topStart` (as a
   keyboard's letters are) or `.bottomStart` (as its modifiers are).
 - **Finish.** `finish:` sets the plastic on every cap's top: `KeycapFinish.smooth` (the default), `.pbt` (a fine matte
@@ -97,7 +101,11 @@ Every value Keycap draws is open.
 - **Wells.** `wellDepth:` sets how deep the fields, the cards and the slots are cut into the case, 2 px by default.
 - **Backlight.** `backlight:` lights `KeycapBacklight.accent` (the accent key's foot in dark mode, the default), `.off`,
   `.under` (every key's foot) or `.legends` (through every legend), in the colourway's light or any `color`, at any
-  `strength`.
+  `strength`. With `mainOnly:` it lights the foot of the main action and of what is chosen, and no other.
+- **Tabs.** `tabTray:` lays tabs and segmented buttons in one tray, the chosen one a key and the others words. `tray:` on
+  the row sets it for one.
+- **Cards and forms.** With `sockets: false` a key lies on a card, not in a socket cut into it. `well:` on a select or a
+  date or time picker draws it as the form's text fields are.
 - **Corners.** `shapeScheme:` gives every cap, well and panel its corners.
 - **Your own typeface.** `KeycapThemeData.from(typeface: RawTypeface(family:, package:, capHeight:, fallback:))` sets
   the type in an app's typeface (`KeycapTextTheme.rubik` is Keycap's own).

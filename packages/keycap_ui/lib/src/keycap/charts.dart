@@ -51,7 +51,7 @@ class KeycapChartSeries {
 /// The walls of a key standing in [rect]: a key's at the size of its
 /// shorter side, no taller than a control's.
 KeycapWalls _wallsFor(KeycapThemeData theme, Rect rect) =>
-    theme.profile.walls(math.min(36, rect.shortestSide));
+    keycapWalls(theme, math.min(36, rect.shortestSide));
 
 /// How a chart writes its figures when the app gives no text for them: in
 /// the reader's digits (Arabic's Arabic-Indic, German's decimal comma), a
@@ -1749,7 +1749,7 @@ class _SparkPainter extends CustomPainter {
             width: 8,
             height: 9,
           ),
-          const Radius.circular(2),
+          Radius.circular(math.min(corner, 2)),
         ),
         Paint()..color = cap.front,
       )
@@ -1760,7 +1760,7 @@ class _SparkPainter extends CustomPainter {
             width: 6,
             height: 5,
           ),
-          const Radius.circular(1.5),
+          Radius.circular(math.min(corner, 1.5)),
         ),
         Paint()..color = cap.top,
       );

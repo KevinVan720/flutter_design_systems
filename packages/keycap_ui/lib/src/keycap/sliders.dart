@@ -169,7 +169,7 @@ class _Cap extends StatelessWidget {
       size: cap,
       child: AnimatedKeycapCap(
         decoration: face,
-        walls: theme.profile.walls(cap.height),
+        walls: keycapWalls(theme, cap.height),
         seated: false,
         child: Center(
           child: SizedBox(

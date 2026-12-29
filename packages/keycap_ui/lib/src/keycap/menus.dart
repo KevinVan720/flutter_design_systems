@@ -386,7 +386,7 @@ class KeycapMenuBar extends StatelessWidget {
                   theme.menuBarStyle,
                 ], keyStates).motion,
                 decoration: face,
-                walls: theme.profile.walls(tall),
+                walls: keycapWalls(theme, tall),
                 child: Padding(
                   padding:
                       sized.padding(Directionality.of(context)) ??

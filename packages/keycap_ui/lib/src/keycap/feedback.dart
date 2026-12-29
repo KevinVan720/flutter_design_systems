@@ -850,11 +850,14 @@ class KeycapBanner extends StatelessWidget {
     );
     final acts = actions.isEmpty
         ? null
-        : Wrap(
-            spacing: KeycapSpacing.small,
-            runSpacing: KeycapSpacing.small,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: actions,
+        : KeycapKeyLine(
+            keys: actions,
+            child: Wrap(
+              spacing: KeycapSpacing.small,
+              runSpacing: KeycapSpacing.small,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: actions,
+            ),
           );
     return Semantics(
       container: true,
@@ -1057,11 +1060,14 @@ class KeycapStatusView extends StatelessWidget {
           ),
         if (action != null || secondaryAction != null) ...[
           const SizedBox(height: KeycapSpacing.large),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: KeycapSpacing.small,
-            runSpacing: KeycapSpacing.small,
-            children: [?action, ?secondaryAction],
+          KeycapKeyLine(
+            keys: [action, secondaryAction],
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: KeycapSpacing.small,
+              runSpacing: KeycapSpacing.small,
+              children: [?action, ?secondaryAction],
+            ),
           ),
         ],
       ],
@@ -1199,7 +1205,7 @@ class _PartKeys extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     return LayoutBuilder(
       builder: (context, box) {
-        final walls = theme.profile.walls(box.maxHeight);
+        final walls = keycapWalls(theme, box.maxHeight);
         final keys = <Widget>[];
         var from = 0.0;
         for (final (i, part) in details.parts.indexed) {

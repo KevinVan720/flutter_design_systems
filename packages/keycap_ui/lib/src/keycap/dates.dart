@@ -258,7 +258,7 @@ Widget _day(
       child: AnimatedKeycapCap(
         motion: layered.motion,
         decoration: face,
-        walls: theme.profile.walls(side),
+        walls: keycapWalls(theme, side),
         seated: false,
         child: Center(child: figure(face.legend)),
       ),
@@ -484,7 +484,7 @@ class KeycapCalendar extends StatelessWidget {
 
 /// The key every date and time picker shows its value on: an alpha key, as
 /// a select's is, that lays its [panel] over the keyboard and stays part
-/// way down while it is open.
+/// way down while it is open; or a [well] of a form's.
 class _PickerKey extends StatefulWidget {
   const _PickerKey({
     required this.text,
@@ -498,7 +498,7 @@ class _PickerKey extends StatefulWidget {
     required this.semanticValue,
     required this.panel,
     required this.style,
-    this.well = false,
+    required this.well,
   });
 
   final String text;
@@ -554,74 +554,19 @@ class _PickerKeyState extends State<_PickerKey> {
     if (mounted) setState(() => _sheetOpen = false);
   }
 
-  // A text field's well: its outline, its height and its words' start, the
-  // day in the field's words and the glyph at the end; focused or open, the
-  // field's focus band.
-  Widget _well(Set<WidgetState> states, {required bool open}) {
-    final theme = KeycapTheme.of(context);
-    final c = theme.colors;
-    final enabled = widget.enabled;
-    final layered = RawStyleOf(
-      [widget.style, theme.textFieldStyle],
-      {...states, if (widget.error || widget.hasErrorWidget) WidgetState.error},
-    );
-    final pad = KeycapSpacing.medium + theme.density.paddingDelta / 2;
-    return RawTapTargetPadding(
-      minSize: layered.tapTargetSize,
-      child: SizedBox(
-        height: KeycapMetrics.grown(
-          context,
-          layered.minimumSize?.height ?? theme.controlHeight,
-          theme.textTheme.body,
-        ),
-        child: KeycapWell(
-          outlineStyle: layered,
-          radius: BorderRadius.circular(theme.radius(RawCorner.small)),
-          backgroundColor:
-              layered.backgroundColor ??
-              (enabled ? null : Color.lerp(c.well, c.background, 0.6)),
-          borderColor: enabled && (open || states.contains(WidgetState.focused))
-              ? keycapFocusLight(c)
-              : null,
-          clip: false,
-          child: Padding(
-            padding:
-                layered.padding(Directionality.of(context)) ??
-                EdgeInsets.symmetric(horizontal: pad),
-            child: Row(
-              children: [
-                Expanded(
-                  child: RawCapCenter(
-                    child: Text(
-                      widget.text,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.body
-                          .merge(layered.textStyle)
-                          .copyWith(
-                            color: !enabled
-                                ? c.textDisabled
-                                : widget.empty
-                                ? c.textMuted
-                                : layered.foregroundColor ?? c.text,
-                          ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: KeycapSpacing.small),
-                keycapGlyph(
-                  context,
-                  widget.icon,
-                  size: 20,
-                  color: enabled ? c.textMuted : c.textDisabled,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  // The day in a form's well, as a list's value is.
+  Widget _well(Set<WidgetState> states, {required bool open}) =>
+      KeycapChoiceWell(
+        states: states,
+        open: open,
+        enabled: widget.enabled,
+        wrong: widget.error || widget.hasErrorWidget,
+        empty: widget.empty,
+        style: widget.style,
+        icon: widget.icon,
+        iconSize: 20,
+        child: Text(widget.text),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -650,7 +595,14 @@ class _PickerKeyState extends State<_PickerKey> {
             [style, theme.selectStyle],
             {...states, if (error || widget.hasErrorWidget) WidgetState.error},
           );
-          var face = keycapKeyDecoration(theme, KeycapKind.alpha, states);
+          final strength = keycapStrengthOf(theme, layered);
+          var face = keycapKeyDecoration(
+            theme,
+            KeycapKind.alpha,
+            states,
+            strength: strength,
+            ground: KeycapGroundScope.of(context),
+          );
           if (open && !states.contains(WidgetState.pressed)) {
             face = face.copyWith(travel: keycapLatchTravel);
           }
@@ -674,6 +626,9 @@ class _PickerKeyState extends State<_PickerKey> {
             0,
             KeycapSpacing.tight + theme.density.heightDelta / 4,
           );
+          final legend = strength == KeycapStrength.full
+              ? theme.legend
+              : KeycapLegendPlacement.centred;
           return RawTapTargetPadding(
             minSize: layered.tapTargetSize,
             child: ConstrainedBox(
@@ -681,7 +636,7 @@ class _PickerKeyState extends State<_PickerKey> {
               child: AnimatedKeycapCap(
                 motion: layered.motion,
                 decoration: face,
-                walls: theme.profile.walls(h),
+                walls: keycapWalls(theme, h, strength),
                 child: Padding(
                   padding:
                       layered.padding(Directionality.of(context)) ??
@@ -690,14 +645,13 @@ class _PickerKeyState extends State<_PickerKey> {
                             KeycapSpacing.medium +
                             theme.density.paddingDelta / 2,
                         end: KeycapSpacing.medium,
-                        top: theme.legend == KeycapLegendPlacement.topStart
+                        top: legend == KeycapLegendPlacement.topStart
                             ? 0
                             : room,
-                        bottom:
-                            theme.legend == KeycapLegendPlacement.bottomStart
+                        bottom: legend == KeycapLegendPlacement.bottomStart
                             ? 0
                             : room,
-                      ).add(keycapLegendPadding(theme, 0)),
+                      ).add(keycapLegendPadding(theme, 0, strength)),
                   child: keycapLegendPlaced(
                     theme,
                     Row(
@@ -721,6 +675,7 @@ class _PickerKeyState extends State<_PickerKey> {
                         ),
                       ],
                     ),
+                    strength,
                   ),
                 ),
               ),
@@ -819,7 +774,7 @@ class _CalendarPanelState extends State<_CalendarPanel> {
 
 /// A day picked from a month: a key that shows the day and, pressed, lays
 /// a [KeycapCalendar] over the keyboard; choosing a day closes it. The key
-/// takes its column's width, as a text field does, and shows the day as
+/// (in a form's [well] if you like) takes its column's width, as a text field does, and shows the day as
 /// [KeycapFormat.date] writes it.
 ///
 /// ```dart
@@ -843,6 +798,7 @@ class KeycapDatePicker extends StatelessWidget {
     this.semanticLabel,
     this.selectable,
     this.currentDate,
+    this.well = false,
     this.style,
   });
 
@@ -889,7 +845,11 @@ class KeycapDatePicker extends StatelessWidget {
   /// Today; the clock's when null.
   final DateTime? currentDate;
 
-  /// Overrides for the key, over [KeycapThemeData.selectStyle].
+  /// Whether it lies in a well, as a form's text fields do, not on a key: for a
+  /// form in which people type as well as choose.
+  final bool well;
+
+  /// Overrides, over [KeycapThemeData.selectStyle].
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -915,7 +875,7 @@ class KeycapDatePicker extends StatelessWidget {
     selectable: selectable,
     currentDate: currentDate,
     style: style,
-    well: false,
+    well: well,
   );
 
   @override
@@ -930,8 +890,7 @@ class KeycapDatePicker extends StatelessWidget {
 /// A day in a form's well: the [KeycapTextField]'s well, label and words'
 /// start, the day as [KeycapDatePicker] writes it with a calendar glyph at
 /// the end. A press lays the same [KeycapCalendar] over the keyboard (in a
-/// sheet on a phone); choosing a day closes it. Among text fields it stands
-/// as one of them, where the picker's raised key would stand out.
+/// sheet on a phone); choosing a day closes it.
 ///
 /// ```dart
 /// KeycapDateField(labelText: 'Due date', value: due, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (d) => setState(() => due = d))
@@ -1295,20 +1254,15 @@ class _KeycapDateTimePickerState extends State<KeycapDateTimePicker> {
               segmentBuilder: time.segment,
             ),
             const SizedBox(height: KeycapSpacing.medium),
-            Wrap(
-              alignment: WrapAlignment.end,
-              spacing: KeycapSpacing.small,
-              runSpacing: KeycapSpacing.small,
-              children: [
-                KeycapButton(
-                  onPressed: picker.cancel,
-                  child: Text(words.cancelButtonLabel),
-                ),
-                KeycapButton.accent(
-                  onPressed: picker.commit,
-                  child: Text(words.okButtonLabel),
-                ),
-              ],
+            _actions(
+              KeycapButton(
+                onPressed: picker.cancel,
+                child: Text(words.cancelButtonLabel),
+              ),
+              KeycapButton.accent(
+                onPressed: picker.commit,
+                child: Text(words.okButtonLabel),
+              ),
             ),
           ],
         );
@@ -1563,6 +1517,7 @@ class KeycapDateRangePicker extends StatelessWidget {
     this.semanticLabel,
     this.currentDate,
     this.namedRanges = const [],
+    this.well = false,
     this.style,
   });
 
@@ -1611,7 +1566,11 @@ class KeycapDateRangePicker extends StatelessWidget {
   /// by default.
   final List<RawNamedDateRange> namedRanges;
 
-  /// Overrides for the key, over [KeycapThemeData.selectStyle].
+  /// Whether it lies in a well, as a form's text fields do, not on a key: for a
+  /// form in which people type as well as choose.
+  final bool well;
+
+  /// Overrides, over [KeycapThemeData.selectStyle].
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -1668,6 +1627,7 @@ class KeycapDateRangePicker extends StatelessWidget {
                 words.formatFullDate(end),
               ),
         style: style,
+        well: well,
         panel: (context, close) => _CalendarPanel(
           namedRanges: namedRanges,
           make: () => RawCalendarController(
@@ -1723,6 +1683,7 @@ class KeycapTimePicker extends StatelessWidget {
     this.errorText,
     this.semanticLabel,
     this.minuteStep = 5,
+    this.well = false,
     this.style,
   }) : assert(60 % minuteStep == 0);
 
@@ -1760,7 +1721,11 @@ class KeycapTimePicker extends StatelessWidget {
   /// The minutes' step.
   final int minuteStep;
 
-  /// Overrides for the key, over [KeycapThemeData.selectStyle].
+  /// Whether it lies in a well, as a form's text fields do, not on a key: for a
+  /// form in which people type as well as choose.
+  final bool well;
+
+  /// Overrides, over [KeycapThemeData.selectStyle].
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -1799,6 +1764,7 @@ class KeycapTimePicker extends StatelessWidget {
         title: semanticLabel ?? labelText ?? keycapTextOf(label),
         semanticValue: t == null ? null : words(t),
         style: style,
+        well: well,
         panel: (context, close) => _TimePanel(
           initial: t ?? const RawTimeOfDay(hour: 9, minute: 0),
           minuteStep: minuteStep,
@@ -1951,3 +1917,14 @@ class _TimePanelState extends State<_TimePanel> {
     );
   }
 }
+
+// The two keys at a panel's foot.
+Widget _actions(Widget cancel, Widget commit) => KeycapKeyLine(
+  keys: [cancel, commit],
+  child: Wrap(
+    alignment: WrapAlignment.end,
+    spacing: KeycapSpacing.small,
+    runSpacing: KeycapSpacing.small,
+    children: [cancel, commit],
+  ),
+);

@@ -1002,7 +1002,7 @@ class KeycapStepper extends StatelessWidget {
             dimension: h,
             child: AnimatedKeycapCap(
               decoration: face,
-              walls: theme.profile.walls(h),
+              walls: keycapWalls(theme, h),
               child: Center(
                 child: keycapGlyph(
                   context,

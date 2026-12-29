@@ -236,6 +236,7 @@ class KeycapSlideToConfirm extends StatelessWidget {
       theme,
       isDestructiveAction ? KeycapKind.danger : KeycapKind.accent,
       {...states}..remove(WidgetState.pressed),
+      strength: KeycapStrength.full,
     );
     if (layered.backgroundColor case final fill?) {
       face = RawStyleOf([KeycapButton.styleFrom(fill: fill)], states).on(face);
@@ -249,7 +250,11 @@ class KeycapSlideToConfirm extends StatelessWidget {
     );
     return AnimatedKeycapCap(
       decoration: face,
-      walls: theme.profile.walls(math.min(side, theme.controlHeight)),
+      walls: keycapWalls(
+        theme,
+        math.min(side, theme.controlHeight),
+        KeycapStrength.full,
+      ),
       seated: false,
       child: Center(
         child: switch (details.state) {
@@ -394,6 +399,7 @@ class KeycapHoldToConfirm extends StatelessWidget {
     final states = details.states;
     final state = details.state;
     final layered = RawStyleOf([style, theme.confirmStyle], states);
+    final strength = keycapStrengthOf(theme, layered);
     final off = states.contains(WidgetState.disabled);
     final danger = isDestructiveAction || state == RawWorkState.failed;
     final full = state == RawWorkState.working || state == RawWorkState.done;
@@ -408,6 +414,8 @@ class KeycapHoldToConfirm extends StatelessWidget {
       KeycapKind.alpha,
       states,
       latched: full,
+      strength: strength,
+      ground: KeycapGroundScope.of(context),
     );
     face = RawStyleOf([
       RawStyle(
@@ -432,7 +440,7 @@ class KeycapHoldToConfirm extends StatelessWidget {
         constraints: BoxConstraints(minWidth: _least, minHeight: height),
         child: AnimatedKeycapCap(
           decoration: face,
-          walls: theme.profile.walls(theme.controlHeight),
+          walls: keycapWalls(theme, theme.controlHeight, strength),
           child: Stack(
             fit: StackFit.passthrough,
             children: [
@@ -452,21 +460,26 @@ class KeycapHoldToConfirm extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: keycapLegendPadding(theme, KeycapSpacing.regular).add(
-                  const EdgeInsets.only(
-                    top: KeycapSpacing.tight,
-                    bottom: KeycapSpacing.medium,
-                  ),
-                ),
+                padding:
+                    keycapLegendPadding(
+                      theme,
+                      KeycapSpacing.regular,
+                      strength,
+                    ).add(
+                      const EdgeInsets.only(
+                        top: KeycapSpacing.tight,
+                        bottom: KeycapSpacing.medium,
+                      ),
+                    ),
                 child: Align(
-                  alignment: keycapLegendAlignment(theme),
+                  alignment: keycapLegendAlignment(theme, strength),
                   widthFactor: 1,
                   heightFactor: 1,
                   child: ExcludeSemantics(
                     // As wide as the words at rest, so that a word of help in their
                     // place moves nothing beside the key.
                     child: Stack(
-                      alignment: keycapLegendAlignment(theme),
+                      alignment: keycapLegendAlignment(theme, strength),
                       children: [
                         Visibility.maintain(
                           visible: false,

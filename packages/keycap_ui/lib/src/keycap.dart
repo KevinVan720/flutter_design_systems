@@ -55,7 +55,12 @@ export 'keycap/page_transitions.dart';
 export 'keycap/palette_swatch.dart';
 export 'keycap/pickers.dart';
 export 'keycap/select.dart'
-    hide KeycapMenuLayer, KeycapMenuPanel, KeycapMenuReveal, KeycapMenuRow;
+    hide
+        KeycapChoiceWell,
+        KeycapMenuLayer,
+        KeycapMenuPanel,
+        KeycapMenuReveal,
+        KeycapMenuRow;
 export 'keycap/sheets.dart';
 export 'keycap/sliders.dart';
 export 'keycap/sound_bars.dart';

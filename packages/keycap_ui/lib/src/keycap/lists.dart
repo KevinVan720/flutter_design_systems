@@ -776,19 +776,31 @@ class KeycapValueCap extends StatelessWidget {
       if (!enabled) WidgetState.disabled,
     };
     final layered = RawStyleOf([style, theme.selectStyle], states);
+    final strength = keycapStrengthOf(theme, layered);
+    final full = strength == KeycapStrength.full;
     final face = layered.on(
       keycapKeyDecoration(
         theme,
         KeycapKind.alpha,
         states,
-      ).copyWith(radius: theme.radius(RawCorner.extraSmall)),
+        strength: strength,
+        ground: KeycapGroundScope.of(context),
+      ).copyWith(radius: full ? theme.radius(RawCorner.extraSmall) : null),
       theme.shapeScheme.corners,
     );
     final tall = keycapControlSize(
       layered,
-      Size(0, KeycapMetrics.grown(context, height, theme.textTheme.secondary)),
+      Size(
+        0,
+        // A quieter one is as high as the small keys it stands among.
+        KeycapMetrics.grown(
+          context,
+          full ? height : height + 4,
+          theme.textTheme.secondary,
+        ),
+      ),
     ).height;
-    final walls = theme.profile.walls(tall);
+    final walls = keycapWalls(theme, tall, strength);
     return ExcludeSemantics(
       child: keycapSized(
         layered,

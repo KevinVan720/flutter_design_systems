@@ -136,11 +136,13 @@ class KeycapBoard<T extends Object> extends StatelessWidget {
     final states = details.states;
     final held = details.isDragged;
     final layered = RawStyleOf([style, theme.boardStyle], states);
+    final strength = keycapStrengthOf(theme, layered);
     var face = layered.on(
       keycapKeyDecoration(
         theme,
         KeycapKind.alpha,
         {...states}..remove(WidgetState.pressed),
+        strength: strength,
       ),
       theme.shapeScheme.corners,
     );
@@ -162,7 +164,7 @@ class KeycapBoard<T extends Object> extends StatelessWidget {
     }
     return AnimatedKeycapCap(
       decoration: face,
-      walls: theme.profile.walls(40),
+      walls: keycapWalls(theme, 40, strength),
       seated: false,
       child: Padding(
         padding:

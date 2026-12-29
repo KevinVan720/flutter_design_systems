@@ -1342,7 +1342,7 @@ class _KeycapDataInk {
     KeycapCapColors cap, {
     bool round = false,
   }) {
-    final walls = theme.profile.walls(math.min(36, rect.shortestSide));
+    final walls = keycapWalls(theme, math.min(36, rect.shortestSide));
     final radius = round
         ? rect.shortestSide / 2
         : math.min(theme.radius(RawCorner.extraSmall), rect.shortestSide / 3);

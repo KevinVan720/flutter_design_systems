@@ -13,7 +13,6 @@ import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
 import 'cap.dart';
-import 'parts/backlight.dart';
 import 'theme.dart';
 
 /// A page's top bar: a strip of the case holding a back key (or [leading]),
@@ -150,7 +149,7 @@ class KeycapAppBar extends StatelessWidget {
                             ? KeycapSpacing.medium
                             : KeycapMetrics.keyGap * 2,
                       ),
-                      action,
+                      KeycapKeyLine(keys: actions, child: action),
                     ],
                   ],
                 ),
@@ -228,36 +227,34 @@ class KeycapDestination {
 // A place's legend: printed on the case, a modifier key latched under it
 // when it is the current place, a key going down under it while pressed. The
 // printed ones stand as low as the one on the latched key, all on one line.
+// Quieter keys ([KeycapStrength]) stand up, in the case's own colour.
 KeycapCapDecoration _placeFace(
   KeycapThemeData theme,
   Set<WidgetState> states,
   bool current,
+  KeycapStrength strength,
 ) {
   final c = theme.colors;
+  final full = strength == KeycapStrength.full;
   final pressed = states.contains(WidgetState.pressed);
-  final focused = states.contains(WidgetState.focused);
   final off = states.contains(WidgetState.disabled);
-  if (current || pressed) {
-    final face = keycapKeyDecoration(theme, KeycapKind.modifier, {
+  final face = keycapKeyDecoration(
+    theme,
+    full ? KeycapKind.modifier : KeycapKind.alpha,
+    {
       if (pressed) WidgetState.pressed,
-      if (focused) WidgetState.focused,
-    }, latched: current);
-    return current ? face : face.copyWith(legend: c.text);
-  }
-  KeycapCapColors clear(KeycapCapColors k) => k.copyWith(
-    top: k.top.withValues(alpha: 0),
-    wall: k.wall.withValues(alpha: 0),
-    front: k.front.withValues(alpha: 0),
-    back: k.back.withValues(alpha: 0),
+      if (states.contains(WidgetState.focused)) WidgetState.focused,
+    },
+    latched: full && current,
+    chosen: current,
+    strength: strength,
+    ground: KeycapGround.plate,
   );
-  final none = clear(c.modifier);
-  return KeycapCapDecoration.of(none, c).copyWith(
-    legend: off ? c.textDisabled : c.textMuted,
-    edge: c.edge.withValues(alpha: 0),
-    shadow: c.shadow.withValues(alpha: 0),
-    focus: keycapFocusLight(c).withValues(alpha: focused ? 1 : 0),
-    travel: keycapLatchTravel,
-  );
+  if (current) return face.copyWith(legend: c.latchedLegend);
+  if (pressed) return face.copyWith(legend: c.text);
+  return face
+      .printed(legend: off ? c.textDisabled : c.textMuted)
+      .copyWith(travel: full ? keycapLatchTravel : 0);
 }
 
 Widget _stackedLegend(
@@ -455,11 +452,12 @@ Widget _placeKey(
 }) {
   final theme = KeycapTheme.of(context);
   final s = RawStyleOf(styles, states);
+  final strength = keycapStrengthOf(theme, s);
   final face = _placeStyled(
     theme,
     s,
     states,
-    _placeFace(theme, states, current),
+    _placeFace(theme, states, current, strength),
   );
   // Taller as its name grows: a stacked name (a bar's, a rail's) grows a
   // third at most, a side column's row of words grows in full.
@@ -475,7 +473,7 @@ Widget _placeKey(
   final tall = box.height;
   // A deeper profile's walls stand round the face, not over it: a stacked
   // key grows by the wall the classic profile does not show.
-  final walls = theme.profile.walls(tall);
+  final walls = keycapWalls(theme, tall, strength);
   final classic = KeycapProfile.classic.walls(tall);
   final deeper = stacked
       ? math.max(0.0, walls.front + walls.back - classic.front - classic.back)
