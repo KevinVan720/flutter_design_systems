@@ -168,6 +168,10 @@ await check('What an address names and the look doesn’t have is dropped', 'sti
     await page.waitForFunction(() => !new URL(location).searchParams.has('adjust'), null, {timeout: 20000}).catch(() => { throw new Error(address + ' keeps it'); });
     assert.equal(await page.locator('.adjust-reset').isVisible(), false, address);
   }
+  // With a style that the look doesn't have, the app has its default one.
+  await page.goto(args.base + 'stint/?look=minimal&preset=nothing');
+  await told(page, '');
+  assert.equal(await words(page, 'corner'), '8 px');
 });
 
 await check('A component’s page shows only the settings that are seen there', 'button/minimal/', {}, async page => {

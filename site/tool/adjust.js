@@ -101,6 +101,8 @@ class AdjustSection {
       this.build();
       this.drawn = look;
     }
+    // So may it a style: the app has its default one then.
+    if (!this.data.styles[style]) this.chosen.style = 'default';
     this.root.hidden = false;
     this.copy.hidden = false;
     this.dropUnknown();
