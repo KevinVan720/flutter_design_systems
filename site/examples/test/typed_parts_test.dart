@@ -152,5 +152,67 @@ void main() {
       }
       semantics.dispose();
     });
+
+    testWidgets('$id: a tap over or under a number is the number\'s, one on '
+        'its buttons is theirs', (tester) async {
+      tester.view
+        ..physicalSize = const Size(700, 900)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final semantics = tester.ensureSemantics();
+      for (final MapEntry(key: name, value: build) in numbers.entries) {
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(
+          look.wrapTheme(
+            Brightness.light,
+            null,
+            null,
+            GlobalKey<NavigatorState>(),
+            (context, child) => child!,
+            Builder(builder: build),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final entry = find.byType(EditableText);
+        if (entry.evaluate().isEmpty) continue;
+        final number = tester.widget<EditableText>(entry);
+        Future<void> tap(Offset at) async {
+          number.focusNode.unfocus();
+          await tester.pumpAndSettle();
+          await tester.tapAt(at);
+          await tester.pumpAndSettle();
+        }
+
+        final node = fields(tester).single;
+        var box = node.rect;
+        for (SemanticsNode? at = node; at != null; at = at.parent) {
+          if (at.transform case final transform?) {
+            box = MatrixUtils.transformRect(transform, box);
+          }
+        }
+        for (final at in [
+          box.topCenter + const Offset(0, 5),
+          box.bottomCenter - const Offset(0, 5),
+        ]) {
+          await tap(at);
+          expect(tester.testTextInput.isVisible, isTrue, reason: '$name, $at');
+        }
+
+        final buttons = find.byWidgetPredicate(
+          (widget) => widget.runtimeType.toString() == '_ButtonBox',
+        );
+        expect(buttons, findsNWidgets(2), reason: name);
+        // Ant Design shows them under a pointer only.
+        if (buttons.hitTestable().evaluate().length < 2) continue;
+        final before = int.parse(number.controller.text);
+        await tap(tester.getCenter(buttons.first));
+        expect(int.parse(number.controller.text), isNot(before), reason: name);
+        expect(tester.testTextInput.isVisible, isFalse, reason: name);
+        await tap(tester.getCenter(buttons.last));
+        expect(int.parse(number.controller.text), before, reason: name);
+        expect(tester.testTextInput.isVisible, isFalse, reason: name);
+      }
+      semantics.dispose();
+    });
   }
 }
