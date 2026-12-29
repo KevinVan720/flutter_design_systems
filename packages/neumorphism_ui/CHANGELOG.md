@@ -1,3 +1,10 @@
+## 5.10.1
+
+### Changed
+
+- A `NeumorphicHeatmap` blurs each kind of light and shade in its cells once and keeps it as a picture. It blurred them
+  all anew for every frame of a page that scrolls. On the web it is drawn as before.
+
 ## 5.10.0
 
 ### Fixed

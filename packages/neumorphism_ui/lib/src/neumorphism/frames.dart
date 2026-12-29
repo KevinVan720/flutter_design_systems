@@ -17,6 +17,7 @@ import 'theme.dart';
 import 'component_themes.dart';
 import 'styled.dart';
 import 'helpers/inner_shade.dart';
+import 'helpers/kept_shades.dart';
 import 'helpers/moulded.dart';
 import 'helpers/pointer_depth.dart';
 import 'helpers/risen_focus.dart';
@@ -221,6 +222,7 @@ void neumorphicPaintRaised(
   bool flat = false,
   bool innerHighlight = false,
   NeumorphicReliefDepth elevation = const NeumorphicReliefDepth(),
+  NeumorphicKeptShades? kept,
 }) {
   final box = shape.getBounds();
   final given = elevation.shadows;
@@ -239,19 +241,21 @@ void neumorphicPaintRaised(
     final lit = c.dark && lightColor == null
         ? (light.$1 * .4, light.$2 * .45)
         : light;
-    canvas.drawPath(
-      shape.shift(c.lit(dark.$1) * elevation.depth),
-      _blurred(
-        strength(darkColor ?? c.shadow),
-        dark.$2 * elevation.depth * elevation.blur,
-      ),
+    neumorphicPaintSoft(
+      canvas,
+      shape,
+      c.lit(dark.$1) * elevation.depth,
+      strength(darkColor ?? c.shadow),
+      blur: dark.$2 * elevation.depth * elevation.blur / 2,
+      kept: kept,
     );
-    canvas.drawPath(
-      shape.shift(c.lit(lit.$1) * elevation.depth),
-      _blurred(
-        strength(lightColor ?? c.highlight),
-        lit.$2 * elevation.depth * elevation.blur,
-      ),
+    neumorphicPaintSoft(
+      canvas,
+      shape,
+      c.lit(lit.$1) * elevation.depth,
+      strength(lightColor ?? c.highlight),
+      blur: lit.$2 * elevation.depth * elevation.blur / 2,
+      kept: kept,
     );
   }
   canvas.drawPath(
@@ -328,6 +332,7 @@ void neumorphicPaintPressed(
   double surfaceAngle = 145,
   bool flat = false,
   NeumorphicReliefDepth elevation = const NeumorphicReliefDepth(),
+  NeumorphicKeptShades? kept,
 }) {
   final box = shape.getBounds();
   canvas.drawPath(
@@ -379,6 +384,7 @@ void neumorphicPaintPressed(
     strength(lightColor ?? c.highlight),
     blur: light.$2 * elevation.depth * elevation.blur / 2,
     pad: pad,
+    kept: kept,
   );
   neumorphicPaintInside(
     canvas,
@@ -387,6 +393,7 @@ void neumorphicPaintPressed(
     strength(darkColor ?? c.shadowInset),
     blur: dark.$2 * elevation.depth * elevation.blur / 2,
     pad: pad,
+    kept: kept,
   );
   canvas.restore();
   _paintOutline(canvas, shape, c, elevation, tone ?? base);
