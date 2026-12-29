@@ -104,9 +104,10 @@ void _newHabit(BuildContext context, KitHabits habits) {
       onAction: undo,
     ),
   );
-  Navigator.of(context, rootNavigator: true).push(
-    MinimalBottomSheet.pageRoute<void>(context: context, builder: page),
-  );
+  Navigator.of(
+    context,
+    rootNavigator: true,
+  ).push(MinimalBottomSheet.pageRoute<void>(context: context, builder: page));
 }
 
 /// Opens [habit]'s page on [context]'s tab, its bar's way back to [parent];
