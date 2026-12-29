@@ -23,8 +23,11 @@ class _Window extends StatelessWidget {
   Widget build(BuildContext context) {
     final host = context.workspace, w = context.words;
     return GlassSplitView.tabs(
-      columns: host.sidebarShown ? GlassSplitColumns.all : GlassSplitColumns.detailOnly,
-      onColumnsChanged: (columns) => host.showSidebar(columns != GlassSplitColumns.detailOnly),
+      columns: host.sidebarShown
+          ? GlassSplitColumns.all
+          : GlassSplitColumns.detailOnly,
+      onColumnsChanged: (columns) =>
+          host.showSidebar(columns != GlassSplitColumns.detailOnly),
       showSidebarLabel: w.showSidebar,
       hideSidebarLabel: w.hideSidebar,
       sidebar: const _Sidebar(),
@@ -35,7 +38,12 @@ class _Window extends StatelessWidget {
             padding: EdgeInsets.only(left: safe.left, right: safe.right),
             child: MediaQuery(
               data: media.copyWith(padding: safe.copyWith(left: 0, right: 0)),
-              child: _Beside(start: Directionality.of(context) == TextDirection.rtl ? safe.right : safe.left, child: page),
+              child: _Beside(
+                start: Directionality.of(context) == TextDirection.rtl
+                    ? safe.right
+                    : safe.left,
+                child: page,
+              ),
             ),
           );
         },
@@ -48,75 +56,125 @@ class _Window extends StatelessWidget {
 class _Sidebar extends StatelessWidget {
   const _Sidebar();
 
-  static const _signs = {Place.today: CupertinoIcons.sun_max, Place.tasks: CupertinoIcons.checkmark_circle, Place.time: CupertinoIcons.clock};
+  static const _signs = {
+    Place.today: CupertinoIcons.sun_max,
+    Place.tasks: CupertinoIcons.checkmark_circle,
+    Place.time: CupertinoIcons.clock,
+  };
 
   @override
   Widget build(BuildContext context) {
-    final crew = context.crew, c = crew.c, w = c.words, host = context.workspace;
-    GlassSidebarItem<String> item(String value, String name, Widget icon, {int count = 0, String? counted}) => GlassSidebarItem(
+    final crew = context.crew,
+        c = crew.c,
+        w = c.words,
+        host = context.workspace;
+    GlassSidebarItem<String> item(
+      String value,
+      String name,
+      Widget icon, {
+      int count = 0,
+      String? counted,
+    }) => GlassSidebarItem(
       value: value,
       icon: icon,
       label: Text(name),
       badge: count == 0 ? null : Text(w.number(count)),
-      semanticLabel: count == 0 || counted == null ? null : [name, counted].join(w.listSeparator),
+      semanticLabel: count == 0 || counted == null
+          ? null
+          : [name, counted].join(w.listSeparator),
     );
     // A name keeps its words whole in the largest text.
-    return MediaQuery.withClampedTextScaling(maxScaleFactor: 1.5, child: GlassSidebar<String>.tabs(
-      semanticLabel: w.workspace,
-      value: switch (host.shown) {
-        Place.projects => c.openedProject == null ? 'projects' : 'project:${c.openedProject}',
-        Place.chats => c.openedChat == null || c.openedChat == 'new' ? 'chats' : 'chat:${c.openedChat}',
-        Place.settings => null,
-        final place => place.name,
-      },
-      onChanged: (value) => switch (value.split(':')) {
-        ['project', final id] => host.openRoom(id),
-        ['chat', final id] => host.openTalk(id),
-        ['chats'] => host.newChat(),
-        [final place, ...] => host.go(Place.values.byName(place)),
-        _ => null,
-      },
-      buttons: [
-        GlassMenu(
-          semanticLabel: w.more,
-          items: [
-            GlassMenuItem(label: w.settings, icon: const Icon(CupertinoIcons.gear), onPressed: () => host.go(Place.settings)),
-            GlassMenuItem(label: w.takeTour, icon: const Icon(CupertinoIcons.question_circle), onPressed: host.takeTour),
-          ],
-          child: const Icon(CupertinoIcons.ellipsis),
-        ),
-      ],
-      sections: [
-        GlassSidebarSection(
-          items: [
-            for (final MapEntry(key: place, value: sign) in _signs.entries)
-              item(place.name, w.nameOf(place), Icon(sign), count: host.waitingIn(place), counted: host.waitingWords(place)),
-          ],
-        ),
-        GlassSidebarSection(
-          title: Text(w.projects),
-          items: [
-            for (final project in c.projects)
-              item(
-                'project:${project.id}',
-                c.projectName(project.id),
-                _sign(context, project.id),
-                count: crew.roomOf(project.id).unread,
-                counted: w.unreadCount(crew.roomOf(project.id).unread),
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.5,
+      child: GlassSidebar<String>.tabs(
+        semanticLabel: w.workspace,
+        value: switch (host.shown) {
+          Place.projects =>
+            c.openedProject == null ? 'projects' : 'project:${c.openedProject}',
+          Place.chats =>
+            c.openedChat == null || c.openedChat == 'new'
+                ? 'chats'
+                : 'chat:${c.openedChat}',
+          Place.settings => null,
+          final place => place.name,
+        },
+        onChanged: (value) => switch (value.split(':')) {
+          ['project', final id] => host.openRoom(id),
+          ['chat', final id] => host.openTalk(id),
+          ['chats'] => host.newChat(),
+          [final place, ...] => host.go(Place.values.byName(place)),
+          _ => null,
+        },
+        buttons: [
+          GlassMenu(
+            semanticLabel: w.more,
+            items: [
+              GlassMenuItem(
+                label: w.settings,
+                icon: const Icon(CupertinoIcons.gear),
+                onPressed: () => host.go(Place.settings),
               ),
-            item('projects', w.allProjects, const Icon(CupertinoIcons.folder)),
-          ],
-        ),
-        GlassSidebarSection(
-          title: Text(w.nameOf(Place.chats)),
-          items: [
-            for (final talk in crew.chats)
-              item('chat:${talk.id}', crew.titleOf(talk), TalkFace(talk, size: 20), count: talk.unread, counted: w.unreadCount(talk.unread)),
-            item('chats', w.newChat, const Icon(CupertinoIcons.square_pencil)),
-          ],
-        ),
-      ],
-    ));
+              GlassMenuItem(
+                label: w.takeTour,
+                icon: const Icon(CupertinoIcons.question_circle),
+                onPressed: host.takeTour,
+              ),
+            ],
+            child: const Icon(CupertinoIcons.ellipsis),
+          ),
+        ],
+        sections: [
+          GlassSidebarSection(
+            items: [
+              for (final MapEntry(key: place, value: sign) in _signs.entries)
+                item(
+                  place.name,
+                  w.nameOf(place),
+                  Icon(sign),
+                  count: host.waitingIn(place),
+                  counted: host.waitingWords(place),
+                ),
+            ],
+          ),
+          GlassSidebarSection(
+            title: Text(w.projects),
+            items: [
+              for (final project in c.projects)
+                item(
+                  'project:${project.id}',
+                  c.projectName(project.id),
+                  _sign(context, project.id),
+                  count: crew.roomOf(project.id).unread,
+                  counted: w.unreadCount(crew.roomOf(project.id).unread),
+                ),
+              item(
+                'projects',
+                w.allProjects,
+                const Icon(CupertinoIcons.folder),
+              ),
+            ],
+          ),
+          GlassSidebarSection(
+            title: Text(w.nameOf(Place.chats)),
+            items: [
+              for (final talk in crew.chats)
+                item(
+                  'chat:${talk.id}',
+                  crew.titleOf(talk),
+                  TalkFace(talk, size: 20),
+                  count: talk.unread,
+                  counted: w.unreadCount(talk.unread),
+                ),
+              item(
+                'chats',
+                w.newChat,
+                const Icon(CupertinoIcons.square_pencil),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _sign(BuildContext context, String project) {
@@ -138,7 +196,9 @@ class _Strip extends StatelessWidget {
       index: math.max(0, Place.tabs.indexOf(host.shown.inBar)),
       onChanged: (i) => host.go(Place.tabs[i]),
       onChosenAgain: () => host.go(host.shown.inBar),
-      onShowSidebar: MediaQuery.sizeOf(context).width >= 1024 ? () => host.showSidebar(true) : null,
+      onShowSidebar: MediaQuery.sizeOf(context).width >= 1024
+          ? () => host.showSidebar(true)
+          : null,
       showSidebarLabel: w.showSidebar,
       tabs: [for (final place in Place.tabs) GlassTab(label: w.nameOf(place))],
     );
@@ -159,7 +219,8 @@ class _Pill extends StatelessWidget {
   static const room = _high + _gap;
 
   /// How wide it is in a bar with the room for it.
-  static double wideIn(BuildContext context) => GlassSizes.isDesktopOf(context) ? 300 : 320;
+  static double wideIn(BuildContext context) =>
+      GlassSizes.isDesktopOf(context) ? 300 : 320;
 
   @override
   Widget build(BuildContext context) {
@@ -177,7 +238,10 @@ class _PlaceTween extends Tween<({double start, double wide})> {
   _PlaceTween({required super.end});
 
   @override
-  ({double start, double wide}) lerp(double t) => (start: lerpDouble(begin!.start, end!.start, t)!, wide: lerpDouble(begin!.wide, end!.wide, t)!);
+  ({double start, double wide}) lerp(double t) => (
+    start: lerpDouble(begin!.start, end!.start, t)!,
+    wide: lerpDouble(begin!.wide, end!.wide, t)!,
+  );
 }
 
 /// A page and, on a Mac, what belongs to it in an inspector at the window's end, as a mail or a note has one. A key of the page's bar takes it
@@ -192,10 +256,12 @@ class _Sided extends StatefulWidget {
   static const wide = 280.0;
 
   /// Whether the page at [context] has an inspector.
-  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_HasSide>()?.has ?? false;
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_HasSide>()?.has ?? false;
 
   /// Whether there is room for one beside a page [room] wide.
-  static bool fits(BuildContext context, double room) => GlassSizes.isDesktopOf(context) && room >= 960 && !largeText(context);
+  static bool fits(BuildContext context, double room) =>
+      GlassSizes.isDesktopOf(context) && room >= 960 && !largeText(context);
 
   @override
   State<_Sided> createState() => _SidedState();
@@ -210,14 +276,15 @@ class _SidedState extends State<_Sided> {
   late final _host = context.workspace;
 
   /// Says after this frame whether its inspector is open.
-  void _tell({required bool open}) => WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (!_host.mounted) return;
-    if (open && mounted) {
-      _host.inspected.value = this;
-    } else if (_host.inspected.value == this) {
-      _host.inspected.value = null;
-    }
-  });
+  void _tell({required bool open}) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!_host.mounted) return;
+        if (open && mounted) {
+          _host.inspected.value = this;
+        } else if (_host.inspected.value == this) {
+          _host.inspected.value = null;
+        }
+      });
 
   @override
   void dispose() {
@@ -230,7 +297,10 @@ class _SidedState extends State<_Sided> {
     builder: (context, box) {
       final fits = _Sided.fits(context, box.maxWidth);
       _last = fits ? widget.side ?? _last : null;
-      final page = _HasSide(has: _last != null, child: KeyedSubtree(key: _page, child: widget.page));
+      final page = _HasSide(
+        has: _last != null,
+        child: KeyedSubtree(key: _page, child: widget.page),
+      );
       final open = _last != null && context.workspace.inspects;
       _tell(open: open);
       if (context.isPhone) return page;
@@ -238,7 +308,9 @@ class _SidedState extends State<_Sided> {
         open: open,
         onOpenChanged: (_) => context.workspace.inspect(),
         semanticLabel: context.words.details,
-        inspector: StintPane.side(child: _Inspected(_last ?? const SizedBox.shrink())),
+        inspector: StintPane.side(
+          child: _Inspected(_last ?? const SizedBox.shrink()),
+        ),
         child: page,
       );
     },
@@ -262,7 +334,12 @@ class _Inspected extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
-    padding: EdgeInsets.fromLTRB(12, GlassNavigationBar.topOf(context) + _Frame.side.barHigh + 8, 12, 24),
+    padding: EdgeInsets.fromLTRB(
+      12,
+      GlassNavigationBar.topOf(context) + _Frame.side.barHigh + 8,
+      12,
+      24,
+    ),
     child: _Width(sides: EdgeInsets.zero, child: side),
   );
 }
@@ -284,10 +361,17 @@ class _Columns extends StatelessWidget {
               for (final (part, flex) in [(first, 3), (second, 2)])
                 Expanded(
                   flex: flex,
-                  child: Semantics(container: true, explicitChildNodes: true, child: FocusTraversalGroup(child: part)),
+                  child: Semantics(
+                    container: true,
+                    explicitChildNodes: true,
+                    child: StintGroup(child: part),
+                  ),
                 ),
             ],
           )
-        : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [first, second]),
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [first, second],
+          ),
   );
 }

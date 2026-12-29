@@ -366,7 +366,7 @@ class _Side extends StatelessWidget {
         ],
       ),
     );
-    return FocusTraversalGroup(
+    return StintGroup(
       child: Container(
         width: widthOf(context),
         decoration: BoxDecoration(

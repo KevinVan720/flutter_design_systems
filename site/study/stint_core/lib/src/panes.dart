@@ -171,6 +171,30 @@ class StintPane extends StatelessWidget {
   );
 }
 
+/// Parts of a page that Tab goes through before it goes on beside them: a
+/// column of Today.
+///
+/// It keeps the look's own way of bringing what Tab goes to into view. A
+/// [FocusTraversalGroup] without a policy has Flutter's, which scrolls only the
+/// way the key goes: from the foot of one column Tab went to the head of the
+/// next, and the page stayed where it was.
+class StintGroup extends StatelessWidget {
+  /// [child] as one group for Tab.
+  const StintGroup({super.key, required this.child});
+
+  /// The parts.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => FocusTraversalGroup(
+    policy: ReadingOrderTraversalPolicy(
+      requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+          ?.requestFocusCallback,
+    ),
+    child: child,
+  );
+}
+
 /// The ways to the places at the window's start, beside the page.
 ///
 /// Notices stand in the middle of the page and keep clear of it, and Tab goes

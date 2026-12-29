@@ -1866,27 +1866,21 @@ class FrostedChoices<T> extends StatelessWidget {
       container: true,
       label: semanticLabel,
       explicitChildNodes: true,
-      child: FocusTraversalGroup(
-        policy: ReadingOrderTraversalPolicy(
-          requestFocusCallback: FocusTraversalGroup.maybeOf(context)
-              ?.requestFocusCallback,
-        ),
-        // The chips stand 8 apart, their targets taking the room between
-        // them (ui_core's chip group), so a run reads as one group.
-        child: FrostedOneChoice(
-          child: RawChipGroup(
-            spacing: FrostedSpacing.s8,
-            runSpacing: FrostedSpacing.s8,
-            children: [
-              for (final o in options)
-                FrostedChip(
-                  o.label,
-                  selected: o.value == value,
-                  isEnabled: o.enabled && change != null,
-                  onPressed: change == null ? null : () => change(o.value),
-                ),
-            ],
-          ),
+      // The chips stand 8 apart, their targets taking the room between
+      // them (ui_core's chip group), so a run reads as one group.
+      child: FrostedOneChoice(
+        child: RawChipGroup(
+          spacing: FrostedSpacing.s8,
+          runSpacing: FrostedSpacing.s8,
+          children: [
+            for (final o in options)
+              FrostedChip(
+                o.label,
+                selected: o.value == value,
+                isEnabled: o.enabled && change != null,
+                onPressed: change == null ? null : () => change(o.value),
+              ),
+          ],
         ),
       ),
     );

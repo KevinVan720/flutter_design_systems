@@ -84,7 +84,7 @@ extension _Today on _WorkspaceState {
               child: child,
             );
             const board = _Board(), week = _Week();
-            Widget column(List<Widget> parts) => FocusTraversalGroup(
+            Widget column(List<Widget> parts) => StintGroup(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: parts,
@@ -235,7 +235,7 @@ class _RouteState extends State<_Route> with SingleTickerProviderStateMixin {
       clipBehavior: Clip.none,
       children: [
         // Tab walks the whole list before what is under it.
-        FocusTraversalGroup(
+        StintGroup(
           child: StintGripList(
             builder: (row) => StreamlineReorderableList<Task>(
               items: tasks,

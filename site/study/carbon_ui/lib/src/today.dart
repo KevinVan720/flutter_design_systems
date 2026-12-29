@@ -310,7 +310,7 @@ class _Plan extends StatelessWidget {
           : ColoredBox(
               color: context.colors.layer01,
               // Tab walks the whole list before what is under it.
-              child: FocusTraversalGroup(
+              child: StintGroup(
                 child: StintGripList(
                   builder: (row) => CarbonReorderableList<Task>(
                     style: const CarbonStyle(

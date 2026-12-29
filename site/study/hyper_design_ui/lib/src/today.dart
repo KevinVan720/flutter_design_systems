@@ -52,7 +52,7 @@ extension _Today on _WorkspaceState {
                   container: true,
                   explicitChildNodes: true,
                   sortKey: OrdinalSortKey(at.toDouble()),
-                  child: FocusTraversalGroup(child: column(parts)),
+                  child: StintGroup(child: column(parts)),
                 ),
               );
               return both
@@ -525,7 +525,7 @@ class _Plan extends StatelessWidget {
                 ),
               ),
               // Tab walks the whole list before what is under it.
-              child: FocusTraversalGroup(
+              child: StintGroup(
                 child: StintGripList(
                   builder: (row) => HyperReorderableList<Task>(
                     items: tasks,

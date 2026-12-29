@@ -443,7 +443,7 @@ void main() {
     TextStyle of(Finder text) =>
         tester.renderObject<RenderParagraph>(text).text.style!;
     final time = of(find.textContaining('30'));
-    expect(time.fontWeight, FontWeight.w400);
+    expect(time.fontWeight, theme.textTheme.caption.fontWeight);
     expect(time.color, theme.colors.inkMuted);
     expect(of(find.text('Ada')).fontWeight!.value, greaterThan(400));
   });
@@ -751,4 +751,70 @@ void main() {
     final box = tester.getRect(find.byType(OneSegmentedButton<int>));
     expect(box.top - name.bottom, greaterThanOrEqualTo(6));
   });
+
+  for (final value in [21.0, 20.5]) {
+    testWidgets('the value of a dial stands clear of its figures, $value', (
+      tester,
+    ) async {
+      await show(
+        tester,
+        OneDialPicker(
+          value: value,
+          min: 10,
+          max: 30,
+          step: 0.5,
+          semanticLabel: 'Warmth',
+          format: (value, _) =>
+              '${value == value.roundToDouble() ? value.round() : value} °C',
+          onChanged: (_) {},
+        ),
+      );
+      final words = find.descendant(
+        of: find.byType(OneDialPicker),
+        matching: find.byType(Text),
+      );
+      final boxes = [
+        for (final word in words.evaluate())
+          tester.getRect(find.byWidget(word.widget)),
+      ]..sort((a, b) => a.height.compareTo(b.height));
+      final big = boxes.removeLast();
+      expect(boxes, hasLength(5));
+      for (final box in boxes) {
+        expect(big.overlaps(box), isFalse, reason: '$big over $box');
+      }
+    });
+  }
+
+  for (final direction in TextDirection.values) {
+    testWidgets('the line between two buttons of a dialog is clear of both, '
+        '${direction.name}', (tester) async {
+      await show(
+        tester,
+        direction: direction,
+        OneDialog(
+          title: const Text('Delete the note?'),
+          actions: [
+            OneButton(onPressed: () {}, child: const Text('Cancel')),
+            OneButton(onPressed: () {}, child: const Text('Delete')),
+          ],
+        ),
+      );
+      final line = tester.getRect(
+        find.byWidgetPredicate((w) => '${w.runtimeType}' == 'OneSplit'),
+      );
+      final faces = [
+        for (final word in ['Cancel', 'Delete'])
+          tester.getRect(
+            find
+                .ancestor(
+                  of: find.text(word),
+                  matching: find.byType(OneSurface),
+                )
+                .first,
+          ),
+      ]..sort((a, b) => a.left.compareTo(b.left));
+      expect(line.left - faces.first.right, greaterThanOrEqualTo(3));
+      expect(faces.last.left - line.right, greaterThanOrEqualTo(3));
+    });
+  }
 }

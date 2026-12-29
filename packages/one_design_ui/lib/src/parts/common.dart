@@ -802,7 +802,7 @@ class _FootState extends State<_Foot> {
     child: Padding(
       padding: EdgeInsets.only(top: widget.gap),
       child: RawActionBar(
-        spacing: 0,
+        spacing: 9,
         overflowSpacing: 0,
         expanded: true,
         onStackedChanged: (stacked) => setState(() => _stacked = stacked),
@@ -813,12 +813,14 @@ class _FootState extends State<_Foot> {
             else
               Stack(
                 fit: StackFit.passthrough,
+                clipBehavior: Clip.none,
                 alignment: AlignmentDirectional.centerStart,
                 children: [
                   action,
+                  // In the middle of the room between the two.
                   if (!_stacked)
                     const PositionedDirectional(
-                      start: 0,
+                      start: -5,
                       top: 0,
                       bottom: 0,
                       child: Center(child: OneSplit(height: 16)),

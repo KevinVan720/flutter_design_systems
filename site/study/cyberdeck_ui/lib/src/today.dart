@@ -52,7 +52,7 @@ extension _Today on _WorkspaceState {
               sortKey: const OrdinalSortKey(3),
               child: KeyedSubtree(key: planSpot, child: const _Plan()),
             );
-            Widget column(List<Widget> parts) => FocusTraversalGroup(
+            Widget column(List<Widget> parts) => StintGroup(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: parts,
@@ -415,7 +415,7 @@ class _Plan extends StatelessWidget {
             )
           else
             // Tab walks the whole list before what is under it.
-            FocusTraversalGroup(
+            StintGroup(
               child: StintGripList(
                 builder: (row) => CyberdeckReorderableList<Task>(
                   style: CyberdeckStyle(

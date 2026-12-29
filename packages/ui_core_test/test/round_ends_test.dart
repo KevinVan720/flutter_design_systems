@@ -1,6 +1,6 @@
 // testRoundEnds on parts drawn with ui_core's own corner scale, in each of the
 // ways a part can draw its shape; and that it finds one that ignores the scale.
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/round_ends.dart';

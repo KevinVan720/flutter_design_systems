@@ -297,6 +297,15 @@ Future<void> _focusMarkCheck(WidgetTester tester) async {
   );
 }
 
+/// [DesignEdgeShapeCheck]'s example: it presses Tab, so
+/// edge_shape_check_test.dart runs it in its shape.
+Future<void> _edgeShapeCheck(WidgetTester tester) async {
+  expect(
+    await tester.runDesignCheck(const DesignEdgeShapeCheck()),
+    hasNoDesignProblems,
+  );
+}
+
 /// [DesignFillWidthCheck]'s example: it pumps the part itself, so
 /// fill_width_check_test.dart runs it in its shape.
 Future<void> _fillWidthCheck(WidgetTester tester) async {
@@ -1372,6 +1381,7 @@ void main() {
     expect(_focusInViewCheck, isNotNull);
     expect(_tabRoundCheck, isNotNull);
     expect(_focusMarkCheck, isNotNull);
+    expect(_edgeShapeCheck, isNotNull);
     expect(_fillWidthCheck, isNotNull);
     expect(_textFieldNameCheck, isNotNull);
     expect(_guideline, isNotNull);

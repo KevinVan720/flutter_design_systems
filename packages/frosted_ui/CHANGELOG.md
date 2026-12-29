@@ -14,6 +14,13 @@
 - The cards of a `FrostedBoard` and a `FrostedThumbnail` take their corners from the theme's scale. They had a corner of
   18 in every theme.
 - What a shadow draws outside a square corner is square. It was rounded by the shadow's spread.
+- One choice of a set is one stop of Tab, at the chosen one, and the arrows, Home and End choose another, as in any group
+  of radios: in a `FrostedSegmentedButton`, a `FrostedFilterChipGroup`, `FrostedChoices` and a `FrostedIconPicker`.
+  Each segment, chip and icon was a stop of its own, and the arrows did nothing.
+- An open list stays on its field: a `FrostedSelect`'s and every menu of `FrostedMenu.show` go where their control goes,
+  on a page that still slides in or in a window that gets another size. They kept the place it had at the press.
+- The month in a date picker's card grows by a week without an error in a theme that has no motion, and under Reduce
+  Motion.
 
 ## 5.11.0
 

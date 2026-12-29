@@ -1169,8 +1169,10 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
       spacing: rowGap,
       children: rows,
     );
-    if (hug) {
-      final motion = FrostedMotion.of(context);
+    final motion = FrostedMotion.of(context);
+    // An AnimatedSize of no duration would ask for a second layout from inside
+    // its own.
+    if (hug && motion.base > Duration.zero) {
       weeks = AnimatedSize(
         duration: motion.base,
         curve: motion.curve,

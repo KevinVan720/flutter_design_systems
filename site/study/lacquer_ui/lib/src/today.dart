@@ -98,7 +98,7 @@ class _DayProgramme extends StatelessWidget {
           )
         else ...[
           // Tab walks the whole list before what is under it.
-          FocusTraversalGroup(
+          StintGroup(
             child: RawReorderableList<Task>(
               items: tasks,
               shrinkWrap: true,
