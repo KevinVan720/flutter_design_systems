@@ -195,7 +195,7 @@ final RetroDesktopPreset oneBit = (
       iconLine: ink,
       // The charts' own hatches tell the series apart.
       chartTones: List.filled(5, ink),
-      // The marks in the small pictures, which are black on white by day and night.
+      // The marks in the small pictures, which are black on white in both modes.
       illustration: classic.illustration.copyWith(
         note: black,
         stop: black,

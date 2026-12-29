@@ -42,7 +42,7 @@ void main() => runApp(
 );
 ```
 
-`CarbonApp` is the whole app: Carbon's White theme by day and Gray 100 at night, page motion, toasts, the words of every
+`CarbonApp` is the whole app: Carbon's White theme in light mode and Gray 100 in dark mode, page motion, toasts, the words of every
 part. Put no other app widget around it. For Carbon's other two themes give it `CarbonThemeData.g10()` as `theme:` and
 `CarbonThemeData.g90()` as `darkTheme:`; for a brand `CarbonThemeData.from(brightness: …, primary: …)` as both.
 

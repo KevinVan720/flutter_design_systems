@@ -9,7 +9,7 @@ metadata:
 # Screens with streamline_ui
 
 Streamline is a machine of the thirties: cream enamel, polished chrome round it, keys of cast resin that sink when they are
-pressed, and one warm lamp behind the glass. At night the enamel is navy and the lamps are brass.
+pressed, and one warm lamp behind the glass. In dark mode the enamel is navy and the lamps are brass.
 
 ## The order of work
 

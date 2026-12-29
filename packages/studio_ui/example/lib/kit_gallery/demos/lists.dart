@@ -60,7 +60,7 @@ Widget kitListsDemo(Brightness brightness) => kitScreen(
         const StudioDisplay(
           readout: true,
           padding: EdgeInsets.all(StudioSpacing.regular),
-          child: Text('A readout pane: lit by day, dark by night.'),
+          child: Text('A readout pane: lit in light mode, unlit in dark mode.'),
         ),
       ],
     ),

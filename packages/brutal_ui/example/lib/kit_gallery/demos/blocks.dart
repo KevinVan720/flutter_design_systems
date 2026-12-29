@@ -28,7 +28,7 @@ class _Blocks extends StatelessWidget {
           title: 'Lead block',
           note:
               'One a screen: a flat colour, large, raised on the hard shadow. '
-              'Words on it are black, by day and by night.',
+              'Words on it are black in light and dark mode.',
           children: [
             BrutalBlock(
               lead: true,

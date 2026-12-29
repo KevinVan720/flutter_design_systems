@@ -45,7 +45,7 @@ void main() => runApp(
 `CivicApp` is the whole app: light and dark after the device, page motion, toasts, the words of every part. Put no other
 app widget around it. For the service's own colour give it
 `CivicThemeData.from(action: …, brightness: Brightness.light)` as `theme:` and the same with `Brightness.dark` as
-`darkTheme:`: a deep colour by day, a pale one at night.
+`darkTheme:`: a deep colour in light mode, a pale one in dark mode.
 
 `CivicStyle(depth: …)` is how deep the edge under a button is, in pixels.
 

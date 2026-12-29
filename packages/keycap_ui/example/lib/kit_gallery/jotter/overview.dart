@@ -112,8 +112,8 @@ class JotterOverview extends StatelessWidget {
           maxSubtitleLines: 2,
         ),
         KeycapListTile(
-          title: Text('Day and night colourways'),
-          subtitle: Text('The accent faintly backlit by night'),
+          title: Text('Light and dark colourways'),
+          subtitle: Text('The accent faintly backlit in dark mode'),
           maxSubtitleLines: 2,
         ),
         KeycapListTile(

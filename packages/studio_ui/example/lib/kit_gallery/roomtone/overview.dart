@@ -53,9 +53,9 @@ class RoomtoneOverview extends StatelessWidget {
             Text(
               'Brushed anodised panels with machined edges, glass displays set '
               'into them, keys that latch and light, faders and knobs with a real '
-              'throw. One light falls from the top; by day the gear stands in a '
-              'bright room, by night in low light. The amber lamp is the one '
-              'accent, and it means something is on.',
+              'throw. One light falls from the top; in light mode the gear stands '
+              'in a bright room, in dark mode in low light. The amber lamp is the '
+              'one accent, and it means something is on.',
               textDirection: TextDirection.ltr,
               textAlign: english,
               style: t.body.copyWith(color: c.legendMuted),
