@@ -73,6 +73,7 @@ const PAGES = Object.entries({
   'preset-long': 'presets/hologram/full_projection/?theme=night',
   'preset-dark': 'presets/carbon/g100/',
   'preset-arcade': 'presets/keycap/arcade/',
+  'preset-credit': 'presets/fluent2/high_contrast/',
   missing: 'no/such/page/',
 }).filter(([name]) => !args.pages || args.pages.split(',').includes(name));
 
@@ -262,6 +263,22 @@ function readRows() {
       if (margins.length && Math.max(...margins) - Math.min(...margins) > 1) problems.push(`Stint: margins of ${margins.map(Math.round).join(', ')} px`);
     }
     if (innerWidth >= 1200 && Math.abs(link.right - place.right) > 1) problems.push('Stint: the full-app link is off the app\'s right edge');
+  }
+  // An empty field says in full what it is for.
+  const pen = document.createElement('canvas').getContext('2d');
+  for (const field of all('input[placeholder]')) {
+    const {font, paddingLeft, paddingRight} = getComputedStyle(field);
+    pen.font = font;
+    const [words, room] = [pen.measureText(field.placeholder).width, field.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)];
+    if (words > room) problems.push(`"${field.placeholder}" is cut: ${Math.round(words)} px in ${Math.round(room)}`);
+  }
+  // The arrow of a link that leads away stands beside its last word.
+  for (const arrow of all('a > span[aria-hidden="true"]')) {
+    if (arrow.textContent !== '↗' || arrow.previousSibling?.nodeType !== Node.TEXT_NODE) continue;
+    const words = document.createRange();
+    words.selectNodeContents(arrow.previousSibling);
+    const last = [...words.getClientRects()].filter(r => r.width > 1).at(-1);
+    if (last && box(arrow).top >= last.bottom - 2) problems.push(`the arrow of ${named(arrow.parentElement)} stands on a line of its own`);
   }
   for (const sample of all('pre.setup, .look-facts > pre')) {
     if (sample.scrollWidth > sample.clientWidth) problems.push('the sample scrolls sideways');

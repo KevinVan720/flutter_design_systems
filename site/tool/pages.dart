@@ -144,7 +144,7 @@ String actions(List<String> links) =>
 
 /// A link that leaves the docs, marked with an arrow.
 String external(String href, String text) =>
-    '<a href="$href">$text <span aria-hidden="true">↗</span></a>';
+    '<a href="$href">$text&nbsp;<span aria-hidden="true">↗</span></a>';
 
 /// [n], below a hundred, in words that start a sentence: Nine, Twenty-one.
 String numberWord(int n) {
