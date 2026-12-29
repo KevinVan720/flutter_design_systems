@@ -352,10 +352,17 @@ void main() {
     await beats(t, 5);
     expect(over(), isNull);
     await t.pumpAndSettle();
+  });
+
+  testWidgets('with Reduce Motion it stays over the pages as ever', (t) async {
     await open(t, reduceMotion: true);
     push();
+    await beats(t, 3);
+    expect(over(), isNotNull);
+    await t.pumpAndSettle();
+    navigator.currentState!.pop();
     await beats(t, 5);
-    expect(over(), isNull);
+    expect(over(), 1);
     await t.pumpAndSettle();
   });
 

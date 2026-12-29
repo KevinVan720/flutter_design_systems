@@ -1031,7 +1031,9 @@ class BarFlight extends ChangeNotifier {
 
   void _start(BarPage from, BarPage to) {
     if (_entry == null) _take(from);
-    final next = to._placed(), zooms = _zooms();
+    final next = to._placed(),
+        zooms = _zooms(),
+        calm = Moves.of(_nav.context) == Moves.calm;
     if (zooms) {
       _retitle(from, to);
       if (_tabs != null) _fadeTabs();
@@ -1057,7 +1059,7 @@ class BarFlight extends ChangeNotifier {
                   !next[place]!.$1._isField(next[place]!.$2),
             ),
         ];
-    for (final foot in _joined.keys) {
+    for (final foot in calm ? const <bool>[] : _joined.keys) {
       final row = [...stay.where((s) => s.foot == foot)];
       for (final (i, a) in row.indexed) {
         for (final b in row.skip(i + 1)) {
@@ -1074,6 +1076,8 @@ class BarFlight extends ChangeNotifier {
       GlassLook look, {
       required bool from,
     }) {
+      // With Reduce Motion no glass flows into other glass.
+      if (calm) return null;
       ({double x, bool late})? into;
       var near = _near;
       for (final s in stay) {
@@ -1493,6 +1497,7 @@ class _Piece {
   _Piece._(_BarPieceState piece, Rect at, this.slot, this._motion, this._there)
     : _wait = slot.$1 == BarEnd.foot ? .056 : .092,
       _look = piece.widget.look,
+      _calm = Moves.of(piece.context) == Moves.calm,
       _dpr = MediaQuery.devicePixelRatioOf(piece.context),
       _rtl = Directionality.of(piece.context) == TextDirection.rtl,
       _group = piece,
@@ -1515,6 +1520,15 @@ class _Piece {
     ratio: .7,
   );
   static const _time = .24;
+
+  // Measured on Apple's: with Reduce Motion the glass goes the same way with less of a swing; the signs change in the same time, sharp and as
+  // large as ever, and a group that only one of the pages has fades as they do.
+  static final _calmSpring = SpringDescription.withDampingRatio(
+    mass: 1,
+    stiffness: 289,
+    ratio: .77,
+  );
+  final bool _calm;
 
   // Measured on Apple's: how far what is on a field at the top slides by the time its glass has become the next page's buttons, 79 points at
   // .34 of that way and 115 at .52.
@@ -1582,7 +1596,11 @@ class _Piece {
   double get _high => _from.height + (_to.height - _from.height) * _q.x;
 
   // How much larger it is, up and down; to the sides no more than twice as many points as up and down.
-  double get _grown => alone ? .2 * (1 - there) : _swell.x;
+  double get _grown => _calm
+      ? 0
+      : alone
+      ? .2 * (1 - there)
+      : _swell.x;
   double get sideways => 1 + _grown * math.min(1, 2 * _high / _wide);
 
   Rect get rect => Rect.fromCenter(
@@ -1674,7 +1692,7 @@ class _Piece {
       (sign.was + (1 - sign.was) * _q.x) *
       switch (_whole) {
         final whole? => _high / whole,
-        null => .2 + .8 * sign.fade.x,
+        null => _calm ? 1 : .2 + .8 * sign.fade.x,
       };
 
   // At the start of a way, [sign] is still where it was, and as large.
@@ -1784,12 +1802,14 @@ class _Piece {
 
   // Measured on Apple's: a group that only one of the pages has goes as the others set off, critically damped at 50 a second, and comes
   // .045 s after them.
-  void _show(bool shown) => _there.go(
-    shown: shown,
-    wait: math.max(_waits, 0) + (shown ? .045 : 0),
-    time: shown ? .17 : .16,
-    curve: shown ? Curves.decelerate : const CriticalSpring(50 * .16),
-  );
+  void _show(bool shown) => _calm
+      ? _come(_there, shown)
+      : _there.go(
+          shown: shown,
+          wait: math.max(_waits, 0) + (shown ? .045 : 0),
+          time: shown ? .17 : .16,
+          curve: shown ? Curves.decelerate : const CriticalSpring(50 * .16),
+        );
 
   void _come(Fade fade, bool shown, {bool slides = false}) => fade.go(
     shown: shown,
@@ -1807,11 +1827,12 @@ class _Piece {
     _group = piece;
     _from = still;
     _to = at;
-    _left.go(at.left, _spring, null);
-    _right.go(at.right, _spring, null);
+    final spring = _calm ? _calmSpring : _spring;
+    _left.go(at.left, spring, null);
+    _right.go(at.right, spring, null);
     _q
       ..put(0)
-      ..go(1, _spring, null);
+      ..go(1, spring, null);
   }
 
   // Measured on Apple's: beside a field that becomes the next page's buttons it sets off so much later, and keeps apart from it for so long.
@@ -2064,7 +2085,10 @@ class _Signs extends CustomPainter {
           k = by * piece.scale(sign);
       // On the screen the blur is as wide however large the sign is drawn.
       final picture = k > 0
-          ? sign.blurred(_blur * (1 - there * lone) / k, piece._dpr)
+          ? sign.blurred(
+              piece._calm ? 0 : _blur * (1 - there * lone) / k,
+              piece._dpr,
+            )
           : null;
       if (picture == null) continue;
       final (image, room) = picture;

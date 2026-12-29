@@ -985,8 +985,8 @@ void markLargeTitle(ScrollController controller, bool on) {
 /// half way or when thrown (300 points a second), else it goes back, on a spring of 23 a second at .88 of critical damping that carries
 /// the finger's speed. The page beneath dims by .1 of the way and a soft shadow lies along the new page's edge. On its way the page has the
 /// screen's round corners where Flutter knows them, as on Android 12 and later. On an iPhone it doesn't: there the app gives them with
-/// [MediaQueryData.applyDisplayCornerRadii], and the README has the few lines that ask iOS for the radius. Under Reduce Motion the two
-/// cross-fade.
+/// [MediaQueryData.applyDisplayCornerRadii], and the README has the few lines that ask iOS for the radius. With Reduce Motion it
+/// comes and goes the same way, as an iPhone's does, and the buttons of the bars only fade; without animations it is there at once.
 ///
 /// With [from] it grows out of a card or a button on the page before it instead, and goes back into it.
 class GlassPageRoute<T> extends PageRoute<T> {
@@ -1028,9 +1028,12 @@ class GlassPageRoute<T> extends PageRoute<T> {
   @override
   String? get barrierLabel => null;
 
-  // The spring is still by .04 pt of a 440-point page after this.
+  // The spring is still by .04 pt of a 440-point page after this. Without animations the page is there at once.
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 550);
+  Duration get transitionDuration => switch (navigator?.context) {
+    final context? when Moves.of(context) == Moves.none => Duration.zero,
+    _ => const Duration(milliseconds: 550),
+  };
 
   @override
   Widget buildPage(
@@ -1101,7 +1104,7 @@ class GlassPageRoute<T> extends PageRoute<T> {
 
   // Whether the pages slide, and the buttons with their glass go from one's to the other's meanwhile.
   bool get _flies =>
-      !fullscreenDialog && Moves.of(navigator!.context) == Moves.all;
+      !fullscreenDialog && Moves.of(navigator!.context) != Moves.none;
 
   // Whether this page is on its way in or out; asked also once the route is gone.
   bool Function() _slides() {
@@ -1216,16 +1219,13 @@ class GlassPageRoute<T> extends PageRoute<T> {
     }
     // Caught on its way in, it stays where it shows.
     if (c.isAnimating) {
-      c.value = _curveIn(Moves.of(subtreeContext!)).transform(c.value);
+      c.value = _curve.transform(c.value);
     }
     navigator!.didStartUserGesture();
     if (_under case final GlassPageRoute<dynamic> under when _flies) {
       _flight.hold(under._bars, () => 1 - (controller?.value ?? 1));
     }
   }
-
-  static Curve _curveIn(Moves moves) =>
-      moves == Moves.all ? _curve : Curves.easeInOut;
 
   @override
   void dispose() {
@@ -1540,15 +1540,6 @@ class _PageMovesState extends State<_PageMoves> {
 
   @override
   Widget build(BuildContext context) {
-    if (Moves.of(context) != Moves.all) {
-      // Under Reduce Motion the pages cross-fade, and under a finger the fade follows it.
-      return FadeTransition(
-        opacity: widget.byHand
-            ? widget.animation
-            : widget.animation.drive(CurveTween(curve: Curves.easeInOut)),
-        child: widget.child,
-      );
-    }
     final side = Directionality.of(context) == TextDirection.rtl ? -1.0 : 1.0,
             // How far the page beneath goes, of its width.
             beneath =

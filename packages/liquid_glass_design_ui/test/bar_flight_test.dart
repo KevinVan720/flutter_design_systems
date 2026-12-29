@@ -706,17 +706,74 @@ void main() {
     }
   });
 
-  testWidgets('nothing flies with Reduce Motion, on a Mac, or to a dialog', (
-    t,
-  ) async {
-    await open(t, reduceMotion: true);
-    await go(t, second());
-    await t.pump(const Duration(milliseconds: 100));
-    expect(flown(), isEmpty);
-    await t.pumpAndSettle();
-    await t.pumpWidget(const SizedBox());
+  testWidgets(
+    "with Reduce Motion the glass takes the next group's width and nothing swells or shrinks; signs and buttons fade, by the times of an iPhone's",
+    (t) async {
+      // How much of a button that only one page has is there, so many milliseconds after it sets off, read off a film of iOS.
+      const fades = {
+        20: .18,
+        53: .4,
+        73: .51,
+        106: .71,
+        140: .85,
+        173: .93,
+        240: 1,
+      };
+      await open(t, reduceMotion: true);
+      final flight = BarFlight.of(navigator.currentState!);
+      double there(Object sign) =>
+          flown().where((p) => p.signs.contains(sign)).firstOrNull?.there ?? 0;
+      double size(String name) =>
+          flight.signs.where((s) => '${s.id}' == name).first.at.height;
 
-    navigator = GlobalKey();
+      Future<void> check(Object sign, int wait, {required bool comes}) async {
+        var now = 0;
+        for (final MapEntry(key: ms, value: much) in fades.entries) {
+          await t.pump(Duration(milliseconds: wait + ms - now));
+          now = wait + ms;
+          expect(
+            there(sign),
+            closeTo(comes ? much : 1 - much, .05),
+            reason: '$sign $ms ms on',
+          );
+        }
+      }
+
+      await go(t, second());
+      final back = flown().firstWhere((p) => p.signs.contains('Back')).rect,
+          star = size('3');
+      await check('Back', 92, comes: true);
+      expect(flown().firstWhere((p) => p.signs.contains('Back')).rect, back);
+      expect(size('3'), closeTo(star, .01), reason: 'as large from the start');
+      await t.pumpAndSettle();
+      navigator.currentState!.pop();
+      await t.pump();
+      await check('Back', 92, comes: false);
+      await t.pumpAndSettle();
+      await go(t, second());
+      await check('Next', 56, comes: false);
+      await t.pumpAndSettle();
+
+      // The group at the end of the top bar, over the whole way.
+      navigator.currentState!.pop();
+      await t.pumpAndSettle();
+      final from = groupOf(t, 'Share').width;
+      await go(t, second());
+      final to = groupOf(t, 'Star').width;
+      var widest = 0.0;
+      while (flown().isNotEmpty) {
+        final rect = flown().firstWhere((p) => p.signs.contains(2)).rect;
+        expect(rect.height, closeTo(44, .01));
+        widest = rect.width > widest ? rect.width : widest;
+        await t.pump(beat);
+      }
+      // Apple's goes 2 % past it and comes back.
+      expect((widest - from) / (to - from), inInclusiveRange(1.01, 1.04));
+      expect(t.takeException(), isNull);
+    },
+  );
+
+  testWidgets('nothing flies on a Mac or to a dialog', (t) async {
     await open(t, platform: TargetPlatform.macOS, size: const Size(1000, 480));
     await go(t, second());
     await t.pump(const Duration(milliseconds: 100));
