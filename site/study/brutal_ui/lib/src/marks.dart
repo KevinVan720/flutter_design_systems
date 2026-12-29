@@ -91,6 +91,12 @@ IconData _signOf(BuildContext context, String project) => switch (context.crew
 BorderRadius? _cornerOf(BuildContext context, double size) =>
     context.sheet.cut ? BorderRadius.circular(size * .2) : null;
 
+/// The room between two buttons, whose shadows keep off each other.
+double _apart(BuildContext context) => math.max(
+  BrutalSpacing.medium,
+  context.brutalTheme.shadow.offset.dx + BrutalSpacing.small,
+);
+
 /// A framed square with a sign in it; [solid], in ink.
 class _Tile extends StatelessWidget {
   const _Tile({required this.size, this.solid = false, required this.child});
@@ -145,6 +151,13 @@ class _Face extends StatelessWidget {
             style: BrutalStyle(
               backgroundColor: WidgetStatePropertyAll(c.surface),
               foregroundColor: WidgetStatePropertyAll(c.foreground),
+              // A thicker frame leaves the initials no room.
+              side: WidgetStatePropertyAll(
+                BorderSide(
+                  color: c.foreground,
+                  width: math.min(2, context.brutalTheme.borderWidth),
+                ),
+              ),
             ),
           )
         : Semantics(
@@ -173,6 +186,7 @@ class _Mark extends StatelessWidget {
     final asks = state == RawWorkState.needsYou;
     return BrutalTheme(
       data: theme.copyWith(
+        borderWidth: math.min(2, theme.borderWidth),
         colors: c.copyWith(
           signal: asks ? c.lead : c.foreground,
           onSignal: asks ? c.onBlock : c.paper,

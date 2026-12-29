@@ -283,6 +283,43 @@ class HyperDockScope extends InheritedWidget {
   bool updateShouldNotify(HyperDockScope old) => false;
 }
 
+/// Whether what floats at a phone's foot can be seen through as [part] says. Not
+/// exported.
+bool hyperFootIsGlass(HyperPart part) =>
+    part.colors.bar.a * part.feel.glass!.tint! < 0.995;
+
+/// The glass of what floats at a phone's foot: the bar and the round button
+/// beside it. The page goes under it all the time, so it covers more than other
+/// glass, in a clearer colour. An app's own [HyperColors.bar] stays, and so does
+/// a solid one. Not exported.
+Color hyperFootFill(HyperPart part) {
+  final c = part.colors;
+  if (!hyperFootIsGlass(part)) return c.bar;
+  final page = c.page;
+  if (c.isScene) {
+    return c.bar == page.withValues(alpha: 0.42)
+        ? _clearer(page).withValues(alpha: 0.78)
+        : c.bar;
+  }
+  final own = c.isDark ? HyperColors.dark : HyperColors.light;
+  if (c.bar == own.onPicture.bar) return c.bar.withValues(alpha: 0.74);
+  return !c.isDark && c.bar == page.withValues(alpha: 0.58)
+      ? Color.lerp(page, const Color(0xFFFFFFFF), 0.45)!.withValues(alpha: 0.56)
+      : c.bar;
+}
+
+// [shade] stronger, and brighter as long as white words read well on it.
+Color _clearer(Color shade) {
+  final own = HSLColor.fromColor(shade);
+  var clear = own.withSaturation(math.min(own.saturation * 1.25, 1));
+  for (var i = 0; i < 10; i++) {
+    final next = clear.withLightness(math.min(clear.lightness + 0.01, 1));
+    if (1.05 / (next.toColor().computeLuminance() + 0.05) < 6) break;
+    clear = next;
+  }
+  return clear.toColor();
+}
+
 /// One run of Tab's stops, in the app's own way of going to them: the bar at a
 /// page's top is one, and what goes by under it another. Sorted by their
 /// places alone, the rows that have gone up behind the bar would come before

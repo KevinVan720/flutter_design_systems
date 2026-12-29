@@ -3,6 +3,7 @@ import 'package:stint_core/stint_core.dart' show shownDensity;
 
 import 'palettes.dart' as colors;
 import 'presets/clay_presets.dart' as recipes;
+import 'settings.dart';
 
 final sitePalettes = <RawNamedPalette>[
   for (final entry in colors.clayPalettes) entry.named,
@@ -47,14 +48,15 @@ ClayThemeData siteTheme(String? style, String? palette, Brightness brightness) {
   return p == null ? base : p.style(base.colors);
 }
 
-/// [siteTheme] with the density of the platform in force ([shownDensity]).
+/// [siteTheme] with what the page round it has changed ([siteSettings]) and the
+/// density of the platform in force ([shownDensity]).
 ClayThemeData siteThemeOn(
   BuildContext context,
   String? style,
   String? palette,
   Brightness brightness,
 ) {
-  final theme = siteTheme(style, palette, brightness);
+  final theme = siteSettings.on(context, siteTheme(style, palette, brightness));
   return theme.copyWith(
     density: shownDensity(
       context,

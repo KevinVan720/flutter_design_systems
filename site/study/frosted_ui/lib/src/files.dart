@@ -73,7 +73,7 @@ class _FileMark extends StatelessWidget {
             FrostedMedia(
               seed: name,
               aspect: 4 / 3,
-              radius: 6,
+              radius: context.corners.extraSmall,
               label: name,
               // The glyph in dark mode's colour the media slot sets: the page's
               // own grey was dark on the media's dark ground in light mode.
@@ -93,7 +93,7 @@ class _FileMark extends StatelessWidget {
             FrostedMedia(
               image: file.picture,
               aspect: 4 / 3,
-              radius: 6,
+              radius: context.corners.extraSmall,
               label: name,
             ),
           if (file.uploading)

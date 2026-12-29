@@ -78,7 +78,12 @@ class _AppState extends State<StintFluent2Design> {
         builder: (_) => _Workspace(key: workspace, model: model),
       );
       Fluent2ThemeData themed(Brightness brightness) {
-        final theme = siteTheme(prefs.preset, prefs.accent, brightness);
+        final theme = siteThemeOn(
+          context,
+          prefs.preset,
+          prefs.accent,
+          brightness,
+        );
         return theme.copyWith(
           density: prefs.compact ? Fluent2Density.compact : null,
           typeRamp: MediaQuery.sizeOf(context).width < 600

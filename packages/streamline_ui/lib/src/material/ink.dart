@@ -1,5 +1,6 @@
 // What Streamline's rounded shapes are filled with, and the drawing of them:
 // with the canvas's own calls, or on the web through one shader program.
+import 'dart:async';
 import 'dart:collection';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -169,7 +170,7 @@ extension Inking on Canvas {
     RRect? within,
     BlendMode blendMode = BlendMode.srcOver,
   }) {
-    final shaders = InkShaders._current;
+    final shaders = InkShaders._forAll;
     if (shaders != null) {
       return shaders._draw(
         this,
@@ -206,7 +207,7 @@ extension Inking on Canvas {
 
   /// [r] filled with [ink], as [shape].
   void rect(Rect r, Ink ink, {RRect? within}) {
-    if (InkShaders._current == null) {
+    if (InkShaders._forAll == null) {
       return _inside(within, () => drawRect(r, ink.paint));
     }
     // All inside [within], its edges are its own, as the canvas draws them.
@@ -244,7 +245,7 @@ extension Inking on Canvas {
   /// [o] blurred by [sigma], in [color].
   void blurred(Outline o, double sigma, Color color) {
     if (color.a == 0) return;
-    final shaders = InkShaders._current;
+    final shaders = InkShaders._forAll;
     if (shaders != null) {
       return shaders._draw(this, o, Ink(color), sigma: sigma);
     }
@@ -257,18 +258,24 @@ extension Inking on Canvas {
   }
 
   /// What surrounds [mouth] blurred by [sigma] over the inside of [r], in
-  /// [color]: a recess's shade.
+  /// [color]: a recess's shade. A phone's renderer would blur the ring this
+  /// is in passes of its own, once more for every frame it is in, so
+  /// [InkProgram] draws it there too.
   void recess(RRect r, RRect mouth, double sigma, Color color) {
     if (color.a == 0) return;
     final shaders = InkShaders._current;
     if (shaders != null) {
-      return shaders._draw(
+      void draw(RRect within) => shaders._draw(
         this,
         Outline.round(mouth),
         Ink(color),
         sigma: -sigma,
-        within: r,
+        within: within,
       );
+      // Beside shapes the canvas draws, the edge is the canvas's own.
+      return InkProgram._recessesOnly
+          ? _inside(r, () => draw(r.inflate(1)))
+          : draw(r);
     }
     final ring = Path()
       ..fillType = PathFillType.evenOdd
@@ -330,6 +337,13 @@ class _RenderInkPaint extends RenderCustomPaint {
     _paint(painter, context, offset);
     if (child case final child?) context.paintChild(child, offset);
     _paint(foregroundPainter, context, offset);
+    if (InkProgram._program == null) unawaited(_paintOnceLoaded());
+  }
+
+  // Painted before the program came, it is painted once more with it.
+  Future<void> _paintOnceLoaded() async {
+    await InkProgram._loading;
+    if (attached && InkProgram._program != null) markNeedsPaint();
   }
 
   void _paint(CustomPainter? painter, PaintingContext context, Offset offset) {
@@ -348,7 +362,8 @@ class _RenderInkPaint extends RenderCustomPaint {
   }
 }
 
-/// The program the web draws every [Ink] with.
+/// The program the web draws every [Ink] with, and other platforms the shade
+/// of a recess.
 ///
 /// The web's renderer compiles one for each combination of shape, gradient,
 /// clip and blur at its first draw, with the page held; Streamline's parts
@@ -357,6 +372,9 @@ class _RenderInkPaint extends RenderCustomPaint {
 abstract final class InkProgram {
   static ui.FragmentProgram? _program;
   static Future<void>? _loading;
+
+  // Whether it draws recesses alone.
+  static bool _recessesOnly = !kIsWeb;
 
   /// Whether parts can be drawn: with the program, or without it where it
   /// isn't needed or couldn't be loaded.
@@ -377,10 +395,16 @@ abstract final class InkProgram {
     _ready = true;
   }
 
-  /// Draws with [program], or with the canvas's own calls when null.
+  /// Draws with [program], or with the canvas's own calls when null: every
+  /// shape, as on the web, or [recessesOnly].
   @visibleForTesting
-  static void debugUse(ui.FragmentProgram? program) {
+  static void debugUse(
+    ui.FragmentProgram? program, {
+    bool recessesOnly = false,
+  }) {
     _program = program;
+    _loading = null;
+    _recessesOnly = recessesOnly;
     InkShaders._spare.clear();
   }
 }
@@ -392,6 +416,9 @@ abstract final class InkProgram {
 /// is used again while the picture can still be on its way to the screen.
 class InkShaders {
   static InkShaders? _current;
+
+  // What draws the shapes that are no recess: null where the canvas does.
+  static InkShaders? get _forAll => InkProgram._recessesOnly ? null : _current;
 
   // Let go, the longest ago first, with the frame it was in.
   static final ListQueue<(int, ui.FragmentShader)> _spare = ListQueue();

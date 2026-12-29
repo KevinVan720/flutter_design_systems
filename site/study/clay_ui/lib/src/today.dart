@@ -41,9 +41,16 @@ extension _Today on _WorkspaceState {
                 spacing: ClaySpacing.extraLarge,
                 children: children,
               );
-              // Room for the shade over the timer.
+              // Room for the shade over the timer, which reaches further the
+              // higher the theme's clay stands.
               return Padding(
-                padding: const EdgeInsets.only(top: ClaySpacing.small),
+                padding: EdgeInsets.only(
+                  top: math.max(
+                    ClaySpacing.small,
+                    ClaySpacing.regular *
+                        (context.clayTheme.shapeScheme.depth ?? 1),
+                  ),
+                ),
                 child: wide
                     ? Row(
                         crossAxisAlignment: CrossAxisAlignment.start,

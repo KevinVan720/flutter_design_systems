@@ -30,6 +30,7 @@ Map<String, Object> lookAppearance(String id) {
     'stylesDarkFoot': ?look['stylesDarkFoot'],
     'stylesAlike': ?look['stylesAlike'],
     'renamedStyles': ?look['renamedStyles'],
+    if (adjustable.containsKey(id)) 'adjust': true,
   };
 }
 
@@ -569,7 +570,7 @@ void renderStint() {
     slug: 'stint',
     title: 'Stint',
     description: intro,
-    files: ['phone.css', 'phone.js', 'keyboard.js', 'stint.js'],
+    files: ['phone.css', 'phone.js', 'keyboard.js', 'adjust.js', 'stint.js'],
     content:
         '''
       <div class="stint-app">
@@ -624,7 +625,8 @@ String stintView() {
 /// name. At 1200 px and wider they sit beside the app and hold the
 /// design-system menu; below, they open as a drawer from the Customise button
 /// and name the look. Each choice changes the running app in place; the
-/// palettes stay hidden until the edition names them.
+/// palettes stay hidden until the edition names them. The device and light or
+/// dark are the picture's: from 1024 px they stand in the bar over the app.
 String studyPanel(String first) {
   String group(
     String id,
@@ -655,15 +657,15 @@ String studyPanel(String first) {
       '<div class="settings-body">'
       '${chips('label-style', 'Style', 'preset')}'
       '${chips('label-palette', 'Palette', 'accent')}'
+      '${adjustSection(density: '<div class="adjust-density"><span id="cap-density">Density</span>${segment('density', 'cap-density', [
+        ['standard', 'Standard'],
+        ['compact', 'Compact'],
+      ])}<span class="seg-off" hidden></span></div>')}'
       '${choice('scale', 'Text size', [
         ['1', '100%'],
         ['1.5', '150%'],
         ['2', '200%'],
       ])}'
-      '${choice('density', 'Density', [
-        ['standard', 'Standard'],
-        ['compact', 'Compact'],
-      ], '<span class="seg-off" hidden></span>')}'
       '${choice('lang', 'Language', [
         ['en', 'English', '', 'en'],
         ['ar', 'العربية', '', 'ar'],
@@ -709,9 +711,8 @@ void renderDiscontinued() {
         textLink('All design systems', 'looks.md'),
       ]);
     }
-    void leadOn(String path, String to, String title) => write(
-      File.fromUri(output.uri.resolve('$path/index.html')),
-      '''
+    void leadOn(String path, String to, String title) =>
+        write(File.fromUri(output.uri.resolve('$path/index.html')), '''
 <!doctype html>
 <html lang="en">
 <head>
@@ -725,8 +726,7 @@ void renderDiscontinued() {
 <p><a href="$to">${escape(title)}</a></p>
 </body>
 </html>
-''',
-    );
+''');
     for (final preset in value['presets'] as List) {
       leadOn(
         'presets/$look/$preset',

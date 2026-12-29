@@ -8,7 +8,6 @@ class _SideList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final crew = context.crew, c = crew.c, w = c.words, host = context.host;
-    final t = context.frostedTheme;
     final needs = crew.needs.length;
     Widget place(Place place, {int count = 0, String? counted}) => _SideRow(
       label: w.nameOf(place),
@@ -49,9 +48,8 @@ class _SideList extends StatelessWidget {
         ],
       ),
     );
-    return Container(
+    return _SideGlass(
       width: 256,
-      color: t.glass.sidebar,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -308,6 +306,45 @@ class _SideRow extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The ground of the column at the side, the glass's own tint. Where a picture
+/// stands behind the window it is glass and blurs it, so that the words read.
+/// Over soft light a blur changes nothing one sees, so there is none.
+class _SideGlass extends StatelessWidget {
+  const _SideGlass({
+    required this.width,
+    required this.child,
+    this.padding = EdgeInsets.zero,
+  });
+
+  final double width;
+  final EdgeInsets padding;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.frostedTheme, behind = t.backdrop;
+    final picture =
+        behind.image != null ||
+        switch (behind.decoration) {
+          BoxDecoration(image: _?) => true,
+          _ => false,
+        };
+    return SizedBox(
+      width: width,
+      child: picture
+          ? FrostedSurface(
+              material: FrostedMaterial.bar,
+              padding: padding,
+              child: child,
+            )
+          : ColoredBox(
+              color: t.glass.sidebar,
+              child: Padding(padding: padding, child: child),
+            ),
     );
   }
 }

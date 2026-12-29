@@ -531,14 +531,14 @@ class _ClayKit extends StudioKit {
     container: true,
     label: label,
     liveRegion: true,
-    child: const ExcludeSemantics(
+    child: ExcludeSemantics(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: _apart,
         children: [
-          ClaySkeleton(height: 96, radius: 24),
-          ClaySkeleton(height: 96, radius: 24),
-          ClaySkeleton(height: 96, radius: 24),
+          ClaySkeleton(height: 96, radius: context.corners.large),
+          ClaySkeleton(height: 96, radius: context.corners.large),
+          ClaySkeleton(height: 96, radius: context.corners.large),
         ],
       ),
     ),
@@ -1208,7 +1208,7 @@ class _ClayKit extends StudioKit {
   }) {
     final w = context.words;
     return _Piece(
-      radius: 24,
+      radius: context.corners.large,
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 16, 4),
         child: Row(
@@ -1500,7 +1500,7 @@ class _ClayKit extends StudioKit {
       decoration: ClaySurfaceDecoration.well(
         c,
         color: over ? c.accent : null,
-        radius: 22,
+        radius: context.corners.large - 2,
       ),
       child: Center(
         child: Text(

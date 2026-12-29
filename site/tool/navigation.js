@@ -82,6 +82,7 @@ function setLook(id, settings = {}, updateAddress = true) {
   if (settings.theme) address.searchParams.set('brightness', settings.theme);
   address.searchParams.set('look', id);
   for (const [key, value] of Object.entries(settings)) address.searchParams.set(key, value);
+  if (!address.searchParams.get('adjust')) address.searchParams.delete('adjust');
   lightOrDark(address);
   if (updateAddress) history.replaceState(history.state, '', address);
   try { localStorage.setItem('flutter-design-systems.look', id); } catch {}
@@ -90,6 +91,9 @@ function setLook(id, settings = {}, updateAddress = true) {
     for (const key of ['look', 'preset', 'palette', 'brightness', 'width', 'theme', 'dir', 'scale']) {
       if (address.searchParams.has(key)) target.searchParams.set(key, address.searchParams.get(key));
     }
+    // What was changed belongs to this look and style: another choice takes it out of the links again.
+    if (address.searchParams.has('adjust')) target.searchParams.set('adjust', address.searchParams.get('adjust'));
+    else target.searchParams.delete('adjust');
     link.href = target;
     carryReaderMode(link);
   }
@@ -307,6 +311,7 @@ function appearanceOptions(option, all = {}) {
     colors,
     stylePalettes: part('stylePalettes') || {},
     styleColours: part('styleColours') || {},
+    adjust: Boolean(part('adjust')),
     pairs: part('stylePairs') || {},
     dark: part('stylesDark') || [],
     darkFoot: part('stylesDarkFoot') || [],

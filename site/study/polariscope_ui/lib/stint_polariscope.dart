@@ -62,7 +62,12 @@ class _AppState extends State<StintPolariscope> {
       final prefs = model.settings;
       final home = _Workspace(key: workspace, model: model);
       PolariscopeThemeData themed(Brightness brightness) {
-        final theme = siteTheme(prefs.preset, prefs.accent, brightness);
+        final theme = siteThemeOn(
+          context,
+          prefs.preset,
+          prefs.accent,
+          brightness,
+        );
         return prefs.compact
             ? theme.copyWith(density: PolariscopeDensity.compact)
             : theme;

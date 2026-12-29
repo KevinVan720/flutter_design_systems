@@ -7,6 +7,9 @@
 
 ### Fixed
 
+- A page scrolls at a phone's full rate: on a Pixel 10 at 114 to 119 frames a second where it was 101 to 112. The shade
+  inside a groove, a window or a seat was blurred anew for every frame it was in; now the program that draws it on the
+  web draws it everywhere. It looks the same.
 - `StreamlineShapes.bezel` sets how wide the chrome rims are, as it says: a card's, and every other rim in proportion.
   It could be set and changed nothing. With the default, 3, everything looks the same.
 - `StreamlineMenu` shows an entry's `labelWidget`. It showed the label's words; the menu bar and the context menu had it.

@@ -1432,6 +1432,7 @@ class _ComicKit extends StudioKit {
         border: Border.fromBorderSide(
           _ink(context, 2.5).copyWith(color: shut ? c.divider : null),
         ),
+        borderRadius: _cornersOf(context),
       ),
       child: Center(
         child: Text(

@@ -9,11 +9,13 @@ import 'package:flutter/services.dart'
 import 'package:flutter/semantics.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:stint_core/stint_core.dart' show LookAdjustments;
 import 'package:web/web.dart' as web;
 
 import 'in_turn.dart';
 import 'modal_focus.dart';
 import 'preview_look.dart';
+import 'preview_page.dart';
 import 'preview_platform.dart';
 import 'preview_status.dart';
 
@@ -130,20 +132,6 @@ class _PreviewState extends State<Preview> {
         final loading = snapshot.connectionState == ConnectionState.waiting;
         final look = loading ? null : snapshot.data;
         final example = look?.examples[path];
-        Widget wrap(BuildContext context, Widget? navigator) {
-          final media = MediaQuery.of(context);
-          return MediaQuery(
-            data: media.copyWith(
-              textScaler: TextScaler.linear(scale),
-              platformBrightness: brightness,
-            ),
-            child: Directionality(
-              textDirection: direction,
-              child: PreviewScrolling(child: navigator!),
-            ),
-          );
-        }
-
         final alignment = params['align'] == 'top'
             ? Alignment.topCenter
             : Alignment.center;
@@ -169,44 +157,28 @@ class _PreviewState extends State<Preview> {
                         : null,
                   ),
                 )
-              : look!.wrapTheme(
-                  brightness,
-                  params['preset'],
-                  params['palette'],
-                  _navigator,
-                  wrap,
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      vertical: 20,
-                      horizontal:
-                          look.toEdges.contains(path.split('/').first) &&
-                              MediaQuery.sizeOf(context).width < 640
-                          ? 0
-                          : 20,
-                    ),
-                    child: Align(
-                      alignment: alignment,
-                      child: Semantics(
-                        container: true,
-                        // The specimen's nodes stay its own: a text field's node
-                        // keeps the field's bounds instead of taking the whole
-                        // specimen's, so a click beside the field is a tap
-                        // outside it, as in an app.
-                        explicitChildNodes: true,
-                        identifier: 'specimen-$_lookId-$path',
-                        child: (path.startsWith('media/')
-                            ? DefaultAssetBundle(
-                                bundle: _missingCover,
-                                child: Builder(builder: example),
-                              )
-                            : Builder(builder: example)),
-                      ),
-                    ),
-                  ),
+              : PreviewPage(
+                  look: look!,
+                  component: path.split('/').first,
+                  example: path.startsWith('media/')
+                      ? (_) => DefaultAssetBundle(
+                          bundle: _missingCover,
+                          child: Builder(builder: example),
+                        )
+                      : example,
+                  navigator: _navigator,
+                  brightness: brightness,
+                  preset: params['preset'],
+                  palette: params['palette'],
+                  scale: scale,
+                  direction: direction,
+                  alignment: alignment,
+                  identifier: 'specimen-$_lookId-$path',
                 ),
         );
-        return PreviewPlatform(
-          platform: previewPlatform(params, android: look?.android ?? false),
+        return previewOn(
+          previewPlatform(params, android: look?.android ?? false),
+          adjusted: LookAdjustments.parse(params['adjust']),
           child: app,
         );
       },

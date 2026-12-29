@@ -42,6 +42,9 @@
 - A calendar that opens from a `RawPopover` in a low window, where its panel has to scroll, opens at the top if the
   chosen day shows there. It stood scrolled by the panel's padding, its head at the panel's edge. A day out of sight is
   brought in, with half of the next week.
+- A `RawScrollArea`, a `RawAlertDialog` and a `RawRefreshIndicator` take a scroll that starts or ends while it is laid
+  out, as in a list that opens at its end or has nothing left to scroll under the finger. In a debug build they threw
+  "Build scheduled during frame".
 
 ## 3.19.0
 

@@ -3,6 +3,9 @@ part of '../stint_clay.dart';
 extension _Look on BuildContext {
   /// The app round the page, as Clay has it.
   _WorkspaceState get table => host as _WorkspaceState;
+
+  /// The corners of what Stint draws itself.
+  RawCornerScale get corners => clayTheme.shapeScheme.corners;
 }
 
 class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {

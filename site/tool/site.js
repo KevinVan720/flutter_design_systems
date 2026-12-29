@@ -25,7 +25,61 @@ const state = {
   theme: (params.get('brightness') || params.get('theme')) === 'night' ? 'night' : 'day',
   dir: params.get('dir') === 'rtl' ? 'rtl' : 'ltr',
   scale: params.get('scale') === '2' ? '2' : '1',
+  adjust: params.get('adjust') || '',
 };
+if (!['adjust', 'preset', 'palette'].some(key => params.has(key))) bringBack(look);
+
+// A look that somebody has changed opens as they left it.
+function bringBack(id) {
+  const {adjust = '', preset = 'default', accent = 'preset'} = keptAdjust(id) || {};
+  Object.assign(state, {adjust, preset, palette: accent});
+}
+
+const adjust = new AdjustSection((text, held) => {
+  state.adjust = text;
+  if (!held) keepAdjust(select.value, {adjust: text, preset: state.preset, accent: state.palette});
+  adjustHeld = held;
+  adjustFrame ||= requestAnimationFrame(() => {
+    adjustFrame = 0;
+    // While a slider moves, the examples in sight follow it; the others do once it is let go.
+    if (adjustHeld) moveExamples();
+    else renderSettings();
+  });
+});
+let adjustFrame = 0;
+let adjustHeld = false;
+// In a low window the example alone has room above the dock, without its tools.
+adjust.dock('(max-width: 760px), (max-height: 760px)', () => specimens.querySelector(innerHeight > 760 ? '.workbench' : '.stage'));
+
+// The address of an example's preview.
+function previewOf(example) {
+  const target = examplesOf(select.selectedOptions[0]);
+  const viewport = example.querySelector('.viewport');
+  const query = new URLSearchParams(state);
+  if (!state.adjust) query.delete('adjust');
+  if (frameHeight(viewport) && viewport.dataset.align !== 'center') query.set('align', 'top');
+  if (readerMode) target.searchParams.set('a11y', '1');
+  target.hash = '/' + [select.value, page.page, example.dataset.example].join('/') + '?' + query;
+  return target;
+}
+
+// At phone width a text entry page shows a phone's screen, so a field's touch menu opens below the field as it does on
+// a phone.
+function frameHeight(viewport) {
+  return Math.max(Number(viewport.dataset.height ?? 0), state.width === '390' ? Number(viewport.dataset.phoneHeight ?? 0) : 0);
+}
+
+function moveExamples() {
+  for (const example of specimens.querySelectorAll('[data-example]')) {
+    const iframe = example.querySelector('iframe');
+    const {top, bottom} = iframe.getBoundingClientRect();
+    if (bottom < 0 || top > innerHeight) continue;
+    // The running preview takes a new fragment in place, without a step in the browser's history.
+    const target = previewOf(example);
+    const running = iframe.contentWindow?.location;
+    if (running?.pathname === target.pathname && running.search === target.search) running.replace(target);
+  }
+}
 
 // The least a desktop's preview is wide: a design system draws a phone's parts under 600. Where its place is narrower it is
 // drawn smaller.
@@ -51,17 +105,11 @@ function renderSettings() {
   showPresetLink(styleGroup, select.value, appearance, state.preset, state.theme);
   state.palette = fillChoices(paletteGroup, paletteChoices(appearance, state.theme, state.preset), state.palette) ?? state.palette;
   for (const example of specimens.querySelectorAll('[data-example]')) {
-    const target = examplesOf(select.selectedOptions[0]);
+    const target = previewOf(example);
     const iframe = example.querySelector('iframe');
     const viewport = example.querySelector('.viewport');
     const phone = state.width === '390';
-    // At phone width a text entry page shows a phone's screen, so a field's touch menu opens below the field as
-    // it does on a phone.
-    const height = Math.max(Number(viewport.dataset.height ?? 0), phone ? Number(viewport.dataset.phoneHeight ?? 0) : 0);
-    const query = new URLSearchParams(state);
-    if (height && viewport.dataset.align !== 'center') query.set('align', 'top');
-    if (readerMode) target.searchParams.set('a11y', '1');
-    target.hash = '/' + [select.value, page.page, example.dataset.example].join('/') + '?' + query;
+    const height = frameHeight(viewport);
     viewport.classList.toggle('phone-frame', phone);
     viewport.style.height = height ? (height + (state.scale === '2' ? 160 : 0)) + 'px' : '';
     fit(viewport);
@@ -84,6 +132,8 @@ function renderSettings() {
     example.querySelector('.stage').classList.toggle('large-type', state.scale === '2');
   }
   setLook(select.value, state);
+  adjust.show({look: select.value, style: state.preset, night: isDark(appearance, state.preset, state.theme),
+    text: state.adjust, offered: appearance.adjust, on: {component: page.page, phone: state.width === '390'}});
 }
 
 async function renderLook(id) {
@@ -217,14 +267,18 @@ specimens.addEventListener('click', async event => {
 });
 loadError.querySelector('button').addEventListener('click', () => renderLook(select.value));
 select.addEventListener('change', () => {
-  state.preset = 'default';
-  state.palette = 'preset';
+  bringBack(select.value);
   renderLook(select.value);
 });
 for (const [group, key] of [[styleGroup, 'preset'], [paletteGroup, 'palette']]) {
   onChoice(group, value => {
     state[key] = value;
-    if (key === 'preset') state.theme = pairedTheme(appearance, value, state.theme);
+    if (key === 'preset') {
+      state.theme = pairedTheme(appearance, value, state.theme);
+      // A style brings its own settings.
+      if (state.adjust) keepAdjust(select.value, {});
+      state.adjust = '';
+    }
     renderSettings();
   });
 }

@@ -90,7 +90,7 @@ class HyperFloatingActionButton extends StatelessWidget {
             child: part.surface(
               docked
                   ? HyperFace(
-                      fill: c.bar,
+                      fill: hyperFootFill(part),
                       material: HyperMaterial.glass,
                       radius: 100,
                       lift: HyperLift.low,

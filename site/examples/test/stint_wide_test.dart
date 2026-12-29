@@ -136,9 +136,32 @@ Map<String, (Rect, StintPaneKind?)> _texts(WidgetTester tester, String look) {
 /// How many of a team's faces have no room, as the page says it: "+3".
 final _unseen = RegExp(r'^"\+[\d٠-٩]+"( \(\d+\))?$');
 
+/// [text] without its turn, in its quotes.
+String _words(String text) => text.replaceFirst(RegExp(r' \(\d+\)$'), '');
+
+/// Whether the page says the words of [text], a line of a sentence, over the
+/// ends of its lines, which all start at one edge: Terminal sets each line by
+/// itself, and a wider page breaks a sentence after another word.
+bool _saysOn(
+  Map<String, (Rect, StintPaneKind?)> texts,
+  String text,
+  double Function(Rect text) start,
+) {
+  final columns = <int, List<String>>{};
+  for (final MapEntry(key: line, value: (place, _)) in texts.entries) {
+    (columns[start(place).round()] ??= []).add(_words(line));
+  }
+  return columns.values.any(
+    (lines) => lines
+        .join(' ')
+        .replaceAll('" "', ' ')
+        .contains(_words(text).replaceAll('"', '')),
+  );
+}
+
 /// How often the words of [text] stand on the page.
 int _turns(Map<String, (Rect, StintPaneKind?)> texts, String text) {
-  final words = text.replaceFirst(RegExp(r' \(\d+\)$'), '');
+  final words = _words(text);
   return texts.keys
       .where((other) => other == words || other.startsWith('$words ('))
       .length;
@@ -202,6 +225,9 @@ void main() {
                   // Where one face more of a team fits, the number of those
                   // that don't is another.
                   if (_unseen.hasMatch(text)) continue;
+                  if (look == 'terminal' && _saysOn(after, text, start)) {
+                    continue;
+                  }
                   if (!(formed[look]?.contains(name) ?? false)) {
                     wrong.add('$text is gone');
                   }

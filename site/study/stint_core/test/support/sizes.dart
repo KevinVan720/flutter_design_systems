@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' show SemanticsRole, Tristate;
 
 import 'package:flutter/rendering.dart';
@@ -248,6 +249,12 @@ class DrawnPage {
       if (box.isEmpty || !window.overlaps(box)) continue;
       final under = _under(tester, box.center);
       if (under.isEmpty) continue;
+      // What scrolls is not at rest under a bar that floats, and may get fainter
+      // there.
+      if (_scrolls(node) &&
+          box.bottom > window.bottom - _roomAtFoot(under.first)) {
+        continue;
+      }
       // Wider words over it are a notice's.
       final covered = words.any(
         (said) =>
@@ -326,6 +333,12 @@ class DrawnPage {
           names.isNotEmpty &&
           box.width >= 200 &&
           box.height <= 160 &&
+          // A row that a dock cuts off has no edge to read there.
+          names.every(
+            (said) =>
+                said.box.top >= box.top - 1 &&
+                said.box.bottom <= box.bottom + 1,
+          ) &&
           // What floats over the page is no part of its columns, and neither
           // are the cards of a board, whose columns are cards themselves.
           !names.first.floats &&
@@ -446,6 +459,18 @@ bool _scrolls(SemanticsNode node) {
     if (up.getSemanticsData().scrollPosition != null) return true;
   }
   return false;
+}
+
+// How much of a page's foot the look keeps for a bar that floats over it.
+double _roomAtFoot(Element element) {
+  var room = 0.0;
+  element.visitAncestorElements((up) {
+    if (up.widget case MediaQuery(:final data)) {
+      room = math.max(room, data.padding.bottom);
+    }
+    return true;
+  });
+  return room;
 }
 
 // What is drawn at [place], the uppermost first.

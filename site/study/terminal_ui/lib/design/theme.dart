@@ -2,6 +2,7 @@ import 'package:terminal_ui/terminal_ui.dart';
 
 import 'palettes.dart' as colors;
 import 'presets/presets.dart' as recipes;
+import 'settings.dart';
 
 final sitePalettes = <RawNamedPalette>[
   for (final entry in colors.termPalettes) entry,
@@ -39,6 +40,14 @@ TermThemeData siteTheme(String? style, String? palette, Brightness brightness) {
   );
   return p == null ? base : p.style(base);
 }
+
+/// [siteTheme] with what the page round it has changed ([siteSettings]).
+TermThemeData siteThemeOn(
+  BuildContext context,
+  String? style,
+  String? palette,
+  Brightness brightness,
+) => siteSettings.on(context, siteTheme(style, palette, brightness));
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the
 /// roles each palette's own swatches show, in their order.

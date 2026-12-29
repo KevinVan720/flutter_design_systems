@@ -62,8 +62,10 @@ class _AppState extends State<StintKeycap> {
       final prefs = model.settings;
       Widget home(BuildContext _) => _Workspace(key: workspace, model: model);
       KeycapThemeData themed(Brightness brightness) {
-        final theme = quietKeys(
-          siteThemeOn(context, prefs.preset, prefs.accent, brightness),
+        final theme = _printedAlike(
+          quietKeys(
+            siteThemeOn(context, prefs.preset, prefs.accent, brightness),
+          ),
         );
         // For a finger all that is pressed is 44 high, for a pointer 40.
         return switch (theme.density) {
@@ -148,3 +150,17 @@ final _palettes = [
   for (final palette in sitePalettes)
     StintPalette(palette.id, palette.swatches.first, label: palette.label),
 ];
+
+/// [theme] with the words of its low keys where a full key has them. The package
+/// leaves them in the middle of a low key, and Stint has both on one page.
+KeycapThemeData _printedAlike(KeycapThemeData theme) {
+  if (theme.legend == KeycapLegendPlacement.centred) return theme;
+  final corner = KeycapButton.styleFrom(
+    alignment: keycapLegendAlignment(theme),
+    padding: keycapLegendPadding(theme, 18),
+  );
+  return theme.copyWith(
+    buttonStyle: corner.merge(theme.buttonStyle),
+    modifierButtonStyle: corner.merge(theme.modifierButtonStyle),
+  );
+}

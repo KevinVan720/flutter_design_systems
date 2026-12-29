@@ -3,6 +3,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'palettes.dart';
 import 'presets/spectrum_presets.dart';
+import 'settings.dart';
 
 final sitePalettes = <RawNamedPalette>[
   for (final (hue, label) in spectrumAccents)
@@ -36,6 +37,14 @@ SpectrumThemeData siteTheme(
       ? SpectrumThemeData.dark(accent: accent)
       : SpectrumThemeData.light(accent: accent);
 }
+
+/// [siteTheme] with what the page round it has changed ([siteSettings]).
+SpectrumThemeData siteThemeOn(
+  BuildContext context,
+  String? style,
+  String? palette,
+  Brightness brightness,
+) => siteSettings.on(context, siteTheme(style, palette, brightness));
 
 /// The colours a Style or Palette chip draws for [style] on [palette].
 List<Color> siteSwatches(

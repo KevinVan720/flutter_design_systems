@@ -3,6 +3,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'palettes.dart' as colors;
 import 'presets/pixel_presets.dart' as recipes;
+import 'settings.dart';
 
 final sitePalettes = <RawNamedPalette>[
   for (final entry in colors.pixelPalettes) entry.named,
@@ -56,6 +57,14 @@ PixelThemeData siteTheme(
   final base = worn.theme(brightness);
   return p?.style(base.colors) ?? base;
 }
+
+/// [siteTheme] with what the page round it has changed ([siteSettings]).
+PixelThemeData siteThemeOn(
+  BuildContext context,
+  String? style,
+  String? palette,
+  Brightness brightness,
+) => siteSettings.on(context, siteTheme(style, palette, brightness));
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the
 /// roles each palette's own swatches show, in their order.

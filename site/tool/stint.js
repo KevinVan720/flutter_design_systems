@@ -52,6 +52,7 @@ for (const key of settingKeys) if (params.has(key)) chosen[key] = params.get(key
 if (!chosen.lang && params.get('dir') === 'rtl') chosen.lang = 'ar';
 if (params.has('palette')) chosen.accent = params.get('palette');
 if (params.has('brightness')) chosen.theme = params.get('brightness');
+if (params.get('adjust')) chosen.adjust = params.get('adjust');
 let effective = null;
 let pending = {};
 let openLook = null;
@@ -105,7 +106,7 @@ function sizeStudy() {
 
 function showScale(factor) {
   const percent = Math.round(factor * 100);
-  scaleLabel.textContent = 'Shown at ' + percent + '%';
+  scaleLabel.replaceChildren(element('span', '', 'Shown at '), percent + '%');
   scaleLabel.hidden = percent === 100;
 }
 
@@ -146,6 +147,63 @@ function showChoices() {
   if (state.reader === '1') notes.push('Screen reader: each stop, with what it announces.');
   quickNote.textContent = notes.join(' ');
   quickNote.hidden = notes.length === 0;
+  showAdjust(state);
+}
+
+// The design system's own settings. The app never changes one by itself, so what is chosen here holds: while a slider
+// moves, its answers come a few steps behind.
+// The drawer steps aside while a finger moves a slider in it.
+for (const [type, held] of [['pointerdown', true], ['pointerup', false], ['pointercancel', false]]) {
+  addEventListener(type, event => {
+    const row = held ? event.target.closest?.('.adjust-slider') : settings.querySelector('.adjust-slider.held');
+    row?.classList.toggle('held', held);
+    settings.classList.toggle('adjusting', held && Boolean(row));
+  });
+}
+const adjust = new AdjustSection((text, held) => {
+  if (text) chosen.adjust = text;
+  else forget('adjust');
+  tellAdjust(text);
+  if (!held) rememberAdjust();
+}, () => {
+  // Compact is a setting of the theme too.
+  if ({...chosen, ...effective}.density === 'compact') {
+    forget('density');
+    if (effective) effective.density = 'standard';
+    send({density: 'standard'});
+  }
+});
+
+// At most once a frame.
+let adjustFrame = 0;
+let adjustText = '';
+function tellAdjust(text) {
+  adjustText = text;
+  adjustFrame ||= requestAnimationFrame(() => {
+    adjustFrame = 0;
+    send({adjust: adjustText});
+  });
+}
+
+function rememberAdjust() {
+  const {preset = 'default', accent} = {...chosen, ...effective};
+  keepAdjust(selector.value, {adjust: chosen.adjust || '', preset, accent});
+  if (chosen.adjust) remember({adjust: chosen.adjust});
+  else fullApp.href = frameUrl(selector.value);
+}
+
+function showAdjust(state) {
+  const look = selector.selectedOptions[0];
+  const appearance = appearanceOptions(look, lookAppearances);
+  const compact = state.density === 'compact' && look.dataset.density !== 'false';
+  adjust.show({
+    look: look.value,
+    style: state.preset || 'default',
+    night: isDark(appearance, state.preset, state.theme),
+    text: chosen.adjust,
+    compact,
+    offered: appearance.adjust,
+  });
 }
 
 // What the tap-target overlay judges against. Each look keeps its own floor (Fluent 2 Fluent's 24,
@@ -230,13 +288,20 @@ function choose(key, value) {
   const appearance = appearanceOptions(selector.selectedOptions[0], lookAppearances);
   const state = {...chosen, ...effective};
   if (key === 'preset') {
+    // A style brings its own settings.
+    if (chosen.adjust) {
+      forget('adjust');
+      changes.adjust = '';
+      keepAdjust(selector.value, {});
+    }
     const theme = pairedTheme(appearance, value, state.theme);
     if (theme && theme !== state.theme) changes.theme = theme;
   } else if (key === 'theme') {
     const preset = pairedStyle(appearance, state.preset || 'default', value);
     if (preset !== (state.preset || 'default')) changes.preset = preset;
   }
-  remember(changes);
+  const {adjust: cleared, ...kept} = changes;
+  remember(kept);
   send(changes);
   showChoices();
 }
@@ -362,10 +427,16 @@ narrowWindow.addEventListener('change', () => {
   showChoices();
 });
 selector.value = selectedLook([...selector.options].map(o => o.value), study.dataset.start);
+function bringBack(look) {
+  const {adjust, preset, accent} = keptAdjust(look) || {};
+  if (adjust) remember({adjust, preset, ...(accent ? {accent} : {})});
+}
+if (!['adjust', 'preset', 'palette', 'accent'].some(key => params.has(key))) bringBack(selector.value);
 // Palettes belong to a look: another look opens in its own.
+// One that somebody has changed opens as they left it.
 selector.addEventListener('change', () => {
-  forget('accent');
-  forget('preset');
+  for (const key of ['accent', 'preset', 'adjust']) forget(key);
+  bringBack(selector.value);
   showStudy();
 });
 // The style and palette chips come and go with the edition; each group listens once.
@@ -443,7 +514,7 @@ document.addEventListener('keydown', event => {
 // Tab and Shift+Tab go round the open drawer.
 settings.addEventListener('keydown', event => {
   if (event.key !== 'Tab' || !settings.classList.contains('open')) return;
-  const stops = [...settings.querySelectorAll('button, select, a[href]')]
+  const stops = [...settings.querySelectorAll('button, select, input, summary, a[href]')]
     .filter(stop => stop.tabIndex >= 0 && stop.getClientRects().length);
   const first = stops[0];
   const last = stops.at(-1);
@@ -457,7 +528,8 @@ settings.addEventListener('keydown', event => {
 });
 let swipe = null;
 settings.addEventListener('pointerdown', event => {
-  if (event.pointerType !== 'mouse' && settings.classList.contains('open')) {
+  // A slider is moved, and doesn't close the drawer.
+  if (event.pointerType !== 'mouse' && settings.classList.contains('open') && !event.target.closest('.adjust-row')) {
     swipe = {id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0};
   }
 });

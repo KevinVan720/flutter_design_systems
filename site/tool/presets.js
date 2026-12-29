@@ -94,6 +94,37 @@ if (live) {
   let device = 'phone';
   let opened = '';
   if (live.dataset.only) theme = live.dataset.only;
+  // What is changed in the preset: the address keeps it, and the running app follows.
+  let changes = params.get('adjust') || '';
+  let adjustFrame = 0;
+  const adjust = document.querySelector('#adjust') && new AdjustSection(text => {
+    changes = text;
+    adjustFrame ||= requestAnimationFrame(() => {
+      adjustFrame = 0;
+      frame.contentWindow.postMessage({type: 'stint-options', params: {adjust: changes}}, location.origin);
+      showChanges();
+    });
+  });
+  function showChanges() {
+    keep('adjust', changes);
+    for (const link of document.querySelectorAll('a[data-stint]')) {
+      const url = new URL(link.href);
+      if (changes) url.searchParams.set('adjust', changes);
+      else url.searchParams.delete('adjust');
+      link.href = url;
+    }
+  }
+  adjust?.dock('(max-width: 900px)', () => live.querySelector('.preset-stage'), document.querySelector('.adjust-open'));
+  const showAdjust = () => adjust?.show({
+    look: live.dataset.look,
+    style: live.dataset.style,
+    night: theme === 'night' || 'dark' in live.dataset,
+    text: changes,
+    offered: true,
+  });
+  showAdjust()?.then(() => {
+    if (changes) showChanges();
+  });
   const fit = () => {
     const room = stage.clientWidth;
     if (device === 'phone') {
@@ -131,7 +162,7 @@ if (live) {
     keyboard.forget();
     box.setAttribute('aria-busy', 'true');
     box.classList.toggle('night', theme === 'night');
-    for (const [key, value] of Object.entries({...now, keyboard: mouse ? '1' : '0'})) url.searchParams.set(key, value);
+    for (const [key, value] of Object.entries({...now, keyboard: mouse ? '1' : '0', ...(changes ? {adjust: changes} : {})})) url.searchParams.set(key, value);
     frame.src = url;
   };
   followFrame(frame);
@@ -147,6 +178,7 @@ if (live) {
     onChoice(lightSwitch, value => {
       showTheme(value);
       keep('theme', value === 'night' ? value : '');
+      showAdjust();
       show();
     });
   }

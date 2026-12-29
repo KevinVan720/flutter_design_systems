@@ -281,7 +281,8 @@ class _WalksPageState extends State<WalksPage> {
   themselves. It is not a stretched phone.
 - The act of a page is a button at the end of its `GlassNavigationBar`, in `trailing:`. In a form it is there too, as a word: “Save”.
 - Another page: `Navigator.of(context).push(GlassPageRoute<void>(builder: (context) => const WalksPage()))`, with
-  `GlassBarItem.back` in the `leading:` of its `GlassNavigationBar`. An opened page covers the tab bar.
+  `GlassBarItem.back` in the `leading:` of its `GlassNavigationBar`. An opened page covers the tab bar. The app's page colour is under
+  it; one in another colour, as the grey under grouped lists, has the `pageColor:` of its `GlassPageRoute`.
 - A form is checked when it is sent: its Save has `onPressed: null` on its `GlassBarItem` until what is asked for is
   there, and what is wrong stands under its field, in the `errorText:` of the `GlassTextField`.
 

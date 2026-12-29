@@ -429,6 +429,7 @@ class _Tick extends StatelessWidget {
         decoration: BoxDecoration(
           color: done ? c.caption : _fieldFill(context),
           border: Border.fromBorderSide(_ink(context, 2.5)),
+          borderRadius: _cornersOf(context, 20),
         ),
         child: ComicSwap<bool>(
           value: done,

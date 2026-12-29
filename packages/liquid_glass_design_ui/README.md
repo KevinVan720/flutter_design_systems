@@ -29,7 +29,7 @@ The package has no icons of its own. The samples take theirs (`Symbols.share`) f
 [material_symbols_icons](https://pub.dev/packages/material_symbols_icons); any icon widget will do.
 
 Moving from 0.6 to 1.0, raise the constraint and run `dart fix --apply`: a few settings have the names Flutter gives them, and it writes those
-into your code. The [changelog](https://pub.dev/packages/liquid_glass_design_ui/changelog) lists them all and the three things it leaves to you.
+into your code. The [changelog](https://pub.dev/packages/liquid_glass_design_ui/changelog) lists them all and the four things it leaves to you.
 
 The package carries a skill that tells a coding agent which part to use and what makes a screen look like Liquid Glass:
 `dart run skills@ get --skill liquid-glass-design-ui-screens` puts it in your app. In an app with no folder of your
@@ -65,7 +65,8 @@ flutter run -d chrome --wasm
 ```
 
 `GlassApp` is a `WidgetsApp` that loads the glass's shaders before the first frame and puts an opaque page colour under every page. Glass shows
-what was painted before it, so there always has to be something opaque there. An app with its own `WidgetsApp` puts a `GlassHost` in its
+what was painted before it, so there always has to be something opaque there. A page in another colour gives its own:
+`GlassPageRoute(pageColor: …)`, and `GlassPage` the same. An app with its own `WidgetsApp` puts a `GlassHost` in its
 `builder`, round the navigator. A router's pages are `GlassPage`s.
 
 Glass is light or dark as the phone is, whatever the app's own theme says. An app that is always dark, or lets people choose, passes that on as

@@ -3,6 +3,7 @@ import 'package:stint_core/stint_core.dart' show shownDensity;
 
 import 'palettes.dart' as colors;
 import 'presets/minimal_presets.dart' as recipes;
+import 'settings.dart';
 
 final _styles = {for (final p in recipes.minimalPresets) p.id: p};
 
@@ -52,19 +53,23 @@ MinimalThemeData _base(String? style, String? palette, Brightness brightness) {
       : colors.minimalPaletteTheme(palette!, brightness);
 }
 
-/// [siteTheme] with the density of the platform in force ([shownDensity]).
+/// [siteTheme] with what the page round it has changed ([siteSettings]) and the
+/// density of the platform in force ([shownDensity]).
 MinimalThemeData siteThemeOn(
   BuildContext context,
   String? style,
   String? palette,
   Brightness brightness,
 ) {
-  final theme = style == 'swiss_poster'
-      ? recipes.swissPosterStyle(
-          _base(style, palette, brightness),
-          width: MediaQuery.sizeOf(context).width,
-        )
-      : siteTheme(style, palette, brightness);
+  final theme = siteSettings.on(
+    context,
+    style == 'swiss_poster'
+        ? recipes.swissPosterStyle(
+            _base(style, palette, brightness),
+            width: MediaQuery.sizeOf(context).width,
+          )
+        : siteTheme(style, palette, brightness),
+  );
   return theme.copyWith(
     density: shownDensity(
       context,
@@ -78,13 +83,15 @@ MinimalThemeData siteThemeOn(
 
 /// The theme of the app's sidebar and tab bar beside a page in [page].
 MinimalThemeData siteSideTheme(
+  BuildContext context,
   String? style,
   String? palette,
   MinimalThemeData page,
 ) {
   final side = _styles[style]?.side;
   if (side == null) return page;
-  return side(_base(style, palette, page.brightness))
+  return siteSettings
+      .on(context, side(_base(style, palette, page.brightness)))
       .copyWith(density: page.density);
 }
 

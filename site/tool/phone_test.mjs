@@ -116,7 +116,8 @@ const parts = {
     // The search on Tasks: return is the field's own, and takes the keyboard down.
     const page = await open(1440, 'width=390&page=tasks&a11y=1');
     await ready(page);
-    const field = app(page).locator('input, textarea').first();
+    // Once it has the focus, a form for the browser's own suggestions stands before it.
+    const field = app(page).locator('flt-semantics :is(input, textarea)').first();
     const box = await field.boundingBox();
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     if (!await settled(page, true)) wrong('the keyboard does not come up');

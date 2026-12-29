@@ -412,8 +412,8 @@ class _StreamlinePageTransitions extends PageTransitionsBuilder {
   }
 }
 
-/// On the web, loads the program the parts are drawn with, and shows [child]
-/// once it is there: a part drawn without it would have the renderer compile
+/// Loads the program the parts are drawn with; on the web, shows [child] once
+/// it is there: a part drawn without it would have the renderer compile
 /// programs of its own. The app's first frame waits for it too.
 class _InkLoader extends StatefulWidget {
   const _InkLoader({required this.child});
@@ -433,7 +433,8 @@ class _InkLoaderState extends State<_InkLoader> {
   @override
   void initState() {
     super.initState();
-    if (!_ready) unawaited(_load());
+    // Off the web the first frame doesn't wait for it.
+    unawaited(_ready ? InkProgram.load() : _load());
   }
 
   Future<void> _load() async {

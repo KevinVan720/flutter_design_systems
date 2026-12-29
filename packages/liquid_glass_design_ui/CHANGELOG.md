@@ -20,7 +20,7 @@ Raise the constraint to `^1.0.0` and run `dart fix --apply`: it writes these new
 | `card` and `shade` of `GlassSheet` | `cardSize` and `barrierColor` |
 | `desktopRows` of `GlassSidebar` | gone: put a `GlassSizes.desktop` or `GlassSizes.touch` round the split view where you set it |
 
-Three things are left to you:
+Four things are left to you:
 
 - `GlassSplitView.tabs` has no `content` any more. The tab with a list has a page of both:
 
@@ -30,6 +30,8 @@ Three things are left to you:
 
 - The settings of `Glass`, `GlassGroup`, `GlassMenu`, `GlassPopover`, `GlassSearchField` and `GlassUnfold` that were marked internal are
   gone. Take them out where you set one.
+- A page has the app's page colour under it now. An app that draws a picture behind all its pages, in `GlassApp.builder` for one, gives
+  `GlassApp` a clear `pageColor`, `Color(0x00000000)`, and the picture shows through them as before.
 - `GlassScatterChart.onSelected` hands over a `RawChartPointRef`, with the `series` and the `index` it had before. Change the type where you
   wrote it out.
 
@@ -45,6 +47,7 @@ Three things are left to you:
 - **`GlassApp` takes what other Flutter apps do**: `onGenerateTitle`, `localeResolutionCallback` and `localeListResolutionCallback`,
   `scrollBehavior`, `onGenerateInitialRoutes`, `onNavigationNotification`, `showPerformanceOverlay` and `showSemanticsDebugger`; and
   `GlassApp.router` a router in parts. `GlassHost.scrollBehavior` is new too.
+- **`pageColor` of `GlassPageRoute` and `GlassPage`** gives one page a colour of its own, such as the grey under grouped lists.
 - **`copyWith`** for `GlassStyle`, `GlassOptics` and `GlassFeel`.
 - **A skill for coding agents**, `liquid-glass-design-ui-screens`: which part to use for what, a page to start from, what makes a screen Liquid
   Glass, and a checklist. The README says how to add it to your app.
@@ -67,6 +70,8 @@ Look at these in your app after the update.
 
 ### Fixed
 
+- **A page that comes in covers the one before it**, also where it has no background of its own: the app's page colour comes with it. The old page
+  showed through until the new one stood still.
 - **A page of cards takes far less work to draw as it scrolls.** The soft shadow under a `GlassCard` and under a search field in a page was
   blurred anew in every frame. Parts that can fade, such as a disclosure or a menu picker, have a layer of their own only while they do.
 - **A page with a field on it scrolls much faster on phones like the Pixel.** The grey of a `GlassSearchField`'s placeholder where it isn't glass

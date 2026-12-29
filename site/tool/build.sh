@@ -77,6 +77,9 @@ flutter pub get
 # What each preset changes, read from its theme.
 (cd examples && flutter test --no-pub tool/site_presets.dart \
   --dart-define=out="$root/build/site-presets.json")
+# The settings under Adjust, read from each look's list.
+(cd examples && flutter test --no-pub tool/site_adjust.dart \
+  --dart-define=out="$root/build/site-adjust.json")
 dart tool/generate.dart "$stage/docs"
 # Every design system and Flutter's Material and Cupertino, or no build.
 dart tool/check_site_looks.dart "$stage/docs"

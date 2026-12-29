@@ -15,6 +15,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
   _BrutalKit get kit => _BrutalKit(
     cut: context.brutalTheme.shape != null,
     margin: BrutalSpacing.pageMargin(MediaQuery.sizeOf(context).width),
+    shadow: context.brutalTheme.shadow.offset.dx,
   );
 
   final _page = GlobalKey();

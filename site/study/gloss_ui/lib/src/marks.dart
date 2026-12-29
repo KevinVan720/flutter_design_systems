@@ -21,10 +21,12 @@ GlossThemeData _sized(GlossThemeData theme) {
 }
 
 extension on GlossThemeData {
-  /// The radius of a corner that is [drawn] in Gloss's own shapes: smaller by as
-  /// much as a style's corners are.
-  double corner(double drawn) =>
-      math.min(drawn, drawn * shapeScheme.corners.small / 12);
+  /// The radius of a corner that is [drawn] in Gloss's own shapes: smaller or
+  /// rounder by as much as the theme's corners are.
+  double corner(double drawn) => switch (shapeScheme.corners.small) {
+    final small when small < 12 => drawn * small / 12,
+    final small => drawn + small - 12,
+  };
 }
 
 /// A bar of the window, in the theme the style has for its bars.
@@ -218,7 +220,8 @@ class _AppIcon extends StatelessWidget {
       child: GlossSurface(
         decoration: GlossSurfaceDecoration.gel(
           c,
-          radius: t.corner(size * .27),
+          // Never a circle: that is a person's.
+          radius: math.min(size * .32, t.corner(size * .27)),
         ).copyWith(lift: size > 30 ? .7 : .3),
         child: Icon(sign, size: size * .54, color: c.onJade),
       ),
@@ -281,7 +284,7 @@ class _ProjectMark extends StatelessWidget {
               child: GlossSurface(
                 decoration: GlossSurfaceDecoration.pearl(
                   t.colors,
-                  radius: t.corner(11),
+                  radius: math.min(14, t.corner(11)),
                 ),
                 child: sign,
               ),

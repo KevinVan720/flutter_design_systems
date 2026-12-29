@@ -1224,14 +1224,16 @@ class FrostedGlass extends StatelessWidget {
                       curve: motion.curve,
                       builder: (context, cleared, _) => shares
                           ? BackdropFilter.grouped(
-                              filter: recipe.clearedFilter(
+                              filter: frostedPaneFilter(
+                                recipe,
                                 cleared,
                                 presence: formed,
                               ),
                               child: const SizedBox.expand(),
                             )
                           : BackdropFilter(
-                              filter: recipe.clearedFilter(
+                              filter: frostedPaneFilter(
+                                recipe,
                                 cleared,
                                 presence: formed,
                               ),
@@ -1240,10 +1242,9 @@ class FrostedGlass extends StatelessWidget {
                     ),
                   ),
           ),
-          // Light glass's floor, added over the filtered backdrop.
+          // Light glass's floor, laid over the filtered backdrop.
           if (recipe.floor > 0)
             Positioned.fill(
-              // Its grey is solid in a layer of its own.
               child: formed <= 0
                   ? const SizedBox.expand()
                   : clip(CustomPaint(painter: _Lift(recipe.floor * formed))),
@@ -1304,9 +1305,9 @@ class _RenderLaid extends RenderOpacity {
       super.alwaysNeedsCompositing && opacity < 1;
 }
 
-/// Light glass's minimum: a grey of [floor] added (`BlendMode.plus`) over the
-/// filtered backdrop, so black behind the glass comes out [floor] and every
-/// hue keeps its colour (`FrostedMaterialRecipe.filter`).
+/// Light glass's minimum: white laid at [floor] over the filtered backdrop, so
+/// black behind the glass comes out [floor] and every hue keeps its colour
+/// ([frostedPaneFilter]).
 class _Lift extends CustomPainter {
   const _Lift(this.floor);
 
@@ -1316,8 +1317,9 @@ class _Lift extends CustomPainter {
   void paint(Canvas canvas, Size size) => canvas.drawRect(
     Offset.zero & size,
     Paint()
-      ..blendMode = BlendMode.plus
-      ..color = Color.from(alpha: 1, red: floor, green: floor, blue: floor),
+      // Only where something is behind.
+      ..blendMode = BlendMode.srcATop
+      ..color = Color.fromRGBO(255, 255, 255, floor),
   );
 
   @override

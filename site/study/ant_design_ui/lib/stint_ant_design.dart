@@ -61,7 +61,8 @@ class _AppState extends State<StintAntDesign> {
     builder: (context, _) {
       final prefs = model.settings;
       Widget home() => _Workspace(key: workspace, model: model);
-      AntThemeData themed(Brightness brightness) => siteTheme(
+      AntThemeData themed(Brightness brightness) => siteThemeOn(
+        context,
         prefs.preset,
         prefs.accent,
         brightness,

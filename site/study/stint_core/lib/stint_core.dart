@@ -3,6 +3,7 @@ library;
 
 import 'package:flutter/widgets.dart';
 
+export 'src/adjust.dart';
 export 'src/assistant.dart';
 export 'src/assistant_page.dart';
 export 'src/assistant_words.dart';

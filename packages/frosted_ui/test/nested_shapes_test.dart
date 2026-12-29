@@ -380,9 +380,9 @@ List<_Outline> _outlines(RenderBox root) {
   final found = <_Outline>[];
   void add(Path path, Paint paint) {
     if (paint.maskFilter != null || paint.imageFilter != null) return;
-    // Light glass's floor is added over the whole box inside the face's own
+    // Light glass's floor is laid over the whole box inside the face's own
     // clip layer, which a recording canvas never sees: light, not an outline.
-    if (paint.blendMode == BlendMode.plus) return;
+    if (paint.blendMode == BlendMode.srcATop) return;
     final moved = path.transform(stack.last.storage);
     final b = moved.getBounds();
     if (b.width < 4 || b.height < 4) return;

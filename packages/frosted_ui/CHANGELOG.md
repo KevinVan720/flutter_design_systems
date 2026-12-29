@@ -14,6 +14,10 @@
 
 ### Fixed
 
+- Glass stays glass in a list that is stretched at its end, as on Android. Every card in it turned solid grey for as long
+  as it was stretched: Flutter draws the stretched list as a picture of its own, and a pane sees nothing of the page
+  from in there.
+- In a layer of its own, as in an `Opacity`, a pane of light glass is a thin, clear one. It was solid grey.
 - An entry is drawn as given in a `FrostedContextMenu` and a `FrostedMenuBar`: its `leading` stands before its words,
   and its `labelWidget` in place of its label. Both were left out.
 - A `FrostedCheckbox` that is on is a disc of ink as large as the empty one. In light mode it stood a pixel out all

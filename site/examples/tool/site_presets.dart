@@ -432,8 +432,8 @@ const _facts = <String, List<_Fact>>{
   ],
   'sketch': [
     _Fact('shapes.corners.medium', 'Corners', as: _As.px),
-    _Fact('pen.weight', 'Pen', as: _As.percent),
-    _Fact('effects.wobble', 'Shake of the hand', as: _As.percent),
+    _Fact('pen.weight', 'Line thickness', as: _As.percent),
+    _Fact('effects.wobble', 'Line wobble', as: _As.percent),
     _Fact(
       'effects.hatch.pattern',
       'Fill',

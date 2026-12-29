@@ -11,6 +11,7 @@ import 'package:stint_core/stint_core.dart';
 import 'package:stint_core/studio.dart';
 import 'package:ui_core/ui_core.dart' show RawAnimatedRowBuilder, RawBesideOrUnder, RawButton, RawCarousel, RawPlatformScope, RawSwapBuilder, rawLoadFonts, rawReduceMotionOf;
 
+import 'design/settings.dart';
 import 'design/theme.dart';
 
 part 'src/files.dart';
@@ -108,6 +109,7 @@ class _AppState extends State<StintLiquidGlassDesign> {
     listenable: Listenable.merge([c.settings, glassStyle, glassAmount]),
     builder: (context, _) {
       final s = c.settings, platform = RawPlatformScope.of(context);
+      final tint = siteSettings.on(context, glassAmount.value);
       final asked = switch (s.appearance) {
         Appearance.dark => Brightness.dark,
         Appearance.light => Brightness.light,
@@ -143,7 +145,7 @@ class _AppState extends State<StintLiquidGlassDesign> {
                     brightness: asked,
                     accent: siteAccent(s.accent),
                     style: glassStyles[glassStyle.value],
-                    tintAmount: glassAmount.value,
+                    tintAmount: tint,
                     pageColor: _Ink.ground.at(context),
                     textStyle: const TextStyle(fontFamily: 'Roboto', fontFamilyFallback: ['NotoSansArabic']),
                     child: StintTapTargets(

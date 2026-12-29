@@ -86,7 +86,8 @@ class _PhonePage implements PhonePage {
 ///
 /// The page sends {type: 'stint-options', params} with any of theme (day,
 /// night), scale (1 to 2), lang (en, ar, zh, es), density (standard,
-/// compact), accent (one of the edition's palettes, by id), device (phone,
+/// compact), accent (one of the edition's palettes, by id), adjust (the design
+/// system's changed settings: [LookAdjustments.parse]), device (phone,
 /// tablet, desktop: [previewPlatform]), motion (reduce, full), bold, targets
 /// and reader (1, 0); the app answers each change, its
 /// own Settings page's included, with {type: 'stint-settings', params} in
@@ -103,7 +104,8 @@ class _Host extends ChangeNotifier {
       reduceMotion = _flag(p['motion'], on: 'reduce', off: 'full'),
       bold = _flag(p['bold']),
       targets = p['targets'] == '1',
-      reader = p['reader'] == '1';
+      reader = p['reader'] == '1',
+      adjust = p['adjust'] ?? '';
 
   /// Whether the look's phone is an Android one.
   final bool android;
@@ -118,6 +120,10 @@ class _Host extends ChangeNotifier {
   /// Null: the device's own preference.
   bool? reduceMotion, bold;
   bool targets, reader;
+
+  /// The design system's settings that the page has changed, as an address
+  /// writes them ([LookAdjustments.parse]).
+  String adjust;
 
   static bool? _flag(String? value, {String on = '1', String off = '0'}) =>
       value == on ? true : (value == off ? false : null);
@@ -142,6 +148,10 @@ class _Host extends ChangeNotifier {
     }
     if (p['reader'] case final v?) {
       reader = v == '1';
+      changed = true;
+    }
+    if (p['adjust'] case final v?) {
+      adjust = v;
       changed = true;
     }
     if (changed) notifyListeners();
@@ -176,6 +186,7 @@ class _Host extends ChangeNotifier {
       'bold': (bold ?? features.boldText) ? '1' : '0',
       'targets': targets ? '1' : '0',
       'reader': reader ? '1' : '0',
+      'adjust': adjust,
       // What reaches the controls here and the floor in effect for it,
       // against which the tap-target overlay judges them, the touch floor
       // beside it, the look's own touch floor (its height too, where the two
@@ -488,7 +499,10 @@ class _Frame extends StatelessWidget {
               alignment: Alignment.topLeft,
               fit: StackFit.expand,
               children: [
-                child,
+                LookAdjustments(
+                  values: LookAdjustments.parse(host.adjust),
+                  child: child,
+                ),
                 if (host.targets || host.reader)
                   _Overlay(
                     targets: host.targets,

@@ -64,7 +64,12 @@ class _AppState extends State<StintCivic> {
       final prefs = model.settings;
       Widget home(BuildContext _) => _Workspace(key: workspace, model: model);
       CivicThemeData themed(Brightness brightness) {
-        final theme = siteTheme(prefs.preset, prefs.accent, brightness);
+        final theme = siteThemeOn(
+          context,
+          prefs.preset,
+          prefs.accent,
+          brightness,
+        );
         // Beside a list of places a page is as wide as a tablet's, and is set
         // in its type: one ramp in every window.
         return theme.copyWith(text: theme.compactText);

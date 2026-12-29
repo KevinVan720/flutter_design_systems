@@ -2,6 +2,7 @@ import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import 'palettes.dart' as colors;
 import 'presets/expressive_presets.dart' as recipes;
+import 'settings.dart';
 
 final sitePalettes = <RawNamedPalette>[
   for (final entry in colors.expressivePalettes) entry.named,
@@ -27,6 +28,47 @@ ExpressiveThemeData siteTheme(
       .firstWhere((entry) => entry.id == palette)
       .theme(brightness);
   return p == null ? base : p.style(base);
+}
+
+/// [siteTheme] with how [style] makes its colours, by its recipe.
+SiteExpressive siteExpressive(
+  String? style,
+  String? palette,
+  Brightness brightness,
+) {
+  final (variant, contrast) = switch (style) {
+    'ledger' => (ExpressiveSchemeVariant.fidelity, .5),
+    'playground' => (ExpressiveSchemeVariant.expressive, .0),
+    'reader' => (ExpressiveSchemeVariant.content, 1.0),
+    'monochrome' => (ExpressiveSchemeVariant.monochrome, .0),
+    'vivid' => (ExpressiveSchemeVariant.vibrant, .0),
+    _ => (ExpressiveSchemeVariant.tonalSpot, .0),
+  };
+  return (
+    theme: siteTheme(style, palette, brightness),
+    variant: variant,
+    contrast: contrast,
+  );
+}
+
+/// [siteTheme] with what the page round it has changed ([siteSettings]).
+ExpressiveThemeData siteThemeOn(
+  BuildContext context,
+  String? style,
+  String? palette,
+  Brightness brightness,
+) {
+  final own = siteExpressive(style, palette, brightness);
+  final (:theme, :variant, :contrast) = siteSettings.on(context, own);
+  if (variant == own.variant && contrast == own.contrast) return theme;
+  return theme.copyWith(
+    colors: ExpressiveThemeData.from(
+      seed: theme.colors.primary,
+      brightness: brightness,
+      variant: variant,
+      contrastLevel: contrast,
+    ).colors,
+  );
 }
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the

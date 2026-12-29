@@ -1,7 +1,7 @@
 // The web draws Streamline's shapes through one shader program (see
 // ink.dart): it draws what the canvas's own calls draw, no two shapes share
 // its numbers, and the parts leave the renderer few other programs to
-// compile.
+// compile. Elsewhere it draws the shade of a recess.
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -131,6 +131,37 @@ void main() {
         // smooths them in a way of its own, the web's as the program does.
         expect(sum / ink.length, lessThan(0.35), reason: '$name, on average');
         expect(off / ink.length, lessThan(0.01), reason: '$name, its edges');
+      }
+    });
+
+    testWidgets('it draws a recess beside the canvas as it does, by $time', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      final one = await program(tester);
+      for (final MapEntry(key: name, value: draw) in _materials(
+        theme,
+        tester,
+      ).entries) {
+        InkProgram.debugUse(null);
+        final canvas = await shoot(tester, theme.colors.page, draw);
+        InkProgram.debugUse(one, recessesOnly: true);
+        final ink = await shoot(tester, theme.colors.page, draw);
+        var worst = 0;
+        for (var i = 0; i < ink.length; i++) {
+          final d = (ink[i] - canvas[i]).abs();
+          if (d > worst) worst = d;
+        }
+        // Of 255 levels, edges and all.
+        expect(worst, lessThanOrEqualTo(4), reason: name);
+        final calls = _Calls();
+        InkShaders().paint(() => draw(calls));
+        expect(
+          calls.kinds,
+          isNot(contains('drawPath blurred in a clipRRect')),
+          reason: '$name blurs a ring in passes of its own',
+        );
       }
     });
 

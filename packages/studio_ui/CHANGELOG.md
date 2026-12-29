@@ -8,6 +8,9 @@
 
 ### Fixed
 
+- In dark mode a page with a `StudioPieChart` scrolls at a phone's full rate: on a Pixel 10 at 120 frames a second where
+  it was 45. The glow round each of its sixty lamps was blurred anew for every frame; now one is blurred, once, and kept
+  with the chart. It looks the same.
 - In a round theme the key of a `StudioCheckbox` keeps a square's corners, 5 at the most, as in Studio's own theme. It
   became a circle and read as a radio. Its own style still says otherwise.
 - With less motion a page is there, and gone, within 100 ms, also a `StudioSheetPage` with `fullScreen`. With an

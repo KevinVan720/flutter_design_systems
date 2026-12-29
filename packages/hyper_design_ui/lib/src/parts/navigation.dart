@@ -20,6 +20,7 @@ import 'app_bar.dart' show hyperWideWidth;
 import 'button.dart';
 import 'common.dart';
 import 'edge_fade.dart';
+import 'foot_veil.dart';
 import 'kit.dart';
 import 'pill_row.dart';
 import 'places.dart';
@@ -298,7 +299,18 @@ class _HyperScaffoldState extends State<HyperScaffold> {
   @override
   Widget build(BuildContext context) => HyperSceneTheme(
     backdrop: widget.backdrop,
-    child: LayoutBuilder(builder: _shell),
+    child: LayoutBuilder(
+      builder: (context, box) => HyperFootScope(
+        floats:
+            box.maxWidth < hyperWideWidth &&
+            (widget.bar ?? HyperTheme.of(context).bar) ==
+                HyperBarPlace.floating,
+        hides: widget.hideBarOnPush,
+        safe: MediaQuery.paddingOf(context).bottom,
+        layers: [widget.style, HyperTheme.of(context).navigationStyle],
+        child: _shell(context, box),
+      ),
+    ),
   );
 
   Widget _shell(BuildContext context, BoxConstraints box) {
@@ -381,7 +393,9 @@ class _HyperScaffoldState extends State<HyperScaffold> {
                             child: HyperGrounded(
                               backdrop: widget.backdrop,
                               place: widget.selectedIndex,
-                              child: RawAboveKeyboard(child: widget.body!),
+                              child: HyperFootVeil(
+                                child: RawAboveKeyboard(child: widget.body!),
+                              ),
                             ),
                           ),
                   )
@@ -415,11 +429,19 @@ class _HyperScaffoldState extends State<HyperScaffold> {
                               wide: wide,
                               navigators: _navigators,
                               onPage: _onPage,
+                              isPlain: (place) =>
+                                  _open[place]?.isNotEmpty ?? false,
                               child: wide
                                   ? _besideList(open, beside, pages)
                                   : RawAboveKeyboard(child: pages),
                             ),
-                        branches: pages,
+                        branches: [
+                          for (final page in pages)
+                            (context) => HyperFootVeil(
+                              isFirst: true,
+                              child: Builder(builder: page),
+                            ),
+                        ],
                       ),
                       if (wide) _smallBar(layers, open: open, beside: beside),
                     ],
@@ -733,7 +755,6 @@ class _HyperScaffoldState extends State<HyperScaffold> {
     RawNavigationDetails details,
     HyperBarPlace place,
   ) {
-    final c = HyperTheme.of(context).colors;
     final foot = MediaQuery.paddingOf(context).bottom;
     final action = widget.floatingAction;
     final bar = _BarPiece(
@@ -776,42 +797,21 @@ class _HyperScaffoldState extends State<HyperScaffold> {
         ],
       );
     }
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    c.page.withValues(alpha: 0),
-                    c.page.withValues(
-                      alpha: hyperHasGround(context) ? 0 : 0.62,
-                    ),
-                  ],
-                ),
-              ),
-            ),
+    // The page itself gets fainter towards the foot: [HyperFootVeil].
+    return Padding(
+      padding: EdgeInsets.fromLTRB(12, 20, 12, math.max(25.5, foot)),
+      // The two blur what lies behind them together.
+      child: BackdropGroup(
+        child: HyperDockScope(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(child: bar),
+              if (action != null) ...[const SizedBox(width: 12), action],
+            ],
           ),
         ),
-        Padding(
-          padding: EdgeInsets.fromLTRB(12, 20, 12, math.max(25.5, foot)),
-          // The two blur what lies behind them together.
-          child: BackdropGroup(
-            child: HyperDockScope(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Flexible(child: bar),
-                  if (action != null) ...[const SizedBox(width: 12), action],
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -841,6 +841,7 @@ class _Branch extends StatefulWidget {
     required this.wide,
     required this.navigators,
     required this.onPage,
+    required this.isPlain,
     required this.child,
   });
 
@@ -860,6 +861,9 @@ class _Branch extends StatefulWidget {
 
   /// Called as a page opens over the first one of a place, and as it goes.
   final void Function(int place, Route<dynamic> page, bool isOpen) onPage;
+
+  /// Whether a page lies over the first one of a place.
+  final bool Function(int place) isPlain;
 
   final Widget child;
 
@@ -904,11 +908,15 @@ class _BranchState extends State<_Branch> {
           backdrop: _backdrop,
           paints: !widget.wide,
           place: _place,
-          child: RepaintBoundary(
-            child: HyperPlaceScope(
-              navigator: widget.navigators[_place],
-              onPage: (page, isOpen) => widget.onPage(_place, page, isOpen),
-              child: widget.child,
+          child: HyperFootVeil(
+            isFirst: false,
+            isPlain: widget.isPlain(_place),
+            child: RepaintBoundary(
+              child: HyperPlaceScope(
+                navigator: widget.navigators[_place],
+                onPage: (page, isOpen) => widget.onPage(_place, page, isOpen),
+                child: widget.child,
+              ),
             ),
           ),
         ),
@@ -1010,6 +1018,7 @@ class _BarPiece extends StatelessWidget {
       constraints: BoxConstraints(maxWidth: 82.0 * places.length + 15),
       child: _GlassBar(
         part: part,
+        fill: hyperFootFill(part),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 7.5),
           child: whole,

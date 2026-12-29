@@ -4,6 +4,7 @@ import 'package:stint_core/stint_core.dart' show shownDensity;
 import 'palettes.dart' as colors;
 import 'presets/lacquer_presets.dart' as recipes;
 import 'presets/ocean_drive.dart';
+import 'settings.dart';
 
 final sitePalettes = <RawNamedPalette>[
   for (final entry in colors.lacquerPalettes) entry,
@@ -59,14 +60,15 @@ LacquerThemeData siteTheme(
   return p == null ? base : p.theme(brightness).copyWith(colors: base.colors);
 }
 
-/// [siteTheme] with the density of the platform in force ([shownDensity]).
+/// [siteTheme] with what the page round it has changed ([siteSettings]) and the
+/// density of the platform in force ([shownDensity]).
 LacquerThemeData siteThemeOn(
   BuildContext context,
   String? style,
   String? palette,
   Brightness brightness,
 ) {
-  final theme = siteTheme(style, palette, brightness);
+  final theme = siteSettings.on(context, siteTheme(style, palette, brightness));
   return theme.copyWith(
     density: shownDensity(
       context,

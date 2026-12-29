@@ -263,7 +263,9 @@ class _Board extends StatelessWidget {
                 slotBuilder: (_) => DecoratedBox(
                   decoration: BoxDecoration(
                     border: Border.all(color: c.rule),
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(
+                      context.polar.shapes.plate,
+                    ),
                   ),
                 ),
                 columnBuilder: (context, column, cards) => Column(
@@ -400,7 +402,7 @@ class _Days extends StatelessWidget {
                                   )
                                 : _Piece(
                                     load: minutes[i] / most,
-                                    radius: 10,
+                                    radius: context.polar.shapes.small,
                                     padding: EdgeInsets.zero,
                                     child: const SizedBox.expand(),
                                   ),
