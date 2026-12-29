@@ -289,8 +289,8 @@ class RawPopoverInfo {
   /// ([RawPopoverPositionContext.bounds]).
   final Size maxSize;
 
-  /// 0 to 1 as it opens, 1 to 0 as it closes, on a spring (critically damped
-  /// under Reduce Motion). An underdamped spring passes 1 before it rests:
+  /// 0 to 1 as it opens, 1 to 0 as it closes, on a spring; under Reduce Motion
+  /// in a short fade, within 100 ms. An underdamped spring passes 1 before it rests:
   /// clamp it before an `Opacity`, which asserts outside 0 to 1, and let it
   /// overshoot only in a scale or a move.
   final Animation<double> animation;

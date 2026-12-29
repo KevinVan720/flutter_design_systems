@@ -323,8 +323,8 @@ class RawToaster extends StatefulWidget {
   /// [dampingRatio] and [stiffness] when given.
   final RawMotion? motion;
 
-  /// The presence spring's damping ratio (ζ); critically damped under
-  /// Reduce Motion ([RawMotionPolicy]).
+  /// The presence spring's damping ratio (ζ); under Reduce Motion a toast comes
+  /// and goes in a short fade, within 100 ms ([RawMotionPolicy]).
   /// Deprecated: [motion] holds it.
   @Deprecated(
     'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
