@@ -60,6 +60,9 @@ This is left to you:
 - `copyWith` for `GlassStyle`, `GlassOptics` and `GlassFeel`.
 - An iPhone's Reduce Motion reaches `GlassComposer`, `GlassPasswordField`, `GlassComboBox` and `GlassTagInput` too.
 - The buttons of a `GlassRadioGroup` follow its `brightness` too, not only its question.
+- **A `GlassPopover` with one line of words is as high as an iPhone's**, as high as its two round corners, with the words in its middle.
+- Closer to Apple's by a point or two: the rows of a wheel, the weeks of a calendar that opens from a date, and the room between the words and
+  the answers of an alert and a confirmation dialog.
 - Closer to Apple's by a point or less: the words in a bordered `GlassTextField` and in a `GlassSegmentedControl`, the place of a
   `GlassConfirmationDialog` beside the edge of the screen, and the room round a narrow sign in a bar. A sign much narrower than high can have a
   button as narrow as an iPhone's: see `GlassBarItem.icon`.

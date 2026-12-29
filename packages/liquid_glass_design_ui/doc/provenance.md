@@ -976,7 +976,10 @@ part Apple doesn't make, from our own sketches.
 | page.dart | `ends` | Code: a flag value, not a measurement |  |
 | laws.dart | `softBlur` | Apple's: regular glass scatters over the page blurred by 16 pt (a fit) | c_pattern, e_half, b_grating, g_sizes |
 | page.dart | `_overflow` | Ours: how far a picture may draw past its bounds, as a shadow does, and still be seen to |  |
-| pickers.dart | `_height`, `_lift` | Apple's: a wheel 216 points high, its middle row 1.4 above the middle | tw_c6, t_wheels |
+| pickers.dart | `_height`, `_lift` | Apple's: a wheel 216 points high, the middle of its middle row's figures .3 above the band's | tw_c6, t_wheels; more_light, more_dark |
+| pickers.dart | `_GlassCalendarState._monthIn` in a popover: the weekdays 78.35 under the top, the first week 110.7, weeks 45.7 apart | Apple's: a compact date picker's calendar | more_light, more_dark, iPhone Air, iOS 27.2 simulator |
+| popover.dart | `_least` 68 | Apple's: a popover with one line of 17-point words, 20 round them, is 68 high, the words in its middle; that this is its least, twice its corner of 34, is our reading of the one | more_light, more_dark, iPhone Air, iOS 27.2 simulator |
+| alert.dart | `_Measures._touch.under` 19.15, a dialog's title .3 and its message .25 further down | Apple's: an alert's answers begin 21.3 under the ink of its message, 495 on a screen where that ends at 473.7; a confirmation dialog's 24 | dialogs_light, dialogs_dark, iPhone Air, iOS 27.2 simulator |
 | pickers.dart | `_whiteStops`, `_blackStops` | Apple's: the colour picker's spectrum, how much white and black it takes down its height | tw_c6e col_spec_light |
 | pickers.dart | `_GlassColorWellState.build`, the opacity while pressed | Apple's: half, there and back at once, for a finger and a pointer | four_light, four_dark |
 | pickers.dart | `_plusInk` | Apple's: the cross of the colour picker's plus (74 on 217 in the light, 32 in the dark) | tw_c6e col_grid_light, col_grid_dark |

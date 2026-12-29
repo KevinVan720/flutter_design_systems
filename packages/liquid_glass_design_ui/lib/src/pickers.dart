@@ -823,22 +823,18 @@ class _GlassCalendarState extends State<GlassCalendar>
         title = _style(_headline, body),
         weekday = _style(_footnote, body);
     final way = Directionality.of(context), square = body >= 28;
-    // In a popover: the title's middle 35.2 under the top, the weekdays' 77.85, the first week's 109.5, weeks 45.6 apart.
+    // In a popover: the title's middle 35.2 under the top, the weekdays' 78.35, the first week's 110.7, weeks 45.7 apart.
     final pop = widget._popover,
         dot = pop ? 42.7 : _dot,
         inset = pop ? 17.2 : 13.8;
-    final pitch = _byNumber(_pitch, numeral) * (pop ? 45.6 / 55.65 : 1),
+    final pitch = _byNumber(_pitch, numeral) * (pop ? 45.7 / 55.65 : 1),
         header = 2 * (_byNumber(_titleMid, numeral) + (pop ? 7.7 : 0));
     // Our numbers stand 0.8 lower in their line than Apple's, so the weekdays' row is that much shorter.
     final heads =
-        _byNumber(_firstMid, numeral) +
-        (pop ? 2.8 : 0) -
-        pitch / 2 -
-        header -
-        .8;
+        _byNumber(_firstMid, numeral) + (pop ? 4 : 0) - pitch / 2 - header - .8;
     final headsDown =
         _byNumber(_weekdayMid, numeral) +
-        (pop ? 7.65 : 0) -
+        (pop ? 8.15 : 0) -
         header -
         heads / 2 -
         .15;
@@ -1418,7 +1414,7 @@ class _Wheels extends StatelessWidget {
   final Brightness? brightness;
   final String? semanticLabel;
 
-  static const _height = 216.0, _lift = -1.4, _gap = 5.0;
+  static const _height = 216.0, _lift = -.1, _gap = 5.0;
 
   // The rows fade between [fade] points from the middle: whole to there, gone at its end.
   static LinearGradient _fading((double, double) fade) => LinearGradient(

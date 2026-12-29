@@ -602,9 +602,14 @@ class _GlassPopoverState extends State<GlassPopover>
     ),
   );
 
+  // Apple's with one line of words, 20 round them, is 68 high and not 60, the words in its middle: as high as its two corners.
+  static const _least = 68.0;
+
   // What lies on the glass. A tap on it isn't one beside it.
   Widget get _held {
-    final shape = alone(widget.shape) ?? popoverShapeAt(context);
+    final own = alone(widget.shape),
+        shape = own ?? popoverShapeAt(context),
+        least = own == null && !GlassSizes.isDesktopOf(context) ? _least : 0.0;
     return Listener(
       behavior: HitTestBehavior.opaque,
       // Going back, nothing in it takes the focus.
@@ -628,7 +633,14 @@ class _GlassPopoverState extends State<GlassPopover>
                           shape: shape,
                           child: Ground.unknown(
                             child: PageOrder(
-                              child: Builder(builder: widget.content),
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(minHeight: least),
+                                child: Center(
+                                  widthFactor: 1,
+                                  heightFactor: 1,
+                                  child: Builder(builder: widget.content),
+                                ),
+                              ),
                             ),
                           ),
                         ),

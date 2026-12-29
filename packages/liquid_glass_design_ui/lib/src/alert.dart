@@ -143,7 +143,7 @@ class _Measures {
     words: 30,
     top: 21.2,
     apart: 5.75,
-    under: 20,
+    under: 19.15,
   );
   static const _desktop = _Measures._(
     shape: GlassShape.rounded(26),
@@ -370,9 +370,9 @@ double _room(double title) => math.max(0, 5.3 * (title - 23.2));
 // Apple's keep room above the title and none between.
 double _apart(double title) => .64 * _room(title);
 
-// A confirmation dialog's title starts .93 of its line's height under the glass's top: 20.7 at the usual size, 37.5 at accessibility size
-// 2; at size 5, where the dialog fills the screen, it gives some up first (48). What is over 20.67.
-double _dialogRoom(double title) => math.max(0, 1.04 * (title - 17));
+// A confirmation dialog's title starts 21.5 under the glass's top at the usual size and 37.5 at accessibility size 2, .93 of its line's
+// height there; at size 5, where the dialog fills the screen, it gives some up first (48). What is over 21.5.
+double _dialogRoom(double title) => math.max(0, .99 * (title - 17));
 
 // The space between an alert's title and its message, which the room above the title sets as it lays out (see _RenderRoom).
 class _Apart {
@@ -1078,7 +1078,7 @@ class GlassConfirmationDialog extends StatelessWidget {
                     Padding(
                       padding: EdgeInsets.fromLTRB(
                         measures.words,
-                        measures.top - .53,
+                        measures.top + .3,
                         measures.words,
                         0,
                       ),
@@ -1101,7 +1101,9 @@ class GlassConfirmationDialog extends StatelessWidget {
                     Padding(
                       padding: EdgeInsets.fromLTRB(
                         measures.words,
-                        title == null ? measures.top + .2 : measures.apart + .5,
+                        title == null
+                            ? measures.top + .2
+                            : measures.apart + .25,
                         measures.words,
                         0,
                       ),
