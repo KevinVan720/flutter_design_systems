@@ -97,18 +97,25 @@ class _WhoAndWhat extends StatelessWidget {
     // beside the face and the sum; elsewhere on two. In one piece they would break
     // inside a word there.
     final font = DefaultTextStyle.of(context).style;
-    final around =
-        MediaQuery.textScalerOf(context).scale(_aroundWords) +
-        widestOf(
-          context,
-          sums.map(w.duration),
-          font.merge(_strong(context)),
-          least: 0,
-        );
+    final edges = MediaQuery.textScalerOf(context).scale(_aroundWords);
+    final sumWidth = widestOf(
+      context,
+      sums.map(w.duration),
+      font.merge(_strong(context)),
+      least: 0,
+    );
     final quiet = font.merge(kit.text(context).quiet);
+    // Where not even "46 min" has room beside the sum, the sum stands under the name.
+    final pieces = [
+      for (final by in minutesOf.values)
+        for (final minutes in by.values) ...w.duration(minutes).split(' '),
+    ];
+    final besideSum =
+        edges + sumWidth + widestOf(context, pieces, quiet, least: 0);
     String hours(int minutes, double width) {
       final said = w.duration(minutes);
       final joined = said.replaceAll(' ', '\u{a0}');
+      final around = width >= besideSum ? edges + sumWidth : edges;
       final needs = around + widestOf(context, [joined], quiet, least: 0);
       return width >= needs ? joined : said;
     }
@@ -124,15 +131,16 @@ class _WhoAndWhat extends StatelessWidget {
             title: c.personName(who),
             titleLines: 1,
             facts: [
+              if (width < besideSum)
+                '${w.total} ${hours(sum(by.values), width)}',
               for (final MapEntry(key: project, value: minutes) in by.entries)
                 '${c.projectName(project)} '
                     '${hours(minutes, width)}',
             ].join('\n'),
-            factLines: 6,
-            trailing: KitText(
-              w.duration(sum(by.values)),
-              style: _strong(context),
-            ),
+            factLines: width < besideSum ? 12 : 6,
+            trailing: width < besideSum
+                ? null
+                : KitText(w.duration(sum(by.values)), style: _strong(context)),
             onPressed: who == 'maya' ? null : () => context.host.message(who),
           ),
       ],
