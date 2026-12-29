@@ -221,7 +221,9 @@ class GlossSurfaceDecoration with Diagnosticable {
   /// App shadows around the mould.
   final List<BoxShadow>? shadows;
 
-  /// Multiplier for the depth of the mould.
+  /// How deep the mould is, 1 (Gloss's own) when null: under 1 a raised face is
+  /// flatter, with less light on it and less shadow under it, above 1 rounder;
+  /// a sunken one is shallower or deeper.
   final double? depth;
 
   /// Each corner's own radius, over [radius]: a key moulded as one half of
@@ -692,13 +694,21 @@ void paintGlossSurface(
     0.0,
     -decoration.lift * wellDepth * (decoration.depth ?? 1),
   );
+  // How strongly a raised face is modelled, 1 as Gloss draws it: how round its
+  // glaze falls from crown to foot, how bright the light lies on it and how far
+  // and how softly its shadow falls.
+  final model = raise > 0 ? math.max(0.0, decoration.depth ?? 1) : 1.0;
+  // The body and the shadow go a little ahead of the light: on a white key they
+  // are all there is to see.
+  final body = model == 1 ? 1.0 : math.pow(model, 1.5).toDouble();
   final dy = raise > 0 ? decoration.travel * GlossMetrics.keyTravel : 0.0;
   final shifted = rect.shift(Offset(0, dy));
   final outer = _outlineOf(shifted, decoration);
 
   // The shadow a raised face casts below it: a contact shadow and a soft
   // ambient one, both shrinking as it is pressed home.
-  final cast = raise * (1 - 0.7 * decoration.travel);
+  final cast =
+      math.max(0.0, decoration.lift) * body * (1 - 0.7 * decoration.travel);
   if (decoration.shadows != null) {
     for (final shadow in decoration.shadows!) {
       canvas.drawRRect(
@@ -714,7 +724,7 @@ void paintGlossSurface(
           ..color = decoration.shade.withValues(
             alpha: (0.24 * cast).clamp(0, 1),
           )
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.8),
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 0.8 * model),
       )
       ..drawRRect(
         outer.shift(Offset(0, 2.5 * cast)),
@@ -722,7 +732,7 @@ void paintGlossSurface(
           ..color = decoration.shade.withValues(
             alpha: (0.16 * cast).clamp(0, 1),
           )
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 3 * model),
       );
   }
 
@@ -782,6 +792,10 @@ void paintGlossSurface(
           light * deepen,
         )!;
 
+  // Flatter or rounder than its middle, by the depth.
+  Color modelled(Color pigment) =>
+      model == 1 ? pigment : Color.lerp(decoration.middle, pigment, body)!;
+
   // The glaze.
   canvas.drawRRect(
     inner,
@@ -790,9 +804,9 @@ void paintGlossSurface(
         inner.outerRect.topCenter,
         inner.outerRect.bottomCenter,
         [
-          glazedPigment(decoration.top),
+          glazedPigment(modelled(decoration.top)),
           glazedPigment(decoration.middle),
-          glazedPigment(decoration.bottom),
+          glazedPigment(modelled(decoration.bottom)),
         ],
         const [0, 0.55, 1],
       ),
@@ -933,7 +947,7 @@ void paintGlossSurface(
   }
 
   // A level face's light along its top.
-  if (raise > 0 && raise <= 0.7 && decoration.lip.a > 0) {
+  if (raise > 0 && decoration.lift <= 0.7 && decoration.lip.a > 0) {
     canvas
       ..save()
       ..clipRRect(inner)
@@ -956,7 +970,11 @@ void paintGlossSurface(
   final lens =
       math.min(
         1.0,
-        decoration.lens * glaze.lens * glaze.strength * (1 + 0.35 * light),
+        decoration.lens *
+            model *
+            glaze.lens *
+            glaze.strength *
+            (1 + 0.35 * light),
       ) *
       (1 - 0.55 * decoration.travel) *
       (highContrast ? 0 : 1);

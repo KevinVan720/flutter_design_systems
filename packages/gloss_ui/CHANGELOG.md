@@ -7,6 +7,9 @@
 - A `GlossSwitch` that is off takes the theme's finish, as the wells and the cards do. It stayed a cool grey on a warm page.
 - With less motion the page behind a dialog or a sheet darkens and lightens with it, in one short fade. It darkened after
   the panel had come, and as the panel closed it stayed dark and was then bright at once.
+- `depth` in the style of a button, or of another raised part, shows. It moved only the faint shadow under a key; now a key
+  under 1 is flatter with less light on it, and one above 1 rounder with more. Without a `depth`, or at 1, a key is as it
+  was. An app that sets one sees its keys change.
 
 ## 5.7.0
 
