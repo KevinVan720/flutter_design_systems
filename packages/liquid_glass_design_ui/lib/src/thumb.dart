@@ -674,8 +674,8 @@ class _GlassSwitchState extends State<GlassSwitch>
   late final _color = AnimationController(
     vsync: this,
     value: widget.value ? 1 : 0,
-    duration: _ms(_comes + _sweep),
-    reverseDuration: _ms(_goes + _sweep),
+    duration: _ms(_comes + _comesOver),
+    reverseDuration: _ms(_goes + _goesOver),
     animationBehavior: AnimationBehavior.preserve,
   );
   late bool _coming =
@@ -692,7 +692,7 @@ class _GlassSwitchState extends State<GlassSwitch>
   static const _slack = 10.0, _over = 16.0;
 
   // How many milliseconds the colour takes to come and to go at one point of the track, and how much later it is at the far end.
-  static const _comes = 400, _goes = 265, _sweep = 45;
+  static const _comes = 400, _comesOver = 45, _goes = 250, _goesOver = 20;
   static const _comesBy = Cubic(.21, .05, .4, .79),
       _goesBy = Cubic(.1, .05, .58, 1);
   static Duration _ms(int all) => Duration(milliseconds: all);
@@ -702,13 +702,14 @@ class _GlassSwitchState extends State<GlassSwitch>
     if (!_color.isAnimating) return _color.value;
     return _coming
         ? _comesBy.transform(
-            ((_color.value * (_comes + _sweep) - _sweep * share) / _comes)
+            ((_color.value * (_comes + _comesOver) - _comesOver * share) /
+                    _comes)
                 .clamp(0, 1),
           )
         : 1 -
               _goesBy.transform(
-                (((1 - _color.value) * (_goes + _sweep) -
-                            _sweep * (1 - share)) /
+                (((1 - _color.value) * (_goes + _goesOver) -
+                            _goesOver * (1 - share)) /
                         _goes)
                     .clamp(0, 1),
               );
