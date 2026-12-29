@@ -112,7 +112,10 @@ class _Tile extends StatelessWidget {
     child: DecoratedBox(
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(size / 4),
+        // As an avatar: a quarter of its side, no rounder than a well.
+        borderRadius: BorderRadius.circular(
+          math.min(size / 4, context.keycapTheme.radius(RawCorner.medium)),
+        ),
         border: Border.all(color: context.keycapTheme.colors.edge, width: .5),
       ),
       child: Center(child: child),
