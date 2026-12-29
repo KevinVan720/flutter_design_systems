@@ -18,7 +18,6 @@ final siteSettings = LookSettings<LedgerThemeData>([
               ),
             ),
           ),
-    code: (_, value) => {'marks.paper.grain': 'LedgerPaperGrain.$value'},
   ),
   LookSwitch(
     id: 'margin',
@@ -29,7 +28,6 @@ final siteSettings = LookSettings<LedgerThemeData>([
         rules: theme.marks.rules.copyWith(margin: on),
       ),
     ),
-    code: (_, on) => {'marks.rules.margin': '$on'},
   ),
   LookChoice(
     id: 'leaders',
@@ -40,9 +38,8 @@ final siteSettings = LookSettings<LedgerThemeData>([
     set: (theme, value) => value == _leader(theme)
         ? theme
         : theme.copyWith(marks: theme.marks.copyWith(leader: _leaders[value])),
-    code: (_, value) => {'marks.leader': 'LedgerLeader.$value'},
   ),
-], compact: 'LedgerDensity.compact');
+]);
 
 /// A feint paper's rules lie under the page's own, where no eye finds them.
 String _paper(LedgerThemeData theme) => switch (theme.marks.paper.grain) {

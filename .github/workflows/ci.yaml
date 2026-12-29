@@ -313,9 +313,6 @@ jobs:
       - name: Under Adjust a page shows what these examples show
         if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 1 }}
         run: node site/tool/adjust_acts.mjs --check
-      - name: The code that Adjust gives is Dart without a fault
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 1 }}
-        run: node site/tool/adjust_test.mjs build/site/docs
       - name: What Adjust changes reaches the running app
         if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 1 }}
         run: node site/tool/adjust_page_test.mjs

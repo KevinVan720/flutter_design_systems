@@ -1,6 +1,6 @@
 import 'package:hologram_ui/hologram_ui.dart';
 import 'package:stint_core/stint_core.dart'
-    show LookChoice, LookSettings, LookSlider, shortNumber;
+    show LookChoice, LookSettings, LookSlider;
 
 /// What the documentation lets a reader change in Hologram. A share of the
 /// look's own reads in per cent: 100 % is Hologram as it ships.
@@ -15,10 +15,6 @@ final siteSettings = LookSettings<HologramThemeData>([
     read: (theme) => theme.panelRadius,
     set: (theme, value) =>
         theme.copyWith(panelRadius: value, controlRadius: _control(value)),
-    code: (_, value) => {
-      'panelRadius': shortNumber(value),
-      'controlRadius': shortNumber(_control(value)),
-    },
   ),
   LookChoice(
     id: 'lines',
@@ -38,13 +34,6 @@ final siteSettings = LookSettings<HologramThemeData>([
         effects: theme.effects.copyWith(raster: raster, pitch: pitch),
       );
     },
-    code: (theme, value) {
-      final (raster, pitch) = _drawn(theme, value);
-      return {
-        'effects.raster': shortNumber(raster),
-        if (raster > 0) 'effects.pitch': shortNumber(pitch),
-      };
-    },
   ),
   LookSlider(
     id: 'glow',
@@ -58,9 +47,8 @@ final siteSettings = LookSettings<HologramThemeData>([
     read: (theme) => theme.effects.bloom * 100,
     set: (theme, value) =>
         theme.copyWith(effects: theme.effects.copyWith(bloom: value / 100)),
-    code: (_, value) => {'effects.bloom': shortNumber(value / 100)},
   ),
-], compact: 'HologramDensity.compact');
+]);
 
 /// A button's corner beside a panel's of [panel]: 10 beside the look's 14.
 double _control(double panel) => (panel * 10 / 14 * 2).roundToDouble() / 2;

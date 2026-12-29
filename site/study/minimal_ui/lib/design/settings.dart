@@ -1,12 +1,6 @@
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:stint_core/stint_core.dart'
-    show
-        LookSettings,
-        LookSlider,
-        LookSwitch,
-        cornersAt,
-        cornersCode,
-        shortNumber;
+    show LookSettings, LookSlider, LookSwitch, cornersAt;
 import 'package:ui_core/ui_core.dart' show RawCorner, RawCornerScale;
 
 /// What the documentation lets a reader change in Minimal.
@@ -22,8 +16,6 @@ final siteSettings = LookSettings<MinimalThemeData>([
     set: (theme, value) => theme.copyWith(
       shapeScheme: theme.shapeScheme.copyWith(corners: _corners(theme, value)),
     ),
-    code: (theme, value) =>
-        cornersCode('shapeScheme.corners', _corners(theme, value)),
   ),
   LookSlider(
     id: 'border',
@@ -35,10 +27,6 @@ final siteSettings = LookSettings<MinimalThemeData>([
     read: (theme) => theme.borderWidth,
     set: (theme, value) =>
         theme.copyWith(borderWidth: value, hairline: _rule(theme, value)),
-    code: (theme, value) => {
-      'borderWidth': shortNumber(value),
-      if (theme.hairline > 0) 'hairline': shortNumber(_rule(theme, value)),
-    },
   ),
   LookSwitch(
     id: 'shadow',
@@ -52,13 +40,8 @@ final siteSettings = LookSettings<MinimalThemeData>([
           ? MinimalElevation.of(theme.brightness)
           : theme.elevation,
     ),
-    code: (_, on) => {
-      'elevation': on
-          ? 'MinimalElevation.of(theme.brightness)'
-          : 'MinimalElevation.none',
-    },
   ),
-], compact: 'MinimalDensity.compact');
+]);
 
 /// A rule between rows beside a border of [value]: as much thinner as it is in
 /// the theme, and none where the style has none.

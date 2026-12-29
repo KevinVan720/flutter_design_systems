@@ -1,5 +1,5 @@
 import 'package:stint_core/stint_core.dart'
-    show LookChoice, LookSettings, LookSlider, shortNumber;
+    show LookChoice, LookSettings, LookSlider;
 import 'package:terminal_ui/terminal_ui.dart';
 
 /// What the documentation lets a reader change in Terminal.
@@ -22,7 +22,6 @@ final siteSettings = LookSettings<TermThemeData>([
             ?.key ??
         'light',
     set: (theme, value) => theme.copyWith(box: _boxes[value]),
-    code: (_, value) => {'box': 'TermBoxSet.$value'},
   ),
   LookSlider(
     id: 'text',
@@ -37,10 +36,6 @@ final siteSettings = LookSettings<TermThemeData>([
         lineHeight: _line(theme, value),
       ),
     ),
-    code: (theme, value) => {
-      'grid.fontSize': shortNumber(value),
-      'grid.lineHeight': shortNumber(_line(theme, value)),
-    },
   ),
   LookChoice(
     id: 'tube',
@@ -65,16 +60,6 @@ final siteSettings = LookSettings<TermThemeData>([
               _ => value == 'off' ? TermCrt.off : _weak,
             },
           ),
-    code: (_, value) => {
-      'crt': switch (_tints[value]) {
-        (final dark, final light) =>
-          'TermCrt(glow: 0.1, scanlines: 0.15, vignette: 0.12, tint: theme.brightness == Brightness.dark ? const Color(${_hex(dark)}) : const Color(${_hex(light)}))',
-        _ =>
-          value == 'off'
-              ? 'TermCrt.off'
-              : 'const TermCrt(glow: 0.1, scanlines: 0.15, vignette: 0.12)',
-      },
-    },
   ),
 ]);
 
@@ -95,8 +80,6 @@ const _tints = {
   'green': (0xFF8CFFA8, 0xFFDDF5E0),
   'amber': (0xFFFFC870, 0xFFFFEFCF),
 };
-
-String _hex(int color) => '0x${color.toRadixString(16).toUpperCase()}';
 
 String _tube(TermThemeData theme) {
   final crt = theme.crt;

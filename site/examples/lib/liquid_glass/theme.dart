@@ -28,21 +28,15 @@ Widget wrapLook(
   Widget home,
 ) {
   return Builder(
-    builder: (context) {
-      final glass = siteSettings.on(context, (
-        style: siteGlassStyle(preset),
-        tint: 0,
-      ));
-      return GlassApp(
-        brightness: brightness,
-        accent: siteAccent(palette),
-        style: glass.style,
-        tintAmount: glass.tint,
-        navigatorKey: navigator,
-        builder: builder,
-        home: home,
-        debugShowCheckedModeBanner: false,
-      );
-    },
+    builder: (context) => GlassApp(
+      brightness: brightness,
+      accent: siteAccent(palette),
+      style: siteGlassStyle(preset),
+      tintAmount: siteSettings.on(context, 0),
+      navigatorKey: navigator,
+      builder: builder,
+      home: home,
+      debugShowCheckedModeBanner: false,
+    ),
   );
 }

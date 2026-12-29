@@ -1,5 +1,4 @@
-import 'package:stint_core/stint_core.dart'
-    show LookSettings, LookSlider, shortNumber;
+import 'package:stint_core/stint_core.dart' show LookSettings, LookSlider;
 import 'package:streamline_ui/streamline_ui.dart';
 
 /// What the documentation lets a reader change in Streamline.
@@ -14,16 +13,6 @@ final siteSettings = LookSettings<StreamlineThemeData>([
     note: 'Buttons stay round',
     read: (theme) => theme.shapes.card,
     set: (theme, value) => theme.copyWith(shapes: _shapes(theme, value)),
-    code: (theme, value) {
-      final shapes = _shapes(theme, value);
-      return {
-        'shapes.card': shortNumber(shapes.card),
-        'shapes.field': shortNumber(shapes.field),
-        'shapes.menu': shortNumber(shapes.menu),
-        'shapes.row': shortNumber(shapes.row),
-        'shapes.dialog': shortNumber(shapes.dialog),
-      };
-    },
   ),
   LookSlider(
     id: 'rim',
@@ -36,7 +25,6 @@ final siteSettings = LookSettings<StreamlineThemeData>([
     read: (theme) => theme.shapes.bezel,
     set: (theme, value) =>
         theme.copyWith(shapes: theme.shapes.copyWith(bezel: value)),
-    code: (_, value) => {'shapes.bezel': shortNumber(value)},
   ),
 ]);
 

@@ -1,6 +1,5 @@
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:stint_core/stint_core.dart'
-    show LookSettings, LookSlider, shortNumber;
+import 'package:stint_core/stint_core.dart' show LookSettings, LookSlider;
 
 /// What the documentation lets a reader change in Brutalism.
 final siteSettings = LookSettings<BrutalThemeData>([
@@ -14,7 +13,6 @@ final siteSettings = LookSettings<BrutalThemeData>([
     unit: ' px',
     read: (theme) => theme.borderWidth,
     set: (theme, value) => theme.copyWith(borderWidth: value),
-    code: (_, value) => {'borderWidth': shortNumber(value)},
   ),
   LookSlider(
     id: 'shadow',
@@ -28,10 +26,6 @@ final siteSettings = LookSettings<BrutalThemeData>([
     set: (theme, value) => theme.copyWith(
       shadow: theme.shadow.copyWith(offset: Offset(value, value)),
     ),
-    code: (_, value) => {
-      'shadow.offset':
-          'const Offset(${shortNumber(value)}, ${shortNumber(value)})',
-    },
   ),
   LookSlider(
     id: 'corner',
@@ -49,13 +43,8 @@ final siteSettings = LookSettings<BrutalThemeData>([
               borderRadius: BorderRadius.circular(value),
             ),
           ),
-    code: (_, value) => {
-      'shape': value == 0
-          ? 'const RoundedRectangleBorder()'
-          : 'RoundedRectangleBorder(borderRadius: BorderRadius.circular(${shortNumber(value)}))',
-    },
   ),
-], compact: 'BrutalDensity.compact');
+]);
 
 /// The corner of [theme]'s boxes, which are square where it names no shape.
 double _corner(BrutalThemeData theme) => switch (theme.shape) {

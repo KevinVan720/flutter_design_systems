@@ -1,6 +1,6 @@
 import 'package:comic_ui/comic_ui.dart';
 import 'package:stint_core/stint_core.dart'
-    show LookSettings, LookSlider, cornersAt, cornersCode, shortNumber;
+    show LookSettings, LookSlider, cornersAt;
 import 'package:ui_core/ui_core.dart'
     show RawBand, RawCorner, RawCornerScale, RawShapeRanges;
 
@@ -16,7 +16,6 @@ final siteSettings = LookSettings<ComicThemeData>([
     read: (theme) => theme.pen.weight ?? theme.shapeScheme.stroke ?? 2.5,
     set: (theme, value) =>
         theme.copyWith(pen: theme.pen.copyWith(weight: value)),
-    code: (_, value) => {'pen.weight': shortNumber(value)},
   ),
   LookSlider(
     id: 'corner',
@@ -29,8 +28,6 @@ final siteSettings = LookSettings<ComicThemeData>([
     set: (theme, value) => theme.copyWith(
       shapeScheme: theme.shapeScheme.copyWith(corners: _corners(theme, value)),
     ),
-    code: (theme, value) =>
-        cornersCode('shapeScheme.corners', _corners(theme, value)),
   ),
   LookSlider(
     id: 'shadow',
@@ -43,9 +40,8 @@ final siteSettings = LookSettings<ComicThemeData>([
     read: (theme) => (theme.print.depth ?? 1) * 100,
     set: (theme, value) =>
         theme.copyWith(print: theme.print.copyWith(depth: value / 100)),
-    code: (_, value) => {'print.depth': shortNumber(value / 100)},
   ),
-], compact: 'ComicDensity.compact');
+]);
 
 RawCornerScale _corners(ComicThemeData theme, double value) => cornersAt(
   theme.shapeScheme.corners,

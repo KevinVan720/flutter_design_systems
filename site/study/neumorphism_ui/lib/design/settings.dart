@@ -1,6 +1,6 @@
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:stint_core/stint_core.dart'
-    show LookSettings, LookSlider, cornersAt, cornersCode, shortNumber;
+    show LookSettings, LookSlider, cornersAt;
 
 /// What the documentation lets a reader change in Neumorphism. A share of the
 /// look's own reads in per cent: 100 % is Neumorphism as it ships.
@@ -16,8 +16,6 @@ final siteSettings = LookSettings<NeumorphicThemeData>([
     set: (theme, value) => theme.copyWith(
       shapeScheme: theme.shapeScheme.copyWith(corners: _corners(theme, value)),
     ),
-    code: (theme, value) =>
-        cornersCode('shapeScheme.corners', _corners(theme, value)),
   ),
   LookSlider(
     id: 'depth',
@@ -30,7 +28,6 @@ final siteSettings = LookSettings<NeumorphicThemeData>([
     set: (theme, value) => theme.copyWith(
       shapeScheme: theme.shapeScheme.copyWith(depth: value / 100),
     ),
-    code: (_, value) => {'shapeScheme.depth': shortNumber(value / 100)},
   ),
   LookSlider(
     id: 'softness',
@@ -42,9 +39,8 @@ final siteSettings = LookSettings<NeumorphicThemeData>([
     read: (theme) => (theme.relief.blur ?? 1) * 100,
     set: (theme, value) =>
         theme.copyWith(relief: theme.relief.copyWith(blur: value / 100)),
-    code: (_, value) => {'relief.blur': shortNumber(value / 100)},
   ),
-], compact: 'NeumorphicDensity.compact');
+]);
 
 RawCornerScale _corners(NeumorphicThemeData theme, double value) => cornersAt(
   theme.shapeScheme.corners,

@@ -215,7 +215,7 @@ main:focus { outline: 0; }
 .adjust-slider input { grid-column: 1/-1; appearance: none; width: 100%; height: 26px; margin: 0; background: transparent; cursor: pointer; --at: 0; }
 .adjust-slider input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) calc(8px + (100% - 16px)*var(--at)), var(--edge) 0); }
 .adjust-slider input::-moz-range-track { height: 4px; border-radius: 2px; background: var(--edge); }
-.adjust-slider input.steps { --marks: linear-gradient(to right, var(--paper) 2px, transparent 0) 7px 0/calc((100% - 16px)/var(--steps)) 100% repeat-x; }
+.adjust-slider input.steps { --step: calc((100% + 4px)/var(--steps)); --marks: repeating-linear-gradient(to right, transparent 0 calc(var(--step) - 3px), var(--paper) 0 calc(var(--step) - 1px), transparent 0 var(--step)) 10px 0/calc(100% - 20px) 100% no-repeat; }
 .adjust-slider input.steps::-webkit-slider-runnable-track { background: var(--marks), linear-gradient(to right, var(--accent) calc(8px + (100% - 16px)*var(--at)), var(--edge) 0); }
 .adjust-slider input.steps::-moz-range-track { background: var(--marks), var(--edge); }
 .adjust-slider input::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
@@ -224,8 +224,8 @@ main:focus { outline: 0; }
 .adjust-slider input:focus-visible { outline: 0; }
 .adjust-slider input:focus-visible::-webkit-slider-thumb { outline: 3px solid #4775b6; outline-offset: 2px; }
 .adjust-slider input:focus-visible::-moz-range-thumb { outline: 3px solid #4775b6; outline-offset: 2px; }
-.adjust-reset, .adjust .copy { min-height: 34px; padding: 0 11px; border: 1px solid var(--edge); border-radius: var(--corner); background: var(--paper); color: var(--ink); font-size: 13px; }
-.adjust-reset:hover, .adjust .copy:hover { background: var(--hover); }
+.adjust-reset { min-height: 34px; padding: 0 11px; border: 1px solid var(--edge); border-radius: var(--corner); background: var(--paper); color: var(--ink); font-size: 13px; }
+.adjust-reset:hover { background: var(--hover); }
 .adjust .sg-head .adjust-reset { min-height: 0; padding: 0 2px; border: 0; background: none; color: var(--accent); line-height: 20px; text-decoration: underline; text-underline-offset: 3px; }
 h3.sg-title { font-weight: 400; letter-spacing: 0; }
 .preset-about .adjust h2 { font-weight: 600; line-height: 1.2; color: inherit; }
@@ -236,9 +236,8 @@ h3.sg-title { font-weight: 400; letter-spacing: 0; }
 .settings.adjusting ~ .scrim { opacity: 0; }
 .adjust-density { padding-top: 5px; font-size: 13px; line-height: 20px; }
 .adjust-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 6px; }
-.adjust-copy:has(pre:not([hidden])) { flex: 1 0 100%; }
+.adjust.sgroup:not(.docked) .adjust-bar { display: none; }
 .adjust-done, .adjust-open { display: none; }
-.adjust-copy pre { margin-top: 8px; max-height: 300px; }
 /* On a component's page, folded under the style and the palette. */
 summary:has(> .prow-label) { display: grid; grid-template-columns: 76px minmax(0,1fr) auto; column-gap: 12px; align-items: center; min-height: 40px; cursor: pointer; list-style: none; font-size: 13px; }
 summary:has(> .prow-label)::-webkit-details-marker { display: none; }

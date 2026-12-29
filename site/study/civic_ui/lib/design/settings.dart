@@ -1,6 +1,6 @@
 import 'package:civic_ui/civic_ui.dart';
 import 'package:stint_core/stint_core.dart'
-    show LookSettings, LookSlider, cornersAt, cornersCode, shortNumber;
+    show LookSettings, LookSlider, cornersAt;
 import 'package:ui_core/ui_core.dart'
     show RawBand, RawCorner, RawCornerScale, RawShapeRanges;
 
@@ -17,8 +17,6 @@ final siteSettings = LookSettings<CivicThemeData>([
     set: (theme, value) => theme.copyWith(
       shapeScheme: theme.shapeScheme.copyWith(corners: _corners(theme, value)),
     ),
-    code: (theme, value) =>
-        cornersCode('shapeScheme.corners', _corners(theme, value)),
   ),
   LookSlider(
     id: 'edge',
@@ -31,7 +29,6 @@ final siteSettings = LookSettings<CivicThemeData>([
     read: (theme) => theme.edge.depth,
     set: (theme, value) =>
         theme.copyWith(edge: theme.edge.copyWith(depth: value)),
-    code: (_, value) => {'edge.depth': shortNumber(value)},
   ),
   LookSlider(
     id: 'outline',
@@ -48,10 +45,6 @@ final siteSettings = LookSettings<CivicThemeData>([
         width: value,
       ),
     ),
-    code: (theme, value) => {
-      'fieldSide':
-          'BorderSide(color: ${theme.fieldSide == null ? 'theme.border' : 'theme.fieldSide!.color'}, width: ${shortNumber(value)})',
-    },
   ),
 ]);
 

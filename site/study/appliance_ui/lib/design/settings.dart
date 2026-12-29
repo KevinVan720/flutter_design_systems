@@ -1,12 +1,6 @@
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:stint_core/stint_core.dart'
-    show
-        LookChoice,
-        LookSettings,
-        LookSlider,
-        cornersAt,
-        cornersCode,
-        shortNumber;
+    show LookChoice, LookSettings, LookSlider, cornersAt;
 import 'package:ui_core/ui_core.dart' show RawCorner, RawCornerScale;
 
 /// What the documentation lets a reader change in Appliance.
@@ -22,8 +16,6 @@ final siteSettings = LookSettings<ApplianceThemeData>([
     set: (theme, value) => theme.copyWith(
       shapeScheme: theme.shapeScheme.copyWith(corners: _corners(theme, value)),
     ),
-    code: (theme, value) =>
-        cornersCode('shapeScheme.corners', _corners(theme, value)),
   ),
   LookSlider(
     id: 'relief',
@@ -35,7 +27,6 @@ final siteSettings = LookSettings<ApplianceThemeData>([
     read: (theme) => theme.moulding.light * 100,
     set: (theme, value) =>
         theme.copyWith(moulding: theme.moulding.copyWith(light: value / 100)),
-    code: (_, value) => {'moulding.light': shortNumber(value / 100)},
   ),
   LookChoice(
     id: 'surface',
@@ -55,12 +46,8 @@ final siteSettings = LookSettings<ApplianceThemeData>([
               strength: _loud.contains(value) ? .6 : 1,
             ),
           ),
-    code: (_, value) => {
-      'texture':
-          'const ApplianceTexture(kind: ApplianceTextureKind.$value${_loud.contains(value) ? ', strength: 0.6' : ''})',
-    },
   ),
-], compact: 'ApplianceDensity.compact');
+]);
 
 /// Under words these are drawn weaker.
 const _loud = {'ribbed', 'perforated'};

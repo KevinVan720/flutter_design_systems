@@ -1,6 +1,6 @@
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:stint_core/stint_core.dart'
-    show LookSettings, LookSlider, cornersAt, cornersCode;
+    show LookSettings, LookSlider, cornersAt;
 
 /// What the documentation lets a reader change in Fluent 2.
 final siteSettings = LookSettings<Fluent2ThemeData>([
@@ -15,10 +15,8 @@ final siteSettings = LookSettings<Fluent2ThemeData>([
     set: (theme, value) => theme.copyWith(
       shapeScheme: theme.shapeScheme.copyWith(corners: _corners(theme, value)),
     ),
-    code: (theme, value) =>
-        cornersCode('shapeScheme.corners', _corners(theme, value)),
   ),
-], compact: 'Fluent2Density.compact');
+]);
 
 RawCornerScale _corners(Fluent2ThemeData theme, double value) => cornersAt(
   theme.shapeScheme.corners,

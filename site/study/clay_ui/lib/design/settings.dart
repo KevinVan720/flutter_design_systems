@@ -1,6 +1,6 @@
 import 'package:clay_ui/clay_ui.dart';
 import 'package:stint_core/stint_core.dart'
-    show LookSettings, LookSlider, cornersAt, cornersCode, shortNumber;
+    show LookSettings, LookSlider, cornersAt;
 import 'package:ui_core/ui_core.dart'
     show RawBand, RawCorner, RawCornerScale, RawShapeRanges;
 
@@ -19,8 +19,6 @@ final siteSettings = LookSettings<ClayThemeData>([
     set: (theme, value) => theme.copyWith(
       shapeScheme: theme.shapeScheme.copyWith(corners: _corners(theme, value)),
     ),
-    code: (theme, value) =>
-        cornersCode('shapeScheme.corners', _corners(theme, value)),
   ),
   LookSlider(
     id: 'puff',
@@ -33,7 +31,6 @@ final siteSettings = LookSettings<ClayThemeData>([
     set: (theme, value) => theme.copyWith(
       shapeScheme: theme.shapeScheme.copyWith(depth: value / 100),
     ),
-    code: (_, value) => {'shapeScheme.depth': shortNumber(value / 100)},
   ),
   LookSlider(
     id: 'shadow',
@@ -45,9 +42,8 @@ final siteSettings = LookSettings<ClayThemeData>([
     read: (theme) => theme.relief.shadow * 100,
     set: (theme, value) =>
         theme.copyWith(relief: theme.relief.copyWith(shadow: value / 100)),
-    code: (_, value) => {'relief.shadow': shortNumber(value / 100)},
   ),
-], compact: 'ClayDensity.compact');
+]);
 
 RawCornerScale _corners(ClayThemeData theme, double value) => cornersAt(
   theme.shapeScheme.corners,

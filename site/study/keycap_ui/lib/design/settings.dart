@@ -1,12 +1,6 @@
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:stint_core/stint_core.dart'
-    show
-        LookChoice,
-        LookSettings,
-        LookSlider,
-        cornersAt,
-        cornersCode,
-        shortNumber;
+    show LookChoice, LookSettings, LookSlider, cornersAt;
 import 'package:ui_core/ui_core.dart'
     show RawBand, RawCorner, RawCornerScale, RawShapeRanges;
 
@@ -25,7 +19,6 @@ final siteSettings = LookSettings<KeycapThemeData>([
     set: (theme, value) => value == _shape(theme)
         ? theme
         : theme.copyWith(profile: _profiles[value]!.$1),
-    code: (_, value) => {'profile': 'KeycapProfile.${_profiles[value]!.$2}'},
   ),
   LookSlider(
     id: 'corner',
@@ -38,8 +31,6 @@ final siteSettings = LookSettings<KeycapThemeData>([
     set: (theme, value) => theme.copyWith(
       shapeScheme: theme.shapeScheme.copyWith(corners: _corners(theme, value)),
     ),
-    code: (theme, value) =>
-        cornersCode('shapeScheme.corners', _corners(theme, value)),
   ),
   LookSlider(
     id: 'well',
@@ -51,9 +42,8 @@ final siteSettings = LookSettings<KeycapThemeData>([
     first: 'Flat',
     read: (theme) => theme.wellDepth,
     set: (theme, value) => theme.copyWith(wellDepth: value),
-    code: (_, value) => {'wellDepth': shortNumber(value)},
   ),
-], compact: 'KeycapDensity.compact');
+]);
 
 const _profiles = {
   'tall': (KeycapProfile.sa, 'sa'),

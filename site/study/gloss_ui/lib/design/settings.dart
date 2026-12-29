@@ -1,12 +1,6 @@
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:stint_core/stint_core.dart'
-    show
-        LookChoice,
-        LookSettings,
-        LookSlider,
-        cornersAt,
-        cornersCode,
-        shortNumber;
+    show LookChoice, LookSettings, LookSlider, cornersAt;
 import 'package:ui_core/ui_core.dart'
     show RawBand, RawCorner, RawCornerScale, RawShapeRanges;
 
@@ -26,7 +20,6 @@ final siteSettings = LookSettings<GlossThemeData>([
     read: _shine,
     set: (theme, value) =>
         value == _shine(theme) ? theme : theme.copyWith(glaze: _glazes[value]),
-    code: (_, value) => {'glaze': 'GlossGlaze.$value'},
   ),
   LookSlider(
     id: 'corner',
@@ -40,8 +33,6 @@ final siteSettings = LookSettings<GlossThemeData>([
     set: (theme, value) => theme.copyWith(
       shapeScheme: theme.shapeScheme.copyWith(corners: _corners(theme, value)),
     ),
-    code: (theme, value) =>
-        cornersCode('shapeScheme.corners', _corners(theme, value)),
   ),
   LookSlider(
     id: 'depth',
@@ -60,22 +51,8 @@ final siteSettings = LookSettings<GlossThemeData>([
         iconButtonStyle: deep.merge(theme.iconButtonStyle),
       );
     },
-    code: (_, value) {
-      final depth = shortNumber(value / 100);
-      String deep(String key) =>
-          'GlossButton.styleFrom(depth: $depth).merge(theme.$key)';
-      return {
-        'wellDepth': depth,
-        for (final key in const [
-          'buttonStyle',
-          'filledButtonStyle',
-          'iconButtonStyle',
-        ])
-          key: deep(key),
-      };
-    },
   ),
-], compact: 'GlossDensity.compact');
+]);
 
 const _glazes = {
   'matte': GlossGlaze.matte,

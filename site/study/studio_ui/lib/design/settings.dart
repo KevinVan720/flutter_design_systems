@@ -1,5 +1,5 @@
 import 'package:stint_core/stint_core.dart'
-    show LookChoice, LookSettings, LookSlider, cornersAt, cornersCode;
+    show LookChoice, LookSettings, LookSlider, cornersAt;
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core/ui_core.dart' show RawCorner, RawCornerScale;
 
@@ -19,7 +19,6 @@ final siteSettings = LookSettings<StudioThemeData>([
     set: (theme, value) => value == _display(theme)
         ? theme
         : theme.copyWith(display: _displays[value]),
-    code: (_, value) => {'display': 'StudioDisplayTech.$value'},
   ),
   LookChoice(
     id: 'keys',
@@ -33,7 +32,6 @@ final siteSettings = LookSettings<StudioThemeData>([
     read: _key,
     set: (theme, value) =>
         value == _key(theme) ? theme : theme.copyWith(key: _keys[value]),
-    code: (_, value) => {'key': 'StudioKeyForm.$value'},
   ),
   LookSlider(
     id: 'corner',
@@ -46,10 +44,8 @@ final siteSettings = LookSettings<StudioThemeData>([
     set: (theme, value) => theme.copyWith(
       shapeScheme: theme.shapeScheme.copyWith(corners: _corners(theme, value)),
     ),
-    code: (theme, value) =>
-        cornersCode('shapeScheme.corners', _corners(theme, value)),
   ),
-], compact: 'StudioDensity.compact');
+]);
 
 const _displays = {
   'glass': StudioDisplayTech.glass,

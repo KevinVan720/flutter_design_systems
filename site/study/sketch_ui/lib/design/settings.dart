@@ -1,6 +1,5 @@
 import 'package:sketch_ui/sketch_ui.dart';
-import 'package:stint_core/stint_core.dart'
-    show LookSettings, LookSlider, shortNumber;
+import 'package:stint_core/stint_core.dart' show LookSettings, LookSlider;
 
 /// What the documentation lets a reader change in Sketch. A share of the
 /// look's own reads in per cent: 100 % is Sketch as it ships.
@@ -15,7 +14,6 @@ final siteSettings = LookSettings<SketchThemeData>([
     read: (theme) => theme.effects.wobble * 100,
     set: (theme, value) =>
         theme.copyWith(effects: theme.effects.copyWith(wobble: value / 100)),
-    code: (_, value) => {'effects.wobble': shortNumber(value / 100)},
   ),
   LookSlider(
     id: 'curve',
@@ -28,7 +26,6 @@ final siteSettings = LookSettings<SketchThemeData>([
     read: (theme) => theme.effects.bowing * 100,
     set: (theme, value) =>
         theme.copyWith(effects: theme.effects.copyWith(bowing: value / 100)),
-    code: (_, value) => {'effects.bowing': shortNumber(value / 100)},
   ),
   LookSlider(
     id: 'line',
@@ -40,6 +37,5 @@ final siteSettings = LookSettings<SketchThemeData>([
     read: (theme) => theme.pen.weight * 100,
     set: (theme, value) =>
         theme.copyWith(pen: theme.pen.copyWith(weight: value / 100)),
-    code: (_, value) => {'pen.weight': shortNumber(value / 100)},
   ),
-], compact: 'SketchDensity.compact');
+]);

@@ -1,6 +1,6 @@
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:stint_core/stint_core.dart'
-    show LookChoice, LookSettings, LookSlider, shortNumber;
+    show LookChoice, LookSettings, LookSlider;
 
 /// What the documentation lets a reader change in Retro Desktop.
 final siteSettings = LookSettings<RetroDesktopThemeData>([
@@ -20,7 +20,6 @@ final siteSettings = LookSettings<RetroDesktopThemeData>([
         finish: RetroDesktopTitleFinish.values.byName(value),
       ),
     ),
-    code: (_, value) => {'titleBar.finish': 'RetroDesktopTitleFinish.$value'},
   ),
   LookChoice(
     id: 'bevel',
@@ -29,7 +28,6 @@ final siteSettings = LookSettings<RetroDesktopThemeData>([
     read: _bevel,
     set: (theme, value) =>
         value == _bevel(theme) ? theme : theme.copyWith(bevel: _bevels[value]),
-    code: (_, value) => {'bevel': 'RetroDesktopBevel.$value'},
   ),
   LookSlider(
     id: 'outline',
@@ -45,12 +43,8 @@ final siteSettings = LookSettings<RetroDesktopThemeData>([
         heavy: _heavy(theme, value),
       ),
     ),
-    code: (theme, value) => {
-      'strokes.regular': shortNumber(value),
-      'strokes.heavy': shortNumber(_heavy(theme, value)),
-    },
   ),
-], compact: 'RetroDesktopDensity.compact');
+]);
 
 const _bevels = {
   'soft': RetroDesktopBevel.soft,

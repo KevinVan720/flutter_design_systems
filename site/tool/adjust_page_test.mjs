@@ -1,5 +1,5 @@
 // Adjust in a browser, on the built site: a slider starts from its style's own value, reaches the running app in place, stands
-// in the address and in the code to copy, and is there again after a reload and after another look.
+// in the address, and is there again after a reload and after another look.
 //
 //   npm --prefix site/tool install
 //   npx --prefix site/tool playwright-core install chromium-headless-shell
@@ -18,7 +18,7 @@ const faults = [];
 let checks = 0;
 
 async function check(name, url, options, act) {
-  const context = await browser.newContext({viewport: {width: 1440, height: 1000}, permissions: ['clipboard-read', 'clipboard-write'], ...options});
+  const context = await browser.newContext({viewport: {width: 1440, height: 1000}, ...options});
   const page = await context.newPage();
   page.on('pageerror', error => faults.push(name + ': ' + error.message));
   // What the app in the page has answered last.
@@ -44,11 +44,6 @@ async function press(page, id, key, times = 1) {
   await slider(page, id).focus();
   for (let i = 0; i < times; i++) await page.keyboard.press(key);
 }
-async function copied(page) {
-  await page.click('#adjust .copy');
-  await page.waitForFunction(() => document.querySelector('#adjust .copy').textContent === 'Copied');
-  return page.evaluate(() => navigator.clipboard.readText());
-}
 
 await check('Stint: a slider changes the running app', 'stint/?look=sketch&preset=marker', {}, async page => {
   await told(page, '');
@@ -60,9 +55,6 @@ await check('Stint: a slider changes the running app', 'stint/?look=sketch&prese
   await told(page, 'wobble-90_line-60');
   assert.equal(await app.getAttribute('data-kept'), 'yes', 'the app was loaded again');
   assert.equal(adjusted(page), 'wobble-90_line-60');
-  const code = await copied(page);
-  assert.match(code, /adjusted\(themeFor\(Brightness\.light\)\)/);
-  assert.match(code, /effects: theme\.effects\.copyWith\(wobble: 0\.9\)/);
   await page.reload();
   await told(page, 'wobble-90_line-60');
   assert.equal(await words(page, 'wobble'), '90%', 'after a reload');
@@ -71,7 +63,6 @@ await check('Stint: a slider changes the running app', 'stint/?look=sketch&prese
   assert.equal(await words(page, 'wobble'), '60%', 'after Reset');
   assert.equal(adjusted(page), null);
   assert.equal(await page.locator('.adjust-reset').isVisible(), false);
-  assert.doesNotMatch(await copied(page), /adjusted/);
 });
 
 await check('Stint: a style brings its own, another look its own, and the first comes back', 'stint/?look=sketch&preset=default', {}, async page => {
@@ -111,7 +102,6 @@ await check('Stint: what goes from less to more by name stands on a slider', 'st
   await press(page, 'shine', 'ArrowRight');
   assert.equal(await words(page, 'shine'), 'Satin');
   await told(page, 'shine-satin');
-  assert.match(await copied(page), /glaze: GlossGlaze\.satin/);
 });
 
 await check('Stint: in Liquid Glass one sets how tinted the glass is, and nothing else', 'stint/?look=liquid_glass&preset=ice&adjust=bend-200_tint-20_behind-photo', {}, async page => {
@@ -125,7 +115,6 @@ await check('Stint: in Liquid Glass one sets how tinted the glass is, and nothin
   await press(page, 'tint', 'Home');
   assert.equal(await words(page, 'tint'), 'Clear');
   await told(page, 'tint-0');
-  assert.match(await copied(page), /style: GlassStyle\.ice,\s+tintAmount: -1/);
   await page.click('.adjust-reset');
   assert.equal(await words(page, 'tint'), '50%');
   assert.equal(adjusted(page), null);
@@ -167,7 +156,6 @@ await check('A component’s page: in place, without a step in the history', 'bu
   assert.equal(await page.evaluate(() => history.length), steps, 'steps in the history');
   assert.equal(adjusted(page), 'line-200');
   assert.equal(await page.locator('.adjust-count').textContent(), '1 changed');
-  assert.match(await copied(page), /pen: theme\.pen\.copyWith\(weight: 2\)/);
   assert.match(await page.locator('a[href*="stint/"][data-follow-look]').first().getAttribute('href'), /adjust=line-200/);
 });
 
@@ -199,7 +187,6 @@ await check('A component’s page shows only the settings that are seen there', 
   await page.click('#adjust summary');
   assert.deepEqual(await shown(), ['corner', 'border', 'shadow']);
   assert.equal(await under('shadow').textContent(), 'Not seen on this page');
-  assert.match(await copied(page), /MinimalElevation\.none/);
   await page.click('.adjust-reset');
   assert.deepEqual(await shown(), ['corner', 'border']);
   // A dialog's shadow is seen once it is open, and in the light alone.
@@ -267,16 +254,14 @@ await check('Stint’s device and light or dark stand over the app where there i
   assert.equal(await page.locator('#settings [data-set="width"]').isVisible(), true);
 });
 
-await check('A preset’s page: its code changes along', 'presets/minimal/bento/', {}, async page => {
-  await page.waitForFunction(() => document.querySelector('#adjust [data-setting="corner"]'));
-  const own = await page.locator('.preset-code code').textContent();
-  assert.doesNotMatch(own, /adjusted/);
+await check('A preset’s page: what is changed goes along to Stint', 'presets/minimal/bento/', {}, async page => {
+  await page.waitForFunction(() => document.querySelector('#adjust [data-setting="shadow"]'));
   await page.click('#adjust [data-setting="shadow"]');
-  await page.waitForFunction(() => document.querySelector('.preset-code code').textContent.includes('elevation: MinimalElevation.none'));
-  assert.match(await page.locator('a[data-stint]').getAttribute('href'), /adjust=shadow-off/);
+  await page.waitForFunction(() => /adjust=shadow-off/.test(document.querySelector('a[data-stint]').href));
+  assert.equal(adjusted(page), 'shadow-off');
   await page.click('.adjust-reset');
-  await page.waitForTimeout(100);
-  assert.equal(await page.locator('.preset-code code').textContent(), own);
+  await page.waitForFunction(() => !/adjust=/.test(document.querySelector('a[data-stint]').href));
+  assert.equal(adjusted(page), null);
 });
 
 await browser.close();

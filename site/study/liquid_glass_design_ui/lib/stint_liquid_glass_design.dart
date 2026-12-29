@@ -109,7 +109,7 @@ class _AppState extends State<StintLiquidGlassDesign> {
     listenable: Listenable.merge([c.settings, glassStyle, glassAmount]),
     builder: (context, _) {
       final s = c.settings, platform = RawPlatformScope.of(context);
-      final glass = siteSettings.on(context, (style: glassStyles[glassStyle.value]!, tint: glassAmount.value));
+      final tint = siteSettings.on(context, glassAmount.value);
       final asked = switch (s.appearance) {
         Appearance.dark => Brightness.dark,
         Appearance.light => Brightness.light,
@@ -144,8 +144,8 @@ class _AppState extends State<StintLiquidGlassDesign> {
                   child: Builder(builder: (context) => GlassHost(
                     brightness: asked,
                     accent: siteAccent(s.accent),
-                    style: glass.style,
-                    tintAmount: glass.tint,
+                    style: glassStyles[glassStyle.value],
+                    tintAmount: tint,
                     pageColor: _Ink.ground.at(context),
                     textStyle: const TextStyle(fontFamily: 'Roboto', fontFamilyFallback: ['NotoSansArabic']),
                     child: StintTapTargets(

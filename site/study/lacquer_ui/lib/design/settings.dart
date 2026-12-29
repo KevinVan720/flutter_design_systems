@@ -1,6 +1,6 @@
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:stint_core/stint_core.dart'
-    show LookChoice, LookSettings, LookSlider, cornersAt, cornersCode;
+    show LookChoice, LookSettings, LookSlider, cornersAt;
 import 'package:ui_core/ui_core.dart'
     show RawBand, RawCorner, RawCornerScale, RawShapeRanges;
 
@@ -26,7 +26,6 @@ final siteSettings = LookSettings<LacquerThemeData>([
     set: (theme, value) => theme.copyWith(
       ornament: theme.ornament.copyWith(frame: _frames[value]),
     ),
-    code: (_, value) => {'ornament.frame': 'LacquerFrame.$value'},
   ),
   LookChoice(
     id: 'metal',
@@ -43,7 +42,6 @@ final siteSettings = LookSettings<LacquerThemeData>([
         inlay: LacquerInlay.values.byName(value),
       ),
     ),
-    code: (_, value) => {'ornament.inlay': 'LacquerInlay.$value'},
   ),
   LookSlider(
     id: 'corner',
@@ -57,10 +55,8 @@ final siteSettings = LookSettings<LacquerThemeData>([
     set: (theme, value) => theme.copyWith(
       shapeScheme: theme.shapeScheme.copyWith(corners: _corners(theme, value)),
     ),
-    code: (theme, value) =>
-        cornersCode('shapeScheme.corners', _corners(theme, value)),
   ),
-], compact: 'LacquerDensity.compact');
+]);
 
 const _frames = {
   'ribbed': LacquerFrame.ribbed,

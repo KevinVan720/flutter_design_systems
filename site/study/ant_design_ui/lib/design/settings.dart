@@ -1,6 +1,5 @@
 import 'package:ant_design_ui/ant_design_ui.dart';
-import 'package:stint_core/stint_core.dart'
-    show LookSettings, LookSlider, shortNumber;
+import 'package:stint_core/stint_core.dart' show LookSettings, LookSlider;
 
 /// What the documentation lets a reader change in Ant Design, by the names its
 /// makers gave it: three of the values from which they work out all others.
@@ -17,10 +16,6 @@ final siteSettings = LookSettings<AntThemeData>([
       desktop: theme.desktop.copyWith(corners: AntCorners.desktop(value)),
       mobile: theme.mobile.copyWith(corners: AntCorners.mobile(value)),
     ),
-    code: (_, value) => {
-      'desktop.corners': 'AntCorners.desktop(${shortNumber(value)})',
-      'mobile.corners': 'AntCorners.mobile(${shortNumber(value)})',
-    },
   ),
   LookSlider(
     id: 'text',
@@ -42,12 +37,6 @@ final siteSettings = LookSettings<AntThemeData>([
         textTheme: AntTextTheme.mobile(theme.mobile.colors, fontSize: value),
       ),
     ),
-    code: (_, value) => {
-      'desktop.textTheme':
-          'AntTextTheme.desktop(theme.desktop.colors, fontSize: ${shortNumber(value)})',
-      'mobile.textTheme':
-          'AntTextTheme.mobile(theme.mobile.colors, fontSize: ${shortNumber(value)})',
-    },
   ),
   LookSlider(
     id: 'height',
@@ -68,10 +57,6 @@ final siteSettings = LookSettings<AntThemeData>([
         ),
       ),
     ),
-    code: (_, value) => {
-      'desktop.metrics':
-          'AntMetrics.desktop(controlHeight: ${shortNumber(value)})',
-    },
   ),
 ]);
 

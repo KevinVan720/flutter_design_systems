@@ -1,12 +1,6 @@
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:stint_core/stint_core.dart'
-    show
-        LookChoice,
-        LookSettings,
-        LookSlider,
-        cornersAt,
-        cornersCode,
-        shortNumber;
+    show LookChoice, LookSettings, LookSlider, cornersAt;
 import 'package:ui_core/ui_core.dart'
     show RawBand, RawCorner, RawCornerScale, RawShapeRanges;
 
@@ -24,8 +18,6 @@ final siteSettings = LookSettings<CyberdeckThemeData>([
     set: (theme, value) => theme.copyWith(
       shapeScheme: theme.shapeScheme.copyWith(corners: _corners(theme, value)),
     ),
-    code: (theme, value) =>
-        cornersCode('shapeScheme.corners', _corners(theme, value)),
   ),
   LookSlider(
     id: 'width',
@@ -37,7 +29,6 @@ final siteSettings = LookSettings<CyberdeckThemeData>([
     read: (theme) => theme.shapeScheme.stroke ?? 1,
     set: (theme, value) =>
         theme.copyWith(shapeScheme: theme.shapeScheme.copyWith(stroke: value)),
-    code: (_, value) => {'shapeScheme.stroke': shortNumber(value)},
   ),
   LookChoice(
     id: 'decoration',
@@ -48,9 +39,8 @@ final siteSettings = LookSettings<CyberdeckThemeData>([
     set: (theme, value) => value == _decoration(theme)
         ? theme
         : theme.copyWith(effects: _effects[value]),
-    code: (_, value) => {'effects': 'CyberdeckEffects.$value'},
   ),
-], compact: 'CyberdeckDensity.compact');
+]);
 
 const _effects = {
   'full': CyberdeckEffects.full,

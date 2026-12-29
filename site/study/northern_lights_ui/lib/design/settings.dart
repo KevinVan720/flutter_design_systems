@@ -1,6 +1,5 @@
 import 'package:northern_lights_ui/northern_lights_ui.dart';
-import 'package:stint_core/stint_core.dart'
-    show LookSettings, LookSlider, shortNumber;
+import 'package:stint_core/stint_core.dart' show LookSettings, LookSlider;
 
 /// What the documentation lets a reader change in Northern Lights. 100 % is the
 /// light as it ships, and more of it is too much.
@@ -16,7 +15,6 @@ final siteSettings = LookSettings<AuroraThemeData>([
     read: (theme) => (theme.effects.light ?? 1) * 100,
     set: (theme, value) =>
         theme.copyWith(effects: theme.effects.copyWith(light: value / 100)),
-    code: (_, value) => {'effects.light': shortNumber(value / 100)},
   ),
   LookSlider(
     id: 'height',
@@ -34,10 +32,6 @@ final siteSettings = LookSettings<AuroraThemeData>([
         curtain: _curtain(theme, value),
       ),
     ),
-    code: (theme, value) => {
-      'effects.rise': shortNumber(value / 100),
-      'effects.curtain': shortNumber(_curtain(theme, value)),
-    },
   ),
   LookSlider(
     id: 'drift',
@@ -51,7 +45,6 @@ final siteSettings = LookSettings<AuroraThemeData>([
     read: (theme) => (theme.effects.drift ?? 1) * 100,
     set: (theme, value) =>
         theme.copyWith(effects: theme.effects.copyWith(drift: value / 100)),
-    code: (_, value) => {'effects.drift': shortNumber(value / 100)},
   ),
 ]);
 

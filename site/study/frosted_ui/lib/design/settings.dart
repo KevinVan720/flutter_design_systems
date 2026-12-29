@@ -1,6 +1,6 @@
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:stint_core/stint_core.dart'
-    show LookChoice, LookSettings, LookSlider, cornersAt, cornersCode;
+    show LookChoice, LookSettings, LookSlider, cornersAt;
 import 'package:ui_core/ui_core.dart'
     show RawBand, RawCorner, RawCornerScale, RawShapeRanges;
 
@@ -19,7 +19,6 @@ final siteSettings = LookSettings<FrostedThemeData>([
     set: (theme, value) => value == _behind(theme)
         ? theme
         : theme.copyWith(backdrop: _backdrop(theme, value)),
-    code: (_, value) => {'backdrop': _backdrops[value]!},
   ),
   LookChoice(
     id: 'glass',
@@ -36,7 +35,6 @@ final siteSettings = LookSettings<FrostedThemeData>([
     read: (theme) => theme.thickness.name,
     set: (theme, value) =>
         theme.copyWith(thickness: FrostedGlassThickness.values.byName(value)),
-    code: (_, value) => {'thickness': 'FrostedGlassThickness.$value'},
   ),
   LookSlider(
     id: 'corner',
@@ -49,10 +47,8 @@ final siteSettings = LookSettings<FrostedThemeData>([
     set: (theme, value) => theme.copyWith(
       shapeScheme: theme.shapeScheme.copyWith(corners: _corners(theme, value)),
     ),
-    code: (theme, value) =>
-        cornersCode('shapeScheme.corners', _corners(theme, value)),
   ),
-], compact: 'FrostedDensity.compact');
+]);
 
 /// The photograph a reader sees the glass over.
 const _photo = AssetImage(
@@ -112,13 +108,6 @@ FrostedBackdrop _backdrop(FrostedThemeData theme, String value) =>
       ),
       _ => const FrostedBackdrop.dawn(),
     };
-
-const _backdrops = {
-  'dawn': 'const FrostedBackdrop.dawn()',
-  'wash': 'FrostedBackdrop.decoration(BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.alphaBlend(theme.lights.lilac.withValues(alpha: theme.isDark ? 0.3 : 1), theme.colorScheme.background), Color.alphaBlend(theme.lights.rose.withValues(alpha: theme.isDark ? 0.3 : 1), theme.colorScheme.background), Color.alphaBlend(theme.lights.peach.withValues(alpha: theme.isDark ? 0.3 : 1), theme.colorScheme.background)])))',
-  'photo': "const FrostedBackdrop.decoration(BoxDecoration(image: DecorationImage(image: AssetImage('assets/photo.jpg'), fit: BoxFit.cover, alignment: Alignment.topCenter)), brightness: Brightness.light)",
-  'plain': 'const FrostedBackdrop.plain()',
-};
 
 RawCornerScale _corners(FrostedThemeData theme, double value) => cornersAt(
   theme.shapeScheme.corners,

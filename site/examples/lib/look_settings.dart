@@ -36,7 +36,7 @@ import 'package:stint_clay/design/theme.dart' as clay;
 import 'package:stint_comic/design/settings.dart' as comic;
 import 'package:stint_comic/design/theme.dart' as comic;
 import 'package:stint_core/stint_core.dart'
-    show LookChoice, LookSetting, LookSettings, LookSlider, LookSwitch;
+    show LookChoice, LookSettings, LookSlider, LookSwitch;
 import 'package:stint_cyberdeck/design/settings.dart' as cyberdeck;
 import 'package:stint_cyberdeck/design/theme.dart' as cyberdeck;
 import 'package:stint_fluent2_design/design/settings.dart' as fluent2_design;
@@ -158,10 +158,10 @@ final lookSettings = <String, SiteLook>{
     ledger.siteStyles.keys,
     (style, brightness) => ledger.siteTheme(style, null, brightness),
   ),
-  'liquid_glass': SiteLook<liquid_glass.SiteGlass>(
+  'liquid_glass': SiteLook<double>(
     liquid_glass.siteSettings,
     liquid_glass.siteStyles.keys,
-    (style, _) => (style: liquid_glass.siteGlassStyle(style), tint: 0),
+    (_, _) => 0,
   ),
   'material_expressive': SiteLook<material_expressive.SiteExpressive>(
     material_expressive.siteSettings,
@@ -246,78 +246,44 @@ class SiteLook<T> {
   }
 
   /// All a page needs of it, for the file the site is generated from: the
-  /// sliders with their stops, each style's own values, and the code of every
-  /// stop. A page works nothing out.
-  Map<String, Object> toJson() {
-    final all = {for (final style in styles) style: _codes(style)};
-    // Most settings are written alike in every style.
-    final alike = {
-      for (final LookSetting(:id) in settings.all)
-        if ({for (final codes in all.values) '${codes[id] ?? ''}'}
-                .where((code) => code.isNotEmpty)
-                .length ==
-            1)
-          id,
-    };
-    return {
-      'settings': [
-        for (final s in settings.all)
-          {
-            'kind': switch (s) {
-              LookSlider() || LookChoice(inOrder: true) => 'slider',
-              LookSwitch() => 'switch',
-              LookChoice() => 'choice',
+  /// sliders with their stops, and each style's own values.
+  Map<String, Object> toJson() => {
+    'settings': [
+      for (final s in settings.all)
+        {
+          'kind': switch (s) {
+            LookSlider() || LookChoice(inOrder: true) => 'slider',
+            LookSwitch() => 'switch',
+            LookChoice() => 'choice',
+          },
+          'id': s.id,
+          'name': s.name,
+          'values': s.values,
+          'note': ?s.note,
+          'where': ?s.where,
+          if (s.goneWith case (final id, final value)) 'goneWith': [id, value],
+          ...switch (s) {
+            LookSlider(:final unit, :final first, :final last) => {
+              if (unit.isNotEmpty) 'unit': unit,
+              'first': ?first,
+              'last': ?last,
             },
-            'id': s.id,
-            'name': s.name,
-            'values': s.values,
-            'note': ?s.note,
-            'where': ?s.where,
-            if (s.goneWith case (final id, final value))
-              'goneWith': [id, value],
-            ...switch (s) {
-              LookSlider(:final unit, :final first, :final last) => {
-                if (unit.isNotEmpty) 'unit': unit,
-                'first': ?first,
-                'last': ?last,
-              },
-              LookSwitch() => const {},
-              LookChoice(:final options) => {
-                'names': [...options.values],
-              },
+            LookSwitch() => const {},
+            LookChoice(:final options) => {
+              'names': [...options.values],
             },
           },
-      ],
-      'compact': ?settings.compact,
-      'code': {
-        for (final id in alike)
-          id: all.values.map((codes) => codes[id]).nonNulls.first,
-      },
-      'styles': {
-        for (final style in styles)
-          style: {
-            'values': values(style),
-            // A style may have one of its own in the dark.
-            if (_dark(style) case final dark when dark.isNotEmpty) 'dark': dark,
-            'code': {
-              for (final MapEntry(key: id, value: code) in all[style]!.entries)
-                if (!alike.contains(id)) id: code,
-            },
-            'objects': {
-              for (final MapEntry(key: path, value: object)
-                  in (settings.objects?.call(theme(style, Brightness.light)) ??
-                          const {})
-                      .entries)
-                path: {
-                  'call': object.call,
-                  'given': object.given,
-                  if (object.after.isNotEmpty) 'after': object.after,
-                },
-            },
-          },
-      },
-    };
-  }
+        },
+    ],
+    'styles': {
+      for (final style in styles)
+        style: {
+          'values': values(style),
+          // A style may have one of its own in the dark.
+          if (_dark(style) case final dark when dark.isNotEmpty) 'dark': dark,
+        },
+    },
+  };
 
   /// The values in dark mode that [style] doesn't have in the light.
   Map<String, String> _dark(String style) {
@@ -328,16 +294,6 @@ class SiteLook<T> {
         brightness: Brightness.dark,
       ).entries)
         if (value != light[id]) id: value,
-    };
-  }
-
-  Map<String, Map<String, Map<String, String>>> _codes(String style) {
-    final own = theme(style, Brightness.light);
-    return {
-      for (final setting in settings.all)
-        setting.id: {
-          for (final value in setting.values) value: setting.code(own, value),
-        },
     };
   }
 }

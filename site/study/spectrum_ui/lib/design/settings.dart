@@ -11,6 +11,5 @@ final siteSettings = LookSettings<SpectrumThemeData>([
     set: (theme, value) => value == 'auto'
         ? theme
         : theme.copyWith(scale: SpectrumScale.values.byName(value)),
-    code: (_, value) => {if (value != 'auto') 'scale': 'SpectrumScale.$value'},
   ),
 ]);

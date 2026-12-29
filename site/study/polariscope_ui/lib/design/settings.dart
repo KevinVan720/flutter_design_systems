@@ -1,63 +1,47 @@
 import 'package:polariscope_ui/polariscope_ui.dart';
 import 'package:stint_core/stint_core.dart'
-    show LookChoice, LookObject, LookSettings, LookSlider, shortNumber;
+    show LookChoice, LookSettings, LookSlider;
 
 /// What the documentation lets a reader change in Polariscope.
-final siteSettings = LookSettings<PolariscopeThemeData>(
-  [
-    LookSlider(
-      id: 'colour',
-      name: 'Colour',
-      from: 0,
-      to: 100,
-      step: 5,
-      unit: '%',
-      first: 'None',
-      read: (theme) => theme.effects.bands.strength * 100,
-      set: (theme, value) => theme.copyWith(
-        effects: theme.effects.copyWith(
-          bands: theme.effects.bands.copyWith(strength: value / 100),
-        ),
+final siteSettings = LookSettings<PolariscopeThemeData>([
+  LookSlider(
+    id: 'colour',
+    name: 'Colour',
+    from: 0,
+    to: 100,
+    step: 5,
+    unit: '%',
+    first: 'None',
+    read: (theme) => theme.effects.bands.strength * 100,
+    set: (theme, value) => theme.copyWith(
+      effects: theme.effects.copyWith(
+        bands: theme.effects.bands.copyWith(strength: value / 100),
       ),
-      code: (_, value) => {'effects.bands.strength': shortNumber(value / 100)},
     ),
-    LookChoice(
-      id: 'dye',
-      name: 'Dye',
-      options: const {'clear': 'Clear', 'amber': 'Amber', 'blue': 'Blue'},
-      read: (theme) =>
-          _dyes.entries
-              .where((entry) => entry.value == theme.dye)
-              .firstOrNull
-              ?.key ??
-          'clear',
-      set: (theme, value) => theme.copyWith(dye: _dyes[value]),
-      code: (_, value) => {'dye': 'PolariscopeDye.$value'},
-    ),
-    LookSlider(
-      id: 'corner',
-      name: 'Corner radius',
-      from: 6,
-      to: 28,
-      step: 1,
-      unit: ' px',
-      read: (theme) => theme.shapes.plate,
-      set: (theme, value) => theme.copyWith(shapes: _shapes(theme, value)),
-      code: (theme, value) {
-        final shapes = _shapes(theme, value);
-        return {
-          'shapes.control': shortNumber(shapes.control),
-          'shapes.small': shortNumber(shapes.small),
-          'shapes.field': shortNumber(shapes.field),
-          'shapes.plate': shortNumber(shapes.plate),
-          'shapes.dialog': shortNumber(shapes.dialog),
-        };
-      },
-    ),
-  ],
-  compact: 'PolariscopeDensity.compact',
-  objects: (_) => const {'shapes': LookObject('PolariscopeShapes')},
-);
+  ),
+  LookChoice(
+    id: 'dye',
+    name: 'Dye',
+    options: const {'clear': 'Clear', 'amber': 'Amber', 'blue': 'Blue'},
+    read: (theme) =>
+        _dyes.entries
+            .where((entry) => entry.value == theme.dye)
+            .firstOrNull
+            ?.key ??
+        'clear',
+    set: (theme, value) => theme.copyWith(dye: _dyes[value]),
+  ),
+  LookSlider(
+    id: 'corner',
+    name: 'Corner radius',
+    from: 6,
+    to: 28,
+    step: 1,
+    unit: ' px',
+    read: (theme) => theme.shapes.plate,
+    set: (theme, value) => theme.copyWith(shapes: _shapes(theme, value)),
+  ),
+]);
 
 const _dyes = {
   'clear': PolariscopeDye.clear,
