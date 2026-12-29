@@ -17,5 +17,16 @@ void main() {
     richTooltip: (words, child) =>
         AntTooltip(richMessage: Text(words), child: child),
     iconButton: button,
+    menu: (name, item) => AntDropdown(
+      items: [AntDropdownItem(label: item, onPressed: () {})],
+      builder: (context, anchor) => AntTooltip(
+        message: name,
+        child: AntButton.icon(
+          icon: const AntIcon(AntIcons.ellipsisOutlined),
+          semanticLabel: name,
+          onPressed: anchor.toggle,
+        ),
+      ),
+    ),
   );
 }
