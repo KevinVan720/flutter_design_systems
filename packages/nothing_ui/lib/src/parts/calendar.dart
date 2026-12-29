@@ -435,11 +435,6 @@ class NothingMonths extends StatelessWidget {
         !day.isRangeEnd &&
         !day.isPreviewEnd &&
         (whole || day.inPreview || !day.isRangeStart);
-    final ink = part.isDisabled
-        ? c.inkFaint
-        : chosen
-        ? c.onMain
-        : c.ink;
     final face = NothingFace(
       fill: chosen ? part.overSolid(c.main) : part.veil,
       radius: double.infinity,
@@ -468,13 +463,21 @@ class NothingMonths extends StatelessWidget {
               child: NothingSurface(
                 face: part.face(face, rim: false),
                 child: Center(
-                  child: Text(
-                    day.label,
-                    style: part.text(
-                      (dense ? part.type.secondary : part.type.body).copyWith(
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                  child: NothingTurn(
+                    part: part,
+                    on: chosen,
+                    builder: (context, part, on) => Text(
+                      day.label,
+                      style: part.text(
+                        (dense ? part.type.secondary : part.type.body).copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                        part.isDisabled
+                            ? c.inkFaint
+                            : on
+                            ? c.onMain
+                            : c.ink,
                       ),
-                      ink,
                     ),
                   ),
                 ),

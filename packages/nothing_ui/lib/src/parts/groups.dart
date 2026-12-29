@@ -47,7 +47,8 @@ Widget _piece(
   required String label,
   required Widget? icon,
   required bool iconOnly,
-  required Color ink,
+  required Color Function(NothingPart part, bool on) ink,
+  bool on = false,
 }) {
   final alone = iconOnly && icon != null;
   final words = Text(label, textAlign: TextAlign.center);
@@ -70,23 +71,28 @@ Widget _piece(
             child: Center(
               widthFactor: 1,
               heightFactor: 1,
-              child: NothingWords(
-                style: part.text(part.type.label, ink),
-                textAlign: TextAlign.center,
-                child: IconTheme.merge(
-                  data: IconThemeData(size: part.look.iconSize ?? 20),
-                  child: icon == null
-                      ? words
-                      : alone
-                      ? icon
-                      : Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            icon,
-                            const SizedBox(width: 7),
-                            Flexible(child: words),
-                          ],
-                        ),
+              child: NothingTurn(
+                part: part,
+                on: on,
+                builder: (context, part, on) => NothingWords(
+                  turnsAtOnce: part.isTurning,
+                  style: part.text(part.type.label, ink(part, on)),
+                  textAlign: TextAlign.center,
+                  child: IconTheme.merge(
+                    data: IconThemeData(size: part.look.iconSize ?? 20),
+                    child: icon == null
+                        ? words
+                        : alone
+                        ? icon
+                        : Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              icon,
+                              const SizedBox(width: 7),
+                              Flexible(child: words),
+                            ],
+                          ),
+                  ),
                 ),
               ),
             ),
@@ -193,7 +199,7 @@ class NothingButtonGroup extends StatelessWidget {
                   label: item.label,
                   icon: item.icon,
                   iconOnly: iconsOnly,
-                  ink: part.ink(part.colors.ink),
+                  ink: (part, _) => part.ink(part.colors.ink),
                 );
               },
             ),
@@ -312,12 +318,13 @@ class NothingToggleGroup<T> extends StatelessWidget {
           label: option.label,
           icon: option.icon,
           iconOnly: iconsOnly,
-          ink: part.ink(
+          on: on,
+          ink: (part, on) => part.ink(
             on
                 ? part.colors.onMain
                 : part.isOver
                 ? part.colors.ink
-                : part.colors.inkMuted,
+                : part.quietInk,
             solid: on,
           ),
         );

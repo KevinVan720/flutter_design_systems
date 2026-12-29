@@ -835,7 +835,6 @@ class _Name extends StatelessWidget {
       if (open) WidgetState.selected,
     });
     final c = part.colors;
-    final ink = part.ink(open ? c.onMain : c.ink, solid: open);
     return NothingPressable(
       child: NothingSurface(
         face: NothingFace(
@@ -851,31 +850,40 @@ class _Name extends StatelessWidget {
           constraints: BoxConstraints(minHeight: part.isCompact ? 42 : 52),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            child: nothingWords(
-              NothingOnFill(
-                fill: open ? part.look.backgroundColor ?? c.main : null,
-                ink: ink,
-                child: Row(
-                  children: [
-                    destination.icon,
-                    const SizedBox(width: 13),
-                    Expanded(child: Text(destination.label)),
-                    if (destination.badge case final badge?)
-                      Text(
-                        badge,
-                        style: part.type.secondary.copyWith(
-                          color: open
-                              ? ink.withValues(alpha: 0.76 * ink.a)
-                              : c.inkMuted,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              style: part.text(part.type.body, ink),
-              icon: part.iconInk(ink, solid: open),
-              iconSize: part.look.iconSize ?? 22,
+            child: NothingTurn(
+              part: part,
+              on: open,
+              builder: (context, part, on) {
+                final ink = part.ink(on ? c.onMain : c.ink, solid: on);
+                return nothingWords(
+                  NothingOnFill(
+                    fill: on ? part.look.backgroundColor ?? c.main : null,
+                    ink: ink,
+                    child: Row(
+                      children: [
+                        destination.icon,
+                        const SizedBox(width: 13),
+                        Expanded(child: Text(destination.label)),
+                        if (destination.badge case final badge?)
+                          Text(
+                            badge,
+                            style: part.type.secondary.copyWith(
+                              color: on
+                                  ? ink.withValues(alpha: 0.76 * ink.a)
+                                  : part.quietInk,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  style: part.text(part.type.body, ink),
+                  icon: part.iconInk(ink, solid: on),
+                  iconSize: part.look.iconSize ?? 22,
+                );
+              },
             ),
           ),
         ),

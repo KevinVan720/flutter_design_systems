@@ -79,10 +79,7 @@ class NothingTree<T extends Object> extends StatelessWidget {
   }
 
   Widget _row(BuildContext context, NothingPart part, RawTreeItem<T> item) {
-    final c = part.colors;
-    final type = part.type;
     final icon = iconOf?.call(item.row.node, expanded: item.expanded);
-    final quiet = part.iconInk(item.selected ? c.onMain : c.inkMuted);
     // Room for the arrow, which grows with the words.
     final room = math.max(28.0, MediaQuery.textScalerOf(context).scale(15) + 8);
     return Padding(
@@ -101,36 +98,46 @@ class NothingTree<T extends Object> extends StatelessWidget {
               12,
               6,
             ),
-            child: NothingOnFill(
-              fill: item.selected ? part.look.backgroundColor ?? c.main : null,
-              ink: part.look.foregroundColor ?? c.onMain,
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: room,
-                    child: item.hasChildren ? _arrow(item, quiet, room) : null,
-                  ),
-                  if (icon != null) ...[
-                    IconTheme.merge(
-                      data: IconThemeData(
-                        color: quiet,
-                        size: part.look.iconSize ?? 17,
+            child: NothingTurn(
+              part: part,
+              on: item.selected,
+              builder: (context, part, on) {
+                final c = part.colors;
+                final quiet = part.iconInk(on ? c.onMain : part.quietInk);
+                return NothingOnFill(
+                  fill: on ? part.look.backgroundColor ?? c.main : null,
+                  ink: part.look.foregroundColor ?? c.onMain,
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: room,
+                        child: item.hasChildren
+                            ? _arrow(item, quiet, room)
+                            : null,
                       ),
-                      child: icon,
-                    ),
-                    const SizedBox(width: 9),
-                  ],
-                  Expanded(
-                    child: Text(
-                      labelOf(item.row.node),
-                      style: part.text(
-                        type.body,
-                        part.ink(item.selected ? c.onMain : c.ink),
+                      if (icon != null) ...[
+                        IconTheme.merge(
+                          data: IconThemeData(
+                            color: quiet,
+                            size: part.look.iconSize ?? 17,
+                          ),
+                          child: icon,
+                        ),
+                        const SizedBox(width: 9),
+                      ],
+                      Expanded(
+                        child: Text(
+                          labelOf(item.row.node),
+                          style: part.text(
+                            part.type.body,
+                            part.ink(on ? c.onMain : c.ink),
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
-              ),
+                );
+              },
             ),
           ),
         ),
