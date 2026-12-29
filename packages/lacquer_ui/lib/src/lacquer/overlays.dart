@@ -1293,40 +1293,50 @@ class _Toast extends StatelessWidget {
                       child: LacquerLozenge(size: 7, color: c.metal),
                     ),
                     Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: LacquerSpacing.small,
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (t.title != null)
-                              Text(
-                                upperCaseFor(
-                                  t.title!,
-                                  Localizations.maybeLocaleOf(context),
-                                ),
-                                semanticsLabel: t.title,
-                                style: theme.textTheme.label.copyWith(
-                                  color: c.accent,
-                                ),
+                      // The action stands on the line of the words.
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: LacquerSpacing.small,
                               ),
-                            Text(
-                              t.message,
-                              style: theme.textTheme.body
-                                  .copyWith(color: ink)
-                                  .merge(layered.textStyle),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (t.title != null)
+                                    Text(
+                                      upperCaseFor(
+                                        t.title!,
+                                        Localizations.maybeLocaleOf(context),
+                                      ),
+                                      semanticsLabel: t.title,
+                                      style: theme.textTheme.label.copyWith(
+                                        color: c.accent,
+                                      ),
+                                    ),
+                                  Text(
+                                    t.message,
+                                    style: theme.textTheme.body
+                                        .copyWith(color: ink)
+                                        .merge(layered.textStyle),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ],
-                        ),
+                          ),
+                          if (t.actionLabel != null &&
+                              details.runAction != null)
+                            LacquerButton.text(
+                              onPressed: details.runAction,
+                              child: Text(t.actionLabel!),
+                            ),
+                        ],
                       ),
                     ),
-                    if (t.actionLabel != null && details.runAction != null)
-                      LacquerButton.text(
-                        onPressed: details.runAction,
-                        child: Text(t.actionLabel!),
-                      ),
                     LacquerIconButton(
                       icon: lacquerGlyph(context, RawGlyph.close),
                       semanticLabel: words.closeButtonLabel,

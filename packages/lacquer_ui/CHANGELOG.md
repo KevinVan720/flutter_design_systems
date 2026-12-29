@@ -13,6 +13,7 @@
   field to type in had no name.
 - `LacquerSlideToConfirm` fills its track to the far side of the knob, and all of it once the knob is at the end. The
   fill stopped half-way under the knob.
+- The action of a toast stands on the line of its message, the first of several. It stood up to two pixels beside it.
 
 ## 5.8.0
 
