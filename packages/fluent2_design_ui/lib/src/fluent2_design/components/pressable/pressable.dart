@@ -565,12 +565,17 @@ class Fluent2FocusRing extends StatelessWidget {
           padding: EdgeInsets.all(outer),
           child: DecoratedBox(
             decoration: ShapeDecoration(
-              shape: drawn.copyWith(
-                side: BorderSide(
-                  color: c.strokeFocus1,
-                  width: Fluent2ChromeMetrics.focusInner,
-                ),
-              ),
+              // A corner less round by the line it lies in.
+              shape:
+                  (RawCornerBorder.maybeFrom(drawn)
+                              ?.inset(EdgeInsets.all(outer)) ??
+                          drawn)
+                      .copyWith(
+                        side: BorderSide(
+                          color: c.strokeFocus1,
+                          width: Fluent2ChromeMetrics.focusInner,
+                        ),
+                      ),
             ),
           ),
         ),

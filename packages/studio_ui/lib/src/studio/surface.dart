@@ -199,7 +199,7 @@ class StudioDecoration with Diagnosticable {
       RawCorner.medium => scale.medium,
       RawCorner.large => scale.large,
       RawCorner.extraLarge => scale.extraLarge,
-      RawCorner.full => double.infinity,
+      RawCorner.full => scale.fullMaxRadius ?? double.infinity,
     });
     return _withCorners(
       null,
@@ -370,6 +370,18 @@ class StudioLight {
     this.depth = 1,
     this.material = StudioPanelMaterial.brushed,
     this.keyForm = StudioKeyForm.cap,
+  }) : _dish = 1;
+
+  const StudioLight._({
+    required this.colors,
+    required this.brush,
+    required this.highContrast,
+    required this.cornerStyle,
+    required this.stroke,
+    required this.depth,
+    required this.material,
+    required this.keyForm,
+    required this._dish,
   });
 
   /// The room's light at [context]: the theme's, with the brush gone and the
@@ -381,7 +393,7 @@ class StudioLight {
     // would read as coarse static over a wide panel.
     final room = theme.colors.brightness == Brightness.dark ? 0.6 : 0.8;
     final shape = theme.shapeScheme;
-    return StudioLight(
+    return StudioLight._(
       colors: theme.colors,
       brush: high ? 0 : theme.textureStrength * room,
       highContrast: high,
@@ -390,6 +402,10 @@ class StudioLight {
       depth: shape.depth ?? 1,
       material: theme.panel,
       keyForm: theme.key,
+      dish: math.min(
+        1,
+        theme.radiusKey / StudioThemeData.defaultShapeScheme.corners.medium,
+      ),
     );
   }
 
@@ -420,8 +436,12 @@ class StudioLight {
   /// The keys' form: how far they travel and stand, their finish and skirt.
   final StudioKeyForm keyForm;
 
+  // How round the dish in a key is against Studio's own: squarer in a theme
+  // whose keys are.
+  final double _dish;
+
   // This light with the relief at [depth].
-  StudioLight _withDepth(double depth) => StudioLight(
+  StudioLight _withDepth(double depth) => StudioLight._(
     colors: colors,
     brush: brush,
     highContrast: highContrast,
@@ -430,6 +450,7 @@ class StudioLight {
     depth: depth,
     material: material,
     keyForm: keyForm,
+    dish: _dish,
   );
 
   // This light at [face]'s own relief, where its style gives one.
@@ -463,7 +484,8 @@ class StudioLight {
       other.stroke == stroke &&
       other.depth == depth &&
       other.material == material &&
-      other.keyForm == keyForm;
+      other.keyForm == keyForm &&
+      other._dish == _dish;
 
   @override
   int get hashCode => Object.hash(
@@ -475,6 +497,7 @@ class StudioLight {
     depth,
     material,
     keyForm,
+    _dish,
   );
 }
 
@@ -698,33 +721,68 @@ class _Outline {
   const _Outline.rrect(RRect this.rrect)
     : shape = null,
       box = null,
-      direction = null;
+      direction = null,
+      out = 0;
 
-  const _Outline.shape(ShapeBorder this.shape, Rect this.box, this.direction)
-    : rrect = null;
+  const _Outline.shape(
+    ShapeBorder this.shape,
+    Rect this.box,
+    this.direction, [
+    this.out = 0,
+  ]) : rrect = null;
 
   final RRect? rrect;
   final ShapeBorder? shape;
   final Rect? box;
   final TextDirection? direction;
 
-  Rect get outerRect => rrect?.outerRect ?? box!;
+  // How far outside [box] it runs; inside, below 0.
+  final double out;
+
+  Rect get outerRect => rrect?.outerRect ?? box!.inflate(out);
 
   double get height => outerRect.height;
 
   _Outline shift(Offset by) => rrect != null
       ? _Outline.rrect(rrect!.shift(by))
-      : _Outline.shape(shape!, box!.shift(by), direction);
+      : _Outline.shape(shape!, box!.shift(by), direction, out);
 
+  // Round a corner it has that corner's own shape: square round a square one.
   _Outline inflate(double by) => rrect != null
-      ? _Outline.rrect(rrect!.inflate(by))
-      : _Outline.shape(shape!, box!.inflate(by), direction);
+      ? _Outline.rrect(RawCornerBorder.outsetRRect(rrect!, by))
+      : _Outline.shape(shape!, box!, direction, out + by);
 
   _Outline deflate(double by) => inflate(-by);
 
-  Path get path => rrect != null
-      ? (Path()..addRRect(rrect!))
-      : shape!.getOuterPath(box!, textDirection: direction);
+  // Its roundest corner's radius; null: a shape with none to read.
+  double? get corner {
+    final own = shape;
+    final RRect round;
+    if (rrect case final r?) {
+      round = r;
+    } else if (own is RawCornerBorder) {
+      round = own.borderRadius.resolve(direction).toRRect(box!);
+    } else {
+      return null;
+    }
+    return [
+      round.tlRadiusX,
+      round.trRadiusX,
+      round.blRadiusX,
+      round.brRadiusX,
+    ].reduce(math.max);
+  }
+
+  Path get path => rrect != null ? (Path()..addRRect(rrect!)) : _shapePath;
+
+  Path get _shapePath {
+    final corners = out == 0 ? null : RawCornerBorder.maybeFrom(shape);
+    return corners == null
+        ? shape!.getOuterPath(outerRect, textDirection: direction)
+        : corners
+              .outset(EdgeInsets.all(out))
+              .getOuterPath(outerRect, textDirection: direction);
+  }
 
   void draw(Canvas canvas, Paint paint) => rrect != null
       ? canvas.drawRRect(rrect!, paint)
@@ -1526,12 +1584,15 @@ void _skirt(
           box.bottom - height * 0.9,
         );
   if (!face.isEmpty) {
+    // Squarer in a theme with squarer keys, and in a key squarer than any of
+    // Studio's own (a cap's 3): a square one has a square dish.
+    final squarer = math.min((body.corner ?? 3) / 3, light._dish);
     final dish = RRect.fromRectAndRadius(
       face,
       Radius.circular(
         round
             ? face.shortestSide / 2
-            : math.min(face.shortestSide / 3, height * 1.2),
+            : math.min(face.shortestSide / 3, height * 1.2) * squarer,
       ),
     );
     canvas.drawRRect(

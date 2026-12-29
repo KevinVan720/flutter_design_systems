@@ -358,7 +358,7 @@ class AntArrow extends CustomPainter {
 
   /// The middle of what it points at, in the piece's own place; its middle when
   /// null.
-  final Offset Function()? at;
+  final Offset? Function()? at;
 
   // The tip up, its foot on 0.
   static final Path _tip = Path()

@@ -14,6 +14,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'options.dart';
 import 'theme.dart';
+import 'shared/outside.dart';
 
 /// A part's own hard shadow, on any part's style: its offset, colour and
 /// fill in place of the theme's [BrutalThemeData.shadow] for that part.
@@ -512,7 +513,12 @@ class _SurfacePainter extends CustomPainter {
           canvas.drawRect(rect, paint);
         } else {
           canvas.drawPath(
-            shaped.getOuterPath(rect, textDirection: direction),
+            brutalOutside(
+              shaped,
+              faceRect.shift(s.offset),
+              s.spreadRadius,
+              direction,
+            ),
             paint,
           );
         }
@@ -567,18 +573,15 @@ class _SurfacePainter extends CustomPainter {
       );
     }
     if (focusStyle.form == BrutalFocusForm.outline && face.focus.a > 0) {
-      final ring = faceRect.inflate(focusStyle.gap + focusStyle.width / 2);
+      final out = focusStyle.gap + focusStyle.width / 2;
       final paint = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = focusStyle.width
         ..color = face.focus;
       if (shaped == null) {
-        canvas.drawRect(ring, paint);
+        canvas.drawRect(faceRect.inflate(out), paint);
       } else {
-        canvas.drawPath(
-          shaped.getOuterPath(ring, textDirection: direction),
-          paint,
-        );
+        canvas.drawPath(brutalOutside(shaped, faceRect, out, direction), paint);
       }
     }
   }

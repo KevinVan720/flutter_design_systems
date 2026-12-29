@@ -323,7 +323,7 @@ void main() {
   }
   if (uEdge.y > 0.001) {
     // A light grey line (a dark one in the light look); light that is stronger stays.
-    col = mix(col, uShape.w < 0.5 ? max(col, vec3(0.66)) : min(col, vec3(0.45)),
+    col = mix(col, uShape.w < 0.5 ? max(col, vec3(0.78)) : min(col, vec3(0.35)),
         uEdge.y * clamp((uEdge.z - i) * dpr + 0.5, 0.0, 1.0));
   }
   if (bare) {

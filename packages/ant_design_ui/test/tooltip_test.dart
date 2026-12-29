@@ -1,7 +1,7 @@
 // A tooltip shows its words, plain or rich, and says the plain ones.
 import 'package:ant_design_ui/ant_design_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
@@ -33,6 +33,34 @@ void main() {
       await mouse.removePointer();
     });
   }
+
+  testWidgets('one line stands in the middle of a phone\'s box', (
+    tester,
+  ) async {
+    await show(
+      tester,
+      const AntTooltip(message: 'Rename', child: Text('Edit')),
+      theme: AntThemeData.light(formFactor: AntFormFactor.mobile),
+    );
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: tester.getCenter(find.text('Edit')));
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+    final words = find.text('Rename');
+    final lines = tester.renderObject<RenderParagraph>(words);
+    final line = lines
+        .getBoxesForSelection(
+          const TextSelection(baseOffset: 0, extentOffset: 6),
+        )
+        .single
+        .toRect()
+        .shift(lines.localToGlobal(Offset.zero));
+    final box = find.ancestor(of: words, matching: find.byType(AntSurface));
+    expect(
+      line.center.dy,
+      moreOrLessEquals(tester.getCenter(box.first).dy, epsilon: .5),
+    );
+    await mouse.removePointer();
+  });
 
   testWidgets('a screen reader says a tooltip that has a message', (
     tester,

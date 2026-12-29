@@ -128,6 +128,8 @@ class SpectrumRating extends StatelessWidget {
       SpectrumFace(
         fill: c.gray[100].withValues(alpha: here ? null : 0),
         radius: part.corners.control,
+        // Close round it: the stars stand close.
+        focusGap: 0,
       ),
       child: box,
     );

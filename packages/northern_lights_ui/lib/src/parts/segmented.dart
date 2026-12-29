@@ -191,7 +191,8 @@ class AuroraSegmentedButton<T> extends StatelessWidget {
           // A press shows on one that isn't chosen: what is chosen has the
           // piece under it.
           fill: c.raised.withValues(alpha: !on && part.isPressed ? 0.5 : 0),
-          hairline: 0,
+          // The dark line of the piece under it: that of focus goes round it.
+          hairline: on && part.isPlain && !c.isDark ? 0.5 : 0,
           radius: part.height / 2 - 3,
           reach: 0,
           line: part.isFocused ? 1 : 0,

@@ -9,6 +9,7 @@ import '../theme/theme.dart';
 import 'action_button.dart';
 import 'button.dart';
 import 'common.dart';
+import 'joined.dart';
 
 /// How close the tools of a group stand.
 ///
@@ -164,7 +165,7 @@ class SpectrumActionButtonGroup extends StatelessWidget {
   Widget build(BuildContext context) => RawToolbar(
     orientation: direction,
     semanticLabel: semanticLabel,
-    child: Flex(
+    child: SpectrumJoined(
       direction: direction,
       mainAxisSize: justified ? MainAxisSize.max : MainAxisSize.min,
       crossAxisAlignment: direction == Axis.vertical
@@ -343,7 +344,7 @@ class SpectrumToggleButtonGroup<T> extends StatelessWidget {
         layers,
         enabled: onSelectionChanged != null,
       ),
-      layoutBuilder: (context, items) => Flex(
+      layoutBuilder: (context, items) => SpectrumJoined(
         direction: direction,
         mainAxisSize: justified ? MainAxisSize.max : MainAxisSize.min,
         crossAxisAlignment: direction == Axis.vertical

@@ -189,6 +189,8 @@ class _SpectrumTagInputState<T extends Object>
           errorBuilder: (context, error) =>
               spectrumOptionsFailed(context, error, style: widget.menuStyle),
           displayStringForOption: widget.displayStringForOption,
+          highlightFollowsPointer: true,
+          focusedByKeysOnly: true,
           onCreate: widget.onCreate,
           maxTags: widget.maxTags,
           separators: widget.separators,

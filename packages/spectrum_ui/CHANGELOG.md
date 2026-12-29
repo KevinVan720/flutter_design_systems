@@ -1,3 +1,34 @@
+## 1.1.1
+
+### Fixed
+
+- An open list of a `SpectrumComboBox` marks its rows as Adobe's own does, and as a `SpectrumPicker`: the chosen row is
+  filled as the list opens, and the blue ring comes with an arrow key. It stood round the chosen row of every list, beside a
+  second row under the pointer. So does the list of a `SpectrumTagInput`, a `SpectrumMentions` and a
+  `SpectrumCommandPalette`.
+- In an open list or menu one row at most is filled or ringed, the last one the pointer or an arrow key went to. After an
+  arrow key the row under a resting pointer stayed filled.
+- The arrow of a `SpectrumTooltip` points at its control where the edge of the screen moved the box aside. It stood in the
+  middle of the box.
+- What is clear is as even with a shadow as without: on a `SpectrumSurface` whose `fill` lets the page through, the shadow
+  of its elevation showed inside the box.
+- A press in a `SpectrumOtpField` puts the strong edge round the character's box alone, as in a `SpectrumTextField`; the
+  blue ring comes with a key.
+- In a `SpectrumNavigationBar` the place under the pointer has a paler ground than the open one. Both had the same.
+- The line between two steps of a `SpectrumStepProgress` is one line. It was two halves, and in some widths a seam showed
+  between them.
+- The words of a `SpectrumTextField`, a `SpectrumPicker`, a `SpectrumSearchField` and a `SpectrumComboBox` stand in the
+  middle of their field, by their capitals. They stood 0.7 px over it at the usual text size.
+- Round a square piece the ring of the focus is square. Its corners were round.
+- The numbers of a `SpectrumPagination` stand 8 apart, as Adobe's own buttons in a row, so that the ring round one keeps
+  off the next. They stood 2 apart, and it lay on the open page. Round a star of a `SpectrumRating` it is closer, and
+  keeps off the stars beside it.
+- The ring round one of the joined buttons of a `SpectrumActionButtonGroup`, a `SpectrumToggleButtonGroup` or a
+  `SpectrumSplitButton` is whole. Its end lay under the next button.
+- The ring round a button, a tool, a link or a cross with a `staticColor` has that colour, as Adobe's own, and so has the
+  one round the cross of a filled `SpectrumInlineAlert`. It was blue on every ground.
+- The focus ring round the first card of a `SpectrumBoard`'s column is whole while the column scrolls. Its top was cut.
+
 ## 1.1.0
 
 ### Added

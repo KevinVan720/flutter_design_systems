@@ -5,6 +5,7 @@ import 'package:ui_core/ui_core.dart' show RawWrap;
 
 import '../icons/icons.dart';
 import '../surface/face.dart';
+import '../theme/static_color.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'action_button.dart';
@@ -195,11 +196,11 @@ class SpectrumInlineAlert extends StatelessWidget {
                 top: room.top - 7,
                 child: SpectrumCloseButton(
                   onPressed: onDismiss,
-                  style: bold
-                      ? SpectrumStyle(
-                          iconColor: WidgetStatePropertyAll(tone.onFill),
-                        )
-                      : null,
+                  staticColor: !bold
+                      ? null
+                      : tone.onFill.computeLuminance() > .5
+                      ? SpectrumStaticColor.white
+                      : SpectrumStaticColor.black,
                 ),
               ),
           ],

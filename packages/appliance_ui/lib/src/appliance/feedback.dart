@@ -441,12 +441,14 @@ class _ApplianceSkeletonState extends State<ApplianceSkeleton>
     final plate = look.backgroundColor ?? c.trough;
     // A style's corners, or the plate's own: a small key's tightest, or a
     // disc.
+    final own = applianceTightCorner(
+      theme,
+      math.min(ApplianceSpacing.tight, widget.height / 2),
+    );
     final outer = applianceOuterCorners(
       theme,
       look,
-      widget.circle
-          ? widget.height / 2
-          : math.min(ApplianceSpacing.tight, widget.height / 2),
+      widget.circle ? widget.height / 2 : own,
       Directionality.of(context),
     );
     final side = look.side;
@@ -468,12 +470,7 @@ class _ApplianceSkeletonState extends State<ApplianceSkeleton>
                   ? BoxShape.circle
                   : BoxShape.rectangle,
               borderRadius:
-                  outer ??
-                  (widget.circle
-                      ? null
-                      : BorderRadius.circular(
-                          math.min(ApplianceSpacing.tight, widget.height / 2),
-                        )),
+                  outer ?? (widget.circle ? null : BorderRadius.circular(own)),
               border: side == null
                   ? Border(
                       top: BorderSide(

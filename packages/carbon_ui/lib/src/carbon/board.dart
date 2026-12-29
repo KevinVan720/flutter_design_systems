@@ -94,8 +94,17 @@ class CarbonBoard<T extends Object> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = CarbonTheme.of(context).colors;
+    final theme = CarbonTheme.of(context);
+    final c = theme.colors;
     final level = CarbonLayer.levelOf(context);
+    final slot = _plane(
+      theme,
+      _layers(theme, const {}),
+      CarbonDecoration(
+        fill: c.highlight,
+        radii: theme.radiiFor(const RawCorners.all(RawCorner.medium), _box),
+      ),
+    );
     return RawBoard<T>(
       columns: columns,
       labelOf: labelOf,
@@ -119,13 +128,18 @@ class CarbonBoard<T extends Object> extends StatelessWidget {
         CarbonSpacing.spacing03,
         CarbonSpacing.spacing03,
       ),
-      // Where a card would lie: Carbon's highlight, ruled at its start as every
-      // place that is the current one.
-      slotBuilder: (context) => CarbonRule(
-        color: c.interactive,
-        side: CarbonSide.start,
-        width: 3,
-        child: ColoredBox(color: c.highlight, child: const SizedBox.expand()),
+      // Where a card would lie, in its shape: Carbon's highlight, ruled at its
+      // start as every place that is the current one.
+      slotBuilder: (context) => CarbonFrame(
+        decoration: CarbonDecoration(
+          fill: c.highlight,
+          rules: [
+            CarbonLine(side: CarbonSide.start, color: c.interactive, width: 3),
+          ],
+          radii: slot.radii,
+          shape: slot.shape,
+        ),
+        child: const SizedBox.expand(),
       ),
       // A column is one layer up from the page, under a rule: heavier and in
       // the accent while a card would go to it.
@@ -161,6 +175,24 @@ class CarbonBoard<T extends Object> extends StatelessWidget {
     );
   }
 
+  static const Size _box = Size(240, 80);
+
+  RawStyleOf _layers(CarbonThemeData theme, Set<WidgetState> states) =>
+      RawStyleOf([style, theme.boardStyle, theme.cardStyle], states);
+
+  // [plane] in a card's style, with a card's corners.
+  CarbonDecoration _plane(
+    CarbonThemeData theme,
+    RawStyleOf layered,
+    CarbonDecoration plane,
+  ) => carbonStyledDecoration(
+    theme,
+    layered,
+    plane,
+    corners: const RawCorners.all(RawCorner.medium),
+    size: _box,
+  );
+
   // A card, a clickable tile a layer up from its column; held, it floats.
   Widget _card(
     BuildContext context,
@@ -170,12 +202,7 @@ class CarbonBoard<T extends Object> extends StatelessWidget {
     final theme = CarbonTheme.of(context);
     final c = theme.colors;
     final states = details.states;
-    final layered = RawStyleOf([
-      style,
-      theme.boardStyle,
-      theme.cardStyle,
-    ], states);
-    const box = Size(240, 80);
+    final layered = _layers(theme, states);
     final wash =
         layered.overlayColor?.resolve(states) ??
         (!details.isDragged &&
@@ -187,16 +214,14 @@ class CarbonBoard<T extends Object> extends StatelessWidget {
       shown: states.contains(WidgetState.focused),
       child: CarbonFrame(
         spring: carbonSpring(layered),
-        decoration: carbonStyledDecoration(
+        decoration: _plane(
           theme,
           layered,
           carbonSurface(
             context,
             overlayColor: wash,
-            radii: theme.radiiFor(const RawCorners.all(RawCorner.medium), box),
+            radii: theme.radiiFor(const RawCorners.all(RawCorner.medium), _box),
           ).copyWith(shadows: details.isDragged ? c.dropShadow : null),
-          corners: const RawCorners.all(RawCorner.medium),
-          size: box,
         ),
         child: Padding(
           padding: carbonPadding(

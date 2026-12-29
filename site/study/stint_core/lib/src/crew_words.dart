@@ -741,7 +741,7 @@ extension CrewWords on StintWords {
     ),
     _w(
       // No short word is left alone on a line.
-      'The day is over, with what happened\u00A0in\u00A0it',
+      'The day is over, with what happened in\u00A0it',
       'ينتهي اليوم، مع ملخّص لما جرى فيه',
       '一天结束时，附上当天的小结',
       'Acabe el día, con un resumen',

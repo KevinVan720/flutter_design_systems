@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../surface/face.dart';
+import '../surface/surface.dart';
 import '../theme/palette.dart';
 import '../theme/scale.dart';
 import '../theme/static_color.dart';
@@ -205,7 +206,7 @@ class SpectrumButton extends StatelessWidget {
     final outlined = _isOutlined(part.theme);
     final ink = _ink(part, outlined: outlined);
     final only = child == null;
-    return part.surface(
+    final pill = part.surface(
       _face(part),
       child: spectrumLabel(
         part,
@@ -229,6 +230,7 @@ class SpectrumButton extends StatelessWidget {
             : null,
       ),
     );
+    return SpectrumRing.of(staticColor, pill);
   }
 
   Color _fill(SpectrumPart part, {required bool outlined}) {

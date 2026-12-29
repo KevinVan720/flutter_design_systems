@@ -5,6 +5,7 @@ import 'package:ui_core/ui_core.dart';
 import '../icons/icons.dart';
 import '../icons/marks.dart';
 import '../surface/face.dart';
+import '../surface/surface.dart';
 import '../theme/scale.dart';
 import '../theme/static_color.dart';
 import '../theme/style.dart';
@@ -395,7 +396,7 @@ Widget spectrumToolBox(
           )
         : null,
   );
-  return part.surface(
+  final box = part.surface(
     SpectrumFace(
       fill: fill,
       radius: part.radius,
@@ -430,6 +431,7 @@ Widget spectrumToolBox(
             ],
           ),
   );
+  return SpectrumRing.of(staticColor, box);
 }
 
 /// A round button with a cross that closes what it stands on.
@@ -491,7 +493,7 @@ class SpectrumCloseButton extends StatelessWidget {
           SpectrumSize.l => (SpectrumMarks.cross400, 12.0),
           SpectrumSize.xl => (SpectrumMarks.cross500, 14.0),
         };
-        return SpectrumPressable(
+        final box = SpectrumPressable(
           child: part.surface(
             SpectrumFace(
               fill: part.isActive ? over : over.withValues(alpha: 0),
@@ -509,6 +511,7 @@ class SpectrumCloseButton extends StatelessWidget {
             ),
           ),
         );
+        return SpectrumRing.of(own, box);
       },
     );
   }

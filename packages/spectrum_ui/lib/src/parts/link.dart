@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../surface/face.dart';
+import '../surface/surface.dart';
 import '../theme/static_color.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -136,7 +137,10 @@ class SpectrumLink extends StatelessWidget {
             ),
           ),
         );
-        return inSentence ? words : SpectrumPressable(child: words);
+        return SpectrumRing.of(
+          own,
+          inSentence ? words : SpectrumPressable(child: words),
+        );
       },
     );
     return inSentence ? MediaQuery.withNoTextScaling(child: link) : link;

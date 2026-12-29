@@ -1110,7 +1110,7 @@ class StudioBadge extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: c.readout,
-                borderRadius: BorderRadius.circular(5),
+                borderRadius: BorderRadius.circular(theme.radiusSmall),
                 border: Border.all(color: c.panel, width: 1.5),
               ),
               child: Text(label, style: style, maxLines: 1),

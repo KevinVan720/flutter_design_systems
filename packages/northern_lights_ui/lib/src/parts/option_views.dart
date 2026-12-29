@@ -59,7 +59,7 @@ Widget auroraOptionsFailed(
             onTap: error.retry,
             child: AuroraMenuRow(
               label: Text(words.retryButtonLabel),
-              states: {if (error.focused) WidgetState.focused},
+              states: {if (error.focused) WidgetState.hovered},
               style: style,
             ),
           ),

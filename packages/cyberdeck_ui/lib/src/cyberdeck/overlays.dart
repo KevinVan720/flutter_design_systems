@@ -485,9 +485,11 @@ class CyberdeckSheet extends StatelessWidget {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.sheetStyle], const {});
-    final cut = theme.shapeScheme.corners.radius(
-      layered.corners?.topStart ?? RawCorner.extraLarge,
-    );
+    final scale = theme.shapeScheme.corners;
+    final step = layered.corners?.topStart ?? RawCorner.extraLarge;
+    final cut = step == RawCorner.full
+        ? scale.fullMaxRadius ?? double.infinity
+        : scale.radius(step);
     final words = RawWidgetsLocalizations.of(context);
     final media = MediaQuery.of(context);
     final least = layered.minimumSize;

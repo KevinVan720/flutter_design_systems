@@ -73,6 +73,7 @@ class SpectrumMentions extends StatelessWidget {
     return RawMentions(
       triggers: triggers,
       highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       gap: 8,
       pieceStyle: (mention) => TextStyle(color: c.body),
       piecePadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),

@@ -191,6 +191,7 @@ class _AntMultiSelectState<T extends Object> extends State<AntMultiSelect<T>> {
           search: widget.search,
           debounceDuration: widget.debounceDuration,
           isOptionEnabled: widget.isOptionEnabled,
+          highlightFollowsPointer: true,
           loadingBuilder: antOptionsLoading,
           errorBuilder: (context, error) =>
               antOptionsFailed(context, error, style: widget.popupStyle),
@@ -211,7 +212,7 @@ class _AntMultiSelectState<T extends Object> extends State<AntMultiSelect<T>> {
           ),
           optionBuilder: (context, option, states) => AntRow(
             label: Text(widget.displayStringForOption(option)),
-            states: states,
+            states: antOptionStates(states),
             style: widget.popupStyle,
           ),
           surfaceBuilder: (context, list) =>
