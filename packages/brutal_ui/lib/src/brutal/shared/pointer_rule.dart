@@ -15,6 +15,7 @@ import 'package:ui_core/ui_core.dart';
 import '../surface.dart';
 import '../theme.dart';
 import 'keyed_row.dart';
+import 'outside.dart';
 
 /// Whether [states] are a pointer resting on a part it could press: under
 /// it, in use and not held.
@@ -150,10 +151,7 @@ class BrutalHeavyRulePainter extends CustomPainter {
     canvas.drawPath(
       Path()
         ..fillType = PathFillType.evenOdd
-        ..addPath(
-          shaped.getOuterPath(box.inflate(width), textDirection: direction),
-          Offset.zero,
-        )
+        ..addPath(brutalOutside(shaped, box, width, direction), Offset.zero)
         ..addPath(
           shaped.getOuterPath(box, textDirection: direction),
           Offset.zero,

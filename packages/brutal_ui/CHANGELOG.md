@@ -1,3 +1,11 @@
+## 5.8.1
+
+### Fixed
+
+- The heavier rule under a mouse, the outline of the focus and a shadow's `spreadRadius` keep their distance round the
+  corners of a part whose style has a `shape`: concentric round a round corner, and as wide along a cut one as at the
+  sides. They had the part's own radius further out, so they came closer at the corners.
+
 ## 5.8.0
 
 ### Added
