@@ -341,14 +341,18 @@ leaves the others alone. In Chrome on a MacBook Pro with M4 Pro, a phone-size pa
 second, and a slider or the tab bar follows a finger at the same rate.
 
 Glass was measured on two phones with 120 Hz screens, in a profile build with Flutter 3.50.3. An iPhone Air draws 119 to 120 frames a second in
-everything we tried: scrolling under bars, long lists, tabs, menus, sheets, dialogs and page changes. A Pixel 10 draws 116 to 120 while a page
-scrolls under the bars, about 100 in a whole app with a long list, and 97 to 111 while tabs, menus, sheets, dialogs and pages open or change.
+everything we tried: scrolling under bars, long lists, tabs, menus, sheets, dialogs and page changes. A Pixel 10 draws 117 while a long list
+scrolls under the bars, 109 to 114 in a whole app with a search field over its list, 113 while a sheet opens and moves, and 102 to 110 while menus
+open.
 
 The first start after installing takes longer than later ones, as the phone prepares the shaders once: 0.7 s to the first picture on the iPhone
 Air and 0.6 s on the Pixel 10. Later starts take 0.1 and 0.2 s.
 
 When the page itself is painted again, all the glass over it blurs again. So:
 
+- Tell the colour of your pages with `GlassApp.pageColor`. A filled `GlassTextField` on them is then a plain shade; without it the phone has to
+  copy the screen in every frame to darken what is under the field.
+- For a search field that scrolls with the page, take the glass off with `GlassSettings(glass: false)`: on glass its placeholder needs such a copy too.
 - Put what repaints often, such as a counter, in a `RepaintBoundary`. Then only the glass near it blurs again.
 - Keep the size of what moves, and move what is inside it with a `Transform` or in a `Stack` of fixed size: a change of size paints the
   page again.

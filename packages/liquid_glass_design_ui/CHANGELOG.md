@@ -69,6 +69,9 @@ Look at these in your app after the update.
 
 - **A page of cards takes far less work to draw as it scrolls.** The soft shadow under a `GlassCard` and under a search field in a page was
   blurred anew in every frame. Parts that can fade, such as a disclosure or a menu picker, have a layer of their own only while they do.
+- **A page with a field on it scrolls much faster on phones like the Pixel.** The grey of a `GlassSearchField`'s placeholder where it isn't glass
+  (`GlassSettings(glass: false)`), and of a filled `GlassTextField` on a page or a card, took a copy of the screen in every frame. It looks as
+  before. For a filled field straight on the page, tell the page's colour with `GlassApp.pageColor`.
 - **A finger that slides along a tab bar or a segmented control chooses what it is over when it lets go**, as on an iPhone, wherever it took
   hold. It could end on one tab and get the one beside it.
 - **A menu in a bar opens under a finger that rests on its button**, as on an iPhone, and the finger goes on to a row and chooses it by letting
