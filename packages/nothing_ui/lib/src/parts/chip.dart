@@ -123,7 +123,6 @@ class NothingChip extends StatelessWidget {
   Widget _face(BuildContext context, Set<WidgetState> states, Widget? room) {
     final part = NothingPart(context, _layers(context), states);
     final c = part.colors;
-    final ink = part.ink(selected ? c.onMain : c.ink, solid: selected);
     final least = part.look.minimumSize;
     final glyph = icon;
     return part.surface(
@@ -150,32 +149,39 @@ class NothingChip extends StatelessWidget {
           child: Center(
             widthFactor: 1,
             heightFactor: 1,
-            child: nothingWords(
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (glyph != null) ...[glyph, const SizedBox(width: 6)],
-                  Flexible(child: label),
-                  if (count case final number?)
-                    Transform.translate(
-                      offset: const Offset(0, -3),
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.only(start: 3),
-                        child: Opacity(
-                          opacity: 0.75,
-                          child: Text(
-                            number,
-                            style: const TextStyle(fontSize: 10),
+            child: NothingTurn(
+              part: part,
+              on: selected,
+              builder: (context, part, on) {
+                final ink = part.ink(on ? c.onMain : c.ink, solid: on);
+                return nothingWords(
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (glyph != null) ...[glyph, const SizedBox(width: 6)],
+                      Flexible(child: label),
+                      if (count case final number?)
+                        Transform.translate(
+                          offset: const Offset(0, -3),
+                          child: Padding(
+                            padding: const EdgeInsetsDirectional.only(start: 3),
+                            child: Opacity(
+                              opacity: 0.75,
+                              child: Text(
+                                number,
+                                style: const TextStyle(fontSize: 10),
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                  ?room,
-                ],
-              ),
-              style: part.text(part.type.label, ink),
-              icon: part.iconInk(ink, solid: true),
-              iconSize: part.look.iconSize ?? 18,
+                      ?room,
+                    ],
+                  ),
+                  style: part.text(part.type.label, ink),
+                  icon: part.iconInk(ink, solid: true),
+                  iconSize: part.look.iconSize ?? 18,
+                );
+              },
             ),
           ),
         ),
@@ -190,38 +196,43 @@ class NothingChip extends StatelessWidget {
       _ => null,
     };
     final delete = RawWidgetsLocalizations.of(context).deleteButtonTooltip;
-    final c = NothingTheme.of(context).colors;
-    return NothingOnFill(
-      fill: selected ? c.main : null,
-      ink: selected ? c.onMain : c.ink,
-      child: RawButton(
-        onPressed: enabled ? onDeleted : null,
-        semanticLabel: deleteLabel ?? [delete, ?words].join(' '),
-        builder: (context, states, _) {
-          final part = NothingPart(context, [
-            for (final layer in _layers(context)) nothingItemStyle(layer),
-          ], states);
-          return NothingPressable(
-            minSize: Size.square(
-              RawTapTargets.of(context).inputOn() == RawInput.touch ? 44 : 24,
-            ),
-            child: part.surface(
-              NothingFace(fill: part.veil, radius: part.corners.control),
-              child: SizedBox.square(
-                dimension: 24,
-                child: Center(
-                  child: NothingIcon(
-                    NothingIcons.close,
-                    size: 16,
-                    color: part.iconInk(
-                      part.isOver ? part.colors.ink : part.colors.inkMuted,
+    return NothingTurn(
+      part: NothingPart(context, _layers(context), {
+        if (selected) WidgetState.selected,
+      }),
+      on: selected,
+      builder: (context, part, on) => NothingOnFill(
+        fill: on ? part.colors.main : null,
+        ink: on ? part.colors.onMain : part.colors.ink,
+        child: RawButton(
+          onPressed: enabled ? onDeleted : null,
+          semanticLabel: deleteLabel ?? [delete, ?words].join(' '),
+          builder: (context, states, _) {
+            final part = NothingPart(context, [
+              for (final layer in _layers(context)) nothingItemStyle(layer),
+            ], states);
+            return NothingPressable(
+              minSize: Size.square(
+                RawTapTargets.of(context).inputOn() == RawInput.touch ? 44 : 24,
+              ),
+              child: part.surface(
+                NothingFace(fill: part.veil, radius: part.corners.control),
+                child: SizedBox.square(
+                  dimension: 24,
+                  child: Center(
+                    child: NothingIcon(
+                      NothingIcons.close,
+                      size: 16,
+                      color: part.iconInk(
+                        part.isOver ? part.colors.ink : part.colors.inkMuted,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

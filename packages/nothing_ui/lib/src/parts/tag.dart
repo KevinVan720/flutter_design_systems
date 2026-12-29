@@ -59,15 +59,6 @@ class NothingTag extends StatelessWidget {
         if (tone == NothingTone.danger) WidgetState.error,
       },
     );
-    final c = part.colors;
-    final ink = part.ink(
-      tone != NothingTone.neutral
-          ? tone.of(c)
-          : active
-          ? c.onMain
-          : c.ink,
-      solid: active,
-    );
     final glyph = icon;
     return part.surface(
       _face(part),
@@ -75,22 +66,37 @@ class NothingTag extends StatelessWidget {
         padding: part.padding(
           EdgeInsetsDirectional.fromSTEB(glyph == null ? 10 : 8, 3, 10, 3),
         ),
-        child: nothingWords(
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (glyph != null) ...[glyph, const SizedBox(width: 5)],
-              Flexible(child: label),
-            ],
-          ),
-          style: part.text(
-            part.type.caption.copyWith(
-              fontVariations: const [FontVariation.weight(500)],
-            ),
-            ink,
-          ),
-          icon: part.iconInk(ink),
-          iconSize: part.look.iconSize ?? 16,
+        child: NothingTurn(
+          part: part,
+          on: active,
+          builder: (context, part, on) {
+            final c = part.colors;
+            final ink = part.ink(
+              tone != NothingTone.neutral
+                  ? tone.of(c)
+                  : on
+                  ? c.onMain
+                  : c.ink,
+              solid: on,
+            );
+            return nothingWords(
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (glyph != null) ...[glyph, const SizedBox(width: 5)],
+                  Flexible(child: label),
+                ],
+              ),
+              style: part.text(
+                part.type.caption.copyWith(
+                  fontVariations: const [FontVariation.weight(500)],
+                ),
+                ink,
+              ),
+              icon: part.iconInk(ink),
+              iconSize: part.look.iconSize ?? 16,
+            );
+          },
         ),
       ),
     );

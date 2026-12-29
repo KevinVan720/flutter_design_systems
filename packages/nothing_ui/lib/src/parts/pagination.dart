@@ -124,7 +124,6 @@ class NothingPagination extends StatelessWidget {
     required Size size,
   }) {
     final c = part.colors;
-    final over = part.isOver;
     return NothingPressable(
       minSize: Size.zero,
       child: part.surface(
@@ -135,18 +134,22 @@ class NothingPagination extends StatelessWidget {
         child: SizedBox.fromSize(
           size: size,
           child: Center(
-            child: Text(
-              written,
-              maxLines: 1,
-              style: part.text(
-                figures,
-                part.ink(
-                  open
-                      ? c.onMain
-                      : over
-                      ? c.ink
-                      : c.inkMuted,
-                  solid: open,
+            child: NothingTurn(
+              part: part,
+              on: open,
+              builder: (context, part, on) => Text(
+                written,
+                maxLines: 1,
+                style: part.text(
+                  figures,
+                  part.ink(
+                    on
+                        ? c.onMain
+                        : part.isOver
+                        ? c.ink
+                        : part.quietInk,
+                    solid: on,
+                  ),
                 ),
               ),
             ),

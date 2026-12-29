@@ -1,3 +1,11 @@
+## 1.0.1
+
+### Fixed
+
+- The words on a part that turns dark when it is chosen, or white in the dark, can be read while it turns: a tree's and a
+  list's row, a chip, a day, a page number, a place in a side bar, a toggle, a round button, a tag. For a moment they were
+  white on pale grey.
+
 ## 1.0.0
 
 The names stay as they are until 2.0. Some change once more before that, so that a part, a parameter or a style is called

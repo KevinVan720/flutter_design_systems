@@ -434,28 +434,21 @@ class NothingIconButton extends StatelessWidget {
     // On the page it is a small card, on a card a disc.
     final rest = onCard ? c.disc : c.card;
     final on = isSelected ?? false;
-    final (Color fill, Color ink) = switch (_kind) {
-      _Kind.accent => (
+    final fill = switch (_kind) {
+      _Kind.accent =>
         part.isOver
             ? Color.lerp(c.accent, const Color(0xFFFFFFFF), 0.22)!
             : c.accent,
-        c.onAccent,
-      ),
-      _ when on || _kind == _Kind.primary => (part.overSolid(c.main), c.onMain),
-      _Kind.text => (part.veil, c.ink),
-      _ => (
+      _ when on || _kind == _Kind.primary => part.overSolid(c.main),
+      _Kind.text => part.veil,
+      _ =>
         part.isPressed
             ? Color.lerp(rest, c.ink, 0.16)!
             : part.isHovered
             ? Color.lerp(rest, c.ink, 0.08)!
             : rest,
-        c.ink,
-      ),
     };
-    final solid = on || _kind == _Kind.primary || _kind == _Kind.accent;
-    final words = part.iconInk(ink, solid: solid);
     final size = part.look.minimumSize ?? Size.square(part.height);
-    final glyph = part.look.iconSize ?? part.iconSize;
     return part.surface(
       NothingFace(fill: fill, radius: part.corners.control),
       shrink: 0.9,
@@ -467,12 +460,27 @@ class NothingIconButton extends StatelessWidget {
         child: Center(
           widthFactor: 1,
           heightFactor: 1,
-          child: loading
-              ? NothingDotsAtWork(color: words)
-              : IconTheme.merge(
-                  data: IconThemeData(color: words, size: glyph),
-                  child: icon,
-                ),
+          child: NothingTurn(
+            part: part,
+            on: on,
+            builder: (context, part, on) {
+              final solid =
+                  on || _kind == _Kind.primary || _kind == _Kind.accent;
+              final ink = part.iconInk(switch (_kind) {
+                _Kind.accent => c.onAccent,
+                _ => solid ? c.onMain : c.ink,
+              }, solid: solid);
+              return loading
+                  ? NothingDotsAtWork(color: ink)
+                  : IconTheme.merge(
+                      data: IconThemeData(
+                        color: ink,
+                        size: part.look.iconSize ?? part.iconSize,
+                      ),
+                      child: icon,
+                    );
+            },
+          ),
         ),
       ),
     );
