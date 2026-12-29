@@ -32,6 +32,11 @@
   that a chosen option built anew, with no equality of its own, lost its mark.
 - In a `RawSelect`'s list that an arrow key has moved in, a row under the pointer is `WidgetState.hovered` again as the
   pointer moves. It stayed `WidgetState.focused`, so a keyboard's ring followed the pointer.
+- In a browser with semantics on, Tab leaves the app from its last stop, and Shift and Tab from its first. Where a screen
+  reader's order differs from Tab's, the browser went on to another of the app's own elements, and who has only a
+  keyboard went round a part of the page for ever.
+- A row of a `RawReorderableList` that reaches past the list at its sides is whole for a screen reader too. In a page that
+  scrolls the frame round it ended at the list's edges.
 
 ## 3.20.0
 

@@ -65,6 +65,42 @@ void main() {
     }
   });
 
+  testWidgets('RawReorderableList: a screen reader has a row that reaches past '
+      'the list whole', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      harness(
+        SingleChildScrollView(
+          child: Center(
+            child: SizedBox(
+              width: 200,
+              child: RawReorderableList<int>(
+                items: const [1, 2],
+                shrinkWrap: true,
+                labelOf: (item) => '$item',
+                onReorder: (_, _) {},
+                itemBuilder: (_, item, _) => SizedBox(
+                  height: 40,
+                  child: OverflowBox(
+                    minWidth: 224,
+                    maxWidth: 224,
+                    child: Semantics(
+                      container: true,
+                      label: 'Row $item',
+                      child: const SizedBox.expand(),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.getSemantics(find.bySemanticsLabel('Row 2')).rect.width, 224);
+    semantics.dispose();
+  });
+
   group('RawReorderableList', () {
     late List<int> items;
     Widget list({ScrollController? controller}) => StatefulBuilder(
