@@ -56,12 +56,13 @@ class HyperLightState extends State<HyperLightScope>
   late final Ticker _ticker = createTicker(_tick);
   SpringSimulation? _way;
   double _to = 0;
+  bool _still = false;
 
-  /// Turns it up at [place].
-  void press(Offset place) {
-    // Nothing wells up under Reduce Motion.
-    if (RawMotionScope.of(context) != RawMotionMode.full) return;
+  /// Turns it up at [place]. [still], under Reduce Motion, it is there at once
+  /// and gone at once.
+  void press(Offset place, {required bool still}) {
     light.at = place;
+    _still = still;
     _go(1, HyperMotion.pressIn);
   }
 
@@ -72,6 +73,12 @@ class HyperLightState extends State<HyperLightScope>
   }
 
   void _go(double to, RawMotion motion) {
+    if (_still) {
+      _way = null;
+      _ticker.stop();
+      light._set(to);
+      return;
+    }
     final spring = switch (motion) {
       RawSpringMotion(:final spring) => spring,
       _ => SpringDescription.withDampingRatio(mass: 1, stiffness: 400),
