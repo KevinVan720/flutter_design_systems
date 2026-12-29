@@ -117,8 +117,12 @@ class TermFollowEnd extends StatelessWidget {
                                   .x ==
                               0) &&
                       grid.widthOf(words) + grid.cols(4) <= room.maxWidth;
-                  return Align(
-                    alignment: details.alignment,
+                  return CustomSingleChildLayout(
+                    delegate: _OnCell(
+                      details.alignment.resolve(Directionality.of(context)),
+                      grid.cellWidth,
+                      Directionality.of(context),
+                    ),
                     child: RawSwap<bool>(
                       value: details.isFollowing,
                       motion:
@@ -192,4 +196,37 @@ class TermFollowEnd extends StatelessWidget {
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(DiagnosticsProperty<TermStyle>('style', style, defaultValue: null));
   }
+}
+
+// Where [alignment] says, moved to the start of a cell: the button then hides
+// whole letters of a row, never half of one.
+class _OnCell extends SingleChildLayoutDelegate {
+  const _OnCell(this.alignment, this.cell, this.direction);
+
+  final Alignment alignment;
+  final double cell;
+  final TextDirection direction;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      constraints.loosen();
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final at = alignment.alongOffset(size - childSize as Offset);
+    double onCell(double x) => (x / cell + 1e-6).floorToDouble() * cell;
+    final room = size.width - childSize.width;
+    return Offset(
+      direction == TextDirection.ltr
+          ? onCell(at.dx)
+          : room - onCell(room - at.dx),
+      at.dy,
+    );
+  }
+
+  @override
+  bool shouldRelayout(_OnCell old) =>
+      old.alignment != alignment ||
+      old.cell != cell ||
+      old.direction != direction;
 }

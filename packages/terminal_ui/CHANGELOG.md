@@ -17,6 +17,11 @@
   `RawNamedPalette`, `RawRadioGroupTraversal`, `RawRangeValues`, `RawSplitAction`, `RawTextField` and
   `RawWidgetsLocalizations`, which the README and the docs tell a page to use. It had to import ui_core for them.
 
+### Fixed
+
+- The list of `TermMentions` stays inside its field's frame; it was wider than a phone's field and lay over the frame.
+- The button of `TermFollowEnd` begins on a whole cell and hides whole letters of a row, never half of one.
+
 ## 5.8.0
 
 ### Added

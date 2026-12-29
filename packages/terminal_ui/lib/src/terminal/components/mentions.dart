@@ -74,6 +74,15 @@ class TermMentions extends StatelessWidget {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
     Color ink(RawMention mention) => colorOf?.call(mention) ?? theme.accent;
+    // Inside the field's frame, and at most the window.
+    int cols(BuildContext overlay) {
+      final field = context.findRenderObject();
+      final room = field is RenderBox && field.hasSize
+          ? field.size.width - grid.cols(2)
+          : MediaQuery.sizeOf(overlay).width;
+      return math.min(_cols, math.max(_least, grid.colsIn(room) - 2));
+    }
+
     return RawMentions(
       triggers: triggers,
       // Two marks, as in a combobox: the pointer's row takes the accent, the
@@ -88,9 +97,7 @@ class TermMentions extends StatelessWidget {
       pieceDecoration: (mention) =>
           BoxDecoration(color: termTagGround(ink(mention), theme.background)),
       surfaceBuilder: (context, list) => SizedBox(
-        width: grid.cols(
-          math.min(_cols, grid.colsIn(MediaQuery.sizeOf(context).width) - 2),
-        ),
+        width: grid.cols(cols(context)),
         child: TermPane(
           raised: true,
           focused: true,
@@ -129,8 +136,9 @@ class TermMentions extends StatelessWidget {
   }
 }
 
-// The list's cells across, its frame's with them.
-const int _cols = 48;
+// The list's cells across, its frame's with them, and the fewest beside a very
+// narrow field.
+const int _cols = 48, _least = 20;
 
 // A line of the list: what leads it, its name and, at the line's end or under
 // the name where they don't both fit, what is said about it. A chevron where it
