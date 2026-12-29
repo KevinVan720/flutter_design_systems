@@ -6,6 +6,11 @@
   select's list, in `StudioMenu`, `StudioMenuBar` and a `StudioSplitKey`'s menu. The rows' texts keep one edge, and a
   screen reader says which is chosen.
 
+### Fixed
+
+- In a round theme the key of a `StudioCheckbox` keeps a square's corners, 5 at the most, as in Studio's own theme. It
+  became a circle and read as a radio. Its own style still says otherwise.
+
 ## 5.7.0
 
 ### Added
