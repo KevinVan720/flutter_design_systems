@@ -1,4 +1,6 @@
-// A ring round a square piece is square, and one round a round piece is round.
+// A ring round a square piece is square, one round a round piece is round, and
+// none lies on the piece beside it.
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectrum_ui/spectrum_ui.dart';
 
@@ -33,4 +35,46 @@ void main() {
       );
     });
   }
+
+  testWidgets('round a page it keeps off the open one', (tester) async {
+    await show(
+      tester,
+      SpectrumPagination(page: 0, pageCount: 3, onChanged: (_) {}),
+    );
+    Finder page(String name) => find.ancestor(
+      of: find.text(name),
+      matching: find.byType(SpectrumSurface),
+    );
+    final edge = tester.getRect(page('1')).centerRight - const Offset(.5, 0);
+    final still = await pixel(tester, edge);
+    do {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+    } while (!tester.widget<SpectrumSurface>(page('2')).face.focus);
+    expect(await pixel(tester, edge), still);
+    // And has air between.
+    expect(
+      (await pixel(tester, edge + const Offset(2, 0))).a,
+      0,
+      reason: 'beside the open page',
+    );
+  });
+
+  testWidgets('round a star it keeps off the next one', (tester) async {
+    await show(tester, SpectrumRating(value: 3, onChanged: (_) {}));
+    final star = tester.getRect(
+      find
+          .descendant(
+            of: find.byType(SpectrumRating),
+            matching: find.byType(SpectrumSurface),
+          )
+          .at(2),
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    Future<double> at(double out) async =>
+        (await pixel(tester, star.centerLeft - Offset(out, 0))).a;
+    expect(await at(1), 1, reason: 'the ring');
+    expect(await at(3), 0, reason: 'before the star beside it');
+  });
 }

@@ -53,7 +53,9 @@ class SpectrumPagination extends StatelessWidget {
   /// the figures.
   final SpectrumStyle? style;
 
-  static const double _gap = 2;
+  // As between Spectrum's own buttons in a row: the ring round one keeps off the
+  // next.
+  static const double _gap = 8;
 
   @override
   Widget build(BuildContext context) {
