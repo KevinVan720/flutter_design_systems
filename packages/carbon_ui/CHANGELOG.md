@@ -15,6 +15,7 @@
 
 - New `colors` in `CarbonThemeData.copyWith` change the text's colours alone, on a phone too. The typefaces, sizes and
   weights you had set in the `textTheme` went back to Carbon's own.
+- A `CarbonNumberField` takes a tap over its whole height. A tap over or under the number did nothing.
 
 ## 5.7.0
 
