@@ -6,6 +6,8 @@ library;
 
 import 'dart:ui' show Color;
 
+import 'package:ui_core/ui_core.dart' show RawPalette;
+
 import '../colors.dart';
 import 'presets.g.dart';
 
@@ -36,16 +38,31 @@ final Fluent2Colors fluent2ContrastColors = Fluent2Colors.fromMap({
     token: _tokens[token] ?? _colorOf(token) ?? own,
 });
 
-/// The shared palette: no hue is left, so a face or a badge is told by its
-/// words and its line.
+/// The shared palette. Its full colours (`BorderActive`) keep their hues, for
+/// the marks and the shares of a chart that nothing else tells apart; a face
+/// or a badge is told by its words and its line.
 final Fluent2SharedColors fluent2ContrastShared = Fluent2SharedColors.fromMap({
-  for (final name in fluent2SharedDark.toMap().keys)
+  for (final MapEntry(key: name, value: own)
+      in fluent2SharedDark.toMap().entries)
     name: name.contains('BorderActive')
-        ? fluent2ContrastBright
+        ? _onBlack(own)
         : name.endsWith('Background1') || name.endsWith('Background2')
         ? fluent2ContrastPage
         : fluent2ContrastInk,
 });
+
+/// [hue], as much lighter as it needs to stand out on the page.
+Color _onBlack(Color hue) {
+  var color = hue;
+  for (
+    var white = .05;
+    RawPalette.contrastRatio(color, fluent2ContrastPage) < 4.5;
+    white += .05
+  ) {
+    color = Color.lerp(hue, fluent2ContrastInk, white)!;
+  }
+  return color;
+}
 
 /// The colour of a token by its name: what it colours, and whether that is
 /// under the pointer, pressed or chosen. Null for a shadow.

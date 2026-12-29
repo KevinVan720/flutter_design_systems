@@ -8,6 +8,9 @@
   white words and lines on black, one bright blue for what is under the pointer or chosen, no shadows and no see-through
   panels, in both flavours. `Fluent2ThemeData.highContrast` is that theme, to offer as a choice of the app's own. An app
   that has its own puts a `MediaQuery` with `highContrast: false` above its `Fluent2App`.
+- In high contrast the full colours of the shared palette (`paletteTealBorderActive` and the others) keep their hues,
+  for the marks and the shares of a chart. A `Fluent2Avatar` with initials, a `Fluent2IconTile` and a `Fluent2DateBlock`
+  have a line round them there.
 
 ### Changed
 
