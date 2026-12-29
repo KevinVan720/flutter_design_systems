@@ -45,6 +45,15 @@ class Fluent2WordsRoom extends SingleChildRenderObjectWidget {
       ..line = line
       ..lines = lines;
   }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('room', room))
+      ..add(DoubleProperty('line', line))
+      ..add(IntProperty('lines', lines));
+  }
 }
 
 class _RenderWordsRoom extends RenderShiftedBox {

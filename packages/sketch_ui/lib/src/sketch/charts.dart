@@ -12,12 +12,14 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'parts/menu.dart' show SketchPanel;
 import 'collections.dart' show SketchDisclosure;
+import 'hatch.dart' show SketchHatchPattern;
 import 'parts/chart_inks.dart';
+import 'parts/menu.dart' show SketchPanel;
+import 'parts/series_fill.dart';
 import 'parts/styled.dart';
-import 'pencil.dart';
 import 'parts/words.dart';
+import 'pencil.dart';
 import 'theme.dart';
 
 /// A chart's series: its name and points.
@@ -268,10 +270,12 @@ class _LinePainter extends _AxesPainter {
     super.axis,
     super.axisWidth,
     required this.palette,
+    required this.pattern,
     required this.filled,
   });
 
   final List<Color> palette;
+  final SketchHatchPattern pattern;
   final bool filled;
 
   @override
@@ -305,13 +309,14 @@ class _LinePainter extends _AxesPainter {
           canvas
             ..save()
             ..clipPath(under);
-          sketchSeriesHatch(
+          sketchSeriesFill(
             canvas,
             Rect.fromLTRB(plot.left, plot.top, plot.right, base),
-            sketchSeriesAngles[i % sketchSeriesAngles.length],
+            i,
             Paint()
               ..color = color.withValues(alpha: 0.45)
               ..strokeWidth = 1,
+            pattern: pattern,
             gap: 6,
           );
           canvas.restore();
@@ -419,6 +424,7 @@ class _LinePainter extends _AxesPainter {
   bool shouldRepaint(_LinePainter old) =>
       super.shouldRepaint(old) ||
       old.palette != palette ||
+      old.pattern != pattern ||
       old.filled != filled;
 }
 
@@ -468,10 +474,12 @@ class _BarPainter extends _AxesPainter {
     super.axis,
     super.axisWidth,
     required this.palette,
+    required this.pattern,
     this.wash,
   });
 
   final List<Color> palette;
+  final SketchHatchPattern pattern;
   final Color? wash;
 
   @override
@@ -544,26 +552,28 @@ class _BarPainter extends _AxesPainter {
       canvas
         ..save()
         ..clipPath(inside);
-      final angle = sketchSeriesAngles[bar.series % sketchSeriesAngles.length];
-      sketchSeriesHatch(
+      sketchSeriesFill(
         canvas,
         rect,
-        angle,
+        bar.series,
         Paint()
           ..color = color.withValues(alpha: picked ? 0.9 : 0.6)
           ..strokeWidth = picked ? 1.6 : 1.2,
+        pattern: pattern,
         gap: 4.5,
       );
       // The picked bar cross-hatched: a second hatch across the first.
       if (picked) {
-        sketchSeriesHatch(
+        sketchSeriesFill(
           canvas,
           rect,
-          angle + math.pi / 2,
+          bar.series,
           Paint()
             ..color = color.withValues(alpha: 0.9)
             ..strokeWidth = 1.2,
+          pattern: pattern,
           gap: 4.5,
+          over: true,
         );
       }
       canvas
@@ -613,7 +623,10 @@ class _BarPainter extends _AxesPainter {
 
   @override
   bool shouldRepaint(_BarPainter old) =>
-      super.shouldRepaint(old) || old.palette != palette || old.wash != wash;
+      super.shouldRepaint(old) ||
+      old.palette != palette ||
+      old.pattern != pattern ||
+      old.wash != wash;
 }
 
 class _ReadoutLayout extends SingleChildLayoutDelegate {
@@ -728,9 +741,10 @@ class _Legend extends StatelessWidget {
               children: [
                 CustomPaint(
                   size: const Size.square(12),
-                  painter: SketchSeriesSwatch(
+                  painter: SketchSeriesMark(
                     color,
-                    sketchSeriesAngles[i % sketchSeriesAngles.length],
+                    i,
+                    theme.effects.hatch.pattern,
                     theme.effects.line,
                   ),
                 ),
@@ -1050,6 +1064,7 @@ class SketchLineChart extends StatelessWidget {
       axis: _axisInk(rest),
       axisWidth: rest.side?.width ?? 1.4,
       palette: palette,
+      pattern: theme.effects.hatch.pattern,
       filled: _filled,
     ),
   );
@@ -1195,6 +1210,7 @@ class SketchBarChart extends StatelessWidget {
       axis: _axisInk(rest),
       axisWidth: rest.side?.width ?? 1.4,
       palette: palette,
+      pattern: theme.effects.hatch.pattern,
       wash: rest.overlayColor?.resolve(const {WidgetState.hovered}),
     ),
   );
@@ -1333,6 +1349,7 @@ class SketchPieChart extends StatelessWidget {
                 painter: _PiePainter(
                   details: d,
                   palette: palette,
+                  pattern: theme.effects.hatch.pattern,
                   paper: rest.backgroundColor ?? c.paper,
                   pencil: c.pencil,
                   accent: c.accent,
@@ -1558,6 +1575,7 @@ class _PiePainter extends CustomPainter {
   const _PiePainter({
     required this.details,
     required this.palette,
+    required this.pattern,
     required this.paper,
     required this.pencil,
     required this.accent,
@@ -1566,6 +1584,7 @@ class _PiePainter extends CustomPainter {
 
   final RawPieChartDetails details;
   final List<Color> palette;
+  final SketchHatchPattern pattern;
   final Color paper;
   final Color pencil;
 
@@ -1679,13 +1698,14 @@ class _PiePainter extends CustomPainter {
         ..save()
         ..clipPath(path)
         ..drawRect(outer, Paint()..color = paper);
-      sketchSeriesHatch(
+      sketchSeriesFill(
         canvas,
         outer,
-        sketchSeriesAngles[i % sketchSeriesAngles.length],
+        i,
         Paint()
           ..color = color.withValues(alpha: lit == i ? 0.95 : 0.7)
           ..strokeWidth = 1.4,
+        pattern: pattern,
         gap: 4.5,
       );
       canvas
@@ -1730,6 +1750,7 @@ class _PiePainter extends CustomPainter {
   bool shouldRepaint(_PiePainter old) =>
       old.details != details ||
       old.palette != palette ||
+      old.pattern != pattern ||
       old.paper != paper ||
       old.pencil != pencil ||
       old.accent != accent ||

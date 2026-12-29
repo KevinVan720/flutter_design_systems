@@ -12,6 +12,8 @@
   corners were fixed. In the usual theme it looks as before.
 - A `SpectrumSplitButton` takes its corners from `SpectrumCorners.button`. It had round ends whatever the theme said.
 - An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+- The finest shadow round a card, a select box and a toolbar takes a phone less time to draw. It was so slightly blurred
+  that Flutter's renderer took the long way for it, anew for every frame. It looks the same.
 
 ## 1.0.0
 

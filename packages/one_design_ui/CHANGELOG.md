@@ -5,6 +5,8 @@
 - With less motion a page is there, and gone, within 100 ms, one of `OnePageRoute.fade` too. With an iPhone's Reduce
   Motion it faded for as long as it otherwise slides.
 - An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+- `OneScaffold`'s bar and the action beside it blur the page behind them once between them. Each blurred it for itself,
+  in every frame.
 
 ## 1.0.0
 

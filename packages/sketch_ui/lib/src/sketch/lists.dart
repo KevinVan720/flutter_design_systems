@@ -841,7 +841,8 @@ class SketchCard extends StatelessWidget {
   final Widget child;
 
   /// The space inside its line; [RawStyle.padding], else 16 on each side,
-  /// when null.
+  /// when null. With [EdgeInsets.zero] a picture or rows fill the card: they
+  /// stand inside its line and take its corners.
   final EdgeInsetsGeometry? padding;
 
   /// Called on a press; it is a key when given.
@@ -880,6 +881,35 @@ class SketchCard extends StatelessWidget {
             : states.contains(WidgetState.hovered)
             ? c.hoverOverlay
             : null);
+    final direction = Directionality.of(context);
+    final ink = sketchDecoration(
+      theme,
+      layered,
+      SketchDecoration(
+        fill: c.raised,
+        edge: featured ? c.textMuted : c.pencil,
+        stroke: theme.stroke,
+        emphasis: featured ? 1 : 0,
+        overlay: wash,
+        wobbleScale: 1.1,
+        drawnShadow: theme.shadow,
+        radii: theme.radiiFor(
+          const RawCorners.all(RawCorner.medium),
+          const Size(320, 160),
+        ),
+      ),
+      corners: const RawCorners.all(RawCorner.medium),
+      size: const Size(320, 160),
+    );
+    final room =
+        padding ??
+        sketchPadding(
+          layered,
+          context,
+          const EdgeInsets.all(SketchSpacing.regular),
+        );
+    final inside = _InsideFrame(ink, direction);
+    final flush = inside.cuts(room.resolve(direction));
     return SketchScribble(
       shown: states.contains(WidgetState.focused),
       width: 40,
@@ -893,36 +923,16 @@ class SketchCard extends StatelessWidget {
           SketchFrame(
             seed: sketchSeed('card${semanticLabel ?? featured}'),
             spring: sketchSpring(layered),
-            decoration: sketchDecoration(
-              theme,
-              layered,
-              SketchDecoration(
-                fill: c.raised,
-                edge: featured ? c.textMuted : c.pencil,
-                stroke: theme.stroke,
-                emphasis: featured ? 1 : 0,
-                overlay: wash,
-                wobbleScale: 1.1,
-                drawnShadow: theme.shadow,
-                radii: theme.radiiFor(
-                  const RawCorners.all(RawCorner.medium),
-                  const Size(320, 160),
+            decoration: ink,
+            child: ClipPath(
+              clipper: flush ? inside : null,
+              clipBehavior: flush ? Clip.antiAlias : Clip.none,
+              child: Padding(
+                padding: room,
+                child: sketchContent(
+                  layered,
+                  child: sketchAligned(layered, child),
                 ),
-              ),
-              corners: const RawCorners.all(RawCorner.medium),
-              size: const Size(320, 160),
-            ),
-            child: Padding(
-              padding:
-                  padding ??
-                  sketchPadding(
-                    layered,
-                    context,
-                    const EdgeInsets.all(SketchSpacing.regular),
-                  ),
-              child: sketchContent(
-                layered,
-                child: sketchAligned(layered, child),
               ),
             ),
           ),
@@ -951,6 +961,42 @@ class SketchCard extends StatelessWidget {
       ..add(FlagProperty('featured', value: featured, ifTrue: 'featured'))
       ..add(FlagProperty('tappable', value: onTap != null, ifTrue: 'tappable'));
   }
+}
+
+// A clip inside a card's drawn line, as far from it as a [SketchMedia]'s
+// picture stands: what a card with little room round it holds, a picture or
+// rows, leaves the line and its corners whole.
+class _InsideFrame extends CustomClipper<Path> {
+  const _InsideFrame(this.decoration, this.direction);
+
+  final SketchDecoration decoration;
+  final TextDirection direction;
+
+  static const double _inset = 3;
+
+  Path _of(Rect box) => sketchDecorationOutline(
+    sketchNested(decoration, _inset, direction),
+    box.deflate(_inset),
+    direction,
+  );
+
+  // Whether a box of content with [room] round it runs past the outline.
+  bool cuts(EdgeInsets room) {
+    const box = Rect.fromLTWH(0, 0, 1000, 1000);
+    final content = room.deflateRect(box);
+    final outline = _of(box);
+    return !outline.contains(content.topLeft) ||
+        !outline.contains(content.topRight) ||
+        !outline.contains(content.bottomLeft) ||
+        !outline.contains(content.bottomRight);
+  }
+
+  @override
+  Path getClip(Size size) => _of(Offset.zero & size);
+
+  @override
+  bool shouldReclip(_InsideFrame old) =>
+      old.decoration != decoration || old.direction != direction;
 }
 
 /// A number with its name under it, in a card: a figure for an overview.

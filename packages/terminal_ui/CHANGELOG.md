@@ -14,6 +14,8 @@
   a `TermMenu` a sign before the words kept the page's colours: dark blue on black in light mode.
 - A line break in a `TermListTile`'s `subtitle` stays one beside a `trailing`; the second line was lost without a sign. A
   row on one line sets the lines side by side.
+- Words in a `TermListTile` that fill their room to the last cell stand there whole on the web and on Linux too. They
+  ended in an ellipsis.
 - `TermCrt.phosphor` and `TermCrt.amber` glow at 0.3 in place of 0.5: the light also falls on the dark words of a filled
   button, which could hardly be read. An app's own `glow` is drawn as given.
 - The words in an open dialog or sheet and the veil behind it follow the app's theme when it changes. They kept the

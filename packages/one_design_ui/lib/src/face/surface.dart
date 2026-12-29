@@ -296,6 +296,7 @@ class _OneSurfaceState extends State<OneSurface>
       overhang: widget.overhang,
       opacity: widget.opacity ?? fading,
       far: OneThrough.of(context),
+      group: BackdropGroup.of(context)?.backdropKey,
       child: fading == null || child == null
           ? child
           : OneFading(
@@ -319,6 +320,7 @@ class _Piece extends SingleChildRenderObjectWidget {
     required this.overhang,
     required this.opacity,
     required this.far,
+    required this.group,
     super.child,
   });
 
@@ -332,6 +334,9 @@ class _Piece extends SingleChildRenderObjectWidget {
   final EdgeInsets overhang;
   final Animation<double>? opacity;
   final Animation<double> far;
+
+  // Pieces of one group share what they blur.
+  final BackdropKey? group;
 
   // How much of what lies behind comes through.
   double get through =>
@@ -597,6 +602,7 @@ class RenderOneSurface extends RenderProxyBox {
     final box = outline.rect;
     void behind(PaintingContext context, Offset _) {
       final layer = _behind.layer ??= BackdropFilterLayer();
+      layer.backdropKey = _piece.group;
       layer.filter = ui.ImageFilter.compose(
         outer: ColorFilter.matrix(
           _under(tint, 1 + (bar ? 0.8 : 2.1) * _piece.glass.vividness!),

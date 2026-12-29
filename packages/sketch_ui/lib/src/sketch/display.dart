@@ -10,9 +10,11 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'feedback.dart' show SketchTone;
+import 'hatch.dart' show SketchHatchPattern;
 import 'icons.dart';
 import 'parts/chart_inks.dart';
 import 'parts/ink_layers.dart';
+import 'parts/series_fill.dart';
 import 'parts/styled.dart';
 import 'parts/words.dart';
 import 'pencil.dart';
@@ -1848,8 +1850,6 @@ class _PartsMeter extends StatelessWidget {
   Color _inkOf(SketchColors c, RawPartsMeterDetails details, int i) =>
       details.parts[i].color ?? sketchSeriesColor(c, i);
 
-  double _angleOf(int i) => sketchSeriesAngles[i % sketchSeriesAngles.length];
-
   Widget _hatched(
     BuildContext context,
     RawPartsMeterDetails details,
@@ -1857,6 +1857,7 @@ class _PartsMeter extends StatelessWidget {
   ) {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
+    final pattern = theme.effects.hatch.pattern;
     final time = rawReduceMotionOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 160);
@@ -1869,7 +1870,6 @@ class _PartsMeter extends StatelessWidget {
         math.max(from + 6, (part.start + part.share) * width),
       );
       final ink = _inkOf(c, details, i);
-      final angle = _angleOf(i);
       final picked = details.active == i;
       children
         ..add(
@@ -1882,12 +1882,12 @@ class _PartsMeter extends StatelessWidget {
               opacity: details.active == null || picked ? 1 : 0.4,
               duration: time,
               child: CustomPaint(
-                painter: _PartInk(ink, angle),
+                painter: _PartInk(ink, i, pattern),
                 child: AnimatedOpacity(
                   opacity: picked ? 1 : 0,
                   duration: time,
                   child: CustomPaint(
-                    painter: _PartInk(ink, angle + math.pi / 2),
+                    painter: _PartInk(ink, i, pattern, over: true),
                   ),
                 ),
               ),
@@ -1964,9 +1964,10 @@ class _PartsMeter extends StatelessWidget {
                             ),
                           )
                         : CustomPaint(
-                            painter: SketchSeriesSwatch(
+                            painter: SketchSeriesMark(
                               _inkOf(c, details, i),
-                              _angleOf(i),
+                              i,
+                              theme.effects.hatch.pattern,
                               theme.effects.line,
                             ),
                           ),
@@ -2021,27 +2022,35 @@ class _PartsMeter extends StatelessWidget {
 
 // A part's hatching on a light rub of the same pencil.
 class _PartInk extends CustomPainter {
-  const _PartInk(this.color, this.angle);
+  const _PartInk(this.color, this.series, this.pattern, {this.over = false});
 
   final Color color;
-  final double angle;
+  final int series;
+  final SketchHatchPattern pattern;
+  final bool over;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     canvas.drawRect(rect, Paint()..color = color.withValues(alpha: 0.12));
-    sketchSeriesHatch(
+    sketchSeriesFill(
       canvas,
       rect,
-      angle,
+      series,
       Paint()
         ..color = color
         ..strokeWidth = 1.4,
+      pattern: pattern,
+      over: over,
     );
   }
 
   @override
-  bool shouldRepaint(_PartInk old) => old.color != color || old.angle != angle;
+  bool shouldRepaint(_PartInk old) =>
+      old.color != color ||
+      old.series != series ||
+      old.pattern != pattern ||
+      old.over != over;
 }
 
 // A meter's ink: its box's inside, cut at the value's end by a stroke

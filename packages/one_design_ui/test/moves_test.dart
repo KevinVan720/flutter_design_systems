@@ -4,6 +4,7 @@ import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show kTouchSlop;
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:one_design_ui/one_design_ui.dart';
@@ -615,6 +616,26 @@ void main() {
       await wait(tester);
       expect(find.text('Sort by'), findsNothing);
       expect(find.text('Sorted'), findsOneWidget);
+      await clear(tester);
+    });
+
+    testWidgets('blur what is behind them once with the action beside them', (
+      tester,
+    ) async {
+      await _app(tester, app());
+      final keys = <BackdropKey?>[];
+      void look(Layer layer) {
+        if (layer is BackdropFilterLayer) keys.add(layer.backdropKey);
+        if (layer is! ContainerLayer) return;
+        for (var l = layer.firstChild; l != null; l = l.nextSibling) {
+          look(l);
+        }
+      }
+
+      look(tester.binding.renderViews.first.debugLayer!);
+      expect(keys, hasLength(2));
+      expect(keys.toSet(), hasLength(1));
+      expect(keys.first, isNotNull);
       await clear(tester);
     });
 

@@ -319,11 +319,16 @@ class Metal {
   /// that what the plate holds stays as clear of it.
   EdgeInsets rimRoom(double w) => EdgeInsets.all(math.max(0, rim(w) - w));
 
+  /// The face inside a [bezel] of [w] round [r]. A small part keeps half its
+  /// width for it.
+  RRect faceOf(RRect r, double w) =>
+      r.deflate(math.min(rim(w), math.max(w, math.min(r.width, r.height) / 4)));
+
   /// A chrome bezel round [r] with a rolled inner lip, [w] wide in
   /// Streamline's own shapes; returns the face.
   RRect bezel(Canvas c, RRect r, double w, {double shadow = 1}) {
-    // A small part keeps half its width for its face.
-    w = math.min(rim(w), math.max(w, math.min(r.width, r.height) / 4));
+    final face = faceOf(r, w);
+    w = face.left - r.left;
     softShadow(
       c,
       r,
@@ -352,7 +357,7 @@ class Metal {
         weight: math.min(1.7, w * 0.45),
       );
     }
-    return r.deflate(w);
+    return face;
   }
 
   /// A seat cut into a surface's enamel: a shadowed recess with a thin chrome

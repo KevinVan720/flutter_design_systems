@@ -21,6 +21,9 @@
 - With less motion the arrow of a `CivicAccordion` points the other way at once. It turned.
 - In a theme with rounder corners the line round a `CivicMenu`, a `CivicContextMenu` and the list of a `CivicSelect`, a
   `CivicCombobox` or a `CivicMultiSelect` is whole. Their rows covered it at the four corners.
+- Under a pointer the thick line of a link stands clear of the letters' feet. It covered them, and "pay" read as "pav".
+  The same goes for a `CivicAccordion`, a `CivicDetails` and the title of a `CivicTopBar`. The thin line at rest is as
+  it was.
 
 ## 5.8.0
 

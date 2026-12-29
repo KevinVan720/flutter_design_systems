@@ -1,0 +1,201 @@
+part of '../checks.dart';
+
+/// Whether every blur a screen draws is one its renderer draws quickly: none is
+/// of half a pixel or less.
+///
+/// Impeller, which draws a Flutter app on a phone, has a short way to blur a
+/// box, a round box or a circle, unless the blur's sigma is 0.5 or less. It
+/// takes that for no blur, and then blurs the shape the long way, in passes of
+/// its own, in every frame. One such shadow under each of seven keys took
+/// longer than all the rest of their page. A sigma of 0.51 looks the same and
+/// takes the short way.
+///
+/// It finds a `MaskFilter.blur` in anything that paints: a painter, a
+/// decoration, a render object. A [BoxShadow] with a [BoxShadow.blurRadius]
+/// always has a sigma over 0.5, so one is never named.
+///
+/// ```dart
+/// const DesignBlurCheck(label: 'Mine')
+///     .check(tester.element(find.byType(SettingsScreen)))
+///     .verify();
+/// ```
+///
+/// It reads what is painted by painting it once more, on a canvas that only
+/// listens. A state that draws a blur of its own (a press, a focus) has to be
+/// on the screen. Flutter tells a blur's sigma to one decimal place, so one
+/// between two hundredths, 0.475, can go unnoticed.
+@immutable
+class DesignBlurCheck implements DesignCheck {
+  /// A check whose messages name [label].
+  const DesignBlurCheck({this.label = ''});
+
+  /// What the check's messages call what it checks: the design system, the
+  /// screen or the part.
+  final String label;
+
+  @override
+  Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) async {
+    // In a frame, as everything is painted: some paint by the frame's time.
+    late DesignReport report;
+    (Object, StackTrace)? thrown;
+    tester.binding.addPostFrameCallback((_) {
+      try {
+        report = check(_testedContext(tester, at));
+      } on Object catch (error, stack) {
+        thrown = (error, stack);
+      }
+    });
+    tester.binding.scheduleFrame();
+    await tester.pump();
+    if (thrown case (final error, final stack)) {
+      Error.throwWithStackTrace(error, stack);
+    }
+    return report;
+  }
+
+  /// Checks everything painted under [context]. A screen that paints by the
+  /// frame's time can only be read in a frame, as [DesignChecks.runDesignCheck]
+  /// does it.
+  DesignReport check(BuildContext context) {
+    final root = context.findRenderObject();
+    if (root is! RenderBox || !root.hasSize) {
+      return DesignReport(label, const []);
+    }
+    final heard = _BlurCanvas();
+    final painting = _BlurContext(heard);
+    // A test draws box shadows hard; an app doesn't.
+    final hard = debugDisableShadows;
+    debugDisableShadows = false;
+    try {
+      painting.paintChild(root, _offsetInLayer(root));
+    } finally {
+      debugDisableShadows = hard;
+      painting.dispose();
+    }
+    return DesignReport(label, [
+      for (final (box, sigma) in heard.fine)
+        '${_casterName(box)} draws a blur of $sigma, which a phone blurs the '
+            'long way in every frame: 0.51 looks the same and is drawn quickly',
+    ]);
+  }
+
+  // Where [box] is painted in its layer, so that painting it once more leaves
+  // the layers under it where they are.
+  static Offset _offsetInLayer(RenderBox box) {
+    RenderObject up = box;
+    while (!up.isRepaintBoundary && up.parent != null) {
+      up = up.parent!;
+    }
+    return up == box
+        ? Offset.zero
+        : MatrixUtils.transformPoint(box.getTransformTo(up), Offset.zero);
+  }
+}
+
+// Paints on [ear], and tells it which render object paints.
+class _BlurContext extends TestRecordingPaintingContext {
+  _BlurContext(this.ear) : super(ear);
+
+  final _BlurCanvas ear;
+
+  // Held until everything is painted, and by what keeps one after that.
+  final List<LayerHandle<Layer>> _handles = [];
+
+  L _hold<L extends Layer>(L layer) {
+    _handles.add(LayerHandle<Layer>(layer));
+    return layer;
+  }
+
+  @override
+  void paintChild(RenderObject child, Offset offset) {
+    final outer = ear.painting;
+    ear.painting = child;
+    child.paint(this, child.isRepaintBoundary ? Offset.zero : offset);
+    ear.painting = outer;
+  }
+
+  @override
+  OpacityLayer pushOpacity(
+    Offset offset,
+    int alpha,
+    PaintingContextCallback painter, {
+    OpacityLayer? oldLayer,
+  }) {
+    painter(this, offset);
+    // The one on the screen stays.
+    return oldLayer ?? _hold(OpacityLayer());
+  }
+
+  @override
+  ColorFilterLayer pushColorFilter(
+    Offset offset,
+    ColorFilter colorFilter,
+    PaintingContextCallback painter, {
+    ColorFilterLayer? oldLayer,
+  }) {
+    painter(this, offset);
+    return oldLayer ?? _hold(ColorFilterLayer());
+  }
+
+  @override
+  void dispose() {
+    for (final handle in _handles) {
+      handle.layer = null;
+    }
+    super.dispose();
+  }
+}
+
+// A canvas that draws nothing and listens for blurs that are too fine.
+class _BlurCanvas implements Canvas {
+  RenderObject? painting;
+
+  /// The boxes that draw one, each with its sigma.
+  final Set<(RenderBox, String)> fine = {};
+
+  @override
+  void noSuchMethod(Invocation call) {
+    for (final paint in call.positionalArguments.whereType<Paint>()) {
+      final sigma = switch (paint.maskFilter) {
+        final filter? => _fineSigma(filter),
+        null => null,
+      };
+      if (sigma == null) continue;
+      RenderObject? box = painting;
+      while (box != null && box is! RenderBox) {
+        box = box.parent;
+      }
+      if (box is RenderBox) fine.add((box, sigma));
+    }
+  }
+
+  @override
+  int getSaveCount() => 1;
+
+  @override
+  Float64List getTransform() => Matrix4.identity().storage;
+
+  @override
+  Rect getLocalClipBounds() => Rect.largest;
+
+  @override
+  Rect getDestinationClipBounds() => Rect.largest;
+
+  // [filter]'s sigma where it is over 0 and at most 0.5. A mask filter tells
+  // its sigma in words alone, to one decimal place; past that, it equals the
+  // filter made with the same one.
+  static String? _fineSigma(MaskFilter filter) {
+    final told = RegExp(r', (\d+\.\d)\)$').firstMatch('$filter')?[1];
+    if (told == null || double.parse(told) > 0.5) return null;
+    bool isOf(double sigma) => BlurStyle.values.any(
+      (style) => filter == MaskFilter.blur(style, sigma),
+    );
+    if (isOf(0)) return null;
+    for (var hundredths = 1; hundredths <= 50; hundredths++) {
+      // A paint keeps it in single precision.
+      final sigma = hundredths / 100;
+      if (isOf(Float32List.fromList([sigma]).single)) return '$sigma';
+    }
+    return told == '0.5' ? null : 'about $told';
+  }
+}

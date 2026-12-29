@@ -441,12 +441,15 @@ class _OneScaffoldState extends State<OneScaffold> {
         ),
         Padding(
           padding: EdgeInsets.fromLTRB(12, 26, 12, math.max(22, foot)),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Flexible(child: bar),
-              if (action != null) ...[const SizedBox(width: 8), action],
-            ],
+          // The two blur what lies behind them together.
+          child: BackdropGroup(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Flexible(child: bar),
+                if (action != null) ...[const SizedBox(width: 8), action],
+              ],
+            ),
           ),
         ),
       ],

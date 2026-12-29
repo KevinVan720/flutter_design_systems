@@ -811,6 +811,80 @@ _Outline _outline(
   );
 }
 
+/// [child] with [room] round it, cut to the outline [decoration] is painted
+/// with, inside its edge line, where the room is too little to keep it clear
+/// of that line and its corners: a picture or rows flush in a panel. With
+/// more room nothing is cut.
+class StudioFlush extends StatelessWidget {
+  /// [child] with [room] round it on [decoration].
+  const StudioFlush({
+    super.key,
+    required this.decoration,
+    required this.room,
+    required this.child,
+  });
+
+  /// How the surface it stands on looks.
+  final StudioDecoration decoration;
+
+  /// Round [child].
+  final EdgeInsetsGeometry room;
+
+  /// What stands on the surface.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final light = StudioLight.of(context);
+    final direction = Directionality.of(context);
+    final clipper = _FlushClipper(
+      decoration.resolveCorners(StudioTheme.of(context)),
+      direction,
+      light.cornerStyle,
+      light.stroke,
+    );
+    final flush = clipper.cuts(room.resolve(direction));
+    return ClipPath(
+      clipper: flush ? clipper : null,
+      clipBehavior: flush ? Clip.antiAlias : Clip.none,
+      child: Padding(padding: room, child: child),
+    );
+  }
+}
+
+class _FlushClipper extends CustomClipper<Path> {
+  const _FlushClipper(this.face, this.direction, this.style, this.line);
+
+  final StudioDecoration face;
+  final TextDirection direction;
+  final RawCornerStyle style;
+  final double line;
+
+  Path _of(Rect box) =>
+      _outline(box, face, direction, style).deflate(line).path;
+
+  // Whether a box of content with [room] round it runs past the outline.
+  bool cuts(EdgeInsets room) {
+    const box = Rect.fromLTWH(0, 0, 1000, 1000);
+    final content = room.deflateRect(box);
+    final outline = _of(box);
+    return !outline.contains(content.topLeft) ||
+        !outline.contains(content.topRight) ||
+        !outline.contains(content.bottomLeft) ||
+        !outline.contains(content.bottomRight);
+  }
+
+  @override
+  Path getClip(Size size) => _of(Offset.zero & size);
+
+  @override
+  bool shouldReclip(_FlushClipper old) =>
+      old.face != face ||
+      old.direction != direction ||
+      old.style != style ||
+      old.line != line;
+}
+
 // How far a key's socket stands off the key.
 const double _socketGap = 2;
 

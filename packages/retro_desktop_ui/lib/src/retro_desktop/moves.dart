@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPalette;
 
 import 'places.dart' show RetroDesktopNavItem;
 import 'component_themes.dart';
@@ -8,6 +9,7 @@ import 'parts/caps.dart';
 import 'parts/face.dart';
 import 'localizations.dart';
 import 'press.dart';
+import 'row_ground.dart';
 import 'theme.dart';
 import 'tokens.dart';
 import 'parts/glyph.dart';
@@ -486,6 +488,23 @@ class RetroDesktopStepProgress extends StatelessWidget {
     final step = retroDesktopStyleSizes([style, t.progressTheme], const {});
     final stepHeight = step.constrainHeight(7);
     final stepWidth = step.hasTightWidth ? step.maxWidth : null;
+    // A step still to come is a fill alone. Where that can hardly be told from
+    // what it stands on (dark mode's greys on a list box, a palette of two
+    // colours), it has the line a well has round it.
+    final c = t.colors;
+    final lit = c.platinum != t.page.platinum;
+    final bare = RetroDesktopInnerOutline.maybeOf(context) == null;
+    final ground =
+        (lit ? null : RetroDesktopRowGround.maybeOf(context)?.color) ??
+        (bare && !lit ? c.desktop : c.platinum);
+    final toCome = t.shapes.full.copyWith(
+      side: RawPalette.contrastRatio(c.platinumDark, ground) < 1.13
+          ? BorderSide(
+              color: c.control,
+              width: t.strokes.regular == 0 ? 1 : t.strokes.regular,
+            )
+          : null,
+    );
     final fraction =
         '${localizations.formatInteger(currentStep + 1)} / ${localizations.formatInteger(count)}';
     return Semantics(
@@ -523,10 +542,10 @@ class RetroDesktopStepProgress extends StatelessWidget {
                         // Each step is a capsule in the theme's family.
                         child: DecoratedBox(
                           decoration: ShapeDecoration(
-                            shape: t.shapes.full,
+                            shape: i <= currentStep ? t.shapes.full : toCome,
                             color: i <= currentStep
-                                ? t.colors.highlight
-                                : t.colors.platinumDark,
+                                ? c.highlight
+                                : c.platinumDark,
                           ),
                         ),
                       ),

@@ -5,6 +5,8 @@
 - With less motion a page is there, and gone, within 100 ms. With an iPhone's Reduce Motion it faded for as long as it
   otherwise slides, 500 ms.
 - An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+- The hair of shadow round a raised piece, a menu or a slider's knob, takes a phone less time to draw. It was so
+  slightly blurred that Flutter's renderer took the long way for it, anew for every frame. It looks the same.
 
 ## 1.0.0
 

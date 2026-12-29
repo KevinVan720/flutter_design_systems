@@ -13,6 +13,7 @@ import '../../parts/cap.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/hit_slop.dart';
+import '../../parts/ink_on.dart';
 import '../../parts/key_focus.dart';
 import '../../parts/own_size.dart';
 import '../../parts/press_face.dart';
@@ -798,9 +799,16 @@ class FrostedCheckbox extends StatelessWidget {
     // In light mode a checked one holds its value in ink: an ink disc (the main
     // act's fill, without its lift) with the tick in the act's light word,
     // easing in over the glass. A wrong one keeps its glass and its over
-    // ink; in dark mode the glass reads as it is; an app's fill is its own.
+    // ink; in dark mode the glass reads as it is; an app's fill is its own,
+    // its tick in the words' ink where that reads on it.
     final inked = on && !t.isDark && fill == null && !wrong;
-    final tick = mark ?? (inked ? t.colorScheme.onButton : null);
+    final tick =
+        mark ??
+        (inked
+            ? t.colorScheme.onButton
+            : fill == null
+            ? null
+            : frostedCheckOn(t, fill));
     // Under a finger an empty check takes the strong hairline's ink, and a
     // checked one loses its frost: the press shows on both.
     // Under the keyboard the ink disc grows a little lighter, as the main

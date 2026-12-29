@@ -4,8 +4,11 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Keeps an underline clear of Arabic descenders without moving the label,
-/// at one depth along each line of words.
+/// Keeps an underline clear of the letters' feet without moving the label, at
+/// one depth along each line of words: right to left every line, for Arabic
+/// descenders; left to right a line as thick as the one under a pointer, which
+/// would cover the feet (a "pay" read as "pav"). A thin line crosses them, as
+/// the text draws it.
 class CivicUnderlined extends StatelessWidget {
   /// Applies [style] to [child].
   const CivicUnderlined({super.key, required this.style, required this.child});
@@ -19,46 +22,71 @@ class CivicUnderlined extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ink = style.decorationColor ?? style.color;
-    if (Directionality.of(context) != TextDirection.rtl ||
-        ink == null ||
+    final thickness = style.decorationThickness ?? 1;
+    final double clear;
+    if (ink == null ||
         style.decoration?.contains(TextDecoration.underline) != true) {
-      return DefaultTextStyle.merge(style: style, child: child);
+      clear = 0;
+    } else if (Directionality.of(context) == TextDirection.rtl) {
+      clear = 1;
+    } else if ((style.decorationStyle ?? TextDecorationStyle.solid) ==
+        TextDecorationStyle.solid) {
+      clear = (thickness - _thin).clamp(0.0, 1.0);
+    } else {
+      clear = 0;
     }
     final size = MediaQuery.textScalerOf(context).scale(
       style.fontSize ?? DefaultTextStyle.of(context).style.fontSize ?? 19,
     );
+    // One tree whoever draws the line, so the label keeps its state.
     return _Underline(
-      ink: ink,
-      thickness: size / 19 * (style.decorationThickness ?? 1),
+      ink: clear == 0 ? null : ink,
+      thickness: size / 19 * thickness,
+      raised: (1 - clear) * _drop * size,
       // The words keep their decoration, so the painter knows them from a
       // glyph, in a colour that draws nothing. Not transparent black: the
       // text engine reads that as no colour at all and draws the words' own
       // underline in their colour, through the letters, beside this one.
       child: DefaultTextStyle.merge(
-        style: style.copyWith(decorationColor: const Color(0x00FFFFFF)),
+        style: clear == 0
+            ? style
+            : style.copyWith(decorationColor: const Color(0x00FFFFFF)),
         child: child,
       ),
     );
   }
+
+  /// The thickest line the text draws itself, through the feet; one thicker by
+  /// 1 stands clear of them, one between is on its way there.
+  static const double _thin = 1.5;
+
+  /// How far over the clear line the text's own stands, a share of the type's
+  /// size.
+  static const double _drop = 0.24;
 }
 
 class _Underline extends SingleChildRenderObjectWidget {
   const _Underline({
     required this.ink,
     required this.thickness,
+    required this.raised,
     required super.child,
   });
 
-  final Color ink;
+  /// The line's colour; null: the text draws its own.
+  final Color? ink;
   final double thickness;
+
+  /// How far over its clear place the line stands.
+  final double raised;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderUnderline(ink, thickness);
+      _RenderUnderline(ink, thickness, raised);
 
   @override
   void updateRenderObject(BuildContext context, _RenderUnderline renderObject) {
-    renderObject.update(ink, thickness);
+    renderObject.update(ink, thickness, raised);
   }
 }
 
@@ -66,22 +94,27 @@ class _Underline extends SingleChildRenderObjectWidget {
 final _word = RegExp(r'\S+');
 
 class _RenderUnderline extends RenderProxyBox {
-  _RenderUnderline(this.ink, this.thickness);
+  _RenderUnderline(this.ink, this.thickness, this.raised);
 
-  Color ink;
+  Color? ink;
   double thickness;
+  double raised;
 
-  void update(Color nextInk, double nextThickness) {
-    if (ink == nextInk && thickness == nextThickness) return;
+  void update(Color? nextInk, double nextThickness, double nextRaised) {
+    if (ink == nextInk && thickness == nextThickness && raised == nextRaised) {
+      return;
+    }
     ink = nextInk;
     thickness = nextThickness;
+    raised = nextRaised;
     markNeedsPaint();
   }
 
   @override
   void paint(PaintingContext context, Offset offset) {
     super.paint(context, offset);
-    if (ink.a == 0) return;
+    final ink = this.ink;
+    if (ink == null || ink.a == 0) return;
     final canvas = context.canvas;
     final paint = Paint()..color = ink;
     void underline(RenderObject node) {
@@ -129,7 +162,12 @@ class _RenderUnderline extends RenderProxyBox {
         canvas.transform(node.getTransformTo(this).storage);
         for (final line in lines.values) {
           canvas.drawRect(
-            Rect.fromLTRB(line.left, line.at, line.right, line.at + thickness),
+            Rect.fromLTWH(
+              line.left,
+              line.at - raised,
+              line.right - line.left,
+              thickness,
+            ),
             paint,
           );
         }

@@ -14,7 +14,8 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/rendering.dart' show RenderBlockSemantics;
+import 'package:flutter/rendering.dart'
+    show RenderAbstractViewport, RenderBlockSemantics;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart'
     show CustomSemanticsAction, SemanticsRole;
@@ -23,6 +24,7 @@ import 'package:flutter/widgets.dart';
 
 import 'internal/anchor_open.dart';
 import 'internal/back.dart';
+import 'internal/focus_held_for.dart';
 import 'internal/focus_visible.dart';
 import 'internal/held_key.dart';
 import 'internal/kept_clear.dart';
@@ -1702,6 +1704,11 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     position ??= context == null ? null : _innerScroll(context);
     final row = context?.findRenderObject();
     if (position == null || row == null || !row.attached) return;
+    final part = FocusHeldFor.of(node);
+    if (part != null) {
+      _showPart(context!, part);
+      return;
+    }
     position
       ..ensureVisible(
         row,
@@ -1711,6 +1718,36 @@ class _RawAnchoredOverlayState extends State<RawPopover>
         row,
         alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
       ).ignore();
+  }
+
+  // Shows [part] of what stands at [context], a calendar's day, in each list
+  // that scrolls it inside the surface. A list it shows in stays as it opened;
+  // else half as much again shows after it, that there is more.
+  void _showPart(BuildContext context, RenderObject part) {
+    final scope = _scope.context;
+    final outer = scope == null ? null : Scrollable.maybeOf(scope);
+    final tall = part is RenderBox && part.hasSize ? part.size : Size.zero;
+    var from = context;
+    while (true) {
+      final scrollable = Scrollable.maybeOf(from);
+      if (scrollable == null || identical(scrollable, outer)) return;
+      final position = scrollable.position;
+      final viewport = RenderAbstractViewport.maybeOf(from.findRenderObject());
+      if (viewport == null || !position.hasContentDimensions) return;
+      double toReveal(double alignment) => viewport
+          .getOffsetToReveal(part, alignment, axis: position.axis)
+          .offset;
+      final least = toReveal(1), most = toReveal(0);
+      final more = position.axis == Axis.vertical ? tall.height : tall.width;
+      if (position.pixels < least) {
+        position.jumpTo(
+          math.min(math.min(least + more / 2, most), position.maxScrollExtent),
+        );
+      } else if (position.pixels > most) {
+        position.jumpTo(math.max(most, position.minScrollExtent));
+      }
+      from = scrollable.context;
+    }
   }
 
   // [nodes] as they are read, top to bottom, then from the line's start: a
