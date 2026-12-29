@@ -61,12 +61,17 @@ For apps with a creative or fun theme.
 | Studio | [`studio_ui`](packages/studio_ui) | Flutter controls for audio and media apps, with brushed studio panels, dimmable readouts, faders, transport keys, and coordinated light and dark themes. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio/) · [pub.dev](https://pub.dev/packages/studio_ui) |
 | Terminal | [`terminal_ui`](packages/terminal_ui) | Terminal widgets for Flutter: an app drawn on a character grid, with box-drawn panes, bracketed buttons, inverse selection and keys beside every action. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/) · [pub.dev](https://pub.dev/packages/terminal_ui) |
 
-Thirty-one looks are built on `ui_core`. The [demo site](https://wenkaifan0720.github.io/flutter_design_systems/docs/) shows each one's components side by side, with the Dart code
+33 looks are built on `ui_core`. The [demo site](https://wenkaifan0720.github.io/flutter_design_systems/docs/) shows each one's components side by side, with the Dart code
 behind them, and runs [Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/), a team planner, in every look.
 
-Fluent, IBM Carbon, Liquid Glass and Material 3 Expressive are independent Flutter implementations, not affiliated with
-or endorsed by Microsoft, IBM, Apple or Google. HyperOS, Nothing OS and One UI are independent looks after HyperOS 4,
-Nothing OS 5 and One UI 9, not affiliated with or endorsed by Xiaomi, Nothing Technology or Samsung.
+Most packages carry a skill that tells a coding agent which part to use and what makes a screen look right:
+`dart run skills@ get --skill frosted-ui-screens` puts Frosted Glass's in your app, and each package's README names its
+own.
+
+Ant Design, Fluent, IBM Carbon, Liquid Glass, Material 3 Expressive and WeUI are independent Flutter implementations,
+not affiliated with or endorsed by Ant Group, Microsoft, IBM, Apple, Google or Tencent. Adobe Spectrum, HyperOS,
+Nothing OS and One UI are independent looks after Spectrum 2, HyperOS 4, Nothing OS 5 and One UI 9, not affiliated with
+or endorsed by Adobe, Xiaomi, Nothing Technology or Samsung.
 
 ## For design-system authors
 
@@ -79,7 +84,7 @@ Most apps add a look, which brings `ui_core` with it. To build a design system o
 
 ```yaml
 dependencies:
-  ui_core: ^3.7.0
+  ui_core: ^3.19.0
 ```
 
 `ui_core`'s README shows a button of your own, the behaviours, and who disposes what. The
@@ -88,8 +93,9 @@ agent.
 
 ## Feedback
 
-These are early releases, and feedback shapes the next ones: a component that's missing, a name that reads wrong, or a
-control that looks off at some size. Open an issue and say which package, which component, and the screen size.
+Most looks are at version 5. The newest ones are at 0.x, where a name can still change from one release to the next.
+If a component is missing, a name reads wrong or a control looks off at some size, open an issue and say which package,
+which component and the screen size.
 
 ## How the packages are made
 

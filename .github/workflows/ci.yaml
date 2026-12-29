@@ -347,13 +347,14 @@ jobs:
 
   words:
     # Names from the repository's private working history stay out of what the core packages publish and the root
-    # docs (tool/internal_words.sh lists them).
+    # docs (tool/internal_words.sh lists them), and the README's numbers are those of packages/ (tool/readme_counts.sh).
     name: Internal names
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: bash tool/internal_words.sh
+      - run: bash tool/readme_counts.sh
 
   satellites:
     # ui_core_host and ui_core_inventory are discontinued (1.0.0 was their last release); the documentation site keeps

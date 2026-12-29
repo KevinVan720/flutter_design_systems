@@ -30,6 +30,7 @@ the workspace fails: add it to the members in the root `pubspec.yaml`. CI also r
 
 - `dart format --output=none --set-exit-if-changed packages tool`;
 - `bash tool/internal_words.sh`, which keeps project-internal names out of the core packages and the root docs;
+- `bash tool/readme_counts.sh`, which holds the README's numbers against `packages/`: the looks and ui_core's version;
 - `ui_core_test` resolved outside the workspace at the lowest versions its ranges allow (`flutter pub downgrade`),
   then analyzed;
 - `tool/raw_canary` on Flutter's beta and master, every week and whenever `ui_core` changes. After adding a Raw
