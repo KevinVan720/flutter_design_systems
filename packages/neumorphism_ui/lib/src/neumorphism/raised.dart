@@ -1179,6 +1179,17 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
           outlined: true,
           child: _MenuWidth(
             width: widget.width ?? 280,
+            // As wide as its words, unless a width is given or an entry is more than words: a drawn one may not say
+            // how wide it is.
+            hugs:
+                widget.width == null &&
+                widget.items.every(
+                  (item) =>
+                      item.divider ||
+                      neumorphicStringOf(item.label) != null &&
+                          (item.note == null ||
+                              neumorphicStringOf(item.note) != null),
+                ),
             // A field's list starts at the field's width and widens to fit its widest entry, the chosen one in bold
             // with its check: an option's words never break onto a second line.
             least: widget.textStart != null && widget.width != null,
@@ -1469,17 +1480,19 @@ class _MenuRowRelief extends CustomPainter {
       old.border != border;
 }
 
-/// A menu's list width: [width] exactly, or, for a field's list ([least]), the field's width at the least and as wide
-/// as its widest entry needs.
+/// A menu's list width: [width] exactly; for a field's list ([least]), the field's width at the least and as wide as
+/// its widest entry needs; for a menu that [hugs] its words, as wide as they are, up to [width].
 class _MenuWidth extends StatelessWidget {
   const _MenuWidth({
     required this.width,
     required this.least,
+    required this.hugs,
     required this.inset,
     required this.child,
   });
   final double width;
   final bool least;
+  final bool hugs;
   final double inset;
   final Widget child;
 
@@ -1488,6 +1501,11 @@ class _MenuWidth extends StatelessWidget {
   Widget build(BuildContext context) => least
       ? ConstrainedBox(
           constraints: BoxConstraints(minWidth: math.max(0, width)),
+          child: IntrinsicWidth(child: child),
+        )
+      : hugs
+      ? ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: width + 2 * inset),
           child: IntrinsicWidth(child: child),
         )
       : SizedBox(width: width + 2 * inset, child: child);

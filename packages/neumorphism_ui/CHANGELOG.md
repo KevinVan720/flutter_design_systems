@@ -1,3 +1,11 @@
+## 5.9.2
+
+### Fixed
+
+- A menu is as wide as its words, from 180: `showNeumorphicMenu`, a `NeumorphicMenu` in place, a `NeumorphicContextMenu`
+  and a `NeumorphicMenuBar`. It was about 290 whatever stood in it, twice as wide as "Delete chat". A `width` given is
+  kept.
+
 ## 5.9.1
 
 ### Added
