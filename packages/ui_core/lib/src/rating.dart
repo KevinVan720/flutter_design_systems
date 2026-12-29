@@ -386,6 +386,8 @@ class _RawRatingState extends State<RawRating> {
     }
     if (isShortcutHeld) return KeyEventResult.ignored;
     if (!_interactive) return KeyEventResult.ignored;
+    // What the keys give shows, not what a resting pointer would.
+    if (_preview != null) setState(() => _preview = null);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final key = event.logicalKey;
     final forward = rtl
