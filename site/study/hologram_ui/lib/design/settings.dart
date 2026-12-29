@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:hologram_ui/hologram_ui.dart';
 import 'package:stint_core/stint_core.dart'
     show LookChoice, LookSettings, LookSlider, shortNumber;
@@ -10,12 +8,11 @@ final siteSettings = LookSettings<HologramThemeData>([
   LookSlider(
     id: 'corner',
     name: 'Corner radius',
-    // Under it the package gives the thumb of a segmented control less than none.
-    from: 4,
+    from: 0,
     to: 26,
     step: 1,
     unit: ' px',
-    read: (theme) => math.max(4, theme.panelRadius),
+    read: (theme) => theme.panelRadius,
     set: (theme, value) =>
         theme.copyWith(panelRadius: value, controlRadius: _control(value)),
     code: (_, value) => {
@@ -61,19 +58,6 @@ final siteSettings = LookSettings<HologramThemeData>([
     set: (theme, value) =>
         theme.copyWith(effects: theme.effects.copyWith(bloom: value / 100)),
     code: (_, value) => {'effects.bloom': shortNumber(value / 100)},
-  ),
-  LookSlider(
-    id: 'rise',
-    name: 'Light from below',
-    from: 0,
-    to: 150,
-    step: 10,
-    unit: '%',
-    first: 'None',
-    read: (theme) => theme.effects.rise * 100,
-    set: (theme, value) =>
-        theme.copyWith(effects: theme.effects.copyWith(rise: value / 100)),
-    code: (_, value) => {'effects.rise': shortNumber(value / 100)},
   ),
 ], compact: 'HologramDensity.compact');
 

@@ -25,6 +25,19 @@ final siteSettings = LookSettings<StreamlineThemeData>([
       };
     },
   ),
+  LookSlider(
+    id: 'rim',
+    name: 'Chrome rim',
+    from: 1,
+    // Further, it covers the initials in a small face.
+    to: 5,
+    step: .5,
+    unit: ' px',
+    read: (theme) => theme.shapes.bezel,
+    set: (theme, value) =>
+        theme.copyWith(shapes: theme.shapes.copyWith(bezel: value)),
+    code: (_, value) => {'shapes.bezel': shortNumber(value)},
+  ),
 ]);
 
 /// The corners with a card's at [card]: all others go along.

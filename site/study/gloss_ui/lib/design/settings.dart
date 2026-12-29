@@ -1,10 +1,17 @@
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:stint_core/stint_core.dart'
-    show LookChoice, LookSettings, LookSlider, cornersAt, cornersCode;
+    show
+        LookChoice,
+        LookSettings,
+        LookSlider,
+        cornersAt,
+        cornersCode,
+        shortNumber;
 import 'package:ui_core/ui_core.dart'
     show RawBand, RawCorner, RawCornerScale, RawShapeRanges;
 
-/// What the documentation lets a reader change in Gloss.
+/// What the documentation lets a reader change in Gloss. How deep its keys and
+/// wells are reads in per cent: 100 % is Gloss as it ships.
 final siteSettings = LookSettings<GlossThemeData>([
   LookChoice(
     id: 'shine',
@@ -35,24 +42,36 @@ final siteSettings = LookSettings<GlossThemeData>([
     code: (theme, value) =>
         cornersCode('shapeScheme.corners', _corners(theme, value)),
   ),
-  LookChoice(
-    id: 'page',
-    name: 'Page',
-    options: const {
-      'plain': 'Plain',
-      'brushed': 'Brushed',
-      'linen': 'Linen',
-      'pinstripes': 'Pinstripes',
+  LookSlider(
+    id: 'depth',
+    name: 'Depth',
+    from: 40,
+    to: 170,
+    step: 10,
+    unit: '%',
+    read: (theme) => theme.wellDepth * 100,
+    set: (theme, value) {
+      final deep = GlossButton.styleFrom(depth: value / 100);
+      return theme.copyWith(
+        wellDepth: value / 100,
+        buttonStyle: deep.merge(theme.buttonStyle),
+        filledButtonStyle: deep.merge(theme.filledButtonStyle),
+        iconButtonStyle: deep.merge(theme.iconButtonStyle),
+      );
     },
-    read: _page,
-    set: (theme, value) => value == _page(theme)
-        ? theme
-        : theme.copyWith(
-            pageTexture: _textures[value] ?? GlossPageTexture.pinstripes(),
-          ),
-    code: (_, value) => {
-      'pageTexture':
-          'GlossPageTexture.$value${value == 'pinstripes' ? '()' : ''}',
+    code: (_, value) {
+      final depth = shortNumber(value / 100);
+      String deep(String key) =>
+          'GlossButton.styleFrom(depth: $depth).merge(theme.$key)';
+      return {
+        'wellDepth': depth,
+        for (final key in const [
+          'buttonStyle',
+          'filledButtonStyle',
+          'iconButtonStyle',
+        ])
+          key: deep(key),
+      };
     },
   ),
 ], compact: 'GlossDensity.compact');
@@ -71,19 +90,6 @@ String _shine(GlossThemeData theme) => switch (theme.glaze.lens) {
   < 1.2 => 'glossy',
   _ => 'candy',
 };
-
-const _textures = {
-  'plain': GlossPageTexture.plain,
-  'brushed': GlossPageTexture.brushed,
-  'linen': GlossPageTexture.linen,
-};
-
-String _page(GlossThemeData theme) =>
-    _textures.entries
-        .where((entry) => identical(entry.value, theme.pageTexture))
-        .firstOrNull
-        ?.key ??
-    'pinstripes';
 
 RawCornerScale _corners(GlossThemeData theme, double value) => cornersAt(
   theme.shapeScheme.corners,
