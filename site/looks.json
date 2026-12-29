@@ -1009,6 +1009,7 @@
     "fontLoader": "fluent2LoadFonts",
     "theme": "Fluent2ThemeData",
     "sheetOnBar": true,
+    "note": "An independent Flutter implementation of Microsoft's Fluent 2, not affiliated with or endorsed by Microsoft.",
     "styles": {
       "default": "Default",
       "desktop": "Desktop",
@@ -2038,6 +2039,7 @@
     "phone": "android",
     "theme": "ExpressiveThemeData",
     "sheetOnBar": false,
+    "note": "An independent Flutter implementation of Google's Material 3 Expressive, not affiliated with or endorsed by Google.",
     "styles": {
       "default": "Default",
       "ledger": "Ledger",
