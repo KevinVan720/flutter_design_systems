@@ -1,3 +1,10 @@
+## 1.1.1
+
+### Fixed
+
+- The finest shadow round a card, a select box and a toolbar takes a phone less time to draw. It was so slightly blurred
+  that Flutter's renderer took the long way for it, anew for every frame. It looks the same.
+
 ## 1.1.0
 
 ### Added

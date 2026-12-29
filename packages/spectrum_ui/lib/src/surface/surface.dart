@@ -130,16 +130,17 @@ class _SpectrumSurfaceState extends State<SpectrumSurface>
   );
 }
 
-// One layer of shadow: how far down, how soft, how strong.
+// One layer of shadow: how far down, how soft, how strong. Softer than 0.5: a
+// phone's renderer takes less for no blur, and blurs it the long way.
 typedef _Shadow = (double y, double sigma, double alpha);
 
 List<_Shadow> _shadowsOf(SpectrumFace face) =>
     switch (face.shadows == null ? face.elevation : SpectrumElevation.none) {
-      SpectrumElevation.none => const [(2, 4, 0), (1, 2, 0), (0, 0.5, 0)],
+      SpectrumElevation.none => const [(2, 4, 0), (1, 2, 0), (0, 0.51, 0)],
       SpectrumElevation.emphasized => const [
         (2, 4, 0.08),
         (1, 2, 0.04),
-        (0, 0.5, 0.08),
+        (0, 0.51, 0.08),
       ],
       SpectrumElevation.elevated => const [
         (4, 6, 0.08),
