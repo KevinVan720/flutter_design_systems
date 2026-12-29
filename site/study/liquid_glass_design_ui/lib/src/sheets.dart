@@ -62,6 +62,9 @@ class _Sheet extends StatefulWidget {
 class _SheetState extends State<_Sheet> {
   bool _begun = false;
 
+  /// How high what lies on it is: a window with the room for that shows it whole.
+  double _high = 0;
+
   @override
   void initState() {
     super.initState();
@@ -80,10 +83,16 @@ class _SheetState extends State<_Sheet> {
         // question, and would ask again.
         if (!open && widget.animation.status.isForwardOrCompleted) widget.leave != null ? widget.leave!() : Navigator.pop(context);
       },
-      cardSize: _cardSize(context),
+      cardSize: Size(_cardSize(context).width, math.max(_cardSize(context).height, _high)),
       grouped: true,
       semanticLabel: widget.title,
-      content: (_) => _SheetBody(title: widget.title, builder: widget.builder),
+      content: (_) => _SheetBody(
+        title: widget.title,
+        builder: widget.builder,
+        onHigh: (high) {
+          if (mounted && high != _high) setState(() => _high = high);
+        },
+      ),
       child: const SizedBox.expand(),
     ),
   );
@@ -91,10 +100,13 @@ class _SheetState extends State<_Sheet> {
 
 /// What lies on a sheet: its bar, and what [builder] makes under it.
 class _SheetBody extends StatefulWidget {
-  const _SheetBody({required this.title, required this.builder});
+  const _SheetBody({required this.title, required this.builder, this.onHigh});
 
   final String title;
   final List<Widget> Function(BuildContext context) builder;
+
+  /// Hears how high all of it is.
+  final ValueChanged<double>? onHigh;
 
   @override
   State<_SheetBody> createState() => _SheetBodyState();
@@ -119,8 +131,15 @@ class _SheetBodyState extends State<_SheetBody> {
         _bar(context),
         Flexible(
           child: SingleChildScrollView(
-            padding: _sides(context).copyWith(bottom: math.max(MediaQuery.paddingOf(context).bottom, 12)),
-            child: Builder(builder: _parts),
+            child: _Measured(
+              onSize: (size) {
+                if (mounted) widget.onHigh?.call(_gap(context) + _barHigh(context) + size.height);
+              },
+              child: Padding(
+                padding: _sides(context).copyWith(bottom: math.max(MediaQuery.paddingOf(context).bottom, 12)),
+                child: Builder(builder: _parts),
+              ),
+            ),
           ),
         ),
       ],
@@ -136,6 +155,10 @@ class _SheetBodyState extends State<_SheetBody> {
     );
   }
 
+  /// The room round its bar, and how high that is.
+  double _gap(BuildContext context) => GlassSizes.isDesktopOf(context) ? 12 : 16;
+  double _barHigh(BuildContext context) => GlassSizes.isDesktopOf(context) ? 36 : 44;
+
   /// The cross at its start, the title in its middle, and the tinted check at its end where something is to be kept.
   Widget _bar(BuildContext context) => ListenableBuilder(
     listenable: _ways,
@@ -143,9 +166,9 @@ class _SheetBodyState extends State<_SheetBody> {
       final w = context.words, ways = _ways.value, desk = GlassSizes.isDesktopOf(context);
       final closes = ways != null && ways.other.$1 == w.cancel;
       return Padding(
-        padding: desk ? const EdgeInsets.fromLTRB(12, 12, 12, 0) : const EdgeInsets.fromLTRB(16, 16, 16, 0),
+        padding: EdgeInsets.all(_gap(context)).copyWith(bottom: 0),
         child: SizedBox(
-          height: desk ? 36 : 44,
+          height: _barHigh(context),
           child: NavigationToolbar(
             leading: GlassButtonGroup(
               items: [

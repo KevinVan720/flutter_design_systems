@@ -187,7 +187,7 @@ EdgeInsets _inset(BuildContext context) =>
 
 /// [child] as something in a list's card: with a row's room beside it, unless it has that of its own.
 Widget _inCard(BuildContext context, Widget child) => switch (child) {
-  _Bleeds() => child,
+  _Bleeds() || FileDropTarget() => child,
   // A Mac's settings are rows like the others, whatever sets them; that says the name too.
   SettingLine(:final name, :final control) when GlassSizes.isDesktopOf(context) && !largeText(context) => GlassListRow(
     title: ExcludeSemantics(child: Text(name)),

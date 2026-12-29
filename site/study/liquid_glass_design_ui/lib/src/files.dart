@@ -57,7 +57,8 @@ class _Upload extends StatelessWidget implements _Bleeds {
     final w = context.words;
     if (takesDrops) {
       return Padding(
-        padding: const EdgeInsets.all(12),
+        // From where the words over it begin to where the lines end.
+        padding: EdgeInsets.symmetric(horizontal: _inset(context).left, vertical: 12),
         child: GlassFileDrop(onChoose: onPressed, dragging: over, label: Text(w.dropFiles), buttonLabel: Text(w.addFiles)),
       );
     }
