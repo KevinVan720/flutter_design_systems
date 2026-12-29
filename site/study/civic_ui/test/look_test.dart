@@ -30,6 +30,15 @@ void main() {
   checkOneSize(studio);
   checkPicks(studio);
 
+  testWidgets('the tasks to switch to stand under their own name', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=today', height: 2000);
+    await press(tester, w.switchTask);
+    expect(words(tester), contains(w.search));
+    expect(words(tester), isNot(contains('Find a page or action')));
+  });
+
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {
       for (final width in [402.0, 1440.0]) {
