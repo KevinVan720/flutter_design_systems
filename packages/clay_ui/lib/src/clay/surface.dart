@@ -1025,8 +1025,20 @@ class _ClayPainter extends CustomPainter {
       );
     }
     canvas.restore();
-    final line = f.side ?? edge;
-    if (line.style != BorderStyle.none && line.width > 0) {
+    // The theme's line goes with the clay: what shows none (a row at rest, a
+    // plain icon) has no line either, and as its clay comes up the line does.
+    // Clay without a colour of its own still shows by its light and shade.
+    final body = math
+        .max(f.color.a, 4 * math.max(f.lightOpacity, f.shadeOpacity))
+        .clamp(0.0, 1.0);
+    final line =
+        f.side ??
+        (body < 1
+            ? edge.copyWith(
+                color: edge.color.withValues(alpha: edge.color.a * body),
+              )
+            : edge);
+    if (line.style != BorderStyle.none && line.width > 0 && line.color.a > 0) {
       // The face's line round the clay (else the theme's), inside its edge.
       if (outline == null) {
         clayDrawShape(
