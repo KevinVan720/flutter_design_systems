@@ -1,6 +1,6 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawTapTargets;
+import 'package:ui_core/ui_core.dart' show RawFocusShown, RawTapTargets;
 
 import '../surface/face.dart';
 import 'common.dart';
@@ -103,6 +103,13 @@ class _Joined extends StatefulWidget {
 
 class _JoinedState extends State<_Joined> {
   int? _over, _focused;
+  late final RawFocusShown _ring = RawFocusShown((_) => setState(() {}));
+
+  @override
+  void dispose() {
+    _ring.dispose();
+    super.dispose();
+  }
 
   Widget _one(int i, Widget child) => AntOutset(
     start: i == 0 ? 0 : 1,
@@ -110,13 +117,11 @@ class _JoinedState extends State<_Joined> {
       canRequestFocus: false,
       skipTraversal: true,
       includeSemantics: false,
-      onFocusChange: (has) => setState(() {
-        if (has) {
-          _focused = i;
-        } else if (_focused == i) {
-          _focused = null;
-        }
-      }),
+      onFocusChange: (has) {
+        if (!has && _focused != i) return;
+        setState(() => _focused = has ? i : null);
+        _ring.onFocusChange(has);
+      },
       child: MouseRegion(
         opaque: false,
         onEnter: (_) => setState(() => _over = i),
@@ -134,7 +139,7 @@ class _JoinedState extends State<_Joined> {
 
   @override
   Widget build(BuildContext context) => _Row(
-    top: _focused ?? widget.top ?? _over,
+    top: _ring.value ? _focused : widget.top ?? _over,
     children: [
       for (final (i, child) in widget.children.indexed)
         if (child is Flexible)
@@ -150,7 +155,7 @@ class _JoinedState extends State<_Joined> {
   );
 }
 
-// A row that paints the one under the pointer last: its whole line shows.
+// A row that paints one of them last: its whole line and its ring show.
 class _Row extends Row {
   const _Row({required this.top, required super.children})
     : super(mainAxisSize: MainAxisSize.min);

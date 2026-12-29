@@ -138,12 +138,17 @@ class AntTooltip extends StatelessWidget {
                   vertical: part.metrics.sm / 2,
                 ),
               ),
-              child: DefaultTextStyle(
-                style: part.text(
-                  part.type.base,
-                  part.ink(own == null ? const Color(0xFFFFFFFF) : c.onSolid),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                widthFactor: 1,
+                heightFactor: 1,
+                child: DefaultTextStyle(
+                  style: part.text(
+                    part.type.base,
+                    part.ink(own == null ? const Color(0xFFFFFFFF) : c.onSolid),
+                  ),
+                  child: richMessage ?? Text(message!),
                 ),
-                child: richMessage ?? Text(message!),
               ),
             ),
           ),
@@ -190,10 +195,14 @@ Widget antBubble(BuildContext context, Widget child) {
           horizontal: part.metrics.xs,
           vertical: part.metrics.sm / 2,
         ),
-        child: DefaultTextStyle(
-          style: part.text(part.type.base, part.ink(const Color(0xFFFFFFFF))),
-          textAlign: TextAlign.center,
-          child: child,
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: DefaultTextStyle(
+            style: part.text(part.type.base, part.ink(const Color(0xFFFFFFFF))),
+            textAlign: TextAlign.center,
+            child: child,
+          ),
         ),
       ),
     ),

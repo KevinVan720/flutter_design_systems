@@ -18,6 +18,8 @@
 - Under a finger the button of an `AntSearch` stands on the field's line. It hung 4 px lower.
 - Round a square piece the ring of the focus, the wave of a press and the band of an open field are square. Their corners were
   round.
+- A tooltip's line stands in the middle of its box on a phone. It stood 3 px above it.
+- The chosen one of an `AntRadioGroup.buttons` keeps its whole line while another is pressed.
 - The icon buttons and short choices of an `AntCompact` and of an `AntRadioGroup.buttons` touch under a finger too. They
   stood 7 px apart, with the square ends of a joined row.
 - The focus ring round the first card of a column in an `AntBoard` is whole while the column scrolls. Its top was cut.
