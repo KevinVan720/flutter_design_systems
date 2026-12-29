@@ -147,7 +147,8 @@ void renderAdjust() {
 
 /// The section, which adjust.js fills: hidden until it does. [density] is the
 /// page's own control for it, where it has one. [folded], it opens from its
-/// title, which names the settings, or says how many are changed.
+/// title, which names the settings, or says how many are changed. In a window
+/// too small for it and an example it docks at the foot, where Done closes it.
 String adjustSection({
   String density = '',
   bool folded = false,
@@ -155,10 +156,10 @@ String adjustSection({
 }) {
   const reset =
       '<button type="button" class="adjust-reset" hidden>Reset</button>';
-  const copy =
-      '<div class="adjust-copy" hidden><button type="button" class="copy">Copy theme</button><pre tabindex="0" aria-label="The theme in Dart" hidden><code></code></pre></div>';
-  final body = '<div class="adjust-rows"></div>$density$copy';
+  final bar =
+      '<div class="adjust-bar"><div class="adjust-copy" hidden><button type="button" class="copy">Copy theme</button><pre tabindex="0" aria-label="The theme in Dart" hidden><code></code></pre></div>${folded ? reset : ''}<button type="button" class="adjust-done">Done</button></div>';
+  final body = '<div class="adjust-rows"></div>$density$bar';
   return folded
-      ? '<details class="adjust" id="adjust" hidden><summary><span class="prow-label">Adjust</span><span class="adjust-count"></span></summary><div class="adjust-body">$body$reset</div></details>'
+      ? '<details class="adjust" id="adjust" hidden><summary><span class="prow-label">Adjust</span><span class="adjust-count"></span></summary><div class="adjust-body">$body</div></details>'
       : '<div class="adjust sgroup" id="adjust" hidden><div class="sg-head"><$heading class="sg-title">Adjust</$heading>$reset</div>$body</div>';
 }

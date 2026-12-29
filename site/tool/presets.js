@@ -85,7 +85,7 @@ if (live) {
   const tools = live.querySelector('.preset-tools');
   const devices = tools.querySelector('[data-set="width"]');
   const phone = drawnPhone(box);
-  const keyboard = phoneKeyboard(box, tools);
+  const keyboard = phoneKeyboard(box, [tools]);
   // Under a finger a field brings up the reader's own keyboard, and the drawn one stays away.
   const mouse = matchMedia('(any-hover: hover)').matches;
   // As tall as a phone may be on a page and still be seen whole.
@@ -119,6 +119,7 @@ if (live) {
     const written = adjust.written(changedCode.content.textContent, JSON.parse(changedCode.dataset.beside));
     code.innerHTML = written ? changedCode.innerHTML.replace(changedPlace, () => written.replace(/[&<>]/g, sign => '&#' + sign.charCodeAt(0) + ';')) : ownCode;
   }
+  adjust?.dock('(max-width: 900px)', () => live.querySelector('.preset-stage'), document.querySelector('.adjust-open'));
   adjust?.show({look: live.dataset.look, style: live.dataset.style, palette: 'preset', text: changes, offered: true}).then(() => {
     if (changes) showChanges();
   });

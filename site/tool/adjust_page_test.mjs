@@ -160,12 +160,50 @@ await check('A component’s page: in place, without a step in the history', 'bu
   assert.match(await page.locator('a[href*="stint/"][data-follow-look]').first().getAttribute('href'), /adjust=corner-14/);
 });
 
-await check('A component’s page on a phone: the example stands under the sliders', 'button/sketch/', {viewport: {width: 402, height: 874}, hasTouch: true, isMobile: true}, async page => {
+// Every slider in the dock, and the example above it.
+const docked = async (page, picture) => {
+  const at = await page.evaluate(picture => {
+    const box = selector => document.querySelector(selector).getBoundingClientRect();
+    const [dock, seen, bar] = [box('.docked'), box(picture), box('.docked .adjust-done')];
+    return {over: Math.round(dock.top - Math.max(seen.top, 56)), of: Math.round(seen.height), foot: Math.round(innerHeight - dock.bottom), bar: bar.bottom <= innerHeight};
+  }, picture);
+  assert.ok(at.over >= Math.min(at.of, 220) && at.foot === 0 && at.bar, JSON.stringify(at));
+};
+for (const [where, viewport] of [['on a phone', {width: 402, height: 874}], ['in a low window', {width: 1366, height: 650}]]) {
+  const touch = viewport.width < 500;
+  await check('A component’s page ' + where + ': the sliders dock under the example', 'button/sketch/', {viewport, hasTouch: touch, isMobile: touch}, async page => {
+    await page.waitForFunction(() => document.querySelector('#adjust [data-setting="wobble"]'));
+    await page.click('#adjust summary');
+    await page.waitForTimeout(300);
+    await docked(page, '.viewport');
+    await press(page, 'wobble', 'Home');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('.docked').count(), 0, 'Escape leaves the dock');
+    assert.equal(await page.evaluate(() => document.activeElement.tagName), 'SUMMARY');
+    assert.equal(await page.locator('.adjust-count').textContent(), '1 changed');
+  });
+}
+
+await check('A preset’s page on a phone: the sliders dock under the picture', 'presets/sketch/marker/', {viewport: {width: 402, height: 874}, hasTouch: true, isMobile: true}, async page => {
   await page.waitForFunction(() => document.querySelector('#adjust [data-setting="wobble"]'));
-  await page.click('#adjust summary');
+  assert.equal(await page.locator('#adjust').isVisible(), false, 'the sliders stand under the picture, out of sight');
+  await page.click('.adjust-open');
   await page.waitForTimeout(300);
-  const seen = await page.evaluate(() => [document.querySelector('#adjust [data-setting="wobble"]').getBoundingClientRect().top, document.querySelector('.viewport').getBoundingClientRect().top, innerHeight]);
-  assert.ok(seen[0] > 56 && seen[1] < seen[2] - 150, 'slider at ' + seen[0] + ', example at ' + seen[1] + ' of ' + seen[2]);
+  await docked(page, '.preset-frame');
+  await press(page, 'corner', 'Home');
+  await page.click('.adjust-done');
+  assert.equal(await page.locator('#adjust').isVisible(), false);
+  assert.equal(await page.locator('.adjust-open').textContent(), 'Adjust, 1 changed');
+});
+
+await check('Stint’s device and light or dark stand over the app where there is room', 'stint/?look=sketch', {viewport: {width: 1024, height: 768}}, async page => {
+  await told(page, '');
+  await page.click('.stint-bar [data-set="theme"] [data-value="night"]');
+  await page.waitForFunction(() => window.told.theme === 'night');
+  await page.setViewportSize({width: 1000, height: 768});
+  await page.click('#customise');
+  assert.equal(await page.locator('#settings [data-set="theme"] [aria-checked="true"]').textContent(), 'Dark');
+  assert.equal(await page.locator('#settings [data-set="width"]').isVisible(), true);
 });
 
 await check('A preset’s page: its code changes along', 'presets/minimal/bento/', {}, async page => {

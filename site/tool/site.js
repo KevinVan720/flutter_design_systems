@@ -48,10 +48,7 @@ const adjust = new AdjustSection((text, held) => {
 });
 let adjustFrame = 0;
 let adjustHeld = false;
-// On a phone the opened section goes to the top, so that the first example stands under it.
-adjust.root.addEventListener('toggle', () => {
-  if (adjust.root.open && matchMedia('(max-width: 760px)').matches) adjust.root.querySelector('summary').scrollIntoView();
-});
+adjust.dock('(max-width: 760px), (max-height: 760px)', () => specimens.querySelector('.example .workbench'));
 
 // The address of an example's preview.
 function previewOf(example) {

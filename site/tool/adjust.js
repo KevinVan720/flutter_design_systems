@@ -98,6 +98,40 @@ class AdjustSection {
     this.draw();
   }
 
+  // In a window too small for the section and [example] together, by [media], the opened section docks at the window's foot
+  // and the example comes up above it. One that isn't folded opens there from [opener] alone.
+  dock(media, example, opener) {
+    const sheet = this.root.querySelector('.adjust-body') || this.root;
+    const small = matchMedia(media);
+    let open = false;
+    this.opener = opener;
+    const place = () => {
+      const docked = open && small.matches;
+      sheet.classList.toggle('docked', docked);
+      document.body.classList.toggle('with-dock', docked);
+      return docked;
+    };
+    const turn = on => {
+      open = on;
+      opener?.setAttribute('aria-expanded', on);
+      if (!place()) return;
+      example()?.scrollIntoView();
+      if (opener) sheet.querySelector('input, .toggle, [role="radio"][tabindex="0"]').focus({preventScroll: true});
+    };
+    const close = () => {
+      if (!opener) this.root.open = false;
+      turn(false);
+      (opener || this.root.querySelector('summary')).focus({preventScroll: true});
+    };
+    if (opener) opener.addEventListener('click', () => turn(!open));
+    else this.root.addEventListener('toggle', () => turn(this.root.open));
+    small.addEventListener('change', place);
+    this.root.querySelector('.adjust-done').addEventListener('click', close);
+    this.root.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && sheet.classList.contains('docked')) close();
+    });
+  }
+
   build() {
     this.rows.replaceChildren(...this.data.settings.map(setting => {
       const row = element('div', 'adjust-row');
@@ -234,6 +268,7 @@ class AdjustSection {
       this.count.textContent = changed ? changed + ' changed' : (this.data?.settings || []).map(setting => setting.name).join(', ');
       this.count.classList.toggle('changed', changed > 0);
     }
+    if (this.opener) this.opener.textContent = changed ? 'Adjust, ' + changed + ' changed' : 'Adjust';
   }
 
   // The code of what is changed: each parameter by its place in the theme.

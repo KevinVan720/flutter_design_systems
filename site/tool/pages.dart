@@ -575,7 +575,7 @@ void renderStint() {
         '''
       <div class="stint-app">
         <div class="stint-bar"><h1>Stint</h1><p class="lead">One team planner, built in every design system</p>
-          <span class="frame-size" hidden></span><a class="open-preview" href="../examples/?stint=$first" target="_blank" rel="noopener">Open full app <span aria-hidden="true">↗</span></a>
+          <span class="frame-size" hidden></span><div class="view-bar"></div><a class="open-preview" href="../examples/?stint=$first" target="_blank" rel="noopener">Open full app <span aria-hidden="true">↗</span></a>
           <div class="stint-tools">${lookSelect(
           'id="look" aria-label="Design system"',
           lookOptions(selected: first),
@@ -604,7 +604,8 @@ void renderStint() {
 /// name. At 1200 px and wider they sit beside the app and hold the
 /// design-system menu; below, they open as a drawer from the Customise button
 /// and name the look. Each choice changes the running app in place; the
-/// palettes stay hidden until the edition names them.
+/// palettes stay hidden until the edition names them. The device and light or
+/// dark are the picture's: from 1024 px they stand in the bar over the app.
 String studyPanel(String first) {
   String group(
     String id,
@@ -639,7 +640,7 @@ String studyPanel(String first) {
         ['standard', 'Standard'],
         ['compact', 'Compact'],
       ])}<span class="seg-off" hidden></span></div>')}'
-      '${choice('width', 'Device', [
+      '<div class="view" id="view">${choice('width', 'Device', [
         ['1440', 'Desktop', 'monitor'],
         ['820', 'Tablet', 'tablet'],
         ['390', 'Phone', 'phone'],
@@ -647,7 +648,7 @@ String studyPanel(String first) {
       '${choice('theme', 'Theme', [
         ['day', 'Light'],
         ['night', 'Dark'],
-      ])}'
+      ])}</div>'
       '${choice('scale', 'Text size', [
         ['1', '100%'],
         ['1.5', '150%'],
