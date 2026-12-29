@@ -2,6 +2,10 @@
 
 ### Fixed
 
+- A long label on a `KeycapButton` takes a second line before it is cut, and a third in large text, and the key grows
+  with it. At 200 % text it ended in an ellipsis after one line. A label that fits looks the same.
+- The labels under a line, an area and a bar chart stand apart to the end. The last one is held inside the chart, and it
+  could touch the one before it.
 - On a phone the key in a `KeycapScreen`'s footer is as wide as the page, as the keys in a sheet's footer are. It was as
   wide as its words, in the middle.
 - A screen reader hears the entry and the button of a sized `KeycapTextField` apart. It heard them as one.

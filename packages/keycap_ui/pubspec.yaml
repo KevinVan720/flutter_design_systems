@@ -1,6 +1,6 @@
 name: keycap_ui
 description: >-
-  Flutter controls drawn as the keys of a mechanical keyboard: they go down when pressed and stay down when chosen, and fields are set into the case, in classic colours or yours.
+  Flutter widgets that look and press like the keys of a mechanical keyboard, in light and dark mode, with ready-made colour sets or your own colours.
 version: 5.9.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/keycap/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap/
