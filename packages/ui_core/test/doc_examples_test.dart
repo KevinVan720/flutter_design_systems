@@ -945,6 +945,18 @@ final Map<String, DocExample> _examples = {
       ],
     ),
   ),
+  'RawMenuRow': (context) => RawPopover(
+    arrowKeyNavigation: true,
+    anchorBuilder: (context, anchor) => RawButton(
+      onPressed: anchor.toggle,
+      builder: (context, states, _) => const Text('More'),
+    ),
+    overlayBuilder: (context, info) => RawMenuRow(
+      onPressed: () => info.closeFor(RawOpenChangeReason.itemPress),
+      semanticLabel: 'Rename',
+      builder: (context, states) => const Text('Rename'),
+    ),
+  ),
   'RawScrollArea': (context) {
     final controller = _own(ScrollController());
     return RawScrollArea(

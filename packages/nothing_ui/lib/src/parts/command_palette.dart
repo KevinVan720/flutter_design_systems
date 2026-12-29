@@ -115,6 +115,7 @@ class NothingCommandPalette extends StatelessWidget {
           child: RawCommandPalette(
             commands: raws,
             autofocus: true,
+            focusedByKeysOnly: true,
             maxHeight: 360,
             onSelected: chosen == null
                 ? null
@@ -161,6 +162,8 @@ class NothingCommandPalette extends StatelessWidget {
               trailing: command.shortcut == null || phone
                   ? null
                   : Text(command.shortcut!),
+              // As far in as the field over it.
+              inset: 8,
               style: row,
             ),
             emptyBuilder: (context) => Padding(

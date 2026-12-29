@@ -26,8 +26,9 @@ dependencies:
     sdk: flutter
   # small_parts.dart and large_parts.dart test what a look draws on the Raw parts of 3.15 and 3.16, page_keyboard.dart
   # a page over the shell of 3.17, tooltip.dart what RawTooltipSemantics of 3.18 says, sheet.dart a sheet with the
-  # dialogFrom of 3.19; tooltip.dart a tooltip that goes as a page opens over it, as those of 3.20 do.
-  ui_core: ">=3.20.0 <4.0.0"
+  # dialogFrom of 3.19; tooltip.dart a tooltip that goes as a page opens over it, as those of 3.20 do;
+  # select_beside_combobox.dart and field_line.dart lists and fields as 3.21 has them.
+  ui_core: ">=3.21.0 <4.0.0"
 
 dev_dependencies:
   cupertino_ui: ^1.0.0

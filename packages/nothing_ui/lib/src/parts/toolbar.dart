@@ -98,20 +98,22 @@ class NothingToolbar extends StatelessWidget {
     return RawToolbar(
       orientation: direction,
       semanticLabel: semanticLabel,
-      child: framed
-          ? part.surface(
-              NothingFace(
-                fill: NothingGround.isCard(context)
-                    ? part.colors.disc
-                    : part.colors.card,
-                radius: part.corners.control,
-              ),
-              child: Padding(
-                padding: part.padding(const EdgeInsets.all(4)),
-                child: line,
-              ),
-            )
-          : line,
+      child: NothingTight(
+        child: framed
+            ? part.surface(
+                NothingFace(
+                  fill: NothingGround.isCard(context)
+                      ? part.colors.disc
+                      : part.colors.card,
+                  radius: part.corners.control,
+                ),
+                child: Padding(
+                  padding: part.padding(const EdgeInsets.all(4)),
+                  child: line,
+                ),
+              )
+            : line,
+      ),
     );
   }
 

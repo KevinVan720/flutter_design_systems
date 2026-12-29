@@ -288,9 +288,10 @@ NeumorphicThemeData pebbleStyle(NeumorphicColors colors) {
       segmentedButtonStyle: const NeumorphicStyle(
         fixedSize: WidgetStatePropertyAll(Size.fromHeight(52)),
       ),
+      // At least this tall: it grows with its lines and with the reader's letters.
       textFieldStyle: const NeumorphicStyle(
         shape: WidgetStatePropertyAll(NeumorphicRoundedBorder()),
-        fixedSize: WidgetStatePropertyAll(Size.fromHeight(56)),
+        minimumSize: WidgetStatePropertyAll(Size(0, 56)),
       ),
     ),
   );

@@ -16,8 +16,9 @@ import 'rise.dart';
 typedef NothingWorkState = RawWorkState;
 
 /// A mark that says where a piece of work stands: an upload, a build, a step
-/// of a plan. An empty ring waits; at work it has a dot in the middle; two bars in it are a pause, a check is done, a cross in a
-/// red ring is failed, and a full disc with a question mark needs its reader.
+/// of a plan. An empty ring waits; at work it has a dot in the middle; two bars
+/// in it are a pause, a check is done, a red cross is failed, and a full disc
+/// with a question mark needs its reader.
 ///
 /// When [state] changes one sign is drawn as the other goes. Under Reduce
 /// Motion nothing turns and the states fade into each other.
@@ -90,7 +91,7 @@ class NothingWorkMark extends StatelessWidget {
             ink: part.ink(c.ink),
             quiet: part.ink(c.inkMuted),
             onDisc: part.look.backgroundColor ?? c.onMain,
-            danger: c.danger,
+            danger: c.dangerText,
             letter: part.type.body,
           ),
         ),

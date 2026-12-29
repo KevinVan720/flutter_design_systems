@@ -28,8 +28,7 @@ class _Status extends StatelessWidget {
               child: LayoutBuilder(
                 builder: (context, box) {
                   // How much of the bar's words there is room for.
-                  final room =
-                      grid.floor(box.maxWidth) / StintTextSize.of(context);
+                  final room = grid.floor(box.maxWidth) / context.readersSize;
                   Widget timer(_Room room) => KeyedSubtree(
                     key: context.game.timerSpot,
                     child: _Timer(room),
@@ -215,7 +214,7 @@ class _Timer extends StatelessWidget {
   static int _wordsIn(_Room room) => room == _Room.all ? 156 : 100;
 
   static double _wordsOf(BuildContext context, int art) =>
-      context.grid.art((art * StintTextSize.of(context)).round());
+      context.grid.art((art * context.readersSize).round());
 
   @override
   Widget build(BuildContext context) {

@@ -64,8 +64,17 @@ Widget _combobox({
     width: 320,
   ),
   optionBuilder: (context, option, states) => _row(context, option),
-  surfaceBuilder: (context, list) => KeyedSubtree(key: _listKey, child: list),
+  surfaceBuilder: _surface,
+  emptyBuilder: (context) => const Text('Nothing found'),
 );
+
+// The side the last list was told that it is on.
+RawPopoverSide? _told;
+
+Widget _surface(BuildContext context, Widget list) {
+  _told = RawCombobox.sideOf(context);
+  return KeyedSubtree(key: _listKey, child: list);
+}
 
 late RawPopoverInfo _info;
 
@@ -262,6 +271,35 @@ void main() {
       }
     });
 
+    testWidgets('its surface is told the side that it is on', (tester) async {
+      _view(tester, _phone);
+      RawPopoverSide stands() => switch (_sideOf(tester)) {
+        _Side.above => RawPopoverSide.above,
+        _Side.below => RawPopoverSide.below,
+      };
+      await tester.pumpWidget(_at(120, _combobox()));
+      await _open(tester);
+      expect(_told, RawPopoverSide.below);
+      // It moves to the other side as its room goes.
+      await tester.pumpWidget(_at(844 - 48 - 100, _combobox()));
+      await tester.pumpAndSettle();
+      expect(stands(), RawPopoverSide.above);
+      expect(_told, stands());
+      // What stands in the list's place, too.
+      _told = null;
+      await tester.enterText(find.byType(EditableText), 'zz');
+      await tester.pumpAndSettle();
+      expect(find.text('Nothing found'), findsOneWidget);
+      expect(_told, stands());
+      // With most space Flutter picks the side and tells nobody.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(
+        _at(120, _combobox(direction: OptionsViewOpenDirection.mostSpace)),
+      );
+      await _open(tester);
+      expect(_told, isNull);
+    });
+
     test('below is the default', () {
       expect(
         RawCombobox<String>(
@@ -274,28 +312,26 @@ void main() {
   });
 
   testWidgets('a tag input\'s suggestions, in the middle with room below: '
-      'below', (tester) async {
+      'below; at the foot, above', (tester) async {
     _view(tester, _phone);
-    await tester.pumpWidget(
-      _at(
-        844 - 48 - 330,
-        RawTagInput<String>(
-          values: const [],
-          options: _names,
-          onChanged: (_) {},
-          fieldBuilder: (context, field) => plainField(
-            key: _fieldKey,
-            controller: field.controller,
-            focusNode: field.focusNode,
-            onSubmitted: field.submit,
-          ),
-          optionBuilder: (context, option, states) => _row(context, option),
-          surfaceBuilder: (context, list) =>
-              KeyedSubtree(key: _listKey, child: list),
-          tagBuilder: (context, value, tag) => Text(value),
+    Widget tags(double top) => _at(
+      top,
+      RawTagInput<String>(
+        values: const [],
+        options: _names,
+        onChanged: (_) {},
+        fieldBuilder: (context, field) => plainField(
+          key: _fieldKey,
+          controller: field.controller,
+          focusNode: field.focusNode,
+          onSubmitted: field.submit,
         ),
+        optionBuilder: (context, option, states) => _row(context, option),
+        surfaceBuilder: _surface,
+        tagBuilder: (context, value, tag) => Text(value),
       ),
     );
+    await tester.pumpWidget(tags(844 - 48 - 330));
     await tester.tap(find.byKey(_fieldKey));
     await tester.enterText(find.byKey(_fieldKey), 'a');
     await tester.pumpAndSettle();
@@ -304,5 +340,15 @@ void main() {
       tester.getRect(find.byKey(_listKey)).top,
       greaterThanOrEqualTo(field.bottom),
     );
+    expect(_told, RawPopoverSide.below);
+    await tester.pumpWidget(tags(844 - 48 - 100));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(find.byKey(_listKey)).bottom,
+      lessThanOrEqualTo(
+        tester.getRect(find.byType(RawAutocomplete<Object>)).top,
+      ),
+    );
+    expect(_told, RawPopoverSide.above);
   });
 }

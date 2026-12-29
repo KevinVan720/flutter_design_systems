@@ -13,6 +13,7 @@ import 'controls.dart';
 import 'frames.dart';
 import 'helpers/geometry.dart';
 import 'helpers/inner_shade.dart';
+import 'helpers/kept_shades.dart';
 import 'helpers/part_layout.dart' show neumorphicOwnSize;
 import 'helpers/moulded.dart';
 import 'helpers/relief.dart';
@@ -142,10 +143,10 @@ class NeumorphicHeatmap extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     // The row names' gutter is measured again when a font arrives.
     listenable: PaintingBinding.instance.systemFonts,
-    builder: (context, _) => _heatmap(context),
+    builder: (context, _) => _KeptShades(builder: _heatmap),
   );
 
-  Widget _heatmap(BuildContext context) {
+  Widget _heatmap(BuildContext context, NeumorphicKeptShades? kept) {
     final ink = _NeumorphicDataInk.of(context);
     final direction = Directionality.of(context);
     final scaler = MediaQuery.textScalerOf(context);
@@ -214,6 +215,7 @@ class NeumorphicHeatmap extends StatelessWidget {
                       rowLabels: rowLabels,
                       columnLabels: columnLabels,
                       highlight: highlight,
+                      kept: kept,
                     ),
                   ),
                 ),
@@ -262,6 +264,7 @@ class NeumorphicHeatmap extends StatelessWidget {
                         ink,
                         signed: least < 0 && most > 0,
                         rtl: direction == TextDirection.rtl,
+                        kept: kept,
                       ),
                     ),
                   ),
@@ -335,6 +338,32 @@ class NeumorphicHeatmap extends StatelessWidget {
   }
 }
 
+// Keeps the cells' lights and shades for as long as the heatmap is there. On the web they are drawn anew: they are cheap
+// there, and a picture is read back from the chip.
+class _KeptShades extends StatefulWidget {
+  const _KeptShades({required this.builder});
+
+  final Widget Function(BuildContext context, NeumorphicKeptShades? kept)
+  builder;
+
+  @override
+  State<_KeptShades> createState() => _KeptShadesState();
+}
+
+class _KeptShadesState extends State<_KeptShades> {
+  final NeumorphicKeptShades _kept = NeumorphicKeptShades();
+
+  @override
+  void dispose() {
+    _kept.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      widget.builder(context, kIsWeb ? null : _kept);
+}
+
 class _NeumorphicHeatmapPainter extends CustomPainter {
   _NeumorphicHeatmapPainter(
     this.map,
@@ -343,6 +372,7 @@ class _NeumorphicHeatmapPainter extends CustomPainter {
     required this.rowLabels,
     required this.columnLabels,
     required this.highlight,
+    required this.kept,
   });
 
   final RawHeatmapDetails map;
@@ -351,6 +381,7 @@ class _NeumorphicHeatmapPainter extends CustomPainter {
   final List<String> rowLabels;
   final List<String> columnLabels;
   final RawHeatmapCell? highlight;
+  final NeumorphicKeptShades? kept;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -368,6 +399,7 @@ class _NeumorphicHeatmapPainter extends CustomPainter {
           _inset(map.cellRect(cell)),
           map.fractionOf(v),
           signed ? (reach == 0 ? 0.0 : clampDouble(v / reach, -1, 1)) : null,
+          kept,
         );
       }
     }
@@ -416,15 +448,22 @@ class _NeumorphicHeatmapPainter extends CustomPainter {
       old.ink != ink ||
       old.scaler != scaler ||
       old.highlight != highlight ||
+      old.kept != kept ||
       !listEquals(old.rowLabels, rowLabels) ||
       !listEquals(old.columnLabels, columnLabels);
 }
 
 /// The scale's key: five cells from the least value to the greatest.
 class _NeumorphicRampPainter extends CustomPainter {
-  _NeumorphicRampPainter(this.ink, {required this.signed, required this.rtl});
+  _NeumorphicRampPainter(
+    this.ink, {
+    required this.signed,
+    required this.rtl,
+    required this.kept,
+  });
 
   final _NeumorphicDataInk ink;
+  final NeumorphicKeptShades? kept;
   final bool signed;
 
   /// Whether the least value stands at the right, as the reader reads.
@@ -440,13 +479,16 @@ class _NeumorphicRampPainter extends CustomPainter {
         ink.swatch,
         ink.swatch,
       );
-      ink.paintCell(canvas, rect, f, signed ? f * 2 - 1 : null);
+      ink.paintCell(canvas, rect, f, signed ? f * 2 - 1 : null, kept);
     }
   }
 
   @override
   bool shouldRepaint(_NeumorphicRampPainter old) =>
-      old.ink != ink || old.signed != signed || old.rtl != rtl;
+      old.ink != ink ||
+      old.signed != signed ||
+      old.rtl != rtl ||
+      old.kept != kept;
 }
 
 /// Points against two scales in the look's well: a raised knob per point in
@@ -1018,7 +1060,13 @@ class _NeumorphicDataInk {
       });
 
   // A knob raised out of the surface in [ink]; picked, it stands higher.
-  void _knob(Canvas canvas, Path shape, Color ink, {required bool picked}) {
+  void _knob(
+    Canvas canvas,
+    Path shape,
+    Color ink, {
+    required bool picked,
+    NeumorphicKeptShades? kept,
+  }) {
     final box = shape.getBounds();
     neumorphicPaintRaised(
       canvas,
@@ -1035,6 +1083,7 @@ class _NeumorphicDataInk {
       base: ink,
       flat: flat,
       elevation: elevation,
+      kept: kept,
     );
     if (flat) canvas.drawPath(shape, neumorphicStrokePaint(c.edge, 1));
   }
@@ -1088,7 +1137,14 @@ class _NeumorphicDataInk {
   // A dimple pressed into the surface per cell, a raised chip in it scaled to
   // the value in four steps (below zero, on a scale that crosses it, in the
   // danger ink); zero the dimple alone.
-  void paintCell(Canvas canvas, Rect cell, double f, double? signed) {
+  // [kept] blurs the lights and shades of all cells once.
+  void paintCell(
+    Canvas canvas,
+    Rect cell,
+    double f,
+    double? signed,
+    NeumorphicKeptShades? kept,
+  ) {
     final dimple = neumorphicRound(
       RRect.fromRectAndRadius(cell, Radius.circular(_corner(cell))),
     );
@@ -1100,6 +1156,7 @@ class _NeumorphicDataInk {
       dark: (const Offset(1, 1), 2),
       flat: flat,
       elevation: elevation,
+      kept: kept,
     );
     if (flat) canvas.drawPath(dimple, neumorphicStrokePaint(c.quiet, 1));
     final step = ((signed?.abs() ?? f) * 4).ceil() / 4;
@@ -1111,11 +1168,12 @@ class _NeumorphicDataInk {
     );
     _knob(
       canvas,
-      Path()..addRRect(
+      neumorphicRound(
         RRect.fromRectAndRadius(chip, Radius.circular(_corner(chip))),
       ),
       signed != null && signed < 0 ? c.danger : _ink(0),
       picked: false,
+      kept: kept,
     );
   }
 

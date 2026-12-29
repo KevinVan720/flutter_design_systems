@@ -1989,42 +1989,37 @@ class _Composer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final w = context.words;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+    return FieldAndButton(
       spacing: LacquerSpacing.small,
-      children: [
-        Expanded(
-          child: RawEnterToSend(
-            controller: controller,
-            onSend: _send,
-            child: LacquerTextField(
-              controller: controller,
-              focusNode: focusNode,
-              hint: Text(hint, maxLines: 1, overflow: TextOverflow.ellipsis),
-              semanticLabel: hint,
-              minLines: 1,
-              maxLines: 6,
-            ),
-          ),
+      field: RawEnterToSend(
+        controller: controller,
+        onSend: _send,
+        child: LacquerTextField(
+          controller: controller,
+          focusNode: focusNode,
+          hint: Text(hint, maxLines: 1, overflow: TextOverflow.ellipsis),
+          semanticLabel: hint,
+          minLines: 1,
+          maxLines: 6,
         ),
-        ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) {
-            final empty = controller.text.trim().isEmpty;
-            return empty && onVoice != null
-                ? LacquerTooltip(
-                    message: w.speak,
-                    child: LacquerButton(
-                      style: _SendKey.square(context),
-                      onPressed: onVoice,
-                      semanticLabel: w.speak,
-                      child: const Icon(LucideIcons.mic, size: 20),
-                    ),
-                  )
-                : _SendKey(onPressed: empty ? null : _send);
-          },
-        ),
-      ],
+      ),
+      button: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) {
+          final empty = controller.text.trim().isEmpty;
+          return empty && onVoice != null
+              ? LacquerTooltip(
+                  message: w.speak,
+                  child: LacquerButton(
+                    style: _SendKey.square(context),
+                    onPressed: onVoice,
+                    semanticLabel: w.speak,
+                    child: const Icon(LucideIcons.mic, size: 20),
+                  ),
+                )
+              : _SendKey(onPressed: empty ? null : _send);
+        },
+      ),
     );
   }
 }

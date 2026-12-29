@@ -33,20 +33,18 @@ void main() {
           ],
         ),
       );
-      // The chosen piece stands 2 inside its pill.
       return [
-        for (final words in find.text('Board').evaluate())
+        for (final bank in [
+          find.byType(NothingSegmentedButton<int>),
+          find.byType(NothingToggleGroup<int>),
+        ])
           tester
-                  .getRect(
-                    find
-                        .ancestor(
-                          of: find.byWidget(words.widget),
-                          matching: find.byType(NothingSurface),
-                        )
-                        .first,
-                  )
-                  .height +
-              4,
+              .getSize(
+                find
+                    .descendant(of: bank, matching: find.byType(NothingSurface))
+                    .first,
+              )
+              .height,
       ];
     }
 

@@ -171,95 +171,111 @@ class OneDisclosure extends StatelessWidget {
     final quiet = part.isDisabled ? c.inkOff : c.inkMuted;
     final least = part.look.minimumSize;
     return Builder(
-      builder: (context) => OneSurface(
-        states: part.states,
-        feel: part.feel,
-        // The first and the last row of a card have its corners.
-        corners: part.isFocused
-            ? OneRoundedCorners.all
-            : OneRowPlace.of(context).corners,
-        face: part
-            .face(
-              OneFace(fill: c.card.withValues(alpha: 0), lineGap: -3),
-              rim: false,
-            )
-            .copyWith(edgeWidth: 0),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: least?.width ?? 0,
-            minHeight: least?.height ?? part.height(_isSection ? 45 : 52),
-          ),
-          child: Padding(
-            padding: part.padding(
-              _isSection
-                  ? const EdgeInsetsDirectional.fromSTEB(18, 18, 13, 9)
-                  : EdgeInsetsDirectional.fromSTEB(
-                      leading == null ? 18 : 17,
-                      9,
-                      13,
-                      9,
-                    ),
+      builder: (context) {
+        final place = OneRowPlace.of(context);
+        final alone = part.isFocused || place.apart;
+        return OneSurface(
+          states: part.states,
+          feel: part.feel,
+          isQuiet: place.apart,
+          // The first and the last row of a card have its corners; under an open one
+          // the card goes on.
+          corners: alone
+              ? OneRoundedCorners.all
+              : details.isExpanded
+              ? switch (place.corners) {
+                  OneRoundedCorners.all => OneRoundedCorners.top,
+                  OneRoundedCorners.bottom => OneRoundedCorners.none,
+                  final own => own,
+                }
+              : place.corners,
+          face: part
+              .face(
+                OneFace(fill: c.card.withValues(alpha: 0), lineGap: oneInside),
+                rim: false,
+              )
+              .copyWith(
+                edgeWidth: 0,
+                // As round as in any other row.
+                radius: alone ? 14 * part.feel.corners! : null,
+              ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: least?.width ?? 0,
+              minHeight: least?.height ?? part.height(_isSection ? 45 : 52),
             ),
-            child: IconTheme.merge(
-              data: IconThemeData(color: part.iconInk(c.ink), size: 21),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: OneRowLayout(
-                      lead: leading == null
-                          ? null
-                          : ConstrainedBox(
-                              constraints: const BoxConstraints(minWidth: 31),
-                              child: Center(
-                                widthFactor: 1,
-                                heightFactor: 1,
-                                child: leading,
-                              ),
-                            ),
-                      gap: 14.5,
-                      words: DefaultTextStyle(
-                        style: part.text(
-                          _isSection
-                              ? type.heading.copyWith(
-                                  fontSize: 14.5,
-                                  height: 19 / 14.5,
-                                )
-                              : type.body,
-                          part.ink(c.ink),
-                        ),
-                        child: title,
+            child: Padding(
+              padding: part.padding(
+                _isSection
+                    ? const EdgeInsetsDirectional.fromSTEB(18, 18, 13, 9)
+                    : EdgeInsetsDirectional.fromSTEB(
+                        leading == null ? 18 : 17,
+                        9,
+                        13,
+                        9,
                       ),
-                      end: trailing == null
-                          ? null
-                          : DefaultTextStyle(
-                              style: type.secondary.copyWith(color: quiet),
-                              child: trailing!,
-                            ),
+              ),
+              child: IconTheme.merge(
+                data: IconThemeData(color: part.iconInk(c.ink), size: 21),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: OneRowLayout(
+                        lead: leading == null
+                            ? null
+                            : ConstrainedBox(
+                                constraints: const BoxConstraints(minWidth: 31),
+                                child: Center(
+                                  widthFactor: 1,
+                                  heightFactor: 1,
+                                  child: leading,
+                                ),
+                              ),
+                        gap: 14.5,
+                        words: DefaultTextStyle(
+                          style: part.text(
+                            _isSection
+                                ? type.heading.copyWith(
+                                    fontSize: 14.5,
+                                    height: 19 / 14.5,
+                                  )
+                                : type.body,
+                            part.ink(c.ink),
+                          ),
+                          child: title,
+                        ),
+                        end: trailing == null
+                            ? null
+                            : DefaultTextStyle(
+                                style: type.secondary.copyWith(color: quiet),
+                                child: trailing!,
+                              ),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  AnimatedBuilder(
-                    animation: details.animation,
-                    builder: (context, arrow) => Transform.rotate(
-                      angle: math.pi * details.animation.value,
-                      child: arrow,
+                    const SizedBox(width: 12),
+                    AnimatedBuilder(
+                      animation: details.animation,
+                      builder: (context, arrow) => Transform.rotate(
+                        angle: math.pi * details.animation.value,
+                        child: arrow,
+                      ),
+                      child: OneIcon(
+                        OneIcons.chevronDown,
+                        size: 24,
+                        weight: 1.2,
+                        color: part.isDisabled
+                            ? c.inkOff
+                            : part.look.iconColor ?? c.off,
+                        applyTextScaling: false,
+                      ),
                     ),
-                    child: OneIcon(
-                      OneIcons.chevronDown,
-                      size: 24,
-                      weight: 1.2,
-                      color: part.isDisabled
-                          ? c.inkOff
-                          : part.look.iconColor ?? c.off,
-                      applyTextScaling: false,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 

@@ -775,7 +775,7 @@ class _Disc extends StatelessWidget {
           fill: c.ink.withValues(alpha: 0),
           radius: part.corners.control,
           focus: part.isFocused ? 1 : 0,
-          focusGap: -4,
+          focusGap: nothingInside,
         ),
         child: ConstrainedBox(
           constraints: const BoxConstraints.tightFor(width: 57, height: 57),
@@ -844,7 +844,7 @@ class _Name extends StatelessWidget {
           corners: NothingRowPlace.maybeOf(context)?.resolve(part.direction),
           radius: part.corners.group,
           focus: part.isFocused ? 1 : 0,
-          focusGap: -4,
+          focusGap: nothingInside,
         ),
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: part.isCompact ? 42 : 52),

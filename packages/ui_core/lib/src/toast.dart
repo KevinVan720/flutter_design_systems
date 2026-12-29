@@ -561,6 +561,8 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
   // blocks), read from the focus it holds; while it stands, the toasts step
   // aside ([_aside]) and [_standing] fades them out.
   ModalRoute<Object?>? _modal;
+  // The route that held the focus last.
+  ModalRoute<Object?>? _focused;
   ModalRoute<Object?>? _ownRoute;
   bool _aside = false;
   final _place = GlobalKey();
@@ -603,23 +605,25 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
   // reading while that route stands.
   void _readModal() {
     final route = _routeOf(FocusManager.instance.primaryFocus);
-    final before = _modal;
+    if (route != null && route != _focused) {
+      _focused = route;
+      if (route != _ownRoute) {
+        unawaited(route.completed.then((_) => _tellPlace()));
+      }
+    }
     if (route != null) {
       _modal = !route.opaque && route != _ownRoute ? route : null;
     } else if (_modal?.isActive == false) {
       _modal = null;
     }
-    if (_modal case final modal? when modal != before) {
-      unawaited(modal.completed.then((_) => _tellPlace()));
-    }
     _stepAside(_modal != null);
   }
 
-  // A route over the page hides it from a screen reader until it has left, some
-  // time after it closed. Flutter 3.47 forgets where a hidden part has moved
-  // and how large it has become: a toast shown as a dialog closed was in a
-  // region that still had no size, and never heard. So the region and what is
-  // in it tell their place once more when the route is gone.
+  // A route over the page, a whole page too, hides it from a screen reader until
+  // it has left, some time after it closed. Flutter 3.47 forgets where a hidden
+  // part has moved and how large it has become: a toast shown as a dialog
+  // closed was in a region that still had no size, and never heard. So the
+  // region and what is in it tell their place once more when the route is gone.
   void _tellPlace() {
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {

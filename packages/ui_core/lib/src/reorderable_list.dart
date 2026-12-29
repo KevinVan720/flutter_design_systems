@@ -721,9 +721,11 @@ class _RawReorderableListState<T extends Object>
 }
 
 /// Slivers as tall as what they hold, in a page that scrolls. They scroll
-/// nothing, so the page shows what is to come into view inside them.
+/// nothing, so the page shows what is to come into view inside them, and they
+/// cut nothing: a row may reach past the list at its sides.
 class _ListInPage extends ShrinkWrappingViewport {
-  const _ListInPage({required super.offset, super.slivers});
+  const _ListInPage({required super.offset, super.slivers})
+    : super(clipBehavior: Clip.none);
 
   @override
   RenderShrinkWrappingViewport createRenderObject(BuildContext context) =>
@@ -733,11 +735,21 @@ class _ListInPage extends ShrinkWrappingViewport {
           axisDirection,
         ),
         offset: offset,
+        clipBehavior: clipBehavior,
       );
 }
 
 class _RenderListInPage extends RenderShrinkWrappingViewport {
-  _RenderListInPage({required super.crossAxisDirection, required super.offset});
+  _RenderListInPage({
+    required super.crossAxisDirection,
+    required super.offset,
+    required super.clipBehavior,
+  });
+
+  // Nor is a row cut for a screen reader, whose frame round it is as wide as
+  // the row.
+  @override
+  Rect? describeSemanticsClip(RenderSliver? child) => null;
 
   // Who shows something in a page asks the viewport nearest to it, this one,
   // for the page's offset.

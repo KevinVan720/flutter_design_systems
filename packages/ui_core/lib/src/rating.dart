@@ -348,6 +348,7 @@ class _RawRatingState extends State<RawRating> {
   }
 
   void _dragStart(Offset global) {
+    _node.requestFocus();
     widget.onChangeStart?.call(widget.value);
     _dragged = widget.value;
     _preview = null;
@@ -385,6 +386,8 @@ class _RawRatingState extends State<RawRating> {
     }
     if (isShortcutHeld) return KeyEventResult.ignored;
     if (!_interactive) return KeyEventResult.ignored;
+    // What the keys give shows, not what a resting pointer would.
+    if (_preview != null) setState(() => _preview = null);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final key = event.logicalKey;
     final forward = rtl
@@ -493,6 +496,7 @@ class _RawRatingState extends State<RawRating> {
                 : null,
             onTapUp: _interactive
                 ? (details) {
+                    _node.requestFocus();
                     final at = _valueAt(details.globalPosition);
                     if (at != null) _change(at);
                   }

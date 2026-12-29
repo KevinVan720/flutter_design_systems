@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -10,6 +12,80 @@ import '../theme/text_theme.dart';
 import '../theme/theme.dart';
 
 // What every part shares. Not exported.
+
+/// Where the ring of focus stands on a piece whose neighbours lie close to it,
+/// or that ends at the edge of a tray: inside it.
+const double nothingInside = -4;
+
+/// Whether the pieces under it stand close together: in a tray, a row of
+/// pages, a bar of tools. Not exported.
+class NothingTight extends InheritedWidget {
+  /// The pieces in [child] stand close together.
+  const NothingTight({super.key, required super.child});
+
+  /// Whether those at [context] do.
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<NothingTight>() != null;
+
+  @override
+  bool updateShouldNotify(NothingTight old) => false;
+}
+
+/// The ring of focus inside [child], a piece without a face of its own, in the
+/// colour of its words. Not exported.
+class NothingInnerRing extends StatelessWidget {
+  /// A ring in [child] while [shows].
+  const NothingInnerRing({
+    super.key,
+    required this.shows,
+    required this.color,
+    required this.radius,
+    required this.child,
+  });
+
+  /// Whether it is there.
+  final bool shows;
+
+  /// Its colour.
+  final Color color;
+
+  /// How round the piece is.
+  final double radius;
+
+  /// The piece.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    foregroundPainter: shows
+        ? _InnerRingPainter(color: color, radius: radius)
+        : null,
+    child: child,
+  );
+}
+
+class _InnerRingPainter extends CustomPainter {
+  const _InnerRingPainter({required this.color, required this.radius});
+
+  final Color color;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawRRect(
+    RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(math.min(radius, size.shortestSide / 2)),
+    ).inflate(nothingInside + 1),
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..color = color,
+  );
+
+  @override
+  bool shouldRepaint(_InnerRingPainter old) =>
+      old.color != color || old.radius != radius;
+}
 
 /// How the look moves: fast first, then a long way to rest.
 const Curve nothingEase = Cubic(0.2, 0.9, 0.25, 1);
@@ -25,6 +101,7 @@ class NothingPart {
   }) : _layers = layers,
        theme = NothingTheme.of(context),
        look = RawStyleOf(layers, states),
+       isTight = NothingTight.of(context),
        direction = Directionality.of(context);
 
   final List<NothingStyle?> _layers;
@@ -41,6 +118,9 @@ class NothingPart {
 
   /// Its style read at [states].
   final RawStyleOf look;
+
+  /// Whether its neighbours leave no room for a ring round it.
+  final bool isTight;
 
   /// The reading direction.
   final TextDirection direction;
@@ -112,10 +192,22 @@ class NothingPart {
       ? colors.hovered(color)
       : color;
 
-  /// A piece that shows only under a pointer or a press.
+  /// A piece that shows only under a pointer or a press. On a card it is darker
+  /// than the page, or the row would seem to go away.
   Color get veil => isDisabled || !(isHovered || isPressed)
       ? colors.ink.withValues(alpha: 0)
-      : colors.ink.withValues(alpha: isPressed ? 0.1 : 0.045);
+      : colors.ink.withValues(alpha: isPressed ? 0.14 : 0.08);
+
+  /// The ground of the one row of an open list that a press or Return would
+  /// take: a pale grey under the pointer and where the arrow keys are, darker
+  /// under a press.
+  Color get rowMark => isFocused && !isOver && !isDisabled
+      ? colors.ink.withValues(alpha: 0.08)
+      : veil;
+
+  /// The edge of a piece that opens over the page. In the dark, where a shadow
+  /// is hardly seen, a line says where it ends.
+  Color? get openEdge => colors.isDark ? colors.rim : null;
 
   /// [color] under a pointer or a press, for a face as dark as the ink.
   Color overSolid(Color color) =>
@@ -160,6 +252,7 @@ class NothingPart {
       corners: look.borderRadius?.resolve(direction),
       opacity: isDisabled ? 0.38 * own.opacity : null,
       focus: isFocused && !isDisabled ? 1 : null,
+      focusGap: isTight && own.focusGap >= 0 ? nothingInside : null,
     );
     return rim ? rimmed(face) : face;
   }

@@ -202,18 +202,23 @@ class _NothingTagInputState<T extends Object>
             focused: tag.focused,
             onDeleted: tag.onDeleted,
           ),
+          highlightFollowsPointer: true,
+          focusedByKeysOnly: true,
           optionBuilder: (context, option, states) => NothingMenuRow(
             label: Text(widget.displayStringForOption(option)),
             states: states,
             style: widget.menuStyle,
           ),
-          surfaceBuilder: (context, list) => Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: NothingMenuPanel(
-              style: widget.menuStyle,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: list,
+          surfaceBuilder: (context, list) => NothingClearOfWords(
+            side: RawCombobox.sideOf(context),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: NothingMenuPanel(
+                style: widget.menuStyle,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: list,
+                ),
               ),
             ),
           ),

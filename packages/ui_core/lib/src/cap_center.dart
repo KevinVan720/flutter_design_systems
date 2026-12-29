@@ -45,11 +45,13 @@ import 'whole_letters.dart' show RawWholeLetters;
 /// [Text] draws its line at its box's top) is one line all the same, and its
 /// capitals go to the middle of the box it is given. A text entry is one line
 /// where its box hugs its line, as a `RawTextEntryBox`'s does; told a taller
-/// box, it stays where it is laid out, taps and all.
+/// box, it stays where it is laid out, taps and all. A text entry that may take
+/// several lines is moved as its first line alone would be, however many it
+/// has, so nothing jumps as the second one comes.
 ///
 /// A label cut short keeps whole letters, as in a [RawWholeLetters].
 ///
-/// Around a text entry, wrap its one-line `TextField` (its decoration
+/// Around a text entry, wrap its `TextField` (its decoration
 /// collapsed), inside the design system's own box: the line is placed by the
 /// field's style, whether text is typed or its hint shows, and the caret, the
 /// selection, the hint and taps move with it. A row that holds a field and a
@@ -415,9 +417,18 @@ class RenderCapCenter extends RenderProxyBox
     _line = line;
     _text = text;
     _layout = layout;
-    final one = isOneLine(line) || laysOneLine(line);
+    final one =
+        isOneLine(line) || laysOneLine(line) || _severalLines(line) != null;
     return _caps = one ? drawnCaps(line, _factorFor(_familyOf(line))) : null;
   }
+
+  // An entry of several lines: its first line's middle, from its top. The entry
+  // moves by what would bring its first line's capitals there, however many
+  // lines it has: nothing jumps as the second one comes.
+  static double? _severalLines(RenderBox line) =>
+      line is RenderEditable && line.maxLines != 1
+      ? line.preferredLineHeight / 2
+      : null;
 
   void _forget() {
     _line = null;
@@ -482,7 +493,11 @@ class RenderCapCenter extends RenderProxyBox
       toChild,
       Offset(0, caps.baseline),
     ).dy;
-    final shift = size.height / 2 - (top + base) / 2;
+    final middle = switch (_severalLines(p)) {
+      final first? => MatrixUtils.transformPoint(toChild, Offset(0, first)).dy,
+      null => size.height / 2,
+    };
+    final shift = middle - (top + base) / 2;
     return shift.isFinite ? shift : 0;
   }
 
@@ -495,7 +510,9 @@ class RenderCapCenter extends RenderProxyBox
     final child = this.child;
     if (child == null || !child.hasSize) return 0;
     final p = labelLine(child);
-    if (p == null || !_oneLine(p)) return 0;
+    if (p == null) return 0;
+    final several = _severalLines(p);
+    if (several == null && !_oneLine(p)) return 0;
     final caps = drawnCaps(p, _factorFor(_familyOf(p)));
     if (caps == null) return 0;
     final toChild = p.getTransformTo(child);
@@ -504,7 +521,10 @@ class RenderCapCenter extends RenderProxyBox
       toChild,
       Offset(0, caps.baseline),
     ).dy;
-    final shift = height / 2 - (top + base) / 2;
+    final middle = several == null
+        ? height / 2
+        : MatrixUtils.transformPoint(toChild, Offset(0, several)).dy;
+    final shift = middle - (top + base) / 2;
     return shift.isFinite ? shift : 0;
   }
 

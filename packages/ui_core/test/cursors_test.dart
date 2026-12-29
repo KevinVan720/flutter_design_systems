@@ -260,6 +260,17 @@ Map<String, _Case> _cases(void Function(ChangeNotifier) own) {
       fallback: SystemMouseCursors.click,
       before: null,
     ),
+    'RawMenuRow': (
+      build: (cursor) => RawMenuRow(
+        onPressed: () {},
+        semanticLabel: 'Rename',
+        mouseCursor: cursor,
+        builder: (context, states) => const Text('Rename'),
+      ),
+      at: () => find.text('Rename'),
+      fallback: SystemMouseCursors.click,
+      before: null,
+    ),
     'RawSplitButton': (
       build: (cursor) => RawSplitButton(
         label: 'Save',

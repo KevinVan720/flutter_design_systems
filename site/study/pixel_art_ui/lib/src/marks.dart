@@ -4,19 +4,21 @@ extension _Look on BuildContext {
   PixelThemeData get px => PixelTheme.of(this);
   PixelGrid get grid => PixelGrid.of(this);
 
+  /// How large the reader has the letters. Counted in art pixels, a word is no
+  /// longer for a grid of larger ones.
+  double get readersSize => PixelTheme.textScaleOf(this);
+
   /// Whether a phone's line is too short for words beside a picture: in large type,
   /// or in large pixels.
   bool get isShort =>
-      isPhone &&
-      grid.floor(MediaQuery.sizeOf(this).width) / StintTextSize.of(this) < 150;
+      isPhone && grid.floor(MediaQuery.sizeOf(this).width) / readersSize < 150;
 
   /// Whether a row's line is too short for what stands at its end: a phone's, or a
   /// narrow window's in large type.
   bool get isTight =>
       isShort ||
-      largeText(this) &&
-          grid.floor(MediaQuery.sizeOf(this).width) / StintTextSize.of(this) <
-              200;
+      readersSize >= 1.4 &&
+          grid.floor(MediaQuery.sizeOf(this).width) / readersSize < 200;
 
   /// The app round the page, as Pixel has it.
   _WorkspaceState get game => host as _WorkspaceState;
@@ -209,8 +211,12 @@ class _Face extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = nameOnFace(context, who, more: more);
-    // A grid of larger pixels has fewer of them for the same face.
-    final art = context.grid.round(size);
+    // A grid of larger pixels has fewer of them for the same face, but enough for
+    // its letters.
+    final art = math.max(
+      context.grid.round(size),
+      math.min(14, (size / PixelGrid.defaultArtPixel).round()),
+    );
     return Semantics(
       image: true,
       label: name,

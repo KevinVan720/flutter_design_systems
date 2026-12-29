@@ -1,3 +1,39 @@
+## 1.0.2
+
+### Fixed
+
+- An open list marks one row besides the chosen one: the one under the pointer or the finger, or the one the arrow keys
+  are on, which alone has a line round it. The chosen row has a tick, the same in a select and in a combobox. Two rows
+  could be grey at once.
+- The grey of a row ends at the round corners of its list, and in an action sheet it goes from side to side.
+- What opens over a field, a list, a calendar or a clock, leaves the field's name whole. It covered half of it.
+- A field's name is blue only while you write in the field, not when a list opens from it or a button in it has the
+  focus.
+- One line of words stands in the middle of a field for several, with the button beside it, and a button keeps to the
+  last of more lines. The words stood up to 9 too low.
+- The words in a floating field are regular, as in any other field, and the time under a message is quiet. They were
+  semibold.
+- Every field of one line is one height. With a finger one with a button at its end was higher.
+- The name that a `OneField` gives to segments, chips or a slider stands clear of them. It lay on their edge.
+- A field with neither a line nor a ground of its own has no frame in any state.
+- A button at the end of a field has the line of focus alone. The one under the field got thicker too.
+- A press on the words of a `OneTagInput` reaches them once. It came twice, which Flutter reports as an error while you
+  develop.
+- An hour of one figure stands at its colon on a phone too.
+- The line of focus is whole and black on every part, or white in the dark: on a board's first card, whose column cut
+  it, clear of a pie chart, and inside pieces that stand side by side, where it lay over the next. A colour picker has
+  it round its knob, a dial has one instead of two, and a picked cell of a heat map is the only one in its map to have
+  it.
+- In a one-time code that is wrong the box you write in has the black line. All were red.
+- The line of focus round the "Cancel" beside a `OneSearchField` is whole. Its right side was cut.
+- A row or a card under the pointer has neither the page's colour nor its column's, and is paler than a chosen one
+  beside it. In the dark a chosen row of a table or a tree is as grey as any other chosen row.
+- Of a split button only the half under the pointer gets darker.
+- An open question at the end of a group has no round corners over its answer. One alone is as round under the pointer
+  as with the keyboard.
+- A picture under the pointer or a finger gets a little darker, not nearly black.
+- A letter in place of an icon takes the icon's colour in a button that is on. It was black on blue.
+
 ## 1.0.1
 
 ### Fixed

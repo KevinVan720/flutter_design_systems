@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -69,7 +71,11 @@ class NothingScrollArea extends StatelessWidget {
       semanticLabel: semanticLabel,
       frameBuilder: (context, states, area) {
         final part = NothingPart(context, layers, states);
-        return NothingFocusFrame(part: part, radius: 10, child: area);
+        return NothingFocusFrame(
+          part: part,
+          radius: math.min(10, part.corners.group),
+          child: area,
+        );
       },
       thumbBuilder: (context, thumb) {
         final part = NothingPart(context, layers, thumb.states);

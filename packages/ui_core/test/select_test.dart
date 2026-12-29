@@ -260,6 +260,15 @@ void main() {
       expect(_focused(), 'Blueberry');
       expect(_states['Blueberry'], contains(WidgetState.focused));
       expect(_states['Banana'], isNot(contains(WidgetState.hovered)));
+      // The pointer takes the place back.
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: const Offset(1, 1));
+      await mouse.moveTo(tester.getCenter(find.text('Apple')));
+      await tester.pumpAndSettle();
+      expect(_states['Apple'], contains(WidgetState.hovered));
+      expect(_states['Apple'], isNot(contains(WidgetState.focused)));
+      expect(_states['Blueberry'], isNot(contains(WidgetState.focused)));
     });
   }
 

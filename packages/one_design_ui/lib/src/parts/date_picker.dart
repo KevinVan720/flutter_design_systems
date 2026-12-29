@@ -41,6 +41,7 @@ Widget _field(
       shown: shown,
       hintText: hintText,
       icon: OneIcons.calendar,
+      isOpen: isOpen,
     ),
   );
 }

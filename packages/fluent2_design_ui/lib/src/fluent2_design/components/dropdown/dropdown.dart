@@ -59,6 +59,15 @@ class Fluent2Option<T> {
 
   /// False draws the option disabled; it cannot be chosen.
   final bool enabled;
+
+  /// Whether [other] is the same option, the same [value] under the same
+  /// [label]: a page that builds its options anew keeps the chosen one.
+  @override
+  bool operator ==(Object other) =>
+      other is Fluent2Option<T> && other.value == value && other.label == label;
+
+  @override
+  int get hashCode => Object.hash(value, label);
 }
 
 class _Picked<T> {

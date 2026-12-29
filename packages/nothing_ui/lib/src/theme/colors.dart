@@ -96,7 +96,7 @@ class NothingColors with Diagnosticable {
     page: Color(0xFF1B1B1B),
     card: Color(0xFF303030),
     panel: Color(0xFF2A2A2A),
-    menu: Color(0xFF121212),
+    menu: Color(0xFF2A2A2A),
     disc: Color(0xFF474747),
     line: Color(0xFF404040),
     rim: Color(0xFF474747),

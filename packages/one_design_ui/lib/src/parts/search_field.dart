@@ -211,6 +211,8 @@ class _OneSearchFieldState extends State<OneSearchField> {
             builder: (context, t, child) => t <= 0.001
                 ? const SizedBox.shrink()
                 : ClipRect(
+                    // Whole, it has room for its line of focus.
+                    clipBehavior: t < 0.999 ? Clip.hardEdge : Clip.none,
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
                       widthFactor: t.clamp(0.0, 1.0),

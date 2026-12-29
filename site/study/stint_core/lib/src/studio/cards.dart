@@ -506,18 +506,36 @@ class HoursOf extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          spacing: kit.along(6),
-          children: [
-            KitText(w.wholeHours(used), style: text.title),
-            Expanded(child: Facts([w.ofBudget(budget)])),
-            KitText(
+        LayoutBuilder(
+          builder: (context, box) {
+            final gap = kit.along(6);
+            final free = KitText(
               w.budgetLeft(left),
               style: left >= 0 ? text.quiet : text.late(text.quiet),
-            ),
-          ],
+            );
+            final fits =
+                textWidth(context, w.wholeHours(used), text.title) +
+                    textWidth(context, w.ofBudget(budget), text.quiet) +
+                    textWidth(context, w.budgetLeft(left), text.quiet) +
+                    2 * gap <
+                box.maxWidth;
+            final line = Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              spacing: gap,
+              children: [
+                KitText(w.wholeHours(used), style: text.title),
+                Expanded(child: Facts([w.ofBudget(budget)])),
+                if (fits) free,
+              ],
+            );
+            return fits
+                ? line
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [line, free],
+                  );
+          },
         ),
         SizedBox(height: kit.down(10)),
         kit.hours(

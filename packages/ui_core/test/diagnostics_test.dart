@@ -72,6 +72,7 @@ final Map<String, List<Object>> _expected = {
   'RawListRow': ['has builder'],
   'RawBesideOrUnder': ['spacing: 12.0', 'underSpacing: 2.0'],
   'RawMenuBar': ['menus: []', 'has itemBuilder', 'has surfaceBuilder'],
+  'RawMenuRow': ['has onPressed', 'semanticLabel: "Rename"', 'has builder'],
   'RawOtpField': ['has slotBuilder'],
   'RawButton': ['has builder'],
   'RawRefreshIndicator': ['has onRefresh', 'has indicatorBuilder'],
@@ -570,6 +571,11 @@ Map<String, Widget> _parts() {
       dividerBuilder: _b3,
     ),
     'RawListRow': RawListRow(control: _box, builder: (_, room) => room),
+    'RawMenuRow': RawMenuRow(
+      onPressed: () {},
+      semanticLabel: 'Rename',
+      builder: _b2,
+    ),
     'RawBesideOrUnder': const RawBesideOrUnder(
       spacing: 12,
       underSpacing: 2,

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -90,7 +92,13 @@ class NothingReorderableList<T extends Object> extends StatelessWidget {
                 : SystemMouseCursors.grab,
           ),
       proxyDecorator: (child, index, animation) => NothingSurface(
-        face: part.face(NothingFace(fill: c.disc, radius: 13, lift: 10)),
+        face: part.face(
+          NothingFace(
+            fill: c.disc,
+            radius: math.min(13, part.corners.group),
+            lift: 10,
+          ),
+        ),
         child: child,
       ),
       itemBuilder: (context, item, reorder) => DecoratedBox(
@@ -134,7 +142,7 @@ class NothingReorderableList<T extends Object> extends StatelessWidget {
     return NothingPressable(
       child: part.surface(
         // The row it belongs to is what changes.
-        nothingRowFace(part, radius: 10).copyWith(),
+        nothingRowFace(part, radius: math.min(10, part.corners.group)),
         rim: false,
         child: SizedBox.square(
           dimension: 34,

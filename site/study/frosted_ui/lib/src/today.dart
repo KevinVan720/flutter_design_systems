@@ -826,27 +826,30 @@ class _AtWorkNow extends StatelessWidget {
                 children: [
                   _Face(n.who),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 1,
-                      children: [
-                        Text(w.text(task.title), style: context.rowStyle),
-                        Facts([
-                          crew.shortName(n.who),
-                          c.projectName(task.project),
-                          if (n.of case final of?) w.countOf(n.done!, of),
-                        ]),
-                        if (n.of case final of?)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 7, bottom: 3),
-                            child: FrostedMeter(
-                              n.done! / of,
-                              size: FrostedMeterSize.small,
-                              hue: _hueOf(context, n.who),
-                              label: w.text(task.title),
+                    child: SaysHowFar(
+                      task.id,
+                      builder: (context) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 1,
+                        children: [
+                          Text(w.text(task.title), style: context.rowStyle),
+                          Facts([
+                            crew.shortName(n.who),
+                            c.projectName(task.project),
+                            if (n.of case final of?) w.countOf(n.done!, of),
+                          ]),
+                          if (n.of case final of?)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 7, bottom: 3),
+                              child: FrostedMeter(
+                                n.done! / of,
+                                size: FrostedMeterSize.small,
+                                hue: _hueOf(context, n.who),
+                                label: w.text(task.title),
+                              ),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                   ValueListenableBuilder(

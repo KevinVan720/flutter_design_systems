@@ -769,43 +769,38 @@ class _WriteField extends StatelessWidget {
       minLines: 1,
       maxLines: 6,
     );
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+    return FieldAndButton(
       spacing: 10,
-      children: [
-        Expanded(
-          child: RawEnterToSend(
-            controller: controller,
-            onSend: _send,
-            child: triggers.isEmpty
-                ? field
-                : HologramMentions(triggers: triggers, child: field),
-          ),
-        ),
-        ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) {
-            final empty = controller.text.trim().isEmpty;
-            return empty && onVoice != null
-                ? _Key(
-                    LucideIcons.mic,
-                    label: w.speak,
-                    raised: true,
-                    onPressed: onVoice,
-                  )
-                : HologramTooltip(
-                    message: w.send,
-                    child: HologramIconButton(
-                      icon: const Icon(LucideIcons.arrowUp),
-                      semanticLabel: w.send,
-                      outlined: true,
-                      selected: !empty,
-                      onPressed: empty ? null : _send,
-                    ),
-                  );
-          },
-        ),
-      ],
+      field: RawEnterToSend(
+        controller: controller,
+        onSend: _send,
+        child: triggers.isEmpty
+            ? field
+            : HologramMentions(triggers: triggers, child: field),
+      ),
+      button: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) {
+          final empty = controller.text.trim().isEmpty;
+          return empty && onVoice != null
+              ? _Key(
+                  LucideIcons.mic,
+                  label: w.speak,
+                  raised: true,
+                  onPressed: onVoice,
+                )
+              : HologramTooltip(
+                  message: w.send,
+                  child: HologramIconButton(
+                    icon: const Icon(LucideIcons.arrowUp),
+                    semanticLabel: w.send,
+                    outlined: true,
+                    selected: !empty,
+                    onPressed: empty ? null : _send,
+                  ),
+                );
+        },
+      ),
     );
   }
 }

@@ -14,7 +14,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import 'anchored_overlay.dart' show RawPopoverTapRegion;
+import 'anchored_overlay.dart' show RawPopoverSide, RawPopoverTapRegion;
 import 'combobox.dart';
 import 'form_field.dart' show RawInputDecorator;
 import 'internal/field_words.dart';
@@ -120,6 +120,7 @@ class RawTagInput<T extends Object> extends StatefulWidget {
     this.search,
     this.isOptionEnabled,
     this.highlightFollowsPointer = false,
+    this.focusedByKeysOnly = false,
     this.displayStringForOption = RawAutocomplete.defaultStringForOption,
     this.onCreate,
     this.layoutBuilder,
@@ -173,6 +174,10 @@ class RawTagInput<T extends Object> extends StatefulWidget {
   /// pointer's [WidgetState.hovered] and the keyboard's [WidgetState.focused].
   final bool highlightFollowsPointer;
 
+  /// Whether an option is [WidgetState.focused] only where a key moved the
+  /// highlight, as [RawCombobox.focusedByKeysOnly].
+  final bool focusedByKeysOnly;
+
   /// A value's text.
   final String Function(T value) displayStringForOption;
 
@@ -184,7 +189,8 @@ class RawTagInput<T extends Object> extends StatefulWidget {
   /// design system draws one); the suggestions open from what it lays out.
   final RawTagLayoutBuilder? layoutBuilder;
 
-  /// Paints the suggestion list's surface.
+  /// Paints the suggestion list's surface. [RawCombobox.sideOf] tells it on which
+  /// side of the field it is.
   final RawOptionsSurfaceBuilder? surfaceBuilder;
 
   /// The most tags it takes; null for no limit.
@@ -274,6 +280,14 @@ class RawTagInput<T extends Object> extends StatefulWidget {
           'highlightFollowsPointer',
           value: highlightFollowsPointer,
           ifTrue: 'highlightFollowsPointer',
+          defaultValue: false,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'focusedByKeysOnly',
+          value: focusedByKeysOnly,
+          ifTrue: 'focusedByKeysOnly',
           defaultValue: false,
         ),
       )
@@ -776,20 +790,23 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
           onFlip: (above) {
             if (mounted && above != _above) setState(() => _above = above);
           },
-          child: options.length == 1 && identical(options.single, _searching)
-              ? RawSearchScope(
-                  run: _run,
-                  child: ListenableBuilder(
-                    listenable: _run,
-                    builder: (context, _) {
-                      final view = _searchView(context, onSelected);
-                      return identical(view, _nothing)
-                          ? view
-                          : _keys.surface(view);
-                    },
-                  ),
-                )
-              : _keys.surface(_list(options.cast<T>().toList(), onSelected)),
+          child: RawListSideScope(
+            side: _above ? RawPopoverSide.above : RawPopoverSide.below,
+            child: options.length == 1 && identical(options.single, _searching)
+                ? RawSearchScope(
+                    run: _run,
+                    child: ListenableBuilder(
+                      listenable: _run,
+                      builder: (context, _) {
+                        final view = _searchView(context, onSelected);
+                        return identical(view, _nothing)
+                            ? view
+                            : _keys.surface(view);
+                      },
+                    ),
+                  )
+                : _keys.surface(_list(options.cast<T>().toList(), onSelected)),
+          ),
         ),
       ),
     );
@@ -851,6 +868,7 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
       value: null,
       isOptionEnabled: widget.isOptionEnabled,
       highlightFollowsPointer: widget.highlightFollowsPointer,
+      focusedByKeysOnly: widget.focusedByKeysOnly,
       displayStringForOption: widget.displayStringForOption,
       optionBuilder: widget.optionBuilder,
       surfaceBuilder: widget.surfaceBuilder,

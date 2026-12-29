@@ -472,6 +472,8 @@ class OneMonths extends StatelessWidget {
               radius: 5.5,
               edge: chosen ? c.inkMuted : null,
               edgeWidth: chosen ? 1.3 : 0,
+              // The next row's cells would lie over a line round this one.
+              lineGap: oneInside,
             ),
             rim: false,
             child: Center(

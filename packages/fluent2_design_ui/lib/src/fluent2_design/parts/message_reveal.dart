@@ -27,12 +27,13 @@ class Fluent2MessageReveal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Still (Reduce Motion), the line is there or not at once.
-    if (rawReduceMotionOf(context)) {
-      return KeyedSubtree(key: ValueKey<Object?>(id), child: child);
-    }
     final motion = Fluent2Theme.of(context).motion;
     final duration = motion.normal;
+    // Still (Reduce Motion, a theme without motion), the line is there or not
+    // at once.
+    if (rawReduceMotionOf(context) || duration == Duration.zero) {
+      return KeyedSubtree(key: ValueKey<Object?>(id), child: child);
+    }
     return AnimatedSize(
       duration: duration,
       curve: motion.decelerateMid,

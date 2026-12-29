@@ -137,9 +137,10 @@ class TermMenuRow extends StatelessWidget {
         final nest = termNestOf(context, style, states);
         // What the row's signs stand on: the bar, but where the keys' cursor
         // clears it; else the cursor's own block.
+        final block = cursor > 0 && theme.cursor.shape == TermCursorShape.block;
         final under = lit
-            ? (hollow && cursor > 0 ? null : bar)
-            : cursor > 0 && theme.cursor.shape == TermCursorShape.block
+            ? (hollow && block ? null : bar)
+            : block
             ? theme.cursorColor
             : null;
         return termBackgroundAs(
@@ -147,7 +148,7 @@ class TermMenuRow extends StatelessWidget {
               ? termOutlineOf(own)
               : termNested(nest.outline!, nest.inset),
           nest == null ? termSideGiven(own) : null,
-          hollow ? bar.withValues(alpha: bar.a * (1 - cursor)) : bar,
+          hollow ? termCursorFill(theme, bar, cursor) : bar,
           TermCursorCells(
             focus: cursor,
             hollow: hollow,
@@ -441,7 +442,7 @@ class TermCellLabel extends StatelessWidget {
     final ground = !enabled
         ? (on ? theme.rule.withValues(alpha: 0.4) : null)
         : on
-        ? ink.withValues(alpha: ink.a * (1 - cursor))
+        ? termCursorFill(theme, ink, cursor)
         : press > 0
         ? rest.withValues(alpha: 0.3 * press)
         : null;

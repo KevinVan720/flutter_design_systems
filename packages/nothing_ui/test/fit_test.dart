@@ -1,5 +1,6 @@
 // Every part at the widths, text sizes and directions an app meets, read by the
 // checks of ui_core_test, and every part that opens on small windows.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nothing_ui/nothing_ui.dart';
@@ -50,6 +51,11 @@ Future<void> _show(
   }
 }
 
+// The parts of a date and a time stand as close as in a written one. A press
+// beside them goes to the first that is empty, or to the first.
+bool _isDated(String name) =>
+    name.contains('date') || name.contains('day') || name.contains('time');
+
 Widget _page(Widget child) => SingleChildScrollView(
   padding: const EdgeInsets.all(12),
   child: Column(
@@ -84,7 +90,14 @@ void main() {
           for (final check in [
             DesignOverflowCheck(label: label),
             DesignWordBreakCheck(label: label),
-            DesignTapTargetCheck(label: label),
+            DesignTapTargetCheck(
+              label: label,
+              floor: _isDated(name)
+                  ? debugDefaultTargetPlatformOverride == TargetPlatform.iOS
+                        ? const Size(12, 36)
+                        : const Size(12, 24)
+                  : null,
+            ),
             DesignControlNodesCheck(label: label),
             DesignCheckableCheck(label: label),
             DesignTextFieldNameCheck(label: label),

@@ -16,12 +16,13 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import 'anchored_overlay.dart' show RawPopoverTapRegion;
+import 'anchored_overlay.dart' show RawPopoverSide, RawPopoverTapRegion;
 import 'internal/focus_leaving.dart';
 import 'internal/focus_visible.dart';
 import 'internal/list_side.dart';
 import 'internal/option_list.dart';
 import 'localizations.dart' show RawWidgetsLocalizations;
+import 'select.dart' show RawSelectOpenPlace;
 
 // A search's view while a search that found nothing closes the list: no
 // options show.
@@ -211,6 +212,8 @@ class RawCombobox<T extends Object> extends StatefulWidget {
     this.value,
     this.isOptionEnabled,
     this.highlightFollowsPointer = false,
+    this.focusedByKeysOnly = false,
+    this.pointerOpenPlace = RawSelectOpenPlace.chosenNotHighlighted,
     this.requireSelection = false,
     this.controller,
     this.focusNode,
@@ -222,7 +225,11 @@ class RawCombobox<T extends Object> extends StatefulWidget {
     this.debounceDuration,
     this.loadingBuilder,
     this.errorBuilder,
-  }) : assert(optionsMaxHeight > 0);
+  }) : assert(optionsMaxHeight > 0),
+       assert(
+         pointerOpenPlace != RawSelectOpenPlace.none,
+         'Enter takes the chosen option as the list opens: it has a place.',
+       );
 
   /// Paints the field.
   final RawComboboxFieldBuilder fieldBuilder;
@@ -240,7 +247,8 @@ class RawCombobox<T extends Object> extends StatefulWidget {
   /// is taken.
   final String Function(T option) displayStringForOption;
 
-  /// Paints the list's surface; null shows the bare list.
+  /// Paints the list's surface; null shows the bare list. [sideOf] tells it on
+  /// which side of the field it is.
   final RawOptionsSurfaceBuilder? surfaceBuilder;
 
   /// Called with the option taken.
@@ -264,6 +272,30 @@ class RawCombobox<T extends Object> extends StatefulWidget {
   /// and the highlight stays where it is when the pointer leaves the list, as
   /// in a native menu.
   final bool highlightFollowsPointer;
+
+  /// Whether an option is [WidgetState.focused] only where a key moved the
+  /// highlight. False (the default): the highlighted option is so from the
+  /// moment the list opens.
+  ///
+  /// True: it is [WidgetState.hovered] where typing or the pointer brought the
+  /// highlight, and a list that opens on its [value] shows that one as
+  /// [pointerOpenPlace] says until something moves. An arrow key that opens
+  /// the list has moved it. These are the states of a `RawSelect`'s options.
+  ///
+  /// Give it where a focused option looks stronger than a hovered one, with a
+  /// ring say: a list opened with a press then shows none. With
+  /// [highlightFollowsPointer] too, one option at most is focused or hovered.
+  ///
+  /// From ui_core 4.0.0 on every list tells its options so, without a flag.
+  final bool focusedByKeysOnly;
+
+  /// How a list that opens on its [value] without a key shows that option, with
+  /// [focusedByKeysOnly]: [RawSelectOpenPlace.chosenNotHighlighted] (the default)
+  /// as [WidgetState.selected] alone, [RawSelectOpenPlace.chosen] as
+  /// [WidgetState.hovered] too, the pointer's place, as a native select's list
+  /// opens. Enter takes it either way, so there is no
+  /// [RawSelectOpenPlace.none] here.
+  final RawSelectOpenPlace pointerOpenPlace;
 
   /// Whether leaving the field puts back [value]'s text (empty with no
   /// value), so the field never holds text that is not an option: a
@@ -325,6 +357,12 @@ class RawCombobox<T extends Object> extends StatefulWidget {
   /// closes and the error goes to [FlutterError.reportError].
   final RawSearchErrorBuilder? errorBuilder;
 
+  /// The side of its field that the list round [context] is on, a combobox's or a
+  /// tag input's: [RawPopoverSide.above] or [RawPopoverSide.below]. Null outside
+  /// such a list, and with [OptionsViewOpenDirection.mostSpace].
+  static RawPopoverSide? sideOf(BuildContext context) =>
+      RawListSideScope.maybeOf(context);
+
   @override
   State<RawCombobox<T>> createState() => _RawComboboxState<T>();
 
@@ -374,6 +412,21 @@ class RawCombobox<T extends Object> extends StatefulWidget {
           value: highlightFollowsPointer,
           ifTrue: 'highlightFollowsPointer',
           defaultValue: false,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'focusedByKeysOnly',
+          value: focusedByKeysOnly,
+          ifTrue: 'focusedByKeysOnly',
+          defaultValue: false,
+        ),
+      )
+      ..add(
+        EnumProperty<RawSelectOpenPlace>(
+          'pointerOpenPlace',
+          pointerOpenPlace,
+          defaultValue: RawSelectOpenPlace.chosenNotHighlighted,
         ),
       )
       ..add(
@@ -573,8 +626,10 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
   // then the matches.
   List<T> _shown(Iterable<Object> matches) {
     final found = matches.cast<T>().toList();
-    if (_edited || _query.trim().isEmpty) return found;
-    return widget.search == null ? widget.options.toList() : (_all ?? found);
+    if (_edited) return found;
+    // The page's own as they are now: those found are from when it opened.
+    if (widget.search == null) return widget.options.toList();
+    return _query.trim().isEmpty ? found : (_all ?? found);
   }
 
   bool _enabled(T option) => widget.isOptionEnabled?.call(option) ?? true;
@@ -650,7 +705,7 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
       optionsViewBuilder: (context, onSelected, options) {
         if (options.length == 1 && identical(options.single, _searching)) {
           return _onItsSide(
-            RawSearchScope(
+            (_) => RawSearchScope(
               run: _run,
               child: ListenableBuilder(
                 listenable: _run,
@@ -662,30 +717,36 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
             ),
           );
         }
-        return _onItsSide(_keys.surface(_list(context, onSelected, options)));
+        return _onItsSide(
+          (context) => _keys.surface(_list(context, onSelected, options)),
+        );
       },
     );
   }
 
   // The list, on the side it asks for unless that side can't hold it. A pick
   // in it is a press in a popover the field is in, which stays open.
-  Widget _onItsSide(Widget list) {
+  Widget _onItsSide(WidgetBuilder list) {
     final asked = widget.optionsViewOpenDirection;
     if (asked == OptionsViewOpenDirection.mostSpace) {
-      return RawPopoverTapRegion(child: list);
+      return RawPopoverTapRegion(child: Builder(builder: list));
     }
+    final opensUp =
+        rawListDirection(asked, flipped: _flipped) ==
+        OptionsViewOpenDirection.up;
     final side = RawListSide(
       field: context,
       asked: asked,
-      opensUp:
-          rawListDirection(asked, flipped: _flipped) ==
-          OptionsViewOpenDirection.up,
+      opensUp: opensUp,
       onFlip: (flipped) {
         if (mounted && flipped != _flipped) {
           setState(() => _flipped = flipped);
         }
       },
-      child: list,
+      child: RawListSideScope(
+        side: opensUp ? RawPopoverSide.above : RawPopoverSide.below,
+        child: Builder(builder: list),
+      ),
     );
     return RawPopoverTapRegion(child: side);
   }
@@ -755,6 +816,8 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
       value: widget.value,
       isOptionEnabled: widget.isOptionEnabled,
       highlightFollowsPointer: widget.highlightFollowsPointer,
+      focusedByKeysOnly: widget.focusedByKeysOnly,
+      opensHighlighted: widget.pointerOpenPlace == RawSelectOpenPlace.chosen,
       displayStringForOption: widget.displayStringForOption,
       optionBuilder: widget.optionBuilder,
       surfaceBuilder: widget.surfaceBuilder,

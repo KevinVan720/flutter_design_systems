@@ -14,9 +14,9 @@ import 'anchored_overlay.dart';
 import 'combobox.dart' show RawOptionBuilder;
 import 'form_field.dart' show RawForm, RawFormField;
 import 'internal/key_owner.dart';
-import 'internal/menu_items.dart';
 import 'internal/route_requests.dart';
 import 'internal/surface_focus.dart';
+import 'menu_row.dart';
 import 'motion.dart' show RawMotion, RawMotionPolicy;
 import 'open_request.dart';
 import 'pressable.dart' show RawButton;
@@ -1091,20 +1091,25 @@ class _RawSelectListState<T extends Object> extends State<_RawSelectList<T>> {
     if (widget.openPlace == RawSelectOpenPlace.chosen) {
       list = MouseRegion(opaque: false, onExit: _pointerLeft, child: list);
     }
-    if (!_own) return list;
-    void pointer(PointerEvent _) => _ownByPointer.value = true;
+    // The pointer moved: the place is lit as its own again, not the keys'.
+    void pointer(PointerEvent _) =>
+        (_own ? _ownByPointer : RawSurfaceFocus.maybeOf(context)?.byPointer)
+                ?.value =
+            true;
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerHover: pointer,
       onPointerMove: pointer,
       onPointerDown: pointer,
-      child: RawSurfaceFocus(
-        focusSurface: _surface.requestFocus,
-        byPointer: _ownByPointer,
-        onKey: _ownOnKey,
-        openedBy: widget.openedBy,
-        child: list,
-      ),
+      child: _own
+          ? RawSurfaceFocus(
+              focusSurface: _surface.requestFocus,
+              byPointer: _ownByPointer,
+              onKey: _ownOnKey,
+              openedBy: widget.openedBy,
+              child: list,
+            )
+          : list,
     );
   }
 }

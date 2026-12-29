@@ -261,7 +261,7 @@ class TermListTile extends StatelessWidget {
                       filled,
                     )!;
                 final ground = hollow
-                    ? bar.withValues(alpha: bar.a * (1 - cursor))
+                    ? termCursorFill(theme, bar, cursor)
                     : bar;
                 final ink =
                     own.foregroundColor ??
@@ -311,7 +311,9 @@ class TermListTile extends StatelessWidget {
                 // What stands at the row's ends (a tag, a tick, a swatch) is in
                 // inverse video with the words; under the cleared bar of the
                 // keys' cursor, as it was.
-                final turned = inverse * (hollow ? 1 - cursor : 1);
+                final cleared =
+                    hollow && theme.cursor.shape == TermCursorShape.block;
+                final turned = inverse * (cleared ? 1 - cursor : 1);
                 final ends = turned == 0
                     ? theme
                     : TermThemeData.lerp(
@@ -595,7 +597,9 @@ class TermListTile extends StatelessWidget {
                       glyphStyle: theme.textStyle,
                       grid: grid,
                       amount: cursor,
-                      color: own.sideColor ?? theme.cursorColor,
+                      color:
+                          own.sideColor ??
+                          termCursorColorOn(theme, filled: hollow),
                       knockout: theme.onAccent,
                       stroke: termStrokeWidth(theme, grid),
                       hollow: hollow,
@@ -1077,19 +1081,17 @@ class _ActionRowState extends State<_ActionRow> {
                   inverse,
                 )!;
             final cursor = widget.enabled ? focus : 0.0;
-            final ground = active && widget.selected
-                ? bar.withValues(alpha: bar.a * (1 - cursor))
-                : bar;
+            final barred = active && widget.selected;
+            final ground = barred ? termCursorFill(theme, bar, cursor) : bar;
+            // The keys' cursor, where it is a block, is one of the accent under
+            // the control, but on the chosen bar, which it clears.
+            final isBlock = theme.cursor.shape == TermCursorShape.block;
             // The held row's bar, which it paints itself, is as bright.
             final turned = math.max(
-              inverse * (1 - cursor),
+              inverse * (isBlock ? 1 - cursor : 1),
               press.clamp(0.0, 1.0),
             );
-            // The keys' cursor is a block of the accent under the control,
-            // but on the chosen bar, which it clears.
-            final block =
-                theme.cursor.shape == TermCursorShape.block &&
-                !(active && widget.selected);
+            final block = isBlock && !barred;
             var ink = turned == 0
                 ? theme
                 : TermThemeData.lerp(

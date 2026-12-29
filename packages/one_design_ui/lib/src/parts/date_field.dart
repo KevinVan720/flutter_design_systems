@@ -85,6 +85,7 @@ class OneDateField extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final enabled = onChanged != null;
     return oneField(
+      isTyped: true,
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,
@@ -114,6 +115,7 @@ class OneDateField extends StatelessWidget {
                 context,
                 layers,
                 segments,
+                isOpen: isOpen,
                 icon: OneIcons.calendar,
                 iconLabel: words.datePickerHelpText,
                 onOpen: open,
@@ -207,6 +209,7 @@ class OneTimeField extends StatelessWidget {
         alwaysUse24HourFormat ?? MediaQuery.alwaysUse24HourFormatOf(context);
     final enabled = onChanged != null;
     return oneField(
+      isTyped: true,
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,
@@ -236,6 +239,7 @@ class OneTimeField extends StatelessWidget {
                 context,
                 layers,
                 segments,
+                isOpen: isOpen,
                 icon: OneIcons.clock,
                 iconLabel: words.timePickerDialHelpText,
                 onOpen: open,
@@ -267,6 +271,7 @@ Widget oneSegmentWell(
   BuildContext context,
   List<OneStyle?> layers,
   Widget segments, {
+  bool isOpen = false,
   OneIconData? icon,
   String? iconLabel,
   VoidCallback? onOpen,
@@ -277,6 +282,7 @@ Widget oneSegmentWell(
     layers: layers,
     enabled: enabled,
     isError: wrong,
+    active: isOpen,
     padding: EdgeInsets.zero,
     child: Row(
       children: [
@@ -334,17 +340,15 @@ Widget oneDateSegment(
   final c = part.colors;
   final here = segment.states.contains(WidgetState.focused);
   // An hour of one figure stands at the colon after it, not in the middle of
-  // the room for two. Under a finger that room is wide, and it stays.
+  // the room for two. A press beside it goes to it too.
   final narrow =
-      RawTapTargets.of(context).inputOn() != RawInput.touch &&
-      segment.type == RawDateSegmentType.hour &&
-      segment.text.length == 1;
+      segment.type == RawDateSegmentType.hour && segment.text.length == 1;
   // The parts stand close, as in a written date, and are as high to hit as the
   // field. The first one's words begin where a text field's do.
   return ConstrainedBox(
     constraints: BoxConstraints(
       minWidth: narrow ? 0 : 24,
-      minHeight: part.height(36),
+      minHeight: oneFieldHeight(context, part),
     ),
     child: Center(
       widthFactor: 1,

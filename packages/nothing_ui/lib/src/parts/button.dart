@@ -477,7 +477,11 @@ class NothingIconButton extends StatelessWidget {
                         color: ink,
                         size: part.look.iconSize ?? part.iconSize,
                       ),
-                      child: icon,
+                      // A letter in place of an icon.
+                      child: DefaultTextStyle.merge(
+                        style: TextStyle(color: ink),
+                        child: icon,
+                      ),
                     );
             },
           ),

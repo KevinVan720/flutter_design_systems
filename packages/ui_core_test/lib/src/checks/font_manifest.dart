@@ -14,10 +14,19 @@ part of '../checks.dart';
 /// setUpAll(loadFontManifest);
 /// ```
 ///
+/// Under `flutter test` a package's own families are listed by their bare names,
+/// while its text styles name them `packages/<package>/<family>`. A design
+/// system's own tests give their [package], and its families are loaded under
+/// that name too:
+///
+/// ```dart
+/// setUpAll(() => loadFontManifest(package: 'planner_ui'));
+/// ```
+///
 /// [bundle] is the asset bundle to read from; null reads [rootBundle], which a
 /// test reads the package's own assets from. A package with no fonts has an
 /// empty manifest, and nothing is loaded.
-Future<void> loadFontManifest({AssetBundle? bundle}) async {
+Future<void> loadFontManifest({AssetBundle? bundle, String? package}) async {
   final assets = bundle ?? rootBundle;
   final manifest = jsonDecode(await assets.loadString('FontManifest.json'));
   if (manifest is! List) return;
@@ -25,11 +34,17 @@ Future<void> loadFontManifest({AssetBundle? bundle}) async {
     final family = entry['family'];
     final fonts = entry['fonts'];
     if (family is! String || fonts is! List) continue;
-    final loader = FontLoader(family);
-    for (final font in fonts.whereType<Map<String, Object?>>()) {
-      final asset = font['asset'];
-      if (asset is String) loader.addFont(assets.load(asset));
+    for (final name in [
+      family,
+      if (package != null && !family.startsWith('packages/'))
+        'packages/$package/$family',
+    ]) {
+      final loader = FontLoader(name);
+      for (final font in fonts.whereType<Map<String, Object?>>()) {
+        final asset = font['asset'];
+        if (asset is String) loader.addFont(assets.load(asset));
+      }
+      await loader.load();
     }
-    await loader.load();
   }
 }

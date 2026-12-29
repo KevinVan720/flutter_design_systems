@@ -155,10 +155,11 @@ class _OneColorPickerState extends State<OneColorPicker> {
 
   Widget _knob(OnePart part, Set<WidgetState> states, HSVColor color) {
     const white = Color(0xFFFFFFFF);
+    final focused = states.contains(WidgetState.focused);
     final held =
         states.contains(WidgetState.pressed) ||
         states.contains(WidgetState.dragged) ||
-        states.contains(WidgetState.focused);
+        focused;
     return Center(
       child: OneSprung(
         value: held ? 1.12 : 1,
@@ -171,6 +172,13 @@ class _OneColorPickerState extends State<OneColorPicker> {
             fill: part.look.iconColor ?? white,
             radius: 12,
             lift: OneLift.low,
+            // It stands on any colour: a black line with a white one round it.
+            shadows: focused
+                ? const [
+                    BoxShadow(color: white, spreadRadius: 4),
+                    BoxShadow(color: Color(0xFF000000), spreadRadius: 2),
+                  ]
+                : null,
           ),
           child: SizedBox.square(
             dimension: 24,

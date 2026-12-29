@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -99,8 +101,8 @@ class NothingRating extends StatelessWidget {
 
   Widget _star(NothingPart part, RawRatingItemDetails star) {
     final c = part.colors;
-    // The star that a press here would give.
-    final here = part.isPressed || part.isFocused;
+    // The star that a press here would give. The keyboard has its ring.
+    final here = part.isPressed;
     final ink = part.iconInk(c.ink);
     final full = CustomPaint(
       size: Size.square(size),
@@ -127,7 +129,11 @@ class NothingRating extends StatelessWidget {
       return Padding(padding: const EdgeInsets.all(1.5), child: full);
     }
     return part.surface(
-      NothingFace(fill: c.disc, radius: 12, opacity: here ? 1 : 0),
+      NothingFace(
+        fill: c.disc,
+        radius: math.min(12, part.corners.control),
+        opacity: here ? 1 : 0,
+      ),
       rim: false,
       child: box,
     );

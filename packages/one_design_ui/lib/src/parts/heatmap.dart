@@ -265,7 +265,9 @@ class OneHeatmap extends StatelessWidget {
               edgeWidth: 2,
             ),
           ),
-        OnePlotFocus(part: part, plot: d.grid.deflate(_gap / 2)),
+        // A picked cell has the line.
+        if (picked == null)
+          OnePlotFocus(part: part, plot: d.grid.deflate(_gap / 2)),
         if (picked != null)
           OneReadout(
             part: part,

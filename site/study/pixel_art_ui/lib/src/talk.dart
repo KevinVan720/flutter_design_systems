@@ -217,22 +217,20 @@ class _Writes extends StatelessWidget {
         focusNode: focusNode,
         hintText: hint,
         semanticLabel: hint,
+        minLines: 1,
+        maxLines: 6,
       );
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(
-            child: triggers.isEmpty
-                ? field
-                : PixelMentions(triggers: triggers, child: field),
-          ),
-          const PixelGapX(5),
-          _IconAct(
-            icon: speaks ? _Glyphs.mic : _Glyphs.up,
-            label: speaks ? w.speak : w.send,
-            act: speaks ? onVoice : send,
-          ),
-        ],
+      return FieldAndButton(
+        spacing: context.grid.art(5),
+        grain: context.grid.art(1),
+        field: triggers.isEmpty
+            ? field
+            : PixelMentions(triggers: triggers, child: field),
+        button: _IconAct(
+          icon: speaks ? _Glyphs.mic : _Glyphs.up,
+          label: speaks ? w.speak : w.send,
+          act: speaks ? onVoice : send,
+        ),
       );
     },
   );

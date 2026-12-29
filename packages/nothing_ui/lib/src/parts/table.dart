@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'dart:ui' show SemanticsRole;
 
 import 'package:flutter/foundation.dart';
@@ -128,7 +130,9 @@ class NothingTable extends StatelessWidget {
                               color: i.isEven
                                   ? c.ink.withValues(alpha: 0.04)
                                   : null,
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(
+                                math.min(8, part.corners.group),
+                              ),
                             )
                           : i == rows.length - 1
                           ? null

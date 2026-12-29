@@ -11,7 +11,28 @@ import 'package:stint_core/studio.dart';
 import '../../study/stint_core/test/support/screen.dart';
 
 void main() {
-  for (final look in ['cupertino', 'material', 'material_expressive']) {
+  for (final look in const [
+    'appliance',
+    'brutal',
+    'civic',
+    'clay',
+    'comic',
+    'cupertino',
+    'gloss',
+    'hologram',
+    'keycap',
+    'lacquer',
+    'material',
+    'material_expressive',
+    'neumorphism',
+    'northern_lights',
+    'pixel_art',
+    'polariscope',
+    'retro_desktop',
+    'sketch',
+    'studio',
+    'weui',
+  ]) {
     for (final (size, letters) in const [
       (Size(402, 874), 1.0),
       (Size(402, 874), 2.0),
@@ -43,29 +64,45 @@ void main() {
           await scope.host.currentState!.openTalk(chat.id);
           await settle(tester);
 
-          // Where the caret stands on the empty line.
-          final field = tester
+          final words = tester
               .state<EditableTextState>(find.byType(EditableText).last)
-              .renderEditable;
-          final line = field
-              .localToGlobal(
-                field
-                    .getLocalRectForCaret(const TextPosition(offset: 0))
-                    .center,
-              )
-              .dy;
-          final end = field.localToGlobal(field.size.topRight(Offset.zero)).dx;
-          final beside = [
-            for (final node in heard(tester))
-              if (node.getSemanticsData().hasAction(SemanticsAction.tap))
-                if (placeOf(node) case final place
-                    when place.top < line &&
-                        place.bottom > line &&
-                        place.left >= end)
-                  place.center.dy,
-          ];
-          expect(beside, hasLength(1));
-          expect(beside.single, moreOrLessEquals(line, epsilon: .6));
+              .widget
+              .controller;
+          for (final written in const ['', 'One', 'One\nTwo\nThree']) {
+            words.text = written;
+            await settle(tester);
+            // Where the caret stands after the last word.
+            final field = tester
+                .state<EditableTextState>(find.byType(EditableText).last)
+                .renderEditable;
+            final line = field
+                .localToGlobal(
+                  field
+                      .getLocalRectForCaret(
+                        TextPosition(offset: written.length),
+                      )
+                      .center,
+                )
+                .dy;
+            final end = field
+                .localToGlobal(field.size.topRight(Offset.zero))
+                .dx;
+            final beside = [
+              for (final node in heard(tester))
+                if (node.getSemanticsData().hasAction(SemanticsAction.tap))
+                  if (placeOf(node) case final place
+                      when place.top < line &&
+                          place.bottom > line &&
+                          place.left >= end)
+                    place.center.dy,
+            ];
+            expect(beside, hasLength(1), reason: '"$written"');
+            expect(
+              beside.single,
+              moreOrLessEquals(line, epsilon: .6),
+              reason: '"$written"',
+            );
+          }
           heardIt.dispose();
           await tester.pumpWidget(const SizedBox());
           await tester.pump(const Duration(seconds: 1));

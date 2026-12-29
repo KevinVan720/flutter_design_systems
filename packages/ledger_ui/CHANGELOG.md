@@ -1,3 +1,10 @@
+## 5.8.1
+
+### Fixed
+
+- A `LedgerIconButton` can turn from a round one into one with corners as the theme changes, and back. In debug mode it
+  threw "A circle cannot have a border radius" for each frame between the two.
+
 ## 5.8.0
 
 ### Changed

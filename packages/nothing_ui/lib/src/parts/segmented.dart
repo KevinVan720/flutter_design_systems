@@ -192,16 +192,15 @@ class NothingSegmentedButton<T> extends StatelessWidget {
     );
     final words = Text(segment.label, textAlign: TextAlign.center);
     final glyph = segment.icon;
-    // The segment itself shows no face: the piece under it does. The line of
-    // focus goes round the segment.
+    // The segment itself shows no face: the piece under it does. The ring of
+    // focus lies in the segment, in the colour of its words where they stand on
+    // the piece.
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
-      child: NothingSurface(
-        face: NothingFace(
-          fill: c.main.withValues(alpha: 0),
-          radius: part.corners.control,
-          focus: part.isFocused ? 1 : 0,
-        ),
+      child: NothingInnerRing(
+        shows: part.isFocused,
+        color: on ? ink : c.ink,
+        radius: part.corners.control,
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: part.bankHeight - 4),
           child: Padding(

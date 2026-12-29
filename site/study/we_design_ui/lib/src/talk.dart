@@ -191,76 +191,67 @@ class _ComposerState extends State<_Composer> {
     final line =
         MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;
     return _ComposerFace(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(
-            child: RawEnterToSend(
+      child: FieldAndButton(
+        field: RawEnterToSend(
+          controller: widget.controller,
+          onSend: _send,
+          child: Semantics(
+            container: true,
+            label: widget.hint,
+            child: RawTextField(
               controller: widget.controller,
-              onSend: _send,
-              child: Semantics(
-                container: true,
-                label: widget.hint,
-                child: RawTextField(
-                  controller: widget.controller,
-                  focusNode: widget.focusNode,
-                  minLines: 1,
-                  maxLines: 6,
-                  textInputAction: TextInputAction.newline,
-                  textCapitalization: TextCapitalization.sentences,
-                  style: style,
-                  cursorColor: c.accent,
-                  builder: (context, details) => Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: math.max(4, (40 - line) / 2),
-                    ),
-                    child: Stack(
-                      children: [
-                        if (details.isEmpty)
-                          Positioned.fill(
-                            child: ExcludeSemantics(
-                              child: Text(
-                                widget.hint,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: style.copyWith(color: c.inkFaint),
-                              ),
-                            ),
+              focusNode: widget.focusNode,
+              minLines: 1,
+              maxLines: 6,
+              textInputAction: TextInputAction.newline,
+              textCapitalization: TextCapitalization.sentences,
+              style: style,
+              cursorColor: c.accent,
+              builder: (context, details) => Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: math.max(4, (40 - line) / 2),
+                ),
+                child: Stack(
+                  children: [
+                    if (details.isEmpty)
+                      Positioned.fill(
+                        child: ExcludeSemantics(
+                          child: Text(
+                            widget.hint,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: style.copyWith(color: c.inkFaint),
                           ),
-                        details.editableText,
-                      ],
-                    ),
-                  ),
+                        ),
+                      ),
+                    details.editableText,
+                  ],
                 ),
               ),
             ),
           ),
-          ListenableBuilder(
-            listenable: widget.controller,
-            builder: (context, _) {
-              final empty = widget.controller.text.trim().isEmpty;
-              if (empty && widget.onStop != null) {
-                return _SendKey(
-                  icon: WeIcons.stop,
-                  label: w.stopTimer,
-                  onPressed: widget.onStop,
-                );
-              }
-              return empty && widget.onVoice != null
-                  ? _Tool(
-                      WeIcons.mike,
-                      label: w.speak,
-                      onPressed: widget.onVoice,
-                    )
-                  : _SendKey(
-                      icon: WeIcons.arrowUp,
-                      label: w.send,
-                      onPressed: empty ? null : _send,
-                    );
-            },
-          ),
-        ],
+        ),
+        button: ListenableBuilder(
+          listenable: widget.controller,
+          builder: (context, _) {
+            final empty = widget.controller.text.trim().isEmpty;
+            if (empty && widget.onStop != null) {
+              return _SendKey(
+                icon: WeIcons.stop,
+                label: w.stopTimer,
+                onPressed: widget.onStop,
+              );
+            }
+            return empty && widget.onVoice != null
+                ? _Tool(WeIcons.mike, label: w.speak, onPressed: widget.onVoice)
+                : _SendKey(
+                    icon: WeIcons.arrowUp,
+                    label: w.send,
+                    onPressed: empty ? null : _send,
+                  );
+          },
+        ),
       ),
     );
   }
