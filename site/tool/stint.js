@@ -18,7 +18,11 @@ const controls = selector => document.querySelectorAll('#settings ' + selector +
 const accentGroup = settings.querySelector('[data-set="accent"]');
 const presetGroup = settings.querySelector('[data-set="preset"]');
 const phone = drawnPhone(viewport);
-const keyboard = phoneKeyboard(viewport, [settings, view]);
+// Its switch shows what the app says of the keyboard. One that was brought up by hand is in the address until it goes.
+const keyboard = phoneKeyboard(viewport, [settings, view], up => {
+  if (!up && chosen.keyboard) forget('keyboard');
+  showSwitches();
+});
 
 // The device the app is shown on, by its width. A narrow window shows the phone, whatever the address asks for: only
 // Desktop or Tablet chosen there brings that one, small as it is, and a reload keeps the choice (the page's history
@@ -48,14 +52,16 @@ const TABLET = {width: 820, height: 1180};
 
 // The app's settings the settings' controls change in place, by message: the
 // address keeps each choice, and a new edition opens with them.
-const settingKeys = ['theme', 'preset', 'accent', 'scale', 'lang', 'density', 'motion', 'bold', 'targets', 'reader', 'keyboard'];
-const toggleValues = {motion: ['reduce', 'full'], bold: ['1', '0'], targets: ['1', '0'], reader: ['1', '0'], keyboard: ['1', '0']};
+const settingKeys = ['theme', 'preset', 'accent', 'scale', 'lang', 'density', 'motion', 'bold', 'targets', 'reader'];
+const toggleValues = {motion: ['reduce', 'full'], bold: ['1', '0'], targets: ['1', '0'], reader: ['1', '0']};
 const chosen = {};
 for (const key of settingKeys) if (params.has(key)) chosen[key] = params.get(key);
 if (!chosen.lang && params.get('dir') === 'rtl') chosen.lang = 'ar';
 if (params.has('palette')) chosen.accent = params.get('palette');
 if (params.has('brightness')) chosen.theme = params.get('brightness');
 if (params.get('adjust')) chosen.adjust = params.get('adjust');
+if (params.get('keyboard') === '1') chosen.keyboard = '1';
+else forget('keyboard');
 let effective = null;
 let pending = {};
 let openLook = null;
@@ -117,12 +123,13 @@ function showScale(factor) {
 let toldPhone = false;
 function tellPhone() {
   const on = onPhone();
-  // Only the drawn phone has a keyboard to switch off.
+  // Only the drawn phone has the keyboard, and the app comes to it with the keyboard down.
   keyboardSwitch.disabled = !on || !mouse.matches;
+  if (keyboardSwitch.disabled && chosen.keyboard) forget('keyboard');
+  if (!on) keyboard.forget();
   showSwitches();
   if (on === toldPhone) return;
   toldPhone = on;
-  if (!on) keyboard.forget();
   if (openLook) send({phone: on ? '1' : '0'});
 }
 
@@ -132,10 +139,10 @@ function same(key, a, b) {
 }
 
 function showSwitches() {
-  const state = {keyboard: '1', ...chosen, ...effective};
+  const state = {...chosen, ...effective};
   for (const button of settings.querySelectorAll('[data-toggle]')) {
     const key = button.dataset.toggle;
-    button.setAttribute('aria-pressed', !button.disabled && state[key] === toggleValues[key][0]);
+    button.setAttribute('aria-pressed', button === keyboardSwitch ? keyboard.up : state[key] === toggleValues[key][0]);
   }
 }
 
@@ -411,7 +418,8 @@ function showStudy() {
     const framed = new URL(url);
     framed.searchParams.set('device', deviceName());
     if (toldPhone) framed.searchParams.set('phone', '1');
-    if (chosen.keyboard === '0' || !mouse.matches) framed.searchParams.set('keyboard', '0');
+    if (!mouse.matches) framed.searchParams.set('keyboard', 'none');
+    else if (chosen.keyboard) framed.searchParams.set('keyboard', chosen.keyboard);
     studyFrame.src = framed;
   }
   showChoices();
@@ -459,6 +467,11 @@ for (const group of controls('[data-set]')) {
 language.addEventListener('change', () => choose('lang', language.value));
 for (const button of settings.querySelectorAll('[data-toggle]')) {
   button.addEventListener('click', () => {
+    if (button === keyboardSwitch) {
+      if (keyboard.up) forget('keyboard');
+      else remember({keyboard: '1'});
+      return send({keyboard: chosen.keyboard ?? '0'});
+    }
     const [on, off] = toggleValues[button.dataset.toggle];
     choose(button.dataset.toggle, button.getAttribute('aria-pressed') === 'true' ? off : on);
   });

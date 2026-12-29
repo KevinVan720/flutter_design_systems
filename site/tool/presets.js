@@ -162,7 +162,7 @@ if (live) {
     keyboard.forget();
     box.setAttribute('aria-busy', 'true');
     box.classList.toggle('night', theme === 'night');
-    for (const [key, value] of Object.entries({...now, keyboard: mouse ? '1' : '0', ...(changes ? {adjust: changes} : {})})) url.searchParams.set(key, value);
+    for (const [key, value] of Object.entries({...now, ...(mouse ? {} : {keyboard: 'none'}), ...(changes ? {adjust: changes} : {})})) url.searchParams.set(key, value);
     frame.src = url;
   };
   followFrame(frame);

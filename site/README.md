@@ -121,7 +121,7 @@ who is on a phone or at a computer already keeps their own (`examples/lib/previe
 Wherever the site shows a phone's whole screen, it stands in the same drawn phone: the live app on the Stint page, on a
 preset's page and on a look's page, and every picture. The body is one file, `assets/phone.svg`. `tool/phone.js` draws the
 signs on the screen (the status bar, the island, the home bar) and `tool/keyboard.js` the keyboard, which comes up for a
-text field on the Stint page and a preset's. A picture has the signs in it, put there by the script that takes it, and the
+text field on the Stint page and a preset's, and with Stint's Keyboard switch. A picture has the signs in it, put there by the script that takes it, and the
 page lays the body round it. The Stint page draws the phone wherever there is room for one, in a window under 700 px with a
 mouse only: a reader on a phone sees the app itself. The app has the phone's safe areas, takes the mouse for a finger and
 says how far the keyboard is up (`examples/lib/phone.dart`). `StintIsland` in `stint_core` tells an edition where the

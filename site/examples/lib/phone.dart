@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/gestures.dart' show kPrimaryButton;
+import 'package:flutter/gestures.dart' show kPrimaryButton, kTouchSlop;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -21,6 +21,9 @@ abstract interface class PhonePage {
 
   /// The text field that has the focus, or null.
   void field(PhoneField? field);
+
+  /// Whether the keyboard comes up or goes, told before it moves.
+  void up(bool up);
 
   /// How far the keyboard has come up, from 0 to [StudyPhone.keyboardHeight].
   /// It is called inside the frame that lays the app out over it, so that both
@@ -43,10 +46,12 @@ typedef PhoneField = ({String keys, String action, bool capital});
 /// phone and the keys and sends the keys pressed ([type]). Nothing here needs the
 /// web, so the tests run anywhere.
 class StudyPhone extends ChangeNotifier {
-  /// A phone as the address asks for it: phone (1, 0) and keyboard (1, 0).
+  /// A phone as the address asks for it: phone (1, 0) and keyboard (1 where it
+  /// is up, none where the reader has one of their own and this one stays away).
   StudyPhone(Map<String, String> p, this.page)
     : _on = p['phone'] == '1',
-      _keyboard = p['keyboard'] != '0' {
+      _keys = p['keyboard'] != 'none',
+      _up = p['phone'] == '1' && p['keyboard'] == '1' {
     final dispatcher = WidgetsBinding.instance.platformDispatcher;
     final handle = dispatcher.onPointerDataPacket;
     _pointers = handle;
@@ -82,7 +87,7 @@ class StudyPhone extends ChangeNotifier {
     this,
   );
 
-  bool _on, _keyboard;
+  bool _on, _keys, _up;
   final _finger = _Finger();
   var _cursors = MouseCursorManager(SystemMouseCursors.basic);
   late final ui.PointerDataPacketCallback? _pointers;
@@ -123,8 +128,17 @@ class StudyPhone extends ChangeNotifier {
   /// Whether the app is shown on the phone.
   bool get on => _on;
 
-  /// Whether a text field brings the keyboard up.
-  bool get keyboard => _keyboard;
+  /// Whether the keyboard is up, or on its way. A text field that takes the
+  /// focus brings it up, one that lets go takes it down, and the page's switch
+  /// does either.
+  bool get up => _up;
+
+  void _raise(bool up) {
+    final next = up && _on && _keys;
+    if (next == _up) return;
+    _up = next;
+    page.up(next);
+  }
 
   /// Whether the browser's focus is on the page's keys, as when they are
   /// reached with Tab: the field then stays the one they type in.
@@ -138,17 +152,19 @@ class StudyPhone extends ChangeNotifier {
   /// Takes phone and keyboard from the page's settings.
   void apply(Map<String, String> p) {
     final on = p.containsKey('phone') ? p['phone'] == '1' : _on;
-    final keyboard = p.containsKey('keyboard')
-        ? p['keyboard'] != '0'
-        : _keyboard;
-    if (on == _on && keyboard == _keyboard) return;
+    final keyboard = p['keyboard'];
+    final keys = keyboard == null ? _keys : keyboard != 'none';
+    // The app comes to the phone with the keyboard down.
+    final up = _on && (keyboard == null ? _up : keyboard == '1');
+    if (on == _on && keys == _keys && up == _up) return;
     if (on && !_on) {
       if (_finger.leave() case final gone?) _pointers?.call(gone);
       // Flutter has shown others since.
       _cursors = MouseCursorManager(SystemMouseCursors.basic);
     }
     _on = on;
-    _keyboard = keyboard;
+    _keys = keys;
+    _raise(up);
     _resized();
     notifyListeners();
   }
@@ -377,6 +393,8 @@ class _PhoneFrameState extends State<PhoneFrame>
   )..addListener(_rose);
 
   EditableTextState? _field;
+  FocusNode? _node;
+  Offset? _pressed;
   TextEditingController? _text;
   PhoneField? _told;
   Brightness? _ink;
@@ -395,6 +413,13 @@ class _PhoneFrameState extends State<PhoneFrame>
       ..addListener(_phoneChanged);
     FocusManager.instance.addListener(_focusMoved);
     WidgetsBinding.instance.pointerRouter.addGlobalRoute(_pointer);
+    if (_phone.up) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_phone.up) return;
+        _phone.page.up(true);
+        _rise.value = 1;
+      });
+    }
     WidgetsBinding.instance.addPersistentFrameCallback((_) {
       _readBars();
       // What is under the mouse may be another part now.
@@ -441,11 +466,44 @@ class _PhoneFrameState extends State<PhoneFrame>
   }
 
   void _pointer(PointerEvent event) {
-    if (event is PointerDownEvent) _fingers++;
+    if (event is PointerDownEvent) {
+      _fingers++;
+      _pressed = !_phone.up && _onField(event) ? event.position : null;
+    }
     if (event is PointerUpEvent || event is PointerCancelEvent) {
       _fingers = math.max(0, _fingers - 1);
       if (_fingers == 0) _focusMoved();
+      // Switched off, the keyboard is back with a press on its field.
+      if (_pressed case final from?
+          when event is PointerUpEvent &&
+              (event.position - from).distance < kTouchSlop) {
+        _phone._raise(true);
+        _move();
+      }
+      _pressed = null;
     }
+  }
+
+  /// Whether [press] is on the field that has the focus, the room round its
+  /// words included.
+  bool _onField(PointerDownEvent press) {
+    final field = _field;
+    if (field == null || !field.mounted) return false;
+    final under = HitTestResult();
+    RendererBinding.instance.hitTestInView(under, press.position, press.viewId);
+    final hit = {for (final HitTestEntry(:target) in under.path) target};
+    for (
+      var part = field.context.findRenderObject();
+      part != null;
+      part = part.parent
+    ) {
+      if (part is RenderTapRegion &&
+          part.groupId == EditableText &&
+          hit.contains(part)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /// A field that has the focus is taken at once. One that lost it is let go a
@@ -481,7 +539,7 @@ class _PhoneFrameState extends State<PhoneFrame>
   bool get _dropped =>
       SemanticsBinding.instance.semanticsEnabled &&
       (_moving?.isActive ?? false) &&
-      _up &&
+      _phone.up &&
       FocusManager.instance.primaryFocus is FocusScopeNode;
 
   void _take(EditableTextState? field) {
@@ -491,6 +549,12 @@ class _PhoneFrameState extends State<PhoneFrame>
     _field = field;
     _text = field?.widget.controller?..addListener(_tellField);
     _tellField();
+    // An app that lays itself out anew may build the same field again.
+    final node = field?.widget.focusNode;
+    if (node != _node) {
+      _node = node;
+      _phone._raise(node != null);
+    }
     _move();
   }
 
@@ -590,10 +654,8 @@ class _PhoneFrameState extends State<PhoneFrame>
 
   // The keyboard.
 
-  bool get _up => _phone.on && _phone.keyboard && _field != null;
-
   void _move() {
-    final to = _up ? 1.0 : 0.0;
+    final to = _phone.up ? 1.0 : 0.0;
     if (_rise.value == to && !_rise.isAnimating) return;
     if (!_phone.on || MediaQuery.disableAnimationsOf(context)) {
       _rise.value = to;

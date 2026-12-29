@@ -77,6 +77,9 @@ class _PhonePage implements PhonePage {
   });
 
   @override
+  void up(bool up) => _tell({'up': up});
+
+  @override
   void rise(double height) => _tell({'rise': height});
 }
 
@@ -95,7 +98,7 @@ class _PhonePage implements PhonePage {
 /// {id, name, swatch}, which the page's accent menu lists; and with page, the
 /// app's open page as its address names it, which another look opens on.
 ///
-/// phone and keyboard (1, 0) go to the [StudyPhone], and {type: 'stint-key',
+/// phone (1, 0) and keyboard (1, 0, none) go to the [StudyPhone], and {type: 'stint-key',
 /// key} is a key pressed on the phone's keyboard, or {type: 'stint-key', held}
 /// whether the keys have the browser's focus.
 class _Host extends ChangeNotifier {
