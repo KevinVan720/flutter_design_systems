@@ -3,7 +3,7 @@ import 'package:ant_design_ui/ant_design_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart' show RawButton;
+import 'package:ui_core/ui_core.dart' show RawButton, RawTextField;
 
 import 'support.dart';
 
@@ -73,5 +73,31 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(await edge(1), still[1]);
+  });
+
+  testWidgets('a palette leaves the room beside its rows over them, too', (
+    tester,
+  ) async {
+    await show(
+      tester,
+      width: 520,
+      AntCommandPalette(
+        commands: [
+          AntCommand(label: 'New note', onPressed: () {}),
+          AntCommand(label: 'Open a folder', onPressed: () {}),
+        ],
+      ),
+    );
+    final row = tester.getRect(find.byType(RawButton).first);
+    final search = tester.getRect(
+      find
+          .descendant(
+            of: find.byType(RawTextField),
+            matching: find.byType(DecoratedBox),
+          )
+          .first,
+    );
+    final panel = tester.getRect(find.byType(AntCommandPalette));
+    expect(row.top - search.bottom, row.left - panel.left);
   });
 }

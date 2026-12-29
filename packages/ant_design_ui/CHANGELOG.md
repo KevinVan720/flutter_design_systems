@@ -13,6 +13,8 @@
 - The calendar's and the clock's button at the end of an `AntDatePicker`, `AntDateRangePicker` and `AntTimePicker` shows its
   own ring alone when Tab reaches it. The field had its blue edge round it as well.
 - The pointer lights the edge of the one box of an `AntOtp` that it is on. All of them lit up.
+- The first row of an `AntCommandPalette` keeps off the line under the search by as much as the rows keep off the sides.
+  It touched the line.
 
 ## 1.1.0
 
