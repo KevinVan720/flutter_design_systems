@@ -588,7 +588,12 @@ class _AgentOnIt extends StatelessWidget {
                       asks ? w.hasAQuestion(agent.name) : w.isOnIt(agent.name),
                       style: kit.text(context).name,
                     ),
-                    if (crew.doingOf(id) case final doing?) Facts([doing]),
+                    if (crew.doingOf(id) case final doing?)
+                      SaysHowFar(
+                        id,
+                        builder: (context) =>
+                            Facts([crew.doingOf(id) ?? doing]),
+                      ),
                   ],
                 ),
               ),

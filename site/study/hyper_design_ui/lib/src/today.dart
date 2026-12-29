@@ -478,17 +478,20 @@ class _AtWork extends StatelessWidget {
         for (final now in crew.atWork)
           if (c.data.tasks.where((t) => t.id == now.task).firstOrNull
               case final task?)
-            kit.atWork(
-              context,
-              who: now.who,
-              title: w.text(task.title),
-              facts: [
-                crew.shortName(now.who),
-                c.projectName(task.project),
-                if (now.of case final of?) w.countOf(now.done!, of),
-              ].join(w.dot),
-              time: since(context, now),
-              onPressed: () => context.host.open(task),
+            SaysHowFar(
+              task.id,
+              builder: (context) => kit.atWork(
+                context,
+                who: now.who,
+                title: w.text(task.title),
+                facts: [
+                  crew.shortName(now.who),
+                  c.projectName(task.project),
+                  if (now.of case final of?) w.countOf(now.done!, of),
+                ].join(w.dot),
+                time: since(context, now),
+                onPressed: () => context.host.open(task),
+              ),
             ),
       ],
     );

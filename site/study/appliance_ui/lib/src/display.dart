@@ -350,30 +350,34 @@ class _AtWorkDisplay extends StatelessWidget {
                           children: [
                             _LineSign(now.who),
                             Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Text(
-                                    w.text(task.title),
-                                    style: t.textTheme.label.copyWith(
-                                      color: ink.onDisplay,
+                              child: SaysHowFar(
+                                task.id,
+                                builder: (context) => Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Text(
+                                      w.text(task.title),
+                                      style: t.textTheme.label.copyWith(
+                                        color: ink.onDisplay,
+                                      ),
                                     ),
-                                  ),
-                                  Text(
-                                    [
-                                      crew.shortName(now.who),
-                                      c.projectName(task.project),
-                                      if (now.of case final of?)
-                                        w.countOf(now.done!, of),
-                                    ].join(w.dot),
-                                    style: _faint(t),
-                                  ),
-                                  if (now.of case final of?)
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 5),
-                                      child: _Share(now.done!, of),
+                                    Text(
+                                      [
+                                        crew.shortName(now.who),
+                                        c.projectName(task.project),
+                                        if (now.of case final of?)
+                                          w.countOf(now.done!, of),
+                                      ].join(w.dot),
+                                      style: _faint(t),
                                     ),
-                                ],
+                                    if (now.of case final of?)
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 5),
+                                        child: _Share(now.done!, of),
+                                      ),
+                                  ],
+                                ),
                               ),
                             ),
                             ValueListenableBuilder(
