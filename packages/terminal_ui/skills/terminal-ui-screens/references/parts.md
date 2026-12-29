@@ -108,7 +108,7 @@ All in [drawing.md](parts/drawing.md).
 ## Containers
 
 - [Card](parts/card.md), `TermPane`: A card holds one subject and its actions, apart from the rest of the page. Use it for a subject that makes sense by itself, such as a note. Needs `child`. Takes `title`, `trailing`, `trailingColor`, `footer`, `focused`, `raised`, `padding`.
-- [List row](parts/list-row.md), `TermListTile`: A list row shows one item of a list: its name, and a second line where needed. Use it for items of the same kind, one below the other, such as messages. Needs `title`. Takes `leading`, `subtitle`, `trailing`, `onTap`, `selected`, `enabled`, `titleCols`, `option` and 1 more.
+- [List row](parts/list-row.md), `TermListTile`: A list row shows one item of a list: its name, and a second line where needed. Use it for items of the same kind, one below the other, such as messages. Needs `title`. Takes `leading`, `subtitle`, `trailing`, `onTap`, `selected`, `enabled`, `titleCols`, `stacked` and 2 more.
 - [Grouped list](parts/grouped-list.md), `TermPane`: A grouped list puts rows that belong together under one name. Use it for settings and other short lists. Needs `child`. Takes `title`, `trailing`, `trailingColor`, `footer`, `focused`, `raised`, `padding`.
 - [Section header](parts/section-header.md), `TermSectionHeader`: A section header names the part of the page below it. Use it where a page has several parts, such as the days of an agenda. Needs `title`. Takes `trailing`.
 - [Disclosure](parts/disclosure.md), `TermDisclosure`: A disclosure hides a detail under a line that opens it. Use it for something only some people need, such as pickup instructions. Needs `title`, `child`. Takes `initiallyExpanded`, `onExpansionChanged`, `value`, `headingLevel`.
