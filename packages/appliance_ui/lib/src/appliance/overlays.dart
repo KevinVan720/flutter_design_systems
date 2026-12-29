@@ -585,8 +585,9 @@ Future<T?> showApplianceSheet<T>({
   final dressed = applianceRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
-      // Clear of a phone's status bar.
+      // Clear of a phone's status bar, and over its navigation bar.
       useSafeArea: true,
+      coversNavigationBar: true,
       dialogFrom: dialogFrom,
       motion: RawMotion.spring(
         dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.slide)
@@ -1370,8 +1371,9 @@ class ApplianceSheetPage<T> extends Page<T> {
     final theme = ApplianceTheme.of(context);
     final dressed = applianceRouteTheme(context, rootNavigator: false);
     return RawBottomSheetRoute<T>(
-      // Clear of a phone's status bar.
+      // Clear of a phone's status bar, and over its navigation bar.
       useSafeArea: true,
+      coversNavigationBar: true,
       dialogFrom: size == ApplianceSheetSize.fullScreen ? null : dialogFrom,
       motion: RawMotion.spring(
         dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.slide)
