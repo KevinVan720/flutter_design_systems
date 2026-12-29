@@ -6,6 +6,8 @@
   button at its end. It has the size and takes the taps, and a screen reader hears each part by itself.
 - `RawPageRouteTimes`: a mixin for a page route with a transition of its own. The page is there, and gone, within 100 ms
   with less motion, however long it takes with motion. `RawPageRoute` and `RawPage` have it.
+- `RawDisclosure.followsReduceMotion`: false keeps its `motion` under the reader's Reduce Motion too, for a design
+  system whose original moves there, as Apple's does. True, the default, opens it at once there.
 - `RawSplitAction.checked`: a check on an action in a `RawSplitButton`'s menu, as `RawMenuEntry.checked` has it. A
   screen reader hears it.
 

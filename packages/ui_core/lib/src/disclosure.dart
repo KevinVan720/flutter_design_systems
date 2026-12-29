@@ -90,7 +90,8 @@ typedef RawDisclosureLayoutBuilder = Widget Function(
 /// from wherever it is. Under the reader's Reduce Motion, or an app's
 /// `RawMotionScope` that asks for it, the presence is at its end at once, so
 /// that the region has its height and a turning arrow its place, and what is
-/// in the region fades in within 100 ms; shut, it is gone at once.
+/// in the region fades in within 100 ms; shut, it is gone at once
+/// ([followsReduceMotion] false: it moves there too).
 ///
 /// ## Keyboard
 ///
@@ -147,6 +148,7 @@ class RawDisclosure extends StatefulWidget {
     this.regionLabel,
     this.maintainState = false,
     this.motion = const RawMotion.spring(dampingRatio: 1, stiffness: 700),
+    this.followsReduceMotion = true,
   }) : assert(
          expanded == null || controller == null,
          'expanded or controller, not both',
@@ -217,8 +219,14 @@ class RawDisclosure extends StatefulWidget {
   /// How the region moves: a spring by default (critically damped, k 700),
   /// [RawMotion.none] to open and shut at once. Under Reduce Motion the region
   /// opens and shuts at once too, and fades in unless this is
-  /// [RawMotion.none].
+  /// [RawMotion.none]; [followsReduceMotion] false keeps this there.
   final RawMotion motion;
+
+  /// Whether it opens at once and fades in under the reader's Reduce Motion.
+  /// Defaults to true. False keeps [motion] there, for a design system whose
+  /// original moves there too, as Apple's does. With motion off
+  /// ([RawMotionMode.off]) it opens at once either way.
+  final bool followsReduceMotion;
 
   @override
   State<RawDisclosure> createState() => _RawDisclosureState();
@@ -283,6 +291,13 @@ class RawDisclosure extends StatefulWidget {
           'motion',
           motion,
           defaultValue: const RawMotion.spring(dampingRatio: 1, stiffness: 700),
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'followsReduceMotion',
+          value: followsReduceMotion,
+          ifFalse: 'moves under Reduce Motion',
         ),
       );
   }
@@ -386,7 +401,10 @@ class _RawDisclosureState extends State<RawDisclosure>
       return;
     }
     if (!expanded) _keepFocus();
-    final mode = RawMotionScope.of(context);
+    final asked = RawMotionScope.of(context);
+    final mode = asked == RawMotionMode.reduced && !widget.followsReduceMotion
+        ? RawMotionMode.full
+        : asked;
     widget.motion.drive(
       _presence,
       expanded ? 1 : 0,
