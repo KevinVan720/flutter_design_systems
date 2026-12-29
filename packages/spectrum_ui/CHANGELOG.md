@@ -1,3 +1,14 @@
+## 1.1.1
+
+### Fixed
+
+- An open list of a `SpectrumComboBox` marks its rows as Adobe's own does, and as a `SpectrumPicker`: the chosen row is
+  filled as the list opens, and the blue ring comes with an arrow key. It stood round the chosen row of every list, beside a
+  second row under the pointer. So does the list of a `SpectrumTagInput`, a `SpectrumMentions` and a
+  `SpectrumCommandPalette`.
+- In an open list or menu one row at most is filled or ringed, the last one the pointer or an arrow key went to. After an
+  arrow key the row under a resting pointer stayed filled.
+
 ## 1.1.0
 
 ### Added

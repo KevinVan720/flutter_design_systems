@@ -77,7 +77,7 @@ Widget spectrumOptionsFailed(
           onTap: error.retry,
           child: SpectrumMenuRow(
             label: Text(words.retryButtonLabel),
-            states: {if (error.focused) WidgetState.focused},
+            states: {if (error.focused) WidgetState.hovered},
             size: SpectrumSize.m,
             style: style,
             isRingInside: true,

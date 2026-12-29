@@ -292,8 +292,7 @@ class SpectrumMenuPiece extends StatelessWidget {
   );
 }
 
-// An action's row. A pointer that moves onto it takes the focus with it, so
-// that the arrow keys go on from there.
+// An action's row.
 class _MenuAction extends StatefulWidget {
   const _MenuAction({
     required this.entry,
@@ -338,32 +337,19 @@ class _MenuActionState extends State<_MenuAction> {
   @override
   Widget build(BuildContext context) {
     final entry = widget.entry;
-    final description = entry is SpectrumMenuEntry ? entry.description : null;
-    return MouseRegion(
-      onEnter: (_) {
-        if (widget.onPressed != null) _focus.requestFocus();
-      },
-      child: RawButton(
-        focusNode: _focus,
-        onPressed: widget.onPressed,
-        checked: entry.checked,
-        semanticLabel: entry.label,
-        semanticHint: description,
-        excludeSemantics: true,
-        mouseCursor: SystemMouseCursors.basic,
-        builder: (context, states, _) => ListenableBuilder(
-          listenable: _focus,
-          builder: (context, _) => SpectrumMenuRow.entry(
-            entry,
-            // The ticked row shows that the menu opened at it.
-            states: widget.opensHere && _focus.hasFocus
-                ? {...states, WidgetState.hovered}
-                : states,
-            columns: widget.columns,
-            size: widget.size,
-            style: widget.style,
-          ),
-        ),
+    return RawMenuRow(
+      focusNode: _focus,
+      onPressed: widget.onPressed,
+      checked: entry.checked,
+      semanticLabel: entry.label,
+      semanticHint: entry is SpectrumMenuEntry ? entry.description : null,
+      mouseCursor: SystemMouseCursors.basic,
+      builder: (context, states) => SpectrumMenuRow.entry(
+        entry,
+        states: states,
+        columns: widget.columns,
+        size: widget.size,
+        style: widget.style,
       ),
     );
   }
@@ -433,20 +419,19 @@ class _SubmenuState extends State<_Submenu> {
       matchAnchorWidth: false,
       maxWidth: spectrumMenuWidth,
     ),
-    anchorBuilder: (context, anchor) => MouseRegion(
-      onEnter: (_) {
-        _focus.requestFocus();
-        anchor.open();
-      },
-      child: RawButton(
+    anchorBuilder: (context, anchor) => Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      includeSemantics: false,
+      onKeyEvent: (_, event) => _key(event, inside: false),
+      child: RawMenuRow(
         focusNode: _focus,
         onPressed: anchor.open,
+        onPointerOver: anchor.open,
         expanded: anchor.isOpen,
         semanticLabel: widget.entry.label,
-        excludeSemantics: true,
         mouseCursor: SystemMouseCursors.basic,
-        onKeyEvent: (_, event) => _key(event, inside: false),
-        builder: (context, states, _) => SpectrumMenuRow.entry(
+        builder: (context, states) => SpectrumMenuRow.entry(
           widget.entry,
           states: {...states, if (anchor.isOpen) WidgetState.hovered},
           columns: widget.columns,
