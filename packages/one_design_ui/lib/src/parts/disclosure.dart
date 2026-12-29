@@ -173,7 +173,10 @@ class OneDisclosure extends StatelessWidget {
             ? OneRoundedCorners.all
             : OneRowPlace.of(context).corners,
         face: part
-            .face(OneFace(fill: c.card.withValues(alpha: 0), lineGap: -3))
+            .face(
+              OneFace(fill: c.card.withValues(alpha: 0), lineGap: -3),
+              rim: false,
+            )
             .copyWith(edgeWidth: 0),
         child: ConstrainedBox(
           constraints: BoxConstraints(

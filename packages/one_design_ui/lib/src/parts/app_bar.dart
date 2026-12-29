@@ -248,12 +248,14 @@ class OneFloatingPiece extends StatelessWidget {
   @override
   Widget build(BuildContext context) => OneSurface(
     feel: part.feel,
-    face: OneFace(
-      fill: part.colors.bar,
-      radius: part.feel.corners == 0 ? 0 : radius,
-      opacity: shows ? 1 : 0,
-      through: through,
-      lift: shows ? OneLift.low : OneLift.none,
+    face: part.rimmed(
+      OneFace(
+        fill: part.colors.bar,
+        radius: part.feel.corners == 0 ? 0 : radius,
+        opacity: shows ? 1 : 0,
+        through: through,
+        lift: shows ? OneLift.low : OneLift.none,
+      ),
     ),
     child: child,
   );

@@ -100,6 +100,7 @@ class OneSplitView extends StatelessWidget {
             ),
             part.surface(
               OneFace(fill: held ? part.accent : c.grip, radius: 2),
+              rim: false,
               child: SizedBox(width: across ? 4 : 40, height: across ? 40 : 4),
             ),
           ],

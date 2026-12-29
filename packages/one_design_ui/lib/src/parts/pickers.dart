@@ -361,6 +361,7 @@ class OneDialPicker extends StatelessWidget {
         minSize: Size.zero,
         child: part.surface(
           OneFace(fill: c.card.withValues(alpha: 0), radius: size / 2),
+          rim: false,
           washes: false,
           child: Stack(
             children: [
@@ -694,6 +695,7 @@ class OneWheelPicker extends StatelessWidget {
               smooth: OneFace.running,
               lineGap: -3,
             ),
+            rim: false,
             washes: false,
             child: SizedBox(height: row - 2, width: double.infinity),
           ),

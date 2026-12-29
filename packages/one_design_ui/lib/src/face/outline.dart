@@ -231,6 +231,8 @@ class OnePieceDecoration extends Decoration {
     this.smooth = 0,
     this.shadow = 0,
     this.isDark = false,
+    this.rim,
+    this.shadows,
   });
 
   /// Its colour.
@@ -249,6 +251,12 @@ class OnePieceDecoration extends Decoration {
   /// Whether it is in the dark look.
   final bool isDark;
 
+  /// The line a style puts round it.
+  final BorderSide? rim;
+
+  /// The shadows a style gives it, in place of its own.
+  final List<BoxShadow>? shadows;
+
   @override
   BoxPainter createBoxPainter([VoidCallback? onChanged]) => _PiecePainter(this);
 
@@ -259,10 +267,12 @@ class OnePieceDecoration extends Decoration {
       other.radius == radius &&
       other.smooth == smooth &&
       other.shadow == shadow &&
-      other.isDark == isDark;
+      other.isDark == isDark &&
+      other.rim == rim &&
+      listEquals(other.shadows, shadows);
 
   @override
-  int get hashCode => Object.hash(color, radius, smooth, shadow, isDark);
+  int get hashCode => Object.hash(color, radius, smooth, shadow, isDark, rim);
 }
 
 class _PiecePainter extends BoxPainter {
@@ -277,7 +287,9 @@ class _PiecePainter extends BoxPainter {
       piece.radius,
       smooth: piece.smooth,
     );
-    if (piece.shadow > 0) {
+    if (piece.shadows case final own?) {
+      onePaintStyleShadows(canvas, outline, own, 1, isClear: piece.color.a < 1);
+    } else if (piece.shadow > 0) {
       onePaintShadow(
         canvas,
         outline,
@@ -287,5 +299,49 @@ class _PiecePainter extends BoxPainter {
       );
     }
     outline.draw(canvas, Paint()..color = piece.color);
+    if (piece.rim case final rim? when rim.style != BorderStyle.none) {
+      outline.deflate(rim.width / 2).draw(canvas, rim.toPaint());
+    }
   }
+}
+
+/// How far the [shadows] a style gives reach. Not exported.
+double oneShadowReach(List<BoxShadow>? shadows) => [
+  for (final shadow in shadows ?? const <BoxShadow>[])
+    shadow.offset.distance + shadow.spreadRadius + shadow.blurRadius * 2,
+].fold(0, math.max);
+
+/// Paints the [shadows] a style gives a piece; round one that lets its ground
+/// through, [isClear], they show round it alone. Not exported.
+void onePaintStyleShadows(
+  Canvas canvas,
+  OneOutline outline,
+  List<BoxShadow> shadows,
+  double shown, {
+  required bool isClear,
+}) {
+  if (isClear) {
+    canvas
+      ..save()
+      ..clipPath(
+        Path()
+          ..fillType = PathFillType.evenOdd
+          ..addRect(outline.rect.inflate(oneShadowReach(shadows) + 1))
+          ..addPath(outline.toPath(), Offset.zero),
+      );
+  }
+  for (final shadow in shadows) {
+    final color = shadow.color;
+    canvas
+      ..save()
+      ..translate(shadow.offset.dx, shadow.offset.dy);
+    outline
+        .deflate(-shadow.spreadRadius)
+        .draw(
+          canvas,
+          shadow.toPaint()..color = color.withValues(alpha: color.a * shown),
+        );
+    canvas.restore();
+  }
+  if (isClear) canvas.restore();
 }

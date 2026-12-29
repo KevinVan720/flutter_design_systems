@@ -473,6 +473,7 @@ class OneMonths extends StatelessWidget {
               edge: chosen ? c.inkMuted : null,
               edgeWidth: chosen ? 1.3 : 0,
             ),
+            rim: false,
             child: Center(
               child: day.isToday
                   ? DecoratedBox(
@@ -549,6 +550,7 @@ class OneMonths extends StatelessWidget {
                     : c.card.withValues(alpha: 0),
                 radius: _disc / 2,
               ),
+              rim: false,
               child: SizedBox.square(
                 dimension: _disc,
                 child: Center(

@@ -172,6 +172,7 @@ class _Row extends StatelessWidget {
             fill: tile.selected ? c.chosen : c.card.withValues(alpha: 0),
             lineGap: -3,
           ),
+          rim: false,
         )
         .copyWith(edgeWidth: 0);
     final name = part.text(type.body, part.ink(c.ink));

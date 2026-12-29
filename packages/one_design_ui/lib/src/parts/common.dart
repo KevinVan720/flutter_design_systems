@@ -20,13 +20,16 @@ import 'button.dart' show OneFootScope;
 class OnePart {
   /// The part whose styles are [layers] (the first wins), in [states].
   OnePart(BuildContext context, List<OneStyle?> layers, this.states)
-    : theme = OneTheme.of(context),
+    : _layers = layers,
+      theme = OneTheme.of(context),
       look = RawStyleOf(layers, states),
       direction = Directionality.of(context),
       ground = OneGround.of(context),
       isStrong = MediaQuery.maybeHighContrastOf(context) ?? false {
     feel = oneFeelOf(context, style: look);
   }
+
+  final List<OneStyle?> _layers;
 
   /// Its states.
   final Set<WidgetState> states;
@@ -100,11 +103,52 @@ class OnePart {
   /// [own] at the theme's density.
   double height(double own) => theme.density.height(own, least: 20);
 
-  /// [own] with what the style and the levers give, and the outline of
-  /// keyboard focus.
-  OneFace face(OneFace own) {
-    final given = look.borderRadius?.resolve(direction).topLeft.x;
+  /// [own] with the line and the shadows of the style alone, where a part puts
+  /// the rest of it on by itself.
+  OneFace rimmed(OneFace own) {
+    final color = look.sideColor;
     return own.copyWith(
+      rim:
+          look.side ??
+          (color == null
+              ? null
+              : BorderSide(
+                  color: color,
+                  width: own.edgeWidth > 0 ? own.edgeWidth : 1,
+                )),
+      shadows: look.shadows,
+    );
+  }
+
+  /// [face], a field's, with the line of the style. Where the style has one line
+  /// for every state, focus and what is wrong keep their colour on it: [says],
+  /// [width] wide where the style takes the line away.
+  OneFace rimmedField(
+    OneFace face, {
+    required Color? says,
+    required double width,
+  }) {
+    final own = rimmed(face);
+    final rim = own.rim;
+    if (rim == null || says == null) return own;
+    final rest = RawStyleOf(
+      _layers,
+      states.difference(const {WidgetState.focused, WidgetState.error}),
+    );
+    if (rest.side != look.side || rest.sideColor != look.sideColor) return own;
+    return own.copyWith(
+      rim: BorderSide(
+        color: says,
+        width: rim.style == BorderStyle.none ? width : rim.width,
+      ),
+    );
+  }
+
+  /// [own] with what the style and the levers give, with [rim] the style's line
+  /// and shadows too, and the outline of keyboard focus.
+  OneFace face(OneFace own, {bool rim = true}) {
+    final given = look.borderRadius?.resolve(direction).topLeft.x;
+    final face = own.copyWith(
       fill: look.backgroundColor,
       radius: given ?? own.radius * feel.corners!,
       smooth: own.smooth * feel.smooth!,
@@ -114,6 +158,7 @@ class OnePart {
           : null,
       edgeWidth: isStrong && own.edge == null ? 1 : null,
     );
+    return rim ? rimmed(face) : face;
   }
 
   /// The words' colour: the style's, or [own].
@@ -143,15 +188,17 @@ class OnePart {
   static MouseCursor? cursor(List<OneStyle?> layers, {bool enabled = true}) =>
       RawStyleOf(layers, {if (!enabled) WidgetState.disabled}).mouseCursor;
 
-  /// A piece with [own] as this part's face.
+  /// A piece with [own] as this part's face; without the [rim] of the style on
+  /// what is no box of its own.
   Widget surface(
     OneFace own, {
+    bool rim = true,
     bool washes = true,
     bool sinks = false,
     Color? wash,
     Widget? child,
   }) => OneSurface(
-    face: face(own),
+    face: face(own, rim: rim),
     states: states,
     feel: feel,
     washes: washes,
@@ -744,6 +791,9 @@ OneStyle? oneItemStyle(OneStyle? style) => style?.copyWith(
   borderRadius: const WidgetStatePropertyAll(null),
   padding: const WidgetStatePropertyAll(null),
   minimumSize: const WidgetStatePropertyAll(null),
+  sideColor: const WidgetStatePropertyAll(null),
+  side: const WidgetStatePropertyAll(null),
+  shadows: const WidgetStatePropertyAll(null),
 );
 
 /// One run of Tab's stops, in the app's own way of going to them: the bar at a
@@ -833,3 +883,11 @@ class OneInRow extends InheritedWidget {
   @override
   bool updateShouldNotify(OneInRow old) => false;
 }
+
+/// [style], a theme's, without its line and its shadows: for what has no box to
+/// put them round, such as a button of words alone. Not exported.
+OneStyle? oneBoxlessStyle(OneStyle? style) => style?.copyWith(
+  sideColor: const WidgetStatePropertyAll(null),
+  side: const WidgetStatePropertyAll(null),
+  shadows: const WidgetStatePropertyAll(null),
+);

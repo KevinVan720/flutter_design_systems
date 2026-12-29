@@ -194,6 +194,8 @@ class OneSliverListGroup extends StatelessWidget {
         smooth: face.smooth,
         shadow: part.ground == OneGroundKind.glow ? part.feel.lift! : 0,
         isDark: part.colors.isDark,
+        rim: face.rim,
+        shadows: face.shadows,
       ),
       sliver: rows,
     );

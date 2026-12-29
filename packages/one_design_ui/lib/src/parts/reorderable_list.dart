@@ -131,6 +131,7 @@ class OneReorderableList<T extends Object> extends StatelessWidget {
     return OnePressable(
       child: part.surface(
         oneRowFace(part, radius: 12).copyWith(lineGap: -2),
+        rim: false,
         child: SizedBox.square(
           dimension: 40,
           child: Center(

@@ -130,13 +130,15 @@ class OneSegmentedButton<T> extends StatelessWidget {
     final corner = radius ?? (part.feel.corners == 0 ? 0.0 : 100.0);
     return OneSurface(
       feel: part.feel,
-      face: OneFace(
-        fill: part.ground == OneGroundKind.card
-            ? c.segments
-            : part.ground.cardColor(c),
-        radius: corner,
-        edge: c.rule,
-        edgeWidth: part.isStrong ? 1 : 0,
+      face: part.rimmed(
+        OneFace(
+          fill: part.ground == OneGroundKind.card
+              ? c.segments
+              : part.ground.cardColor(c),
+          radius: corner,
+          edge: c.rule,
+          edgeWidth: part.isStrong ? 1 : 0,
+        ),
       ),
       child: OnePillRow(
         index: chosen,

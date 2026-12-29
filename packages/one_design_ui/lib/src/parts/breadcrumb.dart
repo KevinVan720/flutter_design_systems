@@ -132,6 +132,7 @@ class OneBreadcrumb extends StatelessWidget {
         return OnePressable(
           child: part.surface(
             oneLinkFace(part),
+            rim: false,
             child: words(part, here: false),
           ),
         );

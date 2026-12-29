@@ -213,6 +213,7 @@ class OneDataTable<R> extends StatelessWidget {
               padding: const EdgeInsets.only(top: 2),
               child: part.surface(
                 oneRowFace(part, selected: row.selected, radius: 14),
+                rim: false,
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
                     minHeight: least ?? part.height(52),
@@ -350,7 +351,11 @@ class OneDataTable<R> extends StatelessWidget {
             : AlignmentDirectional.centerStart,
         heightFactor: 1,
         child: column.sortable
-            ? part.surface(oneRowFace(part, radius: 10), child: words)
+            ? part.surface(
+                oneRowFace(part, radius: 10),
+                rim: false,
+                child: words,
+              )
             : words,
       ),
     );
@@ -415,6 +420,7 @@ class _RowArrowState extends State<_RowArrow> {
             child: Center(
               child: part.surface(
                 OneFace(fill: c.wash.withValues(alpha: 0), radius: 100),
+                rim: false,
                 child: SizedBox.square(
                   dimension: 28,
                   child: OneSprung(

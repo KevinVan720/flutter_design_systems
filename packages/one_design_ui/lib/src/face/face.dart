@@ -36,6 +36,8 @@ class OneFace with Diagnosticable {
     this.line = 0,
     this.lineGap = 2,
     this.lift = OneLift.none,
+    this.rim,
+    this.shadows,
   });
 
   /// How far past a quarter circle the corners of a group, a card or a menu run
@@ -83,6 +85,14 @@ class OneFace with Diagnosticable {
   /// Its shadow.
   final OneLift lift;
 
+  /// The line a style puts round the box, in place of [edge]. It lies over what
+  /// stands on it.
+  final BorderSide? rim;
+
+  /// The shadows a style gives, in place of the look's own. Round a box that lets
+  /// its ground through they show round it alone.
+  final List<BoxShadow>? shadows;
+
   /// This with the values given changed.
   OneFace copyWith({
     Color? fill,
@@ -95,6 +105,8 @@ class OneFace with Diagnosticable {
     double? line,
     double? lineGap,
     OneLift? lift,
+    BorderSide? rim,
+    List<BoxShadow>? shadows,
   }) => OneFace(
     fill: fill ?? this.fill,
     radius: radius ?? this.radius,
@@ -106,6 +118,8 @@ class OneFace with Diagnosticable {
     line: line ?? this.line,
     lineGap: lineGap ?? this.lineGap,
     lift: lift ?? this.lift,
+    rim: rim ?? this.rim,
+    shadows: shadows ?? this.shadows,
   );
 
   @override
@@ -120,7 +134,9 @@ class OneFace with Diagnosticable {
       other.edgeWidth == edgeWidth &&
       other.line == line &&
       other.lineGap == lineGap &&
-      other.lift == lift;
+      other.lift == lift &&
+      other.rim == rim &&
+      listEquals(other.shadows, shadows);
 
   @override
   int get hashCode => Object.hash(
@@ -134,6 +150,7 @@ class OneFace with Diagnosticable {
     line,
     lineGap,
     lift,
+    rim,
   );
 
   @override
@@ -146,6 +163,8 @@ class OneFace with Diagnosticable {
       ..add(DoubleProperty('opacity', opacity, defaultValue: 1))
       ..add(DoubleProperty('through', through, defaultValue: 0))
       ..add(ColorProperty('edge', edge, defaultValue: null))
+      ..add(DiagnosticsProperty<BorderSide>('rim', rim, defaultValue: null))
+      ..add(IterableProperty<BoxShadow>('shadows', shadows, defaultValue: null))
       ..add(EnumProperty<OneLift>('lift', lift));
   }
 }

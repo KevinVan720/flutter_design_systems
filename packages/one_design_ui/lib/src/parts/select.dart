@@ -578,13 +578,25 @@ Widget oneChoiceField(
   );
   final c = part.colors;
   final least = part.look.minimumSize;
+  // A style's line goes round it, in place of the one under it.
+  final isBoxed = part.look.side != null || part.look.shadows != null;
+  final own = OneFace(
+    fill: c.wash.withValues(alpha: 0),
+    radius: part.isFocused || isBoxed ? 8 : 4,
+  );
   return OnePressable(
     child: part.surface(
-      OneFace(
-        fill: c.wash.withValues(alpha: 0),
-        radius: part.isFocused ? 8 : 4,
-      ),
+      isBoxed
+          ? part.rimmedField(
+              own,
+              says: part.isError ? c.danger : null,
+              width: 2,
+            )
+          : own,
+      rim: false,
       child: OneFieldLine(
+        isBoxed: isBoxed,
+        line: part.look.sideColor,
         part: OnePart(context, [
           for (final layer in layers) oneItemStyle(layer),
         ], states.difference(const {WidgetState.focused})),

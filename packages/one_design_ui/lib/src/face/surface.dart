@@ -429,12 +429,14 @@ class RenderOneSurface extends RenderProxyBox {
   Rect get _box => _piece.overhang.inflateRect(Offset.zero & size);
 
   @override
-  Rect get paintBounds => _box.inflate(switch (_piece.face.lift) {
-    OneLift.none => 5,
-    OneLift.slight => 14,
-    OneLift.low => 34,
-    OneLift.high => 56,
-  });
+  Rect get paintBounds => _box.inflate(
+    math.max(oneShadowReach(_piece.face.shadows), switch (_piece.face.lift) {
+      OneLift.none => 5,
+      OneLift.slight => 14,
+      OneLift.low => 34,
+      OneLift.high => 56,
+    }),
+  );
 
   // A button of 76 gets 2.8 narrower under a press, a wide one never more than
   // 8.
@@ -501,7 +503,19 @@ class RenderOneSurface extends RenderProxyBox {
     final alpha = cover * shown;
     final lifted =
         face.lift != OneLift.none && _piece.lift > 0 && alpha > 0.002;
-    if (lifted) _paintShadow(context.canvas, outline, shown);
+    if (face.shadows case final own?) {
+      if (shown > 0.002) {
+        onePaintStyleShadows(
+          context.canvas,
+          outline,
+          own,
+          shown,
+          isClear: cover < 0.995,
+        );
+      }
+    } else if (lifted) {
+      _paintShadow(context.canvas, outline, shown);
+    }
     if (_blurs && shown > 0.002) {
       _paintBehind(context, outline, own.withValues(alpha: cover), shown);
     } else {
@@ -514,13 +528,13 @@ class RenderOneSurface extends RenderProxyBox {
       }
     }
     final canvas = context.canvas;
-    if (lifted && face.edge == null) {
+    if (lifted && face.edge == null && face.rim == null) {
       // A button on the page has hardly any.
       final least = face.lift == OneLift.slight ? 0.3 : 1.0;
       _paintLight(canvas, outline, shown * glass.edge! * least);
     }
     final edge = face.edge;
-    if (edge != null && n.edge.x > 0.05) {
+    if (face.rim == null && edge != null && n.edge.x > 0.05) {
       final width = n.edge.x;
       outline
           .deflate(width / 2)
@@ -533,6 +547,16 @@ class RenderOneSurface extends RenderProxyBox {
           );
     }
     super.paint(context, offset);
+    if (face.rim case final rim?
+        when rim.style != BorderStyle.none && shown > 0.002) {
+      outline
+          .deflate(rim.width / 2)
+          .draw(
+            context.canvas,
+            rim.toPaint()
+              ..color = rim.color.withValues(alpha: rim.color.a * shown),
+          );
+    }
     // Over what stands on it too: the whole piece gets darker.
     if (n.wash.x > 0.001) {
       final wash = _piece.wash;

@@ -101,6 +101,7 @@ class OneLink extends StatelessWidget {
                 bottom: 0,
                 child: part.surface(
                   oneLinkFace(part),
+                  rim: false,
                   child: const SizedBox.expand(),
                 ),
               ),

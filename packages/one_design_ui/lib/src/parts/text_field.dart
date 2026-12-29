@@ -456,18 +456,23 @@ class _OneTextFieldState extends State<OneTextField> {
 // The piece a field lies on over the foot of a page: a pill for one line.
 OneFace _raised(OnePart part) {
   final c = part.colors;
-  return part
-      .face(
-        OneFace(
-          fill: c.field,
-          radius: 26,
-          edge: part.isError ? c.danger : c.rule,
-          edgeWidth: part.isError ? 1 : 0.7,
-          lift: OneLift.low,
-        ),
-      )
-      // The caret says that it is used.
-      .copyWith(line: 0);
+  return part.rimmedField(
+    part
+        .face(
+          OneFace(
+            fill: c.field,
+            radius: 26,
+            edge: part.isError ? c.danger : c.rule,
+            edgeWidth: part.isError ? 1 : 0.7,
+            lift: OneLift.low,
+          ),
+          rim: false,
+        )
+        // The caret says that it is used.
+        .copyWith(line: 0),
+    says: part.isError ? c.danger : null,
+    width: 1,
+  );
 }
 
 // What takes the suggested words, behind them: the Tab key's cap, or on a phone
@@ -549,23 +554,31 @@ class _TakeButtonState extends State<_TakeButton> {
 /// Not exported.
 class OneFieldLine extends StatelessWidget {
   /// A line under [child], as [part]'s states say.
-  const OneFieldLine({super.key, required this.part, required this.child});
+  const OneFieldLine({
+    super.key,
+    required this.part,
+    this.isBoxed = false,
+    this.line,
+    required this.child,
+  });
 
   /// The field.
   final OnePart part;
+
+  /// Whether a box round it has the line already.
+  final bool isBoxed;
+
+  /// The colour a style gives the line; when null, by [part]'s style.
+  final Color? line;
 
   /// What it holds.
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
+    if (isBoxed) return child;
     final c = part.colors;
     final fill = part.look.backgroundColor;
-    if (!part.isError && OneInRow.of(context)) {
-      return fill == null
-          ? child
-          : part.surface(OneFace(fill: fill, radius: 8), child: child);
-    }
     final line = part.isError
         ? c.danger
         : part.isFocused
@@ -573,6 +586,31 @@ class OneFieldLine extends StatelessWidget {
         : part.isDisabled
         ? c.off.withValues(alpha: 0.4)
         : c.off;
+    final face = part.rimmedField(
+      part.face(
+        OneFace(fill: c.wash.withValues(alpha: 0), radius: 8, edgeWidth: 1),
+        rim: false,
+      ),
+      says: part.isError || part.isFocused ? line : null,
+      width: 2,
+    );
+    // A style's line goes round it, in place of the one under it.
+    if (part.look.side != null || part.look.shadows != null) {
+      return OneSurface(
+        feel: part.feel,
+        face: face.copyWith(line: 0),
+        child: child,
+      );
+    }
+    if (!part.isError && OneInRow.of(context)) {
+      return fill == null
+          ? child
+          : part.surface(
+              OneFace(fill: fill, radius: 8),
+              rim: false,
+              child: child,
+            );
+    }
     final field = OneSprung(
       value: part.isError || part.isFocused ? 2 : 1,
       motion: OneMotion.colour,
@@ -580,7 +618,10 @@ class OneFieldLine extends StatelessWidget {
       builder: (context, width, child) => DecoratedBox(
         decoration: BoxDecoration(
           border: Border(
-            bottom: BorderSide(color: line, width: width.clamp(1.0, 2.0)),
+            bottom: BorderSide(
+              color: part.isError ? line : this.line ?? face.rim?.color ?? line,
+              width: width.clamp(1.0, 2.0),
+            ),
           ),
         ),
         child: child,
@@ -590,7 +631,11 @@ class OneFieldLine extends StatelessWidget {
     // An app may give it a face.
     return fill == null
         ? field
-        : part.surface(OneFace(fill: fill, radius: 8), child: field);
+        : part.surface(
+            OneFace(fill: fill, radius: 8),
+            rim: false,
+            child: field,
+          );
   }
 }
 
@@ -614,23 +659,28 @@ class OneFieldShape extends InheritedWidget {
   /// Its face for [part].
   OneFace face(OnePart part) {
     final c = part.colors;
-    return part
-        .face(
-          OneFace(
-            fill: floats
-                ? c.card
-                : part.ground.isPage
-                ? part.ground.cardColor(c)
-                : part.ground.fillColor(c),
-            radius: 100,
-            edge: !floats && part.ground.isPage ? c.rule : null,
-            edgeWidth: !floats && part.ground.isPage ? 0.7 : 0,
-            through: floats ? OneFace.barThrough : 0,
-            lift: floats ? OneLift.low : OneLift.none,
-          ),
-        )
-        // The caret says that it is used.
-        .copyWith(line: 0);
+    return part.rimmedField(
+      part
+          .face(
+            OneFace(
+              fill: floats
+                  ? c.card
+                  : part.ground.isPage
+                  ? part.ground.cardColor(c)
+                  : part.ground.fillColor(c),
+              radius: 100,
+              edge: !floats && part.ground.isPage ? c.rule : null,
+              edgeWidth: !floats && part.ground.isPage ? 0.7 : 0,
+              through: floats ? OneFace.barThrough : 0,
+              lift: floats ? OneLift.low : OneLift.none,
+            ),
+            rim: false,
+          )
+          // The caret says that it is used.
+          .copyWith(line: 0),
+      says: part.isError ? c.danger : null,
+      width: 1,
+    );
   }
 
   /// The shape the field at [context] is given.

@@ -307,7 +307,10 @@ class OnePageDots extends StatelessWidget {
     );
     return SizedBox.square(
       dimension: 7.2,
-      child: part.surface(OneFace(fill: fill, radius: 3.6, lineGap: 4)),
+      child: part.surface(
+        OneFace(fill: fill, radius: 3.6, lineGap: 4),
+        rim: false,
+      ),
     );
   }
 

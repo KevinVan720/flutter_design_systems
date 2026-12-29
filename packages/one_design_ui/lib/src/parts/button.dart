@@ -155,7 +155,13 @@ class OneButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = OneTheme.of(context);
-    final layers = [style, theme.buttonStyle];
+    // At a dialog's foot every button is one of words alone.
+    final isBoxless =
+        _kind == _Kind.text || OneFootScope.maybeOf(context) != null;
+    final layers = [
+      style,
+      isBoxless ? oneBoxlessStyle(theme.buttonStyle) : theme.buttonStyle,
+    ];
     final press = onPressed;
     return RawButton(
       onPressed: press == null ? null : (loading ? () {} : press),
@@ -504,7 +510,12 @@ class OneIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = OneTheme.of(context);
-    final layers = [style, theme.iconButtonStyle];
+    final layers = [
+      style,
+      _kind == _Kind.text
+          ? oneBoxlessStyle(theme.iconButtonStyle)
+          : theme.iconButtonStyle,
+    ];
     final press = onPressed;
     final on = isSelected ?? false;
     return RawButton(
