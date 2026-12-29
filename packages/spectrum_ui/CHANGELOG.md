@@ -12,6 +12,9 @@
   middle of the box.
 - What is clear is as even with a shadow as without: on a `SpectrumSurface` whose `fill` lets the page through, the shadow
   of its elevation showed inside the box.
+- A press in a `SpectrumOtpField` puts the strong edge round the character's box alone, as in a `SpectrumTextField`; the
+  blue ring comes with a key.
+- In a `SpectrumNavigationBar` the place under the pointer has a paler ground than the open one. Both had the same.
 
 ## 1.1.0
 
