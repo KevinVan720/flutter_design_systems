@@ -7,6 +7,8 @@
   window's width changes. On a phone they rise from the foot as before. `dialogFrom` on `showSketchBottomSheet` and
   `showSketchActionSheet` sets the width; null keeps them at the foot of every window.
 - An action sheet has no empty line over its title.
+- A `SketchScreen` stands in the middle of a wide window, with its bar and its footer. It stood at the start.
+  `alignment` stands it elsewhere: `AlignmentDirectional.topStart` where it was.
 
 ### Deprecated
 
@@ -20,6 +22,8 @@
 - New `colors` in `SketchThemeData.copyWith` change the text's colours alone. The typefaces, sizes and weights you had set
   in the `textTheme` went back to Sketch's own.
 - A `SketchNumberField` takes a tap over its whole height. A tap over or under the number did nothing.
+- A key with words at the end of a page's bar stands on the page's margin; it stood 8 outside it.
+- Dashed frames, the place a card is dropped in and the one for files, have the corners of the style that is on.
 
 ## 5.6.0
 

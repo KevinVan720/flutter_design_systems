@@ -5,6 +5,8 @@
 - In a window from 600 wide a bottom sheet and an action sheet stand in the middle, as a dialog does, with no grip.
   They stood at the foot, far from what opened them. On a phone they rise from the foot as before. `dialogFrom` on
   `showTermSheet` and `showTermActionSheet` sets the width; null keeps them at the foot of every window.
+- A `TermScreen` with `maxCols` stands in the middle of a wide window, with its title line, on whole cells. It stood
+  at the start. `alignment` stands it elsewhere: `AlignmentDirectional.topStart` where it was.
 
 ### Fixed
 

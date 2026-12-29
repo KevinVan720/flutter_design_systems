@@ -10,6 +10,7 @@
 
 - On the web with a screen reader on, a `HologramSearchField` keeps what is typed. Each letter was lost as the clear
   button came. The same goes for a `HologramTextField` with a `semanticLabel` and a `trailing` that comes and goes.
+- A key with words at the end of a page's bar stands on the page's margin; it stood 8 outside it.
 
 ## 5.5.0
 

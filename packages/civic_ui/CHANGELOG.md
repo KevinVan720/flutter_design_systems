@@ -12,6 +12,7 @@
   number typed into an emptied one was lost.
 - `CivicSlideToConfirm` fills its track to the far side of the knob, and all of it once the knob is at the end. The
   fill stopped half-way under the knob.
+- A key with words at the end of a page's bar stands on the page's margin; it stood 12 outside it.
 
 ## 5.7.0
 

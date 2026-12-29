@@ -12,6 +12,7 @@
 - New `colors` in `PolariscopeThemeData.copyWith` change the text's colours alone. The typeface, sizes and weights you had
   set in the `textTheme` went back to Polariscope's own.
 - A `PolariscopeNumberField` takes a tap over its whole height. A tap over or under the number did nothing.
+- A key with words at the end of a page's bar stands on the page's margin; it stood 8 outside it.
 
 ## 5.5.0
 

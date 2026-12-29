@@ -14,6 +14,7 @@
 - The action of a toast stands on the line of its message, the first of several. It stood up to two pixels beside it.
 - New `colors` in `StreamlineThemeData.copyWith` change the text's colours alone. The sizes and weights you had set in the
   `textTheme` went back to Streamline's own.
+- A key with words at the end of a page's bar stands on the page's margin; it stood 8 outside it.
 
 ## 5.5.0
 

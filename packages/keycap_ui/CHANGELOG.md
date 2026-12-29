@@ -6,6 +6,8 @@
   They stood at the foot, far from what opened them. On a phone they rise from the foot as before. `dialogFrom` on
   `showKeycapSheet`, `showKeycapBottomSheet` and `showKeycapActionSheet` sets the width; null keeps them at the foot
   of every window.
+- A `KeycapScreen` stands in the middle of a wide window, with its bar and its footer. It stood at the start.
+  `alignment` stands it elsewhere: `AlignmentDirectional.topStart` where it was.
 
 ### Fixed
 

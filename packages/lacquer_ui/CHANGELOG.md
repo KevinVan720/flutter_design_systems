@@ -6,6 +6,8 @@
   so from 1024, as a dialog of its own; the action sheet stood at the foot. What is typed in one stays when the
   window's width changes. On a phone they rise from the foot as before. `dialogFrom` on `showLacquerBottomSheet` and
   `showLacquerActionSheet` sets the width; null keeps them at the foot of every window.
+- A `LacquerScreen` stands in the middle of a wide window, with its bar and its footer. It stood at the start.
+  `alignment` stands it elsewhere: `AlignmentDirectional.topStart` where it was.
 
 ### Fixed
 
@@ -16,6 +18,7 @@
 - The action of a toast stands on the line of its message, the first of several. It stood up to two pixels beside it.
 - New `colors` in `LacquerThemeData.copyWith` change the text's colours alone. The sizes and weights you had set in the
   `textTheme` went back to Lacquer's own.
+- A key with words at the end of a page's bar stands on the page's margin; it stood 8 outside it.
 
 ## 5.8.0
 
