@@ -10,6 +10,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'dialog.dart';
 import 'menu.dart';
+import 'route_theme.dart';
 import 'text_field.dart';
 
 /// A command of a [HologramMenuBarMenu]; [HologramMenuBarItem.divider] is a
@@ -411,6 +412,7 @@ Future<void> showHologramCommandPalette(
 }) async {
   final theme = HologramTheme.of(context);
   final l = RawWidgetsLocalizations.of(context);
+  final dressed = hologramRouteTheme(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<RawCommand>(
         RawModalDialogRoute<RawCommand>(
@@ -420,11 +422,16 @@ Future<void> showHologramCommandPalette(
             curve: Curves.easeInQuad,
           ),
           semanticLabel: l.commandPaletteLabel,
-          barrierBuilder: (context, animation) =>
-              HologramScrim(animation: animation, theme: theme),
-          builder: (context, details) => HologramTheme(
-            data: theme,
-            child: HologramMaterialize(
+          barrierBuilder: (context, animation) => dressed(
+            Builder(
+              builder: (context) => HologramScrim(
+                animation: animation,
+                theme: HologramTheme.of(context),
+              ),
+            ),
+          ),
+          builder: (context, details) => dressed(
+            HologramMaterialize(
               animation: details.animation,
               child: RawAboveKeyboard(
                 child: SafeArea(

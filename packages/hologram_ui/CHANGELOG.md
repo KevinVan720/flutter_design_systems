@@ -22,6 +22,7 @@
 - An app with corners under 4 (`controlRadius`, `panelRadius`) can use the segmented control, the file upload, a panel
   and the text menu: what stands inside them has no corner below none, which couldn't be drawn.
 - With less motion a page is there, and gone, within 100 ms. With an iPhone's Reduce Motion it faded for 240 ms.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
 
 ## 5.6.0
 
