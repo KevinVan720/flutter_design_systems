@@ -7,6 +7,11 @@
 - The skill `terminal-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
   the package's.
 
+### Changed
+
+- On a phone a sheet and an action sheet cover the window list and the status line, their frame 16 above the bottom of
+  the screen. They ended above the dimmed list.
+
 ### Fixed
 
 - The slashes of a `TermBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
