@@ -1,5 +1,7 @@
 // How Fluent 2's parts read an app's per-part corners: a style's
 // `corners` over the part's own, drawn in the theme's corner scale.
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -45,12 +47,19 @@ OutlinedBorder? fluent2RadiusOutline(
 OutlinedBorder fluent2Within(OutlinedBorder outer, EdgeInsetsGeometry by) =>
     RawCornerBorder.maybeFrom(outer)?.inset(by) ?? outer;
 
+/// The radius of a round end in [corners] on a part [height] tall: half its
+/// height, at most the scale's `fullMaxRadius`.
+double fluent2RoundEnd(RawCornerScale corners, double height) =>
+    math.min(height / 2, corners.fullMaxRadius ?? double.infinity);
+
 /// The radius [step] stands for in [t]'s scale on a part [height] tall: a
-/// full corner is half the height.
+/// full corner is a round end ([fluent2RoundEnd]).
 Radius fluent2StepRadius(Fluent2ThemeData t, RawCorner? step, double height) =>
     switch (step) {
       null || RawCorner.none => Radius.zero,
-      RawCorner.full => Radius.circular(height / 2),
+      RawCorner.full => Radius.circular(
+        fluent2RoundEnd(t.shapeScheme.corners, height),
+      ),
       _ => Radius.circular(t.shapeScheme.corners.radius(step)),
     };
 

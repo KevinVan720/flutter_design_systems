@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawToasterKeepClear;
 
+import '../parts/corners.dart' show fluent2RoundEnd;
 import '../parts/relief.dart';
 import '../chrome_metrics.dart';
 import '../localizations.dart';
@@ -351,6 +352,7 @@ class Fluent2FloatingActionButton extends StatelessWidget {
     final h = extended
         ? Fluent2ChromeMetrics.fabExtended
         : Fluent2ChromeMetrics.fab;
+    final radius = fluent2RoundEnd(t.shapeScheme.corners, h);
     // Its own size wherever it stands: a column that stretches its
     // children never runs it across.
     final fab = Fluent2Pressable(
@@ -361,7 +363,7 @@ class Fluent2FloatingActionButton extends StatelessWidget {
           semanticLabel ??
           fluent2PlainText(words) ??
           Fluent2Localizations.of(context).create,
-      radius: h / 2,
+      radius: radius,
       builder: (context, states) {
         // Disabled, it is Fluent's disabled primary button: the grey fill,
         // the disabled ink and no lift.
@@ -389,7 +391,7 @@ class Fluent2FloatingActionButton extends StatelessWidget {
                   : null,
               decoration: BoxDecoration(
                 color: fabFill,
-                borderRadius: BorderRadius.circular(h / 2),
+                borderRadius: BorderRadius.circular(radius),
                 boxShadow: off
                     ? null
                     : fluent2Shadows(

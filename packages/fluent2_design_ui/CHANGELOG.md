@@ -1,3 +1,12 @@
+## 5.9.2
+
+### Fixed
+
+- The round ends of a circular `Fluent2Button`, `Fluent2Tag` and `Fluent2Badge`, of circular tabs, of a
+  `Fluent2FloatingActionButton` and of a `Fluent2SegmentedButton` under a finger are at most the theme's corner
+  scale's `fullMaxRadius`, and so is a part whose style names full corners. They were half the part's height,
+  whatever the scale.
+
 ## 5.9.1
 
 ### Fixed

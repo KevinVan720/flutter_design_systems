@@ -1,6 +1,8 @@
 // How a styled part reads its style and draws its shape: the layers in
 // order, a shape that animates to each new one, and the ease every part's
 // face rides from one state to the next.
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawCornerBorder;
@@ -383,8 +385,10 @@ double fluent2CornerOf(OutlinedBorder? shape, double height, double fallback) =>
       ContinuousRectangleBorder(:final borderRadius) =>
         borderRadius.resolve(TextDirection.ltr).topLeft.x / 2,
       StadiumBorder() || CircleBorder() => height / 2,
-      RawCornerBorder(:final full, :final borderRadius) =>
-        full ? height / 2 : borderRadius.resolve(TextDirection.ltr).topLeft.x,
+      RawCornerBorder(:final full, :final maxRadius, :final borderRadius) =>
+        full
+            ? math.min(height / 2, maxRadius ?? double.infinity)
+            : borderRadius.resolve(TextDirection.ltr).topLeft.x,
       _ => fallback,
     };
 

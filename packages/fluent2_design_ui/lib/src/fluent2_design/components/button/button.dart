@@ -466,12 +466,15 @@ final class Fluent2ButtonMetrics {
     Fluent2ButtonShape shape,
     double height, [
     Fluent2ThemeData? theme,
-  ]) => switch (shape) {
-    Fluent2ButtonShape.rounded =>
-      (theme?.shapeScheme ?? Fluent2ThemeData.defaultShapeScheme).corners.small,
-    Fluent2ButtonShape.circular => height / 2,
-    Fluent2ButtonShape.square => Fluent2Radius.none,
-  };
+  ]) {
+    final c =
+        (theme?.shapeScheme ?? Fluent2ThemeData.defaultShapeScheme).corners;
+    return switch (shape) {
+      Fluent2ButtonShape.rounded => c.small,
+      Fluent2ButtonShape.circular => fluent2RoundEnd(c, height),
+      Fluent2ButtonShape.square => Fluent2Radius.none,
+    };
+  }
 }
 
 /// The box every button draws: the surface's fill inside its stroke at the
