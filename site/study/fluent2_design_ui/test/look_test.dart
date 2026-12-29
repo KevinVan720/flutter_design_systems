@@ -1,5 +1,6 @@
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart' show SystemChrome;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_fluent2_design/stint_fluent2_design.dart';
@@ -175,6 +176,10 @@ void main() {
           expect(theme.background, const Color(0xFF000000));
           expect(theme.colors.neutralForeground1, const Color(0xFFFFFFFF));
           expect(theme.colors.brandBackground, const Color(0xFFFFFFFF));
+          expect(
+            SystemChrome.latestStyle!.statusBarBrightness,
+            Brightness.dark,
+          );
         }
       }
     },
