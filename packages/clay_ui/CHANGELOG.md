@@ -10,6 +10,8 @@
 
 - `ClayThemeData.edge` is a line round what is clay. It was drawn too round what has none at rest: a row of a list, a
   plain icon. It comes there with the clay, under a pointer, the keyboard or a press.
+- With an `edge` in the theme an empty checkbox and an empty radio have that one line. They had it twice, round their rim
+  and inside it.
 
 ## 5.8.0
 
