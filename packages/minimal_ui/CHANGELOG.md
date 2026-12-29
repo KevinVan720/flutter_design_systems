@@ -2,6 +2,8 @@
 
 ### Fixed
 
+- A corner scale's `fullMaxRadius` is the most a chip's and a count's round ends reach. It did nothing in Minimal. The
+  tracks of a switch, a slider and a progress bar, and page dots, stay round.
 - The frame a `MinimalSearchField` draws round itself with the focus has the field's own corners, as every other field's.
   It took the theme's.
 - No corner of a `MinimalMessageBubble` is rounder than the bubble, and none of a `MinimalPaletteSwatch` rounder than a

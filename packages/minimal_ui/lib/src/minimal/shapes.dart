@@ -18,16 +18,19 @@ import 'package:ui_core/ui_core.dart';
 /// | [small] | small | 8 | 0–12 | buttons, fields, selects, the segmented track, steppers, picker cells, a button group |
 /// | [medium] | medium | 10 | 0–14 | cards, list sections, menus, the snack bar, banners, the command palette |
 /// | [large] | large | 14 | 0–20 | dialogs and bottom sheets |
-/// | [pill] | full | a capsule | | chips, a switch's track, progress and slider tracks, count badges, page dots |
+/// | [pill] | full | a capsule | | chips, count badges, and as tracks a switch, a slider, progress and page dots |
 ///
-/// The extra large step (18, 0–24) is drawn only where a part's style names
-/// it in its own corners. A scheme whose small step is 0 squares every role,
-/// the capsules too. A part inside another takes its frame's shape [inset]
-/// by the gap between them, so the two stay concentric. What is round by
-/// meaning stays round whatever the scale: a radio, a slider's thumb, an
-/// avatar, a status dot and a step's marker. A checkbox's box, 16 wide, takes
-/// its step to 5: rounder, it reads as a radio. One part's own corners are its
-/// style's `corners` (or its whole outline, its `shape`).
+/// The extra large step (18, 0–24) is drawn only where a part's style names it
+/// in its own corners. A scheme whose small step is 0 squares every role, the
+/// capsules too. The scale's [RawCornerScale.fullMaxRadius] is the most a
+/// capsule's corner reaches, in the theme's own roles and where a style names
+/// [RawCorner.full]; tracks and page dots keep their round ends. A part inside
+/// another takes its frame's shape [inset] by the gap between them, so the two
+/// stay concentric. What is round by meaning stays round whatever the scale: a
+/// radio, a slider's thumb, an avatar, a status dot and a step's marker. A
+/// checkbox's box, 16 wide, takes its step to 5: rounder, it reads as a radio.
+/// One part's own corners are its style's `corners` (or its whole outline, its
+/// `shape`).
 ///
 /// `MinimalShapes(radius: r)` is the one-knob way to a scheme, every step
 /// from one radius as Minimal draws them ([scheme]):
@@ -99,10 +102,14 @@ class MinimalShapes with Diagnosticable {
   /// Whether the capsules square: the small step is 0.
   bool get square => corners.small == 0;
 
-  /// What a capsule role draws on this scale — a switch's track, a progress
-  /// bar, a slider's track, a count badge, a chip, page dots: a capsule,
-  /// square when the small step is 0.
-  OutlinedBorder get pill => square ? _at(0) : const StadiumBorder();
+  /// What a capsule role draws on this scale, a chip and a count badge: a
+  /// capsule, its corners at most the scale's [RawCornerScale.fullMaxRadius]
+  /// where it gives one, square when the small step is 0.
+  OutlinedBorder get pill => switch (corners.fullMaxRadius) {
+    _ when square => _at(0),
+    null => const StadiumBorder(),
+    final most => _at(most),
+  };
 
   /// The outline [step] draws as a role's own: [pill] at full, square at
   /// none.

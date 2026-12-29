@@ -516,7 +516,7 @@ class MinimalMeter extends StatelessWidget {
         : so.foregroundColor ?? t.foreground;
     final reading =
         valueLabel ?? RawWidgetsLocalizations.of(context).formatPercent(f);
-    final shape = so.outlineOr(t, RawCorner.full, t.shapes.pill);
+    final shape = minimalTrackOutline(t, so);
     final rim = so.borderSide(null, t.hairline);
     final bar = so.boxSize(const Size(double.infinity, _height));
     final duration = MinimalMotion.of(context).base;

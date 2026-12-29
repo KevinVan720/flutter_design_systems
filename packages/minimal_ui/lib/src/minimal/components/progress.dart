@@ -125,7 +125,7 @@ class _MinimalLinearProgressIndicatorState
     final height = size.height;
     final fill = so.foregroundColor ?? t.tone(widget.tone).indicator;
     final track = so.backgroundColor ?? t.border;
-    final shape = so.outlineOr(t, RawCorner.full, t.shapes.pill);
+    final shape = minimalTrackOutline(t, so);
     final ring = so.borderSide(null, t.hairline);
     Widget ringed(Widget bar) => ring == BorderSide.none
         ? bar

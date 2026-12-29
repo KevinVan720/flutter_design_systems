@@ -445,7 +445,7 @@ class _MinimalPageDotsState extends State<MinimalPageDots> {
     final styles = [widget.style, t.components.pageDots];
     final so = RawStyleOf(styles, const {});
     final on = RawStyleOf(styles, {WidgetState.selected});
-    final shape = so.outlineOr(t, RawCorner.full, t.shapes.pill);
+    final shape = minimalTrackOutline(t, so);
     final rim = so.borderSide(null, t.hairline);
     final dot = so.boxSize(const Size.square(MinimalPageDots._dot));
     const grow = MinimalPageDots._long - MinimalPageDots._dot;

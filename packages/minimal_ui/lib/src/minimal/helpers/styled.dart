@@ -283,6 +283,14 @@ extension MinimalCornerReading on RawStyleOf {
       : minimalHeldCorners(t, corners, own);
 }
 
+/// The outline of a track or a page's dot whose layers are [so]: a layer's own
+/// as given; else round at both ends, which says what it is, whatever the
+/// scale's `fullMaxRadius`. Square under a square scheme.
+OutlinedBorder minimalTrackOutline(MinimalThemeData t, RawStyleOf so) =>
+    so.shaped || t.shapes.square
+    ? so.outline(t, RawCorner.full)
+    : const StadiumBorder();
+
 // A capsule role squares with a square scheme.
 RawCorner _ownStep(MinimalThemeData t, RawCorner own) =>
     own == RawCorner.full && t.shapes.square ? RawCorner.none : own;
