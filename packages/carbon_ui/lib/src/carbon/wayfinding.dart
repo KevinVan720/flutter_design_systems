@@ -173,7 +173,7 @@ const double _navKey = 48;
 /// current page reads semibold over a 16 x 4 `border-interactive` bar and
 /// is said as the current one; a run of pages left out folds into an
 /// overflow key that lists them. At most [itemsShown] keys stand between
-/// the carets (Carbon's 10).
+/// the carets (Carbon's 10). [page] counts from 1, as the keys do.
 ///
 /// ```dart
 /// CarbonPagination(page: page, pageCount: 12, onPageChanged: setPage)
