@@ -22,7 +22,7 @@ import 'sizes.dart';
 /// GlassOtpField(
 ///   onCompleted: (code) => setState(() => error = code == sent ? null : 'That code is not right'),
 ///   verified: done,
-///   error: error,
+///   errorText: error,
 /// )
 /// ```
 class GlassOtpField extends StatefulWidget {

@@ -105,11 +105,11 @@ class GlassPasswordField extends StatefulWidget {
   /// start, until a character is typed; a screen reader hears them as they come, and the field as invalid. Told after Return
   /// ([onSubmitted]), it puts the cursor back into the field for the next try, unless something else has the focus by then. A new error empties it again:
   /// set it back to null as the password changes ([onChanged]), so that the next wrong one is told too. Apple's secure fields have none;
-  /// this is the look's own, worded as [GlassOtpField.error] is.
+  /// this is the look's own, worded as [GlassOtpField.errorText] is.
   ///
   /// ```dart
   /// GlassPasswordField(
-  ///   error: wrong ? 'Wrong password' : null,
+  ///   errorText: wrong ? 'Wrong password' : null,
   ///   onChanged: (_) => setState(() => wrong = false),
   ///   onSubmitted: (password) async {
   ///     final ok = await signIn(password);
