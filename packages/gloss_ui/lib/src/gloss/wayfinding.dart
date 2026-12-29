@@ -17,6 +17,7 @@ import 'parts/entry_parts.dart';
 import 'parts/menu_parts.dart';
 import 'parts/corners.dart';
 import 'popovers.dart';
+import 'route_theme.dart';
 import 'surface.dart';
 import 'parts/content.dart';
 import 'parts/glyph.dart';
@@ -1298,6 +1299,7 @@ Future<void> showGlossCommandPalette(
   GlossStyle? style,
 }) {
   final theme = GlossTheme.of(context);
+  final dressed = glossRouteTheme(context);
   return showRawCommandPalette(
     context: context,
     barrierColor: theme.colors.scrim,
@@ -1307,9 +1309,8 @@ Future<void> showGlossCommandPalette(
       autofocus: true,
       style: style,
     )._body(context, run),
-    surfaceBuilder: (context, palette) => GlossTheme(
-      data: theme,
-      child: Padding(
+    surfaceBuilder: (context, palette) => dressed(
+      Padding(
         padding: const EdgeInsets.all(GlossSpacing.regular),
         child: Builder(
           builder: (context) => _palettePanel(context, style, palette),

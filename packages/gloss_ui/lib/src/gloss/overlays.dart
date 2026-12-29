@@ -16,6 +16,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'button.dart';
 import 'parts/key_paint.dart';
 import 'parts/glaze_state.dart';
+import 'route_theme.dart';
 import 'surface.dart';
 import 'parts/content.dart';
 import 'theme.dart';
@@ -280,6 +281,7 @@ Future<T?> showGlossDialog<T>({
   bool? barrierDismissible,
 }) {
   final theme = GlossTheme.of(context);
+  final dressed = glossRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
       motion: RawMotion.spring(
@@ -297,9 +299,8 @@ Future<T?> showGlossDialog<T>({
       barrierLabel: RawWidgetsLocalizations.of(context)
           .modalBarrierDismissLabel,
       barrierBuilder: _scrim(theme.colors.scrim, 320),
-      builder: (context, details) => GlossTheme(
-        data: theme,
-        child: _Rise(
+      builder: (context, details) => dressed(
+        _Rise(
           animation: details.animation,
           ms: 320,
           scaleFrom: 0.96,
@@ -548,6 +549,7 @@ Future<T?> showGlossSheet<T>({
 }) {
   final theme = GlossTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);
+  final dressed = glossRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     _SheetRoute<T>(
       dialogFrom: dialogFrom,
@@ -557,9 +559,8 @@ Future<T?> showGlossSheet<T>({
       // Clear of a phone's status bar.
       useSafeArea: true,
       semanticLabel: title == null ? null : glossLabelText(title),
-      builder: (context, details) => GlossTheme(
-        data: theme,
-        child: _Fade(
+      builder: (context, details) => dressed(
+        _Fade(
           animation: details.animation,
           ms: 380,
           child: _TapBeside(
@@ -957,9 +958,9 @@ class GlossSheetPage<T> extends Page<T> {
       return page is GlossSheetPage ? page.child : child;
     }
 
-    Widget scoped(Widget child) => GlossTheme(
-      data: theme,
-      child: RawRoutePresentationScope(
+    final dressed = glossRouteTheme(context, rootNavigator: false);
+    Widget scoped(Widget child) => dressed(
+      RawRoutePresentationScope(
         presentation: RawRoutePresentation.sheet,
         child: child,
       ),
@@ -968,7 +969,12 @@ class GlossSheetPage<T> extends Page<T> {
       return _WholePageRoute<T>(
         settings: this,
         pageBuilder: (context, _, _) => scoped(
-          ColoredBox(color: theme.colors.page, child: current(context)),
+          Builder(
+            builder: (context) => ColoredBox(
+              color: GlossTheme.of(context).colors.page,
+              child: current(context),
+            ),
+          ),
         ),
         transitionsBuilder: (context, animation, _, child) => _Arrive(
           animation: animation,
@@ -1115,6 +1121,7 @@ Future<T?> showGlossSideSheet<T>({
   final theme = GlossTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);
   // Over the whole window (a sidebar included), as a sheet and a dialog are.
+  final dressed = glossRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     _SideSheetRoute<T>(
       edge: edge,
@@ -1128,9 +1135,8 @@ Future<T?> showGlossSideSheet<T>({
         dampingRatio: _fallDamping,
         stiffness: _fallStiffness(340),
       ),
-      builder: (context, sheet) => GlossTheme(
-        data: theme,
-        child: _SidePanel(
+      builder: (context, sheet) => dressed(
+        _SidePanel(
           info: sheet,
           title: title,
           builder: builder,
@@ -1313,6 +1319,7 @@ Future<T?> showGlossActionSheet<T>({
 }) {
   final theme = GlossTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);
+  final dressed = glossRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     _SheetRoute<T>(
       dialogFrom: dialogFrom,
@@ -1323,9 +1330,8 @@ Future<T?> showGlossActionSheet<T>({
       // Clear of a phone's status bar.
       useSafeArea: true,
       ms: 340,
-      builder: (context, details) => GlossTheme(
-        data: theme,
-        child: _Fade(
+      builder: (context, details) => dressed(
+        _Fade(
           animation: details.animation,
           ms: 340,
           child: _TapBeside(
