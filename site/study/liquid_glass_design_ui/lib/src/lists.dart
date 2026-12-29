@@ -51,8 +51,14 @@ class _Row extends StatelessWidget implements _Bleeds {
           : faced
           ? act
           : Padding(
-              // On a Mac a face is as wide as what one can press, where a sign has 8 round it.
-              padding: EdgeInsetsDirectional.only(end: !GlassSizes.isDesktopOf(context) ? 10 : act is GiveTo ? _inset(context).right : 4),
+              // A face is all drawn; a sign has air round it, 8 or so, within what one can press.
+              padding: EdgeInsetsDirectional.only(
+                end: act is GiveTo
+                    ? _inset(context).right
+                    : GlassSizes.isDesktopOf(context)
+                    ? 4
+                    : 10,
+              ),
               child: selected && !context.isPhone ? _OnAccent(child: act!) : act,
             ),
       row: GlassListRow(
@@ -271,7 +277,8 @@ class _Section extends StatelessWidget {
             child: Semantics(
               header: true,
               child: DefaultTextStyle.merge(
-                style: text.name.copyWith(color: desk ? null : text.faint),
+                // As high in its line as a list's section has its title: the two may stand beside each other.
+                style: text.name.copyWith(color: desk ? null : text.faint, leadingDistribution: TextLeadingDistribution.even),
                 child: head,
               ),
             ),
