@@ -6,6 +6,8 @@
   pointer is, and it is one row. An `AntAutoComplete`, an `AntMultiSelect` and an `AntMentions` drew a blue ring round it
   and filled a second one under the pointer; an `AntSelect` drew the ring after an arrow key.
 - In an `AntDropdown` one row at most is filled or ringed, the last one the pointer or an arrow key went to.
+- The arrow of an `AntTooltip` points at its control where the edge of the screen moved the box aside, and in the
+  placements at one end of the control. It stood in the middle of the box.
 
 ## 1.1.0
 

@@ -111,6 +111,7 @@ class AntTooltip extends StatelessWidget {
       shadows: AntElevation.floating.shadows(isDark: c.isDark),
     );
     final at = RawTooltipPlacement.sideOf(context) ?? antSideOf(placement);
+    final anchor = RawTooltipPlacement.anchorOf(context);
     return AntGrowing(
       animation: animation,
       side: at,
@@ -119,6 +120,8 @@ class AntTooltip extends StatelessWidget {
           side: at,
           color: face.fill,
           leftToRight: part.direction == TextDirection.ltr,
+          at: () => anchor?.value,
+          repaint: anchor,
         ),
         child: part.surface(
           face,
