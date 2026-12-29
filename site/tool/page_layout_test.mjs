@@ -25,7 +25,8 @@
 //   Its pictures of a phone, where it has some, stand in the drawn phone.
 // - The phone on the Stint page, its keyboard and its island (phone_test.mjs).
 // - The home page shows Stint in the look that is picked, and its sample, like a look's page's, has no line
-//   too long for it.
+//   too long for it. Its command for the skill is the picked look's.
+// - Copy beside a command stays in the command's box and copies the whole of it.
 //
 //   npm --prefix site/tool install
 //   npx --prefix site/tool playwright-core install chromium-headless-shell
@@ -89,8 +90,10 @@ function readRows() {
     problems.push(`the page is ${document.documentElement.scrollWidth} px wide in a ${wide} px window`);
   }
 
-  // The words of [element] stand on one line and none of them is cut.
+  // The words of [element] stand on one line and none of them is cut. Only the command for a skill, longer than a phone is
+  // wide, scrolls in its box.
   function oneLine(element, where) {
+    const scrolls = element.matches('.pub-add code') && element.textContent.startsWith('dart run skills@');
     const walk = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
     const lines = [];
     for (let node = walk.nextNode(); node; node = walk.nextNode()) {
@@ -100,11 +103,11 @@ function readRows() {
       const rects = [...range.getClientRects()].filter(r => r.width > 1);
       lines.push(...rects);
       const own = node.parentElement;
-      if (own.scrollWidth > own.clientWidth + 1 && getComputedStyle(own).overflowX !== 'visible') {
+      if (!scrolls && own.scrollWidth > own.clientWidth + 1 && getComputedStyle(own).overflowX !== 'visible') {
         problems.push(`${where}: ${named(own)} is cut`);
       }
       const outer = box(element);
-      if (rects.some(r => r.left < outer.left - 1 || r.right > outer.right + 1)) {
+      if (!scrolls && rects.some(r => r.left < outer.left - 1 || r.right > outer.right + 1)) {
         problems.push(`${where}: ${named(element)} runs past its box`);
       }
     }
@@ -377,7 +380,31 @@ for (const [name, path] of PAGES) {
           const picture = document.querySelector('.study-card img');
           return picture.src.includes('stint-' + look) && picture.naturalWidth > 0;
         }, other, {timeout: 15000}).then(() => true, () => false);
-        check(name, width, [...(follows ? [] : ['the picture is not of the picked look']), ...await tab.evaluate(readRows)]);
+        const skill = await tab.evaluate(look => {
+          const step = document.querySelector('#start-skill');
+          const {skill} = document.querySelector(`[data-look="${look}"]`).dataset;
+          return skill ? !step.hidden && step.querySelector('code').textContent.endsWith(' ' + skill) : step.hidden;
+        }, other);
+        check(name, width, [
+          ...(follows ? [] : ['the picture is not of the picked look']),
+          ...(skill ? [] : ['the command for the skill is not the picked look\'s']),
+          ...await tab.evaluate(readRows),
+        ]);
+      }
+
+      // The commands, as the pages offer them.
+      for (const command of await tab.locator('.pub-add:visible').all()) {
+        const line = await command.locator('code').textContent();
+        await command.locator('.copy').click();
+        const copied = await tab.waitForFunction(text => window.copiedText === text, line, {timeout: 5000}).then(() => true, () => false);
+        const inside = await command.evaluate(box => {
+          const [frame, copy] = [box, box.querySelector('.copy')].map(e => e.getBoundingClientRect());
+          return copy.left >= frame.left && copy.right <= frame.right && frame.right <= innerWidth;
+        });
+        check(name, width, [
+          ...(copied ? [] : [`Copy does not copy "${line}"`]),
+          ...(inside ? [] : [`Copy runs out of the box of "${line}"`]),
+        ]);
       }
 
       if (name === 'presets') check(name, width, await presetsPage(tab, width));

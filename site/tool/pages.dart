@@ -243,10 +243,11 @@ void renderDirectories() {
   final start = looks.containsKey('minimal') ? 'minimal' : ours.first.key;
   final startName = escape(looks[start]!['name']);
   final startPackage = looks[start]!['package'] as String;
+  final startSkill = skillOf(start);
   String chips(LookGroup group) => group.looks
       .map(
         (e) =>
-            '<button type="button" data-look="${e.key}" data-name="${escape(e.value['name'])}" data-package="${e.value['package']}" data-swatch="${e.value['swatch']}" data-picture="${versioned(picture(e.key))}" aria-pressed="${e.key == start}"><i aria-hidden="true" style="background:${e.value['swatch']}"></i>${escape(e.value['name'])}</button>',
+            '<button type="button" data-look="${e.key}" data-name="${escape(e.value['name'])}" data-package="${e.value['package']}" data-skill="${skillOf(e.key) ?? ''}" data-swatch="${e.value['swatch']}" data-picture="${versioned(picture(e.key))}" aria-pressed="${e.key == start}"><i aria-hidden="true" style="background:${e.value['swatch']}"></i>${escape(e.value['name'])}</button>',
       )
       .join();
   final picks = [
@@ -292,8 +293,9 @@ void renderDirectories() {
         <div class="home-pair">
           <a class="study-card" data-follow-look href="stint/"><img src="${versioned(picture(start))}" width="1200" height="800" alt="Stint’s Today page in $startName"><span><strong>Stint in <span data-start-name>$startName</span></strong><small>A team planner, built in every look</small><i aria-hidden="true">→</i></span></a>
           <div class="steps">
-            <section class="step"><h2 data-step="2">Add its package</h2><div class="pub-add"><code>flutter pub add <span data-start-package>$startPackage</span></code><button type="button" class="copy">Copy</button></div></section>
+            <section class="step"><h2 data-step="2">Add its package</h2>${commandBox('flutter pub add <span data-start-package>$startPackage</span>')}</section>
             <section class="step"><h2 data-step="3">Build with its widgets</h2><p data-start-note${setups[start] == null ? '' : ' hidden'}>Start with the look’s app widget as its README shows, then use its components:</p>$setupBlocks<p><a data-start-readme href="https://pub.dev/packages/$startPackage">$startName on pub.dev</a> · <a data-start-page href="looks/$start/">$startName components</a></p></section>
+            <section class="step" id="start-skill"${startSkill == null ? ' hidden' : ''}><h2 data-step="4">Give its skill to a coding agent</h2>${skillHtml(skillCommand('<span>${startSkill ?? ''}</span>'))}</section>
           </div>
         </div>
       </div>
@@ -347,10 +349,15 @@ void renderDirectories() {
       ${actions(['<a class="primary-link" data-follow-look href="../../stint/?look=$id">${studyPackages.containsKey(id) ? 'Try Stint' : 'Explore Stint'} <span aria-hidden="true">→</span></a>', '<div class="look-links">${external('https://pub.dev/packages/$package', 'On pub.dev')}${reference == null ? external('$repository/tree/main/packages/$package', 'Source on GitHub') : ''}</div>'])}
       ${lookWordsHtml(id)}
       ${reference == null ? lookFacts(id, e.value) : ''}
+      ${reference == null ? addHtml(package, skillOf(id)) : ''}
       <section class="directory-section"><h2>Components in $name</h2>${componentDirectory('../../', look: id)}</section>''',
     );
   }
 }
+
+/// A look's page, how the package gets into an app, and its [skill] into the hands of a coding agent.
+String addHtml(String package, String? skill) =>
+    '<section class="look-facts" id="add"><h2>Add it to your app</h2>${commandBox('flutter pub add $package')}${skill == null ? '' : '${skillHtml(skillCommand(skill))}<p>${inlineCode(skillHint)}</p>'}</section>';
 
 /// The names of the styles that offer palettes of their own.
 List<String> stylesWithPalettes(Json look) => [

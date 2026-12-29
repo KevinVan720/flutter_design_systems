@@ -108,6 +108,15 @@ String? lookWordsText(String id) => lookWords(id)?.replaceAllMapped(
       : throw StateError('look_pages/$id.md links to ${match[2]}, no look'),
 );
 
+/// How a coding agent gets the skill of the look [id], where its package has one.
+List<String> skillText(String id) => [
+  if (skillOf(id) case final skill?) ...[
+    skillWords,
+    codeBlock(skillCommand(skill), 'sh'),
+    skillHint,
+  ],
+];
+
 /// A look's page as text: how to add its package, a first app, and its styles, palettes and parts by name.
 void lookText(String id) {
   final look = looks[id]!;
@@ -156,6 +165,7 @@ void lookText(String id) {
     ].join('\n'),
     '## Add the package',
     codeBlock('flutter pub add $package', 'sh'),
+    ...skillText(id),
     '## First app',
     lookSetups[id] == null
         ? 'Its [README](https://pub.dev/packages/$package) shows the first app.'
@@ -235,6 +245,11 @@ void homeText(String intro, String id, {required bool own}) {
     lookSetups[id] == null
         ? 'Its [README](https://pub.dev/packages/$package) shows it.'
         : codeBlock(lookSetups[id]!),
+    if (skillOf(id) case final skill?) ...[
+      '## 4. Give its skill to a coding agent',
+      skillWords,
+      codeBlock(skillCommand(skill), 'sh'),
+    ],
   ]);
 }
 
@@ -245,6 +260,13 @@ void llmsText() {
     '> ${numberWord([for (final group in lookGroups) ...group.looks].length)} design systems for Flutter, one package per look, all built on one foundation, `ui_core`. '
         'Each link leads to a page as text; a component’s code in a look is at `$docsUrl<component>/<look>.md`, such as ${docsUrl}button/frosted.md.',
     ...looksList(level: 2),
+    if (lookGroups
+            .expand((group) => group.looks)
+            .map((look) => skillOf(look.key))
+            .nonNulls
+            .firstOrNull
+        case final skill?)
+      'A look’s package carries a skill that tells a coding agent which part to use and what keeps a screen in the look: `${skillCommand(skill)}`, for one. The text of each look says how to get its own.',
     '## Presets',
     '- ${textLink('Presets', textPath('presets'))}: every style of every look, each with its whole code to copy into an app.',
     '## Components',

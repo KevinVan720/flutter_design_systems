@@ -57,7 +57,8 @@ const designSystems = [
 /// loads its scripts, styles and icon with the version of their content and,
 /// once the example apps are built, names that build, whose apps share one
 /// CanvasKit. Every page but Stint has
-/// its text, with the page's own code and links that lead somewhere.
+/// its text, with the page's own code and links that lead somewhere, and a look
+/// whose package carries a skill for coding agents says how to get it.
 ///
 ///   dart tool/check_site_looks.dart [built docs directory]
 void main(List<String> args) {
@@ -206,7 +207,8 @@ void main(List<String> args) {
     problems
       ..addAll(staleAddresses(Directory(docs)))
       ..addAll(wrongEngines(Directory(docs)))
-      ..addAll(texts(Directory(docs), expected, components));
+      ..addAll(texts(Directory(docs), expected, components))
+      ..addAll(skills(Directory(docs), site, looks));
   }
   if (problems.isNotEmpty) {
     for (final problem in problems.take(40)) {
@@ -359,10 +361,9 @@ List<String> wrongGaps(
   return problems;
 }
 
-/// The public names of [package]: what its library exports from its own files.
-/// The package is the one the site is built on, or the repository's own before
-/// the site's packages are resolved.
-Set<String> exports(Directory site, String package) {
+/// The folder of [package]: the one the site is built on, or the repository's own
+/// before the site's packages are resolved.
+Uri packageFolder(Directory site, String package) {
   final config = File.fromUri(
     site.uri.resolve('.dart_tool/package_config.json'),
   );
@@ -375,6 +376,12 @@ Set<String> exports(Directory site, String package) {
       }
     }
   }
+  return root;
+}
+
+/// The public names of [package]: what its library exports from its own files.
+Set<String> exports(Directory site, String package) {
+  final root = packageFolder(site, package);
   final export = RegExp(r"^export\s+'([^']+)'([^;]*);", multiLine: true);
   final declared = RegExp(
     r'^(?:(?:abstract|base|final|interface|sealed|mixin) )*(?:class|enum|typedef|mixin|extension type) (\w+)'
@@ -442,6 +449,47 @@ List<String> readmeGroups(
     if (headings != wanted) 'README.md has the groups $headings, not $wanted',
     if (headings == wanted && readmeLooks(readme, looks, groups) != readme) 'README.md does not list the looks as looks.json does: run dart site/tool/readme_looks.dart',
   ];
+}
+
+/// What is wrong with the skills for coding agents: a look whose package carries
+/// one says on its page, in its text and on the home page how to get it, by its
+/// name, and a look whose package has none says nothing of one.
+List<String> skills(Directory docs, Directory site, Map<String, Map> looks) {
+  final problems = <String>[];
+  final command = RegExp(r'dart run skills@ get --skill ([\w-]+)');
+  final home = File('${docs.path}/index.html').readAsStringSync();
+  for (final MapEntry(key: id, value: look) in looks.entries) {
+    final folder = Directory.fromUri(
+      packageFolder(site, look['package'] as String).resolve('skills/'),
+    );
+    final carried = [
+      if (look['reference'] == null && folder.existsSync())
+        for (final skill in folder.listSync())
+          if (File('${skill.path}/SKILL.md').existsSync())
+            skill.uri.pathSegments.where((part) => part.isNotEmpty).last,
+    ];
+    final offered = RegExp('data-look="$id"[^>]* data-skill="([^"]*)"')
+        .firstMatch(home)?[1];
+    if (look['reference'] == null && offered != carried.join()) {
+      problems.add(
+        'the home page offers $id the skill "$offered", not "${carried.join()}"',
+      );
+    }
+    for (final path in ['looks/$id/index.html', 'looks/$id.md']) {
+      final told = [
+        for (final m in command.allMatches(
+          File('${docs.path}/$path').readAsStringSync(),
+        ))
+          m[1]!,
+      ];
+      if (told.join() != carried.join()) {
+        problems.add(
+          '$path tells of the skill "${told.join()}", not "${carried.join()}"',
+        );
+      }
+    }
+  }
+  return problems;
 }
 
 /// What is wrong with the pages' texts in [docs]: a page without one, a link to

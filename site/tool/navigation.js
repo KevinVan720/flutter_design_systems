@@ -97,6 +97,23 @@ else if (page.page === 'home') {
   if (id) setLook(id, {}, false);
 }
 
+// A command to run: Copy takes the line before the button, or marks it where the clipboard is closed.
+for (const button of document.querySelectorAll('.pub-add .copy')) {
+  button.addEventListener('click', async () => {
+    const line = button.previousElementSibling;
+    try {
+      await navigator.clipboard.writeText(line.textContent);
+      button.textContent = 'Copied';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(line);
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+      button.textContent = 'Selected';
+    }
+  });
+}
+
 // Copy page: the page as text, for a note or a coding agent. The link beside it leads to that text, and a page whose look
 // can be chosen keeps it on the chosen look's (showText).
 const copyPage = document.querySelector('.copy-page');

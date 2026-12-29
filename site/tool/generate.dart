@@ -190,6 +190,35 @@ String? lookSetup(String package) {
       : null;
 }
 
+/// The skill for coding agents that a look's package carries, by name: `skills/<name>/SKILL.md` in the very version the
+/// site is built on. Null while that version has none.
+String? skillOf(String look) {
+  if (isReference(look)) return null;
+  final skills = Directory.fromUri(
+    packageRoots[looks[look]!['package']]!.resolve('skills/'),
+  );
+  if (!skills.existsSync()) return null;
+  return [
+    for (final folder in skills.listSync().whereType<Directory>())
+      if (File('${folder.path}/SKILL.md').existsSync())
+        folder.path.split(Platform.pathSeparator).last,
+  ].firstOrNull;
+}
+
+/// What a skill is good for, the command that gets it, and what an agent the command doesn't find needs.
+const skillWords =
+    'The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.';
+String skillCommand(String skill) => 'dart run skills@ get --skill $skill';
+const skillHint =
+    'In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.';
+
+/// A command to run, with the button that copies it (navigation.js).
+String commandBox(String html) =>
+    '<div class="pub-add"><code>$html</code><button type="button" class="copy">Copy</button></div>';
+
+/// [skillWords] on a page, with the [command] as the page marks it up.
+String skillHtml(String command) => '<p>$skillWords</p>${commandBox(command)}';
+
 String escape(String value) => const HtmlEscape().convert(value);
 String inlineCode(String value) => escape(
   value,
