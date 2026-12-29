@@ -24,6 +24,11 @@
 - `package:minimal_ui/minimal_ui.dart` exports ui_core's `RawCarouselController`, `RawFormField`, `RawGlyph`,
   `RawGlyphs`, `RawPlatformScope`, `RawRadioGroupTraversal`, `RawStyle`, `RawTapTargets`, `RawTextField` and
   `RawTypeface`, which the README and the docs tell a page to use. It had to import ui_core for them.
+- `MinimalAppShell`'s sidebar, rail and tab bar take the fill, rule, lift, space and size that
+  `MinimalComponentThemes.navigationDrawer`, `navigationRail` and `navigationBar` give, as `MinimalNavigationDrawer`,
+  `MinimalNavigationRail` and `MinimalNavigationBar` do. They kept Minimal's own.
+- The card `MinimalCommand.show` stands in takes the fill, edge, outline and shadow of `MinimalComponentThemes.dialog`. No
+  style could set them.
 
 ## 5.6.0
 

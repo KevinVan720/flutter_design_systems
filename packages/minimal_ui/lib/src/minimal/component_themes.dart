@@ -215,7 +215,8 @@ class MinimalComponentThemes with Diagnosticable {
   /// `MinimalListSection`'s grouped frame.
   final MinimalStyle? listSection;
 
-  /// `MinimalDialog`.
+  /// `MinimalDialog`, and the card `MinimalCommand.show` stands in: its fill,
+  /// edge, outline and shadow.
   final MinimalStyle? dialog;
 
   /// `MinimalBottomSheet`.
@@ -230,7 +231,7 @@ class MinimalComponentThemes with Diagnosticable {
   /// `MinimalSnackBar`.
   final MinimalStyle? snackBar;
 
-  /// `MinimalCommand`'s palette.
+  /// `MinimalCommand`'s result rows.
   final MinimalStyle? command;
 
   /// `MinimalAvatar`.

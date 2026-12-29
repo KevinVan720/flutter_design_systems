@@ -1,19 +1,22 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
+import '../component_themes.dart';
 import '../ground.dart';
 import '../helpers/controls.dart';
 import '../helpers/nav_faces.dart';
 import '../helpers/press_feedback.dart';
 import '../helpers/rail_action.dart';
+import '../helpers/styled.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'button.dart';
 import 'icon_button.dart';
-import 'nav_bar.dart';
 import 'navigation.dart';
 import 'shell_action.dart';
 import 'nav_item.dart';
@@ -216,22 +219,23 @@ class MinimalAppShell extends StatelessWidget {
     final states = details.states;
     final selected = states.contains(WidgetState.selected);
     final enabled = !states.contains(WidgetState.disabled);
+    final styles = [_styleIn(t, details.mode)];
     final face = switch (details.mode) {
       RawNavigationMode.bar || RawNavigationMode.top => MinimalTabCell(
         item: item,
         selected: selected,
-        styles: [t.components.navigationBar],
+        styles: styles,
       ),
       RawNavigationMode.rail => MinimalRailCell(
         item: item,
         selected: selected,
         width: minimalRailCellWidth(context, destinations),
-        styles: [t.components.navigationRail],
+        styles: styles,
       ),
       RawNavigationMode.sidebar => MinimalSidebarRow(
         item: item,
         selected: selected,
-        styles: [t.components.navigationDrawer],
+        styles: styles,
       ),
     };
     return KeyedSubtree(
@@ -241,12 +245,22 @@ class MinimalAppShell extends StatelessWidget {
         enabled: enabled,
         pressed: states.contains(WidgetState.pressed),
         focused: states.contains(WidgetState.focused),
-        shape: details.mode == RawNavigationMode.bar ? null : t.shapes.small,
+        shape: details.mode == RawNavigationMode.bar
+            ? null
+            : RawStyleOf(styles, const {}).outline(t, RawCorner.small),
         focusInside: details.mode != RawNavigationMode.rail,
         child: face,
       ),
     );
   }
+
+  /// The style the theme gives the places in [mode].
+  MinimalStyle? _styleIn(MinimalThemeData t, RawNavigationMode mode) =>
+      switch (mode) {
+        RawNavigationMode.rail => t.components.navigationRail,
+        RawNavigationMode.sidebar => t.components.navigationDrawer,
+        _ => t.components.navigationBar,
+      };
 
   Widget _navigation(
     BuildContext context,
@@ -266,10 +280,12 @@ class MinimalAppShell extends StatelessWidget {
           RawNavigationMode.bar ||
           RawNavigationMode.top => _bar(context, details),
           RawNavigationMode.rail => _side(
+            details.mode,
             context,
             _rail(context, details, folded: wide && !extended),
           ),
           RawNavigationMode.sidebar => _side(
+            details.mode,
             context,
             _sidebar(context, details),
           ),
@@ -281,13 +297,16 @@ class MinimalAppShell extends StatelessWidget {
   // The rail or the sidebar on the side's card, its edge ruled: as one
   // folds to the other the card's width eases between theirs, the
   // sidebar's words cut at its edge rather than squeezed.
-  Widget _side(BuildContext context, Widget side) {
+  Widget _side(RawNavigationMode mode, BuildContext context, Widget side) {
     final t = context.minimalTheme;
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    final so = RawStyleOf([_styleIn(t, mode)], const {});
+    final rule = so.rule(t.rule);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: t.card,
-        border: rtl ? Border(left: t.rule) : Border(right: t.rule),
+        color: so.backgroundColor ?? t.card,
+        border: rtl ? Border(left: rule) : Border(right: rule),
+        boxShadow: so.lift(t, null),
       ),
       // Under Reduce Motion it folds at once.
       child: context.minimalStill
@@ -300,6 +319,16 @@ class MinimalAppShell extends StatelessWidget {
               child: side,
             ),
     );
+  }
+
+  // The space in the rail or the sidebar: the style's, else [own]. A rule
+  // heavier than the theme's takes its room off the end.
+  EdgeInsets _room(BuildContext context, RawStyleOf so, EdgeInsets own) {
+    final t = context.minimalTheme;
+    final heavier = math.max(0.0, so.rule(t.rule).width - t.rule.width);
+    return (so.paddingIn(context) ?? own) +
+        EdgeInsetsDirectional.only(end: heavier)
+            .resolve(Directionality.of(context));
   }
 
   // The key that folds the sidebar to the rail and back, when the caller
@@ -326,6 +355,8 @@ class MinimalAppShell extends StatelessWidget {
 
   Widget _bar(BuildContext context, RawNavigationDetails details) {
     final t = context.minimalTheme;
+    final so = RawStyleOf([t.components.navigationBar], const {});
+    final room = so.paddingIn(context) ?? EdgeInsets.zero;
     final safeBottom = MediaQuery.paddingOf(context).bottom;
     final action = this.action;
     final tabs = Row(
@@ -334,11 +365,15 @@ class MinimalAppShell extends StatelessWidget {
       ],
     );
     return Container(
-      height: MinimalNavigationBar.heightIn(safeBottom),
-      padding: EdgeInsets.only(bottom: safeBottom),
+      height:
+          so.boxSize(const Size(0, MinimalChromeMetrics.tabHeight)).height +
+          room.vertical +
+          safeBottom,
+      padding: room + EdgeInsets.only(bottom: safeBottom),
       decoration: BoxDecoration(
-        color: t.background,
-        border: Border(top: t.rule),
+        color: so.backgroundColor ?? t.background,
+        border: Border(top: so.rule(t.rule)),
+        boxShadow: so.lift(t, null),
       ),
       child: action == null
           ? tabs
@@ -362,15 +397,27 @@ class MinimalAppShell extends StatelessWidget {
   }) {
     final action = this.action;
     final cell = minimalRailCellWidth(context, destinations);
+    final so = RawStyleOf([
+      context.minimalTheme.components.navigationRail,
+    ], const {});
     // Folded from a sidebar, the rail's top holds the key that unfolds it.
     final unfold = folded ? _fold(context) : null;
-    return SizedBox(
-      width: cell + MinimalNavigationRail.width - MinimalNavigationRail.cell,
+    return ConstrainedBox(
+      constraints: so.boxConstraints(
+        BoxConstraints.tightFor(
+          width:
+              cell + MinimalNavigationRail.width - MinimalNavigationRail.cell,
+        ),
+      ),
       child: SafeArea(
         left: false,
         right: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: MinimalSpacing.s12),
+          padding: _room(
+            context,
+            so,
+            const EdgeInsets.symmetric(vertical: MinimalSpacing.s12),
+          ),
           child: Column(
             children: [
               if (unfold != null) ...[
@@ -417,17 +464,26 @@ class MinimalAppShell extends StatelessWidget {
     final action = this.action;
     final head = header;
     final fold = _fold(context);
-    return SizedBox(
-      width: sidebarWidth,
+    final so = RawStyleOf([
+      context.minimalTheme.components.navigationDrawer,
+    ], const {});
+    return ConstrainedBox(
+      constraints: so.boxConstraints(
+        BoxConstraints.tightFor(width: sidebarWidth),
+      ),
       child: SafeArea(
         left: false,
         right: false,
         child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            MinimalSpacing.s8,
-            head == null && fold == null ? MinimalSpacing.s8 : 0,
-            MinimalSpacing.s8,
-            MinimalSpacing.s8,
+          padding: _room(
+            context,
+            so,
+            EdgeInsets.fromLTRB(
+              MinimalSpacing.s8,
+              head == null && fold == null ? MinimalSpacing.s8 : 0,
+              MinimalSpacing.s8,
+              MinimalSpacing.s8,
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

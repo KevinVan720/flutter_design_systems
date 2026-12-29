@@ -121,7 +121,8 @@ class MinimalCommandItem {
 /// [style] dresses this palette's result rows, `components.command` every
 /// palette's, resolved with [WidgetState.selected] on the highlighted one:
 /// fill (the highlight), foreground (the glyph), overlay, shape (else
-/// `shapes.small`) and padding.
+/// `shapes.small`) and padding. The card [show] stands it in is a dialog's:
+/// its fill, edge, outline and shadow are `components.dialog`'s.
 ///
 /// ```dart
 /// MinimalCommand.show(context, actions: [MinimalCommandItem('New habit', icon: const Icon(LucideIcons.plus), shortcut: 'N', onSelected: create)])
@@ -373,9 +374,9 @@ double _fieldAir(BuildContext context) {
   return math.max(0, (minimalTapTargetHeight(context) - box) / 2);
 }
 
-/// The shown palette's card: the surface on `shapes.large` with its border and
-/// the large shadow, at most 560 px wide, padded 8 px; [subtitle] as a pill
-/// over the field.
+/// The shown palette's card, a dialog's: the surface on `shapes.large` with its
+/// border and the large shadow, or as `components.dialog` draws them; at most
+/// 560 px wide, padded 8 px; [subtitle] as a pill over the field.
 class _Card extends StatelessWidget {
   const _Card({required this.child, this.subtitle});
 
@@ -385,7 +386,9 @@ class _Card extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    final shape = t.shapes.large;
+    final so = RawStyleOf([t.components.dialog], const {});
+    final shape = so.outline(t, RawCorner.large);
+    final rim = so.borderSide(t.border, t.borderWidth);
     final subtitle = this.subtitle;
     return Padding(
       padding: const EdgeInsets.symmetric(
@@ -398,9 +401,9 @@ class _Card extends StatelessWidget {
           child: DecoratedBox(
             decoration: minimalFrame(
               shape,
-              fill: t.card,
-              side: minimalLineSide(t.border, t.borderWidth),
-              shadows: t.shadowLg,
+              fill: so.backgroundColor ?? t.card,
+              side: rim,
+              shadows: so.lift(t, t.shadowLg),
             ),
             child: minimalClip(
               shape,
