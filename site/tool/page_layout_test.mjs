@@ -433,6 +433,15 @@ for (const [name, path] of PAGES) {
           getComputedStyle(document.querySelector('.phone-home')).fill === 'rgb(255, 255, 255)' ? [] : ['the home bar is dark on a dark foot']));
       }
       if (name === 'look' || name === 'look-long') check(name, width, await lookPhones(tab));
+      // Where the labels stand beside their choices, the design system's stands in line with them.
+      if (name.startsWith('component')) {
+        check(name, width, await tab.evaluate(() => {
+          const row = [...document.querySelectorAll('.comp-bar .prow')].find(row => row.getClientRects().length);
+          if (!row || getComputedStyle(row).gridTemplateColumns.split(' ').length < 2) return [];
+          const off = document.querySelector('.comp-bar .look-select').getBoundingClientRect().left - row.querySelector('.chips').getBoundingClientRect().left;
+          return Math.abs(off) > 1 ? [`the design system stands ${off.toFixed(1)} px beside the choices under it`] : [];
+        }));
+      }
       if (name === 'look-pictures') check(name, width, await tab.evaluate(phonePictures));
 
       // Copy page, on a component page in another look than the one it opened in.
@@ -519,7 +528,13 @@ async function lookPhones(tab) {
     frame.dispatchEvent(news(true));
     const heard = phones.map(phone => phone.classList.contains('island-grown')).join();
     frame.dispatchEvent(news(false));
+    const styles = [...document.querySelectorAll('#styles [data-set="preset"] [role="radio"]')];
+    const chosen = styles.find(style => style.getAttribute('aria-checked') === 'true');
+    const credits = [...document.querySelectorAll('.style-credits li')].filter(credit => credit.getClientRects().length);
+    const own = document.querySelector('.preset-pair figcaption').textContent;
     return [
+      ...(own === styles[0].textContent.trim() ? [] : [`the first phone is called "${own}", its button "${styles[0].textContent.trim()}"`]),
+      ...credits.filter(credit => credit.dataset.style !== chosen.dataset.value).map(credit => `"${credit.textContent}" stands under another style`),
       ...(Math.abs(first.top - second.top) > 1 || second.left < first.right ? ['the two phones do not stand side by side'] : []),
       ...(heard === 'false,true' ? [] : ['a phone hears the other one\'s app']),
     ];
@@ -623,6 +638,27 @@ for (const [look, about] of Object.entries(JSON.parse(fs.readFileSync(new URL('.
     check(`${look}'s ${old}, now ${now}`, 1440, problems);
     await tab.close();
   }
+}
+
+// A look's page opens on a style that one can tell from the default ("stylesAlike" in looks.json names the others), and
+// calls the first phone as its button is called.
+for (const [look, about] of Object.entries(JSON.parse(fs.readFileSync(new URL('../looks.json', import.meta.url))))) {
+  if (args.pages && !args.pages.split(',').includes('look')) break;
+  const [[, own], ...others] = Object.entries(about.styles ?? {x: ''});
+  if (!others.length) continue;
+  const tab = await browser.newPage({viewport: {width: 1440, height: 900}});
+  await tab.route('**/examples*/**', route => route.abort());
+  await tab.goto(`${base}looks/${look}/`);
+  const shows = await tab.evaluate(() => [
+    document.querySelector('#styles [data-set="preset"] [aria-checked="true"]').dataset.value,
+    document.querySelector('.preset-pair figcaption').textContent,
+  ]);
+  check(`${look}'s page`, 1440, [
+    ...(about.stylesAlike?.includes(shows[0]) && others.some(([style]) => !about.stylesAlike.includes(style)) ?
+      [`it opens on ${shows[0]}, which looks like the default`] : []),
+    ...(shows[1] === own ? [] : [`its first phone is called "${shows[1]}", not "${own}"`]),
+  ]);
+  await tab.close();
 }
 
 if (!args.pages || args.pages.split(',').includes('phone')) {
