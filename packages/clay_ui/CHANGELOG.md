@@ -1,4 +1,10 @@
-## 5.8.1
+## 5.9.0
+
+### Added
+
+- `ClayMenuItem.checked`: the choice in force has its text in the accent's colour and a check at the end of its row, as a
+  select's chosen item, in `ClayMenu`, `ClayContextMenu` and `ClayMenuBar`. The rows' texts keep one edge, and a screen
+  reader says that it is chosen.
 
 ### Fixed
 

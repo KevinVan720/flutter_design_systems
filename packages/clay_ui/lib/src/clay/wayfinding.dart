@@ -850,6 +850,7 @@ class ClayMenuBar extends StatelessWidget {
                   label: clayTextOf(item.label) ?? '',
                   onPressed: item.onPressed,
                   shortcut: item.shortcut,
+                  checked: item.checked,
                   isDestructiveAction: item.isDestructiveAction,
                   data: item,
                 ),
@@ -887,6 +888,7 @@ class ClayMenuBar extends StatelessWidget {
             },
             leading: item?.icon,
             isDestructiveAction: entry.isDestructiveAction,
+            chosen: entry.checked ?? false,
             states: states,
             trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
           );

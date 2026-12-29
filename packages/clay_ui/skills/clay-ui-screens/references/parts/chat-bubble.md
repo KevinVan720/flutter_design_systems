@@ -30,6 +30,7 @@ A chat bubble holds one message of a conversation, on the side of the person who
 - `required Widget label`: Its text.
 - `required VoidCallback? onPressed`: What it does; null shows it off.
 - `Widget? icon`: Its glyph, before the text: an `Icon` or any widget.
+- `bool? checked`: Whether it is the choice in force: its text in the accent's colour with a check at the row's end, as a select's chosen item, and a screen reader says so.
 - `String? shortcut`: Its keys, as the reader's keyboard writes them (⌘D).
 - `bool isDestructiveAction = false`: Whether it destroys something: its text in the danger text colour.
 
