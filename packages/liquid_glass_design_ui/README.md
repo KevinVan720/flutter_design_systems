@@ -320,9 +320,9 @@ GlassSettings(glass: false, child: GlassTabBar(index: tab, onChanged: choose, ta
 
 Off glass, a part has the colours of glass with Reduce Transparency, opaque, with its chosen place and its press. A button has Apple's own
 face, as `.bordered` and `.borderedProminent` draw it: a grey with its words in the accent (near black or near white on a Mac), or its own
-colour with white words, opaque where Apple's grey lets the page through; on a Mac's page it has their size and corners as well. A button in
-a bar or in a sidebar's head has no background, as Apple's `hidesSharedBackground` leaves it, and one in a colour of its own keeps that.
-Such a part takes no picture of the page, so it costs less to draw than glass. In a `GlassGroup` glass of other settings stands apart, and
+colour with white words. On a page that grey is opaque, where Apple's lets the page through; on a sheet or a popover it lets the glass
+through as theirs does. With a Mac's sizes the button has their size and corners as well. One in a bar or in a sidebar's head has no
+background, as Apple's `hidesSharedBackground` leaves it, and one in a colour of its own keeps that. Such a part takes no picture of the page, so it costs less to draw than glass. In a `GlassGroup` glass of other settings stands apart, and
 the glass of a union takes the first one's settings. The system's settings go first.
 
 ## Settings
