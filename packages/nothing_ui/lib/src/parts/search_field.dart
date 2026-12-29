@@ -177,7 +177,7 @@ class _NothingSearchFieldState extends State<NothingSearchField> {
     ),
     sideColor: WidgetStateProperty.resolveWith(
       (states) => states.contains(WidgetState.focused)
-          ? theme.colors.rim
+          ? theme.colors.main
           : theme.colors.rim.withValues(alpha: 0),
     ),
     padding: WidgetStatePropertyAll(

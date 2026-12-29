@@ -58,6 +58,7 @@ Widget _field(
       shown: shown,
       hintText: hintText,
       icon: NothingIcons.calendar,
+      isOpen: isOpen,
     ),
   );
 }
@@ -489,17 +490,9 @@ class NothingDateTimePicker extends StatelessWidget {
                   alwaysUse24HourFormat: long,
                   semanticLabel: words.timePickerInputHelpText,
                   frameBuilder: (context, states, segments) =>
-                      nothingSegmentWell(
-                        context,
-                        [theme.textFieldStyle],
-                        segments,
-                        first: nothingFirstOfTime(
-                          context,
-                          words,
-                          picker.time,
-                          long: long,
-                        ),
-                      ),
+                      nothingSegmentWell(context, [
+                        theme.textFieldStyle,
+                      ], segments),
                   literalBuilder: (context, literal) => nothingDateLiteral(
                     context,
                     [theme.textFieldStyle],

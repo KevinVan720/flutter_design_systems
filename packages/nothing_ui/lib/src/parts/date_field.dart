@@ -109,17 +109,12 @@ class NothingDateField extends StatelessWidget {
                 context,
                 layers,
                 segments,
+                isOpen: isOpen,
                 icon: NothingIcons.calendar,
                 iconLabel: words.datePickerHelpText,
                 onOpen: open,
                 enabled: enabled,
                 wrong: errorText != null,
-                first:
-                    (Directionality.of(context) == TextDirection.rtl
-                        ? words.dateFieldPattern.endsWith('y')
-                        : words.dateFieldPattern.startsWith('y'))
-                    ? '0000'
-                    : '00',
               ),
               literalBuilder: (context, literal) => nothingDateLiteral(
                 context,
@@ -246,12 +241,12 @@ class NothingTimeField extends StatelessWidget {
                 context,
                 layers,
                 segments,
+                isOpen: isOpen,
                 icon: NothingIcons.clock,
                 iconLabel: words.timePickerDialHelpText,
                 onOpen: open,
                 enabled: enabled,
                 wrong: errorText != null,
-                first: nothingFirstOfTime(context, words, value, long: long),
               ),
               literalBuilder: (context, literal) => nothingDateLiteral(
                 context,
@@ -283,71 +278,28 @@ class NothingTimeField extends StatelessWidget {
   }
 }
 
-/// What the first part of a time field that shows [value] is as wide as. Not
-/// exported.
-String nothingFirstOfTime(
-  BuildContext context,
-  RawWidgetsLocalizations words,
-  NothingTimeOfDay? value, {
-  required bool long,
-}) {
-  // The figures run left to right in any language, so from right to left the
-  // minutes stand first.
-  if (Directionality.of(context) == TextDirection.rtl) return '00';
-  final pattern = words.timeFieldPattern(alwaysUse24HourFormat: long);
-  if (pattern.startsWith('a')) return words.anteMeridiemAbbreviation;
-  if (value == null || !RegExp('^[hHkK](?![hHkK])').hasMatch(pattern)) {
-    return '00';
-  }
-  final hour = long ? value.hour : (value.hour + 11) % 12 + 1;
-  return hour < 10 ? '0' : '00';
-}
-
-/// The box round the parts of a date or a time, the first of which is as wide
-/// as [first]. Not exported.
+/// The box round the parts of a date or a time. Not exported.
 Widget nothingSegmentWell(
   BuildContext context,
   List<NothingStyle?> layers,
   Widget segments, {
+  bool isOpen = false,
   NothingIconData? icon,
   String? iconLabel,
   VoidCallback? onOpen,
   bool enabled = true,
   bool wrong = false,
-  String first = '00',
 }) {
   final part = NothingPart(context, layers, {
     if (!enabled) WidgetState.disabled,
   });
-  // The first part's words stand where a field's do, whatever room to hit the
-  // part has round it.
-  final painter = TextPainter(
-    text: TextSpan(
-      text: first.replaceAll(
-        '0',
-        RawWidgetsLocalizations.of(context).formatDecimal(0),
-      ),
-      style: DefaultTextStyle.of(context).style
-          .merge(_segmentText(part, part.colors.ink)),
-    ),
-    textDirection: TextDirection.ltr,
-    textScaler: MediaQuery.textScalerOf(context),
-  )..layout();
-  final box = painter.width + 6;
-  painter.dispose();
-  final target = RawTapTargets.of(context).sizeOn().width;
-  final room = first.length == 1 && _isPointed(context)
-      ? target - box
-      : (math.max(target, box) - box) / 2;
-  // A part has 3 round its words.
-  final double start = math.max(
-    0,
-    (part.isCompact ? 14 : 16) - 3 - math.max(0, room),
-  );
+  // The first part's words stand where a field's do: a part has 3 round its words.
+  final double start = (part.isCompact ? 14 : 16) - 3;
   return NothingWell(
     layers: layers,
     enabled: enabled,
     isError: wrong,
+    active: isOpen,
     padding: !part.isCompact
         ? EdgeInsetsDirectional.fromSTEB(start, 1, icon == null ? 16 : 4, 1)
         : EdgeInsetsDirectional.fromSTEB(start, 4, icon == null ? 16 : 6, 4),
@@ -372,10 +324,6 @@ Widget nothingSegmentWell(
     ),
   );
 }
-
-// Whether a pointer picks the parts, and not a finger, which needs more room.
-bool _isPointed(BuildContext context) =>
-    RawTapTargets.of(context).inputOn() != RawInput.touch;
 
 TextStyle _segmentText(NothingPart part, Color ink) => part.text(
   part.type.body.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
@@ -411,19 +359,21 @@ Widget nothingDateSegment(
   final c = part.colors;
   final here = segment.states.contains(WidgetState.focused);
   // An hour of one figure stands at the colon after it, not in the middle of
-  // the room for two. Under a finger that room is wide, and it stays.
+  // the room for two.
   final narrow =
-      _isPointed(context) &&
-      segment.type == RawDateSegmentType.hour &&
-      segment.text.length == 1;
+      segment.type == RawDateSegmentType.hour && segment.text.length == 1;
   return RawTapTargetPadding(
-    alignment: narrow ? Alignment.centerRight : Alignment.center,
+    // No room beside a part: it would spread the figures. A press beside them all
+    // goes to the first.
+    minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
     child: NothingWellSpot(
       active: here,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: here ? c.disc : null,
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(
+            math.min(6, part.corners.control),
+          ),
         ),
         child: ConstrainedBox(
           // One figure is as wide to hit as two.

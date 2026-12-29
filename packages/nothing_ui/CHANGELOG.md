@@ -7,6 +7,12 @@
   heavy dark bar on it and a second grey row.
 - In the dark an open list is lighter than the page, with an edge. It was darker and looked like a hole.
 - What opens over a field, a list, a calendar or a clock, leaves the field's name whole.
+- A field with neither a line nor a ground of its own has no frame in any state: one inside your own box drew a second
+  frame while you wrote in it.
+- A button at the end of a field has the ring of focus alone. The field turned black round it too.
+- With a finger, one line of words stands in the middle of a field for several that ends in a button. It stood 2.5 too
+  low.
+- An hour of one figure stands at its colon on a phone too, and a date's parts as close as in a written one.
 - The ring of focus is whole and seen on every part: on a chosen row, which is as dark as it was, on a board's first
   card, whose column cut it, round a pie chart, where it lay on the edge, and on pieces side by side, where it lay over
   the next. A slider has it round the handle that moves, a colour picker round its knob, and a picked cell of a heat
