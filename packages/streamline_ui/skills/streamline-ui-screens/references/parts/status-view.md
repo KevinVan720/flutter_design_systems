@@ -1,0 +1,72 @@
+# Status view: `StreamlineStatusView`
+
+A status view says what happened to a part of the page and what people can do about it.
+
+**Use it** in place of content that could not be shown, with a way to try again.
+
+**Use instead:**
+
+- [`StreamlineBanner`](banner.md) when the rest can still be used.
+- [`StreamlineWorkMark`](work-mark.md) for one piece of work among others.
+
+## How it is made
+
+`StreamlineStatusView(…)`
+
+- `required Widget title`: What happened, in a few words.
+- `Widget? message`: What to do about it.
+- `Widget? icon`: An icon behind the porthole's glass; null: the tone's own.
+- `StreamlineTone? tone`: The icon's ink and the icon itself: info, success, warning or danger.
+- `List<Widget> actions = const []`: Keys under the message.
+- `bool compact = false`: A smaller porthole and heading, for a card or a list.
+
+## Its pieces
+
+`StreamlineTone`: `neutral`, `info`, `success`, `warning`, `danger`
+
+Used with it: [`StreamlineButton`](button.md).
+
+## Retry a file list
+
+The file list could not load. Retry to see the recovered item, then reset the example to return to the error.
+
+```dart
+import 'package:streamline_ui/streamline_ui.dart';
+
+class RetryFileList extends StatefulWidget {
+  const RetryFileList({super.key});
+  @override
+  State<RetryFileList> createState() => _RetryFileListState();
+}
+
+class _RetryFileListState extends State<RetryFileList> {
+  bool failed = true;
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 380),
+    child: failed
+        ? StreamlineStatusView(
+            tone: StreamlineTone.danger,
+            title: const Text('Files unavailable'),
+            message: const Text('The connection was interrupted.'),
+            actions: [
+              StreamlineButton(
+                onPressed: () => setState(() => failed = false),
+                child: const Text('Retry'),
+              ),
+            ],
+          )
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Planning notes'),
+              const SizedBox(height: 12),
+              StreamlineButton(
+                onPressed: () => setState(() => failed = true),
+                child: const Text('Reset example'),
+              ),
+            ],
+          ),
+  );
+}
+```
