@@ -27,6 +27,7 @@ A split button joins an action with a menu of its variants.
 - `required VoidCallback? onPressed`: What it does; null disables it.
 - `Widget? icon`: A glyph before its text.
 - `String? semanticLabel`: What a screen reader says and typing finds; null: the text of `label`.
+- `bool? checked`: Whether it is the choice in force: a lamp at the row's end, lit where it is and dark where it is not, as in a select's list, and a screen reader says so.
 - `String? shortcut`: The keys that do it too, printed at its end (`⌘ R`).
 - `bool isDestructiveAction = false`: Whether it destroys something: its text in the danger colour.
 

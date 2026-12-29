@@ -26,6 +26,7 @@ A menu is a list of commands or choices that opens from a button.
 - `required String label`: Its text.
 - `required VoidCallback? onPressed`: What it does; null shows it off.
 - `Widget? icon`: Its glyph, before the text.
+- `bool? checked`: Whether it is the choice in force: a checkmark at its start, where every row of a menu with choices keeps a column for it, and a screen reader says so.
 - `String? shortcut`: Its keys, as the reader's keyboard writes them (⌘D), after the text.
 - `bool isDestructiveAction = false`: Whether it destroys something: its text in the danger text colour.
 
