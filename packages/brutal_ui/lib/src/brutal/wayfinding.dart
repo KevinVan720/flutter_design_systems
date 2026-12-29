@@ -13,6 +13,7 @@ import 'actions.dart';
 import 'lists.dart';
 import 'localizations.dart';
 import 'menu.dart';
+import 'route_theme.dart';
 import 'shared/on_ink.dart';
 import 'shared/state_rule.dart';
 import 'shared/pointer_rule.dart';
@@ -1293,6 +1294,7 @@ Future<void> showBrutalCommandPalette(
   final theme =
       context.getInheritedWidgetOfExactType<BrutalInkScope>()?.page ??
       BrutalTheme.of(context);
+  final dressed = brutalRouteTheme(context);
   return showRawCommandPalette(
     context: context,
     barrierColor: theme.colors.scrim,
@@ -1302,9 +1304,8 @@ Future<void> showBrutalCommandPalette(
       autofocus: true,
       style: style,
     )._body(run),
-    surfaceBuilder: (context, palette) => BrutalTheme(
-      data: theme,
-      child: Padding(
+    surfaceBuilder: (context, palette) => dressed(
+      Padding(
         padding: const EdgeInsets.all(BrutalSpacing.regular),
         child: Builder(builder: (context) => _panel(context, style, palette)),
       ),

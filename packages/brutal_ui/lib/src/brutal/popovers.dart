@@ -11,6 +11,7 @@ import 'package:ui_core/ui_core.dart';
 import 'button.dart';
 import 'lists.dart';
 import 'overlays.dart';
+import 'route_theme.dart';
 import 'shared/field_room.dart';
 import 'shared/glyph_slot.dart';
 import 'shared/pointer_rule.dart';
@@ -444,6 +445,7 @@ Future<T?> showBrutalSideSheet<T>({
 }) {
   final theme = BrutalTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);
+  final dressed = brutalRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       edge: fromStart ? RawSheetEdge.start : RawSheetEdge.end,
@@ -451,14 +453,8 @@ Future<T?> showBrutalSideSheet<T>({
       barrierColor: theme.colors.scrim,
       barrierLabel: words.modalBarrierDismissLabel,
       semanticLabel: title,
-      builder: (context, sheet) => BrutalTheme(
-        data: theme,
-        child: _SidePanel(
-          title: title,
-          sheet: sheet,
-          builder: builder,
-          style: style,
-        ),
+      builder: (context, sheet) => dressed(
+        _SidePanel(title: title, sheet: sheet, builder: builder, style: style),
       ),
     ),
   );
