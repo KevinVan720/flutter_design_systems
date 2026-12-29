@@ -1037,6 +1037,7 @@ class ApplianceCommandPalette extends StatelessWidget {
       autofocus: autofocus,
       maxHeight: maxHeight,
       layoutBuilder: _paletteLayout,
+      focusedByKeysOnly: true,
       fieldBuilder: (context, field) => ListenableBuilder(
         listenable: field.focusNode,
         builder: (context, _) => _PaletteWell(field: field, hint: hintText),
@@ -1183,6 +1184,7 @@ Future<void> showApplianceCommandPalette({
     palette: (run) => RawCommandPalette(
       commands: commands,
       onSelected: run,
+      focusedByKeysOnly: true,
       fieldBuilder: (context, field) => ListenableBuilder(
         listenable: field.focusNode,
         builder: (context, _) => _PaletteWell(field: field, hint: hint),

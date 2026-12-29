@@ -1,3 +1,10 @@
+## 5.9.2
+
+### Fixed
+
+- A command under the pointer in a menu and in a command palette, and the one a palette opens on, has a quiet fill. The
+  lamp and the lit legend are the keys' alone: before, the palette's first command looked chosen.
+
 ## 5.9.1
 
 ### Fixed
