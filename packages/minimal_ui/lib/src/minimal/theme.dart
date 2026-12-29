@@ -1512,8 +1512,8 @@ class MinimalThemeData with Diagnosticable {
   /// small step.
   double get controlRadius => shapeScheme.corners.small;
 
-  /// The corner radius of a tag, a key cap and a checkbox's box: [shapes]'
-  /// extra small step.
+  /// The corner radius of a tag, a key cap and (to 5) a checkbox's box:
+  /// [shapes]' extra small step.
   double get smallRadius => shapeScheme.corners.extraSmall;
 
   /// The corner radius of a dialog and a bottom sheet: [shapeScheme]'s large

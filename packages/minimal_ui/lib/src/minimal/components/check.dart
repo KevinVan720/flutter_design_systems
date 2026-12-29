@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -216,13 +218,18 @@ class MinimalCheckMark extends StatelessWidget {
 }
 
 /// The square's outline in [box]: a layer's `shape` or `borderRadius` as
-/// given; else its `corners` (or the own `shapes.mark`) scaled with the
-/// square's shorter side, as drawn at 16.
+/// given; else its `corners` (or the theme's extra small step, to 5: rounder,
+/// a box of 16 reads as a radio) scaled with the square's shorter side, as
+/// drawn at 16.
 OutlinedBorder _outline(MinimalThemeData t, RawStyleOf so, Size box) =>
     so.shape ??
     so.radiusOutline(t) ??
     minimalScaled(
-      minimalCornersOutline(t, so.corners, RawCorner.extraSmall),
+      so.corners == null
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(math.min(t.smallRadius, 5)),
+            )
+          : minimalCornersOutline(t, so.corners, RawCorner.extraSmall),
       box.shortestSide / 16,
     );
 

@@ -11,6 +11,8 @@
 
 ### Fixed
 
+- In a round theme the box of a `MinimalCheckbox` keeps a square's corners, 5 at the most. With an extra small corner of
+  8 it was a circle and read as a radio. Its own style still says otherwise.
 - A `MinimalSplitButton`'s menu shows `MinimalMenuItem.selected`, as `MinimalMenu` does, and a screen reader says that it is
   chosen. It was left out.
 
