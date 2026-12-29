@@ -34,9 +34,11 @@ enum _Seen { rest, open, press, hover }
 /// press looks on a phone as it does on a computer.
 const _ownOnPhone = {'liquid_glass'};
 
-/// Nobody sees a pixel change by less than [_faintest] of its 255 steps, fewer
-/// pixels than [_pixels], or some that change by fewer than [_steps] together.
-const _faintest = 8, _pixels = 40, _steps = 1000;
+/// Nobody sees a pixel change by less than [_faintest] of its 255 steps, or
+/// fewer pixels than [_pixels]. The more faintly they change the more of them
+/// it takes: their steps, each squared, come to [_enough] together, as 40
+/// pixels have it with 25 steps and 1000 with 5.
+const _faintest = 4, _pixels = 40, _enough = 25000;
 
 /// A page to compare on: a component's example in light or dark mode, on a
 /// computer or on a phone.
@@ -159,9 +161,15 @@ class _Measure {
     final found = <String>{};
     for (final MapEntry(key: around, value: group) in _around(settings)) {
       await _show(page, around);
-      final base = await _picture();
-      await _settle();
-      final mask = _differing(base, await _picture());
+      var base = await _picture();
+      await _load();
+      var mask = _differing(base, await _picture());
+      // It was still loading, or it moves by itself.
+      if (mask.isNotEmpty) {
+        base = await _picture();
+        await _load();
+        mask = _differing(base, await _picture());
+      }
       // Where a page moves by itself, each picture is of an app just opened.
       final alive = mask.isNotEmpty;
       if (alive) {
@@ -407,7 +415,11 @@ class _Measure {
     _navigator = GlobalKey<NavigatorState>();
     _app++;
     await _change(page, values);
-    // Pictures and typefaces take a moment to load.
+    await _load();
+  }
+
+  /// Waits for what is on its way: pictures and typefaces take a moment.
+  Future<void> _load() async {
     for (var i = 0; i < 3; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 8)),
@@ -479,16 +491,16 @@ Set<int> _differing(Uint8List a, Uint8List b) {
 }
 
 /// Whether somebody sees that [a] and [b] differ, outside what [mask] says
-/// changes by itself: in enough pixels, and in few of them by a good deal.
+/// changes by itself.
 bool _seen(Uint8List a, Uint8List b, Set<int> mask) {
   final one = Uint32List.sublistView(a), other = Uint32List.sublistView(b);
-  var pixels = 0, steps = 0;
+  var pixels = 0, sum = 0;
   for (var i = 0; i < one.length; i++) {
     if (one[i] == other[i] || mask.contains(i)) continue;
     final step = _step(a, b, i);
     if (step < _faintest) continue;
-    steps += step;
-    if (++pixels >= _pixels && steps >= _steps) return true;
+    sum += step * step;
+    if (++pixels >= _pixels && sum >= _enough) return true;
   }
   return false;
 }
