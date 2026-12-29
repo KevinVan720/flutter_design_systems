@@ -20,6 +20,8 @@
 - In an `AuroraActionSheet` the choices stand on an even ground. The shadow of Cancel fell on the last ones.
 - The words of an `AuroraTextField` stay where they are as the button at its end comes. On a phone they went 2 px down
   with the first letter in an `AuroraSearchField`, and 1 px in a message field with a send button.
+- A radio of an `AuroraRadioGroup` lights under the pointer as an `AuroraCheckbox` does, also under a mouse that is there
+  before the first touch or key.
 - The line between two steps of an `AuroraStepProgress` is one line. It was two halves, and in some widths a seam showed
   between them.
 - The first arrow key in the open list of an `AuroraSelect` goes to the row beside the chosen one. It went to the chosen

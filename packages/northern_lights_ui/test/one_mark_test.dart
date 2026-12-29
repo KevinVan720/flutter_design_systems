@@ -1,4 +1,5 @@
 // Where the keyboard is, one thing is marked, and clearly.
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:northern_lights_ui/northern_lights_ui.dart';
@@ -131,5 +132,37 @@ void main() {
       for (var x = from; x < to; x++) await pixel(tester, Offset(x, y)),
     };
     expect(shades, hasLength(1));
+  });
+
+  testWidgets('a radio of a group lights under a mouse that comes before any '
+      'touch, and has the line after a key alone', (tester) async {
+    await show(
+      tester,
+      AuroraRadioGroup<int>(
+        options: const [1, 2],
+        groupValue: 1,
+        labelOf: (option) => 'Way $option',
+        onChanged: (_) {},
+      ),
+      theme: AuroraThemeData.light(),
+    );
+    Set<WidgetState> second() => tester
+        .widgetList<AuroraSurface>(find.byType(AuroraSurface))
+        .last
+        .states;
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(tester.getCenter(find.text('Way 2')));
+    await tester.pumpAndSettle();
+    expect(second(), {WidgetState.hovered});
+    await mouse.down(tester.getCenter(find.text('Way 2')));
+    await mouse.up();
+    await tester.pumpAndSettle();
+    expect(second(), isNot(contains(WidgetState.focused)));
+    await tab(tester, 2);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(second(), contains(WidgetState.focused));
   });
 }
