@@ -1108,8 +1108,9 @@ Future<T?> _pushSheet<T>(
   final dressed = pixelRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
-      // Clear of a phone's status bar.
+      // Clear of a phone's status bar, and over its navigation bar.
       useSafeArea: true,
+      coversNavigationBar: true,
       dialogFrom: dialogFrom,
       motion: theme.motion.travel(4),
       snapSizes: snapSizes,
@@ -1388,100 +1389,99 @@ class PixelActionSheet extends StatelessWidget {
     final drop = look.relief(theme.relief).drop;
     return SafeArea(
       top: false,
-      child: Padding(
-        // Room at the window's foot; round a dialog the route leaves it.
-        padding: EdgeInsets.all(
-          RawBottomSheetRoute.isDialogOf(context) ? 0 : grid.art(6),
-        ),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: grid.art(200)),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // More commands than fit scroll under the title.
-              Flexible(
-                child: PixelPaint(
-                  painter: (canvas) => canvas.window(
-                    colors: c,
-                    effects: look.relief(theme.relief),
-                    ramp: look.ramp(c.surface),
-                    edge: look.sideColor,
-                    corner: PixelCorners.medium,
+      // Its own margin, or the home bar's room where that is more; round a dialog
+      // the route leaves the room.
+      minimum: EdgeInsets.all(
+        RawBottomSheetRoute.isDialogOf(context) ? 0 : grid.art(6),
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: grid.art(200)),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // More commands than fit scroll under the title.
+            Flexible(
+              child: PixelPaint(
+                painter: (canvas) => canvas.window(
+                  colors: c,
+                  effects: look.relief(theme.relief),
+                  ramp: look.ramp(c.surface),
+                  edge: look.sideColor,
+                  corner: PixelCorners.medium,
+                ),
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    top: grid.art(3),
+                    bottom: grid.art(3 + drop),
                   ),
-                  child: Padding(
-                    padding: EdgeInsets.only(
-                      top: grid.art(3),
-                      bottom: grid.art(3 + drop),
-                    ),
-                    child: RawScrollingBody(
-                      minChildHeight: pixelFieldRoom(context),
-                      top: heading == null && says == null
-                          ? null
-                          : Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Padding(
-                                  padding: EdgeInsets.fromLTRB(
-                                    grid.art(6),
-                                    grid.art(2),
-                                    grid.art(6),
-                                    0,
-                                  ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      if (heading != null)
-                                        Semantics(
-                                          header: true,
-                                          child: pixelLabel(
-                                            heading,
-                                            style: look.text(
-                                              theme.textTheme.label,
-                                            ),
-                                            color: look.words(c.text),
-                                            maxLines: null,
+                  child: RawScrollingBody(
+                    minChildHeight: pixelFieldRoom(context),
+                    top: heading == null && says == null
+                        ? null
+                        : Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Padding(
+                                padding: EdgeInsets.fromLTRB(
+                                  grid.art(6),
+                                  grid.art(2),
+                                  grid.art(6),
+                                  0,
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    if (heading != null)
+                                      Semantics(
+                                        header: true,
+                                        child: pixelLabel(
+                                          heading,
+                                          style: look.text(
+                                            theme.textTheme.label,
                                           ),
-                                        ),
-                                      if (says != null) ...[
-                                        if (heading != null) const PixelGapY(2),
-                                        pixelLabel(
-                                          says,
-                                          style: theme.textTheme.caption,
-                                          color: c.textMuted,
+                                          color: look.words(c.text),
                                           maxLines: null,
                                         ),
-                                      ],
+                                      ),
+                                    if (says != null) ...[
+                                      if (heading != null) const PixelGapY(2),
+                                      pixelLabel(
+                                        says,
+                                        style: theme.textTheme.caption,
+                                        color: c.textMuted,
+                                        maxLines: null,
+                                      ),
                                     ],
-                                  ),
+                                  ],
                                 ),
-                                pixelMenuDivider(context),
-                              ],
-                            ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final action in actions)
-                            _ActionRow(action: action, style: style),
-                        ],
-                      ),
+                              ),
+                              pixelMenuDivider(context),
+                            ],
+                          ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final action in actions)
+                          _ActionRow(action: action, style: style),
+                      ],
                     ),
                   ),
                 ),
               ),
-              const PixelGapY(4),
-              PixelButton(
-                onPressed: onCancel,
-                child:
-                    cancelLabel ??
-                    Text(RawWidgetsLocalizations.of(context).cancelButtonLabel),
-              ),
-            ],
-          ),
+            ),
+            const PixelGapY(4),
+            PixelButton(
+              onPressed: onCancel,
+              child:
+                  cancelLabel ??
+                  Text(RawWidgetsLocalizations.of(context).cancelButtonLabel),
+            ),
+          ],
         ),
       ),
     );
