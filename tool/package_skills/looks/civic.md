@@ -12,6 +12,7 @@ lists:
   CivicTextTheme: context.civicText.bodySmall
   CivicSpacing: CivicSpacing.s24
   CivicTone: CivicTone.success
+fontLoader: civicLoadFonts
 ---
 
 ## Intro
