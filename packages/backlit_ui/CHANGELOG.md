@@ -6,6 +6,10 @@
   They stood at the foot, far from what opened them. On a phone they rise from the foot as before. `dialogFrom` on
   `showBacklitBottomSheet` and `showBacklitActionSheet` sets the width; null keeps them at the foot of every window.
 
+### Fixed
+
+- A `BacklitNumberField` takes a tap over its whole height. A tap over or under the number did nothing.
+
 ## 0.3.0
 
 - `namedRanges` on `BacklitCalendar.range` and `BacklitDateRangePicker`: ranges to choose by their names, "Last 7

@@ -110,6 +110,8 @@ class BacklitNumberField extends StatelessWidget {
     final theme = BacklitTheme.of(context);
     final layers = [style, theme.textFieldStyle];
     final enabled = onChanged != null;
+    // The number's node, for a tap on the box round it.
+    FocusNode? line;
     return backlitField(
       labelText: labelText,
       helperText: helperText,
@@ -130,16 +132,19 @@ class BacklitNumberField extends StatelessWidget {
         autofocus: autofocus,
         semanticLabel: semanticLabel,
         semanticFormatterCallback: semanticFormatterCallback,
-        fieldBuilder: (context, field) => BacklitEntry(
-          controller: field.controller,
-          focusNode: field.focusNode,
-          keyboardType: field.keyboardType,
-          inputFormatters: field.inputFormatters,
-          onEditingComplete: field.onEditingComplete,
-          hintText: hintText,
-          enabled: enabled,
-          layers: layers,
-        ),
+        fieldBuilder: (context, field) {
+          line = field.focusNode;
+          return BacklitEntry(
+            controller: field.controller,
+            focusNode: field.focusNode,
+            keyboardType: field.keyboardType,
+            inputFormatters: field.inputFormatters,
+            onEditingComplete: field.onEditingComplete,
+            hintText: hintText,
+            enabled: enabled,
+            layers: layers,
+          );
+        },
         buttonBuilder: (context, button) => backlitFieldKey(
           context,
           BacklitIcon(
@@ -148,30 +153,39 @@ class BacklitNumberField extends StatelessWidget {
           ),
           button.states,
         ),
-        layoutBuilder: (context, field, less, more) => BacklitWell(
-          layers: layers,
-          enabled: enabled,
-          isError: errorText != null,
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 5, 6, 5),
-          child: Row(
-            children: [
-              Expanded(child: field),
-              if (suffixText case final words?) ...[
-                const SizedBox(width: 6),
-                Text(
-                  words,
-                  style: theme.textTheme.body.copyWith(
-                    color: enabled
-                        ? theme.colors.inkMuted
-                        : theme.colors.inkOff,
-                  ),
-                ),
-              ],
-              const SizedBox(width: 6),
-              less,
-              const SizedBox(width: 4),
-              more,
-            ],
+        layoutBuilder: (context, field, less, more) => MouseRegion(
+          cursor: enabled ? SystemMouseCursors.text : MouseCursor.defer,
+          // A tap beside, over or under the number is the number's.
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: enabled ? () => line?.requestFocus() : null,
+            child: BacklitWell(
+              layers: layers,
+              enabled: enabled,
+              isError: errorText != null,
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 5, 6, 5),
+              child: Row(
+                children: [
+                  Expanded(child: field),
+                  if (suffixText case final words?) ...[
+                    const SizedBox(width: 6),
+                    Text(
+                      words,
+                      style: theme.textTheme.body.copyWith(
+                        color: enabled
+                            ? theme.colors.inkMuted
+                            : theme.colors.inkOff,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(width: 6),
+                  less,
+                  const SizedBox(width: 4),
+                  more,
+                ],
+              ),
+            ),
           ),
         ),
       ),
