@@ -909,7 +909,13 @@ class ApplianceMenuBar extends StatelessWidget {
       surfaceBuilder: (context, info, items) => applianceMenuPanel(info, items),
       itemBuilder: (context, entry, level, states) {
         if (level == RawMenuLevel.menu) {
-          return applianceMenuEntryRow(context, entry, states, style: style);
+          return applianceMenuEntryRow(
+            context,
+            entry,
+            menus,
+            states,
+            style: style,
+          );
         }
         final open = states.contains(WidgetState.selected);
         final down = open || states.contains(WidgetState.pressed);

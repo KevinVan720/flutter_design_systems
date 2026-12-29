@@ -431,7 +431,9 @@ class _MenuRows extends StatelessWidget {
                       builder: (context, states, _) => ApplianceMenuRow(
                         style: style,
                         label: entry.labelWidget ?? Text(entry.label),
-                        leading: entry.leading,
+                        leading: applianceIconColumn(entry.leading, [
+                          for (final other in entries) other.leading,
+                        ]),
                         states: states,
                         enabled: entry.onPressed != null,
                         selected: entry.checked,
@@ -559,7 +561,7 @@ class ApplianceContextMenu extends StatelessWidget {
     menuChildren: entries,
     semanticLabel: semanticLabel,
     itemBuilder: (context, entry, level, states) =>
-        applianceMenuEntryRow(context, entry, states, style: style),
+        applianceMenuEntryRow(context, entry, entries, states, style: style),
     surfaceBuilder: (context, info, items) =>
         applianceMenuPanel(info, items, minWidth: 200),
     dividerBuilder: applianceMenuSeam,

@@ -4,6 +4,10 @@
 
 - An entry is drawn as given in an `ApplianceMenu`, an `ApplianceContextMenu` and an `ApplianceMenuBar`: its `leading`
   stands before its words, and its `labelWidget` in place of its label. Both were left out.
+- The words of a menu start at one edge as soon as one of its entries has an icon: `ApplianceMenu`,
+  `ApplianceContextMenu` and `ApplianceMenuBar`. Those without one started further out.
+- The `leading` and the `labelWidget` of a `RawSplitAction` are drawn in the menu of an `ApplianceSplitButton`. They
+  were left out.
 
 ## 5.9.0
 

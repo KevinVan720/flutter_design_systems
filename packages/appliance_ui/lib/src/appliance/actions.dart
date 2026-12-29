@@ -15,6 +15,7 @@ import 'menus.dart';
 import 'select.dart';
 import 'shared/corners.dart';
 import 'shared/glyphs.dart';
+import 'shared/menu_paint.dart' show applianceIconColumn;
 import 'shared/slot.dart';
 import 'theme.dart';
 
@@ -566,7 +567,10 @@ class ApplianceSplitButton extends StatelessWidget {
         );
       },
       itemBuilder: (context, action, states) => ApplianceMenuRow(
-        label: Text(action.label),
+        label: action.labelWidget ?? Text(action.label),
+        leading: applianceIconColumn(action.leading, [
+          for (final other in actions) other.leading,
+        ]),
         states: states,
         enabled: action.enabled,
       ),
