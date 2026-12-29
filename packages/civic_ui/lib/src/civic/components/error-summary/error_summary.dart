@@ -520,7 +520,7 @@ class _Ring extends CustomPainter {
     final direction = textDirection;
     if (shape case final outline? when direction != null) {
       canvas.drawPath(
-        civicInset(outline, -out, direction).getOuterPath(
+        civicOutset(outline, out).getOuterPath(
           (Offset.zero & size).inflate(out),
           textDirection: direction,
         ),

@@ -589,7 +589,10 @@ class _HaloPainter extends CustomPainter {
     final ring = (Offset.zero & size).inflate(_width / 2);
     if (shape case final outline?) {
       canvas.drawPath(
-        outline.getOuterPath(ring, textDirection: textDirection),
+        civicOutset(
+          outline,
+          _width / 2,
+        ).getOuterPath(ring, textDirection: textDirection),
         paint,
       );
     } else if (round) {

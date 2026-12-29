@@ -5,6 +5,8 @@
 - The list of a `CivicSelect`, a `CivicCombobox` and a `CivicMultiSelect`, and the calendar of a date picker, are as
   round as the field they open from, where an app gives its fields a rounder corner than its controls have. They kept a
   control's.
+- The focus ring of a card and a code block is square round a square corner; it was rounded there. Round a field, a
+  select and a box with a `shape` of their own it reaches as far out at the corners as along the sides.
 
 ## 5.9.0
 

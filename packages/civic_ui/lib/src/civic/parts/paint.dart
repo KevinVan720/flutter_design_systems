@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
+import 'style_slots.dart';
 
 /// Civic's fixed measures: the edges, the focus bar and the boxes every part
 /// is drawn with.
@@ -326,7 +327,14 @@ class CivicWellPainter extends CustomPainter {
       canvas.drawPath(at(outer), fillPaint);
       if (showEdge) canvas.drawPath(at(outer.deflate(width / 2)), edgePaint);
       if (ringWidth > 0) {
-        canvas.drawPath(at(outer.inflate(ringWidth / 2)), ringPaint);
+        final by = ringWidth / 2;
+        canvas.drawPath(
+          civicOutset(
+            outline,
+            by,
+          ).getOuterPath(outer.inflate(by), textDirection: textDirection),
+          ringPaint,
+        );
       }
     } else {
       canvas.drawRect(outer, fillPaint);
