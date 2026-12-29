@@ -23,6 +23,8 @@
 - With less motion a page is there, and gone, within 100 ms. With an iPhone's Reduce Motion it faded for as long as it
   otherwise moves, 300 ms.
 - An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+- In a `LacquerDataTable` with checkboxes the one over the rows stands over theirs, and a heading over its cells. They
+  stood 2 and 4 further in. In a round theme what is under the pointer no longer covers the line at a corner.
 
 ## 5.9.0
 
