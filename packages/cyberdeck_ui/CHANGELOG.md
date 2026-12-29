@@ -4,6 +4,8 @@
 
 - On a phone the button in a `CyberdeckScreen`'s footer is as wide as the page. It was as wide as its words, in the
   middle. From 600 wide it stands at the end, as wide as its words, as before.
+- A `CyberdeckMenu` and a `CyberdeckContextMenu` are as wide as their words, from 180 up to the width they always had
+  (320 and 300). `minimumSize` in the menu's style widens them, as before.
 
 ### Fixed
 

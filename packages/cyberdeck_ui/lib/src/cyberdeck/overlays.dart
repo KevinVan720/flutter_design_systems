@@ -1847,21 +1847,17 @@ class CyberdeckMenu extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(
                   vertical: CyberdeckSpacing.tight,
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final item in items)
-                      _DeckMenuRow(
-                        style: style,
-                        item: item,
-                        onSelected: () {
-                          info.close();
-                          item.onPressed?.call();
-                        },
-                      ),
-                  ],
-                ),
+                child: _menuRows([
+                  for (final item in items)
+                    _DeckMenuRow(
+                      style: style,
+                      item: item,
+                      onSelected: () {
+                        info.close();
+                        item.onPressed?.call();
+                      },
+                    ),
+                ], words: _onlyWords([for (final item in items) item.label])),
               ),
             ),
           ),
@@ -1911,6 +1907,30 @@ BorderSide cyberdeckMenuSide(CyberdeckThemeData theme, RawStyleOf layered) =>
       : (loss ? c.danger : layered.foregroundColor ?? c.text);
   return (fill: fill, ink: ink, active: active);
 }
+
+/// A menu's [rows], one under the other: as wide as their words, up to what
+/// the panel allows, where they are [words] alone; as wide as the panel
+/// allows where one is drawn, which may not say how wide it is.
+Widget _menuRows(List<Widget> rows, {required bool words}) {
+  final column = Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: rows,
+  );
+  return words ? IntrinsicWidth(child: column) : column;
+}
+
+/// Whether each of [labels] is a [Text], or none (its row draws a string).
+bool _onlyWords(Iterable<Widget?> labels) => labels.every(
+  (label) => label == null || cyberdeckSemanticLabelOf(label) != null,
+);
+
+/// [_onlyWords] for [entries] and their submenus.
+bool _entriesInWords(List<RawMenuEntry> entries) => entries.every(
+  (entry) =>
+      _onlyWords([entry.labelWidget]) &&
+      _entriesInWords(entry.children ?? const []),
+);
 
 /// The row of [entry] in a menu bar's menu or a context menu, in [states]:
 /// its glyph, its words, its check, and its shortcut or its submenu's
@@ -2153,11 +2173,7 @@ class CyberdeckContextMenu extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(
                   vertical: CyberdeckSpacing.tight,
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: items,
-                ),
+                child: _menuRows(items, words: _entriesInWords(entries)),
               ),
             ),
           ),
