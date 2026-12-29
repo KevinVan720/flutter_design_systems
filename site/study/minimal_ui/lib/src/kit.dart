@@ -125,11 +125,13 @@ class _MinimalKit extends StudioKit {
   );
 
   @override
-  Widget count(BuildContext context, int value) => MinimalCounter(
-    value,
-    format: context.words.number,
-    textStyle: text(context).small,
-  );
+  Widget count(BuildContext context, int value) => _boxed(context)
+      ? _Pill(context.words.number(value))
+      : MinimalCounter(
+          value,
+          format: context.words.number,
+          textStyle: text(context).small,
+        );
 
   // A page.
 
@@ -215,6 +217,7 @@ class _MinimalKit extends StudioKit {
   }) {
     final t = context.minimalTheme;
     final small = t.mono.copyWith(fontSize: 11, color: t.mutedForeground);
+    final pills = _boxed(context);
     final counted = [
       if (views.counts case final counts?)
         for (final (i, name) in views.names.indexed)
@@ -234,7 +237,20 @@ class _MinimalKit extends StudioKit {
       tabs: [
         for (final (i, name) in views.names.indexed)
           Text.rich(
-            counts
+            counts && pills
+                ? TextSpan(
+                    text: name,
+                    children: [
+                      BadgeSpan(
+                        semanticsLabel: ' ${views.counts![i]}',
+                        child: Padding(
+                          padding: const EdgeInsetsDirectional.only(start: 6),
+                          child: _Pill(views.counts![i]),
+                        ),
+                      ),
+                    ],
+                  )
+                : counts
                 ? counted[i]
                 : TextSpan(
                     text: name,
@@ -267,6 +283,7 @@ class _MinimalKit extends StudioKit {
                 counts:
                     padding.horizontal +
                         MinimalChromeMetrics.gutter * (counted.length - 1) +
+                        (pills ? 2 * _Pill.inset * counted.length : 0) +
                         widthOfAll(context, counted, t.bodySmall.medium) <=
                     box.maxWidth,
               ),
@@ -301,10 +318,10 @@ class _MinimalKit extends StudioKit {
     required String title,
     Widget? trailing,
     required Widget child,
-  }) => MinimalSection(
+  }) => _Titled(
     title: title,
     // In the page's face, not in the mono one of a heading's count.
-    count: trailing == null
+    end: trailing == null
         ? null
         : Builder(
             builder: (_) => DefaultTextStyle(
@@ -312,7 +329,8 @@ class _MinimalKit extends StudioKit {
               child: trailing,
             ),
           ),
-    child: _Group(space: MinimalSpacing.s12, child: child),
+    space: MinimalSpacing.s12,
+    child: child,
   );
 
   @override
@@ -321,12 +339,9 @@ class _MinimalKit extends StudioKit {
     String? title,
     String? aside,
     required List<Widget> rows,
-  }) {
-    final list = _Group(child: _Ruled(rows));
-    return title == null
-        ? list
-        : MinimalSection(title: title, count: stintText(aside), child: list);
-  }
+  }) => title == null
+      ? _Group(child: _Ruled(rows))
+      : _Titled(title: title, count: aside, child: _Ruled(rows));
 
   @override
   Widget row(
@@ -500,6 +515,8 @@ class _MinimalKit extends StudioKit {
         : null,
     variant: switch (act) {
       StudioAct.main => MinimalButtonVariant.primary,
+      StudioAct.plain when sign is Icon && sign.icon == LucideIcons.plus =>
+        _newAct(context),
       StudioAct.plain => MinimalButtonVariant.secondary,
       StudioAct.quiet => MinimalButtonVariant.ghost,
       StudioAct.danger => MinimalButtonVariant.destructive,
@@ -1437,7 +1454,25 @@ class _MinimalKit extends StudioKit {
   }) => LayoutBuilder(
     builder: (context, box) => MinimalBoard<Task>(
       semanticLabel: label,
-      columns: columns,
+      columns: [
+        for (final column in columns)
+          _boxed(context) && column.labelWidget == null
+              ? RawBoardColumn(
+                  id: column.id,
+                  label: column.label,
+                  items: column.items,
+                  trailing: column.trailing,
+                  top: column.top,
+                  labelWidget: Row(
+                    spacing: MinimalSpacing.s8,
+                    children: [
+                      Flexible(child: Text(column.label)),
+                      _Pill(context.words.number(column.items.length)),
+                    ],
+                  ),
+                )
+              : column,
+      ],
       columnWidth: math.max(leastStage(context), ((box.maxWidth - 36) / 4).floorToDouble()),
       keyOf: (task) => task.id,
       labelOf: (task) => context.words.text(task.title),

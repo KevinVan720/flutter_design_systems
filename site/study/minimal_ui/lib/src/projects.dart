@@ -20,7 +20,7 @@ extension _Projects on _WorkspaceState {
                 )
               else
                 MinimalButton(
-                  variant: MinimalButtonVariant.secondary,
+                  variant: _newAct(context),
                   icon: const Icon(LucideIcons.plus),
                   onPressed: newProject,
                   child: Text(w.newProject),
@@ -72,34 +72,24 @@ class _ProjectTable extends StatelessWidget {
       builder: (context, box) {
         final columns =
             box.maxWidth / MediaQuery.textScalerOf(context).scale(1) >= 760;
+        final names = ExcludeSemantics(
+          child: _Columns([
+            for (final name in [w.name, w.stage, w.hoursSeries, w.due, w.team])
+              Text(name, maxLines: 1, style: kit.text(context).quiet),
+          ], room: _boxed(context) ? 0 : MinimalSpacing.s8),
+        );
+        final lines = _Ruled([for (final plan in under) _ProjectLine(plan)]);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: MinimalSpacing.s32,
           children: [
-            if (columns)
+            if (columns && _boxed(context))
+              _Boxed(head: names, child: lines)
+            else if (columns)
               _Group(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    ExcludeSemantics(
-                      child: _Columns([
-                        for (final name in [
-                          w.name,
-                          w.stage,
-                          w.hoursSeries,
-                          w.due,
-                          w.team,
-                        ])
-                          Text(
-                            name,
-                            maxLines: 1,
-                            style: kit.text(context).quiet,
-                          ),
-                      ]),
-                    ),
-                    const _Rule(),
-                    _Ruled([for (final plan in under) _ProjectLine(plan)]),
-                  ],
+                  children: [names, const _Rule(), lines],
                 ),
               )
             else
@@ -122,15 +112,18 @@ class _ProjectTable extends StatelessWidget {
 
 /// The five columns of the projects' table.
 class _Columns extends StatelessWidget {
-  const _Columns(this.cells);
+  const _Columns(this.cells, {this.room = MinimalSpacing.s8});
 
   final List<Widget> cells;
+
+  /// The room over and under them.
+  final double room;
 
   static const _flex = [32, 18, 26, 12, 24];
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: MinimalSpacing.s8),
+    padding: EdgeInsets.symmetric(vertical: room),
     child: Row(
       spacing: MinimalSpacing.s24,
       children: [
@@ -216,7 +209,11 @@ class _ProjectLine extends StatelessWidget {
                         alignment: AlignmentDirectional.centerStart,
                         widthFactor: share,
                         child: ColoredBox(
-                          color: over ? t.destructive : t.foreground,
+                          color: over
+                              ? t.destructive
+                              : _boxed(context)
+                              ? t.colors.success
+                              : t.foreground,
                         ),
                       ),
                     ),

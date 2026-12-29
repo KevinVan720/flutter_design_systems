@@ -2292,9 +2292,11 @@
       ]
     },
     "styleNotes": {
+      "merge": "Stint adds the grey head rows, the pills round its counts and the green New button.",
       "e_reader": "Stint adds the bold, underlined words and the thicker bar where something is late."
     },
     "styleSides": {
+      "merge": "mergeSide",
       "swiss_poster": "swissPosterSide",
       "control_room": "controlRoomSide"
     },

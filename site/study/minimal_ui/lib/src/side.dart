@@ -299,7 +299,9 @@ class _SideRow extends StatelessWidget {
                       ? MinimalStyle(iconColor: WidgetStatePropertyAll(words))
                       : null,
                 ),
-              if (count > 0)
+              if (count > 0 && _boxed(context))
+                _Pill(context.words.number(count))
+              else if (count > 0)
                 MinimalCounter(
                   count,
                   format: context.words.number,

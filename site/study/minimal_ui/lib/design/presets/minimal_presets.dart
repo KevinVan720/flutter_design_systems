@@ -144,10 +144,12 @@ const minimalPresets = <MinimalPreset>[
     id: 'merge',
     name: 'Merge',
     description:
-        'A code review: green for the one button that finishes it, grey for '
-        'the others, blue links, 6 px corners and labels as outlined pills.',
+        'A code review: lists in framed boxes under a grey head row, an orange '
+        'line under the chosen tab, blue links, and green for the one button '
+        'that finishes it.',
     colors: mergeColors,
     style: mergeStyle,
+    side: mergeSide,
     palettes: mergePalettes,
   ),
   MinimalPreset(
@@ -1210,15 +1212,34 @@ const dairyPalettes = <MinimalPresetPalette>[
 MinimalThemeData mergeColors(Brightness brightness) =>
     mergePalettes.first.theme(brightness);
 
-/// Merge, a code review: one green button among grey ones.
+/// The grey of Merge's bars and side, darker than the page in the dark.
+Color _mergeGround(MinimalThemeData palette) =>
+    palette.brightness == Brightness.dark
+    ? const Color(0xFF010409)
+    : palette.colors.sunken;
+
+/// Merge, a code review: framed boxes on a dense page under a pale bar, an
+/// orange line under the chosen tab, grey buttons with one green among them,
+/// and words that lead somewhere in blue. [mergeSide] is its grey side.
 MinimalThemeData mergeStyle(MinimalThemeData palette) {
   final colors = palette.colors;
-  final text = palette.text;
+  final dark = palette.brightness == Brightness.dark;
+  // Figures stand in the face of the words.
+  const typeface = MinimalTypeface(mono: MinimalTypeface.geist);
+  final text = palette.copyWith(typeface: typeface).text;
   WidgetStateProperty<Color?> unlessDisabled(Color color) =>
       WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.disabled) ? null : color,
       );
+  TextStyle head(TextStyle s, double size, double line) => s.copyWith(
+    fontWeight: FontWeight.w600,
+    fontSize: size,
+    height: line / size,
+    letterSpacing: 0,
+  );
   final edge = WidgetStatePropertyAll(BorderSide(color: colors.border));
+  const low = WidgetStatePropertyAll(Size.fromHeight(32));
+  const padding = WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12));
   // Red words on grey, which turn to white on red under the pointer.
   WidgetStateProperty<Color?> danger(Color rest, Color hovered) =>
       WidgetStateProperty.resolveWith(
@@ -1231,31 +1252,57 @@ MinimalThemeData mergeStyle(MinimalThemeData palette) {
       );
   final delete = danger(colors.destructiveText, colors.destructiveForeground);
   final finish = unlessDisabled(colors.onSuccess);
+  final link = unlessDisabled(colors.primaryText);
+  final frame = MinimalStyle(side: edge);
+  final chosen = TextStyle(
+    fontWeight: FontWeight.w600,
+    foreground: Paint()..color = colors.foreground,
+  );
+  // At least this tall: a text area grows past it.
+  final field = MinimalStyle(
+    side: edge,
+    minimumSize: const WidgetStatePropertyAll(Size(0, 32)),
+    backgroundColor: WidgetStatePropertyAll(colors.background),
+  );
   return palette.copyWith(
+    typeface: typeface,
     shapeScheme: const MinimalShapes(radius: 6).scheme,
+    elevation: MinimalElevation.of(palette.brightness).copyWith(sm: const []),
+    cardTreatment: MinimalCardTreatment.raised,
+    density: MinimalDensity.compact,
     iconStroke: 1.5,
     text: text.copyWith(
-      h1: text.h1.copyWith(fontSize: 24, letterSpacing: 0),
-      h2: text.h2.copyWith(fontSize: 18),
-      h3: text.h3.copyWith(fontSize: 16),
+      hero: head(text.hero, 32, 40),
+      display: head(text.display, 26, 32),
+      h1: head(text.h1, 22, 28),
+      h2: head(text.h2, 18, 24),
+      h3: head(text.h3, 14, 20),
       // A label is a small heading here, not a caption in capitals' spacing.
-      label: text.label.copyWith(
-        fontSize: 12,
-        letterSpacing: 0,
-        color: colors.foreground,
-      ),
+      label: head(text.label, 12, 18).copyWith(color: colors.foreground),
     ),
     components: palette.components.copyWith(
       primaryButton: MinimalStyle(
+        fixedSize: low,
+        padding: padding,
         backgroundColor: unlessDisabled(colors.success),
         foregroundColor: finish,
         iconColor: finish,
       ),
       secondaryButton: MinimalStyle(
+        fixedSize: low,
+        padding: padding,
         side: edge,
         backgroundColor: WidgetStatePropertyAll(colors.muted),
       ),
+      ghostButton: MinimalStyle(
+        fixedSize: low,
+        padding: padding,
+        foregroundColor: link,
+        iconColor: link,
+      ),
       destructiveButton: MinimalStyle(
+        fixedSize: low,
+        padding: padding,
         side: edge,
         backgroundColor: danger(colors.muted, colors.destructive),
         foregroundColor: delete,
@@ -1265,6 +1312,94 @@ MinimalThemeData mergeStyle(MinimalThemeData palette) {
         shape: const WidgetStatePropertyAll(StadiumBorder()),
         side: edge,
         backgroundColor: WidgetStatePropertyAll(colors.background),
+      ),
+      card: frame,
+      dialog: frame,
+      menu: frame,
+      textField: field,
+      searchField: field,
+      select: field,
+      datePicker: field,
+      composer: field,
+      // The chosen half is a white key on a grey track.
+      segmentedButton: MinimalStyle(
+        fixedSize: low,
+        side: WidgetStateProperty.resolveWith(
+          (states) => BorderSide(
+            color: states.contains(WidgetState.selected)
+                ? colors.borderStrong
+                : colors.border,
+          ),
+        ),
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? colors.background
+              : colors.muted,
+        ),
+      ),
+      // The orange is the line's: a paint of their own keeps the words in ink.
+      tabBar: MinimalStyle(
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? Color(dark ? 0xFFF78166 : 0xFFE36209)
+              : null,
+        ),
+        textStyle: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? chosen : null,
+        ),
+      ),
+      appBar: MinimalStyle(
+        side: edge,
+        backgroundColor: WidgetStatePropertyAll(_mergeGround(palette)),
+      ),
+      // What is done is green, a day's bar as well as a week's.
+      progress: MinimalStyle(
+        foregroundColor: WidgetStatePropertyAll(colors.success),
+      ),
+      barChart: MinimalStyle(
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? colors.success
+              : Color.lerp(colors.success, colors.background, .55),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Merge's side: its style on the grey of its bars, the current place on a
+/// plate a shade darker.
+MinimalThemeData mergeSide(MinimalThemeData palette) {
+  final colors = palette.colors;
+  final ground = _mergeGround(palette);
+  final theme = mergeStyle(
+    palette.copyWith(
+      colors: colors.copyWith(background: ground, card: ground),
+    ),
+  );
+  final here = MinimalStyle(
+    side: WidgetStatePropertyAll(BorderSide(color: colors.border)),
+    backgroundColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.selected)
+          ? colors.borderStrong.withValues(alpha: .2)
+          : null,
+    ),
+    foregroundColor: WidgetStateProperty.resolveWith(
+      (states) =>
+          states.contains(WidgetState.selected) ? colors.foreground : null,
+    ),
+  );
+  final page = WidgetStatePropertyAll(colors.background);
+  return theme.copyWith(
+    components: theme.components.copyWith(
+      searchField: theme.components.searchField?.copyWith(
+        backgroundColor: page,
+      ),
+      menu: theme.components.menu?.copyWith(backgroundColor: page),
+      navigationDrawer: here,
+      navigationRail: here,
+      navigationBar: MinimalStyle(
+        side: WidgetStatePropertyAll(BorderSide(color: colors.border)),
       ),
     ),
   );
@@ -1301,7 +1436,7 @@ const mergePalettes = <MinimalPresetPalette>[
       sunken: Color(0xFF151B23),
       border: Color(0xFF3D444D),
       borderStrong: Color(0xFF656C76),
-      danger: Color(0xFFF85149),
+      danger: Color(0xFFFA5B53),
       success: Color(0xFF238636),
       successText: Color(0xFF3FB950),
     ),

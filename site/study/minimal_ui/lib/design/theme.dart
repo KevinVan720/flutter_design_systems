@@ -71,7 +71,7 @@ MinimalThemeData siteThemeOn(
       theme.density,
       compact: MinimalDensity.compact,
       standard: MinimalDensity.standard,
-      fixed: style == 'console' || style == 'control_room',
+      fixed: const {'console', 'control_room', 'merge'}.contains(style),
     ),
   );
 }
@@ -87,6 +87,10 @@ MinimalThemeData siteSideTheme(
   return side(_base(style, palette, page.brightness))
       .copyWith(density: page.density);
 }
+
+/// Whether [style] stands every group in a box with its heading in a row of its
+/// own at the top, its counts on pills, and has a main button on every page.
+bool siteHeadRows(String? style) => style == 'merge';
 
 /// The theme of the bar across the top of the window over a page in [page], for
 /// a style that has one; on a phone, of the page's own bar.

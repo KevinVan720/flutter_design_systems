@@ -21,7 +21,7 @@ extension _Time on _WorkspaceState {
                   )
                 else
                   MinimalButton(
-                    variant: MinimalButtonVariant.secondary,
+                    variant: _newAct(context),
                     icon: const Icon(LucideIcons.plus),
                     onPressed: addTime,
                     child: Text(w.addEntry),

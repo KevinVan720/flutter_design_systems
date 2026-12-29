@@ -194,6 +194,166 @@ class _Group extends StatelessWidget {
         );
 }
 
+/// Whether the style in force stands every group in a box, its heading in a row
+/// of its own at the top.
+bool _boxed(BuildContext context) =>
+    siteHeadRows(context.crew.c.settings.preset);
+
+/// The button that makes something new, the main one of its page in a style that
+/// has one on every page.
+MinimalButtonVariant _newAct(BuildContext context) => _boxed(context)
+    ? MinimalButtonVariant.primary
+    : MinimalButtonVariant.secondary;
+
+/// A group under its heading: over it, or in the head row of its box.
+class _Titled extends StatelessWidget {
+  const _Titled({
+    required this.title,
+    this.count,
+    this.end,
+    this.space = MinimalSpacing.s4,
+    required this.child,
+  });
+
+  final String title;
+
+  /// How many there are.
+  final String? count;
+
+  /// What stands at the end of the heading in place of a [count].
+  final Widget? end;
+
+  /// The room over and under [child] in its card.
+  final double space;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final count = this.count;
+    if (!_boxed(context) || MinimalCard.contains(context)) {
+      return MinimalSection(
+        title: title,
+        count: end ?? stintText(count),
+        child: _Group(space: space, child: child),
+      );
+    }
+    final t = context.minimalTheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: MinimalSpacing.s16),
+      child: _Boxed(
+        space: space,
+        head: Row(
+          spacing: MinimalSpacing.s8,
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  style: t.body.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
+            ?end,
+            if (count != null) _Pill(count),
+          ],
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// A box with a frame, its [head] on a quiet ground over [child].
+class _Boxed extends StatelessWidget {
+  const _Boxed({
+    required this.head,
+    this.space = MinimalSpacing.s4,
+    required this.child,
+  });
+
+  final Widget head;
+  final double space;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.minimalTheme;
+    final corner = Radius.circular(t.shapeScheme.corners.medium - 1);
+    return MinimalCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.vertical(top: corner),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: t.sunken,
+                border: Border(bottom: BorderSide(color: t.border)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: MinimalSpacing.s16,
+                  vertical: MinimalSpacing.s8,
+                ),
+                child: head,
+              ),
+            ),
+          ),
+          // A card of its own to the rows, so they keep to its inset.
+          MinimalCard(
+            padding: EdgeInsets.symmetric(
+              horizontal: MinimalSpacing.s16,
+              vertical: space,
+            ),
+            style: MinimalStyle(
+              side: const WidgetStatePropertyAll(BorderSide.none),
+              backgroundColor: WidgetStatePropertyAll(
+                t.card.withValues(alpha: 0),
+              ),
+            ),
+            child: child,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A figure on a pill.
+class _Pill extends StatelessWidget {
+  const _Pill(this.figure);
+
+  final String figure;
+
+  /// The room at either side of the figure.
+  static const inset = 7.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.minimalTheme;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        shape: const StadiumBorder(),
+        color: t.borderStrong.withValues(alpha: .2),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: inset, vertical: 1),
+        child: Text(
+          figure,
+          maxLines: 1,
+          style: t.caption.copyWith(
+            color: t.foreground,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// A page's own bar on a phone, in the theme of the bar across the window where
 /// a style has one.
 class _InBar extends StatelessWidget {
@@ -550,9 +710,13 @@ class _UnderStatus extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bar = _InBar.themeOf(context);
+    final bar =
+        _InBar.themeOf(context)?.background ??
+        context.minimalTheme.components.appBar?.backgroundColor?.resolve(
+          const {},
+        );
     final top = MediaQuery.paddingOf(context).top;
-    if (bar == null || top == 0) return child;
+    if (bar == null || !context.isPhone || top == 0) return child;
     return Stack(
       children: [
         Positioned.fill(
@@ -571,8 +735,8 @@ class _UnderStatus extends StatelessWidget {
           height: top + 1,
           child: IgnorePointer(
             child: StintUnderSigns(
-              ground: bar.background,
-              child: ColoredBox(color: bar.background),
+              ground: bar,
+              child: ColoredBox(color: bar),
             ),
           ),
         ),

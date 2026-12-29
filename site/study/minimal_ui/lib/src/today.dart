@@ -265,27 +265,25 @@ class _Plan extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.crew.c, w = c.words, tasks = c.todayTasks;
-    return MinimalSection(
+    return _Titled(
       title: w.todaysPlan,
       count: tasks.isEmpty
           ? null
-          : Text(w.progress(tasks.where((t) => t.done).length, tasks.length)),
+          : w.progress(tasks.where((t) => t.done).length, tasks.length),
       child: tasks.isEmpty
           ? Padding(
               padding: const EdgeInsets.symmetric(vertical: MinimalSpacing.s8),
               child: Text(w.noTasksToday, style: context.minimalTheme.body),
             )
-          : _Group(
-              // Tab walks the whole list before what is under it.
-              child: FocusTraversalGroup(
-                child: StintGripList(
-                  builder: (row) => MinimalReorderableListView<Task>(
-                    items: tasks,
-                    labelOf: (task) => w.text(task.title),
-                    onReorder: c.movePlan,
-                    itemBuilder: (_, task) =>
-                        row((beside) => _PlanRow(task, beside: beside)),
-                  ),
+          // Tab walks the whole list before what is under it.
+          : FocusTraversalGroup(
+              child: StintGripList(
+                builder: (row) => MinimalReorderableListView<Task>(
+                  items: tasks,
+                  labelOf: (task) => w.text(task.title),
+                  onReorder: c.movePlan,
+                  itemBuilder: (_, task) =>
+                      row((beside) => _PlanRow(task, beside: beside)),
                 ),
               ),
             ),
