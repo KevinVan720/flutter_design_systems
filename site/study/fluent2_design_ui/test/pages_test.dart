@@ -14,11 +14,6 @@ void main() => checkPages(
     'beside "Projects" of 20': "a page's views stand in the line of its name",
     'beside "Time" of 20': "a page's views stand in the line of its name",
   },
-  switchesUnless: const {
-    '2560: a project, to':
-        "what belongs to a project stands beside its talk only, at the window's "
-        'end, and each view in the middle of the room it has',
-  },
   fold: 'Collapse navigation',
   roles: (width) => {
     'the running time': const (40, {600}),

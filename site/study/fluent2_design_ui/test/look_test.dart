@@ -5,6 +5,7 @@ import 'package:stint_fluent2_design/stint_fluent2_design.dart';
 
 import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
+import '../../stint_core/test/support/switches.dart';
 
 // What is Fluent's own on the pages: one bar over all of them, what belongs to a
 // page in a pane at the window's end, and forms in a panel there.
@@ -68,11 +69,14 @@ void main() {
     }
   });
 
-  // The talk stood off the middle, where the project's other views begin.
-  testWidgets("a project's three views stand in the middle of their page", (
+  // The title and the switch under the mouse moved as the pane beside the talk
+  // came and went.
+  checkSwitches(studio, windows: const [(1920, 1080)]);
+  testWidgets("a project's three views share one column, in the middle", (
     tester,
   ) async {
     for (final lang in ['en', 'ar']) {
+      final rtl = lang == 'ar';
       for (final width in [1920.0, 2560.0]) {
         await studio.open(
           tester,
@@ -81,20 +85,13 @@ void main() {
           height: 1100,
         );
         final w = StintWords(StintLanguage.forCode(lang));
-        for (final view in [w.talk, w.tasks, w.files]) {
+        final starts = <double>[];
+        for (final view in [w.tasks, w.files, w.talk]) {
           await press(tester, starting(view));
           final page = find.byWidgetPredicate(
             (it) => '${it.runtimeType}' == '_Page',
           );
           final all = tester.getRect(page.last);
-          final head = tester.getRect(
-            find.descendant(
-              of: page.last,
-              matching: find.byWidgetPredicate(
-                (it) => '${it.runtimeType}' == '_Head',
-              ),
-            ),
-          );
           final edges = tester
               .widget<Padding>(
                 find
@@ -107,8 +104,12 @@ void main() {
                     .first,
               )
               .padding
-              .resolve(TextDirection.ltr);
-          final where = '$lang, $width, $view: $all $head';
+              .resolve(rtl ? TextDirection.rtl : TextDirection.ltr);
+          final where = '$lang, $width, $view: $all $edges';
+          starts.add(rtl ? all.right - edges.right : all.left + edges.left);
+          expect(starts.last, starts.first, reason: where);
+          expect(all.width - edges.horizontal, lessThanOrEqualTo(1200));
+          if (view == w.talk) continue;
           expect(
             edges.left,
             moreOrLessEquals(edges.right, epsilon: 2),

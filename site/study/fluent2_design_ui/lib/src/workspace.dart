@@ -975,8 +975,8 @@ class _Page extends StatefulWidget {
   static double marginOf(BuildContext context) => context.isPhone ? 16 : 24;
 
   /// How wide a page gets: as wide as it is where the window is as wide as the
-  /// pages are drawn for.
-  static double widestOf(BuildContext context) {
+  /// pages are drawn for. With [alone] the pane beside it is left out.
+  static double widestOf(BuildContext context, {bool alone = false}) {
     final bench = context.findAncestorWidgetOfExactType<_Workbench>();
     final panes = context.findAncestorWidgetOfExactType<_Panes>();
     // Between two panes a talk may still be as wide as on its own.
@@ -987,7 +987,7 @@ class _Page extends StatefulWidget {
         WideWindow.widest -
             (context.host as _WorkspaceState).placesWidth -
             (panes == null ? 0 : _Panes.widthOf(context)) -
-            (bench?.side == null ? 0 : _Workbench.width) -
+            (alone || bench?.side == null ? 0 : _Workbench.width) -
             2 * marginOf(context),
       ),
     );
@@ -1017,18 +1017,23 @@ class _PageState extends State<_Page> {
     final margin = _Page.marginOf(context), phone = context.isPhone;
     // A chat on its own is as wide as its talk, its bar's words too.
     final column = PageColumn.widthOf(context);
+    // All views of a project take one column, in the middle of the room that
+    // they have without the pane beside the talk, so that nothing over them moves
+    // from view to view. The talk takes of it what that pane leaves.
+    final shared =
+        column == null &&
+        context.findAncestorWidgetOfExactType<_Panes>() != null &&
+        context.findAncestorWidgetOfExactType<_Workbench>()?.side != null;
     final widest = column == null
-        ? _Page.widestOf(context)
+        ? _Page.widestOf(context, alone: shared)
         : column - 2 * margin;
-    final centred = math.max(
-      margin,
-      ((box.maxWidth - widest) / 2).floorToDouble(),
-    );
+    final room = box.maxWidth + (shared ? _Workbench.width : 0);
+    final centred = math.max(margin, ((room - widest) / 2).floorToDouble());
     // A list that makes room for the task that opens beside it keeps its start,
     // so its rows stay where they were pressed.
     final list = StintPane.of(context) == StintPaneKind.list && !phone;
     final start = list ? _listStart(context, margin) : centred;
-    final end = list
+    final end = list || shared
         ? math.max(margin, box.maxWidth - start - widest)
         : centred;
     final edges = EdgeInsetsDirectional.only(start: start, end: end);
