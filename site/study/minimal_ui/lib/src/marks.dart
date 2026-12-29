@@ -336,7 +336,7 @@ class _Pill extends StatelessWidget {
     final t = context.minimalTheme;
     return DecoratedBox(
       decoration: ShapeDecoration(
-        shape: const StadiumBorder(),
+        shape: t.shapeScheme.corners.border(RawCorner.full),
         color: t.borderStrong.withValues(alpha: .2),
       ),
       child: Padding(
@@ -364,7 +364,12 @@ class _InBar extends StatelessWidget {
   static MinimalThemeData? themeOf(BuildContext context) {
     if (!context.isPhone) return null;
     final prefs = context.crew.c.settings;
-    return siteBarTheme(prefs.preset, prefs.accent, context.minimalTheme);
+    return siteBarTheme(
+      context,
+      prefs.preset,
+      prefs.accent,
+      context.minimalTheme,
+    );
   }
 
   @override
