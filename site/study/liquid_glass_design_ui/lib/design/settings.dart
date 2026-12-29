@@ -31,7 +31,7 @@ final siteSettings = LookSettings<SiteGlass>(
       id: 'bend',
       name: 'Bend at the rim',
       // With less, words behind a bar run on into its own.
-      from: 40,
+      from: 20,
       to: 300,
       step: 20,
       unit: '%',

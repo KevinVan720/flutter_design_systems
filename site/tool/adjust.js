@@ -374,36 +374,77 @@ function changedCall(path, changes, objects) {
   for (const [name, own] of inner) given.set(name, changedCall(path ? path + '.' + name : name, own, objects));
   return {
     call: made?.call || ['theme', path, 'copyWith'].filter(Boolean).join('.'),
+    open: '(',
     given: [...given].map(([name, code]) => ({...code, name})),
     after: made?.after || '',
   };
 }
 
-// An expression as its call and what it is given, so that it can stand on several lines; any other as its text.
+// An expression that can stand on several lines: a call or a list and what it is given, or a condition and its two sides.
+// Any other is its text.
 function codeOf(text) {
   const named = text.match(/^(\w+): (.*)$/s);
   if (named) return {...codeOf(named[2]), name: named[1]};
-  const call = text.match(/^((?:const )?[\w.?]+)\((.+)\)$/s);
-  if (!call) return {text};
-  const given = [''];
-  let depth = 0;
-  for (const letter of call[2]) {
-    if ('([{'.includes(letter)) depth++;
-    else if (')]}'.includes(letter)) depth--;
-    if (depth < 0) return {text};
-    if (letter === ',' && !depth) given.push('');
-    else given[given.length - 1] += letter;
-  }
-  return {call: call[1], given: given.map(part => part.trim()).filter(Boolean).map(codeOf)};
+  const [, yes, no] = inParts(text, [' ? ', ' : ']);
+  if (no) return {when: text.slice(0, text.indexOf(' ? ')), given: [codeOf(yes), codeOf(no)]};
+  const [, call, open, inside] = text.match(/^((?:const )?[\w.?]*)([([])(.+)[)\]]$/s) || [];
+  if (!open || (open === '(') !== text.endsWith(')') || open === '(' && !call) return {text};
+  const given = inParts(inside, [',']);
+  return given.length ? {call, open, given: given.map(part => part.trim()).filter(Boolean).map(codeOf)} : {text};
 }
 
-// As dart format sets it: on one line of 80 where it fits, else each argument on its own. [room] is what the line needs
+// [text] cut at the [marks] that stand in no brackets: at two marks once each, in turn, at one everywhere. Nothing where a
+// bracket closes that isn't open.
+function inParts(text, marks) {
+  const parts = [''];
+  let depth = 0;
+  for (let i = 0; i < text.length; i++) {
+    const mark = marks.length === 1 ? marks[0] : marks[parts.length - 1];
+    if ('([{'.includes(text[i])) depth++;
+    else if (')]}'.includes(text[i])) depth--;
+    if (depth < 0) return [];
+    if (mark && !depth && text.startsWith(mark, i)) {
+      parts.push('');
+      i += mark.length - 1;
+    } else {
+      parts[parts.length - 1] += text[i];
+    }
+  }
+  return parts;
+}
+
+// How many values [code] is given by name, itself and in all that stands in it; numbers and the like don't count.
+function namedIn(code) {
+  const given = code.given || [];
+  const own = code.open === '(' ? given.filter(part => part.name && !/^-?(\d|null$|true$|false$)/.test(part.text ?? '')).length : 0;
+  const inner = given.map(namedIn).reduce((sum, part) => sum + part.own + part.inner, 0);
+  return {own, inner};
+}
+
+// Whether dart format gives [code] several lines even where it fits on one: a call with more than two values by name, in
+// it and in the calls it is given, and a named list of such calls, or of lists.
+function splits(code) {
+  const {own, inner} = namedIn(code), given = code.given || [];
+  const list = part => part.open === '[' || (part.given || []).some(list);
+  return given.some(splits) || (code.open === '(' ? own > 0 && inner > 0 && own + inner > 2 :
+    code.open === '[' && (given.some(list) || Boolean(code.name) && given.length > 1 && inner > 0));
+}
+
+// As dart format sets it: on one line of 80 where it fits, else each part on its own. [room] is what the line needs
 // after it.
 function setCode(code, indent, column, room) {
-  const name = code.name ? code.name + ': ' : '', end = ')' + (code.after || '');
-  const short = code.text ?? code.call + '(' + code.given.map(part => setCode(part, 0, -Infinity, 0)).join(', ') + end;
-  if (code.text !== undefined || column + name.length + short.length + room <= 80) return name + short;
+  const name = code.name ? code.name + ': ' : '';
+  if (code.text !== undefined) return name + code.text;
+  const end = (code.open === '[' ? ']' : ')') + (code.after || '');
+  const flat = code.given.map(part => setCode(part, 0, -Infinity, 0));
+  const short = code.when ? code.when + ' ? ' + flat[0] + ' : ' + flat[1] : code.call + code.open + flat.join(', ') + end;
+  if (column === -Infinity || column + name.length + short.length + room <= 80 && !splits(code)) return name + short;
+  if (code.when) {
+    const line = '\n' + ' '.repeat(indent + 4);
+    return name + code.when + ['? ', ': '].map((mark, i) =>
+      line + mark + setCode(code.given[i], indent + 6, indent + 6, i ? room : 0)).join('');
+  }
   const inner = ' '.repeat(indent + 2);
-  return name + code.call + '(\n' + code.given.map(part => inner + setCode(part, indent + 2, indent + 2, 1) + ',\n').join('') +
+  return name + code.call + code.open + '\n' + code.given.map(part => inner + setCode(part, indent + 2, indent + 2, 1) + ',\n').join('') +
     ' '.repeat(indent) + end;
 }

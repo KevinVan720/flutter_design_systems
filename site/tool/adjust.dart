@@ -19,15 +19,15 @@ const _changedPlace = 'whatIsChanged()';
 /// What a call is given, in its brackets, up to two calls deep.
 const _call = r'\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)';
 
-/// Whether the app in a [sample] takes a look's settings itself, and no theme.
-bool _takesSettings(String sample) => !sample.contains('themeFor(');
+/// Whether the app of [look] takes its settings itself, and no theme.
+bool _takesSettings(Json look) => (look['theme'] as String).endsWith('App');
 
 /// The [sample] of [look] with the app's themes changed by `adjusted`, whose body
 /// adjust.js fills in. A look whose app takes the settings itself has them in the
 /// app's own arguments.
 String _adjustedSample(Json look, String sample) {
   final theme = look['theme'] as String;
-  if (_takesSettings(sample)) {
+  if (_takesSettings(look)) {
     return sample.replaceFirst(
       RegExp(r'runApp\(\s*(const )?\w+App\([\s\S]*\),?\s*\);'),
       'runApp($_changedPlace);',
@@ -35,7 +35,9 @@ String _adjustedSample(Json look, String sample) {
   }
   final changed = sample
       .replaceAllMapped(
-        RegExp('\\b(light|dark|theme|darkTheme): (themeFor$_call)'),
+        RegExp(
+          '\\b(light|dark|theme|darkTheme): ((?:themeFor|$theme\\.\\w+)$_call)',
+        ),
         (m) => '${m[1]}: adjusted(${m[2]})',
       )
       .replaceAllMapped(
@@ -44,7 +46,7 @@ String _adjustedSample(Json look, String sample) {
       );
   if (!changed.contains('adjusted(')) {
     throw StateError(
-      '${look['name']}: its sample gives its app no themeFor(…)',
+      '${look['name']}: its sample gives its app no theme to change',
     );
   }
   return changed.replaceFirst(
@@ -71,7 +73,7 @@ String _ownPalettes(String look, String style, String sample) {
 /// What the app of a look without a theme is given beside the settings.
 List<String> _givenBeside(String id, String style, String palette) {
   final look = looks[id]!;
-  if (!_takesSettings(presetSamples['$id/$style/$palette']!)) return const [];
+  if (!_takesSettings(look)) return const [];
   final own = ((look['paletteOptions'] as List).first as Json)['id'];
   return [
     if (palette != 'preset' && palette != own) 'accent: accent',
