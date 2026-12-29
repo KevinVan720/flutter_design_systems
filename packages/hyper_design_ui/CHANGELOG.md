@@ -4,6 +4,7 @@
 
 - With less motion a page is there, and gone, within 100 ms. With an iPhone's Reduce Motion it faded for as long as it
   otherwise slides, 500 ms.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
 
 ## 1.0.0
 

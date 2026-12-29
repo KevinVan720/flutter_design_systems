@@ -137,6 +137,32 @@ class _HyperSceneThemeState extends State<HyperSceneTheme> {
   }
 }
 
+/// Where a route opened from [context] takes its themes: outside the scene
+/// [context] stands in, which makes a theme of its own of the one round it, and
+/// what that scene stands on. Not exported.
+({BuildContext from, HyperBackdrop? backdrop}) hyperThemesFrom(
+  BuildContext context,
+) {
+  var from = context;
+  var inScene = false;
+  HyperSceneTheme? scene;
+  context.visitAncestorElements((element) {
+    switch (element.widget) {
+      case _Plain():
+        inScene = true;
+      case final HyperSceneTheme nearest:
+        scene ??= nearest;
+        from = element;
+        inScene = false;
+      // A theme an app gave a part of its page.
+      case HyperTheme() when !inScene:
+        return false;
+    }
+    return true;
+  });
+  return (from: from, backdrop: scene?.backdrop);
+}
+
 // The look before a scene changed it, for a page in it that is plain again.
 class _Plain extends InheritedWidget {
   const _Plain({

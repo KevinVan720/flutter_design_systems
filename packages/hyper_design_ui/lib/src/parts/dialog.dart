@@ -9,6 +9,7 @@ import '../theme/motion.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'route_theme.dart';
 
 /// A question or a small form over the page: a white piece that rises from the
 /// foot of a phone's screen, and stands in the middle of a wide window.
@@ -150,6 +151,7 @@ Future<T?> showHyperDialog<T>({
   String? semanticLabel,
 }) {
   final theme = HyperTheme.of(context);
+  final dressed = hyperRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
       motion: _isWide(context) ? HyperMotion.wide : HyperMotion.dialog,
@@ -158,9 +160,8 @@ Future<T?> showHyperDialog<T>({
       semanticLabel: semanticLabel,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
-      builder: (context, details) => HyperTheme(
-        data: theme,
-        child: _Place(
+      builder: (context, details) => dressed(
+        _Place(
           animation: details.animation,
           child: Builder(builder: builder),
         ),
