@@ -8,6 +8,7 @@ import 'parts/caps.dart';
 import 'parts/face.dart';
 import 'localizations.dart';
 import 'press.dart';
+import 'row_ground.dart';
 import 'theme.dart';
 import 'tokens.dart';
 import 'parts/glyph.dart';
@@ -486,6 +487,22 @@ class RetroDesktopStepProgress extends StatelessWidget {
     final step = retroDesktopStyleSizes([style, t.progressTheme], const {});
     final stepHeight = step.constrainHeight(7);
     final stepWidth = step.hasTightWidth ? step.maxWidth : null;
+    // A step still to come is a fill alone. In a palette where that is the
+    // colour of what it stands on (one of two colours has no third), an edge
+    // shows it: the outline, or on the desk and on a lit row the words' ink.
+    final c = t.colors;
+    final onDesk = !identical(t, RetroDesktopTheme.of(context));
+    final ground = onDesk
+        ? c.desktop
+        : RetroDesktopRowGround.maybeOf(context)?.color ?? c.platinumLight;
+    final toCome = t.shapes.full.copyWith(
+      side: c.platinumDark == ground
+          ? BorderSide(
+              color: onDesk || c.outline == ground ? c.text : c.outline,
+              width: t.strokes.regular == 0 ? 1 : t.strokes.regular,
+            )
+          : null,
+    );
     final fraction =
         '${localizations.formatInteger(currentStep + 1)} / ${localizations.formatInteger(count)}';
     return Semantics(
@@ -523,10 +540,10 @@ class RetroDesktopStepProgress extends StatelessWidget {
                         // Each step is a capsule in the theme's family.
                         child: DecoratedBox(
                           decoration: ShapeDecoration(
-                            shape: t.shapes.full,
+                            shape: i <= currentStep ? t.shapes.full : toCome,
                             color: i <= currentStep
-                                ? t.colors.highlight
-                                : t.colors.platinumDark,
+                                ? c.highlight
+                                : c.platinumDark,
                           ),
                         ),
                       ),

@@ -1,3 +1,10 @@
+## 5.9.1
+
+### Fixed
+
+- The steps still to come in a `RetroDesktopStepProgress` have an edge in a palette where their grey is the colour of
+  what they stand on, as in one of two colours. Only the steps already taken were seen.
+
 ## 5.9.0
 
 ### Added
