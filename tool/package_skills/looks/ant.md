@@ -246,6 +246,10 @@ class _OrdersPageState extends State<OrdersPage> {
 - `AntLayout` is the frame of every page of the app. On a computer it shows `sider:` and `header:`, on a phone `navBar:`
   and `tabBar:`; give it all four, and a page that was pushed only `header:` and `navBar:`. It paints the grey page and
   keeps clear of the clock, the home bar and the keyboard. It does not scroll: its `child` does.
+- Where a place has pages of its own to open, `AntLayout.branches` makes the side and the bar from one list of `items:`
+  and takes a first page for each place in `branches:`. Each place keeps the pages opened in it, and on a phone each page
+  brings its own `AntNavBar`. On a computer a page opened with `AntPageRoute` has "Back" at its head by itself; an
+  `AntBreadcrumb` or an `AntNavBar` on the page takes its place.
 - Under 992 the side is drawn in to its icons: `collapsed:` on `AntSider` and on `AntMenu`, both from one value.
 - The `header:` of `AntLayout` and its `child:` hold to one column at most 1200 wide, so that title, buttons and cards
   keep one edge on a wide window. The header's ground goes on to both sides.

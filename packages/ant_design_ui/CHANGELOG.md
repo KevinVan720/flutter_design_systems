@@ -1,3 +1,36 @@
+## 1.0.0
+
+The names stay as they are until 2.0. Some change once more before that, so that a part, a parameter or a style is called
+the same in every look.
+
+### Added
+
+- `AntLayout.branches`: each place of an app keeps the pages opened in it. One list of places gives the bar at a phone's
+  foot and the menu at a computer's side. On a computer an opened page has a way back at its head, unless it has an
+  `AntNavBar` or an `AntBreadcrumb`; `showBack` turns it off.
+
+### Fixed
+
+- A collapsed `AntMenu` shows an `AntBadge` given as `extra` on the icon, and a screen reader hears it. It showed only
+  in the open menu.
+- The hand no longer shows over an arrow of an `AntCarousel` that leads nowhere and is not there to see.
+
+### Moving from 0.x
+
+Set the constraint to `^1.0.0` and run `dart fix --apply`. It makes these changes:
+
+| 0.x | 1.0 |
+| --- | --- |
+| `AntPagination.count` | `pageCount` |
+| `AntSegment.showsLabel` | `showLabel` |
+| `AntKbd(label: '⌘K')` | `AntKbd('⌘K')` |
+
+These are yours to make; the analyzer names each place:
+
+| 0.x | 1.0 |
+| --- | --- |
+| `antDeep`, `RenderAntSurface` | not in the library any more: they had no use outside |
+
 ## 0.2.0
 
 ### Added

@@ -496,14 +496,14 @@ class _Swatch extends CustomPainter {
 
 /// A few colours to choose one from.
 ///
-/// §§§dart
+/// ```dart
 /// SpectrumColorSwatches(
 ///   semanticLabel: 'Colour of the project',
 ///   colors: const {'Blue': Color(0xFF3B63FB), 'Red': Color(0xFFD73220)},
 ///   value: colour,
 ///   onChanged: (next) => setState(() => colour = next),
 /// )
-/// §§§
+/// ```
 ///
 /// {@category Inputs}
 class SpectrumColorSwatches extends StatelessWidget {

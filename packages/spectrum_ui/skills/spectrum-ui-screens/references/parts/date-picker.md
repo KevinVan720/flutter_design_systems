@@ -17,7 +17,7 @@ A date picker takes one day, chosen from a calendar or typed.
 - `required ValueChanged<DateTime?>? onChanged`: Called with the chosen day, or null when it is cleared. Null disables the field.
 - `required DateTime firstDate`: The earliest day that can be chosen.
 - `required DateTime lastDate`: The latest day that can be chosen.
-- `bool showsTime = false`: Whether a time belongs to the day; it stands under the calendar.
+- `bool showTime = false`: Whether a time belongs to the day; it stands under the calendar.
 - `bool? alwaysUse24HourFormat`: Whether the hours go to 24; as the device has it when null.
 - `DateTime? currentDate`: The day marked as today. Null uses the device's date.
 - `bool Function(DateTime)? selectableDayPredicate`: Decides which days can be chosen.

@@ -23,7 +23,7 @@ A number field takes a number, typed or changed in steps.
 - `int? fractionDigits`: The number of decimal places.
 - `Widget? prefix`: What stands before the number and is not part of it, such as a currency.
 - `Widget? suffix`: What stands after it: a unit.
-- `bool showsStepper = true`: Whether the minus and the plus show.
+- `bool showStepper = true`: Whether the minus and the plus show.
 - `SpectrumSize? size`: How large it is; its form's size when null, and medium outside one.
 - `String? labelText`: The label above the field.
 - `String? hintText`: The hint in an empty field.

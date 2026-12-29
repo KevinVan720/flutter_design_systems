@@ -1,3 +1,33 @@
+## 1.0.0
+
+The names stay as they are until 2.0. Some change once more before that, so that a part, a parameter or a style is called
+the same in every look.
+
+### Fixed
+
+- In `SpectrumBreadcrumbs` the button of the steps left out works over its whole width. At its outer edge a press did
+  nothing.
+
+### Moving from 0.x
+
+Set the constraint to `^1.0.0` and run `dart fix --apply`. It makes these changes:
+
+| 0.x | 1.0 |
+| --- | --- |
+| `SpectrumPagination.count` | `pageCount` |
+| `SpectrumStepProgress.current` | `currentStep` |
+| `SpectrumSegment.showsLabel` | `showLabel` |
+| `SpectrumPopover.showsArrow` | `showArrow` |
+| `SpectrumDatePicker.showsTime` | `showTime` |
+| `SpectrumNumberField.showsStepper` | `showStepper` |
+| `SpectrumKbd(label: '⌘K')` | `SpectrumKbd('⌘K')` |
+
+These are yours to make; the analyzer names each place:
+
+| 0.x | 1.0 |
+| --- | --- |
+| `RenderSpectrumSurface`, `SpectrumRunsInSight`, `spectrumPageMargin` | not in the library any more: they had no use outside |
+
 ## 0.2.0
 
 ### Added

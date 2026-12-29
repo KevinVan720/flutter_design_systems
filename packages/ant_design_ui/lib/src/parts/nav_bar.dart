@@ -8,6 +8,7 @@ import '../surface/face.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'way_back.dart';
 
 /// The bar over a page: its name in the middle, a way back before it and what
 /// can be done after it. On a computer the name stands at the start.
@@ -127,7 +128,7 @@ class AntNavBar extends StatelessWidget {
             ],
           );
     final scale = MediaQuery.textScalerOf(context).scale(18) / 18;
-    return part.surface(
+    final bar = part.surface(
       AntFace(fill: c.container, radius: 0),
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -175,6 +176,11 @@ class AntNavBar extends StatelessWidget {
           ),
         ),
       ),
+    );
+    // A bar without its arrow by the app's word: the app leads back itself.
+    return AntLeadsBack(
+      leads: back != null || !automaticallyImplyLeading,
+      child: bar,
     );
   }
 

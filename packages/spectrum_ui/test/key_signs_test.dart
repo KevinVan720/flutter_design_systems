@@ -12,6 +12,6 @@ void main() {
       ),
       home: home,
     ),
-    parts: () => [const SpectrumKbd(label: '⌘')],
+    parts: () => [const SpectrumKbd('⌘')],
   );
 }

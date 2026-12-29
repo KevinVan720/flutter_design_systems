@@ -376,7 +376,7 @@ final Map<String, Widget Function()> everyPart = {
       AntProgress.dashboard(value: 0.75),
     ],
   ),
-  'kbd': () => const AntKbd(label: '⌘K'),
+  'kbd': () => const AntKbd('⌘K'),
   'skeleton': () => const Column(
     children: [
       AntSkeleton(avatar: true, semanticLabel: 'Loading'),
@@ -541,7 +541,8 @@ final Map<String, Widget Function()> everyPart = {
       AntTimelineItem(loading: true, child: Text('Being cut')),
     ],
   ),
-  'pagination': () => const AntPagination(page: 3, count: 12, onChanged: any),
+  'pagination': () =>
+      const AntPagination(page: 3, pageCount: 12, onChanged: any),
   'page indicator': () =>
       const AntPageIndicator(pageCount: 4, page: 1, onPageChanged: any),
   'statistic': () => const AntStatistic(

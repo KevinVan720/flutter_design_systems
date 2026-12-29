@@ -44,7 +44,7 @@ All in [people-and-agents.md](parts/people-and-agents.md).
 - [Split button](parts/split-button.md), `AntCompact`: A split button joins an action with a menu of its variants. Use it when most people want one variant, such as Save, and a few want another, such as Save a copy. Needs `children`.
 - [Slide to confirm](parts/slide-to-confirm.md), `AntSlideToConfirm`: Slide to confirm is a control that acts only once its knob is pushed all the way to the end; hold to confirm acts once a button is held down. Use it for a step that must not happen by accident, such as paying or deleting. Needs `label`, `onConfirm`. Takes `workingLabel`, `doneLabel`, `icon`, `isDestructiveAction`, `onError`.
 - [Link](parts/link.md), `AntLink`: A link is text that takes people somewhere else. Use it for a page, a file or a place, named in the words of the link. Needs `onPressed`, `child`. Takes `danger`, `statesController`.
-- [Keyboard key](parts/keyboard-key.md), `AntKbd`: A keyboard key label shows which key runs a command. Use it beside the name of a command that has a shortcut. Needs `label`.
+- [Keyboard key](parts/keyboard-key.md), `AntKbd`: A keyboard key label shows which key runs a command. Use it beside the name of a command that has a shortcut. First `label`, without its name.
 
 ## Inputs
 
@@ -88,7 +88,7 @@ All in [people-and-agents.md](parts/people-and-agents.md).
 - [Navigation drawer](parts/navigation-drawer.md), `AntSider`: A navigation drawer lists the places of an app at the side, with room for full names. Use it for many places, or places in groups. Needs `child`. Takes `collapsed`, `onCollapsed`, `width`, `collapsedWidth`, `dark`, `header`, `footer`.
 - [Tabs](parts/tabs.md), `AntTabs`: Tabs switch between the sections of one page. Use them for sections people look at one at a time, each with content of its own. Needs `tabs`, `selectedIndex`, `onChanged`. Takes `type`, `size`, `centered`, `extra`.
 - [Breadcrumbs](parts/breadcrumbs.md), `AntBreadcrumb`: Breadcrumbs show where a page lies and lead back to the levels above it. Use them for a page several levels deep, such as a folder within folders. Needs `items`. Takes `separator`.
-- [Pagination](parts/pagination.md), `AntPagination`: Pagination divides a long list into numbered pages. Use it for results people go through in order, or come back to. Needs `page`, `count`, `onChanged`. Takes `size`.
+- [Pagination](parts/pagination.md), `AntPagination`: Pagination divides a long list into numbered pages. Use it for results people go through in order, or come back to. Needs `page`, `pageCount`, `onChanged`. Takes `size`.
 - [Step progress](parts/step-progress.md), `AntSteps`: Step progress shows the steps of a task and which one people are at. Use it for a task of three to six steps in a fixed order, such as a checkout. Needs `steps`, `current`. Takes `onChanged`, `direction`, `titleBelow`, `small`.
 - [Page indicator dots](parts/page-dots.md), `AntPageIndicator`: Page dots show how many pages a short series has, and which is in view. Use them below a few pages people swipe through. Needs `pageCount`, `page`. Takes `onPageChanged`, `onPicture`, `pageLabel`.
 - [Menu bar](parts/menu-bar.md), `AntMenuBar`: A menu bar holds all the commands of an app in a row of named menus. Use it on a desktop, for an app with many commands, such as an editor. Needs `menus`.

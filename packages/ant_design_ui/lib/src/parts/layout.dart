@@ -9,11 +9,23 @@ import '../surface/face.dart';
 import '../surface/surface.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'badge.dart';
 import 'common.dart';
+import 'menu.dart';
+import 'tab_bar.dart';
+import 'way_back.dart';
+
+/// What the way back does on the first page of a place in an
+/// [AntLayout.branches].
+///
+/// {@category Layout}
+typedef AntBackBehavior = RawBranchBackBehavior;
 
 /// The frame of an app: a side with its menu, a header, the page and a footer.
 /// On a phone a bar at the top and one at the foot take the places of the header
 /// and the side.
+///
+/// With [AntLayout.branches] each place of the app keeps the pages opened in it.
 ///
 /// ```dart
 /// AntLayout(
@@ -36,13 +48,89 @@ class AntLayout extends StatelessWidget {
     this.navBar,
     this.tabBar,
     this.style,
-    required this.child,
-  });
+    required Widget this.child,
+  }) : items = null,
+       selectedIndex = null,
+       onChanged = null,
+       branches = null,
+       navigatorKeys = null,
+       backBehavior = RawBranchBackBehavior.firstDestination,
+       hideBarOnPush = true,
+       showBack = false;
+
+  /// A frame whose places each keep pages of their own open, one on another.
+  ///
+  /// The places are a bar at a phone's foot and a menu at the side on a
+  /// computer. The open one chosen again goes back to its first page. On a phone
+  /// each page has an [AntNavBar] of its own; on a computer a page opened with
+  /// an [AntPageRoute] has a way back at its head ([showBack]).
+  ///
+  /// ```dart
+  /// AntLayout.branches(
+  ///   items: const [
+  ///     AntTabBarItem(label: 'Today', icon: AntIcon(AntIcons.homeOutlined)),
+  ///     AntTabBarItem(label: 'Projects', icon: AntIcon(AntIcons.folderOutlined)),
+  ///   ],
+  ///   selectedIndex: place,
+  ///   onChanged: (index) => setState(() => place = index),
+  ///   branches: [
+  ///     (context) => const TodayPage(),
+  ///     (context) => const ProjectsPage(),
+  ///   ],
+  /// )
+  /// ```
+  const AntLayout.branches({
+    super.key,
+    required List<AntTabBarItem> this.items,
+    required int this.selectedIndex,
+    required this.onChanged,
+    required List<WidgetBuilder> this.branches,
+    this.navigatorKeys,
+    this.backBehavior = RawBranchBackBehavior.firstDestination,
+    this.hideBarOnPush = true,
+    this.showBack = true,
+    this.header,
+    this.sider,
+    this.footer,
+    this.style,
+  }) : navBar = null,
+       tabBar = null,
+       child = null;
+
+  /// The places of the app, in order; null with [child].
+  final List<AntTabBarItem>? items;
+
+  /// Which of the [items] is open.
+  final int? selectedIndex;
+
+  /// Called with the place chosen; null turns them off.
+  final ValueChanged<int>? onChanged;
+
+  /// Each place's first page.
+  final List<WidgetBuilder>? branches;
+
+  /// Each place's navigator, to open pages from outside it.
+  final List<GlobalKey<NavigatorState>>? navigatorKeys;
+
+  /// What the way back does on a place's first page.
+  final AntBackBehavior backBehavior;
+
+  /// Whether the bar at a phone's foot goes while a page is open over a place's
+  /// first one.
+  final bool hideBarOnPush;
+
+  /// Whether a page opened over a place's first one has a way back at its head
+  /// on a computer. An [AntNavBar] or an [AntBreadcrumb] on the page takes its
+  /// place, and so does a breadcrumb in the [header].
+  final bool showBack;
 
   /// What stands over the page on a computer, 64 high or as high as it needs.
   final Widget? header;
 
-  /// What stands beside it on a computer: an [AntSider].
+  /// What stands beside it on a computer: an [AntSider]. With
+  /// [AntLayout.branches], null is one with a menu of the [items], drawn in to
+  /// its icons in a window under 992; where the [header] holds the menu, give a
+  /// `SizedBox.shrink()`.
   final Widget? sider;
 
   /// What stands under it on a computer.
@@ -57,19 +145,33 @@ class AntLayout extends StatelessWidget {
   /// Its look over [AntThemeData.layoutStyle]: the grey behind the page.
   final AntStyle? style;
 
-  /// The page.
-  final Widget child;
+  /// The page; null with [branches].
+  final Widget? child;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      branches == null ? _frame(context, child!) : _Places(this);
+
+  // The bars and the side round [page]. With [branches] the places are [side],
+  // or the bar that [page] draws itself on a phone.
+  // What leads back in the header is told to [ways].
+  Widget _frame(
+    BuildContext context,
+    Widget page, {
+    Widget? side,
+    AntWaysBack? ways,
+  }) {
     final part = AntPart(context, [
       style,
       AntTheme.of(context).layoutStyle,
     ], const {});
     final phone = part.isMobile;
-    final side = phone ? null : sider;
+    final beside = phone ? null : side ?? sider;
     final foot = footer;
-    final top = phone ? navBar : header;
+    final top = switch (phone ? navBar : header) {
+      final bar? when ways != null => AntWaysBackScope(ways: ways, child: bar),
+      final bar => bar,
+    };
     final column = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -89,7 +191,7 @@ class AntLayout extends StatelessWidget {
                   removeBottom: phone ? tabBar != null : foot != null,
                 )
                 .removeViewInsets(removeBottom: phone),
-            child: child,
+            child: page,
           ),
         ),
         if (phone)
@@ -112,15 +214,20 @@ class AntLayout extends StatelessWidget {
     );
     return ColoredBox(
       color: part.look.backgroundColor ?? part.colors.layout,
-      child: phone
+      child: phone && branches != null
+          ? page
+          : phone
           ? column
-          : side == null
+          : beside == null
           ? RawAboveKeyboard(child: column)
           : Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // A message stands in the middle of the page beside it.
-                RawToasterKeepClear(edge: RawKeepClearEdge.start, child: side),
+                RawToasterKeepClear(
+                  edge: RawKeepClearEdge.start,
+                  child: beside,
+                ),
                 Expanded(child: RawAboveKeyboard(child: column)),
               ],
             ),
@@ -130,8 +237,141 @@ class AntLayout extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      DiagnosticsProperty<AntStyle>('style', style, defaultValue: null),
+    properties
+      ..add(IntProperty('items', items?.length, defaultValue: null))
+      ..add(IntProperty('selectedIndex', selectedIndex, defaultValue: null))
+      ..add(DiagnosticsProperty<AntStyle>('style', style, defaultValue: null));
+  }
+}
+
+// The places of an [AntLayout.branches] and their pages: ui_core's shell with
+// the bar on a phone, and without its own navigation beside the side.
+class _Places extends StatefulWidget {
+  const _Places(this.layout);
+
+  final AntLayout layout;
+
+  @override
+  State<_Places> createState() => _PlacesState();
+}
+
+class _PlacesState extends State<_Places> {
+  // The pages stay as a window goes from a phone's width to a computer's.
+  final GlobalKey _shell = GlobalKey(debugLabel: 'AntLayout pages');
+  final List<GlobalKey<NavigatorState>> _own = [];
+  final AntWaysBack _ways = AntWaysBack();
+
+  @override
+  void dispose() {
+    _ways.dispose();
+    super.dispose();
+  }
+
+  List<GlobalKey<NavigatorState>> get _navigators {
+    if (widget.layout.navigatorKeys case final given?) return given;
+    while (_own.length < widget.layout.items!.length) {
+      _own.add(GlobalKey(debugLabel: 'AntLayout place ${_own.length}'));
+    }
+    return _own;
+  }
+
+  // The open place chosen again goes back to its first page, as on the bar.
+  void _choose(int index) {
+    if (index == widget.layout.selectedIndex) {
+      _navigators[index].currentState?.popUntil((route) => route.isFirst);
+    }
+    widget.layout.onChanged!(index);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final layout = widget.layout;
+    final items = layout.items!;
+    final theme = AntTheme.of(context);
+    final phone = AntPart(context, [
+      layout.style,
+      theme.layoutStyle,
+    ], const {}).isMobile;
+    final bar = [theme.tabBarStyle];
+    final media = MediaQuery.of(context);
+    final pages = RawAdaptiveShell.branches(
+      key: _shell,
+      mode: phone ? RawNavigationMode.bar : RawNavigationMode.rail,
+      resizeToAvoidBottomInset: true,
+      navigatorKeys: _navigators,
+      backBehavior: layout.backBehavior,
+      hideBarOnPush: layout.hideBarOnPush,
+      destinations: [
+        for (final item in items)
+          RawNavigationDestination(
+            label:
+                item.semanticLabel ??
+                [item.label, ?antBadgeWords(context, item.badge)].join(', '),
+            icon: item.icon ?? const SizedBox.shrink(),
+            enabled: item.enabled,
+          ),
+      ],
+      selectedIndex: layout.selectedIndex!,
+      onDestinationSelected: layout.onChanged,
+      mouseCursor: AntPart.cursor(bar, enabled: layout.onChanged != null),
+      destinationBuilder: (context, _, details) => AntTabBarPlace(
+        item: items[details.index],
+        layers: bar,
+        states: details.states,
+      ),
+      navigationBuilder: (context, details) => !phone
+          ? const SizedBox.shrink()
+          // It stays as high as it is while the keyboard comes up over it.
+          : MediaQuery(
+              data: media.copyWith(
+                padding: media.padding.copyWith(
+                  bottom: media.viewPadding.bottom,
+                ),
+              ),
+              child: AntTabBarGround(
+                layers: bar,
+                child: details.group(
+                  Row(
+                    children: [
+                      for (final place in details.destinations)
+                        Expanded(child: place),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+      branches: [
+        // The first pages have no way back, and theirs is not the header's.
+        for (final page in layout.branches!)
+          (context) => AntWayBack(child: Builder(builder: page)),
+      ],
+    );
+    final narrow = media.size.width < 992;
+    return layout._frame(
+      context,
+      AntPlacesScope(showBack: layout.showBack, ways: _ways, child: pages),
+      ways: _ways,
+      side:
+          layout.sider ??
+          AntSider(
+            collapsed: narrow,
+            child: AntMenu<int>(
+              dark: true,
+              collapsed: narrow,
+              value: layout.selectedIndex,
+              onChanged: layout.onChanged == null ? null : _choose,
+              items: [
+                for (final (i, item) in items.indexed)
+                  AntMenuItem(
+                    value: i,
+                    label: item.label,
+                    icon: item.icon,
+                    extra: item.badge,
+                    enabled: item.enabled,
+                  ),
+              ],
+            ),
+          ),
     );
   }
 }

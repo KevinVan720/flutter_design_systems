@@ -1,0 +1,28 @@
+// The names spectrum_ui 1.0.0 changes. names_1_0.dart calls them as before `dart fix --apply`, names_1_0.dart.expect
+// as after.
+// ignore_for_file: avoid_print, missing_required_argument
+import 'package:spectrum_ui/spectrum_ui.dart';
+
+void calls(
+  SpectrumPagination pagination,
+  SpectrumStepProgress progress,
+  SpectrumSegment<int> segment,
+  SpectrumPopover popover,
+  SpectrumDatePicker picker,
+  SpectrumNumberField field,
+) {
+  print(SpectrumPagination(pageCount: 4));
+  print(pagination.pageCount);
+  print(SpectrumStepProgress(currentStep: 1));
+  print(progress.currentStep);
+  print(SpectrumSegment<int>(showLabel: false));
+  print(segment.showLabel);
+  print(SpectrumPopover(showArrow: false));
+  print(popover.showArrow);
+  print(SpectrumDatePicker(showTime: true));
+  print(picker.showTime);
+  print(SpectrumNumberField(showStepper: false));
+  print(field.showStepper);
+  print(const SpectrumKbd('⌘K'));
+  print(SpectrumKbd('⌘K', semanticLabel: 'Command K'));
+}

@@ -14,17 +14,17 @@ import 'common.dart';
 /// ```dart
 /// const SpectrumStepProgress(
 ///   steps: ['Account', 'Workspace', 'People'],
-///   current: 1,
+///   currentStep: 1,
 /// )
 /// ```
 ///
 /// {@category Navigation}
 class SpectrumStepProgress extends StatelessWidget {
-  /// [steps] with [current] under way.
+  /// [steps] with [currentStep] under way.
   const SpectrumStepProgress({
     super.key,
     required this.steps,
-    required this.current,
+    required this.currentStep,
     this.style,
   });
 
@@ -33,7 +33,7 @@ class SpectrumStepProgress extends StatelessWidget {
 
   /// The step under way; the first is 0. As many as there are steps: all are
   /// done.
-  final int current;
+  final int currentStep;
 
   /// Its look over [SpectrumThemeData.stepProgressStyle]: the faces and the words.
   final SpectrumStyle? style;
@@ -51,14 +51,16 @@ class SpectrumStepProgress extends StatelessWidget {
     Widget step(int i, Widget child) => Semantics(
       container: true,
       label: steps[i],
-      value: i < current ? words.doneButtonLabel : null,
-      selected: i == current,
+      value: i < currentStep ? words.doneButtonLabel : null,
+      selected: i == currentStep,
       hint: words.positionLabel(i + 1, n),
       excludeSemantics: true,
       child: child,
     );
     Widget mark(int i) => _mark(
-      SpectrumPart(context, layers, {if (i == current) WidgetState.selected}),
+      SpectrumPart(context, layers, {
+        if (i == currentStep) WidgetState.selected,
+      }),
       i,
       words.formatDecimal(i + 1),
     );
@@ -66,8 +68,8 @@ class SpectrumStepProgress extends StatelessWidget {
       steps[i],
       textAlign: align,
       style: rest.text(
-        i == current ? spectrumWeight(quiet, 700) : quiet,
-        i == current ? c.heading : c.subdued,
+        i == currentStep ? spectrumWeight(quiet, 700) : quiet,
+        i == currentStep ? c.heading : c.subdued,
       ),
     );
     Widget line({required bool done}) =>
@@ -91,7 +93,7 @@ class SpectrumStepProgress extends StatelessWidget {
                     child: SizedBox(
                       width: 2,
                       height: 12,
-                      child: line(done: i <= current),
+                      child: line(done: i <= currentStep),
                     ),
                   ),
                 step(
@@ -124,11 +126,11 @@ class SpectrumStepProgress extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          beside(shown: i > 0, done: i <= current),
+                          beside(shown: i > 0, done: i <= currentStep),
                           const SizedBox(width: 6),
                           mark(i),
                           const SizedBox(width: 6),
-                          beside(shown: i < n - 1, done: i < current),
+                          beside(shown: i < n - 1, done: i < currentStep),
                         ],
                       ),
                       const SizedBox(height: 7),
@@ -167,8 +169,8 @@ class SpectrumStepProgress extends StatelessWidget {
 
   Widget _mark(SpectrumPart part, int index, String number) {
     final c = part.colors;
-    final here = index == current;
-    final done = index < current;
+    final here = index == currentStep;
+    final done = index < currentStep;
     return part.surface(
       SpectrumFace(
         fill: here
@@ -208,7 +210,7 @@ class SpectrumStepProgress extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IterableProperty<String>('steps', steps))
-      ..add(IntProperty('current', current))
+      ..add(IntProperty('currentStep', currentStep))
       ..add(
         DiagnosticsProperty<SpectrumStyle>('style', style, defaultValue: null),
       );

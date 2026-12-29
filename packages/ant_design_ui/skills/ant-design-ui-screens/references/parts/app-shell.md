@@ -21,6 +21,8 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `Widget? tabBar`: What stands under it on a phone: an `AntTabBar`.
 - `required Widget child`: The page.
 
+`AntLayout.branches(…)`: A frame whose places each keep pages of their own open, one on another. Also takes `required List<AntTabBarItem> items`, `required int selectedIndex`, `required ValueChanged<int>? onChanged`, `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `AntBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`, `bool showBack = true`. Without `navBar`, `tabBar`, `child`.
+
 ## Its pieces
 
 `AntIcon(icon, …)`

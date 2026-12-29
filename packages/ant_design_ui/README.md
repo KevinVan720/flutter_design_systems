@@ -90,7 +90,8 @@ AntCard(
 ## Pages
 
 `AntApp` is the whole app, and `AntApp.router` takes a router. `AntLayout` puts the app's places in a side menu and a
-header, and on a phone in a bar at the foot. A page opens with `AntPageRoute`, or as an `AntPage` in a router's list.
+header, and on a phone in a bar at the foot. `AntLayout.branches` makes both from one list and keeps the pages opened in
+each place. A page opens with `AntPageRoute`, or as an `AntPage` in a router's list.
 
 In an app that stands on another app widget, one `AntHost` goes round every page:
 

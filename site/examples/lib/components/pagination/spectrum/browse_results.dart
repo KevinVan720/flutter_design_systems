@@ -17,7 +17,7 @@ class _BrowseResultsState extends State<BrowseResults> {
       mainAxisSize: MainAxisSize.min,
       children: [
         SpectrumPagination(
-          count: titles.length,
+          pageCount: titles.length,
           page: page,
           onChanged: (next) => setState(() => page = next),
         ),

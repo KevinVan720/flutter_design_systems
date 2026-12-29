@@ -52,7 +52,7 @@ class SpectrumPopover extends StatelessWidget {
     this.placement = SpectrumPlacement.bottom,
     this.alignEnd = false,
     this.width = 336,
-    this.showsArrow = true,
+    this.showArrow = true,
     this.padding = const EdgeInsets.all(8),
     this.style,
   });
@@ -79,7 +79,7 @@ class SpectrumPopover extends StatelessWidget {
 
   /// Whether an arrow points at the button; without one it stands nearer, at the
   /// button's start.
-  final bool showsArrow;
+  final bool showArrow;
 
   /// The room round what is on it.
   final EdgeInsetsGeometry padding;
@@ -93,12 +93,12 @@ class SpectrumPopover extends StatelessWidget {
     motion: spectrumOpeningMotion,
     semanticLabel: semanticLabel,
     placement: _placementOf(
-      arrow: showsArrow,
+      arrow: showArrow,
       width: width * SpectrumTheme.of(context).textTheme.scale.factor,
       side: spectrumSideOf(placement),
       align: alignEnd
           ? RawPopoverAlign.end
-          : showsArrow
+          : showArrow
           ? RawPopoverAlign.center
           : RawPopoverAlign.start,
     ),
@@ -111,7 +111,7 @@ class SpectrumPopover extends StatelessWidget {
       ),
       child: SpectrumFloating(
         info: info,
-        showsArrow: showsArrow,
+        showsArrow: showArrow,
         layers: [style, SpectrumTheme.of(context).popoverStyle],
         padding: padding,
         child: RawScrollingBody(
@@ -130,7 +130,7 @@ class SpectrumPopover extends StatelessWidget {
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(FlagProperty('alignEnd', value: alignEnd, ifTrue: 'at the end'))
       ..add(DoubleProperty('width', width, defaultValue: 336.0))
-      ..add(FlagProperty('showsArrow', value: showsArrow, ifFalse: 'no arrow'))
+      ..add(FlagProperty('showArrow', value: showArrow, ifFalse: 'no arrow'))
       ..add(
         DiagnosticsProperty<SpectrumStyle>('style', style, defaultValue: null),
       );

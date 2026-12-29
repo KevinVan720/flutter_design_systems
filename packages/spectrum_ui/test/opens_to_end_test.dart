@@ -10,7 +10,7 @@ void main() {
         (bool alignEnd) => SpectrumPopover(
           alignEnd: alignEnd,
           width: 300,
-          showsArrow: false,
+          showArrow: false,
           builder: (context, anchor) => SpectrumButton(
             onPressed: anchor.toggle,
             child: const Text('Open'),

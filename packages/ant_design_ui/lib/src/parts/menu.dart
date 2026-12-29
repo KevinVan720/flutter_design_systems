@@ -9,6 +9,7 @@ import '../surface/face.dart';
 import '../surface/surface.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'badge.dart';
 import 'common.dart';
 import 'opening.dart';
 
@@ -48,7 +49,8 @@ class AntMenuItem<T extends Object> {
   /// An icon before them.
   final Widget? icon;
 
-  /// What stands at the row's end, usually how many things are there.
+  /// What stands at the row's end, usually how many things are there. In a
+  /// collapsed menu an [AntBadge] stands on the icon.
   final Widget? extra;
 
   /// Whether it destroys something.
@@ -511,7 +513,10 @@ class _MenuRowState<T extends Object> extends State<_MenuRow<T>> {
         expanded: widget.isOpen,
         selected: widget.chosen,
         semanticSelected: widget.isOpen == null ? widget.chosen : null,
-        semanticLabel: widget.collapsed ? item.label : null,
+        semanticLabel: widget.collapsed
+            ? [item.label, ?antBadgeWords(context, item.extra)].join(', ')
+            : null,
+        excludeSemantics: widget.collapsed,
         onKeyEvent: widget.onKeyEvent,
         mouseCursor: AntPart.cursor(
           widget.layers,
@@ -540,12 +545,14 @@ class _MenuRowState<T extends Object> extends State<_MenuRow<T>> {
             body = Center(
               child: IconTheme.merge(
                 data: IconThemeData(size: part.type.large.fontSize),
-                child:
-                    icon ??
-                    Text(
-                      item.label.characters.first,
-                      style: TextStyle(fontSize: part.type.large.fontSize),
-                    ),
+                child: antBadged(
+                  icon ??
+                      Text(
+                        item.label.characters.first,
+                        style: TextStyle(fontSize: part.type.large.fontSize),
+                      ),
+                  item.extra,
+                ),
               ),
             );
           } else {

@@ -40,7 +40,7 @@ class SpectrumNumberField extends StatelessWidget {
     this.fractionDigits,
     this.prefix,
     this.suffix,
-    this.showsStepper = true,
+    this.showStepper = true,
     this.size,
     this.labelText,
     this.hintText,
@@ -85,7 +85,7 @@ class SpectrumNumberField extends StatelessWidget {
   final Widget? suffix;
 
   /// Whether the minus and the plus show.
-  final bool showsStepper;
+  final bool showStepper;
 
   /// How large it is; its form's size when null, and medium outside one.
   final SpectrumSize? size;
@@ -182,7 +182,7 @@ class SpectrumNumberField extends StatelessWidget {
               : Padding(
                   padding: EdgeInsetsDirectional.only(
                     start: part.gap,
-                    end: showsStepper ? part.gap : 0,
+                    end: showStepper ? part.gap : 0,
                   ),
                   child: beside(suffix!),
                 ),
@@ -198,9 +198,9 @@ class SpectrumNumberField extends StatelessWidget {
           enabled: enabled,
           isError: errorText != null,
           padding: EdgeInsetsDirectional.only(
-            end: showsStepper ? spectrumFieldKeysEnd(part) : part.edge,
+            end: showStepper ? spectrumFieldKeysEnd(part) : part.edge,
           ),
-          trailing: !showsStepper
+          trailing: !showStepper
               ? null
               : Row(
                   mainAxisSize: MainAxisSize.min,
@@ -230,11 +230,7 @@ class SpectrumNumberField extends StatelessWidget {
       ..add(DoubleProperty('pageStep', pageStep, defaultValue: null))
       ..add(IntProperty('fractionDigits', fractionDigits, defaultValue: null))
       ..add(
-        FlagProperty(
-          'showsStepper',
-          value: showsStepper,
-          ifTrue: 'showsStepper',
-        ),
+        FlagProperty('showStepper', value: showStepper, ifTrue: 'showStepper'),
       )
       ..add(EnumProperty<SpectrumSize>('size', size, defaultValue: null))
       ..add(StringProperty('labelText', labelText, defaultValue: null))

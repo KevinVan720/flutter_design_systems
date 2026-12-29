@@ -255,6 +255,39 @@ class AntBadge extends StatelessWidget {
   }
 }
 
+/// What [badge] says in words: its own name for a screen reader, or its figure;
+/// null for a badge that shows nothing, and for any other widget. Not exported.
+String? antBadgeWords(BuildContext context, Widget? badge) => switch (badge) {
+  AntBadge(:final semanticLabel?) => semanticLabel,
+  AntBadge(:final count?, dot: false, :final showZero)
+      when count > 0 || showZero =>
+    RawWidgetsLocalizations.of(context).formatDecimal(count),
+  _ => null,
+};
+
+/// [sign] with [badge] on its corner; [sign] alone where [badge] is no figure
+/// and no dot. Not exported.
+Widget antBadged(Widget sign, Widget? badge) => switch (badge) {
+  AntBadge(status: null, child: null, dot: true) => AntBadge.dot(
+    shows: badge.count! > 0,
+    hue: badge.hue,
+    semanticLabel: badge.semanticLabel,
+    style: badge.style,
+    child: sign,
+  ),
+  AntBadge(status: null, child: null, :final count?) => AntBadge(
+    count: count,
+    overflowCount: badge.overflowCount,
+    showZero: badge.showZero,
+    size: AntSize.small,
+    hue: badge.hue,
+    semanticLabel: badge.semanticLabel,
+    style: badge.style,
+    child: sign,
+  ),
+  _ => sign,
+};
+
 // A figure that comes, past its size and back, and goes the same way.
 class _Popping extends StatefulWidget {
   const _Popping({required this.shows, required this.child});
