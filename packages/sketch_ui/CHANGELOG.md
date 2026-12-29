@@ -11,6 +11,7 @@
   a radio. Its own style still says otherwise.
 - On a phone one key in a `SketchScreen`'s footer is as wide as the page, in the thumb's reach. It was as wide as its
   words, at the end; from 600 wide it still is.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
 
 ## 5.7.0
 

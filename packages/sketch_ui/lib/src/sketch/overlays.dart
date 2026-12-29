@@ -14,6 +14,7 @@ import 'icons.dart';
 import 'parts/styled.dart';
 import 'parts/words.dart';
 import 'pencil.dart';
+import 'route_theme.dart';
 import 'theme.dart';
 
 /// A dialog: paper laid over the page, a darker pencil drawn round it,
@@ -189,6 +190,7 @@ Future<T?> showSketchDialog<T>({
   final spring =
       sketchSpring(RawStyleOf([theme.dialogStyle], const {})) ??
       SketchMotion.of(context).panelSpring;
+  final dressed = sketchRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
       motion: RawMotion.spring(
@@ -198,9 +200,8 @@ Future<T?> showSketchDialog<T>({
       isAlert: isAlert,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
-      builder: (context, details) => SketchTheme(
-        data: theme,
-        child: RawAboveKeyboard(
+      builder: (context, details) => dressed(
+        RawAboveKeyboard(
           child: SafeArea(
             child: Center(
               child: Padding(
@@ -598,6 +599,7 @@ Future<T?> _showSheet<T>({
   final spring =
       sketchSpring(RawStyleOf([theme.sheetStyle], const {})) ??
       SketchMotion.of(context).sheetSpring;
+  final dressed = sketchRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       // Clear of a phone's status bar.
@@ -610,9 +612,8 @@ Future<T?> _showSheet<T>({
       barrierColor: theme.colors.scrim,
       barrierDismissible: barrierDismissible,
       semanticLabel: semanticLabel,
-      builder: (context, details) => SketchTheme(
-        data: theme,
-        child: _SheetScroll(
+      builder: (context, details) => dressed(
+        _SheetScroll(
           controller: details.scrollController,
           child: _AtTheFoot(
             onTap: barrierDismissible ? details.close : null,
@@ -694,6 +695,7 @@ Future<T?> showSketchSideSheet<T>({
   final spring =
       sketchSpring(RawStyleOf([theme.sheetStyle], const {})) ??
       SketchMotion.of(context).sheetSpring;
+  final dressed = sketchRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       motion: RawMotion.spring(
@@ -705,9 +707,8 @@ Future<T?> showSketchSideSheet<T>({
       barrierColor: theme.colors.scrim,
       barrierLabel: words.modalBarrierDismissLabel,
       semanticLabel: sketchStringOf(title),
-      builder: (context, details) => SketchTheme(
-        data: theme,
-        child: _SidePanel(
+      builder: (context, details) => dressed(
+        _SidePanel(
           details: details,
           title: title,
           footer: footer,
