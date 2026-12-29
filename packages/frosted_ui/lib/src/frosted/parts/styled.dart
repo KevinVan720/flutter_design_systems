@@ -311,16 +311,18 @@ class FrostedStyleLayers {
   double? get iconSize => _first((s) => s.iconSize);
 
   /// The outline the part is cut to: the style's, else [knob] (the look's
-  /// corner the part reads, a [FrostedCorners] outline). Null for a stadium, which the
-  /// part draws round by its own height as the look does. For [alwaysRound]
-  /// see [given].
+  /// corner the part reads, a [FrostedCorners] outline) as the theme's scale
+  /// moves it ([moved]). Null for a stadium, which the part draws round by its
+  /// own height as the look does. For [alwaysRound] see [given].
   OutlinedBorder? cut(
     OutlinedBorder knob, {
     bool corners = true,
     bool alwaysRound = false,
   }) {
+    final t = look;
     final shape =
-        (corners ? given(knob, alwaysRound: alwaysRound) : outline) ?? knob;
+        (corners ? given(knob, alwaysRound: alwaysRound) : outline) ??
+        (t == null ? knob : moved(t, knob));
     return shape is StadiumBorder ? null : shape;
   }
 
@@ -396,9 +398,10 @@ class FrostedStyleLayers {
   static OutlinedBorder? around(OutlinedBorder? cut, double by) {
     BorderRadiusGeometry grow(BorderRadiusGeometry radius) {
       final r = radius.resolve(TextDirection.ltr);
-      // A square corner stays square.
-      double move(double r) => r == 0 ? 0 : math.max(0, r + by);
-      Radius moved(Radius x) => Radius.elliptical(move(x.x), move(x.y));
+      Radius moved(Radius x) => Radius.elliptical(
+        RawCornerBorder.outsetRadius(x.x, by),
+        RawCornerBorder.outsetRadius(x.y, by),
+      );
       return BorderRadius.only(
         topLeft: moved(r.topLeft),
         topRight: moved(r.topRight),
