@@ -3464,6 +3464,13 @@
       "workstation": "Workstation",
       "paper": "Paper"
     },
+    "styleCredits": {
+      "workstation": {
+        "after": "CDE",
+        "url": "https://sourceforge.net/projects/cdesktopenv/",
+        "licence": "LGPL-2.0"
+      }
+    },
     "paletteOptions": [
       {
         "id": "classic",

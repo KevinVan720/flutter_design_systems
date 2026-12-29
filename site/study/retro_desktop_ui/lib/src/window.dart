@@ -506,8 +506,9 @@ class _Pair extends StatelessWidget {
             ),
             child: Align(
               alignment: Alignment.topCenter,
+              // One window is in use at a time, and that is the page's own.
               child: RetroDesktopWindowScope(
-                active: _Frame.of(context)?.active ?? true,
+                active: false,
                 compact: false,
                 child: RetroDesktopWindow(
                   title: Text(title, maxLines: 1),
