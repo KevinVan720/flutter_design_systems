@@ -4,6 +4,9 @@
 
 - A toast leaves as much room after its action as before its mark. It left 10 more.
   `LedgerChromeMetrics.toastActionPadding` is 10 for that, and was 14.
+- On a computer an app without a theme of its own has the heights of a computer. `LedgerApp` and `LedgerHost` without a
+  theme, and `LedgerThemeData.fromPalette` with Ledger's own palette, had a phone's. For those set `density` to
+  `LedgerDensity.standard`.
 
 ## 5.7.0
 
