@@ -15,6 +15,7 @@ import 'controls.dart';
 import 'entries.dart';
 import 'frames.dart';
 import 'helpers/cell_bank.dart';
+import 'helpers/corners.dart';
 import 'helpers/geometry.dart';
 import 'helpers/panel.dart';
 import 'styled.dart';
@@ -100,7 +101,7 @@ class NeumorphicButtonGroup extends StatelessWidget {
           minCellWidth: metrics.least,
           side: metrics.look.side,
           edge: metrics.look.sideColor,
-          corners: metrics.look.corners,
+          look: metrics.look,
           naturalWidth: items.length * 120.0,
           contentHeight: metrics.contentHeight,
           children: [
@@ -335,7 +336,7 @@ class NeumorphicToggleGroup<T> extends StatelessWidget {
           minCellWidth: metrics.least,
           side: metrics.look.side,
           edge: metrics.look.sideColor,
-          corners: metrics.look.corners,
+          look: metrics.look,
           naturalWidth: items.length * 104.0,
           contentHeight: metrics.contentHeight,
           children: cells,
@@ -466,7 +467,11 @@ class NeumorphicSplitButton extends StatelessWidget {
     ]);
     final height = neumorphicGrownHeight(context, t.density.height(48));
     // One capsule (or the theme's small frame) cut in two: the main half keeps the start's corners, the key the end's.
-    final whole = t.shapes.corner(t.shapes.control);
+    final whole = neumorphicCut(
+      context,
+      neumorphicStyleOf([style, themeStyle], const {}),
+      t.shapes.corner(t.shapes.control),
+    );
     final hasIcons = actions.any((action) => action.icon != null);
     // The button keeps its own width in a stretching column: its menu takes the button's width as its least, and a
     // column-wide button opened a column-wide menu for two short acts.
@@ -574,15 +579,19 @@ class NeumorphicSplitButton extends StatelessWidget {
             tween: Tween(end: faceStates.contains(WidgetState.pressed) ? 1 : 0),
             duration: NeumorphicMotion.of(context).press,
             curve: NeumorphicMotion.of(context).standard,
-            child: NeumorphicTapSurface(
-              states: faceStates,
-              style: style,
-              themeStyle: themeStyle,
-              shape: shape,
-              pressRelief: false,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: height),
-                child: content,
+            child: NeumorphicCellScope(
+              border: shape,
+              chosen: false,
+              child: NeumorphicTapSurface(
+                states: faceStates,
+                style: style,
+                themeStyle: themeStyle,
+                shape: shape,
+                pressRelief: false,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: height),
+                  child: content,
+                ),
               ),
             ),
             // Paint to the whole hit target. Only the words or chevron move
