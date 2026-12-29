@@ -10,14 +10,14 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
-import 'page.dart' show OnePage;
+import 'screen.dart' show OneScreen;
 import 'well.dart' show OneFieldButton;
 
 /// A text field: its name, the text and a line under it, which gets darker while
 /// the field has the caret.
 ///
 /// It stands on a card. With an [errorText] (or a [validator]'s) the line is
-/// red and the words under it say what to do. One that [floats] is a piece of
+/// red and the words under it say what to do. One that [isFloating] is a piece of
 /// its own at the foot of a page, for a message or a new entry.
 ///
 /// ```dart
@@ -56,7 +56,7 @@ class OneTextField extends StatefulWidget {
     this.inputFormatters,
     this.enabled = true,
     this.readOnly = false,
-    this.floats = false,
+    this.isFloating = false,
     this.autofocus = false,
     this.maxLines = 1,
     this.minLines,
@@ -138,9 +138,9 @@ class OneTextField extends StatefulWidget {
   /// Whether it can be read and copied but not changed.
   final bool readOnly;
 
-  /// Whether it lies over the foot of a page, as in [OnePage.foot], on a white
+  /// Whether it lies over the foot of a page, as in [OneScreen.foot], on a white
   /// piece in place of over a line.
-  final bool floats;
+  final bool isFloating;
 
   /// Whether it takes the focus when the page opens.
   final bool autofocus;
@@ -198,7 +198,7 @@ class OneTextField extends StatefulWidget {
       ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
       ..add(FlagProperty('readOnly', value: readOnly, ifTrue: 'read only'))
-      ..add(FlagProperty('floats', value: floats, ifTrue: 'floats'))
+      ..add(FlagProperty('isFloating', value: isFloating, ifTrue: 'floating'))
       ..add(DiagnosticsProperty<OneStyle>('style', style, defaultValue: null));
   }
 }
@@ -273,7 +273,7 @@ class _OneTextFieldState extends State<OneTextField> {
     });
     final floats = OneFieldShape.maybeOf(context)?.floats ?? false;
     final words = steady.text(
-      widget.floats
+      widget.isFloating
           ? theme.textTheme.bodyStrong.copyWith(fontSize: 15.2)
           : floats
           ? theme.textTheme.bodyStrong
@@ -344,7 +344,7 @@ class _OneTextFieldState extends State<OneTextField> {
       color: part.isDisabled ? c.inkOff : c.inkMuted,
     );
     final shape = OneFieldShape.maybeOf(context);
-    final onLine = shape == null && !widget.floats;
+    final onLine = shape == null && !widget.isFloating;
     final glyphs = IconThemeData(
       color: part.iconInk(onLine ? c.inkMuted : c.hint),
       size: onLine ? 20 : 22,
@@ -354,7 +354,7 @@ class _OneTextFieldState extends State<OneTextField> {
     final room = part.padding(
       onLine
           ? const EdgeInsets.symmetric(vertical: 6)
-          : widget.floats
+          : widget.isFloating
           ? EdgeInsetsDirectional.fromSTEB(19, 13, button ? 8 : 19, 13)
           : EdgeInsetsDirectional.fromSTEB(17, 12, button ? 8 : 17, 12),
     );
@@ -366,7 +366,7 @@ class _OneTextFieldState extends State<OneTextField> {
       minWidth: least?.width ?? 0,
       minHeight:
           least?.height ??
-          part.height(shape?.height ?? (widget.floats ? 50 : 36)),
+          part.height(shape?.height ?? (widget.isFloating ? 50 : 36)),
     );
     final row = Padding(
       padding: EdgeInsets.only(left: room.left, right: room.right),

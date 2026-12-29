@@ -1,0 +1,51 @@
+// The names one_design_ui 1.0.0 changes. names_1_0.dart calls them as before `dart fix --apply`, names_1_0.dart.expect
+// as after.
+// ignore_for_file: avoid_print, missing_required_argument
+import 'package:one_design_ui/one_design_ui.dart';
+
+void calls(
+  OnePagination onePagination,
+  OneStepProgress oneStepProgress,
+  OneRadioGroup oneRadioGroup,
+  OneCheckboxGroup oneCheckboxGroup,
+  OneSegmentedButton oneSegmentedButton,
+  OneToggleGroup oneToggleGroup,
+  OneButtonGroup oneButtonGroup,
+  OneThemeData oneThemeData,
+  OneTextField oneTextField,
+  OneSearchField oneSearchField,
+) {
+  print(OnePagination(pageCount: 4));
+  print(onePagination.pageCount);
+  print(OneStepProgress(currentStep: 1));
+  print(oneStepProgress.currentStep);
+  print(OneRadioGroup(labelText: 'Send me'));
+  print(oneRadioGroup.labelText);
+  print(OneCheckboxGroup(labelText: 'Send me'));
+  print(oneCheckboxGroup.labelText);
+  print(OneSegmentedButton(expand: true));
+  print(oneSegmentedButton.expand);
+  print(OneToggleGroup(expand: true));
+  print(oneToggleGroup.expand);
+  print(OneButtonGroup(expand: true));
+  print(oneButtonGroup.expand);
+  print(OneThemeData(stepProgressStyle: null));
+  print(OneThemeData.dark(stepProgressStyle: null));
+  print(OneThemeData.light(stepProgressStyle: null));
+  print(oneThemeData.copyWith(stepProgressStyle: null));
+  print(oneThemeData.stepProgressStyle);
+  print(OneThemeData(toggleGroupStyle: null));
+  print(OneThemeData.dark(toggleGroupStyle: null));
+  print(OneThemeData.light(toggleGroupStyle: null));
+  print(oneThemeData.copyWith(toggleGroupStyle: null));
+  print(oneThemeData.toggleGroupStyle);
+  print(OneTextField(isFloating: true));
+  print(oneTextField.isFloating);
+  print(OneSearchField(isFloating: true));
+  print(oneSearchField.isFloating);
+  print(OneRoundedCorners.values);
+  print(OneTag(tone: OneTone.accent, label: Text('Now')));
+  print(OneTag(label: Text('Now')));
+  print(OneBadge(tone: OneTone.accent, label: '3'));
+  print(OneBadge(label: '3'));
+}

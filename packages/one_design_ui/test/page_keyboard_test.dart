@@ -11,15 +11,15 @@ const _places = [
 void main() {
   testPageKeyboard(
     app: (home) => OneApp(home: home),
-    page: (body) => OnePage.custom(child: SafeArea(child: body)),
+    page: (body) => OneScreen.custom(child: SafeArea(child: body)),
     overTabBar: (body) => OneScaffold(
       destinations: _places,
       selectedIndex: 0,
       onDestinationSelected: (_) {},
-      body: OnePage.custom(child: SafeArea(child: body)),
+      body: OneScreen.custom(child: SafeArea(child: body)),
     ),
     field: const OneTextField(labelText: 'Comment'),
-    footerPage: (body, footer) => OnePage(
+    footerPage: (body, footer) => OneScreen(
       slivers: [SliverToBoxAdapter(child: body)],
       foot: footer,
     ),

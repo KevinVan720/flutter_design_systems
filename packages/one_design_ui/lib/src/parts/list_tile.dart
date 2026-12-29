@@ -178,7 +178,9 @@ class _Row extends StatelessWidget {
     final row = OneSurface(
       states: part.states,
       feel: part.feel,
-      corners: part.isFocused || place.apart ? OneCorners.all : place.corners,
+      corners: part.isFocused || place.apart
+          ? OneRoundedCorners.all
+          : place.corners,
       face: part.isFocused
           ? face.copyWith(radius: 14, smooth: 0)
           : place.apart
@@ -291,7 +293,7 @@ class OneRowPlace extends InheritedWidget {
   });
 
   /// The row's round corners.
-  final OneCorners corners;
+  final OneRoundedCorners corners;
 
   /// Whether a line stands over it.
   final bool ruled;
@@ -300,7 +302,7 @@ class OneRowPlace extends InheritedWidget {
   final bool apart;
 
   static const OneRowPlace _alone = OneRowPlace(
-    corners: OneCorners.all,
+    corners: OneRoundedCorners.all,
     apart: true,
     child: SizedBox.shrink(),
   );

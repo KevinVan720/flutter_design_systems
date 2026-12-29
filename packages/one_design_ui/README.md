@@ -37,7 +37,7 @@ import 'package:one_design_ui/one_design_ui.dart';
 void main() => runApp(
   OneApp(
     title: 'Hello',
-    home: OnePage(
+    home: OneScreen(
       appBar: const OneSliverAppBar(title: Text('Today')),
       slivers: [
         OneSliverListGroup(
@@ -90,8 +90,8 @@ The theme has three more settings: `bar` puts a phone's bar at its foot in place
 beside it. From 760 wide they are icons at the side, and from 1100 a list with names. A dialog opens near what was
 pressed there, and at the foot of a phone.
 
-A page doesn't run over a wide window: `OnePage` keeps its content 1200 wide in the middle of the room, and
-`maxWidth: OnePage.forms` makes it 760 for a form or settings. Any other width goes too.
+A page doesn't run over a wide window: `OneScreen` keeps its content 1200 wide in the middle of the room, and
+`maxWidth: OneScreen.forms` makes it 760 for a form or settings. Any other width goes too.
 
 ## Platforms and requirements
 

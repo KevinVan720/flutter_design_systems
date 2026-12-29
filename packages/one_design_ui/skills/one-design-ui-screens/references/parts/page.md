@@ -30,21 +30,21 @@ The app itself: the look in light and dark mode, page motion, toasts.
 
 `OneApp.router(…)`: An app whose pages a router chooses. Also takes `required RouterConfig<Object> routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onUnknownRoute`, `navigatorObservers`.
 
-## `OnePage`
+## `OneScreen`
 
 One page: its bar, what is on it, and what floats at its foot.
 
-`OnePage(…)`
+`OneScreen(…)`
 
 - `Widget? appBar`: The page's bar: a `OneSliverAppBar`.
 - `required List<Widget> slivers`: What is on the page, from the top.
-- `Widget? foot`: What floats in the middle of the page's foot: a search field, a field to write in (`OneTextField.floats`), a floating `OneToolbar` or `OneFootButtons`.
+- `Widget? foot`: What floats in the middle of the page's foot: a search field, a field to write in (`OneTextField.isFloating`), a floating `OneToolbar` or `OneFootButtons`.
 - `OneGlow? glow`: The soft colour behind the page; null for a plain one.
 - `double maxWidth = cards`: How wide the content gets, without the room beside it; `double.infinity` for the whole width.
 - `EdgeInsetsGeometry? padding`: The room round the content; when null 10 at a phone's sides, 20 in a wide window, and 24 under it.
 - `ScrollController? controller`: Its scrolling; its own when null.
 
-`OnePage.custom(…)`: A page round a scroll view of your own. Also takes `required Widget child`. Without `appBar`, `slivers`, `padding`, `controller`.
+`OneScreen.custom(…)`: A page round a scroll view of your own. Also takes `required Widget child`. Without `appBar`, `slivers`, `padding`, `controller`.
 
 ## `OneSliverAppBar`
 
@@ -132,9 +132,9 @@ An icon with round lines.
 - `OneIconData icon`: The icon.
 - `double? size`: Its size; the `IconTheme`'s when null.
 - `Color? color`: Its colour; the `IconTheme`'s when null.
-- `double weight = 1.75`: How thick its lines are, in the units of its box.
+- `double? weight`: How thick its lines are, in the units of its box; 1.75 when null, and finer where a part shows it large.
 - `String? semanticLabel`: What a screen reader hears.
-- `bool? applyTextScaling`: null (in One UI's own theme, it does).
+- `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in One UI's own theme, it does).
 
 ## Its pieces
 

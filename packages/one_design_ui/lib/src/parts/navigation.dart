@@ -110,7 +110,7 @@ class OneScaffold extends StatefulWidget {
   final ValueChanged<int> onDestinationSelected;
 
   /// The open page. Under a phone's bar it runs on, with the bar's height in
-  /// its [MediaQueryData.padding]. An `OnePage` stands over a phone's keyboard;
+  /// its [MediaQueryData.padding]. An `OneScreen` stands over a phone's keyboard;
   /// a page of another make has the keyboard's height in its
   /// [MediaQueryData.viewInsets].
   final Widget body;
@@ -135,7 +135,7 @@ class OneScaffold extends StatefulWidget {
   final OneBarPlace? bar;
 
   /// The soft colour of the open place, for a place whose page has one
-  /// ([OnePage.glow]): in a wide window it lies behind the list at the side too.
+  /// ([OneScreen.glow]): in a wide window it lies behind the list at the side too.
   final OneGlow? glow;
 
   /// The places' look over [OneThemeData.navigationStyle]: the levers, the

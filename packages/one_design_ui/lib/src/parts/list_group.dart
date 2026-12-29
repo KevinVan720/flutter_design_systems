@@ -97,7 +97,7 @@ class OneListGroup extends StatelessWidget {
   List<Widget> _rows(bool lines) => [
     for (final (i, row) in children.indexed)
       OneRowPlace(
-        corners: framed ? _corners(i, children.length) : OneCorners.all,
+        corners: framed ? _corners(i, children.length) : OneRoundedCorners.all,
         ruled: lines && i > 0 && _plain(i) && _plain(i - 1),
         apart: !framed,
         child: row,
@@ -113,13 +113,13 @@ class OneListGroup extends StatelessWidget {
   }
 }
 
-OneCorners _corners(int index, int count) => count == 1
-    ? OneCorners.all
+OneRoundedCorners _corners(int index, int count) => count == 1
+    ? OneRoundedCorners.all
     : index == 0
-    ? OneCorners.top
+    ? OneRoundedCorners.top
     : index == count - 1
-    ? OneCorners.bottom
-    : OneCorners.none;
+    ? OneRoundedCorners.bottom
+    : OneRoundedCorners.none;
 
 /// A [OneListGroup] for a long list: a sliver that builds only the rows in
 /// view.
@@ -179,7 +179,7 @@ class OneSliverListGroup extends StatelessWidget {
         final row = itemBuilder(context, index);
         return OneRowPlace(
           key: row.key,
-          corners: framed ? _corners(index, itemCount) : OneCorners.all,
+          corners: framed ? _corners(index, itemCount) : OneRoundedCorners.all,
           ruled: part.feel.lines! && index > 0,
           apart: !framed,
           child: framed ? OneGround(kind: OneGroundKind.card, child: row) : row,

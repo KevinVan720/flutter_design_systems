@@ -10,8 +10,8 @@ import 'common.dart';
 /// A word or two about something: its kind, how it stands. It is not pressed;
 /// a choice is an `OneChip`.
 ///
-/// A tag is grey, and says what it means in words. [active] it is in the
-/// accent, for what goes on now; a [tone] colours it.
+/// A tag is grey, and says what it means in words. A [tone] colours it:
+/// [OneTone.accent] is for what goes on now.
 ///
 /// ```dart
 /// const OneTag(label: Text('Draft'))
@@ -24,19 +24,15 @@ class OneTag extends StatelessWidget {
     super.key,
     required this.label,
     this.icon,
-    this.active = false,
     this.tone = OneTone.neutral,
     this.style,
-  }) : assert(!active || tone == OneTone.neutral, 'a tone has its own colour');
+  });
 
   /// Its words.
   final Widget label;
 
   /// What stands before them.
   final Widget? icon;
-
-  /// Whether what it says goes on now.
-  final bool active;
 
   /// What it says about its words, in the colour of them and of the piece
   /// under them.
@@ -51,17 +47,14 @@ class OneTag extends StatelessWidget {
     final part = OnePart(
       context,
       [style, OneTheme.of(context).tagStyle],
-      {
-        if (active) WidgetState.selected,
-        if (tone == OneTone.danger) WidgetState.error,
-      },
+      {if (tone == OneTone.danger) WidgetState.error},
     );
     final c = part.colors;
-    final own = active
-        ? part.accent
-        : tone == OneTone.neutral
-        ? null
-        : tone.of(c);
+    final own = switch (tone) {
+      OneTone.neutral => null,
+      OneTone.accent => part.accent,
+      _ => tone.of(c),
+    };
     final ink = part.ink(own ?? c.inkMuted);
     final glyph = icon;
     return part.surface(
@@ -102,7 +95,6 @@ class OneTag extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(FlagProperty('active', value: active, ifTrue: 'active'))
       ..add(EnumProperty<OneTone>('tone', tone))
       ..add(DiagnosticsProperty<OneStyle>('style', style, defaultValue: null));
   }

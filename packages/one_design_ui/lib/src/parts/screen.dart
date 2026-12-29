@@ -24,11 +24,11 @@ import 'toolbar.dart' show OneToolbar;
 /// stand over a phone's keyboard.
 ///
 /// ```dart
-/// OnePage(
-///   maxWidth: OnePage.forms,
+/// OneScreen(
+///   maxWidth: OneScreen.forms,
 ///   appBar: const OneSliverAppBar(title: Text('Settings')),
 ///   foot: OneSearchField(
-///     floats: true,
+///     isFloating: true,
 ///     hintText: 'Search settings',
 ///     onChanged: find,
 ///   ),
@@ -39,9 +39,9 @@ import 'toolbar.dart' show OneToolbar;
 /// ```
 ///
 /// {@category App}
-class OnePage extends StatefulWidget {
+class OneScreen extends StatefulWidget {
   /// A page that scrolls [slivers] under [appBar].
-  const OnePage({
+  const OneScreen({
     super.key,
     this.appBar,
     required List<Widget> this.slivers,
@@ -54,7 +54,7 @@ class OnePage extends StatefulWidget {
 
   /// A page round a scroll view of your own. It sees to its content's width by
   /// itself; the bar on it knows [maxWidth].
-  const OnePage.custom({
+  const OneScreen.custom({
     super.key,
     required Widget this.child,
     this.foot,
@@ -77,11 +77,11 @@ class OnePage extends StatefulWidget {
   /// What is on the page, from the top.
   final List<Widget>? slivers;
 
-  /// The scroll view of [OnePage.custom].
+  /// The scroll view of [OneScreen.custom].
   final Widget? child;
 
   /// What floats in the middle of the page's foot: a search field, a field to
-  /// write in ([OneTextField.floats]), a floating [OneToolbar] or
+  /// write in ([OneTextField.isFloating]), a floating [OneToolbar] or
   /// [OneFootButtons]. One of them at a time, and none over a phone's bar of
   /// places: there a search field belongs on a page of its own.
   final Widget? foot;
@@ -105,7 +105,7 @@ class OnePage extends StatefulWidget {
       context.dependOnInheritedWidgetOfExactType<_PageWidth>()?.width ?? cards;
 
   @override
-  State<OnePage> createState() => _OnePageState();
+  State<OneScreen> createState() => _OnePageState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -127,7 +127,7 @@ class _PageWidth extends InheritedWidget {
   bool updateShouldNotify(_PageWidth old) => width != old.width;
 }
 
-class _OnePageState extends State<OnePage> {
+class _OnePageState extends State<OneScreen> {
   double _height = 52;
 
   void _measured(double height) {

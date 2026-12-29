@@ -18,7 +18,7 @@ class OneOutline {
     Rect rect,
     double radius, {
     double smooth = 0,
-    OneCorners corners = OneCorners.all,
+    OneRoundedCorners corners = OneRoundedCorners.all,
   }) {
     final most = rect.shortestSide / 2;
     final r = math.max(0.0, math.min(radius, most));
@@ -45,7 +45,7 @@ class OneOutline {
   final double smooth;
 
   /// Which corners are round.
-  final OneCorners corners;
+  final OneRoundedCorners corners;
 
   /// The outline [by] further in; further out when negative.
   OneOutline deflate(double by) => OneOutline(
@@ -69,7 +69,7 @@ class OneOutline {
 
   /// Draws it with [paint].
   void draw(Canvas canvas, Paint paint) {
-    if (radius <= 0 || corners == OneCorners.none) {
+    if (radius <= 0 || corners == OneRoundedCorners.none) {
       canvas.drawRect(rect, paint);
     } else if (smooth < 0.01) {
       canvas.drawRRect(circles, paint);
@@ -197,7 +197,7 @@ class OneOutline {
 }
 
 /// Which corners of a piece are round.
-enum OneCorners {
+enum OneRoundedCorners {
   /// All four.
   all(true, true),
 
@@ -210,7 +210,7 @@ enum OneCorners {
   /// None.
   none(false, false);
 
-  const OneCorners(bool top, bool bottom)
+  const OneRoundedCorners(bool top, bool bottom)
     : topLeft = top,
       topRight = top,
       bottomLeft = bottom,

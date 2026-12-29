@@ -51,8 +51,8 @@ class _Page extends StatelessWidget {
 
   // How much further in than its bar the page begins and ends.
   static double _start(BuildContext context, double width) =>
-      math.max(sideOf(context), (width - OnePage.cards) / 2) -
-      math.max(12, (width - OnePage.maxWidthOf(context)) / 2);
+      math.max(sideOf(context), (width - OneScreen.cards) / 2) -
+      math.max(12, (width - OneScreen.maxWidthOf(context)) / 2);
 
   // How much further in than its bar's keys the page ends: a button with a face
   // stands there, where a sign has its own room. Beside another act the bar
@@ -114,7 +114,7 @@ class _Page extends StatelessWidget {
     };
     if (scroll && mark == null) {
       return StandsAtItsEnd(
-        child: OnePage(
+        child: OneScreen(
           key: context.scrollKey,
           glow: glow,
           appBar: sliver,
@@ -131,7 +131,7 @@ class _Page extends StatelessWidget {
         final margins = EdgeInsets.symmetric(
           horizontal: math.max(
             sideOf(context),
-            ((box.maxWidth - OnePage.cards) / 2).floorToDouble(),
+            ((box.maxWidth - OneScreen.cards) / 2).floorToDouble(),
           ),
         );
         final foot = MediaQuery.paddingOf(context).bottom;
@@ -212,7 +212,7 @@ class _Page extends StatelessWidget {
     );
     // A phone's page with something of its own at its foot has no fade there.
     return tall || glow != null
-        ? OnePage.custom(glow: glow, child: fixed)
+        ? OneScreen.custom(glow: glow, child: fixed)
         : RawAboveKeyboard(child: fixed);
   }
 

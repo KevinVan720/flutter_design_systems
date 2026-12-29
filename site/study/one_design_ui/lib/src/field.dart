@@ -40,7 +40,7 @@ class _Field extends StatelessWidget {
         focusNode: focusNode,
         hintText: hint,
         semanticLabel: hint,
-        floats: true,
+        isFloating: true,
         minLines: 1,
         maxLines: 6,
         trailing: OneFieldButton(

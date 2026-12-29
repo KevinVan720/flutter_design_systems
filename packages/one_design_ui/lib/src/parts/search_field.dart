@@ -17,7 +17,7 @@ import 'well.dart';
 /// A field to search in: a pill with a magnifier before the words and a button
 /// that empties it once there are any.
 ///
-/// One that [floats] lies over the foot of a page, where the thumb is; it gets
+/// One that [isFloating] lies over the foot of a page, where the thumb is; it gets
 /// longer while it is used.
 ///
 /// With [showCancel] a button slides in beside it while it is used, which
@@ -45,7 +45,7 @@ class OneSearchField extends StatefulWidget {
     this.enabled = true,
     this.autofocus = false,
     this.showCancel = false,
-    this.floats = false,
+    this.isFloating = false,
     this.trailing,
     this.style,
   });
@@ -82,7 +82,7 @@ class OneSearchField extends StatefulWidget {
   final bool showCancel;
 
   /// Whether it lies over a page, with a shadow under it.
-  final bool floats;
+  final bool isFloating;
 
   /// What stands at its end while it is empty: a [OneFieldButton] to speak.
   final Widget? trailing;
@@ -159,8 +159,8 @@ class _OneSearchFieldState extends State<OneSearchField> {
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
     final field = OneFieldShape(
-      height: widget.floats ? 53 : 51,
-      floats: widget.floats,
+      height: widget.isFloating ? 53 : 51,
+      floats: widget.isFloating,
       child: OneTextField(
         controller: _text,
         focusNode: _focus,
@@ -185,8 +185,8 @@ class _OneSearchFieldState extends State<OneSearchField> {
               ),
       ),
     );
-    if (!widget.showCancel && !widget.floats) return field;
-    if (widget.floats) {
+    if (!widget.showCancel && !widget.isFloating) return field;
+    if (widget.isFloating) {
       final grows = OneSprung(
         value: _used ? 340 : 243,
         motion: OneMotion.pill,

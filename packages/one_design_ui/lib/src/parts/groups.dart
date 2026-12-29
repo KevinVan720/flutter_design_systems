@@ -136,7 +136,7 @@ class OneButtonGroup extends StatelessWidget {
     super.key,
     required this.items,
     this.iconsOnly = false,
-    this.expanded = false,
+    this.expand = false,
     this.semanticLabel,
     this.style,
   });
@@ -148,7 +148,7 @@ class OneButtonGroup extends StatelessWidget {
   final bool iconsOnly;
 
   /// Whether they share the whole width.
-  final bool expanded;
+  final bool expand;
 
   /// The group's name for a screen reader.
   final String? semanticLabel;
@@ -168,7 +168,7 @@ class OneButtonGroup extends StatelessWidget {
       child: _tray(
         group,
         OneFace(fill: group.ground.fillColor(group.colors), radius: 100),
-        expanded: expanded,
+        expanded: expand,
         children: [
           for (final item in items)
             RawButton(
@@ -205,7 +205,7 @@ class OneButtonGroup extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('items', items.length))
-      ..add(FlagProperty('expanded', value: expanded, ifTrue: 'expanded'))
+      ..add(FlagProperty('expand', value: expand, ifTrue: 'expand'))
       ..add(DiagnosticsProperty<OneStyle>('style', style, defaultValue: null));
   }
 }
@@ -239,7 +239,7 @@ class OneToggleGroup<T> extends StatelessWidget {
     this.multiSelectionEnabled = true,
     this.emptySelectionAllowed = true,
     this.iconsOnly = false,
-    this.expanded = false,
+    this.expand = false,
     this.semanticLabel,
     this.style,
   });
@@ -263,18 +263,18 @@ class OneToggleGroup<T> extends StatelessWidget {
   final bool iconsOnly;
 
   /// Whether they share the whole width.
-  final bool expanded;
+  final bool expand;
 
   /// The group's name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.toggleStyle]: the levers, the faces,
+  /// Its look over [OneThemeData.toggleGroupStyle]: the levers, the faces,
   /// words and icons of the options, and the padding.
   final OneStyle? style;
 
   @override
   Widget build(BuildContext context) {
-    final layers = [style, OneTheme.of(context).toggleStyle];
+    final layers = [style, OneTheme.of(context).toggleGroupStyle];
     final byValue = {for (final option in options) option.value: option};
     return RawSegmentedButton<T>(
       options: [for (final option in options) option.value],
@@ -299,7 +299,7 @@ class OneToggleGroup<T> extends StatelessWidget {
             edge: c.rule,
             edgeWidth: part.isStrong ? 1 : 0.5,
           ),
-          expanded: expanded,
+          expanded: expand,
           children: items,
         );
       },

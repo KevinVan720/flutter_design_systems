@@ -42,7 +42,7 @@ class OneSurface extends StatefulWidget {
     this.washes = true,
     this.sinks = false,
     this.wash,
-    this.corners = OneCorners.all,
+    this.corners = OneRoundedCorners.all,
     this.overhang = EdgeInsets.zero,
     this.opacity,
     this.child,
@@ -67,7 +67,7 @@ class OneSurface extends StatefulWidget {
   final Color? wash;
 
   /// Which of its corners are round.
-  final OneCorners corners;
+  final OneRoundedCorners corners;
 
   /// How far the box is drawn past [child]: a sheet's foot under the screen's.
   final EdgeInsets overhang;
@@ -328,7 +328,7 @@ class _Piece extends SingleChildRenderObjectWidget {
   final bool isDark;
   final double lift;
   final OneGlass glass;
-  final OneCorners corners;
+  final OneRoundedCorners corners;
   final EdgeInsets overhang;
   final Animation<double>? opacity;
   final Animation<double> far;

@@ -63,7 +63,7 @@ class OneSegmentedButton<T> extends StatelessWidget {
     required this.segments,
     required this.value,
     required this.onChanged,
-    this.expanded = false,
+    this.expand = false,
     this.semanticLabel,
     this.style,
   });
@@ -78,7 +78,7 @@ class OneSegmentedButton<T> extends StatelessWidget {
   final ValueChanged<T>? onChanged;
 
   /// Whether it is as wide as its place.
-  final bool expanded;
+  final bool expand;
 
   /// What a screen reader calls it.
   final String? semanticLabel;
@@ -141,7 +141,7 @@ class OneSegmentedButton<T> extends StatelessWidget {
       child: OnePillRow(
         index: chosen,
         equal: true,
-        expand: expanded,
+        expand: expand,
         stacks: true,
         onCarried: off
             ? null

@@ -82,12 +82,12 @@ class OneThemeData with Diagnosticable {
     this.avatarStyle,
     this.floatingActionButtonStyle,
     this.linkStyle,
-    this.toggleStyle,
+    this.toggleGroupStyle,
     this.toolbarStyle,
     this.appBarStyle,
     this.paginationStyle,
     this.pageDotsStyle,
-    this.stepStyle,
+    this.stepProgressStyle,
     this.tooltipStyle,
     this.popoverStyle,
     this.sheetStyle,
@@ -163,12 +163,12 @@ class OneThemeData with Diagnosticable {
     OneStyle? avatarStyle,
     OneStyle? floatingActionButtonStyle,
     OneStyle? linkStyle,
-    OneStyle? toggleStyle,
+    OneStyle? toggleGroupStyle,
     OneStyle? toolbarStyle,
     OneStyle? appBarStyle,
     OneStyle? paginationStyle,
     OneStyle? pageDotsStyle,
-    OneStyle? stepStyle,
+    OneStyle? stepProgressStyle,
     OneStyle? tooltipStyle,
     OneStyle? popoverStyle,
     OneStyle? sheetStyle,
@@ -241,12 +241,12 @@ class OneThemeData with Diagnosticable {
     avatarStyle: avatarStyle,
     floatingActionButtonStyle: floatingActionButtonStyle,
     linkStyle: linkStyle,
-    toggleStyle: toggleStyle,
+    toggleGroupStyle: toggleGroupStyle,
     toolbarStyle: toolbarStyle,
     appBarStyle: appBarStyle,
     paginationStyle: paginationStyle,
     pageDotsStyle: pageDotsStyle,
-    stepStyle: stepStyle,
+    stepProgressStyle: stepProgressStyle,
     tooltipStyle: tooltipStyle,
     popoverStyle: popoverStyle,
     sheetStyle: sheetStyle,
@@ -322,12 +322,12 @@ class OneThemeData with Diagnosticable {
     OneStyle? avatarStyle,
     OneStyle? floatingActionButtonStyle,
     OneStyle? linkStyle,
-    OneStyle? toggleStyle,
+    OneStyle? toggleGroupStyle,
     OneStyle? toolbarStyle,
     OneStyle? appBarStyle,
     OneStyle? paginationStyle,
     OneStyle? pageDotsStyle,
-    OneStyle? stepStyle,
+    OneStyle? stepProgressStyle,
     OneStyle? tooltipStyle,
     OneStyle? popoverStyle,
     OneStyle? sheetStyle,
@@ -400,12 +400,12 @@ class OneThemeData with Diagnosticable {
     avatarStyle: avatarStyle,
     floatingActionButtonStyle: floatingActionButtonStyle,
     linkStyle: linkStyle,
-    toggleStyle: toggleStyle,
+    toggleGroupStyle: toggleGroupStyle,
     toolbarStyle: toolbarStyle,
     appBarStyle: appBarStyle,
     paginationStyle: paginationStyle,
     pageDotsStyle: pageDotsStyle,
-    stepStyle: stepStyle,
+    stepProgressStyle: stepProgressStyle,
     tooltipStyle: tooltipStyle,
     popoverStyle: popoverStyle,
     sheetStyle: sheetStyle,
@@ -641,7 +641,7 @@ class OneThemeData with Diagnosticable {
   final OneStyle? linkStyle;
 
   /// Every [OneToggleGroup]'s look.
-  final OneStyle? toggleStyle;
+  final OneStyle? toggleGroupStyle;
 
   /// Every [OneToolbar]'s bar.
   final OneStyle? toolbarStyle;
@@ -656,7 +656,7 @@ class OneThemeData with Diagnosticable {
   final OneStyle? pageDotsStyle;
 
   /// Every [OneStepProgress]' look.
-  final OneStyle? stepStyle;
+  final OneStyle? stepProgressStyle;
 
   /// Every [OneTooltip]'s look.
   final OneStyle? tooltipStyle;
@@ -721,12 +721,12 @@ class OneThemeData with Diagnosticable {
     OneStyle? avatarStyle,
     OneStyle? floatingActionButtonStyle,
     OneStyle? linkStyle,
-    OneStyle? toggleStyle,
+    OneStyle? toggleGroupStyle,
     OneStyle? toolbarStyle,
     OneStyle? appBarStyle,
     OneStyle? paginationStyle,
     OneStyle? pageDotsStyle,
-    OneStyle? stepStyle,
+    OneStyle? stepProgressStyle,
     OneStyle? tooltipStyle,
     OneStyle? popoverStyle,
     OneStyle? sheetStyle,
@@ -839,12 +839,12 @@ class OneThemeData with Diagnosticable {
     floatingActionButtonStyle:
         floatingActionButtonStyle ?? this.floatingActionButtonStyle,
     linkStyle: linkStyle ?? this.linkStyle,
-    toggleStyle: toggleStyle ?? this.toggleStyle,
+    toggleGroupStyle: toggleGroupStyle ?? this.toggleGroupStyle,
     toolbarStyle: toolbarStyle ?? this.toolbarStyle,
     appBarStyle: appBarStyle ?? this.appBarStyle,
     paginationStyle: paginationStyle ?? this.paginationStyle,
     pageDotsStyle: pageDotsStyle ?? this.pageDotsStyle,
-    stepStyle: stepStyle ?? this.stepStyle,
+    stepProgressStyle: stepProgressStyle ?? this.stepProgressStyle,
     tooltipStyle: tooltipStyle ?? this.tooltipStyle,
     popoverStyle: popoverStyle ?? this.popoverStyle,
     sheetStyle: sheetStyle ?? this.sheetStyle,
@@ -884,12 +884,12 @@ class OneThemeData with Diagnosticable {
     avatarStyle,
     floatingActionButtonStyle,
     linkStyle,
-    toggleStyle,
+    toggleGroupStyle,
     toolbarStyle,
     appBarStyle,
     paginationStyle,
     pageDotsStyle,
-    stepStyle,
+    stepProgressStyle,
     tooltipStyle,
     popoverStyle,
     sheetStyle,

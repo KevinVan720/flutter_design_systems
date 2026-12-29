@@ -14,7 +14,7 @@ Pagination divides a long list into numbered pages.
 `OnePagination(…)`
 
 - `required int page`: The current page, counted from 0.
-- `required int count`: The number of pages.
+- `required int pageCount`: The number of pages.
 - `required ValueChanged<int>? onChanged`: Called with the chosen page. Null disables the buttons.
 - `String? semanticLabel`: The name of the page buttons, for a screen reader.
 
@@ -42,7 +42,7 @@ class _BrowseResultsState extends State<BrowseResults> {
       mainAxisSize: MainAxisSize.min,
       children: [
         OnePagination(
-          count: titles.length,
+          pageCount: titles.length,
           page: page,
           onChanged: (next) => setState(() => page = next),
         ),

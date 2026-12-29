@@ -9,7 +9,7 @@ import '../face/ground.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
-import 'page.dart' show OnePage;
+import 'screen.dart' show OneScreen;
 
 enum _Kind { neutral, primary, text }
 
@@ -334,11 +334,11 @@ class OneButton extends StatelessWidget {
   }
 }
 
-/// The one or two buttons over the foot of a page, for [OnePage.foot]: one alone
+/// The one or two buttons over the foot of a page, for [OneScreen.foot]: one alone
 /// is a little wider than its words, two share the width of a phone.
 ///
 /// ```dart
-/// OnePage(
+/// OneScreen(
 ///   foot: OneFootButtons(
 ///     children: [
 ///       OneButton(onPressed: cancel, child: const Text('Cancel')),

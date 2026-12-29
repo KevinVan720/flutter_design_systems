@@ -240,7 +240,7 @@ class _OneKit extends StudioKit {
         final whole = wide && box.maxWidth < 640;
         final segments = OneSegmentedButton<int>(
           semanticLabel: views.label,
-          expanded: whole,
+          expand: whole,
           style: OneStyle(
             textStyle: fits
                 ? const WidgetStatePropertyAll(TextStyle(fontSize: 14))
@@ -510,9 +510,11 @@ class _OneKit extends StudioKit {
   }) => Center(
     child: OneStatusView(
       // With a way to reset it, a search found nothing.
-      icon: sign == null
-          ? (act == null ? OneIcons.success : OneIcons.search)
-          : _icons[sign],
+      icon: OneIcon(
+        sign == null
+            ? (act == null ? OneIcons.success : OneIcons.search)
+            : _icons[sign]!,
+      ),
       title: Text(title),
       message: stintText(body),
       actions: [
@@ -547,7 +549,7 @@ class _OneKit extends StudioKit {
     required VoidCallback onRetry,
   }) => Center(
     child: OneStatusView(
-      icon: OneIcons.warning,
+      icon: const OneIcon(OneIcons.warning),
       title: Text(title),
       message: Text(help),
       actions: [
@@ -796,7 +798,7 @@ class _OneKit extends StudioKit {
           )
         : OneSegmentedButton<T>(
             semanticLabel: label,
-            expanded: wide,
+            expand: wide,
             segments: segments,
             // Only a choice that clears may have none.
             value: value ?? options.first.$1,
@@ -948,7 +950,7 @@ class _OneKit extends StudioKit {
     final names = {for (final (value, name) in options) value: name};
     if (open) {
       return OneRadioGroup<T>(
-        legendText: label,
+        labelText: label,
         errorText: error,
         options: [...names.keys],
         labelOf: (value) => names[value]!,
@@ -994,7 +996,7 @@ class _OneKit extends StudioKit {
     final names = {for (final (value, name) in options) value: name};
     return open
         ? OneCheckboxGroup<T>(
-            legendText: label,
+            labelText: label,
             errorText: error,
             options: [...names.keys],
             labelOf: (value) => names[value]!,

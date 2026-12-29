@@ -35,7 +35,7 @@ A text area takes an answer of several lines.
 - `List<TextInputFormatter>? inputFormatters`: What may be typed.
 - `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether it can be read and copied but not changed.
-- `bool floats = false`: Whether it lies over the foot of a page, as in `OnePage.foot`, on a white piece in place of over a line.
+- `bool isFloating = false`: Whether it lies over the foot of a page, as in `OneScreen.foot`, on a white piece in place of over a line.
 - `bool autofocus = false`: Whether it takes the focus when the page opens.
 - `int? maxLines = 1`: The largest number of lines before the text scrolls. The default, 1, is a single line.
 - `int? minLines`: The smallest number of lines to show.

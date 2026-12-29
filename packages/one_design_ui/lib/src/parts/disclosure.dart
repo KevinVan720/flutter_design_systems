@@ -170,7 +170,7 @@ class OneDisclosure extends StatelessWidget {
         feel: part.feel,
         // The first and the last row of a card have its corners.
         corners: part.isFocused
-            ? OneCorners.all
+            ? OneRoundedCorners.all
             : OneRowPlace.of(context).corners,
         face: part
             .face(OneFace(fill: c.card.withValues(alpha: 0), lineGap: -3))

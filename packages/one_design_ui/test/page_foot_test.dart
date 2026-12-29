@@ -17,7 +17,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   }
 
-  Widget page(Widget foot, {OneGlow? glow}) => OnePage(
+  Widget page(Widget foot, {OneGlow? glow}) => OneScreen(
     glow: glow,
     foot: foot,
     slivers: const [SliverToBoxAdapter(child: SizedBox(height: 40))],
@@ -80,7 +80,12 @@ void main() {
     await open(
       tester,
       page(
-        OneTextField(floats: true, controller: text, minLines: 1, maxLines: 4),
+        OneTextField(
+          isFloating: true,
+          controller: text,
+          minLines: 1,
+          maxLines: 4,
+        ),
       ),
     );
     final field = find.byType(OneTextField);
@@ -139,7 +144,7 @@ void main() {
             selectedIndex: 0,
             onDestinationSelected: (_) {},
             showNavigation: bar,
-            body: page(const OneSearchField(floats: true)),
+            body: page(const OneSearchField(isFloating: true)),
           );
         },
       ),

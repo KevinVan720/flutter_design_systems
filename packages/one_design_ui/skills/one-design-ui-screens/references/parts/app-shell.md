@@ -23,7 +23,7 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `List<Widget> sideChildren = const []`: What stands under the pages in that list, such as the app's projects.
 - `bool showNavigation = true`: Whether a phone's bar shows; it goes away while a page is open over the place.
 - `OneBarPlace? bar`: Whether a phone's bar floats or stands at the foot.
-- `OneGlow? glow`: The soft colour of the open place, for a place whose page has one (`OnePage.glow`): in a wide window it lies behind the list at the side too.
+- `OneGlow? glow`: The soft colour of the open place, for a place whose page has one (`OneScreen.glow`): in a wide window it lies behind the list at the side too.
 
 ## Its pieces
 

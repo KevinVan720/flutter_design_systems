@@ -1,3 +1,37 @@
+## 1.0.0
+
+The names stay as they are until 2.0. Some change once more before that, so that a part, a parameter or a style is called
+the same in every look.
+
+### Added
+
+- `clearable` on `OneDateTimePicker`: the calendar has a button that takes the day and the time away.
+
+### Moving from 0.x
+
+Set the constraint to `^1.0.0` and run `dart fix --apply`. It makes these changes:
+
+| 0.x | 1.0 |
+| --- | --- |
+| `OneSegmentedButton.expanded`, `OneToggleGroup.expanded`, `OneButtonGroup.expanded` | `expand` |
+| `OnePagination.count` | `pageCount` |
+| `OneStepProgress.current` | `currentStep` |
+| `OneRadioGroup.legendText`, `OneCheckboxGroup.legendText` | `labelText` |
+| `OneBadge(active: true)`, `OneTag(active: true)` | `tone: OneTone.accent` |
+| `OneTextField.floats`, `OneSearchField.floats` | `isFloating` |
+| `OneCorners` | `OneRoundedCorners` |
+| `OneThemeData.stepStyle` | `stepProgressStyle` |
+| `OneThemeData.toggleStyle` | `toggleGroupStyle` |
+
+These are yours to make; the analyzer names each place:
+
+| 0.x | 1.0 |
+| --- | --- |
+| `OnePage`, the widget | `OneScreen` |
+| `OneStatusView(icon: OneIcons.folder)` | `icon: const OneIcon(OneIcons.folder)`: any widget can be the icon |
+| `OneDateTimePicker.onChanged` with a `DateTime` | with a `DateTime?`: null when the day and the time are cleared |
+| `RenderOneSurface` | not in the library any more: it had no use outside |
+
 ## 0.4.0
 
 ### Added
