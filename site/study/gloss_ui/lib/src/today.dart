@@ -241,7 +241,7 @@ class _Box extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.glossTheme, c = t.colors;
     // Rounder, the box would be a circle.
-    final radius = math.min(5.0, t.corner(6));
+    final radius = math.min(6.0, t.corner(6));
     return SizedBox.square(
       dimension: 22,
       child: AnimatedGlossSurface(
