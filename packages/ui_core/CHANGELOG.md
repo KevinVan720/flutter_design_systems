@@ -1,3 +1,10 @@
+## 3.20.1
+
+### Fixed
+
+- With less motion a chosen tab is there at once: the marker under it, the page and the strip that scrolls to it.
+  `RawTabController.animateTo` took only the bounce out, and the marker went all the way.
+
 ## 3.20.0
 
 ### Added
