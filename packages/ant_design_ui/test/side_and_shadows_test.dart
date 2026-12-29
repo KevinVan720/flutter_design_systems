@@ -1,6 +1,7 @@
 // A style's side and its shadows reach every box: the width of the line, and
 // shadows in place of the part's own.
 import 'package:ant_design_ui/ant_design_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
@@ -293,6 +294,74 @@ void main() {
       ),
       [ground, ground, ground],
     );
+  });
+
+  testWidgets('the button in a phone\'s message is as its words', (
+    tester,
+  ) async {
+    final phone = AntThemeData.light(formFactor: AntFormFactor.mobile);
+    late BuildContext page;
+    Future<(AntFace, Color)> button(AntThemeData theme) async {
+      await show(
+        tester,
+        Builder(
+          builder: (context) {
+            page = context;
+            return const SizedBox(height: 20);
+          },
+        ),
+        theme: theme,
+      );
+      final message = showAntMessage(
+        page,
+        const Text('The task is gone'),
+        actionLabel: const Text('Undo'),
+        onAction: _none,
+      );
+      await tester.pumpAndSettle();
+      final face = tester
+          .widget<AntSurface>(
+            find.descendant(
+              of: find.byType(AntButton),
+              matching: find.byType(AntSurface),
+            ),
+          )
+          .face;
+      final ink = tester
+          .renderObject<RenderParagraph>(find.text('Undo'))
+          .text
+          .style!
+          .color!;
+      message.dismiss();
+      await tester.pumpAndSettle();
+      return (face, ink);
+    }
+
+    const white = Color(0xFFFFFFFF);
+    for (final theme in [
+      phone,
+      // Dark words on the main button, and a dark pen round every button.
+      phone.copyWith(
+        mobile: phone.mobile.copyWith(
+          colors: phone.mobile.colors.copyWith(onSolid: _ink),
+        ),
+        buttonStyle: _style,
+      ),
+    ]) {
+      final (face, ink) = await button(theme);
+      expect(ink, white);
+      expect((face.line, face.lineWidth), (white, 1));
+      expect(face.shadows, isEmpty);
+    }
+    // The words of a message's own style go for its button too.
+    final (face, ink) = await button(
+      phone.copyWith(
+        messageStyle: const AntStyle(
+          foregroundColor: WidgetStatePropertyAll(_under),
+        ),
+      ),
+    );
+    expect((face.line, ink), (_under, _under));
   });
 
   testWidgets('a header of a collapse has no box of its own', (tester) async {

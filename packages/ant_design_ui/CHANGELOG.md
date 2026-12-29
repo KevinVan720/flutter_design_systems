@@ -4,6 +4,8 @@
 
 - An `AntCollapse` on a phone has a style's `side` all round it, with its corners. It showed as two strokes, one over
   it and one under it.
+- The button in a phone's message has the colour of the words over it, its line too. It took `AntColors.onSolid`, dark
+  on the dark notice where the main button has dark words, and the line of the theme's `buttonStyle`.
 - A field with `AntFieldVariant.borderless` has no box whatever the theme's `inputStyle` or `selectStyle` says: no
   line, no ground, no shadow and no room at its edge. A `side` in the theme drew a box round it, on a phone too. The
   words, the icons and the least height still come from the theme.
