@@ -543,6 +543,48 @@ class CarbonTextTheme with Diagnosticable {
     monoTypeface,
   ];
 
+  /// These styles moved from [from]'s colours to [to]'s: a style in one of
+  /// [from]'s text colours takes [to]'s for the same words; its size, weight,
+  /// family and any other colour stay.
+  CarbonTextTheme _recoloured(CarbonColors from, CarbonColors to) {
+    Color textPrimary(CarbonColors c) => c.textPrimary;
+    Color textSecondary(CarbonColors c) => c.textSecondary;
+    Color textHelper(CarbonColors c) => c.textHelper;
+    // Its own colour first: two of them may be the same.
+    TextStyle on(TextStyle style, Color Function(CarbonColors c) own) {
+      for (final ink in [own, textPrimary, textSecondary, textHelper]) {
+        if (style.color == ink(from)) return style.copyWith(color: ink(to));
+      }
+      return style;
+    }
+
+    return CarbonTextTheme(
+      label01: on(label01, textSecondary),
+      label02: on(label02, textSecondary),
+      helperText01: on(helperText01, textHelper),
+      helperText02: on(helperText02, textHelper),
+      legal01: on(legal01, textPrimary),
+      legal02: on(legal02, textPrimary),
+      bodyCompact01: on(bodyCompact01, textPrimary),
+      bodyCompact02: on(bodyCompact02, textPrimary),
+      body01: on(body01, textPrimary),
+      body02: on(body02, textPrimary),
+      code01: on(code01, textPrimary),
+      code02: on(code02, textPrimary),
+      headingCompact01: on(headingCompact01, textPrimary),
+      headingCompact02: on(headingCompact02, textPrimary),
+      heading01: on(heading01, textPrimary),
+      heading02: on(heading02, textPrimary),
+      heading03: on(heading03, textPrimary),
+      heading04: on(heading04, textPrimary),
+      heading05: on(heading05, textPrimary),
+      heading06: on(heading06, textPrimary),
+      heading07: on(heading07, textPrimary),
+      typeface: typeface,
+      monoTypeface: monoTypeface,
+    );
+  }
+
   @override
   bool operator ==(Object other) =>
       other is CarbonTextTheme && listEquals(other._props, _props);
@@ -1712,7 +1754,9 @@ class CarbonThemeData with Diagnosticable {
     );
   }
 
-  /// This with the settings given.
+  /// This with the settings given. New [colors] with no [textTheme] recolour
+  /// the text, a desk's and a phone's, and keep its sizes, weights and
+  /// typefaces.
   CarbonThemeData copyWith({
     CarbonColors? colors,
     CarbonTextTheme? textTheme,
@@ -1814,10 +1858,18 @@ class CarbonThemeData with Diagnosticable {
     CarbonStyle? chartStyle,
   }) => CarbonThemeData(
     colors: colors ?? this.colors,
-    textTheme: textTheme ?? (colors == null ? this.textTheme : null),
+    textTheme:
+        textTheme ??
+        (colors == null
+            ? this.textTheme
+            : this.textTheme._recoloured(this.colors, colors)),
     touchTextTheme:
         touchTextTheme ??
-        (colors == null && textTheme == null ? this.touchTextTheme : null),
+        (textTheme != null
+            ? null
+            : colors == null
+            ? this.touchTextTheme
+            : this.touchTextTheme._recoloured(this.colors, colors)),
     density: density ?? _density,
     shapes: shapes ?? this.shapes,
     metrics: metrics ?? this.metrics,

@@ -11,6 +11,11 @@
 
 - `dialogOnDesk` on `showCarbonBottomSheet`: use `dialogFrom: null`.
 
+### Fixed
+
+- New `colors` in `CarbonThemeData.copyWith` change the text's colours alone, on a phone too. The typefaces, sizes and
+  weights you had set in the `textTheme` went back to Carbon's own.
+
 ## 5.7.0
 
 ### Added
