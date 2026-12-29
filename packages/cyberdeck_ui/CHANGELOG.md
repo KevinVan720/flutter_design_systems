@@ -20,6 +20,8 @@
 - The words of a menu start at one edge as soon as one of its entries has an icon: `CyberdeckMenu`,
   `CyberdeckContextMenu` and `CyberdeckMenuBar`. Those without one started further out.
 - The `leading` of a `RawSplitAction` is drawn in the menu of a `CyberdeckSplitButton`. It was left out.
+- A long label takes a second line before a `CyberdeckButton` cuts it, and a third in large text, and the button grows.
+  It was cut after one. A label that fits looks as before, and a height the style sets keeps as many lines as it holds.
 
 ## 5.10.0
 

@@ -165,7 +165,9 @@ class CyberdeckButton extends StatelessWidget {
   /// Called when the button is held.
   final VoidCallback? onLongPress;
 
-  /// The label: usually a `Text`, set in capitals.
+  /// The label: usually a `Text`, set in capitals. It takes one line, or two
+  /// where the button is narrower than it is (three in large text), and an
+  /// ellipsis past them.
   final Widget child;
 
   /// A glyph before the label.
@@ -242,6 +244,12 @@ class CyberdeckButton extends StatelessWidget {
               horizontal:
                   (_kind == _Kind.text ? 12 : 18) + theme.density.paddingDelta,
             );
+        final type = theme.textTheme.label.merge(layered.textStyle);
+        final room = CyberdeckLabelRoom(
+          context,
+          type,
+          height: cyberdeckConstraints(layered).maxHeight,
+        );
         final pressed = states.contains(WidgetState.pressed);
         final disabled = states.contains(WidgetState.disabled);
         final isPrimary = _kind == _Kind.primary;
@@ -313,7 +321,16 @@ class CyberdeckButton extends StatelessWidget {
                     child: CyberdeckLabel(
                       iconColor: layered.iconColor,
                       color: fg,
-                      style: theme.textTheme.label.merge(layered.textStyle),
+                      style: type,
+                      maxLines: room.lines,
+                      // One line keeps the height it had, more lines keep
+                      // clear of the rim.
+                      air:
+                          child is Text &&
+                              layered.padding(dir) == null &&
+                              layered.alignment == null
+                          ? room.spare(height)
+                          : 0,
                       icon: icon,
                       iconSize: layered.iconSize ?? 18,
                       child: child,

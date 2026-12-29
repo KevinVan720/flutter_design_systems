@@ -137,6 +137,38 @@ TextStyle cyberdeckLabelStyle(BuildContext context, TextStyle style) =>
     ? style.copyWith(letterSpacing: 0)
     : style;
 
+/// The lines a button's words may take: two before an ellipsis, and three in
+/// the large text a reader asked for.
+class CyberdeckLabelRoom {
+  /// The room of words in [type]; [height] is the most a style lets the button
+  /// stand, infinite where it says nothing.
+  factory CyberdeckLabelRoom(
+    BuildContext context,
+    TextStyle type, {
+    required double height,
+  }) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final line = scaler.scale(type.fontSize ?? 14) * (type.height ?? 1.25);
+    final most = scaler.scale(16) > 20 ? 3 : 2;
+    return CyberdeckLabelRoom._(
+      line,
+      height.isFinite ? (height / line).floor().clamp(1, most) : most,
+    );
+  }
+
+  const CyberdeckLabelRoom._(this.line, this.lines);
+
+  /// One line's height.
+  final double line;
+
+  /// How many lines there may be; in a style's own height as many as it holds.
+  final int lines;
+
+  /// What one line leaves over and under it in a button [height] tall, 6 at
+  /// the most: the room more lines keep to the rim.
+  double spare(double height) => ((height - line) / 2).clamp(0, 6);
+}
+
 /// A glyph and words in [color], set in [style] (in capitals when [caps]),
 /// centred on the text's capitals.
 class CyberdeckLabel extends StatelessWidget {
@@ -152,7 +184,15 @@ class CyberdeckLabel extends StatelessWidget {
     this.iconColor,
     this.gap = CyberdeckSpacing.small,
     this.caps = true,
+    this.maxLines = 1,
+    this.air = 0,
   });
+
+  /// The most lines the text takes before it is cut.
+  final int maxLines;
+
+  /// The room over and under the text.
+  final double air;
 
   /// The text's and glyph's text colour.
   final Color color;
@@ -186,12 +226,15 @@ class CyberdeckLabel extends StatelessWidget {
     final theme = CyberdeckTheme.of(context);
     final words = DefaultTextStyle(
       style: cyberdeckLabelStyle(context, style).copyWith(color: color),
-      maxLines: 1,
+      maxLines: maxLines,
       overflow: TextOverflow.ellipsis,
       textAlign: TextAlign.center,
-      child: RawCapCenter(
-        capHeightFactor: theme.textTheme.typeface.capHeight,
-        child: caps ? cyberdeckCaps(context, child) : child,
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: air),
+        child: RawCapCenter(
+          capHeightFactor: theme.textTheme.typeface.capHeight,
+          child: caps ? cyberdeckCaps(context, child) : child,
+        ),
       ),
     );
     return IconTheme.merge(
