@@ -11,7 +11,7 @@ import 'run.dart' show Moves;
 import 'sizes.dart';
 import 'style.dart' show GlassFeel;
 
-/// How glass answers a finger. Each number is a share of the full answer: 0 leaves it out, 1 is the measured amount.
+/// How glass answers a finger. Each number is a share of the full answer: 0 leaves it out, 1 answers as Apple's glass does.
 @immutable
 class GlassTouch {
   /// Answers as a button does.

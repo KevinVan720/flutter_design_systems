@@ -73,7 +73,8 @@ class GlassScope extends StatelessWidget {
   ///
   /// No platform tells an app where its user has set Apple's slider, so an app that wants to follow it offers a setting of its own. It may
   /// change while the app runs: only the glass is drawn again. With Reduce Transparency glass is as Apple draws it then, whatever the amount,
-  /// and with Increase Contrast only its frost follows the amount, as on Apple's.
+  /// and with Increase Contrast only its frost follows the amount, as on Apple's. The clear lens under a finger, of a [GlassSlider], a
+  /// [GlassSwitch] and a [GlassSegmentedControl], is the same at any amount.
   final double? tintAmount;
 
   /// The [style] of the glass at [context].

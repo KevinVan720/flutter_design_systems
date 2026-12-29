@@ -403,6 +403,8 @@ fast Mac. Glass is a plain fill there, as with Reduce Transparency. `GlassApp(gl
 - Glass below a `CompositedTransformFollower` that itself lies inside a `GlassGroup` follows a frame late while it moves: a follower's
   new place is known only once it is drawn. Glass on its own comes out right.
 - Menus, popovers and sheets lie on regular glass even where the page uses clear glass, so that what is on them can be read.
+- Glass shows the page behind it, not other glass: an iPhone's also takes up a little of the colour of a tinted button close beside it, at
+  its edge.
 - Clear glass gets no darker under white words, as Apple's doesn't. Over a bright picture lay a dark layer between the picture and the glass:
   Apple's guidelines ask for black at 35 percent.
 - On a wide screen, a sheet card of one height that a keyboard leaves too little room turns opaque on the sheet's own spring once it fills

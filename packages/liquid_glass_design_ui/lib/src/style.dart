@@ -118,7 +118,7 @@ class GlassOptics {
   final double clarity;
 
   /// How blurred the page behind is, from 0 to 2: 0 sharp, 1 as behind Apple's glass, 2 only its colours. Under words the page is frosted
-  /// at least as behind Apple's glass, so that its own words read no more behind them than there (our own rule): a style's frost shows around
+  /// at least as behind Apple's glass, so that its own words read no more behind them than there: a style's frost shows around
   /// them, in the rim and on glass without words. Below .25 it is frosted so along the whole of a bar or a button that words or symbols lie on, so
   /// that the print under its ends never shows there bent; only glass without them shows the page sharp.
   final double frost;
@@ -127,10 +127,11 @@ class GlassOptics {
   /// wider rim.
   final double thickness;
 
-  /// How bright the light along the rim is: 0 none, 1 as on Apple's glass.
+  /// How bright the light along the rim is: 0 none, 1 as on Apple's glass. A large pane that words are read on, such as a sheet, an alert, a
+  /// popover or a sidebar, keeps Apple's, so that its edge shows no band of its own.
   final double rimLight;
 
-  /// How dark its shadow is: 0 none, 1 as Apple's glass casts.
+  /// How dark its shadow is: 0 none, 1 as Apple's glass casts. A sidebar casts none.
   final double shadow;
 
   /// How milky the glass is, from 0 to 1: 0 as Apple's, 1 one even tone of its own, light in light mode and dark in dark mode, whatever lies
