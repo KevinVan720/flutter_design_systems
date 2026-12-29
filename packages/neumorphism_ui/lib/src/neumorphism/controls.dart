@@ -5752,6 +5752,7 @@ class _NumberFigureState extends State<_NumberFigure>
             ),
             child: NeumorphicSurface(
               cast: NeumorphicSurfaceLevel.groove,
+              shape: neumorphicHeldKey(t),
               radius: t.density.height(_numberFace) / 2,
               states: {
                 if (field.states.contains(WidgetState.focused))
