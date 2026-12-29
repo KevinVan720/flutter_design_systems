@@ -516,25 +516,6 @@ class _Segments<T> extends StatelessWidget {
   static const _size = 12.5;
 }
 
-/// The name of what is chosen in a menu, checked at its end.
-class _Chosen extends StatelessWidget {
-  const _Chosen(this.name);
-
-  final String name;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    selected: true,
-    child: Row(
-      spacing: 10,
-      children: [
-        Expanded(child: Text(name)),
-        const StreamlineIcon(StreamlineIcons.check, size: 16),
-      ],
-    ),
-  );
-}
-
 /// A value at a row's end that opens the others.
 class _Pick extends StatelessWidget {
   const _Pick({
@@ -556,7 +537,7 @@ class _Pick extends StatelessWidget {
       for (final (i, name) in names.indexed)
         StreamlineMenuEntry(
           label: name,
-          labelWidget: i == value ? _Chosen(name) : null,
+          checked: i == value ? true : null,
           onPressed: () => onChanged(i),
         ),
     ],
