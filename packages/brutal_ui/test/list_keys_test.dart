@@ -359,15 +359,20 @@ void main() {
   });
 
   // The suggesting fields keep the keyboard in their entry, as a combobox
-  // does; the row it is on is the one drawn focused (a line inside it). Their
+  // does; the row it is on is drawn as under the pointer until an arrow moves
+  // it, then focused (a line inside it), and a list opened on its value has no
+  // mark but the chosen one's. Their
   // keys are ui_core's (0.2.0): Up and Down wrap and pass a disabled option
   // by, Down on a closed list only opens it, the list opens on the value and
   // shows every option until the words are edited, Enter takes the row.
-  String? lineOn(WidgetTester tester) => tester
-      .widgetList<BrutalMenuRow>(find.byType(BrutalMenuRow))
-      .where((r) => r.states.contains(WidgetState.focused))
-      .map((r) => (r.label as Text).data)
-      .firstOrNull;
+  String? lineOn(WidgetTester tester) {
+    final rows = tester.widgetList<BrutalMenuRow>(find.byType(BrutalMenuRow));
+    Iterable<String?> having(Set<WidgetState> any) => rows
+        .where((r) => r.states.any(any.contains))
+        .map((r) => (r.label as Text).data);
+    return having({WidgetState.focused, WidgetState.hovered}).firstOrNull ??
+        having({WidgetState.selected}).firstOrNull;
+  }
 
   List<String> rows(WidgetTester tester) => [
     for (final r in tester.widgetList<BrutalMenuRow>(
