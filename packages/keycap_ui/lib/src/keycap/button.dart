@@ -806,7 +806,8 @@ class KeycapShortcut extends StatelessWidget {
         theme,
         KeycapKind.alpha,
         const {},
-      ).copyWith(radius: 5),
+        radius: keycapSmallCorner(theme, height, .2),
+      ),
       theme.shapeScheme.corners,
       RawCorner.extraSmall,
     );

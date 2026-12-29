@@ -3,6 +3,8 @@
 /// [RawTour].
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -206,7 +208,10 @@ class _KeycapTourCard extends StatelessWidget {
         if (step.media != null) ...[
           ClipRRect(
             borderRadius: BorderRadius.circular(
-              KeycapMenuPanel.radius - KeycapSpacing.small,
+              math.max(
+                0,
+                KeycapMenuPanel.radiusOf(theme) - KeycapSpacing.small,
+              ),
             ),
             child: step.media!,
           ),
@@ -230,7 +235,6 @@ class _KeycapTourCard extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: width),
       child: KeycapPanel(
-        radius: BorderRadius.circular(KeycapMenuPanel.radius),
         child: Padding(
           padding: const EdgeInsets.all(KeycapSpacing.regular),
           child: Column(

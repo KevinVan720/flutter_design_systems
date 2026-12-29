@@ -1679,12 +1679,12 @@ class KeycapPanel extends StatelessWidget {
   /// What the panel holds.
   final Widget child;
 
-  /// Its corners; the theme's large step ([KeycapThemeData.shapeScheme], 16)
-  /// on every corner when null.
+  /// Its corners; those of the theme's cards, its medium step
+  /// ([KeycapThemeData.shapeScheme]), when null.
   final BorderRadiusGeometry? radius;
 
   /// Its outline, over [radius]: a bevelled or a notched panel. The theme's
-  /// large step when [radius] is null and the theme's corners are not round.
+  /// medium step when [radius] is null and the theme's corners are not round.
   final OutlinedBorder? shape;
 
   /// Its plastic; the theme's panel when null.
@@ -1699,11 +1699,11 @@ class KeycapPanel extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final corners =
-        radius ?? BorderRadius.circular(theme.radius(RawCorner.large));
+        radius ?? BorderRadius.circular(theme.radius(RawCorner.medium));
     final outline =
         shape ??
         (radius == null
-            ? theme.shapeOf(RawCorner.large)
+            ? theme.shapeOf(RawCorner.medium)
             : theme.shapeFor(corners));
     final light = c.brightness == Brightness.light;
     final shadows = elevated
@@ -2223,6 +2223,18 @@ class KeycapNest extends InheritedWidget {
   @override
   bool updateShouldNotify(KeycapNest oldWidget) => oldWidget.outline != outline;
 }
+
+/// The corner of a piece [side] high, smaller than a small key: the theme's
+/// smallest step, and no more than a [share] of its side.
+///
+/// ```dart
+/// BorderRadius.circular(keycapSmallCorner(theme, 10))
+/// ```
+double keycapSmallCorner(
+  KeycapThemeData theme,
+  double side, [
+  double share = 0.25,
+]) => math.min(theme.radius(RawCorner.extraSmall), side * share);
 
 /// Where [theme]'s keys print a row of words ([KeycapThemeData.legend]): in
 /// the middle of the top face, or in its corner at the reading start.

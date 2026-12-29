@@ -1324,7 +1324,12 @@ class KeycapColorPicker extends StatelessWidget {
       ),
       thumbBuilder: (context, states) {
         final face = RawStyleOf([style, theme.colorPickerStyle], states).on(
-          keycapKeyDecoration(theme, KeycapKind.alpha, states, radius: 5),
+          keycapKeyDecoration(
+            theme,
+            KeycapKind.alpha,
+            states,
+            radius: keycapSmallCorner(theme, 20),
+          ),
           theme.shapeScheme.corners,
           RawCorner.extraSmall,
         );

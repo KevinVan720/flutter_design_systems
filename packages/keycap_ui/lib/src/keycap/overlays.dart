@@ -203,7 +203,7 @@ class _SetDown extends StatelessWidget {
 /// the middle of a wide window.
 BorderRadius keycapSheetRadius(BuildContext context) {
   final corner = Radius.circular(
-    KeycapTheme.of(context).radius(RawCorner.large),
+    KeycapTheme.of(context).radius(RawCorner.medium),
   );
   return RawBottomSheetRoute.isDialogOf(context)
       ? BorderRadius.all(corner)

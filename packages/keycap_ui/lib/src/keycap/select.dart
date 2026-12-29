@@ -436,11 +436,21 @@ class KeycapMenuPanel extends StatelessWidget {
   /// Whether the rows scroll inside it.
   final bool scroll;
 
-  /// The panel's corner.
+  /// The panel's corner before it was the theme's.
+  @Deprecated('Use radiusOf, the corner of the theme\'s cards.')
   static const double radius = 12;
 
+  /// A row's plate's corner before it was the theme's.
+  @Deprecated('Use rowRadiusOf.')
+  static const double rowRadius = 8;
+
+  /// The panel's corner: the theme's cards'.
+  static double radiusOf(KeycapThemeData theme) =>
+      theme.radius(RawCorner.medium);
+
   /// A row's plate's corner: concentric with the panel's.
-  static const double rowRadius = radius - KeycapSpacing.tight;
+  static double rowRadiusOf(KeycapThemeData theme) =>
+      math.max(0, radiusOf(theme) - KeycapSpacing.tight);
 
   @override
   Widget build(BuildContext context) {
@@ -456,7 +466,6 @@ class KeycapMenuPanel extends StatelessWidget {
       // Room under the panel for its shadow.
       padding: const EdgeInsets.only(bottom: KeycapSpacing.small),
       child: KeycapPanel(
-        radius: BorderRadius.circular(radius),
         color: style.backgroundColor,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: maxHeight ?? double.infinity),
@@ -558,7 +567,9 @@ class KeycapMenuRow extends StatelessWidget {
         builder: (context, color, child) => DecoratedBox(
           decoration: BoxDecoration(
             color: color,
-            borderRadius: BorderRadius.circular(KeycapMenuPanel.rowRadius),
+            borderRadius: BorderRadius.circular(
+              KeycapMenuPanel.rowRadiusOf(theme),
+            ),
           ),
           child: child,
         ),

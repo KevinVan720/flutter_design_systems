@@ -1022,7 +1022,7 @@ class KeycapStatusView extends StatelessWidget {
     final mark = SizedBox.square(
       dimension: 64,
       child: KeycapWell(
-        radius: BorderRadius.circular(theme.radius(RawCorner.large)),
+        radius: BorderRadius.circular(theme.radius(RawCorner.medium)),
         backgroundColor: layered.backgroundColor,
         child: Center(
           child: status == KeycapStatus.loading && icon == null
@@ -1243,7 +1243,9 @@ class _PartKeys extends StatelessWidget {
                 child: KeycapLit(
                   lit: details.active == details.parts.length,
                   light: KeycapLight.floor,
-                  radius: const BorderRadius.all(Radius.circular(4)),
+                  radius: BorderRadius.circular(
+                    keycapSmallCorner(theme, box.maxHeight),
+                  ),
                   child: const SizedBox.expand(),
                 ),
               ),
@@ -1308,7 +1310,9 @@ class _PartsLegend extends StatelessWidget {
                   dimension: MediaQuery.textScalerOf(context).scale(16),
                   child: i == details.parts.length
                       ? KeycapWell(
-                          radius: BorderRadius.circular(4),
+                          radius: BorderRadius.circular(
+                            keycapSmallCorner(theme, 16),
+                          ),
                           backgroundColor: c.well,
                         )
                       : _PartKey(

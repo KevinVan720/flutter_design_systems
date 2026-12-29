@@ -248,7 +248,9 @@ class _Legend extends StatelessWidget {
                 DecoratedBox(
                   decoration: BoxDecoration(
                     color: color,
-                    borderRadius: BorderRadius.circular(2),
+                    borderRadius: BorderRadius.circular(
+                      keycapSmallCorner(theme, 8),
+                    ),
                   ),
                   child: const SizedBox.square(dimension: 10),
                 ),
@@ -451,6 +453,7 @@ class _SeriesChartState extends State<_SeriesChart> {
                   caps: caps,
                   rule: c.text.withValues(alpha: 0.12),
                   floor: c.well,
+                  corner: theme.radius(RawCorner.extraSmall),
                   slot: c.edge,
                   strong: c.text,
                   scale: axis,
@@ -584,7 +587,9 @@ class _Readout extends StatelessWidget {
                     DecoratedBox(
                       decoration: BoxDecoration(
                         color: color,
-                        borderRadius: BorderRadius.circular(2),
+                        borderRadius: BorderRadius.circular(
+                          keycapSmallCorner(theme, 8),
+                        ),
                       ),
                       child: const SizedBox.square(dimension: 8),
                     ),
@@ -650,6 +655,7 @@ class _SeriesPainter extends CustomPainter {
     required this.caps,
     required this.rule,
     required this.floor,
+    required this.corner,
     required this.slot,
     required this.strong,
     required this.scale,
@@ -667,6 +673,9 @@ class _SeriesPainter extends CustomPainter {
   final List<KeycapCapColors> caps;
   final Color rule;
   final Color floor;
+
+  // The theme's smallest corner, for the points' keys.
+  final double corner;
 
   // An empty slot's shade: a zero's mark.
   final Color slot;
@@ -761,10 +770,11 @@ class _SeriesPainter extends CustomPainter {
     if (mark == _Mark.bar) {
       // The keys stand over this (widgets of their own); a zero leaves its
       // slot empty: a shallow dent at the foot.
+      final dent = Radius.circular(math.min(corner, 1.5));
       for (final k in _barRects(chart, count)) {
         if (!k.zero) continue;
         canvas.drawRRect(
-          RRect.fromRectAndRadius(k.rect, const Radius.circular(1.5)),
+          RRect.fromRectAndRadius(k.rect, dent),
           Paint()..color = slot,
         );
       }
@@ -800,6 +810,8 @@ class _SeriesPainter extends CustomPainter {
       // Each point a small key on the line: its front wall under its
       // top; the point read out a larger one.
       final cap = caps[si];
+      final outer = Radius.circular(math.min(corner, 3));
+      final inner = Radius.circular(math.min(corner, 2));
       for (var i = 0; i < n; i++) {
         final big = lit == i;
         final side = big ? 12.0 : 8.0;
@@ -817,7 +829,7 @@ class _SeriesPainter extends CustomPainter {
         if (big) {
           // Lit from under in its own ink's light.
           canvas.drawRRect(
-            RRect.fromRectAndRadius(foot.inflate(1), const Radius.circular(3)),
+            RRect.fromRectAndRadius(foot.inflate(1), outer),
             Paint()
               ..color = keycapSeriesGlow(cap)
               ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
@@ -825,15 +837,15 @@ class _SeriesPainter extends CustomPainter {
         }
         canvas
           ..drawRRect(
-            RRect.fromRectAndRadius(foot.inflate(1), const Radius.circular(3)),
+            RRect.fromRectAndRadius(foot.inflate(1), outer),
             Paint()..color = floor,
           )
           ..drawRRect(
-            RRect.fromRectAndRadius(foot, const Radius.circular(2.5)),
+            RRect.fromRectAndRadius(foot, inner),
             Paint()..color = cap.front,
           )
           ..drawRRect(
-            RRect.fromRectAndRadius(top, const Radius.circular(2)),
+            RRect.fromRectAndRadius(top, inner),
             Paint()..color = colours[si],
           );
       }
@@ -1373,7 +1385,9 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
                               child: DecoratedBox(
                                 decoration: BoxDecoration(
                                   color: colours[i],
-                                  borderRadius: BorderRadius.circular(2),
+                                  borderRadius: BorderRadius.circular(
+                                    keycapSmallCorner(theme, 8),
+                                  ),
                                 ),
                                 child: const SizedBox.square(dimension: 10),
                               ),
@@ -1665,6 +1679,7 @@ class KeycapSparkline extends StatelessWidget {
               values: values,
               line: look.foregroundColor ?? theme.colors.textMuted,
               cap: theme.colors.accent,
+              corner: theme.radius(RawCorner.extraSmall),
               rtl: Directionality.of(context) == TextDirection.rtl,
             ),
           ),
@@ -1685,9 +1700,12 @@ class _SparkPainter extends CustomPainter {
     required this.values,
     required this.line,
     required this.cap,
+    required this.corner,
     required this.rtl,
   });
 
+  // The theme's smallest corner.
+  final double corner;
   final List<double> values;
   final Color line;
 
@@ -1753,5 +1771,6 @@ class _SparkPainter extends CustomPainter {
       !listEquals(old.values, values) ||
       old.line != line ||
       old.cap != cap ||
+      old.corner != corner ||
       old.rtl != rtl;
 }

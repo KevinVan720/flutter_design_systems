@@ -777,7 +777,6 @@ class _Card extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.only(bottom: KeycapSpacing.small),
         child: KeycapPanel(
-          radius: BorderRadius.circular(KeycapMenuPanel.radius),
           color: layered.backgroundColor,
           child: ConstrainedBox(
             constraints: keycapConstraints(

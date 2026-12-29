@@ -149,7 +149,12 @@ class _Cap extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final down = {...states, if (held) WidgetState.pressed};
-    var face = keycapKeyDecoration(theme, KeycapKind.alpha, down, radius: 6);
+    var face = keycapKeyDecoration(
+      theme,
+      KeycapKind.alpha,
+      down,
+      radius: keycapSmallCorner(theme, _capSize.width),
+    );
     final s = RawStyleOf(styles ?? const [], down);
     final outline = keycapWellStyle(s);
     if (outline != null) {
