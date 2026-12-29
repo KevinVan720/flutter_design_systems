@@ -28,6 +28,8 @@
 
 ### Fixed
 
+- `RawCapCenter` round a text entry with a widget among its words, as suggested words stand after what is typed, places
+  it as one without. It failed as the caret was drawn.
 - A press on a `RawRating`, a `RawColorArea` or a row of a `RawPicker` takes the focus, as on a `RawRangeSlider`: the
   arrow keys go on from there. They did nothing until Tab had reached it.
 - A key on a `RawRating` shows the rating it gives also while a pointer rests on it. The items stayed as the pointer's
