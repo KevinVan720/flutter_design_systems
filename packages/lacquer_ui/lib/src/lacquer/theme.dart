@@ -830,6 +830,33 @@ class LacquerTextTheme with Diagnosticable {
     );
   }
 
+  /// These styles moved from [from]'s colours to [to]'s: a style in one of
+  /// [from]'s two text colours takes [to]'s; its size, weight, family and any
+  /// other colour stay.
+  LacquerTextTheme _recoloured(LacquerColors from, LacquerColors to) {
+    TextStyle on(TextStyle style, {bool quiet = false}) =>
+        switch (style.color) {
+          final c when c == from.text && !(quiet && c == from.textMuted) =>
+            style.copyWith(color: to.text),
+          final c when c == from.textMuted => style.copyWith(
+            color: to.textMuted,
+          ),
+          _ => style,
+        };
+    return LacquerTextTheme(
+      display: on(display),
+      title: on(title),
+      heading: on(heading),
+      body: on(body),
+      secondary: on(secondary, quiet: true),
+      label: on(label, quiet: true),
+      button: on(button),
+      figure: on(figure),
+      typeface: typeface,
+      displayTypeface: displayTypeface,
+    );
+  }
+
   @override
   bool operator ==(Object other) =>
       other is LacquerTextTheme &&
@@ -2456,7 +2483,8 @@ class LacquerThemeData with Diagnosticable {
   /// The stroke the inlay and the hairlines draw at.
   double get stroke => shapeScheme.stroke ?? 1;
 
-  /// A copy with the given settings.
+  /// A copy with the given settings. New [colors] with no [textTheme] recolour
+  /// the text and keep its sizes, weights and typefaces.
   LacquerThemeData copyWith({
     LacquerColors? colors,
     LacquerTextTheme? textTheme,
@@ -2529,11 +2557,7 @@ class LacquerThemeData with Diagnosticable {
         textTheme ??
         (colors == null
             ? this.textTheme
-            : LacquerTextTheme.from(
-                colors,
-                text: this.textTheme.typeface,
-                display: this.textTheme.displayTypeface,
-              )),
+            : this.textTheme._recoloured(this.colors, colors)),
     density: density ?? this.density,
     shapeScheme: shapeScheme ?? this.shapeScheme,
     buttonStyle: buttonStyle ?? this.buttonStyle,
