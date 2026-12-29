@@ -116,17 +116,27 @@ void main() {
                   .lastWhere((p) => row.inflate(1).overlaps(_lettersOf(p)));
           final undo = inRow(w.undo), said = inRow(w.bothSaved);
           final letters = _lettersOf(undo), words = _lettersOf(said);
+          // The brackets round a word belong to it.
+          final brackets = find.ancestor(
+            of: find.byElementPredicate((e) => e.renderObject == undo),
+            matching: find.byWidgetPredicate(
+              (widget) => '${widget.runtimeType}' == 'TermButton',
+            ),
+          );
+          final whole = look == 'terminal'
+              ? tester.getRect(brackets.first)
+              : letters;
           if (letters.top < words.bottom - 2) {
             expect(_isOneLine(said), isTrue, reason: 'the words keep one line');
             expect(
-              isLtr ? row.right - letters.right : letters.left - row.left,
+              isLtr ? row.right - whole.right : whole.left - row.left,
               closeTo(0, .5),
               reason: 'the row and its last word end together',
             );
             expect(_lineOf(undo), closeTo(_lineOf(said), .5));
           } else {
             expect(
-              isLtr ? letters.left : letters.right,
+              isLtr ? whole.left : whole.right,
               closeTo(isLtr ? words.left : words.right, .5),
               reason: 'under the words it begins where they do',
             );

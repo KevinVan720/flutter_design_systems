@@ -650,6 +650,7 @@ class _WorkLineState extends State<_WorkLine> {
               mark: stopped ? null : kit.state(RawWorkState.working, size: 18),
               gap: kit.along(16),
               spacing: kit.along(8),
+              frame: kit.actionFrame,
               action: stopped
                   ? act(w.tryAgain, () => crew.start(widget.message))
                   : act(w.stopTimer, () => crew.stop(widget.message)),

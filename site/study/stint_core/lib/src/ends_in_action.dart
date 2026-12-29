@@ -18,6 +18,7 @@ class EndsInAction extends StatelessWidget {
     this.spacing = 8,
     this.gap,
     this.minHeight = 0,
+    this.frame = 0,
     required this.action,
     required this.child,
   });
@@ -35,6 +36,10 @@ class EndsInAction extends StatelessWidget {
   /// The least the row takes.
   final double minHeight;
 
+  /// How far what belongs to the word of the action reaches past its letters on
+  /// each side, such as the brackets round it.
+  final double frame;
+
   /// A button in words.
   final Widget action;
 
@@ -46,6 +51,7 @@ class EndsInAction extends StatelessWidget {
     spacing,
     gap ?? spacing,
     minHeight,
+    frame,
     mark: mark,
     words: child,
     action: action,
@@ -58,13 +64,14 @@ class _Row extends SlottedMultiChildRenderObjectWidget<_Part, RenderBox> {
   const _Row(
     this.spacing,
     this.gap,
-    this.minHeight, {
+    this.minHeight,
+    this.frame, {
     required this.mark,
     required this.words,
     required this.action,
   });
 
-  final double spacing, gap, minHeight;
+  final double spacing, gap, minHeight, frame;
   final Widget? mark;
   final Widget words, action;
 
@@ -80,35 +87,50 @@ class _Row extends SlottedMultiChildRenderObjectWidget<_Part, RenderBox> {
 
   @override
   _RenderRow createRenderObject(BuildContext context) =>
-      _RenderRow(spacing, gap, minHeight, Directionality.of(context));
+      _RenderRow(spacing, gap, minHeight, frame, Directionality.of(context));
 
   @override
   void updateRenderObject(BuildContext context, _RenderRow renderObject) =>
-      renderObject.change(spacing, gap, minHeight, Directionality.of(context));
+      renderObject.change(
+        spacing,
+        gap,
+        minHeight,
+        frame,
+        Directionality.of(context),
+      );
 }
 
 class _RenderRow extends RenderBox
     with SlottedContainerRenderObjectMixin<_Part, RenderBox> {
-  _RenderRow(this._spacing, this._gap, this._minHeight, this._direction);
+  _RenderRow(
+    this._spacing,
+    this._gap,
+    this._minHeight,
+    this._frame,
+    this._direction,
+  );
 
-  double _spacing, _gap, _minHeight;
+  double _spacing, _gap, _minHeight, _frame;
   TextDirection _direction;
 
   void change(
     double spacing,
     double gap,
     double minHeight,
+    double frame,
     TextDirection direction,
   ) {
     if (spacing == _spacing &&
         gap == _gap &&
         minHeight == _minHeight &&
+        frame == _frame &&
         direction == _direction) {
       return;
     }
     _spacing = spacing;
     _gap = gap;
     _minHeight = minHeight;
+    _frame = frame;
     _direction = direction;
     markNeedsLayout();
   }
@@ -133,6 +155,9 @@ class _RenderRow extends RenderBox
   /// How wide the letters in [box] are, or all of it where it has none.
   static double _widthOf(RenderBox box) =>
       (_lettersOf(box) ?? box).getMaxIntrinsicWidth(double.infinity);
+
+  /// How wide the word of the action is, with what belongs to it.
+  double get _actionWidth => _widthOf(_action) + 2 * _frame;
 
   /// Where the letters of the action begin and end in it, once it is laid out.
   (double, double) _reach() {
@@ -177,7 +202,7 @@ class _RenderRow extends RenderBox
   };
 
   bool _fits(double width) =>
-      _markRoom + _widthOf(_words) + _gap + _widthOf(_action) <= width + .01;
+      _markRoom + _widthOf(_words) + _gap + _actionWidth <= width + .01;
 
   Size _arrange(
     BoxConstraints constraints,
@@ -189,13 +214,13 @@ class _RenderRow extends RenderBox
     final mark = _mark, before = _markRoom;
     final width = constraints.maxWidth.isFinite
         ? constraints.maxWidth
-        : before + _widthOf(_words) + _gap + _widthOf(_action);
+        : before + _widthOf(_words) + _gap + _actionWidth;
     final beside = _fits(width);
     final markSize = mark == null ? Size.zero : layout(mark, loose);
     final forWords = BoxConstraints(
       maxWidth: math.max(
         0,
-        width - before - (beside ? _gap + _widthOf(_action) : 0),
+        width - before - (beside ? _gap + _actionWidth : 0),
       ),
     );
     final words = layout(_words, forWords), action = layout(_action, loose);
@@ -240,8 +265,8 @@ class _RenderRow extends RenderBox
         _action,
         // Its last letter at the row's end, or its first where the words begin.
         beside == isLtr
-            ? (beside ? size.width : size.width - before) - to
-            : (beside ? 0 : before) - from,
+            ? (beside ? size.width : size.width - before) - to - _frame
+            : (beside ? 0 : before) - from + _frame,
         actionTop,
       );
     }
@@ -266,12 +291,12 @@ class _RenderRow extends RenderBox
   @override
   double computeMinIntrinsicWidth(double height) => math.max(
     _markRoom + _words.getMinIntrinsicWidth(double.infinity),
-    _markRoom + _widthOf(_action),
+    _markRoom + _actionWidth,
   );
 
   @override
   double computeMaxIntrinsicWidth(double height) =>
-      _markRoom + _widthOf(_words) + _gap + _widthOf(_action);
+      _markRoom + _widthOf(_words) + _gap + _actionWidth;
 
   double _heightAt(double width) =>
       getDryLayout(BoxConstraints(maxWidth: width)).height;

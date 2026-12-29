@@ -37,6 +37,10 @@ class _TerminalKit extends StudioKit {
   @override
   double get bare => 18;
 
+  /// A bracket and the cell before it.
+  @override
+  double get actionFrame => grid.cols(2);
+
   // Words and marks.
 
   @override

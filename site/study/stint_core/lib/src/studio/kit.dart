@@ -841,6 +841,10 @@ abstract class StudioKit {
     bool wide = false,
   });
 
+  /// How far what belongs to the word of a quiet button reaches past its letters
+  /// on each side. A row it ends ends there.
+  double get actionFrame => 0;
+
   /// A button with a sign for its words. [badge] counts what it stands for.
   Widget signButton(
     BuildContext context,

@@ -118,7 +118,10 @@ class Settled extends StatelessWidget {
         constraints: BoxConstraints(minHeight: kit.down(32)),
         child: Row(
           spacing: kit.along(8),
-          children: [mark, Flexible(child: words)],
+          children: [
+            mark,
+            Flexible(child: words),
+          ],
         ),
       );
     }
@@ -126,6 +129,7 @@ class Settled extends StatelessWidget {
       mark: mark,
       spacing: kit.along(8),
       minHeight: kit.down(32),
+      frame: kit.actionFrame,
       action: kit.button(
         context,
         context.words.undo,
