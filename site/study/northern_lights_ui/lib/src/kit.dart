@@ -595,9 +595,7 @@ class _OfficeKit extends StudioKit {
       semanticLabel: label,
       excludeSemantics: true,
       builder: (context, states, _) => AnimatedScale(
-        scale: states.contains(WidgetState.pressed)
-            ? .94
-            : 1,
+        scale: states.contains(WidgetState.pressed) ? .94 : 1,
         duration: rawReduceMotionOf(context)
             ? Duration.zero
             : const Duration(milliseconds: 90),

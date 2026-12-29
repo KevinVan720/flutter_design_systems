@@ -390,10 +390,7 @@ class _Face extends StatelessWidget {
           dimension: size,
           child: StudioSurface(
             decoration: t.colors.readoutDecoration.copyWith(
-              radius: cornerWith(
-                t.shapeScheme.corners,
-                math.max(4, size * .2),
-              ),
+              radius: cornerWith(t.shapeScheme.corners, math.max(4, size * .2)),
             ),
             child: Icon(sign, size: size * .54, color: t.colors.readoutLit),
           ),
