@@ -2038,7 +2038,11 @@ class ComicSnackBar extends StatelessWidget {
     final words = tone == null
         ? comicText(message, t.type.body)
         : Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            // The mark stands where the actions do: in the middle of the words.
+            // Under a title it stands at their first line.
+            crossAxisAlignment: title == null
+                ? CrossAxisAlignment.center
+                : CrossAxisAlignment.start,
             children: [
               ExcludeSemantics(child: ComicToneMark(tone!)),
               const SizedBox(width: ComicSpace.near),
@@ -2074,14 +2078,18 @@ class ComicSnackBar extends StatelessWidget {
           child: Text(actionLabel!),
         ),
       if (onDismiss != null)
-        // As tall as the action beside it: one row, one height.
-        ComicIconButton(
-          const ComicGlyph(RawGlyph.clear),
-          style: actionStyle,
-          // Its size takes the density again: the field's height before it.
-          size: ComicTrack.fieldHeight(context) - t.density.heightDelta,
-          semanticLabel: dismissLabel ?? ComicLocalizations.of(context).dismiss,
-          onPressed: onDismiss,
+        // As tall as the action beside it: one row, one height. The words stand on the line of the action's, not of
+        // this glyph.
+        IgnoreBaseline(
+          child: ComicIconButton(
+            const ComicGlyph(RawGlyph.clear),
+            style: actionStyle,
+            // Its size takes the density again: the field's height before it.
+            size: ComicTrack.fieldHeight(context) - t.density.heightDelta,
+            semanticLabel:
+                dismissLabel ?? ComicLocalizations.of(context).dismiss,
+            onPressed: onDismiss,
+          ),
         ),
     ];
     // An announcement with no heading keeps its actions at the end of the message's line, as a Material SnackBar

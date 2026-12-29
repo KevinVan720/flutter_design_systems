@@ -21,6 +21,9 @@
   stamp and stayed one.
 - The count of a `ComicBoard`'s column stands on a clear ground while a card is over the column. The dots ran through
   it.
+- The action of a `ComicSnackBar` stands on the line of its message, two pixels higher than it did. Beside several lines
+  it stands in their middle, and so does the mark, which stood at the first.
+- A `ComicSnackBar` with a title and an action no longer throws while it is laid out in a debug build.
 
 ## 5.9.0
 
