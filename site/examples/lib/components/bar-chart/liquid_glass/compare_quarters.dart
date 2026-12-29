@@ -26,18 +26,8 @@ class _CompareQuartersState extends State<CompareQuarters> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Text('$period · monthly orders'),
-          ),
-          // Room for the callout over a picked value, 10 above the plot.
-          const Padding(
-            padding: EdgeInsets.only(top: 4, bottom: 10),
-            child: Opacity(
-              opacity: 0,
-              child: GlassChartCallout(title: '', value: ''),
-            ),
-          ),
+          Text('$period · monthly orders'),
+          const SizedBox(height: 12),
           SizedBox(
             height: 160,
             child: GlassBarChart(
