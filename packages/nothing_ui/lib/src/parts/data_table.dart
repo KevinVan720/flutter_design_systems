@@ -372,7 +372,11 @@ class NothingDataTable<R> extends StatelessWidget {
         heightFactor: 1,
         child: column.sortable
             ? part.surface(
-                nothingRowFace(part, radius: math.min(8, part.corners.group)),
+                // The ring goes round it: inside, it would lie on the words.
+                nothingRowFace(
+                  part,
+                  radius: math.min(8, part.corners.group),
+                ).copyWith(focusGap: 2),
                 rim: false,
                 child: words,
               )

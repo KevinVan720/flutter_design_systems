@@ -423,4 +423,64 @@ void main() {
       expect(hour.left - field.left, inInclusiveRange(12, 18));
     }, variant: TargetPlatformVariant.only(platform));
   }
+
+  // The ring of focus is 2 wide, its inner edge [NothingFace.focusGap] out.
+  testWidgets('the ring of a tab is clear of the line under it, and so is a '
+      'press', (tester) async {
+    await show(
+      tester,
+      NothingTabBar(
+        tabs: const [
+          NothingTab(label: 'Tasks'),
+          NothingTab(label: 'Files'),
+        ],
+        selectedIndex: 0,
+        onChanged: (_) {},
+      ),
+    );
+    await _tab(tester);
+    final words = find.text('Tasks');
+    final face = _face(tester, words);
+    expect(face.focus, 1);
+    final piece = tester.getRect(
+      find.ancestor(of: words, matching: find.byType(NothingSurface)).first,
+    );
+    final line = tester.getRect(find.byType(NothingTabBar)).bottom - 1.5;
+    expect(line - piece.bottom, greaterThanOrEqualTo(2));
+    expect(
+      line - piece.inflate(face.focusGap + 2).bottom,
+      greaterThanOrEqualTo(3),
+    );
+  }, variant: _mac);
+
+  testWidgets('the ring of a column that sorts is clear of its name', (
+    tester,
+  ) async {
+    final table = NothingDataTableController<String>(
+      rows: const ['Ink', 'Paper'],
+      rowKey: (row) => row,
+      columns: [
+        NothingDataColumn(id: 'item', label: 'Item', sortKey: (row) => row),
+      ],
+    );
+    addTearDown(table.dispose);
+    await show(
+      tester,
+      NothingDataTable<String>(
+        controller: table,
+        selectable: false,
+        cellBuilder: (_, row, _) => Text(row),
+      ),
+    );
+    await _tab(tester);
+    final words = find.text('Item');
+    final face = _face(tester, words);
+    expect(face.focus, 1);
+    final ring = tester
+        .getRect(
+          find.ancestor(of: words, matching: find.byType(NothingSurface)).first,
+        )
+        .inflate(face.focusGap);
+    expect(tester.getRect(words).left - ring.left, greaterThanOrEqualTo(4));
+  }, variant: _mac);
 }

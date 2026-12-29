@@ -19,6 +19,7 @@
   map is the only one in its map to have it.
 - In a one-time code that is wrong the box you write in is black. All were red.
 - A ring round a square corner is square.
+- The ring round a tab is clear of the line under it, and round a table's heading of its name. It touched both.
 - A row under the pointer is darker than its card and than the page. It had the page's colour and seemed to go away.
 - A question under the pointer keeps the round corners of its group, and a row of an action sheet stays within the
   sheet's.
