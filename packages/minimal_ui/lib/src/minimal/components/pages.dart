@@ -46,7 +46,8 @@ class MinimalPage<T> extends Page<T> {
 /// ```dart
 /// Navigator.of(context).push(MinimalPageRoute<void>(builder: (context) => const BookPage()))
 /// ```
-class MinimalPageRoute<T> extends PageRoute<T> with _MinimalPush<T> {
+class MinimalPageRoute<T> extends PageRoute<T>
+    with RawPageRouteTimes<T>, _MinimalPush<T> {
   /// A route showing what [builder] builds.
   MinimalPageRoute({
     required this.builder,
@@ -73,7 +74,8 @@ class MinimalPageRoute<T> extends PageRoute<T> with _MinimalPush<T> {
 
 /// [MinimalPage]'s route: built from the page it currently carries, so a
 /// page updated under the same key rebuilds in place.
-class _MinimalPageRoute<T> extends PageRoute<T> with _MinimalPush<T> {
+class _MinimalPageRoute<T> extends PageRoute<T>
+    with RawPageRouteTimes<T>, _MinimalPush<T> {
   _MinimalPageRoute(MinimalPage<T> page) : super(settings: page);
 
   MinimalPage<T> get _page => settings as MinimalPage<T>;
@@ -98,7 +100,7 @@ class _MinimalPageRoute<T> extends PageRoute<T> with _MinimalPush<T> {
 // platform, and what a Material page route does round it (the page a route
 // scope to a screen reader, no barrier, the page under it moving only for a
 // page that moves with it).
-mixin _MinimalPush<T> on PageRoute<T> {
+mixin _MinimalPush<T> on RawPageRouteTimes<T> {
   /// Builds the page the route shows.
   @protected
   Widget buildContent(BuildContext context);
@@ -146,10 +148,10 @@ mixin _MinimalPush<T> on PageRoute<T> {
       const MinimalPageTransitions();
 
   @override
-  Duration get transitionDuration => _push.transitionDuration;
+  Duration get motionDuration => _push.transitionDuration;
 
   @override
-  Duration get reverseTransitionDuration => _push.reverseTransitionDuration;
+  Duration get reverseMotionDuration => _push.reverseTransitionDuration;
 
   @override
   DelegatedTransitionBuilder? get delegatedTransition =>

@@ -15,6 +15,8 @@
   8 it was a circle and read as a radio. Its own style still says otherwise.
 - A `MinimalSplitButton`'s menu shows `MinimalMenuItem.selected`, as `MinimalMenu` does, and a screen reader says that it is
   chosen. It was left out.
+- With less motion a page is gone within 100 ms as it closes. With an iPhone's Reduce Motion it stood there until the
+  time of its motion was over.
 
 ## 5.7.0
 
