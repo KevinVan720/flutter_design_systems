@@ -1,0 +1,55 @@
+# Side sheet: `TermSideSheet`
+
+A side sheet opens at the side of the window and keeps the page in place beside it.
+
+**Use it** on a wide window, for the details of an item or a short form.
+
+**Use instead:**
+
+- [`TermSheet`](bottom-sheet.md) on a phone.
+- [`TermSplitView`](resizable-panels.md) for two views that are always open.
+- [`TermDialog`](dialog.md) for a question that has to be answered.
+
+## How it is made
+
+`TermSideSheet(…)`
+
+- `Widget? title`: Heading inside the terminal panel.
+- `required Widget child`: Contents of the panel.
+- `Widget? footer = const TermCloseHint()`: Keyboard hint along the lower edge.
+
+Used with it: [`TermButton`](button.md).
+
+## Inspect a file
+
+Open File details, read the owner and last edit, then close the panel. Switch to RTL and open it again to see which edge it uses.
+
+```dart
+import 'package:terminal_ui/terminal_ui.dart';
+
+class InspectFile extends StatelessWidget {
+  const InspectFile({super.key});
+
+  @override
+  Widget build(BuildContext context) => TermButton(
+    label: Text('File details'),
+    onPressed: () => showTermSideSheet<void>(
+      context: context,
+      builder: (sheet) => TermSideSheet(
+        title: Text('File details'),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Owner: Mara Chen\nLast edited: 14 June'),
+            const SizedBox(height: 12),
+            TermButton(
+              label: Text('Done'),
+              onPressed: () => Navigator.pop(sheet),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+```
