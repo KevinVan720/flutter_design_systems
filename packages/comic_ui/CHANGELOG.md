@@ -17,6 +17,8 @@
 - In dark mode the title of a `ComicSplash` stands on the colour of its `ComicArtBand`. A darker box lay behind it.
 - `package:comic_ui/comic_ui.dart` exports ui_core's `RawCarouselController`, `RawRadioGroupTraversal` and
   `RawTextField`, which the README and the docs tell a page to use. It had to import ui_core for them.
+- A `ComicBurst` stays a burst when a change of the window's width builds the page's other layout. It turned into a small
+  stamp and stayed one.
 
 ## 5.9.0
 
