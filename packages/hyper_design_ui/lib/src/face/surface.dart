@@ -49,7 +49,7 @@ class HyperSurface extends StatefulWidget {
     this.washes = true,
     this.wash,
     this.pressBy = 1,
-    this.corners = HyperCorners.all,
+    this.corners = HyperRoundedCorners.all,
     this.overhang = EdgeInsets.zero,
     this.opacity,
     this.child,
@@ -81,7 +81,7 @@ class HyperSurface extends StatefulWidget {
   final double pressBy;
 
   /// Which of its corners are round.
-  final HyperCorners corners;
+  final HyperRoundedCorners corners;
 
   /// How far the box is drawn past [child]: a sheet's foot under the screen's.
   final EdgeInsets overhang;
@@ -417,7 +417,7 @@ class _HyperSurfaceState extends State<HyperSurface>
             material == HyperMaterial.card &&
             glass.bend! > 0 &&
             glass.bendDepth! > 0 &&
-            widget.corners == HyperCorners.all
+            widget.corners == HyperRoundedCorners.all
         ? hyperPictureOf(
             context,
             under: context
@@ -527,7 +527,7 @@ class _Piece extends SingleChildRenderObjectWidget {
   /// Whether light comes from the other side, as the page reads.
   final bool mirrors;
 
-  final HyperCorners corners;
+  final HyperRoundedCorners corners;
   final EdgeInsets overhang;
   final Animation<double>? opacity;
 

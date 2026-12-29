@@ -85,12 +85,12 @@ class HyperThemeData with Diagnosticable {
     this.avatarStyle,
     this.floatingActionButtonStyle,
     this.linkStyle,
-    this.toggleStyle,
+    this.toggleGroupStyle,
     this.toolbarStyle,
     this.appBarStyle,
     this.paginationStyle,
     this.pageDotsStyle,
-    this.stepStyle,
+    this.stepProgressStyle,
     this.tooltipStyle,
     this.popoverStyle,
     this.sheetStyle,
@@ -165,12 +165,12 @@ class HyperThemeData with Diagnosticable {
     HyperStyle? avatarStyle,
     HyperStyle? floatingActionButtonStyle,
     HyperStyle? linkStyle,
-    HyperStyle? toggleStyle,
+    HyperStyle? toggleGroupStyle,
     HyperStyle? toolbarStyle,
     HyperStyle? appBarStyle,
     HyperStyle? paginationStyle,
     HyperStyle? pageDotsStyle,
-    HyperStyle? stepStyle,
+    HyperStyle? stepProgressStyle,
     HyperStyle? tooltipStyle,
     HyperStyle? popoverStyle,
     HyperStyle? sheetStyle,
@@ -243,12 +243,12 @@ class HyperThemeData with Diagnosticable {
     avatarStyle: avatarStyle,
     floatingActionButtonStyle: floatingActionButtonStyle,
     linkStyle: linkStyle,
-    toggleStyle: toggleStyle,
+    toggleGroupStyle: toggleGroupStyle,
     toolbarStyle: toolbarStyle,
     appBarStyle: appBarStyle,
     paginationStyle: paginationStyle,
     pageDotsStyle: pageDotsStyle,
-    stepStyle: stepStyle,
+    stepProgressStyle: stepProgressStyle,
     tooltipStyle: tooltipStyle,
     popoverStyle: popoverStyle,
     sheetStyle: sheetStyle,
@@ -323,12 +323,12 @@ class HyperThemeData with Diagnosticable {
     HyperStyle? avatarStyle,
     HyperStyle? floatingActionButtonStyle,
     HyperStyle? linkStyle,
-    HyperStyle? toggleStyle,
+    HyperStyle? toggleGroupStyle,
     HyperStyle? toolbarStyle,
     HyperStyle? appBarStyle,
     HyperStyle? paginationStyle,
     HyperStyle? pageDotsStyle,
-    HyperStyle? stepStyle,
+    HyperStyle? stepProgressStyle,
     HyperStyle? tooltipStyle,
     HyperStyle? popoverStyle,
     HyperStyle? sheetStyle,
@@ -401,12 +401,12 @@ class HyperThemeData with Diagnosticable {
     avatarStyle: avatarStyle,
     floatingActionButtonStyle: floatingActionButtonStyle,
     linkStyle: linkStyle,
-    toggleStyle: toggleStyle,
+    toggleGroupStyle: toggleGroupStyle,
     toolbarStyle: toolbarStyle,
     appBarStyle: appBarStyle,
     paginationStyle: paginationStyle,
     pageDotsStyle: pageDotsStyle,
-    stepStyle: stepStyle,
+    stepProgressStyle: stepProgressStyle,
     tooltipStyle: tooltipStyle,
     popoverStyle: popoverStyle,
     sheetStyle: sheetStyle,
@@ -642,7 +642,7 @@ class HyperThemeData with Diagnosticable {
   final HyperStyle? linkStyle;
 
   /// Every [HyperToggleGroup]'s look.
-  final HyperStyle? toggleStyle;
+  final HyperStyle? toggleGroupStyle;
 
   /// Every [HyperToolbar]'s bar.
   final HyperStyle? toolbarStyle;
@@ -657,7 +657,7 @@ class HyperThemeData with Diagnosticable {
   final HyperStyle? pageDotsStyle;
 
   /// Every [HyperStepProgress]' look.
-  final HyperStyle? stepStyle;
+  final HyperStyle? stepProgressStyle;
 
   /// Every [HyperTooltip]'s look.
   final HyperStyle? tooltipStyle;
@@ -722,12 +722,12 @@ class HyperThemeData with Diagnosticable {
     HyperStyle? avatarStyle,
     HyperStyle? floatingActionButtonStyle,
     HyperStyle? linkStyle,
-    HyperStyle? toggleStyle,
+    HyperStyle? toggleGroupStyle,
     HyperStyle? toolbarStyle,
     HyperStyle? appBarStyle,
     HyperStyle? paginationStyle,
     HyperStyle? pageDotsStyle,
-    HyperStyle? stepStyle,
+    HyperStyle? stepProgressStyle,
     HyperStyle? tooltipStyle,
     HyperStyle? popoverStyle,
     HyperStyle? sheetStyle,
@@ -840,12 +840,12 @@ class HyperThemeData with Diagnosticable {
     floatingActionButtonStyle:
         floatingActionButtonStyle ?? this.floatingActionButtonStyle,
     linkStyle: linkStyle ?? this.linkStyle,
-    toggleStyle: toggleStyle ?? this.toggleStyle,
+    toggleGroupStyle: toggleGroupStyle ?? this.toggleGroupStyle,
     toolbarStyle: toolbarStyle ?? this.toolbarStyle,
     appBarStyle: appBarStyle ?? this.appBarStyle,
     paginationStyle: paginationStyle ?? this.paginationStyle,
     pageDotsStyle: pageDotsStyle ?? this.pageDotsStyle,
-    stepStyle: stepStyle ?? this.stepStyle,
+    stepProgressStyle: stepProgressStyle ?? this.stepProgressStyle,
     tooltipStyle: tooltipStyle ?? this.tooltipStyle,
     popoverStyle: popoverStyle ?? this.popoverStyle,
     sheetStyle: sheetStyle ?? this.sheetStyle,
@@ -893,12 +893,12 @@ class HyperThemeData with Diagnosticable {
     avatarStyle,
     floatingActionButtonStyle,
     linkStyle,
-    toggleStyle,
+    toggleGroupStyle,
     toolbarStyle,
     appBarStyle,
     paginationStyle,
     pageDotsStyle,
-    stepStyle,
+    stepProgressStyle,
     tooltipStyle,
     popoverStyle,
     sheetStyle,

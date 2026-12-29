@@ -139,7 +139,7 @@ class HyperButtonGroup extends StatelessWidget {
     super.key,
     required this.items,
     this.iconsOnly = false,
-    this.expanded = false,
+    this.expand = false,
     this.semanticLabel,
     this.style,
   });
@@ -151,7 +151,7 @@ class HyperButtonGroup extends StatelessWidget {
   final bool iconsOnly;
 
   /// Whether they share the whole width.
-  final bool expanded;
+  final bool expand;
 
   /// The group's name for a screen reader.
   final String? semanticLabel;
@@ -176,7 +176,7 @@ class HyperButtonGroup extends StatelessWidget {
         group,
         // The group's corners go with its buttons'.
         face.copyWith(radius: group.face(face).radius),
-        expanded: expanded,
+        expanded: expand,
         children: [
           for (final item in items)
             RawButton(
@@ -213,7 +213,7 @@ class HyperButtonGroup extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('items', items.length))
-      ..add(FlagProperty('expanded', value: expanded, ifTrue: 'expanded'))
+      ..add(FlagProperty('expand', value: expand, ifTrue: 'expand'))
       ..add(
         DiagnosticsProperty<HyperStyle>('style', style, defaultValue: null),
       );
@@ -249,7 +249,7 @@ class HyperToggleGroup<T> extends StatelessWidget {
     this.multiSelectionEnabled = true,
     this.emptySelectionAllowed = true,
     this.iconsOnly = false,
-    this.expanded = false,
+    this.expand = false,
     this.semanticLabel,
     this.style,
   });
@@ -273,18 +273,18 @@ class HyperToggleGroup<T> extends StatelessWidget {
   final bool iconsOnly;
 
   /// Whether they share the whole width.
-  final bool expanded;
+  final bool expand;
 
   /// The group's name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [HyperThemeData.toggleStyle]: the levers, the faces,
+  /// Its look over [HyperThemeData.toggleGroupStyle]: the levers, the faces,
   /// words and icons of the options, and the padding.
   final HyperStyle? style;
 
   @override
   Widget build(BuildContext context) {
-    final layers = [style, HyperTheme.of(context).toggleStyle];
+    final layers = [style, HyperTheme.of(context).toggleGroupStyle];
     final byValue = {for (final option in options) option.value: option};
     return RawSegmentedButton<T>(
       options: [for (final option in options) option.value],
@@ -313,7 +313,7 @@ class HyperToggleGroup<T> extends StatelessWidget {
             edge: c.rule,
             edgeWidth: part.isStrong ? 1 : 0.5,
           ),
-          expanded: expanded,
+          expanded: expand,
           children: items,
         );
       },

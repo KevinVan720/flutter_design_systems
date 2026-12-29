@@ -96,12 +96,12 @@ class HyperListGroup extends StatelessWidget {
       if (divided && i > 0) const HyperPanelRule(),
       HyperRowPlace(
         corners: children.length == 1
-            ? HyperCorners.all
+            ? HyperRoundedCorners.all
             : i == 0
-            ? HyperCorners.top
+            ? HyperRoundedCorners.top
             : i == children.length - 1
-            ? HyperCorners.bottom
-            : HyperCorners.none,
+            ? HyperRoundedCorners.bottom
+            : HyperRoundedCorners.none,
         child: row,
       ),
     ],
@@ -185,12 +185,12 @@ class HyperSliverListGroup extends StatelessWidget {
           return HyperRowPlace(
             key: row.key,
             corners: itemCount == 1
-                ? HyperCorners.all
+                ? HyperRoundedCorners.all
                 : index == 0
-                ? HyperCorners.top
+                ? HyperRoundedCorners.top
                 : index == itemCount - 1
-                ? HyperCorners.bottom
-                : HyperCorners.none,
+                ? HyperRoundedCorners.bottom
+                : HyperRoundedCorners.none,
             child: HyperGround(kind: HyperGroundKind.card, child: row),
           );
         },

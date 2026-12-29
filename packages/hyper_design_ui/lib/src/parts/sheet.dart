@@ -181,7 +181,7 @@ class HyperSheet extends StatelessWidget {
       child: HyperSurface(
         // Its foot stays under the screen's when it is pulled up.
         overhang: const EdgeInsets.only(bottom: 80),
-        corners: HyperCorners.top,
+        corners: HyperRoundedCorners.top,
         states: part.states,
         feel: part.feel,
         face: part

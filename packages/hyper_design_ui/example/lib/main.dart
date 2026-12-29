@@ -101,7 +101,7 @@ class _ExampleState extends State<Example> {
       labelText: 'A card under a finger',
       mergeSemantics: false,
       child: HyperSegmentedButton<HyperGive>(
-        expanded: true,
+        expand: true,
         semanticLabel: 'A card under a finger',
         segments: const [
           HyperSegment(value: HyperGive.both, label: 'Sinks and tilts'),

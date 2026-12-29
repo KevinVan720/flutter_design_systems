@@ -187,7 +187,7 @@ class HyperAvatar extends StatelessWidget {
 ///     color: Color(0xFFFF6700),
 ///   ),
 ///   title: const Text('Notifications'),
-///   showArrow: true,
+///   showChevron: true,
 ///   onTap: openNotifications,
 /// )
 /// ```

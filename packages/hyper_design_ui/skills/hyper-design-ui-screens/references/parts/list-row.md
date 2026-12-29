@@ -20,16 +20,16 @@ A list row shows one item of a list: its name, and a second line where needed.
 - `Widget? trailing`: A value, icon or control at the end of the row.
 - `VoidCallback? onTap`: Called when the row is tapped. Without it the row is not a button.
 - `VoidCallback? onLongPress`: Called on a long press.
-- `bool showArrow = false`: Whether an arrow at the end says that the row opens a page.
+- `bool showChevron = false`: Whether an arrow at the end says that the row opens a page.
 - `bool selected = false`: Whether this is the chosen row.
 - `bool enabled = true`: Whether the row can be used.
 - `String? semanticLabel`: What a screen reader says in place of its words.
 - `FocusNode? focusNode`: Its focus when it is pressed; its own when null.
 - `WidgetStatesController? statesController`: Its states when it is pressed, to read or to set.
 
-`HyperListTile.choice(…)`: A row that opens a choice, with what is chosen, `value`, and a double arrow at its end. Also takes `Widget? value`. Without `trailing`, `onLongPress`, `showArrow`, `selected`.
+`HyperListTile.choice(…)`: A row that opens a choice, with what is chosen, `value`, and a double arrow at its end. Also takes `Widget? value`. Without `trailing`, `onLongPress`, `showChevron`, `selected`.
 
-`HyperListTile.link(…)`: A row that does something at once, its words in the accent. Without `onLongPress`, `showArrow`, `selected`.
+`HyperListTile.link(…)`: A row that does something at once, its words in the accent. Without `onLongPress`, `showChevron`, `selected`.
 
 `HyperListTile.hint(…)`: A line that says something about the page under it, on a grey piece of its own and in smaller words: "Finish setting up". Without `subtitle`, `onLongPress`, `selected`, `enabled`.
 

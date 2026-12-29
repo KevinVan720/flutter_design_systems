@@ -248,7 +248,7 @@ class _SleepPageState extends State<SleepPage> {
 | A trend inside a row or a tile | `HyperSparkline` | `HyperLineChart` |
 | A setting with its switch | `HyperListTile` with a `HyperSwitch` as `trailing:` | `HyperCheckbox` |
 | A setting with a few answers | `HyperListTile.choice` in a `HyperMenu`: the answer stands in the row, the choice opens over it | a page of its own for three answers |
-| A setting that opens a page | `HyperListTile` with `showArrow: true` | a button at the end of the row |
+| A setting that opens a page | `HyperListTile` with `showChevron: true` | a button at the end of the row |
 | Things to do with what is open | `HyperMenu` from a `HyperIconButton.plain` in the bar | a row of buttons under the title |
 | The app's one act (new, write) | `HyperFloatingActionButton` as `floatingAction:` of `HyperScaffold` | `HyperButton.primary` at the head of a page |
 | One value of a chart that counts | `highlighted:` of `HyperBarChart`: it is blue, the others grey | a colour for every column |

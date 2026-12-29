@@ -28,13 +28,9 @@ class HyperBadge extends StatelessWidget {
     this.label,
     this.child,
     this.tone = HyperTone.neutral,
-    this.active = false,
     this.semanticLabel,
     this.style,
-  }) : assert(
-         !active || tone == HyperTone.neutral,
-         'a tone has its own colour',
-       );
+  });
 
   /// The count, in the reader's digits; null for a dot.
   final String? label;
@@ -42,12 +38,9 @@ class HyperBadge extends StatelessWidget {
   /// What it stands on the corner of.
   final Widget? child;
 
-  /// What it says about the count.
+  /// What it says about the count: a neutral one is red, for something that
+  /// waits; [HyperTone.accent] is for something new.
   final HyperTone tone;
-
-  /// Whether it is in the accent in place of red: something new, not something
-  /// that waits.
-  final bool active;
 
   /// What a screen reader hears in place of [label]. A dot says nothing
   /// without it.
@@ -107,16 +100,17 @@ class HyperBadge extends StatelessWidget {
     );
   }
 
-  // Red, as a count of what waits is; a tone or [active] gives it another.
-  Color _fill(HyperPart part) => active
-      ? part.accent
-      : tone == HyperTone.neutral
-      ? part.colors.danger
-      : tone.of(part.colors);
+  // Red, as a count of what waits is; a [tone] gives it another.
+  Color _fill(HyperPart part) => switch (tone) {
+    HyperTone.neutral => part.colors.danger,
+    HyperTone.accent => part.accent,
+    _ => tone.of(part.colors),
+  };
 
   HyperFace _face(HyperPart part) => HyperFace(fill: _fill(part), radius: 9);
 
-  Color _ink(HyperPart part) => active
+  Color _ink(HyperPart part) =>
+      tone == HyperTone.accent && part.look.backgroundColor == null
       ? part.onAccent
       : hyperOn(part.look.backgroundColor ?? _fill(part));
 
@@ -126,7 +120,6 @@ class HyperBadge extends StatelessWidget {
     properties
       ..add(StringProperty('label', label, defaultValue: null))
       ..add(EnumProperty<HyperTone>('tone', tone))
-      ..add(FlagProperty('active', value: active, ifTrue: 'active'))
       ..add(
         DiagnosticsProperty<HyperStyle>('style', style, defaultValue: null),
       );

@@ -144,7 +144,7 @@ class HyperDisclosure extends StatelessWidget {
         feel: part.feel,
         // The first and the last row of a card have its corners.
         corners: part.isFocused
-            ? HyperCorners.all
+            ? HyperRoundedCorners.all
             : HyperRowPlace.of(context).corners,
         face: part
             .face(HyperFace(fill: c.card.withValues(alpha: 0), lineGap: -5))

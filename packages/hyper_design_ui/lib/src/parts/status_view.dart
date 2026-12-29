@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../icons/icons.dart';
+import '../icons/weight.dart';
 import '../theme/colors.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -12,7 +13,7 @@ import 'common.dart';
 ///
 /// ```dart
 /// HyperStatusView(
-///   icon: HyperIcons.folder,
+///   icon: const HyperIcon(HyperIcons.folder),
 ///   title: const Text('No projects yet'),
 ///   message: const Text('Start one, or bring one in from a file.'),
 ///   actions: [
@@ -42,7 +43,7 @@ class HyperStatusView extends StatelessWidget {
   final Widget? message;
 
   /// The icon over it; the [tone]'s own when null, none for a neutral one.
-  final HyperIconData? icon;
+  final Widget? icon;
 
   /// What it says has happened.
   final HyperTone tone;
@@ -65,15 +66,14 @@ class HyperStatusView extends StatelessWidget {
     ], const {});
     final c = part.colors;
     final type = part.theme.textTheme;
-    final glyph =
-        icon ??
-        switch (tone) {
-          HyperTone.neutral => null,
-          HyperTone.accent => HyperIcons.info,
-          HyperTone.success => HyperIcons.success,
-          HyperTone.warning => HyperIcons.warning,
-          HyperTone.danger => HyperIcons.error,
-        };
+    final own = switch (tone) {
+      HyperTone.neutral => null,
+      HyperTone.accent => HyperIcons.info,
+      HyperTone.success => HyperIcons.success,
+      HyperTone.warning => HyperIcons.warning,
+      HyperTone.danger => HyperIcons.error,
+    };
+    final glyph = icon ?? (own == null ? null : HyperIcon(own));
     final more = message;
     return Center(
       heightFactor: 1,
@@ -85,18 +85,19 @@ class HyperStatusView extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (glyph != null) ...[
-                HyperIcon(
-                  glyph,
-                  size: part.look.iconSize ?? (compact ? 44 : 64),
-                  weight: 1.4,
-                  applyTextScaling: false,
-                  color: part.iconInk(
-                    tone == HyperTone.neutral
-                        ? c.mark.withValues(
-                            alpha: c.mark.a * (c.isDark ? 0.48 : 0.75),
-                          )
-                        : tone.of(c),
+                IconTheme.merge(
+                  data: IconThemeData(
+                    size: part.look.iconSize ?? (compact ? 44 : 64),
+                    applyTextScaling: false,
+                    color: part.iconInk(
+                      tone == HyperTone.neutral
+                          ? c.mark.withValues(
+                              alpha: c.mark.a * (c.isDark ? 0.48 : 0.75),
+                            )
+                          : tone.of(c),
+                    ),
                   ),
+                  child: HyperIconWeight(weight: 1.4, child: glyph),
                 ),
                 SizedBox(height: compact ? 10 : 12),
               ],

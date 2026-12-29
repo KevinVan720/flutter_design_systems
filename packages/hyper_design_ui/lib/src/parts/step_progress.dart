@@ -14,17 +14,17 @@ import 'common.dart';
 /// ```dart
 /// const HyperStepProgress(
 ///   steps: ['Account', 'Workspace', 'People'],
-///   current: 1,
+///   currentStep: 1,
 /// )
 /// ```
 ///
 /// {@category Navigation}
 class HyperStepProgress extends StatelessWidget {
-  /// [steps] with [current] under way.
+  /// [steps] with [currentStep] under way.
   const HyperStepProgress({
     super.key,
     required this.steps,
-    required this.current,
+    required this.currentStep,
     this.style,
   });
 
@@ -33,9 +33,9 @@ class HyperStepProgress extends StatelessWidget {
 
   /// The step under way; the first is 0. As many as there are steps: all are
   /// done.
-  final int current;
+  final int currentStep;
 
-  /// Its look over [HyperThemeData.stepStyle]: the levers, the faces and the
+  /// Its look over [HyperThemeData.stepProgressStyle]: the levers, the faces and the
   /// words.
   final HyperStyle? style;
 
@@ -43,7 +43,7 @@ class HyperStepProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final layers = [style, HyperTheme.of(context).stepStyle];
+    final layers = [style, HyperTheme.of(context).stepProgressStyle];
     final words = RawWidgetsLocalizations.of(context);
     final n = steps.length;
     final rest = HyperPart(context, layers, const {});
@@ -52,21 +52,21 @@ class HyperStepProgress extends StatelessWidget {
     Widget step(int i, Widget child) => Semantics(
       container: true,
       label: steps[i],
-      value: i < current ? words.doneButtonLabel : null,
-      selected: i == current,
+      value: i < currentStep ? words.doneButtonLabel : null,
+      selected: i == currentStep,
       hint: words.positionLabel(i + 1, n),
       excludeSemantics: true,
       child: child,
     );
     Widget mark(int i) => _mark(
-      HyperPart(context, layers, {if (i == current) WidgetState.selected}),
+      HyperPart(context, layers, {if (i == currentStep) WidgetState.selected}),
       i,
       words.formatDecimal(i + 1),
     );
     Widget name(int i, TextAlign align) => Text(
       steps[i],
       textAlign: align,
-      style: rest.text(quiet, i == current ? c.ink : c.inkMuted),
+      style: rest.text(quiet, i == currentStep ? c.ink : c.inkMuted),
     );
     Widget line({required bool done}) => DecoratedBox(
       decoration: BoxDecoration(
@@ -93,7 +93,7 @@ class HyperStepProgress extends StatelessWidget {
                     child: SizedBox(
                       width: 2,
                       height: 14,
-                      child: line(done: i <= current),
+                      child: line(done: i <= currentStep),
                     ),
                   ),
                 step(
@@ -124,7 +124,7 @@ class HyperStepProgress extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 6),
                       child: SizedBox(
                         height: 2,
-                        child: line(done: i <= current),
+                        child: line(done: i <= currentStep),
                       ),
                     ),
                   ),
@@ -178,8 +178,8 @@ class HyperStepProgress extends StatelessWidget {
 
   Widget _mark(HyperPart part, int index, String number) {
     final c = part.colors;
-    final here = index == current;
-    final done = index < current;
+    final here = index == currentStep;
+    final done = index < currentStep;
     return part.surface(
       HyperFace(
         fill: here || done ? part.accent : part.ground.fillColor(c),
@@ -216,7 +216,7 @@ class HyperStepProgress extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IterableProperty<String>('steps', steps))
-      ..add(IntProperty('current', current))
+      ..add(IntProperty('currentStep', currentStep))
       ..add(
         DiagnosticsProperty<HyperStyle>('style', style, defaultValue: null),
       );

@@ -14,19 +14,21 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 - `required Widget title`: What happened, in a few words.
 - `Widget? message`: What to do next.
-- `HyperIconData? icon`: The icon above the title. By default it follows the tone.
+- `Widget? icon`: The icon above the title. By default it follows the tone.
 - `HyperTone tone = HyperTone.neutral`: What it says has happened.
 - `List<Widget> actions = const []`: Buttons under the message.
 - `bool compact = false`: Whether to use a smaller icon and title, for a small panel.
 
 ## Its pieces
 
-`HyperIconData(path, …)`
+`HyperIcon(icon, …)`
 
-- `String path`: The SVG path data.
-- `Size box = const Size(24, 24)`: The box the path lies in.
-- `bool directional = false`: Whether it points along the reading direction, and is mirrored from right to left.
-- `bool filled = false`: Whether it is a shape and not lines.
+- `HyperIconData icon`: The icon.
+- `double? size`: Its size; the `IconTheme`'s when null.
+- `Color? color`: Its colour; the `IconTheme`'s when null.
+- `double? weight`: How thick its lines are, in the units of its box; 1.75 when null, and finer where a part shows it large.
+- `String? semanticLabel`: What a screen reader hears.
+- `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in Hyper's own theme, it does).
 
 `HyperTone`: `neutral`, `accent`, `success`, `warning`, `danger`
 
@@ -65,7 +67,7 @@ class _StartListState extends State<StartList> {
               ],
             )
           : HyperStatusView(
-              icon: HyperIcons.folder,
+              icon: const HyperIcon(HyperIcons.folder),
               title: const Text('No books yet'),
               message: const Text('Books you save will appear here.'),
               actions: [

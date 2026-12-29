@@ -231,7 +231,7 @@ class _HyperKit extends StudioKit {
         final whole = wide && box.maxWidth < 640;
         final segments = HyperSegmentedButton<int>(
           semanticLabel: views.label,
-          expanded: whole,
+          expand: whole,
           style: HyperStyle(
             textStyle: fits
                 ? const WidgetStatePropertyAll(TextStyle(fontSize: 14))
@@ -501,9 +501,11 @@ class _HyperKit extends StudioKit {
   }) => Center(
     child: HyperStatusView(
       // With a way to reset it, a search found nothing.
-      icon: sign == null
-          ? (act == null ? HyperIcons.success : HyperIcons.search)
-          : _icons[sign],
+      icon: HyperIcon(
+        sign == null
+            ? (act == null ? HyperIcons.success : HyperIcons.search)
+            : _icons[sign]!,
+      ),
       title: Text(title),
       message: stintText(body),
       actions: [
@@ -539,7 +541,7 @@ class _HyperKit extends StudioKit {
     required VoidCallback onRetry,
   }) => Center(
     child: HyperStatusView(
-      icon: HyperIcons.warning,
+      icon: const HyperIcon(HyperIcons.warning),
       title: Text(title),
       message: Text(help),
       actions: [
@@ -817,7 +819,7 @@ class _HyperKit extends StudioKit {
           )
         : HyperSegmentedButton<T>(
             semanticLabel: label,
-            expanded: wide,
+            expand: wide,
             segments: segments,
             // Only a choice that clears may have none.
             value: value ?? options.first.$1,
@@ -969,7 +971,7 @@ class _HyperKit extends StudioKit {
     final names = {for (final (value, name) in options) value: name};
     if (open) {
       return HyperRadioGroup<T>(
-        legendText: label,
+        labelText: label,
         errorText: error,
         options: [...names.keys],
         labelOf: (value) => names[value]!,
@@ -1015,7 +1017,7 @@ class _HyperKit extends StudioKit {
     final names = {for (final (value, name) in options) value: name};
     return open
         ? HyperCheckboxGroup<T>(
-            legendText: label,
+            labelText: label,
             errorText: error,
             options: [...names.keys],
             labelOf: (value) => names[value]!,
@@ -1439,7 +1441,7 @@ class _HyperKit extends StudioKit {
     BuildContext context, {
     required List<String> names,
     required int now,
-  }) => HyperStepProgress(steps: names, current: now);
+  }) => HyperStepProgress(steps: names, currentStep: now);
 
   @override
   Widget picture(BuildContext context, List<RawViewerImage> pictures, int i) =>

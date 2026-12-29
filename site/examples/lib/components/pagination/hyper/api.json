@@ -2,7 +2,7 @@
   "widget": "HyperPagination",
   "parameters": {
     "page": "The current page, counted from 0.",
-    "count": "The number of pages.",
+    "pageCount": "The number of pages.",
     "onChanged": "Called with the chosen page. Null disables the buttons.",
     "semanticLabel": "The name of the page buttons, for a screen reader.",
     "style": "The levers for the pages: `corners: 0` makes the background of the current one square, and `press` is how dark one gets under a finger."

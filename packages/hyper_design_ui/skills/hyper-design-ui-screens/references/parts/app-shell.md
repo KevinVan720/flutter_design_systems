@@ -41,7 +41,7 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `HyperIconData icon`: The icon.
 - `double? size`: Its size; the `IconTheme`'s when null.
 - `Color? color`: Its colour; the `IconTheme`'s when null.
-- `double weight = 1.75`: How thick its lines are, in the units of its box.
+- `double? weight`: How thick its lines are, in the units of its box; 1.75 when null, and finer where a part shows it large.
 - `String? semanticLabel`: What a screen reader hears.
 - `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in Hyper's own theme, it does).
 

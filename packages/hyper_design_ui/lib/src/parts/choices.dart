@@ -468,7 +468,7 @@ class HyperRadioGroup<T> extends StatelessWidget {
     this.itemBuilder,
     this.isEnabled,
     this.direction = Axis.vertical,
-    this.legendText,
+    this.labelText,
     this.helperText,
     this.errorText,
     this.semanticLabel,
@@ -497,7 +497,7 @@ class HyperRadioGroup<T> extends StatelessWidget {
   final Axis direction;
 
   /// The group's name over it.
-  final String? legendText;
+  final String? labelText;
 
   /// A line under it.
   final String? helperText;
@@ -505,7 +505,7 @@ class HyperRadioGroup<T> extends StatelessWidget {
   /// What is wrong, under it in place of [helperText].
   final String? errorText;
 
-  /// What a screen reader calls it; [legendText] when null.
+  /// What a screen reader calls it; [labelText] when null.
   final String? semanticLabel;
 
   /// Each choice's look over [HyperThemeData.radioStyle].
@@ -538,7 +538,7 @@ class HyperRadioGroup<T> extends StatelessWidget {
       ),
     );
     return hyperField(
-      labelText: legendText,
+      labelText: labelText,
       helperText: helperText,
       errorText: errorText,
       enabled: change != null,
@@ -547,7 +547,7 @@ class HyperRadioGroup<T> extends StatelessWidget {
         container: true,
         explicitChildNodes: true,
         label: semanticLabel,
-        child: hyperUnderName(legendText, group),
+        child: hyperUnderName(labelText, group),
       ),
     );
   }
