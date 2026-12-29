@@ -14,7 +14,7 @@ Pagination divides a long list into numbered pages.
 `AntPagination(…)`
 
 - `required int page`: The open page; the first is 0.
-- `required int count`: How many pages there are.
+- `required int pageCount`: How many pages there are.
 - `required ValueChanged<int>? onChanged`: Called with the page to open; null turns the row off.
 - `AntSize size = AntSize.middle`: How large the numbers' boxes are.
 - `String? semanticLabel`: Its name for a screen reader.
@@ -47,7 +47,7 @@ class _BrowseResultsState extends State<BrowseResults> {
       mainAxisSize: MainAxisSize.min,
       children: [
         AntPagination(
-          count: titles.length,
+          pageCount: titles.length,
           page: page,
           onChanged: (next) => setState(() => page = next),
         ),

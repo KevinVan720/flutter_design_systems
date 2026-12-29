@@ -28,7 +28,7 @@ A segmented control is a row of short options, one of which is always on.
 - `required T value`: What it stands for.
 - `required String label`: Its words; what a screen reader says where only the `icon` shows.
 - `Widget? icon`: An icon before them.
-- `bool showsLabel = true`: Whether the words show beside the `icon`.
+- `bool showLabel = true`: Whether the words show beside the `icon`.
 - `bool enabled = true`: Whether it can be chosen.
 
 `AntSize`: `small`, `middle`, `large`

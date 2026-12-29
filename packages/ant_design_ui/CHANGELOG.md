@@ -1,3 +1,24 @@
+## 1.0.0
+
+The names stay as they are until 2.0. Some change once more before that, so that a part, a parameter or a style is called
+the same in every look.
+
+### Moving from 0.x
+
+Set the constraint to `^1.0.0` and run `dart fix --apply`. It makes these changes:
+
+| 0.x | 1.0 |
+| --- | --- |
+| `AntPagination.count` | `pageCount` |
+| `AntSegment.showsLabel` | `showLabel` |
+| `AntKbd(label: '⌘K')` | `AntKbd('⌘K')` |
+
+These are yours to make; the analyzer names each place:
+
+| 0.x | 1.0 |
+| --- | --- |
+| `antDeep`, `RenderAntSurface` | not in the library any more: they had no use outside |
+
 ## 0.2.0
 
 ### Added

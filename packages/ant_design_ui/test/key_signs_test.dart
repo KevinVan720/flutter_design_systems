@@ -9,6 +9,6 @@ void main() {
       theme: AntThemeData.light(typeface: const RawTypeface(family: 'Mine')),
       home: home,
     ),
-    parts: () => [const AntKbd(label: '⌘')],
+    parts: () => [const AntKbd('⌘')],
   );
 }

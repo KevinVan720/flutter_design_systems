@@ -1,0 +1,61 @@
+# The names ant_design_ui 1.0.0 changes, which `dart fix` moves an app to; the old ones are gone. test_fixes/ holds each
+# change before and after (`dart fix --compare-to-golden test_fixes`).
+version: 1
+transforms:
+  - title: "Rename to 'pageCount'"
+    date: 2026-12-28
+    element:
+      uris: ['ant_design_ui.dart']
+      constructor: ''
+      inClass: 'AntPagination'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'count'
+        newName: 'pageCount'
+  - title: "Rename to 'pageCount'"
+    date: 2026-12-28
+    element:
+      uris: ['ant_design_ui.dart']
+      getter: 'count'
+      inClass: 'AntPagination'
+    changes:
+      - kind: 'rename'
+        newName: 'pageCount'
+  - title: "Rename to 'showLabel'"
+    date: 2026-12-28
+    element:
+      uris: ['ant_design_ui.dart']
+      constructor: ''
+      inClass: 'AntSegment'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'showsLabel'
+        newName: 'showLabel'
+  - title: "Rename to 'showLabel'"
+    date: 2026-12-28
+    element:
+      uris: ['ant_design_ui.dart']
+      getter: 'showsLabel'
+      inClass: 'AntSegment'
+    changes:
+      - kind: 'rename'
+        newName: 'showLabel'
+  - title: "Give the label without a name"
+    date: 2026-12-28
+    element:
+      uris: ['ant_design_ui.dart']
+      constructor: ''
+      inClass: 'AntKbd'
+    changes:
+      - kind: 'addParameter'
+        index: 0
+        name: 'label'
+        style: required_positional
+        argumentValue:
+          expression: '{% label %}'
+          variables:
+            label:
+              kind: 'fragment'
+              value: 'arguments[label]'
+      - kind: 'removeParameter'
+        name: 'label'
