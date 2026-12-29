@@ -136,7 +136,7 @@ class AntMenu<T extends Object> extends StatefulWidget {
   /// beside it then.
   final bool collapsed;
 
-  /// Whether it has white words on [AntColors.sider]. When null, it is as the
+  /// Whether it has white words on [AntColors.sider]; when null, it is as the
   /// [AntSider] round it, on the same ground, and light where there is none.
   final bool? dark;
 

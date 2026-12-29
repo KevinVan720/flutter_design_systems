@@ -18,7 +18,6 @@ class _SwitchDestinationState extends State<SwitchDestination> {
       children: [
         AntSider(
           child: AntMenu<String>(
-            dark: true,
             value: selected,
             onChanged: (next) => setState(() => selected = next),
             items: const [

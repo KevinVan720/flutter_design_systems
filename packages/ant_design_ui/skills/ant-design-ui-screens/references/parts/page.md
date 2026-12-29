@@ -88,7 +88,7 @@ The app's places in an AntSider, or along the top.
 - `required ValueChanged<T>? onChanged`: Called with the place chosen; null turns the menu off.
 - `AntMenuMode mode = AntMenuMode.inline`: How it lies.
 - `bool collapsed = false`: Whether only its icons show, in a column 80 wide.
-- `bool dark = false`: Whether it stands on deep blue.
+- `bool? dark`: Whether it has white words on `AntColors.sider`; when null, it is as the `AntSider` round it, on the same ground, and light where there is none.
 - `Set<T>? initiallyOpen`: The names whose places show at first; those over `value` when null.
 - `String? semanticLabel`: What a screen reader calls it.
 

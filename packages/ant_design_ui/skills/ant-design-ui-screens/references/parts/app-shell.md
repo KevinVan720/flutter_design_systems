@@ -85,7 +85,6 @@ class _NavigateWorkspaceState extends State<NavigateWorkspace> {
     navBar: const AntNavBar(title: Text('Workspace')),
     sider: AntSider(
       child: AntMenu<int>(
-        dark: true,
         value: selected,
         onChanged: open,
         items: [

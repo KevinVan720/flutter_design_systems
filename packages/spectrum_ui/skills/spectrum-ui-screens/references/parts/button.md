@@ -19,7 +19,7 @@ A button runs an action on the current screen.
 - `VoidCallback? onLongPress`: Called when the button is held down.
 - `Widget? icon`: An icon before the label, usually a `SpectrumIcon`.
 - `SpectrumButtonVariant variant = SpectrumButtonVariant.primary`: What the button is for: `accent` for the one main action of a page, `primary` and `secondary` for others, `negative` for one that deletes.
-- `SpectrumFillStyle fillStyle = SpectrumFillStyle.fill`: Filled, or with an outline.
+- `SpectrumFillStyle? fillStyle`: Filled, or with an outline. When null, the theme's `outlinedButtons` says it.
 - `SpectrumSize size = SpectrumSize.m`: How large it is, from `SpectrumSize.xs` to `SpectrumSize.xl`.
 - `SpectrumStaticColor? staticColor`: Its colour on a picture or a coloured ground.
 - `bool pending = false`: Whether the action is still running. A ring takes the place of the words after a second, and presses are ignored.
