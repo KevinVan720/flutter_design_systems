@@ -185,7 +185,8 @@ class _ProjectPanel extends StatelessWidget {
                   if (needs > 0) _Count(needs),
                 ],
               ),
-              const SizedBox(height: 72),
+              // Room for the light to rise in; a line over the card needs none.
+              SizedBox(height: context.holo.openCards ? 20 : 72),
               Text(
                 w.usedOfBudget(used, plan.budget),
                 style: text.quiet.copyWith(color: over ? colors.danger : null),
