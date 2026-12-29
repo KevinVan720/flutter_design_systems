@@ -8,6 +8,9 @@
 
 ### Fixed
 
+- A page with a `ClayHeatmap` scrolls at a phone's full rate: on a Pixel 10 at 120 frames a second where it was 38. The
+  light and the shade in each cell were blurred anew for every frame; now they are blurred once and kept with the
+  heatmap. It looks the same.
 - `ClayThemeData.edge` is a line round what is clay. It was drawn too round what has none at rest: a row of a list, a
   plain icon. It comes there with the clay, under a pointer, the keyboard or a press.
 - With an `edge` in the theme an empty checkbox and an empty radio have that one line. They had it twice, round their rim

@@ -110,10 +110,10 @@ class ClayHeatmap extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     // The row names' gutter is measured again when a font arrives.
     listenable: PaintingBinding.instance.systemFonts,
-    builder: (context, _) => _heatmap(context),
+    builder: (context, _) => _KeptInsets(builder: _heatmap),
   );
 
-  Widget _heatmap(BuildContext context) {
+  Widget _heatmap(BuildContext context, ClayKeptInsets kept) {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final l = RawWidgetsLocalizations.of(context);
@@ -172,6 +172,7 @@ class ClayHeatmap extends StatelessWidget {
                 rowLabels: rowLabels,
                 columnLabels: columnLabels,
                 corner: theme.shapeScheme.corners.medium,
+                kept: kept,
               ),
             ),
             if (a != null && at != null && d.valueAt(a) != null)
@@ -217,6 +218,7 @@ class ClayHeatmap extends StatelessWidget {
                           colors: c,
                           color: _stepColor(c, lo + (hi - lo) * i / 4, lo, hi),
                           mirrored: direction == TextDirection.rtl,
+                          kept: kept,
                         ),
                       ),
                     ),
@@ -283,6 +285,29 @@ class ClayHeatmap extends StatelessWidget {
   }
 }
 
+// Keeps the cells' blurred bands for as long as the heatmap is there.
+class _KeptInsets extends StatefulWidget {
+  const _KeptInsets({required this.builder});
+
+  final Widget Function(BuildContext context, ClayKeptInsets kept) builder;
+
+  @override
+  State<_KeptInsets> createState() => _KeptInsetsState();
+}
+
+class _KeptInsetsState extends State<_KeptInsets> {
+  final ClayKeptInsets _kept = ClayKeptInsets();
+
+  @override
+  void dispose() {
+    _kept.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _kept);
+}
+
 /// The clay of [value] between [lo] and [hi]: a step of the accent from
 /// pale to full, or, when the scale runs either side of zero, from the
 /// second series' hue through pale clay to the accent.
@@ -319,6 +344,7 @@ class _HeatPainter extends CustomPainter {
     required this.rowLabels,
     required this.columnLabels,
     required this.corner,
+    required this.kept,
   });
 
   final RawHeatmapDetails details;
@@ -328,6 +354,7 @@ class _HeatPainter extends CustomPainter {
   final List<String> rowLabels;
   final List<String> columnLabels;
   final double corner;
+  final ClayKeptInsets kept;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -362,6 +389,7 @@ class _HeatPainter extends CustomPainter {
             colors: c,
             side: rect.shortestSide,
             mirrored: rtl,
+            kept: kept,
           );
         } else {
           clayPaintVolume(
@@ -371,6 +399,7 @@ class _HeatPainter extends CustomPainter {
             color: _stepColor(c, v, d.min, d.max),
             side: rect.shortestSide,
             mirrored: rtl,
+            kept: kept,
           );
         }
       }
@@ -401,6 +430,7 @@ class _HeatPainter extends CustomPainter {
           side: rect.shortestSide,
           mirrored: rtl,
           depth: 1.6,
+          kept: kept,
         );
       }
     }
@@ -465,7 +495,8 @@ class _HeatPainter extends CustomPainter {
       old.scaler != scaler ||
       !listEquals(old.rowLabels, rowLabels) ||
       !listEquals(old.columnLabels, columnLabels) ||
-      old.corner != corner;
+      old.corner != corner ||
+      old.kept != kept;
 }
 
 // A legend's step: a small pillow of [color].
@@ -474,11 +505,13 @@ class _StepPainter extends CustomPainter {
     required this.colors,
     required this.color,
     required this.mirrored,
+    required this.kept,
   });
 
   final ClayColors colors;
   final Color color;
   final bool mirrored;
+  final ClayKeptInsets kept;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -492,12 +525,16 @@ class _StepPainter extends CustomPainter {
       color: color,
       side: size.shortestSide,
       mirrored: mirrored,
+      kept: kept,
     );
   }
 
   @override
   bool shouldRepaint(_StepPainter old) =>
-      old.colors != colors || old.color != color || old.mirrored != mirrored;
+      old.colors != colors ||
+      old.color != color ||
+      old.mirrored != mirrored ||
+      old.kept != kept;
 }
 
 /// Places the readout above the cell it reads (below when there is no

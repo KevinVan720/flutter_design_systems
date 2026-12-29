@@ -7,6 +7,7 @@
 library;
 
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 
@@ -15,7 +16,8 @@ import '../theme.dart';
 /// A soft band of [color] inside [shape]'s top-leading edges ([start]) or
 /// its bottom-trailing edges: the background round the shape moved [offset] away
 /// from that edge, blurred by [blur], kept inside the shape. [mirrored]
-/// flips leading for right to left.
+/// flips leading for right to left. [kept], where given, blurs it once for all
+/// shapes of its size.
 void clayPaintInset(
   Canvas canvas,
   Path shape, {
@@ -24,25 +26,88 @@ void clayPaintInset(
   required double blur,
   required Color color,
   bool mirrored = false,
+  ClayKeptInsets? kept,
 }) {
   if (color.a <= 0) return;
   final x = mirrored ? -offset : offset;
   final away = start ? Offset(x, offset) : Offset(-x, -offset);
   final bounds = shape.getBounds();
-  final band = Path()
-    ..fillType = PathFillType.evenOdd
-    ..addRect(bounds.inflate(4 * blur + offset.abs() + 4))
-    ..addPath(shape, away);
+  void band(Canvas canvas, Color color) => canvas.drawPath(
+    Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect(bounds.inflate(4 * blur + offset.abs() + 4))
+      ..addPath(shape, away),
+    Paint()
+      ..color = color
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur),
+  );
   canvas
     ..save()
-    ..clipPath(shape)
-    ..drawPath(
-      band,
+    ..clipPath(shape);
+  if (kept == null) {
+    band(canvas, color);
+  } else {
+    kept._paint(canvas, bounds, away, blur, color, band);
+  }
+  canvas.restore();
+}
+
+/// The bands [clayPaintInset] draws inside many shapes of one outline (a
+/// heatmap's cells), each blurred once for a size and kept as a white picture:
+/// a phone's renderer blurs a band in passes of its own, once more for every
+/// frame it is in. Whoever makes it calls [dispose].
+class ClayKeptInsets {
+  // Two pixels to a logical one: the bands are soft, their shape is clipped.
+  static const double _scale = 2;
+  static const double _bleed = 1;
+
+  final Map<(int, int, Offset, double), ui.Image> _pictures = {};
+
+  void _paint(
+    Canvas canvas,
+    Rect bounds,
+    Offset away,
+    double blur,
+    Color color,
+    void Function(Canvas canvas, Color color) band,
+  ) {
+    if (bounds.isEmpty) return;
+    final box = bounds.inflate(_bleed);
+    final width = (box.width * _scale).ceil();
+    final height = (box.height * _scale).ceil();
+    final key = (width, height, away, blur);
+    var picture = _pictures[key];
+    if (picture == null) {
+      // More sizes than a heatmap has at once: it is being resized.
+      if (_pictures.length >= 16) dispose();
+      final recorder = ui.PictureRecorder();
+      band(
+        Canvas(recorder)
+          ..scale(width / box.width, height / box.height)
+          ..translate(-box.left, -box.top),
+        const Color(0xFFFFFFFF),
+      );
+      final recorded = recorder.endRecording();
+      picture = _pictures[key] = recorded.toImageSync(width, height);
+      recorded.dispose();
+    }
+    canvas.drawImageRect(
+      picture,
+      Offset.zero & Size(width.toDouble(), height.toDouble()),
+      box,
       Paint()
-        ..color = color
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur),
-    )
-    ..restore();
+        ..colorFilter = ColorFilter.mode(color, BlendMode.srcIn)
+        ..filterQuality = FilterQuality.low,
+    );
+  }
+
+  /// Lets the pictures go; the next paint makes them anew.
+  void dispose() {
+    for (final picture in _pictures.values) {
+      picture.dispose();
+    }
+    _pictures.clear();
+  }
 }
 
 /// How wide a shape's inner light and shade run, from its thickness [side]
@@ -104,6 +169,7 @@ void clayPaintVolume(
   required double side,
   bool mirrored = false,
   double depth = 1,
+  ClayKeptInsets? kept,
 }) {
   final c = colors;
   final night = c.brightness == Brightness.dark;
@@ -120,6 +186,7 @@ void clayPaintVolume(
       alpha: math.min(1.0, c.light.a * (night ? 0.16 : 0.85) * depth),
     ),
     mirrored: mirrored,
+    kept: kept,
   );
   clayPaintInset(
     canvas,
@@ -134,6 +201,7 @@ void clayPaintVolume(
       ),
     ),
     mirrored: mirrored,
+    kept: kept,
   );
 }
 
@@ -147,6 +215,7 @@ void clayPaintWell(
   required double side,
   Color? color,
   bool mirrored = false,
+  ClayKeptInsets? kept,
 }) {
   final c = colors;
   final night = c.brightness == Brightness.dark;
@@ -161,6 +230,7 @@ void clayPaintWell(
     blur: inner * 0.9,
     color: shade.withValues(alpha: shade.a * (night ? 0.75 : 0.22)),
     mirrored: mirrored,
+    kept: kept,
   );
   clayPaintInset(
     canvas,
@@ -170,5 +240,6 @@ void clayPaintWell(
     blur: inner * 1.1,
     color: c.light.withValues(alpha: c.light.a * (night ? 0.06 : 0.75)),
     mirrored: mirrored,
+    kept: kept,
   );
 }
