@@ -9,6 +9,8 @@
 - On a phone the key in a `KeycapScreen`'s footer is as wide as the page, as the keys in a sheet's footer are. It was as
   wide as its words, in the middle.
 - A screen reader hears the entry and the button of a sized `KeycapTextField` apart. It heard them as one.
+- With less motion a page is there, and gone, within 100 ms. With an iPhone's Reduce Motion it faded for as long as it
+  otherwise moves, 300 ms.
 
 ## 5.8.0
 
