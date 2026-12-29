@@ -402,8 +402,8 @@ void _fitChecks(WidgetTester tester) {
 }
 
 /// [DesignCursorCheck]'s, [DesignTapTargetCheck]'s,
-/// [DesignFieldSemanticsCheck]'s, [DesignCheckableCheck]'s and
-/// [DesignShadowClipCheck]'s examples, run by their own tests' shapes
+/// [DesignFieldSemanticsCheck]'s, [DesignCheckableCheck]'s,
+/// [DesignBlurCheck]'s and [DesignShadowClipCheck]'s examples, run by their own tests' shapes
 /// (cursor_check_test.dart and its neighbours).
 Future<void> _screenChecks(WidgetTester tester) async {
   const DesignCursorCheck(label: 'Mine')
@@ -416,6 +416,9 @@ Future<void> _screenChecks(WidgetTester tester) async {
       .check(tester.element(find.byType(SettingsScreen)))
       .verify();
   const DesignCheckableCheck(label: 'Mine')
+      .check(tester.element(find.byType(SettingsScreen)))
+      .verify();
+  const DesignBlurCheck(label: 'Mine')
       .check(tester.element(find.byType(SettingsScreen)))
       .verify();
   const DesignTapTargetCheck(

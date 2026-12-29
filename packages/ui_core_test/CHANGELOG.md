@@ -1,3 +1,11 @@
+## 2.12.0
+
+### Added
+
+- `DesignBlurCheck` names what draws a blur whose sigma is 0.5 or less. Impeller takes it for no blur, and then blurs it
+  the long way, in passes of its own, in every frame. One such shadow under each of seven keys took more than half of
+  their page's time on the raster thread; 0.51 looks the same.
+
 ## 2.11.0
 
 ### Added
