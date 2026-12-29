@@ -13,6 +13,8 @@
 
 - A page that comes back as far down as it was left, on the page of a tab for example, has its bar right from the first
   frame. For one frame the end of the large title lay over the page, and the face behind the buttons came in after it.
+- New `colors` in `OneThemeData.copyWith` colour the text too. It kept the old ones: dark words on a dark page. The
+  typeface, sizes, weights and colours you had set in the `textTheme` stay.
 
 ## 0.3.0
 

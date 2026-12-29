@@ -691,7 +691,8 @@ class OneThemeData with Diagnosticable {
   /// Whether this is the dark look.
   bool get isDark => colors.isDark;
 
-  /// A copy with the values given changed.
+  /// A copy with the values given changed. New [colors] with no [textTheme]
+  /// recolour the text and keep its sizes, weights and typeface.
   OneThemeData copyWith({
     OneColors? colors,
     OneTextTheme? textTheme,
@@ -772,7 +773,11 @@ class OneThemeData with Diagnosticable {
     OneStyle? boardStyle,
   }) => OneThemeData(
     colors: colors ?? this.colors,
-    textTheme: textTheme ?? this.textTheme,
+    textTheme:
+        textTheme ??
+        (colors == null
+            ? this.textTheme
+            : oneRecolored(this.textTheme, this.colors, colors)),
     feel: feel ?? this.feel,
     density: density ?? this.density,
     bar: bar ?? this.bar,

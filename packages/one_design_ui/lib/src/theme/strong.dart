@@ -1,5 +1,7 @@
 import 'package:flutter/painting.dart';
 
+import 'colors.dart';
+import 'text_theme.dart';
 import 'theme.dart';
 
 // Not exported.
@@ -18,9 +20,17 @@ OneThemeData oneStrong(OneThemeData data) {
 }
 
 OneThemeData _stronger(OneThemeData data) {
-  final was = data.colors;
-  final now = was.strong;
-  if (now == was) return data;
-  Color? ink(Color? color) => color == was.inkMuted ? now.inkMuted : color;
-  return data.copyWith(colors: now, textTheme: data.textTheme.recolored(ink));
+  final now = data.colors.strong;
+  return now == data.colors ? data : data.copyWith(colors: now);
+}
+
+/// [text] with the inks of [was] turned into those of [now]; a colour the app
+/// set stays.
+OneTextTheme oneRecolored(OneTextTheme text, OneColors was, OneColors now) {
+  Color? ink(Color? color) => color == was.inkMuted
+      ? now.inkMuted
+      : color == was.ink
+      ? now.ink
+      : color;
+  return text.recolored(ink);
 }
