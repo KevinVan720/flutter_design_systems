@@ -327,8 +327,10 @@ class _HyperSurfaceState extends State<HyperSurface>
             : null);
     if (at == null) return;
     _lights = true;
-    light.press(at);
+    light.press(at, still: _still);
   }
+
+  bool get _still => RawMotionScope.of(context) != RawMotionMode.full;
 
   // The size and the tilt a press asks for. Under Reduce Motion a piece stays
   // where it is.
@@ -368,7 +370,8 @@ class _HyperSurfaceState extends State<HyperSurface>
   // The pointer moved: the tilt follows it, once a frame.
   void _lean() {
     final at = _pointer?.position;
-    if (_lights && at != null) _light?.light.move(at);
+    // Under Reduce Motion the light stays where the finger came down.
+    if (_lights && at != null && !_still) _light?.light.move(at);
     if (_asked || !_pressed || !widget.tilts) return;
     _asked = true;
     SchedulerBinding.instance

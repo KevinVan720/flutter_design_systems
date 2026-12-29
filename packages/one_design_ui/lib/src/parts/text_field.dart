@@ -11,7 +11,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
 import 'screen.dart' show OneScreen;
-import 'well.dart' show OneFieldButton;
+import 'well.dart' show OneFieldButton, OneFieldEnd;
 
 /// A text field: its name, the text and a line under it, which gets darker while
 /// the field has the caret.
@@ -422,7 +422,9 @@ class _OneTextFieldState extends State<OneTextField> {
               child: Center(
                 widthFactor: 1,
                 heightFactor: 1,
-                child: widget.trailing,
+                child: onLine
+                    ? OneFieldEnd(child: widget.trailing!)
+                    : widget.trailing,
               ),
             ),
           ],

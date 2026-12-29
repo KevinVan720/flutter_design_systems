@@ -7,6 +7,7 @@ the same in every look.
 
 - `clearable` on `NothingDateTimePicker`: the calendar has a button that takes the day and the time away.
 - `NothingThemeData.lerp`: a theme between two, for an animation from one to the other.
+- `NothingColors.dangerText`: the red of words and signs. Without it they take `danger`, as before.
 
 ### Fixed
 
@@ -14,6 +15,8 @@ the same in every look.
   effect. A calendar, a table, a row and a link have no box and take neither; in a theme a button of words alone does
   not either.
 - A style's `foregroundColor` colours the names in `NothingStepProgress`. They kept the look's own colour.
+- Red words can be read in the dark: a field's error, a destructive action, a reading that is too high. They were at 3:1
+  on a card.
 
 ### Moving from 0.x
 

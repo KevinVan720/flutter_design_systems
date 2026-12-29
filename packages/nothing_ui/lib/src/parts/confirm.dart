@@ -576,7 +576,9 @@ TextStyle _wordsOf(
   part.type.label.copyWith(
     fontSize: part.type.label.fontSize! + (part.isCompact ? 0.5 : 1.4),
   ),
-  failed ? part.danger : part.ink(danger ? part.danger : part.colors.ink),
+  failed
+      ? part.dangerText
+      : part.ink(danger ? part.dangerText : part.colors.ink),
 );
 
 // The sign beside the words, and what it takes of their room.

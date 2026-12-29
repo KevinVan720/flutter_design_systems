@@ -159,6 +159,9 @@ class NothingPart {
   /// What is wrong or destroys something.
   Color get danger => colors.danger;
 
+  /// The same for words and signs.
+  Color get dangerText => colors.dangerText;
+
   /// The words' colour: the style's, or [own]. On a [solid] face the words of
   /// a part that is off keep their colour, and the face alone goes faint.
   Color ink(Color own, {bool solid = false}) {

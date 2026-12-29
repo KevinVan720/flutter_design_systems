@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show TextInputFormatter;
 import 'package:flutter/widgets.dart';
@@ -57,12 +59,19 @@ class OneFieldButton extends StatelessWidget {
     semanticLabel: semanticLabel,
     semanticSelected: isSelected,
     selected: isSelected ?? false,
-    builder: (context, states, _) => OnePressable(
-      minSize: Size.square(
-        RawTapTargets.of(context).inputOn() == RawInput.touch ? 44 : 30,
-      ),
-      child: oneFieldKey(context, icon, states, style: style),
-    ),
+    builder: (context, states, _) {
+      final face = oneFieldKey(context, icon, states, style: style);
+      final isLast = OneFieldEnd.of(context);
+      return OnePressable(
+        minSize: Size.square(
+          RawTapTargets.of(context).inputOn() == RawInput.touch ? 44 : 30,
+        ),
+        alignment: isLast
+            ? AlignmentDirectional.centerEnd
+            : AlignmentDirectional.center,
+        child: isLast ? oneAtLineEnd(context, face) : face,
+      );
+    },
   );
 
   @override
@@ -73,6 +82,41 @@ class OneFieldButton extends StatelessWidget {
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(DiagnosticsProperty<OneStyle>('style', style, defaultValue: null));
   }
+}
+
+/// Marks what stands last in a field: the sign of an [OneFieldButton] in [child]
+/// ends where the field's line does, not the room round it for a finger. Not
+/// exported.
+class OneFieldEnd extends InheritedWidget {
+  /// [child] at the end of a field.
+  const OneFieldEnd({super.key, required super.child});
+
+  /// Whether [context] is at the end of a field.
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<OneFieldEnd>() != null;
+
+  @override
+  bool updateShouldNotify(OneFieldEnd old) => false;
+}
+
+// The face of a small button and the sign on it.
+const double _keySize = 28, _signSize = 20;
+
+/// [key], a small button's face, moved on by the room between its sign and its
+/// side. Not exported.
+Widget oneAtLineEnd(BuildContext context, Widget key, {bool? scales}) {
+  final grows = scales ?? IconTheme.of(context).applyTextScaling ?? false;
+  final sign = grows
+      ? MediaQuery.textScalerOf(context).scale(_signSize)
+      : _signSize;
+  final room = math.max(0.0, (_keySize - sign) / 2);
+  return Transform.translate(
+    offset: Offset(
+      Directionality.of(context) == TextDirection.ltr ? room : -room,
+      0,
+    ),
+    child: key,
+  );
 }
 
 /// The face of a small button in a field. Not exported.
@@ -90,13 +134,13 @@ Widget oneFieldKey(
   return part.surface(
     OneFace(fill: c.wash.withValues(alpha: 0), radius: 14),
     child: SizedBox.square(
-      dimension: 28,
+      dimension: _keySize,
       child: Center(
         child: IconTheme.merge(
           data: IconThemeData(
             // Over the foot of a page it is as dark as a bar's.
             color: part.iconInk(OneAtFoot.of(context) ? c.ink : c.inkMuted),
-            size: 20,
+            size: _signSize,
           ),
           child: icon,
         ),
@@ -158,13 +202,18 @@ class _OneWellState extends State<OneWell> {
       if (!widget.enabled) WidgetState.disabled,
     };
     final part = OnePart(context, widget.layers, states);
+    final own = widget.padding.resolve(part.direction);
     final Widget box = ConstrainedBox(
       constraints: BoxConstraints(
         minWidth: part.look.minimumSize?.width ?? 0,
         minHeight: part.look.minimumSize?.height ?? part.height(36),
       ),
       child: Padding(
-        padding: part.padding(widget.padding),
+        padding: part.padding(
+          own.horizontal > 0
+              ? own
+              : own + EdgeInsets.symmetric(horizontal: part.fieldInset),
+        ),
         child: Align(
           alignment: AlignmentDirectional.centerStart,
           heightFactor: 1,

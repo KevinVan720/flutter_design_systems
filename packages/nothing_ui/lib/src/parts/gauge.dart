@@ -199,7 +199,7 @@ class NothingGauge extends StatelessWidget {
                                       ),
                                   part.ink(
                                     d.zone == RawMeterZone.critical
-                                        ? c.danger
+                                        ? c.dangerText
                                         : c.ink,
                                   ),
                                 ),

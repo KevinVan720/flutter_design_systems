@@ -150,7 +150,7 @@ Widget _frame(
                 Expanded(child: Text(error)),
               ],
             ),
-            style: quiet.copyWith(color: c.danger),
+            style: quiet.copyWith(color: c.dangerText),
           ),
         ),
       ] else if (helper != null && !parts.isError) ...[

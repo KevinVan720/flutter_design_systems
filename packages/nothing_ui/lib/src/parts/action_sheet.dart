@@ -195,7 +195,9 @@ class _Row extends StatelessWidget {
         for (final layer in layers) nothingItemStyle(layer),
       ], states);
       final type = part.type;
-      final ink = part.ink(isDestructiveAction ? part.danger : part.colors.ink);
+      final ink = part.ink(
+        isDestructiveAction ? part.dangerText : part.colors.ink,
+      );
       return NothingPressable(
         child: part.surface(
           NothingFace(fill: part.veil, radius: 0, focusGap: -4),

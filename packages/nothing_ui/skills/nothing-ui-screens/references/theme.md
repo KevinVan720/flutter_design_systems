@@ -52,7 +52,8 @@
 - `tick`: A stroke of a dial.
 - `glass`: The bar that floats over a page, which shows through it.
 - `onGlass`: The disc under the open place of that bar.
-- `danger`: What is wrong, and what destroys something.
+- `danger`: What is wrong, and what destroys something: a face, a line, a dot.
+- `dangerText`: `danger` for words and signs, paler in the dark so that they can be read; `danger` itself when it is not given.
 - `success`: What went well.
 - `warning`: What needs a look before it goes wrong.
 - `scrim`: What dims the page under a dialog.

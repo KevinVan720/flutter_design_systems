@@ -24,6 +24,8 @@ the same in every look.
   words alone does not either.
 - A style's `foregroundColor` colours the names in `HyperStepProgress`, the words of `HyperWheelPicker` and the large
   title of `HyperSliverAppBar`, and its `iconColor` the arrow of `HyperDisclosure`. They kept the look's own colour.
+- With less motion a light stands still under a finger that holds a place of the bar, or other glass. Nothing showed that
+  it was held.
 
 ### Moving from 0.x
 

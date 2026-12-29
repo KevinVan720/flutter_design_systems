@@ -181,9 +181,9 @@ class OneNumberField extends StatelessWidget {
           child: Row(
             children: [
               Expanded(child: field),
-              less,
+              oneAtLineEnd(context, less, scales: false),
               const SizedBox(width: 2),
-              more,
+              oneAtLineEnd(context, more, scales: false),
             ],
           ),
         ),
