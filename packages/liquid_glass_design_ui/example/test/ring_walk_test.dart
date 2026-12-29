@@ -9,9 +9,15 @@ import 'support/rings.dart';
 // the part nor covered by what lies beside it.
 void main() {
   const window = Size(1440, 900);
-  for (final (dark, text) in [(false, 1.0), (true, 1.0), (false, 2.0)]) {
+  // The way round takes minutes, so it is cut where three of the gallery's groups begin.
+  const cuts = [null, 'navigation', 'pickers', 'display', null];
+  for (final (dark, text, part) in [
+    for (final (dark, text) in [(false, 1.0), (true, 1.0), (false, 2.0)])
+      for (var part = 0; part < cuts.length - 1; part++) (dark, text, part),
+  ]) {
+    final from = cuts[part], until = cuts[part + 1];
     testWidgets(
-      'every ring is whole, ${dark ? 'dark' : 'light'}, text x$text',
+      'every ring from ${from ?? 'the first'} to ${until ?? 'the last'} is whole, ${dark ? 'dark' : 'light'}, text x$text',
       (t) async {
         t.view
           ..physicalSize = window * 2
@@ -42,14 +48,23 @@ void main() {
           // Words to select have a selection, a time marks the part of it that is typed, and a tree's row the keys are on is chosen in
           // the accent, as AppKit's outline view's is.
           own: const ['Edit menu', 'Compact date picker', 'Tree'],
+          from: from == null ? null : (stop) => _heads(from, stop),
+          until: until == null ? null : (stop) => _heads(until, stop),
         );
-        expect(rings, greaterThan(200));
+        expect(rings, greaterThan(50));
         expect(faults, isEmpty);
       },
       variant: TargetPlatformVariant.only(TargetPlatform.macOS),
       timeout: const Timeout(Duration(minutes: 9)),
     );
   }
+}
+
+// Whether a stop is the control beside the title of [group].
+bool _heads(String group, Element stop) {
+  final control = stop
+      .findAncestorWidgetOfExactType<GlassSegmentedControl<bool>>();
+  return control?.semanticLabel == 'What lies under $group';
 }
 
 // The part of the gallery a stop is in, and the package's widget round it.

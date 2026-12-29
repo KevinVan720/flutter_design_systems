@@ -12,6 +12,9 @@ import 'package:liquid_glass_design_ui/src/ring.dart' show Ring;
 /// at each stop: the sides on which it is cut off or covered, or that there is none. [name] says where a stop is. Stops whose name starts with one
 /// of [covered] may have something over their ring, and those with one of [own] show the keyboard in a way of their own.
 ///
+/// It can go a part of the way: on from a stop that [from] is true of, and as far as the first one that [until] is true of, or the page's first.
+/// Parts that begin where others end go all the way round together.
+///
 /// With `--dart-define=SHOTS=<folder>` it leaves a picture of each fault there.
 Future<({int rings, List<String> faults})> walkRings(
   WidgetTester t, {
@@ -20,9 +23,20 @@ Future<({int rings, List<String> faults})> walkRings(
   required String Function(Element stop) name,
   List<String> covered = const [],
   List<String> own = const [],
+  bool Function(Element stop)? from,
+  bool Function(Element stop)? until,
 }) async {
   final faults = <String>[], met = <Element>{};
   var rings = 0;
+  if (from != null) {
+    final focus = FocusManager.instance;
+    await t.sendKeyEvent(LogicalKeyboardKey.tab);
+    met.add(focus.primaryFocus!.context! as Element);
+    focus.rootScope.traversalDescendants
+        .firstWhere((node) => from(node.context! as Element))
+        .requestFocus();
+    await t.pump();
+  }
   for (;;) {
     await t.sendKeyEvent(LogicalKeyboardKey.tab);
     // A ring that a part shows a frame later still has its .28 s to come.
@@ -49,6 +63,7 @@ Future<({int rings, List<String> faults})> walkRings(
         await t.runAsync(() => _keep(t, _rectOf(box, Offset.zero & box.size)));
       }
     }
+    if (until != null && until(at)) return (rings: rings, faults: faults);
   }
 }
 
