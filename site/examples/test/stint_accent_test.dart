@@ -132,6 +132,7 @@ final stylePalettes = <String, Map<String, List<RawNamedPalette>>>{
   'clay': clay.siteStylePalettes,
   'fluent2': fluent2.siteStylePalettes,
   'gloss': gloss.siteStylePalettes,
+  'lacquer': lacquer.siteStylePalettes,
   'ledger': ledger.siteStylePalettes,
   'minimal': minimal.siteStylePalettes,
   'pixel_art': pixel_art.siteStylePalettes,
