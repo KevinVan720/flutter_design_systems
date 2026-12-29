@@ -1395,7 +1395,7 @@ class _ActMeasures {
     );
     return _ActMeasures._(
       height: neumorphicGrownHeight(context, own),
-      diameter: math.max(own, look.minimumSize?.width ?? 0),
+      diameter: _discOf(look, own),
       sides:
           padding ??
           // The space at its sides: what the density adds above and below is in the height.
@@ -2843,17 +2843,14 @@ class NeumorphicRoundButton extends StatelessWidget {
     );
     double faceMinimum(RawStyleOf look) =>
         act?.diameter ??
-        math.max(
-          t.density.height(size),
+        _discOf(
+          look,
           math.max(
+            t.density.height(size),
             (look.iconSize ??
                     iconSize ??
                     (t.density.height(size) * .46).clamp(18, 28)) *
                 math.sqrt2,
-            math.max(
-              look.minimumSize?.width ?? 0,
-              look.minimumSize?.height ?? 0,
-            ),
           ),
         );
     // The tap is the button's own size wherever it stands: a row that hands it its whole width still gets the lift
@@ -7258,6 +7255,15 @@ double _targetSize(BuildContext context, double face) =>
 
 /// The least size of the look's icon keys (40 and 44); a smaller key is a small one, as a small button is.
 const double _iconKeyLeast = 40;
+
+/// How large a round key's disc is: the size [look] holds it to, or [own] and at least the look's least. A style that gave
+/// a size of 52 made room for one of 52 and left a disc of 44 in its corner.
+double _discOf(RawStyleOf look, double own) {
+  final fixed = look.fixedSize?.shortestSide ?? double.infinity;
+  return fixed.isFinite
+      ? fixed
+      : math.max(own, look.minimumSize?.longestSide ?? 0);
+}
 
 /// A round key's box: its [face], never under the minimum touch target; an icon key (a [size] of 40 up, the look's 40 and 44
 /// keys) as tall as the medium line ([NeumorphicChromeMetrics.lineOf]), so it shares a row's height with the buttons
