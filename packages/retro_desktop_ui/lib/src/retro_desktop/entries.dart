@@ -3001,14 +3001,26 @@ class _ChoiceState<T> extends State<_ChoiceGroup<T>> {
     bool fits(double room) =>
         needs.fold<double>(0, (sum, need) => sum + need + room) <=
         constraints.maxWidth - (count + 1) * rim;
+    // What a cell keeps clear at its words' sides, [side] at each, and a pixel
+    // for each edge. A looser density takes more.
+    double clear(double side) =>
+        2 +
+        math.max(
+          2 * side,
+          t.density
+              .apply(EdgeInsets.symmetric(horizontal: side), TextDirection.ltr)
+              .horizontal,
+        );
+    final wide = clear(RetroDesktopSpacing.s12);
+    final narrow = clear(RetroDesktopSpacing.s6);
     final even =
         !constraints.hasBoundedWidth ||
-        needs.every((need) => need + 26 <= share);
+        needs.every((need) => need + wide <= share);
     // Where equal cells would break a word, each is as wide as its own; under
     // each other they stand only where that has no room either.
-    final close = !even && !fits(26);
-    final vertical = close && !fits(14);
-    final beside = close ? 14 : 26;
+    final close = !even && !fits(wide);
+    final vertical = close && !fits(narrow);
+    final beside = close ? narrow : wide;
     // A row of segments shows a button's face height, as every control that
     // stands in a row with buttons does (Platinum's frame round its cells,
     // Chisel's cells whole buttons), in a reach of its own: one top and one

@@ -8,6 +8,8 @@
 
 ### Fixed
 
+- `RetroDesktopSegmentedButton` keeps every word whole at the comfortable density. Its cells take more room at their
+  words' sides there, which the row didn't count, and a word such as "Normal" was broken in two.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 5.9.0
