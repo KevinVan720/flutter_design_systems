@@ -25,6 +25,10 @@ reference](https://pub.dev/documentation/carbon_ui/latest/)
 flutter pub add carbon_ui
 ```
 
+The package carries a skill that tells a coding agent which part to use and what makes a screen look like IBM Carbon:
+`dart run skills@ get --skill carbon-ui-screens` puts it in your app. In an app with no folder of your agent yet, add
+`--agent claude`, `cursor`, `codex` or another the command lists.
+
 That is all an app needs: IBM Plex and Carbon's icons (`CarbonIcons`, from @carbon/icons) come with the package, so no
 icon package is needed. A project made from Flutter 3.50's template imports material_ui in `lib/main.dart`; replace that
 file with the first app below.
