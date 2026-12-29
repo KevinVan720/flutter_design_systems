@@ -15,7 +15,7 @@ A menu is a list of commands or choices that opens from a button.
 `TermMenu(…)`
 
 - `required RawOverlayAnchorBuilder anchorBuilder`: Builds the open button.
-- `required List<TermMenuItem> items`: Commands shown inside the menu.
+- `required List<TermMenuItem> items`: Commands shown inside the menu. `checked` marks the one in force.
 - `int cols = 28`: Its width in cells.
 - `RawPopoverAlign align = RawPopoverAlign.start`: How it lines up with what opened it: at the end for a button at the end of a page.
 - `String? semanticLabel`: Names the menu.
@@ -35,7 +35,7 @@ Used with it: [`TermButton`](button.md).
 
 ## Choose a sort order
 
-Open Sort files and choose Date. The current order appears below the trigger. Reopen the menu and choose Name to switch back.
+Open Sort files and choose Date. The current order appears below the trigger. Open the menu again: it marks Date as the order in force. Choose Name to switch back.
 
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';
@@ -61,6 +61,7 @@ class _SortFilesState extends State<SortFiles> {
           for (final sort in ['Name', 'Date'])
             TermMenuItem(
               label: Text(sort),
+              checked: order == sort,
               onPressed: () => setState(() => order = sort),
             ),
         ],

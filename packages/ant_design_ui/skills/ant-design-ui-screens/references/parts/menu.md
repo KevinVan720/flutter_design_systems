@@ -14,7 +14,7 @@ A menu is a list of commands or choices that opens from a button.
 
 `AntDropdown(…)`
 
-- `required List<AntDropdownItem> items`: The rows, in order.
+- `required List<AntDropdownItem> items`: The rows, in order. `checked` marks the one in force.
 - `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Draws what opens it.
 - `bool alignEnd = false`: Whether its end stands under the end of what opened it, for a button at the end of a row.
 - `String? semanticLabel`: What a screen reader calls the list.
@@ -41,7 +41,7 @@ Used with it: [`AntButton`](icon-button.md).
 
 ## Choose a sort order
 
-Open Sort files and choose Date. The current order appears below the trigger. Reopen the menu and choose Name to switch back.
+Open Sort files and choose Date. The current order appears below the trigger. Open the menu again: it marks Date as the order in force. Choose Name to switch back.
 
 ```dart
 import 'package:ant_design_ui/ant_design_ui.dart';
@@ -64,6 +64,7 @@ class _SortFilesState extends State<SortFiles> {
           for (final sort in ['Name', 'Date'])
             AntDropdownItem(
               label: sort,
+              checked: order == sort,
               onPressed: () => setState(() => order = sort),
             ),
         ],

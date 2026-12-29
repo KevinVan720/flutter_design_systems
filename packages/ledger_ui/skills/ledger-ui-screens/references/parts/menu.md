@@ -15,7 +15,7 @@ A menu is a list of commands or choices that opens from a button.
 `LedgerMenu<T>(…)`
 
 - `required List<LedgerMenuItem<T>> items`: The menu rows, including their labels and callbacks.
-- `T? value`: The chosen item's value; null (or one no item has) checks none, and the menu keeps no place for the check then.
+- `T? value`: The one in force, marked in the list.
 - `ValueChanged<T>? onChanged`: Called with the value of the item pressed, the chosen one's too (a menu closes on any choice); null leaves the menu inert.
 - `Widget? head`: Optional heading set above the rows.
 - `String? semanticLabel`: Names the list of commands.
@@ -34,7 +34,7 @@ Used with it: [`LedgerButton`](button.md), [`LedgerSheet`](bottom-sheet.md).
 
 ## Choose a sort order
 
-Open Sort files and choose Date. The current order appears below the trigger. Reopen the menu and choose Name to switch back.
+Open Sort files and choose Date. The current order appears below the trigger. Open the menu again: it marks Date as the order in force. Choose Name to switch back.
 
 ```dart
 import 'package:ledger_ui/ledger_ui.dart';

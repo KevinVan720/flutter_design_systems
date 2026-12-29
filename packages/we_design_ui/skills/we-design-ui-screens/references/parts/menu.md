@@ -14,7 +14,7 @@ A menu is a list of commands or choices that opens from a button.
 
 `WeMenu(…)`
 
-- `required List<RawMenuEntry> entries`: The rows, in order.
+- `required List<RawMenuEntry> entries`: The rows, in order. `checked` marks the one in force.
 - `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Draws what opens it.
 - `String? semanticLabel`: What a screen reader calls the menu.
 - `bool alignEnd = false`: Whether it ends where its button ends, as at the end of a page or a row, and does not begin where that begins.
@@ -23,7 +23,7 @@ Used with it: [`WeButton`](button.md).
 
 ## Choose a sort order
 
-Open Sort files and choose Date. The current order appears below the trigger. Reopen the menu and choose Name to switch back.
+Open Sort files and choose Date. The current order appears below the trigger. Open the menu again: it marks Date as the order in force. Choose Name to switch back.
 
 ```dart
 import 'package:we_design_ui/we_design_ui.dart';
@@ -46,6 +46,7 @@ class _SortFilesState extends State<SortFiles> {
           for (final sort in ['Name', 'Date'])
             WeMenuEntry(
               label: sort,
+              checked: order == sort,
               onPressed: () => setState(() => order = sort),
             ),
         ],
