@@ -895,6 +895,45 @@ void main() {
     );
 
     testWidgets(
+      "with Reduce Motion it opens and shuts as ever, as an iPhone's does, and without animations at once",
+      (t) async {
+        addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+        await ready(t);
+        // Where the row under it lies, picture by picture, as it opens and as it shuts.
+        Future<List<double>> way({
+          bool calm = false,
+          bool still = false,
+        }) async {
+          t.platformDispatcher.accessibilityFeaturesTestValue =
+              FakeAccessibilityFeatures(reduceMotion: calm);
+          await t.pumpWidget(const SizedBox());
+          await t.pumpWidget(
+            RawMotionScope(
+              mode: still ? RawMotionMode.off : RawMotionMode.full,
+              child: _on(more()),
+            ),
+          );
+          await t.pumpAndSettle();
+          final tops = <double>[];
+          for (var i = 0; i < 2; i++) {
+            await t.tap(find.text('Details'));
+            for (var frame = 0; frame < 12; frame++) {
+              await t.pump(const Duration(milliseconds: 16));
+              tops.add(_row(t, 'Archive').top);
+            }
+            await t.pumpAndSettle();
+          }
+          return tops;
+        }
+
+        final moving = await way(), still = await way(still: true);
+        expect(moving.toSet().length, greaterThan(12));
+        expect(still.toSet(), hasLength(2));
+        expect(await way(calm: true), moving);
+      },
+    );
+
+    testWidgets(
       'the chevron points along the line shut and down open, in the ink',
       (t) async {
         await ready(t);

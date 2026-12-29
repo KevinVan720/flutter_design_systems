@@ -3513,6 +3513,7 @@ class GlassDisclosure extends StatelessWidget {
         controller: controller,
         enabled: enabled,
         motion: const RawMotion.spring(dampingRatio: 1, stiffness: _stiffness),
+        followsReduceMotion: false,
         headerBuilder: (context, details) => RawButton(
           reach: rowReach,
           onPressed: details.toggle,
