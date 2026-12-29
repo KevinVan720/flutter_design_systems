@@ -8,6 +8,13 @@ import 'scene.dart';
 void main() {
   const body = Key('body');
 
+  // Until nothing moves; one that never came to rest is told within ten seconds.
+  Future<int> rest(WidgetTester t) => t.pumpAndSettle(
+    const Duration(milliseconds: 50),
+    EnginePhase.sendSemanticsUpdate,
+    const Duration(seconds: 10),
+  );
+
   // Opens one from a page and tells what it was closed with, once it is.
   Future<List<Object?>> open(
     WidgetTester t, {
@@ -51,9 +58,9 @@ void main() {
         ),
       ),
     );
-    await t.pumpAndSettle();
+    await rest(t);
     await t.tap(find.text('Choose'));
-    await t.pumpAndSettle();
+    await rest(t);
     expect(find.byKey(body), findsOneWidget);
     expect(told, isEmpty);
     return told;
@@ -64,7 +71,7 @@ void main() {
     await t.tap(find.text('Red'));
     await t.pump();
     expect(told, ['Red'], reason: 'as it starts to go');
-    await t.pumpAndSettle();
+    await rest(t);
     expect(find.byKey(body), findsNothing);
     expect(find.text('Choose'), findsOneWidget);
   });
@@ -78,7 +85,7 @@ void main() {
     testWidgets('$name closes it with null, and only it', (t) async {
       final told = await open(t);
       await close(t);
-      await t.pumpAndSettle();
+      await rest(t);
       expect(told, [null]);
       expect(find.byKey(body), findsNothing);
       expect(find.text('Choose'), findsOneWidget);
@@ -87,7 +94,7 @@ void main() {
     testWidgets('$name leaves one that is not dismissible', (t) async {
       final told = await open(t, dismissible: false);
       await close(t);
-      await t.pumpAndSettle();
+      await rest(t);
       expect(told, isEmpty);
       expect(find.byKey(body), findsOneWidget);
     });
@@ -102,7 +109,7 @@ void main() {
         ? 600.0
         : t.getRect(find.byKey(body)).top;
     expect(low, greaterThan(595));
-    await t.pumpAndSettle();
+    await rest(t);
     expect(told, ['Red']);
   });
 }
