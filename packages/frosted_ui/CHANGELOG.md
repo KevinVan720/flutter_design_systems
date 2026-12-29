@@ -1,3 +1,11 @@
+## 5.11.1
+
+### Changed
+
+- A list scrolls more smoothly on a phone: on a Pixel 10 at 116 frames a second, up from 91. The light behind a page, day
+  or night, is drawn once for a window and kept as a picture; its gradients were worked out anew for every frame.
+  Nothing looks different. On the web it is drawn as before.
+
 ## 5.11.0
 
 ### Changed
