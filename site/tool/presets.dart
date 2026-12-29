@@ -287,6 +287,7 @@ void _presetPage(Preset preset, List<Preset> others) {
   ];
   final credit = preset.credit;
   final code = highlight.parse(preset.code.trimRight(), language: 'dart');
+  final adjusted = adjustedPreset(preset);
   write(
     File.fromUri(output.uri.resolve('${preset.path}/${preset.file}')),
     preset.code,
@@ -297,13 +298,13 @@ void _presetPage(Preset preset, List<Preset> others) {
     slug: preset.path,
     title: '${preset.name}, a preset of ${preset.lookName}',
     description: preset.line,
-    files: ['phone.css', 'phone.js', 'keyboard.js', 'presets.js'],
+    files: ['phone.css', 'phone.js', 'keyboard.js', 'adjust.js', 'presets.js'],
     content:
         '''
       <div class="breadcrumb"><a href="../../">Presets</a> <span aria-hidden="true">/</span> <a href="${root}looks/${preset.look}/">${escape(preset.lookName)}</a></div>
       <div class="page-head"><h1>${escape(preset.name)}</h1>${pageText(root, '${preset.path}.md')}
       <p class="lead">${escape(preset.line)}</p></div>
-      ${actions(['<button type="button" class="primary-link" data-copy-preset>Copy code</button>', '<a class="second-link" href="$stint">Open in Stint <span aria-hidden="true">→</span></a>'])}
+      ${actions(['<button type="button" class="primary-link" data-copy-preset>Copy code</button>', '<a class="second-link" data-stint href="$stint">Open in Stint <span aria-hidden="true">→</span></a>'])}
       <div class="preset-page">
         <div class="preset-live" data-look="${preset.look}" data-style="${preset.style}" data-view="${escape(preset.view)}"${look['wasm'] == true ? ' data-examples="${examplesOf(look)}"' : ''}${preset.only == null ? '' : ' data-only="${preset.only}"'}${preset.alwaysDark ? ' data-dark' : ''}${preset.darkFoot ? ' data-dark-foot' : ''}>
           <div class="preset-tools"><div><span class="sr-only" id="preset-device">Device</span>${segment('width', 'preset-device', [
@@ -314,6 +315,7 @@ void _presetPage(Preset preset, List<Preset> others) {
           <noscript><p><a href="$stint">Open Stint in ${escape(preset.name)}</a>. The preview requires JavaScript.</p></noscript>
         </div>
         <div class="preset-about">
+          ${adjusted == null ? '' : '${adjustSection(heading: 'h2')}<template id="adjusted-code" data-beside="${escape(jsonEncode(_givenBeside(preset.look, preset.style, 'preset')))}">${highlight.parse(adjusted, language: 'dart').toHtml()}</template>'}
           <section><h2>About</h2><dl><div><dt>Design system</dt><dd><a href="${root}looks/${preset.look}/">${escape(preset.lookName)}</a></dd></div>${credit == null ? '' : '<div><dt>After</dt><dd>${external(credit['url'], escape(credit['after']))} <small>${escape(credit['licence'])}</small></dd></div>'}<div><dt>Package</dt><dd><a href="https://pub.dev/packages/$package"><code>$package</code></a></dd></div></dl></section>
           ${changes.isEmpty ? '' : '<section><h2>What it changes</h2><dl>${changes.join()}</dl></section>'}
           <section><h2>Use it</h2><p>Add <code>$package</code>. The code below runs as it is; in an app of your own, give the same settings to <code>$app</code>. It uses the design system’s public settings only, so everything in it is yours to change.</p>${preset.note == null ? '' : '<p>${escape(preset.note!)}</p>'}</section>

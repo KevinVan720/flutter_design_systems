@@ -10,27 +10,43 @@ final wholePresets = setSamples({
   for (final MapEntry(key: id, value: look) in looks.entries)
     if (look['reference'] == null)
       for (final style in (look['styles'] as Map).keys.cast<String>())
-        '$id/$style': _wholePreset(id, look, style),
+        '$id/$style': _wholeSample(
+          id,
+          look,
+          style,
+          presetSamples['$id/$style/preset']!,
+        ),
 }, width: 80);
 
-String _wholePreset(String id, Json look, String style) {
+/// The [code] of [look] in [style] and [palette], whole. [adjusted], it has the
+/// place for what a reader changes.
+String _wholeSample(
+  String id,
+  Json look,
+  String style,
+  String code, {
+  String palette = 'preset',
+  bool adjusted = false,
+}) {
   final package = look['package'] as String;
   final folder = site.uri.resolve('study/$package/lib/design/');
-  final sample = _Recipe(
-    folder.resolve('sample.dart'),
-    presetSamples['$id/$style/preset']!,
-  );
+  final sample = _Recipe(folder.resolve('sample.dart'), code);
   final taken = _Taken()
     ..take(sample, 'main')
     ..rest(sample);
   final credit = (look['styleCredits'] as Json?)?[style] as Json?;
   final note = (look['styleNotes'] as Json?)?[style] as String?;
   final name = look['styles'][style] as String;
-  return [
+  final about = [
     if (style == (look['styles'] as Map).keys.first)
-      '// ${look['name']} as it ships.'
+      '${look['name']}${palette == 'preset' && !adjusted ? ' as it ships' : ''}'
     else
-      '// $name, a preset of ${look['name']}${credit == null ? '' : ' after ${credit['after']} (${credit['licence']})'}.',
+      '$name, a preset of ${look['name']}${credit == null ? '' : ' after ${credit['after']} (${credit['licence']})'}',
+    if (palette != 'preset') 'in ${_paletteName(look, style, palette)}',
+    if (adjusted) 'adjusted',
+  ];
+  return [
+    '// ${about.join(', ')}.',
     if (note != null) '// $note',
     '// Add the package first: flutter pub add $package',
     for (final font in fontsOf(look, style))
@@ -40,6 +56,13 @@ String _wholePreset(String id, Json look, String style) {
     taken.code,
   ].join('\n');
 }
+
+String _paletteName(Json look, String style, String palette) =>
+    [
+          ...(look['stylePalettes'] as Json?)?[style] as List? ?? const [],
+          ...look['paletteOptions'] as List,
+        ].cast<Json>().firstWhere((own) => own['id'] == palette)['name']
+        as String;
 
 /// The names of ui_core that [package]'s library hands on to an app.
 Set<String> _coreNamesOf(String package) {

@@ -1,0 +1,355 @@
+// The Adjust section of Stint, a component's page and a preset's page: a look's own settings as sliders and switches,
+// and its theme with what was changed as code to copy. The build writes a look's settings, each style's own values and the
+// code of every stop into adjust/<look>.json, from the same list the running app reads (tool/adjust.dart).
+
+// A look's settings, or null where it has none.
+const adjustFiles = new Map();
+function adjustFile(name) {
+  if (!adjustFiles.has(name)) {
+    const loading = fetch(page.root + 'adjust/' + name + '.json', {cache: 'no-cache'}).then(response => {
+      if (!response.ok) throw new Error(String(response.status));
+      return response.json();
+    });
+    loading.catch(() => adjustFiles.delete(name));
+    adjustFiles.set(name, loading);
+  }
+  return adjustFiles.get(name);
+}
+
+// What was changed, in an address: corner-12_wobble-40.
+function readAdjust(text) {
+  const values = new Map();
+  for (const part of (text || '').split('_')) {
+    const at = part.indexOf('-');
+    if (at > 0) values.set(part.slice(0, at), part.slice(at + 1));
+  }
+  return values;
+}
+const writeAdjust = values => [...values].map(([id, value]) => id + '-' + value).join('_');
+
+// What somebody made of each look, kept for when they come back to it: the style, the palette and what was changed.
+const adjustKey = 'flutter-design-systems.adjust';
+function keptAdjust(look) {
+  try { return JSON.parse(localStorage.getItem(adjustKey))?.[look]; } catch {}
+}
+function keepAdjust(look, made) {
+  try {
+    const all = JSON.parse(localStorage.getItem(adjustKey)) || {};
+    if (made.adjust) all[look] = made;
+    else delete all[look];
+    localStorage.setItem(adjustKey, JSON.stringify(all));
+  } catch {}
+}
+
+function element(tag, className = '', text = '') {
+  const made = document.createElement(tag);
+  if (className) made.className = className;
+  if (text) made.textContent = text;
+  return made;
+}
+
+// The section on a page. [told] is called with what is changed, as an address writes it, and whether a slider is still
+// held.
+class AdjustSection {
+  constructor(told, cleared = () => {}) {
+    this.root = document.querySelector('#adjust');
+    this.rows = this.root.querySelector('.adjust-rows');
+    this.reset = this.root.querySelector('.adjust-reset');
+    this.count = this.root.querySelector('.adjust-count');
+    this.copy = this.root.querySelector('.adjust-copy');
+    this.told = told;
+    this.values = new Map();
+    this.reset.addEventListener('click', () => {
+      // The button goes with what it undoes: the focus stays in the section.
+      const next = this.root.querySelector('summary, input, .toggle, [role="radio"][tabindex="0"]');
+      this.values.clear();
+      cleared();
+      told('', false);
+      this.draw();
+      next?.focus();
+    });
+    this.copy.querySelector('button').addEventListener('click', event => this.copyTheme(event.currentTarget));
+  }
+
+  // Shows the settings of [look] in [style], with [text] changed. [compact] is what the page's own control for the
+  // density says, where it has one. A look without settings of its own is not [offered].
+  async show({look, style, palette, text = '', compact = false, offered}) {
+    this.chosen = {look, style, palette, compact};
+    this.values = readAdjust(text);
+    if (!offered || this.drawn !== look) {
+      this.data = null;
+      this.drawn = null;
+      this.rows.replaceChildren();
+      this.copy.hidden = true;
+      this.root.hidden = !this.root.querySelector('.adjust-density');
+      this.draw();
+    }
+    if (!offered) return;
+    if (!this.data) {
+      let data;
+      try { data = await adjustFile(look); } catch { return; }
+      if (this.chosen.look !== look) return;
+      this.data = data;
+      this.build();
+      this.drawn = look;
+    }
+    this.root.hidden = false;
+    this.copy.hidden = false;
+    this.draw();
+  }
+
+  build() {
+    this.rows.replaceChildren(...this.data.settings.map(setting => {
+      const row = element('div', 'adjust-row');
+      row.dataset.kind = setting.kind;
+      row.append(this[setting.kind](setting));
+      if (setting.note) {
+        const note = element('small', '', setting.note);
+        note.id = 'adjust-note-' + setting.id;
+        row.append(note);
+        row.querySelector('[data-setting]').setAttribute('aria-describedby', note.id);
+      }
+      return row;
+    }));
+  }
+
+  slider(setting) {
+    const field = element('label', 'adjust-slider');
+    const shown = element('span', 'adjust-value');
+    shown.setAttribute('aria-hidden', 'true');
+    const slider = element('input');
+    Object.assign(slider, {type: 'range', min: 0, max: setting.values.length - 1, step: 1});
+    slider.dataset.setting = setting.id;
+    slider.setAttribute('aria-label', setting.name);
+    slider.addEventListener('input', () => this.set(setting, setting.values[slider.value], true));
+    slider.addEventListener('change', () => this.told(writeAdjust(this.values), false));
+    field.append(element('span', '', setting.name), shown, slider);
+    return field;
+  }
+
+  switch(setting) {
+    const frame = element('div', 'toggles');
+    const button = element('button', 'toggle', setting.name);
+    button.type = 'button';
+    button.dataset.setting = setting.id;
+    const box = element('i', 'box');
+    box.setAttribute('aria-hidden', 'true');
+    button.append(box);
+    button.addEventListener('click', () => this.set(setting, this.valueOf(setting) === 'on' ? 'off' : 'on'));
+    frame.append(button);
+    return frame;
+  }
+
+  // Two or three stand in one segmented row, more as chips, as the styles do.
+  choice(setting) {
+    const few = setting.values.length < 4;
+    const field = element('div', 'adjust-choice');
+    const name = element('span', '', setting.name);
+    name.id = 'adjust-' + setting.id;
+    const group = element('div', few ? 'segc' : 'chips');
+    group.dataset.setting = setting.id;
+    group.setAttribute('role', 'radiogroup');
+    group.setAttribute('aria-labelledby', name.id);
+    group.append(...setting.values.map((value, i) => {
+      const option = element('button', few ? 'opt' : 'chip');
+      option.type = 'button';
+      option.setAttribute('role', 'radio');
+      option.dataset.value = value;
+      const label = element('span', 'lbl', setting.names[i]);
+      label.dataset.t = setting.names[i];
+      option.append(label);
+      return option;
+    }));
+    onChoice(group, value => this.set(setting, value));
+    field.append(name, group);
+    return field;
+  }
+
+  ground(setting) {
+    return this.choice(setting);
+  }
+
+  // The style's own value of [setting].
+  own(setting) {
+    return this.data.styles[this.chosen.style].values[setting.id];
+  }
+
+  valueOf(setting) {
+    return this.values.get(setting.id) ?? this.own(setting);
+  }
+
+  // Whether [setting] does nothing beside what is chosen of another one.
+  gone(setting) {
+    if (!setting.goneWith) return false;
+    const [id, value] = setting.goneWith;
+    return this.valueOf(this.data.settings.find(other => other.id === id)) === value;
+  }
+
+  set(setting, value, held = false) {
+    if (setting.kind === 'ground') {
+      this.values.set(setting.id, value);
+    } else {
+      if (value === this.own(setting)) this.values.delete(setting.id);
+      else this.values.set(setting.id, value);
+      // The first change shows itself over its ground, unless somebody has chosen one.
+      const ground = this.data.settings.find(other => other.kind === 'ground');
+      if (ground && !this.values.has(ground.id)) this.values.set(ground.id, ground.shows);
+    }
+    this.draw();
+    this.told(writeAdjust(this.values), held);
+  }
+
+  words(setting, value) {
+    if (value === setting.values[0] && setting.first) return setting.first;
+    if (value === setting.values.at(-1) && setting.last) return setting.last;
+    return value + (setting.unit || '');
+  }
+
+  draw() {
+    let changed = this.chosen.compact ? 1 : 0;
+    for (const setting of this.data?.settings || []) {
+      const control = this.rows.querySelector('[data-setting="' + setting.id + '"]');
+      const value = this.valueOf(setting);
+      const row = control.closest('.adjust-row');
+      row.hidden = this.gone(setting);
+      if (row.hidden) continue;
+      if (this.values.has(setting.id) && setting.kind !== 'ground') changed++;
+      if (setting.kind === 'switch') {
+        control.setAttribute('aria-pressed', value === 'on');
+      } else if (setting.kind === 'slider') {
+        // A style's own value may lie between two stops.
+        const stops = setting.values.map(Number);
+        const nearest = stops.reduce((best, stop, i) => Math.abs(stop - value) < Math.abs(stops[best] - value) ? i : best, 0);
+        control.value = nearest;
+        control.style.setProperty('--at', nearest / (stops.length - 1));
+        const words = this.words(setting, value);
+        control.setAttribute('aria-valuetext', words);
+        row.querySelector('.adjust-value').textContent = words;
+      } else {
+        showChoice(control, value);
+      }
+    }
+    this.reset.hidden = changed === 0 && !this.values.size;
+    if (this.count) {
+      this.count.textContent = changed ? changed + ' changed' : (this.data?.settings || []).map(setting => setting.name).join(', ');
+      this.count.classList.toggle('changed', changed > 0);
+    }
+  }
+
+  // The code of what is changed: each parameter by its place in the theme.
+  changes() {
+    const code = {};
+    const style = this.data.styles[this.chosen.style];
+    for (const setting of this.data.settings) {
+      const value = this.values.get(setting.id);
+      if (value === undefined || this.gone(setting)) continue;
+      Object.assign(code, (style.code[setting.id] || this.data.code[setting.id])[value]);
+    }
+    if (this.chosen.compact && this.data.compact) code.density = this.data.compact;
+    return code;
+  }
+
+  // The code that stands in [program] at [changedPlace]; empty where nothing is changed.
+  written(program, beside) {
+    const changes = Object.entries(this.changes()).map(([path, code]) => [path.split('.'), code]);
+    return changes.length ? changedCode(program, changes, this.data.styles[this.chosen.style].objects, beside) : '';
+  }
+
+  // The look's whole code in the chosen style and palette, with what is changed.
+  async theme() {
+    const {look, style, palette} = this.chosen;
+    const all = await adjustFile(look + '-code');
+    const program = all[style + '/' + palette] || all[style + '/preset'];
+    const written = this.written(program.changed, program.beside);
+    return (written ? program.changed.replace(changedPlace, () => written) : program.own) + '\n';
+  }
+
+  async copyTheme(button) {
+    const frame = this.copy.querySelector('pre');
+    try {
+      const code = this.theme();
+      // Safari lets a page write only as it is pressed, so the clipboard gets the code as a promise.
+      if (window.ClipboardItem) {
+        const plain = code.then(text => new Blob([text], {type: 'text/plain'}));
+        await navigator.clipboard.write([new ClipboardItem({'text/plain': plain})]);
+      } else {
+        await navigator.clipboard.writeText(await code);
+      }
+      button.textContent = 'Copied';
+      setTimeout(() => { button.textContent = 'Copy theme'; }, 1600);
+    } catch {
+      // Without a clipboard the code stands here to be marked.
+      try { frame.querySelector('code').textContent = await this.theme(); } catch { return; }
+      frame.hidden = false;
+      const range = document.createRange();
+      range.selectNodeContents(frame);
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+    }
+  }
+}
+
+// The code for the [changes] of a theme, set as it stands in [program], where the build left a place for it. [objects] are
+// those of the theme that have no copyWith, and [beside] what an app without a theme is given with them.
+const changedPlace = / ?whatIsChanged\(\)/;
+function changedCode(program, changes, objects = {}, beside = []) {
+  const {0: place, index: at} = program.match(changedPlace);
+  const line = program.slice(program.lastIndexOf('\n', at) + 1, at + place.length - 'whatIsChanged()'.length);
+  const after = program.slice(at + place.length).split('\n', 1)[0].length;
+  const call = changedCall('', changes, objects);
+  call.given.push(...beside.map(codeOf));
+  const indent = line.length - line.trimStart().length;
+  const own = setCode(call, indent, line.length, after);
+  // In brackets of another call, as runApp's, one of several lines stands on lines of its own.
+  if (own.includes('\n') && line.endsWith('(')) {
+    return '\n' + ' '.repeat(indent + 2) + setCode(call, indent + 2, indent + 2, 1) + ',\n' + ' '.repeat(indent);
+  }
+  // After an arrow, a call that would stand on several lines takes the next one, if it stands there whole.
+  const next = own.includes('\n') && line.endsWith('=> ') && setCode(call, indent + 4, indent + 4, after);
+  return next && !next.includes('\n') ? '\n' + ' '.repeat(indent + 4) + next : place.slice(0, -'whatIsChanged()'.length) + own;
+}
+
+// The call that gives the object at [path] of the theme its [changes].
+function changedCall(path, changes, objects) {
+  const made = objects[path];
+  const given = new Map(Object.entries(made?.given || {}).map(([name, code]) => [name, codeOf(code)]));
+  const inner = new Map();
+  for (const [[name, ...rest], code] of changes) {
+    if (!rest.length) given.set(name, codeOf(code));
+    else inner.set(name, [...(inner.get(name) || []), [rest, code]]);
+    if (!given.has(name)) given.set(name, null);
+  }
+  for (const [name, own] of inner) given.set(name, changedCall(path ? path + '.' + name : name, own, objects));
+  return {
+    call: made?.call || ['theme', path, 'copyWith'].filter(Boolean).join('.'),
+    given: [...given].map(([name, code]) => ({...code, name})),
+  };
+}
+
+// An expression as its call and what it is given, so that it can stand on several lines; any other as its text.
+function codeOf(text) {
+  const named = text.match(/^(\w+): (.*)$/s);
+  if (named) return {...codeOf(named[2]), name: named[1]};
+  const call = text.match(/^((?:const )?[\w.?]+)\((.+)\)$/s);
+  if (!call) return {text};
+  const given = [''];
+  let depth = 0;
+  for (const letter of call[2]) {
+    if ('([{'.includes(letter)) depth++;
+    else if (')]}'.includes(letter)) depth--;
+    if (depth < 0) return {text};
+    if (letter === ',' && !depth) given.push('');
+    else given[given.length - 1] += letter;
+  }
+  return {call: call[1], given: given.map(part => part.trim()).filter(Boolean).map(codeOf)};
+}
+
+// As dart format sets it: on one line of 80 where it fits, else each argument on its own.
+function setCode(code, indent, column, after) {
+  const name = code.name ? code.name + ': ' : '';
+  const short = code.text ?? code.call + '(' + code.given.map(part => setCode(part, 0, -Infinity, 0)).join(', ') + ')';
+  if (code.text !== undefined || column + name.length + short.length + after <= 80) return name + short;
+  const inner = ' '.repeat(indent + 2);
+  return name + code.call + '(\n' + code.given.map(part => inner + setCode(part, indent + 2, indent + 2, 1) + ',\n').join('') +
+    ' '.repeat(indent) + ')';
+}

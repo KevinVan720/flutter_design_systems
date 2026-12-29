@@ -30,6 +30,7 @@ Map<String, Object> lookAppearance(String id) {
     'stylesDarkFoot': ?look['stylesDarkFoot'],
     'stylesAlike': ?look['stylesAlike'],
     'renamedStyles': ?look['renamedStyles'],
+    if (adjustable.containsKey(id)) 'adjust': true,
   };
 }
 
@@ -569,7 +570,7 @@ void renderStint() {
     slug: 'stint',
     title: 'Stint',
     description: intro,
-    files: ['phone.css', 'phone.js', 'keyboard.js', 'stint.js'],
+    files: ['phone.css', 'phone.js', 'keyboard.js', 'adjust.js', 'stint.js'],
     content:
         '''
       <div class="stint-app">
@@ -634,6 +635,10 @@ String studyPanel(String first) {
       '<div class="settings-body">'
       '${chips('label-style', 'Style', 'preset')}'
       '${chips('label-palette', 'Palette', 'accent')}'
+      '${adjustSection(density: '<div class="adjust-density"><span id="cap-density">Density</span>${segment('density', 'cap-density', [
+        ['standard', 'Standard'],
+        ['compact', 'Compact'],
+      ])}<span class="seg-off" hidden></span></div>')}'
       '${choice('width', 'Device', [
         ['1440', 'Desktop', 'monitor'],
         ['820', 'Tablet', 'tablet'],
@@ -648,10 +653,6 @@ String studyPanel(String first) {
         ['1.5', '150%'],
         ['2', '200%'],
       ])}'
-      '${choice('density', 'Density', [
-        ['standard', 'Standard'],
-        ['compact', 'Compact'],
-      ], '<span class="seg-off" hidden></span>')}'
       '${choice('lang', 'Language', [
         ['en', 'English', '', 'en'],
         ['ar', 'العربية', '', 'ar'],
@@ -697,9 +698,8 @@ void renderDiscontinued() {
         textLink('All design systems', 'looks.md'),
       ]);
     }
-    void leadOn(String path, String to, String title) => write(
-      File.fromUri(output.uri.resolve('$path/index.html')),
-      '''
+    void leadOn(String path, String to, String title) =>
+        write(File.fromUri(output.uri.resolve('$path/index.html')), '''
 <!doctype html>
 <html lang="en">
 <head>
@@ -713,8 +713,7 @@ void renderDiscontinued() {
 <p><a href="$to">${escape(title)}</a></p>
 </body>
 </html>
-''',
-    );
+''');
     for (final preset in value['presets'] as List) {
       leadOn(
         'presets/$look/$preset',

@@ -94,6 +94,34 @@ if (live) {
   let device = 'phone';
   let opened = '';
   if (live.dataset.only) theme = live.dataset.only;
+  // What is changed in the preset: the address keeps it, the running app follows, and the code below holds it.
+  let changes = params.get('adjust') || '';
+  const code = document.querySelector('.preset-code code');
+  const ownCode = code.innerHTML;
+  const changedCode = document.querySelector('#adjusted-code');
+  let adjustFrame = 0;
+  const adjust = changedCode && new AdjustSection(text => {
+    changes = text;
+    adjustFrame ||= requestAnimationFrame(() => {
+      adjustFrame = 0;
+      frame.contentWindow.postMessage({type: 'stint-options', params: {adjust: changes}}, location.origin);
+      showChanges();
+    });
+  });
+  function showChanges() {
+    keep('adjust', changes);
+    for (const link of document.querySelectorAll('a[data-stint]')) {
+      const url = new URL(link.href);
+      if (changes) url.searchParams.set('adjust', changes);
+      else url.searchParams.delete('adjust');
+      link.href = url;
+    }
+    const written = adjust.written(changedCode.content.textContent, JSON.parse(changedCode.dataset.beside));
+    code.innerHTML = written ? changedCode.innerHTML.replace(changedPlace, () => written.replace(/[&<>]/g, sign => '&#' + sign.charCodeAt(0) + ';')) : ownCode;
+  }
+  adjust?.show({look: live.dataset.look, style: live.dataset.style, palette: 'preset', text: changes, offered: true}).then(() => {
+    if (changes) showChanges();
+  });
   const fit = () => {
     const room = stage.clientWidth;
     if (device === 'phone') {
@@ -131,7 +159,7 @@ if (live) {
     keyboard.forget();
     box.setAttribute('aria-busy', 'true');
     box.classList.toggle('night', theme === 'night');
-    for (const [key, value] of Object.entries({...now, keyboard: mouse ? '1' : '0'})) url.searchParams.set(key, value);
+    for (const [key, value] of Object.entries({...now, keyboard: mouse ? '1' : '0', ...(changes ? {adjust: changes} : {})})) url.searchParams.set(key, value);
     frame.src = url;
   };
   followFrame(frame);

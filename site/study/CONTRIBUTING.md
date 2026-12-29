@@ -18,6 +18,19 @@ Read `StintController.visible` for search, intersecting filters and sort. Use it
 
 The look owns composition, field controllers, overlay presentation and how it draws interactive states. Use its public widgets and the `ui_core` behaviors they expose. Where a look needs a different visual treatment, paint the relevant `ui_core` builder with the look’s tokens. Keep keyboard traversal, list/detail routing, calendar navigation, combobox search interactions, focus restoration and semantics in those primitives. Register the look’s localized control names as well as the app strings. [Minimal Arabic control adapter](minimal_ui/lib/src/localizations.dart)
 
+## Settings under Adjust
+
+The documentation lets a reader change three to six settings of a design system while its app runs. Write them as a `LookSettings` in `lib/design/settings.dart` of the study: first the ones everybody looks for, where the package has them (corner radius, border thickness, shadow), then what makes this design system itself, such as how much Sketch’s lines wobble. Only a public parameter can be one, for the page gives its code to copy. A design system after a real one offers what its maker lets an app set.
+
+- A `LookSlider` is a number between two ends, a `LookSwitch` is on or off, and a `LookChoice` is one of two to six things by name, such as the pattern of Sketch’s hatching. Each says how it reads its value from a theme, how it changes the theme and how an app writes that, as the parameter’s path and its value: `{'effects.wobble': '0.4'}`. It has no default: a style sets it by what `read` finds in its theme.
+- Every value is something an app could ship. Look at each at 402 and 1440 pixels, in light and dark mode, in the default and in the style that goes furthest. `cornersAt` moves all corners of a scale together, within the package’s own ranges.
+- `goneWith` takes a setting away beside a value with which it does nothing: the spacing of a hatching beside a flat fill.
+- Where a plain page shows little of the design system, a `LookGround` puts something else behind it, as Liquid Glass does with a photograph. It is no part of the theme, so the copied code doesn’t name it.
+- Add `siteSettings.on(context, …)` round the theme in `siteThemeOn`, and the look to `lookSettings` in `site/examples/lib/look_settings.dart`. Where the look’s app or its component previews take their theme from `siteTheme`, let them take it from `siteThemeOn`.
+- Where a setting shows only on some parts, or leaves some as they are, its `note` says so in a few words.
+
+`flutter test test/look_settings_test.dart` in `site/examples` fails if a value changes nothing or cuts a word, or if a style’s own value isn’t among them. On a built site `site/tool/adjust_test.mjs` analyses the code of every style and palette with every end and choice. [Sketch’s settings](sketch_ui/lib/design/settings.dart) · [An app that takes settings and no theme](liquid_glass_design_ui/lib/design/settings.dart)
+
 ## Five places and their shell
 
 | Place | Required behavior |

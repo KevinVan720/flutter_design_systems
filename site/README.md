@@ -97,6 +97,12 @@ own page too, twice as large (`assets/styles/`). A preset's page gets its senten
 A style that gets a new name goes into its look's `renamedStyles` in `looks.json`, the old id with the new one. Its old
 page then leads to the new one, and a link with the old id in `preset=` opens the new one, in the docs and in Stint.
 
+Under Adjust a reader changes a design system's own settings while Stint, a component or a preset runs, and copies its theme
+with them. Each look's list is in its study (`study/<package>/lib/design/settings.dart`,
+[how to write one](study/CONTRIBUTING.md#settings-under-adjust)). The build reads it into `docs/adjust/<look>.json`, the
+sliders with every style's own values and the code of each stop, and `docs/adjust/<look>-code.json`, the look's code in
+each style and palette: the page (`tool/adjust.js`) works nothing out by itself.
+
 ## Links
 
 Look, component and Stint links retain the selected look, preset, palette and brightness. A documentation link such as `/docs/dialog/?look=ledger` opens the component in that look. A standalone link such as

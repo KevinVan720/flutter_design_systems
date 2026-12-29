@@ -10,6 +10,7 @@ import 'package:markdown/markdown.dart' as markdown;
 import 'readme_looks.dart' show byName;
 import 'version.dart';
 
+part 'adjust.dart';
 part 'pages.dart';
 part 'preset_samples.dart';
 part 'presets.dart';
@@ -1041,7 +1042,8 @@ void renderComponent(String slug, String root, String relativeFile) {
       'lookPicker': lookPicker('look', selected: id),
       'styleRows':
           chipRow('label-style', 'Style', 'preset', link: presetLink(root)) +
-          chipRow('label-palette', 'Palette', 'palette'),
+          chipRow('label-palette', 'Palette', 'palette') +
+          adjustSection(folded: true),
       'firstLook': id,
       'firstLookName': escape(looks[id]!['name']),
       'firstLookPackage': looks[id]!['package'],
@@ -1059,7 +1061,7 @@ void renderComponent(String slug, String root, String relativeFile) {
           : component.title,
       description: plainText(words.lead),
       content: fragment,
-      files: ['site.js'],
+      files: ['adjust.js', 'site.js'],
     );
     componentText(slug, words, id, own: own);
   }
@@ -1110,6 +1112,7 @@ void main(List<String> args) {
   renderDirectories();
   renderPresets();
   renderStint();
+  renderAdjust();
   renderDiscontinued();
   renderNotFound();
   llmsText();
