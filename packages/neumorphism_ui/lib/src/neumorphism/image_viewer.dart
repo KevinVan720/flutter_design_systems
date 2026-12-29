@@ -13,6 +13,7 @@ import 'helpers/corners.dart';
 import 'helpers/icon_slot.dart';
 import 'helpers/moulded.dart';
 import 'raised.dart' show NeumorphicTooltip;
+import 'route_theme.dart';
 import 'shapes.dart';
 import 'tell.dart' show NeumorphicCircularProgressIndicator;
 import 'theme.dart';
@@ -212,9 +213,7 @@ Future<int?> showNeumorphicImageViewer(
 }) {
   final t = NeumorphicTheme.of(context);
   final navigator = Navigator.of(context, rootNavigator: true);
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
-  Widget dressed(Widget child) =>
-      themes.wrap(DefaultTextStyle(style: t.textTheme.body, child: child));
+  final dressed = neumorphicRouteTheme(context);
   return navigator.push(
     RawImageViewerRoute(
       images: images,
