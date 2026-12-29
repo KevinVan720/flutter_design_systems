@@ -22,10 +22,17 @@ import 'tone.dart' show GlassToneLayer;
 /// its first piece. A clip around only some of the pieces may cut off the others.
 class GlassGroup extends SingleChildRenderObjectWidget {
   /// Creates a group.
-  const GlassGroup({
+  const GlassGroup({super.key, this.spacing = 8, super.child})
+    : lean = true,
+      melt = 0,
+      held = false;
+
+  /// The same, with what only this package's own parts set.
+  @internal
+  const GlassGroup.internal({
     super.key,
     this.spacing = 8,
-    @internal this.lean = true,
+    this.lean = true,
     super.child,
   }) : melt = 0,
        held = false;
@@ -975,7 +982,6 @@ class GlassGroupLayer extends PaneLayer {
           g.rest,
           ...g.layer.laws.words,
           g.layer.laws.wordInk,
-          g.layer.laws.white,
         ],
         p.pose,
         p.layer.laws.tint,
@@ -983,7 +989,6 @@ class GlassGroupLayer extends PaneLayer {
         p.layer.laws.fade,
         ...p.layer.laws.words,
         p.layer.laws.wordInk,
-        p.layer.laws.white,
         p.layer.laws.thin,
         p.layer.laws.pane,
         p.light,
@@ -1094,7 +1099,6 @@ class GlassGroupLayer extends PaneLayer {
           of,
         ),
         wordInk: _ink([p, ...p.united], of),
-        white: [p, ...p.united].any((q) => of(q.layer).white),
         thin: look.thin,
         pane: look.pane,
         light: light,
@@ -1129,7 +1133,6 @@ class GlassGroupLayer extends PaneLayer {
       wordInk: _ink([
         for (final p in pieces) ...[p, ...p.united],
       ], of),
-      white: pieces.any((p) => [p, ...p.united].any((q) => of(q.layer).white)),
       thin: look.thin,
       pane: look.pane,
       light: light,

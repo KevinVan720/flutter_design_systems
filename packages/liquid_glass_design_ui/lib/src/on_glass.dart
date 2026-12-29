@@ -15,12 +15,14 @@ class OnGlass extends InheritedWidget {
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<OnGlass>() != null;
 
-  /// The fill of a card on glass.
+  /// How many levels a card on glass is lighter than the glass under it: light, dark, and both with more contrast.
   //
   // Apple's inspector (its glass 230, 234, 238 over white, about 139, 154, 143 over the photograph, 124, 129, 131 in the dark over
   // white, 33, 47, 34 over the dark photograph) takes a card 15 levels darker than the glass in the light, 36 with more contrast, and 15 lighter
-  // in the dark, whatever is under it. A share of black or white can only take a share of the level, so these are the shares that keep the card
-  // on a white page within a level of Apple's and on the photograph within ten. With more contrast in the dark: not measured, as in the light.
+  // in the dark, whatever is under it; so does a sheet at half height. With more contrast in the dark: not measured, as in the light.
+  static const cardStep = (-15.0, 15.0, -36.0, 36.0);
+
+  /// The fill of a card on glass where it can't be a step from it: a share of black or white, within a level of [cardStep] on a white page.
   static const card = Tones(
     Color(0x12000000),
     Color(0x13FFFFFF),
@@ -153,6 +155,10 @@ class OnSheet extends InheritedNotifier<SheetGround> {
     Color(0xFFE8E8E8),
     Color(0xFF404043),
   );
+
+  /// How opaque a card on [context]'s sheet is, 0 on its glass to 1.
+  static double solidOf(BuildContext context) =>
+      groundOf(context)?.x.clamp(0.0, 1.0) ?? 1;
 
   /// The fill of a card on [context]'s sheet: the tint over the glass, and the opaque card over it as far as the grouped colour has come;
   /// mixed as one laid over the other, so that it never darkens on the way.

@@ -43,6 +43,19 @@ class GlassFeel {
   /// Apple's.
   static const standard = GlassFeel();
 
+  /// This one with some of it changed.
+  GlassFeel copyWith({
+    double? rigidity,
+    double? bounciness,
+    double? stickiness,
+    double? growth,
+  }) => GlassFeel(
+    rigidity: rigidity ?? this.rigidity,
+    bounciness: bounciness ?? this.bounciness,
+    stickiness: stickiness ?? this.stickiness,
+    growth: growth ?? this.growth,
+  );
+
   /// [spring] with this feel: for motion of your own that should move as the glass does.
   SpringDescription spring(SpringDescription spring) {
     if (this == standard) return spring;
@@ -118,7 +131,7 @@ class GlassOptics {
   final double clarity;
 
   /// How blurred the page behind is, from 0 to 2: 0 sharp, 1 as behind Apple's glass, 2 only its colours. Under words the page is frosted
-  /// at least as behind Apple's glass, so that its own words read no more behind them than there (our own rule): a style's frost shows around
+  /// at least as behind Apple's glass, so that its own words read no more behind them than there: a style's frost shows around
   /// them, in the rim and on glass without words. Below .25 it is frosted so along the whole of a bar or a button that words or symbols lie on, so
   /// that the print under its ends never shows there bent; only glass without them shows the page sharp.
   final double frost;
@@ -127,10 +140,11 @@ class GlassOptics {
   /// wider rim.
   final double thickness;
 
-  /// How bright the light along the rim is: 0 none, 1 as on Apple's glass.
+  /// How bright the light along the rim is: 0 none, 1 as on Apple's glass. A large pane that words are read on, such as a sheet, an alert, a
+  /// popover or a sidebar, keeps Apple's, so that its edge shows no band of its own.
   final double rimLight;
 
-  /// How dark its shadow is: 0 none, 1 as Apple's glass casts.
+  /// How dark its shadow is: 0 none, 1 as Apple's glass casts. A sidebar casts none.
   final double shadow;
 
   /// How milky the glass is, from 0 to 1: 0 as Apple's, 1 one even tone of its own, light in light mode and dark in dark mode, whatever lies
@@ -146,6 +160,27 @@ class GlassOptics {
 
   /// Apple's.
   static const standard = GlassOptics();
+
+  /// This one with some of it changed.
+  GlassOptics copyWith({
+    double? clarity,
+    double? frost,
+    double? thickness,
+    double? rimLight,
+    double? shadow,
+    double? milk,
+    double? rimSoftness,
+    double? rimFilm,
+  }) => GlassOptics(
+    clarity: clarity ?? this.clarity,
+    frost: frost ?? this.frost,
+    thickness: thickness ?? this.thickness,
+    rimLight: rimLight ?? this.rimLight,
+    shadow: shadow ?? this.shadow,
+    milk: milk ?? this.milk,
+    rimSoftness: rimSoftness ?? this.rimSoftness,
+    rimFilm: rimFilm ?? this.rimFilm,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -200,12 +235,15 @@ GlassOptics barOptics(GlassOptics o) {
 /// GlassApp(style: GlassStyle.ice, home: const Home())
 /// ```
 ///
-/// or made from optics and a feel:
+/// or made from optics and a feel, or from another one with [copyWith]:
 ///
 /// ```dart
 /// const lens = GlassStyle(
 ///   optics: GlassOptics(frost: .4, thickness: 2),
 ///   feel: GlassFeel(bounciness: 0),
+/// );
+/// final clearerIce = GlassStyle.ice.copyWith(
+///   optics: GlassStyle.ice.optics.copyWith(milk: .3),
 /// );
 /// ```
 ///
@@ -256,6 +294,10 @@ class GlassStyle {
     ),
     feel: GlassFeel(bounciness: 1.05, stickiness: 1.1),
   );
+
+  /// This one with some of it changed.
+  GlassStyle copyWith({GlassOptics? optics, GlassFeel? feel}) =>
+      GlassStyle(optics: optics ?? this.optics, feel: feel ?? this.feel);
 
   @override
   bool operator ==(Object other) =>

@@ -26,8 +26,8 @@ void main() {
             onPressed: () {},
             menuLabel: 'More',
             items: [
-              GlassMenuItem(label: 'Reply all', onSelected: () {}),
-              GlassMenuItem(label: 'Forward', onSelected: () {}),
+              GlassMenuItem(label: 'Reply all', onPressed: () {}),
+              GlassMenuItem(label: 'Forward', onPressed: () {}),
             ],
           ),
         ),

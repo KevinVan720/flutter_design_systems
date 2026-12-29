@@ -444,11 +444,11 @@ void main() {
       items: [
         GlassMenuItem(
           label: 'New Task',
-          onSelected: () => picked?.add('New Task'),
+          onPressed: () => picked?.add('New Task'),
         ),
         GlassMenuItem(
           label: 'Show the Tour',
-          onSelected: () => picked?.add('Show the Tour'),
+          onPressed: () => picked?.add('Show the Tour'),
         ),
       ],
       child: const Icon(IconData(0xe000)),
@@ -676,11 +676,11 @@ void main() {
             GlassMenuItem(
               label: 'New Task',
               icon: const Icon(IconData(0xe001)),
-              onSelected: () {},
+              onPressed: () {},
             ),
             GlassMenuItem(
               label: 'Export Data to Another App',
-              onSelected: () {},
+              onPressed: () {},
             ),
           ],
           child: const Icon(IconData(0xe000)),

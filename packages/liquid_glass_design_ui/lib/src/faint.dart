@@ -21,13 +21,18 @@ class Faint extends StatelessWidget {
     seconds: Moves.of(context) == Moves.none ? 0 : GlassChange.duration,
     curve: Curves.easeInOut,
     builder: (context, strength, child) =>
-        _Strength(strength: strength, child: child),
+        Strength(strength: strength, child: child),
     child: child,
   );
 }
 
-class _Strength extends SingleChildRenderObjectWidget {
-  const _Strength({required this.strength, super.child});
+/// Shows [child] at [strength], from 0 to 1, as an [Opacity] does, but with no layer of its own where all of it shows. An [Opacity] keeps one at
+/// full strength too: in the rows of a list each cuts the page's picture in two, and all the pieces are drawn in every frame.
+class Strength extends SingleChildRenderObjectWidget {
+  /// Creates it.
+  const Strength({super.key, required this.strength, super.child});
+
+  /// How much of [child] shows.
   final double strength;
 
   @override
@@ -45,22 +50,36 @@ class _RenderStrength extends RenderProxyBox {
   double _strength;
   set strength(double value) {
     if (value == _strength) return;
+    final layered = alwaysNeedsCompositing, seen = _alpha > 0;
     _strength = value;
+    if (layered != alwaysNeedsCompositing) markNeedsCompositingBitsUpdate();
+    if (seen != _alpha > 0) markNeedsSemanticsUpdate();
     markNeedsPaint();
   }
 
+  int get _alpha => (255 * _strength).round();
+
+  @override
+  bool get alwaysNeedsCompositing =>
+      child != null && _alpha > 0 && _alpha < 255;
+
   @override
   void paint(PaintingContext context, Offset offset) {
-    if (_strength == 1) {
+    if (_alpha == 0 || _alpha == 255) {
       layer = null;
-      super.paint(context, offset);
+      if (_alpha > 0) super.paint(context, offset);
     } else {
       layer = context.pushOpacity(
         offset,
-        (255 * _strength).round(),
+        _alpha,
         super.paint,
         oldLayer: layer as OpacityLayer?,
       );
     }
+  }
+
+  @override
+  void visitChildrenForSemantics(RenderObjectVisitor visitor) {
+    if (_alpha > 0) super.visitChildrenForSemantics(visitor);
   }
 }

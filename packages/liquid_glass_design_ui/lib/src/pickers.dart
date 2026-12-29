@@ -30,6 +30,7 @@ import 'popover.dart';
 import 'segments.dart';
 import 'sheet.dart';
 import 'button.dart';
+import 'field_error.dart';
 import 'fields.dart' show GlassTextFieldStyle, deskFieldLine, deskFieldPaper;
 import 'fonts.dart';
 import 'press_reach.dart';
@@ -204,10 +205,10 @@ class GlassCalendar extends StatefulWidget {
     required this.firstDate,
     required this.lastDate,
     this.currentDate,
-    this.selectable,
+    this.selectableDayPredicate,
     this.showTime = false,
     this.timeLabel,
-    this.use24HourFormat,
+    this.alwaysUse24HourFormat,
     this.brightness,
   }) : _popover = false,
        _isRange = false,
@@ -249,7 +250,7 @@ class GlassCalendar extends StatefulWidget {
     required this.firstDate,
     required this.lastDate,
     this.currentDate,
-    this.selectable,
+    this.selectableDayPredicate,
     this.namedRanges = const [],
     this.brightness,
   }) : value = range?.start ?? firstDate,
@@ -258,7 +259,7 @@ class GlassCalendar extends StatefulWidget {
        _isRange = true,
        showTime = false,
        timeLabel = null,
-       use24HourFormat = null;
+       alwaysUse24HourFormat = null;
 
   static void _ignore(DateTime _) {}
 
@@ -269,7 +270,7 @@ class GlassCalendar extends StatefulWidget {
     required this.firstDate,
     required this.lastDate,
     this.currentDate,
-    this.selectable,
+    this.selectableDayPredicate,
     this.brightness,
   }) : _popover = true,
        _isRange = false,
@@ -278,7 +279,7 @@ class GlassCalendar extends StatefulWidget {
        onRangeChanged = null,
        showTime = false,
        timeLabel = null,
-       use24HourFormat = null;
+       alwaysUse24HourFormat = null;
 
   final bool _popover;
 
@@ -312,7 +313,7 @@ class GlassCalendar extends StatefulWidget {
   final DateTime? currentDate;
 
   /// Which days can be chosen, beside the bounds; null for all.
-  final bool Function(DateTime day)? selectable;
+  final bool Function(DateTime day)? selectableDayPredicate;
 
   /// Whether a row under the weeks shows [value]'s time, in a capsule that opens its wheels on glass, as SwiftUI's graphical date picker
   /// with the hour and minute does. A day chosen keeps the time.
@@ -322,7 +323,7 @@ class GlassCalendar extends StatefulWidget {
   final String? timeLabel;
 
   /// Whether the time is shown in 24 hours; null: as the platform shows it.
-  final bool? use24HourFormat;
+  final bool? alwaysUse24HourFormat;
 
   /// Light or dark; the platform's when null.
   final Brightness? brightness;
@@ -487,7 +488,9 @@ class _GlassCalendarState extends State<GlassCalendar>
           : (month == null ? widget.value : _days.selectedDate),
       currentDate: widget.currentDate,
       // A calendar that can't be used takes no day: a tap or a key must not move its choice.
-      selectable: widget.onChanged == null ? _never : widget.selectable,
+      selectable: widget.onChanged == null
+          ? _never
+          : widget.selectableDayPredicate,
     );
     if (month == null) days.addListener(_changed);
     return days;
@@ -538,7 +541,7 @@ class _GlassCalendarState extends State<GlassCalendar>
     if (old.firstDate != widget.firstDate ||
         old.lastDate != widget.lastDate ||
         old.currentDate != widget.currentDate ||
-        old.selectable != widget.selectable ||
+        old.selectableDayPredicate != widget.selectableDayPredicate ||
         (old.onChanged == null) != (widget.onChanged == null)) {
       _days.dispose();
       _days = _controller();
@@ -554,7 +557,9 @@ class _GlassCalendarState extends State<GlassCalendar>
           initialMonth: month,
           selectedRange: widget.range,
           currentDate: widget.currentDate,
-          selectable: widget.onChanged == null ? _never : widget.selectable,
+          selectable: widget.onChanged == null
+              ? _never
+              : widget.selectableDayPredicate,
         )..addListener(_changed);
       }
     } else if (!_sameDay(old.value, widget.value) &&
@@ -645,7 +650,7 @@ class _GlassCalendarState extends State<GlassCalendar>
                 ),
               ),
               GlassDatePicker(
-                mode: GlassDateWheelMode.time,
+                mode: GlassDatePickerMode.time,
                 value: v,
                 onChanged: changed == null
                     ? null
@@ -654,7 +659,7 @@ class _GlassCalendarState extends State<GlassCalendar>
                       ),
                 firstDate: widget.firstDate,
                 lastDate: widget.lastDate,
-                use24HourFormat: widget.use24HourFormat,
+                alwaysUse24HourFormat: widget.alwaysUse24HourFormat,
                 semanticLabel: timeLabel,
                 brightness: widget.brightness,
               ),
@@ -818,22 +823,18 @@ class _GlassCalendarState extends State<GlassCalendar>
         title = _style(_headline, body),
         weekday = _style(_footnote, body);
     final way = Directionality.of(context), square = body >= 28;
-    // In a popover: the title's middle 35.2 under the top, the weekdays' 77.85, the first week's 109.5, weeks 45.6 apart.
+    // In a popover: the title's middle 35.2 under the top, the weekdays' 78.35, the first week's 110.7, weeks 45.7 apart.
     final pop = widget._popover,
         dot = pop ? 42.7 : _dot,
         inset = pop ? 17.2 : 13.8;
-    final pitch = _byNumber(_pitch, numeral) * (pop ? 45.6 / 55.65 : 1),
+    final pitch = _byNumber(_pitch, numeral) * (pop ? 45.7 / 55.65 : 1),
         header = 2 * (_byNumber(_titleMid, numeral) + (pop ? 7.7 : 0));
     // Our numbers stand 0.8 lower in their line than Apple's, so the weekdays' row is that much shorter.
     final heads =
-        _byNumber(_firstMid, numeral) +
-        (pop ? 2.8 : 0) -
-        pitch / 2 -
-        header -
-        .8;
+        _byNumber(_firstMid, numeral) + (pop ? 4 : 0) - pitch / 2 - header - .8;
     final headsDown =
         _byNumber(_weekdayMid, numeral) +
-        (pop ? 7.65 : 0) -
+        (pop ? 8.15 : 0) -
         header -
         heads / 2 -
         .15;
@@ -1324,7 +1325,7 @@ class _Hidden extends StatelessWidget {
 }
 
 /// What a [GlassDateWheel] turns through.
-enum GlassDateWheelMode {
+enum GlassDatePickerMode {
   /// The month, the day and the year.
   date,
 
@@ -1413,7 +1414,7 @@ class _Wheels extends StatelessWidget {
   final Brightness? brightness;
   final String? semanticLabel;
 
-  static const _height = 216.0, _lift = -1.4, _gap = 5.0;
+  static const _height = 216.0, _lift = -.1, _gap = 5.0;
 
   // The rows fade between [fade] points from the middle: whole to there, gone at its end.
   static LinearGradient _fading((double, double) fade) => LinearGradient(
@@ -1524,112 +1525,115 @@ class _Wheels extends StatelessWidget {
               children: [
                 Positioned.fill(
                   child: RepaintBoundary(
-                    child: RawPicker(
-                      columns: (s) => [
-                        for (final c in columns(s))
-                          RawPickerColumn(
-                            itemCount: c.names.length,
-                            itemLabel: c.names.elementAt,
-                            looping: c.looping,
-                            semanticLabel: c.label,
-                          ),
-                      ],
-                      selection: selection,
-                      onChanged: onChanged,
-                      itemExtent: extent,
-                      diameterRatio: 1.07,
-                      squeeze: squeeze,
-                      perspective: .003,
-                      useMagnifier: magnification != 1,
-                      magnification: magnification,
-                      overAndUnderCenterOpacity: .353,
-                      semanticLabel: semanticLabel,
-                      itemBuilder: (context, d) {
-                        final spot = spots[d.column];
-                        return Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            Positioned(
-                              left: spot.at - spot.middle + spot.reach,
-                              top: 0,
-                              bottom: 0,
-                              child: FractionalTranslation(
-                                translation: Offset(
-                                  -(shown[d.column].align + 1) / 2,
-                                  0,
-                                ),
-                                child: Transform.translate(
-                                  offset: const Offset(0, _lift),
-                                  child: Center(
-                                    child: Text(
-                                      d.label,
-                                      maxLines: 1,
-                                      softWrap: false,
-                                      style: _words(size, ink),
+                    child: ScrollConfiguration(
+                      behavior: _WheelScroll(ScrollConfiguration.of(context)),
+                      child: RawPicker(
+                        columns: (s) => [
+                          for (final c in columns(s))
+                            RawPickerColumn(
+                              itemCount: c.names.length,
+                              itemLabel: c.names.elementAt,
+                              looping: c.looping,
+                              semanticLabel: c.label,
+                            ),
+                        ],
+                        selection: selection,
+                        onChanged: onChanged,
+                        itemExtent: extent,
+                        diameterRatio: 1.07,
+                        squeeze: squeeze,
+                        perspective: .003,
+                        useMagnifier: magnification != 1,
+                        magnification: magnification,
+                        overAndUnderCenterOpacity: .353,
+                        semanticLabel: semanticLabel,
+                        itemBuilder: (context, d) {
+                          final spot = spots[d.column];
+                          return Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Positioned(
+                                left: spot.at - spot.middle + spot.reach,
+                                top: 0,
+                                bottom: 0,
+                                child: FractionalTranslation(
+                                  translation: Offset(
+                                    -(shown[d.column].align + 1) / 2,
+                                    0,
+                                  ),
+                                  child: Transform.translate(
+                                    offset: const Offset(0, _lift),
+                                    child: Center(
+                                      child: Text(
+                                        d.label,
+                                        maxLines: 1,
+                                        softWrap: false,
+                                        style: _words(size, ink),
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
-                        );
-                      },
-                      // The keyboard's ring round a focused wheel's middle row.
-                      columnBuilder: (context, d, wheel) => Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          wheel,
-                          Positioned(
-                            left:
-                                spots[d.column].left -
-                                spots[d.column].middle +
-                                spots[d.column].reach,
-                            width: spots[d.column].width,
-                            top: (_height - band) / 2,
-                            height: band,
-                            child: IgnorePointer(
-                              // Within the place: the wheels lie side by side, and the first and the last end at the page's margin.
-                              child: Ring(
-                                shown: d.states.contains(WidgetState.focused),
-                                lap: Ring.wide,
-                                child: const SizedBox.expand(),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      // Apple fades the rows far from the middle: whole to 55 points from it, nothing at 100 (the third rows at .53, the fourth
-                      // at .27 of the others).
-                      layoutBuilder: (context, wheels) => ShaderMask(
-                        blendMode: BlendMode.dstIn,
-                        shaderCallback: (r) => _fading(fade).createShader(r),
-                        // A wheel reaches as far to both sides of where its chosen row grows round, and takes touches in its own place only.
-                        child: Stack(
+                            ],
+                          );
+                        },
+                        // The keyboard's ring round a focused wheel's middle row.
+                        columnBuilder: (context, d, wheel) => Stack(
+                          fit: StackFit.expand,
                           children: [
-                            for (final (i, spot) in spots.indexed)
-                              Positioned(
-                                left: spot.left - _gap / 2,
-                                width: spot.width + _gap,
-                                top: 0,
-                                bottom: 0,
-                                child: Stack(
-                                  clipBehavior: Clip.none,
-                                  children: [
-                                    Positioned(
-                                      left:
-                                          spot.middle -
-                                          spot.reach -
-                                          spot.left +
-                                          _gap / 2,
-                                      width: spot.reach * 2,
-                                      top: 0,
-                                      bottom: 0,
-                                      child: wheels[i],
-                                    ),
-                                  ],
+                            wheel,
+                            Positioned(
+                              left:
+                                  spots[d.column].left -
+                                  spots[d.column].middle +
+                                  spots[d.column].reach,
+                              width: spots[d.column].width,
+                              top: (_height - band) / 2,
+                              height: band,
+                              child: IgnorePointer(
+                                // Within the place: the wheels lie side by side, and the first and the last end at the page's margin.
+                                child: Ring(
+                                  shown: d.states.contains(WidgetState.focused),
+                                  lap: Ring.wide,
+                                  child: const SizedBox.expand(),
                                 ),
                               ),
+                            ),
                           ],
+                        ),
+                        // Apple fades the rows far from the middle: whole to 55 points from it, nothing at 100 (the third rows at .53, the fourth
+                        // at .27 of the others).
+                        layoutBuilder: (context, wheels) => ShaderMask(
+                          blendMode: BlendMode.dstIn,
+                          shaderCallback: (r) => _fading(fade).createShader(r),
+                          // A wheel reaches as far to both sides of where its chosen row grows round, and takes touches in its own place only.
+                          child: Stack(
+                            children: [
+                              for (final (i, spot) in spots.indexed)
+                                Positioned(
+                                  left: spot.left - _gap / 2,
+                                  width: spot.width + _gap,
+                                  top: 0,
+                                  bottom: 0,
+                                  child: Stack(
+                                    clipBehavior: Clip.none,
+                                    children: [
+                                      Positioned(
+                                        left:
+                                            spot.middle -
+                                            spot.reach -
+                                            spot.left +
+                                            _gap / 2,
+                                        width: spot.reach * 2,
+                                        top: 0,
+                                        bottom: 0,
+                                        child: wheels[i],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -1662,6 +1666,42 @@ class _Wheels extends StatelessWidget {
       ),
     );
   }
+}
+
+// The app's scrolling, [inner], for wheels, which a gentle flick doesn't throw.
+class _WheelScroll extends ScrollBehavior {
+  const _WheelScroll(this.inner);
+
+  final ScrollBehavior inner;
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) =>
+      _WheelPhysics(parent: inner.getScrollPhysics(context));
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => inner.dragDevices;
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => inner.buildOverscrollIndicator(context, child, details);
+
+  @override
+  bool shouldNotify(_WheelScroll old) => inner != old.inner;
+}
+
+class _WheelPhysics extends ScrollPhysics {
+  const _WheelPhysics({super.parent});
+
+  @override
+  _WheelPhysics applyTo(ScrollPhysics? ancestor) =>
+      _WheelPhysics(parent: buildParent(ancestor));
+
+  // Let go of more slowly than this, Apple's wheel settles on the row it stands at; faster, it runs on as a list does.
+  @override
+  double get minFlingVelocity => 320;
 }
 
 // Apple's date and time wheels: rows 29.06 high, 1.158 close, their words 20.06 points and 1.17 times that on the chosen row, which is
@@ -1743,7 +1783,7 @@ class GlassPicker extends StatelessWidget {
 /// points). Give them 320 to keep every word inside.
 ///
 /// ```dart
-/// SizedBox(width: 320, child: GlassDateWheel(value: alarm, onChanged: (next) => setState(() => alarm = next), mode: GlassDateWheelMode.time))
+/// SizedBox(width: 320, child: GlassDateWheel(value: alarm, onChanged: (next) => setState(() => alarm = next), mode: GlassDatePickerMode.time))
 /// ```
 class GlassDateWheel extends StatelessWidget {
   /// Creates wheels showing [value].
@@ -1751,10 +1791,10 @@ class GlassDateWheel extends StatelessWidget {
     super.key,
     required this.value,
     required this.onChanged,
-    this.mode = GlassDateWheelMode.date,
+    this.mode = GlassDatePickerMode.date,
     this.firstDate,
     this.lastDate,
-    this.use24HourFormat,
+    this.alwaysUse24HourFormat,
     this.semanticLabel,
     this.brightness,
   }) : _monthsOnly = false,
@@ -1767,8 +1807,8 @@ class GlassDateWheel extends StatelessWidget {
     this.lastDate,
     this.brightness,
     double width = 408,
-  }) : mode = GlassDateWheelMode.date,
-       use24HourFormat = false,
+  }) : mode = GlassDatePickerMode.date,
+       alwaysUse24HourFormat = false,
        semanticLabel = null,
        _monthsOnly = true,
        _width = width;
@@ -1777,9 +1817,9 @@ class GlassDateWheel extends StatelessWidget {
   const GlassDateWheel._popover({
     required this.value,
     required this.onChanged,
-    this.use24HourFormat,
+    this.alwaysUse24HourFormat,
     this.brightness,
-  }) : mode = GlassDateWheelMode.time,
+  }) : mode = GlassDatePickerMode.time,
        firstDate = null,
        lastDate = null,
        semanticLabel = null,
@@ -1793,7 +1833,7 @@ class GlassDateWheel extends StatelessWidget {
   final ValueChanged<DateTime>? onChanged;
 
   /// Which wheels show.
-  final GlassDateWheelMode mode;
+  final GlassDatePickerMode mode;
 
   /// The earliest it offers; null: a hundred years back.
   final DateTime? firstDate;
@@ -1802,7 +1842,7 @@ class GlassDateWheel extends StatelessWidget {
   final DateTime? lastDate;
 
   /// Whether the hours go to 23 without AM and PM; null: as the device's settings or else the language say.
-  final bool? use24HourFormat;
+  final bool? alwaysUse24HourFormat;
 
   /// What a screen reader calls it.
   final String? semanticLabel;
@@ -1857,14 +1897,14 @@ class GlassDateWheel extends StatelessWidget {
       return after ? '$day $weekday' : '$weekday $day';
     }
 
-    final h24 = _hours24(context, use24HourFormat);
+    final h24 = _hours24(context, alwaysUse24HourFormat);
     final parts = _monthsOnly
         ? [
             for (final part in _dateParts(loc))
               if (part != _Part.day) part,
           ]
         : _partsOf(mode, loc, h24: h24, rtl: rtl);
-    final time = mode == GlassDateWheelMode.time;
+    final time = mode == GlassDatePickerMode.time;
     int of(List<int> rows, _Part part) => rows[parts.indexOf(part)];
     List<String> count(int from, int to) => [
       for (var i = from; i <= to; i++) loc.formatDecimal(i),
@@ -1955,7 +1995,7 @@ class GlassDateWheel extends StatelessWidget {
       var day = value, hour = value.hour, minute = value.minute;
       if (_monthsOnly) {
         return DateTime(years[of(rows, _Part.year)], of(rows, _Part.month) + 1);
-      } else if (mode == GlassDateWheelMode.date) {
+      } else if (mode == GlassDatePickerMode.date) {
         day = DateTime(
           years[of(rows, _Part.year)],
           of(rows, _Part.month) + 1,
@@ -1965,7 +2005,7 @@ class GlassDateWheel extends StatelessWidget {
         final row = of(rows, _Part.hour);
         minute = of(rows, _Part.minute);
         hour = h24 ? row : (row + 1) % 12 + 12 * of(rows, _Part.half);
-        if (mode == GlassDateWheelMode.dateAndTime) {
+        if (mode == GlassDatePickerMode.dateAndTime) {
           day = DateTime(
             start.year,
             start.month,
@@ -2022,18 +2062,18 @@ enum _Part { year, month, day, date, hour, minute, half }
 // The columns in the order they are read. A date's is the one the language writes a day in. The hours stand left of the minutes in every
 // language, right to left too, as a clock's digits do; AM and PM come where the language says them.
 List<_Part> _partsOf(
-  GlassDateWheelMode mode,
+  GlassDatePickerMode mode,
   RawWidgetsLocalizations loc, {
   required bool h24,
   required bool rtl,
 }) {
-  if (mode == GlassDateWheelMode.date) return _dateParts(loc);
+  if (mode == GlassDatePickerMode.date) return _dateParts(loc);
   final clock = rtl
           ? const [_Part.minute, _Part.hour]
           : const [_Part.hour, _Part.minute],
       halfFirst = loc.timeFieldPattern().startsWith('a');
   return [
-    if (mode == GlassDateWheelMode.dateAndTime) _Part.date,
+    if (mode == GlassDatePickerMode.dateAndTime) _Part.date,
     if (!h24 && halfFirst) _Part.half,
     ...clock,
     if (!h24 && !halfFirst) _Part.half,
@@ -2133,7 +2173,7 @@ final _letter = RegExp(r'\p{L}', unicode: true);
 ///   onChanged: (next) => setState(() => start = next),
 ///   firstDate: DateTime(2026),
 ///   lastDate: DateTime(2027),
-///   mode: GlassDateWheelMode.dateAndTime,
+///   mode: GlassDatePickerMode.dateAndTime,
 /// )
 /// ```
 class GlassDatePicker extends StatefulWidget {
@@ -2144,12 +2184,13 @@ class GlassDatePicker extends StatefulWidget {
     required this.onChanged,
     required this.firstDate,
     required this.lastDate,
-    this.mode = GlassDateWheelMode.date,
+    this.mode = GlassDatePickerMode.date,
     this.currentDate,
-    this.selectable,
-    this.use24HourFormat,
+    this.selectableDayPredicate,
+    this.alwaysUse24HourFormat,
     this.fieldStyle,
     this.semanticLabel,
+    this.errorText,
     this.brightness,
   });
 
@@ -2165,17 +2206,17 @@ class GlassDatePicker extends StatefulWidget {
   /// The latest day the calendar offers.
   final DateTime lastDate;
 
-  /// A day ([GlassDateWheelMode.date]), a time, or a day and a time.
-  final GlassDateWheelMode mode;
+  /// A day ([GlassDatePickerMode.date]), a time, or a day and a time.
+  final GlassDatePickerMode mode;
 
   /// Today, its number in the accent colour on a faint disc of it in the calendar; null: the device's today.
   final DateTime? currentDate;
 
   /// Which days the calendar lets be chosen, beside the bounds; null for all.
-  final bool Function(DateTime day)? selectable;
+  final bool Function(DateTime day)? selectableDayPredicate;
 
   /// A 24-hour clock; null: as the device's settings or else the language say.
-  final bool? use24HourFormat;
+  final bool? alwaysUse24HourFormat;
 
   /// With a Mac's sizes, what the typed day and time lie in: a white box with a line ([GlassTextFieldStyle.bordered]) when null, or a grey
   /// capsule ([GlassTextFieldStyle.filled]). Phones and iPads keep their capsules.
@@ -2183,6 +2224,9 @@ class GlassDatePicker extends StatefulWidget {
 
   /// What a screen reader calls it, as the label beside it reads.
   final String? semanticLabel;
+
+  /// What is wrong with the day or the time, in words under it, or null. A screen reader hears them as they come, and the field as invalid.
+  final String? errorText;
 
   /// Light or dark; the platform's when null.
   final Brightness? brightness;
@@ -2200,8 +2244,8 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
   void didUpdateWidget(GlassDatePicker old) {
     super.didUpdateWidget(old);
     if (widget.onChanged == null ||
-        (widget.mode == GlassDateWheelMode.date && _shown == 1) ||
-        (widget.mode == GlassDateWheelMode.time && _shown == 0)) {
+        (widget.mode == GlassDatePickerMode.date && _shown == 1) ||
+        (widget.mode == GlassDatePickerMode.time && _shown == 0)) {
       _open = null;
     }
   }
@@ -2255,9 +2299,9 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
         value = widget.value;
     final desk = GlassSizes.isDesktopOf(context),
         body = MediaQuery.textScalerOf(context).scale(Sizes.of(context).body),
-        h24 = _hours24(context, widget.use24HourFormat);
-    final day = widget.mode != GlassDateWheelMode.time,
-        time = widget.mode != GlassDateWheelMode.date;
+        h24 = _hours24(context, widget.alwaysUse24HourFormat);
+    final day = widget.mode != GlassDatePickerMode.time,
+        time = widget.mode != GlassDatePickerMode.date;
     // Apple's capsule is as tall as its line and 14 points, 36 with a time in it (34.33 and 36 at 17 points, 53.67 and 54 at accessibility
     // 2). With a Mac's sizes 24 high, as its small controls: ours.
     // AppKit's box is 26.
@@ -2285,161 +2329,167 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
             .replaceAll(' ', '\u202F'),
     ];
     final which = [if (day) 0, if (time) 1];
-    return GlassPopover(
-      open: _open != null,
-      onOpenChanged: (open) => open ? null : setState(() => _open = null),
-      // As iOS's compact date picker: its calendar leaves the tint under it as it is.
-      greysTint: false,
+    return FieldWithError(
+      errorText: widget.errorText,
+      enabled: on,
+      start: desk ? (boxed ? 8 : 10) : 12,
       brightness: widget.brightness,
-      margin: 20,
-      place: _place,
-      feel: _compactFeel,
-      shape: _pickerShape(context),
-      semanticLabel: widget.semanticLabel,
-      content: (context) => MacScaled(
-        child: _shown == 0
-            ? _short(
-                _popWidth,
-                GlassCalendar._popover(
-                  value: value,
-                  onChanged: on
-                      ? (d) => _chose(
-                          DateTime(
-                            d.year,
-                            d.month,
-                            d.day,
-                            value.hour,
-                            value.minute,
-                          ),
-                        )
-                      : null,
-                  firstDate: widget.firstDate,
-                  lastDate: widget.lastDate,
-                  currentDate: widget.currentDate,
-                  selectable: widget.selectable,
-                  brightness: widget.brightness,
-                ),
-              )
-            // Apple's time glass shows 204.3 points of the 216 the wheels take, their middle in its middle.
-            : SizedBox(
-                width: _popTimeWidth,
-                height: 204.3,
-                child: ClipRect(
-                  child: OverflowBox(
-                    minHeight: _Wheels._height,
-                    maxHeight: _Wheels._height,
-                    child: GlassDateWheel._popover(
-                      value: value,
-                      onChanged: on ? _chose : null,
-                      use24HourFormat: h24,
-                      brightness: widget.brightness,
+      child: GlassPopover.internal(
+        open: _open != null,
+        onOpenChanged: (open) => open ? null : setState(() => _open = null),
+        // As iOS's compact date picker: its calendar leaves the tint under it as it is.
+        greysTint: false,
+        brightness: widget.brightness,
+        margin: 20,
+        place: _place,
+        feel: _compactFeel,
+        shape: _pickerShape(context),
+        semanticLabel: widget.semanticLabel,
+        content: (context) => MacScaled(
+          child: _shown == 0
+              ? _short(
+                  _popWidth,
+                  GlassCalendar._popover(
+                    value: value,
+                    onChanged: on
+                        ? (d) => _chose(
+                            DateTime(
+                              d.year,
+                              d.month,
+                              d.day,
+                              value.hour,
+                              value.minute,
+                            ),
+                          )
+                        : null,
+                    firstDate: widget.firstDate,
+                    lastDate: widget.lastDate,
+                    currentDate: widget.currentDate,
+                    selectableDayPredicate: widget.selectableDayPredicate,
+                    brightness: widget.brightness,
+                  ),
+                )
+              // Apple's time glass shows 204.3 points of the 216 the wheels take, their middle in its middle.
+              : SizedBox(
+                  width: _popTimeWidth,
+                  height: 204.3,
+                  child: ClipRect(
+                    child: OverflowBox(
+                      minHeight: _Wheels._height,
+                      maxHeight: _Wheels._height,
+                      child: GlassDateWheel._popover(
+                        value: value,
+                        onChanged: on ? _chose : null,
+                        alwaysUse24HourFormat: h24,
+                        brightness: widget.brightness,
+                      ),
                     ),
                   ),
                 ),
-              ),
-      ),
-      child: TonesChange(
-        brightness: widget.brightness,
-        builder: (context, dark, strong) => Wrap(
-          alignment: WrapAlignment.end,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 4,
-          runSpacing: 4,
-          children: [
-            for (var i = 0; i < which.length; i++)
-              if (desk && which[i] == 0)
-                DateField(
-                  value: value,
-                  onChanged: widget.onChanged,
-                  firstDate: widget.firstDate,
-                  lastDate: widget.lastDate,
-                  semanticLabel: widget.semanticLabel,
-                  height: height,
-                  style: _words(body, pageInk(context).at(dark, strong)),
-                  fill: boxed
-                      ? deskFieldPaper(on: on, dark: dark, strong: strong)
-                      : on
-                      ? _capsuleFill.at(dark, strong)
-                      : const Color(0x00000000),
-                  line: boxed ? deskFieldLine(dark, strong) : null,
-                  dark: dark,
-                  strong: strong,
-                )
-              else if (desk && which[i] == 1)
-                TimeField(
-                  value: value,
-                  onChanged: widget.onChanged,
-                  use24HourFormat: h24,
-                  semanticLabel: widget.semanticLabel,
-                  height: height,
-                  style: _words(body, pageInk(context).at(dark, strong)),
-                  fill: boxed
-                      ? deskFieldPaper(on: on, dark: dark, strong: strong)
-                      : on
-                      ? _capsuleFill.at(dark, strong)
-                      : const Color(0x00000000),
-                  line: boxed ? deskFieldLine(dark, strong) : null,
-                  dark: dark,
-                  strong: strong,
-                )
-              else
-                RawButton(
-                  onPressed: on ? () => _toggle(which[i]) : null,
-                  expanded: _open == which[i],
-                  semanticLabel: widget.semanticLabel,
-                  semanticValue: which[i] == 0
-                      ? loc.formatFullDate(value)
-                      : words[i],
-                  builder: (context, states, _) => Ring(
-                    shown: states.contains(WidgetState.focused),
-                    shape: const GlassShape.capsule(),
-                    child: DecoratedBox(
-                      decoration: ShapeDecoration(
-                        color: on
-                            ? _capsuleFill.at(dark, strong)
-                            : const Color(0x00000000),
-                        shape: const StadiumBorder(),
-                      ),
-                      child: SizedBox(
-                        height: height,
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: desk ? 10 : 12,
-                          ),
-                          // A screen reader hears the label and the whole day or time as its value, not the capsule's words.
-                          child: Center(
-                            widthFactor: 1,
-                            child: ExcludeSemantics(
-                              child: Eased(
-                                to:
-                                    !desk &&
-                                        states.contains(WidgetState.pressed)
-                                    ? _held.light +
-                                          (_held.dark - _held.light) * dark
-                                    : 1,
-                                seconds: _heldTime,
-                                curve: const CriticalSpring(14.3 * _heldTime),
-                                builder: (context, left, _) {
-                                  final ink = _open == which[i]
-                                      ? controlTone(
-                                          context,
-                                          dark,
-                                          strong,
-                                          Tinted.words,
-                                        )
-                                      : pageInk(context).at(dark, strong);
-                                  return Text(
-                                    words[i],
-                                    textDirection: _ownWay(words[i]),
-                                    maxLines: 1,
-                                    softWrap: false,
-                                    textScaler: TextScaler.noScaling,
-                                    style: _words(
-                                      body,
-                                      ink.withValues(alpha: ink.a * left),
-                                    ),
-                                  );
-                                },
+        ),
+        child: TonesChange(
+          brightness: widget.brightness,
+          builder: (context, dark, strong) => Wrap(
+            alignment: WrapAlignment.end,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 4,
+            runSpacing: 4,
+            children: [
+              for (var i = 0; i < which.length; i++)
+                if (desk && which[i] == 0)
+                  DateField(
+                    value: value,
+                    onChanged: widget.onChanged,
+                    firstDate: widget.firstDate,
+                    lastDate: widget.lastDate,
+                    semanticLabel: widget.semanticLabel,
+                    height: height,
+                    style: _words(body, pageInk(context).at(dark, strong)),
+                    fill: boxed
+                        ? deskFieldPaper(on: on, dark: dark, strong: strong)
+                        : on
+                        ? _capsuleFill.at(dark, strong)
+                        : const Color(0x00000000),
+                    line: boxed ? deskFieldLine(dark, strong) : null,
+                    dark: dark,
+                    strong: strong,
+                  )
+                else if (desk && which[i] == 1)
+                  TimeField(
+                    value: value,
+                    onChanged: widget.onChanged,
+                    use24HourFormat: h24,
+                    semanticLabel: widget.semanticLabel,
+                    height: height,
+                    style: _words(body, pageInk(context).at(dark, strong)),
+                    fill: boxed
+                        ? deskFieldPaper(on: on, dark: dark, strong: strong)
+                        : on
+                        ? _capsuleFill.at(dark, strong)
+                        : const Color(0x00000000),
+                    line: boxed ? deskFieldLine(dark, strong) : null,
+                    dark: dark,
+                    strong: strong,
+                  )
+                else
+                  RawButton(
+                    onPressed: on ? () => _toggle(which[i]) : null,
+                    expanded: _open == which[i],
+                    semanticLabel: widget.semanticLabel,
+                    semanticValue: which[i] == 0
+                        ? loc.formatFullDate(value)
+                        : words[i],
+                    builder: (context, states, _) => Ring(
+                      shown: states.contains(WidgetState.focused),
+                      shape: const GlassShape.capsule(),
+                      child: DecoratedBox(
+                        decoration: ShapeDecoration(
+                          color: on
+                              ? _capsuleFill.at(dark, strong)
+                              : const Color(0x00000000),
+                          shape: const StadiumBorder(),
+                        ),
+                        child: SizedBox(
+                          height: height,
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: desk ? 10 : 12,
+                            ),
+                            // A screen reader hears the label and the whole day or time as its value, not the capsule's words.
+                            child: Center(
+                              widthFactor: 1,
+                              child: ExcludeSemantics(
+                                child: Eased(
+                                  to:
+                                      !desk &&
+                                          states.contains(WidgetState.pressed)
+                                      ? _held.light +
+                                            (_held.dark - _held.light) * dark
+                                      : 1,
+                                  seconds: _heldTime,
+                                  curve: const CriticalSpring(14.3 * _heldTime),
+                                  builder: (context, left, _) {
+                                    final ink = _open == which[i]
+                                        ? controlTone(
+                                            context,
+                                            dark,
+                                            strong,
+                                            Tinted.words,
+                                          )
+                                        : pageInk(context).at(dark, strong);
+                                    return Text(
+                                      words[i],
+                                      textDirection: _ownWay(words[i]),
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      textScaler: TextScaler.noScaling,
+                                      style: _words(
+                                        body,
+                                        ink.withValues(alpha: ink.a * left),
+                                      ),
+                                    );
+                                  },
+                                ),
                               ),
                             ),
                           ),
@@ -2447,8 +2497,8 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
                       ),
                     ),
                   ),
-                ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -4155,9 +4205,9 @@ class _GlassColorWellState extends State<GlassColorWell> {
                     dark: dark,
                   ),
                 )
-              : Opacity(
+              : Strength(
                   // Apple's is half there while pressed, at once.
-                  opacity: states.contains(WidgetState.pressed) ? .5 : 1,
+                  strength: states.contains(WidgetState.pressed) ? .5 : 1,
                   child: CustomPaint(
                     size: Size.square(wide ? 35.5 : 28),
                     painter: _WellPainter(c, _edge(c, dark), wide: wide),

@@ -45,7 +45,7 @@ import 'web_focus.dart';
 /// ```dart
 /// GlassMenu(
 ///   semanticLabel: 'More',
-///   items: [GlassMenuItem(label: 'Share', icon: const Icon(Symbols.share), onSelected: share)],
+///   items: [GlassMenuItem(label: 'Share', icon: const Icon(Symbols.share), onPressed: share)],
 ///   child: const SizedBox.square(dimension: 48, child: Icon(Symbols.more_horiz)),
 /// )
 /// ```
@@ -59,12 +59,36 @@ class GlassMenu extends StatefulWidget {
     this.brightness,
     this.semanticLabel,
     this.fixedOrder = false,
-    @internal this.button = true,
-    @internal this.glass = true,
-    @internal this.below,
-    @internal this.over,
-    @internal this.underAsker = false,
-    @internal this.framed = false,
+    required this.child,
+  }) : button = true,
+       glass = true,
+       below = null,
+       over = null,
+       underAsker = false,
+       framed = false,
+       shown = null,
+       onShownChanged = null,
+       keys = false;
+
+  /// The same, with what only this package's own parts set.
+  @internal
+  const GlassMenu.internal({
+    super.key,
+    required this.items,
+    this.kind = GlassKind.regular,
+    this.shape = const GlassShape.capsule(),
+    this.brightness,
+    this.semanticLabel,
+    this.fixedOrder = false,
+    this.button = true,
+    this.glass = true,
+    this.below,
+    this.over,
+    this.underAsker = false,
+    this.framed = false,
+    this.shown,
+    this.onShownChanged,
+    this.keys = false,
     required this.child,
   });
 
@@ -116,6 +140,18 @@ class GlassMenu extends StatefulWidget {
   /// keyboard's ring lies round its edge.
   @internal
   final bool framed;
+
+  /// Whether the menu is there, for one that has no button and that something else opens (`showGlassMenu`). Null: its button opens it.
+  @internal
+  final bool? shown;
+
+  /// With [shown], told as the menu closes by itself.
+  @internal
+  final ValueChanged<bool>? onShownChanged;
+
+  /// With [shown], whether a key or a screen reader opened it: a desktop's menu then starts on its first row.
+  @internal
+  final bool keys;
 
   /// What is on the button.
   final Widget child;
@@ -190,13 +226,32 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
     // Open already, from the press of the click that asks.
     if (open && _deskAt != null) return;
     if (open && !_open && deskMenuFor(context, kind)) {
-      return _openDesk(keys: kind == null);
+      return _openDesk(keys: widget.shown == null ? kind == null : widget.keys);
     }
     if (open == _open) return;
     setState(() {
       _open = open;
       subs = const [];
       if (open) _items = widget.items;
+    });
+    if (!open) _told();
+  }
+
+  // Tells who opened it from outside that it has closed.
+  void _told() {
+    if (widget.shown ?? false) widget.onShownChanged?.call(false);
+  }
+
+  @override
+  void didUpdateWidget(GlassMenu old) {
+    super.didUpdateWidget(old);
+    final shown = widget.shown;
+    if (shown == null || shown == old.shown) return;
+    // An overlay may not open while widgets are built.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || widget.shown != shown) return;
+      if (!shown) _closeDesk();
+      _set(shown);
     });
   }
 
@@ -229,6 +284,7 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
     _desk.close();
     setState(() => _deskAt = null);
     settleFocus(alive: () => mounted && !_open && _deskAt == null);
+    _told();
   }
 
   // A mouse's press on a desktop opens the desktop's menu at once, as a Mac's pop-up button does: held and moved on to a row, letting go
@@ -278,7 +334,9 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
       },
       // Closed by the popover itself, as when a route covers it.
       onOpenChanged: (on) {
-        if (!on && _deskAt != null) setState(() => _deskAt = null);
+        if (on || _deskAt == null) return;
+        setState(() => _deskAt = null);
+        _told();
       },
       overlayBuilder: (context, _) => _deskAt == null
           ? const SizedBox.shrink()
@@ -325,7 +383,7 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
   }
 
   Widget _unfold(BuildContext context, bool wide) {
-    return GlassUnfold(
+    return GlassUnfold.internal(
       open: _open,
       onOpenChanged: widget.items.isEmpty ? null : _set,
       // What has to be read lies on regular glass, whatever the button is made of.

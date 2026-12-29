@@ -9,8 +9,8 @@ void main() {
   setUp(() => chosen = []);
   GlassMenuItem item(String name, {bool destructive = false}) => GlassMenuItem(
     label: name,
-    destructive: destructive,
-    onSelected: () => chosen.add(name),
+    isDestructiveAction: destructive,
+    onPressed: () => chosen.add(name),
   );
   List<GlassMenuItem> items() => [
     item('Copy'),

@@ -110,7 +110,7 @@ void main() {
       (_, _) => GlassMenu(
         items: [
           for (final name in ['Alpha', 'Beta', 'Gamma'])
-            GlassMenuItem(onSelected: () {}, label: name),
+            GlassMenuItem(onPressed: () {}, label: name),
         ],
         child: const Text('Menu'),
       ),

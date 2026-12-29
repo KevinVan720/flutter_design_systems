@@ -375,7 +375,7 @@ void main() {
       GlassSwipeAction(
         label: 'Delete',
         icon: const Icon(IconData(0xe000)),
-        destructive: true,
+        isDestructiveAction: true,
         onPressed: () => change(() => ids.remove(id)),
       ),
     ],

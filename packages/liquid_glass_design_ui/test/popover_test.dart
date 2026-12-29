@@ -13,6 +13,7 @@ void main() {
     Alignment at = Alignment.center,
     bool still = false,
     VoidCallback? onTap,
+    double high = 100,
   }) => MediaQuery(
     data: MediaQueryData(disableAnimations: still),
     child: Directionality(
@@ -25,7 +26,7 @@ void main() {
               open: open,
               onOpenChanged: onOpenChanged,
               content: (context) =>
-                  const SizedBox(key: body, width: 144, height: 100),
+                  SizedBox(key: body, width: 144, height: high),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: onTap,
@@ -50,6 +51,20 @@ void main() {
       );
       await t.pumpAndSettle();
       expect(heard, isEmpty);
+    },
+  );
+
+  testWidgets(
+    'low content lies in the middle of glass that is no lower than its two corners',
+    (t) async {
+      await t.pumpWidget(page(open: true, high: 40));
+      await t.pumpAndSettle();
+      final glass = t.getRect(find.byType(Glass)),
+          words = t.getRect(find.byKey(body));
+      expect(glass.height, moreOrLessEquals(68, epsilon: .01));
+      expect(words.center.dy, moreOrLessEquals(glass.center.dy, epsilon: .01));
+      expect(words.height, moreOrLessEquals(40, epsilon: .01));
+      expect(glass.width, moreOrLessEquals(144, epsilon: .01));
     },
   );
 

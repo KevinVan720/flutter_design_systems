@@ -306,7 +306,7 @@ void main() {
         open: true,
         onOpenChanged: (_) {},
         heights: heights,
-        card: card,
+        cardSize: card,
         content: (_) => SingleChildScrollView(child: lies),
         child: child,
       );

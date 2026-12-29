@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/faint.dart' show Strength;
 import 'package:liquid_glass_design_ui/src/tones.dart' show AccentTones;
 import 'package:liquid_glass_design_ui/src/ring.dart' show Ring;
 
@@ -87,10 +88,10 @@ void main() {
     await t.pump(const Duration(milliseconds: 500));
     expect(values, {_Format.bold}, reason: 'not before it is let go');
     final dim = [
-      for (final o in t.widgetList<Opacity>(
-        find.descendant(of: it, matching: find.byType(Opacity)),
+      for (final o in t.widgetList<Strength>(
+        find.descendant(of: it, matching: find.byType(Strength)),
       ))
-        o.opacity,
+        o.strength,
     ];
     expect(dim.where((o) => o < .5), hasLength(1), reason: '$dim');
     await finger.up();
@@ -358,8 +359,12 @@ void main() {
             }
           }
           expect(
-            find.descendant(of: it, matching: find.byType(Opacity)),
-            findsNothing,
+            t
+                .widgetList<Strength>(
+                  find.descendant(of: it, matching: find.byType(Strength)),
+                )
+                .where((o) => o.strength < 1),
+            isEmpty,
             reason: 'the word stays as it is',
           );
         },

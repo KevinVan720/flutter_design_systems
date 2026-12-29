@@ -17,7 +17,7 @@ void main() {
     final host = Directionality(
       textDirection: TextDirection.ltr,
       child: GlassHost(
-        color: color,
+        pageColor: color,
         brightness: dark ? Brightness.dark : Brightness.light,
         child: Column(
           children: [
@@ -140,7 +140,7 @@ void main() {
           child: Directionality(
             textDirection: TextDirection.ltr,
             child: GlassHost(
-              color: window,
+              pageColor: window,
               brightness: Brightness.dark,
               child: Column(
                 children: [

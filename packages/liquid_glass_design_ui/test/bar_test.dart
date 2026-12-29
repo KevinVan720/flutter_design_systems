@@ -473,7 +473,7 @@ void main() {
             menu: [
               GlassMenuItem(
                 label: 'Select',
-                onSelected: () => chosen.add('Select'),
+                onPressed: () => chosen.add('Select'),
               ),
             ],
           ),
@@ -526,8 +526,8 @@ void main() {
                     icon: const _Mark(),
                     semanticLabel: 'More',
                     menu: [
-                      GlassMenuItem(label: 'Select', onSelected: () {}),
-                      GlassMenuItem(label: 'New', onSelected: () {}),
+                      GlassMenuItem(label: 'Select', onPressed: () {}),
+                      GlassMenuItem(label: 'New', onPressed: () {}),
                     ],
                   ),
                 ],

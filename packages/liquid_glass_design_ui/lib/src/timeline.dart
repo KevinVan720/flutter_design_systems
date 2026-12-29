@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawButton;
 
+import 'faint.dart';
 import 'glass.dart';
 import 'press_reach.dart';
 import 'ring.dart';
@@ -260,8 +261,8 @@ class _Moment extends StatelessWidget {
                       child: Ring(
                         shown: states.contains(WidgetState.focused),
                         shape: const GlassShape.rounded(4),
-                        child: Opacity(
-                          opacity: states.contains(WidgetState.pressed)
+                        child: Strength(
+                          strength: states.contains(WidgetState.pressed)
                               ? .5
                               : 1,
                           child: words,

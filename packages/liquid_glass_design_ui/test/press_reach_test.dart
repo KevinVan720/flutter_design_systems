@@ -270,7 +270,7 @@ void main() {
                     for (final name in ['Copy', 'Share', 'Delete'])
                       GlassMenuItem(
                         label: name,
-                        onSelected: () => acted.add(name),
+                        onPressed: () => acted.add(name),
                       ),
                   ],
                   child: const SizedBox.square(

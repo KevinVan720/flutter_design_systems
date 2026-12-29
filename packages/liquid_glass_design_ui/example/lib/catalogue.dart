@@ -123,7 +123,9 @@ class _CatalogueState extends State<Catalogue> {
             child: GlassHost(
               brightness: brightness,
               style: _style,
-              color: _dark ? const Color(0xFF000000) : const Color(0xFFF2F2F7),
+              pageColor: _dark
+                  ? const Color(0xFF000000)
+                  : const Color(0xFFF2F2F7),
               textStyle: const TextStyle(fontFamily: 'Plex', height: 1.3),
               // A navigator of its own, for the alerts and the little app on the page.
               child: Navigator(
@@ -652,7 +654,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
         semanticLabel: 'Jump to',
         items: [
           for (final group in _Group.values)
-            GlassMenuItem(label: group.title, onSelected: () => _jump(group)),
+            GlassMenuItem(label: group.title, onPressed: () => _jump(group)),
         ],
         child: SizedBox.square(
           dimension: look.desk ? 36 : 44,
@@ -1158,12 +1160,12 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                   items: [
                     GlassMenuItem(
                       label: 'Reply All',
-                      onSelected: () =>
+                      onPressed: () =>
                           setState(() => _replied = 'Replied to all'),
                     ),
                     GlassMenuItem(
                       label: 'Forward',
-                      onSelected: () => setState(() => _replied = 'Forwarded'),
+                      onPressed: () => setState(() => _replied = 'Forwarded'),
                     ),
                   ],
                   kind: k,
@@ -1371,7 +1373,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                             ),
                           ),
                         ),
-                        GlassRuler(
+                        GlassRulerPicker(
                           value: turn,
                           min: -45,
                           max: 45,
@@ -1385,7 +1387,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                       ],
                     ),
                   ),
-                  GlassRuler(
+                  GlassRulerPicker(
                     value: 9,
                     min: -45,
                     max: 45,
@@ -1815,18 +1817,18 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                         GlassMenuItem(
                           label: 'Duplicate',
                           icon: const _Icon(_Glyph.plus),
-                          onSelected: () {},
+                          onPressed: () {},
                         ),
                         GlassMenuItem(
                           label: 'Share',
                           icon: const _Icon(_Glyph.share),
-                          onSelected: () {},
+                          onPressed: () {},
                         ),
                         GlassMenuItem(
                           label: 'Delete',
                           icon: const _Icon(_Glyph.trash),
-                          destructive: true,
-                          onSelected: () {},
+                          isDestructiveAction: true,
+                          onPressed: () {},
                         ),
                       ],
                     ),
@@ -2626,7 +2628,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                         ),
                         GlassAlertAction(
                           label: 'Clear',
-                          destructive: true,
+                          isDestructiveAction: true,
                           onPressed: () {},
                         ),
                       ],
@@ -2647,7 +2649,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                         GlassAlertAction(label: 'Save', onPressed: () {}),
                         GlassAlertAction(
                           label: 'Don’t save',
-                          destructive: true,
+                          isDestructiveAction: true,
                           onPressed: () {},
                         ),
                         GlassAlertAction(
@@ -2682,7 +2684,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                         ),
                         GlassAlertAction(
                           label: 'Save',
-                          preferred: true,
+                          isDefaultAction: true,
                           onPressed: () {},
                         ),
                       ],
@@ -2706,7 +2708,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
               actions: [
                 GlassAlertAction(
                   label: 'Remove',
-                  destructive: true,
+                  isDestructiveAction: true,
                   onPressed: () {},
                 ),
                 GlassAlertAction(
@@ -2753,7 +2755,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                       GlassMenuItem(
                         label: by,
                         checked: _order == by,
-                        onSelected: () => setState(() => _order = by),
+                        onPressed: () => setState(() => _order = by),
                       ),
                   ],
                   child: Padding(
@@ -2788,27 +2790,27 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                 GlassMenuItem(
                   label: _liked ? 'Unlike' : 'Like',
                   icon: const _Icon(_Glyph.heart),
-                  onSelected: () => setState(() => _liked = !_liked),
+                  onPressed: () => setState(() => _liked = !_liked),
                 ),
                 GlassMenuItem(
                   label: 'Share',
                   icon: const _Icon(_Glyph.share),
-                  onSelected: () {},
+                  onPressed: () {},
                 ),
                 GlassMenuItem.submenu(
                   label: 'Move to',
                   icon: const _Icon(_Glyph.list),
                   items: [
                     for (final album in const ['Holidays', 'Family', 'Work'])
-                      GlassMenuItem(label: album, onSelected: () {}),
+                      GlassMenuItem(label: album, onPressed: () {}),
                   ],
                 ),
                 const GlassMenuItem.divider(),
                 GlassMenuItem(
                   label: 'Delete',
                   icon: const _Icon(_Glyph.trash),
-                  destructive: true,
-                  onSelected: () {},
+                  isDestructiveAction: true,
+                  onPressed: () {},
                 ),
               ],
               child: ClipRRect(
@@ -2870,7 +2872,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                               LogicalKeyboardKey.keyN,
                               meta: true,
                             ),
-                            onSelected: () => did('A new album.'),
+                            onPressed: () => did('A new album.'),
                           ),
                           GlassCommand(
                             label: _liked ? 'Unlike' : 'Like',
@@ -2879,7 +2881,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                             shortcut: const SingleActivator(
                               LogicalKeyboardKey.period,
                             ),
-                            onSelected: () => setState(() {
+                            onPressed: () => setState(() {
                               _liked = !_liked;
                               _commanded = _liked
                                   ? 'Liked.'
@@ -2894,7 +2896,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                               meta: true,
                               shift: true,
                             ),
-                            onSelected: null,
+                            onPressed: null,
                           ),
                           GlassCommand(
                             label: 'Show as Grid',
@@ -2904,7 +2906,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                               LogicalKeyboardKey.digit1,
                               meta: true,
                             ),
-                            onSelected: () => did('Shown as a grid.'),
+                            onPressed: () => did('Shown as a grid.'),
                           ),
                           GlassCommand(
                             label: 'Show as List',
@@ -2914,17 +2916,17 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                               LogicalKeyboardKey.digit2,
                               meta: true,
                             ),
-                            onSelected: () => did('Shown as a list.'),
+                            onPressed: () => did('Shown as a list.'),
                           ),
                           GlassCommand(
                             label: 'Delete Album',
                             icon: const _Icon(_Glyph.trash),
-                            destructive: true,
+                            isDestructiveAction: true,
                             shortcut: const SingleActivator(
                               LogicalKeyboardKey.backspace,
                               meta: true,
                             ),
-                            onSelected: () => did('The album would be gone.'),
+                            onPressed: () => did('The album would be gone.'),
                           ),
                         ],
                       );
@@ -3272,7 +3274,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                   GlassPasswordField(
                     hintText: 'Password',
                     semanticLabel: 'Password',
-                    error: _wrongPassword ? 'Wrong password' : null,
+                    errorText: _wrongPassword ? 'Wrong password' : null,
                     onChanged: (_) {
                       if (_wrongPassword) {
                         setState(() => _wrongPassword = false);
@@ -3305,7 +3307,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                   kind: k,
                   brightness: b,
                   verified: _right,
-                  error: _wrong,
+                  errorText: _wrong,
                   semanticLabel: 'Code',
                   onCompleted: (code) => setState(() {
                     _right = code == '482913';
@@ -3495,8 +3497,8 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final (mode, name) in const [
-                    (GlassDateWheelMode.date, 'Starts'),
-                    (GlassDateWheelMode.dateAndTime, 'Ends'),
+                    (GlassDatePickerMode.date, 'Starts'),
+                    (GlassDatePickerMode.dateAndTime, 'Ends'),
                   ])
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -3541,7 +3543,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                 alignment: WrapAlignment.spaceEvenly,
                 runSpacing: 8,
                 children: [
-                  for (final mode in GlassDateWheelMode.values)
+                  for (final mode in GlassDatePickerMode.values)
                     SizedBox(
                       width: 320,
                       child: _with(
@@ -3555,9 +3557,9 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                               ? null
                               : (when) => _when.value = when,
                           semanticLabel: switch (mode) {
-                            GlassDateWheelMode.date => 'Date',
-                            GlassDateWheelMode.time => 'Time',
-                            GlassDateWheelMode.dateAndTime => 'Date and time',
+                            GlassDatePickerMode.date => 'Date',
+                            GlassDatePickerMode.time => 'Time',
+                            GlassDatePickerMode.dateAndTime => 'Date and time',
                           },
                           brightness: b,
                         ),
@@ -4110,7 +4112,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                       GlassSwipeAction(
                         label: 'Delete',
                         icon: const _Icon(_Glyph.trash),
-                        destructive: true,
+                        isDestructiveAction: true,
                         onPressed: () =>
                             setState(() => _mail = [..._mail]..remove(letter)),
                       ),
@@ -4557,8 +4559,8 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
         SingleActivator keys(LogicalKeyboardKey key, {bool shift = false}) =>
             SingleActivator(key, meta: apple, control: !apple, shift: shift);
         final menu = [
-          GlassMenuItem(label: 'Copy', onSelected: () {}),
-          GlassMenuItem(label: 'Reply', onSelected: () {}),
+          GlassMenuItem(label: 'Copy', onPressed: () {}),
+          GlassMenuItem(label: 'Reply', onPressed: () {}),
         ];
         Widget bubble(
           String words,
@@ -5653,31 +5655,31 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
     GlassMenuItem(
       label: 'Share',
       icon: const _Icon(_Glyph.share),
-      onSelected: () {},
+      onPressed: () {},
     ),
     GlassMenuItem(
       label: 'Duplicate',
       icon: const _Icon(_Glyph.plus),
-      onSelected: () {},
+      onPressed: () {},
     ),
     GlassMenuItem.submenu(
       label: 'Move to',
       icon: const _Icon(_Glyph.list),
       items: [
         for (final album in const ['Holidays', 'Family', 'Work'])
-          GlassMenuItem(label: album, onSelected: () {}),
+          GlassMenuItem(label: album, onPressed: () {}),
       ],
     ),
     const GlassMenuItem(
       label: 'Rename',
       icon: _Icon(_Glyph.pen),
-      onSelected: null,
+      onPressed: null,
     ),
     GlassMenuItem(
       label: 'Delete',
       icon: const _Icon(_Glyph.trash),
-      destructive: true,
-      onSelected: () {},
+      isDestructiveAction: true,
+      onPressed: () {},
     ),
   ];
 
@@ -5880,7 +5882,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                       actions: [
                         GlassAlertAction(
                           label: 'Remove Place',
-                          destructive: true,
+                          isDestructiveAction: true,
                           onPressed: () => setState(
                             () => _places2 = math.max(0, _places2 - 1),
                           ),
@@ -6188,7 +6190,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
       removeBottom: true,
       child: GlassHost(
         brightness: look.brightness,
-        color: look.page,
+        pageColor: look.page,
         textStyle: const TextStyle(fontFamily: 'Plex', height: 1.3),
         toasts: false,
         // A node of its own: the barrier under its route hides from a screen reader what was painted before it in the same node.

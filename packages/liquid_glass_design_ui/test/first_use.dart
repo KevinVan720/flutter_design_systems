@@ -43,7 +43,7 @@ Future<void> showApp(WidgetTester t, {Widget? more}) async {
                 semanticLabel: 'More',
                 items: [
                   for (final label in ['Copy', 'Move', 'Share'])
-                    GlassMenuItem(label: label, onSelected: () {}),
+                    GlassMenuItem(label: label, onPressed: () {}),
                 ],
                 child: const Text('More'),
               ),

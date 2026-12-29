@@ -623,9 +623,63 @@ class SheetMotion extends ChangeNotifier {
     _from = y < 0
         ? y / (_give * (1 + y / _most))
         : goes || y <= low
-        ? y
-        : low + _unkept(y - low);
+        ? _wayOf(y)
+        : _wayOf(low) + _unkept(y - low);
     _y.put(y);
+  }
+
+  // How far a finger has to come from the full height until the sheet stands in from the sides.
+  static const _sets = 9.0;
+
+  // How much further than the finger glass goes that is pulled away.
+  static const _leads = .05;
+
+  // How far below the highest place it is where a finger has come [way] down from there, and the other way round. Apple's is laid out as wide as
+  // the screen and drawn smaller, round the middle of its foot, by as much as it stands in from the sides (see [drawnAt]). So on the way from
+  // the full height to the next place its upper edge goes further than the finger, by 10 points in the end on an iPhone Air.
+  double _downAt(double way) {
+    if (aside == 0 || way <= 0) return way;
+    final low = _rests.last, end = _wayToNext;
+    final down = end == null
+        ? way
+        : way < end
+        ? (way + _further(way, end)) / _stretches
+        : _rests[1] + way - end;
+    return down <= low || _large && _rests.length < 2
+        ? down
+        : low + (down - low) * (1 + _leads);
+  }
+
+  double _wayOf(double down) {
+    if (aside == 0 || down <= 0) return down;
+    final low = _rests.last, end = _wayToNext;
+    if (down > low && !(_large && _rests.length < 2)) {
+      return _wayOf(low) + (down - low) / (1 + _leads);
+    }
+    if (end == null) return down;
+    if (down >= _rests[1]) return end + down - _rests[1];
+    var way = down;
+    for (var i = 0; i < 8; i++) {
+      way = down * _stretches - _further(way, end);
+    }
+    return way;
+  }
+
+  // Its foot leaves the screen's meanwhile, which takes its upper edge along: so much further than it is down.
+  double get _stretches => 1 + aside / _rests[1];
+
+  // The way from the full height to the next place, where that is one.
+  double? get _wayToNext {
+    if (!_full || _rests.length < 2) return null;
+    final k = 2 * aside / across,
+        way = (_rests[1] + 2 * aside - k * (_away + aside)) / (1 - k);
+    return way > _sets ? way : null;
+  }
+
+  // How much further its upper edge has gone, on a way that ends where it stands in as far as it does.
+  double _further(double way, double end) {
+    final inset = aside * ((way - _sets) / (end - _sets)).clamp(0.0, 1.0);
+    return inset * (2 * (_away + aside - way) / across - 1);
   }
 
   /// The finger has moved by [way] since.
@@ -638,13 +692,13 @@ class SheetMotion extends ChangeNotifier {
       return notifyListeners();
     }
     if (!_held) return;
-    final low = _rests.last;
+    final low = _wayOf(_rests.last);
     _y.put(
       y < 0
           ? y * _give / (1 - y * _give / _most)
           : goes || y <= low
-          ? y
-          : low + _kept(y - low),
+          ? _downAt(y)
+          : _rests.last + _kept(y - low),
     );
     _cross();
     notifyListeners();
@@ -873,7 +927,7 @@ class SheetCover extends ChangeNotifier {
 
 /// Glass that comes up from the bottom over what was there before, which gets darker. A finger can pull it away again.
 ///
-/// Along the bottom of a narrow screen it is as wide as that. On one wider than [card] it is a card: of one height, or as high as its
+/// Along the bottom of a narrow screen it is as wide as that. On one wider than [cardSize] it is a card: of one height, or as high as its
 /// content, in the middle of the screen; of several, standing on the foot of the screen. On a phone on its side it covers the screen, whatever
 /// its heights, as Apple's does.
 ///
@@ -907,8 +961,8 @@ class GlassSheet extends StatefulWidget {
     this.brightness,
     this.touch = const GlassTouch(),
     this.margin = 8,
-    this.card = const Size(580, 660),
-    this.shade,
+    this.cardSize = const Size(580, 660),
+    this.barrierColor,
     this.semanticLabel,
     this.heights,
     this.height,
@@ -953,11 +1007,11 @@ class GlassSheet extends StatefulWidget {
 
   /// The room it has in the middle of a screen that is wider. It is as wide as this, and lies at its lower end; a keyboard takes the room
   /// up into the middle of what it leaves. With a Mac's sizes ([GlassSizes]) it is itself in the middle, and no higher than this.
-  final Size card;
+  final Size cardSize;
 
   /// What lies over the page under it. When null, a black that is stronger in the dark; under a card with a Mac's sizes ([GlassSizes]) a
   /// grey, which takes the colour out of the page too, as under a Mac's sheet.
-  final Color? shade;
+  final Color? barrierColor;
 
   /// What a screen reader calls it.
   final String? semanticLabel;
@@ -967,7 +1021,7 @@ class GlassSheet extends StatefulWidget {
   ///
   /// At the full room, 1, it is opaque and as wide as the screen, and reaches up to where a [GlassNavigationBar]'s buttons start, over the
   /// page's bar: under the status bar, as Apple's large sheet does, or [GlassNavigationBar.bareTop] down in a window that has none. A card of
-  /// one height is that share of [card]'s height; one of several, a share of the screen's. When null it is as high as [content] wants to be.
+  /// one height is that share of [cardSize]'s height; one of several, a share of the screen's. When null it is as high as [content] wants to be.
   final List<double>? heights;
 
   /// The one of [heights] it is at. When it changes, the sheet goes there. When null the sheet keeps it itself.
@@ -1028,7 +1082,13 @@ class _GlassSheetState extends State<GlassSheet>
   );
   late final _motion = SheetMotion(this)..addListener(_moved);
   TintRaise? _tint; // the tint under it greys while it is there
-  late final _touched = GlassMotion(this, SheetTouchLaws.new);
+  late final GlassMotion _touched = GlassMotion(this, (size) {
+    // Opaque when the finger takes it, it stays as it is until the answer has run out. Glass answers less as it turns opaque.
+    if (_touched.idle) _solid = _motion.opaque == 1;
+    return SheetTouchLaws(size, opaque: _covered = _solid ? 1 : _motion.opaque);
+  });
+  bool _solid = false;
+  double _covered = 0;
   GlassChange? _change;
   GlassLook? _look;
   late bool _there = widget.open;
@@ -1253,7 +1313,7 @@ class _GlassSheetState extends State<GlassSheet>
     // Not the element's own size, which can't be read while widgets are built.
     final room =
         (overlayOver(context).context.findRenderObject()! as RenderBox).size;
-    if (room.width > widget.card.width + 2 * widget.margin) return true;
+    if (room.width > widget.cardSize.width + 2 * widget.margin) return true;
     final covers = room.height < _low && room.width > room.height,
         lowest = widget.heights?.reduce(math.min) ?? 0;
     return !covers && (widget.height ?? lowest) != 1;
@@ -1314,6 +1374,9 @@ class _GlassSheetState extends State<GlassSheet>
     if (_motion.clear != _clear) setState(() => _clear = _motion.clear);
     _greys();
     _sinkUnder();
+    if (!_touched.idle && !_solid && _covered != _motion.opaque) {
+      _touched.renew();
+    }
     if (!_motion.carried || _motion.pulled > 0) {
       _touched.carried = Offset(
         0,
@@ -1695,8 +1758,8 @@ class _GlassSheetState extends State<GlassSheet>
             : look.dark
             ? .286
             : .12,
-        shade = widget.shade ?? Color.fromRGBO(0, 0, 0, dim),
-        greys = widget.shade ?? (look.dark ? _greyDark : _greyLight);
+        shade = widget.barrierColor ?? Color.fromRGBO(0, 0, 0, dim),
+        greys = widget.barrierColor ?? (look.dark ? _greyDark : _greyLight);
     // The sheet keeps to the screen's foot, under the safe area and a keyboard, as it did before: the popover's room is the whole overlay.
     // How it meets a keyboard is its own.
     final outer = RawPopoverPadding.of(context),
@@ -1775,7 +1838,9 @@ class _GlassSheetState extends State<GlassSheet>
                                 _motion,
                                 shade,
                                 greys,
-                                under: widget.shade == null ? _under : null,
+                                under: widget.barrierColor == null
+                                    ? _under
+                                    : null,
                                 page: page,
                               ),
                             ),
@@ -1799,7 +1864,7 @@ class _GlassSheetState extends State<GlassSheet>
                                 card =
                                     !cover &&
                                     room.maxWidth >
-                                        widget.card.width + 2 * margin;
+                                        widget.cardSize.width + 2 * margin;
                             // Along the bottom a keyboard is the screen's lower end: the sheet runs on under it and its content ends at the
                             // keyboard. One of a single height is raised so that it shows as high as it was less 4.4 points; one of several
                             // goes to its highest instead. A card of several does the same, standing on the safe area; one of a single height
@@ -1823,7 +1888,9 @@ class _GlassSheetState extends State<GlassSheet>
                               ..across = room.maxWidth
                               ..aside = card || cover || desk ? 0 : margin
                               ..sinks = !cover && !desk
-                              ..veil = widget.shade == null ? shade : null
+                              ..veil = widget.barrierColor == null
+                                  ? shade
+                                  : null
                               ..goes = widget.dismissible
                               ..start = cover || desk ? null : widget.height
                               ..clearUpTo = cover || desk
@@ -1847,7 +1914,7 @@ class _GlassSheetState extends State<GlassSheet>
                                 passage: _passage,
                                 heights: heights,
                                 margin: margin,
-                                card: card ? widget.card : null,
+                                card: card ? widget.cardSize : null,
                                 top: cover ? 0 : safe.top,
                                 reach: cover
                                     ? 0
@@ -1941,7 +2008,7 @@ class _GlassSheetState extends State<GlassSheet>
                                                 child: _carried(
                                                   ShapeHolder(
                                                     shape: rests,
-                                                    child: Ground.unknown(
+                                                    child: Ground.glass(
                                                       child: child!,
                                                     ),
                                                   ),
@@ -2283,7 +2350,7 @@ class _Lifted extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final share = motion.opaque * there;
     if (share <= 0) return;
-    final rect = Offset.zero & size;
+    final rect = Offset.zero & size, wide = rect.inflate(_spread);
     canvas
       ..save()
       ..clipPath(
@@ -2293,8 +2360,10 @@ class _Lifted extends CustomPainter {
           shape.path(rect),
         ),
       )
-      ..drawPath(
-        shape.path(rect.inflate(_spread)),
+      // As a rounded box, for whose blur the renderer has a shader of its own: another outline it blurs in passes, anew in every frame. In a
+      // blur this wide no one tells the corners apart.
+      ..drawRRect(
+        shape.cornersOn(wide.size).toRRect(wide).scaleRadii(),
         Paint()
           ..color = Color.fromRGBO(0, 0, 0, .132 * share)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, _blur),

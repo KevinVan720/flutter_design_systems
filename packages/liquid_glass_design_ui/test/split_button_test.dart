@@ -41,12 +41,9 @@ void main() {
       onPressed: onPressed ?? () => done.add('reply'),
       items: [
         if (items)
-          GlassMenuItem(label: 'Reply All', onSelected: () => done.add('all')),
+          GlassMenuItem(label: 'Reply All', onPressed: () => done.add('all')),
         if (items)
-          GlassMenuItem(
-            label: 'Forward',
-            onSelected: () => done.add('forward'),
-          ),
+          GlassMenuItem(label: 'Forward', onPressed: () => done.add('forward')),
       ],
     ),
   );
@@ -174,7 +171,7 @@ void main() {
             items: [
               GlassMenuItem(
                 label: 'Forward',
-                onSelected: () => done.add('forward'),
+                onPressed: () => done.add('forward'),
               ),
             ],
           ),
@@ -332,7 +329,7 @@ void main() {
             kind: GlassKind.clear,
             brightness: Brightness.light,
             onPressed: () {},
-            items: [GlassMenuItem(label: 'Forward', onSelected: () {})],
+            items: [GlassMenuItem(label: 'Forward', onPressed: () {})],
           ),
         ),
       );

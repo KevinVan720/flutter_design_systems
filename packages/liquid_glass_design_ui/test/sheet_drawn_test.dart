@@ -60,7 +60,7 @@ void main() {
                     right: 20,
                     top: 160,
                     child: GlassMenu(
-                      items: [GlassMenuItem(label: 'One', onSelected: () {})],
+                      items: [GlassMenuItem(label: 'One', onPressed: () {})],
                       child: const SizedBox(key: menu, width: 100, height: 44),
                     ),
                   ),
@@ -68,7 +68,7 @@ void main() {
                     right: 20,
                     top: 220,
                     child: GlassContextMenu(
-                      items: [GlassMenuItem(label: 'Two', onSelected: () {})],
+                      items: [GlassMenuItem(label: 'Two', onPressed: () {})],
                       child: const SizedBox(key: held, width: 100, height: 44),
                     ),
                   ),
@@ -166,8 +166,8 @@ void main() {
       }
 
       final beside = await taken(12);
-      // It comes out to the foot of the screen on the way.
-      expect(beside, inInclusiveRange(100, 102));
+      // Where it is laid out. What the glass does under the finger comes on top, some 4 points here: on an iPhone's simulator 105 in all.
+      expect(beside, inInclusiveRange(99, 102));
       expect(await taken(250), closeTo(beside, .01));
     },
   );

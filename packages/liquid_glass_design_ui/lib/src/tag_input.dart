@@ -6,8 +6,9 @@ import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawComboboxField, RawTagDetails, RawTagInput;
+    show RawComboboxField, RawTagDetails, RawTagInput, rawReduceMotionOf;
 
+import 'field_error.dart';
 import 'fields.dart' show GlassTextField, GlassTextFieldStyle, fieldStyleOf;
 import 'glass.dart';
 import 'hover.dart' show presentsAsDesktop;
@@ -68,6 +69,7 @@ class GlassTagInput<T extends Object> extends StatefulWidget {
     this.maxTags,
     this.fieldStyle,
     this.semanticLabel,
+    this.errorText,
     this.brightness,
   });
 
@@ -102,6 +104,9 @@ class GlassTagInput<T extends Object> extends StatefulWidget {
   /// What a screen reader calls the field.
   final String? semanticLabel;
 
+  /// What is wrong with the tags, in words under it, or null. A screen reader hears them as they come, and the field as invalid.
+  final String? errorText;
+
   /// Light or dark; the platform's when null.
   final Brightness? brightness;
 
@@ -134,58 +139,65 @@ class _GlassTagInputState<T extends Object> extends State<GlassTagInput<T>> {
     final icons =
         widget.iconOf != null &&
         widget.options.any((o) => widget.iconOf!(o) != null);
-    return RawTagInput<T>(
-      values: widget.values,
-      onChanged: widget.onChanged ?? (_) {},
-      search: (query) {
-        final q = query.trim().toLowerCase();
-        if (q.isEmpty || !on) return _shown = const [];
-        return _shown = [
-          for (final o in widget.options)
-            if (!widget.values.contains(o) &&
-                widget.labelOf(o).toLowerCase().contains(q))
-              o,
-        ];
-      },
-      displayStringForOption: widget.labelOf,
-      onCreate: on ? widget.onCreate : null,
-      maxTags: widget.maxTags,
-      // A pointer moves the list's mark as in a menu; a finger marks only the row it presses.
-      highlightFollowsPointer: presentsAsDesktop(context),
-      layoutBuilder: (context, tags, entry) => _Tags(tags: tags, child: entry),
-      fieldBuilder: (context, field) => _Entry(
-        field: field,
-        removeLast:
-            on && widget.values.isNotEmpty && GlassSizes.isDesktopOf(context)
-            ? () => widget.onChanged!([...widget.values]..removeLast())
-            : null,
-        hintText: widget.values.isEmpty ? widget.hintText : null,
-        enabled: on,
-        fieldStyle: style,
-        semanticLabel: widget.semanticLabel,
-        brightness: widget.brightness,
-      ),
-      tagBuilder: (context, value, tag) => _Tag(
-        label: widget.labelOf(value),
-        icon: widget.iconOf?.call(value),
-        tag: tag,
-        boxed: style == GlassTextFieldStyle.bordered,
-        enabled: on,
-        brightness: widget.brightness,
-      ),
-      optionBuilder: (context, option, states) => SuggestionRow(
-        kind: kind,
-        label: widget.labelOf(option),
-        icon: widget.iconOf?.call(option),
-        icons: icons,
-        states: states,
-        first: _shown.isNotEmpty && identical(_shown.first, option),
-        brightness: widget.brightness,
-      ),
-      surfaceBuilder: (context, list) => SuggestionPanel(
-        kind: kind,
-        list: list,
-        brightness: widget.brightness,
+    return FieldWithError(
+      errorText: widget.errorText,
+      enabled: on,
+      start: FieldWithError.startOf(context, style),
+      brightness: widget.brightness,
+      child: RawTagInput<T>(
+        values: widget.values,
+        onChanged: widget.onChanged ?? (_) {},
+        search: (query) {
+          final q = query.trim().toLowerCase();
+          if (q.isEmpty || !on) return _shown = const [];
+          return _shown = [
+            for (final o in widget.options)
+              if (!widget.values.contains(o) &&
+                  widget.labelOf(o).toLowerCase().contains(q))
+                o,
+          ];
+        },
+        displayStringForOption: widget.labelOf,
+        onCreate: on ? widget.onCreate : null,
+        maxTags: widget.maxTags,
+        // A pointer moves the list's mark as in a menu; a finger marks only the row it presses.
+        highlightFollowsPointer: presentsAsDesktop(context),
+        layoutBuilder: (context, tags, entry) =>
+            _Tags(tags: tags, child: entry),
+        fieldBuilder: (context, field) => _Entry(
+          field: field,
+          removeLast:
+              on && widget.values.isNotEmpty && GlassSizes.isDesktopOf(context)
+              ? () => widget.onChanged!([...widget.values]..removeLast())
+              : null,
+          hintText: widget.values.isEmpty ? widget.hintText : null,
+          enabled: on,
+          fieldStyle: style,
+          semanticLabel: widget.semanticLabel,
+          brightness: widget.brightness,
+        ),
+        tagBuilder: (context, value, tag) => _Tag(
+          label: widget.labelOf(value),
+          icon: widget.iconOf?.call(value),
+          tag: tag,
+          boxed: style == GlassTextFieldStyle.bordered,
+          enabled: on,
+          brightness: widget.brightness,
+        ),
+        optionBuilder: (context, option, states) => SuggestionRow(
+          kind: kind,
+          label: widget.labelOf(option),
+          icon: widget.iconOf?.call(option),
+          icons: icons,
+          states: states,
+          first: _shown.isNotEmpty && identical(_shown.first, option),
+          brightness: widget.brightness,
+        ),
+        surfaceBuilder: (context, list) => SuggestionPanel(
+          kind: kind,
+          list: list,
+          brightness: widget.brightness,
+        ),
       ),
     );
   }
@@ -396,7 +408,7 @@ class _TagState extends State<_Tag> {
           position.maxScrollExtent,
         );
         if (to == position.pixels) return;
-        if (MediaQuery.disableAnimationsOf(context)) {
+        if (rawReduceMotionOf(context)) {
           position.jumpTo(to);
         } else {
           position.animateTo(

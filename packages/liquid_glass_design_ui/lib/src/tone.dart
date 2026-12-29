@@ -77,6 +77,7 @@ class SoftGlassTextTone extends StatelessWidget {
     required this.tone,
     this.opacity = 1,
     this.blur = 0,
+    this.ground,
     required this.child,
   });
 
@@ -89,6 +90,9 @@ class SoftGlassTextTone extends StatelessWidget {
   /// How blurred they are.
   final double blur;
 
+  /// The opaque colour under them, where it is known; see [glassStepPaint].
+  final Color? ground;
+
   /// What holds the words.
   final Widget child;
 
@@ -98,7 +102,7 @@ class SoftGlassTextTone extends StatelessWidget {
     return TonesChange(
       brightness: words?.brightness,
       builder: (context, dark, strong) => Toned(
-        on: words != null,
+        on: words != null && ground == null,
         child: DefaultTextStyle.merge(
           style: glassTextStyle(
             tone,
@@ -106,6 +110,7 @@ class SoftGlassTextTone extends StatelessWidget {
             strong,
             opacity: opacity,
             blur: blur,
+            ground: ground,
             onGlass: words != null,
             ink: words == null ? pageInk(context) : fullInk,
           ),
@@ -175,6 +180,7 @@ TextStyle glassTextStyle(
   double strong, {
   double opacity = 1,
   double blur = 0,
+  Color? ground,
   bool onGlass = true,
   Tones ink = fullInk,
 }) {
@@ -200,17 +206,22 @@ TextStyle glassTextStyle(
       strong,
       opacity: opacity,
       blur: blur,
+      ground: ground,
     ),
   );
 }
 
 /// Paints a step of [steps] (light, dark, light and dark with more contrast) from what lies under it; see [glassTextStyle].
+///
+/// To darken what lies under it by a step the renderer needs a copy of the screen, in every frame, which takes a phone longer than all the
+/// rest of a long list. Where what lies there is one opaque colour, [ground], a darker step is painted in the colour it comes to instead.
 Paint glassStepPaint(
   (double, double, double, double) steps,
   double dark,
   double strong, {
   double opacity = 1,
   double blur = 0,
+  Color? ground,
 }) {
   double lerp(double a, double b, double t) => a + (b - a) * t;
   final step = lerp(
@@ -219,15 +230,39 @@ Paint glassStepPaint(
         strong,
       ),
       level = step.abs().round().clamp(0, 255);
-  return Paint()
-    ..color = Color.fromARGB(
-      (255 * opacity.clamp(0, 1)).round(),
-      level,
-      level,
-      level,
-    )
-    ..blendMode = step < 0 ? BlendMode.difference : BlendMode.plus
+  final paint = Paint()
     ..maskFilter = blur > .05 ? MaskFilter.blur(BlurStyle.normal, blur) : null;
+  // A lighter step is a sum, which any renderer draws as it goes.
+  if (ground == null || step >= 0) {
+    return paint
+      ..color = Color.fromARGB(
+        (255 * opacity.clamp(0, 1)).round(),
+        level,
+        level,
+        level,
+      )
+      ..blendMode = step < 0 ? BlendMode.difference : BlendMode.plus;
+  }
+  final grey = level / 255, there = opacity.clamp(0.0, 1.0);
+  // Over a light grey it is a share of the step's own grey: a browser draws the edges of letters by how light their ink is.
+  if (ground.g > 2 * grey && ground.r == ground.g && ground.b == ground.g) {
+    return paint
+      ..color = Color.from(
+        alpha: grey / (ground.g - grey) * there,
+        red: grey,
+        green: grey,
+        blue: grey,
+      );
+  }
+  // A difference goes back up past black.
+  double to(double channel) => (channel - grey).abs();
+  return paint
+    ..color = Color.from(
+      alpha: there,
+      red: to(ground.r),
+      green: to(ground.g),
+      blue: to(ground.b),
+    );
 }
 
 /// The steps of tertiary words, for a glyph drawn in that tone; see [glassStepPaint].
@@ -580,7 +615,7 @@ class _RenderStepFill extends RenderProxyBox {
     _pane = null;
   }
 
-  final _layer = LayerHandle<_StepLayer>();
+  final _layer = LayerHandle<GlassStepLayer>();
 
   @override
   void attach(PipelineOwner owner) {
@@ -606,24 +641,20 @@ class _RenderStepFill extends RenderProxyBox {
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    void fill(PaintingContext context, Offset offset) {
-      final canvas = context.canvas
-        ..save()
-        ..translate(offset.dx, offset.dy);
-      _painter.paint(canvas, size);
-      canvas.restore();
-    }
-
     if (_pane != null) {
       context.addLayer(
-        (_layer.layer ??= _StepLayer())
+        (_layer.layer ??= GlassStepLayer())
           ..painter = _painter
           ..size = size
           ..offset = offset,
       );
     } else {
       _layer.layer = null;
-      fill(context, offset);
+      final canvas = context.canvas
+        ..save()
+        ..translate(offset.dx, offset.dy);
+      _painter.paint(canvas, size);
+      canvas.restore();
     }
     super.paint(context, offset);
   }
@@ -636,23 +667,45 @@ abstract class GlassStep extends CustomPainter {
 
   /// The same fill at [strength] of its step, 0 to 1.
   GlassStep at(double strength);
+
+  /// What it paints where an app fades it in a layer of its own, which has no glass for a step to be a step from: itself unless told.
+  GlassStep get apart => this;
 }
 
-// A step fill, painted anew each frame at the strength its glass gives it: a step that fades, which no layer of its own can give, since a
-// layer starts from nothing and the step would be a step from that.
-class _StepLayer extends GlassToneLayer {
+/// A step fill, painted anew each frame at the strength its glass gives it: a step that fades, which no layer of its own can give, since a
+/// layer starts from nothing and the step would be a step from that.
+class GlassStepLayer extends GlassToneLayer {
+  /// What paints the fill.
   late GlassStep painter;
+
+  /// How large it is.
   late Size size;
+
+  /// Where it lies.
   Offset offset = Offset.zero;
   ui.Picture? _picture;
+
+  // Whether something between it and the glass draws what it holds in a layer of its own, as an app's Opacity does while it fades.
+  bool get _apart {
+    for (Layer? up = parent; up != null && up is! GlassLayer; up = up.parent) {
+      if (up is OpacityLayer && up.alpha != 255 ||
+          up is ColorFilterLayer ||
+          up is ImageFilterLayer ||
+          up is ShaderMaskLayer) {
+        return true;
+      }
+    }
+    return false;
+  }
 
   @override
   void addToScene(ui.SceneBuilder builder) {
     if (GlassToneLayer.hidden) return;
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder)..translate(offset.dx, offset.dy);
-    final strength = GlassToneLayer.strength;
-    (strength < 1 ? painter.at(strength) : painter).paint(canvas, size);
+    final strength = GlassToneLayer.strength,
+        fill = strength < 1 ? painter.at(strength) : painter;
+    (_apart ? fill.apart : fill).paint(canvas, size);
     _picture?.dispose();
     builder.addPicture(Offset.zero, _picture = recorder.endRecording());
   }

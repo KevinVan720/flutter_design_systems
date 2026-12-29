@@ -156,7 +156,7 @@ class _Level {
 
   bool canPoint(int i) =>
       items[i].label != null &&
-      (items[i].onSelected != null || (items[i].items?.isNotEmpty ?? false));
+      (items[i].onPressed != null || (items[i].items?.isNotEmpty ?? false));
 }
 
 /// The press of a button that opened a desktop's menu, while it is down: the menu chooses the row it lets go on, as a Mac's pop-up does
@@ -411,7 +411,7 @@ class _DeskMenuState extends State<DeskMenu> {
   }
 
   void _choose(GlassMenuItem e) {
-    final act = e.onSelected;
+    final act = e.onPressed;
     if (act == null) return;
     widget.onClose();
     act();

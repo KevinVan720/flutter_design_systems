@@ -230,7 +230,8 @@ class _GlassToggleGroupState<T extends Object>
           ? .47
           : .2,
       curve: Curves.easeOut,
-      builder: (context, share, child) => Opacity(opacity: share, child: child),
+      builder: (context, share, child) =>
+          Strength(strength: share, child: child),
       child: place,
     );
   }

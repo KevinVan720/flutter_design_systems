@@ -241,7 +241,7 @@ class _PageState extends State<_Page> {
               items: [
                 GlassMenuItem(
                   label: 'Duplicate',
-                  onSelected: () => widget.ran.add('Duplicate'),
+                  onPressed: () => widget.ran.add('Duplicate'),
                 ),
               ],
               child: const Text('More'),
@@ -258,7 +258,7 @@ class _PageState extends State<_Page> {
                   ),
                   GlassAlertAction(
                     label: 'Delete',
-                    destructive: true,
+                    isDestructiveAction: true,
                     onPressed: () => widget.ran.add('Delete'),
                   ),
                 ],

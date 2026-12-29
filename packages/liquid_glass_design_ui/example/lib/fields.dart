@@ -480,7 +480,7 @@ class _FieldsPageState extends State<FieldsPage> {
                       ),
                       Center(
                         child: GlassDateWheel(
-                          mode: GlassDateWheelMode.time,
+                          mode: GlassDatePickerMode.time,
                           value: _when,
                           onChanged: (time) => setState(() => _when = time),
                           semanticLabel: 'Check-in time',
@@ -525,7 +525,7 @@ class _FieldsPageState extends State<FieldsPage> {
                                 ),
                               ),
                               GlassDatePicker(
-                                mode: GlassDateWheelMode.date,
+                                mode: GlassDatePickerMode.date,
                                 value: first
                                     ? _trip!.start
                                     : (_trip!.end ?? _trip!.start),
@@ -949,25 +949,25 @@ class _PlacesScreenState extends State<_PlacesScreen> {
         label: 'Search places',
         keywords: const ['find'],
         shortcut: const SingleActivator(LogicalKeyboardKey.keyF, meta: true),
-        onSelected: () => _search.currentState?.open(),
+        onPressed: () => _search.currentState?.open(),
       ),
       GlassCommand(
         label: _backwards ? 'Sort A to Z' : 'Sort Z to A',
         keywords: const ['order'],
-        onSelected: () => setState(() => _backwards = !_backwards),
+        onPressed: () => setState(() => _backwards = !_backwards),
       ),
       for (final place in ['Kyoto', 'Lisbon', 'Hobart'])
         GlassCommand(
           label: 'Stay in $place',
           keywords: const ['choose'],
-          onSelected: place == _stay
+          onPressed: place == _stay
               ? null
               : () => setState(() => _stay = place),
         ),
       GlassCommand(
         label: 'Forget the stay',
-        destructive: true,
-        onSelected: _stay == null ? null : () => setState(() => _stay = null),
+        isDestructiveAction: true,
+        onPressed: _stay == null ? null : () => setState(() => _stay = null),
       ),
     ],
   );

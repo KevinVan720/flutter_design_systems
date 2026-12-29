@@ -269,7 +269,7 @@ class GlassSwipeAction {
     required this.icon,
     required this.onPressed,
     this.color,
-    this.destructive = false,
+    this.isDestructiveAction = false,
   });
 
   /// Its name, under the capsule; a screen reader offers it on the row.
@@ -278,7 +278,7 @@ class GlassSwipeAction {
   /// The symbol on the capsule, mostly an [Icon]: white, 20 points on a capsule of the usual size.
   final Widget icon;
 
-  /// What it does. The row closes as it runs, unless a [destructive] action takes it out of its list; a full swipe runs the action at the
+  /// What it does. The row closes as it runs, unless a [isDestructiveAction] action takes it out of its list; a full swipe runs the action at the
   /// row's edge.
   final VoidCallback onPressed;
 
@@ -288,7 +288,7 @@ class GlassSwipeAction {
   /// Whether it deletes or does something else that cannot be undone: red when [color] is null, and a full swipe slides the row away
   /// before it runs. Tapped in a [GlassListSection] that takes the row out, it lets the row slide out and the action at the edge
   /// grow over it as the rows after it move up.
-  final bool destructive;
+  final bool isDestructiveAction;
 }
 
 /// A row of a list with actions behind it, as iOS's swipe actions: a swipe toward the start shows [endActions], one toward the end
@@ -305,7 +305,7 @@ class GlassSwipeAction {
 /// ```dart
 /// GlassSwipeRow(
 ///   endActions: [
-///     GlassSwipeAction(label: 'Delete', icon: const Icon(Symbols.delete), destructive: true, onPressed: () => remove(message)),
+///     GlassSwipeAction(label: 'Delete', icon: const Icon(Symbols.delete), isDestructiveAction: true, onPressed: () => remove(message)),
 ///     GlassSwipeAction(label: 'Flag', icon: const Icon(Symbols.flag), color: const Color(0xFFFF8D28), onPressed: () => flag(message)),
 ///   ],
 ///   child: MessageRow(message),
@@ -630,10 +630,10 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
     // Its side goes with it: the same action may be on both.
     RawSwipeAction raw(GlassSwipeAction a, bool start) => RawSwipeAction(
       label: a.label,
-      onPressed: a.destructive
+      onPressed: a.isDestructiveAction
           ? () => _leaving ? _sweep(a) : _destroy(a)
           : a.onPressed,
-      isDestructiveAction: a.destructive,
+      isDestructiveAction: a.isDestructiveAction,
       data: (a, start),
     );
     return Listener(
@@ -687,8 +687,8 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
           actionBuilder: (context, action, details) {
             final (glass, start) = action.data! as (GlassSwipeAction, bool);
             if (details.index == 0) {
-              _arming(details.armed && glass.destructive);
-              if (details.armed && glass.destructive && _let) {
+              _arming(details.armed && glass.isDestructiveAction);
+              if (details.armed && glass.isDestructiveAction && _let) {
                 _gone(glass, details.reveal * details.count * extent);
               }
             }
@@ -1011,7 +1011,7 @@ class _ActionState extends State<_Action> with TickerProviderStateMixin {
     if (s == 0 || clear == 0) return const SizedBox.shrink();
     final a = widget.action;
     final color = Color.lerp(
-      a.color ?? (a.destructive ? _red : _grey).at(dark, strong),
+      a.color ?? (a.isDestructiveAction ? _red : _grey).at(dark, strong),
       const Color(0xFFFFFFFF),
       _paler * _press.value,
     )!;
@@ -2486,8 +2486,6 @@ class GlassSidebar<T> extends StatelessWidget {
     required this.value,
     this.onChanged,
     this.actions = const [],
-    @Deprecated('Put a GlassSizes over the sidebar or its split view instead.')
-    this.desktopRows,
     this.brightness,
     this.semanticLabel,
   }) : buttons = const [],
@@ -2509,8 +2507,6 @@ class GlassSidebar<T> extends StatelessWidget {
     required this.value,
     this.onChanged,
     this.buttons = const [],
-    @Deprecated('Put a GlassSizes over the sidebar or its split view instead.')
-    this.desktopRows,
     this.brightness,
     this.semanticLabel,
   }) : title = null,
@@ -2544,12 +2540,6 @@ class GlassSidebar<T> extends StatelessWidget {
   /// a bar's.
   final List<Widget> buttons;
 
-  /// Whether it is laid out as a Mac's sidebar: words of 13, places 32 high and the chosen one with small corners, 220 wide in a
-  /// [GlassSplitView]. When false it is an iPad's, with words of 17, taller places and the chosen one on a capsule. Null: as the
-  /// [GlassSizes] around it.
-  @Deprecated('Put a GlassSizes over the sidebar or its split view instead.')
-  final bool? desktopRows;
-
   /// Light or dark; the platform's when null.
   final Brightness? brightness;
 
@@ -2582,8 +2572,7 @@ class GlassSidebar<T> extends StatelessWidget {
     final safe = MediaQuery.paddingOf(context),
         hide = _SplitScope.hideOf(context),
         title = this.title;
-    final desk = desktopRows ?? GlassSizes.isDesktopOf(context),
-        key = Sizes.of(context).key;
+    final desk = GlassSizes.isDesktopOf(context), key = Sizes.of(context).key;
     _SplitScope.deskOf(context)?.call(desk);
     // Its head is on the line of the page's bar. A tab view's stands 8 under the safe area's top on an iPad, and on that line on a phone.
     final head = desk || !_tabs
@@ -4149,17 +4138,13 @@ class GlassSplitView extends StatefulWidget {
   const GlassSplitView.tabs({
     super.key,
     required this.sidebar,
-    @Deprecated(
-      'Give the tab a GlassSplitPage as its page: its list then comes and goes with it. '
-      'This parameter goes in 1.0.',
-    )
-    this.content,
     required this.detail,
     this.columns = GlassSplitColumns.automatic,
     this.onColumnsChanged,
     this.showSidebarLabel,
     this.hideSidebarLabel,
-  }) : backLabel = null,
+  }) : content = null,
+       backLabel = null,
        _tabs = true;
 
   // Whether the sidebar lists an app's tabs (GlassSplitView.tabs).
@@ -4168,7 +4153,8 @@ class GlassSplitView extends StatefulWidget {
   /// The first column, mostly a [GlassSidebar], or one that builds it.
   final Widget sidebar;
 
-  /// The list between the sidebar and the page; two columns when null.
+  /// The list between the sidebar and the page; two columns when null. A split view of tabs has none: the tab with a list has a
+  /// [GlassSplitPage] as its page.
   final Widget? content;
 
   /// The page.
@@ -4306,12 +4292,10 @@ class _GlassSplitViewState extends State<GlassSplitView>
     }
   }
 
-  // Whether the sidebar has a desktop's rows, as its own widget or the app's said.
-  bool _deskRows(BuildContext context) {
-    final own = widget.sidebar;
-    return (own is GlassSidebar ? own.desktopRows : _desk) ??
-        GlassSizes.isDesktopOf(context);
-  }
+  // Whether the sidebar has a desktop's rows: as the sizes here have it, or as a widget round it said.
+  bool _deskRows(BuildContext context) =>
+      (widget.sidebar is GlassSidebar ? null : _desk) ??
+      GlassSizes.isDesktopOf(context);
 
   // Whether a sidebar of tabs last came over the page rather than beside it.
   bool _wasOver = false;
@@ -4654,7 +4638,7 @@ class _GlassSplitViewState extends State<GlassSplitView>
   void didUpdateWidget(GlassSplitView old) {
     super.didUpdateWidget(old);
     if (old.columns != widget.columns) _columns = widget.columns;
-    // A list that comes with a tab is at its place at once, as the page beside it is; it moves only where the columns come and go.
+    // A list that comes with another page is at its place at once, as the page beside it is; it moves only where the columns come and go.
     if ((old.content != null) != _three) {
       _list.value = _shows(_columns, MediaQuery.sizeOf(context)).$2 ? 1 : 0;
     }
@@ -5361,9 +5345,6 @@ class _StackedColumn extends StatelessWidget {
               show: null,
               back: () => Navigator.maybePop(context),
               backLabel: view.backLabel,
-              desktopRows: column == _Column.list && side is GlassSidebar
-                  ? side.desktopRows
-                  : null,
               child: child,
             ),
     );
@@ -5964,7 +5945,7 @@ class GlassBreadcrumb extends StatelessWidget {
                   for (var i = first ? 1 : 0; i < from; i++)
                     GlassMenuItem(
                       label: items[i],
-                      onSelected: pick == null ? null : () => pick(i),
+                      onPressed: pick == null ? null : () => pick(i),
                     ),
                 ],
                 child: Builder(
@@ -6101,7 +6082,7 @@ class GlassPagination extends StatelessWidget {
          'index is one of the pages',
        );
 
-  /// The page shown, from 0.
+  /// The page shown, counted from 0: the first is 0, though its place says 1.
   final int index;
 
   /// How many pages there are.
@@ -6335,7 +6316,7 @@ class GlassPagination extends StatelessWidget {
           GlassMenuItem(
             label: words.formatDecimal(p + 1),
             checked: p == index,
-            onSelected: () {
+            onPressed: () {
               if (p != index) onChanged!(p);
             },
           ),

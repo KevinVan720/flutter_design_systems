@@ -372,7 +372,7 @@ void main() {
         (
           'grouped page',
           GlassHost(
-            color: const Color(0xFFF2F2F7),
+            pageColor: const Color(0xFFF2F2F7),
             child: Center(child: open()),
           ),
           ios,
@@ -406,7 +406,7 @@ void main() {
         (
           'blue page',
           GlassHost(
-            color: const Color(0xFF0060C0),
+            pageColor: const Color(0xFF0060C0),
             child: Center(child: open()),
           ),
           ios,
@@ -475,4 +475,88 @@ void main() {
       expect(seen.words, const Color(0xFF000000));
     },
   );
+
+  for (final platform in [TargetPlatform.iOS, TargetPlatform.macOS]) {
+    testWidgets(
+      "on a sheet's and a popover's glass a grey one lets it through as Apple's does: a step darker than the glass in the light, lighter in the dark, ${platform.name}",
+      (t) async {
+        const size = Size(440, 600);
+        for (final brightness in Brightness.values) {
+          for (final popover in [false, true]) {
+            for (final on in [true, false]) {
+              await ready(t, size: size);
+              await t.pumpWidget(const SizedBox());
+              final plain = Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(40),
+                  child: GlassSettings(glass: false, child: open(on: on)),
+                ),
+              );
+              await t.pumpWidget(
+                RawPlatformScope(
+                  platform: platform,
+                  child: GlassApp(
+                    brightness: brightness,
+                    debugShowCheckedModeBanner: false,
+                    home: Center(
+                      child: popover
+                          ? GlassPopover(
+                              open: true,
+                              onOpenChanged: (_) {},
+                              content: (_) => plain,
+                              child: const Text('Ask'),
+                            )
+                          : Builder(
+                              builder: (context) => GestureDetector(
+                                onTap: () => showGlassSheet<void>(
+                                  context,
+                                  builder: (_) =>
+                                      SizedBox(height: 300, child: plain),
+                                ),
+                                child: const Text('Ask'),
+                              ),
+                            ),
+                    ),
+                  ),
+                ),
+              );
+              if (!popover) await t.tap(find.text('Ask'));
+              await t.pumpAndSettle();
+              final face = t.getRect(
+                    find.descendant(
+                      of: find.ancestor(
+                        of: find.text('Open'),
+                        matching: find.byType(GlassButton),
+                      ),
+                      matching: find.byType(Glass),
+                    ),
+                  ),
+                  seen = await see(t),
+                  beside = seen.colour(face.centerLeft - const Offset(12, 0)),
+                  drawn = seen.colour(face.centerLeft + const Offset(4, 0));
+              final dark = brightness == Brightness.dark,
+                  mac = platform == TargetPlatform.macOS;
+              final (share, ink) = mac
+                  ? (!on ? (dark ? .036 : .039) : .078, dark ? 255.0 : 0.0)
+                  : (dark ? .32 : .16, 124.0);
+              for (var i = 0; i < 3; i++) {
+                expect(
+                  drawn[i],
+                  closeTo(beside[i] * (1 - share) + ink * share, 5),
+                  reason:
+                      '${brightness.name}, a popover: $popover, on: $on: $drawn beside $beside',
+                );
+              }
+              expect(
+                (drawn[1] - beside[1]).abs(),
+                greaterThan(on ? 9 : 4),
+                reason:
+                    '${brightness.name}, a popover: $popover, on: $on: $drawn beside $beside',
+              );
+            }
+          }
+        }
+      },
+    );
+  }
 }

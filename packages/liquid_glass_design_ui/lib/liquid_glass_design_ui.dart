@@ -8,6 +8,7 @@ export 'package:ui_core/ui_core.dart'
         RawBoardPlace,
         RawCarouselController,
         RawChartFormat,
+        RawChartPointRef,
         RawChartValueFormat,
         RawChatMessage,
         RawChatMessageDetails,
@@ -186,7 +187,7 @@ export 'src/pickers.dart'
         GlassColorWell,
         GlassDatePicker,
         GlassDateWheel,
-        GlassDateWheelMode,
+        GlassDatePickerMode,
         GlassEyedropper,
         GlassPicker,
         RawDateRange,
@@ -209,11 +210,13 @@ export 'src/progress.dart'
         GlassStepProgress;
 export 'src/ring.dart' show GlassFocusRing;
 export 'src/rows.dart' show GlassRow, GlassRows;
-export 'src/ruler.dart' show GlassRuler;
+export 'src/ruler.dart' show GlassRulerPicker;
 export 'src/scroll_edge.dart' show GlassScrollEdgeStyle;
 export 'src/search_tokens.dart' show GlassSearchToken;
 export 'src/segments.dart';
 export 'src/sheet.dart' show GlassSheet;
+export 'src/show_menu.dart' show showGlassMenu;
+export 'src/show_sheet.dart' show showGlassSheet;
 export 'src/sizes.dart' show GlassSizes;
 export 'src/sound_bars.dart' show GlassSoundBars;
 export 'src/source.dart' show GlassSource;

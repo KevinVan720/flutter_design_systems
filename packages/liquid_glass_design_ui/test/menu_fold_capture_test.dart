@@ -30,7 +30,7 @@ void main() {
                             items: [
                               GlassMenuItem(
                                 label: 'Show the card',
-                                onSelected: () => setState(() => over = true),
+                                onPressed: () => setState(() => over = true),
                               ),
                             ],
                             child: const SizedBox.square(dimension: 44),

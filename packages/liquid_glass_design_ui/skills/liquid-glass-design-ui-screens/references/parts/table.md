@@ -1,0 +1,113 @@
+# Table: `GlassTable`
+
+A table sets the same facts of several items side by side.
+
+**Use it** for comparing a few items, such as the prices of three plans.
+
+**Use instead:**
+
+- [`GlassDescriptionList`](description-list.md) for the facts of one item.
+- [`GlassListRow`](list-row.md) for items with one or two facts.
+
+## How it is made
+
+`GlassTable(…)`
+
+- `required List<GlassTableColumn> columns`: The columns, left to right (right to left on a right-to-left page).
+- `required List<GlassTableRow> rows`: The rows, in the order they show.
+- `int? sortColumnIndex`: The column the rows are sorted by, which shows a chevron; none when null.
+- `bool sortAscending = true`: Whether the rows go up (the chevron points up) or down.
+- `bool enabled = true`: Whether titles and rows take taps.
+- `bool? background`: Whether it paints its page, white or black, under the rows.
+- `ScrollController? controller`: Scrolls the rows from outside.
+- `Brightness? brightness`: Light or dark; the platform's when null.
+
+## Its pieces
+
+`GlassTableColumn(…)`
+
+- `required Widget label`: The title, usually a `Text`; in the accent colour, semibold.
+- `GlassTableSort? onSort`: Called when the title is tapped: with this column's index and true, or the other way round when the table is already sorted by it.
+
+`GlassTableRow(…)`
+
+- `required List<Widget> cells`: One widget a column, usually `Text`s; the first in the ink, the others in grey, each on one line.
+- `bool selected = false`: Whether the row is chosen: on an accent capsule, or grey where only the first column shows.
+- `ValueChanged<bool>? onSelectChanged`: Called with the new state when the row is tapped, or pressed with Enter or Space; null when it can't be chosen.
+- `Widget? detail`: What is inside the row, anything at all: it shows under it over the table's width while the row is `expanded`.
+- `bool expanded = false`: Whether the row is open.
+- `ValueChanged<bool>? onExpansionChanged`: Called with the new state when the row's arrow is pressed, or the arrow key that opens or closes it, and in a row that can't be chosen when the row is; null when it doesn't open, and then it has no arrow.
+
+Used with it: [`GlassButton`](icon-button.md), [`GlassSizes`](app-and-page.md).
+
+## Compare costs
+
+Compare the two costs. Switch between one and two orders and check how both amounts change.
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class CompareCosts extends StatefulWidget {
+  const CompareCosts({super.key});
+
+  @override
+  State<CompareCosts> createState() => _CompareCostsState();
+}
+
+class _CompareCostsState extends State<CompareCosts> {
+  bool doubleOrder = false;
+
+  // On a phone the table shows its first column alone: the cost stands under
+  // the name there.
+  GlassTableRow row(String item, String cost, {required bool phone}) =>
+      GlassTableRow(
+        cells: [
+          phone
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(item),
+                    Opacity(
+                      opacity: .6,
+                      child: Text(cost, style: const TextStyle(fontSize: 15)),
+                    ),
+                  ],
+                )
+              : Text(item),
+          Text(cost),
+        ],
+      );
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 760),
+    child: LayoutBuilder(
+      builder: (context, box) {
+        final phone = box.maxWidth < 600 && !GlassSizes.isDesktopOf(context);
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            GlassTable(
+              columns: const [
+                GlassTableColumn(label: Text('Item')),
+                GlassTableColumn(label: Text('Cost')),
+              ],
+              rows: [
+                row('Paper', doubleOrder ? '£8' : '£4', phone: phone),
+                row('Ink', doubleOrder ? '£14' : '£7', phone: phone),
+              ],
+            ),
+            const SizedBox(height: 12),
+            GlassButton(
+              onPressed: () => setState(() => doubleOrder = !doubleOrder),
+              child: Text(doubleOrder ? 'One order' : 'Two orders'),
+            ),
+          ],
+        );
+      },
+    ),
+  );
+}
+```

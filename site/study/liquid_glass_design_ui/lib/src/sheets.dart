@@ -13,9 +13,17 @@ class _SheetBar extends InheritedWidget {
 }
 
 /// Raises a sheet of glass under [title] with what [builder] makes, and hears what it was closed with.
-Future<T?> _raise<T>(BuildContext context, {required String title, required List<Widget> Function(BuildContext context) builder}) =>
-    Navigator.of(context, rootNavigator: true).push(_SheetRoute<T>(title: title, builder: builder));
+Future<T?> _raise<T>(BuildContext context, {required String title, required List<Widget> Function(BuildContext context) builder}) => showGlassSheet<T>(
+  context,
+  cardSize: _cardSize(context),
+  grouped: true,
+  semanticLabel: title,
+  builder: (_) => _SheetBody(title: title, builder: builder),
+);
 
+Size _cardSize(BuildContext context) => GlassSizes.isDesktopOf(context) ? const Size(440, 640) : const Size(580, 660);
+
+/// The same for a new task, which goes with its task and asks before it closes.
 class _SheetRoute<T> extends PopupRoute<T> {
   _SheetRoute({required this.title, required this.builder, this.leave});
 
@@ -52,7 +60,6 @@ class _Sheet extends StatefulWidget {
 }
 
 class _SheetState extends State<_Sheet> {
-  final _ways = ValueNotifier<_Ways?>(null);
   bool _begun = false;
 
   /// How high what lies on it is: a window with the room for that shows it whole.
@@ -67,12 +74,6 @@ class _SheetState extends State<_Sheet> {
   }
 
   @override
-  void dispose() {
-    _ways.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.animation,
     builder: (context, _) => GlassSheet(
@@ -82,35 +83,67 @@ class _SheetState extends State<_Sheet> {
         // question, and would ask again.
         if (!open && widget.animation.status.isForwardOrCompleted) widget.leave != null ? widget.leave!() : Navigator.pop(context);
       },
-      card: GlassSizes.isDesktopOf(context) ? Size(440, math.max(640, _high)) : Size(580, math.max(660, _high)),
+      cardSize: Size(_cardSize(context).width, math.max(_cardSize(context).height, _high)),
       grouped: true,
       semanticLabel: widget.title,
-      content: (context) => _SheetBar(
-        ways: _ways,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _bar(context),
-            Flexible(
-              child: SingleChildScrollView(
-                child: _Measured(
-                  onSize: (size) {
-                    if (!mounted) return;
-                    final high = _gap(context) + _barHigh(context) + size.height;
-                    if (high != _high) setState(() => _high = high);
-                  },
-                  child: Padding(
-                    padding: _sides(context).copyWith(bottom: math.max(MediaQuery.paddingOf(context).bottom, 12)),
-                    child: Builder(builder: _parts),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
+      content: (_) => _SheetBody(
+        title: widget.title,
+        builder: widget.builder,
+        onHigh: (high) {
+          if (mounted && high != _high) setState(() => _high = high);
+        },
       ),
       child: const SizedBox.expand(),
+    ),
+  );
+}
+
+/// What lies on a sheet: its bar, and what [builder] makes under it.
+class _SheetBody extends StatefulWidget {
+  const _SheetBody({required this.title, required this.builder, this.onHigh});
+
+  final String title;
+  final List<Widget> Function(BuildContext context) builder;
+
+  /// Hears how high all of it is.
+  final ValueChanged<double>? onHigh;
+
+  @override
+  State<_SheetBody> createState() => _SheetBodyState();
+}
+
+class _SheetBodyState extends State<_SheetBody> {
+  final _ways = ValueNotifier<_Ways?>(null);
+
+  @override
+  void dispose() {
+    _ways.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => _SheetBar(
+    ways: _ways,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _bar(context),
+        Flexible(
+          child: SingleChildScrollView(
+            child: _Measured(
+              onSize: (size) {
+                if (mounted) widget.onHigh?.call(_gap(context) + _barHigh(context) + size.height + (GlassSizes.isDesktopOf(context) ? _footHigh : 0));
+              },
+              child: Padding(
+                padding: _sides(context).copyWith(bottom: math.max(MediaQuery.paddingOf(context).bottom, 12)),
+                child: Builder(builder: _parts),
+              ),
+            ),
+          ),
+        ),
+        if (GlassSizes.isDesktopOf(context)) _foot(context),
+      ],
     ),
   );
 
@@ -123,15 +156,56 @@ class _SheetState extends State<_Sheet> {
     );
   }
 
-  /// The room round its bar, and how high that is.
-  double _gap(BuildContext context) => GlassSizes.isDesktopOf(context) ? 12 : 16;
-  double _barHigh(BuildContext context) => GlassSizes.isDesktopOf(context) ? 36 : 44;
+  /// The room round its bar, how high that is, and a Mac's foot: a line, and buttons of 24 with 20 round them.
+  double _gap(BuildContext context) => GlassSizes.isDesktopOf(context) ? 0 : 16;
+  double _barHigh(BuildContext context) => GlassSizes.isDesktopOf(context) ? 48 : 44;
+  static const _footHigh = 64.5;
 
-  /// The cross at its start, the title in its middle, and the tinted check at its end where something is to be kept.
+  /// A Mac's sheet has its ways out at its foot, by their names, the main one last.
+  Widget _foot(BuildContext context) => ListenableBuilder(
+    listenable: _ways,
+    builder: (context, _) {
+      final kit = context.kit, w = context.words, ways = _ways.value;
+      final closes = ways != null && ways.other.$1 == w.cancel;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          kit.rule(context)!,
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                kit.button(context, ways == null ? w.close : w.cancel, closes ? ways.other.$2 : () => Navigator.pop(context)),
+                if (ways != null) kit.button(context, ways.main.$1, ways.ready ? ways.main.$2 : null, act: StudioAct.main),
+              ],
+            ),
+          ),
+        ],
+      );
+    },
+  );
+
+  /// The cross at its start, the title in its middle, and the tinted check at its end where something is to be kept; on a Mac the title alone,
+  /// over the words of the form.
   Widget _bar(BuildContext context) => ListenableBuilder(
     listenable: _ways,
     builder: (context, _) {
-      final w = context.words, ways = _ways.value, desk = GlassSizes.isDesktopOf(context);
+      final w = context.words, ways = _ways.value;
+      if (GlassSizes.isDesktopOf(context)) {
+        return Container(
+          height: _barHigh(context),
+          alignment: AlignmentDirectional.centerStart,
+          padding: EdgeInsets.symmetric(horizontal: _sides(context).left + _inset(context).left),
+          child: Semantics(
+            header: true,
+            child: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.kit.text(context).name),
+          ),
+        );
+      }
       final closes = ways != null && ways.other.$1 == w.cancel;
       return Padding(
         padding: EdgeInsets.all(_gap(context)).copyWith(bottom: 0),
@@ -153,7 +227,7 @@ class _SheetState extends State<_Sheet> {
                 widget.title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: desk ? 15 : 17, fontWeight: FontWeight.w600),
+                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
               ),
             ),
             trailing: ways == null
@@ -198,125 +272,45 @@ class _NewTask extends StatelessWidget {
 }
 
 /// Opens a menu of [choices] out of [anchor], for a button that isn't the menu's own.
-Future<T?> _menuAt<T>(BuildContext anchor, {required String label, required List<StudioChoice<T>> choices}) {
-  final overlay = Overlay.of(anchor, rootOverlay: true), box = anchor.findRenderObject()! as RenderBox;
-  final at = box.localToGlobal(Offset.zero, ancestor: overlay.context.findRenderObject()) & box.size;
-  final done = Completer<T?>(), back = FocusManager.instance.primaryFocus;
-  late final OverlayEntry entry;
-  entry = OverlayEntry(
-    builder: (context) => Stack(
-      children: [
-        Positioned.fromRect(
-          rect: at,
-          child: _MenuAt(
-            label: label,
-            items: [
-              for (final choice in choices)
-                GlassMenuItem(
-                  label: choice.label,
-                  // The words say it.
-                  icon: switch (choice.leading) {
-                    final sign? => ExcludeSemantics(child: sign),
-                    null => null,
-                  },
-                  checked: choice.chosen ? true : null,
-                  destructive: choice.danger,
-                  onSelected: () {
-                    if (!done.isCompleted) done.complete(choice.value);
-                  },
-                ),
-            ],
-            onClosed: () {
-              if (!done.isCompleted) done.complete(null);
-              if (back?.context?.mounted ?? false) back!.requestFocus();
-            },
-            onGone: () => entry
-              ..remove()
-              ..dispose(),
-          ),
-        ),
-      ],
-    ),
-  );
-  overlay.insert(entry);
-  return done.future;
-}
-
-class _MenuAt extends StatefulWidget {
-  const _MenuAt({required this.label, required this.items, required this.onClosed, required this.onGone});
-
-  final String label;
-  final List<GlassMenuItem> items;
-
-  /// Told as it sets off back into its button, and once it is there.
-  final VoidCallback onClosed, onGone;
-
-  @override
-  State<_MenuAt> createState() => _MenuAtState();
-}
-
-class _MenuAtState extends State<_MenuAt> {
-  final _menu = GlobalKey();
-  bool _opened = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _button?.onOpenChanged?.call(true);
-      WidgetsBinding.instance.addPostFrameCallback(_watch);
-    });
-  }
-
-  /// The menu's own button, which opens it.
-  GlassUnfold? get _button {
-    GlassUnfold? found;
-    void look(Element element) {
-      if (element.widget case final GlassUnfold button) {
-        found = button;
-      } else if (found == null) {
-        element.visitChildren(look);
-      }
-    }
-
-    _menu.currentContext?.visitChildElements(look);
-    return found;
-  }
-
-  Future<void> _watch(Duration _) async {
-    if (!mounted) return;
-    final open = _button?.open ?? false;
-    if (open) _opened = true;
-    if (_opened && !open) {
-      widget.onClosed();
-      await Future<void>.delayed(const Duration(milliseconds: 500));
-      if (mounted) widget.onGone();
-      return;
-    }
-    WidgetsBinding.instance.addPostFrameCallback(_watch);
-  }
-
-  @override
-  Widget build(BuildContext context) => GlassMenu(key: _menu, semanticLabel: widget.label, items: widget.items, child: const SizedBox.expand());
-}
-
-/// Asks one of [answers] on an alert.
-Future<T?> _ask<T>(BuildContext context, {required String title, String? message, required List<(T?, String, StudioAct)> answers}) async {
-  T? given;
-  await showGlassAlert(
-    context,
-    title: title,
-    message: message,
-    actions: [
-      for (final (value, label, act) in answers)
-        GlassAlertAction(
-          label: label,
-          cancel: value == null,
-          destructive: act == StudioAct.danger,
-          preferred: act == StudioAct.main,
-          onPressed: () => given = value,
+Future<T?> _menuAt<T>(BuildContext anchor, {required String label, required List<StudioChoice<T>> choices}) async {
+  T? chosen;
+  await showGlassMenu(
+    anchor,
+    semanticLabel: label,
+    items: [
+      for (final choice in choices)
+        GlassMenuItem(
+          label: choice.label,
+          // The words say it.
+          icon: switch (choice.leading) {
+            final sign? => ExcludeSemantics(child: sign),
+            null => null,
+          },
+          checked: choice.chosen ? true : null,
+          isDestructiveAction: choice.danger,
+          onPressed: () => chosen = choice.value,
         ),
     ],
   );
-  return given;
+  return chosen;
 }
+
+/// Asks one of [answers] on an alert.
+Future<T?> _ask<T>(BuildContext context, {required String title, String? message, required List<(T?, String, StudioAct)> answers}) async =>
+    await showGlassAlert(
+          context,
+          title: title,
+          message: message,
+          actions: [
+            for (final (value, label, act) in answers)
+              GlassAlertAction(
+                label: label,
+                value: value,
+                cancel: value == null,
+                isDestructiveAction: act == StudioAct.danger,
+                isDefaultAction: act == StudioAct.main,
+                onPressed: () {},
+              ),
+          ],
+        )
+        as T?;

@@ -192,8 +192,8 @@ class _InputTrialState extends State<InputTrial> {
         brightness: b,
         semanticLabel: 'Trail',
         items: [
-          GlassMenuItem(label: 'Rename', onSelected: () {}),
-          GlassMenuItem(label: 'Duplicate', onSelected: () {}),
+          GlassMenuItem(label: 'Rename', onPressed: () {}),
+          GlassMenuItem(label: 'Duplicate', onPressed: () {}),
         ],
         child: DecoratedBox(
           decoration: BoxDecoration(

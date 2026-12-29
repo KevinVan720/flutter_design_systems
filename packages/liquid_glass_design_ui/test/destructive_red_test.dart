@@ -58,8 +58,12 @@ void main() {
         alignment: AlignmentDirectional.topStart,
         child: GlassMenu(
           items: [
-            GlassMenuItem(label: 'Copy', onSelected: () {}),
-            GlassMenuItem(label: 'XXXX', destructive: true, onSelected: () {}),
+            GlassMenuItem(label: 'Copy', onPressed: () {}),
+            GlassMenuItem(
+              label: 'XXXX',
+              isDestructiveAction: true,
+              onPressed: () {},
+            ),
           ],
           child: const SizedBox.square(key: Key('button'), dimension: 48),
         ),
@@ -148,7 +152,7 @@ void main() {
                       ),
                       GlassAlertAction(
                         label: 'XXXX',
-                        destructive: true,
+                        isDestructiveAction: true,
                         onPressed: () {},
                       ),
                     ],
@@ -189,11 +193,11 @@ void main() {
           child: Center(
             child: GlassContextMenu(
               items: [
-                GlassMenuItem(label: 'Copy', onSelected: () {}),
+                GlassMenuItem(label: 'Copy', onPressed: () {}),
                 GlassMenuItem(
                   label: 'XXXX',
-                  destructive: true,
-                  onSelected: () {},
+                  isDestructiveAction: true,
+                  onPressed: () {},
                 ),
               ],
               child: const ColoredBox(

@@ -7,12 +7,12 @@ This is an independent package, not affiliated with or endorsed by Apple. Liquid
 platforms.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/liquid_glass_design_ui/screenshots/desktop_light.webp" width="72.7%" alt="Liquid Glass on a 1024 × 768 desktop in light mode: a project's talk with three pictures under glass tabs, beside a glass sidebar.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/liquid_glass_design_ui/screenshots/phone_light.webp" width="25.2%" alt="Liquid Glass on a 375 × 812 phone in light mode: questions from agents on white cards, the running timer and the places on bars of glass over them.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/liquid_glass_design_ui/screenshots/desktop_light.webp" width="71.9%" alt="Liquid Glass on a 1024 × 768 desktop in light mode: a project's talk with three pictures under glass tabs, beside a glass sidebar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/liquid_glass_design_ui/screenshots/phone_light.webp" width="26%" alt="Liquid Glass on a 402 × 874 phone in light mode: questions from agents on white cards, the running timer and the places on bars of glass over them.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/liquid_glass_design_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Liquid Glass on a 1024 × 768 desktop in dark mode: the week's hours as blue bars, the running timer on a bar of glass, beside a glass sidebar.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/liquid_glass_design_ui/screenshots/phone_dark.webp" width="25.2%" alt="Liquid Glass on a 375 × 812 phone in dark mode: tasks that show through the glass of the running timer and the bar of places.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/liquid_glass_design_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Liquid Glass on a 1024 × 768 desktop in dark mode: the week's hours as blue bars, the running timer on a bar of glass, beside a glass sidebar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/liquid_glass_design_ui/screenshots/phone_dark.webp" width="26%" alt="Liquid Glass on a 402 × 874 phone in dark mode: tasks that show through the glass of the running timer and the bar of places.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/liquid_glass/) · [Try it in
@@ -27,6 +27,13 @@ flutter pub add liquid_glass_design_ui
 
 The package has no icons of its own. The samples take theirs (`Symbols.share`) from
 [material_symbols_icons](https://pub.dev/packages/material_symbols_icons); any icon widget will do.
+
+Moving from 0.6 to 1.0, raise the constraint and run `dart fix --apply`: a few settings have the names Flutter gives them, and it writes those
+into your code. The [changelog](https://pub.dev/packages/liquid_glass_design_ui/changelog) lists them all and the three things it leaves to you.
+
+The package carries a skill that tells a coding agent which part to use and what makes a screen look like Liquid Glass:
+`dart run skills@ get --skill liquid-glass-design-ui-screens` puts it in your app. In an app with no folder of your
+agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
 
 ## A first app
 
@@ -140,6 +147,21 @@ a part answers a finger; on a desktop it takes a Mac's sizes and menus.
 
 Tab goes through the bar, then the page from top to bottom, then what is at its foot, also where the page has scrolled under its bars. That needs
 no code; only a `FocusTraversalGroup` of your own round a whole page takes a `GlassTraversalPolicy`.
+
+`showGlassSheet`, `showGlassAlert` and `showGlassMenu` bring a sheet, an alert and a menu up from code, and end once those close; a sheet and an alert
+hand back their answer:
+
+```dart
+final delete = await showGlassAlert(
+  context,
+  title: 'Delete this walk?',
+  actions: [
+    GlassAlertAction(label: 'Cancel', cancel: true, onPressed: () {}),
+    GlassAlertAction(label: 'Delete', isDestructiveAction: true, value: true, onPressed: () {}),
+  ],
+);
+if (delete == true) walks.remove(walk);
+```
 
 Give a `GlassSegmentedControl` that changes what the page shows, such as its sections, `tabs: true`, so that a screen reader hears tabs.
 
@@ -298,9 +320,9 @@ GlassSettings(glass: false, child: GlassTabBar(index: tab, onChanged: choose, ta
 
 Off glass, a part has the colours of glass with Reduce Transparency, opaque, with its chosen place and its press. A button has Apple's own
 face, as `.bordered` and `.borderedProminent` draw it: a grey with its words in the accent (near black or near white on a Mac), or its own
-colour with white words, opaque where Apple's grey lets the page through; on a Mac's page it has their size and corners as well. A button in
-a bar or in a sidebar's head has no background, as Apple's `hidesSharedBackground` leaves it, and one in a colour of its own keeps that.
-Such a part takes no picture of the page, so it costs less to draw than glass. In a `GlassGroup` glass of other settings stands apart, and
+colour with white words. On a page that grey is opaque, where Apple's lets the page through; on a sheet or a popover it lets the glass
+through as theirs does. With a Mac's sizes the button has their size and corners as well. One in a bar or in a sidebar's head has no
+background, as Apple's `hidesSharedBackground` leaves it, and one in a colour of its own keeps that. Such a part takes no picture of the page, so it costs less to draw than glass. In a `GlassGroup` glass of other settings stands apart, and
 the glass of a union takes the first one's settings. The system's settings go first.
 
 ## Settings
@@ -319,14 +341,18 @@ leaves the others alone. In Chrome on a MacBook Pro with M4 Pro, a phone-size pa
 second, and a slider or the tab bar follows a finger at the same rate.
 
 Glass was measured on two phones with 120 Hz screens, in a profile build with Flutter 3.50.3. An iPhone Air draws 119 to 120 frames a second in
-everything we tried: scrolling under bars, long lists, tabs, menus, sheets, dialogs and page changes. A Pixel 10 draws 116 to 120 while a page
-scrolls under the bars, about 100 in a whole app with a long list, and 97 to 111 while tabs, menus, sheets, dialogs and pages open or change.
+everything we tried: scrolling under bars, long lists, tabs, menus, sheets, dialogs and page changes. A Pixel 10 draws 117 while a long list
+scrolls under the bars, 109 to 114 in a whole app with a search field over its list, 113 while a sheet opens and moves, and 102 to 110 while menus
+open.
 
 The first start after installing takes longer than later ones, as the phone prepares the shaders once: 0.7 s to the first picture on the iPhone
 Air and 0.6 s on the Pixel 10. Later starts take 0.1 and 0.2 s.
 
 When the page itself is painted again, all the glass over it blurs again. So:
 
+- Tell the colour of your pages with `GlassApp.pageColor`. A filled `GlassTextField` on them is then a plain shade; without it the phone has to
+  copy the screen in every frame to darken what is under the field.
+- For a search field that scrolls with the page, take the glass off with `GlassSettings(glass: false)`: on glass its placeholder needs such a copy too.
 - Put what repaints often, such as a counter, in a `RepaintBoundary`. Then only the glass near it blurs again.
 - Keep the size of what moves, and move what is inside it with a `Transform` or in a `Stack` of fixed size: a change of size paints the
   page again.
@@ -403,6 +429,10 @@ fast Mac. Glass is a plain fill there, as with Reduce Transparency. `GlassApp(gl
 - Glass below a `CompositedTransformFollower` that itself lies inside a `GlassGroup` follows a frame late while it moves: a follower's
   new place is known only once it is drawn. Glass on its own comes out right.
 - Menus, popovers and sheets lie on regular glass even where the page uses clear glass, so that what is on them can be read.
+- Glass shows the page behind it, not other glass: an iPhone's also takes up a little of the colour of a tinted button close beside it, at
+  its edge.
+- Clear glass gets no darker under white words, as Apple's doesn't. Over a bright picture lay a dark layer between the picture and the glass:
+  Apple's guidelines ask for black at 35 percent.
 - On a wide screen, a sheet card of one height that a keyboard leaves too little room turns opaque on the sheet's own spring once it fills
   that room, some 0.3 s after Apple's, which fades along with the keyboard: Flutter tells how high the keyboard is now, not where it will stop.
 - Secondary and tertiary words take their step from the glass right under them, so in a layer of their own (an `Opacity`, a

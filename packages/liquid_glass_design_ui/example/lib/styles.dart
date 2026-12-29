@@ -119,7 +119,7 @@ class _StylesPageState extends State<StylesPage> {
         textDirection: _rtl ? TextDirection.rtl : TextDirection.ltr,
         child: GlassHost(
           brightness: brightness,
-          color: page,
+          pageColor: page,
           tintAmount: _amount,
           textStyle: const TextStyle(fontFamily: 'Plex', height: 1.3),
           // An overlay of its own, on the page, for the menu's glass to look through.
@@ -214,13 +214,12 @@ class _StylesPageState extends State<StylesPage> {
                               GlassMenuItem(
                                 label: 'Dark',
                                 checked: _dark,
-                                onSelected: () =>
-                                    setState(() => _dark = !_dark),
+                                onPressed: () => setState(() => _dark = !_dark),
                               ),
                               GlassMenuItem(
                                 label: 'Right to left',
                                 checked: _rtl,
-                                onSelected: () => setState(() => _rtl = !_rtl),
+                                onPressed: () => setState(() => _rtl = !_rtl),
                               ),
                             ],
                             child: SizedBox.square(
@@ -567,7 +566,7 @@ class _DropState extends State<_Drop> with SingleTickerProviderStateMixin {
   void _pull(DragUpdateDetails d) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     _to = _kept(_to + Offset(rtl ? -d.delta.dx : d.delta.dx, d.delta.dy));
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (RawMotionScope.of(context) != RawMotionMode.full) {
       setState(() => _at = _to);
     } else if (!_ticker.isActive) {
       _ticker.start();

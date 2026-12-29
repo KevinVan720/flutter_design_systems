@@ -86,7 +86,7 @@ void main() {
     control: (rows) => GlassMenu(
       semanticLabel: 'Move to',
       items: [
-        for (final row in rows) GlassMenuItem(label: row, onSelected: () {}),
+        for (final row in rows) GlassMenuItem(label: row, onPressed: () {}),
       ],
       child: const SizedBox(width: 120, height: 44),
     ),

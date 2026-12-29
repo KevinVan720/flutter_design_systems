@@ -13,6 +13,7 @@ import 'glass.dart';
 import 'ground.dart';
 import 'hand.dart';
 import 'moving_page.dart';
+import 'over_all.dart' show HostLook;
 import 'page_beneath.dart';
 import 'page_zoom.dart';
 import 'programs.dart';
@@ -20,7 +21,7 @@ import 'run.dart';
 import 'scroll_owner.dart';
 import 'sizes.dart';
 import 'source.dart' show Source, fillOf, placeIn, sourceIn;
-import 'style.dart' show GlassStyle;
+import 'style.dart' show GlassSettings, GlassStyle;
 import 'toast.dart';
 import 'tones.dart' show GlassAccent, pageInk;
 import 'traversal.dart';
@@ -64,10 +65,11 @@ class GlassHost extends StatefulWidget {
     this.accent,
     this.style,
     this.tintAmount,
-    this.color,
+    this.pageColor,
     this.textStyle,
     this.toasts = true,
     this.tapTargets = glassTapTargets,
+    this.scrollBehavior = const GlassScrollBehavior(),
     this.glassWithoutWasm = false,
   });
 
@@ -88,7 +90,7 @@ class GlassHost extends StatefulWidget {
   final double? tintAmount;
 
   /// The page's own colour, where nothing else lies; white in light mode and black in dark mode when null.
-  final Color? color;
+  final Color? pageColor;
 
   /// The words' style, over 17 points, or a Mac's 13 ([GlassSizes]), in the ink of the brightness.
   ///
@@ -101,6 +103,10 @@ class GlassHost extends StatefulWidget {
 
   /// The least a tap or a click reaches on the parts under it, for a finger and for a pointer.
   final RawTapTargets tapTargets;
+
+  /// How lists scroll on it. An app that wants something else of it, such as lists a mouse can drag, extends [GlassScrollBehavior], so that
+  /// large titles and pages of lists go on as on an iPhone.
+  final ScrollBehavior scrollBehavior;
 
   /// Whether glass is drawn in a web build without WebAssembly too, where a page with it comes to a few frames a second. It holds for the
   /// whole app and is read once, when the host is first built.
@@ -133,17 +139,14 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
         dark =
             (asked ?? MediaQuery.platformBrightnessOf(context)) ==
             Brightness.dark;
-    final ink = pageInk(context)
-            .at(dark ? 1 : 0, GlassScope.highContrastOf(context) ? 1 : 0),
-        desk = GlassSizes.isDesktopOf(context);
     final ground =
-        widget.color ??
+        widget.pageColor ??
         (dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF));
     // The host's own scrolling (Material's, Cupertino's) gives way to glass's. What the app puts here, a navigator of its own above all, has
     // a node of its own for a screen reader from the start: else the first menu or list that opens over a page would put a node above the
     // page's, and a browser takes the keys away from the field being typed in when the page's element moves under it.
     Widget child = ScrollConfiguration(
-      behavior: const GlassScrollBehavior(),
+      behavior: widget.scrollBehavior,
       child: Semantics(
         explicitChildNodes: true,
         // Round the navigator, which takes the order for its routes.
@@ -154,9 +157,9 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
     if (Overlay.maybeOf(context) != null) child = Overlay.wrap(child: child);
     child = ScreenHolder(child: ScrollOwner(child: child));
     // What lies on the page takes its colour into account where the app gives one.
-    child = widget.color == null
+    child = widget.pageColor == null
         ? Ground.unknown(child: child)
-        : Ground(color: widget.color, child: child);
+        : Ground(color: widget.pageColor, child: child);
     final Widget page = GlassScope(
       accent: widget.accent,
       style: widget.style,
@@ -166,20 +169,11 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
         // What repaints above the routes alone, such as the overlay putting in or taking out entries that draw nothing, then leaves the
         // ground's own picture as it was, so the glass on the page isn't captured again.
         child: RepaintBoundary(
-          child: DefaultTextStyle(
-            // A browser's fonts lack ⌘ and its like: ui_core's font of them comes after the page's, whatever the app's typeface.
-            style: const RawTypeface().apply(
-              SystemTextStyle(
-                fontFamily: SystemTextStyle.nameFor(
-                  Directionality.maybeOf(context) ?? TextDirection.ltr,
-                ),
-                fontSize: Sizes.of(context).body,
-                color: ink,
-                decoration: TextDecoration.none,
-              ).merge(widget.textStyle),
-            ),
-            child: IconTheme(
-              data: IconThemeData(color: ink, size: desk ? 17 : 22),
+          child: _HostWords(
+            dark: dark,
+            style: widget.textStyle,
+            child: HostLook(
+              look: _look(widget),
               child: widget.toasts
                   ? GlassToaster(brightness: asked, child: child)
                   : child,
@@ -226,9 +220,73 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
     );
   }
 
+  // What [host] gives the parts on it, without its ground, round something that opens from there elsewhere in the app.
+  static Widget Function(Widget child) _look(GlassHost host) =>
+      (child) => Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(platformBrightness: host.brightness),
+          child: withAccent(
+            host.accent,
+            GlassSettings(
+              style: host.style,
+              tintAmount: host.tintAmount,
+              child: Builder(
+                builder: (context) => _HostWords(
+                  dark:
+                      MediaQuery.platformBrightnessOf(context) ==
+                      Brightness.dark,
+                  style: host.textStyle,
+                  child: child,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
   // How far a finger goes before a list takes it, as on an iPhone: the list then stays that far behind it and no further (iOS 27.2: 300
   // points in 1.2 s move the page 284, 60 in 3 s move it 50). Android tells its own.
   static const _slack = 10.0;
+}
+
+// Words and icons in the ink of a page.
+class _HostWords extends StatelessWidget {
+  const _HostWords({
+    required this.dark,
+    required this.style,
+    required this.child,
+  });
+
+  final bool dark;
+  final TextStyle? style;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = pageInk(context)
+        .at(dark ? 1 : 0, GlassScope.highContrastOf(context) ? 1 : 0);
+    return DefaultTextStyle(
+      // A browser's fonts lack ⌘ and its like: ui_core's font of them comes after the page's, whatever the app's typeface.
+      style: const RawTypeface().apply(
+        SystemTextStyle(
+          fontFamily: SystemTextStyle.nameFor(
+            Directionality.maybeOf(context) ?? TextDirection.ltr,
+          ),
+          fontSize: Sizes.of(context).body,
+          color: ink,
+          decoration: TextDecoration.none,
+        ).merge(style),
+      ),
+      child: IconTheme(
+        data: IconThemeData(
+          color: ink,
+          size: GlassSizes.isDesktopOf(context) ? 17 : 22,
+        ),
+        child: child,
+      ),
+    );
+  }
 }
 
 // The page's colour.
@@ -265,51 +323,76 @@ class GlassApp extends StatefulWidget {
     this.routes = const {},
     this.initialRoute,
     this.onGenerateRoute,
+    this.onGenerateInitialRoutes,
     this.onUnknownRoute,
+    this.onNavigationNotification,
     this.navigatorObservers = const [],
     this.builder,
     this.title = '',
+    this.onGenerateTitle,
     this.brightness,
     this.accent,
     this.style,
     this.tintAmount,
-    this.color,
+    this.pageColor,
     this.textStyle,
     this.locale,
     this.localizationsDelegates,
+    this.localeListResolutionCallback,
+    this.localeResolutionCallback,
     this.supportedLocales = const [Locale('en', 'US')],
+    this.scrollBehavior,
+    this.showPerformanceOverlay = false,
+    this.showSemanticsDebugger = false,
     this.debugShowCheckedModeBanner = true,
     this.shortcuts,
     this.actions,
     this.restorationScopeId,
     this.glassWithoutWasm = false,
-  }) : routerConfig = null;
+  }) : routerConfig = null,
+       routeInformationProvider = null,
+       routeInformationParser = null,
+       routerDelegate = null,
+       backButtonDispatcher = null;
 
-  /// An app of a router.
+  /// An app of a router: its [routerConfig], or its parts, of which it needs at least the [routerDelegate].
   const GlassApp.router({
     super.key,
-    required RouterConfig<Object> this.routerConfig,
+    this.routerConfig,
+    this.routeInformationProvider,
+    this.routeInformationParser,
+    this.routerDelegate,
+    this.backButtonDispatcher,
+    this.onNavigationNotification,
     this.builder,
     this.title = '',
+    this.onGenerateTitle,
     this.brightness,
     this.accent,
     this.style,
     this.tintAmount,
-    this.color,
+    this.pageColor,
     this.textStyle,
     this.locale,
     this.localizationsDelegates,
+    this.localeListResolutionCallback,
+    this.localeResolutionCallback,
     this.supportedLocales = const [Locale('en', 'US')],
+    this.scrollBehavior,
+    this.showPerformanceOverlay = false,
+    this.showSemanticsDebugger = false,
     this.debugShowCheckedModeBanner = true,
     this.shortcuts,
     this.actions,
     this.restorationScopeId,
     this.glassWithoutWasm = false,
-  }) : navigatorKey = null,
+  }) : assert(routerConfig != null || routerDelegate != null),
+       navigatorKey = null,
        home = null,
        routes = const {},
        initialRoute = null,
        onGenerateRoute = null,
+       onGenerateInitialRoutes = null,
        onUnknownRoute = null,
        navigatorObservers = const [];
 
@@ -328,8 +411,15 @@ class GlassApp extends StatefulWidget {
   /// Builds a route by name.
   final RouteFactory? onGenerateRoute;
 
+  /// Builds the routes the app opens with.
+  final InitialRouteListFactory? onGenerateInitialRoutes;
+
   /// Builds a route no other way could.
   final RouteFactory? onUnknownRoute;
+
+  /// Hears whether there is a page to go back to.
+  final NotificationListenerCallback<NavigationNotification>?
+  onNavigationNotification;
 
   /// The navigator's observers.
   final List<NavigatorObserver> navigatorObservers;
@@ -337,11 +427,26 @@ class GlassApp extends StatefulWidget {
   /// The router, for [GlassApp.router].
   final RouterConfig<Object>? routerConfig;
 
+  /// Tells the router the platform's routes, for [GlassApp.router].
+  final RouteInformationProvider? routeInformationProvider;
+
+  /// Reads those routes, for [GlassApp.router].
+  final RouteInformationParser<Object>? routeInformationParser;
+
+  /// Builds the router's pages, for [GlassApp.router].
+  final RouterDelegate<Object>? routerDelegate;
+
+  /// Hands the platform's back button to the router, for [GlassApp.router].
+  final BackButtonDispatcher? backButtonDispatcher;
+
   /// Wraps every page, on the glass's ground.
   final TransitionBuilder? builder;
 
   /// The app's name for the platform.
   final String title;
+
+  /// The app's name in the language in force; [title] when null.
+  final GenerateAppTitle? onGenerateTitle;
 
   /// Light or dark; the platform's when null.
   final Brightness? brightness;
@@ -355,8 +460,8 @@ class GlassApp extends StatefulWidget {
   /// See [GlassHost.tintAmount]. An app may bind a slider of its own to it: a new amount draws the glass again, and nothing else.
   final double? tintAmount;
 
-  /// See [GlassHost.color].
-  final Color? color;
+  /// See [GlassHost.pageColor].
+  final Color? pageColor;
 
   /// See [GlassHost.textStyle].
   final TextStyle? textStyle;
@@ -367,8 +472,23 @@ class GlassApp extends StatefulWidget {
   /// The app's own localizations; ui_core's words follow them.
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
 
+  /// Chooses the locale from those the user prefers.
+  final LocaleListResolutionCallback? localeListResolutionCallback;
+
+  /// Chooses the locale where [localeListResolutionCallback] doesn't.
+  final LocaleResolutionCallback? localeResolutionCallback;
+
   /// The locales the app speaks.
   final Iterable<Locale> supportedLocales;
+
+  /// See [GlassHost.scrollBehavior]; [GlassScrollBehavior] when null.
+  final ScrollBehavior? scrollBehavior;
+
+  /// Whether Flutter's bars of how long the frames take show.
+  final bool showPerformanceOverlay;
+
+  /// Whether the app shows as a screen reader hears it.
+  final bool showSemanticsDebugger;
 
   /// Whether the debug banner shows.
   final bool debugShowCheckedModeBanner;
@@ -402,8 +522,9 @@ class _GlassAppState extends State<GlassApp> {
       accent: widget.accent,
       style: widget.style,
       tintAmount: widget.tintAmount,
-      color: widget.color,
+      pageColor: widget.pageColor,
       textStyle: widget.textStyle,
+      scrollBehavior: widget.scrollBehavior ?? const GlassScrollBehavior(),
       glassWithoutWasm: widget.glassWithoutWasm,
       child: builder == null
           ? child ?? const SizedBox()
@@ -414,18 +535,27 @@ class _GlassAppState extends State<GlassApp> {
 
   @override
   Widget build(BuildContext context) {
-    final color = (widget.accent ?? GlassAccent.blue).light,
-        config = widget.routerConfig;
-    return config != null
+    final color = (widget.accent ?? GlassAccent.blue).light;
+    return widget.routerConfig != null || widget.routerDelegate != null
         ? WidgetsApp.router(
             key: GlobalObjectKey(this),
-            routerConfig: config,
+            routerConfig: widget.routerConfig,
+            routeInformationProvider: widget.routeInformationProvider,
+            routeInformationParser: widget.routeInformationParser,
+            routerDelegate: widget.routerDelegate,
+            backButtonDispatcher: widget.backButtonDispatcher,
+            onNavigationNotification: widget.onNavigationNotification,
             builder: _host,
             title: widget.title,
+            onGenerateTitle: widget.onGenerateTitle,
             color: color,
             locale: widget.locale,
             localizationsDelegates: _delegates,
+            localeListResolutionCallback: widget.localeListResolutionCallback,
+            localeResolutionCallback: widget.localeResolutionCallback,
             supportedLocales: widget.supportedLocales,
+            showPerformanceOverlay: widget.showPerformanceOverlay,
+            showSemanticsDebugger: widget.showSemanticsDebugger,
             debugShowCheckedModeBanner: widget.debugShowCheckedModeBanner,
             shortcuts: widget.shortcuts,
             actions: widget.actions,
@@ -443,13 +573,20 @@ class _GlassAppState extends State<GlassApp> {
             routes: widget.routes,
             initialRoute: widget.initialRoute,
             onGenerateRoute: widget.onGenerateRoute,
+            onGenerateInitialRoutes: widget.onGenerateInitialRoutes,
             onUnknownRoute: widget.onUnknownRoute,
+            onNavigationNotification: widget.onNavigationNotification,
             builder: _host,
             title: widget.title,
+            onGenerateTitle: widget.onGenerateTitle,
             color: color,
             locale: widget.locale,
             localizationsDelegates: _delegates,
+            localeListResolutionCallback: widget.localeListResolutionCallback,
+            localeResolutionCallback: widget.localeResolutionCallback,
             supportedLocales: widget.supportedLocales,
+            showPerformanceOverlay: widget.showPerformanceOverlay,
+            showSemanticsDebugger: widget.showSemanticsDebugger,
             debugShowCheckedModeBanner: widget.debugShowCheckedModeBanner,
             shortcuts: widget.shortcuts,
             actions: widget.actions,
@@ -901,8 +1038,8 @@ void markLargeTitle(ScrollController controller, bool on) {
 /// half way or when thrown (300 points a second), else it goes back, on a spring of 23 a second at .88 of critical damping that carries
 /// the finger's speed. The page beneath dims by .1 of the way and a soft shadow lies along the new page's edge. On its way the page has the
 /// screen's round corners where Flutter knows them, as on Android 12 and later. On an iPhone it doesn't: there the app gives them with
-/// [MediaQueryData.applyDisplayCornerRadii], and the README has the few lines that ask iOS for the radius. Under Reduce Motion the two
-/// cross-fade.
+/// [MediaQueryData.applyDisplayCornerRadii], and the README has the few lines that ask iOS for the radius. With Reduce Motion it
+/// comes and goes the same way, as an iPhone's does, and the buttons of the bars only fade; without animations it is there at once.
 ///
 /// With [from] it grows out of a card or a button on the page before it instead, and goes back into it.
 class GlassPageRoute<T> extends PageRoute<T> {
@@ -944,9 +1081,12 @@ class GlassPageRoute<T> extends PageRoute<T> {
   @override
   String? get barrierLabel => null;
 
-  // The spring is still by .04 pt of a 440-point page after this.
+  // The spring is still by .04 pt of a 440-point page after this. Without animations the page is there at once.
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 550);
+  Duration get transitionDuration => switch (navigator?.context) {
+    final context? when Moves.of(context) == Moves.none => Duration.zero,
+    _ => const Duration(milliseconds: 550),
+  };
 
   @override
   Widget buildPage(
@@ -1017,7 +1157,7 @@ class GlassPageRoute<T> extends PageRoute<T> {
 
   // Whether the pages slide, and the buttons with their glass go from one's to the other's meanwhile.
   bool get _flies =>
-      !fullscreenDialog && Moves.of(navigator!.context) == Moves.all;
+      !fullscreenDialog && Moves.of(navigator!.context) != Moves.none;
 
   // Whether this page is on its way in or out; asked also once the route is gone.
   bool Function() _slides() {
@@ -1132,16 +1272,13 @@ class GlassPageRoute<T> extends PageRoute<T> {
     }
     // Caught on its way in, it stays where it shows.
     if (c.isAnimating) {
-      c.value = _curveIn(Moves.of(subtreeContext!)).transform(c.value);
+      c.value = _curve.transform(c.value);
     }
     navigator!.didStartUserGesture();
     if (_under case final GlassPageRoute<dynamic> under when _flies) {
       _flight.hold(under._bars, () => 1 - (controller?.value ?? 1));
     }
   }
-
-  static Curve _curveIn(Moves moves) =>
-      moves == Moves.all ? _curve : Curves.easeInOut;
 
   @override
   void dispose() {
@@ -1456,15 +1593,6 @@ class _PageMovesState extends State<_PageMoves> {
 
   @override
   Widget build(BuildContext context) {
-    if (Moves.of(context) != Moves.all) {
-      // Under Reduce Motion the pages cross-fade, and under a finger the fade follows it.
-      return FadeTransition(
-        opacity: widget.byHand
-            ? widget.animation
-            : widget.animation.drive(CurveTween(curve: Curves.easeInOut)),
-        child: widget.child,
-      );
-    }
     final side = Directionality.of(context) == TextDirection.rtl ? -1.0 : 1.0,
             // How far the page beneath goes, of its width.
             beneath =

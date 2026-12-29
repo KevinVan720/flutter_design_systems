@@ -34,7 +34,7 @@ const _dot = Tones(
 
 /// A value set on a scale that slides under a fixed place, as the straighten scale of Photos' editor.
 ///
-/// Its marks stand [interval] apart, every [major]th darker. The one at the value, or the last one passed below it, is lit in the accent
+/// Its marks stand [interval] apart, every [majorEvery]th darker. The one at the value, or the last one passed below it, is lit in the accent
 /// and twice as tall, and goes from mark to mark as the scale slides under it; each mark passed is felt as a tick. A finger or a mouse pulls
 /// the scale along, a point for a point, and a throw lets it run on until it slows to a stop or meets an end, where it stops dead; a wheel
 /// and a trackpad slide it too. The arrows go a [step] up or down, Page Up and Down a tenth of the way, Home and End to the ends, and a
@@ -45,7 +45,7 @@ const _dot = Tones(
 /// of its tool above the scale. There is no glass on it: it is content, as Photos' is. Needs a [GlassScope] above it.
 ///
 /// ```dart
-/// GlassRuler(
+/// GlassRulerPicker(
 ///   value: angle,
 ///   min: -45,
 ///   max: 45,
@@ -56,9 +56,9 @@ const _dot = Tones(
 ///   semanticLabel: 'Straighten',
 /// )
 /// ```
-class GlassRuler extends StatefulWidget {
+class GlassRulerPicker extends StatefulWidget {
   /// Creates a ruler.
-  const GlassRuler({
+  const GlassRulerPicker({
     super.key,
     required this.value,
     required this.onChanged,
@@ -67,7 +67,7 @@ class GlassRuler extends StatefulWidget {
     required this.min,
     required this.max,
     this.interval,
-    this.major = 10,
+    this.majorEvery = 10,
     this.step,
     this.origin,
     this.axis = Axis.horizontal,
@@ -80,7 +80,7 @@ class GlassRuler extends StatefulWidget {
   }) : assert(min < max),
        assert(value >= min && value <= max),
        assert(interval == null || interval > 0),
-       assert(major > 0),
+       assert(majorEvery > 0),
        assert(step == null || step > 0),
        assert(origin == null || (origin >= min && origin <= max));
 
@@ -101,7 +101,7 @@ class GlassRuler extends StatefulWidget {
   final double? interval;
 
   /// Every how many marks one is darker, counted from [min].
-  final int major;
+  final int majorEvery;
 
   /// How far an arrow key or a screen reader goes at once; [interval] when null.
   final double? step;
@@ -131,7 +131,7 @@ class GlassRuler extends StatefulWidget {
   final bool autofocus;
 
   @override
-  State<GlassRuler> createState() => _GlassRulerState();
+  State<GlassRulerPicker> createState() => _GlassRulerPickerState();
 }
 
 // A phone's and an iPad's sizes, as Photos' scale: marks 9 apart and 14 long, the lit one 28; a Mac's three quarters of them.
@@ -155,7 +155,7 @@ class _Sizes {
       GlassSizes.isDesktopOf(context) ? desk : touch;
 }
 
-class _GlassRulerState extends State<GlassRuler>
+class _GlassRulerPickerState extends State<GlassRulerPicker>
     with SingleTickerProviderStateMixin {
   // A throw runs on in the ruler's values, slowing as a page that is thrown does.
   late final AnimationController _coast = AnimationController.unbounded(
@@ -174,7 +174,7 @@ class _GlassRulerState extends State<GlassRuler>
   bool get _enabled => widget.onChanged != null;
 
   @override
-  void didUpdateWidget(GlassRuler old) {
+  void didUpdateWidget(GlassRulerPicker old) {
     super.didUpdateWidget(old);
     _at = widget.value;
     _mark = _markOf(widget.value);
@@ -315,7 +315,7 @@ class _GlassRulerState extends State<GlassRuler>
                   min: widget.min,
                   max: widget.max,
                   interval: _interval,
-                  major: widget.major,
+                  major: widget.majorEvery,
                   origin: widget.origin,
                   sizes: s,
                   upright: _upright,

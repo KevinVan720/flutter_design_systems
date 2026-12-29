@@ -1,0 +1,64 @@
+# Rows and forms
+
+## `GlassRowAccessory`
+
+The arrow or the tick at the end of a row.
+
+`GlassRowAccessory`: `none`, `chevron`, `checkmark`
+
+## `GlassSliverListSection`
+
+A group for hundreds of rows.
+
+`GlassSliverListSection<T>(…)`
+
+- `Widget? header`: A short title above the rows, as a `GlassListSection`'s.
+- `Widget? footer`: Words under the rows, as a `GlassListSection`'s.
+- `required List<T> items`: The items, in order.
+- `required Widget Function(BuildContext, T) itemBuilder`: Builds an item's row, mostly a `GlassListRow`.
+- `Object Function(T)? keyOf`: Tells items apart as they come and go; the item itself when null.
+- `EdgeInsetsGeometry? margin`: The room beside the rows, as a `GlassListSection`'s.
+- `Brightness? brightness`: Light or dark; the platform's when null.
+
+## `GlassStepper`
+
+A count to step up and down.
+
+`GlassStepper(…)`
+
+- `required double value`: Where it stands, from `min` to `max`.
+- `required ValueChanged<double>? onChanged`: Called with the new value.
+- `double min = 0`: The least value.
+- `double max = 100`: The greatest value.
+- `double step = 1`: How far one press goes.
+- `String? semanticLabel`: What a screen reader calls it.
+- `String Function(double)? semanticFormatterCallback`: How a screen reader says a value; the number when null.
+- `Brightness? brightness`: Light or dark; the platform's when null.
+- `FocusNode? focusNode`
+- `bool autofocus = false`
+
+## `GlassHoldToConfirm`
+
+A button that fills while it is held, for what can't be undone.
+
+`GlassHoldToConfirm(…)`
+
+- `required String label`: The words on it: what holding does.
+- `required RawConfirmCallback? onConfirm`: Runs once it is full; it is off when null.
+- `Duration duration = const Duration(milliseconds: 1100)`: How long it is held.
+- `String? workingLabel`: The words while `onConfirm`'s Future runs; "Working" when null.
+- `String? doneLabel`: The words once it is done; "Done" when null.
+- `Widget? icon`: The sign before the words, if any.
+- `GlassButtonSize size = GlassButtonSize.large`: How large it is.
+- `bool isDestructiveAction = false`: Whether it deletes or ends something: its words are red, and red fills it.
+- `RawConfirmErrorCallback? onError`: Hears what `onConfirm` failed with; Flutter's error report does when null.
+- `FocusNode? focusNode`
+- `bool autofocus = false`
+- `Brightness? brightness`: Light or dark glass; the platform's when null.
+
+## Its pieces
+
+`GlassButtonSize(…)`
+
+- `required double text`: The size of its words.
+- `required EdgeInsetsGeometry padding`: The room around what is on it.

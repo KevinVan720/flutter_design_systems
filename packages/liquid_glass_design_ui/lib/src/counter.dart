@@ -5,6 +5,8 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'faint.dart';
+
 /// A number that rolls to its new value, as SwiftUI's numeric text does: a timer, a balance, the things in a basket.
 ///
 /// ```dart
@@ -128,8 +130,8 @@ class _Rolled extends StatelessWidget {
         size = MediaQuery.textScalerOf(context)
             .scale(DefaultTextStyle.of(context).style.fontSize ?? 14),
         blur = _blur * size * (1 - there);
-    return Opacity(
-      opacity: there.clamp(0, 1),
+    return Strength(
+      strength: there.clamp(0, 1),
       child: Transform.translate(
         offset: Offset(
           0,

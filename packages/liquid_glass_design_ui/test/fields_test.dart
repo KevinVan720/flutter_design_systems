@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 // ignore: implementation_imports
 import 'package:liquid_glass_design_ui/src/desk_menu.dart' show ShortcutKeySign;
+import 'package:liquid_glass_design_ui/src/faint.dart' show Strength;
 import 'package:liquid_glass_design_ui/src/ring.dart' show Ring;
 import 'package:ui_core/ui_core.dart'
     show RawPalette, RawPlatformScope, RawTapTargetScope;
@@ -637,7 +638,69 @@ void main() {
         );
         final field = t.getRect(find.byType(GlassTextField)),
             hint = t.getRect(find.text('שם'));
-        expect(hint.right, closeTo(field.right - 16, 1));
+        // Where words typed there begin: the caret's room is at the right in both ways of writing.
+        expect(hint.right, closeTo(field.right - 16 - 3, 1));
+      },
+    );
+
+    testWidgets(
+      'its hint stands where the same words stand once typed, at the start, in the middle and at the end, on a phone and a Mac, both ways',
+      (t) async {
+        final words = TextEditingController();
+        addTearDown(words.dispose);
+        Rect lineOf(RenderObject object, List<TextBox> boxes) => boxes.first
+            .toRect()
+            .shift((object as RenderBox).localToGlobal(Offset.zero));
+        for (final (said, way) in [
+          ('River walk', TextDirection.ltr),
+          ('River walk', TextDirection.rtl),
+          ('שלום לך', TextDirection.rtl),
+        ]) {
+          for (final align in [
+            TextAlign.start,
+            TextAlign.center,
+            TextAlign.end,
+          ]) {
+            for (final desk in [false, true]) {
+              words.clear();
+              await t.pumpWidget(
+                page(
+                  (desk ? GlassSizes.desktop : GlassSizes.touch)(
+                    child: SizedBox(
+                      width: 300,
+                      child: GlassTextField(
+                        controller: words,
+                        hintText: said,
+                        textAlign: align,
+                      ),
+                    ),
+                  ),
+                  way: way,
+                ),
+              );
+              final all = TextSelection(
+                baseOffset: 0,
+                extentOffset: said.length,
+              );
+              final hint = t.renderObject<RenderParagraph>(
+                    find.descendant(
+                      of: find.text(said),
+                      matching: find.byType(RichText),
+                    ),
+                  ),
+                  stood = lineOf(hint, hint.getBoxesForSelection(all));
+              words.text = said;
+              await t.pump();
+              final typed = t
+                  .state<EditableTextState>(find.byType(EditableText))
+                  .renderEditable;
+              final stands = lineOf(typed, typed.getBoxesForSelection(all));
+              final where = '$said, ${way.name}, ${align.name}, a Mac: $desk';
+              expect(stood.left, closeTo(stands.left, .1), reason: where);
+              expect(stood.right, closeTo(stands.right, .1), reason: where);
+            }
+          }
+        }
       },
     );
 
@@ -743,10 +806,10 @@ void main() {
           moreOrLessEquals(23.4, epsilon: .1),
         );
         double strong() => t
-            .widget<Opacity>(
-              find.descendant(of: mark, matching: find.byType(Opacity)).first,
+            .widget<Strength>(
+              find.descendant(of: mark, matching: find.byType(Strength)).first,
             )
-            .opacity;
+            .strength;
         expect(strong(), 1);
         final finger = await t.startGesture(t.getCenter(mark));
         await t.pump(const Duration(milliseconds: 100));
@@ -1428,6 +1491,36 @@ void main() {
         GlassRadio(value: 1, label: Text('Medium')),
         GlassRadio(value: 2, label: Text('Large')),
       ],
+    );
+
+    testWidgets(
+      'a radio group\'s brightness is that of its question and of its buttons',
+      (t) async {
+        await t.pumpWidget(
+          stage(
+            GlassRadioGroup<int>(
+              groupValue: 0,
+              onChanged: (_) {},
+              label: const Text('Size'),
+              brightness: Brightness.dark,
+              children: const [
+                GlassRadio(value: 0, label: Text('Small')),
+                GlassRadio(
+                  value: 1,
+                  brightness: Brightness.light,
+                  label: Text('Medium'),
+                ),
+              ],
+            ),
+          ),
+        );
+        double light(String words) =>
+            DefaultTextStyle.of(t.element(find.text(words))).style.color!
+                .computeLuminance();
+        expect(light('Size'), greaterThan(.9));
+        expect(light('Small'), greaterThan(.9));
+        expect(light('Medium'), lessThan(.1), reason: 'its own');
+      },
     );
 
     testWidgets(
@@ -2135,28 +2228,28 @@ void main() {
           meta: true,
           shift: true,
         ),
-        onSelected: () => ran.add('new'),
+        onPressed: () => ran.add('new'),
       ),
       GlassCommand(
         label: 'Share Photograph',
         shortcut: const SingleActivator(LogicalKeyboardKey.keyS, meta: true),
-        onSelected: () => ran.add('share'),
+        onPressed: () => ran.add('share'),
       ),
       GlassCommand(
         label: 'Show on Map',
         keywords: const ['place', 'where'],
         shortcut: const SingleActivator(LogicalKeyboardKey.keyM, meta: true),
-        onSelected: () => ran.add('map'),
+        onPressed: () => ran.add('map'),
       ),
-      const GlassCommand(label: 'Print', onSelected: null),
+      const GlassCommand(label: 'Print', onPressed: null),
       GlassCommand(
         label: 'Delete Photograph',
-        destructive: true,
+        isDestructiveAction: true,
         shortcut: const SingleActivator(
           LogicalKeyboardKey.backspace,
           meta: true,
         ),
-        onSelected: () => ran.add('delete'),
+        onPressed: () => ran.add('delete'),
       ),
     ];
     Widget routed({
@@ -2467,7 +2560,7 @@ void main() {
               for (var i = 0; i < 30; i++)
                 GlassCommand(
                   label: 'Command $i',
-                  onSelected: () => ran.add('$i'),
+                  onPressed: () => ran.add('$i'),
                 ),
             ],
           ),
@@ -2513,6 +2606,180 @@ void main() {
         await t.pumpWidget(routed());
         await open(t);
         expect(shape().toString(), const GlassShape.rounded(34).toString());
+      },
+    );
+
+    testWidgets(
+      'on an iPad and a Mac it is no higher than 480 however long the window is, more with larger text, and stays as high while one types; on a phone it takes the room there is and goes with what is found',
+      (t) async {
+        final many = [
+          for (var i = 0; i < 40; i++)
+            GlassCommand(label: 'Command $i', onPressed: () {}),
+        ];
+        double high() => t.getSize(find.byType(GlassCommandPalette)).height;
+        Future<void> shut() async {
+          await t.sendKeyEvent(LogicalKeyboardKey.escape);
+          await t.pumpAndSettle();
+        }
+
+        for (final desk in [false, true]) {
+          const size = Size(834, 1112);
+          await ready(t, size: size);
+          Widget wide({double text = 1, List<GlassCommand>? offered}) =>
+              (desk ? GlassSizes.desktop : GlassSizes.touch)(
+                child: routed(size: size, text: text, offered: offered ?? many),
+              );
+          await t.pumpWidget(wide());
+          await open(t);
+          expect(high(), 480);
+          for (final (typed, found) in [
+            ('command 1', findsNWidgets(13)),
+            ('command 39', findsOneWidget),
+            ('zzz', findsNothing),
+            ('', findsWidgets),
+          ]) {
+            await type(t, typed);
+            expect(high(), 480, reason: typed);
+            expect(
+              find.descendant(
+                of: find.byType(SingleChildScrollView),
+                matching: find.textContaining('Command '),
+              ),
+              found,
+              reason: typed,
+            );
+          }
+          await shut();
+          // A few are as high as they need, and stay so.
+          await t.pumpWidget(const SizedBox());
+          await t.pumpWidget(wide(offered: commands()));
+          await open(t);
+          final few = high();
+          expect(few, lessThan(300));
+          await type(t, 'zzz');
+          expect(high(), few);
+          await shut();
+          await t.pumpWidget(const SizedBox());
+          await t.pumpWidget(wide(text: 1.5));
+          await open(t);
+          expect(high(), greaterThan(600));
+          await shut();
+        }
+        const phone = Size(402, 874);
+        await ready(t, size: phone);
+        await t.pumpWidget(routed(size: phone, offered: many));
+        await open(t);
+        expect(high(), 874 - 56 - 16);
+        await type(t, 'command 39');
+        expect(high(), lessThan(200));
+      },
+    );
+
+    testWidgets(
+      'commands with a section stand together under its name, those without one first; what is typed brings the section with the best answer up; a screen reader hears the names as headings',
+      (t) async {
+        final handle = t.ensureSemantics();
+        await ready(t);
+        GlassCommand command(String label, [String? section]) => GlassCommand(
+          label: label,
+          section: section,
+          onPressed: () => ran.add(label),
+        );
+        await t.pumpWidget(
+          routed(
+            offered: [
+              command('Print the plan', 'File'),
+              command('Go to Plans', 'Go'),
+              command('Help'),
+              command('Save', 'File'),
+              command('Plan a week', 'Go'),
+            ],
+          ),
+        );
+        await open(t);
+        List<String> shown() => [
+          for (final text in t.widgetList<Text>(
+            find.descendant(
+              of: find.byType(SingleChildScrollView),
+              matching: find.byType(Text),
+            ),
+          ))
+            text.data!,
+        ];
+        expect(shown(), [
+          'Help',
+          'File',
+          'Print the plan',
+          'Save',
+          'Go',
+          'Go to Plans',
+          'Plan a week',
+        ]);
+        for (final name in ['File', 'Go']) {
+          expect(
+            t.getSemantics(find.text(name)),
+            isSemantics(label: name, isHeader: true),
+          );
+        }
+        expect(
+          t.getSemantics(find.text('Save')),
+          isSemantics(label: 'Save', isButton: true),
+        );
+        // The arrows go from command to command, over the headings.
+        expect(markedOn(t), 'Help');
+        for (final next in ['Print the plan', 'Save', 'Go to Plans']) {
+          await t.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+          await t.pump();
+          expect(markedOn(t), next);
+        }
+        await type(t, 'plan');
+        expect(shown(), [
+          'Go',
+          'Plan a week',
+          'Go to Plans',
+          'File',
+          'Print the plan',
+        ]);
+        expect(markedOn(t), 'Plan a week');
+        await t.testTextInput.receiveAction(TextInputAction.go);
+        await t.pumpAndSettle();
+        expect(ran, ['Plan a week']);
+        handle.dispose();
+      },
+    );
+
+    testWidgets(
+      'on the way up a section\'s first command brings its name into sight with it',
+      (t) async {
+        await ready(t);
+        await t.pumpWidget(
+          routed(
+            offered: [
+              for (final section in ['One', 'Two', 'Three'])
+                for (var i = 0; i < 9; i++)
+                  GlassCommand(
+                    label: '$section $i',
+                    section: section,
+                    onPressed: () {},
+                  ),
+            ],
+          ),
+        );
+        await open(t);
+        final box = t.getRect(find.byType(SingleChildScrollView));
+        await t.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+        await t.pumpAndSettle();
+        expect(markedOn(t), 'Three 8');
+        while (markedOn(t) != 'Two 0') {
+          await t.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+          await t.pumpAndSettle();
+        }
+        expect(t.getRect(find.text('Two')).top, greaterThanOrEqualTo(box.top));
+        while (markedOn(t) != 'One 0') {
+          await t.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+          await t.pumpAndSettle();
+        }
+        expect(t.getRect(find.text('One')).top, greaterThanOrEqualTo(box.top));
       },
     );
 

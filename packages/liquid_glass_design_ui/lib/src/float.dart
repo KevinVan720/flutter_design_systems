@@ -40,7 +40,7 @@ import 'source.dart' show boxIn;
 import 'submenu.dart';
 import 'tone.dart' show ColourOnGlass, GlassTextTone, glassTextStyle;
 import 'tones.dart';
-import 'unfold.dart' show GlassUnfold, PressSource;
+import 'unfold.dart' show GlassUnfold, PressSource, UnfoldHold;
 
 // Measured on Apple's context menus: where the menu comes, at the accessibility sizes, and beside the middle.
 /// Lifts [child] out of the page under a finger that rests on it, and shows a menu of [items] with it, as iOS shows a context menu.
@@ -76,10 +76,10 @@ import 'unfold.dart' show GlassUnfold, PressSource;
 /// ```dart
 /// GlassContextMenu(
 ///   items: [
-///     GlassMenuItem(label: 'Copy', icon: const Icon(Symbols.content_copy), onSelected: copy),
-///     GlassMenuItem(label: 'Share', icon: const Icon(Symbols.ios_share), onSelected: share),
+///     GlassMenuItem(label: 'Copy', icon: const Icon(Symbols.content_copy), onPressed: copy),
+///     GlassMenuItem(label: 'Share', icon: const Icon(Symbols.ios_share), onPressed: share),
 ///     const GlassMenuItem.divider(),
-///     GlassMenuItem(label: 'Delete', icon: const Icon(Symbols.delete), destructive: true, onSelected: delete),
+///     GlassMenuItem(label: 'Delete', icon: const Icon(Symbols.delete), isDestructiveAction: true, onPressed: delete),
 ///   ],
 ///   child: photo,
 /// )
@@ -955,9 +955,7 @@ class _LiftedState extends State<_Lifted>
             ? _shut
             : (more
                   ? () => _open(e)
-                  : (e.onSelected == null
-                        ? null
-                        : () => choose(e.onSelected!)));
+                  : (e.onPressed == null ? null : () => choose(e.onPressed!)));
     return MenuRow(
       key: more && !heading ? _keys.putIfAbsent(e, GlobalKey.new) : null,
       label: e.label!,
@@ -969,7 +967,7 @@ class _LiftedState extends State<_Lifted>
       icons: icon != null,
       onTap: act,
       color: ink,
-      destructive: e.destructive,
+      destructive: e.isDestructiveAction,
       more: more ? (heading ? AxisDirection.down : AxisDirection.right) : null,
       strong: heading,
     );
@@ -1817,8 +1815,8 @@ const _splitInk = Tones(
 ///   label: const Text('Reply'),
 ///   onPressed: reply,
 ///   items: [
-///     GlassMenuItem(label: 'Reply All', onSelected: replyAll),
-///     GlassMenuItem(label: 'Forward', onSelected: forward),
+///     GlassMenuItem(label: 'Reply All', onPressed: replyAll),
+///     GlassMenuItem(label: 'Forward', onPressed: forward),
 ///   ],
 /// )
 /// ```
@@ -1893,7 +1891,7 @@ class _GlassSplitButtonState extends State<GlassSplitButton> {
     final line = GlassSizes.isDesktopOf(context) ? 16 / 13 : 20 / 17,
         high = scaler.scale(size.text * line) + pad.vertical;
     final menuWords = menuLabel ?? words.splitButtonMenuLabel;
-    return GlassMenu(
+    return GlassMenu.internal(
       items: items,
       kind: kind,
       brightness: brightness,
@@ -2059,7 +2057,7 @@ class _GlassSplitButtonState extends State<GlassSplitButton> {
                       child: ColoredBox(color: ink.withValues(alpha: .18)),
                     ),
                   ),
-                  arrow,
+                  UnfoldHold(mouse: !desk, child: arrow),
                 ],
               ),
             ),

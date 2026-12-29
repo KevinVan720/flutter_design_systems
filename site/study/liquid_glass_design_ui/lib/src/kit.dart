@@ -361,8 +361,8 @@ class _GlassKit extends StudioKit {
         child: GlassFocusRing(
           shown: states.contains(WidgetState.focused),
           shape: const GlassShape.capsule(),
-          child: AnimatedOpacity(
-            opacity: states.contains(WidgetState.pressed) ? .5 : 1,
+          child: _Paler(
+            states.contains(WidgetState.pressed) ? .5 : 1,
             duration: const Duration(milliseconds: 100),
             child: child,
           ),
@@ -548,8 +548,8 @@ class _GlassKit extends StudioKit {
       value: atMinute(studyToday, minute),
       firstDate: _first,
       lastDate: _last,
-      mode: GlassDateWheelMode.time,
-      use24HourFormat: true,
+      mode: GlassDatePickerMode.time,
+      alwaysUse24HourFormat: true,
       semanticLabel: label,
       onChanged: (time) => onChanged(minuteOfDay(time)),
     ),
@@ -831,7 +831,7 @@ class _GlassKit extends StudioKit {
   @override
   Widget swipe(BuildContext context, {Key? key, required String label, required VoidCallback onDelete, required Widget child}) => GlassSwipeRow(
     key: key,
-    endActions: [GlassSwipeAction(label: label, icon: sign(StudioSign.delete), destructive: true, onPressed: onDelete)],
+    endActions: [GlassSwipeAction(label: label, icon: sign(StudioSign.delete), isDestructiveAction: true, onPressed: onDelete)],
     child: child,
   );
 

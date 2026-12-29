@@ -73,7 +73,7 @@ void main() {
                   top: 20,
                   right: 200,
                   child: GlassMenu(
-                    items: [GlassMenuItem(label: 'Inside', onSelected: () {})],
+                    items: [GlassMenuItem(label: 'Inside', onPressed: () {})],
                     child: const Padding(
                       padding: EdgeInsets.all(10),
                       child: Text('Theme'),

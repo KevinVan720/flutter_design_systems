@@ -173,7 +173,7 @@ void main() {
                   for (var i = 0; i < 12; i++)
                     GlassCommand(
                       label: 'Command $i',
-                      onSelected: () => chosen = i,
+                      onPressed: () => chosen = i,
                     ),
                 ],
               ),

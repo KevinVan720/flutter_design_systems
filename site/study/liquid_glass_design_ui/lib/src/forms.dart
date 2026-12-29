@@ -156,6 +156,8 @@ class _WriteState extends State<_Write> {
     final input = GlassTextField(
       controller: _text,
       hintText: field.hint ?? (named && field.value == null && form ? null : field.label),
+      // Beside its name what is wrong stands under both.
+      errorText: beside ? null : field.error,
       semanticLabel: field.label,
       fieldStyle: form ? GlassTextFieldStyle.plain : GlassTextFieldStyle.filled,
       textAlign: beside ? TextAlign.end : TextAlign.start,
@@ -192,10 +194,12 @@ class _WriteState extends State<_Write> {
           input,
         ],
         if (field.error case final error?)
-          Padding(
-            padding: form ? EdgeInsets.fromLTRB(side, 0, side, 10) : const EdgeInsets.only(top: 4),
-            child: _Wrong(error),
-          ),
+          beside
+              ? Padding(
+                  padding: EdgeInsets.fromLTRB(side, 0, side, 10),
+                  child: _Wrong(error),
+                )
+              : SizedBox(height: form ? 10 : 0),
       ],
     );
   }

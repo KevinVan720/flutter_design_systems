@@ -34,15 +34,6 @@ void main() {
 
   double at(WidgetTester t, String page) => t.getTopLeft(find.text(page)).dx;
 
-  double opacity(WidgetTester t, String page) => t
-      .widgetList<FadeTransition>(
-        find.ancestor(
-          of: find.text(page),
-          matching: find.byType(FadeTransition),
-        ),
-      )
-      .fold(1, (all, fade) => all * fade.opacity.value);
-
   for (final ms in [80, 160, 300]) {
     testWidgets('Back $ms ms into a push takes the page from where it is', (
       t,
@@ -137,19 +128,58 @@ void main() {
     },
   );
 
-  testWidgets('with Reduce Motion Back fades the page from where it is', (
+  testWidgets(
+    "with Reduce Motion a page comes and goes from the side as ever, as an iPhone's does",
+    (t) async {
+      final ways = <bool, List<(double, double)>>{};
+      for (final reduced in [false, true]) {
+        final way = ways[reduced] = [];
+        await open(t, reduceMotion: reduced);
+        await push(t, 'Second');
+        Future<void> watch() async {
+          for (var i = 0; i < 12; i++) {
+            way.add((at(t, 'First'), at(t, 'Second')));
+            await t.pump(const Duration(milliseconds: 16));
+          }
+        }
+
+        await watch();
+        await t.pumpAndSettle();
+        expect(at(t, 'Second'), 0);
+        navigator.currentState!.pop();
+        await t.pump();
+        await watch();
+        await t.pumpAndSettle();
+        expect(find.text('Second'), findsNothing);
+        await t.pumpWidget(const SizedBox());
+      }
+      expect(ways[true], ways[false]);
+      expect(ways[true]![6].$2, inExclusiveRange(20, 370));
+    },
+  );
+
+  testWidgets('without animations a page is there at once, and gone at once', (
     t,
   ) async {
-    await open(t, reduceMotion: true);
+    navigator = GlobalKey();
+    await t.pumpWidget(
+      RawMotionScope(
+        mode: RawMotionMode.off,
+        child: GlassApp(
+          navigatorKey: navigator,
+          home: const GlassScope(child: Text('First')),
+        ),
+      ),
+    );
     await push(t, 'Second');
-    await t.pump(const Duration(milliseconds: 160));
-    final shown = opacity(t, 'Second');
-    expect(shown, inExclusiveRange(0, 1));
+    await t.pump();
+    expect(at(t, 'Second'), 0);
+    expect(find.text('First'), findsNothing);
     navigator.currentState!.pop();
     await t.pump();
-    expect(opacity(t, 'Second'), moreOrLessEquals(shown, epsilon: .01));
-    await t.pumpAndSettle();
+    await t.pump();
     expect(find.text('Second'), findsNothing);
+    expect(at(t, 'First'), 0);
   });
 
   testWidgets(

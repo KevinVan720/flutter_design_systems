@@ -50,7 +50,7 @@ class GlassEditMenuItem {
     required String this.label,
     this.icon,
     required this.onPressed,
-    this.destructive = false,
+    this.isDestructiveAction = false,
   }) : button = null,
        items = null,
        _selects = false;
@@ -61,7 +61,7 @@ class GlassEditMenuItem {
       label = null,
       icon = null,
       items = null,
-      destructive = false,
+      isDestructiveAction = false,
       _selects = true;
 
   // Measured on Apple's.
@@ -74,7 +74,7 @@ class GlassEditMenuItem {
     required List<GlassEditMenuItem> this.items,
   }) : button = null,
        onPressed = null,
-       destructive = false,
+       isDestructiveAction = false,
        _selects = false;
 
   /// One of Flutter's, in the app's language when it has no label of its own. Cut, Copy and Paste make the row of marks at the top of the
@@ -82,7 +82,7 @@ class GlassEditMenuItem {
   const GlassEditMenuItem.button(ContextMenuButtonItem this.button, {this.icon})
     : label = null,
       onPressed = null,
-      destructive = false,
+      isDestructiveAction = false,
       items = null,
       _selects = false;
 
@@ -102,7 +102,7 @@ class GlassEditMenuItem {
   final VoidCallback? onPressed;
 
   /// Whether it destroys something: it is red.
-  final bool destructive;
+  final bool isDestructiveAction;
 
   /// What a submenu holds.
   final List<GlassEditMenuItem>? items;
@@ -634,8 +634,8 @@ class _GlassEditMenuState extends State<GlassEditMenu>
       ),
       null => GlassMenuItem(
         label: e.label,
-        onSelected: e.onPressed,
-        destructive: e.of.destructive,
+        onPressed: e.onPressed,
+        isDestructiveAction: e.of.isDestructiveAction,
       ),
     };
     var group = _editGroup;
@@ -658,7 +658,7 @@ class _GlassEditMenuState extends State<GlassEditMenu>
       ContextMenuButtonType type,
       String label, [
       VoidCallback? act,
-    ]) => edits[type] ?? GlassMenuItem(label: label, onSelected: act);
+    ]) => edits[type] ?? GlassMenuItem(label: label, onPressed: act);
     final cut = edit(ContextMenuButtonType.cut, words.cutButtonLabel),
         copy = edit(ContextMenuButtonType.copy, words.copyButtonLabel),
         paste = edit(ContextMenuButtonType.paste, words.pasteButtonLabel);
@@ -894,8 +894,8 @@ class _GlassEditMenuState extends State<GlassEditMenu>
             onPressed: e.items != null
                 ? () => _expand(alone: e.of)
                 : e.onPressed,
-            ink: e.of.destructive ? menuRed.at(dark, strong) : ink,
-            destructive: e.of.destructive,
+            ink: e.of.isDestructiveAction ? menuRed.at(dark, strong) : ink,
+            destructive: e.of.isDestructiveAction,
             seam: i == 0 ? null : seam,
           ),
       ],
@@ -1113,7 +1113,7 @@ class _GlassEditMenuState extends State<GlassEditMenu>
           icons: icons,
           onTap: more ? () => _openSub(e.of) : e.onPressed,
           color: ink,
-          destructive: e.of.destructive,
+          destructive: e.of.isDestructiveAction,
           more: more ? AxisDirection.right : null,
         ),
       );

@@ -14,6 +14,7 @@ import 'package:ui_core/ui_core.dart'
         RawTapTargetPadding,
         RawWidgetsLocalizations;
 
+import 'faint.dart';
 import 'float.dart';
 import 'glass.dart';
 import 'ground.dart';
@@ -87,7 +88,7 @@ Color _over(Color? ground, Color fill, double dark) {
 ///   text: 'See you at the lookout.',
 ///   position: RawChatRunPosition.last,
 ///   status: RawChatStatus.delivered,
-///   menu: [GlassMenuItem(label: 'Copy', onSelected: copy)],
+///   menu: [GlassMenuItem(label: 'Copy', onPressed: copy)],
 /// )
 /// ```
 class GlassChatBubble extends StatelessWidget {
@@ -449,8 +450,8 @@ class _FailedState extends State<_Failed> {
           final focused = states.contains(WidgetState.focused);
           if (focused != _focused) setState(() => _focused = focused);
         },
-        builder: (context, states, _) => Opacity(
-          opacity: states.contains(WidgetState.pressed) ? .6 : 1,
+        builder: (context, states, _) => Strength(
+          strength: states.contains(WidgetState.pressed) ? .6 : 1,
           child: Ring(shown: _focused, child: mark),
         ),
       ),

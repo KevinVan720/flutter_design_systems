@@ -99,7 +99,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
       emptyText: w.noMatches,
       semanticLabel: w.search,
       commands: [
-        for (final command in commands) GlassCommand(label: command.label, icon: command.leading, keywords: command.keywords, onSelected: command.run),
+        for (final command in commands) GlassCommand(label: command.label, icon: command.leading, keywords: command.keywords, section: command.group, onPressed: command.run),
       ],
     );
   }

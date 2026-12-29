@@ -13,7 +13,7 @@ void main() {
   Future<Rect> open(
     WidgetTester t, {
     required TargetPlatform platform,
-    bool? desktopRows,
+    bool? mac,
     TextDirection way = TextDirection.ltr,
     bool large = false,
     GlassSplitColumns columns = GlassSplitColumns.all,
@@ -23,74 +23,76 @@ void main() {
       stage(
         RawPlatformScope(
           platform: platform,
-          child: GlassSplitView(
-            columns: columns,
-            sidebar: GlassSidebar<int>(
-              value: 0,
-              onChanged: (_) {},
-              desktopRows: desktopRows,
-              sections: const [
-                GlassSidebarSection(
-                  items: [
-                    GlassSidebarItem(
-                      value: 0,
-                      icon: SizedBox(),
-                      label: Text('Stays'),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            content: Stack(
-              key: const Key('list'),
-              children: [
-                GlassColumnList<int>(
-                  padding: const EdgeInsets.only(top: 116),
-                  value: 0,
-                  onChanged: (_) {},
-                  items: const [
-                    GlassColumnItem(
-                      value: 0,
-                      title: Text('Kyoto'),
-                      subtitle: Text('Japan'),
-                    ),
-                    GlassColumnItem(value: 1, title: Text('Lisbon')),
-                    GlassColumnItem(value: 2, title: Text('Hobart')),
-                  ],
-                ),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: 340,
-                  child: GlassListSection.column(
-                    header: const Text('Clients'),
-                    children: [
-                      GlassDisclosure(
-                        title: const Text('Press'),
-                        initiallyExpanded: true,
-                        children: [
-                          GlassListRow(
-                            title: const Text('Guide'),
-                            selected: true,
-                            onTap: () {},
-                          ),
-                        ],
+          child: _sized(
+            mac,
+            GlassSplitView(
+              columns: columns,
+              sidebar: GlassSidebar<int>(
+                value: 0,
+                onChanged: (_) {},
+                sections: const [
+                  GlassSidebarSection(
+                    items: [
+                      GlassSidebarItem(
+                        value: 0,
+                        icon: SizedBox(),
+                        label: Text('Stays'),
                       ),
                     ],
                   ),
-                ),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: 0,
-                  child: GlassNavigationBar(
-                    large: large,
-                    title: const Text('Trips'),
+                ],
+              ),
+              content: Stack(
+                key: const Key('list'),
+                children: [
+                  GlassColumnList<int>(
+                    padding: const EdgeInsets.only(top: 116),
+                    value: 0,
+                    onChanged: (_) {},
+                    items: const [
+                      GlassColumnItem(
+                        value: 0,
+                        title: Text('Kyoto'),
+                        subtitle: Text('Japan'),
+                      ),
+                      GlassColumnItem(value: 1, title: Text('Lisbon')),
+                      GlassColumnItem(value: 2, title: Text('Hobart')),
+                    ],
                   ),
-                ),
-              ],
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 340,
+                    child: GlassListSection.column(
+                      header: const Text('Clients'),
+                      children: [
+                        GlassDisclosure(
+                          title: const Text('Press'),
+                          initiallyExpanded: true,
+                          children: [
+                            GlassListRow(
+                              title: const Text('Guide'),
+                              selected: true,
+                              onTap: () {},
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    child: GlassNavigationBar(
+                      large: large,
+                      title: const Text('Trips'),
+                    ),
+                  ),
+                ],
+              ),
+              detail: const ColoredBox(color: Color(0xFFFFFFFF)),
             ),
-            detail: const ColoredBox(color: Color(0xFFFFFFFF)),
           ),
         ),
         color: const Color(0xFFFFFFFF),
@@ -127,9 +129,9 @@ void main() {
     (TargetPlatform.iOS, true),
   ]) {
     testWidgets(
-      "a list's rows stand as a Mac's sidebar's do on ${platform.name}${rows == null ? '' : ' where the sidebar has them so'}",
+      "a list's rows stand as a Mac's sidebar's do on ${platform.name}${rows == null ? '' : " with a Mac's sizes round the split view"}",
       (t) async {
-        final list = await open(t, platform: platform, desktopRows: rows);
+        final list = await open(t, platform: platform, mac: rows);
         final (fill, corners) = chosen(t);
         expect(fill.left, list.left + 10);
         expect(fill.right, list.right - 10);
@@ -144,8 +146,8 @@ void main() {
         }
         expect(
           t.getTopLeft(find.text('Guide')).dx,
-          closeTo(list.left + (rows == null ? 34 : 42), .1),
-          reason: "with a Mac's sizes 12 further in, as AppKit's source lists; with a phone's 20",
+          closeTo(list.left + 34, .1),
+          reason: "12 further in, as AppKit's source lists",
         );
         final row = t.getRect(find.byType(GlassListRow));
         expect(row.left, list.left + 10);
@@ -177,7 +179,7 @@ void main() {
       final list = await open(
         t,
         platform: rows == null ? TargetPlatform.iOS : TargetPlatform.macOS,
-        desktopRows: rows,
+        mac: rows,
       );
       final (fill, corners) = chosen(t);
       expect(fill.left, list.left + 16);
@@ -236,3 +238,10 @@ void main() {
     },
   );
 }
+
+// [child] with a Mac's sizes or an iPad's; null: as the platform has them.
+Widget _sized(bool? mac, Widget child) => switch (mac) {
+  null => child,
+  true => GlassSizes.desktop(child: child),
+  false => GlassSizes.touch(child: child),
+};

@@ -127,8 +127,41 @@ class _DrawnOverState extends State<DrawnOver> {
         );
 }
 
+/// What a [GlassHost] gives the parts on it besides its ground, handed on to what opens from there on another page: [look] puts it round that.
+class HostLook extends InheritedWidget {
+  /// Creates it.
+  const HostLook({super.key, required this.look, required super.child});
+
+  /// The host's brightness, accent, style, tint amount, words and icons round something.
+  final Widget Function(Widget child) look;
+
+  // Those of the hosts round [context] that aren't round [over] too. An app's own host is round both: what opens has it there, and follows it
+  // when it changes.
+  static Widget Function(Widget child) _between(
+    BuildContext context,
+    BuildContext over,
+  ) {
+    InheritedElement? hostOf(BuildContext context) =>
+        context.getElementForInheritedWidgetOfExactType<HostLook>();
+    final all = hostOf(over), looks = <Widget Function(Widget child)>[];
+    for (var host = hostOf(context); host != null && host != all;) {
+      looks.add((host.widget as HostLook).look);
+      InheritedElement? next;
+      host.visitAncestorElements((above) {
+        next = hostOf(above);
+        return false;
+      });
+      host = next;
+    }
+    return (child) => looks.fold(child, (child, look) => look(child));
+  }
+
+  @override
+  bool updateShouldNotify(HostLook old) => false;
+}
+
 /// The navigator for a dialog that [context] opens, and what puts the dialog in the look, the reading direction and the size of text of the page
-/// that opened it, where that has them from further in than the navigator.
+/// that opened it, where that has them from further in than the navigator; and in that of a [GlassHost] round a part of the page.
 (NavigatorState, Widget Function(Widget dialog)) navigatorOver(
   BuildContext context,
 ) {
@@ -137,13 +170,18 @@ class _DrawnOverState extends State<DrawnOver> {
           ? Navigator.of(context, rootNavigator: true)
           : own;
   if (all == own || !sameGlassPage(context, all.context)) {
-    return (own, (dialog) => dialog);
+    return (own, HostLook._between(context, own.context));
   }
   final themes = InheritedTheme.capture(from: own.context, to: all.context),
       settings = settingsAt(context),
       desktop = GlassSizes.isDesktopOf(context),
       way = Directionality.of(context),
+      hosts = HostLook._between(context, all.context),
       light = MediaQuery.platformBrightnessOf(context),
+      // Where the page has the app's, what opens follows the app as it turns dark.
+      apart = light == MediaQuery.platformBrightnessOf(all.context)
+          ? null
+          : light,
       text = glassScreenText(context);
   return (
     all,
@@ -151,13 +189,13 @@ class _DrawnOverState extends State<DrawnOver> {
       Builder(
         builder: (context) => MediaQuery(
           data: MediaQuery.of(context)
-              .copyWith(textScaler: text, platformBrightness: light),
+              .copyWith(textScaler: text, platformBrightness: apart),
           child: Directionality(
             textDirection: way,
             child: settings(
               desktop
-                  ? GlassSizes.desktop(child: dialog)
-                  : GlassSizes.touch(child: dialog),
+                  ? GlassSizes.desktop(child: hosts(dialog))
+                  : GlassSizes.touch(child: hosts(dialog)),
             ),
           ),
         ),

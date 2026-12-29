@@ -36,7 +36,7 @@ import 'tones.dart';
 /// One answer an alert or a confirmation dialog offers.
 ///
 /// ```dart
-/// GlassAlertAction(label: 'Delete', destructive: true, onPressed: () => photos.remove(photo))
+/// GlassAlertAction(label: 'Delete', isDestructiveAction: true, onPressed: () => photos.remove(photo))
 /// ```
 @immutable
 class GlassAlertAction {
@@ -44,9 +44,10 @@ class GlassAlertAction {
   const GlassAlertAction({
     required this.label,
     required this.onPressed,
-    this.destructive = false,
+    this.isDestructiveAction = false,
     this.cancel = false,
-    this.preferred = false,
+    this.isDefaultAction = false,
+    this.value,
   });
 
   /// Its words, and what a screen reader calls it.
@@ -56,7 +57,7 @@ class GlassAlertAction {
   final VoidCallback? onPressed;
 
   /// Whether it destroys or removes something: its words are red.
-  final bool destructive;
+  final bool isDestructiveAction;
 
   /// Whether it puts the question away without doing anything. It stands first in the row, last when the answers are stacked, and Escape
   /// chooses it. A confirmation dialog leaves it out: a tap beside the dialog does the same.
@@ -64,7 +65,22 @@ class GlassAlertAction {
 
   /// Whether it is the answer an alert suggests, as Save once a name is typed: filled with the accent, its words white, and Return chooses
   /// it wherever the keyboard is in the alert. One answer at most; a confirmation dialog shows it as the others.
-  final bool preferred;
+  final bool isDefaultAction;
+
+  /// What [showGlassAlert] hands back when it is chosen, for an app that would rather wait for the answer than give each something to do:
+  ///
+  /// ```dart
+  /// final sure = await showGlassAlert(
+  ///   context,
+  ///   title: 'Delete this photograph?',
+  ///   actions: [
+  ///     GlassAlertAction(label: 'Cancel', cancel: true, onPressed: () {}),
+  ///     GlassAlertAction(label: 'Delete', isDestructiveAction: true, value: true, onPressed: () {}),
+  ///   ],
+  /// );
+  /// if (sure == true) photos.remove(photo);
+  /// ```
+  final Object? value;
 }
 
 // The words of an answer: black or white, red for one that destroys; off at .3 as in a menu.
@@ -98,6 +114,37 @@ const _redFill = Tones(
 /// The dim over the page under an alert or a lifted context menu, light and dark: white to 204, and to about half.
 const glassDimLight = Color(0x33000000), glassDimDark = Color(0x7D000000);
 
+/// That dim over a page, as [animation] brings an alert or a command palette of [brightness] over it.
+class PageDim extends StatelessWidget {
+  /// Creates it.
+  const PageDim({super.key, required this.animation, this.brightness});
+
+  /// How far that has come.
+  final Animation<double> animation;
+
+  /// Light or dark; the page's when null.
+  final Brightness? brightness;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark =
+            (brightness ?? MediaQuery.platformBrightnessOf(context)) ==
+            Brightness.dark,
+        dim = dark ? glassDimDark : glassDimLight;
+    return AnimatedBuilder(
+      animation: animation,
+      builder: (context, _) {
+        // Apple's dim leads the spring a little at first: .31 of it in 34 ms, .57 in 67.
+        final way = 1 - math.pow(1 - animation.value.clamp(0.0, 1.0), 1.3);
+        return ColoredBox(
+          color: dim.withValues(alpha: dim.a * way),
+          child: const SizedBox.expand(),
+        );
+      },
+    );
+  }
+}
+
 // Measured on Apple's.
 /// The outline of the alert and of the confirmation dialog: 35 at the corners (fit over 14 rows).
 const glassAlertShape = GlassShape.rounded(35);
@@ -127,7 +174,7 @@ class _Measures {
     words: 30,
     top: 21.2,
     apart: 5.75,
-    under: 20,
+    under: 19.15,
   );
   static const _desktop = _Measures._(
     shape: GlassShape.rounded(26),
@@ -158,8 +205,8 @@ class _Measures {
   return (shown: shown, phone: body == 17 ? shown : shown * 17 / body);
 }
 
-// An answer: a capsule 48 high, black or white at .12 over the glass (206 on 236, 60 on 32, 223 on 253); held, at .04 (225 on 235 within
-// 70 ms). With larger text it grows with its words, .6 of their size above and below them (80 high at accessibility size 2, 125 at 5), its
+// An answer: a capsule 48 high, 31 levels darker than the glass in the light and 28 lighter in the dark, whatever lies behind it (223 on
+// 254, 172 on 203, 105 on 136; 60 on 32, 144 on 116); held, a third of that (225 on 235 within 70 ms). With larger text it grows with its words, .6 of their size above and below them (80 high at accessibility size 2, 125 at 5), its
 // corners no rounder than 32.5. The answer an alert suggests is [filled] with the accent, its words white and of the same weight (0, 131,
 // 248 on the light glass and 19, 164, 255 on the dark for the system blue); held, ours, at three quarters.
 class _Answer extends StatelessWidget {
@@ -194,13 +241,13 @@ class _Answer extends StatelessWidget {
       builder: (context, dark, strong) {
         final filled = this.filled && !off,
             // On a Mac an answer's words are a push button's, softer than the alert's own.
-            tone = (action.destructive ? _redFill : pageInk(context)).at(
-              dark,
-              strong,
-            );
+            tone = (action.isDestructiveAction ? _redFill : pageInk(context))
+                .at(dark, strong);
         final words = filled ? const Color(0xFFFFFFFF) : tone;
         final fill = filled
-            ? (action.destructive ? tone : accentTone(context, dark, strong))
+            ? (action.isDestructiveAction
+                  ? tone
+                  : accentTone(context, dark, strong))
             : Color.lerp(
                 const Color(0xFF000000),
                 const Color(0xFFFFFFFF),
@@ -214,12 +261,11 @@ class _Answer extends StatelessWidget {
               ? Duration.zero
               : Duration(milliseconds: held ? 70 : 220),
           curve: Curves.easeOut,
-          builder: (context, a, child) => DecoratedBox(
-            decoration: ShapeDecoration(
-              color: fill.withValues(alpha: a),
-              shape: const RoundedRectangleBorder(
-                borderRadius: BorderRadius.all(Radius.circular(32.5)),
-              ),
+          builder: (context, a, child) => GlassStepFill(
+            toned: !filled && !desk,
+            painter: _AnswerFill(
+              fill.withValues(alpha: a),
+              filled || desk ? null : lerpDouble(-31, 28, dark)! * a / .12,
             ),
             child: child,
           ),
@@ -237,12 +283,14 @@ class _Answer extends StatelessWidget {
                 ),
                 child: Center(
                   widthFactor: 1,
-                  child: action.destructive && !filled
+                  child: action.isDestructiveAction && !filled
                       ? ColourOnGlass(
                           colour: _red,
                           opacity: off ? .3 : 1,
-                          // At rest, its fill is at its strongest.
-                          over: fill.withValues(alpha: .12),
+                          // At rest, its fill is at its strongest: on a style's pane the step comes to this share.
+                          over: fill.withValues(
+                            alpha: desk ? .12 : lerpDouble(.15, .14, dark)!,
+                          ),
                           builder: (ink) => Text(
                             action.label,
                             textAlign: TextAlign.center,
@@ -265,6 +313,39 @@ class _Answer extends StatelessWidget {
       },
     );
   }
+}
+
+// What fills an answer: a step of so many [levels] from the glass under it, or [tint] where it is no step.
+class _AnswerFill extends GlassStep {
+  const _AnswerFill(this.tint, this.levels, [this.strength = 1]);
+
+  final Color tint;
+  final double? levels;
+  final double strength;
+
+  @override
+  _AnswerFill at(double strength) =>
+      _AnswerFill(tint, levels, this.strength * strength);
+
+  @override
+  _AnswerFill get apart => _AnswerFill(tint, null, strength);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final by = (levels ?? 0) * strength;
+    canvas.drawPath(
+      const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(32.5)),
+      ).getOuterPath(Offset.zero & size),
+      levels == null
+          ? (Paint()..color = tint.withValues(alpha: tint.a * strength))
+          : glassStepPaint((by, by, by, by), 0, 0),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_AnswerFill old) =>
+      old.tint != tint || old.levels != levels || old.strength != strength;
 }
 
 // An answer of a confirmation dialog, which lays its answers out itself.
@@ -354,9 +435,9 @@ double _room(double title) => math.max(0, 5.3 * (title - 23.2));
 // Apple's keep room above the title and none between.
 double _apart(double title) => .64 * _room(title);
 
-// A confirmation dialog's title starts .93 of its line's height under the glass's top: 20.7 at the usual size, 37.5 at accessibility size
-// 2; at size 5, where the dialog fills the screen, it gives some up first (48). What is over 20.67.
-double _dialogRoom(double title) => math.max(0, 1.04 * (title - 17));
+// A confirmation dialog's title starts 21.5 under the glass's top at the usual size and 37.5 at accessibility size 2, .93 of its line's
+// height there; at size 5, where the dialog fills the screen, it gives some up first (48). What is over 21.5.
+double _dialogRoom(double title) => math.max(0, .99 * (title - 17));
 
 // The space between an alert's title and its message, which the room above the title sets as it lays out (see _RenderRoom).
 class _Apart {
@@ -531,7 +612,7 @@ class _RenderRoom extends RenderShiftedBox {
 ///       message: 'It will be gone from all your devices.',
 ///       actions: [
 ///         GlassAlertAction(label: 'Cancel', cancel: true, onPressed: () => Navigator.pop(context)),
-///         GlassAlertAction(label: 'Delete', destructive: true, onPressed: () => photos.remove(photo)),
+///         GlassAlertAction(label: 'Delete', isDestructiveAction: true, onPressed: () => photos.remove(photo)),
 ///       ],
 ///     ),
 ///   ),
@@ -618,7 +699,7 @@ class GlassAlert extends StatelessWidget {
         tall / 2;
     final apart = _Apart();
     assert(
-      actions.where((a) => a.preferred).length <= 1,
+      actions.where((a) => a.isDefaultAction).length <= 1,
       'One answer at most is the one the alert suggests.',
     );
     final alert = TonesChange(
@@ -644,7 +725,7 @@ class GlassAlert extends StatelessWidget {
                     action: a,
                     states: states,
                     least: order.length > 2 ? _stack : 0,
-                    filled: a.preferred,
+                    filled: a.isDefaultAction,
                   ),
                 ),
             ],
@@ -700,7 +781,7 @@ class GlassAlert extends StatelessWidget {
                 RawDialogAction(
                   label: a.label,
                   onPressed: a.onPressed,
-                  isDestructiveAction: a.destructive,
+                  isDestructiveAction: a.isDestructiveAction,
                 ),
           ],
           actionBuilder: (context, action, details) => const SizedBox.shrink(),
@@ -725,7 +806,10 @@ class GlassAlert extends StatelessWidget {
         );
       },
     );
-    final choose = actions.where((a) => a.preferred).firstOrNull?.onPressed;
+    final choose = actions
+        .where((a) => a.isDefaultAction)
+        .firstOrNull
+        ?.onPressed;
     return choose == null ? alert : _Suggests(choose: choose, child: alert);
   }
 }
@@ -789,7 +873,8 @@ class _SuggestsState extends State<_Suggests> {
 /// starts in a field the alert holds, else on no answer, as on an iPhone: Tab reaches the first. A screen reader hears an alert called by
 /// [title].
 ///
-/// It is laid in the [Navigator] of [context], or in the outermost one where that is in a [Navigator] under a tab bar or the like; the future ends once an answer has been chosen, as the alert starts to go.
+/// It is laid in the [Navigator] of [context], or in the outermost one where that is in a [Navigator] under a tab bar or the like; the future ends
+/// once an answer has been chosen, as the alert starts to go, with that answer's [GlassAlertAction.value].
 ///
 /// ```dart
 /// showGlassAlert(
@@ -798,11 +883,11 @@ class _SuggestsState extends State<_Suggests> {
 ///   message: 'It is removed from every album on all your devices.',
 ///   actions: [
 ///     GlassAlertAction(label: 'Cancel', cancel: true, onPressed: () {}),
-///     GlassAlertAction(label: 'Delete', destructive: true, onPressed: delete),
+///     GlassAlertAction(label: 'Delete', isDestructiveAction: true, onPressed: delete),
 ///   ],
 /// );
 /// ```
-Future<void> showGlassAlert(
+Future<Object?> showGlassAlert(
   BuildContext context, {
   required String title,
   String? message,
@@ -811,9 +896,6 @@ Future<void> showGlassAlert(
   Brightness? brightness,
 }) async {
   final (navigator, look) = navigatorOver(context);
-  final dark =
-      (brightness ?? MediaQuery.platformBrightnessOf(context)) ==
-      Brightness.dark;
   // The tint under it greys while it comes and is there, and comes back as it starts to go.
   final dim = TintDimScope.maybeOf(context);
   GlassAlertAction? chosen;
@@ -821,18 +903,8 @@ Future<void> showGlassAlert(
     isAlert: true,
     semanticLabel: title,
     // Painted by itself: Flutter's own barrier eases its colour, which the spring already does.
-    barrierBuilder: (context, animation) => AnimatedBuilder(
-      animation: animation,
-      builder: (context, _) {
-        // Apple's dim leads the spring a little at first: .31 of it in 34 ms, .57 in 67.
-        final dim = dark ? glassDimDark : glassDimLight,
-            way = 1 - math.pow(1 - animation.value.clamp(0.0, 1.0), 1.3);
-        return ColoredBox(
-          color: dim.withValues(alpha: dim.a * way),
-          child: const SizedBox.expand(),
-        );
-      },
-    ),
+    barrierBuilder: (context, animation) =>
+        look(PageDim(animation: animation, brightness: brightness)),
     motion: _comes,
     closeMotion: _goes,
     builder: (context, details) => look(
@@ -850,9 +922,9 @@ Future<void> showGlassAlert(
               for (final a in actions)
                 GlassAlertAction(
                   label: a.label,
-                  destructive: a.destructive,
+                  isDestructiveAction: a.isDestructiveAction,
                   cancel: a.cancel,
-                  preferred: a.preferred,
+                  isDefaultAction: a.isDefaultAction,
                   onPressed: a.onPressed == null
                       ? null
                       : () {
@@ -869,6 +941,7 @@ Future<void> showGlassAlert(
   await navigator.push(route);
   final answer = chosen ?? actions.where((a) => a.cancel).firstOrNull;
   answer?.onPressed?.call();
+  return answer?.value;
 }
 
 // Apple's alert, frame by frame (the panel's edges on a row clear of words, the title's ink against the panel for how much of it shows).
@@ -957,7 +1030,7 @@ class _Grows extends StatelessWidget {
 ///   onOpenChanged: (open) => setState(() => asking = open),
 ///   title: 'Delete this photo?',
 ///   actions: [
-///     GlassAlertAction(label: 'Delete Photo', destructive: true, onPressed: () => photos.remove(photo)),
+///     GlassAlertAction(label: 'Delete Photo', isDestructiveAction: true, onPressed: () => photos.remove(photo)),
 ///     GlassAlertAction(label: 'Cancel', cancel: true, onPressed: () {}),
 ///   ],
 ///   child: GlassButton(onPressed: () => setState(() => asking = true), child: const Icon(Symbols.delete)),
@@ -1000,7 +1073,7 @@ class GlassConfirmationDialog extends StatelessWidget {
   void _close() => onOpenChanged?.call(false);
 
   @override
-  Widget build(BuildContext context) => GlassPopover(
+  Widget build(BuildContext context) => GlassPopover.internal(
     open: open,
     onOpenChanged: (open) {
       onOpenChanged?.call(open);
@@ -1008,6 +1081,8 @@ class GlassConfirmationDialog extends StatelessWidget {
     },
     shape: _Measures.of(context).shape,
     brightness: brightness,
+    // Apple's: 10 from the side of the screen, where the button that asked is near it.
+    margin: 10,
     semanticLabel: title,
     flows: true,
     content: (context) => TonesChange(
@@ -1055,7 +1130,7 @@ class GlassConfirmationDialog extends StatelessWidget {
                     Padding(
                       padding: EdgeInsets.fromLTRB(
                         measures.words,
-                        measures.top - .53,
+                        measures.top + .3,
                         measures.words,
                         0,
                       ),
@@ -1078,7 +1153,9 @@ class GlassConfirmationDialog extends StatelessWidget {
                     Padding(
                       padding: EdgeInsets.fromLTRB(
                         measures.words,
-                        title == null ? measures.top + .2 : measures.apart + .5,
+                        title == null
+                            ? measures.top + .2
+                            : measures.apart + .25,
                         measures.words,
                         0,
                       ),

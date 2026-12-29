@@ -10,11 +10,13 @@ import 'choice.dart';
 import 'faint.dart';
 import 'glass.dart';
 import 'laws.dart' show GlassKind;
+import 'line.dart';
 import 'motion.dart' show segmentsTouch;
 import 'reach.dart';
 import 'ring.dart';
 import 'sizes.dart';
 import 'tones.dart';
+import 'type.dart';
 import 'whole.dart';
 
 /// One of a few, side by side in a trough. The chosen one rises into a clear lens when it is touched, and can be pulled along; a touch on another
@@ -156,7 +158,7 @@ class _GlassSegmentedControlState<T extends Object>
     final kind = _lookOf(context);
     Widget look({required bool chosen}) => DefaultTextStyle.merge(
       style: TextStyle(fontWeight: chosen ? kind.chosen : kind.others),
-      child: widget.children.values.elementAt(i),
+      child: SystemLine(child: widget.children.values.elementAt(i)),
     );
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: kind.beside, vertical: 6),
@@ -187,6 +189,7 @@ class _GlassSegmentedControlState<T extends Object>
         choose = widget.onChanged,
         sizes = Sizes.of(context),
         kind = _lookOf(context),
+        desk = GlassSizes.isDesktopOf(context),
         bar = kind == _Look.bar || kind == _Look.macBar;
     assert(values.length > 1, 'There must be something to choose from.');
     assert(
@@ -204,6 +207,13 @@ class _GlassSegmentedControlState<T extends Object>
         final choice = DefaultTextStyle.merge(
           style: TextStyle(
             fontSize: kind.words,
+            // Apple's letters stand closer here than anywhere else at this size.
+            letterSpacing: kind == _Look.page && !desk && inSystemFont(context)
+                ? systemLetterSpacing(
+                        MediaQuery.textScalerOf(context).scale(kind.words),
+                      ) -
+                      .22
+                : null,
             color: ink,
             decoration: TextDecoration.none,
           ),
@@ -253,7 +263,7 @@ class _GlassSegmentedControlState<T extends Object>
     if (kind == _Look.bar) row = MediaQuery.withNoTextScaling(child: row);
     if (kind == _Look.macBar) row = glassBarText(context, row);
     if (bar) {
-      row = Glass(
+      row = Glass.internal(
         name: widget.key,
         brightness: widget.brightness,
         touch: choose == null ? null : segmentsTouch,

@@ -119,36 +119,66 @@ void main() {
       );
     }
 
+    // How green the track is there, without the thumb over it.
+    Future<int> greenAt(WidgetTester t, double x) async {
+      final recorder = PictureRecorder(), size = GlassSwitch.size;
+      t
+          .widget<CustomPaint>(
+            find.descendant(
+              of: find.byType(GlassSwitch),
+              matching: find.byWidgetPredicate(
+                (w) => w is CustomPaint && w.painter != null,
+              ),
+            ),
+          )
+          .painter!
+          .paint(Canvas(recorder), size);
+      return (await t.runAsync(() async {
+        final image = await recorder.endRecording().toImage(
+          size.width.ceil(),
+          size.height.ceil(),
+        );
+        final bytes = (await image.toByteData())!,
+            i = (size.height ~/ 2 * image.width + x.floor()) * 4;
+        image.dispose();
+        return bytes.getUint8(i + 1) - bytes.getUint8(i);
+      }))!;
+    }
+
+    // Apple's (iPhone Air simulator, iOS 27.2, three taps): green less red of 147, so many milliseconds after it starts, at the end it goes to
+    // and at the one it leaves.
+    testWidgets('its colour goes off as Apple\'s does', (t) async {
+      await t.pumpWidget(one());
+      await t.tapAt(at(t));
+      await t.pumpAndSettle();
+      await t.tapAt(at(t));
+      await t.pump();
+      var from = 0;
+      for (final (time, left, right) in [
+        (60, 123, 99),
+        (96, 81, 68),
+        (144, 49, 38),
+        (192, 21, 14),
+      ]) {
+        await t.pump(Duration(milliseconds: time - from));
+        from = time;
+        expect(
+          await greenAt(t, GlassSwitch.size.width - 2),
+          closeTo(right, 7),
+          reason: '$time ms, right',
+        );
+        if (time > 150) continue;
+        expect(await greenAt(t, 2), closeTo(left, 7), reason: '$time ms, left');
+      }
+      await t.pumpAndSettle();
+    });
+
     for (final direction in TextDirection.values) {
       testWidgets(
         'its colour comes and goes along the track in ${direction.name}',
         (t) async {
           await t.pumpWidget(one(direction: direction));
-          // How green the track is there, without the thumb over it.
-          Future<int> green(double x) async {
-            final recorder = PictureRecorder(), size = GlassSwitch.size;
-            t
-                .widget<CustomPaint>(
-                  find.descendant(
-                    of: find.byType(GlassSwitch),
-                    matching: find.byWidgetPredicate(
-                      (w) => w is CustomPaint && w.painter != null,
-                    ),
-                  ),
-                )
-                .painter!
-                .paint(Canvas(recorder), size);
-            return (await t.runAsync(() async {
-              final image = await recorder.endRecording().toImage(
-                size.width.ceil(),
-                size.height.ceil(),
-              );
-              final bytes = (await image.toByteData())!,
-                  i = (size.height ~/ 2 * image.width + x.floor()) * 4;
-              image.dispose();
-              return bytes.getUint8(i + 1) - bytes.getUint8(i);
-            }))!;
-          }
+          Future<int> green(double x) => greenAt(t, x);
 
           final wide = GlassSwitch.size.width;
           final (near, far) = direction == TextDirection.ltr
@@ -475,17 +505,20 @@ void main() {
       expect(lens(t), rectMoreOrLessEquals(rest, epsilon: .02));
     });
 
-    testWidgets('goes to a new value by itself, but not from under a finger', (
+    testWidgets('is at a new value at once, but not from under a finger', (
       t,
     ) async {
       await t.pumpWidget(one());
       final from = lens(t).center.dx;
       value = 120;
       await t.pumpWidget(one());
-      await t.pump(frame);
-      expect(lens(t).center.dx, lessThan(from + 60));
+      // As one whose value moves in every frame, by a clip that plays, say: it doesn't lag behind.
+      final end = lens(t).center;
+      expect(end.dx, greaterThan(from + 60));
+      expect(t.binding.hasScheduledFrame, isFalse);
       await t.pumpAndSettle();
-      final end = lens(t).center, finger = await t.startGesture(end);
+      expect(lens(t).center, end);
+      final finger = await t.startGesture(end);
       await t.pump(const Duration(milliseconds: 300));
       value = 20;
       await t.pumpWidget(one());

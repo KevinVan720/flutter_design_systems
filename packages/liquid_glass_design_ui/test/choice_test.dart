@@ -168,18 +168,60 @@ void main() {
     });
   }
 
-  testWidgets('a tab is left only when the lens has left where it rests', (
-    t,
-  ) async {
-    await t.pumpWidget(page());
-    for (final (dx, to) in [(53.0, 0), (57.0, 1)]) {
-      calls.clear();
-      final finger = await t.startGesture(at(t, 0));
-      await finger.moveBy(Offset(dx, 0));
-      await t.pump(const Duration(milliseconds: 300));
-      await finger.up();
-      await t.pumpAndSettle();
-      expect(chosen, to);
+  testWidgets(
+    'a tab is left only when the finger has left where the lens rests',
+    (t) async {
+      await t.pumpWidget(page());
+      for (final (dx, to) in [(53.0, 0), (57.0, 1)]) {
+        calls.clear();
+        final finger = await t.startGesture(at(t, 0));
+        await finger.moveBy(Offset(dx, 0));
+        await t.pump(const Duration(milliseconds: 300));
+        await finger.up();
+        await t.pumpAndSettle();
+        expect(chosen, to);
+      }
+    },
+  );
+
+  // Apple's, for tabs and segments: taken hold of left and right of the middle and let go at 25 and 11 places.
+  testWidgets(
+    'the tab under the finger is chosen, wherever it holds the lens',
+    (t) async {
+      await t.pumpWidget(page());
+      for (final hold in [-30.0, 0.0, 30.0]) {
+        for (final (from, way) in [(0, 1), (1, -1), (1, 1), (2, -1)]) {
+          for (final (dx, moves) in [(53.0, false), (57.0, true)]) {
+            final to = from + (moves ? way : 0),
+                reason = 'held at $hold, from $from by ${dx * way}';
+            await t.tapAt(at(t, from));
+            await t.pumpAndSettle();
+            final finger = await t.startGesture(at(t, from) + Offset(hold, 0));
+            await finger.moveTo(at(t, from) + Offset(dx * way, 0));
+            await t.pump(const Duration(milliseconds: 300));
+            await finger.up();
+            await t.pumpAndSettle();
+            expect(chosen, to, reason: reason);
+          }
+        }
+      }
+    },
+  );
+
+  testWidgets('and so is the segment under it', (t) async {
+    await t.pumpWidget(page(kind: _Kind.segments));
+    // Four of 400 wide: half a segment is 50.
+    for (final hold in [-30.0, 0.0, 30.0]) {
+      for (final (dx, to) in [(44.0, 0), (56.0, 1)]) {
+        await t.tapAt(at(t, 0));
+        await t.pumpAndSettle();
+        final finger = await t.startGesture(at(t, 0) + Offset(hold, 0));
+        await finger.moveTo(at(t, 0) + Offset(dx, 0));
+        await t.pump(const Duration(milliseconds: 300));
+        await finger.up();
+        await t.pumpAndSettle();
+        expect(chosen, to, reason: 'held at $hold, by $dx');
+      }
     }
   });
 

@@ -73,7 +73,8 @@ class GlassScope extends StatelessWidget {
   ///
   /// No platform tells an app where its user has set Apple's slider, so an app that wants to follow it offers a setting of its own. It may
   /// change while the app runs: only the glass is drawn again. With Reduce Transparency glass is as Apple draws it then, whatever the amount,
-  /// and with Increase Contrast only its frost follows the amount, as on Apple's.
+  /// and with Increase Contrast only its frost follows the amount, as on Apple's. The clear lens under a finger, of a [GlassSlider], a
+  /// [GlassSwitch] and a [GlassSegmentedControl], is the same at any amount.
   final double? tintAmount;
 
   /// The [style] of the glass at [context].
@@ -128,6 +129,10 @@ class _Accent extends InheritedWidget {
   @override
   bool updateShouldNotify(_Accent oldWidget) => accent != oldWidget.accent;
 }
+
+/// [child] with [accent] as its page's, where there is one.
+Widget withAccent(GlassAccent? accent, Widget child) =>
+    accent == null ? child : _Accent(accent: accent, child: child);
 
 /// The page's accent at [context]: an app's own, or the system's blue.
 GlassAccent pageAccent(BuildContext context) =>
@@ -308,7 +313,7 @@ bool sameGlassPage(BuildContext a, BuildContext b) =>
 
 /// [grown] kept inside [room], the page 4 points in from its edges, or no further out than [rest] lies, all three in the same points:
 /// glass of a style that moves in its own way stays on the screen however a finger grows or pulls it, slowing over its last 6 points
-/// before it stops (our own rule). Apple's glass moves as measured.
+/// before it stops. Apple's glass moves as measured, past the edge too.
 Rect keepInside(Rect grown, Rect rest, Rect room) {
   const knee = 6.0;
   final edge = room;
@@ -467,13 +472,31 @@ class Glass extends StatefulWidget {
     this.shape = const GlassShape.capsule(),
     this.brightness,
     this.tint,
-    @internal this.fade,
     this.touch,
     this.shown = true,
     this.from,
     this.union,
-    @internal this.name,
-    @internal this.face,
+    this.tail,
+    this.child,
+  }) : fade = null,
+       name = null,
+       face = null;
+
+  /// The same, with what only this package's own parts set.
+  @internal
+  const Glass.internal({
+    super.key,
+    this.kind = GlassKind.regular,
+    this.shape = const GlassShape.capsule(),
+    this.brightness,
+    this.tint,
+    this.fade,
+    this.touch,
+    this.shown = true,
+    this.from,
+    this.union,
+    this.name,
+    this.face,
     this.tail,
     this.child,
   });
@@ -1201,41 +1224,6 @@ class _RenderGlass extends RenderProxyBox implements GlassSourceBox {
     return (fewestBoxes(found), mixed ? null : ink);
   }
 
-  // What the words on clear glass were like when it last lay still, untouched, and whether it was dark then; null where it holds none.
-  ({bool white, bool dark})? _wordsWere;
-
-  // Whether white words lie on clear glass of this [look]. Only while it lies [still] can they tell: on its way from light to dark they are
-  // on theirs, and black words end white, while an app's own white ones on light glass stay as they are.
-  bool _whiteOn(GlassLook look, {required bool still}) {
-    if (look.kind != GlassKind.clear || (look.optics?.milk ?? 0) > 0) {
-      return false;
-    }
-    if (still || _wordsWere == null) {
-      final (boxes, ink) = _words();
-      _wordsWere = boxes.isEmpty && !_drawnOn(child)
-          ? null
-          : (white: ink == null ? look.dark : ink > .5, dark: look.dark);
-    }
-    return switch (_wordsWere) {
-      null => false,
-      (:final white, :final dark) =>
-        white == dark && look.dark != dark ? look.dark : white,
-    };
-  }
-
-  // Whether anything draws on it, as a symbol painted on a canvas as large as its button.
-  static bool _drawnOn(RenderObject? o) {
-    if (o == null) return false;
-    if (o is RenderImage ||
-        o is RenderCustomPaint &&
-            (o.painter != null || o.foregroundPainter != null)) {
-      return true;
-    }
-    var found = false;
-    o.visitChildren((child) => found = found || _drawnOn(child));
-    return found;
-  }
-
   final _glass = LayerHandle<GlassLayer>();
 
   @override
@@ -1301,11 +1289,6 @@ class _RenderGlass extends RenderProxyBox implements GlassSourceBox {
       optics: look.optics,
       words: words(look).$1,
       wordInk: words(look).$2,
-      white: _whiteOn(
-        look,
-        still:
-            before == null && _drop == null && identical(pose, GlassPose.rest),
-      ),
       thin: look.thin,
       pane: look.pane,
       glass: look.glass,

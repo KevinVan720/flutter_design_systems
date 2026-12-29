@@ -225,7 +225,7 @@ void main() {
                         GlassPasswordField(
                           focusNode: node,
                           hintText: 'Password',
-                          error: error,
+                          errorText: error,
                           onChanged: (_) => set(() => error = null),
                           onSubmitted: (password) => set(
                             () => error = password == 'glass'
@@ -288,7 +288,7 @@ void main() {
                       controller: words,
                       hintText: 'Password',
                       semanticLabel: 'Password',
-                      error: error,
+                      errorText: error,
                     );
                   },
                 ),

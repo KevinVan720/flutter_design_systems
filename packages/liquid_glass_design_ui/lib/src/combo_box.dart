@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCombobox, RawComboboxField;
+import 'package:ui_core/ui_core.dart'
+    show RawCombobox, RawComboboxField, rawReduceMotionOf;
 
+import 'field_error.dart';
 import 'fields.dart' show GlassTextField, GlassTextFieldStyle, fieldStyleOf;
 import 'float.dart' show MenuChevron;
 import 'hover.dart' show presentsAsDesktop;
@@ -41,6 +43,7 @@ class GlassComboBox<T extends Object> extends StatefulWidget {
     this.requireSelection = false,
     this.fieldStyle,
     this.semanticLabel,
+    this.errorText,
     this.brightness,
   });
 
@@ -71,6 +74,9 @@ class GlassComboBox<T extends Object> extends StatefulWidget {
 
   /// What a screen reader calls the field.
   final String? semanticLabel;
+
+  /// What is wrong with the choice, in words under it, or null. A screen reader hears them as they come, and the field as invalid.
+  final String? errorText;
 
   /// Light or dark; the platform's when null.
   final Brightness? brightness;
@@ -109,43 +115,52 @@ class _GlassComboBoxState<T extends Object> extends State<GlassComboBox<T>> {
     final icons =
         widget.iconOf != null &&
         widget.options.any((o) => widget.iconOf!(o) != null);
-    return RawCombobox<T>(
-      options: widget.options,
-      search: (query) {
-        final q = query.trim().toLowerCase();
-        return _shown = [
-          for (final o in widget.options)
-            if (q.isEmpty || widget.labelOf(o).toLowerCase().contains(q)) o,
-        ];
-      },
-      displayStringForOption: widget.labelOf,
-      value: widget.value,
-      onSelected: widget.onSelected,
-      requireSelection: widget.requireSelection,
-      // A pointer moves the list's mark as in a menu; a finger marks only the row it presses.
-      highlightFollowsPointer: presentsAsDesktop(context),
-      semanticLabel: widget.semanticLabel,
-      fieldBuilder: (context, field) => _Field(
-        field: field,
-        hintText: widget.hintText,
-        enabled: on,
-        fieldStyle: fieldStyleOf(context, widget.fieldStyle),
+    return FieldWithError(
+      errorText: widget.errorText,
+      enabled: on,
+      start: FieldWithError.startOf(
+        context,
+        fieldStyleOf(context, widget.fieldStyle),
+      ),
+      brightness: widget.brightness,
+      child: RawCombobox<T>(
+        options: widget.options,
+        search: (query) {
+          final q = query.trim().toLowerCase();
+          return _shown = [
+            for (final o in widget.options)
+              if (q.isEmpty || widget.labelOf(o).toLowerCase().contains(q)) o,
+          ];
+        },
+        displayStringForOption: widget.labelOf,
+        value: widget.value,
+        onSelected: widget.onSelected,
+        requireSelection: widget.requireSelection,
+        // A pointer moves the list's mark as in a menu; a finger marks only the row it presses.
+        highlightFollowsPointer: presentsAsDesktop(context),
         semanticLabel: widget.semanticLabel,
-        brightness: widget.brightness,
-      ),
-      optionBuilder: (context, option, states) => SuggestionRow(
-        kind: kind,
-        label: widget.labelOf(option),
-        icon: widget.iconOf?.call(option),
-        icons: icons,
-        states: states,
-        first: _shown.isNotEmpty && identical(_shown.first, option),
-        brightness: widget.brightness,
-      ),
-      surfaceBuilder: (context, list) => SuggestionPanel(
-        kind: kind,
-        list: list,
-        brightness: widget.brightness,
+        fieldBuilder: (context, field) => _Field(
+          field: field,
+          hintText: widget.hintText,
+          enabled: on,
+          fieldStyle: fieldStyleOf(context, widget.fieldStyle),
+          semanticLabel: widget.semanticLabel,
+          brightness: widget.brightness,
+        ),
+        optionBuilder: (context, option, states) => SuggestionRow(
+          kind: kind,
+          label: widget.labelOf(option),
+          icon: widget.iconOf?.call(option),
+          icons: icons,
+          states: states,
+          first: _shown.isNotEmpty && identical(_shown.first, option),
+          brightness: widget.brightness,
+        ),
+        surfaceBuilder: (context, list) => SuggestionPanel(
+          kind: kind,
+          list: list,
+          brightness: widget.brightness,
+        ),
       ),
     );
   }
@@ -234,7 +249,7 @@ class _Chevron extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final desk = GlassSizes.isDesktopOf(context),
-        still = MediaQuery.disableAnimationsOf(context);
+        still = rawReduceMotionOf(context);
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) {

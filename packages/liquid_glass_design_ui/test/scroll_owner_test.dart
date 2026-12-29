@@ -128,7 +128,7 @@ void main() {
                   onChanged: (to) => set(() => date = to),
                   firstDate: DateTime(2026),
                   lastDate: DateTime(2027),
-                  mode: GlassDateWheelMode.time,
+                  mode: GlassDatePickerMode.time,
                 ),
               ],
             ),

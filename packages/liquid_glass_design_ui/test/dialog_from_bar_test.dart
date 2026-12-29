@@ -38,7 +38,11 @@ void main() {
       onOpenChanged: (on) => set(() => open = on),
       title: 'Discard it?',
       actions: const [
-        GlassAlertAction(label: 'Discard', destructive: true, onPressed: _none),
+        GlassAlertAction(
+          label: 'Discard',
+          isDestructiveAction: true,
+          onPressed: _none,
+        ),
         GlassAlertAction(label: 'Cancel', cancel: true, onPressed: _none),
       ],
       child: Row(

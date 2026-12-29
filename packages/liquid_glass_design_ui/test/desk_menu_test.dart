@@ -27,7 +27,7 @@ void main() {
     MenuSerializableShortcut? keys,
   }) => GlassMenuItem(
     label: label,
-    onSelected: on ? () => ran.add(label) : null,
+    onPressed: on ? () => ran.add(label) : null,
     checked: checked,
     shortcut: keys,
   );
@@ -685,17 +685,17 @@ void main() {
         GlassMenuItem(
           label: 'Date',
           checked: true,
-          onSelected: () => ran.add('Date'),
+          onPressed: () => ran.add('Date'),
         ),
         GlassMenuItem(
           label: 'Name',
           checked: false,
-          onSelected: () => ran.add('Name'),
+          onPressed: () => ran.add('Name'),
         ),
         GlassMenuItem(
           label: 'Size',
           checked: false,
-          onSelected: () => ran.add('Size'),
+          onPressed: () => ran.add('Size'),
         ),
       ],
       child: const SizedBox(

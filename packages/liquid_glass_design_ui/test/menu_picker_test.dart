@@ -3,6 +3,7 @@ import 'dart:ui' show CheckedState;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/faint.dart' show Strength;
 import 'package:liquid_glass_design_ui/src/unfold.dart' show UnfoldWords;
 
 import 'scene.dart';
@@ -189,10 +190,10 @@ void main() {
     final all = t.getRect(find.byType(GlassMenuPicker<_Sort>)),
         words = find.text('Title');
     double shown() => t
-        .widgetList<Opacity>(
-          find.ancestor(of: words, matching: find.byType(Opacity)),
+        .widgetList<Strength>(
+          find.ancestor(of: words, matching: find.byType(Strength)),
         )
-        .fold(1, (k, o) => k * o.opacity);
+        .fold(1, (k, o) => k * o.strength);
     final above = all.topCenter + const Offset(0, 3);
     expect(t.getRect(words).contains(above), isFalse);
     expect(shown(), 1);
@@ -222,12 +223,8 @@ void main() {
           child: GlassMenu(
             semanticLabel: 'Options',
             items: [
-              GlassMenuItem(label: 'Copy', onSelected: () {}),
-              GlassMenuItem(
-                label: 'Share',
-                checked: checked,
-                onSelected: () {},
-              ),
+              GlassMenuItem(label: 'Copy', onPressed: () {}),
+              GlassMenuItem(label: 'Share', checked: checked, onPressed: () {}),
             ],
             child: const SizedBox.square(key: Key('button'), dimension: 48),
           ),

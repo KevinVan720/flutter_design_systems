@@ -59,7 +59,7 @@ void main() {
     'rows of its own': [
       GlassButtonGroup(
         items: [words('Edit'), words('Select')],
-        overflow: [GlassMenuItem(label: 'Print', onSelected: () {})],
+        overflow: [GlassMenuItem(label: 'Print', onPressed: () {})],
       ),
       const GlassBarSpacer(),
       one(words('Compose')),

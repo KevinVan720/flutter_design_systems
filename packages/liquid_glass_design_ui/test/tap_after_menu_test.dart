@@ -10,8 +10,8 @@ void main() {
   SceneBinding.instance;
 
   final rows = [
-    GlassMenuItem(label: 'Name', onSelected: () {}),
-    GlassMenuItem(label: 'Date', onSelected: () {}),
+    GlassMenuItem(label: 'Name', onPressed: () {}),
+    GlassMenuItem(label: 'Date', onPressed: () {}),
   ];
   GlassBarItem icon(String name) => GlassBarItem(
     icon: const SizedBox.square(dimension: 24),

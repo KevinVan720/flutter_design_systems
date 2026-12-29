@@ -8,14 +8,22 @@ import 'style.dart' show isGlass;
 class Ground extends StatelessWidget {
   /// Says that [child] lies on [color], which may let the ground around it through; null leaves that as it is.
   const Ground({super.key, required Color? this.color, required this.child})
-    : _known = true;
+    : _known = true,
+      _glass = false;
 
-  /// Says that nobody knows what [child] lies on, as on glass.
+  /// Says that nobody knows what [child] lies on, as on a page with a picture.
   const Ground.unknown({super.key, required this.child})
     : color = null,
-      _known = false;
+      _known = false,
+      _glass = false;
 
-  final bool _known;
+  /// Says that [child] lies on glass, whose colour is what is behind it: a fill that lets the ground through on Apple's does so here too.
+  const Ground.glass({super.key, required this.child})
+    : color = null,
+      _known = false,
+      _glass = true;
+
+  final bool _known, _glass;
 
   /// What it lies on.
   final Color? color;
@@ -27,10 +35,16 @@ class Ground extends StatelessWidget {
   static Color? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_GroundScope>()?.color;
 
+  /// Whether the part at [context] lies on glass, or on a card there that lets it through.
+  static bool isGlassAt(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_GroundScope>()?.glass ??
+      false;
+
   @override
   Widget build(BuildContext context) {
     final around = _known ? of(context) : null;
     return _GroundScope(
+      glass: _glass || _known && (color?.a ?? 0) < 1 && isGlassAt(context),
       color: switch (color) {
         null => around,
         final color when color.a >= 1 => color,
@@ -79,7 +93,7 @@ class ColumnGround extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => isGlass(context)
-      ? Ground.unknown(child: child)
+      ? Ground.glass(child: child)
       : Ground(
           color:
               (brightness ?? MediaQuery.platformBrightnessOf(context)) ==
@@ -91,10 +105,16 @@ class ColumnGround extends StatelessWidget {
 }
 
 class _GroundScope extends InheritedWidget {
-  const _GroundScope({required this.color, required super.child});
+  const _GroundScope({
+    required this.color,
+    required this.glass,
+    required super.child,
+  });
 
   final Color? color;
+  final bool glass;
 
   @override
-  bool updateShouldNotify(_GroundScope old) => old.color != color;
+  bool updateShouldNotify(_GroundScope old) =>
+      old.color != color || old.glass != glass;
 }

@@ -18,6 +18,7 @@ void main() => checkPages(
     '28 ("Make the introduction shorter")': 'what is offered floats over the talk, as high as the field under it; a card has a card\'s small buttons',
     '28 ("Add up my week")': 'the same',
     '("Add files")': 'the place to let files go is a box of its own, with dashes round it',
+    '48 ("Filters")': 'the key beside the search is as high as the search, whose ground it has; it is no button of glass',
   },
 );
 

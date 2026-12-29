@@ -1,3 +1,101 @@
+## 1.0.0
+
+From this version on nothing is renamed or removed before 2.0. It needs ui_core 3.20.
+
+### Moving from 0.6
+
+Raise the constraint to `^1.0.0` and run `dart fix --apply`: it writes these new names into your code.
+
+| Before | Now |
+| --- | --- |
+| `destructive` of a `GlassMenuItem`, `GlassCommand`, `GlassAlertAction`, `GlassSwipeAction` and `GlassEditMenuItem` | `isDestructiveAction` |
+| `preferred` of a `GlassAlertAction` | `isDefaultAction` |
+| `onSelected` of a `GlassMenuItem` and a `GlassCommand` | `onPressed` |
+| `error` of `GlassPasswordField` and `GlassOtpField` | `errorText` |
+| `selectable` of `GlassCalendar` and `GlassDatePicker` | `selectableDayPredicate` |
+| `use24HourFormat` of `GlassCalendar`, `GlassDatePicker` and `GlassDateWheel` | `alwaysUse24HourFormat` |
+| `GlassDateWheelMode` | `GlassDatePickerMode` |
+| `GlassRuler` and its `major` | `GlassRulerPicker` and `majorEvery` |
+| `color` of `GlassApp` and `GlassHost`, the page's | `pageColor` |
+| `card` and `shade` of `GlassSheet` | `cardSize` and `barrierColor` |
+| `desktopRows` of `GlassSidebar` | gone: put a `GlassSizes.desktop` or `GlassSizes.touch` round the split view where you set it |
+
+Three things are left to you:
+
+- `GlassSplitView.tabs` has no `content` any more. The tab with a list has a page of both:
+
+  ```dart
+  detail: GlassSplitPage(content: list, detail: page),
+  ```
+
+- The settings of `Glass`, `GlassGroup`, `GlassMenu`, `GlassPopover`, `GlassSearchField` and `GlassUnfold` that were marked internal are
+  gone. Take them out where you set one.
+- `GlassScatterChart.onSelected` hands over a `RawChartPointRef`, with the `series` and the `index` it had before. Change the type where you
+  wrote it out.
+
+### New
+
+- **`showGlassSheet` brings up a sheet from code** and returns what it was closed with. `showGlassAlert` returns the answer now too: give a
+  `GlassAlertAction` a `value`.
+- **`showGlassMenu` opens a menu out of any widget**, for one that a shortcut or a key of your own opens, and completes once it closes.
+- **`GlassButton.plain` is a button without glass**, for words or a sign inside a page, such as "Show all" over a list.
+- **`errorText` says what is wrong under a field**: `GlassTextField`, `GlassNumberField`, `GlassComboBox`, `GlassTagInput`,
+  `GlassDatePicker` and `GlassMenuPicker`. A screen reader hears the words as they come, and the field as invalid.
+- **`GlassCommand.section` puts the commands of a palette under headings**, also while one types.
+- **`GlassApp` takes what other Flutter apps do**: `onGenerateTitle`, `localeResolutionCallback` and `localeListResolutionCallback`,
+  `scrollBehavior`, `onGenerateInitialRoutes`, `onNavigationNotification`, `showPerformanceOverlay` and `showSemanticsDebugger`; and
+  `GlassApp.router` a router in parts. `GlassHost.scrollBehavior` is new too.
+- **`copyWith`** for `GlassStyle`, `GlassOptics` and `GlassFeel`.
+- **A skill for coding agents**, `liquid-glass-design-ui-screens`: which part to use for what, a page to start from, what makes a screen Liquid
+  Glass, and a checklist. The README says how to add it to your app.
+
+### Changed
+
+Look at these in your app after the update.
+
+- **Words stand where an iPhone and an iPad have them** in buttons, segments, bars and fields, and those are as high as theirs, a point more
+  or less than before. A line of Chinese, Japanese or Arabic no longer makes a button higher.
+- **A few more sizes are Apple's now**: the rows of a wheel and of a calendar that opens from a date, a `GlassPopover` with one line of words,
+  the room between the words and the answers of an alert and a confirmation dialog, and that round a narrow sign in a bar (see
+  `GlassBarItem.icon`).
+- **Clear glass stays light under white words**, as Apple's does. In dark mode it got darker under them over a bright picture. Where white
+  words lie over one, lay a dark layer between the picture and the glass, black at 35 percent as Apple's guidelines ask.
+- **The command palette is a panel on an iPad and a Mac**, at most 480 points high however long the window is, and keeps its height while one
+  types. On a phone it is as before.
+- **With Reduce Motion a page comes in from the side and goes back there**, as on an iPhone, and only the buttons of its bars fade. It faded in
+  whole. Without animations it is there at once.
+
+### Fixed
+
+- **A page of cards takes far less work to draw as it scrolls.** The soft shadow under a `GlassCard` and under a search field in a page was
+  blurred anew in every frame. Parts that can fade, such as a disclosure or a menu picker, have a layer of their own only while they do.
+- **A page with a field on it scrolls much faster on phones like the Pixel.** The grey of a `GlassSearchField`'s placeholder where it isn't glass
+  (`GlassSettings(glass: false)`), and of a filled `GlassTextField` on a page or a card, took a copy of the screen in every frame. It looks as
+  before. For a filled field straight on the page, tell the page's colour with `GlassApp.pageColor`.
+- **A finger that slides along a tab bar or a segmented control chooses what it is over when it lets go**, as on an iPhone, wherever it took
+  hold. It could end on one tab and get the one beside it.
+- **A menu in a bar opens under a finger that rests on its button**, as on an iPhone, and the finger goes on to a row and chooses it by letting
+  go. So does the menu of a `GlassSplitButton`. They opened only once the finger left.
+- **A sheet stays with the finger that pulls it**, on the way up past the middle and down from the full height, and one that fills the screen
+  no longer grows as it is touched.
+- **A wheel let go of gently stays at the row it stands at.** A slow flick carried it several rows further.
+- **A slider keeps up with a value that the app moves**, such as a song's place. Its knob came after it on a spring.
+- **What lies on glass stands out from it over any page**, by the same step as on an iPhone: the answers of an alert and a confirmation dialog, a
+  card on a sheet or in a sidebar, and on a sheet or a popover a grey button without glass (`GlassSettings(glass: false)`). They were too pale
+  over some pages.
+- **A sheet, an alert, a command palette and a menu that a function opens look like the page that opened them**: they have the brightness,
+  accent and style of the `GlassHost` round it. They had the app's. And on a page with a `Navigator` of its own they turn dark with the app
+  while they are open.
+- **A field's placeholder stands where the words will**, also with a `textAlign` of the end or the middle. It stood at the start.
+- **A chart of nothing but zeros starts at zero**, such as a week with no entries yet. It ran from -1 to 1. A line whose `includesZero` is false
+  still has room on both sides.
+- **The action of a toast stands on the line of its message**, in Arabic too, and whatever the size of an `actionWidget`.
+- A button in the app's accent that is off keeps a trace of its colour.
+- A `GlassSwitch` loses its colour as fast as an iPhone's, and the light on the close button of a search goes out as the search closes.
+- A confirmation dialog stands as far from the edge of the screen as an iPhone's.
+- An iPhone's Reduce Motion reaches `GlassComposer`, `GlassPasswordField`, `GlassComboBox` and `GlassTagInput` too.
+- The buttons of a `GlassRadioGroup` follow its `brightness`, not only its question.
+
 ## 0.6.2
 
 - **The glass on a held tab is whole in every `GlassTabBar`.** A bar with a `search`, with an `accessory` or one that `shrinksOnScroll` cut it

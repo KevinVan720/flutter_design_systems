@@ -1,0 +1,122 @@
+# Glass
+
+## `Glass`
+
+One pane, for a control of your own that floats over the page.
+
+`Glass(…)`
+
+- `GlassKind kind = GlassKind.regular`: Regular or clear.
+- `GlassShape shape = const GlassShape.capsule()`: Its outline.
+- `Brightness? brightness`: Light or dark glass; the platform's when null.
+- `Color? tint`: A colour to dye the glass in, for what matters most on a screen.
+- `GlassTouch? touch`: How it answers a finger; not at all when null.
+- `bool shown = true`: Whether it is there.
+- `Key? from`: The glass this one comes out of and goes back into, by its key: a `Glass`, a `GlassButton` or a `GlassButtonGroup`, looked up in this one's `GlassGroup`, however far away.
+- `Object? union`: Glass of one union in its `GlassGroup` is drawn as one glass, as Apple's glassEffectUnion does: in the shape of the first of it, fitted over the box around all of it as SwiftUI fits a shape to a frame, so that a capsule, round glass too, spans it with round ends and other corners keep theirs.
+- `ValueListenable<GlassTail?>? tail`: Its tail, if any, which comes out of its box.
+- `Widget? child`: What is on the glass.
+
+`Glass.internal(…)`: The same, with what only this package's own parts set. Also takes `GlassFade? fade`, `Key? name`, `Color? face`.
+
+## `GlassGroup`
+
+Lets panes near each other flow together.
+
+`GlassGroup(…)`
+
+- `double spacing = 8`: How near glass has to be to other glass, in points, to reach for it.
+- `Widget? child`
+
+`GlassGroup.internal(…)`: The same, with what only this package's own parts set. Also takes `bool lean = true`.
+
+`GlassGroup.melting(…)`: Glass that turns into other glass: where pieces overlap, their outlines run into each other over `melt` points. Also takes `required double melt`. Without `spacing`.
+
+`GlassGroup.held(…)`: The glass of a bar, whose pieces rest `spacing` apart: each is by itself, and only while a finger holds one of them, and until that has come to rest, it flows together with the one beside it that it grows up to.
+
+## `GlassStyle`
+
+How all glass of an app looks and moves.
+
+`GlassStyle(…)`
+
+- `GlassOptics optics = GlassOptics.standard`: How the glass lets the page through, frosts it, bends it and catches the light.
+- `GlassFeel feel = GlassFeel.standard`: How the glass moves under a finger.
+
+## `GlassAccent`
+
+The app's own accent, for light and dark.
+
+`GlassAccent(…)`
+
+- `required Color light`: Its colour in light mode.
+- `required Color dark`: Its colour in dark mode.
+- `required Color highContrastLight`: Its colour in light mode for more contrast.
+- `required Color highContrastDark`: Its colour in dark mode for more contrast.
+
+`GlassAccent.from(…)`: An accent of one `color`, in light and dark mode as it is. Also takes `Color color`. Without `light`, `dark`, `highContrastLight`, `highContrastDark`.
+
+## `GlassSettings`
+
+Another style, or no glass at all, for a part of the app.
+
+`GlassSettings(…)`
+
+- `double? tintAmount`: How tinted the glass in it is, from -1 to 1, as `GlassScope.tintAmount` has it.
+- `bool? glass`: Whether the parts in it are glass.
+- `required Widget child`: Where the glass is.
+
+`GlassSettings.page(…)`: Those a `GlassScope` hands to the glass on its page: `style`, and, where `pageAmount`, that the glass takes its tint amount from that page, as the scope gives it one. Also takes `required bool pageAmount`. Without `tintAmount`, `glass`.
+
+## `DefaultGlassTextTone`
+
+Words on glass in a first, second or third strength.
+
+`DefaultGlassTextTone(…)`
+
+- `required GlassTextTone tone`: The tone of the words.
+- `double opacity = 1`: How much of the tone there is, from 0 (none: the words don't show) to 1.
+- `required Widget child`: What holds the words.
+
+## Its pieces
+
+`GlassFeel(…)`
+
+- `double rigidity = 1`: How quickly what moves on glass settles: its springs run this many times as fast as Apple's.
+- `double bounciness = 1`: How far what moves on glass swings past its place: 0 never, 1 as Apple's, more a little further.
+- `double stickiness = 1`: How far glass stretches after a finger, gives past its ends and flows into glass near it in a `GlassGroup`: 0 never, 1 as Apple's.
+- `double growth = 1`: How much glass grows under a finger: 0 not at all, 1 as Apple's.
+
+`GlassKind`: `regular`, `clear`, `sheet`
+
+`GlassOptics(…)`
+
+- `double clarity = 0`: How much of the page shows through glass that no words are read on, from -1 to 1: 1 as through a window, 0 as through Apple's glass, -1 hidden behind the glass's own tone.
+- `double frost = 1`: How blurred the page behind is, from 0 to 2: 0 sharp, 1 as behind Apple's glass, 2 only its colours.
+- `double thickness = 1`: How strongly the rim bends the page behind it, from 0 to 3: 0 not at all, 1 as Apple's glass does.
+- `double rimLight = 1`: How bright the light along the rim is: 0 none, 1 as on Apple's glass.
+- `double shadow = 1`: How dark its shadow is: 0 none, 1 as Apple's glass casts.
+- `double milk = 0`: How milky the glass is, from 0 to 1: 0 as Apple's, 1 one even tone of its own, light in light mode and dark in dark mode, whatever lies behind.
+- `double rimSoftness = 0`: How soft the light along the rim is, from 0 to 1: 0 a fine bright line, as on Apple's glass, 1 a soft glow without one.
+- `double rimFilm = 0`: How strongly the colours of a thin film show in the light along the rim while the glass is touched or moves, from 0 (not at all) to 1.
+
+`GlassShape.capsule()`
+
+`GlassShape.rounded(…)`: A rectangle with corners of `radius` that ease into its sides. Also takes `double radius`, `double? bottom`.
+
+`GlassShape.concentric(…)`: Corners that follow those of what holds the part, as a button in the corner of a card has them: each is as round as the container's there less the distance to the container's sides, the larger of the two. Also takes `double? minimum`, `bool uniform = false`.
+
+`GlassTail(side, at)`
+
+- `AxisDirection side`: The side it comes out of, and the way it points.
+- `double at = 0`: How far from the middle of its side it is: to the right, or down.
+
+`GlassTextTone`: `primary`, `secondary`, `tertiary`
+
+`GlassTouch(…)`
+
+- `double growth = 1`: How much the glass, with what is on it, grows under a finger.
+- `double stretch = 1`: How far it stretches after a finger that pulls at it.
+- `double light = 1`: How brightly it lights up around the finger.
+
+`GlassTouch.bar(…)`: Answers as a bar does that has controls on it.

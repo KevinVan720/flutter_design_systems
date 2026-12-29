@@ -364,7 +364,7 @@
     },
     "phone_light": {
       "page": "today",
-      "says": "Liquid Glass on a 375 × 812 phone in light mode: questions from agents on white cards, the running timer and the places on bars of glass over them."
+      "says": "Liquid Glass on a 402 × 874 phone in light mode: questions from agents on white cards, the running timer and the places on bars of glass over them."
     },
     "desktop_dark": {
       "page": "time",
@@ -372,7 +372,7 @@
     },
     "phone_dark": {
       "page": "tasks",
-      "says": "Liquid Glass on a 375 × 812 phone in dark mode: tasks that show through the glass of the running timer and the bar of places."
+      "says": "Liquid Glass on a 402 × 874 phone in dark mode: tasks that show through the glass of the running timer and the bar of places."
     }
   },
   "material_expressive": {

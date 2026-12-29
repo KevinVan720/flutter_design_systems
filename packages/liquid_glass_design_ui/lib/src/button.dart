@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'bar.dart' show bareInBar, glassBarText, inGlassBar;
+import 'faint.dart';
 import 'style.dart' show isGlass;
 import 'change.dart';
 import 'concentric.dart';
@@ -13,6 +14,7 @@ import 'glass.dart';
 import 'ground.dart';
 import 'hover.dart';
 import 'laws.dart';
+import 'line.dart';
 import 'motion.dart';
 import 'ring.dart';
 import 'run.dart';
@@ -155,7 +157,8 @@ class GlassButton extends StatefulWidget {
     this.icon,
     required Widget this.child,
   }) : diameter = null,
-       _round = false;
+       _round = false,
+       _plain = false;
 
   /// Creates a round button with an [icon] on it. Say what it does with [semanticLabel].
   const GlassButton.round({
@@ -178,9 +181,44 @@ class GlassButton extends StatefulWidget {
   }) : size = GlassButtonSize.medium,
        shape = const GlassShape.capsule(),
        child = null,
-       _round = true;
+       _round = true,
+       _plain = false;
 
-  final bool _round;
+  /// Creates a button without glass, for signs and words inside a page, as a row's key at its end or "Show all" over a list: an [icon], words
+  /// ([child]) or both.
+  ///
+  /// It is in the page's accent, or in [color], and takes no more room than what is on it, though a finger reaches it as far round as it
+  /// reaches any button. Held, it goes pale at once and comes back as it is let go, as Apple's borderless buttons do; off, it is grey. One that
+  /// has only an [icon] says what it does with [semanticLabel].
+  ///
+  /// ```dart
+  /// GlassButton.plain(onPressed: showAll, child: const Text('Show all'))
+  /// ```
+  const GlassButton.plain({
+    super.key,
+    required this.onPressed,
+    this.onLongPress,
+    this.size = GlassButtonSize.medium,
+    this.brightness,
+    this.color,
+    this.focusNode,
+    this.autofocus = false,
+    this.semanticLabel,
+    this.expanded,
+    this.icon,
+    this.child,
+  }) : assert(icon != null || child != null),
+       kind = GlassKind.regular,
+       shape = const GlassShape.capsule(),
+       tint = null,
+       shown = true,
+       from = null,
+       union = null,
+       diameter = null,
+       _round = false,
+       _plain = true;
+
+  final bool _round, _plain;
 
   /// What a tap, Enter or Space does. The button is off when this and [onLongPress] are null.
   final VoidCallback? onPressed;
@@ -277,7 +315,26 @@ class _GlassButtonState extends State<GlassButton>
 
   // The grey an off button keeps of its tint. In the light it gets [darker] levels darker than the plain grey: first the grey goes down,
   // then, where that is not enough, it gets stronger (fitted to the glass's own tint law).
-  static Color _faded(Color tint, {required bool dark, double darker = 0}) {
+  //
+  // The page's accent off is a thin layer of mid grey with a trace of its own hue left: over a page of any brightness.
+  static Color _faded(
+    Color tint, {
+    required bool dark,
+    double darker = 0,
+    bool accent = false,
+  }) {
+    if (accent) {
+      final own = .2126 * tint.r + .7152 * tint.g + .0722 * tint.b,
+          grey = dark ? own : .5;
+      double trace(double channel) =>
+          (grey + .03 * (channel - own)).clamp(0.0, 1.0);
+      return Color.from(
+        alpha: (dark ? .25 : .23) * tint.a,
+        red: trace(tint.r),
+        green: trace(tint.g),
+        blue: trace(tint.b),
+      );
+    }
     final v = dark
         ? .2126 * tint.r + .7152 * tint.g + .0722 * tint.b
         : math.max(.5 - darker / 91, 0.0);
@@ -445,7 +502,7 @@ class _GlassButtonState extends State<GlassButton>
       ),
     );
     if (bordered != null) {
-      return Glass(
+      return Glass.internal(
         kind: button.kind,
         shape: shape,
         brightness: button.brightness,
@@ -459,19 +516,24 @@ class _GlassButtonState extends State<GlassButton>
     }
     // Off glass in a bar it has no background, as Apple's hidesSharedBackground leaves a bar's button, and is fainter while held.
     if (tint == null && bareInBar(context)) {
-      return Opacity(
-        opacity: states.contains(WidgetState.pressed) ? .3 : 1,
+      return Strength(
+        strength: states.contains(WidgetState.pressed) ? .3 : 1,
         child: face,
       );
     }
-    return Glass(
+    return Glass.internal(
       kind: button.kind,
       shape: shape,
       brightness: button.brightness,
       tint: tint == null
           ? null
           : off
-          ? _faded(tint, dark: dark, darker: darker)
+          ? _faded(
+              tint,
+              dark: dark,
+              darker: darker,
+              accent: tint == GlassScope.accentOf(context),
+            )
           : contrast
           ? strongTint(tint, ink)
           : tint,
@@ -491,7 +553,8 @@ class _GlassButtonState extends State<GlassButton>
   // page's accent on an iPhone and an iPad and in near black or near white on a Mac, or `.borderedProminent` in a colour of its own, with
   // white words. Apple's grey lets the page through; this one is opaque, so that its words read over a photograph too: the grey Apple's makes
   // over what the button lies on, a card or a page of the app's colour (see Ground), where that is about as light as a light page or as dark
-  // as a dark one, and else over a white page in the light and over a black one in the dark (a Mac's window of 30). The colours are Apple's:
+  // as a dark one, and else over a white page in the light and over a black one in the dark (a Mac's window of 30). On glass, as on a sheet, it
+  // lets that through as Apple's does: an opaque one would be as light as the glass, or lighter. The colours are Apple's:
   // only someone who asks for more contrast gets the deeper tone of the accent, or of a colour under white words.
   //
   // Pressed, an iPhone's goes lighter: in the light a quarter of the way to white, its words at three quarters over that; in the dark the grey a
@@ -517,6 +580,7 @@ class _GlassButtonState extends State<GlassButton>
             : mac
             ? const Color(0xFF1E1E1E)
             : black,
+        through = ground == null && Ground.isGlassAt(context),
         down = pressed && !off;
     Color toward(Color colour, Color to, double t) =>
         Color.lerp(colour, to, t)!;
@@ -542,24 +606,26 @@ class _GlassButtonState extends State<GlassButton>
       final fill = toward(rest, white, dark ? .2 : .25);
       return (fill: fill, words: over(words, .75, fill));
     }
-    final rest = Color.alphaBlend(
-          mac
-              ? (dark ? white : black).withValues(
-                  alpha: !off
-                      ? .078
-                      : dark
-                      ? .036
-                      : .039,
-                )
-              : const Color(0xFF787880).withValues(alpha: dark ? .32 : .16),
-          page,
-        ),
+    // Words at a share of themselves: mixed with an opaque fill, and as they are over one that lets the glass through.
+    Color on(Color words, double share, Color fill) => through
+        ? words.withValues(alpha: words.a * share)
+        : over(words, share, fill);
+    final grey = mac
+            ? (dark ? white : black).withValues(
+                alpha: !off
+                    ? .078
+                    : dark
+                    ? .036
+                    : .039,
+              )
+            : const Color(0xFF787880).withValues(alpha: dark ? .32 : .16),
+        rest = through ? grey : Color.alphaBlend(grey, page),
         words = off
             ? mac
                   ? (dark ? white : black).withValues(alpha: .25)
-                  : Color.alphaBlend(
-                      (dark ? const Color(0xFFEBEBF5) : const Color(0xFF3C3C43))
-                          .withValues(alpha: .225),
+                  : on(
+                      dark ? const Color(0xFFEBEBF5) : const Color(0xFF3C3C43),
+                      .225,
                       rest,
                     )
             : widget.color ??
@@ -573,14 +639,82 @@ class _GlassButtonState extends State<GlassButton>
                           Tinted.words,
                         ));
     if (!down) return (fill: rest, words: words);
-    if (mac) {
-      return (fill: toward(rest, dark ? white : black, .1), words: words);
-    }
-    if (dark) {
-      return (fill: toward(rest, white, .05), words: toward(words, white, .1));
-    }
-    final fill = toward(rest, white, .25);
-    return (fill: fill, words: over(words, .75, fill));
+    Color under(Color veil, double t) =>
+        Color.alphaBlend(veil.withValues(alpha: t), rest);
+    if (mac) return (fill: under(dark ? white : black, .1), words: words);
+    if (dark) return (fill: under(white, .05), words: toward(words, white, .1));
+    final fill = under(white, .25);
+    return (fill: fill, words: on(words, .75, fill));
+  }
+
+  // A plain one off: Apple's grey for it, with nothing of the colour left (197, 197, 199 on white and 70, 70, 73 on black).
+  static const _bareOff = Tones(
+    Color(0x4D3C3C43),
+    Color(0x4DEBEBF5),
+    Color(0xB33C3C43),
+    Color(0xB3EBEBF5),
+  );
+
+  // A plain button: what is on it in its ink. Held, .3 of it is left on white and .39 on black, from the first frame on; let go, it comes back
+  // on a spring in about .3 s, half of it after .12.
+  Widget _bare(BuildContext context, Set<WidgetState> states) {
+    final size = widget.size.at(context, flat: true),
+        desk = GlassSizes.isDesktopOf(context),
+        held = states.contains(WidgetState.pressed),
+        icon = widget.icon,
+        child = widget.child;
+    return Ring(
+      shown: states.contains(WidgetState.focused),
+      shape: const GlassShape.capsule(),
+      child: TonesChange(
+        brightness: widget.brightness,
+        builder: (context, dark, strong) {
+          final ink = states.contains(WidgetState.disabled)
+              ? _bareOff.at(dark, strong)
+              : widget.color ??
+                    controlTone(context, dark, strong, Tinted.words);
+          return Eased(
+            to: held ? .3 + .09 * dark : 1,
+            seconds: held || Moves.of(context) == Moves.none ? 0 : .5,
+            curve: const _LetGo(),
+            builder: (context, there, child) =>
+                Strength(strength: there, child: child),
+            child: DefaultTextStyle.merge(
+              style: TextStyle(
+                fontSize: size.text,
+                height: !desk
+                    ? null
+                    : size.text == 11
+                    ? 14 / 11
+                    : 16 / 13,
+                fontWeight: FontWeight.w400,
+                decoration: TextDecoration.none,
+                color: ink,
+              ),
+              child: IconTheme.merge(
+                data: IconThemeData(
+                  size: size.text * 1.25,
+                  color: ink,
+                  applyTextScaling: true,
+                ),
+                child: child == null
+                    ? icon!
+                    : icon == null
+                    ? SystemLine(child: child)
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: size.text / 2,
+                        children: [
+                          icon,
+                          Flexible(child: SystemLine(child: child)),
+                        ],
+                      ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 
   Widget _content(
@@ -615,13 +749,13 @@ class _GlassButtonState extends State<GlassButton>
         heightFactor: 1,
         child: WholeWords(
           child: icon == null
-              ? child
+              ? SystemLine(child: child)
               : Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: size.text / 2,
                   children: [
                     icon,
-                    Flexible(child: child),
+                    Flexible(child: SystemLine(child: child)),
                   ],
                 ),
         ),
@@ -645,12 +779,23 @@ class _GlassButtonState extends State<GlassButton>
             semanticLabel: widget.semanticLabel,
             expanded: widget.expanded,
             onStatesChanged: follow,
-            builder: (context, states, _) => _face(context, states),
+            builder: (context, states, _) =>
+                widget._plain ? _bare(context, states) : _face(context, states),
           ),
         ),
       ),
     ),
   );
+}
+
+// How a plain button comes back: a spring without a swing.
+class _LetGo extends Curve {
+  const _LetGo();
+
+  static double _at(double x) => 1 - (1 + x) * math.exp(-x);
+
+  @override
+  double transformInternal(double t) => _at(7 * t) / _at(7);
 }
 
 // A button's own face off glass (see _GlassButtonState._bordered), under what is on it.

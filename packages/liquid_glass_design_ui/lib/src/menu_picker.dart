@@ -5,6 +5,7 @@ import 'package:ui_core/ui_core.dart' show RawCapCenter;
 import 'bar.dart' show inGlassBar;
 import 'faint.dart';
 import 'dim.dart' show Tinted, greyed;
+import 'field_error.dart';
 import 'glass.dart';
 import 'laws.dart';
 import 'lists.dart' show RowEnd;
@@ -79,6 +80,7 @@ class GlassMenuPicker<T> extends StatelessWidget {
     this.semanticLabel,
     this.glass = false,
     this.kind = GlassKind.regular,
+    this.errorText,
     this.brightness,
   });
 
@@ -103,6 +105,9 @@ class GlassMenuPicker<T> extends StatelessWidget {
   /// Regular or clear glass for the button, with [glass].
   final GlassKind kind;
 
+  /// What is wrong with the choice, in words under it, or null. A screen reader hears them as they come, and the field as invalid.
+  final String? errorText;
+
   /// Light or dark; the platform's when null.
   final Brightness? brightness;
 
@@ -112,7 +117,15 @@ class GlassMenuPicker<T> extends StatelessWidget {
   String _label(T option) => labelOf?.call(option) ?? '$option';
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FieldWithError(
+    errorText: errorText,
+    enabled: onChanged != null,
+    start: glass ? (GlassSizes.isDesktopOf(context) ? _deskStart : 14) : 0,
+    brightness: brightness,
+    child: _picker(context),
+  );
+
+  Widget _picker(BuildContext context) {
     final onChanged = this.onChanged,
         shown = _label(value),
         sizes = Sizes.of(context),
@@ -123,31 +136,34 @@ class GlassMenuPicker<T> extends StatelessWidget {
     // 17, 21 and 23 points, and so under its name at accessibility 2 (93.3 for the words 100.7 to 140.4); its end 13.6 points past the
     // chevrons standing alone. Near the top of the screen it keeps under the safe area.
     final under = glass ? null : -(.597 * s + 7);
-    Widget menu(Widget child, {bool framed = false, double? over}) => GlassMenu(
-      kind: kind,
-      glass: glass,
-      framed: framed,
-      shape: framed
-          ? const GlassShape.rounded(macCorner)
-          : const GlassShape.capsule(),
-      below: under,
-      over: over ?? (glass ? _deskStart : 0),
-      brightness: brightness,
-      semanticLabel: semanticLabel == null ? shown : '$semanticLabel, $shown',
-      // Values keep their order wherever the menu opens, as one looks for them by it.
-      fixedOrder: true,
-      items: [
-        if (onChanged != null)
-          for (final option in options)
-            GlassMenuItem(
-              label: _label(option),
-              checked: option == value,
-              onSelected: () => onChanged(option),
-            ),
-      ],
-      // The value is in the button's name.
-      child: ExcludeSemantics(child: child),
-    );
+    Widget menu(Widget child, {bool framed = false, double? over}) =>
+        GlassMenu.internal(
+          kind: kind,
+          glass: glass,
+          framed: framed,
+          shape: framed
+              ? const GlassShape.rounded(macCorner)
+              : const GlassShape.capsule(),
+          below: under,
+          over: over ?? (glass ? _deskStart : 0),
+          brightness: brightness,
+          semanticLabel: semanticLabel == null
+              ? shown
+              : '$semanticLabel, $shown',
+          // Values keep their order wherever the menu opens, as one looks for them by it.
+          fixedOrder: true,
+          items: [
+            if (onChanged != null)
+              for (final option in options)
+                GlassMenuItem(
+                  label: _label(option),
+                  checked: option == value,
+                  onPressed: () => onChanged(option),
+                ),
+          ],
+          // The value is in the button's name.
+          child: ExcludeSemantics(child: child),
+        );
     if (!glass && desk) {
       final labels = [for (final option in options) _label(option)];
       var chosen = options.indexOf(value);

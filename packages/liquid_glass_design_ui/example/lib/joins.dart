@@ -242,7 +242,7 @@ class _JoinsPageState extends State<JoinsPage> {
       data: MediaQuery.of(context).copyWith(platformBrightness: brightness),
       child: GlassHost(
         brightness: brightness,
-        color: _dark ? const Color(0xFF000000) : const Color(0xFFF2F2F7),
+        pageColor: _dark ? const Color(0xFF000000) : const Color(0xFFF2F2F7),
         textStyle: const TextStyle(fontFamily: 'Plex', height: 1.3),
         child: GlassScope(
           style: joinStyles[_style],

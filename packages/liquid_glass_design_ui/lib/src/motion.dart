@@ -11,7 +11,7 @@ import 'run.dart' show Moves;
 import 'sizes.dart';
 import 'style.dart' show GlassFeel;
 
-/// How glass answers a finger. Each number is a share of the full answer: 0 leaves it out, 1 is the measured amount.
+/// How glass answers a finger. Each number is a share of the full answer: 0 leaves it out, 1 answers as Apple's glass does.
 @immutable
 class GlassTouch {
   /// Answers as a button does.
@@ -287,20 +287,26 @@ class OpenTouchLaws extends TouchLaws {
 
 /// The answer of a sheet, which goes where the finger goes: the way itself is not part of it, only how the glass gives.
 class SheetTouchLaws extends TouchLaws {
-  /// Works out the numbers.
-  SheetTouchLaws(super.size);
+  /// Works out the numbers. An [opaque] sheet keeps its size and its shape.
+  SheetTouchLaws(super.size, {this.opaque = 0});
+
+  /// How much of its glass is covered, from 0 to 1.
+  final double opaque;
+
+  @override
+  double get growth => (1 - opaque) * super.growth;
 
   @override
   bool get goes => true;
 
   @override
-  double pull(double scale) => 4.5e-5;
+  double pull(double scale) => (1 - opaque) * 4.5e-5;
 
   @override
   double get inside => 1;
 
   @override
-  double get hurry => 9.4e-6;
+  double get hurry => (1 - opaque) * 9.4e-6;
 }
 
 /// Says that something opens.
@@ -309,20 +315,29 @@ class OpenSignal extends ChangeNotifier {
   void speak() => notifyListeners();
 }
 
-/// Tells the glass inside it that something has opened out of it.
+/// Tells the glass inside it that something has opened out of it, or that it goes itself: the light of the press on it goes out.
 class Opener extends InheritedWidget {
   /// Tells it whenever [opened] says so.
-  const Opener({super.key, required this.opened, required super.child});
+  const Opener({
+    super.key,
+    required this.opened,
+    this.atOnce = false,
+    required super.child,
+  });
 
   /// Speaks up when something opens.
   final Listenable opened;
 
+  /// Whether the light is out in the next frame. Otherwise it goes out as fast as it came.
+  final bool atOnce;
+
   /// The one around [context], if any.
-  static Listenable? of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<Opener>()?.opened;
+  static Opener? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<Opener>();
 
   @override
-  bool updateShouldNotify(Opener old) => old.opened != opened;
+  bool updateShouldNotify(Opener old) =>
+      old.opened != opened || old.atOnce != atOnce;
 }
 
 class _Value {
@@ -485,6 +500,7 @@ class GlassMotion extends ChangeNotifier {
 
   ScrollPosition? _list;
   Listenable? _opener;
+  bool _atOnce = false;
 
   TouchLaws _lawsNow() => switch (_glows) {
     final glows? => MouseLaws(_size, glows: glows),
@@ -497,9 +513,10 @@ class GlassMotion extends ChangeNotifier {
     _bar = inGlassBar(context);
     _steady = GlassSteady.of(context);
     final opener = Opener.of(context);
-    if (!identical(opener, _opener)) {
-      _opener?.removeListener(quiet);
-      _opener = opener?..addListener(quiet);
+    _atOnce = opener?.atOnce ?? false;
+    if (!identical(opener?.opened, _opener)) {
+      _opener?.removeListener(_opened);
+      _opener = opener?.opened?..addListener(_opened);
     }
     final list = Scrollable.maybeOf(context)?.position;
     if (identical(list, _list)) return;
@@ -528,12 +545,21 @@ class GlassMotion extends ChangeNotifier {
     _raised.put(0);
   }
 
+  void _opened() {
+    if (!_atOnce) return quiet();
+    darken();
+    _start();
+  }
+
   /// The light around the finger goes out as fast as it came, as something has opened under it. What is left of its answer runs out as usual.
   void quiet() {
     if (_lit.x == 0 && _lit._goal == 0) return;
     _lit.go(0, TouchLaws.lightIn);
     _start();
   }
+
+  /// Whether nothing touches it and it has come to rest.
+  bool get idle => _idle;
 
   /// What the glass looks like now.
   GlassPose get pose => _pose;
@@ -602,6 +628,13 @@ class GlassMotion extends ChangeNotifier {
     _away.go(0, TouchLaws.lightIn);
     _shine(at, null);
     _start();
+  }
+
+  /// Its laws have changed under the finger.
+  void renew() {
+    if (_glows != null) return;
+    _laws = _lawsNow();
+    if (_pointer case final pointer?) move(pointer, _at);
   }
 
   /// The finger moved to [at].
@@ -757,7 +790,7 @@ class GlassMotion extends ChangeNotifier {
   @override
   void dispose() {
     _list?.removeListener(release);
-    _opener?.removeListener(quiet);
+    _opener?.removeListener(_opened);
     _ticker.dispose();
     super.dispose();
   }
