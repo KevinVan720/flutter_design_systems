@@ -104,10 +104,12 @@ class LacquerAppBar extends StatelessWidget {
     final bar = ColoredBox(
       color: layered.backgroundColor ?? c.background,
       child: Align(
-        alignment: AlignmentDirectional.topStart,
+        alignment: column?.alignment ?? AlignmentDirectional.topStart,
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            maxWidth: column == null ? double.infinity : column + 2 * margin,
+            maxWidth: column == null
+                ? double.infinity
+                : column.maxWidth + 2 * margin,
           ),
           child: Padding(
             padding: switch (layered.padding(Directionality.of(context))) {
@@ -207,15 +209,21 @@ class LacquerAppBar extends StatelessWidget {
 // The column a [LacquerScreen] keeps its content to, for its top bar's
 // title and actions.
 class _ScreenColumn extends InheritedWidget {
-  const _ScreenColumn({required this.maxWidth, required super.child});
+  const _ScreenColumn({
+    required this.maxWidth,
+    required this.alignment,
+    required super.child,
+  });
 
   final double maxWidth;
+  final AlignmentGeometry alignment;
 
-  static double? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_ScreenColumn>()?.maxWidth;
+  static _ScreenColumn? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_ScreenColumn>();
 
   @override
-  bool updateShouldNotify(_ScreenColumn old) => old.maxWidth != maxWidth;
+  bool updateShouldNotify(_ScreenColumn old) =>
+      old.maxWidth != maxWidth || old.alignment != alignment;
 }
 
 /// One of an app's places.
@@ -1059,8 +1067,8 @@ class LacquerScaffold extends StatelessWidget {
 
 /// A page on the lacquer: its [topBar], its [body] inside the page margin
 /// (16 on a phone, 24 on a tablet, 32 on a desk) and 24 below the top bar's
-/// band, at most [maxWidth] wide on its start edge, scrolling, and a
-/// [footer] of buttons at its foot.
+/// band, at most [maxWidth] wide in the middle of a wider window
+/// ([alignment]), scrolling, and a [footer] of buttons at its foot.
 ///
 /// [maxWidth] is [pageWidth] (1040) unless given: a list's or a set of
 /// panes' measure. A form on a desk reads better narrower, its fields about
@@ -1079,6 +1087,7 @@ class LacquerScreen extends StatelessWidget {
     this.scroll = true,
     this.fullBleed = false,
     this.maxWidth = pageWidth,
+    this.alignment = Alignment.topCenter,
     this.scrollController,
   });
 
@@ -1103,6 +1112,11 @@ class LacquerScreen extends StatelessWidget {
   /// The widest the body stands: [pageWidth] for a list or panes, 640 for
   /// a form on a desk.
   final double maxWidth;
+
+  /// Where the page's column stands in a window wider than it, its top bar's
+  /// title and keys and its [footer] with it: in the middle by default,
+  /// [AlignmentDirectional.topStart] at the start.
+  final AlignmentGeometry alignment;
 
   /// The body's scroll controller.
   final ScrollController? scrollController;
@@ -1135,7 +1149,7 @@ class LacquerScreen extends StatelessWidget {
     final Widget column = fullBleed
         ? page
         : Align(
-            alignment: AlignmentDirectional.topStart,
+            alignment: alignment,
             heightFactor: scroll ? 1 : null,
             child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: maxWidth + 2 * margin),
@@ -1159,7 +1173,13 @@ class LacquerScreen extends StatelessWidget {
             // The bar spans the pane, its band clean to both edges; its
             // words keep to the column.
             if (bar != null)
-              fullBleed ? bar : _ScreenColumn(maxWidth: maxWidth, child: bar),
+              fullBleed
+                  ? bar
+                  : _ScreenColumn(
+                      maxWidth: maxWidth,
+                      alignment: alignment,
+                      child: bar,
+                    ),
             Expanded(child: content),
             if (foot != null)
               RawToasterKeepClear(
@@ -1174,7 +1194,7 @@ class LacquerScreen extends StatelessWidget {
                     ),
                   ),
                   child: Align(
-                    alignment: AlignmentDirectional.topStart,
+                    alignment: alignment,
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
                         maxWidth: fullBleed

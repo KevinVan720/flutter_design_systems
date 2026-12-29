@@ -131,8 +131,8 @@ LacquerGroundScope(
 - **The host.** `LacquerHost`, in the app's `builder` above the navigator, is the one mount.
 - **The shell.** `LacquerScaffold` puts its destinations (`LacquerDestination`s) at a phone's foot, in a rail from 600
   and in a side column from 1024.
-- **Pages and rows.** A `LacquerScreen` holds its top bar, its body (held to `maxWidth`; give a form's screen
-  `maxWidth: 640` on a desk) and its `footer`.
+- **Pages and rows.** A `LacquerScreen` holds its top bar, its body and its `footer` on one column, `maxWidth` wide
+  (give a form's screen `maxWidth: 640` on a desk), in the middle of a wide window; `alignment` stands it elsewhere.
 - **Row actions.** `LacquerSwipeRow` holds a row's actions behind it; confirm a removal in a dialog.
 - **Forms.** `LacquerTextField`, `LacquerTextArea`, `LacquerPasswordField` and `LacquerInputGroup` are form fields
   themselves and validate themselves.
