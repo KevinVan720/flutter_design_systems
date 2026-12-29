@@ -6,6 +6,7 @@ the same in every look.
 ### Added
 
 - `clearable` on `WeDateTimePicker`: the calendar has a button that takes the day and the time away.
+- `WeThemeData.lerp`: a theme between two, for an animation from one to the other.
 
 ### Fixed
 
