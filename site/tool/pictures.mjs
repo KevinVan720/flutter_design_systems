@@ -119,6 +119,8 @@ export async function camera({reducedMotion = 'reduce'} = {}) {
           const same = apart(picture.seen, next.seen) < .5 && drawnOn(next.seen);
           picture = next;
           if (same) return picture;
+          // Under a finger the page has its motion, and a light that moves by itself doesn't come to rest.
+          if (touch && i === 12) return picture;
           if (i === 40) throw new Error(url + ' never stands still');
         }
       };

@@ -1336,6 +1336,9 @@
       "full_projection": "Full projection",
       "plain": "Plain"
     },
+    "stylesAlike": [
+      "plain"
+    ],
     "paletteOptions": [
       {
         "id": "cyan",
@@ -2619,12 +2622,16 @@
     "theme": "AuroraThemeData",
     "sheetOnBar": true,
     "shipsPalettes": true,
+    "presetTouch": "Stop",
     "styles": {
       "default": "Default",
       "quiet": "Quiet",
       "line": "Line",
       "plain": "Plain"
     },
+    "stylesAlike": [
+      "quiet"
+    ],
     "styleLines": {
       "quiet": "A hazy night: half the light, no curtains and little drift.",
       "line": "Light in the line alone, with nothing rising from it.",
@@ -2988,6 +2995,10 @@
       "handheld": "Handheld",
       "one_ink": "One ink"
     },
+    "stylesAlike": [
+      "quiet",
+      "plain"
+    ],
     "styleCredits": {
       "one_ink": {
         "after": "dotgrain",
@@ -3130,6 +3141,7 @@
     "fontLoader": "polariscopeLoadFonts",
     "theme": "PolariscopeThemeData",
     "sheetOnBar": true,
+    "presetView": "page=projects",
     "styles": {
       "default": "Default",
       "vivid": "Vivid",
@@ -3137,6 +3149,9 @@
       "plain": "Plain",
       "amber": "Amber"
     },
+    "stylesAlike": [
+      "quiet"
+    ],
     "paletteOptions": [
       {
         "id": "analyser",
@@ -3642,7 +3657,9 @@
       "brushed": "Brushed"
     },
     "stylesAlike": [
-      "vivid"
+      "vivid",
+      "quiet",
+      "plain"
     ],
     "paletteOptions": [
       {
