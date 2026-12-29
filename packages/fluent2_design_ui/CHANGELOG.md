@@ -33,6 +33,9 @@
 - A date field, a select and any field with a panel open it over themselves where it has no room under them and has room
   above, as Fluent turns one over. It opened under a low field, the last week out of sight. It keeps its side while it
   is open.
+- A long label takes a second line before a `Fluent2Button`, a `Fluent2ToggleButton` or a `Fluent2MenuButton` cuts it,
+  and a third in large text, and the button grows. It was cut after one. A label that fits looks as before, and a height
+  the style sets keeps as many lines as it holds.
 
 ## 5.8.0
 
