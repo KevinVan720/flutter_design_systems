@@ -16,7 +16,7 @@ A date-time picker takes a day and a time as one answer.
 - `required ValueChanged<DateTime?>? onChanged`: Called with the chosen date and time. Null disables the field.
 - `required DateTime firstDate`: The earliest day that can be chosen.
 - `required DateTime lastDate`: The latest day that can be chosen.
-- `bool showsTime = false`: Set to true to choose a time with the day.
+- `bool showTime = false`: Set to true to choose a time with the day.
 - `bool? alwaysUse24HourFormat`: Whether to use the 24-hour format. Null follows the device.
 - `DateTime? currentDate`: The day marked as today. Null uses the device's date.
 - `bool Function(DateTime)? selectableDayPredicate`: Decides which days can be chosen.
@@ -54,7 +54,7 @@ class _ScheduleCallState extends State<ScheduleCall> {
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 360),
     child: SpectrumDatePicker(
-      showsTime: true,
+      showTime: true,
       labelText: 'Call starts',
       helperText: 'Calls last 30 minutes.',
       value: starts,

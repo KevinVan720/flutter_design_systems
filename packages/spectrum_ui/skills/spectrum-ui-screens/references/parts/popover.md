@@ -20,7 +20,7 @@ A popover is a small panel beside the thing that opened it.
 - `SpectrumPlacement placement = SpectrumPlacement.bottom`: Where it stands; across the button where there is no room.
 - `bool alignEnd = false`: Whether its end stands under the end of what opened it, for a button at the end of a row.
 - `double width = 336`: The width of the popover.
-- `bool showsArrow = true`: Whether an arrow points at the button; without one it stands nearer, at the button's start.
+- `bool showArrow = true`: Whether an arrow points at the button; without one it stands nearer, at the button's start.
 - `EdgeInsetsGeometry padding = const EdgeInsets.all(8)`: The room round what is on it.
 
 ## Its pieces

@@ -14,7 +14,7 @@ class _ScheduleCallState extends State<ScheduleCall> {
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 360),
     child: SpectrumDatePicker(
-      showsTime: true,
+      showTime: true,
       labelText: 'Call starts',
       helperText: 'Calls last 30 minutes.',
       value: starts,

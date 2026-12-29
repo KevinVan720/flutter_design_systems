@@ -6,9 +6,9 @@ A keyboard key label shows which key runs a command.
 
 ## How it is made
 
-`SpectrumKbd(…)`
+`SpectrumKbd(label, …)`
 
-- `required String label`: What is on the key.
+- `String label`: What is on the key.
 - `String? semanticLabel`: What a screen reader says in its place.
 
 Used with it: [`SpectrumButton`](button.md).
@@ -47,10 +47,7 @@ class _ResetCounterState extends State<ResetCounter> {
           alignment: WrapAlignment.center,
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: 8,
-          children: const [
-            SpectrumKbd(label: 'Esc'),
-            Text('Reset count'),
-          ],
+          children: const [SpectrumKbd('Esc'), Text('Reset count')],
         ),
         const SizedBox(height: 12),
         Text('Count: $count'),

@@ -56,7 +56,7 @@ class SpectrumContextualHelp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SpectrumPopover(
     semanticLabel: semanticLabel,
-    showsArrow: false,
+    showArrow: false,
     width: 268,
     padding: const EdgeInsets.all(24),
     style: style,
