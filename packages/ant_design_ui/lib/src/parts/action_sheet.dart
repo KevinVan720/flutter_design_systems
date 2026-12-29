@@ -8,6 +8,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'opening.dart';
+import 'route_theme.dart';
 
 /// One choice of an [AntActionSheet].
 ///
@@ -262,6 +263,7 @@ Future<void> showAntActionSheet({
   AntStyle? style,
 }) async {
   final theme = AntTheme.of(context);
+  final dressed = antRouteTheme(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<AntAction>(
         RawBottomSheetRoute<AntAction>(
@@ -275,8 +277,7 @@ Future<void> showAntActionSheet({
           coversNavigationBar: true,
           useSafeArea: true,
           dialogFrom: dialogFrom,
-          builder: (context, details) => antThemed(
-            theme,
+          builder: (context, details) => dressed(
             Align(
               alignment: Alignment.bottomCenter,
               heightFactor: 1,

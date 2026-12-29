@@ -40,7 +40,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  ui_core_test: ^2.10.0
+  ui_core_test: ^2.11.0
 
 flutter:
   fonts:
