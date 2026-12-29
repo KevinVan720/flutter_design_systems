@@ -225,6 +225,7 @@ class _Layout extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([theme.imageViewerStyle], const {});
+    final ground = layered.backgroundColor ?? c.background;
     final words = RawWidgetsLocalizations.of(context);
     final edge = MediaQuery.paddingOf(context);
     final wide = MediaQuery.sizeOf(context).width > _wideFrom;
@@ -251,26 +252,43 @@ class _Layout extends StatelessWidget {
       children: [
         FadeTransition(
           opacity: details.presence,
-          child: ColoredBox(color: layered.backgroundColor ?? c.background),
+          child: ColoredBox(color: ground),
         ),
         pictures,
+        // The case over and under the picture, on which the signs and the words
+        // are printed: a picture that is zoomed in goes under it.
         Positioned(
-          left: edge.left + KeycapSpacing.regular,
-          right: edge.right + KeycapSpacing.regular,
-          top: edge.top,
-          height: _headHeight,
+          left: 0,
+          right: 0,
+          top: 0,
+          height: edge.top + _headHeight,
           child: shown(
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              spacing: KeycapSpacing.small,
-              children: [
-                ...?actionsBuilder?.call(context, details.index),
-                if (details.hasMouse) ...[
-                  act(RawGlyph.remove, words.zoomOutTooltip, details.zoomOut),
-                  act(RawGlyph.add, words.zoomInTooltip, details.zoomIn),
-                ],
-                act(RawGlyph.close, words.closeButtonLabel, details.close),
-              ],
+            ColoredBox(
+              color: ground,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  edge.left + KeycapSpacing.regular,
+                  edge.top,
+                  edge.right + KeycapSpacing.regular,
+                  0,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  spacing: KeycapSpacing.small,
+                  children: [
+                    ...?actionsBuilder?.call(context, details.index),
+                    if (details.hasMouse) ...[
+                      act(
+                        RawGlyph.remove,
+                        words.zoomOutTooltip,
+                        details.zoomOut,
+                      ),
+                      act(RawGlyph.add, words.zoomInTooltip, details.zoomIn),
+                    ],
+                    act(RawGlyph.close, words.closeButtonLabel, details.close),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
@@ -305,13 +323,16 @@ class _Layout extends StatelessWidget {
           right: 0,
           bottom: 0,
           child: shown(
-            Padding(
-              padding: EdgeInsets.only(
-                left: edge.left,
-                right: edge.right,
-                bottom: edge.bottom,
+            ColoredBox(
+              color: ground,
+              child: Padding(
+                padding: EdgeInsets.only(
+                  left: edge.left,
+                  right: edge.right,
+                  bottom: edge.bottom,
+                ),
+                child: _Said(details: details, layered: layered),
               ),
-              child: _Said(details: details, layered: layered),
             ),
           ),
         ),
