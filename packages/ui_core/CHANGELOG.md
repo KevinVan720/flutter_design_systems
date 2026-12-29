@@ -1,5 +1,10 @@
 ## 3.20.0
 
+### Changed
+
+- With less motion the knob of a `RawSlideToConfirm` that is let go half-way is back at its start at once, and so is the
+  fill of a `RawHoldToConfirm`.
+
 ### Fixed
 
 - With less motion a popover, a menu, a list, a hover card and a toast are gone in the time of a short fade, as a dialog
