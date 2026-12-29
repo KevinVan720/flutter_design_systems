@@ -1207,8 +1207,9 @@ abstract class StudioKit {
   /// The report's figures, side by side.
   Widget figures(BuildContext context, List<StudioFigure> figures);
 
-  /// What [hoursTable] is set in, for a look whose report is the list a phone has
-  /// where those words have no room. Null leaves it a table at every width.
+  /// What [hoursTable] is set in, for a look whose table squeezes its words where
+  /// they have no room: the report is the list a phone has there. Null for a table
+  /// that keeps them whole and scrolls sideways; the report sees that by itself.
   HoursTableWords? hoursTableWords(BuildContext context) => null;
 
   /// A line for each teammate, a column for each of the [projects] with the

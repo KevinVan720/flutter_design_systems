@@ -68,13 +68,30 @@ TextStyle _strong(BuildContext context) {
 }
 
 /// A line for each teammate and a column for each project.
-class _WhoAndWhat extends StatelessWidget {
+class _WhoAndWhat extends StatefulWidget {
   const _WhoAndWhat(this.week);
 
   final DateTime week;
 
   @override
+  State<_WhoAndWhat> createState() => _WhoAndWhatState();
+}
+
+class _WhoAndWhatState extends State<_WhoAndWhat> {
+  /// How wide the look's table is where the page is narrower, once it has been
+  /// seen; it is as wide as long as its words and their size stay [_set].
+  double? _needs;
+  Object? _set;
+
+  @override
+  void didUpdateWidget(_WhoAndWhat old) {
+    super.didUpdateWidget(old);
+    if (old.week != widget.week) _needs = null;
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final week = widget.week;
     final kit = context.kit, crew = context.crew, c = crew.c, w = c.words;
     final minutesOf = {
       for (final who in everybody)
@@ -126,7 +143,34 @@ class _WhoAndWhat extends StatelessWidget {
       ),
     );
     final set = kit.hoursTableWords(context);
-    if (set == null) return table();
+    if (set == null) {
+      final now = (
+        w.language,
+        MediaQuery.textScalerOf(context),
+        kit.text(context).row,
+      );
+      if (_set != now) {
+        _set = now;
+        _needs = null;
+      }
+      return LayoutBuilder(
+        builder: (context, box) => switch (_needs) {
+          final needs? when box.maxWidth < needs => list(),
+          // A table that has to be pulled along shows no total: it says so
+          // itself, and a list as on a phone takes its place.
+          _ => NotificationListener<ScrollMetricsNotification>(
+            onNotification: (scroll) {
+              final hidden = scroll.metrics.maxScrollExtent;
+              if (scroll.metrics.axis == Axis.horizontal && hidden > .5) {
+                setState(() => _needs = box.maxWidth + hidden);
+              }
+              return false;
+            },
+            child: table(),
+          ),
+        },
+      );
+    }
     double column(String name, Iterable<int> minutes, Iterable<int> sums) => [
       widestOf(context, [name], set.head, least: 0, gap: set.cell),
       widestOf(
