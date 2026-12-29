@@ -15,12 +15,15 @@ import '../theme/theme.dart';
 class AuroraPart {
   /// The part whose styles are [layers] (the first wins), in [states].
   AuroraPart(BuildContext context, List<AuroraStyle?> layers, this.states)
-    : theme = AuroraTheme.of(context),
+    : _layers = layers,
+      theme = AuroraTheme.of(context),
       look = RawStyleOf(layers, states),
       direction = Directionality.of(context),
       isTouch = RawTapTargets.of(context).inputOn() == RawInput.touch {
     effects = auroraEffectsOf(context, style: look);
   }
+
+  final List<AuroraStyle?> _layers;
 
   /// Its states.
   final Set<WidgetState> states;
@@ -78,17 +81,47 @@ class AuroraPart {
   /// The height of a control: 38 for a pointer, 44 for a finger.
   double get height => isTouch ? 44 : 38;
 
-  /// [own] with what the style gives and what the states ask of every part:
-  /// half there when it is off, and the line of focus.
-  AuroraFace face(AuroraFace own) {
-    final radius = look.borderRadius?.resolve(direction).topLeft.x;
-    final face = isDisabled ? own.unlit() : own;
+  /// [own] with the side and the shadows of the style alone, where a part puts
+  /// the rest of it on by itself. A face that only shows in use is there at rest
+  /// with them, clear.
+  AuroraFace rimmed(AuroraFace own) {
+    final color = look.sideColor, shadows = look.shadows;
+    final side = look.side ?? (color == null ? null : BorderSide(color: color));
+    final shows =
+        side != null && side.style != BorderStyle.none ||
+        shadows != null && shadows.isNotEmpty;
+    final face = own.copyWith(rim: side, shadows: shadows);
+    if (own.opacity > 0 || !shows) return face;
     return face.copyWith(
+      fill: own.fill.withValues(alpha: 0),
+      hairline: 0,
+      opacity: isDisabled ? 0.5 : 1,
+    );
+  }
+
+  /// Whether the style has a line of its own for what is wrong.
+  bool get hasErrorSide {
+    if (!isError) return false;
+    final rest = RawStyleOf(
+      _layers,
+      states.difference(const {WidgetState.error}),
+    );
+    return rest.side != look.side || rest.sideColor != look.sideColor;
+  }
+
+  /// [own] with what the style gives, with [rim] its side and shadows too, and
+  /// what the states ask of every part: half there when it is off, and the line
+  /// of focus.
+  AuroraFace face(AuroraFace own, {bool rim = true}) {
+    final radius = look.borderRadius?.resolve(direction).topLeft.x;
+    final given = isDisabled ? own.unlit() : own;
+    final face = given.copyWith(
       fill: look.backgroundColor,
       radius: radius,
       opacity: isDisabled ? 0.5 * own.opacity : null,
       line: isFocused && !isDisabled ? 1 : null,
     );
+    return rim ? rimmed(face) : face;
   }
 
   /// What is wrong or destroys something, with and without light.
@@ -119,14 +152,16 @@ class AuroraPart {
     return given;
   }
 
-  /// A piece with [own] as this part's face.
+  /// A piece with [own] as this part's face; without the [rim] of the style on
+  /// what is no box of its own.
   Widget surface(
     AuroraFace own, {
+    bool rim = true,
     bool busy = false,
     bool running = false,
     Widget? child,
   }) => AuroraSurface(
-    face: face(own),
+    face: face(own, rim: rim),
     states: states,
     effects: effects,
     busy: busy,
@@ -275,14 +310,23 @@ AuroraStyle auroraInnerStyle(List<AuroraStyle?> layers) {
   );
 }
 
+/// [style] without its side and its shadows, for a part that has no box: a
+/// theme's, on a button of words alone.
+AuroraStyle? auroraBoxlessStyle(AuroraStyle? style) => style?.copyWith(
+  sideColor: const WidgetStatePropertyAll(null),
+  side: const WidgetStatePropertyAll(null),
+  shadows: const WidgetStatePropertyAll(null),
+);
+
 /// [style] without its face and its corner, which are the whole part's: for
 /// the rows and items on it.
-AuroraStyle? auroraItemStyle(AuroraStyle? style) => style?.copyWith(
-  backgroundColor: const WidgetStatePropertyAll(null),
-  borderRadius: const WidgetStatePropertyAll(null),
-  padding: const WidgetStatePropertyAll(null),
-  minimumSize: const WidgetStatePropertyAll(null),
-);
+AuroraStyle? auroraItemStyle(AuroraStyle? style) =>
+    auroraBoxlessStyle(style)?.copyWith(
+      backgroundColor: const WidgetStatePropertyAll(null),
+      borderRadius: const WidgetStatePropertyAll(null),
+      padding: const WidgetStatePropertyAll(null),
+      minimumSize: const WidgetStatePropertyAll(null),
+    );
 
 /// The initials' style on a picture of someone [size] across. Not exported.
 TextStyle auroraAvatarLetters(AuroraPart part, double size) => part.text(

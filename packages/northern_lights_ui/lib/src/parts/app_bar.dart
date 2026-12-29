@@ -270,6 +270,7 @@ class AuroraBreadcrumb extends StatelessWidget {
         return AuroraPressable(
           child: part.surface(
             auroraLinkFace(part),
+            rim: false,
             child: words(part, here: false),
           ),
         );

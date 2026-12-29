@@ -222,6 +222,7 @@ class AuroraDataTable<R> extends StatelessWidget {
                     lit: false,
                     radius: 11,
                   ),
+                  rim: false,
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
                       minHeight: least ?? part.height,
@@ -360,6 +361,7 @@ class AuroraDataTable<R> extends StatelessWidget {
             ? AuroraTouch(
                 child: part.surface(
                   auroraRowFace(part, radius: 8),
+                  rim: false,
                   child: words,
                 ),
               )

@@ -58,16 +58,22 @@ class AuroraStepProgress extends StatelessWidget {
       excludeSemantics: true,
       child: child,
     );
-    Widget mark(int i) => _mark(
-      AuroraPart(context, layers, {if (i == currentStep) WidgetState.selected}),
-      i,
-      words.formatDecimal(i + 1),
-    );
-    Widget name(int i, TextAlign align) => Text(
-      steps[i],
-      textAlign: align,
-      style: rest.text(quiet, i == currentStep ? c.ink : c.inkMuted),
-    );
+    AuroraPart at(int i) => AuroraPart(context, layers, {
+      if (i == currentStep) WidgetState.selected,
+    });
+    Widget mark(int i) => _mark(at(i), i, words.formatDecimal(i + 1));
+    Widget name(int i, TextAlign align) {
+      final part = at(i);
+      return Text(
+        steps[i],
+        textAlign: align,
+        style: part.text(
+          quiet,
+          part.ink(i == currentStep ? c.ink : c.inkMuted),
+        ),
+      );
+    }
+
     Widget line({required bool done}) =>
         ColoredBox(color: done ? c.inkFaint : c.rule);
 

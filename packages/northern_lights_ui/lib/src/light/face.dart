@@ -172,6 +172,8 @@ class AuroraFace with Diagnosticable {
     this.lights,
     this.edge,
     this.bare = false,
+    this.rim,
+    this.shadows,
   });
 
   /// The grey. Its opacity is drawn too.
@@ -215,6 +217,14 @@ class AuroraFace with Diagnosticable {
   /// says something (what is wrong); null draws the [hairline].
   final Color? edge;
 
+  /// The line a style puts round the box, in place of the [hairline]. Its light
+  /// lies over it, and an [edge] colours it.
+  final BorderSide? rim;
+
+  /// The shadows a style gives, in place of the one its [lift] has. Round a box
+  /// that lets its ground through they show round it alone.
+  final List<BoxShadow>? shadows;
+
   /// This with the values given changed.
   AuroraFace copyWith({
     Color? fill,
@@ -229,6 +239,8 @@ class AuroraFace with Diagnosticable {
     AuroraLights? lights,
     Color? edge,
     bool? bare,
+    BorderSide? rim,
+    List<BoxShadow>? shadows,
   }) => AuroraFace(
     fill: fill ?? this.fill,
     hairline: hairline ?? this.hairline,
@@ -242,6 +254,8 @@ class AuroraFace with Diagnosticable {
     lights: lights ?? this.lights,
     edge: edge ?? this.edge,
     bare: bare ?? this.bare,
+    rim: rim ?? this.rim,
+    shadows: shadows ?? this.shadows,
   );
 
   /// This without its flare.
@@ -257,6 +271,8 @@ class AuroraFace with Diagnosticable {
     lights: lights,
     edge: edge,
     bare: bare,
+    rim: rim,
+    shadows: shadows,
   );
 
   /// Between [a] and [b]; the flare changes at the middle.
@@ -273,6 +289,13 @@ class AuroraFace with Diagnosticable {
     lights: t < 0.5 ? a.lights : b.lights,
     edge: t < 0.5 ? a.edge : b.edge,
     bare: t < 0.5 ? a.bare : b.bare,
+    rim: switch ((a.rim, b.rim)) {
+      (final from?, final to?) => BorderSide.lerp(from, to, t),
+      _ => t < 0.5 ? a.rim : b.rim,
+    },
+    shadows: a.shadows == null || b.shadows == null
+        ? (t < 0.5 ? a.shadows : b.shadows)
+        : BoxShadow.lerpList(a.shadows, b.shadows, t),
   );
 
   @override
@@ -289,7 +312,9 @@ class AuroraFace with Diagnosticable {
       other.lift == lift &&
       other.lights == lights &&
       other.edge == edge &&
-      other.bare == bare;
+      other.bare == bare &&
+      other.rim == rim &&
+      listEquals(other.shadows, shadows);
 
   @override
   int get hashCode => Object.hash(
@@ -305,6 +330,7 @@ class AuroraFace with Diagnosticable {
     lights,
     edge,
     bare,
+    rim,
   );
 
   @override
@@ -315,6 +341,10 @@ class AuroraFace with Diagnosticable {
       ..add(DoubleProperty('hairline', hairline))
       ..add(DoubleProperty('radius', radius))
       ..add(DiagnosticsProperty<AuroraFlare>('flare', flare))
-      ..add(FlagProperty('bare', value: bare, ifTrue: 'bare'));
+      ..add(FlagProperty('bare', value: bare, ifTrue: 'bare'))
+      ..add(DiagnosticsProperty<BorderSide>('rim', rim, defaultValue: null))
+      ..add(
+        IterableProperty<BoxShadow>('shadows', shadows, defaultValue: null),
+      );
   }
 }

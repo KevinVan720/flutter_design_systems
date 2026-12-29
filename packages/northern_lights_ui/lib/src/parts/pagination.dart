@@ -337,6 +337,7 @@ class AuroraPageDots extends StatelessWidget {
               ? const AuroraFlare(width: 1, height: 8, white: 0.5)
               : null,
         ),
+        rim: false,
       ),
       child: AnimatedContainer(
         duration: RawMotionScope.of(context) == RawMotionMode.full

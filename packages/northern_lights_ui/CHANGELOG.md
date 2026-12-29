@@ -6,6 +6,14 @@ the same in every look.
 ### Added
 
 - `clearable` on `AuroraDateTimePicker`: the calendar has a button that takes the day and the time away.
+- `AuroraThemeData.lerp`: a theme between two, for an animation from one to the other.
+
+### Fixed
+
+- A style's `side`, `sideColor` and `shadows` are drawn round the box of a part, under its light and in place of its own
+  line and shadow. They had no effect. A calendar, a table, a row and a link have no box and take none of them; in a
+  theme a button of words alone does not either.
+- A style's `foregroundColor` colours the names in `AuroraStepProgress`. They kept the look's own colour.
 
 ### Moving from 0.x
 

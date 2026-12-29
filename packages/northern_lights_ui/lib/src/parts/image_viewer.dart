@@ -180,6 +180,7 @@ class _Picture extends StatelessWidget {
                       ? AuroraFlare(width: 0.94, height: focused ? 46 : 18)
                       : null,
                 ),
+                rim: false,
                 child: const SizedBox.expand(),
               ),
             ),

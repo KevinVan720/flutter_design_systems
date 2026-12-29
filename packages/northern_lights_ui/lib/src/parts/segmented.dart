@@ -126,12 +126,14 @@ class AuroraSegmentedButton<T> extends StatelessWidget {
     });
     final c = part.colors;
     return AuroraSurface(
-      face: AuroraFace(
-        fill: c.tray,
-        hairline: 0.07,
-        radius: part.height / 2,
-        reach: 0,
-        opacity: off ? 0.5 : 1,
+      face: part.rimmed(
+        AuroraFace(
+          fill: c.tray,
+          hairline: 0.07,
+          radius: part.height / 2,
+          reach: 0,
+          opacity: off ? 0.5 : 1,
+        ),
       ),
       effects: part.effects,
       child: Padding(

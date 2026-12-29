@@ -19,12 +19,14 @@ Widget _tray(
   bool shown = true,
 }) => AuroraSurface(
   effects: part.effects,
-  face: AuroraFace(
-    fill: part.colors.tray,
-    hairline: 0.07,
-    opacity: shown ? 1 : 0,
-    radius: part.height / 2,
-    reach: 0,
+  face: part.rimmed(
+    AuroraFace(
+      fill: part.colors.tray,
+      hairline: 0.07,
+      opacity: shown ? 1 : 0,
+      radius: part.height / 2,
+      reach: 0,
+    ),
   ),
   child: Padding(
     // Over and under a piece the tray's rim is part of it, so that a finger
@@ -59,6 +61,7 @@ Widget _piece(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: part.surface(
         face,
+        rim: false,
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minHeight: part.height - 6,
