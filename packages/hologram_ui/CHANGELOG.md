@@ -12,6 +12,11 @@
   field's keys and a message's bubble keep their corners in proportion to it. They kept their own, round among square
   controls. At the default of 10 everything is as it was.
 
+### Fixed
+
+- With less motion the tick of a `HologramCheckbox` and the point of a radio are there with the choice. They were drawn
+  over the whole time of the move.
+
 ## 5.6.0
 
 ### Added

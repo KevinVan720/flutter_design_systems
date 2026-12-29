@@ -194,10 +194,6 @@ class HologramCheckIndicator extends StatelessWidget {
         (states.contains(WidgetState.disabled)
             ? c.inkFaint
             : (c.isDark ? c.ink : c.onSolid));
-    final motion = RawMotion.durationOf(
-      theme.motion.toggle,
-      mode: RawMotionScope.of(context),
-    );
     return HologramSurface(
       kind: HologramSurfaceKind.box,
       states: lit,
@@ -208,7 +204,7 @@ class HologramCheckIndicator extends StatelessWidget {
         dimension: size,
         child: TweenAnimationBuilder<double>(
           tween: Tween(end: on ? 1 : 0),
-          duration: motion,
+          duration: _markTime(context),
           curve: Curves.easeOutCubic,
           builder: (context, t, _) => CustomPaint(
             painter: _MarkPainter(t: t, mixed: value == null, color: mark),
@@ -218,6 +214,13 @@ class HologramCheckIndicator extends StatelessWidget {
     );
   }
 }
+
+// How long a tick is drawn, and a radio's point grows. With less motion the
+// mark is there at once: the box or the ring lights up under it.
+Duration _markTime(BuildContext context) =>
+    RawMotionScope.of(context) == RawMotionMode.full
+    ? RawMotion.durationOf(HologramTheme.of(context).motion.toggle)
+    : Duration.zero;
 
 class _MarkPainter extends CustomPainter {
   _MarkPainter({required this.t, required this.mixed, required this.color});
@@ -485,10 +488,7 @@ class HologramRadioIndicator extends StatelessWidget {
         child: Center(
           child: AnimatedScale(
             scale: on ? 1 : 0,
-            duration: RawMotion.durationOf(
-              theme.motion.toggle,
-              mode: RawMotionScope.of(context),
-            ),
+            duration: _markTime(context),
             curve: Curves.easeOutCubic,
             child: Container(
               width: size * 0.4,
