@@ -23,6 +23,8 @@
   `RawWidgetsLocalizations`, which the README and the docs tell a page to use. It had to import ui_core for them.
 - The list of `TermMentions` stays inside its field's frame; it was wider than a phone's field and lay over the frame.
 - The button of `TermFollowEnd` begins on a whole cell and hides whole letters of a row, never half of one.
+- An iPhone's Reduce Motion reaches the scroll that makes room for the calendar of a date field. It ran; only Android's
+  setting and the web's reached it.
 
 ## 5.8.0
 

@@ -749,7 +749,7 @@ class _DateFieldState extends State<_DateField> {
         view.size.height -
         box.localToGlobal(Offset(0, box.size.height), ancestor: view).dy;
     if (under >= month) return;
-    final still = MediaQuery.maybeDisableAnimationsOf(field) ?? false;
+    final still = rawReduceMotionOf(field);
     await scrollable!.position.ensureVisible(
       box,
       duration: still ? Duration.zero : context.termTheme.motion.screen,
