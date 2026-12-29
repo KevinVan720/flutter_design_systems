@@ -13,6 +13,7 @@ import 'badge.dart';
 import 'common.dart';
 import 'menu.dart';
 import 'tab_bar.dart';
+import 'way_back.dart';
 
 /// What the way back does on the first page of a place in an
 /// [AntLayout.branches].
@@ -54,13 +55,15 @@ class AntLayout extends StatelessWidget {
        branches = null,
        navigatorKeys = null,
        backBehavior = RawBranchBackBehavior.firstDestination,
-       hideBarOnPush = true;
+       hideBarOnPush = true,
+       showBack = false;
 
   /// A frame whose places each keep pages of their own open, one on another.
   ///
   /// The places are a bar at a phone's foot and a menu at the side on a
   /// computer. The open one chosen again goes back to its first page. On a phone
-  /// each page has an [AntNavBar] of its own.
+  /// each page has an [AntNavBar] of its own; on a computer a page opened with
+  /// an [AntPageRoute] has a way back at its head ([showBack]).
   ///
   /// ```dart
   /// AntLayout.branches(
@@ -85,6 +88,7 @@ class AntLayout extends StatelessWidget {
     this.navigatorKeys,
     this.backBehavior = RawBranchBackBehavior.firstDestination,
     this.hideBarOnPush = true,
+    this.showBack = true,
     this.header,
     this.sider,
     this.footer,
@@ -114,6 +118,11 @@ class AntLayout extends StatelessWidget {
   /// Whether the bar at a phone's foot goes while a page is open over a place's
   /// first one.
   final bool hideBarOnPush;
+
+  /// Whether a page opened over a place's first one has a way back at its head
+  /// on a computer. An [AntNavBar] or an [AntBreadcrumb] on the page takes its
+  /// place, and so does a breadcrumb in the [header].
+  final bool showBack;
 
   /// What stands over the page on a computer, 64 high or as high as it needs.
   final Widget? header;
@@ -145,7 +154,13 @@ class AntLayout extends StatelessWidget {
 
   // The bars and the side round [page]. With [branches] the places are [side],
   // or the bar that [page] draws itself on a phone.
-  Widget _frame(BuildContext context, Widget page, {Widget? side}) {
+  // What leads back in the header is told to [ways].
+  Widget _frame(
+    BuildContext context,
+    Widget page, {
+    Widget? side,
+    AntWaysBack? ways,
+  }) {
     final part = AntPart(context, [
       style,
       AntTheme.of(context).layoutStyle,
@@ -153,7 +168,10 @@ class AntLayout extends StatelessWidget {
     final phone = part.isMobile;
     final beside = phone ? null : side ?? sider;
     final foot = footer;
-    final top = phone ? navBar : header;
+    final top = switch (phone ? navBar : header) {
+      final bar? when ways != null => AntWaysBackScope(ways: ways, child: bar),
+      final bar => bar,
+    };
     final column = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -241,6 +259,13 @@ class _PlacesState extends State<_Places> {
   // The pages stay as a window goes from a phone's width to a computer's.
   final GlobalKey _shell = GlobalKey(debugLabel: 'AntLayout pages');
   final List<GlobalKey<NavigatorState>> _own = [];
+  final AntWaysBack _ways = AntWaysBack();
+
+  @override
+  void dispose() {
+    _ways.dispose();
+    super.dispose();
+  }
 
   List<GlobalKey<NavigatorState>> get _navigators {
     if (widget.layout.navigatorKeys case final given?) return given;
@@ -256,20 +281,6 @@ class _PlacesState extends State<_Places> {
       _navigators[index].currentState?.popUntil((route) => route.isFirst);
     }
     widget.layout.onChanged!(index);
-  }
-
-  // A place's name and what its badge says.
-  String _spoken(BuildContext context, AntTabBarItem item) {
-    final words = RawWidgetsLocalizations.of(context);
-    final badge = switch (item.badge) {
-      AntBadge(:final semanticLabel?) => semanticLabel,
-      AntBadge(:final count?, dot: false) when count > 0 => words.formatDecimal(
-        count,
-      ),
-      _ => null,
-    };
-    return item.semanticLabel ??
-        (badge == null ? item.label : '${item.label}, $badge');
   }
 
   @override
@@ -293,7 +304,9 @@ class _PlacesState extends State<_Places> {
       destinations: [
         for (final item in items)
           RawNavigationDestination(
-            label: _spoken(context, item),
+            label:
+                item.semanticLabel ??
+                [item.label, ?antBadgeWords(context, item.badge)].join(', '),
             icon: item.icon ?? const SizedBox.shrink(),
             enabled: item.enabled,
           ),
@@ -327,12 +340,17 @@ class _PlacesState extends State<_Places> {
                 ),
               ),
             ),
-      branches: layout.branches!,
+      branches: [
+        // The first pages have no way back, and theirs is not the header's.
+        for (final page in layout.branches!)
+          (context) => AntWayBack(child: Builder(builder: page)),
+      ],
     );
     final narrow = media.size.width < 992;
     return layout._frame(
       context,
-      pages,
+      AntPlacesScope(showBack: layout.showBack, ways: _ways, child: pages),
+      ways: _ways,
       side:
           layout.sider ??
           AntSider(

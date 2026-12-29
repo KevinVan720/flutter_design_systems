@@ -23,7 +23,7 @@ export 'src/parts/animated_rows.dart';
 export 'src/parts/arriving_text.dart';
 export 'src/parts/auto_complete.dart';
 export 'src/parts/avatar.dart';
-export 'src/parts/badge.dart';
+export 'src/parts/badge.dart' hide antBadgeWords, antBadged;
 export 'src/parts/board.dart';
 export 'src/parts/breadcrumb.dart';
 export 'src/parts/button.dart';

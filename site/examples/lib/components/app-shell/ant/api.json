@@ -12,7 +12,8 @@
     "onChanged": "With `AntLayout.branches`: called with the index of the chosen place.",
     "branches": "With `AntLayout.branches`: the first page of each place. Each place keeps the pages opened in it while another shows.",
     "backBehavior": "With `AntLayout.branches`: what going back does on the first page of a place. By default it goes to the first place.",
-    "hideBarOnPush": "With `AntLayout.branches`: whether the bar of a phone hides while a place has a second page open."
+    "hideBarOnPush": "With `AntLayout.branches`: whether the bar of a phone hides while a place has a second page open.",
+    "showBack": "With `AntLayout.branches`: whether a second page has a way back at its head on a computer. An `AntNavBar` or an `AntBreadcrumb` on the page takes its place."
   },
   "keyboardNote": "In a wide window it has the header and the list at its side, on a phone the two bars.",
   "also": [

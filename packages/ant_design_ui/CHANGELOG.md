@@ -6,7 +6,8 @@ the same in every look.
 ### Added
 
 - `AntLayout.branches`: each place of an app keeps the pages opened in it. One list of places gives the bar at a phone's
-  foot and the menu at a computer's side.
+  foot and the menu at a computer's side. On a computer an opened page has a way back at its head, unless it has an
+  `AntNavBar` or an `AntBreadcrumb`; `showBack` turns it off.
 
 ### Fixed
 
