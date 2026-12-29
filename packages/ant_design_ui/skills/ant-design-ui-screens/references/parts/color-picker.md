@@ -1,0 +1,56 @@
+# Color picker: `AntColorPicker`
+
+A colour picker takes a colour and shows its hex code.
+
+**Use it** for a colour people mix or match themselves, such as the colour of a label.
+
+**Use instead:**
+
+- [`AntRadioGroup`](radio-group.md) for a few set colours.
+
+## How it is made
+
+`AntColorPicker(…)`
+
+- `required Color value`: The colour.
+- `required ValueChanged<Color>? onChanged`: Called with the colour as it changes; null turns it off.
+- `bool showAlpha = true`: Whether it can be made clear.
+- `bool showText = false`: Whether its number stands beside the square.
+- `Map<String, Color>? presets`: Colours to choose from, by their names, under the panel.
+- `AntSize size = AntSize.middle`: How high it is.
+- `required String semanticLabel`: What a screen reader calls it.
+
+## Its pieces
+
+`AntSize`: `small`, `middle`, `large`
+
+## Choose a colour
+
+Change the hue and then adjust the colour. The hexadecimal readout shows the red, green and blue channels of the new colour.
+
+```dart
+import 'package:ant_design_ui/ant_design_ui.dart';
+
+class ChooseInk extends StatefulWidget {
+  const ChooseInk({super.key});
+  @override
+  State<ChooseInk> createState() => _ChooseInkState();
+}
+
+class _ChooseInkState extends State<ChooseInk> {
+  Color color = const Color(0xff32628c);
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 320),
+    child: SingleChildScrollView(
+      child: AntColorPicker(
+        semanticLabel: 'Ink',
+        showText: true,
+        value: color,
+        onChanged: (next) => setState(() => color = next),
+      ),
+    ),
+  );
+}
+```

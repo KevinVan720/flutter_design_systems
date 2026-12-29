@@ -1,0 +1,57 @@
+# Rating: `HyperRating`
+
+A rating gives a mark on a short scale, such as one to five stars.
+
+**Use it** for what people think of something, such as a guide or a stay.
+
+**Use instead:**
+
+- [`HyperRadioGroup`](radio-group.md) for answers that have names.
+- [`HyperSlider`](slider.md) for a value anywhere between two ends.
+
+## How it is made
+
+`HyperRating(…)`
+
+- `required double value`: The current rating.
+- `required ValueChanged<double>? onChanged`: Called with the new rating. Null disables it.
+- `int count = 5`: The number of stars.
+- `bool allowHalf = false`: Whether half stars can be chosen.
+- `bool readOnly = false`: Whether the rating can only be read.
+- `double size = 24`: The size of a star.
+- `String? semanticLabel`: The name of the rating, for a screen reader.
+- `FocusNode? focusNode`: The focus node of the rating.
+- `bool autofocus = false`: Whether it takes the focus when it appears.
+
+## Rate a guide
+
+Choose a rating for the guide and read the score out of five.
+
+```dart
+import 'package:hyper_design_ui/hyper_design_ui.dart';
+
+class RateGuide extends StatefulWidget {
+  const RateGuide({super.key});
+
+  @override
+  State<RateGuide> createState() => _RateGuideState();
+}
+
+class _RateGuideState extends State<RateGuide> {
+  int score = 3;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      HyperRating(
+        semanticLabel: 'Rate the guide',
+        value: score.toDouble(),
+        onChanged: (next) => setState(() => score = next.round()),
+      ),
+      const SizedBox(height: 12),
+      Text('Rated $score out of 5'),
+    ],
+  );
+}
+```

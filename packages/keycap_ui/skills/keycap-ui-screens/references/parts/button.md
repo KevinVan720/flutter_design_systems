@@ -1,0 +1,65 @@
+# Button: `KeycapButton`
+
+A button runs an action on the current screen.
+
+**Use it** for what people do here, named with a verb, such as Save a draft.
+
+**Use instead:**
+
+- [`KeycapLink`](link.md) to take people to another page.
+- [`KeycapIconButton`](icon-button.md) where there is no room for words and everyone knows the symbol.
+- [`KeycapSplitButton`](split-button.md) for an action that comes in a few variants.
+
+## How it is made
+
+`KeycapButton(…)`
+
+- `required VoidCallback? onPressed`: Called when the key is pressed; null turns it off.
+- `required Widget child`: The legend: usually a `Text`.
+- `VoidCallback? onLongPress`: Called when the key is held.
+- `Widget? icon`: An icon before the legend.
+- `bool isDestructiveAction = false`: Whether the action destroys something.
+- `FocusNode? focusNode`: The key's focus node.
+- `bool autofocus = false`: Whether the key takes focus when it first appears.
+- `String? semanticLabel`: What a screen reader says, when the legend is not enough.
+
+`KeycapButton.modifier(…)`: A darker modifier key: a secondary action beside the main one.
+
+`KeycapButton.accent(…)`: The one coloured key: the screen's main action.
+
+`KeycapButton.text(…)`: A legend printed on the case, with no cap: the least of a screen's actions.
+
+## Save a draft
+
+Save the draft, then reset the example to try the action again.
+
+```dart
+import 'package:keycap_ui/keycap_ui.dart';
+
+class SaveDraft extends StatefulWidget {
+  const SaveDraft({super.key});
+  @override
+  State<SaveDraft> createState() => _SaveDraftState();
+}
+
+class _SaveDraftState extends State<SaveDraft> {
+  bool saved = false;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    alignment: WrapAlignment.center,
+    spacing: 12,
+    runSpacing: 12,
+    children: [
+      KeycapButton.accent(
+        onPressed: saved ? null : () => setState(() => saved = true),
+        child: Text(saved ? 'Draft saved' : 'Save draft'),
+      ),
+      KeycapButton(
+        onPressed: saved ? () => setState(() => saved = false) : null,
+        child: const Text('Reset'),
+      ),
+    ],
+  );
+}
+```

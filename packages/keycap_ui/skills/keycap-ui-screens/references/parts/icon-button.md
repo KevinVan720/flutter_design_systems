@@ -1,0 +1,56 @@
+# Icon button: `KeycapIconButton`
+
+An icon button is a button with a symbol in place of words.
+
+**Use it** for a familiar action in a bar or beside an item, such as search, close or delete.
+
+**Use instead:**
+
+- [`KeycapButton`](button.md) when the symbol alone could be misread.
+- [`KeycapToolbar`](toolbar.md) for a whole set of tools.
+
+## How it is made
+
+`KeycapIconButton(…)`
+
+- `required Widget icon`: The icon.
+- `required String semanticLabel`: What the key does, for a screen reader (and its tooltip's text).
+- `required VoidCallback? onPressed`: Called when the key is pressed; null turns it off.
+- `bool? isSelected`: Whether the key is latched down; null for a key that does not latch.
+- `bool accent = false`: Whether this is the screen's main action, moulded in the accent.
+- `FocusNode? focusNode`: The key's focus node.
+- `bool autofocus = false`: Whether the key takes focus when it first appears.
+
+## Add a day
+
+Activate the plus to extend a loan by one day. The number below it shows the new loan period.
+
+```dart
+import 'package:keycap_ui/keycap_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+class AddADay extends StatefulWidget {
+  const AddADay({super.key});
+
+  @override
+  State<AddADay> createState() => _AddADayState();
+}
+
+class _AddADayState extends State<AddADay> {
+  int days = 7;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      KeycapIconButton(
+        icon: const Icon(LucideIcons.plus),
+        semanticLabel: 'Add a day',
+        onPressed: () => setState(() => days++),
+      ),
+      const SizedBox(height: 12),
+      Text('Loan period: $days days'),
+    ],
+  );
+}
+```

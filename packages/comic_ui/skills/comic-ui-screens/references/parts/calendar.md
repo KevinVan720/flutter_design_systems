@@ -1,0 +1,67 @@
+# Inline calendar: `ComicCalendar`
+
+An inline calendar keeps a month on the page, where people choose a day.
+
+**Use it** when people look at the days again and again, such as beside a schedule.
+
+**Use instead:**
+
+- [`ComicDatePicker`](date-picker.md) for a date in a form.
+
+## How it is made
+
+`ComicCalendar(…)`
+
+- `required RawCalendarController controller`: Owns the date limits, visible month and selected day.
+- `ValueChanged<DateTime>? onChanged`: Enables date selection and refreshes the summary when the controller selects a day.
+- `int months = 1`: How many months show side by side (they wrap on a narrow screen).
+- `int? firstWeekday`: The first column, Monday as 1 and Sunday as 7; null: the language's.
+- `bool autofocus = false`: Takes the keyboard's focus on first build.
+
+## Choose a day on the calendar
+
+Choose a day in November, then browse to December and choose another. The date below the calendar follows the selection.
+
+```dart
+import 'package:comic_ui/comic_ui.dart';
+
+class PickDay extends StatefulWidget {
+  const PickDay({super.key});
+  @override
+  State<PickDay> createState() => _PickDayState();
+}
+
+class _PickDayState extends State<PickDay> {
+  final schedule = RawCalendarController(
+    firstDate: DateTime(2026, 11),
+    lastDate: DateTime(2026, 12, 31),
+    currentDate: DateTime(2026, 11, 12),
+    selectedDate: DateTime(2026, 11, 12),
+  );
+  @override
+  void dispose() {
+    schedule.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 360),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ComicCalendar(
+            controller: schedule,
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Selected: ${RawWidgetsLocalizations.of(context).formatMediumDate(schedule.selectedDate!)}',
+          ),
+        ],
+      ),
+    ),
+  );
+}
+```

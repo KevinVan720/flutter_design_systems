@@ -118,6 +118,7 @@ class _RoomsPageState extends State<RoomsPage> {
       ),
     );
     return FrostedScaffold(
+      maxWidth: 1200,
       topBar: FrostedAppBar(
         title: const Text('Rooms'),
         caption: Text('${booked.length} booked today'),
@@ -196,11 +197,12 @@ Each rule has a way to check it.
    `FrostedSpacing.s24` between groups inside one pane, `FrostedSpacing.s8` between a large figure and its note;
    `FrostedScaffold` and the panes bring their own margins.
    *Check: no other number in a `SizedBox`, a `Padding` or the `spacing:` of a `Row` or `Column`.*
-9. **The window's width, used.** From 1024 panes stand in two or three columns and fill the window; groups of settings do
-   too, and a list with a total and filters has those in one column and its rows in the other. Only a page that is one
+9. **The window's width, used.** From 1024 panes stand in two or three columns, together at most 1200 wide
+   (`maxWidth: 1200` on `FrostedScaffold`); groups of settings do too, and a list with a total and filters has those in one column and its rows in the other. Only a page that is one
    form, or one list and nothing else, keeps `maxWidth: 760` on `FrostedScaffold`. `FrostedStat` tiles in one row all
    have the same parts (each a `change:`, or none; each a `history:`, or none): that alone makes them equally high.
-   *Check at 1440: no field is wider than 760, and no page of several panes is one narrow column beside an empty half.*
+   *Check at 1440: no field is wider than 760, and no page of several panes is one narrow column beside an empty half; at 2560
+   nothing is wider than 1200.*
 
 ## Never
 

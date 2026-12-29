@@ -1,0 +1,63 @@
+# Floating action button: `HologramFloatingButton`
+
+A floating action button stays within reach while the page scrolls.
+
+**Use it** for the one thing people most often start on this screen, such as a new note.
+
+**Use instead:**
+
+- [`HologramButton`](button.md) for every other action.
+- [`HologramAppBar`](app-bar.md) for an action on the page itself, such as saving it.
+
+## How it is made
+
+`HologramFloatingButton(…)`
+
+- `required Widget icon`: Its glyph.
+- `required String? semanticLabel`: What a screen reader hears for a glyph alone.
+- `required VoidCallback? onPressed`: Called on a press; null turns it off.
+- `FocusNode? focusNode`: The focus node.
+
+`HologramFloatingButton.extended(…)`: A pill with `icon` and `label`. Also takes `required Widget label`. Without `semanticLabel`.
+
+## Create a note
+
+Add a note using the floating plus at the lower end of the preview. The count at the top changes each time.
+
+```dart
+import 'package:hologram_ui/hologram_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+class CreateNote extends StatefulWidget {
+  const CreateNote({super.key});
+
+  @override
+  State<CreateNote> createState() => _CreateNoteState();
+}
+
+class _CreateNoteState extends State<CreateNote> {
+  int notes = 0;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      Align(
+        alignment: Alignment.topCenter,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(notes == 1 ? '1 note' : '$notes notes'),
+        ),
+      ),
+      PositionedDirectional(
+        end: 16,
+        bottom: 16,
+        child: HologramFloatingButton(
+          icon: const Icon(LucideIcons.plus),
+          semanticLabel: 'Create a note',
+          onPressed: () => setState(() => notes++),
+        ),
+      ),
+    ],
+  );
+}
+```

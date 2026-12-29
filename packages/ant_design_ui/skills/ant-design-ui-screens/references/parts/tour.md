@@ -1,0 +1,93 @@
+# Tour: `AntTour`
+
+A tour leads people through a screen, one part at a time.
+
+**Use it** once, to introduce a new screen or feature.
+
+**Use instead:**
+
+- [`AntTooltip`](tooltip.md) for a hint that is always there.
+- [`AntPopover`](popover.md) for a note about one thing.
+
+## How it is made
+
+`AntTour(…)`
+
+- `required List<AntTourStep> steps`: The stops, in order.
+- `required int? step`: The stop that shows; null while there is no tour.
+- `required ValueChanged<int?> onStepChanged`: Called with the stop to show next, and with null at the end.
+- `VoidCallback? onFinish`: Called after the last stop.
+- `VoidCallback? onSkip`: Called where the reader leaves before.
+- `required Widget child`: The page.
+
+## Its pieces
+
+`AntButtonType`: `standard`, `primary`, `dashed`, `filled`, `text`, `link`
+
+`AntTourStep(…)`
+
+- `GlobalKey<State<StatefulWidget>>? target`: The part it is about, by the key of its widget; the middle of the window when null.
+- `required Widget title`: What it says.
+- `Widget? description`: More about it.
+- `Widget? cover`: A picture over the words.
+- `String? semanticLabel`: What a screen reader calls it.
+- `AntPlacement placement = AntPlacement.bottom`: Where the card stands beside the part.
+- `bool targetInteractive = false`: Whether the part can be used meanwhile.
+
+Used with it: [`AntButton`](icon-button.md).
+
+## Take a quick tour
+
+Start the tour. It points at Search, then at New task, and ends with a card of its own. Back returns a step, Skip or Escape ends the tour, and Done finishes it.
+
+```dart
+import 'package:ant_design_ui/ant_design_ui.dart';
+
+class TakeTour extends StatefulWidget {
+  const TakeTour({super.key});
+  @override
+  State<TakeTour> createState() => _TakeTourState();
+}
+
+class _TakeTourState extends State<TakeTour> {
+  final _search = GlobalKey();
+  final _add = GlobalKey();
+  int? _step;
+
+  @override
+  Widget build(BuildContext context) => AntTour(
+    steps: [
+      AntTourStep(
+        target: _search,
+        title: const Text('Search'),
+        description: const Text('Find any task by its words.'),
+      ),
+      AntTourStep(
+        target: _add,
+        title: const Text('New task'),
+        description: const Text('Add a task to the list.'),
+      ),
+      const AntTourStep(
+        title: Text('All set'),
+        description: Text('Take the tour again from Help.'),
+      ),
+    ],
+    step: _step,
+    onStepChanged: (step) => setState(() => _step = step),
+    child: Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        AntButton(key: _search, onPressed: () {}, child: const Text('Search')),
+        AntButton(key: _add, onPressed: () {}, child: const Text('New task')),
+        AntButton(
+          type: AntButtonType.primary,
+          onPressed: () => setState(() => _step = 0),
+          child: const Text('Take the tour'),
+        ),
+      ],
+    ),
+  );
+}
+```

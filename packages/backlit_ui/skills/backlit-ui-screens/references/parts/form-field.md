@@ -1,0 +1,79 @@
+# Form field: `BacklitTextField`
+
+A form field puts a label, a hint and an error message around one input.
+
+**Use it** around each input in a form.
+
+**Use instead:**
+
+- [`BacklitCheckboxGroup`](checkbox-group.md) for several boxes under one question.
+- [`BacklitTooltip`](tooltip.md) for a hint about a button.
+
+## How it is made
+
+`BacklitTextField(…)`
+
+- `TextEditingController? controller`: Its text; its own when null.
+- `FocusNode? focusNode`: Its focus; its own when null.
+- `String? labelText`: The field's name, over it.
+- `String? hintText`: What stands in it while it is empty.
+- `String? helperText`: Help under the field.
+- `String? errorText`: An error under the field, and a red line round it.
+- `String? semanticLabel`: What a screen reader calls it when it has no `labelText`.
+- `Widget? leading`: An icon before the text.
+- `Widget? trailing`: An icon or a small button after it.
+- `String? prefixText`: Words before the text that are not part of it, such as a currency.
+- `String? suffixText`: Words after the text that are not part of it, such as a unit.
+- `ValueChanged<String>? onChanged`: Called with the text as it changes.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the reader is done with it.
+- `VoidCallback? onEditingComplete`: Called as `onSubmitted`, in place of moving the focus on.
+- `TextInputType? keyboardType`: The keyboard a phone shows.
+- `TextInputAction? textInputAction`: The keyboard's action key.
+- `TextCapitalization textCapitalization = TextCapitalization.none`: What the keyboard capitalises.
+- `bool obscureText = false`: Whether the text is hidden, as a password's.
+- `Iterable<String>? autofillHints`: What the platform can fill in.
+- `List<TextInputFormatter>? inputFormatters`: What may be typed.
+- `bool enabled = true`: Whether it can be used.
+- `bool readOnly = false`: Whether it can be read and copied but not changed.
+- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `int? maxLines = 1`: The most lines it shows; null grows with the text.
+- `int? minLines`: The least lines it shows.
+- `int? maxLength`: The most characters it takes.
+- `String? suggestion`: How the text could go on, whole, from its first letter: while the caret is at the end, what it adds stands after it, fainter.
+- `EditableTextContextMenuBuilder? contextMenuBuilder = RawTextField.defaultContextMenuBuilder`: The menu over a selection.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
+- `FormFieldValidator<String>? validator`: Returns what is wrong with the text, for a `Form`.
+- `FormFieldSetter<String>? onSaved`: Called with the text when the `Form` is saved.
+- `AutovalidateMode? autovalidateMode`: When `validator` runs by itself.
+- `bool required = false`: Whether it has to be filled in.
+
+## Name a project
+
+Type a one-letter project name to see the validation message. Add a second letter to clear it.
+
+```dart
+import 'package:backlit_ui/backlit_ui.dart';
+
+class NameProject extends StatefulWidget {
+  const NameProject({super.key});
+  @override
+  State<NameProject> createState() => _NameProjectState();
+}
+
+class _NameProjectState extends State<NameProject> {
+  bool tooShort = false;
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 400),
+    child: SingleChildScrollView(
+      child: BacklitTextField(
+        labelText: 'Project name',
+        helperText: 'For example, Field notes.',
+        errorText: tooShort ? 'Use at least two letters.' : null,
+        onChanged: (value) =>
+            setState(() => tooShort = value.trim().length == 1),
+      ),
+    ),
+  );
+}
+```

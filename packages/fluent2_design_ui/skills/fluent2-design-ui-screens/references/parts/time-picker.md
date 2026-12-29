@@ -1,0 +1,73 @@
+# Time picker: `Fluent2TimePicker`
+
+A time picker takes a time of day.
+
+**Use it** for a time without a date, such as a daily reminder.
+
+**Use instead:**
+
+- [`Fluent2DateTimePicker`](date-time-picker.md) for a time on a certain day.
+- [`Fluent2SpinButton`](number-field.md) for a length of time, such as 45 minutes.
+
+## How it is made
+
+`Fluent2TimePicker(…)`
+
+- `required ValueChanged<Fluent2Time>? onChanged`: Receives the updated reminder time.
+- `Fluent2Time? value`: Hour and minute of the reminder.
+- `String? semanticLabel`: Its name.
+- `int minuteStep = 30`: The minutes between the times it lists.
+- `bool? use24Hour`: `14:30` rather than `2:30 PM`; null follows the platform's setting (`MediaQuery.alwaysUse24HourFormatOf`).
+- `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`: Fluent's `appearance`.
+- `Fluent2InputSize size = Fluent2InputSize.medium`: Fluent's `size`.
+- `bool invalid = false`: Draw the error stroke.
+
+## Its pieces
+
+`Fluent2InputAppearance`: `outline`, `underline`, `filledDarker`, `filledLighter`
+
+`Fluent2InputSize`: `small`, `medium`, `large`
+
+`Fluent2Time(hour, minute)`
+
+- `int hour`: 0 to 23.
+- `int minute`: 0 to 59.
+
+## Set a reminder time
+
+Move the reminder from 09:30 to another time. Some looks present the hour and minute inline, while others open a picker from the displayed time.
+
+```dart
+import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+
+class SetReminder extends StatefulWidget {
+  const SetReminder({super.key});
+  @override
+  State<SetReminder> createState() => _SetReminderState();
+}
+
+class _SetReminderState extends State<SetReminder> {
+  var reminder = const Fluent2Time(9, 30);
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Fluent2TimePicker(
+            semanticLabel: 'Reminder',
+            value: reminder,
+            onChanged: (next) => setState(() => reminder = next),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            "Reminder: ${reminder.hour.toString().padLeft(2, '0')}:${reminder.minute.toString().padLeft(2, '0')}",
+          ),
+        ],
+      ),
+    ),
+  );
+}
+```

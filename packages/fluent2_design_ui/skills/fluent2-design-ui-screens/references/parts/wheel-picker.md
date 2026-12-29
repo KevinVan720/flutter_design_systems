@@ -1,0 +1,61 @@
+# Wheel picker: `Fluent2WheelPicker`
+
+A wheel picker turns through a list of values, one step at a time.
+
+**Use it** for a short list with an order people know, such as the days of the week.
+
+**Use instead:**
+
+- [`Fluent2Select`](select.md) for a list without such an order.
+- [`Fluent2RulerPicker`](ruler-picker.md) for a number in a long range.
+- [`Fluent2TimePicker`](time-picker.md) for a time of day.
+
+## How it is made
+
+`Fluent2WheelPicker<T>(…)`
+
+- `required List<T> items`: Days available in order.
+- `required T value`: Currently selected day.
+- `required ValueChanged<T>? onChanged`: Receives the day at the selected stop.
+- `required String semanticLabel`: What a screen reader calls it.
+- `String Function(T)? itemLabel`: A choice's words; null is its `toString`.
+- `int rows = 5`: How many lines show; odd, so one stands in the middle.
+- `bool looping = false`: Whether it turns past its ends.
+
+## Choose a day with a wheel
+
+Choose a day in November. Most looks show a wheel picker. Ledger uses a date wheel and Appliance uses a knob with stops.
+
+```dart
+import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+
+class ChooseDay extends StatefulWidget {
+  const ChooseDay({super.key});
+  @override
+  State<ChooseDay> createState() => _ChooseDayState();
+}
+
+class _ChooseDayState extends State<ChooseDay> {
+  int day = 12;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 400),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Fluent2WheelPicker<int>(
+            semanticLabel: 'Day in November',
+            items: const [10, 11, 12, 13, 14],
+            value: day,
+            onChanged: (next) => setState(() => day = next),
+          ),
+          const SizedBox(height: 12),
+          Text('November $day'),
+        ],
+      ),
+    ),
+  );
+}
+```

@@ -30,12 +30,18 @@ Future<List<String>> checkSkill(
       }
     }
   }
+  for (final MapEntry(key: path, value: text) in files.entries) {
+    if (_mark.firstMatch(text)?[0] case final mark?) {
+      faults.add('$path: "$mark" is a mark for dartdoc, not text');
+    }
+  }
   for (final path in ['SKILL.md', 'references/parts.md']) {
     faults.addAll(await _words(page, library, path, files[path] ?? ''));
   }
   return faults;
 }
 
+final _mark = RegExp(r'\{@\w+[^}\n]*\}');
 final _dart = RegExp(r'```dart\n(.*?)\n```', dotAll: true);
 final _fence = RegExp(r'^```.*?^```$', dotAll: true, multiLine: true);
 final _span = RegExp(r'`([^`\n]+)`');

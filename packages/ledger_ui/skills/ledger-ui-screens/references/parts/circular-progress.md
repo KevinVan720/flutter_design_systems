@@ -1,0 +1,54 @@
+# Circular progress: `LedgerProgressRing`
+
+Circular progress shows in a small space that a task is running.
+
+**Use it** for a wait of unknown length, beside the thing that is busy.
+
+**Use instead:**
+
+- [`LedgerProgressBar`](linear-progress.md) when it is known how much is left.
+- [`LedgerSkeleton`](skeleton.md) for a whole part of the page that is loading.
+- [`LedgerGauge`](gauge.md) for a reading that isn’t a task.
+
+## How it is made
+
+`LedgerProgressRing(…)`
+
+- `required Widget label`: Names the operation while it is running.
+- `double? value`: Sets determinate progress when a fraction is known.
+- `double size = 40`: Sets the spinner size.
+- `bool showValue = false`: Whether the percent stands inside it.
+
+Used with it: [`LedgerButton`](button.md).
+
+## Sync a folder
+
+Start the folder sync. The example keeps it running until you choose Finish sync, so you can inspect the spinner at either text size.
+
+```dart
+import 'package:ledger_ui/ledger_ui.dart';
+
+class SyncFolder extends StatefulWidget {
+  const SyncFolder({super.key});
+  @override
+  State<SyncFolder> createState() => _SyncFolderState();
+}
+
+class _SyncFolderState extends State<SyncFolder> {
+  bool running = false;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 12,
+    children: [
+      if (running) const LedgerProgressRing(label: Text('Syncing folder')),
+      Text(running ? 'Syncing folder' : 'Folder ready'),
+      LedgerButton(
+        Text(running ? 'Finish sync' : 'Start sync'),
+        onPressed: () => setState(() => running = !running),
+      ),
+    ],
+  );
+}
+```
