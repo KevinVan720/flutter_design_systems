@@ -29,12 +29,18 @@ class GlossMenuItem {
     this.leading,
     required this.onPressed,
     this.icon,
+    this.checked,
     this.shortcut,
     this.isDestructiveAction = false,
   });
 
   /// What the row says.
   final Widget label;
+
+  /// Whether it is the choice in force: its text in jade with a tick at its
+  /// end, as a select's chosen row, and a screen reader says so. Null where the
+  /// row is no choice.
+  final bool? checked;
 
   /// Custom leading adornment.
   final Widget? leading;
@@ -196,13 +202,6 @@ class GlossMenuRow extends StatelessWidget {
                   ),
                 ),
               ),
-              if (checked) ...[
-                const SizedBox(width: GlossSpacing.medium),
-                SizedBox.square(
-                  dimension: 16,
-                  child: CustomPaint(painter: _TickPainter(ink)),
-                ),
-              ],
               if (trailing != null) ...[
                 const SizedBox(width: GlossSpacing.large),
                 DefaultTextStyle(
@@ -213,6 +212,13 @@ class GlossMenuRow extends StatelessWidget {
                     data: IconThemeData(size: 16, color: c.textSecondary),
                     child: trailing!,
                   ),
+                ),
+              ],
+              if (checked) ...[
+                const SizedBox(width: GlossSpacing.medium),
+                SizedBox.square(
+                  dimension: 16,
+                  child: CustomPaint(painter: _TickPainter(ink)),
                 ),
               ],
             ],
@@ -451,9 +457,11 @@ class _GlossMenuListState extends State<GlossMenuList> {
                     item.onPressed!();
                   },
             semanticLabel: item.spokenLabel,
+            checked: item.checked,
             builder: (context, states, _) => GlossMenuRow(
               label: item.label,
               states: states,
+              checked: item.checked ?? false,
               icon: item.leading ?? item.icon,
               isDestructiveAction: item.isDestructiveAction,
               style: GlossStyle.layered([

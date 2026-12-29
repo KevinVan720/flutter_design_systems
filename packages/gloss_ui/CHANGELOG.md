@@ -1,4 +1,14 @@
-## 5.7.1
+## 5.8.0
+
+### Added
+
+- `GlossMenuItem.checked`: the choice in force has its text in jade and a tick at the end of its row, as a select's chosen
+  row, in `GlossMenu`, `GlossMenuBar` and, from `RawMenuEntry.checked`, `GlossContextMenu`. The rows' texts keep one edge,
+  and a screen reader says that it is chosen.
+
+### Changed
+
+- The tick of a `GlossMenuRow` stands after its `trailing`, at the row's end. It stood before it.
 
 ### Fixed
 

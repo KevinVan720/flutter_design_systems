@@ -933,6 +933,7 @@ class GlossMenuBar extends StatelessWidget {
                   labelWidget: item.label,
                   onPressed: item.onPressed,
                   shortcut: item.shortcut,
+                  checked: item.checked,
                   data: item,
                   isDestructiveAction: item.isDestructiveAction,
                 ),
@@ -965,6 +966,7 @@ class GlossMenuBar extends StatelessWidget {
             label: entry.labelWidget ?? Text(entry.label),
             icon: item?.icon,
             isDestructiveAction: entry.isDestructiveAction,
+            checked: entry.checked ?? false,
             states: states,
             trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
           );

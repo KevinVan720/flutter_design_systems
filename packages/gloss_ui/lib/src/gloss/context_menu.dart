@@ -54,6 +54,7 @@ class GlossContextMenu extends StatelessWidget {
       icon: entry.leading,
       trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
       isDestructiveAction: entry.isDestructiveAction,
+      checked: entry.checked ?? false,
     ),
     dividerBuilder: (context) => const Padding(
       padding: EdgeInsets.symmetric(vertical: GlossSpacing.tight),
