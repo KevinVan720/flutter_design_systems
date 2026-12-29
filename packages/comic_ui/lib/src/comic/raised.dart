@@ -40,6 +40,7 @@ import 'parts/content.dart';
 import 'parts/field_room.dart';
 import 'parts/glyph_box.dart';
 import 'parts/glyph.dart';
+import 'parts/route_theme.dart';
 
 class _Carried {
   _Carried(BuildContext context, NavigatorState navigator)
@@ -47,8 +48,7 @@ class _Carried {
 
   // What [context] reads, carried into a part built under [to], one of its ancestors.
   _Carried.into(BuildContext context, BuildContext to)
-    : themes = InheritedTheme.capture(from: context, to: to),
-      page = ComicLettered.pageOf(context),
+    : themes = InheritedTheme.capture(from: comicThemesFrom(context), to: to),
       direction = Directionality.of(context),
       locale = Localizations.maybeLocaleOf(context),
       motion = ComicMotion.of(context),
@@ -56,8 +56,6 @@ class _Carried {
       words = ComicLocalizations.of(context);
   final CapturedThemes themes;
 
-  /// The page's theme, where [themes] are a lamp panel's or a chosen row's.
-  final ComicThemeData? page;
   final TextDirection direction;
   final Locale? locale;
   final ComicMotion motion;
@@ -69,7 +67,9 @@ class _Carried {
     locale: locale,
     delegates: [_WordsDelegate(words)],
     child: themes.wrap(
-      comicOnPage(page, Directionality(textDirection: direction, child: child)),
+      ComicRouteDefaults(
+        child: Directionality(textDirection: direction, child: child),
+      ),
     ),
   );
 }

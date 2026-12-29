@@ -12,6 +12,8 @@
 - An entry is drawn as given in a `ComicContextMenu` and a `ComicMenuBar`: in the bar its `leading` and its
   `labelWidget`, in the context menu its check and the arrow of a submenu. They were left out.
 - A press on a `ComicMultiSelect` or a `ComicInputOtp` no longer reaches what lies behind it.
+- The words and icons in an open dialog or sheet follow the app's theme when it changes. They kept the colours of the
+  one it was opened in.
 
 ## 5.10.0
 

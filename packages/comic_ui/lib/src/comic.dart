@@ -45,7 +45,8 @@ export 'comic/theme.dart'
         comicLightTones,
         comicDarkTones,
         comicFieldTrouble,
-        comicFieldInError;
+        comicFieldInError,
+        comicThemesFrom;
 
 export 'comic/localizations.dart';
 export 'comic/raised.dart'

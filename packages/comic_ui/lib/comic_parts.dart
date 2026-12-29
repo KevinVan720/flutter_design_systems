@@ -49,4 +49,4 @@ export 'src/comic/press.dart';
 export 'src/comic/print.dart';
 export 'src/comic/raised.dart';
 export 'src/comic/styled.dart';
-export 'src/comic/theme.dart';
+export 'src/comic/theme.dart' hide comicThemesFrom;
