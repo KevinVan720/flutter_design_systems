@@ -1,0 +1,213 @@
+# Text field: `PixelTextField`
+
+A text field takes an answer of a few words on one line.
+
+**Use it** for a name, a title or another short answer in people’s own words.
+
+**Use instead:**
+
+- [`PixelSelect`](select.md) when the possible answers are known.
+- [`PixelSearchField`](search-field.md) for finding something in a list.
+
+## How it is made
+
+`PixelTextField(…)`
+
+- `TextEditingController? controller`: The text; the field keeps its own when null.
+- `FocusNode? focusNode`: Its focus node.
+- `String? labelText`: The words over the well.
+- `String? hintText`: The words in an empty well.
+- `String? helperText`: Help under the well.
+- `String? errorText`: What is wrong, under the well; it marks the field in error.
+- `String? semanticLabel`: Its name for a screen reader when there is no `labelText`.
+- `Widget? leading`: A glyph at the well's start.
+- `Widget? trailing`: A glyph or a short word at the well's end.
+- `String? prefixText`: Words before the text inside the well, muted ("https://", "\$").
+- `String? suffixText`: Words after the text inside the well, muted ("kg", ".com").
+- `ValueChanged<String>? onChanged`: Called as the text changes.
+- `ValueChanged<String>? onSubmitted`: Called when the reader submits.
+- `VoidCallback? onEditingComplete`: Called when editing finishes.
+- `TextInputType? keyboardType`: The keyboard.
+- `TextInputAction? textInputAction`: The keyboard's action key.
+- `TextCapitalization textCapitalization = TextCapitalization.none`: How the keyboard capitalises.
+- `bool obscureText = false`: Whether the text is hidden.
+- `Iterable<String>? autofillHints`: What autofill may offer.
+- `List<TextInputFormatter>? inputFormatters`: Rules for what may be typed.
+- `bool enabled = true`: Whether the field is on.
+- `bool readOnly = false`: Whether the text can be read and selected but not changed.
+- `bool autofocus = false`: Whether it takes focus when it first appears.
+- `int? maxLines = 1`: The most lines it grows to; null for no limit.
+- `int? minLines`: The fewest lines it shows.
+- `int? maxLength`: The most characters it takes.
+- `EditableTextContextMenuBuilder? contextMenuBuilder = PixelTextContextMenu.editable`: The menu over a selection: Pixel's (`PixelTextContextMenu`) unless given; null for none.
+- `WidgetStatesController? statesController`: States to hold on (as a state sheet does).
+- `FormFieldValidator<String>? validator`: Checks the text in a `RawForm` (or a `Form`): what is wrong, or null.
+- `FormFieldSetter<String>? onSaved`: Called with the text when the form is saved.
+- `AutovalidateMode? autovalidateMode`: When `validator` runs on its own; null: the form's mode.
+- `bool required = false`: Whether an answer is required: a star after the label, and said.
+- `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+
+Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md), [`PixelText`](drawn-in-pixels.md).
+
+## Name a draft
+
+Type a title, then edit or erase it. The draft heading below follows your changes and returns to Untitled when the field is empty.
+
+```dart
+import 'package:pixel_art_ui/pixel_art_ui.dart';
+
+class NameDraft extends StatefulWidget {
+  const NameDraft({super.key});
+
+  @override
+  State<NameDraft> createState() => _NameDraftState();
+}
+
+class _NameDraftState extends State<NameDraft> {
+  String title = '';
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 360),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        PixelTextField(
+          labelText: 'Draft title',
+          onChanged: (value) => setState(() => title = value.trim()),
+        ),
+        const PixelGapY(6),
+        PixelText(
+          title.isEmpty ? 'Untitled' : title,
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+        ),
+      ],
+    ),
+  );
+}
+```
+
+## Take a suggestion
+
+Type T, S or C. The rest of a sentence shows dimmed after the caret: Tab takes all of it, Alt or Ctrl with the arrow key takes a word, and Escape hides it. By touch, press the small button beside the words.
+
+```dart
+import 'package:pixel_art_ui/pixel_art_ui.dart';
+
+class TakeSuggestion extends StatefulWidget {
+  const TakeSuggestion({super.key});
+  @override
+  State<TakeSuggestion> createState() => _TakeSuggestionState();
+}
+
+class _TakeSuggestionState extends State<TakeSuggestion> {
+  static const phrases = [
+    'Thank you for your help',
+    'See you on Monday',
+    'Could you send me the file?',
+  ];
+
+  String text = '';
+
+  // The whole sentence, not only the rest of it.
+  String? get suggestion => text.isEmpty
+      ? null
+      : phrases.where((phrase) => phrase.startsWith(text)).firstOrNull;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 360),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        PixelTextField(
+          labelText: 'Reply',
+          hintText: 'Type T, S or C',
+          suggestion: suggestion,
+          onChanged: (value) => setState(() => text = value),
+        ),
+        const PixelGapY(6),
+        PixelText(text.isEmpty ? 'No reply yet' : text),
+      ],
+    ),
+  );
+}
+```
+
+## Edit in place
+
+Choose the project name and it turns into a field. Enter or leaving the field saves, and Escape puts the old name back. The field and the button are ordinary ones; the example shows how to swap them.
+
+```dart
+import 'package:pixel_art_ui/pixel_art_ui.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
+
+class EditInPlace extends StatefulWidget {
+  const EditInPlace({super.key});
+  @override
+  State<EditInPlace> createState() => _EditInPlaceState();
+}
+
+class _EditInPlaceState extends State<EditInPlace> {
+  final words = TextEditingController();
+  var name = 'City birds';
+  var editing = false;
+  var edited = false;
+
+  void edit() {
+    words.value = TextEditingValue(
+      text: name,
+      selection: TextSelection(baseOffset: 0, extentOffset: name.length),
+    );
+    setState(() => editing = edited = true);
+  }
+
+  void close({required bool save}) {
+    if (!editing) return;
+    final next = words.text.trim();
+    setState(() {
+      editing = false;
+      if (save && next.isNotEmpty) name = next;
+    });
+  }
+
+  @override
+  void dispose() {
+    words.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 360),
+    child: editing
+        ? CallbackShortcuts(
+            bindings: {
+              const SingleActivator(LogicalKeyboardKey.escape): () =>
+                  close(save: false),
+            },
+            // Leaving the field saves too.
+            child: Focus(
+              canRequestFocus: false,
+              skipTraversal: true,
+              onFocusChange: (inside) {
+                if (!inside) close(save: true);
+              },
+              child: PixelTextField(
+                labelText: 'Project name',
+                controller: words,
+                autofocus: true,
+                onSubmitted: (_) => close(save: true),
+              ),
+            ),
+          )
+        : PixelButton.text(
+            autofocus: edited,
+            onPressed: edit,
+            child: Text(name, semanticsLabel: 'Rename $name'),
+          ),
+  );
+}
+```
