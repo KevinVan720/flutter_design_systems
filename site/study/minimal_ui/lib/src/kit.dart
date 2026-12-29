@@ -1247,40 +1247,58 @@ class _MinimalKit extends StudioKit {
   @override
   Widget figures(BuildContext context, List<StudioFigure> figures) {
     final t = context.minimalTheme, w = context.words;
-    return _Group(
-      space: MinimalSpacing.s16,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: MinimalSpacing.s16,
-        children: [
-          for (final figure in figures)
-            Expanded(
-              child: MergeSemantics(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: MinimalSpacing.s4,
-                  children: [
-                    Text(figure.label, style: text(context).quiet),
-                    Text(
-                      figure.value ?? w.duration(figure.minutes!),
-                      style: t.display,
+    String value(StudioFigure figure) =>
+        figure.value ?? w.duration(figure.minutes!);
+    // Each on a line of its own: where one is wider than its share, all of them
+    // are set smaller, so that their notes stand on one line too.
+    double size(double width) {
+      final share =
+          (width - MinimalSpacing.s16 * (figures.length - 1)) / figures.length;
+      return [
+        for (final figure in figures)
+          (share - 1) /
+              widthOfAll(context, [TextSpan(text: value(figure))], t.display),
+      ].fold(1.0, math.min).clamp(.5, 1.0);
+    }
+
+    Widget row(double size) => Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: MinimalSpacing.s16,
+      children: [
+        for (final figure in figures)
+          Expanded(
+            child: MergeSemantics(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: MinimalSpacing.s4,
+                children: [
+                  Text(figure.label, style: text(context).quiet),
+                  Text(
+                    value(figure),
+                    style: t.display.apply(
+                      fontSizeFactor: size,
+                      letterSpacingFactor: size,
                     ),
-                    if (figure.change != 0)
-                      Facts([
-                        [
-                          figure.change > 0 ? '+' : '−',
-                          w.duration(figure.change.abs()),
-                          if (figure.beside case final beside?) ' $beside',
-                        ].join(),
-                      ])
-                    else if (figure.note case final note?)
-                      Facts([note]),
-                  ],
-                ),
+                  ),
+                  if (figure.change != 0)
+                    Facts([
+                      [
+                        figure.change > 0 ? '+' : '−',
+                        w.duration(figure.change.abs()),
+                        if (figure.beside case final beside?) ' $beside',
+                      ].join(),
+                    ])
+                  else if (figure.note case final note?)
+                    Facts([note]),
+                ],
               ),
             ),
-        ],
-      ),
+          ),
+      ],
+    );
+    return _Group(
+      space: MinimalSpacing.s16,
+      child: LayoutBuilder(builder: (context, box) => row(size(box.maxWidth))),
     );
   }
 

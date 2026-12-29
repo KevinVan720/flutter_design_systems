@@ -1,3 +1,5 @@
+import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter/widgets.dart' show RichText, TextSelection;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:stint_core/stint_core.dart';
@@ -40,6 +42,32 @@ void main() {
         ]) {
           await studio.open(tester, 'page=$page&preset=$style', width: width);
           fits(tester, '$page in $style at ${width.round()}');
+        }
+      }
+    });
+  }
+
+  // Swiss poster set "132h 54m" on two lines beside "6 of 10" on one.
+  for (final style in siteStyles.keys) {
+    testWidgets('the report has each figure on one line in $style', (
+      tester,
+    ) async {
+      for (final width in [402.0, 680.0, 834.0, 1024.0, 1440.0]) {
+        await studio.open(tester, 'page=report&preset=$style', width: width);
+        for (final figure in ['132h 54m', '2h 49m']) {
+          final words = tester.renderObject<RenderParagraph>(
+            find.descendant(
+              of: find.text(figure).first,
+              matching: find.byType(RichText),
+            ),
+          );
+          final lines = {
+            for (final box in words.getBoxesForSelection(
+              TextSelection(baseOffset: 0, extentOffset: figure.length),
+            ))
+              box.top,
+          };
+          expect(lines, hasLength(1), reason: '$figure at ${width.round()}');
         }
       }
     });
