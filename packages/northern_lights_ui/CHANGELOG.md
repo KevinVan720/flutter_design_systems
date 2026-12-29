@@ -1,3 +1,14 @@
+## 1.0.2
+
+### Fixed
+
+- The open list of an `AuroraCombobox` marks its rows as an `AuroraSelect` does: the chosen one has its tick and nothing
+  else. It had the line of keyboard focus too, however the list was opened. The line comes with an arrow key, here and in
+  the lists of an `AuroraTagInput`, an `AuroraMentions` and an `AuroraCommandPalette`.
+- In an open list or menu one row at most is lit, the last one the pointer or an arrow key went to.
+- The first arrow key in the open list of an `AuroraSelect` goes to the row beside the chosen one. It went to the chosen
+  one, where nothing moved.
+
 ## 1.0.1
 
 ### Fixed
