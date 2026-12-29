@@ -1,3 +1,4 @@
+import 'package:ant_design_ui/ant_design_ui.dart' show AntThemeData;
 import 'package:appliance_ui/appliance_ui.dart' show ApplianceThemeData;
 import 'package:brutal_ui/brutal_ui.dart' show BrutalThemeData;
 import 'package:civic_ui/civic_ui.dart' show CivicThemeData;
@@ -22,6 +23,8 @@ import 'package:retro_desktop_ui/retro_desktop_ui.dart'
     show RetroDesktopThemeData;
 import 'package:sketch_ui/sketch_ui.dart' show SketchThemeData;
 import 'package:spectrum_ui/spectrum_ui.dart' show SpectrumThemeData;
+import 'package:stint_ant_design/design/settings.dart' as ant;
+import 'package:stint_ant_design/design/theme.dart' as ant;
 import 'package:stint_appliance/design/settings.dart' as appliance;
 import 'package:stint_appliance/design/theme.dart' as appliance;
 import 'package:stint_brutal/design/settings.dart' as brutal;
@@ -87,6 +90,11 @@ import 'package:terminal_ui/terminal_ui.dart' show TermThemeData;
 /// The design systems whose settings the documentation offers under Adjust, by
 /// id: each its settings, its styles and what a style gives its app.
 final lookSettings = <String, SiteLook>{
+  'ant': SiteLook<AntThemeData>(
+    ant.siteSettings,
+    ant.siteStyles.keys,
+    (style, brightness) => ant.siteTheme(style, null, brightness),
+  ),
   'appliance': SiteLook<ApplianceThemeData>(
     appliance.siteSettings,
     appliance.siteStyles.keys,
