@@ -523,6 +523,10 @@ class _OneSliverAppBarState extends State<OneSliverAppBar> {
     final theme = OneTheme.of(context);
     final type = theme.textTheme;
     final under = widget.subtitle;
+    final ink = OnePart(context, [
+      widget.style,
+      OneTheme.of(context).appBarStyle,
+    ], const {}).look.foregroundColor;
     return ValueListenableBuilder(
       valueListenable: _gone,
       builder: (context, gone, child) => Opacity(
@@ -542,7 +546,7 @@ class _OneSliverAppBarState extends State<OneSliverAppBar> {
               Semantics(
                 header: true,
                 child: DefaultTextStyle(
-                  style: type.largeTitle,
+                  style: type.largeTitle.copyWith(color: ink),
                   textAlign: TextAlign.center,
                   child: widget.largeTitle ?? widget.title,
                 ),

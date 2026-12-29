@@ -242,7 +242,9 @@ class OneDisclosure extends StatelessWidget {
                       OneIcons.chevronDown,
                       size: 24,
                       weight: 1.2,
-                      color: part.isDisabled ? c.inkOff : c.off,
+                      color: part.isDisabled
+                          ? c.inkOff
+                          : part.look.iconColor ?? c.off,
                       applyTextScaling: false,
                     ),
                   ),
