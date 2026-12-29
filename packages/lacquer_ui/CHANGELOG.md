@@ -6,7 +6,8 @@
   a switch that is on, and the polish of a field that is typed in. Both were the look's own green and gold in every
   lacquer.
 - `LacquerCard` reads `shadows` from its style and from `LacquerThemeData.cardStyle`, a glow round a card for example. It
-  has none unless given; a card inside another frame takes only its own.
+  has none unless given; a card inside another frame takes only its own. For one or two cards on a page, not for a list:
+  a phone draws a blur along stepped corners anew in every frame.
 
 ### Changed
 

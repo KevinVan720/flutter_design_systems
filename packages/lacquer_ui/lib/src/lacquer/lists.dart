@@ -920,6 +920,9 @@ class LacquerCard extends StatelessWidget {
   /// own [style]'s) and the frame's own slots ([LacquerFrameSlots]: its band,
   /// pitch, corner mount and structure).
   ///
+  /// Shadows are for one or two cards on a page, not for a list of them: a
+  /// blur along stepped corners is drawn anew in every frame on a phone.
+  ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `padding`, `shadows` and the frame's slots. A card standing alone makes room for
   /// a corner mount inside when its padding is its own; given less padding
