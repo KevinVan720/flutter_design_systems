@@ -1,0 +1,58 @@
+# Icon button: `PolariscopeIconButton`
+
+An icon button is a button with a symbol in place of words.
+
+**Use it** for a familiar action in a bar or beside an item, such as search, close or delete.
+
+**Use instead:**
+
+- [`PolariscopeButton`](button.md) when the symbol alone could be misread.
+- [`PolariscopeToolbar`](toolbar.md) for a whole set of tools.
+
+## How it is made
+
+`PolariscopeIconButton(…)`
+
+- `required Widget icon`: The glyph: usually a `PolariscopeIcon`.
+- `required String semanticLabel`: What the key does, for a screen reader.
+- `required VoidCallback? onPressed`: Called when the key is pressed; null turns it off.
+- `bool? selected`: Whether a toggle is on: its face is printed. Null when it is no toggle.
+- `bool small = false`: The compact size.
+- `bool flat = false`: Whether it shows no key at rest, as a bar's quiet action.
+- `FocusNode? focusNode`: Its focus node.
+- `bool autofocus = false`: Whether it takes focus when it appears.
+
+Used with it: [`PolariscopeIcon`](plastic.md).
+
+## Add a day
+
+Activate the plus to extend a loan by one day. The number below it shows the new loan period.
+
+```dart
+import 'package:polariscope_ui/polariscope_ui.dart';
+
+class AddADay extends StatefulWidget {
+  const AddADay({super.key});
+
+  @override
+  State<AddADay> createState() => _AddADayState();
+}
+
+class _AddADayState extends State<AddADay> {
+  int days = 7;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      PolariscopeIconButton(
+        icon: const PolariscopeIcon(PolariscopeIcons.plus),
+        semanticLabel: 'Add a day',
+        onPressed: () => setState(() => days++),
+      ),
+      const SizedBox(height: 12),
+      Text('Loan period: $days days'),
+    ],
+  );
+}
+```
