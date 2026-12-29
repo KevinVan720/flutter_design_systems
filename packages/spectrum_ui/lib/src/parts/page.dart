@@ -8,7 +8,7 @@ import 'package:flutter/widgets.dart';
 /// {@category Navigation}
 const double spectrumPageWidth = 1200;
 
-/// The room at both sides of a page: 12 on a phone, 32 in a wider window. Not
+/// The room at both sides of a page: 16 on a phone, 32 in a wider window. Not
 /// exported.
 double spectrumPageMargin(BuildContext context) =>
     MediaQuery.sizeOf(context).width < 600 ? 16 : 32;
@@ -16,7 +16,7 @@ double spectrumPageMargin(BuildContext context) =>
 /// What a page holds under its [SpectrumSliverAppBar]: a column in the middle of
 /// the page, no wider than the bar's name and buttons stand apart.
 ///
-/// It has the page's margins, 12 on a phone and 32 in a wider window, and room
+/// It has the page's margins, 16 on a phone and 32 in a wider window, and room
 /// at its foot.
 ///
 /// ```dart
