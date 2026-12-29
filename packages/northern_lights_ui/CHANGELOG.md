@@ -10,6 +10,8 @@
   piece whose edge is a line already, as the chosen part of an `AuroraSegmentedButton` without the light, has it round it.
   There was nothing to see on some of them.
 - The arrow of an open `AuroraSelect` points up, as an `AuroraCombobox`'s does.
+- What is clear is as even over the page as on it: on an `AuroraSurface` whose `fill` lets the page through, the shadow of
+  its `lift` showed inside the box.
 - The first arrow key in the open list of an `AuroraSelect` goes to the row beside the chosen one. It went to the chosen
   one, where nothing moved.
 

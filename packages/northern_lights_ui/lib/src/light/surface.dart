@@ -539,13 +539,17 @@ class RenderAuroraSurface extends RenderProxyBox {
     final sigma = _lift * 1.2;
     final rect = (_offset & _drawn).shift(Offset(0, _lift * 0.4));
     final program = AuroraProgram.programOrNull;
+    canvas.save();
+    _keepOutside(canvas, sigma * 3 + _lift);
     if (program == null) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(rect, Radius.circular(_corner)),
-        Paint()
-          ..color = Color.fromRGBO(0, 0, 0, a)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma),
-      );
+      canvas
+        ..drawRRect(
+          RRect.fromRectAndRadius(rect, Radius.circular(_corner)),
+          Paint()
+            ..color = Color.fromRGBO(0, 0, 0, a)
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma),
+        )
+        ..restore();
       return;
     }
     // The one program draws it too: a browser would need seven others for a
@@ -558,28 +562,35 @@ class RenderAuroraSurface extends RenderProxyBox {
       ..edges = 0
       ..rays = 0
       ..write(shader);
-    canvas.drawRect(
-      rect.inflate(sigma * 3),
-      Paint()
-        ..shader = shader
-        ..isAntiAlias = false,
+    canvas
+      ..drawRect(
+        rect.inflate(sigma * 3),
+        Paint()
+          ..shader = shader
+          ..isAntiAlias = false,
+      )
+      ..restore();
+  }
+
+  // Shadows that reach [reach] fall round the box alone where it lets its ground
+  // through.
+  void _keepOutside(Canvas canvas, double reach) {
+    if (_motion.alpha >= 0.995 && !_motion.goal.face.bare) return;
+    final box = _box;
+    canvas.clipPath(
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(box.outerRect.inflate(reach + 1))
+        ..addRRect(box),
     );
   }
 
-  // Those of a style, round the box alone where that lets its ground through.
   void _paintStyleShadows(Canvas canvas, List<BoxShadow> shadows) {
     final shown = _whole;
     if (shown <= 0.002 || shadows.isEmpty) return;
     final box = _box;
     canvas.save();
-    if (_motion.alpha < 0.995 || _motion.goal.face.bare) {
-      canvas.clipPath(
-        Path()
-          ..fillType = PathFillType.evenOdd
-          ..addRect(box.outerRect.inflate(_shadowReach + 1))
-          ..addRRect(box),
-      );
-    }
+    _keepOutside(canvas, _shadowReach);
     for (final shadow in shadows) {
       canvas.drawRRect(
         box.shift(shadow.offset).inflate(shadow.spreadRadius),
