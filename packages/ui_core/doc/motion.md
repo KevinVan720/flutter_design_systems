@@ -12,10 +12,10 @@ interval, a field's debounce).
 
 How much moves is a `RawMotionMode`: `full`, `reduced` or `off`. An app asks for one below a `RawMotionScope`
 (`off` for a test's screenshots, a kiosk or its own setting); the reader's Reduce Motion still holds, and
-`RawMotionScope.of(context)` gives the stricter of the two. Under `reduced`, `RawMotionPolicy` critically damps every spatial spring (one that moves, resizes or reshapes something) at its own stiffness, so nothing
-overshoots or bounces; a timed token keeps its time on a curve that does not overshoot; and every effects motion
-(opacity, colour) becomes a short fade, critically damped at a stiffness of at least 3800
-(`RawMotionPolicy.reducedEffectsStiffness`), settled within 150 ms. Neither is cut to an instant change, which reads
+`RawMotionScope.of(context)` gives the stricter of the two. Under `reduced`, `RawMotionPolicy` critically damps every spatial spring (one that moves, resizes or reshapes something), at its own stiffness or at what it
+takes to settle no later than it does with its bounce, so nothing overshoots and nothing is slower; a timed token keeps its time on a curve that does not overshoot; and every effects motion
+(opacity, colour) becomes a short fade, critically damped at a stiffness of at least 8600
+(`RawMotionPolicy.reducedEffectsStiffness`), settled within 100 ms. Neither is cut to an instant change, which reads
 as a flash. Under `off`, every part lands at its end at once.
 
 How much moves (by the reader's setting or an app's scope) is one read, `RawMotionScope.of(context)`, and every part
@@ -28,9 +28,8 @@ of ui_core goes by it. The platforms ask differently:
 | iOS | Reduce Motion | only dart:ui's `AccessibilityFeatures.reduceMotion`, which MediaQuery does not carry |
 
 So `MediaQuery.disableAnimationsOf(context)` alone misses an iPhone with Reduce Motion on; read
-`RawMotionScope.of(context)` instead. A widget that read it builds again
-when either setting changes. iOS's change comes as a build, not as `didChangeDependencies`, so read it in `build`
-or as you act, not once in `didChangeDependencies`.
+`RawMotionScope.of(context)` instead. A widget that read it hears it when either setting changes, in
+`didChangeDependencies` and in `build`: a spinner on the screen stops there.
 
 ## Page transitions
 

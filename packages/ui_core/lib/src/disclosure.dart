@@ -10,6 +10,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
 import 'internal/browser_menu.dart';
+import 'internal/fading_in.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'pressable.dart' show RawButton;
@@ -35,7 +36,8 @@ class RawDisclosureDetails {
 
   /// The region's presence on [RawDisclosure.motion]: 0 shut, 1 open. An
   /// underdamped spring passes 1 and comes back (and below 0 as it shuts):
-  /// clamp it for a `heightFactor` or an `Opacity`.
+  /// clamp it for a `heightFactor` or an `Opacity`. With less motion it is 0 or
+  /// 1 at once, and what is in the region fades in within 100 ms.
   final Animation<double> animation;
 
   /// Opens it when shut, shuts it when open: the header's press. Null while
@@ -85,8 +87,11 @@ typedef RawDisclosureLayoutBuilder = Widget Function(
 /// Flutter's [ExpansibleController] ([controller]), or a member of the
 /// nearest [RawAccordion] by its [value]. Disabled ([enabled] false): the
 /// header gets no toggle. Moving: the region's presence runs on [motion]
-/// from wherever it is, under the app's `RawMotionScope` and the reader's
-/// Reduce Motion.
+/// from wherever it is. Under the reader's Reduce Motion, or an app's
+/// `RawMotionScope` that asks for it, the presence is at its end at once, so
+/// that the region has its height and a turning arrow its place, and what is
+/// in the region fades in within 100 ms; shut, it is gone at once
+/// ([followsReduceMotion] false: it moves there too).
 ///
 /// ## Keyboard
 ///
@@ -143,6 +148,7 @@ class RawDisclosure extends StatefulWidget {
     this.regionLabel,
     this.maintainState = false,
     this.motion = const RawMotion.spring(dampingRatio: 1, stiffness: 700),
+    this.followsReduceMotion = true,
   }) : assert(
          expanded == null || controller == null,
          'expanded or controller, not both',
@@ -211,9 +217,16 @@ class RawDisclosure extends StatefulWidget {
   final bool maintainState;
 
   /// How the region moves: a spring by default (critically damped, k 700),
-  /// [RawMotion.none] to open and shut at once. Reduced under the app's
-  /// `RawMotionScope` and the reader's Reduce Motion.
+  /// [RawMotion.none] to open and shut at once. Under Reduce Motion the region
+  /// opens and shuts at once too, and fades in unless this is
+  /// [RawMotion.none]; [followsReduceMotion] false keeps this there.
   final RawMotion motion;
+
+  /// Whether it opens at once and fades in under the reader's Reduce Motion.
+  /// Defaults to true. False keeps [motion] there, for a design system whose
+  /// original moves there too, as Apple's does. With motion off
+  /// ([RawMotionMode.off]) it opens at once either way.
+  final bool followsReduceMotion;
 
   @override
   State<RawDisclosure> createState() => _RawDisclosureState();
@@ -279,12 +292,19 @@ class RawDisclosure extends StatefulWidget {
           motion,
           defaultValue: const RawMotion.spring(dampingRatio: 1, stiffness: 700),
         ),
+      )
+      ..add(
+        FlagProperty(
+          'followsReduceMotion',
+          value: followsReduceMotion,
+          ifFalse: 'moves under Reduce Motion',
+        ),
       );
   }
 }
 
 class _RawDisclosureState extends State<RawDisclosure>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late bool _own = widget.initiallyExpanded;
   _AccordionScope? _group;
   // The state the region last moved to; null before the first.
@@ -292,6 +312,9 @@ class _RawDisclosureState extends State<RawDisclosure>
   late final AnimationController _presence = AnimationController.unbounded(
     vsync: this,
   )..addStatusListener(_moved);
+  // Fades the region in under Reduce Motion, where its height is there at
+  // once; null until it first does.
+  AnimationController? _fade;
   // Round the header and the region, taking no focus themselves.
   final FocusNode _headerArea = FocusNode(
     debugLabel: 'RawDisclosure header',
@@ -349,6 +372,7 @@ class _RawDisclosureState extends State<RawDisclosure>
     widget.controller?.removeListener(_sync);
     _bodyArea.removeListener(_bodyFocusChanged);
     _presence.dispose();
+    _fade?.dispose();
     _headerArea.dispose();
     _bodyArea.dispose();
     super.dispose();
@@ -377,11 +401,22 @@ class _RawDisclosureState extends State<RawDisclosure>
       return;
     }
     if (!expanded) _keepFocus();
+    final asked = RawMotionScope.of(context);
+    final mode = asked == RawMotionMode.reduced && !widget.followsReduceMotion
+        ? RawMotionMode.full
+        : asked;
     widget.motion.drive(
       _presence,
       expanded ? 1 : 0,
-      mode: RawMotionScope.of(context),
+      mode: mode == RawMotionMode.full ? mode : RawMotionMode.off,
     );
+    if (expanded && mode == RawMotionMode.reduced) {
+      final fade = _fade ??= AnimationController(vsync: this);
+      fade.value = 0;
+      widget.motion.drive(fade, 1, mode: mode, effects: true);
+    } else {
+      _fade?.value = 1;
+    }
     if (widget.controller != null && mounted) setState(() {});
   }
 
@@ -446,6 +481,10 @@ class _RawDisclosureState extends State<RawDisclosure>
         : MergeSemantics(child: control);
     Widget? body;
     if (region || widget.maintainState) {
+      final shown = FadingIn(
+        opacity: _fade ?? kAlwaysCompleteAnimation,
+        child: widget.bodyBuilder(context, details),
+      );
       final label = widget.regionLabel;
       body = Semantics(
         container: true,
@@ -458,9 +497,9 @@ class _RawDisclosureState extends State<RawDisclosure>
         child: RawBrowserMenu.inBrowser
             ? ConstrainedBox(
                 constraints: BoxConstraints(minHeight: expanded ? 0.01 : 0),
-                child: widget.bodyBuilder(context, details),
+                child: shown,
               )
-            : widget.bodyBuilder(context, details),
+            : shown,
       );
       body = ExcludeSemantics(excluding: !expanded, child: body);
       body = Focus(

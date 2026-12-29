@@ -1,3 +1,33 @@
+## 2.11.0
+
+### Added
+
+- `page_time.dart` with `testPageTime`: with less motion a page is there, and gone, within 100 ms. The setting is an
+  iPhone's, which leaves the times of a route as they are.
+- `testTooltip` tests that a tooltip goes as a page opens over it, a menu or a dialog, while the mouse still rests on its
+  button. It needs ui_core 3.20.0.
+- `panel_theme.dart` with `testPanelTheme`: an open dialog, sheet or menu follows the app's theme when it changes, and
+  one opened from a part of the page with a theme of its own keeps that. It goes by what is drawn, so it finds a copy of
+  the theme, the page's text style taken along and a part's own colours alike.
+
+## 2.10.0
+
+### Added
+
+- `sheet.dart` with `testSheetPlace`: a sheet rises from the foot of a narrow window and stands in the middle of a wide
+  one. Escape and a press beside it close it and the focus goes back, a long one scrolls on a phone on its side, and a
+  text field in it keeps its words, its cursor and the keyboard as the window's width changes. It needs ui_core 3.19.0.
+  `testActionSheetPlace` holds the place of a sheet of actions.
+- `followEndCell` for `testSmallParts`: the button back to the newest row stands on the nearest cell of a design system's
+  grid.
+
+### Changed
+
+- `testLargeParts` holds what a slide to confirm fills: it goes to the knob's far side at every point of the way and
+  is the whole track at the end, while it works and once it is done, in both directions. `slideFillInset` is for a
+  fill that stands in from the track's edge, and null where nothing is filled; `slideKnobLikeTrack` for a knob with
+  the track's own colour in it.
+
 ## 2.9.0
 
 ### Added

@@ -1054,12 +1054,18 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
       widget.branches != null && (_paged[widget.selectedIndex] ?? false);
 
   // Springs the bar in or away as [RawAdaptiveShell.showNavigation] and a
-  // page pushed on the selected branch say.
+  // page pushed on the selected branch say; at once with less motion, as the
+  // branches change.
   void _syncBar() {
     final shown = widget.showNavigation && !(widget.hideBarOnPush && _pushed);
     if (shown == _barShown) return;
     _barShown = shown;
     if (!shown) _over.barHasRoom = false;
+    if (rawReduceMotionOf(context)) {
+      _over.barHasRoom = shown;
+      _visibility.value = shown ? 1 : 0;
+      return;
+    }
     _visibility.animateWith(
       rawSpringSimulation(
         RawMotionPolicy.of(context).springOf(widget._token),

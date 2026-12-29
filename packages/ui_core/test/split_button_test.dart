@@ -129,6 +129,52 @@ void main() {
     _states.clear();
   });
 
+  testWidgets('a screen reader hears the check of an action that has one', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      harness(
+        Center(
+          child: RawSplitButton(
+            label: 'Save',
+            onPressed: () {},
+            actions: [
+              RawSplitAction(label: 'On', onPressed: () {}, checked: true),
+              RawSplitAction(label: 'Off', onPressed: () {}, checked: false),
+              RawSplitAction(label: 'Plain', onPressed: () {}),
+            ],
+            buttonBuilder: (context, details) => Text(details.part.name),
+            itemBuilder: (context, action, states) =>
+                SizedBox(width: 120, height: 44, child: Text(action.label)),
+            surfaceBuilder: (context, info, items) =>
+                Column(mainAxisSize: MainAxisSize.min, children: items),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('toggle'));
+    await tester.pumpAndSettle();
+    for (final (label, checked) in [
+      ('On', true),
+      ('Off', false),
+      ('Plain', null),
+    ]) {
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(label)),
+        isSemantics(
+          label: label,
+          // With a check it reads as a checkbox, as in a RawMenuBar.
+          isButton: checked == null,
+          hasCheckedState: checked != null,
+          isChecked: checked ?? false,
+        ),
+        reason: label,
+      );
+    }
+    semantics.dispose();
+  });
+
   for (final direction in TextDirection.values) {
     testWidgets(
       'the default menu shifts to the screen margin in ${direction.name}',

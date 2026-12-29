@@ -14,6 +14,7 @@ import 'package:flutter/widgets.dart';
 import 'anchored_overlay.dart';
 import 'internal/anchor_open.dart';
 import 'internal/focus_visible.dart';
+import 'internal/page_in_use.dart';
 import 'internal/placement.dart';
 
 /// Shows the tooltip round it while its child has the keyboard's focus, as
@@ -26,8 +27,10 @@ import 'internal/placement.dart';
 /// tip shows at once; when the focus leaves, the tip it showed goes, and a
 /// Tab from one tipped control to the next shows the next one's. Escape hides
 /// it (a hovered tip too, from Flutter 3.50), and a tip that shows goes as its
-/// control opens a [RawPopover], a menu or a panel: pressed by a screen reader,
-/// the control has no pointer come down that would hide it.
+/// control opens a [RawPopover], or as a menu, a dialog or a page opens over the
+/// one it is on, on the app's own navigator too where the page has one of its
+/// own: pressed by a screen reader, the control has no pointer come down that
+/// would hide it.
 ///
 /// Put the [RawTooltip] in a [RawTooltipSemantics], so that a screen reader
 /// hears the tip with the control, and a control's own name once.
@@ -63,22 +66,51 @@ class _RawTooltipFocusTriggerState extends State<RawTooltipFocusTrigger> {
   // Whether the control has the focus, as last told.
   bool _focused = false;
 
-  // Whether the control opened a popover that still shows.
-  bool _open = false;
+  // Whether the control opened a popover that still shows, and whether its page
+  // is the one in front of its navigator.
+  bool _open = false, _inUse = true;
+
+  // Whether a mouse is over the control.
+  bool _over = false;
+
+  // Whether something stands over the pages round this one, and whether the
+  // next frame is looked at for it.
+  bool _covered = false, _watching = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final open = AnchorOpen.of(context);
-    if (open == _open) return;
+    final inUse = ModalRoute.isCurrentOf(context) ?? true;
+    final opened = open && !_open, covered = !inUse && _inUse;
     _open = open;
-    if (!open) return;
+    _inUse = inUse;
+    if (!opened && !covered) return;
     // An open tip also takes the first Escape from what the control opened.
     SchedulerBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_open) return;
-      if (_shown) _hide();
-      RawTooltip.dismissAllToolTips();
+      if (!mounted || !_open && _inUse) return;
+      _dismiss();
     }, debugLabel: 'RawTooltipFocusTrigger.open');
+  }
+
+  void _dismiss() {
+    if (_shown) _hide();
+    RawTooltip.dismissAllToolTips();
+  }
+
+  // The pages round this one tell it nothing: while a tip may show, each frame
+  // that comes is looked at. It asks for none.
+  void _watch() {
+    if (_watching || !_over && !_shown) return;
+    _watching = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _watching = false;
+      if (!mounted) return;
+      final covered = isCoveredOutside(context);
+      if (covered && !_covered) _dismiss();
+      _covered = covered;
+      _watch();
+    }, debugLabel: 'RawTooltipFocusTrigger.watch');
   }
 
   // The input, heard while it stands: the keys' focus shows the tip, a
@@ -133,6 +165,7 @@ class _RawTooltipFocusTriggerState extends State<RawTooltipFocusTrigger> {
     final tooltip = context.findAncestorStateOfType<RawTooltipState>();
     if (tooltip != null && tooltip.ensureTooltipVisible()) {
       _shown = true;
+      _watch();
       FocusManager.instance.addEarlyKeyEventHandler(_escape);
     }
   }
@@ -145,12 +178,21 @@ class _RawTooltipFocusTriggerState extends State<RawTooltipFocusTrigger> {
   }
 
   @override
-  Widget build(BuildContext context) => Focus(
-    canRequestFocus: false,
-    skipTraversal: true,
-    includeSemantics: false,
-    onFocusChange: _focusChanged,
-    child: widget.child,
+  Widget build(BuildContext context) => MouseRegion(
+    // Hit where the control is hit, as if nothing stood round it.
+    hitTestBehavior: HitTestBehavior.deferToChild,
+    onEnter: (_) {
+      _over = true;
+      _watch();
+    },
+    onExit: (_) => _over = false,
+    child: Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      includeSemantics: false,
+      onFocusChange: _focusChanged,
+      child: widget.child,
+    ),
   );
 }
 

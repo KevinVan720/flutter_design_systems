@@ -116,6 +116,95 @@ void main() {
     semantics.dispose();
   });
 
+  // What an app opens as a page over the button's: a menu, a dialog, a sheet.
+  // It takes no mouse here, so that nothing but its coming hides the tip.
+  // The button's page is the app's own, one in a navigator of a shell's, or one
+  // in a navigator that itself stands on a plain page, as a router's shell does.
+  Widget paged(String where) {
+    final page = Builder(
+      builder: (context) => Center(
+        child: tipped(
+          key(() => Navigator.of(context, rootNavigator: true).push(_Over())),
+        ),
+      ),
+    );
+    Widget navigator(WidgetBuilder page) => Navigator(
+      onGenerateRoute: (_) =>
+          PageRouteBuilder<void>(pageBuilder: (context, _, _) => page(context)),
+    );
+    return harness(switch (where) {
+      'a plain page' => navigator((_) => navigator((_) => page)),
+      'a shell' => RawAdaptiveShell.branches(
+        mode: RawNavigationMode.bar,
+        destinations: const [
+          RawNavigationDestination(
+            label: 'Tasks',
+            icon: Icon(IconData(0xe318)),
+          ),
+        ],
+        selectedIndex: 0,
+        onDestinationSelected: (_) {},
+        destinationBuilder: (context, destination, details) =>
+            Text(destination.label),
+        navigationBuilder: (context, details) => const SizedBox(),
+        branches: [(_) => page],
+      ),
+      _ => page,
+    });
+  }
+
+  for (final where in ['the app', 'a shell', 'a plain page']) {
+    testWidgets('a tip goes as its button opens a page over it, in a navigator '
+        'of $where', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(paged(where));
+      await tester.pumpAndSettle();
+      final mouse = await hover(tester, const Duration(milliseconds: 500));
+      expect(find.text('tip'), findsOne);
+      press(tester);
+      await wait(tester);
+      expect(find.text('Delete'), findsOne);
+      expect(find.text('tip'), findsNothing);
+
+      // Back on the page, it comes again.
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await wait(tester);
+      await mouse.moveTo(Offset.zero);
+      await wait(tester);
+      await mouse.moveTo(tester.getCenter(find.byKey(_key)));
+      await wait(tester);
+      expect(find.text('tip'), findsOne);
+      semantics.dispose();
+    });
+  }
+
+  testWidgets("a tip for the keys' focus goes as Enter opens a page", (
+    tester,
+  ) async {
+    for (final where in ['the app', 'a plain page']) {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(paged(where));
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      expect(find.text('tip'), findsOne, reason: where);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await wait(tester);
+      expect(find.text('Delete'), findsOne);
+      expect(find.text('tip'), findsNothing, reason: where);
+    }
+  });
+
+  testWidgets('with nothing over its page a tip stays, however deep', (
+    tester,
+  ) async {
+    await tester.pumpWidget(paged('a plain page'));
+    await tester.pumpAndSettle();
+    await hover(tester, const Duration(milliseconds: 500));
+    await wait(tester);
+    expect(find.text('tip'), findsOne);
+  });
+
   testWidgets("a tip for the keys' focus goes as Enter opens the menu", (
     tester,
   ) async {
@@ -126,4 +215,22 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await menuAlone(tester);
   });
+}
+
+class _Over extends PopupRoute<void> {
+  @override
+  Color? get barrierColor => null;
+  @override
+  bool get barrierDismissible => false;
+  @override
+  String? get barrierLabel => null;
+  @override
+  Duration get transitionDuration => Duration.zero;
+
+  @override
+  Widget buildModalBarrier() => const SizedBox.shrink();
+
+  @override
+  Widget buildPage(BuildContext context, _, _) =>
+      const IgnorePointer(child: Center(child: Text('Delete')));
 }

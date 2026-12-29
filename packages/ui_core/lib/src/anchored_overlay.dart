@@ -289,8 +289,8 @@ class RawPopoverInfo {
   /// ([RawPopoverPositionContext.bounds]).
   final Size maxSize;
 
-  /// 0 to 1 as it opens, 1 to 0 as it closes, on a spring (critically damped
-  /// under Reduce Motion). An underdamped spring passes 1 before it rests:
+  /// 0 to 1 as it opens, 1 to 0 as it closes, on a spring; under Reduce Motion
+  /// in a short fade, within 100 ms. An underdamped spring passes 1 before it rests:
   /// clamp it before an `Opacity`, which asserts outside 0 to 1, and let it
   /// overshoot only in a scale or a move.
   final Animation<double> animation;
@@ -1510,11 +1510,14 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   // The surface's presence to [target] on [token], from where it is.
   // Back to 0, its status says so, as a route's animation does.
   TickerFuture _run(double target, RawMotion token) {
-    final simulation = RawMotionPolicy.of(context).simulationOf(
+    final policy = RawMotionPolicy.of(context);
+    final simulation = policy.simulationOf(
       token,
       from: _presence.value,
       to: target,
       velocity: _presence.velocity,
+      // Under reduced motion as short as a fade, whatever the look's own.
+      effects: policy.reduceMotion,
     );
     return target == 0
         ? _presence.animateBackWith(simulation)

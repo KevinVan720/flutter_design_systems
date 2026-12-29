@@ -548,8 +548,7 @@ class _RawCarouselState extends State<RawCarousel> {
 
   bool? _wasStill;
 
-  // Reduce Motion: no autoplay unless the reader presses play. Followed in
-  // build as well: iOS's Reduce Motion changing comes as a build alone.
+  // Reduce Motion: no autoplay unless the reader presses play.
   void _followStill() {
     final still = _still;
     if (still == _wasStill) return;
@@ -777,7 +776,6 @@ class _RawCarouselState extends State<RawCarousel> {
 
   @override
   Widget build(BuildContext context) {
-    _followStill();
     final n = widget.itemCount;
     // The room round a slide along the way it turns, both sides.
     final room = widget.slidePadding

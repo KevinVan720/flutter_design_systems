@@ -44,6 +44,10 @@ and all, when the route goes.
 | A title, content that scrolls and buttons, in a dialog, a sheet or a popover | `RawScrollingBody` | `AlertDialog.scrollable` |
 | A row of dialog or sheet actions that stacks when it runs out of room | `RawActionBar` | `OverflowBar` |
 
+A bottom sheet suits a phone. In a wide window its foot is far from what opened it: `dialogFrom: 600` on
+`RawBottomSheetRoute` has the sheet stand in the middle there, as a dialog, and go to the foot when the window becomes
+narrower. `RawBottomSheetDetails.isDialog` tells your panel to draw all its corners.
+
 Each route traps focus while it stands, gives it back to what had it when it closes, and tells a screen reader it
 is modal. A tap on the barrier closes it unless `barrierDismissible` is false.
 

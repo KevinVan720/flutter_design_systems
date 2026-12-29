@@ -1,5 +1,6 @@
 /// Tests a design system runs on its tooltip: it shows under a resting mouse,
-/// whatever it holds, and goes when the mouse leaves; round an icon button of
+/// whatever it holds, and goes when the mouse leaves and as a menu or a dialog
+/// opens over its page; round an icon button of
 /// the same name it shows for the keyboard's focus too, once, and a screen
 /// reader hears the name once.
 ///
@@ -17,6 +18,8 @@
 /// );
 /// ```
 library;
+
+import 'dart:async';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
@@ -93,6 +96,27 @@ void testTooltip({
       expect(_shown, findsNothing, reason: 'The tooltip stays.');
     });
   }
+
+  testWidgets('a tooltip goes as a page opens over it', (tester) async {
+    await show(tester, tooltip(_words, child));
+    final mouse = await rest(tester);
+    expect(_shown, findsWidgets, reason: 'The tooltip does not show.');
+
+    // Pressed by a screen reader, a button brings a menu or a dialog and no
+    // pointer has come down. This page leaves the mouse where it is, so that
+    // nothing but its coming hides the tooltip.
+    final navigator = Navigator.of(
+      tester.element(find.byKey(_tipped)),
+      rootNavigator: true,
+    );
+    unawaited(navigator.push(_PageOver()));
+    await _wait(tester);
+    expect(_shown, findsNothing, reason: 'The tooltip is over the page.');
+    navigator.pop();
+    await _wait(tester);
+    await mouse.moveTo(Offset.zero);
+    await _wait(tester);
+  });
 
   for (final (name, make) in [
     ("a tooltip with its button's own name", () => iconButton(_words)),
@@ -223,6 +247,28 @@ void testTooltip({
       },
     );
   }
+}
+
+// A page that opens over the others and takes no pointer.
+class _PageOver extends PopupRoute<void> {
+  @override
+  Color? get barrierColor => null;
+  @override
+  bool get barrierDismissible => false;
+  @override
+  String? get barrierLabel => null;
+  @override
+  Duration get transitionDuration => Duration.zero;
+
+  @override
+  Widget buildModalBarrier() => const SizedBox.shrink();
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => const IgnorePointer(child: SizedBox.expand());
 }
 
 const _tipped = ValueKey<String>('ui_core_test tipped');

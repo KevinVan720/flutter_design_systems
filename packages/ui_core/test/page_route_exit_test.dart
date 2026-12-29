@@ -83,14 +83,16 @@ Future<(double, double)> _under(
     await tester.pumpAndSettle();
   }
   final under = over == null ? 'A' : 'M';
+  // Half of the slide's time, or of the short fade's.
+  final half = Duration(milliseconds: reduceMotion ? 50 : 150);
   nav.currentState!.push(_look('B'));
   await tester.pump();
-  await tester.pump(const Duration(milliseconds: 150));
+  await tester.pump(half);
   final coming = tester.getTopLeft(find.text(under)).dx;
   await tester.pumpAndSettle();
   nav.currentState!.pop();
   await tester.pump();
-  await tester.pump(const Duration(milliseconds: 150));
+  await tester.pump(half);
   final going = tester.getTopLeft(find.text(under)).dx;
   await tester.pumpAndSettle();
   return (coming, going);

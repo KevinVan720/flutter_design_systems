@@ -152,6 +152,61 @@ void main() {
     }),
   );
 
+  testWidgets(
+    'with less motion on an iPhone a page fades in and out in a tenth '
+    'of a second, whatever time its transition takes',
+    (tester) async {
+      final at = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        harness(
+          Navigator(
+            key: at,
+            onGenerateRoute: (_) => RawPageRoute<void>(
+              transitionsBuilder: const _Slide(),
+              builder: (_) => const Text('Recipes'),
+            ),
+          ),
+        ),
+      );
+      Future<void> come() async {
+        at.currentState!.push(
+          RawPageRoute<void>(
+            transitionsBuilder: const _Slide(),
+            builder: (_) => const Text('Soup'),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+      }
+
+      Animation<double> way() =>
+          ModalRoute.of(tester.element(find.text('Soup')))!.animation!;
+
+      // With motion it takes the transition's own time.
+      await come();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(way().isCompleted, isFalse);
+      await tester.pumpAndSettle();
+
+      // The setting comes on while the page is there: it goes by it.
+      iosReduceMotion(tester);
+      at.currentState!.pop();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(way().value, inExclusiveRange(0, 1));
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(way().value, 0);
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(find.text('Soup'), findsNothing);
+
+      await come();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(way().value, inExclusiveRange(0, 1));
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(way().value, 1);
+    },
+  );
+
   testWidgets('a new page under the same key rebuilds the screen in place, '
       'its state kept', (tester) async {
     await tester.pumpWidget(

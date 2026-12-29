@@ -8,7 +8,13 @@ Widget _tooltip(Widget words, Widget child, {String? message}) =>
     RawTooltipSemantics(
       child: RawTooltip(
         semanticsTooltip: message,
-        tooltipBuilder: (context, animation) => ExcludeSemantics(child: words),
+        // Clear of the mouse, as a design system's is: one that lies under it
+        // comes again as it goes.
+        tooltipBuilder: (context, animation) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 32),
+          child: ExcludeSemantics(child: words),
+        ),
+        ignorePointer: true,
         child: RawTooltipFocusTrigger(child: child),
       ),
     );

@@ -18,3 +18,40 @@ bool keepsOwnPlace(BuildContext context) {
   });
   return keeps;
 }
+
+/// Scrolls a list that comes back to its own place ([keepsOwnPlace]).
+///
+/// The list may have got shorter while it was away. Flutter lays it out past its
+/// end then and pulls it back; with this it stands at its end at once.
+class OwnPlaceController extends ScrollController {
+  @override
+  ScrollPosition createScrollPosition(
+    ScrollPhysics physics,
+    ScrollContext context,
+    ScrollPosition? oldPosition,
+  ) => _OwnPlacePosition(
+    physics: physics,
+    context: context,
+    oldPosition: oldPosition,
+    debugLabel: debugLabel,
+  );
+}
+
+class _OwnPlacePosition extends ScrollPositionWithSingleContext {
+  _OwnPlacePosition({
+    required super.physics,
+    required super.context,
+    super.oldPosition,
+    super.debugLabel,
+  });
+
+  @override
+  bool applyContentDimensions(double minScrollExtent, double maxScrollExtent) {
+    // The first time it is laid out it is at the place it remembers.
+    if (!haveDimensions && pixels > maxScrollExtent) {
+      correctPixels(maxScrollExtent);
+      return false;
+    }
+    return super.applyContentDimensions(minScrollExtent, maxScrollExtent);
+  }
+}

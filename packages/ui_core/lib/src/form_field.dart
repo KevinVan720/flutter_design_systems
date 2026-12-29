@@ -35,6 +35,7 @@ import 'internal/field_words.dart';
 import 'localizations.dart';
 import 'internal/semantics_proxy.dart';
 import 'internal/text_field_scope.dart';
+import 'internal/palette_field.dart';
 
 /// What a [RawInputDecorator]'s builder lays out.
 ///
@@ -401,6 +402,11 @@ class _RawFieldState extends State<RawInputDecorator> {
         hint: hint.isEmpty ? null : hint,
         invalid: invalid,
         nested: outer != null,
+        yields:
+            outer == null &&
+            name == null &&
+            told.isEmpty &&
+            PaletteField.isRound(context),
         textDirection: Directionality.maybeOf(context),
         child: RawFieldWords(
           name: unnamed ? outer.name : name,
@@ -799,6 +805,7 @@ class _FieldSemantics extends SingleChildRenderObjectWidget {
     required this.hint,
     required this.invalid,
     required this.nested,
+    required this.yields,
     required this.textDirection,
     required super.child,
   });
@@ -809,6 +816,7 @@ class _FieldSemantics extends SingleChildRenderObjectWidget {
   final String? hint;
   final bool invalid;
   final bool nested;
+  final bool yields;
   final TextDirection? textDirection;
 
   @override
@@ -820,6 +828,7 @@ class _FieldSemantics extends SingleChildRenderObjectWidget {
         hint,
         invalid,
         nested,
+        yields,
         textDirection,
       );
 
@@ -835,6 +844,7 @@ class _FieldSemantics extends SingleChildRenderObjectWidget {
       ..hint = hint
       ..invalid = invalid
       ..nested = nested
+      ..yields = yields
       ..wordsDirection = textDirection
       // A rebuild may change what the child says (a control named as the
       // field, or no longer) and leave the field's size as it was: read the
@@ -852,6 +862,7 @@ class _RenderFieldSemantics extends RenderSemanticsProxy
     this._hint,
     this._invalid,
     this._nested,
+    this._yields,
     this._wordsDirection,
   );
 
@@ -900,6 +911,39 @@ class _RenderFieldSemantics extends RenderSemanticsProxy
     if (value == _nested) return;
     _nested = value;
     markNeedsSemanticsUpdate();
+  }
+
+  // Whether it leaves the text entry on the node a look's field makes for it:
+  // a palette's field, with nothing of its own to say. Taken into this node
+  // while it is the one control, the entry would go back to that one as a clear
+  // button comes beside it, and a screen reader's text on the web with it.
+  bool _yields;
+  set yields(bool value) {
+    if (value == _yields) return;
+    _yields = value;
+    markNeedsSemanticsUpdate();
+  }
+
+  // Whether the first node under this one round the text entry takes in all
+  // that is under it.
+  static bool _entryHasNode(RenderObject n) {
+    var found = false;
+    n.visitChildrenForSemantics((c) {
+      if (found || c is RenderEditable || !_holdsEntry(c)) return;
+      final config = SemanticsConfiguration();
+      c.describeSemanticsConfiguration(config);
+      found = config.isSemanticBoundary
+          ? config.isMergingSemanticsOfDescendants || c is _RenderFieldSemantics
+          : _entryHasNode(c);
+    });
+    return found;
+  }
+
+  static bool _holdsEntry(RenderObject n) {
+    if (n is RenderEditable) return true;
+    var found = false;
+    n.visitChildrenForSemantics((c) => found = found || _holdsEntry(c));
+    return found;
   }
 
   // The direction of the words it adds (its label and hint).
@@ -951,6 +995,7 @@ class _RenderFieldSemantics extends RenderSemanticsProxy
     super.describeSemanticsConfiguration(config);
     final shape = _shape = _read();
     if (shape.carried && _nested) return;
+    if (_yields && _entryHasNode(this)) return;
     config.isSemanticBoundary = true;
     if (shape.carried) {
       config.explicitChildNodes = true;
