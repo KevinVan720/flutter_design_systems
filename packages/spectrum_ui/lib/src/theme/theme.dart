@@ -788,7 +788,8 @@ class SpectrumThemeData with Diagnosticable {
   /// Whether this is the dark look.
   bool get isDark => colors.isDark;
 
-  /// A copy with the values given changed.
+  /// A copy with the values given changed. New [colors] with no [textTheme]
+  /// recolour the text and keep its sizes, weights and typeface.
   SpectrumThemeData copyWith({
     SpectrumColors? colors,
     SpectrumTextTheme? textTheme,
@@ -871,7 +872,11 @@ class SpectrumThemeData with Diagnosticable {
     SpectrumStyle? imageViewerStyle,
   }) => SpectrumThemeData(
     colors: colors ?? this.colors,
-    textTheme: textTheme ?? this.textTheme,
+    textTheme:
+        textTheme ??
+        (colors == null
+            ? this.textTheme
+            : spectrumRecolored(this.textTheme, this.colors, colors)),
     corners: corners ?? this.corners,
     scale: scale ?? this.scale,
     glyphs: glyphs ?? this.glyphs,
