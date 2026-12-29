@@ -396,6 +396,7 @@ class _PlanLine extends StatelessWidget {
           w.duration(task.estimate),
         ].join(w.listSeparator),
         borderRadius: _Line.cornersOf(t),
+        ringInsets: _Line.focusRoom,
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: _Line.reach,
