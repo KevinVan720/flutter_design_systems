@@ -878,7 +878,8 @@ class _CapPainter extends CustomPainter {
           foot.inflate(0.6).shift(const Offset(0, 0.6)),
           Paint()
             ..color = Color.lerp(f.backlight, const Color(0xFFFFFFFF), 0.35)!
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.5),
+            // Of 0.5 or less it would be blurred the long way, in every frame.
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.51),
         );
       });
     }

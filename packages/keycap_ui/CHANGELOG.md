@@ -1,3 +1,10 @@
+## 5.9.1
+
+### Fixed
+
+- The thin light of `KeycapGlow.seam` takes a phone less time to draw. It was so slightly blurred that Flutter's renderer
+  took the long way for it, anew for every frame and key. It looks the same.
+
 ## 5.9.0
 
 ### Fixed
