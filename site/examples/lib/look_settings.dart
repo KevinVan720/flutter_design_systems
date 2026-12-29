@@ -12,6 +12,8 @@ import 'package:lacquer_ui/lacquer_ui.dart' show LacquerThemeData;
 import 'package:ledger_ui/ledger_ui.dart' show LedgerThemeData;
 import 'package:minimal_ui/minimal_ui.dart' show MinimalThemeData;
 import 'package:neumorphism_ui/neumorphism_ui.dart' show NeumorphicThemeData;
+import 'package:northern_lights_ui/northern_lights_ui.dart'
+    show AuroraThemeData;
 import 'package:pixel_art_ui/pixel_art_ui.dart' show PixelThemeData;
 import 'package:polariscope_ui/polariscope_ui.dart' show PolariscopeThemeData;
 import 'package:sketch_ui/sketch_ui.dart' show SketchThemeData;
@@ -51,6 +53,8 @@ import 'package:stint_minimal/design/settings.dart' as minimal;
 import 'package:stint_minimal/design/theme.dart' as minimal;
 import 'package:stint_neumorphism/design/settings.dart' as neumorphism;
 import 'package:stint_neumorphism/design/theme.dart' as neumorphism;
+import 'package:stint_northern_lights/design/settings.dart' as northern_lights;
+import 'package:stint_northern_lights/design/theme.dart' as northern_lights;
 import 'package:stint_pixel_art/design/settings.dart' as pixel_art;
 import 'package:stint_pixel_art/design/theme.dart' as pixel_art;
 import 'package:stint_polariscope/design/settings.dart' as polariscope;
@@ -136,6 +140,11 @@ final lookSettings = <String, SiteLook>{
     neumorphism.siteSettings,
     neumorphism.siteStyles.keys,
     (style, brightness) => neumorphism.siteTheme(style, null, brightness),
+  ),
+  'northern_lights': SiteLook<AuroraThemeData>(
+    northern_lights.siteSettings,
+    northern_lights.siteStyles.keys,
+    (style, brightness) => northern_lights.siteTheme(style, null, brightness),
   ),
   'pixel_art': SiteLook<PixelThemeData>(
     pixel_art.siteSettings,

@@ -2,6 +2,7 @@ import 'package:northern_lights_ui/northern_lights_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'palettes.dart';
+import 'settings.dart';
 
 // Four colours that tell the palettes apart.
 List<Color> _chip(AuroraLights lights) => [
@@ -49,6 +50,14 @@ AuroraThemeData siteTheme(
       ? AuroraThemeData.dark(lights: lights, effects: effects)
       : AuroraThemeData.light(lights: lights, effects: effects);
 }
+
+/// [siteTheme] with what the page round it has changed ([siteSettings]).
+AuroraThemeData siteThemeOn(
+  BuildContext context,
+  String? style,
+  String? palette,
+  Brightness brightness,
+) => siteSettings.on(context, siteTheme(style, palette, brightness));
 
 /// The colours a Style or Palette chip draws for [style] on [palette].
 List<Color> siteSwatches(
