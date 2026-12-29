@@ -16,6 +16,11 @@ import 'cap.dart';
 import 'feedback.dart';
 import 'theme.dart';
 
+// The corner of an avatar [side] wide: a quarter of that, no rounder than a
+// well's.
+double _tileCorner(KeycapThemeData theme, double side) =>
+    math.min(side / 4, theme.radius(RawCorner.medium));
+
 // A face's side under the reader's text size: it grows with text up to
 // twice its side, as its initials do, and no further.
 double _faceSide(BuildContext context, double size, double? cap) =>
@@ -91,7 +96,7 @@ class KeycapAvatar extends StatelessWidget {
       Size.square(_faceSide(context, size, maxTextScale)),
     );
     final side = face.shortestSide;
-    final r = BorderRadius.circular(side / 4);
+    final r = BorderRadius.circular(_tileCorner(theme, side));
     final edge = layered.side;
     final outline =
         keycapStyledOutline(theme, layered, RawCorner.small) ??
@@ -250,7 +255,9 @@ class KeycapAvatarGroup extends StatelessWidget {
       decoration: ringShape == null
           ? BoxDecoration(
               color: ringInk,
-              borderRadius: BorderRadius.circular(side / 4 + around.top),
+              borderRadius: BorderRadius.circular(
+                _tileCorner(theme, side) + around.top,
+              ),
             )
           : ShapeDecoration(color: ringInk, shape: ringShape),
       child: child,
@@ -289,7 +296,9 @@ class KeycapAvatarGroup extends StatelessWidget {
                       decoration: outline == null
                           ? BoxDecoration(
                               color: c.well,
-                              borderRadius: BorderRadius.circular(side / 4),
+                              borderRadius: BorderRadius.circular(
+                                _tileCorner(theme, side),
+                              ),
                             )
                           : ShapeDecoration(color: c.well, shape: outline),
                       child: Center(
@@ -364,7 +373,9 @@ class KeycapBadge extends StatelessWidget {
     final fill = layered.backgroundColor ?? c.accent.top;
     final n = count;
     final edge = layered.side;
-    Decoration plate(double radius) {
+    // No rounder than a small key's corner.
+    Decoration plate(double most) {
+      final radius = math.min(most, theme.radius(RawCorner.extraSmall));
       final outline = keycapStyledOutline(theme, layered, RawCorner.extraSmall);
       if (outline == null && edge == null) {
         return BoxDecoration(
