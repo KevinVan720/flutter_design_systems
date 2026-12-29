@@ -36,7 +36,7 @@ Used with it: [`ExpressiveIconButton`](icon-button.md), [`ExpressiveTextButton`]
 
 ## Read a conversation
 
-Ana sends two messages, then you reply twice. Your first reply was read; the second was not sent and offers Try again. Long press or right click a message to open its menu: Copy, Reply, Delete, and Try again for the one that failed.
+Ana sends two messages, then you reply twice. Your second reply was not sent and offers Try again. Long press or right click a message to open its menu: Copy, Reply, Delete, and Try again for the one that failed.
 
 ```dart
 import 'package:material_expressive_ui/material_expressive_ui.dart';
