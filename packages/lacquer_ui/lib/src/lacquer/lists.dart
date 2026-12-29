@@ -915,12 +915,13 @@ class LacquerCard extends StatelessWidget {
   /// stringing), `side` (a border round the outline, its own width), `shape`
   /// (any outline: the frame's two strings follow one that is not a
   /// [LacquerDecoBorder]), `borderRadius` or `corners` (each corner's cut,
-  /// cut as [LacquerOrnament.step] says; square leaves none), `padding` and
-  /// the frame's own slots ([LacquerFrameSlots]: its band, pitch, corner
-  /// mount and structure).
+  /// cut as [LacquerOrnament.step] says; square leaves none), `padding`,
+  /// `shadows` (none of its own; a card inside another frame takes only its
+  /// own [style]'s) and the frame's own slots ([LacquerFrameSlots]: its band,
+  /// pitch, corner mount and structure).
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding` and the frame's slots. A card standing alone makes room for
+  /// `padding`, `shadows` and the frame's slots. A card standing alone makes room for
   /// a corner mount inside when its padding is its own; given less padding
   /// than the mount needs, it goes without the mount.
   final LacquerStyle? style;
@@ -998,10 +999,23 @@ class LacquerCard extends StatelessWidget {
           child: LacquerGroundScope(ground: LacquerGround.framed, child: child),
         ),
       );
+      // Inside another frame only the card's own style lifts it: the frame
+      // round it has the theme's.
+      final shadows =
+          (inner ? RawStyleOf([style], states) : layered).shadows ?? const [];
+      final lifted = shadows.isEmpty
+          ? card
+          : DecoratedBox(
+              decoration: ShapeDecoration(
+                shape: outline.copyWith(side: BorderSide.none),
+                shadows: shadows,
+              ),
+              child: card,
+            );
       // The frame is drawn once for its size and kept as a picture; a full
       // card also stands on its own layer, so a scroll or a neighbour's
       // repaint never redraws it.
-      return full ? RepaintBoundary(child: card) : card;
+      return full ? RepaintBoundary(child: lifted) : lifted;
     }
 
     if (onTap == null) return face(const {}, null);
