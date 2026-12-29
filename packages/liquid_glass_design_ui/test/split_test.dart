@@ -843,8 +843,7 @@ void main() {
     )) {
       if (box is! DecoratedBox) {
         final look = (box as dynamic).look;
-        return (look as ({Color? color, double radius, TextDirection? way}))
-            .color;
+        return (look as dynamic).color as Color?;
       }
       if (box.decoration case ShapeDecoration(:final color?)) return color;
     }
@@ -1100,7 +1099,7 @@ void main() {
         child: page(),
       ),
     );
-    expect(fillOf(t, 'Size'), const Color(0x12000000));
+    expect(fillOf(t, 'Size'), isNull, reason: 'a step from the glass');
     await pad(t, const GlassList(children: [section]));
     expect(fillOf(t, 'Size'), const Color(0xFFFFFFFF));
   });

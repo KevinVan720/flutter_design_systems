@@ -580,7 +580,7 @@ class _RenderStepFill extends RenderProxyBox {
     _pane = null;
   }
 
-  final _layer = LayerHandle<_StepLayer>();
+  final _layer = LayerHandle<GlassStepLayer>();
 
   @override
   void attach(PipelineOwner owner) {
@@ -606,24 +606,20 @@ class _RenderStepFill extends RenderProxyBox {
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    void fill(PaintingContext context, Offset offset) {
-      final canvas = context.canvas
-        ..save()
-        ..translate(offset.dx, offset.dy);
-      _painter.paint(canvas, size);
-      canvas.restore();
-    }
-
     if (_pane != null) {
       context.addLayer(
-        (_layer.layer ??= _StepLayer())
+        (_layer.layer ??= GlassStepLayer())
           ..painter = _painter
           ..size = size
           ..offset = offset,
       );
     } else {
       _layer.layer = null;
-      fill(context, offset);
+      final canvas = context.canvas
+        ..save()
+        ..translate(offset.dx, offset.dy);
+      _painter.paint(canvas, size);
+      canvas.restore();
     }
     super.paint(context, offset);
   }
@@ -636,23 +632,45 @@ abstract class GlassStep extends CustomPainter {
 
   /// The same fill at [strength] of its step, 0 to 1.
   GlassStep at(double strength);
+
+  /// What it paints where an app fades it in a layer of its own, which has no glass for a step to be a step from: itself unless told.
+  GlassStep get apart => this;
 }
 
-// A step fill, painted anew each frame at the strength its glass gives it: a step that fades, which no layer of its own can give, since a
-// layer starts from nothing and the step would be a step from that.
-class _StepLayer extends GlassToneLayer {
+/// A step fill, painted anew each frame at the strength its glass gives it: a step that fades, which no layer of its own can give, since a
+/// layer starts from nothing and the step would be a step from that.
+class GlassStepLayer extends GlassToneLayer {
+  /// What paints the fill.
   late GlassStep painter;
+
+  /// How large it is.
   late Size size;
+
+  /// Where it lies.
   Offset offset = Offset.zero;
   ui.Picture? _picture;
+
+  // Whether something between it and the glass draws what it holds in a layer of its own, as an app's Opacity does while it fades.
+  bool get _apart {
+    for (Layer? up = parent; up != null && up is! GlassLayer; up = up.parent) {
+      if (up is OpacityLayer && up.alpha != 255 ||
+          up is ColorFilterLayer ||
+          up is ImageFilterLayer ||
+          up is ShaderMaskLayer) {
+        return true;
+      }
+    }
+    return false;
+  }
 
   @override
   void addToScene(ui.SceneBuilder builder) {
     if (GlassToneLayer.hidden) return;
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder)..translate(offset.dx, offset.dy);
-    final strength = GlassToneLayer.strength;
-    (strength < 1 ? painter.at(strength) : painter).paint(canvas, size);
+    final strength = GlassToneLayer.strength,
+        fill = strength < 1 ? painter.at(strength) : painter;
+    (_apart ? fill.apart : fill).paint(canvas, size);
     _picture?.dispose();
     builder.addPicture(Offset.zero, _picture = recorder.endRecording());
   }

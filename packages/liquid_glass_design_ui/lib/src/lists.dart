@@ -52,6 +52,90 @@ Color _cardColor(BuildContext context, double dark, double strong) =>
     ? OnSheet.cardOf(context, dark, strong)
     : macCard(context, dark) ?? _card.at(dark, strong);
 
+// How a card on glass stands off from it: [levels] from what lies under it, a share of black or white, [tint], where it can't be a step from the
+// glass, and [over] that the opaque card, as far as its sheet has turned opaque.
+typedef _CardStep = ({double levels, Color tint, Color? over});
+
+// None on the page, and on a sheet that is no glass any more.
+_CardStep? _cardStep(BuildContext context, double dark, double strong) {
+  final solid = OnGlass.of(context)
+      ? 0.0
+      : OnSheet.of(context)
+      ? OnSheet.solidOf(context)
+      : 1.0;
+  if (solid >= 1) return null;
+  double between(double a, double b, double t) => a + (b - a) * t;
+  final (light, night, strongLight, strongNight) = OnGlass.cardStep;
+  final over = OnSheet.card.at(dark, strong);
+  return (
+    levels: between(
+      between(light, night, dark),
+      between(strongLight, strongNight, dark),
+      strong,
+    ),
+    tint: OnGlass.card.at(dark, strong),
+    over: solid <= 0 ? null : over.withValues(alpha: over.a * solid),
+  );
+}
+
+// Paints the card, or a slice of it, as a step from the glass under it.
+class _StepCard extends GlassStep {
+  const _StepCard(
+    this.step,
+    this.corners,
+    this.way, {
+    this.strength = 1,
+    this.tinted = false,
+  });
+
+  final _CardStep step;
+  final BorderRadius corners;
+  final TextDirection? way;
+  final double strength;
+
+  // Whether it is the tint in place of the step.
+  final bool tinted;
+
+  @override
+  GlassStep at(double strength) => _StepCard(
+    step,
+    corners,
+    way,
+    strength: this.strength * strength,
+    tinted: tinted,
+  );
+
+  @override
+  GlassStep get apart =>
+      _StepCard(step, corners, way, strength: strength, tinted: true);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = CardShape.border(corners)
+        .getOuterPath(Offset.zero & size, textDirection: way);
+    Paint share(Color color) =>
+        Paint()..color = color.withValues(alpha: color.a * strength);
+    if (tinted) {
+      canvas.drawPath(path, share(step.tint));
+    } else {
+      final levels = step.levels * strength;
+      canvas.drawPath(
+        path,
+        glassStepPaint((levels, levels, levels, levels), 0, 0),
+      );
+    }
+    if (step.over case final over?) canvas.drawPath(path, share(over));
+  }
+
+  @override
+  bool shouldRepaint(_StepCard old) =>
+      old.step != step ||
+      old.corners != corners ||
+      old.way != way ||
+      old.strength != strength ||
+      old.tinted != tinted;
+}
+
 // Separators: one point, opaque.
 const _rule = Tones(
   Color(0xFFE8E8E8),
@@ -413,6 +497,9 @@ class GlassListSection extends StatelessWidget {
                     color: column == null
                         ? _cardColor(context, dark, strong)
                         : null,
+                    step: column == null
+                        ? _cardStep(context, dark, strong)
+                        : null,
                     children: children,
                   ),
                 ),
@@ -499,6 +586,7 @@ class GlassSliverListSection<T extends Object> extends StatelessWidget {
         sliver: _SliverCard<T>(
           section: this,
           color: _cardColor(context, dark, strong),
+          step: _cardStep(context, dark, strong),
           above: switch (header) {
             final header? => _Header(
               edge: edge,
@@ -595,7 +683,8 @@ class GlassReorderableSection<T extends Object> extends StatelessWidget {
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) {
-        final card = _cardColor(context, dark, strong);
+        final card = _cardColor(context, dark, strong),
+            step = _cardStep(context, dark, strong);
         final corners = BorderRadius.circular(sizes.corner);
         return Padding(
           padding: margin ?? GlassListSection.marginOf(context),
@@ -611,10 +700,13 @@ class GlassReorderableSection<T extends Object> extends StatelessWidget {
                 )
               else
                 SizedBox(height: _cardGap(context)),
-              DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: card,
-                  shape: CardShape.border(corners),
+              GlassStepFill(
+                toned: step != null,
+                painter: _StepCard(
+                  step ?? (levels: 0, tint: card, over: null),
+                  corners,
+                  null,
+                  tinted: step == null,
                 ),
                 child: ClipPath(
                   clipper: ShapeBorderClipper(shape: CardShape.border(corners)),
@@ -1125,12 +1217,14 @@ class _NotedState extends State<_Noted> {
 class _Card extends StatefulWidget {
   const _Card({
     required this.color,
+    required this.step,
     required this.column,
     required this.children,
   });
 
   // None in a column's list, whose rows lie on the page.
   final Color? color;
+  final _CardStep? step;
   final ColumnRows? column;
   final List<Widget> children;
 
@@ -1169,8 +1263,13 @@ class _Entry {
 // what the rows that come or go there show.
 typedef _Beyond = ({bool stands, double round});
 
-// What a card is drawn with; no colour in a column's list, whose rows lie on the page.
-typedef _CardLook = ({Color? color, double radius, TextDirection? way});
+// What a card is drawn with; no colour in a column's list, whose rows lie on the page, and a step where it lies on glass.
+typedef _CardLook = ({
+  Color? color,
+  _CardStep? step,
+  double radius,
+  TextDirection? way,
+});
 
 // Apple's, iOS 27.2. A row taken out stays where it was and fades, its own slice of the card with it, while
 // the rows after it slide up over it; a row put in fades in under them as they slide down. One critically damped spring for both, 20.8 to
@@ -1428,6 +1527,7 @@ class _CardState extends State<_Card>
     }
     final look = (
       color: widget.color,
+      step: widget.step,
       radius: Sizes.of(context).corner,
       way: Directionality.maybeOf(context),
     );
@@ -1446,12 +1546,14 @@ class _SliverCard<T extends Object> extends StatefulWidget {
   const _SliverCard({
     required this.section,
     required this.color,
+    required this.step,
     required this.above,
     required this.under,
   });
 
   final GlassSliverListSection<T> section;
   final Color color;
+  final _CardStep? step;
   final Widget above, under;
 
   List<Object> get keys {
@@ -1522,6 +1624,7 @@ class _SliverCardState<T extends Object> extends State<_SliverCard<T>>
   Widget build(BuildContext context) {
     final look = (
       color: widget.color,
+      step: widget.step,
       radius: Sizes.of(context).corner,
       way: Directionality.maybeOf(context),
     );
@@ -1692,12 +1795,30 @@ class _Slot extends ParentDataWidget<_SlotData> {
 typedef _Laid = ({RenderBox box, _SlotData data, Offset at});
 
 mixin _CardPaint on RenderObject {
-  _CardLook _look = (color: null, radius: 0, way: null);
+  _CardLook _look = (color: null, step: null, radius: 0, way: null);
   set look(_CardLook value) {
     if (value == _look) return;
+    final stepped = _look.step != null;
     _look = value;
+    if (attached && stepped != (value.step != null)) {
+      stepped ? _unmark() : _mark();
+      markNeedsCompositingBitsUpdate();
+    }
     markNeedsPaint();
   }
+
+  // The glass it lies on, which hears of a card that is a step from it.
+  RenderObject? _pane;
+
+  void _mark() => _pane = markToned(this);
+
+  void _unmark() {
+    unmarkToned(_pane);
+    _pane = null;
+  }
+
+  @override
+  bool get alwaysNeedsCompositing => _look.step != null;
 
   final _fades = <RenderBox, LayerHandle<OpacityLayer>>{};
 
@@ -1716,6 +1837,7 @@ mixin _CardPaint on RenderObject {
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
+    if (_look.step != null) _mark();
     for (final row in _rows) {
       _SlotData.of(row).note?.addListener(markNeedsPaint);
     }
@@ -1723,6 +1845,7 @@ mixin _CardPaint on RenderObject {
 
   @override
   void detach() {
+    _unmark();
     super.detach();
     for (final row in _rows) {
       _SlotData.of(row).note?.removeListener(markNeedsPaint);
@@ -1755,24 +1878,34 @@ mixin _CardPaint on RenderObject {
   }
 
   void _slice(
-    Canvas canvas,
+    PaintingContext context,
     Rect rect,
     double top,
-    double bottom,
-    Color color,
-  ) {
+    double bottom, [
+    double strength = 1,
+  ]) {
     final corners = top == bottom
         ? BorderRadius.all(Radius.circular(top))
         : BorderRadius.vertical(
             top: Radius.circular(top),
             bottom: Radius.circular(bottom),
           );
-    final painter = ShapeDecoration(
-      color: color,
-      shape: CardShape.border(corners),
-    ).createBoxPainter(markNeedsPaint);
+    if (_look.step case final step?) {
+      context.addLayer(
+        GlassStepLayer()
+          ..painter = _StepCard(step, corners, _look.way, strength: strength)
+          ..size = rect.size
+          ..offset = rect.topLeft,
+      );
+      return;
+    }
+    final color = _look.color!,
+        painter = ShapeDecoration(
+          color: color.withValues(alpha: color.a * strength),
+          shape: CardShape.border(corners),
+        ).createBoxPainter(markNeedsPaint);
     painter.paint(
-      canvas,
+      context.canvas,
       rect.topLeft,
       ImageConfiguration(size: rect.size, textDirection: _look.way),
     );
@@ -1780,7 +1913,7 @@ mixin _CardPaint on RenderObject {
   }
 
   void _paintRows(PaintingContext context, List<_Laid> rows) {
-    final (:color, :radius, way: _) = _look;
+    final (:color, step: _, :radius, way: _) = _look;
     if (color == null) {
       _paintBare(context, rows);
       return;
@@ -1794,7 +1927,7 @@ mixin _CardPaint on RenderObject {
       if (data.strength >= 1) {
         void whole(PaintingContext context, Offset at) {
           if (data.aside) return _paintAside(context, box, at, top, bottom);
-          _slice(context.canvas, at & box.size, top, bottom, color);
+          _slice(context, at & box.size, top, bottom);
           context.paintChild(box, at);
         }
 
@@ -1813,13 +1946,7 @@ mixin _CardPaint on RenderObject {
         continue;
       }
       if (!data.aside) {
-        _slice(
-          context.canvas,
-          at & box.size,
-          top,
-          bottom,
-          color.withValues(alpha: color.a * data.strength),
-        );
+        _slice(context, at & box.size, top, bottom, data.strength);
       }
       faded.add(box);
       final fade = _fades.putIfAbsent(box, LayerHandle<OpacityLayer>.new);
@@ -1844,7 +1971,7 @@ mixin _CardPaint on RenderObject {
         b++;
       }
       _slice(
-        context.canvas,
+        context,
         rows[a].at &
             Size(
               rows[a].box.size.width,
@@ -1852,7 +1979,6 @@ mixin _CardPaint on RenderObject {
             ),
         radius * rows[a].data.above.round,
         radius * rows[b].data.below.round,
-        color,
       );
       a = b;
     }

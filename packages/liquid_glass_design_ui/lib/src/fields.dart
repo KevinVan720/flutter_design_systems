@@ -823,6 +823,25 @@ class _FieldPainter extends GlassStep {
     );
   }
 
+  // In a layer of its own a step would show as itself, nearly black: there it is Apple's fill for fields.
+  @override
+  _FieldPainter get apart {
+    if (fill != null) return this;
+    final flat = Color.lerp(
+      const Color(0x1F767680),
+      const Color(0x3D767680),
+      dark,
+    )!;
+    return _FieldPainter(
+      shape,
+      dark,
+      0,
+      flat.withValues(alpha: flat.a * strength),
+      line,
+      lineWidth,
+    );
+  }
+
   @override
   _FieldPainter at(double strength) => _FieldPainter(
     shape,
