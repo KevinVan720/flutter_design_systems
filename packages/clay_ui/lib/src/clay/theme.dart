@@ -579,7 +579,9 @@ class ClayColors with Diagnosticable {
   }
 
   /// The shade [fill] casts and is shaded by: its own hue, deeper and richer.
-  /// Neutral clay takes [clayShade]; the shade is never grey.
+  /// Neutral clay takes [clayShade], the background and a well take
+  /// [backgroundShade], and in light mode a neutral of an app's own between
+  /// them takes what lies between; the shade is never grey.
   Color shadeOf(Color fill) {
     if (fill == clay) return clayShade;
     if (fill == well || fill == background) return backgroundShade;
@@ -593,6 +595,7 @@ class ClayColors with Diagnosticable {
           )
           .toColor();
     }
+    if (_neutralShade(fill) case final shade?) return shade;
     if (brightness == Brightness.dark) {
       return hsl
           .withLightness((hsl.lightness * 0.28).clamp(0.02, 0.12))
@@ -603,6 +606,32 @@ class ClayColors with Diagnosticable {
         .withLightness((hsl.lightness * 0.62).clamp(0.22, 0.56))
         .withSaturation(math.min(1, hsl.saturation * 0.9 + 0.18))
         .toColor();
+  }
+
+  // The shade of a light neutral that lies between [clay], [background] and
+  // [well], or a hair beside; null where [fill] has a hue of its own. So near
+  // white a trace of lilac counts as saturated, and its own hue made richer
+  // would be a violet.
+  Color? _neutralShade(Color fill) {
+    if (brightness == Brightness.dark) return null;
+    for (final (from, to, shade) in [
+      (clay, background, clayShade),
+      (background, well, backgroundShade),
+    ]) {
+      final r = to.r - from.r, g = to.g - from.g, b = to.b - from.b;
+      final length = r * r + g * g + b * b;
+      final along =
+          (fill.r - from.r) * r + (fill.g - from.g) * g + (fill.b - from.b) * b;
+      final t = length == 0 ? 0.0 : (along / length).clamp(0.0, 1.0);
+      final near = Color.lerp(from, to, t)!;
+      final apart = [
+        (fill.r - near.r).abs(),
+        (fill.g - near.g).abs(),
+        (fill.b - near.b).abs(),
+      ].reduce(math.max);
+      if (apart <= 0.02) return Color.lerp(shade, backgroundShade, t);
+    }
+    return null;
   }
 
   /// A copy with the given colours changed.

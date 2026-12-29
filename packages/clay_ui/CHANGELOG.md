@@ -13,6 +13,8 @@
   field to type in had no name.
 - A `ClayScreen` that comes back as far down as it was left, on the page of a tab for example, fades under its bar from
   the first frame. The fade came one frame late.
+- A light neutral of your own, between Clay's white and its background, casts the neutral's soft shade
+  (`ClayColors.shadeOf`). It was taken for a colour and shaded in violet.
 
 ## 5.7.0
 
