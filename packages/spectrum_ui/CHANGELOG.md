@@ -11,6 +11,7 @@
 - A `SpectrumPromptField` takes its corner from `SpectrumCorners.panel`, and the ring round it and its glow follow. Its
   corners were fixed. In the usual theme it looks as before.
 - A `SpectrumSplitButton` takes its corners from `SpectrumCorners.button`. It had round ends whatever the theme said.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
 
 ## 1.0.0
 
