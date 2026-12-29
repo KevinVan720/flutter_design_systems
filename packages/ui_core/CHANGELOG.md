@@ -5,6 +5,9 @@
 - With less motion a chosen tab is there at once: the marker under it, the page and the strip that scrolls to it.
   `RawTabController.animateTo` took only the bounce out, and the marker went all the way.
 - With less motion a `RawChart` and a `RawPieChart` draw new values at once. Their bars and lines moved for 300 ms.
+- A calendar that opens from a `RawPopover` in a low window, where its panel has to scroll, opens at the top if the
+  chosen day shows there. It stood scrolled by the panel's padding, its head at the panel's edge. A day out of sight is
+  brought in, with half of the next week.
 
 ## 3.20.0
 
