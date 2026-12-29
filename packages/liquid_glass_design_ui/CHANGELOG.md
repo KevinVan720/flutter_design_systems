@@ -13,6 +13,8 @@
   high as theirs. A line of Chinese, Japanese or Arabic no longer makes a button higher.
 - **`showGlassSheet` brings up a sheet and hands back what it was closed with**, as `showGlassAlert` does now too: give an answer a
   `GlassAlertAction.value`.
+- **`GlassButton.plain` is a button without glass**, for a sign or words inside a page, as "Show all" over a list: in the app's accent or a colour
+  of its own, no larger than what is on it, and pale while a finger holds it, as an iPhone's is.
 - **`errorText` says what is wrong under a field**: `GlassTextField`, `GlassNumberField`, `GlassComboBox`, `GlassTagInput`,
   `GlassDatePicker` and `GlassMenuPicker`. A screen reader hears the words as they come, and the field as invalid.
 - **`GlassApp` takes what other Flutter apps do**: `onGenerateTitle`, `localeResolutionCallback` and `localeListResolutionCallback`,
