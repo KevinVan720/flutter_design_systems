@@ -4,6 +4,8 @@
 
 - On a tablet the button in a `ComicScaffold`'s footer stands at the end of the page, as it does on a computer. It stood
   at the start.
+- A menu `showComicMenu` or a `ComicMenuAnchor` opens is as wide as its words, from 180 to 320. It was always 320. A
+  list that opens from a field is as wide as the field, as before, and `ComicMenu.style` sizes a menu as before.
 
 ### Fixed
 

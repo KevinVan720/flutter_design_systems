@@ -1188,6 +1188,11 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
       padding: const EdgeInsets.all(ComicSpace.tight),
       plate: widget._raised,
       scrolls: widget._raised,
+      // As wide as its words, unless an option is more than words: a drawn one may not say how wide it is.
+      hugs: widget.items.every(
+        (item) =>
+            item.labelWidget == null || comicTextOf(item.labelWidget) != null,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2727,6 +2732,7 @@ class _RaisedFrame extends StatelessWidget {
     this.plate = false,
     this.disabled = false,
     this.scrolls = false,
+    this.hugs = false,
   });
   final Widget child;
   final ComicStyle? style;
@@ -2746,6 +2752,12 @@ class _RaisedFrame extends StatelessWidget {
   /// Its content scrolls inside the border when the space is short, so the frame itself stays whole: its bottom edge never
   /// scrolls away with the rows.
   final bool scrolls;
+
+  /// A frame that [scrolls] is as wide as its content, [_least] at least, rather than as wide as it may be.
+  final bool hugs;
+
+  static const double _least = 180;
+
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context),
@@ -2783,12 +2795,22 @@ class _RaisedFrame extends StatelessWidget {
                 ? Padding(
                     padding: edge,
                     child: SingleChildScrollView(
-                      child: Padding(padding: inner, child: content),
+                      child: hugs
+                          ? IntrinsicWidth(
+                              child: Padding(padding: inner, child: content),
+                            )
+                          : Padding(padding: inner, child: content),
                     ),
                   )
                 : Padding(padding: inner.add(edge), child: content),
           );
           if (!plate) return face;
+          final Widget raised = scrolls
+              ? ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: _least),
+                  child: face,
+                )
+              : face;
           return CustomPaint(
             painter: _PlatePainter(
               outline ?? const RoundedRectangleBorder(),
@@ -2799,7 +2821,7 @@ class _RaisedFrame extends StatelessWidget {
                 direction,
               ),
             ),
-            child: face,
+            child: raised,
           );
         },
       ),
