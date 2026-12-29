@@ -1,3 +1,17 @@
+## 5.11.1
+
+### Fixed
+
+- With `CyberdeckFocus.outline` a field with the focus has one frame, its own edge in the outline. It had a second frame
+  round the first. In error the outline goes close round the red edge.
+- Where edges are brackets (`CyberdeckLineStyle.brackets`), what lies over the page has a whole edge: a list, a menu, a
+  popover, a tooltip and a calendar opened from its field. What they covered looked out at their open sides.
+- The list of a `CyberdeckCombobox`, a `CyberdeckTagInput` and a `CyberdeckMentions` marks its value and one more row,
+  the pointer's or the keys', as a `CyberdeckSelect`'s does. The value looked like the row the keys are on.
+- The keys in an open `CyberdeckSelect` go on from its value. They began at the first row.
+- The words in a field stand in its middle with what is beside them, at 200 % text too. With several lines the button at
+  the end keeps to the last one. It stayed on the first.
+
 ## 5.11.0
 
 ### Added

@@ -548,6 +548,15 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
         );
         final glyph = layered.iconSize ?? 20;
         const cap = cyberdeckErrorCapWidth;
+        // In a field of several lines, what stands at its start is on the first
+        // line and what stands at its end on the last: each is as high as a field
+        // of one line.
+        Widget beside(Widget child) => oneLine
+            ? child
+            : ConstrainedBox(
+                constraints: BoxConstraints(minHeight: height),
+                child: Center(widthFactor: 1, heightFactor: 1, child: child),
+              );
         final fieldEdge = cyberdeckStateEdge(
           layered,
           (!widget.enabled
@@ -572,6 +581,8 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
                 (_pipFocus.value || forced.contains(WidgetState.focused)),
             color: c.focus,
             border: border,
+            isField: true,
+            isError: wrong,
             spec: CyberdeckPipSpec.cut(defaultCut),
             child: CyberdeckSurface(
               style: layered,
@@ -617,35 +628,42 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
                     Row(
                       crossAxisAlignment: oneLine
                           ? CrossAxisAlignment.center
-                          : CrossAxisAlignment.start,
+                          : CrossAxisAlignment.end,
                       children: [
-                        if (widget.leading != null)
-                          Padding(
-                            padding: EdgeInsetsDirectional.only(
-                              start: inset?.left ?? pad,
-                              top: oneLine ? 0 : inset?.top ?? pad,
-                            ),
-                            child: IconTheme.merge(
-                              data: IconThemeData(
-                                size: glyph,
-                                color: widget.enabled
-                                    ? c.textMuted
-                                    : c.textFaint,
-                              ),
-                              child: widget.leading!,
-                            ),
-                          ),
                         Expanded(
-                          child: Padding(
-                            padding:
-                                inset ?? EdgeInsets.symmetric(horizontal: pad),
-                            child: oneLine
-                                ? RawCapCenter(
+                          child: Row(
+                            crossAxisAlignment: oneLine
+                                ? CrossAxisAlignment.center
+                                : CrossAxisAlignment.start,
+                            children: [
+                              if (widget.leading != null)
+                                Padding(
+                                  padding: EdgeInsetsDirectional.only(
+                                    start: inset?.left ?? pad,
+                                  ),
+                                  child: IconTheme.merge(
+                                    data: IconThemeData(
+                                      size: glyph,
+                                      color: widget.enabled
+                                          ? c.textMuted
+                                          : c.textFaint,
+                                    ),
+                                    child: beside(widget.leading!),
+                                  ),
+                                ),
+                              Expanded(
+                                child: Padding(
+                                  padding:
+                                      inset ??
+                                      EdgeInsets.symmetric(horizontal: pad),
+                                  child: RawCapCenter(
                                     capHeightFactor:
                                         theme.textTheme.typeface.capHeight,
                                     child: named,
-                                  )
-                                : named,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         if (widget.trailing != null)
@@ -660,7 +678,7 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
                                   size: glyph,
                                   color: c.textMuted,
                                 ),
-                                child: widget.trailing!,
+                                child: beside(widget.trailing!),
                               ),
                             ),
                           ),

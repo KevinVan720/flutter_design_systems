@@ -428,6 +428,8 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
           // against the danger rim.
           color: c.focus,
           border: border,
+          isField: true,
+          isError: isError,
           spec: CyberdeckPipSpec.cut(defaultCut),
           child: CyberdeckSurface(
             style: layered,
@@ -701,6 +703,8 @@ class CyberdeckOtpField extends StatelessWidget {
             shown: slot.active && slot.focused,
             color: c.focus,
             border: border,
+            isField: true,
+            isError: slot.isError,
             spec: CyberdeckPipSpec.cut(defaultCut),
             child: CyberdeckSurface(
               style: layered,
@@ -930,6 +934,8 @@ class CyberdeckNumberField extends StatelessWidget {
           shown: focused,
           color: c.focus,
           border: border,
+          isField: true,
+          isError: wrong,
           spec: const CyberdeckPipSpec.cut(6),
           child: CyberdeckSurface(
             style: own,
@@ -1194,6 +1200,8 @@ class CyberdeckSelect<T> extends StatelessWidget {
               // The pips keep the focus colour in error (see the input group).
               color: c.focus,
               border: border,
+              isField: true,
+              isError: isError,
               spec: CyberdeckPipSpec.cut(defaultCut),
               child: CyberdeckSurface(
                 style: layered,
@@ -1292,12 +1300,15 @@ class CyberdeckSelect<T> extends StatelessWidget {
       ),
       overlayBuilder: (context, info) {
         final panel = RawStyleOf([menuStyle, theme.menuStyle], const {});
-        final border = cyberdeckBorder(
+        final border = cyberdeckWholeEdge(
           theme,
-          RawCorner.medium,
-          corners: panel.corners,
-          shape: panel.shape,
-          borderRadius: panel.borderRadius,
+          cyberdeckBorder(
+            theme,
+            RawCorner.medium,
+            corners: panel.corners,
+            shape: panel.shape,
+            borderRadius: panel.borderRadius,
+          ),
         );
         final least = math.max(
           info.anchorRect.width,
@@ -1338,6 +1349,9 @@ class CyberdeckSelect<T> extends StatelessWidget {
                             menuStyle,
                             theme.menuStyle,
                           ]),
+                          // The keys go on from the value, which the popover
+                          // brings into view.
+                          autofocus: item.value == value,
                           selected: item.value == value,
                           semanticSelected: item.value == value,
                           semanticLabel: item.effectiveSemanticLabel,
@@ -1345,119 +1359,14 @@ class CyberdeckSelect<T> extends StatelessWidget {
                             info.close();
                             onChanged?.call(item.value);
                           },
-                          builder: (context, states, _) {
-                            final row = RawStyleOf([
-                              menuStyle,
-                              theme.menuStyle,
-                            ], states);
-                            final mark = cyberdeckMarkOf(
-                              theme,
-                              item.value == value,
-                            );
-                            final picked = item.value == value;
-                            final sel = picked && mark == null;
-                            final hi =
-                                states.contains(WidgetState.hovered) ||
-                                states.contains(WidgetState.focused) ||
-                                states.contains(WidgetState.pressed);
-                            final ground = cyberdeckMarkedFill(
-                              theme,
-                              mark != null,
-                              row.backgroundColor ?? c.raised,
-                            );
-                            final overlaid =
-                                row.overlayColor?.resolve(states) != null;
-                            final fill = sel
-                                ? c.fill
-                                : cyberdeckStateFill(
-                                    row,
-                                    states,
-                                    rest: ground,
-                                    stated: hi ? c.fill : ground,
-                                  );
-                            final ink = sel || (hi && !overlaid)
-                                ? c.onFill
-                                : row.foregroundColor ?? c.text;
-                            return ConstrainedBox(
-                              constraints: cyberdeckConstraints(
-                                row,
-                                minHeight: 40,
-                              ),
-                              child: ColoredBox(
-                                color: fill,
-                                child: CustomPaint(
-                                  foregroundPainter: hi ? null : mark,
-                                  child: Padding(
-                                    padding:
-                                        row.padding(dir) ??
-                                        const EdgeInsets.symmetric(
-                                          horizontal: CyberdeckSpacing.regular,
-                                          vertical: CyberdeckSpacing.small,
-                                        ),
-                                    child: switch (itemBuilder) {
-                                      final build? => DefaultTextStyle(
-                                        style: cyberdeckTextOf(
-                                          theme.textTheme.body.copyWith(
-                                            color: ink,
-                                          ),
-                                          row.textStyle,
-                                        ),
-                                        child: IconTheme.merge(
-                                          data: IconThemeData(
-                                            size: row.iconSize ?? 16,
-                                            color: ink,
-                                          ),
-                                          child: build(context, item, {
-                                            ...states,
-                                            if (picked) WidgetState.selected,
-                                          }),
-                                        ),
-                                      ),
-                                      null => Row(
-                                        children: [
-                                          if (item.leading
-                                              case final lead?) ...[
-                                            IconTheme.merge(
-                                              data: IconThemeData(
-                                                size: row.iconSize ?? 16,
-                                                color: ink,
-                                              ),
-                                              child: lead,
-                                            ),
-                                            const SizedBox(
-                                              width: CyberdeckSpacing.small,
-                                            ),
-                                          ],
-                                          Expanded(
-                                            child: cyberdeckText(
-                                              context,
-                                              item.label,
-                                              style: cyberdeckTextOf(
-                                                theme.textTheme.body.copyWith(
-                                                  color: ink,
-                                                  fontWeight: picked
-                                                      ? FontWeight.w700
-                                                      : FontWeight.w400,
-                                                ),
-                                                row.textStyle,
-                                              ),
-                                            ),
-                                          ),
-                                          if (picked)
-                                            cyberdeckGlyph(
-                                              context,
-                                              RawGlyph.check,
-                                              size: row.iconSize ?? 16,
-                                              color: ink,
-                                            ),
-                                        ],
-                                      ),
-                                    },
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
+                          builder: (context, states, _) => _listRow(
+                            context,
+                            menuStyle,
+                            states,
+                            leading: item.leading,
+                            label: item.label,
+                            content: itemBuilder?.call(context, item, states),
+                          ),
                         ),
                     ],
                   ),
@@ -1600,18 +1509,14 @@ class CyberdeckCombobox<T extends Object> extends StatelessWidget {
         onSubmitted: (_) => field.submit(),
       ),
       surfaceBuilder: (context, list) => _listPanel(context, menuStyle, list),
+      highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       optionBuilder: (context, option, states) => _listRow(
         context,
         menuStyle,
         states,
-        active:
-            states.contains(WidgetState.focused) ||
-            states.contains(WidgetState.hovered) ||
-            states.contains(WidgetState.selected),
-        child: switch (itemBuilder) {
-          final build? => build(context, option, states),
-          null => Text(displayStringForOption(option)),
-        },
+        label: Text(displayStringForOption(option)),
+        content: itemBuilder?.call(context, option, states),
       ),
     );
   }
@@ -1624,12 +1529,15 @@ Widget _listPanel(BuildContext context, CyberdeckStyle? style, Widget list) {
   final theme = CyberdeckTheme.of(context);
   final c = theme.colors;
   final layered = RawStyleOf([style, theme.menuStyle], const {});
-  final border = cyberdeckBorder(
+  final border = cyberdeckWholeEdge(
     theme,
-    RawCorner.medium,
-    corners: layered.corners,
-    shape: layered.shape,
-    borderRadius: layered.borderRadius,
+    cyberdeckBorder(
+      theme,
+      RawCorner.medium,
+      corners: layered.corners,
+      shape: layered.shape,
+      borderRadius: layered.borderRadius,
+    ),
   );
   return Padding(
     padding: const EdgeInsets.symmetric(vertical: _listGap),
@@ -1652,50 +1560,91 @@ Widget _listPanel(BuildContext context, CyberdeckStyle? style, Widget list) {
   );
 }
 
-// A suggestion's row: the fill ink while [active], the style's `overlay`
-// over the panel's ground where one is given.
+// A row of an open list, a select's or a suggestion's: the fill under the
+// pointer and the keys, the style's `overlay` over the panel's ground where one
+// is given. The value's row stands on the fill, or in the theme's own mark, its
+// words bold and a tick at its end. [content] stands in place of all of that.
 Widget _listRow(
   BuildContext context,
   CyberdeckStyle? style,
   Set<WidgetState> states, {
-  required bool active,
-  required Widget child,
+  Widget? leading,
+  required Widget label,
+  Widget? content,
 }) {
   final theme = CyberdeckTheme.of(context);
   final c = theme.colors;
   final row = RawStyleOf([style, theme.menuStyle], states);
-  final ground = row.backgroundColor ?? c.raised;
+  final picked = states.contains(WidgetState.selected);
+  final mark = cyberdeckMarkOf(theme, picked);
+  final filled = picked && mark == null;
+  final here =
+      states.contains(WidgetState.hovered) ||
+      states.contains(WidgetState.focused) ||
+      states.contains(WidgetState.pressed);
+  final ground = cyberdeckMarkedFill(
+    theme,
+    mark != null,
+    row.backgroundColor ?? c.raised,
+  );
   final overlaid = row.overlayColor?.resolve(states) != null;
-  final ink = active && !overlaid ? c.onFill : row.foregroundColor ?? c.text;
+  final ink = filled || (here && !overlaid)
+      ? c.onFill
+      : row.foregroundColor ?? c.text;
+  final icons = IconThemeData(size: row.iconSize ?? 16, color: ink);
+  TextStyle words({FontWeight? weight}) => cyberdeckTextOf(
+    theme.textTheme.body.copyWith(color: ink, fontWeight: weight),
+    row.textStyle,
+  );
   return ConstrainedBox(
     constraints: cyberdeckConstraints(row, minHeight: 40),
     child: ColoredBox(
-      color: cyberdeckStateFill(
-        row,
-        states,
-        rest: ground,
-        stated: active ? c.fill : ground,
-      ),
-      child: Padding(
-        padding:
-            row.padding(Directionality.of(context)) ??
-            const EdgeInsets.symmetric(
-              horizontal: CyberdeckSpacing.regular,
-              vertical: CyberdeckSpacing.small,
+      color: filled
+          ? c.fill
+          : cyberdeckStateFill(
+              row,
+              states,
+              rest: ground,
+              stated: here ? c.fill : ground,
             ),
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: IconTheme.merge(
-            data: IconThemeData(size: row.iconSize ?? 16, color: ink),
-            child: cyberdeckText(
-              context,
-              child,
-              style: cyberdeckTextOf(
-                theme.textTheme.body.copyWith(color: ink),
-                row.textStyle,
+      child: CustomPaint(
+        foregroundPainter: here ? null : mark,
+        child: Padding(
+          padding:
+              row.padding(Directionality.of(context)) ??
+              const EdgeInsets.symmetric(
+                horizontal: CyberdeckSpacing.regular,
+                vertical: CyberdeckSpacing.small,
               ),
-            ),
-          ),
+          child: content != null
+              ? DefaultTextStyle(
+                  style: words(),
+                  child: IconTheme.merge(data: icons, child: content),
+                )
+              : Row(
+                  children: [
+                    if (leading != null) ...[
+                      IconTheme.merge(data: icons, child: leading),
+                      const SizedBox(width: CyberdeckSpacing.small),
+                    ],
+                    Expanded(
+                      child: cyberdeckText(
+                        context,
+                        label,
+                        style: words(
+                          weight: picked ? FontWeight.w700 : FontWeight.w400,
+                        ),
+                      ),
+                    ),
+                    if (picked)
+                      cyberdeckGlyph(
+                        context,
+                        RawGlyph.check,
+                        size: row.iconSize ?? 16,
+                        color: ink,
+                      ),
+                  ],
+                ),
         ),
       ),
     ),
@@ -1890,17 +1839,14 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
         onSubmitted: (_) => field.submit(),
       ),
       surfaceBuilder: (context, list) => _listPanel(context, menuStyle, list),
+      highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       optionBuilder: (context, option, states) => _listRow(
         context,
         menuStyle,
         states,
-        active:
-            states.contains(WidgetState.focused) ||
-            states.contains(WidgetState.hovered),
-        child: switch (itemBuilder) {
-          final build? => build(context, option, states),
-          null => Text(displayStringForOption(option)),
-        },
+        label: Text(displayStringForOption(option)),
+        content: itemBuilder?.call(context, option, states),
       ),
     );
     final shown = label ?? (labelText == null ? null : Text(labelText!));
