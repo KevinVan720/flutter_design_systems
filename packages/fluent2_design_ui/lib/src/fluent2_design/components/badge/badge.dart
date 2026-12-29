@@ -374,7 +374,7 @@ class Fluent2LabelBadge extends StatelessWidget {
     final c =
         (theme?.shapeScheme ?? Fluent2ThemeData.defaultShapeScheme).corners;
     return switch (shape) {
-      Fluent2BadgeShape.circular => height / 2,
+      Fluent2BadgeShape.circular => fluent2RoundEnd(c, height),
       Fluent2BadgeShape.rounded =>
         size.index <= Fluent2BadgeSize.small.index ? c.extraSmall : c.small,
       Fluent2BadgeShape.square => Fluent2Radius.none,

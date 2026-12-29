@@ -127,7 +127,9 @@ class _Face extends StatelessWidget {
               shape: sign == null ? BoxShape.circle : BoxShape.rectangle,
               borderRadius: sign == null
                   ? null
-                  : BorderRadius.circular(size < 28 ? 3 : 6),
+                  : BorderRadius.circular(
+                      cornerWith(context.corners, size < 28 ? 3 : 6),
+                    ),
               // Fluent's stroke that only high contrast shows.
               border: Border.all(color: context.colors.transparentStroke),
             ),
@@ -171,7 +173,9 @@ class _ProjectMark extends StatelessWidget {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: _strong(context, hue),
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: BorderRadius.circular(
+                    cornerWith(context.corners, 2),
+                  ),
                 ),
               ),
             ),
@@ -970,7 +974,9 @@ class _HoursBar extends StatelessWidget {
                 child: SizedBox(
                   height: 8,
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(
+                      cornerWith(context.corners, 4),
+                    ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: 2,
@@ -1027,7 +1033,7 @@ class _Dot extends StatelessWidget {
     child: DecoratedBox(
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(2),
+        borderRadius: BorderRadius.circular(cornerWith(context.corners, 2)),
       ),
     ),
   );
@@ -1093,8 +1099,10 @@ class _Days extends StatelessWidget {
                                 color: i == lit
                                     ? colors.brandBackground
                                     : colors.brandStroke2,
-                                borderRadius: const BorderRadius.vertical(
-                                  top: Radius.circular(3),
+                                borderRadius: BorderRadius.vertical(
+                                  top: Radius.circular(
+                                    cornerWith(context.corners, 3),
+                                  ),
                                 ),
                               ),
                             ),
