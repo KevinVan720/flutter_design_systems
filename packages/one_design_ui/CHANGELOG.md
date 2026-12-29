@@ -17,6 +17,7 @@
   typeface, sizes, weights and colours you had set in the `textTheme` stay.
 - `package:one_design_ui/one_design_ui.dart` exports ui_core's `RawTapTargetScope` and `RawTapTargets`, which the README
   and the docs tell a page to use. It had to import ui_core for them.
+- Several lines of a toast with an action are as clear of its edge as those of one without. They touched it.
 
 ## 0.3.0
 
