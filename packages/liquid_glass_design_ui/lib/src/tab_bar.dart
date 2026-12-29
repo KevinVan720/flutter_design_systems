@@ -17,6 +17,7 @@ import 'concentric.dart';
 import 'dim.dart' show Tinted, greyed;
 import 'faint.dart';
 import 'button.dart' show GlassButton;
+import 'change.dart' show clearTurnsDark;
 import 'fields.dart' show GlassSearchField, searchCloseGlyph, searchLensGlyph;
 import 'page_follow.dart';
 import 'group.dart';
@@ -510,11 +511,8 @@ class GlassTabBar extends StatelessWidget {
       'The index must be one of a tab.',
     );
     final choose = onChanged;
-    // Clear glass is dark for everyone who asks for less transparency or more contrast, and so are the lens and the names on it.
-    final shade =
-        kind == GlassKind.clear &&
-        (GlassScope.reduceTransparencyOf(context) ||
-            GlassScope.highContrastOf(context));
+    // Where clear glass is dark, so are the lens and the names on it.
+    final shade = clearTurnsDark(context, kind);
     final dark = shade ? Brightness.dark : brightness,
         compact = !_strip && tabs.length <= 3;
     if (_rail) return _buildRail(context, choose, dark);

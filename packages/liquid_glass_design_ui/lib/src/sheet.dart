@@ -1736,9 +1736,14 @@ class _GlassSheetState extends State<GlassSheet>
     assert(_checked());
     // Over a page that has been made darker, regular glass is a little closer to that page.
     // A sheet is a large pane (see GlassPanel).
+    // A clear one is regular glass where clear glass would be dark on a light page: what lies on it is drawn for a light one, and at its full
+    // height it is white.
     final look = lookOf(
           context,
-          widget.kind == GlassKind.regular ? GlassKind.sheet : widget.kind,
+          widget.kind == GlassKind.regular ||
+                  clearTurnsDark(context, widget.kind)
+              ? GlassKind.sheet
+              : widget.kind,
           widget.brightness,
           null,
           1,

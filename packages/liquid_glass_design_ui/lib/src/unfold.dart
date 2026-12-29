@@ -1221,10 +1221,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
         motion: _motion,
         look: _motion.sourceWords,
         dpr: dpr,
-        child: GlassWords(
-          brightness: look.dark ? Brightness.dark : Brightness.light,
-          child: widget.child,
-        ),
+        child: OnPane(look: look, child: widget.child),
       ),
     ),
   );
@@ -1265,13 +1262,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
               side: widget.side,
               child: content == null
                   ? null
-                  : GlassWords(
-                      brightness: look.dark
-                          ? Brightness.dark
-                          : Brightness.light,
-                      panel: look.thin > 0,
-                      child: content,
-                    ),
+                  : OnPane(look: look, panel: look.thin > 0, child: content),
             ),
           ),
         ),
@@ -1535,12 +1526,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
                                 shape: _shape,
                                 child: Faint(
                                   off: choose == null,
-                                  child: GlassWords(
-                                    brightness: look.dark
-                                        ? Brightness.dark
-                                        : Brightness.light,
-                                    child: _named,
-                                  ),
+                                  child: OnPane(look: look, child: _named),
                                 ),
                               ),
                             ),

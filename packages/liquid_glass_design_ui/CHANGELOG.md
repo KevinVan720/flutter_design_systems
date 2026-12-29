@@ -1,3 +1,12 @@
+## 1.0.1
+
+- **Words on clear glass can be read with Reduce Transparency and Increase Contrast**, which make it dark on a light page too: on the button of a
+  `GlassMenu` and a `GlassMenuPicker`, on a `GlassUnfold` and on a tip of a `GlassTour` they were black there. A `GlassSheet` of clear glass is
+  regular glass then.
+- **So they can where clear glass is off** (`GlassSettings(glass: false)`): on a button, a tab bar, a search field, a one-time code, a split button
+  and words in a toolbar they were black on dark grey in light mode.
+- **A `GlassButtonGroup` of clear glass without its glass shows its words with Increase Contrast.** They were white on a white page.
+
 ## 1.0.0
 
 From this version on nothing is renamed or removed before 2.0. It needs ui_core 3.20.

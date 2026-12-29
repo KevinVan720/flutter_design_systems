@@ -20,7 +20,7 @@ import 'package:ui_core/ui_core.dart'
 
 import 'alert.dart' show glassDimDark, glassDimLight;
 import 'button.dart' show GlassButtonSize;
-import 'change.dart' show GlassPanel;
+import 'change.dart' show clearTurnsDark, GlassPanel;
 import 'desk_menu.dart';
 import 'glass.dart';
 import 'hover.dart';
@@ -1901,12 +1901,7 @@ class _GlassSplitButtonState extends State<GlassSplitButton> {
       child: TonesChange(
         brightness: brightness,
         builder: (context, dark, strong) {
-          // Clear glass is dark for everyone who asks for less transparency or more contrast: the words on it are white, as a GlassButton's.
-          final shade =
-                  kind == GlassKind.clear &&
-                  (GlassScope.highContrastOf(context) ||
-                      GlassScope.reduceTransparencyOf(context)),
-              look = shade ? 1.0 : dark;
+          final look = clearTurnsDark(context, kind) ? 1.0 : dark;
           final ink = _splitInk.at(look, strong), on = onPressed != null;
           final style = TextStyle(
             fontSize: size.text,

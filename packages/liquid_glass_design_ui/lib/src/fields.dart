@@ -1435,11 +1435,7 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
   Widget build(BuildContext context) => TonesChange(
     brightness: widget.brightness,
     builder: (context, dark, strong) {
-      // Clear glass is dark for everyone who asks for less transparency or more contrast: its words turn light then, as a button's do.
-      final shade =
-          widget.kind == GlassKind.clear &&
-          (GlassScope.highContrastOf(context) ||
-              GlassScope.reduceTransparencyOf(context));
+      final shade = clearTurnsDark(context, widget.kind);
       final light = shade ? 1.0 : dark,
           ink = Color.lerp(_black, _white, light)!,
           accent = GlassScope.accentOf(context);

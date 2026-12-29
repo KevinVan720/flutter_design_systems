@@ -16,7 +16,7 @@ import 'app.dart' show bringsOut, markLargeTitle, setComesOut;
 import 'bar_flight.dart';
 import 'beside.dart';
 import 'built_in_words.dart';
-import 'change.dart' show lookOf;
+import 'change.dart' show clearTurnsDark, lookOf;
 import 'style.dart' show isGlass;
 import 'dim.dart' show greyed;
 import 'glass.dart';
@@ -819,11 +819,10 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
     final darker = tint == null || on || dark || tint == accent
         ? 0.0
         : _darker(tint);
-    // Clear glass is dark for everyone who asks for less transparency or more contrast, and what is on it white.
+    // Off glass its buttons have no background unless they are tinted, and are in the page's ink.
     final shade =
-        widget.kind == GlassKind.clear &&
-        (GlassScope.reduceTransparencyOf(context) ||
-            GlassScope.highContrastOf(context));
+        clearTurnsDark(context, widget.kind) &&
+        (isGlass(context) || tint != null);
     final words = tint == null
             ? null
             : wordsOn(tint, dark || shade ? Brightness.dark : Brightness.light),
@@ -4362,10 +4361,7 @@ class GlassBarStatus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final keys = _Keys.of(context, _Place.of(context) ?? GlassBarPlace.bottom);
-    final shade =
-        kind == GlassKind.clear &&
-        (GlassScope.reduceTransparencyOf(context) ||
-            GlassScope.highContrastOf(context));
+    final shade = clearTurnsDark(context, kind);
     return _capped(
       context,
       Glass(
