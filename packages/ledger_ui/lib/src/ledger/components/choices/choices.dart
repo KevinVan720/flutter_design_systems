@@ -72,9 +72,10 @@ class LedgerMenuItem<T> {
   final Key? key;
 }
 
-/// A menu: a slip of the raised paper 300 wide, lifted on the
+/// A menu: a slip of the raised paper, lifted on the
 /// menu's shadow, a mono [head] over its [items], one choice of a set
-/// (the months Spending can show): each 46 tall, the chosen one checked
+/// (the months Spending can show). It is 300 wide with a [head] or amounts,
+/// else as wide as its words, from 180 to 300. Each item is 46 tall, the chosen one checked
 /// in the green on the paper. Stand it 10 under the control that opens it
 /// (centred under it on a phone, at its start from 1024). One item at a
 /// time is marked under its text, the pointer's underline or the
@@ -142,12 +143,44 @@ class LedgerMenu<T> extends StatelessWidget {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.menu], const {});
     final larger = MediaQuery.textScalerOf(context).scale(1) > 1;
+    // A menu of words is as wide as they are; one with figures at its end or
+    // a head keeps its measure.
+    final words = head == null && items.every((item) => item.amount == null);
+    const ticks = true;
+    final rows = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (head case final h?)
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: _padX,
+              vertical: _headPad,
+            ),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: t.hairline)),
+            ),
+            // `.menu-head` is a block of running copy holding a `.meta`
+            // span: its line is the body's 21.75.
+            child: ledgerText(
+              h,
+              upper: true,
+              style: so.textStyleOver(t.meta),
+              strutStyle: StrutStyle.fromTextStyle(t.body),
+            ),
+          ),
+        for (final (i, item) in items.indexed)
+          _item(context, t, item, first: i == 0, larger: larger, ticks: ticks),
+      ],
+    );
     return Semantics(
       container: true,
       explicitChildNodes: true,
       label: semanticLabel,
       child: Container(
-        constraints: so.sized(const BoxConstraints.tightFor(width: _width)),
+        constraints: so.sized(
+          BoxConstraints(minWidth: words ? _least : _width, maxWidth: _width),
+        ),
         padding:
             so.padding(Directionality.of(context)) ??
             const EdgeInsets.symmetric(vertical: _padY),
@@ -159,32 +192,7 @@ class LedgerMenu<T> extends StatelessWidget {
           ),
         ),
         child: LedgerMenuMarks(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (head case final h?)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: _padX,
-                    vertical: _headPad,
-                  ),
-                  decoration: BoxDecoration(
-                    border: Border(bottom: BorderSide(color: t.hairline)),
-                  ),
-                  // `.menu-head` is a block of running copy holding a `.meta`
-                  // span: its line is the body's 21.75.
-                  child: ledgerText(
-                    h,
-                    upper: true,
-                    style: so.textStyleOver(t.meta),
-                    strutStyle: StrutStyle.fromTextStyle(t.body),
-                  ),
-                ),
-              for (final (i, item) in items.indexed)
-                _item(context, t, item, first: i == 0, larger: larger),
-            ],
-          ),
+          child: words ? IntrinsicWidth(child: rows) : rows,
         ),
       ),
     );
@@ -196,6 +204,7 @@ class LedgerMenu<T> extends StatelessWidget {
     LedgerMenuItem<T> item, {
     required bool first,
     required bool larger,
+    required bool ticks,
   }) {
     final on = item.value == value;
     final so = LedgerStyleOf(
@@ -298,17 +307,18 @@ class LedgerMenu<T> extends StatelessWidget {
             child: Row(
               spacing: _gap,
               children: [
-                SizedBox(
-                  width: _check,
-                  child: on
-                      ? LedgerRoleGlyph(
-                          RawGlyph.check,
-                          LucideIcons.check,
-                          size: so.iconSize ?? _checkGlyph,
-                          color: t.accent,
-                        )
-                      : null,
-                ),
+                if (ticks)
+                  SizedBox(
+                    width: _check,
+                    child: on
+                        ? LedgerRoleGlyph(
+                            RawGlyph.check,
+                            LucideIcons.check,
+                            size: so.iconSize ?? _checkGlyph,
+                            color: t.accent,
+                          )
+                        : null,
+                  ),
                 Expanded(child: body(marks)),
               ],
             ),
@@ -321,6 +331,7 @@ class LedgerMenu<T> extends StatelessWidget {
   // `.menu`: 300 wide, 6 0; `.menu-head` 8 16 8; `.menu-item` 46 tall,
   // 0 16, 12 apart; `.menu-check` 18 wide, its glyph 16.
   static const double _width = 300;
+  static const double _least = 180;
   static const double _padY = 6;
   static const double _padX = 16;
   static const double _headPad = 8;

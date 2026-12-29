@@ -5,6 +5,8 @@
 - From 600 wide the button in a `LedgerScreen`'s footer stands at the end of the page's column, as wide as its words. It
   stood at the start. On a phone it is as wide as the page, as before. With `expand` it is up to 320 wide from 600, at
   the end too.
+- A `LedgerMenu` of words alone is as wide as they are, from 180 to 300. It was always 300. A menu with a head or with
+  amounts keeps its 300.
 
 ## 5.7.1
 
