@@ -6,6 +6,10 @@
   They stood at the foot, far from what opened them. On a phone they rise from the foot as before. `dialogFrom` on
   `showAuroraBottomSheet` and `showAuroraActionSheet` sets the width; null keeps them at the foot of every window.
 
+### Fixed
+
+- A `AuroraNumberField` takes a tap over its whole height. A tap over or under the number did nothing.
+
 ## 0.3.0
 
 - `namedRanges` on `AuroraCalendar.range` and `AuroraDateRangePicker`: ranges to choose by their names, "Last 7 days"
