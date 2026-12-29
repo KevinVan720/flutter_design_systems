@@ -16,7 +16,6 @@ extension _Projects on _WorkspaceState {
             w.newProject,
             newProject,
             sign: kit.sign(StudioSign.add),
-            small: true,
           ),
       ],
       under: _Switch(
@@ -116,6 +115,7 @@ class _ProjectKey extends StatelessWidget {
         w.stageName(plan.stage),
         w.usedOfBudget(used, plan.budget),
         if (needs > 0) w.waitingForYou(needs),
+        teamWords(context, id),
       ].join(w.listSeparator),
       excludeSemantics: true,
       builder: (context, states, _) => AnimatedKeycapCap(
@@ -124,9 +124,10 @@ class _ProjectKey extends StatelessWidget {
           KeycapKind.alpha,
           states,
           corner: RawCorner.medium,
+          strength: KeycapStrength.half,
         ),
         // A big key is no thicker than the others.
-        walls: theme.profile.walls(48),
+        walls: keycapWalls(theme, 48, KeycapStrength.half),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
           child: Column(
@@ -159,68 +160,26 @@ class _ProjectKey extends StatelessWidget {
               ),
               const SizedBox(height: KeycapSpacing.regular),
               const Spacer(),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
+              WordsAndTeam(
+                words: Text(
+                  '${w.stageName(plan.stage)}\n'
+                  '${w.due} ${w.shortDate(plan.end)}',
+                  style: text.quiet,
+                ),
                 spacing: KeycapSpacing.medium,
-                children: [
-                  Expanded(
-                    child: Text(
-                      '${w.stageName(plan.stage)}\n'
-                      '${w.due} ${w.shortDate(plan.end)}',
-                      style: text.quiet,
-                    ),
-                  ),
-                  _Hands(['maya', ...crew.roomOf(id).members]),
-                ],
+                atFoot: true,
+                team: TeamFaces(
+                  ['maya', ...crew.roomOf(id).members],
+                  size: 28,
+                  gap: -4,
+                  face: (who) => _Face(who, size: 28),
+                  more: (count) => _Face.more(count, size: 28),
+                ),
               ),
             ],
           ),
         ),
       ),
-    );
-  }
-}
-
-/// The people and agents on something, one after the other; of many, the first
-/// few and how many more.
-class _Hands extends StatelessWidget {
-  const _Hands(this.who);
-
-  final List<String> who;
-
-  static const _size = 28.0, _step = 24.0, _most = 5;
-
-  @override
-  Widget build(BuildContext context) {
-    final shown = who.length > _most ? who.take(_most - 1).toList() : who;
-    final more = who.length - shown.length;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 6,
-      children: [
-        SizedBox(
-          width: _size + _step * (shown.length - 1),
-          height: _size,
-          child: Stack(
-            children: [
-              // The first lies over the next.
-              for (final (i, one) in shown.indexed.toList().reversed)
-                PositionedDirectional(
-                  start: i * _step,
-                  child: _Face(one, size: _size),
-                ),
-            ],
-          ),
-        ),
-        if (more > 0)
-          Text(
-            '+${context.words.number(more)}',
-            style: context.kit
-                .text(context)
-                .small
-                .copyWith(color: DefaultTextStyle.of(context).style.color),
-          ),
-      ],
     );
   }
 }

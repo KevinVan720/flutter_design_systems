@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_appliance/design/theme.dart';
 import 'package:stint_appliance/stint_appliance.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:stint_core/studio.dart' show TeamFaces;
 
 import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
@@ -22,6 +23,7 @@ void main() {
 
   checkEnds(studio);
   checkFacesAtEnds(studio);
+  checkBoard(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {
@@ -96,6 +98,20 @@ void main() {
       final week = under(tester, find.text('Maya Reed').last);
       final total = week.last, lines = week.sublist(0, week.length - 1);
       expect(lines.reduce((a, b) => a + b), 2 * total);
+    }
+  });
+
+  // The last of eight stood alone on a second line, beside the day.
+  testWidgets('who is on a project stands on one line, over the day', (
+    tester,
+  ) async {
+    for (final width in [640.0, 740.0, 834.0, 1024.0, 1366.0, 1440.0, 1920.0]) {
+      await studio.open(tester, 'page=projects', width: width, height: 1600);
+      final teams = find.byType(TeamFaces);
+      expect(teams, findsNWidgets(3), reason: 'at $width');
+      for (final team in teams.evaluate()) {
+        expect(team.size!.height, 26, reason: 'at $width');
+      }
     }
   });
 

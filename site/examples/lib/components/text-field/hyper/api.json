@@ -8,7 +8,7 @@
     "helperText": "Help under the field.",
     "errorText": "An error message under the field, which gets a red outline.",
     "suggestion": "The whole text as it could go on. The part after the caret shows fainter.",
-    "style": "The levers for this field: `corners` is how round it is, and `accent` colours the line round it while you type."
+    "style": "The feel for this field: `corners` is how round it is, and `accent` colours the line round it while you type."
   },
   "keyboardNote": "While you type, a line in the accent stands round the field."
 }

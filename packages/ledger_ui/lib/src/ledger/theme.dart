@@ -805,10 +805,12 @@ final class LedgerThemeData with Diagnosticable {
   /// dialog large; extra large is an app's, for the roundest paper it
   /// wants. What the hand holds (a button, a chip, a field, a search) is
   /// full: round at any height, or at most the scale's fullMaxRadius when an
-  /// app gives one. Ledger's rules are text colour to be read, so it opens no
-  /// stroke of its own; its paper lies nearly flat. An app's scheme, stroke and
-  /// shadows are drawn as given; [shapeRanges] names where Ledger's presets
-  /// keep them.
+  /// app gives one. So the steps from extra small to extra large reach the
+  /// paper alone, and only fullMaxRadius makes what is pressed less round, a
+  /// pill being Ledger's own shape for it. Ledger's rules are text colour to
+  /// be read, so it opens no stroke of its own; its paper lies nearly flat. An
+  /// app's scheme, stroke and shadows are drawn as given; [shapeRanges] names
+  /// where Ledger's presets keep them.
   ///
   /// | Shape | Ledger's | Its presets' range | Why |
   /// |---|---|---|---|
@@ -958,7 +960,9 @@ final class LedgerThemeData with Diagnosticable {
     Brightness brightness,
   ) {
     if (palette == defaultPalette) {
-      return brightness == Brightness.dark ? _ledgerDark : _ledgerLight;
+      return brightness == Brightness.dark
+          ? LedgerThemeData.dark()
+          : LedgerThemeData.light();
     }
     final day = palette.swatches, night = palette.darkSwatches;
     final quire = _ledgerLight;

@@ -3,13 +3,13 @@
 // and in both reading directions; a long series name stays inside its key;
 // and a font that arrives after the first layout moves the words to where a
 // fresh layout puts them.
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 /// A duration as a German reader's app writes it.
 String _time(double minutes) {
@@ -351,6 +351,68 @@ void main() {
       }
     });
   }
+
+  // The last label is held inside the chart, nearer to the one before it.
+  testWidgets('dates along an axis stand apart', (tester) async {
+    await tester.runAsync(keycapLoadFonts);
+    const dates = [
+      '28 Oct',
+      '4 Nov',
+      '11 Nov',
+      '18 Nov',
+      '25 Nov',
+      '2 Dec',
+      '9 Dec',
+      '16 Dec',
+      '23 Dec',
+    ];
+    for (final direction in TextDirection.values) {
+      for (final (width, n) in [
+        for (final width in const [326.0, 342.0, 358.0, 374.0])
+          for (var n = 2; n <= dates.length; n++) (width, n),
+      ]) {
+        final shown = dates.sublist(dates.length - n);
+        await tester.pumpWidget(
+          _host(
+            Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: width,
+                child: RepaintBoundary(
+                  key: const ValueKey('dates'),
+                  child: KeycapLineChart(
+                    semanticLabel: 'Hours',
+                    labels: shown,
+                    series: [
+                      KeycapChartSeries('Hours', [
+                        for (var i = 0; i < n; i++) 10.0 + 12 * i,
+                      ]),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            direction: direction,
+          ),
+        );
+        await _settle(tester);
+        final words = [for (final w in _wordsOf(tester, 'dates')) w.bounds];
+        final foot = words.map((w) => w.bottom).reduce(math.max);
+        final row = [
+          for (final w in words)
+            if (w.bottom > foot - 1) w,
+        ]..sort((a, b) => a.left.compareTo(b.left));
+        expect(row.length, greaterThan(1));
+        for (var i = 1; i < row.length; i++) {
+          expect(
+            row[i].left - row[i - 1].right,
+            greaterThan(6),
+            reason: '$n dates in $width, ${direction.name}',
+          );
+        }
+      }
+    }
+  });
 
   // Its shadows and glows aside: they fall on what stands round it.
   group('paints inside its box:', () {

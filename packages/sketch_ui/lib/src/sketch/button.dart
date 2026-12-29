@@ -77,6 +77,11 @@ class SketchButton extends StatelessWidget {
 
   final _Kind _kind;
 
+  /// Whether it is drawn round, out to its own edge, where
+  /// [SketchButton.text] keeps clear paper round its words.
+  @internal
+  bool get isDrawnRound => _kind != _Kind.text;
+
   /// Called on a press; null turns the key off.
   final VoidCallback? onPressed;
 

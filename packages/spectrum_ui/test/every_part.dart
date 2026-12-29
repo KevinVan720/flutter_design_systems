@@ -342,7 +342,7 @@ final Map<String, Widget Function()> everyPart = {
     crossAxisAlignment: CrossAxisAlignment.start,
     spacing: 8,
     children: [
-      SpectrumKbd(label: '⌘K'),
+      SpectrumKbd('⌘K'),
       SpectrumDivider(),
       SpectrumDivider(size: SpectrumDividerSize.l),
     ],
@@ -457,7 +457,7 @@ final Map<String, Widget Function()> everyPart = {
     value: DateTime(2026, 6, 18, 9, 15),
     firstDate: DateTime(2020),
     lastDate: DateTime(2030),
-    showsTime: true,
+    showTime: true,
     onChanged: any,
   ),
   'date range picker': () => SpectrumDateRangePicker(
@@ -575,10 +575,10 @@ final Map<String, Widget Function()> everyPart = {
   ),
   'step progress': () => const SpectrumStepProgress(
     steps: ['Client', 'Hours', 'Send'],
-    current: 1,
+    currentStep: 1,
   ),
   'pagination': () =>
-      const SpectrumPagination(page: 4, count: 24, onChanged: any),
+      const SpectrumPagination(page: 4, pageCount: 24, onChanged: any),
   'page dots': () =>
       const SpectrumPageDots(pageCount: 4, page: 1, onPageChanged: any),
   'rating': () => const SpectrumRating(

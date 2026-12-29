@@ -52,6 +52,7 @@ class _AppState extends State<StintTerminal> {
     widget.repository ?? widget.launch.createRepository(),
     launch: widget.launch,
     palettes: _palettes,
+    stylePalettes: _stylePalettes,
   )..refresh();
   final workspace = GlobalKey<_WorkspaceState>();
 
@@ -150,7 +151,12 @@ const _placeKeys = {
 const _timerKey = SingleActivator(LogicalKeyboardKey.keyT, alt: true);
 const _switchKey = SingleActivator(LogicalKeyboardKey.keyW, alt: true);
 
-final _palettes = [
-  for (final palette in sitePalettes)
+List<StintPalette> _offered(List<RawNamedPalette> palettes) => [
+  for (final palette in palettes)
     StintPalette(palette.id, palette.swatches.first, label: palette.label),
 ];
+final _palettes = _offered(sitePalettes);
+final _stylePalettes = {
+  for (final MapEntry(key: style, value: palettes) in siteStylePalettes.entries)
+    style: _offered(palettes),
+};

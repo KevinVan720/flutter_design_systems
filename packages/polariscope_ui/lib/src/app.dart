@@ -341,7 +341,7 @@ class _PolariscopeAppState extends State<PolariscopeApp> {
 /// layer. With Reduce Motion it is simply there.
 ///
 /// {@category Navigation}
-class PolariscopePageRoute<T> extends PageRoute<T> {
+class PolariscopePageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
   /// A route showing [builder]'s page.
   PolariscopePageRoute({
     required this.builder,
@@ -365,7 +365,7 @@ class PolariscopePageRoute<T> extends PageRoute<T> {
   bool get opaque => true;
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 320);
+  Duration get motionDuration => const Duration(milliseconds: 320);
 
   @override
   Widget buildPage(
@@ -411,7 +411,7 @@ class _PolariscopePageTransitions extends PageTransitionsBuilder {
       color: PolariscopeTheme.of(context).colors.stage,
       child: child,
     );
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return page;
+    if (rawReduceMotionOf(context)) return page;
     const ease = Cubic(0.2, 0.7, 0.25, 1);
     final direction = Directionality.of(context);
     return SlideTransition(

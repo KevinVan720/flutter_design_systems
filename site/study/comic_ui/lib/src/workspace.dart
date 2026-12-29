@@ -139,12 +139,8 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
             ),
             navigationBuilder: (context, navigation) => switch (mode) {
               // A notice stands in the middle of the page beside them.
-              RawNavigationMode.sidebar => const RawToasterKeepClear(
-                edge: RawKeepClearEdge.start,
-                child: _SideList(),
-              ),
-              RawNavigationMode.rail => RawToasterKeepClear(
-                edge: RawKeepClearEdge.start,
+              RawNavigationMode.sidebar => const StintSide(child: _SideList()),
+              RawNavigationMode.rail => StintSide(
                 child: _Rail(navigation.destinations),
               ),
               _ => _Bar(places, navigation.destinations),

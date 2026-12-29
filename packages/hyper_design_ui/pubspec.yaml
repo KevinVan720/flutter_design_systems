@@ -2,7 +2,7 @@ name: hyper_design_ui
 description: >-
   Flutter controls in white groups on pale grey, with one blue, large quiet titles and cards that give way under a
   finger.
-version: 0.3.0
+version: 1.0.1
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/hyper/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hyper/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/hyper_design_ui
@@ -17,11 +17,11 @@ topics:
 screenshots:
   - description: "The HyperOS look in light mode on a 1024 × 768 tablet: the running timer in thin figures on a blue sky, the day's plan and the week's hours on clear cards."
     path: screenshots/tablet_light.webp
-  - description: "The HyperOS look in light mode on a 375 × 812 phone: the running timer on a blue sky, over clear cards and a floating bar."
+  - description: "The HyperOS look in light mode on a 402 × 874 phone: the running timer on a blue sky, over clear cards and a floating bar."
     path: screenshots/phone_light.webp
   - description: "The HyperOS look in dark mode on a 1024 × 768 tablet: a project's talk on black, with its stages and hours on dark cards at the side."
     path: screenshots/tablet_dark.webp
-  - description: "The HyperOS look in dark mode on a 375 × 812 phone: projects with coloured signs and bars for their hours on dark cards, over a floating bar."
+  - description: "The HyperOS look in dark mode on a 402 × 874 phone: projects with coloured signs and bars for their hours on dark cards, over a floating bar."
     path: screenshots/phone_dark.webp
   - description: "Settings in light mode: white groups on pale grey, with one blue for what is on."
     path: screenshots/settings_light.webp
@@ -41,14 +41,14 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.18.0
+  ui_core: ^3.20.0
 
 dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  ui_core_test: ^2.9.0
+  ui_core_test: ^2.11.0
 
 flutter:
   shaders:

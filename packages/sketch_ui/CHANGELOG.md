@@ -1,3 +1,58 @@
+## 5.8.0
+
+### Added
+
+- `SketchMenuItem.checked`: the choice in force has a tick at the end of its row, in `SketchMenu`, `SketchContextMenu` and
+  `SketchMenuBar`. The rows' words keep one edge, the keys start on it, and a screen reader says that it is chosen.
+
+### Fixed
+
+- In a round theme the box of a `SketchCheckbox` keeps a square's corners, 5 at the most. It became a circle and read as
+  a radio. Its own style still says otherwise.
+- On a phone one key in a `SketchScreen`'s footer is as wide as the page, in the thumb's reach. It was as wide as its
+  words, at the end; from 600 wide it still is.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+
+## 5.7.0
+
+### Added
+
+- A skill for coding agents, `sketch-ui-screens`: which part to use for what, their names and parameters, what makes a
+  screen Sketch, and a checklist. `dart run skills@ get --skill sketch-ui-screens` puts it in your app.
+
+### Changed
+
+- In a window from 600 wide a bottom sheet and an action sheet stand in the middle, with no grip. The bottom sheet did
+  so from 1024, as a dialog of its own; the action sheet stood at the foot. What is typed in one stays when the
+  window's width changes. On a phone they rise from the foot as before. `dialogFrom` on `showSketchBottomSheet` and
+  `showSketchActionSheet` sets the width; null keeps them at the foot of every window.
+- An action sheet has no empty line over its title.
+- A `SketchScreen` stands in the middle of a wide window, with its bar and its footer. It stood at the start.
+  `alignment` stands it elsewhere: `AlignmentDirectional.topStart` where it was.
+
+### Deprecated
+
+- `dialogOnDesk` on `showSketchBottomSheet`: use `dialogFrom: null`.
+
+### Fixed
+
+- `SketchApp` and `SketchHost` paint Sketch's paper under every page, also where the device asks for less motion.
+  There an app's page without a `SketchScreen` had none, and on the web the light words of dark mode stood on white.
+- `SketchSlideToConfirm` fills its track to the far side of the knob, and all of it once the knob is at the end. The
+  fill stopped half-way under the knob.
+- The action of a toast stands on the line of its message. It stood up to two pixels beside it. Beside several lines it
+  stands in their middle, as before.
+- New `colors` in `SketchThemeData.copyWith` change the text's colours alone. The typefaces, sizes and weights you had set
+  in the `textTheme` went back to Sketch's own.
+- A `SketchNumberField` takes a tap over its whole height. A tap over or under the number did nothing.
+- A key with words at the end of a page's bar stands on the page's margin; it stood 8 outside it.
+- Dashed frames, the place a card is dropped in and the one for files, have the corners of the style that is on.
+- `package:sketch_ui/sketch_ui.dart` exports ui_core's `RawCarouselController`, `RawCorner`, `RawForm`, `RawGlyph`,
+  `RawGlyphs`, `RawNamedPalette`, `RawRangeValues`, `RawTextField` and `RawTypeface`, which the README and the docs tell
+  a page to use. It had to import ui_core for them.
+- An iPhone's Reduce Motion reaches the page change, the spinner and the skeleton. They moved on; only Android's setting
+  and the web's reached them.
+
 ## 5.6.0
 
 ### Added

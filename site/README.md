@@ -47,7 +47,7 @@ keeps a page for ten minutes, so leave that long between two pushes.
 | `study/` | Stint: `stint_core`, its shared model, and one edition per look. See [Stint](study/README.md). |
 | `tool/` | The page generator and templates, the site's scripts and styles, the build and the local server. |
 | `looks.json` | The looks the site shows, in order, with Flutter's Material and Cupertino as references: each design system's group, shipped styles, the site palettes and the links to its own parts. `tool/check_site_looks.dart` fails the gate and the build if a look or a reference is missing. |
-| `look_pages/` | What a look's page says of the look itself, where it has something to explain: `<look>.md`, its links written from that page (`../minimal/`). |
+| `look_pages/` | What a look's page says of the look itself, where it has something to explain: `<look>.md`, its links written from that page (`../minimal/`). Up to two sentences before the first heading go on from the package's own line at the top of the page. |
 | `look_groups.json` | The groups the looks are listed in, in order: each one's name and what it is good for. Every list of looks on the site takes them from here. The repository's README has the same groups; `tool/check_site_looks.dart` fails if it doesn't, or if a look has no group. |
 | `assets/` | The site's fonts, icon and images. |
 
@@ -88,10 +88,14 @@ node site/tool/preset_pictures.mjs --looks minimal
 
 It says which pictures hardly differ from their look's default. Where Today doesn't show a look's styles apart,
 `presetView` in `looks.json` says what Stint opens on instead, in these pictures and in the live previews, and
-`presetTouch` names a control for a finger to rest on. A look with a `stylesCaption` shows its styles side by side on its
+`presetTouch` names a control for a finger to rest on. `stylesDark` names the styles that are dark in light mode too, and
+`stylesDarkFoot` those whose foot alone is, so that the home bar of the phone round them is light. A look with a `stylesCaption` shows its styles side by side on its
 own page too, twice as large (`assets/styles/`). A preset's page gets its sentence from the
 `description` in its recipe, or from `styleLines` in `looks.json`; its code from the recipe, cut to that preset alone
 (`tool/whole_preset.dart`); and what it changes from its theme, by the list in `examples/tool/site_presets.dart`.
+
+A style that gets a new name goes into its look's `renamedStyles` in `looks.json`, the old id with the new one. Its old
+page then leads to the new one, and a link with the old id in `preset=` opens the new one, in the docs and in Stint.
 
 ## Links
 

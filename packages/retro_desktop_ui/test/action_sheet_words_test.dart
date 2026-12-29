@@ -3,7 +3,6 @@
 // "Cancel" where no words are registered; a label given is said as given.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 import 'support/plain_page.dart';
 

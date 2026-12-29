@@ -272,10 +272,16 @@ class RetroDesktopDesk extends StatelessWidget {
     // Resolved one by one, so a copy of this file that owns its pattern class still takes the theme's.
     final Decoration drawn =
         pattern?.resolve(t.colors) ?? t.desktop.resolve(t.colors);
-    if (drawn case RetroDesktopPattern(rows: [], image: null, :final paper?)) {
-      return ColoredBox(color: paper, child: child);
-    }
-    return DecoratedBox(decoration: drawn, child: child);
+    return DecoratedBox(
+      // One kind of box on plain paper and on a pattern: what stands on the desk keeps its place, a field its focus,
+      // as the style changes.
+      decoration: switch (drawn) {
+        RetroDesktopPattern(rows: [], image: null, :final paper?) =>
+          BoxDecoration(color: paper),
+        _ => drawn,
+      },
+      child: child,
+    );
   }
 
   @override

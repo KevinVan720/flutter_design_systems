@@ -1,6 +1,5 @@
 // The large parts as Fluent 2 draws them: they behave as in every design system.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
-import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/large_parts.dart';
 
 void main() {
@@ -13,6 +12,7 @@ void main() {
         debugShowCheckedModeBanner: false,
         home: child,
       ),
+      slideKnobLikeTrack: true,
       slideToConfirm: (label, onConfirm) =>
           Fluent2SlideToConfirm(label: label, onConfirm: onConfirm),
       holdToConfirm: (label, onConfirm) =>

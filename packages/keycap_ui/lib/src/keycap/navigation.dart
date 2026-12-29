@@ -13,7 +13,6 @@ import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
 import 'cap.dart';
-import 'parts/backlight.dart';
 import 'theme.dart';
 
 /// A page's top bar: a strip of the case holding a back key (or [leading]),
@@ -133,18 +132,14 @@ class KeycapAppBar extends StatelessWidget {
                           ? const SizedBox()
                           : Semantics(
                               header: true,
-                              child: RawCapCenter(
-                                child: keycapText(
-                                  title!,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.heading
-                                      .merge(layered.textStyle)
-                                      .copyWith(
-                                        fontWeight: FontWeight.w600,
-                                        color: layered.foregroundColor,
-                                      ),
-                                ),
+                              child: _barTitle(
+                                title!,
+                                theme.textTheme.heading
+                                    .merge(layered.textStyle)
+                                    .copyWith(
+                                      fontWeight: FontWeight.w600,
+                                      color: layered.foregroundColor,
+                                    ),
                               ),
                             ),
                     ),
@@ -154,7 +149,7 @@ class KeycapAppBar extends StatelessWidget {
                             ? KeycapSpacing.medium
                             : KeycapMetrics.keyGap * 2,
                       ),
-                      action,
+                      KeycapKeyLine(keys: actions, child: action),
                     ],
                   ],
                 ),
@@ -179,6 +174,18 @@ class KeycapAppBar extends StatelessWidget {
       ..add(FlagProperty('back', value: onBack != null, ifTrue: 'back'))
       ..add(IntProperty('actions', actions.length));
   }
+}
+
+// A bar's title, its middle on its keys': a line of words by its capitals, a
+// widget (a name over a line of facts) by its box.
+Widget _barTitle(Widget title, TextStyle style) {
+  final words = keycapText(
+    title,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: style,
+  );
+  return title is Text ? RawCapCenter(child: words) : words;
 }
 
 // What ui_core's shell is handed for a place's glyph, which it never draws:
@@ -218,36 +225,36 @@ class KeycapDestination {
 }
 
 // A place's legend: printed on the case, a modifier key latched under it
-// when it is the current place, a key going down under it while pressed.
+// when it is the current place, a key going down under it while pressed. The
+// printed ones stand as low as the one on the latched key, all on one line.
+// Quieter keys ([KeycapStrength]) stand up, in the case's own colour.
 KeycapCapDecoration _placeFace(
   KeycapThemeData theme,
   Set<WidgetState> states,
   bool current,
+  KeycapStrength strength,
 ) {
   final c = theme.colors;
+  final full = strength == KeycapStrength.full;
   final pressed = states.contains(WidgetState.pressed);
-  final focused = states.contains(WidgetState.focused);
   final off = states.contains(WidgetState.disabled);
-  if (current || pressed) {
-    final face = keycapKeyDecoration(theme, KeycapKind.modifier, {
+  final face = keycapKeyDecoration(
+    theme,
+    full ? KeycapKind.modifier : KeycapKind.alpha,
+    {
       if (pressed) WidgetState.pressed,
-      if (focused) WidgetState.focused,
-    }, latched: current);
-    return current ? face : face.copyWith(legend: c.text);
-  }
-  KeycapCapColors clear(KeycapCapColors k) => k.copyWith(
-    top: k.top.withValues(alpha: 0),
-    wall: k.wall.withValues(alpha: 0),
-    front: k.front.withValues(alpha: 0),
-    back: k.back.withValues(alpha: 0),
+      if (states.contains(WidgetState.focused)) WidgetState.focused,
+    },
+    latched: full && current,
+    chosen: current,
+    strength: strength,
+    ground: KeycapGround.plate,
   );
-  final none = clear(c.modifier);
-  return KeycapCapDecoration.of(none, c).copyWith(
-    legend: off ? c.textDisabled : c.textMuted,
-    edge: c.edge.withValues(alpha: 0),
-    shadow: c.shadow.withValues(alpha: 0),
-    focus: keycapFocusLight(c).withValues(alpha: focused ? 1 : 0),
-  );
+  if (current) return face.copyWith(legend: c.latchedLegend);
+  if (pressed) return face.copyWith(legend: c.text);
+  return face
+      .printed(legend: off ? c.textDisabled : c.textMuted)
+      .copyWith(travel: full ? keycapLatchTravel : 0);
 }
 
 Widget _stackedLegend(
@@ -445,11 +452,12 @@ Widget _placeKey(
 }) {
   final theme = KeycapTheme.of(context);
   final s = RawStyleOf(styles, states);
+  final strength = keycapStrengthOf(theme, s);
   final face = _placeStyled(
     theme,
     s,
     states,
-    _placeFace(theme, states, current),
+    _placeFace(theme, states, current, strength),
   );
   // Taller as its name grows: a stacked name (a bar's, a rail's) grows a
   // third at most, a side column's row of words grows in full.
@@ -465,7 +473,7 @@ Widget _placeKey(
   final tall = box.height;
   // A deeper profile's walls stand round the face, not over it: a stacked
   // key grows by the wall the classic profile does not show.
-  final walls = theme.profile.walls(tall);
+  final walls = keycapWalls(theme, tall, strength);
   final classic = KeycapProfile.classic.walls(tall);
   final deeper = stacked
       ? math.max(0.0, walls.front + walls.back - classic.front - classic.back)
@@ -1217,9 +1225,9 @@ class KeycapScaffold extends StatelessWidget {
 
 /// A page on the case: its [topBar], its [body] inside the page margin (16
 /// on a phone, 24 on a tablet, 32 on a desktop) and at most [maxWidth]
-/// wide on its start edge (under the bar's title), scrolling, and a
-/// [footer] of keys at its foot, on the same column: from 600 wide at the
-/// column's end.
+/// wide in the middle of a wider window ([alignment]), under the bar's
+/// title, scrolling, and a [footer] of keys at its foot, on the same
+/// column: from 600 wide at the column's end.
 ///
 /// ```dart
 /// KeycapScreen(topBar: const KeycapAppBar(title: Text('Settings')), body: settings)
@@ -1234,6 +1242,7 @@ class KeycapScreen extends StatelessWidget {
     this.scroll = true,
     this.fullBleed = false,
     this.maxWidth = pageWidth,
+    this.alignment = Alignment.topCenter,
     this.scrollController,
     this.style,
   });
@@ -1255,7 +1264,8 @@ class KeycapScreen extends StatelessWidget {
   /// Its top bar.
   final Widget? topBar;
 
-  /// Keys at its foot (a form's Save).
+  /// Keys at its foot (a form's Save): on a phone as wide as the page, from 600
+  /// wide as wide as they are, at the end of the page's column.
   final Widget? footer;
 
   /// Whether the body scrolls.
@@ -1266,6 +1276,11 @@ class KeycapScreen extends StatelessWidget {
 
   /// The widest the body stands.
   final double maxWidth;
+
+  /// Where the page's column stands in a window wider than it, its top bar's
+  /// title and keys and its [footer] with it: in the middle by default,
+  /// [AlignmentDirectional.topStart] at the start.
+  final AlignmentGeometry alignment;
 
   /// The body's scroll controller.
   final ScrollController? scrollController;
@@ -1304,10 +1319,10 @@ class KeycapScreen extends StatelessWidget {
           );
     final Widget column = fullBleed
         ? page
-        // On the page's start edge, under the top bar's title: one margin
-        // from the bar to the last row, whatever the window's width.
+        // Under the top bar's title: one column from the bar to the last
+        // row, whatever the window's width.
         : Align(
-            alignment: AlignmentDirectional.topStart,
+            alignment: alignment,
             heightFactor: scroll ? 1 : null,
             child: ConstrainedBox(
               constraints: keycapConstraints(
@@ -1336,7 +1351,7 @@ class KeycapScreen extends StatelessWidget {
               : fullBleed
               ? bar
               : Align(
-                  alignment: AlignmentDirectional.topStart,
+                  alignment: alignment,
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
                       maxWidth: maxWidth + 2 * margin,
@@ -1364,7 +1379,7 @@ class KeycapScreen extends StatelessWidget {
                     // Its keys stand on the content's column: from 600 wide at
                     // the column's end, under the last field, not the window's.
                     child: Align(
-                      alignment: AlignmentDirectional.topStart,
+                      alignment: alignment,
                       child: ConstrainedBox(
                         constraints: BoxConstraints(
                           maxWidth: fullBleed
@@ -1383,7 +1398,7 @@ class KeycapScreen extends StatelessWidget {
                                   alignment: AlignmentDirectional.centerEnd,
                                   child: foot,
                                 )
-                              : foot,
+                              : SizedBox(width: double.infinity, child: foot),
                         ),
                       ),
                     ),
@@ -1424,7 +1439,32 @@ class _UnderBar extends StatefulWidget {
 }
 
 class _UnderBarState extends State<_UnderBar> {
+  final GlobalKey _content = GlobalKey();
   bool _under = false;
+
+  // Whether the content has told where it is. It does so after its first frame,
+  // and a page may come back as far down as it was left: that frame asks it.
+  bool _hasTold = false;
+
+  bool _opensUnder() {
+    var under = false;
+    void look(Element element) {
+      if (under || element.widget is EditableText) return;
+      if (element case StatefulElement(
+        state: ScrollableState(:final position),
+      )) {
+        under =
+            position.axis == Axis.vertical &&
+            position.hasPixels &&
+            position.pixels > 0;
+        return;
+      }
+      element.visitChildren(look);
+    }
+
+    look(_content.currentContext! as Element);
+    return under;
+  }
 
   bool _scrolled(Notification notification) {
     final metrics = switch (notification) {
@@ -1433,6 +1473,7 @@ class _UnderBarState extends State<_UnderBar> {
       _ => null,
     };
     if (metrics != null && metrics.axis == Axis.vertical) {
+      _hasTold = true;
       final under = metrics.extentBefore > 0;
       if (under != _under) setState(() => _under = under);
     }
@@ -1446,24 +1487,37 @@ class _UnderBarState extends State<_UnderBar> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (bar != null)
-          DecoratedBox(
-            position: DecorationPosition.foreground,
-            decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(
-                  color: _under
-                      ? widget.rule
-                      : widget.rule.withValues(alpha: 0),
-                ),
-              ),
-            ),
-            child: bar,
-          ),
+        ?bar,
         Expanded(
-          child: NotificationListener<Notification>(
-            onNotification: _scrolled,
-            child: widget.content,
+          child: Stack(
+            fit: StackFit.passthrough,
+            clipBehavior: Clip.none,
+            children: [
+              NotificationListener<Notification>(
+                onNotification: _scrolled,
+                child: KeyedSubtree(key: _content, child: widget.content),
+              ),
+              // The bar's last line. It is built after the content.
+              if (bar != null)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: -1,
+                  height: 1,
+                  child: IgnorePointer(
+                    child: Builder(
+                      builder: (context) {
+                        if (!_hasTold) _under = _opensUnder();
+                        return ColoredBox(
+                          color: _under
+                              ? widget.rule
+                              : widget.rule.withValues(alpha: 0),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
         ?foot,

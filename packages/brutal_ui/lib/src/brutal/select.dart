@@ -266,6 +266,7 @@ class _BrutalSelectState<T> extends State<BrutalSelect<T>> {
                       : rule.withValues(alpha: 0),
                 ),
               ),
+              clipBehavior: Clip.antiAlias,
               child: Row(
                 children: [
                   Expanded(

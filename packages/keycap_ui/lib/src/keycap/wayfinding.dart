@@ -438,7 +438,7 @@ class _PageKey extends StatelessWidget {
                   theme.paginationStyle,
                 ], states).motion,
                 decoration: face,
-                walls: theme.profile.walls(side),
+                walls: keycapWalls(theme, side),
                 child: Padding(
                   padding:
                       sized.padding(Directionality.of(context)) ??

@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPageRouteTimes;
 
 import '../theme.dart';
 import 'route_motion.dart';
@@ -27,7 +28,8 @@ class LedgerPage<T> extends Page<T> {
 
 /// The route of a [LedgerPage]: Ledger's page transition, its content on the theme's background, rebuilt from the page
 /// whenever the page changes.
-class _LedgerPageRoute<T> extends PageRoute<T> with LedgerRouteMotion<T> {
+class _LedgerPageRoute<T> extends PageRoute<T>
+    with RawPageRouteTimes<T>, LedgerRouteMotion<T> {
   _LedgerPageRoute(LedgerPage<T> page) : super(settings: page);
 
   LedgerPage<T> get _page => settings as LedgerPage<T>;

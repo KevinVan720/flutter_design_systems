@@ -58,7 +58,7 @@ class OneTree<T extends Object> extends StatelessWidget {
   /// What a screen reader calls the tree.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.treeStyle]: the levers, the rows' face,
+  /// Its look over [OneThemeData.treeStyle]: the feel, the rows' face,
   /// the words, the icons, the corner, the least height and the cursor.
   final OneStyle? style;
 
@@ -85,6 +85,7 @@ class OneTree<T extends Object> extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 2),
       child: part.surface(
         oneRowFace(part, selected: item.selected, radius: 14),
+        rim: false,
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minHeight: part.look.minimumSize?.height ?? part.height(48),

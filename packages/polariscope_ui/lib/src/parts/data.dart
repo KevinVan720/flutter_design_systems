@@ -324,7 +324,7 @@ class _DisclosureBody extends StatelessWidget {
     final c = theme.colors;
     final d = disclosure;
     final look = RawStyleOf([d.style, theme.disclosureStyle], const {});
-    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final reduce = rawReduceMotionOf(context);
     return RawDisclosure(
       value: d.value,
       expanded: d.expanded,

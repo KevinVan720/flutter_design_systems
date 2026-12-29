@@ -101,7 +101,7 @@ final Map<String, Widget Function()> everyPart = {
     label: Text('Every week'),
   ),
   'radio group': () => OneRadioGroup<String>(
-    legendText: 'Size',
+    labelText: 'Size',
     options: const ['Small', 'Large'],
     groupValue: 'Small',
     labelOf: (size) => size,
@@ -255,12 +255,13 @@ final Map<String, Widget Function()> everyPart = {
       ),
     ],
   ),
-  'pagination': () => const OnePagination(page: 4, count: 24, onChanged: _any),
+  'pagination': () =>
+      const OnePagination(page: 4, pageCount: 24, onChanged: _any),
   'page dots': () =>
       const OnePageDots(pageCount: 5, page: 1, onPageChanged: _any),
   'steps': () => const OneStepProgress(
     steps: ['Account', 'Workspace', 'People'],
-    current: 1,
+    currentStep: 1,
   ),
   'navigation rail': () => const SizedBox(
     height: 400,
@@ -280,7 +281,7 @@ final Map<String, Widget Function()> everyPart = {
     ),
   ),
   'checkbox group': () => OneCheckboxGroup<int>(
-    legendText: 'Days at the studio',
+    labelText: 'Days at the studio',
     selectAllLabel: 'All days',
     options: const [1, 2],
     labelOf: (day) => 'Day $day',
@@ -479,7 +480,7 @@ final Map<String, Widget Function()> everyPart = {
         child: OneProgressBar(value: 0.4, semanticLabel: 'Sending'),
       ),
       OneSkeleton(width: 120, height: 20),
-      OneTag(label: Text('Running'), active: true),
+      OneTag(label: Text('Running'), tone: OneTone.accent),
       OneBadge(label: '3'),
     ],
   ),
@@ -635,7 +636,7 @@ final Map<String, Widget Function()> everyPart = {
     ],
   ),
   'empty page': () => const OneStatusView(
-    icon: OneIcons.search,
+    icon: OneIcon(OneIcons.search),
     title: Text('Nothing found'),
     message: Text('Try another word.'),
     actions: [OneButton(onPressed: _none, child: Text('Clear the search'))],
@@ -645,7 +646,7 @@ final Map<String, Widget Function()> everyPart = {
     runSpacing: 12,
     children: [
       OneTag(label: Text('Planning')),
-      OneTag(label: Text('Running'), active: true),
+      OneTag(label: Text('Running'), tone: OneTone.accent),
       OneTag(label: Text('Paid'), tone: OneTone.success),
       OneTag(label: Text('Late'), tone: OneTone.danger),
       OneTag(label: Text('Soon'), tone: OneTone.warning),

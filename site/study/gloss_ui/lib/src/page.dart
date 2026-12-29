@@ -84,7 +84,14 @@ class _Page extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (phone)
-                _Strip(title: title, facts: facts, back: back, acts: acts)
+                _Barred(
+                  child: _Strip(
+                    title: title,
+                    facts: facts,
+                    back: back,
+                    acts: acts,
+                  ),
+                )
               else if (!scroll)
                 head,
               if (phone || !scroll) ?views,
@@ -191,11 +198,11 @@ class _Drawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.glossTheme.colors;
+    final t = context.glossTheme, c = t.colors;
     final day = c.brightness == Brightness.light;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final corners = const BorderRadiusDirectional.horizontal(
-      end: Radius.circular(16),
+    final corners = BorderRadiusDirectional.horizontal(
+      end: Radius.circular(t.corner(16)),
     ).resolve(Directionality.of(context));
     return Padding(
       padding: const EdgeInsetsDirectional.only(top: 10, end: 14, bottom: 12),

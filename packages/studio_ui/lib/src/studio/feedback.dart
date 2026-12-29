@@ -20,8 +20,7 @@ import 'theme.dart';
 import 'lettering.dart';
 import 'glyphs.dart';
 
-bool _still(BuildContext context) =>
-    MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+bool _still(BuildContext context) => rawReduceMotionOf(context);
 
 /// How far something has got: a dark readout window with a row of
 /// segments, lit from the start as far as [value]. With no [value] it

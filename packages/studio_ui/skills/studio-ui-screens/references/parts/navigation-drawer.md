@@ -1,0 +1,66 @@
+# Navigation drawer: `StudioSideNavigation`
+
+A navigation drawer lists the places of an app at the side, with room for full names.
+
+**Use it** for many places, or places in groups.
+
+**Use instead:**
+
+- [`StudioNavigationRail`](navigation-rail.md) for a few places with short names.
+- [`StudioNavigationBar`](navigation-bar.md) on a phone, for three to five places.
+- [`StudioTree`](tree-view.md) for folders within folders.
+
+## How it is made
+
+`StudioSideNavigation(…)`
+
+- `required List<StudioDestination> destinations`: The destinations in reading order.
+- `required int selectedIndex`: Zero-based index of the visible page.
+- `required ValueChanged<int> onDestinationSelected`: Receives the index of the chosen destination.
+- `Widget? header`: The app's name or mark, at the top.
+- `Widget? footer`: What stands at the foot: an account, a readout.
+
+Used with it: [`StudioDestination`](page.md).
+
+## Choose from a sidebar
+
+Choose Home or Search from the open panel. The current page is printed below it.
+
+```dart
+import 'package:studio_ui/studio_ui.dart';
+
+class SwitchDestination extends StatefulWidget {
+  const SwitchDestination({super.key});
+  @override
+  State<SwitchDestination> createState() => _SwitchDestinationState();
+}
+
+class _SwitchDestinationState extends State<SwitchDestination> {
+  int selected = 0;
+  static const destinations = [
+    StudioDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+    StudioDestination(icon: Icon(LucideIcons.search), label: Text('Search')),
+  ];
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 680),
+    child: Column(
+      children: [
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: StudioSideNavigation(
+              destinations: destinations,
+              selectedIndex: selected,
+              onDestinationSelected: (next) => setState(() => selected = next),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(selected == 0 ? 'Home page' : 'Search page'),
+      ],
+    ),
+  );
+}
+```

@@ -1,0 +1,88 @@
+# Menu: `Fluent2Menu`
+
+A menu is a list of commands or choices that opens from a button.
+
+**Use it** when there are more commands than the screen has room for.
+
+**Use instead:**
+
+- [`Fluent2Select`](select.md) for an answer in a form.
+- [`showFluent2ActionSheet`](action-sheet.md) for the commands on one item on a phone.
+- [`Fluent2Popover`](popover.md) for a note or a control of another kind.
+
+## How it is made
+
+`Fluent2Menu<T>(…)`
+
+- `required List<Fluent2MenuItem<T>> items`: Commands and their return values.
+- `required ValueChanged<T> onSelected`: Called with the value of the item chosen.
+- `Widget? title`: Optional heading above the commands.
+- `String? semanticLabel`: Accessible name for the menu.
+
+`Fluent2Menu.show<T>(context, …)` gives `Future<T?>`: Opens a menu under the control `context` belongs to, over the whole app: the context of a `Builder` round that control, never the page's.
+
+- `BuildContext context`
+- `required List<Fluent2MenuItem<T>> items`: Commands and their return values.
+- `String? title`: Optional heading above the commands.
+- `String? semanticLabel`: Accessible name for the menu.
+- `BuildContext? anchor`
+- `RawPopoverAlign align = RawPopoverAlign.start`
+
+## Its pieces
+
+`Fluent2MenuItem<T>(value, label, …)`
+
+- `T value`: The value `Fluent2Menu.onSelected` is told when the item is chosen.
+- `String label`: The item's words.
+- `Widget? labelWidget`: `label` as a widget of the app's own, drawn in its place; `label` still names it (for a screen reader, search and type-ahead).
+- `Widget? icon`: The glyph before `label`; null shows none.
+- `String? secondary`: Quieter words at the item's end (a shortcut); null shows none.
+- `bool? checked`: Null draws no check column; true or false a checkable item.
+- `bool danger = false`: Whether the item destroys something, drawn in the danger colour.
+- `bool divider = false`: Whether a divider stands over the item.
+- `bool enabled = true`: False draws the item disabled; it cannot be chosen.
+
+Used with it: [`Fluent2Button`](button.md).
+
+## Choose a sort order
+
+Open Sort files and choose Date. The current order appears below the trigger. Reopen the menu and choose Name to switch back.
+
+```dart
+import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+
+class SortFiles extends StatefulWidget {
+  const SortFiles({super.key});
+  @override
+  State<SortFiles> createState() => _SortFilesState();
+}
+
+class _SortFilesState extends State<SortFiles> {
+  String order = 'Name';
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Builder(
+        builder: (anchor) => Fluent2Button(
+          onPressed: () async {
+            final sort = await Fluent2Menu.show<String>(
+              anchor,
+              semanticLabel: 'Sort files',
+              items: const [
+                Fluent2MenuItem('Name', 'Name'),
+                Fluent2MenuItem('Date', 'Date'),
+              ],
+            );
+            if (mounted && sort != null) setState(() => order = sort);
+          },
+          child: Text('Sort files'),
+        ),
+      ),
+      const SizedBox(height: 12),
+      Text('Sort order: $order'),
+    ],
+  );
+}
+```

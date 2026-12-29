@@ -877,7 +877,7 @@ class StudioPage<T> extends Page<T> {
 /// ```dart
 /// Navigator.of(context).push(StudioPageRoute<void>(builder: (context) => const StudioScreen(topBar: StudioAppBar(title: Text('Episode')), body: Text('Recorded in one take.'))))
 /// ```
-class StudioPageRoute<T> extends PageRoute<T> {
+class StudioPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
   /// A route to the page [builder] builds.
   StudioPageRoute({
     required this.builder,
@@ -894,10 +894,10 @@ class StudioPageRoute<T> extends PageRoute<T> {
   static const _swipe = SwipeBackPageTransitionsBuilder(_change);
 
   @override
-  Duration get transitionDuration => _change.transitionDuration;
+  Duration get motionDuration => _change.transitionDuration;
 
   @override
-  Duration get reverseTransitionDuration => _change.reverseTransitionDuration;
+  Duration get reverseMotionDuration => _change.reverseTransitionDuration;
 
   @override
   Color? get barrierColor => null;

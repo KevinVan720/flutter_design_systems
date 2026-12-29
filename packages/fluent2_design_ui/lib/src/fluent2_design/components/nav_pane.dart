@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import '../chrome_metrics.dart';
 import '../icons.dart';
 import '../localizations.dart';
+import '../parts/chosen.dart';
 import '../parts/nav_faces.dart';
 import '../theme.dart';
 import 'account.dart';
@@ -405,60 +406,68 @@ class _AccountFoot extends StatelessWidget {
       semanticLabel: Fluent2Localizations.of(context)
           .accountSettings(account.name),
       selected: current,
-      builder: (context, states) => Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: t.spacing.xs,
-          vertical: t.spacing.xs,
-        ),
-        decoration: BoxDecoration(
-          color: current
-              ? fluent2SubtleStep(t, t.colors.subtleBackgroundSelected)
-              : states.press.pick(
-                  t.colors.subtleBackground,
-                  fluent2SubtleStep(t, t.colors.subtleBackgroundHover),
-                  fluent2SubtleStep(t, t.colors.subtleBackgroundPressed),
-                  t.colors.subtleBackground,
+      builder: (context, states) {
+        // Its fill stays while it is the current one, or opens nothing.
+        final step = current || open == null ? Fluent2Press.rest : states.press;
+        return Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: t.spacing.xs,
+            vertical: t.spacing.xs,
+          ),
+          decoration: BoxDecoration(
+            color: current
+                ? fluent2SubtleStep(t, t.colors.subtleBackgroundSelected)
+                : states.press.pick(
+                    t.colors.subtleBackground,
+                    fluent2SubtleStep(t, t.colors.subtleBackgroundHover),
+                    fluent2SubtleStep(t, t.colors.subtleBackgroundPressed),
+                    t.colors.subtleBackground,
+                  ),
+            borderRadius: BorderRadius.circular(t.radiusMedium),
+          ),
+          child: Row(
+            spacing: t.spacing.s,
+            children: [
+              // The collapsed rail's width is fixed: its avatar keeps its
+              // size at any text size, as a rail's glyphs do.
+              MediaQuery.withNoTextScaling(
+                child: Fluent2Avatar(
+                  name: account.name,
+                  initials: account.initials,
+                  image: account.image,
+                  color: Fluent2AvatarColor.colorful,
                 ),
-          borderRadius: BorderRadius.circular(t.radiusMedium),
-        ),
-        child: Row(
-          spacing: t.spacing.s,
-          children: [
-            // The collapsed rail's width is fixed: its avatar keeps its
-            // size at any text size, as a rail's glyphs do.
-            MediaQuery.withNoTextScaling(
-              child: Fluent2Avatar(
-                name: account.name,
-                initials: account.initials,
-                image: account.image,
-                color: Fluent2AvatarColor.colorful,
               ),
-            ),
-            if (!collapsed)
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      account.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: current ? t.body1Strong : t.body1,
-                    ),
-                    if (account.meta != null)
+              if (!collapsed)
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        account.meta!,
+                        account.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: t.caption1.c(t.textSecondary),
+                        style: (current ? t.body1Strong : t.body1).c(
+                          fluent2RowInk(t.colors, step, chosen: current),
+                        ),
                       ),
-                  ],
+                      if (account.meta != null)
+                        Text(
+                          account.meta!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: t.caption1.c(
+                            fluent2RowQuietInk(t.colors, step, chosen: current),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-          ],
-        ),
-      ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

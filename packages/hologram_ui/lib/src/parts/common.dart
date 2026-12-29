@@ -14,6 +14,42 @@ double hologramRadiusOf(RawStyleOf look, double fallback) {
   return r.resolve(TextDirection.ltr).topLeft.x;
 }
 
+/// The corner of a small part whose own is [own] while a control's is 10: in
+/// proportion as [HologramThemeData.controlRadius] makes the controls rounder
+/// or squarer.
+double hologramCorner(HologramThemeData theme, double own) =>
+    own * theme.controlRadius / 10;
+
+/// The light of a part of [kind] set into another one's frame, close inside its
+/// line, as a segment is into its control. Where the theme leaves that frame in
+/// brackets ([HologramEffects.outline]) the part has its light alone: brackets
+/// of its own would stand doubled in the frame's. Null where the frame is whole.
+HologramLight? hologramSetIn(
+  HologramThemeData theme,
+  HologramSurfaceKind kind,
+  Set<WidgetState> states, {
+  Color? color,
+  HologramEffects? effects,
+  required double radius,
+}) {
+  final own = effects ?? theme.effects;
+  final line = own.outline;
+  if (line >= 1) return null;
+  final light = HologramLight.of(
+    kind,
+    states,
+    colors: theme.colors,
+    effects: own,
+    radius: radius,
+  );
+  return light.copyWith(
+    light: color,
+    edge: light.edge * line,
+    bloom: light.bloom * line,
+    outline: 1,
+  );
+}
+
 /// Round a button that lies over what scrolls under it: its key is raised
 /// ([HologramSurface.raised]), so the rows never show through its words.
 class RaisedKeys extends InheritedWidget {

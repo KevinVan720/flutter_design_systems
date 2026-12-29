@@ -1,0 +1,72 @@
+# Inline calendar: `StudioCalendar`
+
+An inline calendar keeps a month on the page, where people choose a day.
+
+**Use it** when people look at the days again and again, such as beside a schedule.
+
+**Use instead:**
+
+- [`StudioDatePicker`](date-picker.md) for a date in a form.
+
+## How it is made
+
+`StudioCalendar(…)`
+
+- `required DateTime firstDate`: First day available.
+- `required DateTime lastDate`: Last day available.
+- `required ValueChanged<DateTime>? onDateChanged`: Receives the chosen day.
+- `DateTime? selectedDate`: Day marked on the grid.
+- `DateTime? currentDate`: Today; the clock's when null.
+- `bool Function(DateTime)? selectableDayPredicate`: Whether a day may be taken.
+- `bool autofocus = false`
+
+`StudioCalendar.range(…)`: A calendar that takes a span of days, over `months` months side by side. Also takes `required ValueChanged<StudioDateRange>? onRangeChanged`, `StudioDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
+
+## Its pieces
+
+`StudioDateRange(…)`
+
+- `required DateTime start`: Its first day.
+- `required DateTime end`: Its last day.
+
+## Choose a day on the calendar
+
+Choose a day in November, then browse to December and choose another. The date below the calendar follows the selection.
+
+```dart
+import 'package:studio_ui/studio_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
+
+class PickDay extends StatefulWidget {
+  const PickDay({super.key});
+  @override
+  State<PickDay> createState() => _PickDayState();
+}
+
+class _PickDayState extends State<PickDay> {
+  var day = DateTime(2026, 11, 12);
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 360),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          StudioCalendar(
+            firstDate: DateTime(2026, 11),
+            lastDate: DateTime(2026, 12, 31),
+            currentDate: DateTime(2026, 11, 12),
+            selectedDate: day,
+            onDateChanged: (next) => setState(() => day = next),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Selected: ${RawWidgetsLocalizations.of(context).formatMediumDate(day)}',
+          ),
+        ],
+      ),
+    ),
+  );
+}
+```

@@ -1,3 +1,66 @@
+## 5.8.0
+
+### Added
+
+- `GlossMenuItem.checked`: the choice in force has its text in jade and a tick at the end of its row, as a select's chosen
+  row, in `GlossMenu`, `GlossMenuBar` and, from `RawMenuEntry.checked`, `GlossContextMenu`. The rows' texts keep one edge,
+  and a screen reader says that it is chosen.
+
+### Changed
+
+- The tick of a `GlossMenuRow` stands after its `trailing`, at the row's end. It stood before it.
+
+### Fixed
+
+- In a round theme the socket of a `GlossCheckbox` keeps a square's corners, 7 at the most, as in Gloss's own theme, and
+  so do the ticks of a `GlossDataTable`. They became circles and read as radios. A checkbox's own style still says
+  otherwise.
+- A `GlossMessageBubble` has the corners of the theme's `shapeScheme` (its `large` step, 18 by default). It kept 18
+  whatever the theme said.
+- A `GlossSwitch` that is off takes the theme's finish, as the wells and the cards do. It stayed a cool grey on a warm page.
+- With less motion the page behind a dialog or a sheet darkens and lightens with it, in one short fade. It darkened after
+  the panel had come, and as the panel closed it stayed dark and was then bright at once.
+- `depth` in the style of a button, or of another raised part, shows. It moved only the faint shadow under a key; now a key
+  under 1 is flatter with less light on it, and one above 1 rounder with more. Without a `depth`, or at 1, a key is as it
+  was. An app that sets one sees its keys change.
+- `GlossPageTexture.pinstripes` shows on a dark page, in lines of light. Its lines were dark there too, and one saw a
+  plain page.
+- An entry with a submenu has its arrow in a `GlossContextMenu`. It had none, and it stood in the colour of one that is
+  switched off.
+- The words of a menu start at one edge as soon as one of its entries has an icon: `GlossMenu`, `GlossContextMenu` and
+  `GlossMenuBar`. Those without one started further out.
+- The `leading` of a `GlossSplitAction` is drawn in the menu of a `GlossSplitButton`, and that of a `GlossMenuItem` in a
+  `GlossMenuBar`. They were left out.
+- With less motion a page is there, and gone, within 100 ms, also a `GlossSheetPage` with `fullScreen`. With an iPhone's
+  Reduce Motion it faded for as long as it otherwise moves, 380 ms.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+- Under the pointer the head of a `GlossDisclosure` in a `GlossDisclosureGroup` or a `GlossAccordion` stands clear of the
+  well's edge, as a list row does. It covered the edge above the first head and below the last.
+
+## 5.7.0
+
+### Added
+
+- A skill for coding agents, `gloss-ui-screens`: which part to use for what, their names and parameters, what makes a
+  screen Gloss, and a checklist. `dart run skills@ get --skill gloss-ui-screens` puts it in your app.
+
+### Changed
+
+- In a window from 600 wide a bottom sheet and an action sheet stand in the middle, as a dialog does, with no grip.
+  They stood at the foot, far from what opened them. On a phone they rise from the foot as before. `dialogFrom` on
+  `showGlossSheet`, `showGlossActionSheet` and `GlossSheetPage` sets the width; null keeps them at the foot of every
+  window.
+
+### Fixed
+
+- New `colors` in `GlossThemeData.copyWith` change the text's colours alone. The sizes and weights you had set in the
+  `textTheme` went back to Gloss's own.
+- `package:gloss_ui/gloss_ui.dart` exports ui_core's `RawCarouselController`, `RawGlyph`, `RawTapTargetScope`,
+  `RawTextField`, `RawTypeface` and `RawWidgetsLocalizations`, which the README and the docs tell a page to use. It had
+  to import ui_core for them.
+- An iPhone's Reduce Motion reaches the page change, dialogs, the spinner, the skeleton, the charts, a disclosure and the
+  change of theme. They moved on; only Android's setting and the web's reached them.
+
 ## 5.6.0
 
 ### Added

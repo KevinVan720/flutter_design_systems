@@ -284,6 +284,7 @@ Widget _field(
               : rule.withValues(alpha: 0),
         ),
       ),
+      clipBehavior: Clip.antiAlias,
       child: IntrinsicHeight(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -92,7 +92,7 @@ class OneTimeline extends StatelessWidget {
   /// What happens, from the top.
   final List<OneTimelineEntry> entries;
 
-  /// Its look over [OneThemeData.timelineStyle]: the levers and the
+  /// Its look over [OneThemeData.timelineStyle]: the feel and the
   /// titles' words.
   final OneStyle? style;
 

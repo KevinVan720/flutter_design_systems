@@ -3,7 +3,7 @@ part of '../stint_material_expressive.dart';
 extension _Look on BuildContext {
   ExpressiveColorScheme get colors => expressiveTheme.colors;
   ExpressiveTextTheme get type => expressiveTheme.type;
-  bool get still => MediaQuery.disableAnimationsOf(this);
+  bool get still => rawReduceMotionOf(this);
 }
 
 /// The app on the window's tinted ground: the rail lies on it, and each page is a
@@ -191,15 +191,22 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                 child: page,
               ),
             if (_begin case final begin?)
-              PositionedDirectional(end: 16, bottom: 16, child: begin),
+              // What was done is said over the button and the bar.
+              PositionedDirectional(
+                end: 16,
+                bottom: 16,
+                child: RawToasterKeepClear(child: begin),
+              ),
           ],
         ),
       ),
       if (!opened)
-        ExpressiveNavigationBar(
-          selectedIndex: Place.tabs.indexOf(c.place.inBar),
-          onDestinationSelected: (i) => go(Place.tabs[i]),
-          destinations: [for (final place in Place.tabs) _item(place)],
+        RawToasterKeepClear(
+          child: ExpressiveNavigationBar(
+            selectedIndex: Place.tabs.indexOf(c.place.inBar),
+            onDestinationSelected: (i) => go(Place.tabs[i]),
+            destinations: [for (final place in Place.tabs) _item(place)],
+          ),
         ),
     ],
   );
@@ -211,8 +218,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
       children: [
         // What was done is said in the middle of the page, not of the page and
         // the rail beside it.
-        RawToasterKeepClear(
-          edge: RawKeepClearEdge.start,
+        StintSide(
           child: SafeArea(
             right: false,
             // Its names keep their lines beside the pages' large text.

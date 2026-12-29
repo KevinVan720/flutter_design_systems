@@ -556,9 +556,7 @@ class _ProgressBarState extends State<PolariscopeProgressBar>
   }
 
   void _sync() {
-    final busy =
-        widget.value == null &&
-        !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    final busy = widget.value == null && !rawReduceMotionOf(context);
     if (busy && !_sweep.isAnimating) {
       _sweep.repeat();
     } else if (!busy && _sweep.isAnimating) {

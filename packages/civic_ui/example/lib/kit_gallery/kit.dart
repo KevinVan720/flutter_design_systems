@@ -10,7 +10,6 @@
 /// Civic depends on.
 library;
 
-import 'package:ui_core/ui_core.dart';
 import 'package:civic_ui/civic_ui.dart';
 
 import 'theme.dart';

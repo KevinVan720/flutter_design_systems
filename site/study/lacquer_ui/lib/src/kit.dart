@@ -717,7 +717,9 @@ class _DeskKit extends StudioKit {
                     : Directionality.of(context) == TextDirection.rtl
                     ? .5
                     : 0,
-                duration: const Duration(milliseconds: 160),
+                duration: rawReduceMotionOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 160),
                 child: Icon(
                   LucideIcons.chevronRight,
                   size: 14,
@@ -1304,13 +1306,16 @@ class _DeskKit extends StudioKit {
   );
 
   @override
-  Widget appear({required bool isNew, required Widget child}) =>
-      TweenAnimationBuilder<double>(
-        tween: Tween(begin: isNew ? 0 : 1, end: 1),
-        duration: const Duration(milliseconds: 220),
-        builder: (context, v, child) => Opacity(opacity: v, child: child),
-        child: child,
-      );
+  Widget appear({required bool isNew, required Widget child}) => Builder(
+    builder: (context) => TweenAnimationBuilder<double>(
+      tween: Tween(begin: isNew ? 0 : 1, end: 1),
+      duration: rawReduceMotionOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 220),
+      builder: (context, v, child) => Opacity(opacity: v, child: child),
+      child: child,
+    ),
+  );
 
   // What a card shows.
 
@@ -1628,22 +1633,36 @@ class _DeskKit extends StudioKit {
   }) async {
     T? chosen;
     final atEnd = standsAtEnd(anchor);
+    final isChoice = choices.any((choice) => choice.chosen);
     await openAt(
       anchor,
       label: label,
-      menu: (context, builder) => _MenuOver<int>(
-        label: label,
+      menu: (context, builder) => LacquerMenu(
         alignEnd: atEnd,
-        value: switch (choices.indexWhere((choice) => choice.chosen)) {
-          -1 => null,
-          final i => i,
-        },
+        semanticLabel: label,
         items: [
-          for (final (i, choice) in choices.indexed)
-            (i, choice.label, choice.leading, choice.danger),
+          for (final choice in choices)
+            LacquerMenuItem(
+              label: Text(choice.label),
+              // The words say it.
+              icon: choice.leading == null
+                  ? null
+                  : ExcludeSemantics(child: choice.leading),
+              checked: isChoice ? choice.chosen : null,
+              isDestructiveAction: choice.danger,
+              onPressed: () => chosen = choice.value,
+            ),
         ],
-        onChosen: (i) => chosen = choices[i].value,
-        anchorBuilder: builder,
+        builder: (context, toggle, open) => builder(
+          context,
+          RawOverlayAnchor(
+            controller: MenuController(),
+            isOpen: open,
+            open: toggle,
+            close: toggle,
+            toggle: toggle,
+          ),
+        ),
       ),
     );
     return chosen;

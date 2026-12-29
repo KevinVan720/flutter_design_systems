@@ -1,0 +1,68 @@
+# Empty state: `CivicEmptyState`
+
+An empty state says what belongs in a place that has nothing in it yet.
+
+**Use it** for a list before its first item, with a way to add one.
+
+**Use instead:**
+
+- [`CivicSkeleton`](skeleton.md) while the content is loading.
+
+## How it is made
+
+`CivicEmptyState(…)`
+
+- `required Widget title`: What there is not, in a sentence.
+- `List<Widget> children = const []`: What it means and what to try, a paragraph apart.
+- `List<Widget> actions = const []`: Supplies the actions in reading order.
+- `bool announce = false`: Whether a screen reader hears title as it appears.
+- `bool isPageHeading = false`: Treats the empty-state title as the page heading.
+
+Used with it: [`CivicButton`](button.md).
+
+## Start a reading list
+
+Add the first book. It replaces the empty state. Remove it to see the original invitation again.
+
+```dart
+import 'package:civic_ui/civic_ui.dart';
+
+class StartList extends StatefulWidget {
+  const StartList({super.key});
+  @override
+  State<StartList> createState() => _StartListState();
+}
+
+class _StartListState extends State<StartList> {
+  bool added = false;
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: added
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('A Field Guide'),
+                const SizedBox(height: 12),
+                CivicButton(
+                  onPressed: () => setState(() => added = false),
+                  child: Text('Remove book'),
+                ),
+              ],
+            )
+          : CivicEmptyState(
+              title: Text('No books yet'),
+              actions: [
+                CivicButton(
+                  onPressed: () => setState(() => added = true),
+                  child: Text('Add book'),
+                ),
+              ],
+              children: [const Text('Books you save will appear here.')],
+            ),
+    ),
+  );
+}
+```

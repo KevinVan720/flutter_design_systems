@@ -197,7 +197,7 @@ class _DayTubes extends StatelessWidget {
                           child: GlossSurface(
                             decoration: GlossSurfaceDecoration.well(
                               c,
-                              radius: _width / 2,
+                              radius: t.corner(_width / 2),
                             ),
                             child: Align(
                               alignment: Alignment.bottomCenter,
@@ -212,7 +212,7 @@ class _DayTubes extends StatelessWidget {
                                       child: GlossSurface(
                                         decoration: GlossSurfaceDecoration.gel(
                                           c,
-                                          radius: _width / 2,
+                                          radius: t.corner(_width / 2),
                                         ).copyWith(lift: .2),
                                       ),
                                     ),

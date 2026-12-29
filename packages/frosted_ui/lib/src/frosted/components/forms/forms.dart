@@ -728,6 +728,17 @@ enum FrostedAmountFieldSize {
   small,
 }
 
+// Round the amount of a number field, whose node has the name and the steps.
+class _InNumberField extends InheritedWidget {
+  const _InNumberField({required super.child});
+
+  static bool isRound(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_InNumberField>() != null;
+
+  @override
+  bool updateShouldNotify(_InNumberField oldWidget) => false;
+}
+
 /// An amount in a well: the label 8 over a 64 well, 14 round, with the dollar
 /// sign in the quiet text colour (500 16 display, dropped 6) before the figure in the
 /// 500 40 display style, tabular and tracked −.03em, 12 under the top; the
@@ -1006,8 +1017,9 @@ class _FrostedAmountFieldState extends State<FrostedAmountField>
     Widget input = FrostedFieldTarget(
       label: fw.labelPlainText,
       // Under its shown label the decorator names the field, and the line
-      // joins that node; with the label hidden, the line names it.
-      ownNode: !widget.showLabel,
+      // joins that node, as it joins a number field's; with the label hidden,
+      // the line names it.
+      ownNode: !widget.showLabel && !_InNumberField.isRound(context),
       child: DefaultTextStyle(
         style: frostedMaterialBodyStyle(t),
         child: frostedCapCentredEntry(
@@ -2195,17 +2207,12 @@ class FrostedNumberField extends StatelessWidget {
       semanticLabel: labelText ?? frostedPlainText(label),
       // Inert, the well dims with its rounds, as a disabled field does, and
       // shows its value alone.
-      // The figure is the stepping node's value too. ui_core's field merges
-      // its words into that node; Frosted's well is a node of its own (what
-      // a screen reader outlines is the well), so the node is handed the
-      // figure here, as Flutter asks of a node that names its next values.
-      fieldBuilder: (context, field) => ListenableBuilder(
-        listenable: field.controller,
-        builder: (context, child) => Semantics(
-          value: [live ? field.controller.text : figure, ?words].join(' '),
-          child: child,
-        ),
-        child: FrostedDim(
+      // Without a unit the figure's line joins the stepping node, which takes
+      // its value from it: the number is heard once, with its name and its
+      // steps. With one that node says "2 nights", as Flutter asks of a node
+      // that names its next values, and the line stands on a node under it.
+      fieldBuilder: (context, field) {
+        final entry = FrostedDim(
           off: !live,
           child: FrostedAmountField(
             style: style,
@@ -2240,8 +2247,17 @@ class FrostedNumberField extends StatelessWidget {
             sign: money ? r'$' : null,
             suffix: words,
           ),
-        ),
-      ),
+        );
+        if (words == null) return _InNumberField(child: entry);
+        return ListenableBuilder(
+          listenable: field.controller,
+          builder: (context, child) => Semantics(
+            value: [live ? field.controller.text : figure, words].join(' '),
+            child: child,
+          ),
+          child: entry,
+        );
+      },
       // Each round is a disc as tall as the well its row lays it beside
       // (_StepperRow), at any text size: 48 rounds beside a 64 well stood at
       // two heights in one row.

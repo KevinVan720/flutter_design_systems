@@ -3,7 +3,7 @@ import 'package:hyper_design_ui/hyper_design_ui.dart';
 void main() => runApp(const Example());
 
 /// Two places with a floating bar: a page with a card to press, some rows and
-/// a setting, and the look's levers.
+/// a setting, and the look's feel.
 class Example extends StatefulWidget {
   /// The example.
   const Example({super.key});
@@ -101,7 +101,7 @@ class _ExampleState extends State<Example> {
       labelText: 'A card under a finger',
       mergeSemantics: false,
       child: HyperSegmentedButton<HyperGive>(
-        expanded: true,
+        expand: true,
         semanticLabel: 'A card under a finger',
         segments: const [
           HyperSegment(value: HyperGive.both, label: 'Sinks and tilts'),

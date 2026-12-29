@@ -2,7 +2,6 @@
 // Arabic: at its natural width it ran past the row's end.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 void main() {
   testWidgets('a range picker fits 342 at 200% in Arabic', (t) async {

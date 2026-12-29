@@ -124,6 +124,8 @@ class PolariscopeNumberField extends StatelessWidget {
     final look = RawStyleOf([style, theme.numberFieldStyle], const {});
     final room = fieldRoom(theme.density);
     final enabled = onChanged != null;
+    // The number's node, for a tap on the box round it.
+    FocusNode? line;
     final error = errorText != null;
     return PolariscopeField(
       labelText: label,
@@ -144,45 +146,57 @@ class PolariscopeNumberField extends StatelessWidget {
         autofocus: autofocus,
         semanticLabel: semanticLabel ?? label,
         semanticFormatterCallback: semanticFormatterCallback,
-        fieldBuilder: (context, field) => PaneText(
-          controller: field.controller,
-          focusNode: field.focusNode,
-          keyboardType: field.keyboardType,
-          inputFormatters: field.inputFormatters,
-          onEditingComplete: field.onEditingComplete,
-          hintText: hintText,
-          enabled: enabled,
-        ),
+        fieldBuilder: (context, field) {
+          line = field.focusNode;
+          return PaneText(
+            controller: field.controller,
+            focusNode: field.focusNode,
+            keyboardType: field.keyboardType,
+            inputFormatters: field.inputFormatters,
+            onEditingComplete: field.onEditingComplete,
+            hintText: hintText,
+            enabled: enabled,
+          );
+        },
         buttonBuilder: (context, button) => FieldKey(
           icon: PolariscopeIcon(
             button.isIncrement ? PolariscopeIcons.plus : PolariscopeIcons.minus,
           ),
           states: button.states,
         ),
-        layoutBuilder: (context, field, decrement, increment) => FocusWithin(
-          typing: true,
-          builder: (context, focused) => FieldWindow(
-            kind: PolariscopeNumberField,
-            focused: focused,
-            typing: true,
-            enabled: enabled,
-            error: error,
-            minHeight: heightOf(context, look, 46),
-            child: Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(
-                error ? kFieldNotchRoom : 14,
-                room,
-                8,
-                room,
-              ),
-              child: Row(
-                children: [
-                  Expanded(child: field),
-                  const Gap(8),
-                  decrement,
-                  const Gap(4),
-                  increment,
-                ],
+        layoutBuilder: (context, field, decrement, increment) => MouseRegion(
+          cursor: enabled ? SystemMouseCursors.text : MouseCursor.defer,
+          // A tap beside, over or under the number is the number's.
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: enabled ? () => line?.requestFocus() : null,
+            child: FocusWithin(
+              typing: true,
+              builder: (context, focused) => FieldWindow(
+                kind: PolariscopeNumberField,
+                focused: focused,
+                typing: true,
+                enabled: enabled,
+                error: error,
+                minHeight: heightOf(context, look, 46),
+                child: Padding(
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    error ? kFieldNotchRoom : 14,
+                    room,
+                    8,
+                    room,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(child: field),
+                      const Gap(8),
+                      decrement,
+                      const Gap(4),
+                      increment,
+                    ],
+                  ),
+                ),
               ),
             ),
           ),

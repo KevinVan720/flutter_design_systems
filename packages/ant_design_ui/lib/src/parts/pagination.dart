@@ -21,18 +21,18 @@ import 'common.dart';
 /// ```dart
 /// AntPagination(
 ///   page: page,
-///   count: 12,
+///   pageCount: 12,
 ///   onChanged: (next) => setState(() => page = next),
 /// )
 /// ```
 ///
 /// {@category Navigation}
 class AntPagination extends StatelessWidget {
-  /// [count] pages with [page] open.
+  /// [pageCount] pages with [page] open.
   const AntPagination({
     super.key,
     required this.page,
-    required this.count,
+    required this.pageCount,
     required this.onChanged,
     this.size = AntSize.middle,
     this.semanticLabel,
@@ -43,7 +43,7 @@ class AntPagination extends StatelessWidget {
   final int page;
 
   /// How many pages there are.
-  final int count;
+  final int pageCount;
 
   /// Called with the page to open; null turns the row off.
   final ValueChanged<int>? onChanged;
@@ -68,7 +68,7 @@ class AntPagination extends StatelessWidget {
     // The last page's number is the widest.
     final widest = TextPainter(
       text: TextSpan(
-        text: words.formatDecimal(count),
+        text: words.formatDecimal(pageCount),
         style: figures.copyWith(fontWeight: FontWeight.w600),
       ),
       textDirection: TextDirection.ltr,
@@ -80,7 +80,7 @@ class AntPagination extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) => RawPagination(
         page: page,
-        count: count,
+        count: pageCount,
         onChanged: onChanged,
         semanticLabel: semanticLabel,
         window: _windowFor(box.maxWidth, wide, side, gap),
@@ -210,7 +210,7 @@ class AntPagination extends StatelessWidget {
     ];
     if (!width.isFinite) return windows.first;
     for (final window in windows) {
-      final items = window.itemsFor(page, count);
+      final items = window.itemsFor(page, pageCount);
       var row = 2 * side + (items.length + 1) * gap;
       for (final item in items) {
         row += item.isGap ? side : wide;
@@ -225,7 +225,7 @@ class AntPagination extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('page', page))
-      ..add(IntProperty('count', count))
+      ..add(IntProperty('pageCount', pageCount))
       ..add(EnumProperty<AntSize>('size', size))
       ..add(DiagnosticsProperty<AntStyle>('style', style, defaultValue: null));
   }

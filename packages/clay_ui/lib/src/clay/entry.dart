@@ -1116,24 +1116,21 @@ class ClayNumberField extends StatelessWidget {
                         const EdgeInsets.symmetric(
                           horizontal: ClaySpacing.small,
                         ),
-                    // The field's node takes its value from here.
-                    child: ListenableBuilder(
-                      listenable: field.controller,
-                      builder: (context, child) =>
-                          Semantics(value: field.controller.text, child: child),
-                      child: ClayEntryText(
-                        controller: field.controller,
-                        focusNode: field.focusNode,
-                        enabled: enabled,
-                        keyboardType: field.keyboardType,
-                        inputFormatters: field.inputFormatters,
-                        onEditingComplete: field.onEditingComplete,
-                        textAlign: TextAlign.center,
-                        minHeight: box.height,
-                        textStyle: const TextStyle(
-                          fontFeatures: [FontFeature.tabularFigures()],
-                        ).merge(layered.textStyle),
-                      ),
+                    // The input joins the field's node, which takes its value from
+                    // it: the number is heard once, with its name and its steps.
+                    child: ClayEntryText(
+                      controller: field.controller,
+                      focusNode: field.focusNode,
+                      enabled: enabled,
+                      keyboardType: field.keyboardType,
+                      inputFormatters: field.inputFormatters,
+                      onEditingComplete: field.onEditingComplete,
+                      textAlign: TextAlign.center,
+                      minHeight: box.height,
+                      textStyle: const TextStyle(
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ).merge(layered.textStyle),
+                      mergeSemantics: false,
                     ),
                   ),
                 ),

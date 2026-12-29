@@ -262,7 +262,9 @@ Future<T?> showMinimalSheet<T>(
   );
   final t = context.minimalTheme;
   final words = MinimalLocalizations.of(context);
-  return Navigator.of(context, rootNavigator: true).push<T>(
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final themes = InheritedTheme.capture(from: context, to: navigator.context);
+  return navigator.push<T>(
     RawSideSheetRoute<T>(
       motion: const RawMotion.spring(
         dampingRatio: MinimalChromeMetrics.routeDamping,
@@ -278,15 +280,17 @@ Future<T?> showMinimalSheet<T>(
       barrierColor: t.overlay,
       barrierLabel: words.close,
       semanticLabel: minimalSlotText(title),
-      builder: (context, sheet) => MinimalSheet(
-        title: title,
-        subtitle: subtitle,
-        side: side,
-        leading: leading,
-        trailing: trailing,
-        onClose: sheet.close,
-        style: style,
-        child: Builder(builder: builder),
+      builder: (context, sheet) => themes.wrap(
+        MinimalSheet(
+          title: title,
+          subtitle: subtitle,
+          side: side,
+          leading: leading,
+          trailing: trailing,
+          onClose: sheet.close,
+          style: style,
+          child: Builder(builder: builder),
+        ),
       ),
     ),
   );

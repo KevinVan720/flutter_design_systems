@@ -21,6 +21,7 @@ void main() {
   );
   checkEnds(studio);
   checkFacesAtEnds(studio);
+  checkBoard(studio);
   checkHoursTable(studio);
 
   testWidgets('a phone has the places at its foot, until a page is opened', (
@@ -40,6 +41,53 @@ void main() {
     ]) {
       await studio.open(tester, 'page=$page');
       expect(foot(), isFalse, reason: page);
+    }
+  });
+
+  // The words stood beside the clock with only a gap between them, and in
+  // Spanish and in large type on two and three lines.
+  testWidgets("the timer's words follow the clock, or are one line under it", (
+    tester,
+  ) async {
+    for (final language in StintLanguage.values) {
+      final w = StintWords(language);
+      for (final scale in ['1', '1.5', '2']) {
+        for (final width in [360.0, 402.0, 440.0]) {
+          await studio.open(
+            tester,
+            'page=today&lang=${language.name}&scale=$scale',
+            width: width,
+          );
+          final where = '${language.name}, $scale, $width';
+          fits(tester, where);
+          final clock = tester.getRect(
+            find.descendant(
+              of: find.byWidgetPredicate(
+                (it) =>
+                    it is Semantics &&
+                    it.properties.identifier == 'stint-elapsed',
+              ),
+              matching: find.byType(RichText),
+            ),
+          );
+          final said = tester.getRect(find.text(w.spentOfEstimate(102, 45)));
+          expect(said.height, lessThan(clock.height * 1.5), reason: where);
+          final beside = (said.center.dy - clock.center.dy).abs() < 2;
+          expect(find.text(w.dot), beside ? findsOneWidget : findsNothing);
+          if (!beside) {
+            final rtl = language == StintLanguage.ar;
+            expect(said.top, greaterThan(clock.bottom - 4), reason: where);
+            expect(
+              rtl ? said.right : said.left,
+              moreOrLessEquals(rtl ? clock.right : clock.left, epsilon: 1),
+              reason: where,
+            );
+          }
+          if (scale == '1' && width == 402 && language == StintLanguage.en) {
+            expect(beside, isTrue, reason: where);
+          }
+        }
+      }
     }
   });
 

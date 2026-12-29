@@ -1,7 +1,7 @@
 name: comic_ui
 description: >-
   A Flutter design system drawn as a printed comic page: inked panels, speech balloons and Ben-Day dots in flat inks, every change of state a quick cut or pop.
-version: 5.9.0
+version: 5.11.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/comic/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/comic_ui
@@ -15,11 +15,11 @@ topics:
 screenshots:
   - description: "Comic on a 1024 × 768 desktop in light mode: the timer in yellow letters on blue dots, and questions from agents in speech balloons."
     path: screenshots/desktop_light.webp
-  - description: "Comic on a 375 × 812 phone in light mode: projects as covers in dotted colours, each with a starburst."
+  - description: "Comic on a 402 × 874 phone in light mode: projects as covers in dotted colours, each with a starburst."
     path: screenshots/phone_light.webp
   - description: "Comic on a 1024 × 768 desktop in dark mode: the week's hours as bars of blue dots, today's in yellow, in inked panels."
     path: screenshots/desktop_dark.webp
-  - description: "Comic on a 375 × 812 phone in dark mode: the timer in yellow letters on blue dots, the task in a speech balloon."
+  - description: "Comic on a 402 × 874 phone in dark mode: the timer in yellow letters on blue dots, the task in a speech balloon."
     path: screenshots/phone_dark.webp
 
 environment:
@@ -31,7 +31,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.18.0
+  ui_core: ^3.20.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
 
 dev_dependencies:
@@ -41,7 +41,7 @@ dev_dependencies:
     sdk: flutter
   leak_tracker_flutter_testing: any
   material_ui: ^1.9.0
-  ui_core_test: ^2.9.0
+  ui_core_test: ^2.11.0
 
 flutter:
   fonts:

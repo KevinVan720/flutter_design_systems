@@ -14,17 +14,17 @@ import 'common.dart';
 /// ```dart
 /// const NothingStepProgress(
 ///   steps: ['Account', 'Workspace', 'People'],
-///   current: 1,
+///   currentStep: 1,
 /// )
 /// ```
 ///
 /// {@category Navigation}
 class NothingStepProgress extends StatelessWidget {
-  /// [steps] with [current] under way.
+  /// [steps] with [currentStep] under way.
   const NothingStepProgress({
     super.key,
     required this.steps,
-    required this.current,
+    required this.currentStep,
     this.style,
   });
 
@@ -33,16 +33,16 @@ class NothingStepProgress extends StatelessWidget {
 
   /// The step under way; the first is 0. As many as there are steps: all are
   /// done.
-  final int current;
+  final int currentStep;
 
-  /// Its look over [NothingThemeData.stepStyle]: the faces and the words.
+  /// Its look over [NothingThemeData.stepProgressStyle]: the faces and the words.
   final NothingStyle? style;
 
   static const double _size = 28;
 
   @override
   Widget build(BuildContext context) {
-    final layers = [style, NothingTheme.of(context).stepStyle];
+    final layers = [style, NothingTheme.of(context).stepProgressStyle];
     final words = RawWidgetsLocalizations.of(context);
     final n = steps.length;
     final rest = NothingPart(context, layers, const {});
@@ -51,22 +51,28 @@ class NothingStepProgress extends StatelessWidget {
     Widget step(int i, Widget child) => Semantics(
       container: true,
       label: steps[i],
-      value: i < current ? words.doneButtonLabel : null,
-      selected: i == current,
+      value: i < currentStep ? words.doneButtonLabel : null,
+      selected: i == currentStep,
       hint: words.positionLabel(i + 1, n),
       excludeSemantics: true,
       child: child,
     );
-    Widget mark(int i) => _mark(
-      NothingPart(context, layers, {if (i == current) WidgetState.selected}),
-      i,
-      words.formatDecimal(i + 1),
-    );
-    Widget name(int i, TextAlign align) => Text(
-      steps[i],
-      textAlign: align,
-      style: rest.text(quiet, i == current ? c.ink : c.inkMuted),
-    );
+    NothingPart at(int i) => NothingPart(context, layers, {
+      if (i == currentStep) WidgetState.selected,
+    });
+    Widget mark(int i) => _mark(at(i), i, words.formatDecimal(i + 1));
+    Widget name(int i, TextAlign align) {
+      final part = at(i);
+      return Text(
+        steps[i],
+        textAlign: align,
+        style: part.text(
+          quiet,
+          part.ink(i == currentStep ? c.ink : c.inkMuted),
+        ),
+      );
+    }
+
     Widget line({required bool done}) =>
         ColoredBox(color: done ? c.inkFaint : c.line);
 
@@ -88,7 +94,7 @@ class NothingStepProgress extends StatelessWidget {
                     child: SizedBox(
                       width: 1,
                       height: 12,
-                      child: line(done: i <= current),
+                      child: line(done: i <= currentStep),
                     ),
                   ),
                 step(
@@ -121,11 +127,11 @@ class NothingStepProgress extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          beside(shown: i > 0, done: i <= current),
+                          beside(shown: i > 0, done: i <= currentStep),
                           const SizedBox(width: 6),
                           mark(i),
                           const SizedBox(width: 6),
-                          beside(shown: i < n - 1, done: i < current),
+                          beside(shown: i < n - 1, done: i < currentStep),
                         ],
                       ),
                       const SizedBox(height: 7),
@@ -164,8 +170,8 @@ class NothingStepProgress extends StatelessWidget {
 
   Widget _mark(NothingPart part, int index, String number) {
     final c = part.colors;
-    final here = index == current;
-    final done = index < current;
+    final here = index == currentStep;
+    final done = index < currentStep;
     return part.surface(
       NothingFace(
         fill: here
@@ -204,7 +210,7 @@ class NothingStepProgress extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IterableProperty<String>('steps', steps))
-      ..add(IntProperty('current', current))
+      ..add(IntProperty('currentStep', currentStep))
       ..add(
         DiagnosticsProperty<NothingStyle>('style', style, defaultValue: null),
       );

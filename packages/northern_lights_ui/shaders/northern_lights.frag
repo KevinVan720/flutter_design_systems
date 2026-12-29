@@ -305,7 +305,9 @@ void main() {
         + mix(vec3(1.0, 0.95, 0.94), flare / max(wf, 0.001) * 1.25, 0.52) * band * 0.78
         + vec3(1.0, 0.93, 0.92) * core * 0.17;
     acc += edge * (rim * 0.62 + vec3(1.0, 0.96, 0.94) * hot * 0.40);
-    col = sqrt(col * col + (1.0 - exp(-acc * gain * 1.25)));
+    // Where next to no light is left exp can come out a hair over 1. Light alone
+    // has no face that keeps the sum over 0, and a root of less draws a hole.
+    col = sqrt(max(col * col + (1.0 - exp(-acc * gain * 1.25)), 0.0));
     col += uEdge.x * edge;
   } else {
     // Light look: pigment on white, a thin dark line where the dark look is brightest.

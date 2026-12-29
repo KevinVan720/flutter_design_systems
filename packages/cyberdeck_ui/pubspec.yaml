@@ -1,7 +1,7 @@
 name: cyberdeck_ui
 description: >-
-  Cyberpunk for Flutter: controls cut like a cyberdeck, flat boxes with 45° chamfered corners, condensed capitals and corner-pip focus, dark first, in its palette or yours.
-version: 5.9.0
+  Cyberpunk for Flutter: flat boxes with corners cut at 45°, narrow capitals and small marks at the corners of what has the focus, dark at first, in its colours or yours.
+version: 5.11.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/cyberdeck/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/cyberdeck_ui
@@ -15,11 +15,11 @@ topics:
 screenshots:
   - description: "Cyberpunk on a 1024 × 768 desktop in light mode: the days of a week as lines with blocks of work, in boxes with cut corners, what is chosen in yellow."
     path: screenshots/desktop_light.webp
-  - description: "Cyberpunk on a 375 × 812 phone in light mode: the running timer, and wires from people and agents to the projects they work on."
+  - description: "Cyberpunk on a 402 × 874 phone in light mode: the running timer, and wires from people and agents to the projects they work on."
     path: screenshots/phone_light.webp
   - description: "Cyberpunk on a 1024 × 768 desktop in dark mode: the running timer, wires from people and agents to their projects, and a box of questions."
     path: screenshots/desktop_dark.webp
-  - description: "Cyberpunk on a 375 × 812 phone in dark mode: projects with meters for their hours, under yellow tabs with cut corners."
+  - description: "Cyberpunk on a 402 × 874 phone in dark mode: projects with meters for their hours, under yellow tabs with cut corners."
     path: screenshots/phone_dark.webp
 
 environment:
@@ -31,7 +31,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.18.0
+  ui_core: ^3.20.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
 
 dev_dependencies:
@@ -41,7 +41,7 @@ dev_dependencies:
     sdk: flutter
   leak_tracker_flutter_testing: any
   material_ui: ^1.9.0
-  ui_core_test: ^2.9.0
+  ui_core_test: ^2.11.0
 
 flutter:
   fonts:

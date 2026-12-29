@@ -299,10 +299,14 @@ class LedgerToastCard extends StatelessWidget {
       ),
       padding:
           so.padding(Directionality.of(context)) ??
-          const EdgeInsetsDirectional.fromSTEB(
+          EdgeInsetsDirectional.fromSTEB(
             LedgerChromeMetrics.toastStart,
             LedgerChromeMetrics.toastPad,
-            LedgerChromeMetrics.toastPad,
+            // The action's word ends as far from the edge as the mark begins.
+            actionLabel == null
+                ? LedgerChromeMetrics.toastPad
+                : LedgerChromeMetrics.toastStart -
+                      LedgerChromeMetrics.toastActionPadding,
             LedgerChromeMetrics.toastPad,
           ),
       decoration: so.paper(

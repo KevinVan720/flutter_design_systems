@@ -1,0 +1,76 @@
+# Breadcrumbs: `AntBreadcrumb`
+
+Breadcrumbs show where a page lies and lead back to the levels above it.
+
+**Use them** for a page several levels deep, such as a folder within folders.
+
+**Use instead:**
+
+- [`AntTree`](tree-view.md) to show the other folders too.
+- [`AntSteps`](step-progress.md) for the steps of a task.
+
+## How it is made
+
+`AntBreadcrumb(…)`
+
+- `required List<AntBreadcrumbItem> items`: The steps, the first page first.
+- `Widget? separator`: What stands between two steps; a slash when null.
+- `String? semanticLabel`: What a screen reader calls it.
+
+## Its pieces
+
+`AntBreadcrumbItem(…)`
+
+- `required String label`: Its words.
+- `Widget? icon`: A sign before them.
+- `VoidCallback? onPressed`: Goes there; null for the page that is open.
+- `List<AntDropdownItem> menu = const []`: Other pages beside it, in a list that a press opens.
+
+Used with it: [`AntButton`](icon-button.md).
+
+## Go up to a parent folder
+
+From Drafts, choose Files to return to its parent folder. Open Drafts again to restore the trail.
+
+```dart
+import 'package:ant_design_ui/ant_design_ui.dart';
+
+class VisitParent extends StatefulWidget {
+  const VisitParent({super.key});
+  @override
+  State<VisitParent> createState() => _VisitParentState();
+}
+
+class _VisitParentState extends State<VisitParent> {
+  bool inDrafts = true;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 460),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AntBreadcrumb(
+          items: [
+            AntBreadcrumbItem(
+              label: 'Files',
+              onPressed: inDrafts
+                  ? () => setState(() => inDrafts = false)
+                  : null,
+            ),
+            if (inDrafts) const AntBreadcrumbItem(label: 'Drafts'),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (inDrafts)
+          const Text('Drafts folder')
+        else
+          AntButton(
+            onPressed: () => setState(() => inDrafts = true),
+            child: const Text('Open Drafts'),
+          ),
+      ],
+    ),
+  );
+}
+```

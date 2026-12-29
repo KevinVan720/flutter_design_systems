@@ -20,6 +20,10 @@ HologramThemeData siteTheme(
       ? (_styles[style]?.effects ?? HologramEffects.calm)
       : HologramEffects.calm;
   final c = colors.hologramPaletteColors(palette, brightness);
+  if (_styles[style]?.theme case final theme?) {
+    final given = sitePalettes.any((entry) => entry.id == palette);
+    return theme(brightness, colors: given ? c : null);
+  }
   return brightness == Brightness.dark
       ? HologramThemeData.dark(colors: c, effects: effects)
       : HologramThemeData.light(colors: c, effects: effects);

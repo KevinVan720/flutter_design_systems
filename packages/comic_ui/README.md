@@ -4,12 +4,12 @@ A Flutter design system styled as a printed comic: hard outlines, Bangers letter
 balloons, across navigation, forms, lists, overlays and charts.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/comic_ui/screenshots/desktop_light.webp" width="72.7%" alt="Comic on a 1024 × 768 desktop in light mode: the timer in yellow letters on blue dots, and questions from agents in speech balloons.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/comic_ui/screenshots/phone_light.webp" width="25.2%" alt="Comic on a 375 × 812 phone in light mode: projects as covers in dotted colours, each with a starburst.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/comic_ui/screenshots/desktop_light.webp" width="71.9%" alt="Comic on a 1024 × 768 desktop in light mode: the timer in yellow letters on blue dots, and questions from agents in speech balloons.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/comic_ui/screenshots/phone_light.webp" width="26%" alt="Comic on a 402 × 874 phone in light mode: projects as covers in dotted colours, each with a starburst.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/comic_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Comic on a 1024 × 768 desktop in dark mode: the week's hours as bars of blue dots, today's in yellow, in inked panels.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/comic_ui/screenshots/phone_dark.webp" width="25.2%" alt="Comic on a 375 × 812 phone in dark mode: the timer in yellow letters on blue dots, the task in a speech balloon.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/comic_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Comic on a 1024 × 768 desktop in dark mode: the week's hours as bars of blue dots, today's in yellow, in inked panels.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/comic_ui/screenshots/phone_dark.webp" width="26%" alt="Comic on a 402 × 874 phone in dark mode: the timer in yellow letters on blue dots, the task in a speech balloon.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic/) · [Try it in
@@ -21,6 +21,10 @@ reference](https://pub.dev/documentation/comic_ui/latest/)
 ```sh
 flutter pub add comic_ui
 ```
+
+The package carries a skill that tells a coding agent which part to use and what makes a screen look like Comic:
+`dart run skills@ get --skill comic-ui-screens` puts it in your app. In an app with no folder of your agent yet, add
+`--agent claude`, `cursor`, `codex` or another the command lists.
 
 ## A first app
 

@@ -57,14 +57,18 @@ const _agentSigns = <String, IconData>{
 /// A teammate's head. A person's is round, an agent's a star, so that nobody
 /// takes one for the other.
 class _Face extends StatelessWidget {
-  const _Face(this.who, {this.size = 36});
+  const _Face(this.who, {this.size = 36}) : more = 0;
+
+  /// The face for [more] of a team, who have no room beside the others.
+  const _Face.more(this.more, {this.size = 36}) : who = '';
 
   final String who;
+  final int more;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final name = context.crew.c.personName(who), sign = _agentSigns[who];
+    final name = nameOnFace(context, who, more: more), sign = _agentSigns[who];
     final fill = _printOf(context, who);
     if (sign == null) {
       return ComicPerson(

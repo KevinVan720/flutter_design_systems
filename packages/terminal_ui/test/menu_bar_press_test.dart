@@ -3,7 +3,6 @@
 // destination does and as the menu's name shows once it opens on lift.
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:terminal_ui/terminal_parts.dart' show RawMenuEntry;
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'support/painted.dart';

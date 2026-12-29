@@ -5,12 +5,12 @@ focus, errors said in words and answers checked before they are sent, across a f
 lists, messages and charts, in light and dark mode, in Civic's blue or the app's own colour.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/desktop_light.webp" width="72.7%" alt="Civic on a 1024 × 768 desktop in light mode: one question at a time from an agent, the next two as links under it, and the running timer.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/phone_light.webp" width="25.2%" alt="Civic on a 375 × 812 phone in light mode: projects with their facts in two columns, and a yellow tag for two questions that wait.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/desktop_light.webp" width="71.9%" alt="Civic on a 1024 × 768 desktop in light mode: one question at a time from an agent, the next two as links under it, and the running timer.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/phone_light.webp" width="26%" alt="Civic on a 402 × 874 phone in light mode: projects with their facts in two columns, and a yellow tag for two questions that wait.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Civic on a 1024 × 768 desktop in dark mode: the week's hours as bars with their figures, over the entries of each day.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/phone_dark.webp" width="25.2%" alt="Civic on a 375 × 812 phone in dark mode: one question at a time in large type, with its two answers as buttons.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Civic on a 1024 × 768 desktop in dark mode: the week's hours as bars with their figures, over the entries of each day.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/phone_dark.webp" width="26%" alt="Civic on a 402 × 874 phone in dark mode: one question at a time in large type, with its two answers as buttons.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/) · [Try it in
@@ -22,6 +22,10 @@ reference](https://pub.dev/documentation/civic_ui/latest/)
 ```sh
 flutter pub add civic_ui
 ```
+
+The package carries a skill that tells a coding agent which part to use and what makes a screen look like Civic:
+`dart run skills@ get --skill civic-ui-screens` puts it in your app. In an app with no folder of your agent yet, add
+`--agent claude`, `cursor`, `codex` or another the command lists.
 
 ## A first app
 

@@ -1,6 +1,7 @@
 // A tooltip shows its words, plain or rich, and says the plain ones.
 import 'package:ant_design_ui/ant_design_ui.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
@@ -47,4 +48,82 @@ void main() {
     );
     semantics.dispose();
   });
+
+  // A press without a pointer, as a screen reader's, hides no tooltip by
+  // itself, and the mouse still rests on the button.
+  for (final (name, open) in <(String, void Function(BuildContext))>[
+    ('a menu on a page of its own', (context) => _MenuPage.open(context)),
+    (
+      'a dialog',
+      (context) => showAntModal<void>(
+        context: context,
+        builder: (_) => const AntModal(child: Text('Delete')),
+      ),
+    ),
+  ]) {
+    testWidgets('a tooltip goes at once as its button opens $name', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await show(
+        tester,
+        Builder(
+          builder: (context) => AntTooltip(
+            message: 'Task actions',
+            child: AntButton.icon(
+              icon: const AntIcon(AntIcons.ellipsisOutlined),
+              semanticLabel: 'More',
+              onPressed: () => open(context),
+            ),
+          ),
+        ),
+      );
+      final button = find.byType(AntButton), tip = find.text('Task actions');
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(tester.getCenter(button));
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+      expect(tip, findsOneWidget);
+      tester.binding.performSemanticsAction(
+        SemanticsActionEvent(
+          type: SemanticsAction.tap,
+          viewId: tester.view.viewId,
+          nodeId: tester.getSemantics(button).id,
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      // Its own way out, a tenth of a second, and no wait before it.
+      await tester.pump(const Duration(milliseconds: 110));
+      await tester.pump();
+      expect(tip, findsNothing);
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+      expect(find.text('Delete'), findsOneWidget);
+      expect(tip, findsNothing);
+      semantics.dispose();
+    });
+  }
+}
+
+// A menu that an app opens over its page, not from the button itself.
+class _MenuPage extends PopupRoute<void> {
+  static void open(BuildContext context) =>
+      Navigator.of(context, rootNavigator: true).push(_MenuPage());
+
+  @override
+  Color? get barrierColor => null;
+
+  @override
+  bool get barrierDismissible => true;
+
+  @override
+  String get barrierLabel => 'Task actions, menu';
+
+  @override
+  Duration get transitionDuration => Duration.zero;
+
+  @override
+  Widget buildPage(BuildContext context, _, _) =>
+      const Center(child: Text('Delete'));
 }

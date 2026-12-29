@@ -13,6 +13,7 @@ void main() {
         debugShowCheckedModeBanner: false,
         home: child,
       ),
+      slideFillInset: 4,
       slideToConfirm: (label, onConfirm) =>
           StudioSlideToConfirm(label: label, onConfirm: onConfirm),
       holdToConfirm: (label, onConfirm) =>

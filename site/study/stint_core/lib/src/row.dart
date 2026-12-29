@@ -3,7 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show MouseTrackerAnnotation;
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawFocusShown, RawStyle;
+import 'package:ui_core/ui_core.dart'
+    show RawFocusShown, RawStyle, rawReduceMotionOf;
 
 enum _Part { row, control }
 
@@ -514,7 +515,7 @@ class _StintRowDotsState extends State<StintRowDots> {
   @override
   Widget build(BuildContext context) {
     final face = widget.open || _over || _pressed || _focused;
-    final time = MediaQuery.disableAnimationsOf(context)
+    final time = rawReduceMotionOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 100);
     return MouseRegion(

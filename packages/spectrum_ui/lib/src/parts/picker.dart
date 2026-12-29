@@ -349,6 +349,7 @@ Widget spectrumPickerFace(
         radius: part.radius,
       ),
       sinks: false,
+      rim: !quiet,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: part.look.minimumSize?.width ?? 0,

@@ -129,7 +129,7 @@ class HyperPopover extends StatelessWidget {
   /// where it stands at the end of a page.
   final RawPopoverAlign align;
 
-  /// Its look over [HyperThemeData.popoverStyle]: the levers, the face, the
+  /// Its look over [HyperThemeData.popoverStyle]: the feel, the face, the
   /// words, the corner and the padding.
   final HyperStyle? style;
 

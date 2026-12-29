@@ -13,6 +13,7 @@ import '../parts/report_height.dart';
 import '../parts/side_inset.dart';
 import '../theme.dart';
 import 'acrylic.dart';
+import 'button/button.dart' show Fluent2ActsFill;
 import 'collections.dart' show Fluent2ScrollArea;
 import 'field/field.dart' show Fluent2FormSection;
 import 'sheet.dart';
@@ -86,6 +87,9 @@ class Fluent2Scaffold extends StatefulWidget {
   /// 560 measure, under any other page on the content column's 1120. The
   /// band and its hairline still span the window. On a phone the acts keep
   /// the screen's gutters.
+  ///
+  /// One [Fluent2Button] is as wide as the page on a phone; from 600 wide it
+  /// is as wide as its words, at the end.
   final Widget? footer;
 
   /// Wrap the page in a scroll view: a page of sections scrolls as one.
@@ -364,7 +368,7 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
                       child: Fluent2FooterBand(
                         child: wide
                             ? _deskActs(context, footer, side: side)
-                            : footer,
+                            : _acts(context, footer),
                       ),
                     ),
                   ),
@@ -391,6 +395,11 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
           ),
     _ => false,
   };
+
+  /// [footer]'s one act is as wide as a phone's page; from 600 it is as wide
+  /// as its words, at the end.
+  static Widget _acts(BuildContext context, Widget footer) =>
+      fluent2Roomy(context) ? footer : Fluent2ActsFill(child: footer);
 
   /// [footer] on a desk: in the page's column from its start, as wide as a
   /// form's measure under a form, else as the content column, which stops
@@ -438,7 +447,7 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
         Flexible(child: _held(widget.body)),
       if (footer != null) ...[
         const SizedBox(height: Fluent2ChromeMetrics.sheetFootGap),
-        Fluent2FooterBand(child: footer),
+        Fluent2FooterBand(child: _acts(context, footer)),
       ],
     ];
     final column = Column(

@@ -50,7 +50,7 @@ class OneBreadcrumb extends StatelessWidget {
   /// Its name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.linkStyle]: the levers, the words and the
+  /// Its look over [OneThemeData.linkStyle]: the feel, the words and the
   /// padding.
   final OneStyle? style;
 
@@ -132,6 +132,7 @@ class OneBreadcrumb extends StatelessWidget {
         return OnePressable(
           child: part.surface(
             oneLinkFace(part),
+            rim: false,
             child: words(part, here: false),
           ),
         );

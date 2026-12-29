@@ -59,14 +59,18 @@ class _Tile extends StatelessWidget {
 /// agent is a square of the primary colour with a sign, so that nobody takes
 /// one for the other.
 class _Face extends StatelessWidget {
-  const _Face(this.who, {this.size = 36});
+  const _Face(this.who, {this.size = 36}) : more = 0;
+
+  /// The face for [more] of a team, who have no room beside the others.
+  const _Face.more(this.more, {this.size = 36}) : who = '';
 
   final String who;
+  final int more;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final name = context.crew.c.personName(who), sign = _agentSigns[who];
+    final name = nameOnFace(context, who, more: more), sign = _agentSigns[who];
     final colors = context.colors;
     return Semantics(
       image: true,
@@ -1778,7 +1782,8 @@ class _Board extends StatelessWidget {
     final colors = context.colors, type = context.type;
     return LayoutBuilder(
       builder: (context, box) {
-        const least = 256.0, gaps = 36.0;
+        const gaps = 36.0;
+        final least = leastStage(context);
         // Where the stages don't all fit, they go on to the window's edges.
         final over = box.maxWidth >= 4 * least + gaps
             ? 0.0

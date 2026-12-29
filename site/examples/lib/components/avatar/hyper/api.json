@@ -6,6 +6,6 @@
     "semanticLabel": "The person's name, for a screen reader.",
     "image": "A picture to show instead of the initials.",
     "active": "Whether the person is active now. An active avatar has a green dot.",
-    "style": "The levers for this avatar: `corners: 0` makes it square. `backgroundColor` and `foregroundColor` are the colours of the circle and the letters."
+    "style": "The feel for this avatar: `corners: 0` makes it square. `backgroundColor` and `foregroundColor` are the colours of the circle and the letters."
   }
 }

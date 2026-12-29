@@ -6,12 +6,12 @@ mode is the dark field, light mode the light field. Labels stay solid on anneale
 every band.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/desktop_light.webp" width="72.7%" alt="Polariscope on a 1024 × 768 desktop in light mode: a board of tasks, those in work on clear plastic with bands of pale rainbow colour.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/phone_light.webp" width="25.2%" alt="Polariscope on a 375 × 812 phone in light mode: the running timer on a plate of clear plastic that holds pale rainbow bands.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/desktop_light.webp" width="71.9%" alt="Polariscope on a 1024 × 768 desktop in light mode: a board of tasks, those in work on clear plastic with bands of pale rainbow colour.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/phone_light.webp" width="26%" alt="Polariscope on a 402 × 874 phone in light mode: the running timer on a plate of clear plastic that holds pale rainbow bands.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Polariscope on a 1024 × 768 desktop in dark mode: projects on clear plates that glow in bands of colour on black.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/phone_dark.webp" width="25.2%" alt="Polariscope on a 375 × 812 phone in dark mode: the running timer on a plate that glows in bands of colour on black.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Polariscope on a 1024 × 768 desktop in dark mode: projects on clear plates that glow in bands of colour on black.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/phone_dark.webp" width="26%" alt="Polariscope on a 402 × 874 phone in dark mode: the running timer on a plate that glows in bands of colour on black.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope/) · [Try it in
@@ -25,6 +25,10 @@ flutter pub add polariscope_ui
 ```
 
 The material's shader, its typefaces (Archivo, and Azeret Mono for code) and its icons come with the package.
+
+The package carries a skill that tells a coding agent which part to use and what makes a screen look like Polariscope:
+`dart run skills@ get --skill polariscope-ui-screens` puts it in your app. In an app with no folder of your agent yet,
+add `--agent claude`, `cursor`, `codex` or another the command lists.
 
 ## A first app
 

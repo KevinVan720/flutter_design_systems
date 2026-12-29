@@ -21,6 +21,7 @@ import '../primitives/field_room.dart';
 import 'dialog.dart';
 import 'key_hint.dart';
 import 'pane.dart';
+import 'route_theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawPopoverAlign;
 
@@ -90,7 +91,7 @@ class _TermSideSheetRoute<T> extends RawSideSheetRoute<T> {
     required super.builder,
     super.edge,
     super.width,
-    super.barrierColor,
+    super.barrierBuilder,
     super.barrierLabel,
     super.semanticLabel,
     required TermMotion motion,
@@ -132,21 +133,21 @@ Future<T?> showTermSideSheet<T>({
   String? semanticLabel,
   bool useRootNavigator = true,
 }) {
-  final theme = TermTheme.of(context);
   final grid = context.termGrid;
   final navigator = Navigator.of(context, rootNavigator: useRootNavigator);
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
+  final dressed = termRouteTheme(context, rootNavigator: useRootNavigator);
   return navigator.push<T>(
     _TermSideSheetRoute<T>(
       motion: context.termTheme.motion,
       edge: edge,
       width: grid.cols(cols),
-      barrierColor: theme.background.withValues(alpha: 0.72),
+      barrierBuilder: (context, animation) =>
+          dressed(TermVeil(animation: animation)),
       barrierLabel: RawWidgetsLocalizations.of(context)
           .modalBarrierDismissLabel,
       semanticLabel: semanticLabel,
       builder: (context, info) =>
-          themes.wrap(SafeArea(child: Builder(builder: builder))),
+          dressed(SafeArea(child: Builder(builder: builder))),
     ),
   );
 }
@@ -171,7 +172,8 @@ class TermSheetAction<T> {
   final bool isDestructiveAction;
 }
 
-/// A list of actions at the screen's foot: [title] cut into the top line,
+/// A list of actions at the screen's foot, and in the middle of a window
+/// [dialogFrom] wide: [title] cut into the top line,
 /// [message] dim under it, a row per action (lit under the keyboard or a
 /// pointer, the destructive in red) and `cancel` last. Completes with the
 /// chosen action's value, or null.
@@ -197,8 +199,10 @@ Future<T?> showTermActionSheet<T>({
   Widget? message,
   String? cancelLabel,
   TermStyle? style,
+  double? dialogFrom = 600,
 }) => showTermSheet<T>(
   context: context,
+  dialogFrom: dialogFrom,
   builder: (context) => TermActionSheet<T>(
     title: title,
     message: message,

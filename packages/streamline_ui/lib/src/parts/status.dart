@@ -438,7 +438,7 @@ class _SpinnerState extends State<StreamlineSpinner>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final still = rawReduceMotionOf(context);
     if (still && _chase.isAnimating) {
       _chase
         ..stop()

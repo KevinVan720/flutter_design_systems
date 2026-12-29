@@ -89,6 +89,11 @@ class AuroraButton extends StatelessWidget {
 
   final _Kind _kind;
 
+  /// Whether it is drawn round, out to its own edge, where [AuroraButton.text]
+  /// keeps clear room round its words.
+  @internal
+  bool get isDrawnRound => _kind != _Kind.text;
+
   /// Called on a press; null turns the button off.
   final VoidCallback? onPressed;
 
@@ -127,7 +132,11 @@ class AuroraButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = AuroraTheme.of(context);
-    final layers = [style, theme.buttonStyle];
+    final base = theme.buttonStyle;
+    final layers = [
+      style,
+      _kind == _Kind.text ? auroraBoxlessStyle(base) : base,
+    ];
     final press = onPressed;
     return RawButton(
       onPressed: press == null ? null : (loading ? () {} : press),
@@ -370,7 +379,11 @@ class AuroraIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = AuroraTheme.of(context);
-    final layers = [style, theme.iconButtonStyle];
+    final base = theme.iconButtonStyle;
+    final layers = [
+      style,
+      _kind == _Kind.text ? auroraBoxlessStyle(base) : base,
+    ];
     final press = onPressed;
     final on = isSelected ?? false;
     return RawButton(

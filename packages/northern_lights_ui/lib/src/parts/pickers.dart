@@ -717,6 +717,7 @@ class AuroraWheelPicker extends StatelessWidget {
                   ? const AuroraFlare(width: 0.9, height: 18)
                   : null,
             ),
+            rim: false,
           ),
           child: SizedBox(height: row, width: double.infinity),
         ),

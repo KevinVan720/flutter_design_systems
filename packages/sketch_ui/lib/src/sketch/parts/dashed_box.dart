@@ -9,7 +9,8 @@ import 'package:flutter/rendering.dart';
 import '../pencil.dart';
 import '../theme.dart';
 
-/// Draws a box by hand in dashes that follow its wander; with [round] a circle.
+/// Draws a box by hand in dashes that follow its wander: with square corners, or
+/// round ones ([radii]); with [round] a circle.
 class SketchDashedBox extends CustomPainter {
   /// A dashed box in [color].
   const SketchDashedBox({
@@ -19,6 +20,7 @@ class SketchDashedBox extends CustomPainter {
     this.fill,
     this.seed = 0x6473,
     this.round = false,
+    this.radii = BorderRadius.zero,
   });
 
   /// The dashes' colour.
@@ -39,6 +41,10 @@ class SketchDashedBox extends CustomPainter {
   /// Whether it is a circle.
   final bool round;
 
+  /// The corners' radii, as the solid frames beside it have them:
+  /// [SketchThemeData.radiiFor] gives a style's own.
+  final BorderRadiusGeometry radii;
+
   @override
   void paint(Canvas canvas, Size size) {
     final rect = (Offset.zero & size).deflate(stroke);
@@ -49,9 +55,18 @@ class SketchDashedBox extends CustomPainter {
           SketchMetrics.wobbleShare * rect.shortestSide,
         ) *
         roughness;
+    final corners = radii.resolve(TextDirection.ltr);
     var outline = Path();
     if (round) {
       outline = SketchPencil.circle(seed, rect, wobble: wobble, overlap: 0);
+    } else if (corners != BorderRadius.zero) {
+      SketchPencil.loop(
+        seed,
+        corners.toRRect(rect).scaleRadii(),
+        wobble: wobble,
+        over: 0,
+        fill: outline,
+      );
     } else {
       SketchPencil.box(seed, rect, wobble: wobble, overshoot: 0, fill: outline);
     }
@@ -77,5 +92,6 @@ class SketchDashedBox extends CustomPainter {
       old.roughness != roughness ||
       old.fill != fill ||
       old.seed != seed ||
-      old.round != round;
+      old.round != round ||
+      old.radii != radii;
 }

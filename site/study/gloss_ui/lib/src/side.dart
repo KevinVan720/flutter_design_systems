@@ -9,6 +9,7 @@ class _PlaceKey extends StatelessWidget {
     required this.states,
     this.waits = 0,
     this.phone = false,
+    this.most = _mostGrown,
   });
 
   /// The glass when null.
@@ -17,6 +18,9 @@ class _PlaceKey extends StatelessWidget {
   final Set<WidgetState> states;
   final int waits;
   final bool phone;
+
+  /// How much larger large type makes its word at the most.
+  final double most;
 
   static const _round = 36.0, _mostGrown = 1.3;
 
@@ -30,7 +34,11 @@ class _PlaceKey extends StatelessWidget {
   );
 
   /// How wide the key [name] is, its sign or its word.
-  static double widthOf(BuildContext context, String name) => math.max(
+  static double widthOf(
+    BuildContext context,
+    String name, [
+    double most = _mostGrown,
+  ]) => math.max(
     _round,
     (TextPainter.computeWidth(
               text: TextSpan(
@@ -39,7 +47,7 @@ class _PlaceKey extends StatelessWidget {
               ),
               textDirection: Directionality.of(context),
               textScaler: MediaQuery.textScalerOf(context)
-                  .clamp(maxScaleFactor: _mostGrown),
+                  .clamp(maxScaleFactor: most),
             ) +
             1)
         .ceilToDouble(),
@@ -53,7 +61,7 @@ class _PlaceKey extends StatelessWidget {
         ? GlossSurfaceDecoration.gel(c, radius: 18)
         : GlossSurfaceDecoration.pearl(c, radius: 18);
     return MediaQuery.withClampedTextScaling(
-      maxScaleFactor: _mostGrown,
+      maxScaleFactor: most,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
@@ -131,6 +139,9 @@ class _Toolbar extends StatelessWidget {
   static const _edge = 22.0;
   static const _apart = 18.0;
 
+  /// The name is no larger than this in large type.
+  static const _mostGrown = 1.4;
+
   @override
   Widget build(BuildContext context) {
     final host = context.device, c = context.crew.c, w = c.words;
@@ -139,22 +150,39 @@ class _Toolbar extends StatelessWidget {
         ? const [Place.today, Place.tasks, Place.time]
         : [...Place.tabs, Place.settings];
     final last = w.startNew;
-    double wide(String name) => _ToolKey.widthOf(context, name);
     // A key's slot is wider than its sign or its word.
-    final keysEnd = _edge - (wide(last) - _PlaceKey.widthOf(context, last)) / 2;
-    final keysWidth =
-        places.fold(0.0, (sum, place) => sum + wide(w.nameOf(place))) +
-        _apart +
-        wide(last) +
-        keysEnd;
+    double keysEnd(_KeyRoom room) => math.max(
+      0,
+      _edge -
+          (_ToolKey.widthOf(context, last, room) -
+                  _PlaceKey.widthOf(context, last, room.most)) /
+              2,
+    );
+    double keysWidth(_KeyRoom room, {required bool search}) =>
+        [
+          for (final place in places) w.nameOf(place),
+          if (search) w.searchOrAsk,
+          last,
+        ].fold(
+          _apart + keysEnd(room),
+          (sum, name) => sum + _ToolKey.widthOf(context, name, room),
+        );
+    final nameWidth =
+        _edge +
+        TextPainter.computeWidth(
+          text: TextSpan(text: 'Stint', style: t.textTheme.headline),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context)
+              .clamp(maxScaleFactor: _mostGrown),
+        ).ceilToDouble();
     final name = MediaQuery.withClampedTextScaling(
-      maxScaleFactor: 1.4,
+      maxScaleFactor: _mostGrown,
       child: Padding(
         padding: const EdgeInsetsDirectional.only(start: _edge),
         child: StintTitle('Stint', style: t.textTheme.headline),
       ),
     );
-    Widget keys({required bool search}) => Row(
+    Widget keys(_KeyRoom room, {required bool search}) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         for (final place in places)
@@ -166,6 +194,7 @@ class _Toolbar extends StatelessWidget {
               open: c.place == place,
               waits: waits,
               spoken: waits > 0 ? host.waitingWords(place) : null,
+              room: room,
               onPressed: () => host.go(place),
             );
           }(),
@@ -176,6 +205,7 @@ class _Toolbar extends StatelessWidget {
             child: _ToolKey(
               sign: null,
               name: w.searchOrAsk,
+              room: room,
               onPressed: host.openSearch,
             ),
           ),
@@ -183,10 +213,11 @@ class _Toolbar extends StatelessWidget {
           builder: (anchor) => _ToolKey(
             sign: StudioSign.add,
             name: last,
+            room: room,
             onPressed: () => host.startNew(anchor),
           ),
         ),
-        SizedBox(width: math.max(0, keysEnd)),
+        SizedBox(width: keysEnd(room)),
       ],
     );
     return GlossBar(
@@ -199,13 +230,35 @@ class _Toolbar extends StatelessWidget {
               builder: (context, box) {
                 // As wide as the keys let it be in the middle of the window; where
                 // its words have no room it is a key among them.
-                final room = box.maxWidth - 2 * (keysWidth + 20);
+                final room =
+                    box.maxWidth -
+                    2 * (keysWidth(_ToolKey.ample, search: false) + 20);
                 final search = math.min(400 * _grown(context), room);
                 if (search < _SearchKey.leastWidth(context)) {
+                  // In a narrow window the keys stand closer together; where
+                  // that isn't enough Stint's name makes room, and at last
+                  // their words grow less with large type.
+                  final (least: _, :free, :most) = _ToolKey.ample;
+                  final (named, keyRoom) =
+                      [
+                        for (final named in [true, false]) ...[
+                          for (final least in [68.0, 60.0, 54.0, 48.0])
+                            (named, (least: least, free: free, most: most)),
+                          (named, (least: 44.0, free: 4.0, most: most)),
+                        ],
+                        for (final most in [1.15, 1.0])
+                          (false, (least: 44.0, free: 4.0, most: most)),
+                      ].firstWhere(
+                        (it) =>
+                            keysWidth(it.$2, search: true) <=
+                            box.maxWidth - (it.$1 ? nameWidth + 12 : 0),
+                        orElse: () =>
+                            (false, (least: 44.0, free: 4.0, most: 1.0)),
+                      );
                   return Row(
                     children: [
-                      Expanded(child: name),
-                      keys(search: true),
+                      Expanded(child: named ? name : const SizedBox()),
+                      keys(keyRoom, search: true),
                     ],
                   );
                 }
@@ -220,7 +273,7 @@ class _Toolbar extends StatelessWidget {
                     Expanded(
                       child: Align(
                         alignment: AlignmentDirectional.centerEnd,
-                        child: keys(search: false),
+                        child: keys(_ToolKey.ample, search: false),
                       ),
                     ),
                   ],
@@ -234,6 +287,10 @@ class _Toolbar extends StatelessWidget {
   }
 }
 
+/// What a key takes of the bar at the least, what it leaves free beside its word,
+/// and how much larger large type makes that at the most.
+typedef _KeyRoom = ({double least, double free, double most});
+
 class _ToolKey extends StatelessWidget {
   const _ToolKey({
     required this.sign,
@@ -241,14 +298,23 @@ class _ToolKey extends StatelessWidget {
     this.open,
     this.waits = 0,
     this.spoken,
+    required this.room,
     required this.onPressed,
   });
 
-  static const _free = 6.0;
+  /// The room of a key in a bar with room for all of them.
+  static const _KeyRoom ample = (
+    least: 68,
+    free: 6,
+    most: _PlaceKey._mostGrown,
+  );
 
-  /// How wide the slot of the key [name] is.
-  static double widthOf(BuildContext context, String name) =>
-      math.max(68, _PlaceKey.widthOf(context, name) + 2 * _free);
+  /// How wide the place of the key [name] is in [room].
+  static double widthOf(BuildContext context, String name, _KeyRoom room) =>
+      math.max(
+        room.least,
+        _PlaceKey.widthOf(context, name, room.most) + 2 * room.free,
+      );
 
   /// The glass when null.
   final StudioSign? sign;
@@ -258,6 +324,7 @@ class _ToolKey extends StatelessWidget {
   final bool? open;
   final int waits;
   final String? spoken;
+  final _KeyRoom room;
   final VoidCallback onPressed;
 
   @override
@@ -270,10 +337,16 @@ class _ToolKey extends StatelessWidget {
         ? spoken ?? name
         : [name, ?spoken].join(context.words.listSeparator),
     builder: (context, states, _) => SizedBox(
-      width: widthOf(context, name),
+      width: widthOf(context, name, room),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: _free),
-        child: _PlaceKey(sign, name, states: states, waits: waits),
+        padding: EdgeInsets.symmetric(horizontal: room.free),
+        child: _PlaceKey(
+          sign,
+          name,
+          states: states,
+          waits: waits,
+          most: room.most,
+        ),
       ),
     ),
   );
@@ -314,7 +387,7 @@ class _SearchKey extends StatelessWidget {
         builder: (context, box) => AnimatedGlossSurface(
           decoration: _lit(
             t.colors,
-            GlossSurfaceDecoration.well(t.colors, radius: 18),
+            GlossSurfaceDecoration.well(t.colors, radius: t.corner(18)),
             states,
           ),
           child: ConstrainedBox(
@@ -565,7 +638,10 @@ class _Source extends StatelessWidget {
             ? AnimatedGlossSurface(
                 decoration: _lit(
                   c,
-                  GlossSurfaceDecoration.gel(c, radius: 9).copyWith(lift: .15),
+                  GlossSurfaceDecoration.gel(
+                    c,
+                    radius: context.glossTheme.corner(9),
+                  ).copyWith(lift: .15),
                   states,
                 ),
                 child: line,

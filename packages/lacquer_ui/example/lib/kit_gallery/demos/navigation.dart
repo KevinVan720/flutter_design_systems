@@ -1,5 +1,5 @@
 /// Lacquer's chrome: the top bar, and the places at a phone's foot, down a
-/// rail and in a side column, the current one on the tabs' lacquer plaque.
+/// rail and in a side column, the current one on a lacquer plaque.
 library;
 
 import 'package:lacquer_ui/lacquer_ui.dart';
@@ -32,7 +32,7 @@ Widget kitNavigationDemo(Brightness brightness) => kitScreen(
     ),
     const KitSection(
       title: 'Places',
-      note: 'The current place on the tabs’ red lacquer plaque, at a phone’s foot, on a rail and in a side column.',
+      note: 'The current place on a red lacquer plaque, at a phone’s foot, on a rail and in a side column.',
       children: [
         _Places(width: 390),
         _Places(width: 720),

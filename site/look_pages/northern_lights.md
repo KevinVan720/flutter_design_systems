@@ -1,18 +1,4 @@
-## The idea
-
-Everything on the page is a neutral grey, and light lies in the edges. The edge near the pointer opens and shows its colours, and a press sends them along the edge. What is chosen, running or in use is lit from its lower edge.
-
-The colours stand in separate patches with dark between them, so no two edges look the same.
-
-## When to use it
-
-**Use it** for an app that people work in for a while and that should still feel alive, such as a planner, an editor or a tool for developers.
-
-**Use instead:**
-
-- [Backlit](../backlit/) for a few large controls, such as a player or the controls of a home. Its light falls on the wall round a part.
-- [Minimal](../minimal/) for the same calm page without coloured light.
-- [Hologram](../hologram/) for an app that should look like science fiction.
+The colours stand in separate patches with dark between them, so no two edges are alike. It suits an app that people work in for a while, such as a planner, an editor or a tool for developers.
 
 ## The colours of the light
 
@@ -39,7 +25,7 @@ AuroraThemeData.dark(
 )
 ```
 
-What is wrong stays red with every set.
+Errors stay red with every set.
 
 ## Turn the light down
 
@@ -77,7 +63,7 @@ A set of your own changes only the values it gives:
 | `drift` | How fast the colours of a running part move. |
 | `curtain` | How high the curtain of light over a running panel hangs. |
 
-Without light every state still shows: what is chosen has a brighter face, the main action a solid one, and what is wrong is red. People who ask their system for more contrast get this form whatever the app sets.
+Without light every state still shows: what is chosen has a brighter face, the main action a solid one, and an error is red. People who ask their system for more contrast get this form whatever the app sets.
 
 ## Give the light room
 

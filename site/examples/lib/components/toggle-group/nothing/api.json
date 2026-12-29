@@ -7,7 +7,7 @@
     "multiSelectionEnabled": "Whether several can be on at once.",
     "emptySelectionAllowed": "Whether all of them can be off.",
     "iconsOnly": "Whether to show only the icons. A screen reader still reads the labels.",
-    "expanded": "Whether the toggles share the whole width.",
+    "expand": "Whether the toggles share the whole width.",
     "semanticLabel": "The name of the group, for a screen reader."
   }
 }

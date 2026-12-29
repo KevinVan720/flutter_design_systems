@@ -6,6 +6,7 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show rawReduceMotionOf;
 
 /// Gloss's push and pop, for a `PageTransitionsTheme` (an app's own, through
 /// `glossPageTransitions`).
@@ -133,7 +134,7 @@ class _GlossPageTransitionState extends State<GlossPageTransition> {
 
   @override
   Widget build(BuildContext context) {
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final still = rawReduceMotionOf(context);
     return AnimatedBuilder(
       animation: Listenable.merge([_arrive, _under]),
       child: widget.child,
@@ -186,7 +187,7 @@ class GlossPlaceSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final still = rawReduceMotionOf(context);
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 320),
       reverseDuration: const Duration(milliseconds: 140),

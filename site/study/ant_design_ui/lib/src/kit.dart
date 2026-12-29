@@ -803,11 +803,18 @@ class _AntKit extends StudioKit {
       semanticLabel: label,
       variant: context.isPhone ? AntFieldVariant.borderless : null,
       popupMatchesWidth: false,
-      // As large as the name of what it sets.
+      // As large as the name of what it sets; on a phone it is the end of its
+      // row, without a box in any preset.
       style: AntStyle(
         textStyle: WidgetStatePropertyAll(
           TextStyle(fontSize: text(context).row.fontSize),
         ),
+        side: context.isPhone
+            ? const WidgetStatePropertyAll(BorderSide.none)
+            : null,
+        padding: context.isPhone
+            ? const WidgetStatePropertyAll(EdgeInsets.zero)
+            : null,
       ),
       value: options.indexWhere((option) => option.$1 == value),
       options: [
@@ -1442,7 +1449,7 @@ class _AntKit extends StudioKit {
   Widget appear({required bool isNew, required Widget child}) => Builder(
     builder: (context) => TweenAnimationBuilder<double>(
       tween: Tween(begin: isNew ? 0 : 1, end: 1),
-      duration: MediaQuery.disableAnimationsOf(context)
+      duration: rawReduceMotionOf(context)
           ? Duration.zero
           : const Duration(milliseconds: 200),
       curve: Curves.ease,
@@ -1769,7 +1776,16 @@ class _AntKit extends StudioKit {
     Text(text),
     type: AntMessageType.success,
     duration: act == null ? null : const Duration(seconds: 6),
-    actionLabel: stintText(act?.$1),
+    // A phone's notice is dark in every style: its button's word is light, as
+    // the notice's own words are, where a style's main button has dark ones.
+    actionLabel: act == null
+        ? null
+        : Text(
+            act.$1,
+            style: context.isPhone
+                ? const TextStyle(color: Color(0xFFFFFFFF))
+                : null,
+          ),
     onAction: act?.$2,
   );
 

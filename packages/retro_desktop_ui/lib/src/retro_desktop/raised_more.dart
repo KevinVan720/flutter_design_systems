@@ -24,8 +24,10 @@ import 'parts/layout.dart'
     show RetroDesktopReach, retroDesktopHugMost, retroDesktopHugs;
 import 'press.dart';
 import 'raised.dart';
+import 'route_theme.dart';
 import 'theme.dart';
 import 'parts/caps.dart';
+import 'parts/glyph.dart' show retroDesktopGlyph;
 import 'tokens.dart';
 import 'parts/words.dart';
 import 'component_themes.dart' show RetroDesktopStyle;
@@ -242,15 +244,15 @@ class RetroDesktopMenuBar extends StatelessWidget {
                 constraints: BoxConstraints(
                   minWidth: math.max(0, RetroDesktopReach.least(context) - 20),
                 ),
-                child: RetroDesktopCaps(
-                  Text(
-                    entry.label,
-                    textAlign: TextAlign.center,
-                    style: t.textTheme.chrome.copyWith(
-                      color: lit
-                          ? c.onHighlight
-                          : (enabled ? c.text : c.textTertiary),
-                    ),
+                child: DefaultTextStyle.merge(
+                  textAlign: TextAlign.center,
+                  style: t.textTheme.chrome.copyWith(
+                    color: lit
+                        ? c.onHighlight
+                        : (enabled ? c.text : c.textTertiary),
+                  ),
+                  child: RetroDesktopCaps(
+                    entry.labelWidget ?? Text(entry.label),
                   ),
                 ),
               ),
@@ -260,6 +262,7 @@ class RetroDesktopMenuBar extends StatelessWidget {
         // A menu with a choice: its checked row, unlit, stands in the look's held well, as a chosen toggle does,
         // seen at a glance beside the row the pointer or the keyboard lights in the highlight's bar. The pointer
         // takes the keys' place as it moves, so the keys go on from the row it lit.
+        final ink = lit ? c.onHighlight : (enabled ? c.text : c.textTertiary);
         return RetroDesktopPointerFocus(
           enabled: enabled,
           child: retroDesktopHeldWell(
@@ -283,16 +286,18 @@ class RetroDesktopMenuBar extends StatelessWidget {
                         ? const RetroDesktopGlyph(RawGlyph.check, size: 14)
                         : null,
                   ),
+                  if (entry.leading case final leading?) ...[
+                    retroDesktopGlyph(leading, size: 18, color: ink),
+                    const SizedBox(width: RetroDesktopSpacing.s8),
+                  ] else if (_glyphsBeside(entry, menus))
+                    // The glyph column's room: a glyph (18) and its gap.
+                    const SizedBox(width: 18 + RetroDesktopSpacing.s8),
                   // A menu's rows in the chrome's face, as every other menu's and the bar's titles are.
                   Expanded(
-                    child: RetroDesktopCaps(
-                      Text(
-                        entry.label,
-                        style: t.textTheme.chrome.copyWith(
-                          color: lit
-                              ? c.onHighlight
-                              : (enabled ? c.text : c.textTertiary),
-                        ),
+                    child: DefaultTextStyle.merge(
+                      style: t.textTheme.chrome.copyWith(color: ink),
+                      child: RetroDesktopCaps(
+                        entry.labelWidget ?? Text(entry.label),
                       ),
                     ),
                   ),
@@ -338,6 +343,12 @@ class RetroDesktopMenuBar extends StatelessWidget {
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 }
+
+// Whether a glyph stands in the menu of [entries], or of one of its submenus, that [entry] is in.
+bool _glyphsBeside(RawMenuEntry entry, List<RawMenuEntry> entries) =>
+    entries.contains(entry)
+    ? entries.any((e) => e.leading != null)
+    : entries.any((e) => _glyphsBeside(entry, e.children ?? const []));
 
 /// A window at the page's side, over the page and blocking it, nothing dimmed:
 /// filters, details, a form that does not need the whole screen. Open it with
@@ -427,8 +438,7 @@ Future<T?> showRetroDesktopSheet<T>(
   Widget? icon,
 }) {
   // The theme round the button that opens it, in the page's colours, as the look's other windows take.
-  final theme = RetroDesktopTheme.of(context);
-  final carried = theme.copyWith(colors: theme.page);
+  final dressed = retroDesktopRouteTheme(context, rootNavigator: false);
   return Navigator.of(context).push<T>(
     _SideSheetRoute<T>(
       edge: edge,
@@ -442,9 +452,8 @@ Future<T?> showRetroDesktopSheet<T>(
       // top, up to the screen's height (stretched to the foot, a short form stood over a tall empty grey window); on a
       // phone it runs the screen's height, as a phone's sheet does. Where a menu bar runs across the screen it stands
       // 8 below the bar, as an alert does: nothing the look raises covers the bar.
-      builder: (context, sheet) => RetroDesktopTheme(
-        data: carried,
-        child: Builder(
+      builder: (context, sheet) => dressed(
+        Builder(
           builder: (context) {
             final window = RetroDesktopSheet(
               title: Text(title),

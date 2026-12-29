@@ -6,12 +6,12 @@ and square boxes for its tools. Colour comes with the work, not with the frame.
 An independent Flutter look after Adobe's Spectrum, not affiliated with or endorsed by Adobe.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/desktop_light.webp" width="72.7%" alt="The Spectrum look on a 1024 × 768 desktop in light mode: a project's talk on a white sheet over a grey workspace, faint coloured light in the message field.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/phone_light.webp" width="25.2%" alt="The Spectrum look on a 375 × 812 phone in light mode: the running timer on a grey card with a black Stop button, and questions from agents.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/desktop_light.webp" width="71.9%" alt="The Spectrum look on a 1024 × 768 desktop in light mode: a project's talk on a white sheet over a grey workspace, faint coloured light in the message field.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/phone_light.webp" width="26%" alt="The Spectrum look on a 402 × 874 phone in light mode: the running timer on a grey card with a black Stop button, and questions from agents.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/desktop_dark.webp" width="72.7%" alt="The Spectrum look on a 1024 × 768 desktop in dark mode: the week's hours as bars on a near-black sheet, today's in blue.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/phone_dark.webp" width="25.2%" alt="The Spectrum look on a 375 × 812 phone in dark mode: a chat with an agent, with coloured light in the message field at the foot.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/desktop_dark.webp" width="71.9%" alt="The Spectrum look on a 1024 × 768 desktop in dark mode: the week's hours as bars on a near-black sheet, today's in blue.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/spectrum_ui/screenshots/phone_dark.webp" width="26%" alt="The Spectrum look on a 402 × 874 phone in dark mode: a chat with an agent, with coloured light in the message field at the foot.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/spectrum/) · [Try it in
@@ -26,6 +26,10 @@ flutter pub add spectrum_ui
 
 The typefaces come with the package: Frame Sans, made from Source Sans 3, and Frame Code, made from Source Code Pro. So
 do 374 icons and 86 pictures for empty pages.
+
+The package carries a skill that tells a coding agent which part to use and what makes a screen look like Adobe
+Spectrum: `dart run skills@ get --skill spectrum-ui-screens` puts it in your app. In an app with no folder of your
+agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
 
 ## A first app
 

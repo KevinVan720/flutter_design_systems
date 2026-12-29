@@ -93,9 +93,7 @@ class _SketchSpinnerState extends State<SketchSpinner>
   }
 
   void _sync() {
-    final still =
-        widget.value != null ||
-        MediaQuery.maybeDisableAnimationsOf(context) == true;
+    final still = widget.value != null || rawReduceMotionOf(context);
     if (still) {
       _turn.stop();
     } else if (!_turn.isAnimating) {
@@ -1378,7 +1376,7 @@ class _SketchSkeletonState extends State<SketchSkeleton>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.maybeDisableAnimationsOf(context) == true) {
+    if (rawReduceMotionOf(context)) {
       _breath.stop();
     } else if (!_breath.isAnimating) {
       _breath.repeat(reverse: true);

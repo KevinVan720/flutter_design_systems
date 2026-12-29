@@ -29,7 +29,7 @@ size; set a part beside material_ui's at the same condition where in doubt.
 | R1 | Identity | 15 | The laws are specific and every part visibly follows them; no part reads as a recoloured Material control |
 | R2 | Material truth | 15 | Every state does only what the material can; nothing added to reach a contrast number; no outline at rest the material wouldn't have; disabled reads as unavailable, not gone |
 | R3 | Focus | 10 | Keyboard focus in the design's material, findable at a glance light and dark mode; no heavier than Material's 2 px indicator; never a ring on a part that already changes its edge |
-| R4 | Motion | 10 | Every state change animates on springs, interruptibly; route motion is the design's own; no snap, clip or stray shadow mid-way; under Reduce Motion colour settles within 150 ms and nothing overshoots |
+| R4 | Motion | 10 | Every state change animates on springs, interruptibly; route motion is the design's own; no snap, clip or stray shadow mid-way; under Reduce Motion colour settles within 100 ms and nothing overshoots |
 | R5 | Alignment | 10 | One control height per density; labels on their faces' middles; rows level; chosen fills cover their cells; nested corners concentric |
 | R6 | The app's sizes | 10 | The phone screens read as a phone app and the tablet screens as a tablet app; nothing stretches to its column from 600 px; content keeps a readable width |
 | R7 | Every reader | 10 | Right to left mirrors with no left or right leak; 2x text holds; built-in words from `RawWidgetsLocalizations`; dates and numbers follow the locale |

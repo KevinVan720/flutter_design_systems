@@ -1,3 +1,44 @@
+## 5.9.0
+
+### Added
+
+- `RetroDesktopTitleBar.color` and `inactiveColor`: the colour of a band or a gradient on the window in use and on one
+  behind it. It was the highlight always, so a window's bar could have no other colour than its buttons. `textColor` and
+  `inactiveTextColor` set the title on them; left out, it takes the ink that reads there.
+- The docs of `RetroDesktopApp` and the skill say which ink words take: the desk's outside a window, and how to set it on
+  a ground of your own.
+
+### Fixed
+
+- An entry of a `RetroDesktopMenuBar` is drawn as given: its `leading` stands before its words, and its `labelWidget` in
+  place of its label. Both were left out.
+- With the chiselled bevel, an empty checkbox or radio on the white of a list box or a `RetroDesktopWell` is closed all
+  round: its light edge takes the bevel's grey there. White on white, only the upper left half of the box was seen.
+- A row held in a `RetroDesktopWell` shows it in dark mode, as in a list box. Its fill was the well's own colour.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+
+## 5.8.1
+
+### Added
+
+- A skill for coding agents, `retro-desktop-ui-screens`: which part to use for what, their names and parameters, what
+  makes a screen Retro Desktop, and a checklist. `dart run skills@ get --skill retro-desktop-ui-screens` puts it in
+  your app.
+
+### Fixed
+
+- A field keeps the focus, and a phone its keyboard, when the theme changes between a plain desk and a patterned one.
+- On the web with a screen reader on, a search field in a `RawCommandPalette` keeps what is typed. The first letter was
+  lost.
+- A screen reader hears the number of a `RetroDesktopNumberField` once, on the field that has its name. It heard it
+  twice, and the field to type in had no name.
+- `package:retro_desktop_ui/retro_desktop_ui.dart` exports ui_core's `RawCorner`, `RawCorners`, `RawForm`,
+  `RawNamedPalette`, `RawPlatformScope`, `RawTapTargetScope`, `RawTextField` and `RawWidgetsLocalizations`, which the
+  README and the docs tell a page to use. It had to import ui_core for them.
+- What draws no ground of its own can be read straight on the desk, with no window round it: rows, tasks, steps, a
+  timeline, a gauge's name, the names and notes of fields, a link. In light mode their words were black and grey on
+  its violet. They take the desk's ink there, white in light mode, and in a window the window's.
+
 ## 5.8.0
 
 ### Added

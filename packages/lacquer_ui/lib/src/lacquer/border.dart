@@ -1317,8 +1317,9 @@ enum LacquerTrimShape {
   /// lozenge finial at either end; rich, a lozenge at each one's middle.
   rules,
 
-  /// A plaque open at its foot (the chosen tab): a filet arch over it;
-  /// rich, a stud at the middle of each of its three sides.
+  /// A plaque open at its foot, that stands on a rule (the chosen tab): a
+  /// filet arch over it; rich, a stud at the middle of each of its three
+  /// sides.
   arch,
 }
 
@@ -1819,13 +1820,16 @@ class LacquerTrimPainter extends CustomPainter {
       old.stroke != stroke;
 }
 
-/// Paints the lacquer plaque a chosen tab stands on across [rect], [t] of
-/// it (0 to 1): the palette's lacquer, its filet arch in light brass.
+/// Paints the lacquer plaque of what is chosen across [rect], [t] of it (0 to
+/// 1): the palette's lacquer, its trim of [shape] in light brass. A chosen
+/// tab's is an arch, open at its foot, for it stands on its bar's rule; a
+/// place's in a bar is a whole filet.
 void lacquerPaintPlaque(
   Canvas canvas,
   Rect rect,
   LacquerThemeData theme,
   double t, {
+  LacquerTrimShape shape = LacquerTrimShape.arch,
   ShapeBorder? outline,
   TextDirection direction = TextDirection.ltr,
 }) {
@@ -1844,12 +1848,29 @@ void lacquerPaintPlaque(
       paint,
     );
   }
+  if (shape == LacquerTrimShape.filet &&
+      outline is OutlinedBorder &&
+      !lacquerIsRound(outline)) {
+    // The hardware sits on a rectangle's corners: any other outline takes its
+    // line alone, along the outline, as a plate's does.
+    if (!theme.trim.filet) return;
+    canvas.drawPath(
+      outline
+          .copyWith(side: BorderSide(width: theme.trim.inset))
+          .getInnerPath(rect, textDirection: direction),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = theme.stroke
+        ..color = c.lineOnLacquer.withValues(alpha: t),
+    );
+    return;
+  }
   lacquerPaintTrim(
     canvas,
     rect,
     theme.trim,
     c.lineOnLacquer.withValues(alpha: t),
-    shape: LacquerTrimShape.arch,
+    shape: shape,
     radius: radius,
     outline: outline,
     direction: direction,

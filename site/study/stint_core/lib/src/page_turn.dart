@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' show clampDouble;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show rawReduceMotionOf;
 
 import 'closes_with_escape.dart';
 import 'models.dart' show Place;
@@ -26,7 +27,7 @@ class PageTurn extends StatefulWidget {
   /// Brings the page under [app] to its top: its lists where it has several, and
   /// at once with reduced motion.
   static void toTop(BuildContext app) {
-    final still = MediaQuery.disableAnimationsOf(app);
+    final still = rawReduceMotionOf(app);
     void scroll(Element element) {
       final widget = element.widget;
       // What is opened beside a list stays, and so do the words in a field.

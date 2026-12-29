@@ -35,6 +35,7 @@ class CivicMenuRow extends StatelessWidget {
     this.icon,
     this.glyphColumn = false,
     this.trailing,
+    this.checked = false,
     this.destructive = false,
     this.inset = CivicSpacing.s16,
     this.style,
@@ -58,6 +59,10 @@ class CivicMenuRow extends StatelessWidget {
 
   /// Words at its end in the quieter colour (a shortcut, a count).
   final String? trailing;
+
+  /// Whether it is the choice in force: its words bold, with a tick at its end,
+  /// as an open list's chosen option.
+  final bool checked;
 
   /// Whether it destroys something: its text in the error colour.
   final bool destructive;
@@ -150,7 +155,9 @@ class CivicMenuRow extends StatelessWidget {
                     Expanded(
                       child: civicText(
                         labelWidget ?? Text(label),
-                        text.body.merge(so.textStyle).copyWith(color: ink),
+                        (checked ? text.label : text.body)
+                            .merge(so.textStyle)
+                            .copyWith(color: ink),
                       ),
                     ),
                     if (trailing case final words?)
@@ -159,6 +166,13 @@ class CivicMenuRow extends StatelessWidget {
                         style: text.bodySmall.copyWith(
                           color: Color.lerp(quiet, t.onFocus, focus),
                         ),
+                      ),
+                    if (checked)
+                      CivicGlyph(
+                        RawGlyph.check,
+                        size: _glyph,
+                        color: ink,
+                        applyTextScaling: true,
                       ),
                   ],
                 ),
@@ -206,6 +220,7 @@ class CivicMenuPanel extends StatelessWidget {
     const inset = 1.0;
     final face = so.backgroundColor ?? (t.isDark ? t.surface : t.background);
     final shape = civicShape(t, so, RawCorner.small);
+    final side = civicSignalSide(t, so) ?? so.side;
     final room =
         so.padding(Directionality.of(context)) ??
         const EdgeInsets.symmetric(
@@ -227,21 +242,26 @@ class CivicMenuPanel extends StatelessWidget {
             dark: t.isDark,
             shape: shape,
             shadows: so.shadows,
-            side: civicSignalSide(t, so) ?? so.side,
+            side: side,
           ),
-          child: Padding(
-            padding: room,
-            // As wide as its widest row, within its bounds; the rows take the
-            // panel's face for their page. In an app's outline, they stand
-            // inside its corners, concentric.
-            child: civicGivesOutline(so)
-                ? civicClipInside(
-                    context,
-                    shape,
-                    math.min(room.left, room.right),
-                    rows,
-                  )
-                : ClipRect(child: rows),
+          child: civicInsideLine(
+            context,
+            shape,
+            side?.width ?? CivicMetrics.hairline,
+            Padding(
+              padding: room,
+              // As wide as its widest row, within its bounds; the rows take the
+              // panel's face for their page. In an app's outline, they stand
+              // inside its corners, concentric.
+              child: civicGivesOutline(so)
+                  ? civicClipInside(
+                      context,
+                      shape,
+                      math.min(room.left, room.right),
+                      rows,
+                    )
+                  : ClipRect(child: rows),
+            ),
           ),
         ),
       ),

@@ -17,6 +17,7 @@ import 'parts/entry_parts.dart';
 import 'parts/menu_parts.dart';
 import 'parts/corners.dart';
 import 'popovers.dart';
+import 'route_theme.dart';
 import 'surface.dart';
 import 'parts/content.dart';
 import 'parts/glyph.dart';
@@ -931,9 +932,12 @@ class GlossMenuBar extends StatelessWidget {
                 RawMenuEntry(
                   label: item.spokenLabel,
                   labelWidget: item.label,
+                  leading: glossIconColumn(item.leading ?? item.icon, [
+                    for (final other in menu.items) other.leading ?? other.icon,
+                  ]),
                   onPressed: item.onPressed,
                   shortcut: item.shortcut,
-                  data: item,
+                  checked: item.checked,
                   isDestructiveAction: item.isDestructiveAction,
                 ),
             ],
@@ -960,11 +964,11 @@ class GlossMenuBar extends StatelessWidget {
       ),
       itemBuilder: (context, entry, level, states) {
         if (level == RawMenuLevel.menu) {
-          final item = entry.data as GlossMenuItem?;
           return GlossMenuRow(
             label: entry.labelWidget ?? Text(entry.label),
-            icon: item?.icon,
+            icon: entry.leading,
             isDestructiveAction: entry.isDestructiveAction,
+            checked: entry.checked ?? false,
             states: states,
             trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
           );
@@ -1296,6 +1300,7 @@ Future<void> showGlossCommandPalette(
   GlossStyle? style,
 }) {
   final theme = GlossTheme.of(context);
+  final dressed = glossRouteTheme(context);
   return showRawCommandPalette(
     context: context,
     barrierColor: theme.colors.scrim,
@@ -1305,9 +1310,8 @@ Future<void> showGlossCommandPalette(
       autofocus: true,
       style: style,
     )._body(context, run),
-    surfaceBuilder: (context, palette) => GlossTheme(
-      data: theme,
-      child: Padding(
+    surfaceBuilder: (context, palette) => dressed(
+      Padding(
         padding: const EdgeInsets.all(GlossSpacing.regular),
         child: Builder(
           builder: (context) => _palettePanel(context, style, palette),

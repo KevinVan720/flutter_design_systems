@@ -10,7 +10,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 /// A duration as a German reader's app writes it.
 String _time(double minutes) {

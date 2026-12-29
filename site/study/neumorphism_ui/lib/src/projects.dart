@@ -118,6 +118,7 @@ class _ProjectPiece extends StatelessWidget {
           w.stageName(plan.stage),
           '${w.due} ${w.shortDate(plan.end)}',
           if (needs > 0) w.waitingForYou(needs),
+          teamWords(context, id),
         ].join(w.listSeparator),
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -164,59 +165,30 @@ class _ProjectPiece extends StatelessWidget {
               const SizedBox(height: 24),
               const _Rule(),
               const SizedBox(height: 14),
-              // Where a name has no room beside them, the faces go under it.
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 12,
-                runSpacing: 12,
-                children: [
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(w.stageName(plan.stage), style: text.row),
-                      Text(
-                        '${w.due} ${w.shortDate(plan.end)}',
-                        style: text.quiet,
-                      ),
-                    ],
-                  ),
-                  _Hands(['maya', ...crew.roomOf(id).members]),
-                ],
+              WordsAndTeam(
+                words: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(w.stageName(plan.stage), style: text.row),
+                    Text(
+                      '${w.due} ${w.shortDate(plan.end)}',
+                      style: text.quiet,
+                    ),
+                  ],
+                ),
+                team: TeamFaces(
+                  ['maya', ...crew.roomOf(id).members],
+                  size: 28,
+                  gap: 6,
+                  face: (who) => _Face(who, size: 28),
+                  more: (count) => _Face.more(count, size: 28),
+                ),
               ),
             ],
           ),
         ),
       ),
-    );
-  }
-}
-
-/// The people and agents on something, side by side; of many, the first few and
-/// how many more.
-class _Hands extends StatelessWidget {
-  const _Hands(this.who);
-
-  final List<String> who;
-
-  static const _most = 4;
-
-  @override
-  Widget build(BuildContext context) {
-    final shown = who.length > _most ? who.take(_most - 1).toList() : who;
-    final more = who.length - shown.length;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 6,
-      children: [
-        for (final one in shown) _Face(one, size: 28),
-        if (more > 0)
-          Text(
-            '+${context.words.number(more)}',
-            style: context.kit.text(context).small,
-          ),
-      ],
     );
   }
 }

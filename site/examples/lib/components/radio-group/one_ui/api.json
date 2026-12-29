@@ -6,10 +6,10 @@
     "groupValue": "The chosen option.",
     "onChanged": "Called with the chosen option. Null disables the group.",
     "isEnabled": "Decides which options can be chosen.",
-    "legendText": "The question above the options.",
+    "labelText": "The question above the options.",
     "helperText": "Help under the options.",
     "errorText": "An error message under the options.",
     "direction": "Whether the options are in a column, or in a row that wraps.",
-    "semanticLabel": "The name of the group for a screen reader, when there is no `legendText`."
+    "semanticLabel": "The name of the group for a screen reader, when there is no `labelText`."
   }
 }

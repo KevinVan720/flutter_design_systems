@@ -74,12 +74,12 @@ class NothingThemeData with Diagnosticable {
     this.avatarStyle,
     this.floatingActionButtonStyle,
     this.linkStyle,
-    this.toggleStyle,
+    this.toggleGroupStyle,
     this.toolbarStyle,
     this.appBarStyle,
     this.paginationStyle,
     this.pageDotsStyle,
-    this.stepStyle,
+    this.stepProgressStyle,
     this.tooltipStyle,
     this.popoverStyle,
     this.sheetStyle,
@@ -158,12 +158,12 @@ class NothingThemeData with Diagnosticable {
     NothingStyle? avatarStyle,
     NothingStyle? floatingActionButtonStyle,
     NothingStyle? linkStyle,
-    NothingStyle? toggleStyle,
+    NothingStyle? toggleGroupStyle,
     NothingStyle? toolbarStyle,
     NothingStyle? appBarStyle,
     NothingStyle? paginationStyle,
     NothingStyle? pageDotsStyle,
-    NothingStyle? stepStyle,
+    NothingStyle? stepProgressStyle,
     NothingStyle? tooltipStyle,
     NothingStyle? popoverStyle,
     NothingStyle? sheetStyle,
@@ -242,12 +242,12 @@ class NothingThemeData with Diagnosticable {
     avatarStyle: avatarStyle,
     floatingActionButtonStyle: floatingActionButtonStyle,
     linkStyle: linkStyle,
-    toggleStyle: toggleStyle,
+    toggleGroupStyle: toggleGroupStyle,
     toolbarStyle: toolbarStyle,
     appBarStyle: appBarStyle,
     paginationStyle: paginationStyle,
     pageDotsStyle: pageDotsStyle,
-    stepStyle: stepStyle,
+    stepProgressStyle: stepProgressStyle,
     tooltipStyle: tooltipStyle,
     popoverStyle: popoverStyle,
     sheetStyle: sheetStyle,
@@ -324,12 +324,12 @@ class NothingThemeData with Diagnosticable {
     NothingStyle? avatarStyle,
     NothingStyle? floatingActionButtonStyle,
     NothingStyle? linkStyle,
-    NothingStyle? toggleStyle,
+    NothingStyle? toggleGroupStyle,
     NothingStyle? toolbarStyle,
     NothingStyle? appBarStyle,
     NothingStyle? paginationStyle,
     NothingStyle? pageDotsStyle,
-    NothingStyle? stepStyle,
+    NothingStyle? stepProgressStyle,
     NothingStyle? tooltipStyle,
     NothingStyle? popoverStyle,
     NothingStyle? sheetStyle,
@@ -408,12 +408,12 @@ class NothingThemeData with Diagnosticable {
     avatarStyle: avatarStyle,
     floatingActionButtonStyle: floatingActionButtonStyle,
     linkStyle: linkStyle,
-    toggleStyle: toggleStyle,
+    toggleGroupStyle: toggleGroupStyle,
     toolbarStyle: toolbarStyle,
     appBarStyle: appBarStyle,
     paginationStyle: paginationStyle,
     pageDotsStyle: pageDotsStyle,
-    stepStyle: stepStyle,
+    stepProgressStyle: stepProgressStyle,
     tooltipStyle: tooltipStyle,
     popoverStyle: popoverStyle,
     sheetStyle: sheetStyle,
@@ -645,7 +645,7 @@ class NothingThemeData with Diagnosticable {
   final NothingStyle? linkStyle;
 
   /// Every [NothingToggleGroup]'s look.
-  final NothingStyle? toggleStyle;
+  final NothingStyle? toggleGroupStyle;
 
   /// Every [NothingToolbar]'s bar.
   final NothingStyle? toolbarStyle;
@@ -660,7 +660,7 @@ class NothingThemeData with Diagnosticable {
   final NothingStyle? pageDotsStyle;
 
   /// Every [NothingStepProgress]' look.
-  final NothingStyle? stepStyle;
+  final NothingStyle? stepProgressStyle;
 
   /// Every [NothingTooltip]'s look.
   final NothingStyle? tooltipStyle;
@@ -695,7 +695,8 @@ class NothingThemeData with Diagnosticable {
   /// Whether this is the dark look.
   bool get isDark => colors.isDark;
 
-  /// A copy with the values given changed.
+  /// A copy with the values given changed. New [colors] with no [textTheme]
+  /// recolour the text and keep its sizes, weights and typeface.
   NothingThemeData copyWith({
     NothingColors? colors,
     NothingTextTheme? textTheme,
@@ -723,12 +724,12 @@ class NothingThemeData with Diagnosticable {
     NothingStyle? avatarStyle,
     NothingStyle? floatingActionButtonStyle,
     NothingStyle? linkStyle,
-    NothingStyle? toggleStyle,
+    NothingStyle? toggleGroupStyle,
     NothingStyle? toolbarStyle,
     NothingStyle? appBarStyle,
     NothingStyle? paginationStyle,
     NothingStyle? pageDotsStyle,
-    NothingStyle? stepStyle,
+    NothingStyle? stepProgressStyle,
     NothingStyle? tooltipStyle,
     NothingStyle? popoverStyle,
     NothingStyle? sheetStyle,
@@ -775,7 +776,11 @@ class NothingThemeData with Diagnosticable {
     NothingStyle? boardStyle,
   }) => NothingThemeData(
     colors: colors ?? this.colors,
-    textTheme: textTheme ?? this.textTheme,
+    textTheme:
+        textTheme ??
+        (colors == null
+            ? this.textTheme
+            : nothingRecolored(this.textTheme, this.colors, colors)),
     corners: corners ?? this.corners,
     density: density ?? this.density,
     glyphs: glyphs ?? this.glyphs,
@@ -836,12 +841,12 @@ class NothingThemeData with Diagnosticable {
     floatingActionButtonStyle:
         floatingActionButtonStyle ?? this.floatingActionButtonStyle,
     linkStyle: linkStyle ?? this.linkStyle,
-    toggleStyle: toggleStyle ?? this.toggleStyle,
+    toggleGroupStyle: toggleGroupStyle ?? this.toggleGroupStyle,
     toolbarStyle: toolbarStyle ?? this.toolbarStyle,
     appBarStyle: appBarStyle ?? this.appBarStyle,
     paginationStyle: paginationStyle ?? this.paginationStyle,
     pageDotsStyle: pageDotsStyle ?? this.pageDotsStyle,
-    stepStyle: stepStyle ?? this.stepStyle,
+    stepProgressStyle: stepProgressStyle ?? this.stepProgressStyle,
     tooltipStyle: tooltipStyle ?? this.tooltipStyle,
     popoverStyle: popoverStyle ?? this.popoverStyle,
     sheetStyle: sheetStyle ?? this.sheetStyle,
@@ -852,6 +857,102 @@ class NothingThemeData with Diagnosticable {
     ratingStyle: ratingStyle ?? this.ratingStyle,
     fileUploadStyle: fileUploadStyle ?? this.fileUploadStyle,
   );
+
+  /// Between [a] and [b] by [t]: colours, type, corners and the parts' styles blend; the
+  /// rest switches at the middle.
+  static NothingThemeData lerp(
+    NothingThemeData a,
+    NothingThemeData b,
+    double t,
+  ) {
+    if (identical(a, b)) return a;
+    final near = t < 0.5 ? a : b;
+    NothingStyle? s(NothingStyle? x, NothingStyle? y) => RawStyle.lerp(x, y, t);
+    return NothingThemeData(
+      colors: NothingColors.lerp(a.colors, b.colors, t),
+      textTheme: NothingTextTheme.lerp(a.textTheme, b.textTheme, t),
+      corners: NothingCorners.lerp(a.corners, b.corners, t),
+      density: near.density,
+      glyphs: near.glyphs,
+      buttonStyle: s(a.buttonStyle, b.buttonStyle),
+      iconButtonStyle: s(a.iconButtonStyle, b.iconButtonStyle),
+      textFieldStyle: s(a.textFieldStyle, b.textFieldStyle),
+      checkboxStyle: s(a.checkboxStyle, b.checkboxStyle),
+      radioStyle: s(a.radioStyle, b.radioStyle),
+      switchStyle: s(a.switchStyle, b.switchStyle),
+      sliderStyle: s(a.sliderStyle, b.sliderStyle),
+      selectStyle: s(a.selectStyle, b.selectStyle),
+      menuStyle: s(a.menuStyle, b.menuStyle),
+      tabStyle: s(a.tabStyle, b.tabStyle),
+      segmentedStyle: s(a.segmentedStyle, b.segmentedStyle),
+      chipStyle: s(a.chipStyle, b.chipStyle),
+      cardStyle: s(a.cardStyle, b.cardStyle),
+      listTileStyle: s(a.listTileStyle, b.listTileStyle),
+      dialogStyle: s(a.dialogStyle, b.dialogStyle),
+      toastStyle: s(a.toastStyle, b.toastStyle),
+      progressStyle: s(a.progressStyle, b.progressStyle),
+      navigationStyle: s(a.navigationStyle, b.navigationStyle),
+      avatarStyle: s(a.avatarStyle, b.avatarStyle),
+      floatingActionButtonStyle: s(
+        a.floatingActionButtonStyle,
+        b.floatingActionButtonStyle,
+      ),
+      linkStyle: s(a.linkStyle, b.linkStyle),
+      toggleGroupStyle: s(a.toggleGroupStyle, b.toggleGroupStyle),
+      toolbarStyle: s(a.toolbarStyle, b.toolbarStyle),
+      appBarStyle: s(a.appBarStyle, b.appBarStyle),
+      paginationStyle: s(a.paginationStyle, b.paginationStyle),
+      pageDotsStyle: s(a.pageDotsStyle, b.pageDotsStyle),
+      stepProgressStyle: s(a.stepProgressStyle, b.stepProgressStyle),
+      tooltipStyle: s(a.tooltipStyle, b.tooltipStyle),
+      popoverStyle: s(a.popoverStyle, b.popoverStyle),
+      sheetStyle: s(a.sheetStyle, b.sheetStyle),
+      bannerStyle: s(a.bannerStyle, b.bannerStyle),
+      commandPaletteStyle: s(a.commandPaletteStyle, b.commandPaletteStyle),
+      calendarStyle: s(a.calendarStyle, b.calendarStyle),
+      pickerStyle: s(a.pickerStyle, b.pickerStyle),
+      ratingStyle: s(a.ratingStyle, b.ratingStyle),
+      fileUploadStyle: s(a.fileUploadStyle, b.fileUploadStyle),
+      disclosureStyle: s(a.disclosureStyle, b.disclosureStyle),
+      listGroupStyle: s(a.listGroupStyle, b.listGroupStyle),
+      sectionHeaderStyle: s(a.sectionHeaderStyle, b.sectionHeaderStyle),
+      badgeStyle: s(a.badgeStyle, b.badgeStyle),
+      tagStyle: s(a.tagStyle, b.tagStyle),
+      mediaStyle: s(a.mediaStyle, b.mediaStyle),
+      descriptionListStyle: s(a.descriptionListStyle, b.descriptionListStyle),
+      timelineStyle: s(a.timelineStyle, b.timelineStyle),
+      tableStyle: s(a.tableStyle, b.tableStyle),
+      dataTableStyle: s(a.dataTableStyle, b.dataTableStyle),
+      treeStyle: s(a.treeStyle, b.treeStyle),
+      reorderableListStyle: s(a.reorderableListStyle, b.reorderableListStyle),
+      swipeActionsStyle: s(a.swipeActionsStyle, b.swipeActionsStyle),
+      refreshIndicatorStyle: s(
+        a.refreshIndicatorStyle,
+        b.refreshIndicatorStyle,
+      ),
+      scrollAreaStyle: s(a.scrollAreaStyle, b.scrollAreaStyle),
+      splitViewStyle: s(a.splitViewStyle, b.splitViewStyle),
+      carouselStyle: s(a.carouselStyle, b.carouselStyle),
+      chatBubbleStyle: s(a.chatBubbleStyle, b.chatBubbleStyle),
+      statusViewStyle: s(a.statusViewStyle, b.statusViewStyle),
+      skeletonStyle: s(a.skeletonStyle, b.skeletonStyle),
+      meterStyle: s(a.meterStyle, b.meterStyle),
+      chartStyle: s(a.chartStyle, b.chartStyle),
+      statStyle: s(a.statStyle, b.statStyle),
+      swapStyle: s(a.swapStyle, b.swapStyle),
+      animatedRowsStyle: s(a.animatedRowsStyle, b.animatedRowsStyle),
+      counterStyle: s(a.counterStyle, b.counterStyle),
+      arrivingTextStyle: s(a.arrivingTextStyle, b.arrivingTextStyle),
+      followEndStyle: s(a.followEndStyle, b.followEndStyle),
+      workMarkStyle: s(a.workMarkStyle, b.workMarkStyle),
+      codeBlockStyle: s(a.codeBlockStyle, b.codeBlockStyle),
+      soundBarsStyle: s(a.soundBarsStyle, b.soundBarsStyle),
+      confirmStyle: s(a.confirmStyle, b.confirmStyle),
+      mentionsStyle: s(a.mentionsStyle, b.mentionsStyle),
+      imageViewerStyle: s(a.imageViewerStyle, b.imageViewerStyle),
+      boardStyle: s(a.boardStyle, b.boardStyle),
+    );
+  }
 
   List<Object?> get _all => [
     colors,
@@ -880,12 +981,12 @@ class NothingThemeData with Diagnosticable {
     avatarStyle,
     floatingActionButtonStyle,
     linkStyle,
-    toggleStyle,
+    toggleGroupStyle,
     toolbarStyle,
     appBarStyle,
     paginationStyle,
     pageDotsStyle,
-    stepStyle,
+    stepProgressStyle,
     tooltipStyle,
     popoverStyle,
     sheetStyle,
@@ -1034,12 +1135,27 @@ class NothingTheme extends StatelessWidget {
   }
 }
 
+/// Where a route opened from [context] takes its themes: outside the part of the
+/// look [context] stands in. What a part makes of the theme round it, as for words on
+/// a fill, stays in the part. Not exported.
+BuildContext nothingThemesFrom(BuildContext context) {
+  var from = context;
+  context.visitAncestorElements((element) {
+    final scope = element.widget;
+    if (scope is! _NothingScope) return true;
+    if (scope.ofPart) from = element;
+    return scope.ofPart;
+  });
+  return from;
+}
+
 class _NothingScope extends InheritedTheme
     with RawRebuildWhenSystemFontsChangeMixin {
   const _NothingScope({
     required this.given,
     required this.page,
     required this.data,
+    this.ofPart = false,
     required super.child,
   });
 
@@ -1051,6 +1167,9 @@ class _NothingScope extends InheritedTheme
 
   // The same, or what it is on a filled piece.
   final NothingThemeData data;
+
+  // Whether a part put it round what stands on it.
+  final bool ofPart;
 
   @override
   Widget wrap(BuildContext context, Widget child) =>
@@ -1088,6 +1207,7 @@ class NothingOnFill extends StatelessWidget {
     final scope = context.dependOnInheritedWidgetOfExactType<_NothingScope>();
     final data = scope?.data ?? NothingTheme.of(context);
     return _NothingScope(
+      ofPart: true,
       given: scope?.given ?? data,
       page: scope?.page ?? data,
       data: switch (fill) {
@@ -1118,6 +1238,7 @@ class NothingOverPage extends StatelessWidget {
     final page = themeOf(context);
     final scope = context.dependOnInheritedWidgetOfExactType<_NothingScope>();
     return _NothingScope(
+      ofPart: true,
       given: scope?.given ?? page,
       page: page,
       data: page,

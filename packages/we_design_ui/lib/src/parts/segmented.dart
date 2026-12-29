@@ -65,7 +65,7 @@ class WeSegmentedButton<T> extends StatelessWidget {
     required this.segments,
     required this.value,
     required this.onChanged,
-    this.expanded = false,
+    this.expand = false,
     this.semanticLabel,
     this.style,
   });
@@ -80,7 +80,7 @@ class WeSegmentedButton<T> extends StatelessWidget {
   final ValueChanged<T>? onChanged;
 
   /// Whether it is as wide as its place, and as high as a button of a form.
-  final bool expanded;
+  final bool expand;
 
   /// What a screen reader calls it.
   final String? semanticLabel;
@@ -113,7 +113,7 @@ class WeSegmentedButton<T> extends StatelessWidget {
       layoutBuilder: (context, items) => weTray(
         context,
         WePart(context, layers, {if (off) WidgetState.disabled}),
-        expanded: expanded,
+        expanded: expand,
         children: items,
       ),
       itemBuilder: (context, v, states) {
@@ -121,7 +121,7 @@ class WeSegmentedButton<T> extends StatelessWidget {
         return weTrayPiece(
           WePart(context, layers, states),
           on: states.contains(WidgetState.selected),
-          expanded: expanded,
+          expanded: expand,
           label: segment.label,
           icon: segment.icon,
         );
@@ -158,9 +158,11 @@ Widget weTray(
     opacity: off ? weOffShare : 1,
     child: WeReach(
       child: WeSurface(
-        face: WeFace(
-          fill: part.look.backgroundColor ?? part.colors.fill,
-          corners: corners,
+        face: part.rimmed(
+          WeFace(
+            fill: part.look.backgroundColor ?? part.colors.fill,
+            corners: corners,
+          ),
         ),
         child: ClipRRect(
           borderRadius: corners,

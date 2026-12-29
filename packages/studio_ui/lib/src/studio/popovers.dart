@@ -13,6 +13,7 @@ import 'parts/corners.dart';
 import 'button.dart';
 import 'overlays.dart';
 import 'parts/field_room.dart';
+import 'route_theme.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'lettering.dart';
@@ -393,6 +394,7 @@ Future<T?> showStudioSideSheet<T>({
 }) {
   final theme = StudioTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);
+  final dressed = studioRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       motion: RawMotion.spring(
@@ -404,14 +406,8 @@ Future<T?> showStudioSideSheet<T>({
       barrierColor: theme.colors.scrim,
       barrierLabel: words.modalBarrierDismissLabel,
       semanticLabel: title,
-      builder: (context, sheet) => StudioTheme(
-        data: theme,
-        child: _SidePanel(
-          title: title,
-          sheet: sheet,
-          builder: builder,
-          style: style,
-        ),
+      builder: (context, sheet) => dressed(
+        _SidePanel(title: title, sheet: sheet, builder: builder, style: style),
       ),
     ),
   );
@@ -541,8 +537,8 @@ class StudioSheetAction<T> {
 
 /// Asks which of a few actions to take: a sheet up from the bottom with
 /// [title] (and [message]), the [actions] as a column of full-width keys,
-/// and a cancel key apart under them. Gives the chosen action's value, or
-/// null.
+/// and a cancel key apart under them. In a window [dialogFrom] wide it stands in
+/// the middle. Gives the chosen action's value, or null.
 ///
 /// ```dart
 /// showStudioActionSheet<String>(context: context, title: 'This take', actions: const [StudioSheetAction(label: Text('Keep'), value: 'keep'), StudioSheetAction(label: Text('Discard'), value: 'discard', isDestructiveAction: true)])
@@ -553,8 +549,10 @@ Future<T?> showStudioActionSheet<T>({
   required List<StudioSheetAction<T>> actions,
   String? message,
   String cancelLabel = 'Cancel',
+  double? dialogFrom = 600,
 }) => showStudioBottomSheet<T>(
   context: context,
+  dialogFrom: dialogFrom,
   title: title,
   builder: (context) {
     final theme = StudioTheme.of(context);

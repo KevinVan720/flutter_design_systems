@@ -1559,7 +1559,7 @@ class _StreamlineKit extends StudioKit {
     builder: (context, box) => StreamlineBoard<Task>(
       semanticLabel: label,
       columns: columns,
-      columnWidth: math.max(240, ((box.maxWidth - 36) / 4).floorToDouble()),
+      columnWidth: math.max(leastStage(context), ((box.maxWidth - 36) / 4).floorToDouble()),
       keyOf: (task) => task.id,
       labelOf: (task) => context.words.text(task.title),
       canMove: canMove,
@@ -1696,7 +1696,7 @@ class _StreamlineKit extends StudioKit {
                 ),
                 null => null,
               },
-              labelWidget: choice.chosen ? _Chosen(choice.label) : null,
+              checked: choice.chosen ? true : null,
               isDestructiveAction: choice.danger,
               onPressed: () => chosen = choice.value,
             ),

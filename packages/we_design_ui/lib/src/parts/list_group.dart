@@ -150,7 +150,7 @@ class WeSliverListGroup extends StatelessWidget {
     ], const {});
     final find = findChildIndexCallback;
     final look = _lookOf(context, part, inset);
-    return SliverList.builder(
+    final rows = SliverList.builder(
       itemCount: itemCount,
       findChildIndexCallback: find == null
           ? null
@@ -172,6 +172,26 @@ class WeSliverListGroup extends StatelessWidget {
         return WeGround.card(key: piece.key, child: piece);
       },
     );
+    final rim = look.rim;
+    final ruled = rim == null
+        ? rows
+        : DecoratedSliver(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              border: Border.fromBorderSide(rim),
+              borderRadius: look.corners,
+            ),
+            sliver: rows,
+          );
+    return look.shadows == null
+        ? ruled
+        : DecoratedSliver(
+            decoration: BoxDecoration(
+              boxShadow: look.shadows,
+              borderRadius: look.corners,
+            ),
+            sliver: ruled,
+          );
   }
 
   @override
@@ -206,6 +226,8 @@ WeRowsLook _lookOf(BuildContext context, WePart part, bool? inset) {
               BorderRadius.circular(block ? part.corners.card : 0),
     edge: !nested && !block,
     nested: nested,
+    rim: nested ? null : part.look.side,
+    shadows: nested ? null : part.look.shadows,
   );
 }
 

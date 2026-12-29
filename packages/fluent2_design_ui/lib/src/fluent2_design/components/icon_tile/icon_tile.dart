@@ -243,6 +243,13 @@ class Fluent2IconTile extends StatelessWidget {
           Fluent2Avatar.squareRadius(size, context.fluent2Theme),
         ),
       ),
+      // Fluent's stroke that only high contrast shows.
+      foregroundDecoration: BoxDecoration(
+        border: Border.all(color: t.colors.transparentStroke),
+        borderRadius: BorderRadius.circular(
+          Fluent2Avatar.squareRadius(size, context.fluent2Theme),
+        ),
+      ),
       child: fluent2IconSlot(icon, size: glyphOf(size), color: ink),
     );
     final name = semanticLabel;
@@ -337,6 +344,10 @@ class Fluent2DateBlock extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: fill,
+          borderRadius: BorderRadius.circular(t.radiusMedium),
+        ),
+        foregroundDecoration: BoxDecoration(
+          border: Border.all(color: t.colors.transparentStroke),
           borderRadius: BorderRadius.circular(t.radiusMedium),
         ),
         child: Column(

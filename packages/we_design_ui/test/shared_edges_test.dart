@@ -1,7 +1,6 @@
 // What stands over each other begins and ends on the same lines.
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart' show RawNavigationMode;
 import 'package:we_design_ui/we_design_ui.dart';
 
 const _side = 16.0;
@@ -405,7 +404,7 @@ void main() {
           builder: (context, setState) => Align(
             alignment: Alignment.topLeft,
             child: WeSegmentedButton<int>(
-              expanded: expanded,
+              expand: expanded,
               segments: const [
                 WeSegment(value: 0, label: 'Projects'),
                 WeSegment(value: 1, label: 'Team'),

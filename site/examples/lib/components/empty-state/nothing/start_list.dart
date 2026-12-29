@@ -26,7 +26,7 @@ class _StartListState extends State<StartList> {
               ],
             )
           : NothingStatusView(
-              icon: NothingIcons.folder,
+              icon: const NothingIcon(NothingIcons.folder),
               title: const Text('No books yet'),
               message: const Text('Books you save will appear here.'),
               actions: [

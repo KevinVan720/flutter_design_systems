@@ -538,27 +538,23 @@ class CyberdeckSplitButton extends StatelessWidget {
             maxWidth: info.maxSize.width.clamp(least, least + 140),
             maxHeight: info.maxSize.height,
           ),
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              color: menu.backgroundColor ?? c.raised,
-              shape: cyberdeckEdged(
-                border,
-                menu.side,
-                color: menu.sideColor ?? c.fillEdge,
-                width: theme.stroke * 1.5,
-              ),
+          child: cyberdeckRowsPanel(
+            context,
+            color: menu.backgroundColor ?? c.raised,
+            shape: cyberdeckEdged(
+              border,
+              menu.side,
+              color: menu.sideColor ?? c.fillEdge,
+              width: theme.stroke * 1.5,
             ),
-            child: ClipPath(
-              clipper: ShapeBorderClipper(shape: border, textDirection: dir),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  vertical: CyberdeckSpacing.tight,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: items,
-                ),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(
+                vertical: CyberdeckSpacing.tight,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: items,
               ),
             ),
           ),
@@ -585,13 +581,26 @@ class CyberdeckSplitButton extends StatelessWidget {
                 horizontal: CyberdeckSpacing.regular,
                 vertical: CyberdeckSpacing.small,
               ),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: cyberdeckEntryLabel(
-                  action.label,
-                  action.labelWidget,
-                  style: theme.textTheme.body.copyWith(color: ink),
-                ),
+              child: Row(
+                children: [
+                  if (cyberdeckIconColumn(action.leading, [
+                        for (final other in actions) other.leading,
+                      ])
+                      case final icon?) ...[
+                    IconTheme.merge(
+                      data: IconThemeData(size: 16, color: ink),
+                      child: icon,
+                    ),
+                    const SizedBox(width: CyberdeckSpacing.small),
+                  ],
+                  Expanded(
+                    child: cyberdeckEntryLabel(
+                      action.label,
+                      action.labelWidget,
+                      style: theme.textTheme.body.copyWith(color: ink),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

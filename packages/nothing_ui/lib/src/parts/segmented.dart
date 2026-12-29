@@ -65,7 +65,7 @@ class NothingSegmentedButton<T> extends StatelessWidget {
     required this.segments,
     required this.value,
     required this.onChanged,
-    this.expanded = false,
+    this.expand = false,
     this.semanticLabel,
     this.style,
   });
@@ -80,7 +80,7 @@ class NothingSegmentedButton<T> extends StatelessWidget {
   final ValueChanged<T>? onChanged;
 
   /// Whether it is as wide as its place.
-  final bool expanded;
+  final bool expand;
 
   /// What a screen reader calls it.
   final String? semanticLabel;
@@ -141,11 +141,13 @@ class NothingSegmentedButton<T> extends StatelessWidget {
         ) /
         2;
     return NothingSurface(
-      face: NothingFace(
-        // On a card the pill is the darker grey, on the page the card's white.
-        fill: NothingGround.isCard(context) ? c.disc : c.card,
-        radius: math.min(part.corners.control, round),
-        opacity: off ? 0.38 : 1,
+      face: part.rimmed(
+        NothingFace(
+          // On a card the pill is the darker grey, on the page the card's white.
+          fill: NothingGround.isCard(context) ? c.disc : c.card,
+          radius: math.min(part.corners.control, round),
+          opacity: off ? 0.38 : 1,
+        ),
       ),
       child: Padding(
         // Above and below, the pill's edge belongs to the segments' taps.
@@ -153,7 +155,7 @@ class NothingSegmentedButton<T> extends StatelessWidget {
         child: NothingGlideRow(
           index: chosen,
           equal: true,
-          expand: expanded,
+          expand: expand,
           stacks: true,
           piece: Padding(
             padding: const EdgeInsets.symmetric(vertical: 2),

@@ -20,6 +20,7 @@ import 'parts/state_wash.dart';
 import 'parts/styled.dart';
 import 'pencil.dart';
 import 'popovers.dart' show SketchMenuItem;
+import 'route_theme.dart';
 import 'theme.dart';
 
 const double _key = 40;
@@ -961,6 +962,7 @@ class SketchMenuBar extends StatelessWidget {
                   label: item.label,
                   onPressed: item.onPressed,
                   shortcut: item.shortcut,
+                  checked: item.checked,
                   isDestructiveAction: item.isDestructiveAction,
                   data: item,
                 ),
@@ -1409,6 +1411,7 @@ Future<void> showSketchCommandPalette(
   SketchStyle? fieldStyle,
 }) {
   final theme = SketchTheme.of(context);
+  final dressed = sketchRouteTheme(context);
   return showRawCommandPalette(
     context: context,
     barrierColor: theme.colors.scrim,
@@ -1419,9 +1422,8 @@ Future<void> showSketchCommandPalette(
       style: style,
       fieldStyle: fieldStyle,
     )._body(context, run),
-    surfaceBuilder: (context, palette) => SketchTheme(
-      data: theme,
-      child: Padding(
+    surfaceBuilder: (context, palette) => dressed(
+      Padding(
         padding: const EdgeInsets.all(SketchSpacing.regular),
         child: _palettePanel(style, palette),
       ),

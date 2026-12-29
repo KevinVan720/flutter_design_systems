@@ -63,32 +63,37 @@ Widget _quietCard(
   RawCorners? corners,
   OutlinedBorder? shape,
   BorderRadiusGeometry? borderRadius,
-}) => DecoratedBox(
-  decoration: ShapeDecoration(
-    color: theme.colors.surface,
-    shape: lacquerShape(
-      theme,
-      RawCorner.medium,
-      side: BorderSide(color: theme.colors.line, width: theme.stroke),
-      styleSide: side,
-      corners: corners,
-      shape: shape,
-      borderRadius: borderRadius,
-    ),
-  ),
-  child: ClipPath(
-    clipper: ShapeBorderClipper(
-      shape: lacquerShape(
-        theme,
-        RawCorner.medium,
-        corners: corners,
-        shape: shape,
-        borderRadius: borderRadius,
+}) {
+  final frame = lacquerShape(
+    theme,
+    RawCorner.medium,
+    side: BorderSide(color: theme.colors.line, width: theme.stroke),
+    styleSide: side,
+    corners: corners,
+    shape: shape,
+    borderRadius: borderRadius,
+  );
+  final bare = lacquerShape(
+    theme,
+    RawCorner.medium,
+    corners: corners,
+    shape: shape,
+    borderRadius: borderRadius,
+  );
+  // The line is drawn over what the card holds, so that a row's plate never
+  // covers it where it turns a corner.
+  return DecoratedBox(
+    decoration: ShapeDecoration(color: theme.colors.surface, shape: bare),
+    child: DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: ShapeDecoration(shape: frame),
+      child: ClipPath(
+        clipper: ShapeBorderClipper(shape: bare),
+        child: child,
       ),
     ),
-    child: child,
-  ),
-);
+  );
+}
 
 Widget _hairline(LacquerThemeData theme, {double indent = 0}) => Padding(
   padding: EdgeInsetsDirectional.only(start: indent),
@@ -360,7 +365,9 @@ class LacquerDataTable<R> extends StatelessWidget {
                           Directionality.of(context),
                         ),
                         child: SizedBox(
-                          width: _box,
+                          // As wide as a row's, so that box stands over box
+                          // and name over cell.
+                          width: _box - 4,
                           child: Center(
                             child: mark(switch (page) {
                               RawDataTableSelection.all => true,
@@ -1683,7 +1690,7 @@ class LacquerTree<T extends Object> extends StatelessWidget {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final still = rawReduceMotionOf(context);
     return RawTree<T>(
       controller: controller,
       labelOf: labelOf,

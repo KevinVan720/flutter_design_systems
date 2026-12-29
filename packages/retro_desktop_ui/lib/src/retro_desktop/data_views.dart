@@ -903,7 +903,7 @@ class RetroDesktopScatterChart extends StatelessWidget {
     String sayY(double y) =>
         formatY?.call(y) ??
         (valueFormat ?? const RawChartValueFormat()).format(y, words);
-    final line = _lineOf(ink.figure, scaler);
+    final line = _lineOf(ink.tick, scaler);
     final many = ordered.length > 1;
     final chart = SizedBox(
       height: height,
@@ -930,7 +930,7 @@ class RetroDesktopScatterChart extends StatelessWidget {
         yLabelGutter: (ticks) =>
             RawScaleTick.widestLabel(
               ticks,
-              style: ink.figure,
+              style: ink.tick,
               textScaler: scaler,
               textDirection: direction,
             ) +
@@ -1088,11 +1088,11 @@ class _RetroDesktopScatterPainter extends CustomPainter {
     final plot = chart.plotArea;
     final rtl = chart.textDirection == TextDirection.rtl;
     ink.paintPlot(canvas, plot);
-    final yStride = _tickStride(chart.yTicks, _lineOf(ink.figure, scaler));
+    final yStride = _tickStride(chart.yTicks, _lineOf(ink.tick, scaler));
     for (final (i, tick) in chart.yTicks.indexed) {
       ink.paintRule(canvas, plot, tick.position);
       if (i % yStride != 0) continue;
-      final text = _text(tick.label, ink.figure, scaler, chart.textDirection);
+      final text = _text(tick.label, ink.tick, scaler, chart.textDirection);
       final x = rtl
           ? plot.right + ink.labelGap
           : plot.left - ink.labelGap - text.width;
@@ -1106,7 +1106,7 @@ class _RetroDesktopScatterPainter extends CustomPainter {
       from: 0,
       to: size.width,
       gap: ink.gap,
-      style: ink.figure,
+      style: ink.tick,
       scaler: scaler,
       direction: chart.textDirection,
     );
@@ -1295,15 +1295,18 @@ double _lineOf(TextStyle style, TextScaler scaler) =>
     (scaler.scale(style.fontSize ?? 14) * (style.height ?? 1.3)).ceilToDouble();
 
 class _RetroDesktopDataInk {
-  _RetroDesktopDataInk._(this.theme, this.direction);
+  _RetroDesktopDataInk._(this.theme, this.here, this.direction);
 
   factory _RetroDesktopDataInk.of(BuildContext context) =>
       _RetroDesktopDataInk._(
         RetroDesktopTheme.of(context),
+        retroDesktopThemeHere(context),
         Directionality.of(context),
       );
 
-  final RetroDesktopThemeData theme;
+  /// The window's inks, for what stands on the part's own plate, and the inks
+  /// for what stands beside it.
+  final RetroDesktopThemeData theme, here;
   final TextDirection direction;
 
   RetroDesktopColors get c => theme.colors;
@@ -1312,8 +1315,9 @@ class _RetroDesktopDataInk {
     color: c.textSecondary,
     fontFeatures: const [FontFeature.tabularFigures()],
   );
+  TextStyle get tick => figure.copyWith(color: here.colors.textSecondary);
   TextStyle get label =>
-      theme.textTheme.caption.copyWith(color: c.textSecondary);
+      theme.textTheme.caption.copyWith(color: here.colors.textSecondary);
   TextStyle get caption =>
       theme.textTheme.caption.copyWith(color: c.textSecondary);
 
@@ -1636,7 +1640,7 @@ class _RetroDesktopDataInk {
 
   TextStyle rulerReading({required bool error}) =>
       theme.textTheme.title.copyWith(
-        color: error ? _stop : c.text,
+        color: error ? _stop : here.colors.text,
         fontFeatures: const [FontFeature.tabularFigures()],
       );
 

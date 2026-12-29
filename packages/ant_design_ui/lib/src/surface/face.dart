@@ -14,6 +14,7 @@ class AntFace with Diagnosticable {
     this.fill = const Color(0x00000000),
     this.line,
     this.lineWidth = 1,
+    this.isRimmed = false,
     this.dashed = false,
     this.radius = 6,
     this.corners,
@@ -32,6 +33,10 @@ class AntFace with Diagnosticable {
 
   /// How wide that line is.
   final double lineWidth;
+
+  /// Whether [line] and [shadows] come from a style: the line then lies over what
+  /// is on the face, and the shadows show round it, not through it.
+  final bool isRimmed;
 
   /// Whether that line is made of dashes.
   final bool dashed;
@@ -65,6 +70,7 @@ class AntFace with Diagnosticable {
     Color? fill,
     Color? line,
     double? lineWidth,
+    bool? isRimmed,
     bool? dashed,
     double? radius,
     BorderRadius? corners,
@@ -77,6 +83,7 @@ class AntFace with Diagnosticable {
     fill: fill ?? this.fill,
     line: line ?? this.line,
     lineWidth: lineWidth ?? this.lineWidth,
+    isRimmed: isRimmed ?? this.isRimmed,
     dashed: dashed ?? this.dashed,
     radius: radius ?? this.radius,
     corners: corners ?? this.corners,
@@ -117,6 +124,7 @@ class AntFace with Diagnosticable {
       fill: Color.lerp(a.fill, b.fill, t)!,
       line: _colour(a.line, b.line, t),
       lineWidth: lerpDouble(a.lineWidth, b.lineWidth, t)!,
+      isRimmed: b.isRimmed,
       dashed: b.dashed,
       radius: a.radius.isFinite && b.radius.isFinite
           ? lerpDouble(a.radius, b.radius, t)!
@@ -136,6 +144,7 @@ class AntFace with Diagnosticable {
     fill,
     line,
     lineWidth,
+    isRimmed,
     dashed,
     radius,
     corners,

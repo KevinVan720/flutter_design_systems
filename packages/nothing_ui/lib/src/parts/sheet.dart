@@ -11,6 +11,7 @@ import 'button.dart';
 import 'common.dart';
 import 'foot.dart';
 import 'opening.dart';
+import 'route_theme.dart';
 
 // The grip at a bottom sheet's top: darker while a finger or a pointer holds
 // it.
@@ -233,6 +234,7 @@ Future<T?> showNothingBottomSheet<T>({
   NothingStyle? style,
 }) {
   final theme = NothingOverPage.themeOf(context);
+  final dressed = nothingRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       motion: nothingSheetMotion,
@@ -242,9 +244,8 @@ Future<T?> showNothingBottomSheet<T>({
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel,
-      builder: (context, details) => NothingTheme(
-        data: theme,
-        child: Align(
+      builder: (context, details) => dressed(
+        Align(
           alignment: Alignment.bottomCenter,
           heightFactor: 1,
           child: ConstrainedBox(
@@ -370,6 +371,7 @@ Future<T?> showNothingSideSheet<T>({
   NothingStyle? style,
 }) {
   final theme = NothingOverPage.themeOf(context);
+  final dressed = nothingRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       motion: nothingSheetMotion,
@@ -378,9 +380,8 @@ Future<T?> showNothingSideSheet<T>({
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel,
-      builder: (context, sheet) => NothingTheme(
-        data: theme,
-        child: RawAboveKeyboard(
+      builder: (context, sheet) => dressed(
+        RawAboveKeyboard(
           child: NothingSideSheet(
             title: title,
             actions: actions,

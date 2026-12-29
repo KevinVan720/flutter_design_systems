@@ -14,6 +14,7 @@ import 'package:flutter/widgets.dart';
 import 'balloons.dart';
 import 'controls.dart';
 import 'parts/menu_open.dart';
+import 'parts/menu_rows.dart' show comicIconColumn;
 import 'parts/pop.dart';
 import 'frames.dart';
 import 'localizations.dart';
@@ -40,6 +41,7 @@ import 'parts/content.dart';
 import 'parts/field_room.dart';
 import 'parts/glyph_box.dart';
 import 'parts/glyph.dart';
+import 'parts/route_theme.dart';
 
 class _Carried {
   _Carried(BuildContext context, NavigatorState navigator)
@@ -47,8 +49,7 @@ class _Carried {
 
   // What [context] reads, carried into a part built under [to], one of its ancestors.
   _Carried.into(BuildContext context, BuildContext to)
-    : themes = InheritedTheme.capture(from: context, to: to),
-      page = ComicLettered.pageOf(context),
+    : themes = InheritedTheme.capture(from: comicThemesFrom(context), to: to),
       direction = Directionality.of(context),
       locale = Localizations.maybeLocaleOf(context),
       motion = ComicMotion.of(context),
@@ -56,8 +57,6 @@ class _Carried {
       words = ComicLocalizations.of(context);
   final CapturedThemes themes;
 
-  /// The page's theme, where [themes] are a lamp panel's or a chosen row's.
-  final ComicThemeData? page;
   final TextDirection direction;
   final Locale? locale;
   final ComicMotion motion;
@@ -69,7 +68,9 @@ class _Carried {
     locale: locale,
     delegates: [_WordsDelegate(words)],
     child: themes.wrap(
-      comicOnPage(page, Directionality(textDirection: direction, child: child)),
+      ComicRouteDefaults(
+        child: Directionality(textDirection: direction, child: child),
+      ),
     ),
   );
 }
@@ -491,6 +492,8 @@ class _ModalPanel extends StatelessWidget {
 /// fling puts it away, and a [ComicBottomSheet] inside hands its scroll over to that drag. Escape, back and a press on
 /// the screen close it, and focus returns to what opened it.
 ///
+/// In a window [dialogFrom] wide it stands in the middle, as a dialog; null keeps it at the foot there too.
+///
 /// It opens on the root navigator unless [useRootNavigator] is false. Under `ComicHost`, whose toaster knows the shell's
 /// bar, a sheet over `ComicAppShell` stands on the tab bar and covers a page's footer (ui_core's rule). An app that
 /// mounts `ComicTheme` alone has no such toaster: its sheets stand on the screen's foot, over the bar, so mount
@@ -505,11 +508,13 @@ Future<T?> showComicBottomSheet<T>(
   bool barrierDismissible = true,
   bool useRootNavigator = true,
   String? closeLabel,
+  double? dialogFrom = 600,
 }) {
   final navigator = Navigator.of(context, rootNavigator: useRootNavigator);
   final carry = comicCarryTo(context, navigator);
   return navigator.push<T>(
     ComicBottomSheetRoute<T>(
+      dialogFrom: dialogFrom,
       screenColor: ComicTheme.of(context).colors.scrim,
       barrierDismissible: barrierDismissible,
       barrierLabel:
@@ -595,8 +600,9 @@ class _Pop extends StatelessWidget {
         );
 }
 
-/// A sheet that slides up over a [ComicScreenScrim].
-/// The sheet is centred and at most 640 logical pixels wide.
+/// A sheet that slides up over a [ComicScreenScrim], at most 640 logical pixels
+/// wide. In a window [dialogFrom] wide (600 unless said) it stands in the middle,
+/// as a dialog; null keeps it at the foot there too.
 class ComicBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
   /// Creates a [ComicBottomSheetRoute] whose panel [builder] builds.
   ComicBottomSheetRoute({
@@ -605,6 +611,7 @@ class ComicBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
     super.barrierDismissible,
     super.barrierLabel,
     super.settings,
+    super.dialogFrom = 600,
   }) : super(
          useSafeArea: true,
          motion: const RawMotion.spring(dampingRatio: .75, stiffness: 600),
@@ -1182,6 +1189,11 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
       padding: const EdgeInsets.all(ComicSpace.tight),
       plate: widget._raised,
       scrolls: widget._raised,
+      // As wide as its words, unless an option is more than words: a drawn one may not say how wide it is.
+      hugs: widget.items.every(
+        (item) =>
+            item.labelWidget == null || comicTextOf(item.labelWidget) != null,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1254,9 +1266,13 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
                             data: IconThemeData(color: ink),
                             child: Row(
                               children: [
-                                if (widget.items[i].icon != null) ...[
+                                if (comicIconColumn(widget.items[i].icon, [
+                                      for (final item in widget.items)
+                                        item.icon,
+                                    ])
+                                    case final icon?) ...[
                                   ComicGlyphBox(
-                                    widget.items[i].icon!,
+                                    icon,
                                     size: look.iconSize ?? 20,
                                   ),
                                   const SizedBox(width: ComicSpace.close),
@@ -2032,7 +2048,11 @@ class ComicSnackBar extends StatelessWidget {
     final words = tone == null
         ? comicText(message, t.type.body)
         : Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            // The mark stands where the actions do: in the middle of the words.
+            // Under a title it stands at their first line.
+            crossAxisAlignment: title == null
+                ? CrossAxisAlignment.center
+                : CrossAxisAlignment.start,
             children: [
               ExcludeSemantics(child: ComicToneMark(tone!)),
               const SizedBox(width: ComicSpace.near),
@@ -2068,14 +2088,18 @@ class ComicSnackBar extends StatelessWidget {
           child: Text(actionLabel!),
         ),
       if (onDismiss != null)
-        // As tall as the action beside it: one row, one height.
-        ComicIconButton(
-          const ComicGlyph(RawGlyph.clear),
-          style: actionStyle,
-          // Its size takes the density again: the field's height before it.
-          size: ComicTrack.fieldHeight(context) - t.density.heightDelta,
-          semanticLabel: dismissLabel ?? ComicLocalizations.of(context).dismiss,
-          onPressed: onDismiss,
+        // As tall as the action beside it: one row, one height. The words stand on the line of the action's, not of
+        // this glyph.
+        IgnoreBaseline(
+          child: ComicIconButton(
+            const ComicGlyph(RawGlyph.clear),
+            style: actionStyle,
+            // Its size takes the density again: the field's height before it.
+            size: ComicTrack.fieldHeight(context) - t.density.heightDelta,
+            semanticLabel:
+                dismissLabel ?? ComicLocalizations.of(context).dismiss,
+            onPressed: onDismiss,
+          ),
         ),
     ];
     // An announcement with no heading keeps its actions at the end of the message's line, as a Material SnackBar
@@ -2713,6 +2737,7 @@ class _RaisedFrame extends StatelessWidget {
     this.plate = false,
     this.disabled = false,
     this.scrolls = false,
+    this.hugs = false,
   });
   final Widget child;
   final ComicStyle? style;
@@ -2732,6 +2757,12 @@ class _RaisedFrame extends StatelessWidget {
   /// Its content scrolls inside the border when the space is short, so the frame itself stays whole: its bottom edge never
   /// scrolls away with the rows.
   final bool scrolls;
+
+  /// A frame that [scrolls] is as wide as its content, [_least] at least, rather than as wide as it may be.
+  final bool hugs;
+
+  static const double _least = 180;
+
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context),
@@ -2769,12 +2800,22 @@ class _RaisedFrame extends StatelessWidget {
                 ? Padding(
                     padding: edge,
                     child: SingleChildScrollView(
-                      child: Padding(padding: inner, child: content),
+                      child: hugs
+                          ? IntrinsicWidth(
+                              child: Padding(padding: inner, child: content),
+                            )
+                          : Padding(padding: inner, child: content),
                     ),
                   )
                 : Padding(padding: inner.add(edge), child: content),
           );
           if (!plate) return face;
+          final Widget raised = scrolls
+              ? ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: _least),
+                  child: face,
+                )
+              : face;
           return CustomPaint(
             painter: _PlatePainter(
               outline ?? const RoundedRectangleBorder(),
@@ -2785,7 +2826,7 @@ class _RaisedFrame extends StatelessWidget {
                 direction,
               ),
             ),
-            child: face,
+            child: raised,
           );
         },
       ),

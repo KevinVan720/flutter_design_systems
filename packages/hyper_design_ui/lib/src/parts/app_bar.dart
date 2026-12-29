@@ -576,6 +576,10 @@ class _HyperSliverAppBarState extends State<HyperSliverAppBar> {
   Widget _large(BuildContext context) {
     final type = HyperTheme.of(context).textTheme;
     final under = widget.subtitle;
+    final ink = HyperPart(context, [
+      widget.style,
+      HyperTheme.of(context).appBarStyle,
+    ], const {}).look.foregroundColor;
     return ValueListenableBuilder(
       valueListenable: _gone,
       builder: (context, gone, child) => Opacity(
@@ -599,7 +603,7 @@ class _HyperSliverAppBarState extends State<HyperSliverAppBar> {
                   child: MediaQuery.withClampedTextScaling(
                     maxScaleFactor: 1.1,
                     child: DefaultTextStyle(
-                      style: type.largeTitle,
+                      style: type.largeTitle.copyWith(color: ink),
                       child: widget.largeTitle ?? widget.title,
                     ),
                   ),

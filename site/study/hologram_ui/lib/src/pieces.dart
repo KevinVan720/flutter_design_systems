@@ -4,6 +4,15 @@ extension _Room on BuildContext {
   HologramThemeData get holo => HologramTheme.of(this);
 }
 
+extension on HologramThemeData {
+  /// The radius of a corner that is [drawn] in Hologram's own shapes: smaller by
+  /// as much as a style's corners are.
+  double corner(double drawn) => math.min(drawn, drawn * controlRadius / 10);
+
+  /// Whether a style's cards stand without an outline.
+  bool get openCards => RawStyleOf([cardStyle], const {}).sideColor?.a == 0;
+}
+
 /// How much of a task is done, 1 for the whole: of an agent's as many as it
 /// has gone through, of anybody else's the time on it of its estimate.
 double _doneOf(BuildContext context, Task task) {
@@ -41,7 +50,7 @@ class _Light extends StatelessWidget {
       child: IgnorePointer(
         child: TweenAnimationBuilder<double>(
           tween: Tween(end: done.clamp(0, 1)),
-          duration: MediaQuery.disableAnimationsOf(context)
+          duration: rawReduceMotionOf(context)
               ? Duration.zero
               : const Duration(milliseconds: 420),
           curve: Curves.easeOutCubic,
@@ -50,6 +59,58 @@ class _Light extends StatelessWidget {
               ClipRect(clipper: _Risen(risen), child: light),
           child: HologramSurface(light: light, child: const SizedBox.expand()),
         ),
+      ),
+    );
+  }
+}
+
+/// The line over a pane without an outline: thin for what was planned, strong
+/// from its start as far as [done] goes, and in two parts past the plan.
+class _Course extends StatelessWidget {
+  const _Course(this.done, {required this.states});
+
+  final double done;
+  final Set<WidgetState> states;
+
+  @override
+  Widget build(BuildContext context) {
+    final line = context.holo.colors.light;
+    final touched =
+        states.contains(WidgetState.hovered) ||
+        states.contains(WidgetState.focused);
+    Widget stroke(double height, Color color) => SizedBox(
+      width: double.infinity,
+      height: height,
+      child: ColoredBox(color: color),
+    );
+    return ExcludeSemantics(
+      child: Stack(
+        children: [
+          stroke(1, line.withValues(alpha: touched ? 1 : .45)),
+          if (done > 1)
+            // Past the plan it breaks, and goes on heavier.
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
+              children: [
+                Expanded(flex: 1000, child: stroke(3, line)),
+                Expanded(
+                  flex: ((done - 1) * 1000).ceil(),
+                  child: stroke(8, line),
+                ),
+              ],
+            )
+          else
+            AnimatedFractionallySizedBox(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 420),
+              curve: Curves.easeOutCubic,
+              alignment: AlignmentDirectional.centerStart,
+              widthFactor: done.clamp(0, 1),
+              child: stroke(3, line),
+            ),
+        ],
       ),
     );
   }
@@ -94,6 +155,25 @@ class _Pane extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.holo, radius = theme.panelRadius;
+    if (theme.openCards && !floats) {
+      final room = padding.resolve(Directionality.of(context));
+      return Stack(
+        fit: StackFit.passthrough,
+        children: [
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            child: _Course(done, states: states),
+          ),
+          // Its words begin where its line does.
+          StintRoom(
+            padding: EdgeInsets.only(top: room.top, bottom: room.bottom),
+            child: child,
+          ),
+        ],
+      );
+    }
     return Stack(
       fit: StackFit.passthrough,
       children: [
@@ -118,7 +198,9 @@ class _Pane extends StatelessWidget {
   }
 }
 
-/// Panes side by side, as many as have room, each as high as its neighbours.
+/// Panes side by side, as many as have room, each as high as its neighbours. In
+/// more than one row, the rows are as even as they can be: none is left alone
+/// where the row over it could give one up.
 class _Grid extends StatelessWidget {
   const _Grid({required this.minWidth, required this.children});
 
@@ -130,10 +212,12 @@ class _Grid extends StatelessWidget {
     builder: (context, box) {
       const spacing = 12.0;
       final least = MediaQuery.textScalerOf(context).scale(minWidth);
-      final across = math.max(
+      final most = math.max(
         1,
         ((box.maxWidth + spacing) / (least + spacing)).floor(),
       );
+      final rows = (children.length / most).ceil();
+      final across = rows < 2 ? most : (children.length / rows).ceil();
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: spacing,
@@ -354,7 +438,7 @@ class _Board extends StatelessWidget {
   final ValueChanged<Task> onOpen;
   final Widget Function(Task task) card;
 
-  static const _least = 260.0, _side = 16.0, _foot = 24.0;
+  static const _side = 16.0, _foot = 24.0;
 
   @override
   Widget build(BuildContext context) {
@@ -362,7 +446,8 @@ class _Board extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final wide = box.maxWidth + 2 * _side;
-        final fits = wide >= 4 * _least;
+        final least = leastStage(context) + 2 * _side;
+        final fits = wide >= 4 * least;
         // Where the stages don't all fit, they go on to the window's edges.
         final over = fits ? _side : _Page.marginOf(context);
         return Stack(
@@ -379,7 +464,7 @@ class _Board extends StatelessWidget {
                 semanticLabel: label,
                 columns: columns,
                 columnSpacing: 0,
-                columnWidth: math.max(_least, (wide / 4).floorToDouble()),
+                columnWidth: math.max(least, (wide / 4).floorToDouble()),
                 itemSpacing: 12,
                 keyOf: (task) => task.id,
                 labelOf: (task) => context.words.text(task.title),
@@ -392,10 +477,10 @@ class _Board extends StatelessWidget {
                   _side,
                   32 + _foot,
                 ),
-                slotBuilder: (_) => const HologramSurface(
+                slotBuilder: (context) => HologramSurface(
                   kind: HologramSurfaceKind.control,
-                  radius: 14,
-                  child: SizedBox.expand(),
+                  radius: context.holo.corner(14),
+                  child: const SizedBox.expand(),
                 ),
                 columnBuilder: (context, column, cards) => Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -431,7 +516,13 @@ class _Board extends StatelessWidget {
                 itemBuilder: (context, task, details) {
                   final stage = crew.stageOf(task);
                   final inside = Padding(
-                    padding: const EdgeInsets.all(14),
+                    // Under a line alone the words begin where it does.
+                    padding: EdgeInsets.symmetric(
+                      vertical: 14,
+                      horizontal: context.holo.openCards && !details.isDragged
+                          ? 0
+                          : 14,
+                    ),
                     child: SizedBox(
                       width: double.infinity,
                       child: _Quiet(child: card(task)),
@@ -503,7 +594,7 @@ class _Days extends StatelessWidget {
               height: planned,
               child: HologramSurface(
                 effects: theme.effects.copyWith(fill: 0),
-                radius: 6,
+                radius: theme.corner(6),
                 child: const SizedBox.expand(),
               ),
             ),
@@ -515,7 +606,7 @@ class _Days extends StatelessWidget {
                   ? HologramSurfaceKind.track
                   : HologramSurfaceKind.plane,
               states: {if (i == today) WidgetState.selected},
-              radius: done < 3 ? 1.5 : 6,
+              radius: theme.corner(done < 3 ? 1.5 : 6),
               child: const SizedBox.expand(),
             ),
           ),

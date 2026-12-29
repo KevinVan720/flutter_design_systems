@@ -79,16 +79,19 @@ void main() {
     expect(tester.getRect(find.byType(CarbonSheet)).bottom, 844);
   });
 
-  testWidgets('a bottom sheet is the dialog on a desk', (tester) async {
+  testWidgets('a bottom sheet stands in the middle of a desk', (tester) async {
     await _shell(tester, 1440);
     await tester.tap(find.bySemanticsLabel('Move'));
     await tester.pumpAndSettle();
-    expect(find.byType(CarbonSheet), findsNothing);
-    expect(find.byType(CarbonDialog), findsOneWidget);
+    final window = tester.view.physicalSize / tester.view.devicePixelRatio;
+    expect(
+      tester.getCenter(find.byType(CarbonSheet)),
+      offsetMoreOrLessEquals(window.center(Offset.zero), epsilon: 2),
+    );
     expect(find.text('Poetry'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Close').first);
     await tester.pumpAndSettle();
-    expect(find.byType(CarbonDialog), findsNothing);
+    expect(find.byType(CarbonSheet), findsNothing);
   });
 
   testWidgets('a side sheet slides in at the end and closes', (tester) async {

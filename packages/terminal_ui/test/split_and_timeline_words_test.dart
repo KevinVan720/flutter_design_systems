@@ -3,7 +3,6 @@
 // an ellipsis in place of running past the screen. A timeline entry is read
 // by its words: its time, its title's text and its detail.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:terminal_ui/terminal_parts.dart' show RawSplitAction;
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 

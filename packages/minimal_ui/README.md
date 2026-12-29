@@ -5,12 +5,12 @@ tabular figures and one accent colour, across a full set of navigation, forms, d
 charts, in light and dark mode, in its own palette or one you build.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/desktop_light.webp" width="72.7%" alt="Minimal on a 1024 × 768 desktop in light mode: a project's talk with three pictures to choose a cover from, and a card that asks before it sends.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/phone_light.webp" width="25.2%" alt="Minimal on a 375 × 812 phone in light mode: the running timer between hairlines, and questions from agents with one blue button each.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/desktop_light.webp" width="71.9%" alt="Minimal on a 1024 × 768 desktop in light mode: a project's talk with three pictures to choose a cover from, and a card that asks before it sends.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/phone_light.webp" width="26%" alt="Minimal on a 402 × 874 phone in light mode: the running timer between hairlines, and questions from agents with one blue button each.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Minimal on a 1024 × 768 desktop in dark mode: a week's report as a plain table, who worked on what, the hours in even columns.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/phone_dark.webp" width="25.2%" alt="Minimal on a 375 × 812 phone in dark mode: the week's hours as thin bars, over the entries of each day.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Minimal on a 1024 × 768 desktop in dark mode: a week's report as a plain table, who worked on what, the hours in even columns.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/phone_dark.webp" width="26%" alt="Minimal on a 402 × 874 phone in dark mode: the week's hours as thin bars, over the entries of each day.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/) · [Try it in
@@ -22,6 +22,10 @@ reference](https://pub.dev/documentation/minimal_ui/latest/)
 ```sh
 flutter pub add minimal_ui
 ```
+
+The package carries a skill that tells a coding agent which part to use and what makes a screen look like Minimal:
+`dart run skills@ get --skill minimal-ui-screens` puts it in your app. In an app with no folder of your agent yet, add
+`--agent claude`, `cursor`, `codex` or another the command lists.
 
 ## A first app
 
@@ -145,9 +149,11 @@ Widget saveButton(VoidCallback onSave) => MinimalButton(
   child: const Text('Save'),
 );
 ```
-- **Presets.** `example/lib/presets/minimal_presets.dart` builds seven from the public API, as code to copy:
-  Console, Paper, Bento, Magazine, Flip phone, Dairy and Merge. Magazine and Dairy set their headings in a font of their own: copy it from
-  `example/assets/fonts` and list it under `fonts:` in your app's `pubspec.yaml`.
+- **Presets.** `example/lib/presets/minimal_presets.dart` builds thirteen from the public API, as code to copy:
+  Console, Paper, Bento, Magazine, Flip phone, Dairy, Merge, Swiss poster, Metro map, Pinboard, Control room, Data
+  centre and E-reader. Seven come with a font of their own: copy it from `example/assets/fonts` and list it under
+  `fonts:` in your app's `pubspec.yaml`. Merge, Swiss poster and Control room have a second theme for the sidebar and
+  the tab bar, Data centre one for a bar across the window: wrap those parts in a `MinimalTheme` with it.
 
 ## Good to know
 

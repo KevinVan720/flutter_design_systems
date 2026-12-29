@@ -4,7 +4,6 @@
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart';
 
 final _latin = RegExp('[0-9]');
 final _arabic = RegExp('[٠-٩]');

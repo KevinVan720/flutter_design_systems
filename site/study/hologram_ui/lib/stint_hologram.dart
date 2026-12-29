@@ -22,9 +22,15 @@ part 'src/time.dart';
 Future<void>? _site;
 
 /// Hologram's typeface and its light, once, for a host whose font manifest
-/// leaves the look's fonts out to load them on demand, as the docs site does.
-Future<void> loadHologramSite() =>
-    _site ??= Future.wait([hologramLoadFonts(), warmUpHologram()]);
+/// leaves the look's fonts out to load them on demand, as the docs site does,
+/// and the face of its Head-up display.
+Future<void> loadHologramSite() => _site ??= Future.wait([
+  hologramLoadFonts(),
+  warmUpHologram(),
+  (FontLoader('B612')
+        ..addFont(rootBundle.load('packages/stint_hologram/assets/B612.ttf')))
+      .load(),
+]);
 
 /// Opens the study with both there in its first frame.
 Future<Widget> openStintHologram(StintLaunch launch) async {

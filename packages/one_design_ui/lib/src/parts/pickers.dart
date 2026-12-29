@@ -77,6 +77,8 @@ class OneRulerPicker extends StatelessWidget {
     this.semanticLabel,
     this.onChangeStart,
     this.onChangeEnd,
+    this.focusNode,
+    this.autofocus = false,
     this.style,
   });
 
@@ -111,7 +113,13 @@ class OneRulerPicker extends StatelessWidget {
   /// Called as a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Its look over [OneThemeData.pickerStyle]: the levers, the face, the
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
+
+  /// Whether it takes the focus when the page opens.
+  final bool autofocus;
+
+  /// Its look over [OneThemeData.pickerStyle]: the feel, the face, the
   /// figures and the corner.
   final OneStyle? style;
 
@@ -139,6 +147,8 @@ class OneRulerPicker extends StatelessWidget {
       semanticLabel: semanticLabel,
       onChangeStart: onChangeStart,
       onChangeEnd: onChangeEnd,
+      focusNode: focusNode,
+      autofocus: autofocus,
       tickBuilder: (context, tick) => SizedBox(
         height: height,
         child: Column(
@@ -280,6 +290,8 @@ class OneDialPicker extends StatelessWidget {
     this.semanticLabel,
     this.onChangeStart,
     this.onChangeEnd,
+    this.focusNode,
+    this.autofocus = false,
     this.style,
   });
 
@@ -317,7 +329,13 @@ class OneDialPicker extends StatelessWidget {
   /// Called as a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Its look over [OneThemeData.pickerStyle]: the levers, the knob and the
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
+
+  /// Whether it takes the focus when the page opens.
+  final bool autofocus;
+
+  /// Its look over [OneThemeData.pickerStyle]: the feel, the knob and the
   /// figures.
   final OneStyle? style;
 
@@ -335,6 +353,8 @@ class OneDialPicker extends StatelessWidget {
       semanticLabel: semanticLabel,
       onChangeStart: onChangeStart,
       onChangeEnd: onChangeEnd,
+      focusNode: focusNode,
+      autofocus: autofocus,
       builder: (context, details) => _dial(
         OnePart(context, layers, {
           ...details.states,
@@ -361,6 +381,7 @@ class OneDialPicker extends StatelessWidget {
         minSize: Size.zero,
         child: part.surface(
           OneFace(fill: c.card.withValues(alpha: 0), radius: size / 2),
+          rim: false,
           washes: false,
           child: Stack(
             children: [
@@ -574,7 +595,7 @@ class OneWheelPicker extends StatelessWidget {
   /// Whether the first wheel takes the focus when it opens.
   final bool autofocus;
 
-  /// Its look over [OneThemeData.pickerStyle]: the levers and the words.
+  /// Its look over [OneThemeData.pickerStyle]: the feel and the words.
   final OneStyle? style;
 
   @override
@@ -694,6 +715,7 @@ class OneWheelPicker extends StatelessWidget {
               smooth: OneFace.running,
               lineGap: -3,
             ),
+            rim: false,
             washes: false,
             child: SizedBox(height: row - 2, width: double.infinity),
           ),

@@ -10,6 +10,64 @@ import 'support/value_owner.dart';
 
 void main() {
   group('MinimalSegmentedButton', () {
+    testWidgets("the chosen segment's line is the style's where it gives one", (
+      tester,
+    ) async {
+      const purple = Color(0xFF7D4CDB);
+      const frame = BorderSide(color: purple, width: 2);
+      Future<BoxDecoration> thumb(WidgetStateProperty<BorderSide?> side) async {
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(
+          paddedHost(
+            MinimalSegmentedButton(
+              segments: const [
+                MinimalButtonSegment(0, Text('Board')),
+                MinimalButtonSegment(1, Text('List')),
+              ],
+              value: 0,
+              semanticLabel: 'View',
+              onChanged: (_) {},
+              style: MinimalStyle(
+                side: side,
+                backgroundColor: WidgetStateProperty.resolveWith(
+                  (states) =>
+                      states.contains(WidgetState.selected) ? purple : null,
+                ),
+              ),
+            ),
+          ),
+        );
+        final boxes = tester
+            .widgetList<DecoratedBox>(
+              find.descendant(
+                of: find.byType(MinimalSegmentedButton<int>),
+                matching: find.byType(DecoratedBox),
+              ),
+            )
+            .map((box) => box.decoration)
+            .whereType<BoxDecoration>();
+        // The strip's frame is the style's either way.
+        expect(
+          boxes.map((box) => box.border),
+          contains(const Border.fromBorderSide(frame)),
+        );
+        return boxes.firstWhere((box) => box.color == purple);
+      }
+
+      final t = MinimalThemeData.standard();
+      expect(
+        (await thumb(const WidgetStatePropertyAll(frame))).border,
+        Border.all(color: t.foreground, width: t.borderWidth),
+      );
+      final plain = await thumb(
+        WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? BorderSide.none : frame,
+        ),
+      );
+      expect(plain.border, isNull);
+    });
+
     testWidgets(
       'it is as wide whichever segment is chosen, for the chosen name '
       'is heavier',

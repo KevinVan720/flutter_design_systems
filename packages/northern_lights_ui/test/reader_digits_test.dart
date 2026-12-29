@@ -115,7 +115,7 @@ void main() {
       ),
       'number field': () => AuroraNumberField(value: 12, onChanged: (_) {}),
       'pagination': () =>
-          AuroraPagination(page: 2, count: 12, onChanged: (_) {}),
+          AuroraPagination(page: 2, pageCount: 12, onChanged: (_) {}),
       'range slider': () => AuroraRangeSlider(
         values: const RawRangeValues(.2, .6),
         onChanged: (_) {},
@@ -125,7 +125,7 @@ void main() {
           AuroraSlider(value: .4, onChanged: (_) {}, semanticLabel: 'Storage'),
       'step progress': () => const AuroraStepProgress(
         steps: ['Plan', 'Build', 'Ship'],
-        current: 1,
+        currentStep: 1,
       ),
     },
   );

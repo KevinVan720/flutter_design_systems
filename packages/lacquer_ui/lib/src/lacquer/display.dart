@@ -1541,7 +1541,7 @@ class _LacquerSkeletonState extends State<LacquerSkeleton>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final still = rawReduceMotionOf(context);
     if (still) {
       _breath.stop();
     } else if (!_breath.isAnimating) {

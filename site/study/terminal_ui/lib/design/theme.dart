@@ -1,5 +1,4 @@
 import 'package:terminal_ui/terminal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 import 'palettes.dart' as colors;
 import 'presets/presets.dart' as recipes;
@@ -8,6 +7,14 @@ final sitePalettes = <RawNamedPalette>[
   for (final entry in colors.termPalettes) entry,
 ];
 final _styles = {for (final p in recipes.termStylePresets) p.palette.id: p};
+
+/// The palettes drawn for one style, by the style's id: they stand in place
+/// of [sitePalettes] there. The style's own colours come before them.
+final siteStylePalettes = <String, List<RawNamedPalette>>{
+  for (final MapEntry(key: id, value: style) in _styles.entries)
+    if (style.palettes.isNotEmpty) id: style.palettes,
+};
+
 final siteStyles = <String, String>{
   'default': 'Default',
   for (final MapEntry(key: id, value: p) in _styles.entries.skip(1)) id: p.name,
@@ -15,6 +22,12 @@ final siteStyles = <String, String>{
 
 TermThemeData siteTheme(String? style, String? palette, Brightness brightness) {
   final p = siteStyles.containsKey(style) ? _styles[style] : null;
+  if (siteStylePalettes[style] case final own?) {
+    return p!.theme(
+      brightness,
+      palette: own.where((entry) => entry.id == palette).firstOrNull,
+    );
+  }
   if (!sitePalettes.any((entry) => entry.id == palette)) {
     return p == null
         ? TermThemeData.fromPalette(TermThemeData.defaultPalette, brightness)

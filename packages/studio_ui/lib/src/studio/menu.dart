@@ -15,6 +15,7 @@ import 'package:ui_core/ui_core.dart';
 import 'component_themes.dart';
 import 'parts/corners.dart';
 import 'parts/strip.dart';
+import 'route_theme.dart';
 import 'select.dart';
 import 'surface.dart';
 import 'text_field.dart';
@@ -37,12 +38,18 @@ class StudioMenuItem {
     required this.onPressed,
     this.icon,
     this.semanticLabel,
+    this.checked,
     this.shortcut,
     this.isDestructiveAction = false,
   });
 
   /// Its words: a [Text], or your own widget.
   final Widget label;
+
+  /// Whether it is the choice in force: a lamp at the row's end, lit where it
+  /// is and dark where it is not, as in a select's list, and a screen reader
+  /// says so. Null where the action is no choice: no lamp.
+  final bool? checked;
 
   /// What a screen reader says and typing finds; null: the text of [label].
   /// Give it where [label] is no [Text].
@@ -155,6 +162,7 @@ class StudioMenu extends StatelessWidget {
                   icon: item.icon,
                   shortcut: item.shortcut,
                   enabled: item.onPressed != null,
+                  checked: item.checked,
                   isDestructiveAction: item.isDestructiveAction,
                 ),
             ],
@@ -252,6 +260,7 @@ class StudioMenuBar extends StatelessWidget {
                   labelWidget: item.label,
                   onPressed: item.onPressed,
                   shortcut: item.shortcut,
+                  checked: item.checked,
                   isDestructiveAction: item.isDestructiveAction,
                   data: item,
                 ),
@@ -298,6 +307,8 @@ class StudioMenuBar extends StatelessWidget {
             icon: item?.icon,
             isDestructiveAction: entry.isDestructiveAction,
             states: states,
+            chosen: entry.checked ?? false,
+            showLamp: entry.checked != null,
             trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
           );
         }
@@ -635,6 +646,7 @@ Future<void> showStudioCommandPalette(
   StudioStyle? style,
 }) {
   final theme = StudioTheme.of(context);
+  final dressed = studioRouteTheme(context);
   return showRawCommandPalette(
     context: context,
     barrierColor: theme.colors.scrim,
@@ -645,9 +657,8 @@ Future<void> showStudioCommandPalette(
       style: style,
     )._body(run),
     // The theme round the button that opens it, as the look's dialogs take.
-    surfaceBuilder: (context, palette) => StudioTheme(
-      data: theme,
-      child: Padding(
+    surfaceBuilder: (context, palette) => dressed(
+      Padding(
         padding: const EdgeInsets.all(StudioSpacing.regular),
         child: Builder(builder: (context) => _panel(context, style, palette)),
       ),

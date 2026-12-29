@@ -34,7 +34,7 @@ enum OneBarPlace {
   fixed,
 }
 
-/// One UI's theme: its colours, its type, its levers, and one look for each
+/// One UI's theme: its colours, its type, its feel, and one look for each
 /// kind of part.
 ///
 /// ```dart
@@ -82,12 +82,12 @@ class OneThemeData with Diagnosticable {
     this.avatarStyle,
     this.floatingActionButtonStyle,
     this.linkStyle,
-    this.toggleStyle,
+    this.toggleGroupStyle,
     this.toolbarStyle,
     this.appBarStyle,
     this.paginationStyle,
     this.pageDotsStyle,
-    this.stepStyle,
+    this.stepProgressStyle,
     this.tooltipStyle,
     this.popoverStyle,
     this.sheetStyle,
@@ -163,12 +163,12 @@ class OneThemeData with Diagnosticable {
     OneStyle? avatarStyle,
     OneStyle? floatingActionButtonStyle,
     OneStyle? linkStyle,
-    OneStyle? toggleStyle,
+    OneStyle? toggleGroupStyle,
     OneStyle? toolbarStyle,
     OneStyle? appBarStyle,
     OneStyle? paginationStyle,
     OneStyle? pageDotsStyle,
-    OneStyle? stepStyle,
+    OneStyle? stepProgressStyle,
     OneStyle? tooltipStyle,
     OneStyle? popoverStyle,
     OneStyle? sheetStyle,
@@ -241,12 +241,12 @@ class OneThemeData with Diagnosticable {
     avatarStyle: avatarStyle,
     floatingActionButtonStyle: floatingActionButtonStyle,
     linkStyle: linkStyle,
-    toggleStyle: toggleStyle,
+    toggleGroupStyle: toggleGroupStyle,
     toolbarStyle: toolbarStyle,
     appBarStyle: appBarStyle,
     paginationStyle: paginationStyle,
     pageDotsStyle: pageDotsStyle,
-    stepStyle: stepStyle,
+    stepProgressStyle: stepProgressStyle,
     tooltipStyle: tooltipStyle,
     popoverStyle: popoverStyle,
     sheetStyle: sheetStyle,
@@ -322,12 +322,12 @@ class OneThemeData with Diagnosticable {
     OneStyle? avatarStyle,
     OneStyle? floatingActionButtonStyle,
     OneStyle? linkStyle,
-    OneStyle? toggleStyle,
+    OneStyle? toggleGroupStyle,
     OneStyle? toolbarStyle,
     OneStyle? appBarStyle,
     OneStyle? paginationStyle,
     OneStyle? pageDotsStyle,
-    OneStyle? stepStyle,
+    OneStyle? stepProgressStyle,
     OneStyle? tooltipStyle,
     OneStyle? popoverStyle,
     OneStyle? sheetStyle,
@@ -400,12 +400,12 @@ class OneThemeData with Diagnosticable {
     avatarStyle: avatarStyle,
     floatingActionButtonStyle: floatingActionButtonStyle,
     linkStyle: linkStyle,
-    toggleStyle: toggleStyle,
+    toggleGroupStyle: toggleGroupStyle,
     toolbarStyle: toolbarStyle,
     appBarStyle: appBarStyle,
     paginationStyle: paginationStyle,
     pageDotsStyle: pageDotsStyle,
-    stepStyle: stepStyle,
+    stepProgressStyle: stepProgressStyle,
     tooltipStyle: tooltipStyle,
     popoverStyle: popoverStyle,
     sheetStyle: sheetStyle,
@@ -458,7 +458,7 @@ class OneThemeData with Diagnosticable {
   /// The type.
   final OneTextTheme textTheme;
 
-  /// The look's levers; a value left null is [OneFeel.standard]'s.
+  /// The look's feel; a value left null is [OneFeel.standard]'s.
   final OneFeel feel;
 
   /// How tight controls and rows stand.
@@ -641,7 +641,7 @@ class OneThemeData with Diagnosticable {
   final OneStyle? linkStyle;
 
   /// Every [OneToggleGroup]'s look.
-  final OneStyle? toggleStyle;
+  final OneStyle? toggleGroupStyle;
 
   /// Every [OneToolbar]'s bar.
   final OneStyle? toolbarStyle;
@@ -656,7 +656,7 @@ class OneThemeData with Diagnosticable {
   final OneStyle? pageDotsStyle;
 
   /// Every [OneStepProgress]' look.
-  final OneStyle? stepStyle;
+  final OneStyle? stepProgressStyle;
 
   /// Every [OneTooltip]'s look.
   final OneStyle? tooltipStyle;
@@ -691,7 +691,8 @@ class OneThemeData with Diagnosticable {
   /// Whether this is the dark look.
   bool get isDark => colors.isDark;
 
-  /// A copy with the values given changed.
+  /// A copy with the values given changed. New [colors] with no [textTheme]
+  /// recolour the text and keep its sizes, weights and typeface.
   OneThemeData copyWith({
     OneColors? colors,
     OneTextTheme? textTheme,
@@ -720,12 +721,12 @@ class OneThemeData with Diagnosticable {
     OneStyle? avatarStyle,
     OneStyle? floatingActionButtonStyle,
     OneStyle? linkStyle,
-    OneStyle? toggleStyle,
+    OneStyle? toggleGroupStyle,
     OneStyle? toolbarStyle,
     OneStyle? appBarStyle,
     OneStyle? paginationStyle,
     OneStyle? pageDotsStyle,
-    OneStyle? stepStyle,
+    OneStyle? stepProgressStyle,
     OneStyle? tooltipStyle,
     OneStyle? popoverStyle,
     OneStyle? sheetStyle,
@@ -772,7 +773,11 @@ class OneThemeData with Diagnosticable {
     OneStyle? boardStyle,
   }) => OneThemeData(
     colors: colors ?? this.colors,
-    textTheme: textTheme ?? this.textTheme,
+    textTheme:
+        textTheme ??
+        (colors == null
+            ? this.textTheme
+            : oneRecolored(this.textTheme, this.colors, colors)),
     feel: feel ?? this.feel,
     density: density ?? this.density,
     bar: bar ?? this.bar,
@@ -834,12 +839,12 @@ class OneThemeData with Diagnosticable {
     floatingActionButtonStyle:
         floatingActionButtonStyle ?? this.floatingActionButtonStyle,
     linkStyle: linkStyle ?? this.linkStyle,
-    toggleStyle: toggleStyle ?? this.toggleStyle,
+    toggleGroupStyle: toggleGroupStyle ?? this.toggleGroupStyle,
     toolbarStyle: toolbarStyle ?? this.toolbarStyle,
     appBarStyle: appBarStyle ?? this.appBarStyle,
     paginationStyle: paginationStyle ?? this.paginationStyle,
     pageDotsStyle: pageDotsStyle ?? this.pageDotsStyle,
-    stepStyle: stepStyle ?? this.stepStyle,
+    stepProgressStyle: stepProgressStyle ?? this.stepProgressStyle,
     tooltipStyle: tooltipStyle ?? this.tooltipStyle,
     popoverStyle: popoverStyle ?? this.popoverStyle,
     sheetStyle: sheetStyle ?? this.sheetStyle,
@@ -850,6 +855,99 @@ class OneThemeData with Diagnosticable {
     ratingStyle: ratingStyle ?? this.ratingStyle,
     fileUploadStyle: fileUploadStyle ?? this.fileUploadStyle,
   );
+
+  /// Between [a] and [b] by [t]: colours, type, the feel and the parts' styles blend; the
+  /// rest switches at the middle.
+  static OneThemeData lerp(OneThemeData a, OneThemeData b, double t) {
+    if (identical(a, b)) return a;
+    final near = t < 0.5 ? a : b;
+    OneStyle? s(OneStyle? x, OneStyle? y) => RawStyle.lerp(x, y, t);
+    return OneThemeData(
+      colors: OneColors.lerp(a.colors, b.colors, t),
+      textTheme: OneTextTheme.lerp(a.textTheme, b.textTheme, t),
+      feel: OneFeel.lerp(a.feel, b.feel, t),
+      density: RawDensity.lerp(a.density, b.density, t),
+      bar: near.bar,
+      glyphs: near.glyphs,
+      buttonStyle: s(a.buttonStyle, b.buttonStyle),
+      iconButtonStyle: s(a.iconButtonStyle, b.iconButtonStyle),
+      textFieldStyle: s(a.textFieldStyle, b.textFieldStyle),
+      checkboxStyle: s(a.checkboxStyle, b.checkboxStyle),
+      radioStyle: s(a.radioStyle, b.radioStyle),
+      switchStyle: s(a.switchStyle, b.switchStyle),
+      sliderStyle: s(a.sliderStyle, b.sliderStyle),
+      selectStyle: s(a.selectStyle, b.selectStyle),
+      menuStyle: s(a.menuStyle, b.menuStyle),
+      tabStyle: s(a.tabStyle, b.tabStyle),
+      segmentedStyle: s(a.segmentedStyle, b.segmentedStyle),
+      chipStyle: s(a.chipStyle, b.chipStyle),
+      cardStyle: s(a.cardStyle, b.cardStyle),
+      listTileStyle: s(a.listTileStyle, b.listTileStyle),
+      dialogStyle: s(a.dialogStyle, b.dialogStyle),
+      toastStyle: s(a.toastStyle, b.toastStyle),
+      progressStyle: s(a.progressStyle, b.progressStyle),
+      navigationStyle: s(a.navigationStyle, b.navigationStyle),
+      avatarStyle: s(a.avatarStyle, b.avatarStyle),
+      floatingActionButtonStyle: s(
+        a.floatingActionButtonStyle,
+        b.floatingActionButtonStyle,
+      ),
+      linkStyle: s(a.linkStyle, b.linkStyle),
+      toggleGroupStyle: s(a.toggleGroupStyle, b.toggleGroupStyle),
+      toolbarStyle: s(a.toolbarStyle, b.toolbarStyle),
+      appBarStyle: s(a.appBarStyle, b.appBarStyle),
+      paginationStyle: s(a.paginationStyle, b.paginationStyle),
+      pageDotsStyle: s(a.pageDotsStyle, b.pageDotsStyle),
+      stepProgressStyle: s(a.stepProgressStyle, b.stepProgressStyle),
+      tooltipStyle: s(a.tooltipStyle, b.tooltipStyle),
+      popoverStyle: s(a.popoverStyle, b.popoverStyle),
+      sheetStyle: s(a.sheetStyle, b.sheetStyle),
+      bannerStyle: s(a.bannerStyle, b.bannerStyle),
+      commandPaletteStyle: s(a.commandPaletteStyle, b.commandPaletteStyle),
+      calendarStyle: s(a.calendarStyle, b.calendarStyle),
+      pickerStyle: s(a.pickerStyle, b.pickerStyle),
+      ratingStyle: s(a.ratingStyle, b.ratingStyle),
+      fileUploadStyle: s(a.fileUploadStyle, b.fileUploadStyle),
+      disclosureStyle: s(a.disclosureStyle, b.disclosureStyle),
+      listGroupStyle: s(a.listGroupStyle, b.listGroupStyle),
+      sectionHeaderStyle: s(a.sectionHeaderStyle, b.sectionHeaderStyle),
+      badgeStyle: s(a.badgeStyle, b.badgeStyle),
+      tagStyle: s(a.tagStyle, b.tagStyle),
+      mediaStyle: s(a.mediaStyle, b.mediaStyle),
+      descriptionListStyle: s(a.descriptionListStyle, b.descriptionListStyle),
+      timelineStyle: s(a.timelineStyle, b.timelineStyle),
+      tableStyle: s(a.tableStyle, b.tableStyle),
+      dataTableStyle: s(a.dataTableStyle, b.dataTableStyle),
+      treeStyle: s(a.treeStyle, b.treeStyle),
+      reorderableListStyle: s(a.reorderableListStyle, b.reorderableListStyle),
+      swipeActionsStyle: s(a.swipeActionsStyle, b.swipeActionsStyle),
+      refreshIndicatorStyle: s(
+        a.refreshIndicatorStyle,
+        b.refreshIndicatorStyle,
+      ),
+      scrollAreaStyle: s(a.scrollAreaStyle, b.scrollAreaStyle),
+      splitViewStyle: s(a.splitViewStyle, b.splitViewStyle),
+      carouselStyle: s(a.carouselStyle, b.carouselStyle),
+      chatBubbleStyle: s(a.chatBubbleStyle, b.chatBubbleStyle),
+      statusViewStyle: s(a.statusViewStyle, b.statusViewStyle),
+      skeletonStyle: s(a.skeletonStyle, b.skeletonStyle),
+      meterStyle: s(a.meterStyle, b.meterStyle),
+      chartStyle: s(a.chartStyle, b.chartStyle),
+      statStyle: s(a.statStyle, b.statStyle),
+      swapStyle: s(a.swapStyle, b.swapStyle),
+      animatedRowsStyle: s(a.animatedRowsStyle, b.animatedRowsStyle),
+      counterStyle: s(a.counterStyle, b.counterStyle),
+      arrivingTextStyle: s(a.arrivingTextStyle, b.arrivingTextStyle),
+      followEndStyle: s(a.followEndStyle, b.followEndStyle),
+      workMarkStyle: s(a.workMarkStyle, b.workMarkStyle),
+      codeBlockStyle: s(a.codeBlockStyle, b.codeBlockStyle),
+      soundBarsStyle: s(a.soundBarsStyle, b.soundBarsStyle),
+      confirmStyle: s(a.confirmStyle, b.confirmStyle),
+      mentionsStyle: s(a.mentionsStyle, b.mentionsStyle),
+      imageViewerStyle: s(a.imageViewerStyle, b.imageViewerStyle),
+      boardStyle: s(a.boardStyle, b.boardStyle),
+    );
+  }
 
   List<Object?> get _all => [
     colors,
@@ -879,12 +977,12 @@ class OneThemeData with Diagnosticable {
     avatarStyle,
     floatingActionButtonStyle,
     linkStyle,
-    toggleStyle,
+    toggleGroupStyle,
     toolbarStyle,
     appBarStyle,
     paginationStyle,
     pageDotsStyle,
-    stepStyle,
+    stepProgressStyle,
     tooltipStyle,
     popoverStyle,
     sheetStyle,

@@ -169,7 +169,7 @@ class AntList extends StatelessWidget {
       ],
     );
     return AntSurface(
-      face: face,
+      face: bordered ? part.rimmed(face) : face,
       child: bordered
           ? Padding(
               padding: const EdgeInsets.all(1),
@@ -185,6 +185,7 @@ class AntList extends StatelessWidget {
   Widget _phone(AntPart part) {
     final c = part.colors;
     final line = part.look.sideColor ?? c.border;
+    final edge = part.rimOr(c.border);
     final last = children.length - 1;
     final quiet = part.type.base.copyWith(
       color: c.textTertiary,
@@ -210,11 +211,9 @@ class AntList extends StatelessWidget {
     if (!inset) {
       body = DecoratedBox(
         position: DecorationPosition.foreground,
-        decoration: BoxDecoration(
-          border: Border.symmetric(horizontal: BorderSide(color: line)),
-        ),
+        decoration: BoxDecoration(border: Border.symmetric(horizontal: edge)),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 1),
+          padding: EdgeInsets.symmetric(vertical: edge.width),
           child: body,
         ),
       );
@@ -231,7 +230,7 @@ class AntList extends StatelessWidget {
               child: DefaultTextStyle(style: quiet, child: header),
             ),
           ),
-        AntSurface(face: face, child: body),
+        AntSurface(face: inset ? part.rimmed(face) : face, child: body),
         if (footer case final footer?)
           Padding(
             padding: EdgeInsetsDirectional.fromSTEB(inset ? 0 : 12, 8, 12, 8),
@@ -520,13 +519,15 @@ class AntListItem extends StatelessWidget {
           ? const BoxDecoration()
           : _Under(under, place!.lineInset, part.direction),
       child: AntSurface(
-        face: AntFace(
-          fill: part.look.backgroundColor ?? fill,
-          line: part.look.sideColor,
-          radius: 0,
-          corners: part.look.borderRadius?.resolve(part.direction),
-          focus: part.isFocused && !part.isDisabled,
-          focusGap: -3,
+        face: part.rimmed(
+          AntFace(
+            fill: part.look.backgroundColor ?? fill,
+            line: part.look.sideColor,
+            radius: 0,
+            corners: part.look.borderRadius?.resolve(part.direction),
+            focus: part.isFocused && !part.isDisabled,
+            focusGap: -3,
+          ),
         ),
         child: ConstrainedBox(
           constraints: BoxConstraints(

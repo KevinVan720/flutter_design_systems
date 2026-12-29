@@ -116,13 +116,22 @@ class WePart {
     _ => color,
   };
 
-  /// [own] with what the style gives, and the line of focus.
-  WeFace face(WeFace own) => own.copyWith(
-    fill: look.backgroundColor,
-    line: look.sideColor,
-    corners: look.borderRadius?.resolve(direction),
-    focus: isFocused && !isDisabled ? true : null,
-  );
+  /// [own] with the side and the shadows of the style alone, where a part puts
+  /// the rest of it on by itself.
+  WeFace rimmed(WeFace own) =>
+      own.copyWith(rim: look.side, shadows: look.shadows);
+
+  /// [own] with what the style gives, with [rim] its side and shadows too, and
+  /// the line of focus.
+  WeFace face(WeFace own, {bool rim = true}) {
+    final face = own.copyWith(
+      fill: look.backgroundColor,
+      line: look.sideColor,
+      corners: look.borderRadius?.resolve(direction),
+      focus: isFocused && !isDisabled ? true : null,
+    );
+    return rim ? rimmed(face) : face;
+  }
 
   /// The words' colour: the style's, or [own]; faint for a part that is off.
   Color ink(Color own) =>
@@ -146,12 +155,18 @@ class WePart {
   static MouseCursor? cursor(List<WeStyle?> layers, {bool enabled = true}) =>
       RawStyleOf(layers, {if (!enabled) WidgetState.disabled}).mouseCursor;
 
-  /// A piece with [own] as this part's face.
+  /// A piece with [own] as this part's face; without the [rim] of the style on
+  /// what is no box of its own.
   Widget surface(
     WeFace own, {
     Duration duration = Duration.zero,
+    bool rim = true,
     Widget? child,
-  }) => WeSurface(face: face(own), duration: duration, child: child);
+  }) => WeSurface(
+    face: face(own, rim: rim),
+    duration: duration,
+    child: child,
+  );
 }
 
 /// The ground of what is chosen among tabs. BG-COLOR-ACTIVE.
@@ -329,4 +344,13 @@ WeStyle? weItemStyle(WeStyle? style) => style?.copyWith(
   borderRadius: const WidgetStatePropertyAll(null),
   padding: const WidgetStatePropertyAll(null),
   minimumSize: const WidgetStatePropertyAll(null),
+  side: const WidgetStatePropertyAll(null),
+  shadows: const WidgetStatePropertyAll(null),
+);
+
+/// [style], a theme's, without its line and its shadows: for what has no box to
+/// put them round, such as a button of words alone. Not exported.
+WeStyle? weBoxlessStyle(WeStyle? style) => style?.copyWith(
+  side: const WidgetStatePropertyAll(null),
+  shadows: const WidgetStatePropertyAll(null),
 );

@@ -66,7 +66,7 @@ class HyperRating extends StatelessWidget {
   /// Whether it takes the focus when the page opens.
   final bool autofocus;
 
-  /// Its look over [HyperThemeData.ratingStyle]: the levers and the
+  /// Its look over [HyperThemeData.ratingStyle]: the feel and the
   /// stars' colour as
   /// [HyperStyle.iconColor].
   final HyperStyle? style;

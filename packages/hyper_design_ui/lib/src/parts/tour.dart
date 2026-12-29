@@ -92,7 +92,7 @@ class HyperTour extends StatelessWidget {
   /// Called when Skip is pressed.
   final VoidCallback? onSkip;
 
-  /// Its look over [HyperThemeData.popoverStyle]: the levers, and the
+  /// Its look over [HyperThemeData.popoverStyle]: the feel, and the
   /// card's face, words, corner and padding.
   final HyperStyle? style;
 

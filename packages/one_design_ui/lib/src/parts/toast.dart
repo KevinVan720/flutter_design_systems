@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -19,7 +21,7 @@ class OneToaster extends StatelessWidget {
   /// The app's pages.
   final Widget child;
 
-  /// Each toast's look over [OneThemeData.toastStyle]: the levers, the
+  /// Each toast's look over [OneThemeData.toastStyle]: the feel, the
   /// piece, the words, the button, the corner and the padding.
   final OneStyle? style;
 
@@ -74,41 +76,49 @@ class _Toast extends StatelessWidget {
         toast.actionWidget ??
         (toast.actionLabel == null ? null : Text(toast.actionLabel!));
     final run = details.runAction;
+    // A button's target is as high as the whole note.
+    final inset = part.padding(
+      action == null || run == null
+          ? const EdgeInsets.symmetric(horizontal: 20, vertical: 9)
+          : const EdgeInsetsDirectional.only(start: 20, end: 12),
+    );
     final piece = part.surface(
       OneFace(fill: c.toast, radius: 24),
       washes: false,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 36.7),
         child: Padding(
-          // A button's target is as high as the whole note.
-          padding: part.padding(
-            action == null || run == null
-                ? const EdgeInsets.symmetric(horizontal: 20, vertical: 9)
-                : const EdgeInsetsDirectional.only(start: 20, end: 12),
-          ),
+          padding: inset,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Flexible(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (title != null)
-                      DefaultTextStyle(
-                        style: part.text(
-                          oneWeight(line, 600),
-                          part.ink(c.onToast),
+                child: Padding(
+                  // Several lines stay as clear of the edge as one does.
+                  padding: EdgeInsets.only(
+                    top: math.max(0, 9 - inset.top),
+                    bottom: math.max(0, 9 - inset.bottom),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (title != null)
+                        DefaultTextStyle(
+                          style: part.text(
+                            oneWeight(line, 600),
+                            part.ink(c.onToast),
+                          ),
+                          child: title,
                         ),
-                        child: title,
+                      DefaultTextStyle(
+                        style: part.text(line, part.ink(c.onToast)),
+                        maxLines: 4,
+                        overflow: TextOverflow.ellipsis,
+                        child: toast.messageWidget ?? Text(toast.message),
                       ),
-                    DefaultTextStyle(
-                      style: part.text(line, part.ink(c.onToast)),
-                      maxLines: 4,
-                      overflow: TextOverflow.ellipsis,
-                      child: toast.messageWidget ?? Text(toast.message),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               if (action != null && run != null) ...[

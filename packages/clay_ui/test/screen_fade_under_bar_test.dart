@@ -54,4 +54,35 @@ void main() {
     await tester.pump();
     expect(_fadeTop(tester), isNull);
   });
+
+  testWidgets('a page that comes back scrolled fades from its first frame', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final scroll = ScrollController(initialScrollOffset: 120);
+    addTearDown(scroll.dispose);
+    await tester.pumpWidget(
+      ClayApp(
+        home: ClayScreen(
+          scrollController: scroll,
+          topBar: const ClayTopBar(title: Text('Task details')),
+          body: Column(
+            children: [
+              for (var i = 0; i < 30; i++)
+                SizedBox(height: 60, child: Text('Row $i')),
+            ],
+          ),
+        ),
+      ),
+    );
+    final ground = ClayTheme.of(tester.element(find.byType(ClayScreen)))
+        .colors
+        .background;
+    expect(_fadeTop(tester), ground);
+    await tester.pump();
+    expect(_fadeTop(tester), ground);
+  });
 }

@@ -1,6 +1,26 @@
 /// Keycap: an app's controls as keycaps on a mechanical keyboard.
 library;
 
+// ui_core's types a page gives the parts, so that it needs no other import.
+export 'package:ui_core/ui_core.dart'
+    show
+        RawButton,
+        RawCarouselController,
+        RawCornerStyle,
+        RawDensity,
+        RawForm,
+        RawGlyph,
+        RawGlyphs,
+        RawMotion,
+        RawRadioGroupTraversal,
+        RawStyle,
+        RawStyleOf,
+        RawTextField,
+        RawThemeExtension,
+        RawThemeExtensions,
+        RawTypeface,
+        RawWidgetsLocalizations;
+
 export 'keycap/actions.dart';
 export 'keycap/charts.dart';
 export 'keycap/localizations.dart';
@@ -18,6 +38,9 @@ export 'keycap/cap.dart'
         keycapControlSize,
         keycapInset,
         keycapLatchTravel,
+        keycapLegendAlignment,
+        keycapLegendPadding,
+        keycapLegendPlaced,
         KeycapNest,
         keycapOutset,
         keycapRadii,
@@ -52,7 +75,12 @@ export 'keycap/page_transitions.dart';
 export 'keycap/palette_swatch.dart';
 export 'keycap/pickers.dart';
 export 'keycap/select.dart'
-    hide KeycapMenuLayer, KeycapMenuPanel, KeycapMenuReveal, KeycapMenuRow;
+    hide
+        KeycapChoiceWell,
+        KeycapMenuLayer,
+        KeycapMenuPanel,
+        KeycapMenuReveal,
+        KeycapMenuRow;
 export 'keycap/sheets.dart';
 export 'keycap/sliders.dart';
 export 'keycap/sound_bars.dart';

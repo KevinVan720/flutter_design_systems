@@ -215,7 +215,7 @@ class RetroDesktopRangeSlider extends StatelessWidget {
   );
 
   Widget _bare(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final reach = RetroDesktopReach.least(context);
     final slider = Opacity(
@@ -512,7 +512,11 @@ class RetroDesktopColorPicker extends StatelessWidget {
               const SizedBox(width: RetroDesktopSpacing.s8),
               Text(
                 controller.hex,
-                style: t.textTheme.mono(13, 16).copyWith(color: c.text),
+                style: t.textTheme
+                    .mono(13, 16)
+                    .copyWith(
+                      color: retroDesktopThemeHere(context).colors.text,
+                    ),
               ),
             ],
           ),
@@ -726,7 +730,7 @@ Widget _monthHead(
   bool back = true,
   bool on = true,
 }) {
-  final t = RetroDesktopTheme.of(context);
+  final t = retroDesktopThemeHere(context);
   // Months side by side step from their outer ends: the first month's head
   // has the step back, the last's the step on. An inner step keeps its room,
   // unseen, so every month's name stands on its grid's middle.
@@ -811,7 +815,7 @@ double _widestDay(BuildContext context, TextStyle style) {
 }
 
 Widget _weekday(BuildContext context, int weekday, String label) {
-  final t = RetroDesktopTheme.of(context);
+  final t = retroDesktopThemeHere(context);
   final style = t.textTheme.small.copyWith(color: t.colors.textSecondary);
   // The week's names show their first letters, all seven, once any of them
   // is wider than its column, as the date picker's do (twice the text size
@@ -1277,7 +1281,7 @@ class _RangePickerState extends State<RetroDesktopDateRangePicker> {
   );
 
   Widget _bare(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     return LayoutBuilder(
       builder: (context, box) => ListenableBuilder(
         listenable: _calendar,

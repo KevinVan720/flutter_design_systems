@@ -93,57 +93,113 @@ class AntTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final layers = [style, AntTheme.of(context).tabBarStyle];
-    final part = AntPart(context, layers, const {});
-    final c = part.colors;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: part.look.backgroundColor ?? c.container,
-        border: line
-            ? Border(top: BorderSide(color: part.look.sideColor ?? c.border))
-            : null,
-      ),
-      child: SafeArea(
-        top: false,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: RawTabGroup<int>(
-            groupValue: selectedIndex,
-            onChanged: onChanged,
-            orientation: Axis.horizontal,
-            semanticLabel: semanticLabel,
-            child: Row(
-              children: [
-                for (final (i, item) in items.indexed)
-                  Expanded(
-                    child: RawTabGroupTab<int>(
-                      value: i,
-                      enabled: onChanged != null && item.enabled,
-                      mouseCursor: AntPart.cursor(
-                        layers,
-                        enabled: onChanged != null && item.enabled,
-                      ),
-                      builder: (context, states, _) => _place(
-                        AntPart(
-                          context,
-                          [antInnerStyle(layers)],
-                          {
-                            ...states,
-                            if (i == selectedIndex) WidgetState.selected,
-                          },
-                        ),
-                        item,
-                      ),
-                    ),
+    return AntTabBarGround(
+      layers: layers,
+      line: line,
+      child: RawTabGroup<int>(
+        groupValue: selectedIndex,
+        onChanged: onChanged,
+        orientation: Axis.horizontal,
+        semanticLabel: semanticLabel,
+        child: Row(
+          children: [
+            for (final (i, item) in items.indexed)
+              Expanded(
+                child: RawTabGroupTab<int>(
+                  value: i,
+                  enabled: onChanged != null && item.enabled,
+                  mouseCursor: AntPart.cursor(
+                    layers,
+                    enabled: onChanged != null && item.enabled,
                   ),
-              ],
-            ),
-          ),
+                  builder: (context, states, _) => AntTabBarPlace(
+                    item: item,
+                    layers: layers,
+                    states: {
+                      ...states,
+                      if (i == selectedIndex) WidgetState.selected,
+                    },
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _place(AntPart part, AntTabBarItem item) {
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('items', items.length))
+      ..add(IntProperty('selectedIndex', selectedIndex))
+      ..add(DiagnosticsProperty<AntStyle>('style', style, defaultValue: null));
+  }
+}
+
+/// What the places of a bar stand on, clear of the window's foot. Not exported.
+class AntTabBarGround extends StatelessWidget {
+  /// The ground under [child], a row of places.
+  const AntTabBarGround({
+    super.key,
+    required this.layers,
+    this.line = true,
+    required this.child,
+  });
+
+  /// The bar's styles, the nearest first.
+  final List<AntStyle?> layers;
+
+  /// Whether a line is over it.
+  final bool line;
+
+  /// The places.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final part = AntPart(context, layers, const {});
+    final c = part.colors;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: part.look.backgroundColor ?? c.container,
+        border: line ? Border(top: part.rimOr(c.border)) : null,
+        boxShadow: part.look.shadows,
+      ),
+      child: SafeArea(
+        top: false,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+/// One place of a bar as it is drawn. Not exported.
+class AntTabBarPlace extends StatelessWidget {
+  /// The place [item] at [states].
+  const AntTabBarPlace({
+    super.key,
+    required this.item,
+    required this.layers,
+    required this.states,
+  });
+
+  /// The place.
+  final AntTabBarItem item;
+
+  /// The bar's styles, the nearest first.
+  final List<AntStyle?> layers;
+
+  /// Its states, [WidgetState.selected] for the one that shows.
+  final Set<WidgetState> states;
+
+  @override
+  Widget build(BuildContext context) {
+    final part = AntPart(context, [antInnerStyle(layers)], states);
     final c = part.colors;
     final ink = part.ink(
       part.isDisabled
@@ -230,14 +286,5 @@ class AntTabBar extends StatelessWidget {
     return said == null
         ? face
         : Semantics(label: said, excludeSemantics: true, child: face);
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(IntProperty('items', items.length))
-      ..add(IntProperty('selectedIndex', selectedIndex))
-      ..add(DiagnosticsProperty<AntStyle>('style', style, defaultValue: null));
   }
 }

@@ -12,6 +12,7 @@ import 'button.dart';
 import 'feedback.dart';
 import 'parts/corners.dart';
 import 'parts/glyph.dart';
+import 'route_theme.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -210,16 +211,7 @@ Future<int?> showGlossImageViewer(
 }) {
   final theme = GlossTheme.of(context);
   final navigator = Navigator.of(context, rootNavigator: true);
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
-  Widget dressed(Widget child) => themes.wrap(
-    GlossTheme(
-      data: theme,
-      child: DefaultTextStyle(
-        style: theme.textTheme.body.copyWith(color: theme.colors.text),
-        child: child,
-      ),
-    ),
-  );
+  final dressed = glossRouteTheme(context);
   return navigator.push(
     RawImageViewerRoute(
       images: images,

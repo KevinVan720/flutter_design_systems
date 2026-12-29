@@ -8,6 +8,19 @@
 /// share box-drawn frames, inverse selection and keyboard navigation.
 library;
 
+// ui_core's types a page gives the parts, so that it needs no other import.
+export 'package:ui_core/ui_core.dart'
+    show
+        RawCommand,
+        RawCommandShortcut,
+        RawMenuEntry,
+        RawNamedPalette,
+        RawRadioGroupTraversal,
+        RawRangeValues,
+        RawSplitAction,
+        RawTextField,
+        RawWidgetsLocalizations;
+
 export 'terminal/box_set.dart';
 export 'terminal/brackets.dart';
 export 'terminal/component_themes.dart';
@@ -43,6 +56,7 @@ export 'terminal/components/mentions.dart';
 export 'terminal/components/navigation.dart';
 export 'terminal/components/notice.dart';
 export 'terminal/components/overlays.dart';
+export 'terminal/components/page_ground.dart';
 export 'terminal/components/pane.dart';
 export 'terminal/components/pickers.dart';
 export 'terminal/components/range.dart';
@@ -58,6 +72,7 @@ export 'terminal/components/work_mark.dart';
 export 'terminal/fonts.dart';
 export 'terminal/grid.dart';
 export 'terminal/localizations.dart';
+export 'terminal/page_pattern.dart';
 export 'terminal/palette.dart';
 export 'terminal/progress_glyphs.dart';
 export 'terminal/style.dart';

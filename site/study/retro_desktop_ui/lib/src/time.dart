@@ -27,8 +27,7 @@ extension _Time on _WorkspaceState {
         this,
         builder: (_) => LayoutBuilder(
           builder: (context, box) {
-            final wide =
-                box.maxWidth / MediaQuery.textScalerOf(context).scale(1) >= 760;
+            final wide = _Page.roomOf(context, box) >= 760;
             const week = _WeekSheet(), days = _EntryDays();
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

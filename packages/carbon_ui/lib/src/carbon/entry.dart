@@ -912,50 +912,61 @@ class _CarbonNumberFieldState extends State<CarbonNumberField> {
               );
             },
             layoutBuilder: (context, field, decrement, increment) =>
-                CarbonFieldBox(
-                  style: RawStyleOf(layers, {
-                    if (!enabled) WidgetState.disabled,
-                    if (focused) WidgetState.focused,
-                    if (wrong) WidgetState.error,
-                  }),
-                  enabled: enabled,
-                  focused: focused,
-                  focusShown: shown,
-                  isError: wrong,
-                  padding: EdgeInsets.zero,
-                  // Carbon's: the value 16 in, then subtract, a 1 x 16
-                  // `border-subtle` rule, add, at the end.
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsetsDirectional.only(
-                            start: CarbonSpacing.spacing05,
-                            end: CarbonSpacing.spacing05,
+                MouseRegion(
+                  cursor: enabled ? SystemMouseCursors.text : MouseCursor.defer,
+                  // A tap beside, over or under the number is the number's.
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    excludeFromSemantics: true,
+                    onTap: enabled ? _focus.requestFocus : null,
+                    child: CarbonFieldBox(
+                      style: RawStyleOf(layers, {
+                        if (!enabled) WidgetState.disabled,
+                        if (focused) WidgetState.focused,
+                        if (wrong) WidgetState.error,
+                      }),
+                      enabled: enabled,
+                      focused: focused,
+                      focusShown: shown,
+                      isError: wrong,
+                      padding: EdgeInsets.zero,
+                      // Carbon's: the value 16 in, then subtract, a 1 x 16
+                      // `border-subtle` rule, add, at the end.
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsetsDirectional.only(
+                                start: CarbonSpacing.spacing05,
+                                end: CarbonSpacing.spacing05,
+                              ),
+                              child: field,
+                            ),
                           ),
-                          child: field,
-                        ),
+                          // Carbon's `.cds--number__invalid`: WarningFilled 16
+                          // before the keys.
+                          if (wrong) ...[
+                            CarbonIcon(
+                              CarbonIcons.warningFilled,
+                              size: 16,
+                              color: c.supportError,
+                            ),
+                            const SizedBox(width: CarbonSpacing.spacing05),
+                          ],
+                          decrement,
+                          Container(
+                            width: 1,
+                            height: 16,
+                            // Carbon's `.cds--number__rule-divider`:
+                            // border-subtle at the field's own layer.
+                            color: c.borderSubtleAt(
+                              CarbonLayer.levelOf(context),
+                            ),
+                          ),
+                          increment,
+                        ],
                       ),
-                      // Carbon's `.cds--number__invalid`: WarningFilled 16
-                      // before the keys.
-                      if (wrong) ...[
-                        CarbonIcon(
-                          CarbonIcons.warningFilled,
-                          size: 16,
-                          color: c.supportError,
-                        ),
-                        const SizedBox(width: CarbonSpacing.spacing05),
-                      ],
-                      decrement,
-                      Container(
-                        width: 1,
-                        height: 16,
-                        // Carbon's `.cds--number__rule-divider`:
-                        // border-subtle at the field's own layer.
-                        color: c.borderSubtleAt(CarbonLayer.levelOf(context)),
-                      ),
-                      increment,
-                    ],
+                    ),
                   ),
                 ),
           ),

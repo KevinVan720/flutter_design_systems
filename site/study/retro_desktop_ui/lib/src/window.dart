@@ -59,6 +59,13 @@ class _Page extends StatelessWidget {
   /// The machine's scroll bar, which stands at the window's end.
   static const bar = 16.0;
 
+  /// How wide what a page holds is, for its columns. In a window it is told by
+  /// the window's own width, less what the machine's own frame takes: a look
+  /// with a slimmer or a heavier frame arranges a page no other way.
+  static double roomOf(BuildContext context, BoxConstraints box) =>
+      (_WindowWidth.of(context) ?? box.maxWidth) /
+      MediaQuery.textScalerOf(context).scale(1);
+
   @override
   Widget build(BuildContext context) {
     final t = context.desk, inset = marginsOf(context);
@@ -135,38 +142,57 @@ class _Page extends StatelessWidget {
                 ],
               ),
             )
-          : RetroDesktopWindowScope(
-              active: frame?.active ?? true,
-              compact: false,
-              child: RetroDesktopWindow(
-                title: Text(title, maxLines: 1),
-                onClose: frame?.onClose,
-                info: facts.isEmpty ? null : Text(facts.first),
-                infoEnd: facts.length < 2
-                    ? null
-                    : Padding(
-                        padding: EdgeInsetsDirectional.only(end: end),
-                        child: Text(facts.skip(1).join(context.words.dot)),
-                      ),
-                toolbar: back == null && acts.isEmpty && views == null
-                    ? null
-                    : _Tools(
-                        back: back,
-                        views: views,
-                        acts: acts,
-                        start: edge.left,
-                        end: bar + edge.right,
-                      ),
-                fills: true,
-                padding: EdgeInsetsDirectional.only(
-                  start: inset.left,
-                  end: bar == 0 ? inset.right : 0,
-                ).resolve(Directionality.of(context)),
-                child: inside,
+          : LayoutBuilder(
+              builder: (context, box) => _WindowWidth(
+                // 14: the machine's own frame, both its sides.
+                box.maxWidth - 14 - inset.horizontal - bar,
+                child: RetroDesktopWindowScope(
+                  active: frame?.active ?? true,
+                  compact: false,
+                  child: RetroDesktopWindow(
+                    title: Text(title, maxLines: 1),
+                    onClose: frame?.onClose,
+                    info: facts.isEmpty ? null : Text(facts.first),
+                    infoEnd: facts.length < 2
+                        ? null
+                        : Padding(
+                            padding: EdgeInsetsDirectional.only(end: end),
+                            child: Text(facts.skip(1).join(context.words.dot)),
+                          ),
+                    toolbar: back == null && acts.isEmpty && views == null
+                        ? null
+                        : _Tools(
+                            back: back,
+                            views: views,
+                            acts: acts,
+                            start: edge.left,
+                            end: bar + edge.right,
+                          ),
+                    fills: true,
+                    padding: EdgeInsetsDirectional.only(
+                      start: inset.left,
+                      end: bar == 0 ? inset.right : 0,
+                    ).resolve(Directionality.of(context)),
+                    child: inside,
+                  ),
+                ),
               ),
             ),
     );
   }
+}
+
+/// How wide a page's window is inside the machine's own frame ([_Page.roomOf]).
+class _WindowWidth extends InheritedWidget {
+  const _WindowWidth(this.width, {required super.child});
+
+  final double width;
+
+  static double? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_WindowWidth>()?.width;
+
+  @override
+  bool updateShouldNotify(_WindowWidth old) => width != old.width;
 }
 
 /// The room a talk leaves at its window's end, for the scroll bar and the margin.
@@ -195,7 +221,8 @@ class _Acts extends InheritedWidget {
   bool updateShouldNotify(_Acts old) => acts != old.acts;
 }
 
-/// A phone's page, as high as the keyboard leaves it.
+/// A phone's page, as high as the keyboard leaves it. It is a window as wide as
+/// the screen: words on it take a window's ink, not the desk's.
 class _OverKeyboard extends StatelessWidget {
   const _OverKeyboard({required this.color, required this.child});
 
@@ -203,17 +230,28 @@ class _OverKeyboard extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: color,
-    child: Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: MediaQuery.removeViewInsets(
-        context: context,
-        removeBottom: true,
-        child: child,
+  Widget build(BuildContext context) {
+    final ink = context.desk.colors.text;
+    return ColoredBox(
+      color: color,
+      child: DefaultTextStyle.merge(
+        style: TextStyle(color: ink),
+        child: IconTheme.merge(
+          data: IconThemeData(color: ink),
+          child: Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.viewInsetsOf(context).bottom,
+            ),
+            child: MediaQuery.removeViewInsets(
+              context: context,
+              removeBottom: true,
+              child: child,
+            ),
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// What scrolls in a window: with the machine's own scroll bar beside it, or
@@ -494,8 +532,9 @@ class _Pair extends StatelessWidget {
             ),
             child: Align(
               alignment: Alignment.topCenter,
+              // One window is in use at a time, and that is the page's own.
               child: RetroDesktopWindowScope(
-                active: _Frame.of(context)?.active ?? true,
+                active: false,
                 compact: false,
                 child: RetroDesktopWindow(
                   title: Text(title, maxLines: 1),

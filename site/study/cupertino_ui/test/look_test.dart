@@ -21,6 +21,7 @@ void main() {
   );
   checkEnds(studio);
   checkFacesAtEnds(studio);
+  checkBoard(studio);
 
   Finder large(String title) => find
       .byWidgetPredicate(
@@ -30,6 +31,27 @@ void main() {
             (v.text.style?.fontSize ?? 0) >= 28,
       )
       .first;
+
+  // In Arabic the arrows of the week pointed at each other: iOS has two signs
+  // that look alike, and only one of them turns with the text.
+  testWidgets('arrows follow the text', (tester) async {
+    for (final page in ['time', 'report', 'chat&id=tally']) {
+      await studio.open(tester, 'page=$page&lang=ar');
+      final arrows = [
+        for (final icon in tester.widgetList<Icon>(find.byType(Icon)))
+          if (icon.icon case final sign?
+              when sign.codePoint == CupertinoIcons.back.codePoint ||
+                  sign.codePoint == CupertinoIcons.forward.codePoint)
+            sign,
+      ];
+      expect(arrows, isNotEmpty, reason: page);
+      expect(
+        arrows.where((sign) => !sign.matchTextDirection),
+        isEmpty,
+        reason: page,
+      );
+    }
+  });
 
   testWidgets("a phone's large title stands in the row of its buttons", (
     tester,

@@ -129,7 +129,7 @@ async function renderLook(id) {
   document.title = document.querySelector('h1').textContent + ' in ' + option.dataset.name + ' · Flutter Design Systems';
   document.querySelector('#swatch').style.background = option.dataset.swatch;
   appearance = appearanceOptions(option, lookAppearances);
-  state.preset = pairedStyle(appearance, state.preset, state.theme);
+  state.preset = pairedStyle(appearance, styleNow(appearance, state.preset), state.theme);
   state.preset = fillChoices(styleGroup, appearance.styles.map(([id, name]) => ({id, name})), state.preset) ?? state.preset;
   packageLink.href = 'https://pub.dev/packages/' + option.dataset.package;
   packageLink.setAttribute('aria-label', option.dataset.name + ' on pub.dev');

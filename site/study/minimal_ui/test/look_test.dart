@@ -1,3 +1,5 @@
+import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:stint_core/stint_core.dart';
@@ -19,6 +21,7 @@ void main() {
   );
 
   checkFacesAtEnds(studio);
+  checkBoard(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {
@@ -44,6 +47,85 @@ void main() {
       }
     });
   }
+
+  // Swiss poster set "132h 54m" on two lines beside "6 of 10" on one.
+  for (final style in siteStyles.keys) {
+    testWidgets('the report has each figure on one line in $style', (
+      tester,
+    ) async {
+      for (final width in [402.0, 680.0, 834.0, 1024.0, 1440.0]) {
+        await studio.open(tester, 'page=report&preset=$style', width: width);
+        for (final figure in ['132h 54m', '2h 49m']) {
+          final words = tester.renderObject<RenderParagraph>(
+            find.descendant(
+              of: find.text(figure).first,
+              matching: find.byType(RichText),
+            ),
+          );
+          final lines = {
+            for (final box in words.getBoxesForSelection(
+              TextSelection(baseOffset: 0, extentOffset: figure.length),
+            ))
+              box.top,
+          };
+          expect(lines, hasLength(1), reason: '$figure at ${width.round()}');
+        }
+      }
+    });
+  }
+
+  // Between 780 and 880 the two keys of Metro map's timer stood apart, each as
+  // wide as a key may be, and ended before the card did.
+  testWidgets('the timer has its keys beside each other', (tester) async {
+    for (final style in siteStyles.keys) {
+      for (var width = 640.0; width <= 960; width += 40) {
+        await studio.open(tester, 'page=today&preset=$style', width: width);
+        final keys = [
+          for (final word in [w.stopTimer, w.switchTask])
+            tester.getRect(
+              find
+                  .ancestor(
+                    of: find.text(word).first,
+                    matching: find.byType(DecoratedBox),
+                  )
+                  .first,
+            ),
+        ];
+        final gap = keys.last.left - keys.first.right;
+        expect(
+          gap,
+          inInclusiveRange(0, 17),
+          reason: '$style at ${width.round()}',
+        );
+      }
+    }
+  });
+
+  testWidgets("a phone's own signs stand out from the bar under them", (
+    tester,
+  ) async {
+    tester.view.padding = const FakeViewPadding(top: 59);
+    addTearDown(tester.view.reset);
+    for (final style in siteStyles.keys) {
+      for (final theme in ['light', 'dark']) {
+        await studio.open(
+          tester,
+          'page=today&preset=$style&theme=$theme',
+          width: 402,
+        );
+        final layer = tester.binding.renderViews.first.debugLayer!;
+        final signs = layer.find<SystemUiOverlayStyle>(const Offset(60, 30));
+        final page = tester.element(find.byType(MinimalAppBar)).minimalTheme;
+        expect(
+          signs?.statusBarIconBrightness,
+          page.brightness == Brightness.dark
+              ? Brightness.light
+              : Brightness.dark,
+          reason: '$style, $theme',
+        );
+      }
+    }
+  });
 
   testWidgets('a page begins where its title does', (tester) async {
     for (final width in [1440.0, 1920.0]) {

@@ -75,18 +75,21 @@ class StreamlineMenuSurface extends StatelessWidget {
           constraints: const BoxConstraints(minWidth: 200),
           // Rows that do not all fit slide under the rim, which shades the
           // edge they go on past.
-          child: RimScroll(
-            inset: 3,
-            radius: m.theme.shapes.menu,
-            rowExtent: _rowExtent,
-            rowLead: 8,
-            child: child,
+          child: Padding(
+            padding: m.rimRoom(3),
+            child: RimScroll(
+              inset: math.min(3, m.rim(3)),
+              radius: m.theme.shapes.menu - m.rimRoom(3).left,
+              rowExtent: _rowExtent,
+              rowLead: 8,
+              child: child,
+            ),
           ),
         ),
       ),
     );
     final a = animation;
-    if (a != null && !(MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
+    if (a != null && !rawReduceMotionOf(context)) {
       plate = SlideTransition(
         position: a.drive(
           Tween(begin: const Offset(0, -0.03), end: Offset.zero),
@@ -409,6 +412,7 @@ class StreamlineMenuEntry {
     this.labelWidget,
     this.onPressed,
     this.icon,
+    this.checked,
     this.shortcut,
     this.isDestructiveAction = false,
     this.children,
@@ -420,6 +424,7 @@ class StreamlineMenuEntry {
       labelWidget = null,
       onPressed = null,
       icon = null,
+      checked = null,
       shortcut = null,
       isDestructiveAction = false,
       children = null,
@@ -437,6 +442,10 @@ class StreamlineMenuEntry {
 
   /// An icon before the words.
   final Widget? icon;
+
+  /// Whether it is the choice in force: a check at its end, and a screen
+  /// reader says so. Null where the entry is no choice.
+  final bool? checked;
 
   /// A keyboard shortcut shown after the words.
   final String? shortcut;
@@ -458,6 +467,7 @@ class StreamlineMenuEntry {
           labelWidget: labelWidget,
           leading: icon,
           onPressed: onPressed,
+          checked: checked,
           shortcut: shortcut,
           isDestructiveAction: isDestructiveAction,
           children: children?.map((e) => e._entry()).toList(),
@@ -523,6 +533,11 @@ class StreamlineMenu extends StatelessWidget {
     return _popover(context);
   }
 
+  // The choice in force, which the keys start on.
+  StreamlineMenuEntry? get _chosen => entries
+      .where((e) => (e.checked ?? false) && e.onPressed != null)
+      .firstOrNull;
+
   Widget _popover(BuildContext context) => RawPopover(
     arrowKeyNavigation: true,
     semanticLabel: semanticLabel,
@@ -569,14 +584,20 @@ class StreamlineMenu extends StatelessWidget {
                           },
                           null => null,
                         },
-                        role: RawButtonRole.menuItem,
+                        autofocus: identical(entry, _chosen),
+                        role: entry.checked == null
+                            ? RawButtonRole.menuItem
+                            : RawButtonRole.button,
+                        checked: entry.checked,
                         semanticLabel: entry.label,
                         excludeSemantics: true,
                         builder: (context, states, _) => _Highlit(
                           builder: (context, lit) => StreamlineMenuItem(
                             label: entry.label,
+                            labelWidget: entry.labelWidget,
                             states: states,
                             highlighted: lit,
+                            chosen: entry.checked ?? false,
                             icon: entry.icon,
                             shortcut: entry.shortcut,
                             destructive: entry.isDestructiveAction,
@@ -793,7 +814,7 @@ class StreamlineMenuBar extends StatelessWidget {
         painter: _PlatePainter(m, theme.shapes.row + 4),
         child: StreamlineSeat(
           child: Padding(
-            padding: const EdgeInsets.all(6),
+            padding: m.rimRoom(3) + const EdgeInsets.all(6),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               spacing: 2,

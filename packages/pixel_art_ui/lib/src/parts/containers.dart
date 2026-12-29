@@ -378,9 +378,9 @@ class PixelListTile extends StatelessWidget {
 
 /// A round avatar: [initials] on a pixel disc of a palette colour, or a
 /// [child] (an image) inside it. Avatars of one [size] are one size, whatever
-/// their letters: the disc grows only with the reader's text size, and two
-/// letters it has no room for show as one, so that initials never cross its
-/// edge.
+/// their letters: the disc grows only with the reader's text size. One too
+/// small for the widest two letters shows one, whoever it is, so that initials
+/// never cross its edge and a row of faces has one letter each or two each.
 ///
 /// ```dart
 /// PixelAvatar(initials: 'MR', semanticLabel: 'Maya Ruiz')

@@ -66,7 +66,7 @@ class OneRating extends StatelessWidget {
   /// Whether it takes the focus when the page opens.
   final bool autofocus;
 
-  /// Its look over [OneThemeData.ratingStyle]: the levers and the
+  /// Its look over [OneThemeData.ratingStyle]: the feel and the
   /// stars' colour as
   /// [OneStyle.iconColor].
   final OneStyle? style;

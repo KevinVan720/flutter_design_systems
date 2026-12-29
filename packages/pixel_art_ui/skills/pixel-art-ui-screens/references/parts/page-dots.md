@@ -1,0 +1,54 @@
+# Page indicator dots: `PixelPageDots`
+
+Page dots show how many pages a short series has, and which is in view.
+
+**Use them** below a few pages people swipe through.
+
+**Use instead:**
+
+- [`PixelPagination`](pagination.md) for a long list.
+- [`PixelStepProgress`](step-progress.md) for steps that have names.
+
+## How it is made
+
+`PixelPageDots(…)`
+
+- `required int pageCount`: How many pages.
+- `required int page`: The page showing, from 0.
+- `ValueChanged<int>? onPageChanged`: Goes to a page; the dots only show when null.
+
+Used with it: [`PixelGapY`](page.md).
+
+## Browse three pages
+
+Choose a dot to move between Cover, Notes and Credits. The selected mark follows the page title.
+
+```dart
+import 'package:pixel_art_ui/pixel_art_ui.dart';
+
+class BrowsePages extends StatefulWidget {
+  const BrowsePages({super.key});
+
+  @override
+  State<BrowsePages> createState() => _BrowsePagesState();
+}
+
+class _BrowsePagesState extends State<BrowsePages> {
+  int page = 0;
+  static const titles = ['Cover', 'Notes', 'Credits'];
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(titles[page]),
+      const PixelGapY(6),
+      PixelPageDots(
+        pageCount: titles.length,
+        page: page,
+        onPageChanged: (next) => setState(() => page = next),
+      ),
+    ],
+  );
+}
+```

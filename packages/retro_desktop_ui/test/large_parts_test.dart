@@ -1,6 +1,5 @@
 // The large parts as Retro Desktop draws them: they behave as in every design system.
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
-import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/large_parts.dart';
 
 void main() {
@@ -13,6 +12,7 @@ void main() {
         debugShowCheckedModeBanner: false,
         home: child,
       ),
+      slideFillInset: 3,
       slideToConfirm: (label, onConfirm) =>
           RetroDesktopSlideToConfirm(label: label, onConfirm: onConfirm),
       holdToConfirm: (label, onConfirm) =>

@@ -39,8 +39,8 @@ class SketchHatching extends StatelessWidget {
   /// The seed the strokes are drawn from.
   final int seed;
 
-  /// How far from the box's start a stroke may reach, whatever [share] says; null:
-  /// to its end.
+  /// How far from the box's start the strokes reach, whatever [share] says: to a
+  /// half round there, about a knob as high as the box; null: to its end.
   final double? end;
 
   /// What stands on it.
@@ -107,10 +107,13 @@ class _Hatching extends CustomPainter {
         ),
       );
     if (end case final end?) {
-      canvas.clipRect(
-        direction == TextDirection.rtl
-            ? Rect.fromLTRB(size.width - end, 0, size.width, size.height)
-            : Rect.fromLTRB(0, 0, end, size.height),
+      canvas.clipRRect(
+        RRect.fromRectAndRadius(
+          direction == TextDirection.rtl
+              ? Rect.fromLTRB(size.width - end, 0, size.width, size.height)
+              : Rect.fromLTRB(0, 0, end, size.height),
+          Radius.circular(size.height / 2),
+        ),
       );
     }
     final hatch = effects.hatch;

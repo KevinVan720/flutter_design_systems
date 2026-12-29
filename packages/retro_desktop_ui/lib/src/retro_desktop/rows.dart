@@ -113,7 +113,7 @@ class _RowFrame extends StatelessWidget {
                 ? null
                 : Border(
                     top: BorderSide(
-                      color: c.divider,
+                      color: retroDesktopThemeHere(context).colors.divider,
                       width: t.strokes.hairline,
                     ),
                   ),
@@ -385,7 +385,7 @@ class RetroDesktopListTile extends StatelessWidget {
           ].join(', '),
       child: Builder(
         builder: (context) {
-          final t = RetroDesktopTheme.of(context);
+          final t = retroDesktopThemeHere(context);
           final states = <WidgetState>{if (selected) WidgetState.selected};
           T? slot<T>(
             WidgetStateProperty<T?>? Function(RetroDesktopStyle) get,
@@ -679,7 +679,7 @@ class RetroDesktopTaskRow extends StatelessWidget {
       label: retroDesktopPlainText(title),
       child: Builder(
         builder: (context) {
-          final t = RetroDesktopTheme.of(context);
+          final t = retroDesktopThemeHere(context);
           final c = t.colors;
           final name = RetroDesktopText(
             (retroDesktopPlainText(title) ?? ''),
@@ -980,7 +980,7 @@ class RetroDesktopDescriptionList extends StatelessWidget {
   );
 
   Widget _bare(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     final c = t.colors;
     final label = t.textTheme.caption;
     if (leaders) {
@@ -1255,7 +1255,7 @@ class RetroDesktopStats extends StatelessWidget {
   );
 
   Widget _bare(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     final c = t.colors;
     Widget cell((String, String, String?) s) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1394,7 +1394,7 @@ class RetroDesktopReadings extends StatelessWidget {
   );
 
   Widget _bare(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     final c = t.colors;
     return LayoutBuilder(
       builder: (context, box) {
@@ -1561,7 +1561,7 @@ class RetroDesktopMeasures extends StatelessWidget {
   );
 
   Widget _bare(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     final c = t.colors;
     final relief = style == null
         ? null

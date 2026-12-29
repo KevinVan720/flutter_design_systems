@@ -177,7 +177,11 @@ class BrutalSlideToConfirm extends StatelessWidget {
                 ),
               ),
             );
-            final middle = at + _inset + room.left + _blockWidth / 2;
+            // What is filled goes round the block, to its far side; it grows from
+            // the start as the block leaves it.
+            final reach = settled
+                ? box.maxWidth
+                : at + extent * math.min(1, details.progress / .08);
             return Stack(
               alignment: Alignment.center,
               children: [
@@ -193,16 +197,13 @@ class BrutalSlideToConfirm extends StatelessWidget {
                     start: 0,
                     top: 0,
                     bottom: 0,
-                    width: settled ? box.maxWidth : middle,
+                    width: reach,
                     child: ColoredBox(color: behind),
                   ),
                   // The same words, turned over where it has come.
                   Positioned.fill(
                     child: ClipRect(
-                      clipper: _Upto(
-                        settled ? box.maxWidth : middle,
-                        direction,
-                      ),
+                      clipper: _Upto(reach, direction),
                       child: Center(
                         child: line(isDestructiveAction ? c.onDanger : c.paper),
                       ),

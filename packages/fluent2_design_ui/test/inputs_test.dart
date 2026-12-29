@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart' show DesignRadioGroupCheck;
 
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawTextField;
 
 /// The controls and inputs group: every public control pumps under a
 /// Fluent2Host, says its role, value and state to a screen reader, answers

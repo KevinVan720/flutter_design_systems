@@ -1,3 +1,42 @@
+## 5.10.0
+
+### Fixed
+
+- The button in a `NeumorphicScaffold`'s footer is as wide as the page on a phone; from 600 wide it is as wide as its
+  words, at the end of the page's column. It needs no `wide` for that. Without it the button stood at
+  the start, and with it a tablet's was as wide as the page.
+- A menu is as wide as its words, from 180: `showNeumorphicMenu`, a `NeumorphicMenu` in place, a `NeumorphicContextMenu`
+  and a `NeumorphicMenuBar`. It was about 290 whatever stood in it, twice as wide as "Delete chat". A `width` given is
+  kept.
+- A rounder scale, `corners.scaled(1.6)` or a `fullMaxRadius` over 24, makes no badge, chip or tag bigger: they kept room
+  for ends that one line never has, and a "3" stood in a bead of 42.
+- An entry that destroys something is in the danger colour, its words and its glyph: in a menu, a field's list, a menu of
+  commands and on an action sheet. Its words had the ink of all the others.
+- A `RawMenuEntry` is drawn as given in a `NeumorphicContextMenu` and a `NeumorphicMenuBar`: its `leading` stands before
+  its words. It was left out. So was the `labelWidget` of a title in the bar.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+- With less motion a `NeumorphicPageRoute` that closes is gone within 100 ms. With an iPhone's Reduce Motion it stood
+  there unchanged for 120 ms.
+
+## 5.9.1
+
+### Added
+
+- A skill for coding agents, `neumorphism-ui-screens`: which part to use for what, their names and parameters, what
+  makes a screen Neumorphism, and a checklist. `dart run skills@ get --skill neumorphism-ui-screens` puts it in your
+  app.
+
+### Fixed
+
+- Under a `segmentedButtonStyle` that speaks of the chosen segment alone, or only of words, the places at rest in a
+  `NeumorphicNavigationBar`, a `NeumorphicNavigationRail` and a `NeumorphicNavigationDrawer` stay flat. A raised plate stood
+  under each. A style that gives them a fill, an edge, a shape or a depth draws it as before.
+- `package:neumorphism_ui/neumorphism_ui.dart` exports ui_core's `RawCarouselController`, `RawTapTargetScope`,
+  `RawTapTargets` and `RawTextField`, which the README and the docs tell a page to use. It had to import ui_core for
+  them.
+- A key with words in a page's bar stays on the page where text is large. At 360 wide with text at 200 % it ran over
+  the end.
+
 ## 5.9.0
 
 ### Added

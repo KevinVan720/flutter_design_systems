@@ -315,7 +315,8 @@ void checkPages({
             ],
           );
         });
-        final said = words(tester);
+        // Hours and minutes keep together on a line by a space that doesn't break.
+        final said = words(tester).replaceAll('\u{a0}', ' ');
         expect(
           said,
           matches(RegExp('${w.people}\\D{0,4}${w.duration(total)}')),

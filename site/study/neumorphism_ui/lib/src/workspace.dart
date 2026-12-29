@@ -162,10 +162,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // What is said at the foot stands in the middle of the page.
-          const RawToasterKeepClear(
-            edge: RawKeepClearEdge.start,
-            child: _SideList(),
-          ),
+          const StintSide(child: _SideList()),
           Expanded(child: page),
         ],
       );
@@ -192,16 +189,14 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!opened)
-            RawToasterKeepClear(
-              edge: RawKeepClearEdge.start,
-              child: NeumorphicNavigationRail(
-                leading: _startNew,
-                items: items,
-                selectedIndex: open,
-                onDestinationSelected: (i) => go(places[i]),
-              ),
+          StintSide(
+            child: NeumorphicNavigationRail(
+              leading: _startNew,
+              items: items,
+              selectedIndex: open,
+              onDestinationSelected: (i) => go(places[i]),
             ),
+          ),
           Expanded(child: page),
         ],
       );
@@ -227,7 +222,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
             child: page,
           ),
         ),
-        if (MediaQuery.disableAnimationsOf(context))
+        if (rawReduceMotionOf(context))
           foot
         else
           AnimatedSize(

@@ -3,7 +3,7 @@ part of '../stint_material.dart';
 extension _Look on BuildContext {
   ColorScheme get colors => Theme.of(this).colorScheme;
   TextTheme get type => Theme.of(this).textTheme;
-  bool get still => MediaQuery.disableAnimationsOf(this);
+  bool get still => rawReduceMotionOf(this);
 }
 
 /// The app in three steps of one colour: the rail, the list one chooses from,
@@ -190,7 +190,9 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
               ? page
               : Row(
                   children: [
-                    SafeArea(right: false, child: _rail(places)),
+                    StintSide(
+                      child: SafeArea(right: false, child: _rail(places)),
+                    ),
                     Expanded(child: page),
                   ],
                 ),

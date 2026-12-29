@@ -27,9 +27,16 @@ export 'package:ui_core/ui_core.dart'
     show RawMotion, RawMotionMode, RawMotionScope, RawSpringMotion;
 export 'package:ui_core/ui_core.dart' show RawNamedDateRange, RawNamedPalette;
 export 'package:ui_core/ui_core.dart'
-    show RawCornerStyle, RawCorners, RawShapeRanges, RawShapeScheme;
+    show
+        RawCornerScale,
+        RawCornerStyle,
+        RawCorners,
+        RawShapeRanges,
+        RawShapeScheme;
+export 'package:ui_core/ui_core.dart' show RawPlatformScope;
 export 'package:ui_core/ui_core.dart' show RawSheetEdge;
 export 'package:ui_core/ui_core.dart' show RawTapTargetScope, RawTapTargets;
+export 'package:ui_core/ui_core.dart' show RawTextField;
 export 'package:ui_core/ui_core.dart'
     show RawThemeExtension, RawThemeExtensions;
 export 'package:ui_core/ui_core.dart' show RawTypeface, RawTypefaceScope;

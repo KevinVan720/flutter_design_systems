@@ -333,8 +333,8 @@ void main() {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const HyperStepProgress(steps: ['A', 'B', 'C'], current: 0),
-              const HyperPagination(page: 0, count: 5, onChanged: _any),
+              const HyperStepProgress(steps: ['A', 'B', 'C'], currentStep: 0),
+              const HyperPagination(page: 0, pageCount: 5, onChanged: _any),
               HyperAvatarGroup(
                 max: 1,
                 children: [
@@ -548,7 +548,7 @@ void main() {
           child: SizedBox(
             width: 380,
             child: HyperSegmentedButton<int>(
-              expanded: true,
+              expand: true,
               segments: const [
                 HyperSegment(value: 0, label: 'Follow system'),
                 HyperSegment(value: 1, label: '100%'),

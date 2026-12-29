@@ -208,7 +208,7 @@ class _Timer extends StatelessWidget {
           line(title, heading),
           line(facts(c.repository.now()), t.textTheme.bodySmall),
         );
-        final figure = line('00:00:00', figures);
+        final figure = widthOfTimer(context, figures);
         // The dial, what is between them, and the two keys.
         final rest = 72 + 3 * 20 + 250 * scale;
         final one = box.maxWidth >= rest + said + figure;

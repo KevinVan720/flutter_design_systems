@@ -9,6 +9,7 @@ import '../crt.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'feedback.dart';
+import 'page_ground.dart';
 import 'route.dart';
 
 /// The theme [TermHost] and [TermApp] put in force: in dark mode [darkTheme] or
@@ -120,22 +121,14 @@ class TermHost extends StatelessWidget {
     );
     return AnimatedTermTheme(
       data: data,
-      child: Builder(
-        builder: (context) {
-          final now = TermTheme.of(context);
-          return AnnotatedRegion<SystemUiOverlayStyle>(
-            value: data.brightness == Brightness.dark
-                ? SystemUiOverlayStyle.light
-                : SystemUiOverlayStyle.dark,
-            child: TermCrtScreen(
-              child: ColoredBox(
-                color: now.background,
-                // Toasts stand over the app, above its navigator.
-                child: TermToaster(child: child),
-              ),
-            ),
-          );
-        },
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: data.brightness == Brightness.dark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
+        child: TermCrtScreen(
+          // Toasts stand over the app, above its navigator.
+          child: TermPageGround(child: TermToaster(child: child)),
+        ),
       ),
     );
   }

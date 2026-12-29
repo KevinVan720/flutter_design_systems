@@ -249,20 +249,13 @@ Widget _panel(BuildContext context, Widget rows) {
     shape: layered.shape,
     borderRadius: layered.borderRadius,
   );
-  return DecoratedBox(
-    decoration: ShapeDecoration(
-      color: layered.backgroundColor ?? theme.colors.raised,
-      shape: border.copyWith(side: cyberdeckMenuSide(theme, layered)),
-    ),
-    child: ClipPath(
-      clipper: ShapeBorderClipper(
-        shape: border,
-        textDirection: Directionality.of(context),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: CyberdeckSpacing.tight),
-        child: rows,
-      ),
+  return cyberdeckRowsPanel(
+    context,
+    color: layered.backgroundColor ?? theme.colors.raised,
+    shape: border.copyWith(side: cyberdeckMenuSide(theme, layered)),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: CyberdeckSpacing.tight),
+      child: rows,
     ),
   );
 }

@@ -1,3 +1,91 @@
+## 1.0.1
+
+### Fixed
+
+- With less motion a page is there, and gone, within 100 ms, one of `OnePageRoute.fade` too. With an iPhone's Reduce
+  Motion it faded for as long as it otherwise slides.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+
+## 1.0.0
+
+The names stay as they are until 2.0. Some change once more before that, so that a part, a parameter or a style is called
+the same in every look.
+
+### Added
+
+- `clearable` on `OneDateTimePicker`: the calendar has a button that takes the day and the time away.
+- `OneScaffold.branches` keeps a navigator for each place: a page opened in one is still there when you come back. A
+  press on the open place goes back to its first page.
+- `OneHost` gives a `MaterialApp`, a `CupertinoApp` or a `WidgetsApp` the theme, the toasts and the page's colour, in its
+  `builder`.
+- `OnePage` is a page in a router's list. It comes and goes as a `OnePageRoute` does.
+- `OneApp` takes `onGenerateTitle`, `color`, `onGenerateInitialRoutes`, `onNavigationNotification`,
+  `localeListResolutionCallback`, `localeResolutionCallback`, `showPerformanceOverlay` and `showSemanticsDebugger`.
+  `OneApp.router` also takes the parts of a router one by one.
+- `headingLevel` on `OneDisclosure`, `focusNode` and `autofocus` on `OneDialPicker` and `OneRulerPicker`.
+- `OneThemeData.lerp`: a theme between two, for an animation from one to the other.
+
+### Fixed
+
+- A style's `side`, `sideColor` and `shadows` are drawn round the box of a part, in place of its own line and shadow.
+  They had no effect. A calendar, a table, a row and a link have no box and take none of them; in a theme a button of
+  words alone does not either. A field gets a box, in place of the line under it, and room
+  at its sides.
+- A style's `foregroundColor` colours the names in `OneStepProgress` and the large title of `OneSliverAppBar`, and its
+  `iconColor` the arrow of `OneDisclosure`. They kept the look's own colour.
+- The sign at the end of a time, date, password or number field ends where its line does. It ended up to 12 before it.
+
+### Moving from 0.x
+
+Set the constraint to `^1.0.0` and run `dart fix --apply`. It makes these changes:
+
+| 0.x | 1.0 |
+| --- | --- |
+| `OneSegmentedButton.expanded`, `OneToggleGroup.expanded`, `OneButtonGroup.expanded` | `expand` |
+| `OnePagination.count` | `pageCount` |
+| `OneStepProgress.current` | `currentStep` |
+| `OneRadioGroup.legendText`, `OneCheckboxGroup.legendText` | `labelText` |
+| `OneBadge(active: true)`, `OneTag(active: true)` | `tone: OneTone.accent` |
+| `OneTextField.floats`, `OneSearchField.floats` | `isFloating` |
+| `OneCorners` | `OneRoundedCorners` |
+| `OneThemeData.stepStyle` | `stepProgressStyle` |
+| `OneThemeData.toggleStyle` | `toggleGroupStyle` |
+
+These are yours to make; the analyzer names each place:
+
+| 0.x | 1.0 |
+| --- | --- |
+| `OnePage`, the widget | `OneScreen` |
+| `OneStatusView(icon: OneIcons.folder)` | `icon: const OneIcon(OneIcons.folder)`: any widget can be the icon |
+| `OneDateTimePicker.onChanged` with a `DateTime` | with a `DateTime?`: null when the day and the time are cleared |
+| `RenderOneSurface` | not in the library any more: it had no use outside |
+
+## 0.4.0
+
+### Added
+
+- A skill for coding agents, `one-design-ui-screens`: which part to use for what, their names and parameters, what
+  makes a screen One UI, and a checklist. `dart run skills@ get --skill one-design-ui-screens` puts it in your app.
+
+### Changed
+
+- In a window from 600 wide a bottom sheet and an action sheet stand in the middle: on a large screen One UI's pop-ups
+  stand free of the foot. The sheet has no grip there and a button to close. On a phone they rise from the foot as
+  before. `dialogFrom` on `showOneBottomSheet` and `showOneActionSheet` sets the width; null keeps them at the foot of
+  every window.
+- A side sheet comes in at the end, as One UI's do on a tablet; it came at the start. `edge: RawSheetEdge.start` puts
+  it back.
+
+### Fixed
+
+- A page that comes back as far down as it was left, on the page of a tab for example, has its bar right from the first
+  frame. For one frame the end of the large title lay over the page, and the face behind the buttons came in after it.
+- New `colors` in `OneThemeData.copyWith` colour the text too. It kept the old ones: dark words on a dark page. The
+  typeface, sizes, weights and colours you had set in the `textTheme` stay.
+- `package:one_design_ui/one_design_ui.dart` exports ui_core's `RawTapTargetScope` and `RawTapTargets`, which the README
+  and the docs tell a page to use. It had to import ui_core for them.
+- Several lines of a toast with an action are as clear of its edge as those of one without. They touched it.
+
 ## 0.3.0
 
 - `namedRanges` on `OneCalendar.range` and `OneDateRangePicker`: ranges to choose by their names, "Last 7 days" or

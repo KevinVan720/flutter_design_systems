@@ -1639,7 +1639,7 @@ transforms:
     changes:
       - kind: 'replacedBy'
         newElement:
-          uris: ['retro_desktop_parts.dart']
+          uris: ['retro_desktop_ui.dart', 'retro_desktop_parts.dart']
           field: 'widgetsDelegate'
           inClass: 'RawWidgetsLocalizations'
           static: true

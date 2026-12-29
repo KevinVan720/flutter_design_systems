@@ -44,7 +44,9 @@ import 'pressable.dart';
 ///
 /// [style] dresses one control, `components.segmentedButton` every one.
 /// Per segment, resolved with [WidgetState.selected] on the chosen one:
-/// fill (the thumb), foreground, overlay, textStyle, iconSize and padding.
+/// fill (the thumb), foreground, overlay, textStyle, iconSize, padding and, where
+/// it is another than the strip's, side (the thumb's line: `BorderSide.none`
+/// leaves a filled thumb without one).
 /// The strip: edge or side, shape (else `shapes.small`; the thumb takes
 /// the same outline 2 px inside it, concentric) and minimumSize (its
 /// height). `density` moves the height.
@@ -225,6 +227,14 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
       layers,
       minimalStates(enabled: enabled, focused: _focus, selected: true),
     );
+    // The chosen segment's own line, where the style gives one: another `side`
+    // for `selected` than the strip's.
+    final line = chosen.side == strip.side
+        ? minimalLineSide(
+            enabled ? t.foreground : t.mutedForeground,
+            t.borderWidth,
+          )
+        : chosen.side ?? BorderSide.none;
     final ground = minimalBackgroundColor(context);
 
     final thumb = Positioned.fill(
@@ -247,10 +257,7 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
               // chosen segment's hairline turns to the ink, on the ground
               // (the muted ink while the control is disabled).
               fill: chosen.backgroundColor,
-              side: minimalLineSide(
-                enabled ? t.foreground : t.mutedForeground,
-                t.borderWidth,
-              ),
+              side: line,
             ),
             // The control's one focus stop shows on the choice it moves,
             // past a gap of the ground it sits on.

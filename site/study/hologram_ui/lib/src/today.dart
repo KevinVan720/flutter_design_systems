@@ -320,7 +320,7 @@ class _StopSign extends StatelessWidget {
     child: DecoratedBox(
       decoration: BoxDecoration(
         color: IconTheme.of(context).color,
-        borderRadius: BorderRadius.circular(3),
+        borderRadius: BorderRadius.circular(context.holo.corner(3)),
       ),
     ),
   );

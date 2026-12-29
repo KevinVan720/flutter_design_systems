@@ -71,7 +71,7 @@ void componentText(
     useText(words, own ? id : null),
     own
         ? 'Package: [`$package`](https://pub.dev/packages/$package), added with `flutter pub add $package`. Setup, styles and palettes: ${textLink(name, textPath('looks', id))}.'
-        : 'The code and the parameters below are those of ${textLink(name, textPath('looks', id))}, package [`$package`](https://pub.dev/packages/$package), added with `flutter pub add $package`. The same page in another look: $others.',
+        : 'The code and the parameters below are those of ${textLink(name, textPath('looks', id))}, package [`$package`](https://pub.dev/packages/$package), added with `flutter pub add $package`. The same page in another design system: $others.',
     if (entry['gap'] case final String reason) ...[
       '## ${component.examples.values.first}',
       gapWords(id, reason),
@@ -107,6 +107,15 @@ String? lookWordsText(String id) => lookWords(id)?.replaceAllMapped(
       ? textLink(match[1]!, textPath('looks', match[2]))
       : throw StateError('look_pages/$id.md links to ${match[2]}, no look'),
 );
+
+/// How a coding agent gets the skill of the look [id], where its package has one.
+List<String> skillText(String id) => [
+  if (skillOf(id) case final skill?) ...[
+    skillWords,
+    codeBlock(skillCommand(skill), 'sh'),
+    skillHint,
+  ],
+];
 
 /// A look's page as text: how to add its package, a first app, and its styles, palettes and parts by name.
 void lookText(String id) {
@@ -144,9 +153,9 @@ void lookText(String id) {
       files.map((file) => '[`$file`]($code$file)').join(', ');
   textFile(textPath('looks', id), [
     '# $name',
-    lookLine(id),
+    lookOpening(id),
     '${group.name}: ${group.line[0].toLowerCase()}${group.line.substring(1)}',
-    look['note'] as String?,
+    lookNote(id),
     lookWordsText(id),
     [
       '- Package: [`$package`](https://pub.dev/packages/$package)',
@@ -156,13 +165,14 @@ void lookText(String id) {
     ].join('\n'),
     '## Add the package',
     codeBlock('flutter pub add $package', 'sh'),
+    ...skillText(id),
     '## First app',
     lookSetups[id] == null
         ? 'Its [README](https://pub.dev/packages/$package) shows the first app.'
         : codeBlock(lookSetups[id]!),
     if (preset != null) ...[
       '## Style presets',
-      '${styles.values.first} is the package’s own.${recipes.isEmpty ? '' : ' The others are Dart recipes to copy into the app, all in ${recipeLinks({for (final recipe in recipes.values) 'presets/${recipe.split('#').first}'})}, each alone behind its link.'}',
+      '${styles.values.first} is the package’s own.${recipes.isEmpty ? '' : ' The others are Dart code to copy into the app: ${recipeLinks({for (final recipe in recipes.values) 'presets/${recipe.split('#').first}'})}. Each link leads to one of them.'}',
       [
         for (final style in styles.keys.cast<String>())
           if (Preset(id, style) case final own)
@@ -177,17 +187,18 @@ void lookText(String id) {
         ].join('\n'),
       if (look['styleFonts'] case final Json fonts)
         [
-          for (final MapEntry(key: style, value: font) in fonts.entries)
-            '- ${styles[style]} sets its headings in ${font['family']}: [the font](${code}assets/fonts/${font['file']}), listed under `fonts:` in the app’s `pubspec.yaml` ([licence](${code}assets/fonts/${font['licence']})).',
+          for (final style in fonts.keys)
+            for (final font in fontsOf(look, style))
+              '- ${styles[style]} sets ${fontUse(font)} in ${font['family']}: [the font](${code}assets/fonts/${font['file']}), listed under `fonts:` in the app’s `pubspec.yaml` ([licence](${code}assets/fonts/${font['licence']})).',
         ].join('\n'),
     ],
     if (palettes.isNotEmpty) ...[
       '## Palettes',
-      '${palettes.map((palette) => palette['name']).join(', ')}. ${palettes.first['name']} is $name’s own.${look['shipsPalettes'] == true
+      '${palettes.map((palette) => palette['name']).join(', ')}. ${palettes.first['name']} is ${ofLook(name)} own.${look['shipsPalettes'] == true
           ? ' The others come with the package too.'
           : palettes.length > 1 && File.fromUri(folder.uri.resolve('palettes.dart')).existsSync()
           ? ' The others are in ${recipeLinks(['palettes.dart'])}, to copy into the app.'
-          : ''}${stylesWithPalettes(look).isEmpty ? '' : ' ${listed(stylesWithPalettes(look))} have palettes of their own instead, in the same file as the style.'}',
+          : ''}${ownPalettesNote(look)}',
     ],
     if (palettes.length > 1) ...[
       '${palettes[1]['name']}, as an example:',
@@ -225,8 +236,8 @@ void homeText(String intro, String id, {required bool own}) {
   textFile(textPath('index', own ? id : null), [
     '# Flutter Design Systems',
     intro,
-    'All looks and components, a link to the text of each: ${docsUrl}llms.txt',
-    '## 1. Pick a look',
+    'All design systems and components, a link to the text of each: ${docsUrl}llms.txt',
+    '## 1. Pick a design system',
     ...looksList(level: 3),
     '## 2. Add its package',
     codeBlock('flutter pub add $package', 'sh'),
@@ -235,6 +246,11 @@ void homeText(String intro, String id, {required bool own}) {
     lookSetups[id] == null
         ? 'Its [README](https://pub.dev/packages/$package) shows it.'
         : codeBlock(lookSetups[id]!),
+    if (skillOf(id) case final skill?) ...[
+      '## 4. Give its skill to a coding agent',
+      skillWords,
+      codeBlock(skillCommand(skill), 'sh'),
+    ],
   ]);
 }
 
@@ -242,11 +258,18 @@ void homeText(String intro, String id, {required bool own}) {
 void llmsText() {
   textFile('llms.txt', [
     '# Flutter Design Systems',
-    '> ${numberWord([for (final group in lookGroups) ...group.looks].length)} design systems for Flutter, one package per look, all built on one foundation, `ui_core`. '
-        'Each link leads to a page as text; a component’s code in a look is at `$docsUrl<component>/<look>.md`, such as ${docsUrl}button/frosted.md.',
+    '> ${numberWord([for (final group in lookGroups) ...group.looks].length)} design systems for Flutter, one package each, all built on one foundation, `ui_core`. '
+        'Each link leads to a page as text; a component’s code in a design system is at `$docsUrl<component>/<design system>.md`, such as ${docsUrl}button/frosted.md.',
     ...looksList(level: 2),
+    if (lookGroups
+            .expand((group) => group.looks)
+            .map((look) => skillOf(look.key))
+            .nonNulls
+            .firstOrNull
+        case final skill?)
+      'A package carries a skill that tells a coding agent which part to use and what makes a screen look right: `${skillCommand(skill)}`, for one. The text of each design system says how to get its own.',
     '## Presets',
-    '- ${textLink('Presets', textPath('presets'))}: every style of every look, each with its whole code to copy into an app.',
+    '- ${textLink('Presets', textPath('presets'))}: every style of every design system, each with its whole code to copy into an app.',
     '## Components',
     [
       for (final component in components.values)

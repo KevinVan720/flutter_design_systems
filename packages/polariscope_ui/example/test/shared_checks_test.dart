@@ -62,7 +62,7 @@ Widget _app(String sheet, _Variant v, {Object? effects}) => PolariscopeApp(
 
 /// What a check reads as a fault but Polariscope draws on purpose, each with why:
 /// a problem of [check] holding [problem], on [sheet] (on any when null).
-const _drawn = <({String? sheet, String check, String problem})>[
+final _drawn = <({String? sheet, String check, Pattern problem})>[
   // A ruler's figures stand under its marks, below the middle of the scale
   // a finger slides, as a measuring tape's do.
   (
@@ -85,6 +85,15 @@ const _drawn = <({String? sheet, String check, String problem})>[
   (sheet: 'pickers', check: 'DesignContrastCheck', problem: 'words "Locked"'),
   (sheet: 'pickers', check: 'DesignContrastCheck', problem: 'words "Fixed"'),
   (sheet: 'pickers', check: 'DesignContrastCheck', problem: 'words ":"'),
+  // A day within a range has no fill: two lines run over its whole cell from
+  // the one end's disc to the other's (range_band_pixels_test.dart reads
+  // them). What stands under its figure is the calendar's own plastic, whose
+  // bands the check takes for a fill.
+  (
+    sheet: 'pickers',
+    check: 'DesignLabelCheck',
+    problem: RegExp(r'December (9|10|11), .*its chosen fill is'),
+  ),
   // A table row's words stand on the row's middle; the box that says it is
   // chosen casts its shadow down, as all Polariscope's plastic does, and the
   // check measures the box with its shadow.

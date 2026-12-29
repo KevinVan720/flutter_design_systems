@@ -11,6 +11,7 @@ import 'button.dart';
 import 'cap.dart';
 import 'overlays.dart';
 import 'parts/field_room.dart';
+import 'route_theme.dart';
 import 'select.dart';
 import 'theme.dart';
 
@@ -69,7 +70,7 @@ class KeycapSideSheet extends StatelessWidget {
     final layered = RawStyleOf([style, theme.dialogStyle], const {});
     final words = RawWidgetsLocalizations.of(context);
     final media = MediaQuery.of(context);
-    final r = Radius.circular(theme.radius(RawCorner.large));
+    final r = Radius.circular(theme.radius(RawCorner.medium));
     final atLeft =
         (edge == RawSheetEdge.start) ==
         (Directionality.of(context) == TextDirection.ltr);
@@ -202,6 +203,7 @@ Future<T?> showKeycapSideSheet<T>({
   double width = 380,
 }) {
   final theme = KeycapTheme.of(context);
+  final dressed = keycapRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       motion: RawMotion.spring(
@@ -212,9 +214,8 @@ Future<T?> showKeycapSideSheet<T>({
       width: width,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel ?? keycapTextOf(title),
-      builder: (context, sheet) => KeycapTheme(
-        data: theme,
-        child: KeycapSideSheet(
+      builder: (context, sheet) => dressed(
+        KeycapSideSheet(
           title: title,
           semanticLabel: semanticLabel,
           footer: footer,
@@ -302,14 +303,13 @@ class KeycapActionSheet extends StatelessWidget {
     final layered = RawStyleOf([style, theme.dialogStyle], const {});
     final media = MediaQuery.of(context);
     final words = RawWidgetsLocalizations.of(context);
-    final top = Radius.circular(theme.radius(RawCorner.large));
     return ConstrainedBox(
       constraints: keycapConstraints(layered, maxWidth: KeycapSheet.maxWidth),
       child: Semantics(
         explicitChildNodes: true,
         child: KeycapPanel(
           color: layered.backgroundColor,
-          radius: BorderRadius.only(topLeft: top, topRight: top),
+          radius: keycapSheetRadius(context),
           child: RawScrollingBody(
             controller: keycapSheetScroll(context),
             // An action at least.
@@ -401,8 +401,8 @@ class KeycapActionSheet extends StatelessWidget {
   }
 }
 
-/// Slides a [KeycapActionSheet] up from the keyboard's front edge; an
-/// action closes it before it runs.
+/// Slides a [KeycapActionSheet] up from the keyboard's front edge, or sets it in
+/// the middle of a window [dialogFrom] wide; an action closes it before it runs.
 ///
 /// ```dart
 /// showKeycapActionSheet(context: context, title: const Text('Garden plan'), actions: [KeycapSheetAction(const Text('Delete'), isDestructiveAction: true, onPressed: delete)])
@@ -414,8 +414,10 @@ Future<void> showKeycapActionSheet({
   Widget? message,
   Widget? cancelLabel,
   String? semanticLabel,
+  double? dialogFrom = 600,
 }) => showKeycapSheet<void>(
   context: context,
+  dialogFrom: dialogFrom,
   semanticLabel: semanticLabel ?? keycapTextOf(title),
   builder: (sheetContext) => KeycapActionSheet(
     title: title,

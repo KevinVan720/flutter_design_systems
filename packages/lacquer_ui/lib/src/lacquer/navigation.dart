@@ -1,8 +1,8 @@
 /// Lacquer's navigation: the top bar (its title in Marcellus over the
 /// theme's frame band), the places at a phone's foot, down a rail on a
-/// tablet and in a side column on a desk, the current one on the lacquer
-/// plaque a chosen tab stands on (behind its glyph in the bar and the rail,
-/// along its row in the column), the scaffold that chooses between them by
+/// tablet and in a side column on a desk, the current one on a plaque of
+/// lacquer (behind its glyph in the bar and the rail, along its row in the
+/// column), the scaffold that chooses between them by
 /// width, and the screen a page stands in.
 library;
 
@@ -10,7 +10,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'actions.dart' show LacquerButtonGroup, LacquerSplitButton;
 import 'button.dart';
+import 'popovers.dart' show LacquerTooltip;
 import 'border.dart';
 import 'corners.dart';
 import 'paint.dart';
@@ -19,6 +21,16 @@ import 'states.dart';
 import 'tracking.dart';
 import 'ornaments.dart';
 import 'theme.dart';
+
+// Whether [key] is drawn out to its own edge, as a key with words is: at the
+// bar's end it stands on the page's margin. A sign alone, and words without a
+// ground, keep clear room round themselves, which stands in the margin.
+bool _reachesItsEdge(Widget key) => switch (key) {
+  LacquerButton(:final isDrawnRound) => isDrawnRound,
+  LacquerButtonGroup() || LacquerSplitButton() => true,
+  LacquerTooltip(:final child) => _reachesItsEdge(child),
+  _ => false,
+};
 
 /// A page's top bar: a back button when [onBack] is given, then [leading]
 /// when given, its [title] in Marcellus, its [actions] at its end, and under it the theme's frame
@@ -92,10 +104,12 @@ class LacquerAppBar extends StatelessWidget {
     final bar = ColoredBox(
       color: layered.backgroundColor ?? c.background,
       child: Align(
-        alignment: AlignmentDirectional.topStart,
+        alignment: column?.alignment ?? AlignmentDirectional.topStart,
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            maxWidth: column == null ? double.infinity : column + 2 * margin,
+            maxWidth: column == null
+                ? double.infinity
+                : column.maxWidth + 2 * margin,
           ),
           child: Padding(
             padding: switch (layered.padding(Directionality.of(context))) {
@@ -103,7 +117,9 @@ class LacquerAppBar extends StatelessWidget {
               null => EdgeInsetsDirectional.only(
                 top: media.padding.top,
                 start: back == null ? margin : margin - 10,
-                end: margin - 8,
+                end: actions.isNotEmpty && _reachesItsEdge(actions.last)
+                    ? margin
+                    : margin - 8,
               ),
             },
             child: ConstrainedBox(
@@ -193,15 +209,21 @@ class LacquerAppBar extends StatelessWidget {
 // The column a [LacquerScreen] keeps its content to, for its top bar's
 // title and actions.
 class _ScreenColumn extends InheritedWidget {
-  const _ScreenColumn({required this.maxWidth, required super.child});
+  const _ScreenColumn({
+    required this.maxWidth,
+    required this.alignment,
+    required super.child,
+  });
 
   final double maxWidth;
+  final AlignmentGeometry alignment;
 
-  static double? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_ScreenColumn>()?.maxWidth;
+  static _ScreenColumn? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_ScreenColumn>();
 
   @override
-  bool updateShouldNotify(_ScreenColumn old) => old.maxWidth != maxWidth;
+  bool updateShouldNotify(_ScreenColumn old) =>
+      old.maxWidth != maxWidth || old.alignment != alignment;
 }
 
 /// One of an app's places.
@@ -222,7 +244,7 @@ class LacquerDestination {
 }
 
 // A place in the bar or the rail: its glyph and name stacked; the current
-// one's glyph on the tabs' lacquer plaque, light on it, its name in brass.
+// one's glyph on a plaque of lacquer, light on it, its name in brass.
 Widget _stacked(
   BuildContext context,
   LacquerDestination d,
@@ -299,9 +321,10 @@ Widget _stacked(
   );
 }
 
-// The plaque of lacquer behind the current place's glyph (its filet arch in
-// light brass, flat, no sheen or stringing: quieter than a page's primary),
-// and keyboard focus as the end lines either side of it.
+// The plaque of lacquer behind the current place's glyph (its filet whole, in
+// light brass, for it stands on no line as a tab does; flat, no sheen or
+// stringing: quieter than a page's primary), and keyboard focus as the end
+// lines either side of it.
 class _PlacePainter extends CustomPainter {
   const _PlacePainter(
     this.theme,
@@ -331,6 +354,7 @@ class _PlacePainter extends CustomPainter {
       plaque,
       theme,
       t,
+      shape: LacquerTrimShape.filet,
       outline: outline,
       direction: direction,
     );
@@ -354,7 +378,7 @@ class _PlacePainter extends CustomPainter {
 }
 
 // A place in the side column: its glyph and name in a row; the current one
-// on the tabs' lacquer plaque, its words light on it.
+// on a plaque of lacquer, its filet whole, its words light on it.
 Widget _row(
   BuildContext context,
   LacquerDestination d,
@@ -397,11 +421,12 @@ Widget _row(
               ),
               lines: Color.lerp(c.accent, c.onLacquer, t)!,
               linesT: v.focus,
-              linesInset: 4,
+              // Clear of the line inlaid in the chosen one, where a button's
+              // lines stand.
+              linesInset: theme.trim.filet ? 4 + 4 * t : 4,
               stroke: theme.stroke,
               trim: theme.trim,
               trimColor: c.lineOnLacquer.withValues(alpha: t),
-              trimShape: LacquerTrimShape.arch,
             ),
             Directionality.of(context),
           ),
@@ -1045,8 +1070,8 @@ class LacquerScaffold extends StatelessWidget {
 
 /// A page on the lacquer: its [topBar], its [body] inside the page margin
 /// (16 on a phone, 24 on a tablet, 32 on a desk) and 24 below the top bar's
-/// band, at most [maxWidth] wide on its start edge, scrolling, and a
-/// [footer] of buttons at its foot.
+/// band, at most [maxWidth] wide in the middle of a wider window
+/// ([alignment]), scrolling, and a [footer] of buttons at its foot.
 ///
 /// [maxWidth] is [pageWidth] (1040) unless given: a list's or a set of
 /// panes' measure. A form on a desk reads better narrower, its fields about
@@ -1065,6 +1090,7 @@ class LacquerScreen extends StatelessWidget {
     this.scroll = true,
     this.fullBleed = false,
     this.maxWidth = pageWidth,
+    this.alignment = Alignment.topCenter,
     this.scrollController,
   });
 
@@ -1074,7 +1100,8 @@ class LacquerScreen extends StatelessWidget {
   /// Its top bar.
   final Widget? topBar;
 
-  /// Buttons at its foot.
+  /// Buttons at its foot: on a phone as wide as the page, from 600 wide as wide
+  /// as they are, at the end of the page's column.
   final Widget? footer;
 
   /// Whether the page scrolls the body. A body that holds its own scroll
@@ -1089,6 +1116,11 @@ class LacquerScreen extends StatelessWidget {
   /// The widest the body stands: [pageWidth] for a list or panes, 640 for
   /// a form on a desk.
   final double maxWidth;
+
+  /// Where the page's column stands in a window wider than it, its top bar's
+  /// title and keys and its [footer] with it: in the middle by default,
+  /// [AlignmentDirectional.topStart] at the start.
+  final AlignmentGeometry alignment;
 
   /// The body's scroll controller.
   final ScrollController? scrollController;
@@ -1121,7 +1153,7 @@ class LacquerScreen extends StatelessWidget {
     final Widget column = fullBleed
         ? page
         : Align(
-            alignment: AlignmentDirectional.topStart,
+            alignment: alignment,
             heightFactor: scroll ? 1 : null,
             child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: maxWidth + 2 * margin),
@@ -1145,7 +1177,13 @@ class LacquerScreen extends StatelessWidget {
             // The bar spans the pane, its band clean to both edges; its
             // words keep to the column.
             if (bar != null)
-              fullBleed ? bar : _ScreenColumn(maxWidth: maxWidth, child: bar),
+              fullBleed
+                  ? bar
+                  : _ScreenColumn(
+                      maxWidth: maxWidth,
+                      alignment: alignment,
+                      child: bar,
+                    ),
             Expanded(child: content),
             if (foot != null)
               RawToasterKeepClear(
@@ -1160,7 +1198,7 @@ class LacquerScreen extends StatelessWidget {
                     ),
                   ),
                   child: Align(
-                    alignment: AlignmentDirectional.topStart,
+                    alignment: alignment,
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
                         maxWidth: fullBleed
@@ -1179,7 +1217,7 @@ class LacquerScreen extends StatelessWidget {
                                 alignment: AlignmentDirectional.centerEnd,
                                 child: foot,
                               )
-                            : foot,
+                            : SizedBox(width: double.infinity, child: foot),
                       ),
                     ),
                   ),

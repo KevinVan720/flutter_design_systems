@@ -11,6 +11,7 @@ import 'package:ui_core/ui_core.dart';
 import 'button.dart';
 import 'lists.dart';
 import 'overlays.dart';
+import 'route_theme.dart';
 import 'shared/field_room.dart';
 import 'shared/glyph_slot.dart';
 import 'shared/pointer_rule.dart';
@@ -43,6 +44,7 @@ Widget _box(
     constraints: layered.boxOf(BoxConstraints(maxWidth: width)),
     child: BrutalSurface(
       decoration: face,
+      clipBehavior: Clip.antiAlias,
       child: RawScrollingBody(
         childMayScroll: true,
         minChildHeight: brutalFieldRoom(context),
@@ -444,6 +446,7 @@ Future<T?> showBrutalSideSheet<T>({
 }) {
   final theme = BrutalTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);
+  final dressed = brutalRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       edge: fromStart ? RawSheetEdge.start : RawSheetEdge.end,
@@ -451,14 +454,8 @@ Future<T?> showBrutalSideSheet<T>({
       barrierColor: theme.colors.scrim,
       barrierLabel: words.modalBarrierDismissLabel,
       semanticLabel: title,
-      builder: (context, sheet) => BrutalTheme(
-        data: theme,
-        child: _SidePanel(
-          title: title,
-          sheet: sheet,
-          builder: builder,
-          style: style,
-        ),
+      builder: (context, sheet) => dressed(
+        _SidePanel(title: title, sheet: sheet, builder: builder, style: style),
       ),
     ),
   );
@@ -615,8 +612,8 @@ class BrutalSheetAction<T> {
   final bool isDestructiveAction;
 }
 
-/// Asks for one of [actions] from a sheet at the foot of the screen (a
-/// framed box from 600 wide): [message] over the choices, stacked on rules
+/// Asks for one of [actions] from a sheet at the foot of a phone's screen, and
+/// in the middle of a window [dialogFrom] wide: [message] over the choices, stacked on rules
 /// in one box, and a cancel button under them ([cancelLabel]; null says the
 /// reader's word, [RawWidgetsLocalizations.cancelButtonLabel]). Answers the
 /// chosen action's value, or null when cancelled.
@@ -642,8 +639,10 @@ Future<T?> showBrutalActionSheet<T>({
   String? message,
   String? cancelLabel,
   BrutalStyle? style,
+  double? dialogFrom = 600,
 }) => showBrutalSheet<T>(
   context: context,
+  dialogFrom: dialogFrom,
   builder: (context) => BrutalSheet(
     title: Text(title),
     onClose: () => Navigator.of(context).maybePop(),
@@ -670,6 +669,7 @@ Future<T?> showBrutalActionSheet<T>({
                   foreground: c.foreground,
                 ),
               ),
+              clipBehavior: Clip.antiAlias,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,

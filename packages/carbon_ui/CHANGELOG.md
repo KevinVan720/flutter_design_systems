@@ -1,3 +1,53 @@
+## 5.9.0
+
+### Added
+
+- `CarbonMenuItem.checked`: the choice in force has a checkmark at the start of its row, in `CarbonMenu`,
+  `CarbonContextMenu` and `CarbonMenuBar`. As in Carbon's own menu, every row of a menu with choices keeps a column for it,
+  so the rows' texts keep one edge; a menu without choices is as it was. A screen reader says which is chosen.
+  `CarbonMenuRow.checked` draws the same in a menu of your own.
+
+### Fixed
+
+- In a round theme the box of a `CarbonCheckbox` keeps a square's corners, 5 at the most. It became a circle and read as
+  a radio button. Its own style still says otherwise.
+- On a phone the one key in a `CarbonScreen`'s footer is as wide as the page, as the keys in a sheet's footer are. It was as
+  wide as its words. Two keys in a `Wrap` stand at the end as before.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+
+## 5.8.0
+
+### Added
+
+- A skill for coding agents, `carbon-ui-screens`: which part to use for what, their names and parameters, what makes a
+  screen IBM Carbon, and a checklist. `dart run skills@ get --skill carbon-ui-screens` puts it in your app.
+
+### Changed
+
+- In a window from 600 wide a bottom sheet and an action sheet stand in the middle, with no grip. The bottom sheet did
+  so from 1024, as a dialog of its own; the action sheet stood at the foot. What is typed in one stays when the
+  window's width changes. On a phone they rise from the foot as before. `dialogFrom` on `showCarbonBottomSheet` and
+  `showCarbonActionSheet` sets the width; null keeps them at the foot of every window.
+
+### Deprecated
+
+- `dialogOnDesk` on `showCarbonBottomSheet`: use `dialogFrom: null`.
+
+### Fixed
+
+- `CarbonApp` and `CarbonHost` paint Carbon's background under every page, also where the device asks for less motion.
+  There an app's page without a `CarbonScreen` had none, and on the web the light words of dark mode stood on white.
+- New `colors` in `CarbonThemeData.copyWith` change the text's colours alone, on a phone too. The typefaces, sizes and
+  weights you had set in the `textTheme` went back to Carbon's own.
+- A `CarbonNumberField` takes a tap over its whole height. A tap over or under the number did nothing.
+- `package:carbon_ui/carbon_ui.dart` exports ui_core's `RawCarouselController`, `RawForm`, `RawGlyph`, `RawGlyphs`,
+  `RawNamedPalette`, `RawRangeValues`, `RawStyle`, `RawTapTargetScope`, `RawTapTargets`, `RawTextField`, `RawTypeface`
+  and `RawWidgetsLocalizations`, which the README and the docs tell a page to use. It had to import ui_core for them.
+- `CarbonDataTable` scrolls sideways only when its words need the room. Two short columns were wider than a phone, and
+  the last one was cut.
+- An iPhone's Reduce Motion reaches the page change, the spinner and the skeleton. They moved on; only Android's setting
+  and the web's reached them.
+
 ## 5.7.0
 
 ### Added

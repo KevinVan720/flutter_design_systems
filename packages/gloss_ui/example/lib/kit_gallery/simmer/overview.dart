@@ -123,7 +123,7 @@ class SimmerOverview extends StatelessWidget {
         GlossListTile(
           leading: Icon(LucideIcons.sunMoon),
           title: Text('Light and dark'),
-          subtitle: Text('The same objects by day and in low light'),
+          subtitle: Text('The same objects, in full or in low light'),
         ),
         GlossListTile(
           leading: Icon(LucideIcons.accessibility),

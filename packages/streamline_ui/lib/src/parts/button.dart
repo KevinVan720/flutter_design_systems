@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -106,6 +107,11 @@ class StreamlineButton extends StatelessWidget {
   }) : _kind = _Kind.text;
 
   final _Kind _kind;
+
+  /// Whether it is drawn round, out to its own edge, where [StreamlineButton.text]
+  /// keeps clear room round its words.
+  @internal
+  bool get isDrawnRound => _kind != _Kind.text;
 
   /// Called when the button is pressed; null turns it off.
   final VoidCallback? onPressed;

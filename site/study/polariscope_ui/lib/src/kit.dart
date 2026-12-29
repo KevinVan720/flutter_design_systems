@@ -622,7 +622,7 @@ class _ModelKit extends StudioKit {
             : states.contains(WidgetState.focused)
             ? 1.1
             : 1,
-        duration: MediaQuery.disableAnimationsOf(context)
+        duration: rawReduceMotionOf(context)
             ? Duration.zero
             : const Duration(milliseconds: 90),
         child: child,
@@ -1508,11 +1508,9 @@ class _ModelKit extends StudioKit {
               // The words say it.
               icon: switch (choice.leading) {
                 final leading? => ExcludeSemantics(child: leading),
-                null when choice.chosen => const PolariscopeIcon(
-                  PolariscopeIcons.check,
-                ),
                 null => null,
               },
+              checked: choice.chosen ? true : null,
               isDestructiveAction: choice.danger,
               onPressed: () => chosen = choice.value,
             ),

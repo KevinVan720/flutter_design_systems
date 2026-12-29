@@ -15,6 +15,7 @@ import 'common.dart';
 import 'foot.dart';
 import 'ground.dart';
 import 'opening.dart';
+import 'route_theme.dart';
 import 'page.dart' show weIsPhone;
 
 /// Whether what there is to choose from comes up in a sheet: under a finger, in
@@ -331,15 +332,15 @@ Route<T> weSheetRoute<T>(
     style: style,
     child: Builder(builder: builder),
   );
+  final dressed = weRouteTheme(context);
   if (!weIsPhone(context)) {
     return RawModalDialogRoute<T>(
       motion: weDialogMotion,
       semanticLabel: semanticLabel,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
-      builder: (context, details) => WeTheme(
-        data: theme,
-        child: FadeTransition(
+      builder: (context, details) => dressed(
+        FadeTransition(
           opacity: details.animation,
           child: RawAboveKeyboard(
             child: SafeArea(
@@ -370,10 +371,8 @@ Route<T> weSheetRoute<T>(
     barrierDismissible: barrierDismissible,
     barrierColor: theme.colors.scrim,
     semanticLabel: semanticLabel,
-    builder: (context, details) => WeTheme(
-      data: theme,
-      child: sheet(details.close, details.scrollController),
-    ),
+    builder: (context, details) =>
+        dressed(sheet(details.close, details.scrollController)),
   );
 }
 
@@ -487,6 +486,7 @@ Future<T?> showWeSideSheet<T>({
   WeStyle? style,
 }) {
   final theme = WeOverPage.themeOf(context);
+  final dressed = weRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       motion: weSheetMotion,
@@ -495,9 +495,8 @@ Future<T?> showWeSideSheet<T>({
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel,
-      builder: (context, sheet) => WeTheme(
-        data: theme,
-        child: RawAboveKeyboard(
+      builder: (context, sheet) => dressed(
+        RawAboveKeyboard(
           child: WeSideSheet(
             title: title,
             actions: actions,

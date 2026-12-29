@@ -2,7 +2,6 @@
 // Arabic, not "102 days" pasted from an English unit.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 void main() {
   testWidgets('a range picker writes its span with spanLabel', (t) async {

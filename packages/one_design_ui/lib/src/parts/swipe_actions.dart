@@ -72,7 +72,7 @@ class OneSwipeActions extends StatelessWidget {
   /// Called when it opens or closes.
   final ValueChanged<bool>? onOpenChanged;
 
-  /// Its look over [OneThemeData.swipeActionsStyle]: the levers, the
+  /// Its look over [OneThemeData.swipeActionsStyle]: the feel, the
   /// actions' face, their words and icons, and the corner.
   final OneStyle? style;
 

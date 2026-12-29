@@ -10,12 +10,15 @@ import '../../icons.dart';
 import '../../localizations.dart';
 import '../../parts/cap_label.dart';
 import '../../parts/corners.dart';
+import '../../parts/footer_band.dart';
+import '../../parts/label_room.dart';
 import '../../parts/measure.dart';
 import '../../parts/menu_lead.dart';
 import '../../parts/menu_surface.dart';
 import '../../parts/sizes.dart';
 import '../../parts/well.dart';
 import '../../parts/windows.dart';
+import '../../parts/words_room.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../menu/menu.dart';
@@ -850,6 +853,39 @@ final class Fluent2ButtonLook {
         size,
       ).merge(Fluent2StyleOf(layers, states).textStyle).c(color);
 
+  /// [child] as the button's words in [states] and [color]: a long label takes
+  /// a second line before it is cut, and the button grows. One line keeps the
+  /// height it had.
+  Widget words(
+    BuildContext context,
+    Set<WidgetState> states,
+    Color color,
+    Widget child,
+  ) {
+    final own = Fluent2StyleOf(layers, states);
+    final style = type(states, color);
+    final room = Fluent2LabelRoom(context, style);
+    return Fluent2WordsRoom(
+      room: child is Text && own.padding(Directionality.of(context)) == null
+          ? room.spare(height)
+          : 0,
+      line: room.line,
+      lines: switch (child) {
+        Text(:final maxLines?) => maxLines,
+        _ => room.lines,
+      },
+      child: fluent2CapCentred(
+        fluent2Text(
+          child,
+          maxLines: room.lines,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: style,
+        ),
+      ),
+    );
+  }
+
   /// A glyph's size in [states].
   double glyph(Set<WidgetState> states) =>
       Fluent2StyleOf(layers, states).iconSize ?? metrics.glyph;
@@ -887,8 +923,8 @@ final class Fluent2ButtonLook {
 }
 
 /// Where a button fills the width it is given: the acts of a phone's sheet
-/// foot, a narrow dialog's stacked acts. Plumbing of those surfaces; a
-/// page asks a button to fill with its `expand`.
+/// foot and page footer, a narrow dialog's stacked acts. Plumbing of those
+/// surfaces; elsewhere a page asks a button to fill with its `expand`.
 class Fluent2ActsFill extends InheritedWidget {
   /// Buttons under [child] fill their cells.
   const Fluent2ActsFill({super.key, required super.child});
@@ -901,18 +937,22 @@ class Fluent2ActsFill extends InheritedWidget {
   bool updateShouldNotify(Fluent2ActsFill oldWidget) => false;
 }
 
-/// Aligns [button] to the leading edge at its natural width.
+/// Aligns [button] to the leading edge at its natural width, in a page's
+/// footer to the trailing one, where a page's acts stand.
 /// Under [Fluent2ActsFill] the button expands to fill its cell.
 Widget fluent2OwnWidth(BuildContext context, Widget button) =>
-    Fluent2ActsFill.of(context) ? button : _OwnWidth(child: button);
+    Fluent2ActsFill.of(context)
+    ? button
+    : _OwnWidth(
+        alignment: Fluent2FooterBand.around(context)
+            ? AlignmentDirectional.centerEnd
+            : AlignmentDirectional.centerStart,
+        child: button,
+      );
 
 class _OwnWidth extends Align {
-  const _OwnWidth({required super.child})
-    : super(
-        alignment: AlignmentDirectional.centerStart,
-        widthFactor: 1,
-        heightFactor: 1,
-      );
+  const _OwnWidth({required super.alignment, required super.child})
+    : super(widthFactor: 1, heightFactor: 1);
 
   @override
   RenderPositionedBox createRenderObject(BuildContext context) =>
@@ -980,7 +1020,8 @@ class Fluent2Button extends StatelessWidget {
     super.key,
   });
 
-  /// The text on its surface.
+  /// The text on its surface: one line, or two where the button is narrower
+  /// than it is (three in large text), and an ellipsis past them.
   final Widget child;
 
   /// {@template fluent2.onPressed}
@@ -1063,14 +1104,11 @@ class Fluent2Button extends StatelessWidget {
               value: look.colors(states),
               lerp: Fluent2ButtonColors.lerp,
               builder: (context, face) {
-                final words = fluent2CapCentred(
-                  fluent2Text(
-                    child,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: look.type(states, face.foreground),
-                  ),
+                final words = look.words(
+                  context,
+                  states,
+                  face.foreground,
+                  child,
                 );
                 final glyph = icon == null
                     ? null
@@ -1376,7 +1414,8 @@ class Fluent2ToggleButton extends StatelessWidget {
     super.key,
   });
 
-  /// The text on its surface.
+  /// The text on its surface: one line, or two where the button is narrower
+  /// than it is (three in large text), and an ellipsis past them.
   final Widget child;
 
   /// Whether it is on (drawn in the brand fill).
@@ -1469,13 +1508,11 @@ class Fluent2ToggleButton extends StatelessWidget {
                     children: [
                       ?glyph,
                       Flexible(
-                        child: fluent2CapCentred(
-                          fluent2Text(
-                            child,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: look.type(states, face.foreground),
-                          ),
+                        child: look.words(
+                          context,
+                          states,
+                          face.foreground,
+                          child,
                         ),
                       ),
                     ],
@@ -1722,7 +1759,8 @@ class Fluent2MenuButton extends StatelessWidget {
     super.key,
   });
 
-  /// The text on its surface.
+  /// The text on its surface: one line, or two where the button is narrower
+  /// than it is (three in large text), and an ellipsis past them.
   final Widget child;
 
   /// {@macro fluent2.onPressed}
@@ -1797,13 +1835,11 @@ class Fluent2MenuButton extends StatelessWidget {
                         SizedBox(width: m.gap),
                       ],
                       Flexible(
-                        child: fluent2CapCentred(
-                          fluent2Text(
-                            child,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: look.type(states, face.foreground),
-                          ),
+                        child: look.words(
+                          context,
+                          states,
+                          face.foreground,
+                          child,
                         ),
                       ),
                       const SizedBox(width: Fluent2Spacing.xs),

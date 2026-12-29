@@ -661,7 +661,7 @@ class _ExtraButton extends StatelessWidget {
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
     final glyph = icon;
     final face = RetroDesktopPressable(
       tapTargetSize:
@@ -806,7 +806,8 @@ class RetroDesktopLink extends StatelessWidget {
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
-    final t = RetroDesktopTheme.of(context);
+    final t = retroDesktopThemeHere(context);
+    final onDesk = !identical(t, RetroDesktopTheme.of(context));
     // Set in a paragraph (a WidgetSpan), it is a run of its words: the paragraph scales it with the reader's text size,
     // and it stands no taller than the line, where a target of its own would open a gap.
     final inLine =
@@ -842,7 +843,11 @@ class RetroDesktopLink extends StatelessWidget {
                       ) ??
                       // Held, a link takes the deeper ink a pressed link
                       // took on the period's desktops.
-                      (states.contains(WidgetState.pressed)
+                      // Straight on the desk, whose colour the highlight is
+                      // near, it is told by its line.
+                      (onDesk
+                          ? t.colors.text
+                          : states.contains(WidgetState.pressed)
                           ? t.colors.highlightDark
                           : t.colors.highlight),
                   decoration: TextDecoration.underline,

@@ -80,7 +80,7 @@ class OneChatBubble extends StatelessWidget {
   /// Whether the time counts 24 hours; as the device does when null.
   final bool? alwaysUse24HourFormat;
 
-  /// Its look over [OneThemeData.chatBubbleStyle]: the levers, the
+  /// Its look over [OneThemeData.chatBubbleStyle]: the feel, the
   /// face, the words, the corner and the padding.
   final OneStyle? style;
 

@@ -171,6 +171,7 @@ class WeMeter extends StatelessWidget {
           builder: (context, fraction, _) {
             final face = part.face(
               WeFace(fill: part.colors.accent, radius: _corner),
+              rim: false,
             );
             return WeSurface(
               face: face.copyWith(fill: part.colors.line),

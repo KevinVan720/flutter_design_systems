@@ -1339,7 +1339,8 @@ class StintWords {
 
   /// [name] as an avatar takes it: in Chinese its first character, as two do
   /// not stand in the disc; else the whole name, whose first letters it takes.
-  String avatarName(String name) => language == StintLanguage.zh
+  String avatarName(String name) =>
+      language == StintLanguage.zh && !name.startsWith('+')
       ? String.fromCharCode(name.runes.first)
       : name;
 

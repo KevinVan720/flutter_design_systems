@@ -250,7 +250,7 @@ class _WeKit extends StudioKit {
     };
     return WeSegmentedButton<int>(
       semanticLabel: views.label,
-      expanded: context.isPhone,
+      expand: context.isPhone,
       value: views.open,
       onChanged: views.onChanged,
       segments: [
@@ -522,7 +522,7 @@ class _WeKit extends StudioKit {
         WeListTile(
           title: Text(name),
           trailing: Text(value, textAlign: TextAlign.end),
-          arrow: onPressed != null,
+          showChevron: onPressed != null,
           onTap: onPressed,
         ),
     ],
@@ -616,7 +616,7 @@ class _WeKit extends StudioKit {
     required VoidCallback onRetry,
   }) => Center(
     child: WeStatusView(
-      icon: WeIcons.errorFilled,
+      icon: const WeIcon(WeIcons.errorFilled),
       tone: WeTone.danger,
       title: Text(title),
       message: Text(help),
@@ -655,21 +655,21 @@ class _WeKit extends StudioKit {
       StudioAct.main => WeButton.primary(
         onPressed: onPressed,
         size: size,
-        wide: across,
+        expand: across,
         icon: icon,
         child: Text(label),
       ),
       StudioAct.quiet => WeButton.text(
         onPressed: onPressed,
         size: size,
-        wide: across,
+        expand: across,
         icon: icon,
         child: Text(label),
       ),
       _ => WeButton(
         onPressed: onPressed,
         size: size,
-        wide: across,
+        expand: across,
         icon: icon,
         isDestructiveAction: act == StudioAct.danger,
         child: Text(label),
@@ -872,7 +872,7 @@ class _WeKit extends StudioKit {
             heightFactor: 1,
             child: WeSegmentedButton<T>(
               semanticLabel: label,
-              expanded: across,
+              expand: across,
               segments: [
                 for (final (value, name) in options)
                   WeSegment(value: value, label: name),
@@ -1014,7 +1014,7 @@ class _WeKit extends StudioKit {
     final names = {for (final (value, name) in options) value: name};
     return open
         ? WeRadioGroup<T>(
-            legendText: label,
+            labelText: label,
             errorText: error,
             groupValue: value,
             options: [...names.keys],
@@ -1053,7 +1053,7 @@ class _WeKit extends StudioKit {
     final names = {for (final (value, name) in options) value: name};
     return open
         ? WeCheckboxGroup<T>(
-            legendText: label,
+            labelText: label,
             options: [...names.keys],
             labelOf: (value) => names[value]!,
             value: values.toSet(),
@@ -1408,7 +1408,7 @@ class _WeKit extends StudioKit {
   Widget appear({required bool isNew, required Widget child}) => Builder(
     builder: (context) => TweenAnimationBuilder<double>(
       tween: Tween(begin: isNew ? 0 : 1, end: 1),
-      duration: MediaQuery.disableAnimationsOf(context)
+      duration: rawReduceMotionOf(context)
           ? Duration.zero
           : const Duration(milliseconds: 200),
       curve: Curves.ease,
@@ -1563,7 +1563,7 @@ class _WeKit extends StudioKit {
     required int now,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: 8),
-    child: WeStepProgress(steps: names, current: now),
+    child: WeStepProgress(steps: names, currentStep: now),
   );
 
   @override
@@ -1760,6 +1760,7 @@ class _WeKit extends StudioKit {
           title: Text(label),
           flush: true,
           builder: (sheet) => Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
               for (final (i, choice) in choices.indexed) ...[
                 if (i > 0) const _Rule(inset: 16, reach: false),

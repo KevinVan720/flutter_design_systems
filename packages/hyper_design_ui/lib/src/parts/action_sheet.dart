@@ -9,6 +9,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
+import 'route_theme.dart';
 
 /// One choice of a [HyperActionSheet].
 ///
@@ -69,7 +70,7 @@ class HyperActionSheet extends StatelessWidget {
   /// The words on Cancel; the reader's language's when null.
   final Widget? cancelLabel;
 
-  /// Its look over [HyperThemeData.sheetStyle]: the levers, the
+  /// Its look over [HyperThemeData.sheetStyle]: the feel, the
   /// face, the title's words, the corner and the padding.
   final HyperStyle? style;
 
@@ -87,7 +88,10 @@ class HyperActionSheet extends StatelessWidget {
     final feel = part.feel.asStyle();
     return SafeArea(
       top: false,
-      minimum: const EdgeInsets.fromLTRB(12, 0, 12, 28),
+      // Round a dialog the route leaves the room.
+      minimum: RawBottomSheetRoute.isDialogOf(context)
+          ? EdgeInsets.zero
+          : const EdgeInsets.fromLTRB(12, 0, 12, 28),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
         child: HyperGround(
@@ -174,8 +178,9 @@ class HyperActionSheet extends StatelessWidget {
   }
 }
 
-/// Shows a [HyperActionSheet] of [actions] at the window's foot. The one
-/// chosen is done once the sheet has closed.
+/// Shows a [HyperActionSheet] of [actions] at the window's foot, and in the
+/// middle of one [dialogFrom] wide, as a dialog (null: at the foot there too).
+/// The one chosen is done once the sheet has closed.
 ///
 /// ```dart
 /// showHyperActionSheet(
@@ -200,21 +205,23 @@ Future<void> showHyperActionSheet({
   Widget? message,
   Widget? cancelLabel,
   String? semanticLabel,
+  double? dialogFrom = 600,
   HyperStyle? style,
 }) async {
   final theme = HyperTheme.of(context);
+  final dressed = hyperRouteTheme(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<HyperSheetAction>(
         RawBottomSheetRoute<HyperSheetAction>(
           coversNavigationBar: true,
           useSafeArea: true,
+          dialogFrom: dialogFrom,
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,
           motion: HyperMotion.sheet,
           closeMotion: HyperMotion.sheetOut,
-          builder: (context, details) => HyperTheme(
-            data: theme,
-            child: Align(
+          builder: (context, details) => dressed(
+            Align(
               alignment: Alignment.bottomCenter,
               heightFactor: 1,
               child: HyperActionSheet(

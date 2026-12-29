@@ -197,8 +197,44 @@ class RenderNothingSurface extends RenderProxyBox {
   Rect get paintBounds {
     final f = face;
     final ring = f.focus > 0 ? _ring + f.focusGap : 0.0;
-    final out = f.lift * 2 > ring ? f.lift * 2 : ring;
+    final own = f.shadows;
+    final out = math.max(ring, own == null ? f.lift * 2 : _reach(own));
     return out > 0 ? _drawn.inflate(out) : _drawn;
+  }
+
+  // How far the shadows a style gives reach.
+  static double _reach(List<BoxShadow>? shadows) => [
+    for (final shadow in shadows ?? const <BoxShadow>[])
+      shadow.offset.distance + shadow.spreadRadius + shadow.blurRadius * 2,
+  ].fold(0, math.max);
+
+  // The shadows a style gives. Round a box that lets its ground through they
+  // show round it alone.
+  static void _own(
+    Canvas canvas,
+    RRect box,
+    List<BoxShadow> shadows,
+    double shown, {
+    required bool isClear,
+  }) {
+    if (isClear) {
+      canvas
+        ..save()
+        ..clipPath(
+          Path()
+            ..fillType = PathFillType.evenOdd
+            ..addRect(box.outerRect.inflate(_reach(shadows) + 1))
+            ..addRRect(box),
+        );
+    }
+    for (final shadow in shadows) {
+      final color = shadow.color;
+      canvas.drawRRect(
+        box.shift(shadow.offset).inflate(shadow.spreadRadius),
+        shadow.toPaint()..color = color.withValues(alpha: color.a * shown),
+      );
+    }
+    if (isClear) canvas.restore();
   }
 
   // A soft shadow, in rings that grow fainter outward. A blur would look the
@@ -240,8 +276,12 @@ class RenderNothingSurface extends RenderProxyBox {
     final alpha = f.opacity * shown;
     if (!size.isEmpty && alpha > 0) {
       final box = f.boxIn(_drawn.shift(offset));
-      if (f.lift > 0) _shadow(canvas, box, f.lift, 0.18 * alpha);
       final fill = f.fill;
+      if (f.shadows case final own?) {
+        _own(canvas, box, own, alpha, isClear: fill.a * f.opacity < 1);
+      } else if (f.lift > 0) {
+        _shadow(canvas, box, f.lift, 0.18 * alpha);
+      }
       if (fill.a > 0) {
         canvas.drawRRect(
           box,
@@ -249,7 +289,7 @@ class RenderNothingSurface extends RenderProxyBox {
         );
       }
       final line = f.line;
-      if (line != null && line.a > 0 && f.lineWidth > 0) {
+      if (f.rim == null && line != null && line.a > 0 && f.lineWidth > 0) {
         canvas.drawRRect(
           box.deflate(f.lineWidth / 2),
           Paint()
@@ -268,6 +308,17 @@ class RenderNothingSurface extends RenderProxyBox {
       }
     }
     super.paint(context, offset);
+    final rim = f.rim;
+    if (rim != null &&
+        rim.style != BorderStyle.none &&
+        !size.isEmpty &&
+        alpha > 0) {
+      final color = rim.color;
+      context.canvas.drawRRect(
+        f.boxIn(_drawn.shift(offset)).deflate(rim.width / 2),
+        rim.toPaint()..color = color.withValues(alpha: color.a * alpha),
+      );
+    }
     if (f.focus > 0 && !size.isEmpty) {
       final box = f.boxIn(_drawn.shift(offset));
       final out = f.focusGap + _ring / 2;

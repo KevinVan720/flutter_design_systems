@@ -4,6 +4,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawCorner, upperCaseFor;
 
@@ -1150,8 +1151,31 @@ class _LedgerScope extends InheritedWidget {
   bool updateShouldNotify(_LedgerScope old) => old.ledger != ledger;
 }
 
+/// The place of a screen's one burst: the burst that holds it, and those that wait for it in the order they came.
 class _Ledger {
-  Object? holder;
+  _ComicBurstState? holder;
+  final List<_ComicBurstState> _waiting = [];
+
+  void claim(_ComicBurstState burst) {
+    holder ??= burst;
+    if (holder == burst) {
+      _waiting.remove(burst);
+    } else if (!_waiting.contains(burst)) {
+      _waiting.add(burst);
+    }
+  }
+
+  void leave(_ComicBurstState burst) {
+    _waiting.remove(burst);
+    if (holder != burst) return;
+    holder = null;
+    if (_waiting.isEmpty) return;
+    // The tree is being built: a burst that has drawn its stamp already draws itself again in the next frame, unless
+    // another has taken the place in this one.
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (holder == null) _waiting.firstOrNull?._redraw();
+    });
+  }
 }
 
 /// The one number a screen shouts: a jagged star with a hard back plate, a number in it, a word over and under. It fits any
@@ -1257,19 +1281,21 @@ class _ComicBurstState extends State<ComicBurst> {
     final ledger = context
         .getInheritedWidgetOfExactType<_LedgerScope>()
         ?.ledger;
-    if (!identical(ledger, _ledger) && _ledger?.holder == this) {
-      _ledger!.holder = null;
-    }
-    _ledger = ledger;
-    ledger?.holder ??= this;
+    if (!identical(ledger, _ledger)) _ledger?.leave(this);
+    _ledger = ledger?..claim(this);
   }
+
+  void _redraw() => setState(() {});
 
   bool get _flat => _ledger != null && _ledger!.holder != this;
 
+  // The place is free as soon as this leaves the tree, not when it is disposed at the frame's end: a page that builds
+  // another layout for another width builds its new burst in between.
   @override
-  void dispose() {
-    if (_ledger?.holder == this) _ledger!.holder = null;
-    super.dispose();
+  void deactivate() {
+    _ledger?.leave(this);
+    _ledger = null;
+    super.deactivate();
   }
 
   @override

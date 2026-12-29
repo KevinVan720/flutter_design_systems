@@ -1,3 +1,45 @@
+## 5.8.0
+
+### Added
+
+- `StudioMenuItem.checked`: an action that is a choice has a lamp at the end of its row, lit on the one in force, as in a
+  select's list, in `StudioMenu`, `StudioMenuBar` and a `StudioSplitKey`'s menu. The rows' texts keep one edge, and a
+  screen reader says which is chosen.
+
+### Fixed
+
+- In a round theme the key of a `StudioCheckbox` keeps a square's corners, 5 at the most, as in Studio's own theme. It
+  became a circle and read as a radio. Its own style still says otherwise.
+- With less motion a page is there, and gone, within 100 ms, also a `StudioSheetPage` with `fullScreen`. With an
+  iPhone's Reduce Motion it faded for as long as it otherwise moves, 300 ms.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+
+## 5.7.0
+
+### Added
+
+- A skill for coding agents, `studio-ui-screens`: which part to use for what, their names and parameters, what makes a
+  screen Studio, and a checklist. `dart run skills@ get --skill studio-ui-screens` puts it in your app.
+
+### Changed
+
+- In a window from 600 wide a bottom sheet and an action sheet stand in the middle, as a dialog does, with no grip.
+  They stood at the foot, far from what opened them. On a phone they rise from the foot as before. `dialogFrom` on
+  `showStudioBottomSheet`, `showStudioActionSheet` and `StudioSheetPage` sets the width; null keeps them at the foot
+  of every window.
+
+### Fixed
+
+- New `colors`, or a new `display`, in `StudioThemeData.copyWith` change the text's colours alone. The sizes and weights
+  you had set in the `textTheme` went back to Studio's own.
+- `package:studio_ui/studio_ui.dart` exports ui_core's `RawCarouselController`, `RawCorner`, `RawCorners`,
+  `RawFormField`, `RawGlyph`, `RawGlyphs`, `RawMotion`, `RawNamedPalette`, `RawSpringMotion`, `RawTapTargetScope`,
+  `RawTapTargets`, `RawTextField`, `RawThemeExtension`, `RawThemeExtensions` and `RawTypeface`, which the README and the
+  docs tell a page to use. It had to import ui_core for them.
+- An iPhone's Reduce Motion reaches the spinner, the skeleton, the progress bar, sheets, the tab bar, the knob and the
+  change of theme. They moved on; only Android's setting and the web's reached them.
+- With less motion a page fades in where it stands. It slid in from the side.
+
 ## 5.6.0
 
 ### Added

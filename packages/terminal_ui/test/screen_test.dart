@@ -1,6 +1,6 @@
 // TermScreen: a screen's title line (a back key when its route can go back),
-// then its body, scrolling, on a column at most maxCols cells wide at the
-// screen's start; the whole width when null.
+// then its body, scrolling, on a column at most maxCols cells wide in the
+// middle; the whole width when null.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
@@ -82,7 +82,7 @@ void main() {
     expect(find.text('→'), findsOneWidget);
   });
 
-  testWidgets('the body keeps to maxCols cells at the start, or the whole '
+  testWidgets('the body keeps to maxCols cells in the middle, or the whole '
       'width', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(1440, 900);
@@ -100,7 +100,9 @@ void main() {
     final grid = TermThemeData.dark().grid;
     final r = tester.getRect(find.byKey(body));
     expect(r.width, closeTo(grid.cols(TermScreen.formCols), 0.5));
-    expect(r.left, closeTo(grid.cellWidth, 0.5));
+    // In the middle, on the grid.
+    expect(r.left, closeTo((1440 - r.width) / 2, grid.cellWidth));
+    expect(r.left % grid.cellWidth, closeTo(0, 0.01));
     await tester.pumpWidget(
       _app(
         const TermScreen(

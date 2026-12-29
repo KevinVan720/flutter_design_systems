@@ -28,6 +28,7 @@ import 'parts/glyph.dart';
 import 'theme.dart';
 import 'parts/corners.dart';
 import 'parts/error_well.dart';
+import 'parts/own_tones.dart';
 
 /// A 0-to-1 value that springs to [target] whenever it changes: what a
 /// control's moving part rides on.
@@ -215,7 +216,9 @@ Widget _checkFace(
           theme: theme,
           rtl: Directionality.of(context) == TextDirection.rtl,
           colors: c,
-          corner: glossCorner(GlossTheme.of(context), RawCorner.extraSmall),
+          // The theme's corner, to Gloss's own 7: rounder, a box reads as a
+          // radio.
+          corner: math.min(glossCorner(theme, RawCorner.extraSmall), 7),
           // An app's corners for the socket, the insert concentric.
           corners: glossCornersOf(
             theme,
@@ -1447,11 +1450,23 @@ class _SwitchPainter extends CustomPainter {
     // The gel moulded into it: smoke when off, jade when on, one glossy
     // tube whose colour runs between the two as the bead travels.
     final smoke = GlossSurfaceDecoration(
-      top: day ? const Color(0xFFBCC5CE) : const Color(0xFF3C434A),
-      middle: day ? const Color(0xFF9BA6B2) : const Color(0xFF2B3137),
-      bottom: day ? const Color(0xFF8995A2) : const Color(0xFF22272C),
+      top: glossInFinish(
+        colors,
+        day ? const Color(0xFFBCC5CE) : const Color(0xFF3C434A),
+      ),
+      middle: glossInFinish(
+        colors,
+        day ? const Color(0xFF9BA6B2) : const Color(0xFF2B3137),
+      ),
+      bottom: glossInFinish(
+        colors,
+        day ? const Color(0xFF8995A2) : const Color(0xFF22272C),
+      ),
       foreground: colors.text,
-      edge: day ? const Color(0xFF6E7B88) : const Color(0xFF0C0E10),
+      edge: glossInFinish(
+        colors,
+        day ? const Color(0xFF6E7B88) : const Color(0xFF0C0E10),
+      ),
       glow: day ? const Color(0x59FFFFFF) : const Color(0x14FFFFFF),
       shade: colors.shadow,
       lens: day ? 0.75 : 0.3,
@@ -1502,11 +1517,12 @@ class _SwitchPainter extends CustomPainter {
     // against the dark slot, so a switch never reads as switched off for good.
     // A switch that is off for good sinks it halfway to the page, as a key off
     // does, so it reads apart from one that is only switched off.
-    Color? moonlit(int tone) => day
-        ? null
-        : disabled
-        ? Color.lerp(Color(tone), colors.page, 0.5)
-        : Color(tone);
+    Color? moonlit(int tone) {
+      if (day) return null;
+      final lit = glossInFinish(colors, Color(tone));
+      return disabled ? Color.lerp(lit, colors.page, 0.5) : lit;
+    }
+
     final pearl = GlossSurfaceDecoration.pearl(colors).copyWith(
       corners: glossCornersInset(corners, 2),
       shape: glossInsetMould(glossMould(styles, theme), 2),

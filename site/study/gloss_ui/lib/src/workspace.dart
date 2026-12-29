@@ -152,9 +152,9 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
           );
         },
         navigationBuilder: (context, navigation) => switch (mode) {
-          RawNavigationMode.sidebar => const _SourceList(),
+          RawNavigationMode.sidebar => const _Barred(child: _SourceList()),
           RawNavigationMode.rail => const SizedBox.shrink(),
-          _ => _PhoneBar(keys: navigation.destinations),
+          _ => _Barred(child: _PhoneBar(keys: navigation.destinations)),
         },
         body: page,
       );
@@ -180,7 +180,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (!bar) _Toolbar(beside: beside),
+              if (!bar) _Barred(child: _Toolbar(beside: beside)),
               // The page keeps its state when the toolbar comes and goes.
               Expanded(key: const ValueKey('page'), child: shell),
             ],

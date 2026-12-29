@@ -126,7 +126,7 @@ class HyperCalendar extends StatefulWidget {
   /// Whether a day takes the focus when it opens.
   final bool autofocus;
 
-  /// Its look over [HyperThemeData.calendarStyle]: the levers, the chosen
+  /// Its look over [HyperThemeData.calendarStyle]: the feel, the chosen
   /// day's face and the figures.
   final HyperStyle? style;
 
@@ -593,6 +593,7 @@ class _HyperMonthsState extends State<HyperMonths> {
               minSize: Size.zero,
               child: part.surface(
                 face,
+                rim: false,
                 child: Center(
                   child: Text(
                     day.label,
@@ -655,6 +656,7 @@ class _MonthButton extends StatelessWidget {
             radius: 12,
             smooth: HyperFace.softer,
           ),
+          rim: false,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             child: Row(

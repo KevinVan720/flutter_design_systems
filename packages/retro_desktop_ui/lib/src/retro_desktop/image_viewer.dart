@@ -17,6 +17,7 @@ import 'parts/common.dart';
 import 'parts/marks.dart';
 import 'pixels.dart';
 import 'press.dart';
+import 'route_theme.dart';
 import 'tell.dart';
 import 'theme.dart';
 import 'tokens.dart';
@@ -184,16 +185,7 @@ Future<int?> showRetroDesktopImageViewer(
 }) {
   final theme = RetroDesktopTheme.of(context);
   final navigator = Navigator.of(context, rootNavigator: true);
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
-  Widget dressed(Widget child) => themes.wrap(
-    RetroDesktopTheme(
-      data: theme,
-      child: DefaultTextStyle(
-        style: theme.textTheme.body.copyWith(color: theme.colors.text),
-        child: child,
-      ),
-    ),
-  );
+  final dressed = retroDesktopRouteTheme(context);
   return navigator.push(
     RawImageViewerRoute(
       images: images,

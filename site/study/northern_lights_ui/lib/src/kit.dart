@@ -438,7 +438,7 @@ class _OfficeKit extends StudioKit {
     StudioSign? sign,
     VoidCallback? onAct,
   }) => AuroraStatusView(
-    icon: _signs[sign ?? StudioSign.open],
+    icon: AuroraIcon(_signs[sign ?? StudioSign.open]!),
     title: Text(title),
     message: stintText(body),
     actions: [
@@ -467,7 +467,7 @@ class _OfficeKit extends StudioKit {
     required String help,
     required VoidCallback onRetry,
   }) => AuroraStatusView(
-    icon: AuroraIcons.warning,
+    icon: const AuroraIcon(AuroraIcons.warning),
     title: Text(title),
     message: Text(help),
     actions: [button(context, context.words.retry, onRetry)],
@@ -600,7 +600,7 @@ class _OfficeKit extends StudioKit {
             : states.contains(WidgetState.focused)
             ? 1.1
             : 1,
-        duration: MediaQuery.disableAnimationsOf(context)
+        duration: rawReduceMotionOf(context)
             ? Duration.zero
             : const Duration(milliseconds: 90),
         child: child,
@@ -675,7 +675,7 @@ class _OfficeKit extends StudioKit {
         : AuroraSegmentedButton<T>(
             style: context.unlit,
             semanticLabel: label,
-            expanded: wide,
+            expand: wide,
             segments: segments,
             value: value,
             onChanged: onChanged,
@@ -849,7 +849,7 @@ class _OfficeKit extends StudioKit {
     final names = {for (final (value, name) in options) value: name};
     if (open) {
       return AuroraRadioGroup<T>(
-        legendText: label,
+        labelText: label,
         errorText: error,
         options: [...names.keys],
         labelOf: (value) => names[value]!,
@@ -895,7 +895,7 @@ class _OfficeKit extends StudioKit {
     final names = {for (final (value, name) in options) value: name};
     return open
         ? AuroraCheckboxGroup<T>(
-            legendText: label,
+            labelText: label,
             errorText: error,
             options: [...names.keys],
             labelOf: (value) => names[value]!,

@@ -6,7 +6,7 @@
 // such as a brand's (`LedgerThemeData.from(paper: ..., ink: ..., accent:
 // brand)`). Copy the one nearest your book and change what you like; none
 // is part of the package's API. Every one keeps Ledger's laws: paper and
-// ink, rules where other looks draw boxes, corners within
+// ink, rules where other design systems draw boxes, corners within
 // `LedgerThemeData.shapeRanges`.
 import 'dart:math' as math;
 

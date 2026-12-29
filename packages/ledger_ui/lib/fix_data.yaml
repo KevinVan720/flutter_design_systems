@@ -1733,7 +1733,7 @@ transforms:
     changes:
       - kind: 'replacedBy'
         newElement:
-          uris: ['ledger_parts.dart']
+          uris: ['ledger_ui.dart', 'ledger_parts.dart']
           field: 'widgetsDelegate'
           inClass: 'RawWidgetsLocalizations'
           static: true

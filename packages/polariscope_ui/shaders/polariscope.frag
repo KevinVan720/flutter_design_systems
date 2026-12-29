@@ -276,8 +276,10 @@ float castFlow(vec2 q, vec2 at, vec2 hs, float r, float seed, vec2 lean, float u
   // The orders crowd at the gate and thin out far from it, with one late weld
   // line. Each wall froze first and holds a thin band of its own.
   float wall = exp(-e / (mix(7.0, 5.0, small) * mix(0.7, 1.0, min(wide, 1.6))));
+  // Times itself: pow of a number under 0 is undefined.
+  float weld = (s - 1.75 - 0.75 * h.w) / 0.34;
   float g = mix(1420.0, 860.0, small) * exp(-s * s * 0.95)
-      + 430.0 * exp(-pow((s - 1.75 - 0.75 * h.w) / 0.34, 2.0))
+      + 430.0 * exp(-weld * weld)
       + 400.0 * wall * (1.0 - 0.7 * exp(-s * s));
   // In about half of them a second, thinner stream came in across from it.
   vec2 w = (q - (hs - gate) - 0.2 * hs * (h.yw - 0.5)) * vec2(1.0, 1.1);

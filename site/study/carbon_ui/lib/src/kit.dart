@@ -1800,7 +1800,7 @@ class _CarbonKit extends StudioKit {
     builder: (context, box) => CarbonBoard<Task>(
       semanticLabel: label,
       columns: columns,
-      columnWidth: math.max(240, ((box.maxWidth - 48) / 4).floorToDouble()),
+      columnWidth: math.max(leastStage(context), ((box.maxWidth - 48) / 4).floorToDouble()),
       keyOf: (task) => task.id,
       labelOf: (task) => context.words.text(task.title),
       canMove: canMove,
@@ -1930,6 +1930,7 @@ class _CarbonKit extends StudioKit {
     required List<StudioChoice<T>> choices,
   }) async {
     T? chosen;
+    final isChoice = choices.any((choice) => choice.chosen);
     await openAt(
       anchor,
       label: label,
@@ -1945,7 +1946,7 @@ class _CarbonKit extends StudioKit {
               icon: choice.leading == null
                   ? null
                   : ExcludeSemantics(child: choice.leading),
-              shortcut: choice.chosen ? '✓' : null,
+              checked: isChoice ? choice.chosen : null,
               isDestructiveAction: choice.danger,
               onPressed: () => chosen = choice.value,
             ),

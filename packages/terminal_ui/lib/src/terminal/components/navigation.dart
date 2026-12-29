@@ -498,8 +498,9 @@ class TermTopBar extends StatelessWidget {
         ).height,
         child: Padding(
           padding:
-              own.padding(Directionality.of(context)) ??
-              EdgeInsetsDirectional.symmetric(horizontal: cw),
+              (own.padding(Directionality.of(context)) ??
+                      EdgeInsetsDirectional.symmetric(horizontal: cw))
+                  .add(_ScreenColumn.insetOf(context)),
           child: Row(
             children: [
               if (leading != null) ...[leading!, SizedBox(width: cw)],
@@ -665,10 +666,26 @@ class TermTopBar extends StatelessWidget {
   }
 }
 
+// What a [TermScreen] leaves free on either side of its column, told to the
+// title line over it, so that its words and buttons stand on the same one.
+class _ScreenColumn extends InheritedWidget {
+  const _ScreenColumn({required this.inset, required super.child});
+
+  final EdgeInsetsDirectional inset;
+
+  static EdgeInsetsDirectional insetOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_ScreenColumn>()?.inset ??
+      EdgeInsetsDirectional.zero;
+
+  @override
+  bool updateShouldNotify(_ScreenColumn old) => old.inset != inset;
+}
+
 /// A screen of an app: its title line (a [TermTopBar] saying [title],
 /// [subtitle] and [actions], a back key before them where its route can go
 /// back), then [body], scrolling under it, on a column at most [maxCols]
-/// cells wide at the screen's start, or the whole width when null. It
+/// cells wide in the middle of a wider screen ([alignment]), or the whole
+/// width when null; the title and the actions stand over that column. It
 /// fills the space it is given: a [TermScaffold]'s branch, a pushed route.
 ///
 /// Give a desk's form [formCols], so its labels stay near their fields and
@@ -699,6 +716,7 @@ class TermScreen extends StatelessWidget {
     this.automaticallyImplyLeading = true,
     this.actions = const [],
     this.maxCols,
+    this.alignment = Alignment.topCenter,
     required this.body,
   });
 
@@ -720,9 +738,13 @@ class TermScreen extends StatelessWidget {
   /// Buttons at the title line's end.
   final List<Widget> actions;
 
-  /// The cells the body's column takes at most, at the screen's start;
-  /// null: the whole width.
+  /// The cells the body's column takes at most; null: the whole width.
   final int? maxCols;
+
+  /// Where that column stands in a wider screen, on whole cells, the title
+  /// line's words and buttons with it: in the middle by default,
+  /// [AlignmentDirectional.topStart] at the start.
+  final AlignmentGeometry alignment;
 
   /// What the screen shows, scrolling under its title line.
   final Widget body;
@@ -746,44 +768,61 @@ class TermScreen extends StatelessWidget {
       }
     }
     final cap = maxCols;
-    return RawAboveKeyboard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TermTopBar(
+    // The title line, and the body `before` the column and as wide as that.
+    Widget screen({double before = 0, double after = 0}) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _ScreenColumn(
+          inset: EdgeInsetsDirectional.only(start: before, end: after),
+          child: TermTopBar(
             leading: lead,
             title: title,
             subtitle: subtitle,
             actions: actions,
           ),
-          Expanded(
-            // The bar has kept clear of the status bar.
-            child: Builder(
-              builder: (context) => MediaQuery.removePadding(
-                context: context,
-                removeTop: true,
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: grid.cellWidth,
-                    vertical: grid.lineHeight / 2,
-                  ),
-                  child: cap == null
-                      ? body
-                      : Align(
-                          alignment: AlignmentDirectional.topStart,
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              maxWidth: grid.cols(cap),
-                            ),
-                            child: body,
-                          ),
-                        ),
+        ),
+        Expanded(
+          // The bar has kept clear of the status bar.
+          child: Builder(
+            builder: (context) => MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              child: SingleChildScrollView(
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  grid.cellWidth + before,
+                  grid.lineHeight / 2,
+                  grid.cellWidth + after,
+                  grid.lineHeight / 2,
                 ),
+                child: cap == null
+                    ? body
+                    : Align(
+                        alignment: AlignmentDirectional.topStart,
+                        child: body,
+                      ),
               ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
+    );
+    return RawAboveKeyboard(
+      child: cap == null
+          ? screen()
+          : LayoutBuilder(
+              builder: (context, room) {
+                final cell = grid.cellWidth;
+                final free = room.maxWidth - grid.cols(cap + 2);
+                if (free <= 0) return screen();
+                final direction = Directionality.of(context);
+                final x = alignment.resolve(direction).x;
+                final share =
+                    (1 + (direction == TextDirection.ltr ? x : -x)) / 2;
+                // Whole cells before it keep the column on the grid.
+                final before = (free * share / cell).floor() * cell;
+                return screen(before: before, after: free - before);
+              },
+            ),
     );
   }
 

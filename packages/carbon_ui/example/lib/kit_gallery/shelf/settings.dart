@@ -3,7 +3,6 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:ui_core/ui_core.dart' show RawNamedPalette;
 import 'package:carbon_ui/carbon_ui.dart';
 
 import '../kit.dart';

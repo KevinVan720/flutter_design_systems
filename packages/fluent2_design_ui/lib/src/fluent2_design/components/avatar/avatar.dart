@@ -342,9 +342,12 @@ class Fluent2Avatar extends StatelessWidget {
             ),
             child: SizedBox.square(dimension: size, child: face),
           );
-    // A style's side, drawn round the face on its outline.
-    final side = look.side;
-    if (side != null) {
+    // A style's side, drawn round the face on its outline; else, round letters,
+    // Fluent's stroke that only high contrast shows.
+    final side =
+        look.side ??
+        (img == null ? BorderSide(color: t.colors.transparentStroke) : null);
+    if (side != null && side.color.a > 0) {
       face = DecoratedBox(
         position: DecorationPosition.foreground,
         decoration: ShapeDecoration(

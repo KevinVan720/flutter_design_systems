@@ -82,7 +82,7 @@ export async function camera({reducedMotion = 'reduce'} = {}) {
   // stand from the start, and every picture says the same time. The buttons named by [press] are pressed
   // first, one after another; then a finger comes to rest on the one named by [touch], which answers it in full.
   // With [night] true or false the app is on the drawn phone, whose signs stand over it in the ink the app asks for.
-  async function still(url, {width, height, press = [], touch, night, held = false}) {
+  async function still(url, {width, height, press = [], touch, night, darkFoot = false, held = false}) {
     const context = await browser.newContext({
       viewport: {width, height}, deviceScaleFactor: 2, hasTouch: Boolean(touch), reducedMotion: touch ? 'no-preference' : reducedMotion,
     });
@@ -99,12 +99,13 @@ export async function camera({reducedMotion = 'reduce'} = {}) {
       if (night !== undefined) {
         await page.addScriptTag({content: signs[0]});
         await page.addStyleTag({content: signs[1] + '.phone-bars { display: block; position: fixed; z-index: 1; }'});
-        await page.evaluate(night => {
+        await page.evaluate(([night, darkFoot]) => {
           const drawn = phoneSigns(document.body);
           drawn.night = night;
+          drawn.darkFoot = darkFoot;
           for (const news of window.phoneNews) drawn.hear(news);
           addEventListener('stint-phone', event => drawn.hear(event.detail));
-        }, night);
+        }, [night, darkFoot]);
       }
       await page.waitForTimeout(2000);
       const look = async () => {
@@ -119,6 +120,8 @@ export async function camera({reducedMotion = 'reduce'} = {}) {
           const same = apart(picture.seen, next.seen) < .5 && drawnOn(next.seen);
           picture = next;
           if (same) return picture;
+          // Under a finger the page has its motion, and a light that moves by itself doesn't come to rest.
+          if (touch && i === 12) return picture;
           if (i === 40) throw new Error(url + ' never stands still');
         }
       };

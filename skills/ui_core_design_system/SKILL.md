@@ -531,7 +531,7 @@ report it to the ui_core maintainers with a test that shows it.
 - [ ] Right to left mirrors; built-in words come from
       `RawWidgetsLocalizations`; dates and numbers follow the locale.
 - [ ] Under Reduce Motion nothing overshoots or travels far, and colour
-      and opacity changes settle within 150 ms; with motion off
+      and opacity changes settle within 100 ms; with motion off
       (`RawMotionScope`) every part lands at once.
 - [ ] No part is harder to use than Material's at the same width, text size,
       direction and state.

@@ -193,9 +193,9 @@ class SketchCheckbox extends StatelessWidget {
             // Wrong: the box in the danger ink, twice.
             emphasis: isError && !off ? 1 : 0,
             stroke: theme.stroke,
-            radii: theme.radiiFor(
-              const RawCorners.all(RawCorner.extraSmall),
-              own,
+            // The theme's corner, to 5: rounder, a box reads as a radio.
+            radii: BorderRadiusDirectional.circular(
+              math.min(theme.shapes.corners.extraSmall, 5),
             ),
           ),
           corners: const RawCorners.all(RawCorner.extraSmall),

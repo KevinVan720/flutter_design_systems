@@ -10,6 +10,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'opening.dart';
+import 'route_theme.dart';
 
 /// One wheel of an [AntPicker]: how many rows it has and what each says.
 ///
@@ -460,6 +461,7 @@ Route<List<int>> antPickerRoute(
   ValueChanged<List<int>>? onConfirm,
 }) {
   final theme = AntTheme.of(context);
+  final dressed = antRouteTheme(context);
   return RawBottomSheetRoute<List<int>>(
     motion: antPopupMotion,
     barrierBuilder: antPhoneMask(theme.colors.mask, motion: antPopupMotion),
@@ -469,8 +471,7 @@ Route<List<int>> antPickerRoute(
     useSafeArea: true,
     // The wheels are dragged, not the panel.
     enableDrag: false,
-    builder: (context, details) => antThemed(
-      theme,
+    builder: (context, details) => dressed(
       Align(
         alignment: Alignment.bottomCenter,
         heightFactor: 1,

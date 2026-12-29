@@ -22,7 +22,7 @@ import 'shared/window.dart';
 import 'theme.dart';
 
 /// Whether the platform asks for less motion.
-bool _still(BuildContext context) => MediaQuery.disableAnimationsOf(context);
+bool _still(BuildContext context) => rawReduceMotionOf(context);
 
 /// A progress bar: a dark slot cut in the panel, lit in the signal colour
 /// as far as the work has gone. With no [value] a highlighted run sweeps along it

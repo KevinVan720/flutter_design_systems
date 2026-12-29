@@ -29,6 +29,7 @@ export 'package:ui_core/ui_core.dart'
         RawPopoverSide,
         RawSheetEdge,
         RawStyle,
+        RawTapTargetScope,
         RawTapTargets,
         RawTextSelectionMenuDetails,
         RawThemeExtensions,

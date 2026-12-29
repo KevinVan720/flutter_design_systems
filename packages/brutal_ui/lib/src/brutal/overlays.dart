@@ -1,7 +1,7 @@
 /// Brutal's overlays: [BrutalDialog] and [showBrutalDialog], a square panel
 /// on the hard shadow whose actions are cells across its foot;
-/// [showBrutalSheet], a [BrutalSheet] from the bottom edge under a heavy
-/// rule, and [BrutalSheetPage], a router's page
+/// [showBrutalSheet], a [BrutalSheet] in the middle of a wide window and from
+/// a phone's bottom edge under a heavy rule, and [BrutalSheetPage], a router's page
 /// raised as one; and [BrutalToaster] with [showBrutalToast], a text-coloured block
 /// that says what just happened.
 library;
@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'lists.dart';
+import 'route_theme.dart';
 import 'shared/field_room.dart';
 import 'shared/ruled_column.dart';
 import 'shared/pointer_rule.dart';
@@ -244,6 +245,8 @@ class BrutalDialog extends StatelessWidget {
         constraints: layered.boxOf(const BoxConstraints(maxWidth: maxWidth)),
         child: BrutalSurface(
           decoration: face,
+          // Its cells lie on the frame: they take its corners.
+          clipBehavior: Clip.antiAlias,
           child: RawScrollingBody(
             minChildHeight: brutalFieldRoom(context),
             top: Padding(
@@ -359,6 +362,7 @@ Future<T?> showBrutalDialog<T>({
   bool barrierDismissible = true,
 }) {
   final theme = BrutalTheme.of(context);
+  final dressed = brutalRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
       motion: RawMotion.spring(
@@ -369,9 +373,8 @@ Future<T?> showBrutalDialog<T>({
       barrierLabel: RawWidgetsLocalizations.of(context)
           .modalBarrierDismissLabel,
       barrierColor: theme.colors.scrim,
-      builder: (context, details) => BrutalTheme(
-        data: theme,
-        child: RawAboveKeyboard(
+      builder: (context, details) => dressed(
+        RawAboveKeyboard(
           child: SafeArea(
             child: Center(
               child: Padding(
@@ -465,12 +468,13 @@ class _ArriveState extends State<_Arrive> {
 
 /// Raises [builder]'s sheet (a [BrutalSheet]: a heavy rule over it, a header
 /// row of its title and a square close cell on a shared rule, a footer, a
-/// body of slivers) from the bottom edge. On a phone it spans the screen;
-/// wider, it stands 560 px wide, framed. It runs on ui_core's
-/// [RawBottomSheetRoute]: it rises on a spring, a drag moves it with the
-/// finger, and let go low enough or flung down it closes. Tapping the scrim
-/// closes it when [barrierDismissible]; Escape and Back always do. It rises
-/// clear of the keyboard, and the focus goes back to what raised it.
+/// body of slivers). On a phone it spans the screen and rises from the bottom
+/// edge on a spring: a drag moves it with the finger, and let go low enough or
+/// flung down it closes. In a window [dialogFrom] wide it stands framed in the
+/// middle, 560 px wide, as a dialog; null keeps it at the foot there too. It
+/// runs on ui_core's [RawBottomSheetRoute]: tapping the scrim closes it when
+/// [barrierDismissible]; Escape and Back always do. It stands clear of the
+/// keyboard, and the focus goes back to what raised it.
 ///
 /// ```dart
 /// showBrutalSheet<void>(context: context, builder: (context) => BrutalSheet(title: Text('Filter'), onClose: () => Navigator.pop(context), footer: [BrutalButton.filled(onPressed: apply, child: const Text('Show 12'))], child: const Text('Tonight')))
@@ -479,19 +483,24 @@ Future<T?> showBrutalSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   bool barrierDismissible = true,
+  double? dialogFrom = 600,
 }) {
   final theme = BrutalTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);
   final navigator = Navigator.of(context, rootNavigator: true);
+  final dressed = brutalRouteTheme(context);
   return navigator.push<T>(
     _sheetRoute<T>(
       theme: theme,
       barrierLabel: words.modalBarrierDismissLabel,
       barrierDismissible: barrierDismissible,
-      builder: (context) => Align(
-        alignment: Alignment.bottomCenter,
-        heightFactor: 1,
-        child: Builder(builder: builder),
+      dialogFrom: dialogFrom,
+      builder: (context) => dressed(
+        Align(
+          alignment: Alignment.bottomCenter,
+          heightFactor: 1,
+          child: Builder(builder: builder),
+        ),
       ),
     ),
   );
@@ -504,11 +513,13 @@ RawBottomSheetRoute<T> _sheetRoute<T>({
   required BrutalThemeData theme,
   required String barrierLabel,
   required WidgetBuilder builder,
+  required double? dialogFrom,
   bool barrierDismissible = true,
   RouteSettings? settings,
 }) => RawBottomSheetRoute<T>(
   // Clear of a phone's status bar.
   useSafeArea: true,
+  dialogFrom: dialogFrom,
   motion: RawMotion.spring(
     dampingRatio: theme.motion.overlaySpring.dampingRatio,
     stiffness: theme.motion.overlaySpring.stiffness,
@@ -517,12 +528,9 @@ RawBottomSheetRoute<T> _sheetRoute<T>({
   barrierColor: theme.colors.scrim,
   barrierLabel: barrierLabel,
   barrierDismissible: barrierDismissible,
-  builder: (context, details) => BrutalTheme(
-    data: theme,
-    child: _SheetScroll(
-      controller: details.scrollController,
-      child: Builder(builder: builder),
-    ),
+  builder: (context, details) => _SheetScroll(
+    controller: details.scrollController,
+    child: Builder(builder: builder),
   ),
 );
 
@@ -541,9 +549,9 @@ class _SheetScroll extends InheritedWidget {
 }
 
 /// The router's page for a sheet raised over the shell: from a phone's
-/// foot, its width under a heavy rule; from 600 px a framed panel 560 px
-/// wide on the hard shadow, laid out as on a phone. It stands 90% of the
-/// screen tall, or as tall as its content when [drawer]; [fullScreen]
+/// foot, its width under a heavy rule; in the middle of a window [dialogFrom]
+/// wide a framed panel 560 px wide on the hard shadow, laid out as on a phone.
+/// It stands 90% of the screen tall, or as tall as its content when [drawer]; [fullScreen]
 /// raises a whole page instead. Its screen reads the route as a sheet
 /// ([RawRoutePresentation.sheet]), so the bar's way out is a close. Tapping
 /// the scrim, Escape or a drag down closes it (ui_core's
@@ -559,6 +567,7 @@ class BrutalSheetPage<T> extends Page<T> {
     required this.child,
     this.drawer = false,
     this.fullScreen = false,
+    this.dialogFrom = 600,
     super.key,
     super.name,
     super.arguments,
@@ -575,6 +584,10 @@ class BrutalSheetPage<T> extends Page<T> {
   /// Whether it is raised as a whole page rather than a sheet.
   final bool fullScreen;
 
+  /// The window's width from which it stands in the middle as a dialog; null: it
+  /// stands at the foot of every window.
+  final double? dialogFrom;
+
   @override
   Route<T> createRoute(BuildContext context) {
     final theme = BrutalTheme.of(context);
@@ -585,21 +598,23 @@ class BrutalSheetPage<T> extends Page<T> {
       return page is BrutalSheetPage ? page.child : child;
     }
 
-    Widget scoped(Widget child) => BrutalTheme(
-      data: theme,
-      child: RawRoutePresentationScope(
+    final dressed = brutalRouteTheme(context, rootNavigator: false);
+    Widget scoped(Widget child) => dressed(
+      RawRoutePresentationScope(
         presentation: RawRoutePresentation.sheet,
         child: child,
       ),
     );
     if (fullScreen) {
-      return PageRouteBuilder<T>(
+      return _WholePageRoute<T>(
         settings: this,
-        fullscreenDialog: true,
-        transitionDuration: const Duration(milliseconds: 240),
-        reverseTransitionDuration: const Duration(milliseconds: 200),
         pageBuilder: (context, _, _) => scoped(
-          ColoredBox(color: theme.colors.paper, child: current(context)),
+          Builder(
+            builder: (context) => ColoredBox(
+              color: BrutalTheme.of(context).colors.paper,
+              child: current(context),
+            ),
+          ),
         ),
         transitionsBuilder: (context, animation, _, child) => _Arrive(
           animation: animation,
@@ -611,6 +626,7 @@ class BrutalSheetPage<T> extends Page<T> {
     return _sheetRoute<T>(
       theme: theme,
       settings: this,
+      dialogFrom: dialogFrom,
       barrierLabel: RawWidgetsLocalizations.of(context)
           .modalBarrierDismissLabel,
       builder: (context) => scoped(
@@ -622,6 +638,21 @@ class BrutalSheetPage<T> extends Page<T> {
       ),
     );
   }
+}
+
+// A [BrutalSheetPage] that is raised as a whole page.
+class _WholePageRoute<T> extends PageRouteBuilder<T> with RawPageRouteTimes<T> {
+  _WholePageRoute({
+    required super.pageBuilder,
+    required super.transitionsBuilder,
+    super.settings,
+  }) : super(fullscreenDialog: true);
+
+  @override
+  Duration get motionDuration => const Duration(milliseconds: 240);
+
+  @override
+  Duration get reverseMotionDuration => const Duration(milliseconds: 200);
 }
 
 /// A sheet page's surface round its screen: the sheet's fill under a heavy
@@ -666,15 +697,25 @@ class _SheetFrame extends StatelessWidget {
       child: child,
     );
     final sized = ConstrainedBox(
+      // The page goes from one face to the other as the window changes.
+      key: GlobalObjectKey(context),
       constraints: BoxConstraints(maxWidth: width, maxHeight: tall),
       child: SizedBox(height: drawer ? null : tall, child: screen),
     );
     return Padding(
       padding: EdgeInsets.only(
-        bottom: media.viewInsets.bottom + (framed ? BrutalSpacing.large : 0),
+        bottom:
+            media.viewInsets.bottom +
+            (framed && !RawBottomSheetRoute.isDialogOf(context)
+                ? BrutalSpacing.large
+                : 0),
       ),
       child: framed
-          ? BrutalSurface(decoration: face, child: sized)
+          ? BrutalSurface(
+              decoration: face,
+              clipBehavior: Clip.antiAlias,
+              child: sized,
+            )
           : ColoredBox(
               color: face.fill,
               child: Column(
@@ -776,6 +817,11 @@ class BrutalSheet extends StatelessWidget {
     final padding =
         layered.padding(direction) ?? const EdgeInsets.all(BrutalSpacing.large);
     final controller = this.controller ?? _SheetScroll.maybeOf(context);
+    // Framed at the window's foot it keeps clear of it.
+    final afoot =
+        framed &&
+        controller != null &&
+        !RawBottomSheetRoute.isDialogOf(context);
     final body = DefaultTextStyle.merge(
       style: theme.textTheme.body.copyWith(color: face.foreground),
       child: slivers == null
@@ -862,6 +908,8 @@ class BrutalSheet extends StatelessWidget {
             ],
           );
     final panel = LayoutBuilder(
+      // What is in it goes from one face to the other as the window changes.
+      key: GlobalObjectKey(context),
       builder: (context, constraints) => RawScrollingBody(
         // Given a height, the body takes what the head and foot leave.
         expand: constraints.minHeight > 0,
@@ -912,9 +960,13 @@ class BrutalSheet extends StatelessWidget {
           ),
         ),
         child: Padding(
-          padding: EdgeInsets.only(bottom: framed ? BrutalSpacing.large : 0),
+          padding: EdgeInsets.only(bottom: afoot ? BrutalSpacing.large : 0),
           child: framed
-              ? BrutalSurface(decoration: face, child: panel)
+              ? BrutalSurface(
+                  decoration: face,
+                  clipBehavior: Clip.antiAlias,
+                  child: panel,
+                )
               // The heavy rule is its top edge, so a height it is given
               // (a presenter that drags it) reaches its panel whole.
               : Container(
@@ -1110,6 +1162,7 @@ class _Toast extends StatelessWidget {
                   : c.foreground.withValues(alpha: 0),
             ),
           ),
+          clipBehavior: Clip.antiAlias,
           child: IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,

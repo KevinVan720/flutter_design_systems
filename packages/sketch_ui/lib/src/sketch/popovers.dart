@@ -27,12 +27,17 @@ class SketchMenuItem {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.checked,
     this.shortcut,
     this.isDestructiveAction = false,
   });
 
   /// Its text.
   final String label;
+
+  /// Whether it is the choice in force: a tick at its end, and a screen reader
+  /// says so. Null where the item is no choice.
+  final bool? checked;
 
   /// What it does; null shows it off.
   final VoidCallback? onPressed;
@@ -82,6 +87,15 @@ class SketchMenu extends StatelessWidget {
 
   /// Whether it lines up with the key's end rather than its start.
   final bool alignEnd;
+
+  // The item the keys start on: the choice in force, else the first that can
+  // be chosen.
+  int get _first {
+    final chosen = items.indexWhere(
+      (x) => x.onPressed != null && (x.checked ?? false),
+    );
+    return chosen < 0 ? items.indexWhere((x) => x.onPressed != null) : chosen;
+  }
 
   /// Overrides, over [SketchThemeData.menuStyle]: the sheet's paper
   /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
@@ -164,8 +178,8 @@ class SketchMenu extends StatelessWidget {
                               info.close();
                               item.onPressed!();
                             },
-                      autofocus:
-                          i == items.indexWhere((x) => x.onPressed != null),
+                      autofocus: i == _first,
+                      checked: item.checked,
                       semanticLabel: item.label,
                       excludeSemantics: true,
                       builder: (context, states, _) => SketchMenuRow(
@@ -173,6 +187,7 @@ class SketchMenu extends StatelessWidget {
                         label: item.label,
                         enabled: item.onPressed != null,
                         isDestructiveAction: item.isDestructiveAction,
+                        selected: item.checked ?? false,
                         leading: item.icon == null
                             ? null
                             : sketchIconSlot(item.icon!),
@@ -281,6 +296,7 @@ class SketchContextMenu extends StatelessWidget {
             label: item.label,
             onPressed: item.onPressed,
             shortcut: item.shortcut,
+            checked: item.checked,
             isDestructiveAction: item.isDestructiveAction,
             data: item,
           ),

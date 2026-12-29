@@ -45,6 +45,7 @@ Set<String> exportedWidgets() {
     'NeumorphicEngraved',
     'NeumorphicComing',
     'NeumorphicNamedRanges',
+    'NeumorphicPageFoot',
   };
   final declaration = RegExp(
     r'class\s+((?:Neumorphic|AnimatedNeumorphic)\w+)\s*(?:<[^\n]*?>)?\s+extends\s+(\w+)',

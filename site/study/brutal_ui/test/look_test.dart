@@ -32,8 +32,31 @@ void main() {
     ];
   }
 
+  testWidgets('the week\'s figure keeps off its name and its bar', (
+    tester,
+  ) async {
+    for (final width in [402.0, 640.0, 834.0, 1024.0, 1440.0]) {
+      await studio.open(tester, 'page=time', width: width);
+      final name = tester.getRect(find.text(w.weekTotal));
+      final figure = tester.getRect(
+        find.descendant(
+          of: find.byType(FittedBox),
+          matching: find.text('15h 45m'),
+        ),
+      );
+      final bar = tester.getRect(find.byType(BrutalProgressBar).first);
+      expect(
+        figure.top,
+        greaterThanOrEqualTo(name.bottom - .5),
+        reason: '$width',
+      );
+      expect(figure.bottom, lessThanOrEqualTo(bar.top), reason: '$width');
+    }
+  });
+
   checkEnds(studio);
   checkFacesAtEnds(studio);
+  checkBoard(studio);
   checkOneSize(studio);
   checkPicks(studio);
 

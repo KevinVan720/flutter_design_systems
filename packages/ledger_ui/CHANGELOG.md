@@ -1,3 +1,40 @@
+## 5.8.0
+
+### Changed
+
+- From 600 wide the button in a `LedgerScreen`'s footer stands at the end of the page's column, as wide as its words. It
+  stood at the start. On a phone it is as wide as the page, as before. With `expand` it is up to 320 wide from 600, at
+  the end too.
+- A `LedgerMenu` of words alone is as wide as they are, from 180 to 300. It was always 300. A menu with a head or with
+  amounts keeps its 300.
+- A `LedgerMenu` in which nothing is ticked keeps no empty place for the tick.
+
+### Fixed
+
+- The notes under a row of `LedgerFacts` stand level. Under an amount with cents the note stood 3 px lower than under a
+  count, and under a figure set smaller to fit its column it stood higher.
+- An open command palette follows the app's theme when it changes. It kept the one it was opened in.
+- With less motion a page that closes is gone within 100 ms. With an iPhone's Reduce Motion it stood there unchanged for
+  200 ms.
+
+## 5.7.1
+
+### Added
+
+- A skill for coding agents, `ledger-ui-screens`: which part to use for what, their names and parameters, what makes a
+  screen Ledger, and a checklist. `dart run skills@ get --skill ledger-ui-screens` puts it in your app.
+
+### Fixed
+
+- A toast leaves as much room after its action as before its mark. It left 10 more.
+  `LedgerChromeMetrics.toastActionPadding` is 10 for that, and was 14.
+- On a computer an app without a theme of its own has the heights of a computer. `LedgerApp` and `LedgerHost` without a
+  theme, and `LedgerThemeData.fromPalette` with Ledger's own palette, had a phone's. For those set `density` to
+  `LedgerDensity.standard`.
+- `package:ledger_ui/ledger_ui.dart` exports ui_core's `RawCarouselController`, `RawDensity`, `RawForm`, `RawGlyph`,
+  `RawGlyphs`, `RawMotionScope`, `RawNamedPalette`, `RawTextField`, `RawTypeface` and `RawWidgetsLocalizations`, which
+  the README and the docs tell a page to use. It had to import ui_core for them.
+
 ## 5.7.0
 
 ### Added

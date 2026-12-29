@@ -166,13 +166,19 @@ class _CivicActionBarState extends State<CivicActionBar> {
         ),
       ),
     );
+    // With less motion the band has its height at once and fades in; shut, it
+    // is gone at once.
+    final still = rawReduceMotionOf(context);
     return CivicSpringValue(
       value: open ? 1 : 0,
       role: CivicMotionRole.panel,
+      effects: still,
       child: band,
       builder: (context, shown, band) {
         final at = shown.clamp(0.0, 1.0);
-        if (!open && at < 0.001) return const SizedBox(width: double.infinity);
+        if (!open && (still || at < 0.001)) {
+          return const SizedBox(width: double.infinity);
+        }
         return IgnorePointer(
           ignoring: !open,
           child: ExcludeFocus(
@@ -182,7 +188,7 @@ class _CivicActionBarState extends State<CivicActionBar> {
               child: ClipRect(
                 child: Align(
                   alignment: AlignmentDirectional.topStart,
-                  heightFactor: at,
+                  heightFactor: still ? 1 : at,
                   // The band spans its column as it opens.
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,

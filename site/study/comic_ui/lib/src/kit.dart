@@ -178,7 +178,7 @@ class _ComicKit extends StudioKit {
     Widget bar({required bool counted}) => ComicTabBar(
       semanticLabel: views.label,
       // Four share a phone's width.
-      style: views.names.length > 3
+      style: context.isPhone && views.names.length > 3
           ? const ComicStyle(
               textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 14)),
               padding: WidgetStatePropertyAll(
@@ -1182,7 +1182,9 @@ class _ComicKit extends StudioKit {
   Widget appear({required bool isNew, required Widget child}) => Builder(
     builder: (context) => TweenAnimationBuilder<double>(
       tween: Tween(begin: isNew ? .92 : 1, end: 1),
-      duration: context.comicTheme.motion.raise,
+      duration: rawReduceMotionOf(context)
+          ? Duration.zero
+          : context.comicTheme.motion.raise,
       curve: Curves.easeOutBack,
       builder: (context, v, child) => Transform.scale(
         scale: v,
@@ -1400,7 +1402,7 @@ class _ComicKit extends StudioKit {
       semanticLabel: label,
       columns: columns,
       columnWidth: math.max(
-        256,
+        leastStage(context),
         ((box.maxWidth - 3 * ComicSpace.gap) / 4).floorToDouble(),
       ),
       keyOf: (task) => task.id,

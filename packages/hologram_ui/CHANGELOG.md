@@ -1,3 +1,52 @@
+## 5.7.0
+
+### Added
+
+- `HologramEffects.outline`: how much of a part's outline stands between its corners. 1 is the whole line, as before; 0
+  leaves a bracket at each corner, as a head-up display marks a thing. Panels, menus, dialogs, buttons, fields and what
+  is chosen in a bar have it; the main action, a chip, a tick box and a switch keep their whole line. What stands close
+  inside another's frame, a segment that is chosen or a menu's row under the pointer, has its light and no brackets.
+
+### Changed
+
+- `HologramThemeData.controlRadius` reaches the small parts too: a menu's rows, tabs, the places of a bar, tick boxes, a
+  field's keys and a message's bubble keep their corners in proportion to it. They kept their own, round among square
+  controls. At the default of 10 everything is as it was.
+
+### Fixed
+
+- With less motion the tick of a `HologramCheckbox` and the point of a radio are there with the choice. They were drawn
+  over the whole time of the move.
+- With a `HologramEffects.rise` over 1 the light under a card, a panel or a dialog ends softly to either side. It was
+  cut off in a line at each end.
+- An app with corners under 4 (`controlRadius`, `panelRadius`) can use the segmented control, the file upload, a panel
+  and the text menu: what stands inside them has no corner below none, which couldn't be drawn.
+- With less motion a page is there, and gone, within 100 ms. With an iPhone's Reduce Motion it faded for 240 ms.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+
+## 5.6.0
+
+### Added
+
+- A skill for coding agents, `hologram-ui-screens`: which part to use for what, their names and parameters, what makes
+  a screen Hologram, and a checklist. `dart run skills@ get --skill hologram-ui-screens` puts it in your app.
+
+### Changed
+
+- In a window from 600 wide a bottom sheet and an action sheet stand in the middle, as a dialog does, with no grip.
+  They stood at the foot, far from what opened them. On a phone they rise from the foot as before. `dialogFrom` on
+  `showHologramBottomSheet` and `showHologramActionSheet` sets the width; null keeps them at the foot of every window.
+
+### Fixed
+
+- On the web with a screen reader on, a `HologramSearchField` keeps what is typed. Each letter was lost as the clear
+  button came. The same goes for a `HologramTextField` with a `semanticLabel` and a `trailing` that comes and goes.
+- A key with words at the end of a page's bar stands on the page's margin; it stood 8 outside it.
+- New `colors` in `HologramThemeData.copyWith` colour the text too. It kept the old ones: dark words on a dark page. The
+  typeface, sizes, weights and colours you had set in the `textTheme` stay.
+- `package:hologram_ui/hologram_ui.dart` exports ui_core's `RawTapTargetScope`, which the README and the docs tell a
+  page to use. It had to import ui_core for it.
+
 ## 5.5.0
 
 ### Added

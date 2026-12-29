@@ -1,18 +1,4 @@
-## The idea
-
-The app steps back so that the work stands out. The frame is grey, the panels are white, and headings are black. Colour is for what people make in the app, and for the one button a page is for.
-
-The shape says what a control does. A pill decides something, such as Save or Publish. A square box is a tool, such as Bold or Filter.
-
-## When to use it
-
-**Use it** for an app that people create or manage things in, such as an editor, a library of pictures or a place where a team reviews work.
-
-**Use instead:**
-
-- [IBM Carbon](../carbon/) for dense pages of data with square corners and thin lines.
-- [Fluent](../fluent2/) for an app that should feel at home on Windows.
-- [Minimal](../minimal/) for the same calm page with smaller controls and hairlines.
+A pill decides something, such as Save or Publish, a square box is a tool, such as Bold or Filter, and colour is for what people make and for the one button a page is for. It suits an app that people create or manage things in, such as an editor or a library of pictures.
 
 ## Two sizes
 

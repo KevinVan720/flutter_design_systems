@@ -1,0 +1,76 @@
+# Timeline: `TermTimeline`
+
+A timeline lists events in the order they happened.
+
+**Use it** for what happened and when, such as the journey of a parcel.
+
+**Use instead:**
+
+- [`TermSteps`](step-progress.md) for the steps of a task still to be done.
+- [`TermLineChart`](line-chart.md) for a value that changes over time.
+
+## How it is made
+
+`TermTimeline(…)`
+
+- `required List<TermTimelineEntry> entries`: The events in chronological order.
+
+## Its pieces
+
+`TermTimelineEntry(…)`
+
+- `required Widget title`: What happened.
+- `String? time`: When, as the app writes it (`14:02`, `2m ago`).
+- `String? detail`: More, dim, under the title.
+- `TermTone tone = TermTone.neutral`: Its mark: the tone's glyph in its text colour.
+- `Widget? mark`: A mark of one cell in place of the `tone`'s: a `TermWorkMark`.
+
+`TermTone`: `neutral`, `info`, `success`, `warning`, `error`
+
+Used with it: [`TermButton`](button.md).
+
+## Track a parcel
+
+Read the packing event, then record delivery. A second dated entry appears. Reset the example to return to the first event.
+
+```dart
+import 'package:terminal_ui/terminal_ui.dart';
+
+class TrackParcel extends StatefulWidget {
+  const TrackParcel({super.key});
+  @override
+  State<TrackParcel> createState() => _TrackParcelState();
+}
+
+class _TrackParcelState extends State<TrackParcel> {
+  bool delivered = false;
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TermTimeline(
+            entries: [
+              const TermTimelineEntry(title: Text('Packed'), time: '10 am'),
+              if (delivered)
+                const TermTimelineEntry(
+                  title: Text('Delivered'),
+                  time: '2 pm',
+                  tone: TermTone.success,
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          TermButton(
+            label: Text(delivered ? 'Reset' : 'Record delivery'),
+            onPressed: () => setState(() => delivered = !delivered),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+```

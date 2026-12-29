@@ -9,13 +9,13 @@ import '../theme/theme.dart';
 /// give the shortcut to the entry instead.
 ///
 /// ```dart
-/// const SpectrumKbd(label: '⌘K')
+/// const SpectrumKbd('⌘K')
 /// ```
 ///
 /// {@category Containers}
 class SpectrumKbd extends StatelessWidget {
   /// The key [label].
-  const SpectrumKbd({super.key, required this.label, this.semanticLabel});
+  const SpectrumKbd(this.label, {super.key, this.semanticLabel});
 
   /// What is on the key.
   final String label;

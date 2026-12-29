@@ -133,11 +133,13 @@ class SpectrumTooltip extends StatelessWidget {
             ),
           },
           child: SpectrumSurface(
-            face: SpectrumFace(
-              fill: fill,
-              line: part.look.sideColor,
-              radius: part.corners.control,
-              corners: part.look.borderRadius?.resolve(part.direction),
+            face: part.rimmed(
+              SpectrumFace(
+                fill: fill,
+                line: part.look.sideColor,
+                radius: part.corners.control,
+                corners: part.look.borderRadius?.resolve(part.direction),
+              ),
             ),
             child: ConstrainedBox(
               constraints: BoxConstraints(

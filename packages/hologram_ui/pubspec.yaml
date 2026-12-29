@@ -1,7 +1,7 @@
 name: hologram_ui
 description: >-
   Flutter controls drawn as projected light: one hue rising from emitter lines, lit edges over faint planes, a fine scan raster and crisp solid words, in dark or light mode.
-version: 5.5.0
+version: 5.7.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/hologram/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/hologram_ui
@@ -16,11 +16,11 @@ topics:
 screenshots:
   - description: "Hologram on a 1024 × 768 desktop in light mode: the running timer on a pane of blue light with a thin lit edge, over questions from agents."
     path: screenshots/desktop_light.webp
-  - description: "Hologram on a 375 × 812 phone in light mode: the week's hours as columns of light, today's the brightest."
+  - description: "Hologram on a 402 × 874 phone in light mode: the week's hours as columns of light, today's the brightest."
     path: screenshots/phone_light.webp
   - description: "Hologram on a 1024 × 768 desktop in dark mode: three projects as panes of light, filled up to the hours used, the one over its budget in red."
     path: screenshots/desktop_dark.webp
-  - description: "Hologram on a 375 × 812 phone in dark mode: the running timer on a pane of light in the dark, over questions from agents."
+  - description: "Hologram on a 402 × 874 phone in dark mode: the running timer on a pane of light in the dark, over questions from agents."
     path: screenshots/phone_dark.webp
 
 environment:
@@ -33,7 +33,7 @@ dependencies:
   flutter:
     sdk: flutter
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
-  ui_core: ^3.18.0
+  ui_core: ^3.20.0
 
 dev_dependencies:
   cupertino_ui: ^1.0.0
@@ -42,7 +42,7 @@ dev_dependencies:
     sdk: flutter
   leak_tracker_flutter_testing: any
   material_ui: ^1.9.0
-  ui_core_test: ^2.9.0
+  ui_core_test: ^2.11.0
 
 flutter:
   shaders:

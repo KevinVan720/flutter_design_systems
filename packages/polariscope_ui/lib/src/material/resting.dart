@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show rawReduceMotionOf;
 
 import '../theme/colors.dart';
 import 'lut.dart';
@@ -430,7 +431,7 @@ class _RestingScopeState extends State<RestingScope> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final v = _view;
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final still = rawReduceMotionOf(context);
     final window = View.maybeOf(context);
     MediaQuery.maybeSizeOf(context);
     v.screen = window == null

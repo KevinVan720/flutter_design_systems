@@ -1,9 +1,0 @@
-{
-  "widget": "BacklitAppBar",
-  "parameters": {
-    "title": "The page's name.",
-    "leading": "A button before the title; null shows Back when the route can pop.",
-    "actions": "Buttons at the end of the bar.",
-    "automaticallyImplyLeading": "Whether a Back button shows when the route can pop."
-  }
-}

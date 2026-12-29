@@ -87,7 +87,7 @@ back from where it stands.
 arrival, its sheet's rise. The iOS edge swipe still pops a page.
 
 **Reduce Motion:** nothing overshoots or travels far (a long travel becomes
-a fade); effects settle within 150 ms (`RawMotionPolicy`).
+a fade); effects settle within 100 ms (`RawMotionPolicy`).
 
 **Judge in motion, not only at rest.** Faults hide between states: a sheet's
 shadow while it rises, a selection sliding between tabs, a carousel's

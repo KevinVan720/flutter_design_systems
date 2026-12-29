@@ -32,10 +32,11 @@ enum AntFieldVariant {
   /// Grey without a line, until it is typed in.
   filled,
 
-  /// Without a box.
+  /// Without a box: no ground, no line, no shadow and no room at its edge, not
+  /// those of the theme's style either.
   borderless,
 
-  /// With a line under it.
+  /// With a line under it, and none round it.
   underlined,
 }
 
@@ -566,54 +567,75 @@ AntFace antFieldFace(
   final wrong = part.isError;
   final tone = wrong ? c.error : c.primary;
   final clear = c.container.withValues(alpha: 0);
-  final radius = variant == AntFieldVariant.underlined ? 0.0 : part.radius;
+  final underlined = variant == AntFieldVariant.underlined;
+  // Neither has a line round it; the one under a field is antUnderline's.
+  if (underlined || variant == AntFieldVariant.borderless) {
+    return AntFace(
+      fill:
+          part.look.backgroundColor ??
+          (underlined && part.isDisabled ? c.fillTertiary : clear),
+      radius: underlined ? 0 : part.radius,
+      corners: underlined
+          ? null
+          : part.look.borderRadius?.resolve(part.direction),
+    );
+  }
   final AntFace face;
   if (part.isDisabled) {
-    face = switch (variant) {
-      AntFieldVariant.borderless => AntFace(fill: clear, radius: radius),
-      _ => AntFace(
-        fill: c.fillTertiary,
-        line: wrong ? tone.base : c.border,
-        radius: radius,
-      ),
-    };
+    face = AntFace(
+      fill: c.fillTertiary,
+      line: wrong ? tone.base : c.border,
+      radius: part.radius,
+    );
+  } else if (variant == AntFieldVariant.filled) {
+    face = AntFace(
+      fill: active
+          ? c.container
+          : wrong
+          ? (part.isHovered ? tone.bgHover : tone.bg)
+          : part.isHovered
+          ? c.fillSecondary
+          : c.fillTertiary,
+      line: active ? tone.base : null,
+      radius: part.radius,
+    );
   } else {
-    final line = active
-        ? tone.base
-        : part.isHovered
-        ? (wrong ? tone.borderHover : tone.hover)
-        : wrong
-        ? tone.base
-        : c.border;
-    face = switch (variant) {
-      AntFieldVariant.outlined => AntFace(
-        fill: c.container,
-        line: line,
-        radius: radius,
-        glow: active ? tone.outline : null,
-      ),
-      AntFieldVariant.filled => AntFace(
-        fill: active
-            ? c.container
-            : wrong
-            ? (part.isHovered ? tone.bgHover : tone.bg)
-            : part.isHovered
-            ? c.fillSecondary
-            : c.fillTertiary,
-        line: active ? tone.base : null,
-        radius: radius,
-      ),
-      AntFieldVariant.borderless => AntFace(fill: clear, radius: radius),
-      // Its line is drawn by antUnderline.
-      AntFieldVariant.underlined => AntFace(fill: clear, radius: radius),
-    };
+    face = AntFace(
+      fill: c.container,
+      line: active
+          ? tone.base
+          : part.isHovered
+          ? (wrong ? tone.borderHover : tone.hover)
+          : wrong
+          ? tone.base
+          : c.border,
+      radius: part.radius,
+      glow: active ? tone.outline : null,
+    );
   }
-  return face.copyWith(
-    fill: part.look.backgroundColor,
-    line: part.look.sideColor,
-    corners: part.look.borderRadius?.resolve(part.direction),
-  );
+  return part.face(face, ring: false);
 }
+
+/// The styles a field reads, the nearest first: [own], then the [theme]'s. One
+/// without a box takes the words from the theme and nothing of the box. Not
+/// exported.
+AntLayers antFieldLayers(
+  AntStyle? own,
+  AntStyle? theme,
+  AntFieldVariant variant,
+) => [
+  own,
+  theme == null || variant != AntFieldVariant.borderless
+      ? theme
+      : AntStyle(
+          foregroundColor: theme.foregroundColor,
+          iconColor: theme.iconColor,
+          textStyle: theme.textStyle,
+          iconSize: theme.iconSize,
+          minimumSize: theme.minimumSize,
+          mouseCursor: theme.mouseCursor,
+        ),
+];
 
 /// [child] with the one line of an underlined field. Not exported.
 Widget antUnderline(
@@ -631,8 +653,8 @@ Widget antUnderline(
     curve: antEaseInOut,
     foregroundDecoration: BoxDecoration(
       border: Border(
-        bottom: BorderSide(
-          color: part.isDisabled
+        bottom: part.rimOr(
+          part.isDisabled
               ? c.border
               : active
               ? tone.base

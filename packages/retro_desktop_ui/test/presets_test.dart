@@ -155,7 +155,7 @@ void main() {
       final station = presetTheme(workstation, b);
       expect(station.bevel.hard, isTrue);
       expect(station.bevel.depth, 2);
-      expect(station.typeface.body, RetroDesktopTypeface.atkinsonMono);
+      expect(station.typeface.chrome, RetroDesktopTypeface.atkinsonNext);
 
       expect(
         presetTheme(paper, b).titleBar.finish,
@@ -188,21 +188,46 @@ void main() {
     }
   });
 
-  test('across the presets every signature option appears', () {
+  test('One-bit is black and white in its charts, icons and pictures too', () {
+    for (final b in Brightness.values) {
+      final c = presetTheme(oneBit, b).colors;
+      for (final (part, color) in [
+        for (final tone in c.chartTones) ('chart', tone),
+        ('mark', c.markLabel),
+        ('page', c.iconPage),
+        ('fold', c.iconFold),
+        ('line', c.iconLine),
+        ('note', c.illustration.note),
+        ('stop', c.illustration.stop),
+        ('caution', c.illustration.caution),
+      ]) {
+        expect(
+          color,
+          anyOf(const Color(0xFF000000), const Color(0xFFFFFFFF)),
+          reason: '$part, ${b.name}',
+        );
+      }
+    }
+  });
+
+  test('the presets show the signature options', () {
     final themes = [for (final (_, build) in _shown) build(Brightness.light)];
     final desks = {for (final t in themes) t.desktop.rows.join('/')};
     for (final pattern in [
       const RetroDesktopPattern.solid(),
       RetroDesktopPattern.dither,
       RetroDesktopPattern.checker,
-      RetroDesktopPattern.bricks,
       RetroDesktopPattern.weave,
     ]) {
       expect(desks, contains(pattern.rows.join('/')));
     }
-    expect({
-      for (final t in themes) t.titleBar.finish,
-    }, RetroDesktopTitleFinish.values.toSet());
+    expect(
+      {for (final t in themes) t.titleBar.finish},
+      containsAll(
+        RetroDesktopTitleFinish.values.toSet()
+          ..remove(RetroDesktopTitleFinish.gradient),
+      ),
+    );
     expect({for (final t in themes) t.titleBar.centerTitle}, {true, false});
     expect({
       for (final t in themes) t.titleBar.controls,

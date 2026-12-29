@@ -9,7 +9,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 /// A reader: the direction they read in and an app's words for them.
 enum _Reader {

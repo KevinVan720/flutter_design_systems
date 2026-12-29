@@ -50,7 +50,8 @@ class SpectrumCorners with Diagnosticable {
   /// A menu or a popover.
   final double menu;
 
-  /// A dialog, a sheet, the content on a frame.
+  /// A dialog, a sheet, the content on a frame; a prompt field, whose large form
+  /// is half as round again.
   final double panel;
 
   /// [radius] as a control of [size] takes it: an eighth more with each size,

@@ -149,6 +149,7 @@ class WeReorderableList<T extends Object> extends StatelessWidget {
     return WePressable(
       child: part.surface(
         weRowFace(part, radius: part.corners.control),
+        rim: false,
         child: SizedBox.square(
           dimension: 44,
           child: Center(

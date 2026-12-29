@@ -1,7 +1,7 @@
 name: fluent2_design_ui
 description: >-
   Fluent for Flutter, after Microsoft's Fluent 2: forms, navigation, data grids and charts in Fluent's colours or your brand's, in light and dark mode, on acrylic with Fluent icons.
-version: 5.7.0
+version: 5.9.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/fluent2/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/fluent2_design_ui
@@ -15,11 +15,11 @@ topics:
 screenshots:
   - description: "Fluent on a 1024 × 768 desktop in light mode: questions from agents with blue buttons, the running timer beside them, and a bar of commands above."
     path: screenshots/desktop_light.webp
-  - description: "Fluent on a 375 × 812 phone in light mode: the week's hours as blue bars, then the entries of each day with the icons of their projects."
+  - description: "Fluent on a 402 × 874 phone in light mode: the week's hours as blue bars, then the entries of each day with the icons of their projects."
     path: screenshots/phone_light.webp
   - description: "Fluent on a 1024 × 768 desktop in dark mode: a list of chats beside an open one, where an agent asks which projects two entries belong to."
     path: screenshots/desktop_dark.webp
-  - description: "Fluent on a 375 × 812 phone in dark mode: the running timer over a blue Stop button, and questions from agents on cards."
+  - description: "Fluent on a 402 × 874 phone in dark mode: the running timer over a blue Stop button, and questions from agents on cards."
     path: screenshots/phone_dark.webp
 
 environment:
@@ -31,7 +31,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.18.0
+  ui_core: ^3.19.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
 
 dev_dependencies:
@@ -41,7 +41,7 @@ dev_dependencies:
     sdk: flutter
   leak_tracker_flutter_testing: any
   material_ui: ^1.9.0
-  ui_core_test: ^2.9.0
+  ui_core_test: ^2.11.0
 
 flutter:
   fonts:

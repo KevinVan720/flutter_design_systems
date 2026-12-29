@@ -168,9 +168,9 @@ part lands at once), and the reader's Reduce Motion still holds.
 mode in force:
 
 - `spatial(...)` for anything that moves, resizes or reshapes. Under Reduce
-  Motion it is critically damped: no overshoot, no bounce.
+  Motion it is critically damped: no overshoot, no bounce, and no slower.
 - `effects(...)` for opacity and colour. Under Reduce Motion it settles
-  within 150 ms: a short fade, never a cut that reads as a flash.
+  within 100 ms: a short fade, never a cut that reads as a flash.
 - With motion off, both land at once.
 
 A part that animates by time (an `AnimatedContainer`, an `AnimatedOpacity`)

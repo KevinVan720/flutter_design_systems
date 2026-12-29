@@ -1,7 +1,6 @@
 // A date's boxes take the reader's own digits and write them as 0 to 9.
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 void main() {
   testWidgets("a date's boxes take Arabic digits", (tester) async {

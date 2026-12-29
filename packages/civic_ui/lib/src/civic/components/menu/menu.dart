@@ -26,6 +26,7 @@ class CivicMenuItem<T> {
     required this.label,
     this.labelWidget,
     this.icon,
+    this.checked,
     this.trailing,
     this.isDestructiveAction = false,
     this.enabled = true,
@@ -45,6 +46,10 @@ class CivicMenuItem<T> {
 
   /// A glyph before [label]; the text always say it.
   final Widget? icon;
+
+  /// Whether it is the choice in force: its words bold, with a tick at the
+  /// row's end, and a screen reader says so. Null where the item is no choice.
+  final bool? checked;
 
   /// Quieter words at its end: a shortcut ("Ctrl P"), a count.
   final String? trailing;
@@ -180,6 +185,7 @@ class CivicMenu<T> extends StatelessWidget {
                             onSelected(item.value);
                           }
                         : null,
+                    checked: item.checked,
                     semanticLabel: item.label,
                     excludeSemantics: true,
                     mouseCursor: item.enabled
@@ -192,6 +198,7 @@ class CivicMenu<T> extends StatelessWidget {
                       icon: item.icon,
                       glyphColumn: items.any((i) => i.icon != null),
                       trailing: item.trailing,
+                      checked: item.checked ?? false,
                       destructive: item.isDestructiveAction,
                       style: style,
                     ),

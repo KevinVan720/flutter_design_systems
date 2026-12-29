@@ -1,0 +1,93 @@
+# Bottom navigation bar: `HyperNavigationBar`
+
+A bottom navigation bar keeps the main places of an app within reach of the thumb.
+
+**Use it** on a phone, for three to five places.
+
+**Use instead:**
+
+- [`HyperNavigationRail`](navigation-rail.md) on a wider window.
+- [`HyperNavigationRail`](navigation-drawer.md) for more places than fit.
+- [`HyperTabBar`](tabs.md) for the sections of one page.
+
+## How it is made
+
+`HyperNavigationBar(…)`
+
+- `required List<HyperDestination> destinations`: The pages to switch between, each with an icon and a label.
+- `required int selectedIndex`: The index of the page shown.
+- `required ValueChanged<int>? onDestinationSelected`: Called with the index of the chosen page.
+- `String? semanticLabel`: Its name for a screen reader.
+
+## Its pieces
+
+`HyperDestination(…)`
+
+- `required Widget icon`: Its icon: a filled one.
+- `required String label`: Its name.
+- `String? badge`: A short count: on the icon in the bar, after the name in the list.
+- `String? badgeLabel`: What a screen reader says for `badge`: "3 unread" for a 3.
+
+`HyperIcon(icon, …)`
+
+- `HyperIconData icon`: The icon.
+- `double? size`: Its size; the `IconTheme`'s when null.
+- `Color? color`: Its colour; the `IconTheme`'s when null.
+- `double? weight`: How thick its lines are, in the units of its box; 1.75 when null, and finer where a part shows it large.
+- `String? semanticLabel`: What a screen reader hears.
+- `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in Hyper's own theme, it does).
+
+Used with it: [`HyperBackdrop`](page.md), [`HyperScene`](page.md).
+
+## Switch destinations
+
+Choose Search and then Home. The page content changes with the selected destination.
+
+```dart
+import 'package:hyper_design_ui/hyper_design_ui.dart';
+
+// A picture of the app's own: here the colours of an evening sky.
+const evening = HyperBackdrop(
+  shade: Color(0xFF3C4A80),
+  picture: DecoratedBox(
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFF2B4380), Color(0xFF8A6A9E), Color(0xFFE3A07E)],
+      ),
+    ),
+  ),
+);
+
+class SwitchDestination extends StatefulWidget {
+  const SwitchDestination({super.key});
+  @override
+  State<SwitchDestination> createState() => _SwitchDestinationState();
+}
+
+class _SwitchDestinationState extends State<SwitchDestination> {
+  int selected = 0;
+  static const destinations = [
+    HyperDestination(icon: HyperIcon(HyperIcons.home), label: 'Home'),
+    HyperDestination(icon: HyperIcon(HyperIcons.search), label: 'Search'),
+  ];
+
+  @override
+  Widget build(BuildContext context) => HyperScene(
+    backdrop: evening,
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(selected == 0 ? 'Home page' : 'Search page'),
+        const SizedBox(height: 12),
+        HyperNavigationBar(
+          destinations: destinations,
+          selectedIndex: selected,
+          onDestinationSelected: (next) => setState(() => selected = next),
+        ),
+      ],
+    ),
+  );
+}
+```

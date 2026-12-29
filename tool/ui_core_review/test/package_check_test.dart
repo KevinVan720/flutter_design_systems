@@ -188,8 +188,8 @@ class Row1 {}
         swap('phone_light.webp"', 'phone_dark.webp"'): [
           'the 2nd picture is $_shotsAt/phone_dark.webp, not $_shotsAt/phone_light.webp',
         ],
-        swap('width="25.2%"', 'width="25%"'): [
-          'the 2nd picture is 25% width, not 25.2%',
+        swap('width="26%"', 'width="25%"'): [
+          'the 2nd picture is 25% width, not 26%',
         ],
         swap('alt="Mine on a desktop by day."', 'alt="$long"'): [
           "the 1st picture's alt is 161 characters, over 160",
@@ -635,12 +635,12 @@ Mine is a design system for Flutter: quiet parts in six palettes, by day and
 by night.
 
 <p>
-<img src="$_shotsAt/desktop_light.webp" width="72.7%" alt="Mine on a desktop by day.">
-<img src="$_shotsAt/phone_light.webp" width="25.2%" alt="Mine on a phone by day.">
+<img src="$_shotsAt/desktop_light.webp" width="71.9%" alt="Mine on a desktop by day.">
+<img src="$_shotsAt/phone_light.webp" width="26%" alt="Mine on a phone by day.">
 </p>
 <p>
-<img src="$_shotsAt/desktop_dark.webp" width="72.7%" alt="Mine on a desktop by night.">
-<img src="$_shotsAt/phone_dark.webp" width="25.2%" alt="Mine on a phone by night.">
+<img src="$_shotsAt/desktop_dark.webp" width="71.9%" alt="Mine on a desktop by night.">
+<img src="$_shotsAt/phone_dark.webp" width="26%" alt="Mine on a phone by night.">
 </p>
 
 [Docs and demo](https://example.com/docs/) · [Try it in

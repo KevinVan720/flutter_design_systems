@@ -80,14 +80,14 @@ class HyperAccordion<T> extends StatelessWidget {
         if (i > 0) const HyperPanelRule(),
         HyperRowPlace(
           corners: !framed
-              ? HyperCorners.none
+              ? HyperRoundedCorners.none
               : children.length == 1
-              ? HyperCorners.all
+              ? HyperRoundedCorners.all
               : i == 0
-              ? HyperCorners.top
+              ? HyperRoundedCorners.top
               : i == children.length - 1
-              ? HyperCorners.bottom
-              : HyperCorners.none,
+              ? HyperRoundedCorners.bottom
+              : HyperRoundedCorners.none,
           child: child,
         ),
       ],

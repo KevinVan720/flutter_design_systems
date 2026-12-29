@@ -18,7 +18,8 @@ import 'pressable.dart';
 /// The header over a group of full-bleed rows — `MORNING  2/3`: the label
 /// upper-cased in the label register, with a mono count (or any trailing
 /// widget) at the end, on the gutter with 14 px of space above and 6 below.
-/// No rule of its own: the rows under it draw theirs.
+/// No rule of its own: the rows under it draw theirs, and a style's `side`
+/// draws one over the words.
 ///
 /// With [onExpansionChanged] the header collapses its group: a chevron leads
 /// the label, the band from the chevron to the count is the control, and it
@@ -75,8 +76,9 @@ class MinimalSectionHeader extends StatelessWidget {
 
   /// The header's style, over `components.sectionHeader` (`selected` while
   /// its group shows, with [onExpansionChanged]): `padding` the band's space,
-  /// `minimumSize`, `maximumSize` and `fixedSize` its height (the minimum tap target
-  /// at least when it folds), `foreground` and `textStyle` the label's colour
+  /// `side` (or `edge`) a rule over it as wide as the words' line,
+  /// `minimumSize`, `maximumSize` and `fixedSize` its height without the rule
+  /// (the minimum tap target at least when it folds), `foreground` and `textStyle` the label's colour
   /// and type, `iconColor` and `iconSize` the chevron, and `tapTargetSize`
   /// the press target.
   final MinimalStyle? style;
@@ -113,6 +115,25 @@ class MinimalSectionHeader extends StatelessWidget {
     // the pressable's band stops short of the end inset and the trailing
     // widget carries it instead.
     final split = toggle != null && action != null;
+    // The rule a style gives stands over the band, outside what is pressed.
+    final rule = so.borderSide(null, t.hairline);
+    Widget ruled(Widget band) => rule.width <= 0
+        ? band
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                margin: EdgeInsets.only(
+                  left: resolved.left,
+                  right: resolved.right,
+                ),
+                height: rule.width,
+                decoration: BoxDecoration(border: Border(top: rule)),
+              ),
+              band,
+            ],
+          );
     final heading = Row(
       children: [
         if (toggle != null) ...[
@@ -163,9 +184,11 @@ class MinimalSectionHeader extends StatelessWidget {
       ],
     );
     if (toggle == null) {
-      return Semantics(
-        header: true,
-        child: so.sized(Padding(padding: resolved, child: heading)),
+      return ruled(
+        Semantics(
+          header: true,
+          child: so.sized(Padding(padding: resolved, child: heading)),
+        ),
       );
     }
     // The pressable is the outermost layer of the disclosure (its hit area
@@ -195,20 +218,22 @@ class MinimalSectionHeader extends StatelessWidget {
         ),
       ),
     );
-    if (!split) return disclosure;
-    return Row(
-      children: [
-        Expanded(child: disclosure),
-        Padding(
-          padding: EdgeInsetsDirectional.only(
-            start: MinimalSpacing.s8,
-            top: resolved.top,
-            end: endInset,
-            bottom: resolved.bottom,
+    if (!split) return ruled(disclosure);
+    return ruled(
+      Row(
+        children: [
+          Expanded(child: disclosure),
+          Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: MinimalSpacing.s8,
+              top: resolved.top,
+              end: endInset,
+              bottom: resolved.bottom,
+            ),
+            child: action,
           ),
-          child: action,
-        ),
-      ],
+        ],
+      ),
     );
   }
 

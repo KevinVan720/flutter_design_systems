@@ -825,13 +825,14 @@ class FrostedCheckbox extends StatelessWidget {
           fit: StackFit.expand,
           clipBehavior: Clip.none,
           children: [
-            // The ink reaches the bead's edge, under its lit rim.
+            // The ink is the bead's own outline, over its rim. Only an app's
+            // side takes room inside the glass: the ink reaches out over it.
             if (fill == null && !t.isDark)
               Positioned.fill(
-                left: -FrostedChromeMetrics.outline,
-                top: -FrostedChromeMetrics.outline,
-                right: -FrostedChromeMetrics.outline,
-                bottom: -FrostedChromeMetrics.outline,
+                left: -(side?.width ?? 0),
+                top: -(side?.width ?? 0),
+                right: -(side?.width ?? 0),
+                bottom: -(side?.width ?? 0),
                 child: FrostedFade(
                   opacity: inked ? 1 : 0,
                   child: FrostedClearing(

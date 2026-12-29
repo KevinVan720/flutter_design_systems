@@ -112,7 +112,7 @@ abstract class _SeriesChart extends StatelessWidget {
   /// Whether it takes the focus when it first shows.
   final bool autofocus;
 
-  /// Its look over [OneThemeData.chartStyle]: the levers, the colour
+  /// Its look over [OneThemeData.chartStyle]: the feel, the colour
   /// of the first series and the words round the plot.
   final OneStyle? style;
 

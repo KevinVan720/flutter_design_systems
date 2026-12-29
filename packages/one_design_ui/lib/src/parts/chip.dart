@@ -56,7 +56,7 @@ class OneChip extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [OneThemeData.chipStyle]: the levers, the face, the
+  /// Its look over [OneThemeData.chipStyle]: the feel, the face, the
   /// words, the icon, the corner, the padding, the least size and the cursor.
   final OneStyle? style;
 

@@ -163,13 +163,19 @@ class _FindViewState<T> extends State<_FindView<T>> {
                   child: RawEnterToSend(
                     controller: words,
                     onSend: takeChosen,
-                    child: CupertinoSearchTextField(
-                      controller: words,
-                      autofocus: true,
-                      placeholder: widget.hint,
-                      style: context.type(17),
-                      onChanged: (_) => setState(() => at = 0),
-                      onSubmitted: (_) => takeChosen(),
+                    child: _Clearable(
+                      words,
+                      (_) => setState(() => at = 0),
+                      (padding) => CupertinoSearchTextField(
+                        controller: words,
+                        autofocus: true,
+                        placeholder: widget.hint,
+                        style: context.type(17),
+                        suffixMode: OverlayVisibilityMode.never,
+                        padding: padding,
+                        onChanged: (_) => setState(() => at = 0),
+                        onSubmitted: (_) => takeChosen(),
+                      ),
                     ),
                   ),
                 ),

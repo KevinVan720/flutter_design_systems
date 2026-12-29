@@ -23,7 +23,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -152,6 +151,11 @@ _Framed _f(
 }) => (build: build, step: step, highlight: highlight, rim: rim);
 
 OutlinedBorder _mark(MinimalShapes s) => s.mark;
+
+/// A checkbox's box: the mark, to 5 on its 16. Rounder, it reads as a radio.
+OutlinedBorder _box(MinimalShapes s) => s.corners.extraSmall <= 5
+    ? s.mark
+    : RoundedRectangleBorder(borderRadius: BorderRadius.circular(5));
 OutlinedBorder _small(MinimalShapes s) => s.small;
 OutlinedBorder _medium(MinimalShapes s) => s.medium;
 OutlinedBorder _large(MinimalShapes s) => s.large;
@@ -201,10 +205,10 @@ final Map<String, _Framed> _framed = {
   ),
   'MinimalCheckbox': _f(
     () => MinimalCheckbox(value: true, onChanged: (_) {}),
-    _mark,
+    _box,
     highlight: true,
   ),
-  'MinimalCheckMark': _f(() => const MinimalCheckMark(value: true), _mark),
+  'MinimalCheckMark': _f(() => const MinimalCheckMark(value: true), _box),
   'MinimalRadio': _f(
     () => const MinimalRadio(
       selected: true,

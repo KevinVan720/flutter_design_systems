@@ -24,7 +24,7 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
       title: 'Palette',
       note:
           'A pale lilac ground, white clay, one coral accent with dark words, '
-          'and six pastels for habits (deep and saturated by night).',
+          'and six pastels for habits (deep and saturated in dark mode).',
       children: [_Palette()],
     ),
     KitSection(

@@ -13,6 +13,6 @@
     "enabled": "Whether the field can be used.",
     "autofocus": "Whether it takes the focus when it appears.",
     "semanticLabel": "The name of the field, for a screen reader. By default the label.",
-    "style": "The levers for the boxes: `corners` is how round they are."
+    "style": "The feel for the boxes: `corners` is how round they are."
   }
 }

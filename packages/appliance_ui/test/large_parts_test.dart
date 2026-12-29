@@ -13,6 +13,8 @@ void main() {
         debugShowCheckedModeBanner: false,
         home: child,
       ),
+      slideFillInset: 4,
+      slideKnobLikeTrack: true,
       slideToConfirm: (label, onConfirm) =>
           ApplianceSlideToConfirm(label: label, onConfirm: onConfirm),
       holdToConfirm: (label, onConfirm) =>

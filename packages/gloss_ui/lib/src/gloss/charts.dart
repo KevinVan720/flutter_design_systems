@@ -1011,7 +1011,7 @@ class _Grow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final still = rawReduceMotionOf(context);
     if (still) return builder(context, 1);
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),

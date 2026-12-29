@@ -5,12 +5,12 @@ colour, one solid button for each page's main action, across a full set of navig
 and charts, in Opal's colours in light and dark mode or in a palette built from a colour of your own.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/desktop_light.webp" width="72.7%" alt="Frosted Glass on a 1024 × 768 desktop in light mode: a project's talk with three pictures on panes of glass, over a canvas of rose, gold and violet.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/phone_light.webp" width="25.2%" alt="Frosted Glass on a 375 × 812 phone in light mode: questions from agents on a pane of glass, a solid black button for each answer.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/desktop_light.webp" width="71.9%" alt="Frosted Glass on a 1024 × 768 desktop in light mode: a project's talk with three pictures on panes of glass, over a canvas of rose, gold and violet.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/phone_light.webp" width="26%" alt="Frosted Glass on a 402 × 874 phone in light mode: questions from agents on a pane of glass, a solid black button for each answer.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Frosted Glass on a 1024 × 768 desktop in dark mode: the week's hours on a round gauge and as bars, on panes of glass over a dark canvas.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/phone_dark.webp" width="25.2%" alt="Frosted Glass on a 375 × 812 phone in dark mode: the hours of people and agents on panes of glass, and who worked on what.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Frosted Glass on a 1024 × 768 desktop in dark mode: the week's hours on a round gauge and as bars, on panes of glass over a dark canvas.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/phone_dark.webp" width="26%" alt="Frosted Glass on a 402 × 874 phone in dark mode: the hours of people and agents on panes of glass, and who worked on what.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted/) · [Try it in

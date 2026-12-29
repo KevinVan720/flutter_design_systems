@@ -902,24 +902,33 @@ class _SketchNumberFieldState extends State<SketchNumberField> {
               );
             },
             layoutBuilder: (context, field, decrement, increment) =>
-                SketchFieldBox(
-                  style: RawStyleOf(layers, {
-                    if (!enabled) WidgetState.disabled,
-                    if (focused) WidgetState.focused,
-                    if (wrong) WidgetState.error,
-                  }),
-                  enabled: enabled,
-                  focused: focused,
-                  focusShown: shown,
-                  isError: wrong,
-                  seed: sketchSeed('number${widget.labelText}'),
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Row(
-                    children: [
-                      decrement,
-                      Expanded(child: field),
-                      increment,
-                    ],
+                MouseRegion(
+                  cursor: enabled ? SystemMouseCursors.text : MouseCursor.defer,
+                  // A tap beside, over or under the number is the number's.
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    excludeFromSemantics: true,
+                    onTap: enabled ? _focus.requestFocus : null,
+                    child: SketchFieldBox(
+                      style: RawStyleOf(layers, {
+                        if (!enabled) WidgetState.disabled,
+                        if (focused) WidgetState.focused,
+                        if (wrong) WidgetState.error,
+                      }),
+                      enabled: enabled,
+                      focused: focused,
+                      focusShown: shown,
+                      isError: wrong,
+                      seed: sketchSeed('number${widget.labelText}'),
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Row(
+                        children: [
+                          decrement,
+                          Expanded(child: field),
+                          increment,
+                        ],
+                      ),
+                    ),
                   ),
                 ),
           ),
@@ -1776,6 +1785,10 @@ class SketchFileUpload extends StatelessWidget {
                   stroke: (side?.width ?? theme.stroke) * (lit ? 1.5 : 1),
                   roughness: theme.effects.line,
                   fill: paper,
+                  radii: theme.radiiFor(
+                    const RawCorners.all(RawCorner.medium),
+                    const Size(320, 120),
+                  ),
                 ),
                 child: Padding(
                   padding: sketchPadding(

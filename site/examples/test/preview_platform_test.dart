@@ -10,8 +10,6 @@ import 'package:design_system_examples/components/button/ant/save_draft.dart'
     as ant_button;
 import 'package:design_system_examples/components/button/appliance/save_draft.dart'
     as appliance_button;
-import 'package:design_system_examples/components/button/backlit/save_draft.dart'
-    as backlit_button;
 import 'package:design_system_examples/components/button/brutal/save_draft.dart'
     as brutal_button;
 import 'package:design_system_examples/components/button/carbon/save_draft.dart'
@@ -78,7 +76,6 @@ import 'package:design_system_examples/components/button/cupertino/save_draft.da
     as cupertino_button;
 import 'package:design_system_examples/ant/theme.dart' as ant;
 import 'package:design_system_examples/appliance/theme.dart' as appliance;
-import 'package:design_system_examples/backlit/theme.dart' as backlit;
 import 'package:design_system_examples/brutal/theme.dart' as brutal;
 import 'package:design_system_examples/carbon/theme.dart' as carbon;
 import 'package:design_system_examples/civic/theme.dart' as civic;
@@ -133,7 +130,6 @@ typedef WrapLook = Widget Function(
 const looks = <String, WrapLook>{
   'ant': ant.wrapLook,
   'appliance': appliance.wrapLook,
-  'backlit': backlit.wrapLook,
   'brutal': brutal.wrapLook,
   'carbon': carbon.wrapLook,
   'civic': civic.wrapLook,
@@ -173,7 +169,6 @@ const looks = <String, WrapLook>{
 const buttons = <String, Widget>{
   'ant': ant_button.SaveDraft(),
   'appliance': appliance_button.SaveDraft(),
-  'backlit': backlit_button.SaveDraft(),
   'brutal': brutal_button.SaveDraft(),
   'carbon': carbon_button.SaveDraft(),
   'civic': civic_button.SaveDraft(),

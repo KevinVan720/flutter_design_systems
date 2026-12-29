@@ -174,4 +174,44 @@ void main() {
     expect(await blinks(), isTrue);
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('a date field makes room for its calendar at once under iOS '
+      'Reduce Motion', (tester) async {
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    tester.view
+      ..physicalSize = const Size(402, 874)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    _iosReduceMotion(tester, true);
+    await tester.pumpWidget(
+      TermApp(
+        home: SingleChildScrollView(
+          controller: scroll,
+          child: Column(
+            children: [
+              const SizedBox(height: 760),
+              TermDatePicker(
+                value: DateTime(2026, 11, 20),
+                onChanged: (_) {},
+                firstDate: DateTime(2026),
+                lastDate: DateTime(2027),
+                labelText: 'due',
+              ),
+              const SizedBox(height: 900),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.textContaining('2026').first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    final at = scroll.offset;
+    expect(at, greaterThan(0), reason: 'the page makes room');
+    await tester.pumpAndSettle();
+    expect(scroll.offset, at);
+    await tester.pumpWidget(const SizedBox());
+  });
 }

@@ -1,0 +1,76 @@
+# Step progress: `AntSteps`
+
+Step progress shows the steps of a task and which one people are at.
+
+**Use it** for a task of three to six steps in a fixed order, such as a checkout.
+
+**Use instead:**
+
+- [`AntProgress`](linear-progress.md) for work the app does by itself.
+- [`AntPageIndicator`](page-dots.md) for pages without names.
+- [`AntTimeline`](timeline.md) for what has already happened.
+
+## How it is made
+
+`AntSteps(…)`
+
+- `required List<AntStep> steps`: The steps, in order.
+- `required int current`: The step under way; the first is 0. As many as there are steps: all are done.
+- `ValueChanged<int>? onChanged`: Called with a step that is pressed; null: they only show.
+- `Axis direction = Axis.horizontal`: Beside one another, or under one another.
+- `bool titleBelow = false`: Whether the names stand under the discs and not beside them; on a phone they always do.
+- `bool small = false`: Whether the discs and the names are small.
+
+## Its pieces
+
+`AntStep(…)`
+
+- `required String title`: Its name.
+- `String? description`: A line about it.
+- `Widget? icon`: A sign in place of its number.
+- `AntStepStatus? status`: How far it has come; by its place before or after the current one when null.
+
+Used with it: [`AntButton`](icon-button.md).
+
+## Review an order
+
+Start at Cart, continue to Address and Review, then start again. The current step and its name change together.
+
+```dart
+import 'package:ant_design_ui/ant_design_ui.dart';
+
+class ReviewOrder extends StatefulWidget {
+  const ReviewOrder({super.key});
+  @override
+  State<ReviewOrder> createState() => _ReviewOrderState();
+}
+
+class _ReviewOrderState extends State<ReviewOrder> {
+  int step = 0;
+  static const steps = ['Cart', 'Address', 'Review'];
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 560),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AntSteps(
+            current: step,
+            steps: [for (final title in steps) AntStep(title: title)],
+          ),
+          const SizedBox(height: 12),
+          Text('Step ${step + 1}: ${steps[step]}'),
+          const SizedBox(height: 12),
+          AntButton(
+            onPressed: () => setState(() => step = (step + 1) % steps.length),
+            child: Text(step == steps.length - 1 ? 'Start again' : 'Continue'),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+```

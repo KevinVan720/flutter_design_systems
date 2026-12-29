@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../surface/surface.dart';
 import '../theme/metrics.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -95,12 +96,18 @@ class AntOtp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final layers = [style, AntTheme.of(context).inputStyle];
+    final theme = AntTheme.of(context);
+    final phone = theme.isMobile;
     final size = AntFormScope.sizeOf(context, this.size);
     final box = AntFormScope.variantOf(context, variant);
+    final layers = antFieldLayers(
+      style,
+      theme.inputStyle,
+      // A phone's always has its box.
+      phone ? AntFieldVariant.outlined : box,
+    );
     final wrong = errorText != null;
     final part = AntPart(context, layers, const {}, size: size);
-    final phone = part.isMobile;
     return antField(
       group: true,
       size: size,
@@ -181,9 +188,8 @@ class AntOtp extends StatelessWidget {
       part,
       variant: variant,
       active: active,
-      child: part.surface(
-        antFieldFace(part, variant: variant, active: active),
-        ring: false,
+      child: AntSurface(
+        face: antFieldFace(part, variant: variant, active: active),
         child: SizedBox.fromSize(
           size: room,
           child: Center(
@@ -213,14 +219,12 @@ class AntOtp extends StatelessWidget {
     final c = part.colors;
     final first = slot.index == 0, last = slot.index == length - 1;
     final radius = part.look.borderRadius?.resolve(TextDirection.ltr);
-    final line = BorderSide(
-      color:
-          part.look.sideColor ??
-          (part.isError
-              ? c.error.base
-              : slot.focused && slot.enabled
-              ? c.primary.base
-              : c.border),
+    final line = part.rimOr(
+      part.isError
+          ? c.error.base
+          : slot.focused && slot.enabled
+          ? c.primary.base
+          : c.border,
     );
     final inner = BorderSide(color: part.look.sideColor ?? c.border);
     final style = part.text(

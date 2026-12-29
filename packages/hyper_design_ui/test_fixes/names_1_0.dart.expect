@@ -1,0 +1,49 @@
+// The names hyper_design_ui 1.0.0 changes. names_1_0.dart calls them as before `dart fix --apply`, names_1_0.dart.expect
+// as after.
+// ignore_for_file: avoid_print, missing_required_argument
+import 'package:hyper_design_ui/hyper_design_ui.dart';
+
+void calls(
+  HyperPagination hyperPagination,
+  HyperStepProgress hyperStepProgress,
+  HyperRadioGroup hyperRadioGroup,
+  HyperCheckboxGroup hyperCheckboxGroup,
+  HyperSegmentedButton hyperSegmentedButton,
+  HyperToggleGroup hyperToggleGroup,
+  HyperButtonGroup hyperButtonGroup,
+  HyperThemeData hyperThemeData,
+  HyperListTile hyperListTile,
+) {
+  print(HyperPagination(pageCount: 4));
+  print(hyperPagination.pageCount);
+  print(HyperStepProgress(currentStep: 1));
+  print(hyperStepProgress.currentStep);
+  print(HyperRadioGroup(labelText: 'Send me'));
+  print(hyperRadioGroup.labelText);
+  print(HyperCheckboxGroup(labelText: 'Send me'));
+  print(hyperCheckboxGroup.labelText);
+  print(HyperSegmentedButton(expand: true));
+  print(hyperSegmentedButton.expand);
+  print(HyperToggleGroup(expand: true));
+  print(hyperToggleGroup.expand);
+  print(HyperButtonGroup(expand: true));
+  print(hyperButtonGroup.expand);
+  print(HyperThemeData(stepProgressStyle: null));
+  print(HyperThemeData.dark(stepProgressStyle: null));
+  print(HyperThemeData.light(stepProgressStyle: null));
+  print(hyperThemeData.copyWith(stepProgressStyle: null));
+  print(hyperThemeData.stepProgressStyle);
+  print(HyperThemeData(toggleGroupStyle: null));
+  print(HyperThemeData.dark(toggleGroupStyle: null));
+  print(HyperThemeData.light(toggleGroupStyle: null));
+  print(hyperThemeData.copyWith(toggleGroupStyle: null));
+  print(hyperThemeData.toggleGroupStyle);
+  print(HyperListTile(showChevron: true));
+  print(HyperListTile.hint(showChevron: true));
+  print(hyperListTile.showChevron);
+  print(HyperRoundedCorners.values);
+  print(HyperTag(tone: HyperTone.accent, label: Text('Now')));
+  print(HyperTag(label: Text('Now')));
+  print(HyperBadge(tone: HyperTone.accent, label: '3'));
+  print(HyperBadge(label: '3'));
+}

@@ -1,7 +1,6 @@
 // A password field shows one reveal button: its own, never a second from the text field it is built on.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawTextField;
 
 void main() {
   testWidgets('a password field shows one reveal button', (t) async {

@@ -32,8 +32,8 @@ import 'pane.dart';
 /// From [besideCols] cells wide (a desk's pane) it is one line, [subtitle]
 /// beside [title] as a column (where it starts: [titleCols]); narrower (a
 /// phone, a narrow window or pane, whatever the pointer) it is two lines,
-/// [subtitle] under [title]. Under a finger it is two lines tall either way,
-/// its minimum. [trailing] takes at most half the row; in a two-line row with
+/// [subtitle] under [title]; [stacked] decides it whatever the width. Under a
+/// finger it is two lines tall either way, its minimum. [trailing] takes at most half the row; in a two-line row with
 /// a [subtitle] it stands at the end of the second line, in every row, and
 /// where the subtitle and it don't both fit (an author on a phone at large
 /// text), on a third line of its own, at the end, as it goes under the
@@ -43,12 +43,11 @@ import 'pane.dart';
 /// another widget there counts as one cell. In a narrow row a [title] or
 /// [subtitle] of plain `Text` longer than its line wraps at whole words, a
 /// line more for each, and keeps its line breaks, as Material's `ListTile`
-/// does; a word longer than
+/// does (on a row of one line, two cells between them); a word longer than
 /// the line is cut after its last whole letter, with `…`, and a screen
 /// reader hears the text whole. Where the text wraps, [trailing] stands at
 /// the end of their last line if it fits there, else on a line of its own.
-/// The
-/// row runs from edge to edge (put rows in a [TermPane.list]) and keeps a
+/// The row runs from edge to edge (put rows in a [TermPane.list]) and keeps a
 /// one-cell gutter at each end. The keyboard's focus is the cursor over the
 /// whole row, a pair of brackets cut out of its gutters (on a chosen row,
 /// hollow). [selected] draws the row in inverse video, and a screen reader
@@ -89,6 +88,7 @@ class TermListTile extends StatelessWidget {
     this.semanticLabel,
     this.style,
     this.titleCols,
+    this.stacked,
     this.option = false,
     this.action,
   });
@@ -132,6 +132,12 @@ class TermListTile extends StatelessWidget {
   /// number, so their subtitles start in one column: a list of short names
   /// with long messages gives the messages the space.
   final int? titleCols;
+
+  /// Whether the [subtitle] stands under the [title], on a row as wide as
+  /// this one is; null: under it where the row has fewer than [besideCols]
+  /// cells. A list whose subtitles have several lines says true, so that they
+  /// keep them on a tablet, their ends at the frame's.
+  final bool? stacked;
 
   /// Called on a press, Return or Space; null: the row only shows.
   final VoidCallback? onTap;
@@ -310,7 +316,7 @@ class TermListTile extends StatelessWidget {
                     ? theme
                     : TermThemeData.lerp(
                         theme,
-                        _inverseOf(
+                        termInverseOf(
                           theme,
                           own.backgroundColor ??
                               (pointer ? theme.accent : null),
@@ -515,7 +521,7 @@ class TermListTile extends StatelessWidget {
                       ? Row(
                           children: [
                             ...lead,
-                            Expanded(child: slot(title, words)),
+                            Expanded(child: slot(_onOneLine(title), words)),
                             ...endIn(width),
                           ],
                         )
@@ -532,12 +538,16 @@ class TermListTile extends StatelessWidget {
                                   child: Row(
                                     children: [
                                       ...lead,
-                                      Expanded(child: slot(title, words)),
+                                      Expanded(
+                                        child: slot(_onOneLine(title), words),
+                                      ),
                                     ],
                                   ),
                                 ),
                                 SizedBox(width: cw),
-                                Expanded(child: slot(subtitle!, faint)),
+                                Expanded(
+                                  child: slot(_onOneLine(subtitle!), faint),
+                                ),
                                 ...endIn(
                                   width,
                                   room: c.maxWidth - grid.cols(start) - 2 * cw,
@@ -555,7 +565,7 @@ class TermListTile extends StatelessWidget {
                     // tall either way, its floor.
                     final stacked =
                         box.hasBoundedWidth &&
-                        box.maxWidth < grid.cols(besideCols);
+                        (this.stacked ?? box.maxWidth < grid.cols(besideCols));
                     final width = box.maxWidth - 2 * cw;
                     final plan = stacked
                         ? _stack(context, grid, width)
@@ -700,11 +710,14 @@ class TermListTile extends StatelessWidget {
         lines: beside ? 1 : t + (alone ? ending?.length ?? 1 : 0),
       );
     }
-    final own = _endOwnLine(context, grid, width);
+    final breaks = more is Text && (more.data?.contains('\n') ?? false);
+    final own =
+        _endOwnLine(context, grid, width) ||
+        breaks && _endOf(context, grid) != null;
     // Beside the words at the end the subtitle fits whole (or keeps its one
     // line, as it did, where their width isn't read); else it wraps, and
     // its last line takes the end's words where they fit.
-    final subtitles = trailing != null && !own
+    final subtitles = trailing != null && !own && !breaks
         ? null
         : _wrapped(grid, more, room);
     final endOwn =
@@ -728,7 +741,7 @@ class TermListTile extends StatelessWidget {
   // Whether the row stands its words on more than one line at [width]
   // (its gutters counted): a narrow row whose words don't share one line.
   bool _manyLines(BuildContext context, TermGrid grid, double width) =>
-      width < grid.cols(besideCols) &&
+      (stacked ?? width < grid.cols(besideCols)) &&
       _stack(context, grid, width - 2 * grid.cellWidth).lines > 1;
 
   // [words]' lines where it is plain `Text` that doesn't stand whole on one
@@ -747,6 +760,22 @@ class TermListTile extends StatelessWidget {
       lines.addAll(_wrappedLine(grid, given, room));
     }
     return lines.isEmpty ? null : lines;
+  }
+
+  // [words] for a row that is one line: where plain `Text` has line breaks,
+  // its lines side by side, two cells apart, so none is lost under the first.
+  static Widget _onOneLine(Widget words) {
+    if (words is! Text) return words;
+    final text = words.data;
+    if (text == null || !text.contains('\n')) return words;
+    return Text(
+      text.split('\n').join('  '),
+      style: words.style,
+      textAlign: words.textAlign,
+      textDirection: words.textDirection,
+      locale: words.locale,
+      semanticsLabel: words.semanticsLabel ?? text,
+    );
   }
 
   // One line of words [text] broken between words to lines [room] wide; in a
@@ -924,6 +953,7 @@ class TermListTile extends StatelessWidget {
       ..add(ObjectFlagProperty<VoidCallback>.has('onTap', onTap))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(IntProperty('titleCols', titleCols, defaultValue: null))
+      ..add(DiagnosticsProperty<bool>('stacked', stacked, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('action', action, defaultValue: null));
   }
 }
@@ -951,61 +981,6 @@ class _Stack {
   final bool endAfter;
   final bool endOwn;
   final int lines;
-}
-
-// The inverse-video themes already worked out ([_inverseOf]), each with its
-// bar's own colour: a frame of the springs works out none again.
-final _inverses = Expando<(Color?, TermThemeData)>();
-
-// [theme] in inverse video on the chosen bar ([ground], or the words' ink):
-// the words' ink and the ground swapped, and each colour that says something
-// (the accent of a tick, of a held or a pointed bracket and of the cursor; a
-// status) at the tone of its hue that reads as words there.
-TermThemeData _inverseOf(TermThemeData theme, Color? ground) {
-  if (_inverses[theme] case (final on, final inverse) when on == ground) {
-    return inverse;
-  }
-  final bar = Color.alphaBlend(ground ?? theme.foreground, theme.background);
-  Color reads(Color role, [Color? tint]) =>
-      RawPalette.readableTone(role, on: [bar, ?tint], ratio: 4.5);
-  // A status stands on the bar and on a tag's ground, which is a wash of the
-  // status itself over the bar: its tone settles in a few turns.
-  Color status(Color role) {
-    var ink = reads(role);
-    for (var turn = 0; turn < 6; turn++) {
-      ink = reads(role, termTagGround(ink, theme.foreground));
-    }
-    return ink;
-  }
-
-  // A line stands halfway to the words; nearer the bar where a neutral tag's
-  // words would not read on its ground, a wash of the line.
-  var rule = Color.lerp(theme.rule, theme.background, 0.5)!;
-  final neutral = termNeutralTagGround(rule, theme.foreground);
-  if (RawPalette.contrastRatio(theme.background, neutral) < 4.5) {
-    rule = RawPalette.readableTone(theme.rule, on: [bar], ratio: 3);
-  }
-  final accent = reads(theme.accent);
-  final inverse = theme.copyWith(
-    foreground: theme.background,
-    background: theme.foreground,
-    surface: theme.foreground,
-    dim: theme.background,
-    dimOnShade: theme.background,
-    dimOnFill: theme.background,
-    rule: rule,
-    accent: accent,
-    onAccent: RawPalette.mostReadable(
-      [theme.foreground, theme.background],
-      on: [accent],
-    ),
-    success: status(theme.success),
-    danger: status(theme.danger),
-    warning: status(theme.warning),
-    info: status(theme.info),
-  );
-  _inverses[theme] = (ground, inverse);
-  return inverse;
 }
 
 // A row and the control at its end on one bar, chosen, held or under the
@@ -1119,13 +1094,13 @@ class _ActionRowState extends State<_ActionRow> {
                 ? theme
                 : TermThemeData.lerp(
                     theme,
-                    _inverseOf(theme, own.backgroundColor),
+                    termInverseOf(theme, own.backgroundColor),
                     turned,
                   );
             if (block && cursor > 0) {
               ink = TermThemeData.lerp(
                 ink,
-                _inverseOf(theme, own.sideColor ?? theme.cursorColor),
+                termInverseOf(theme, own.sideColor ?? theme.cursorColor),
                 cursor,
               );
             }

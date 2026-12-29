@@ -134,12 +134,12 @@ final Map<String, Widget Function()> everyPart = {
     ],
   ),
   'pagination': () =>
-      const NothingPagination(page: 4, count: 24, onChanged: any),
+      const NothingPagination(page: 4, pageCount: 24, onChanged: any),
   'page dots': () =>
       const NothingPageDots(pageCount: 5, page: 1, onPageChanged: any),
   'steps': () => const NothingStepProgress(
     steps: ['Account', 'Workspace', 'People'],
-    current: 1,
+    currentStep: 1,
   ),
   'navigation bar': () => const NothingNavigationBar(
     destinations: places,
@@ -164,7 +164,7 @@ final Map<String, Widget Function()> everyPart = {
     ),
   ),
   'checkbox group': () => NothingCheckboxGroup<int>(
-    legendText: 'Days at the studio',
+    labelText: 'Days at the studio',
     selectAllLabel: 'All days',
     options: const [1, 2],
     labelOf: (day) => 'Day $day',
@@ -292,7 +292,7 @@ final Map<String, Widget Function()> everyPart = {
     ],
   ),
   'radio group': () => NothingRadioGroup<int>(
-    legendText: 'Delivery',
+    labelText: 'Delivery',
     options: const [1, 2],
     labelOf: (way) => 'Way $way',
     groupValue: 1,

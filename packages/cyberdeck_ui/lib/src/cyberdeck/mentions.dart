@@ -160,22 +160,13 @@ class _Panel extends StatelessWidget {
         MediaQuery.textScalerOf(context).scale(_width),
         MediaQuery.sizeOf(context).width - 2 * CyberdeckSpacing.regular,
       ),
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          color: layered.backgroundColor ?? c.raised,
-          shape: border.copyWith(side: side),
-        ),
-        child: ClipPath(
-          clipper: ShapeBorderClipper(
-            shape: border,
-            textDirection: Directionality.of(context),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: CyberdeckSpacing.tight,
-            ),
-            child: child,
-          ),
+      child: cyberdeckRowsPanel(
+        context,
+        color: layered.backgroundColor ?? c.raised,
+        shape: border.copyWith(side: side),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: CyberdeckSpacing.tight),
+          child: child,
         ),
       ),
     );

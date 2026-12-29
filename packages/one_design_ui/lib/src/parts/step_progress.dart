@@ -16,17 +16,17 @@ import 'common.dart';
 /// ```dart
 /// const OneStepProgress(
 ///   steps: ['Account', 'Workspace', 'People'],
-///   current: 1,
+///   currentStep: 1,
 /// )
 /// ```
 ///
 /// {@category Navigation}
 class OneStepProgress extends StatelessWidget {
-  /// [steps] with [current] under way.
+  /// [steps] with [currentStep] under way.
   const OneStepProgress({
     super.key,
     required this.steps,
-    required this.current,
+    required this.currentStep,
     this.style,
   });
 
@@ -35,9 +35,9 @@ class OneStepProgress extends StatelessWidget {
 
   /// The step under way; the first is 0. As many as there are steps: all are
   /// done.
-  final int current;
+  final int currentStep;
 
-  /// Its look over [OneThemeData.stepStyle]: the levers, the faces and the
+  /// Its look over [OneThemeData.stepProgressStyle]: the feel, the faces and the
   /// words.
   final OneStyle? style;
 
@@ -45,7 +45,7 @@ class OneStepProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final layers = [style, OneTheme.of(context).stepStyle];
+    final layers = [style, OneTheme.of(context).stepProgressStyle];
     final words = RawWidgetsLocalizations.of(context);
     final n = steps.length;
     final rest = OnePart(context, layers, const {});
@@ -54,22 +54,27 @@ class OneStepProgress extends StatelessWidget {
     Widget step(int i, Widget child) => Semantics(
       container: true,
       label: steps[i],
-      value: i < current ? words.doneButtonLabel : null,
-      selected: i == current,
+      value: i < currentStep ? words.doneButtonLabel : null,
+      selected: i == currentStep,
       hint: words.positionLabel(i + 1, n),
       excludeSemantics: true,
       child: child,
     );
-    Widget mark(int i) => _mark(
-      OnePart(context, layers, {if (i == current) WidgetState.selected}),
-      i,
-      words.formatDecimal(i + 1),
-    );
-    Widget name(int i, TextAlign align) => Text(
-      steps[i],
-      textAlign: align,
-      style: rest.text(quiet, i == current ? c.ink : c.inkMuted),
-    );
+    OnePart at(int i) =>
+        OnePart(context, layers, {if (i == currentStep) WidgetState.selected});
+    Widget mark(int i) => _mark(at(i), i, words.formatDecimal(i + 1));
+    Widget name(int i, TextAlign align) {
+      final part = at(i);
+      return Text(
+        steps[i],
+        textAlign: align,
+        style: part.text(
+          quiet,
+          part.ink(i == currentStep ? c.ink : c.inkMuted),
+        ),
+      );
+    }
+
     Widget line({required bool done}) => DecoratedBox(
       decoration: BoxDecoration(
         color: done ? rest.accent : c.off,
@@ -95,7 +100,7 @@ class OneStepProgress extends StatelessWidget {
                     child: SizedBox(
                       width: 2,
                       height: 14,
-                      child: line(done: i <= current),
+                      child: line(done: i <= currentStep),
                     ),
                   ),
                 step(
@@ -121,7 +126,7 @@ class OneStepProgress extends StatelessWidget {
                 width: math.max(0, wide - _size - 12),
                 top: _size / 2 - 1,
                 height: 2,
-                child: line(done: i < current),
+                child: line(done: i < currentStep),
               ),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -171,8 +176,8 @@ class OneStepProgress extends StatelessWidget {
 
   Widget _mark(OnePart part, int index, String number) {
     final c = part.colors;
-    final here = index == current;
-    final done = index < current;
+    final here = index == currentStep;
+    final done = index < currentStep;
     return part.surface(
       OneFace(
         fill: here || done ? part.accent : part.ground.fillColor(c),
@@ -209,7 +214,7 @@ class OneStepProgress extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IterableProperty<String>('steps', steps))
-      ..add(IntProperty('current', current))
+      ..add(IntProperty('currentStep', currentStep))
       ..add(DiagnosticsProperty<OneStyle>('style', style, defaultValue: null));
   }
 }

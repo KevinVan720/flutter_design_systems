@@ -1,7 +1,6 @@
 // A sign before a menu item's words: in the menu, the menu bar, and in the
 // place of a destructive item's cross.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:terminal_ui/terminal_parts.dart' show RawMenuEntry;
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'support/part_frame.dart';

@@ -1837,7 +1837,7 @@ class _AnimatedApplianceThemeState extends State<AnimatedApplianceTheme>
     if (widget.data == _to) return;
     _from = ApplianceThemeData.lerp(_from, _to, _t.value);
     _to = widget.data;
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+    if (rawReduceMotionOf(context)) {
       _t.value = 1;
       return;
     }

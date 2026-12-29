@@ -7,7 +7,7 @@ import '../material/light.dart';
 import '../material/surface.dart';
 import '../theme/effects.dart';
 import '../theme/theme.dart';
-import 'common.dart' show HologramPointed, hologramGlyphSize;
+import 'common.dart' show HologramPointed, hologramCorner, hologramGlyphSize;
 import 'editing.dart';
 
 /// A form field's frame: the label over the control, the help or the error
@@ -534,7 +534,9 @@ class _HologramTextFieldState extends State<HologramTextField> {
               },
             ),
       child: widget.labelText == null && name != null
-          ? Semantics(container: true, label: name, child: raw)
+          // On the field's own node: with one between, the text would move to
+          // another as a button comes beside it with the first letter.
+          ? Semantics(label: name, child: raw)
           : raw,
     );
   }
@@ -566,7 +568,7 @@ class _TakeKey extends StatelessWidget {
             builder: (context, pointed) => HologramSurface(
               kind: HologramSurfaceKind.control,
               states: {if (pointed) WidgetState.hovered},
-              radius: 5,
+              radius: hologramCorner(theme, 5),
               child: SizedBox(
                 // No taller than a line of the text.
                 height: 20,

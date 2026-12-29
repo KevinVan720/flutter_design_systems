@@ -1,7 +1,6 @@
 // Popover rows and message bar actions keep equal painted insets on touch
 // and pointer platforms, including when their hit targets grow.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:fluent2_design_ui/src/fluent2_design/components/input/field_core.dart'
     show Fluent2PopoverSurface;

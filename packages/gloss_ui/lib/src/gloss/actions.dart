@@ -725,6 +725,9 @@ class GlossSplitButton extends StatelessWidget {
         },
         itemBuilder: (context, action, states) => GlossMenuRow(
           label: action.labelWidget ?? Text(action.label),
+          icon: glossIconColumn(action.leading, [
+            for (final other in actions) other.leading,
+          ]),
           states: states,
         ),
         surfaceBuilder: (context, info, items) => GlossSurface(

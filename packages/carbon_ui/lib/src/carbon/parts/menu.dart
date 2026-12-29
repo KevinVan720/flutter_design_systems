@@ -144,6 +144,7 @@ class CarbonMenuRow extends StatelessWidget {
     this.hovered = false,
     this.focused = false,
     this.selected = false,
+    this.checked,
     this.isDestructiveAction = false,
     this.divider = false,
     this.leading,
@@ -173,6 +174,10 @@ class CarbonMenuRow extends StatelessWidget {
 
   /// Whether it is the chosen one: a tick at its end.
   final bool selected;
+
+  /// In a menu with choices, whether it is the one in force: a checkmark in a
+  /// column at its start, kept empty where it is not. Null: no column.
+  final bool? checked;
 
   /// Whether it destroys something: under the pointer it fills with the
   /// danger button's red, its text in text-on-color.
@@ -261,6 +266,19 @@ class CarbonMenuRow extends StatelessWidget {
             ),
             child: Row(
               children: [
+                if (checked case final on?) ...[
+                  SizedBox.square(
+                    dimension: layered.iconSize ?? 16,
+                    child: on
+                        ? CarbonIcon(
+                            CarbonIcons.checkmark,
+                            size: layered.iconSize ?? 16,
+                            color: glyph,
+                          )
+                        : null,
+                  ),
+                  const SizedBox(width: CarbonSpacing.spacing03),
+                ],
                 if (leading != null) ...[
                   IconTheme.merge(
                     data: IconThemeData(
@@ -336,11 +354,18 @@ class CarbonMenuRow extends StatelessWidget {
   }
 }
 
+/// What stands in the checkmark's column of [item]'s row in a menu of [items]:
+/// null where none of them is a choice, as the menu then has no such column.
+bool? carbonMenuMark(List<CarbonMenuItem> items, CarbonMenuItem? item) =>
+    items.any((other) => other.checked != null) ? item?.checked ?? false : null;
+
 /// A menu entry's row, for ui_core's menus: [entry]'s words, its glyph
-/// (a [CarbonMenuItem]'s), its shortcut and its tick, highlighted for [states].
+/// (a [CarbonMenuItem]'s), its shortcut and its checkmark among [items],
+/// highlighted for [states].
 Widget carbonMenuEntryRow(
   RawMenuEntry entry,
   Set<WidgetState> states, {
+  required List<CarbonMenuItem> items,
   List<RawStyle?> styles = const [],
 }) {
   final item = entry.data is CarbonMenuItem
@@ -351,7 +376,7 @@ Widget carbonMenuEntryRow(
     enabled: entry.enabled,
     leading: item?.icon == null ? null : carbonIconSlot(item!.icon!),
     trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
-    selected: entry.checked ?? false,
+    checked: carbonMenuMark(items, item),
     isDestructiveAction: entry.isDestructiveAction,
     styles: styles,
     focused: states.contains(WidgetState.focused),

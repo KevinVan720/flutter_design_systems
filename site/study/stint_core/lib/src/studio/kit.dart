@@ -167,6 +167,8 @@ class HoursTableWords {
     required this.strong,
     required this.cell,
     this.around = 0,
+    this.wraps = false,
+    this.even = false,
   });
 
   /// The columns' names, the cells, and the sums.
@@ -177,6 +179,12 @@ class HoursTableWords {
 
   /// The room beside the table that is not its own, such as a card's edges.
   final double around;
+
+  /// Whether a column's name may stand on two lines.
+  final bool wraps;
+
+  /// Whether the columns are of one width, that of the people twice as wide.
+  final bool even;
 }
 
 /// A figure of the report: what it counts, and its [value] or its [minutes].
@@ -217,6 +225,7 @@ class StudioText {
     required this.good,
     required this.goodGround,
     required this.bad,
+    this.lateForm,
   });
 
   /// A section's title, and a figure as large.
@@ -245,6 +254,13 @@ class StudioText {
 
   /// What is gone, what is new, the ground under it, and what is late.
   final Color faint, good, goodGround, bad;
+
+  /// The weight and the line of what is late, where a style has no colour that
+  /// says it.
+  final TextStyle? lateForm;
+
+  /// [style] for what is late, or over what was planned.
+  TextStyle late(TextStyle style) => style.copyWith(color: bad).merge(lateForm);
 }
 
 /// The [minutes] of a total's parts in whole hours that come to the total's own
@@ -845,6 +861,10 @@ abstract class StudioKit {
     bool wide = false,
   });
 
+  /// How far what belongs to the word of a quiet button reaches past its letters
+  /// on each side. A row it ends ends there.
+  double get actionFrame => 0;
+
   /// A button with a sign for its words. [badge] counts what it stands for.
   Widget signButton(
     BuildContext context,
@@ -1071,9 +1091,6 @@ abstract class StudioKit {
   /// How wide a talk's column is.
   double get talkWidth => 800;
 
-  /// How wide the list of the chats may be where it has a page of its own.
-  double get chatsWidth => 760;
-
   /// Whether the bar of a chat runs over the whole page. A chat with nothing
   /// beside its talk is one column, as wide as the talk, from the name of the chat
   /// to the field. A page whose bar runs on keeps its room, and holds the bar's
@@ -1207,9 +1224,20 @@ abstract class StudioKit {
   /// The report's figures, side by side.
   Widget figures(BuildContext context, List<StudioFigure> figures);
 
-  /// What [hoursTable] is set in, for a look whose report is the list a phone has
-  /// where those words have no room. Null leaves it a table at every width.
-  HoursTableWords? hoursTableWords(BuildContext context) => null;
+  /// What [hoursTable] is set in. The report measures the table by it: where a
+  /// figure would break or lie out of sight, it is the list a phone has.
+  HoursTableWords hoursTableWords(BuildContext context) {
+    final row = text(context).row;
+    return HoursTableWords(
+      head: row,
+      body: row,
+      strong: row.copyWith(fontWeight: FontWeight.w700),
+      cell: 32,
+      around: 40,
+      wraps: true,
+      even: true,
+    );
+  }
 
   /// A line for each teammate, a column for each of the [projects] with the
   /// minutes on it, and what all of it comes to at the end and at the foot.

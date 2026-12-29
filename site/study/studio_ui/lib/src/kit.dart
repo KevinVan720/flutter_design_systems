@@ -648,7 +648,9 @@ class _DeskKit extends StudioKit {
                     : Directionality.of(context) == TextDirection.rtl
                     ? .5
                     : 0,
-                duration: const Duration(milliseconds: 160),
+                duration: rawReduceMotionOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 160),
                 child: Icon(
                   LucideIcons.chevronRight,
                   size: 14,
@@ -1211,13 +1213,16 @@ class _DeskKit extends StudioKit {
       StudioArrivingText.rich(span, done: true, isNew: isNew, textStyle: style);
 
   @override
-  Widget appear({required bool isNew, required Widget child}) =>
-      TweenAnimationBuilder<double>(
-        tween: Tween(begin: isNew ? 0 : 1, end: 1),
-        duration: const Duration(milliseconds: 220),
-        builder: (context, v, child) => Opacity(opacity: v, child: child),
-        child: child,
-      );
+  Widget appear({required bool isNew, required Widget child}) => Builder(
+    builder: (context) => TweenAnimationBuilder<double>(
+      tween: Tween(begin: isNew ? 0 : 1, end: 1),
+      duration: rawReduceMotionOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 220),
+      builder: (context, v, child) => Opacity(opacity: v, child: child),
+      child: child,
+    ),
+  );
 
   // What a card shows.
 
@@ -1391,7 +1396,7 @@ class _DeskKit extends StudioKit {
     builder: (context, box) => StudioBoard<Task>(
       semanticLabel: label,
       columns: columns,
-      columnWidth: math.max(240, ((box.maxWidth - 36) / 4).floorToDouble()),
+      columnWidth: math.max(leastStage(context), ((box.maxWidth - 36) / 4).floorToDouble()),
       keyOf: (task) => task.id,
       labelOf: (task) => context.words.text(task.title),
       canMove: canMove,
@@ -1503,27 +1508,36 @@ class _DeskKit extends StudioKit {
   }) async {
     T? chosen;
     final atEnd = standsAtEnd(anchor);
+    final isChoice = choices.any((choice) => choice.chosen);
     await openAt(
       anchor,
       label: label,
-      menu: (context, builder) => _MenuOver<int>(
-        label: label,
+      menu: (context, builder) => StudioMenu(
         alignEnd: atEnd,
-        value: switch (choices.indexWhere((choice) => choice.chosen)) {
-          -1 => null,
-          final i => i,
-        },
+        semanticLabel: label,
         items: [
-          for (final (i, choice) in choices.indexed)
-            StudioMenuEntry(
-              value: i,
+          for (final choice in choices)
+            StudioMenuItem(
               label: Text(choice.label),
-              icon: choice.leading,
+              // The words say it.
+              icon: choice.leading == null
+                  ? null
+                  : ExcludeSemantics(child: choice.leading),
+              checked: isChoice ? choice.chosen : null,
               isDestructiveAction: choice.danger,
+              onPressed: () => chosen = choice.value,
             ),
         ],
-        onChosen: (i) => chosen = choices[i].value,
-        anchorBuilder: builder,
+        builder: (context, toggle, open) => builder(
+          context,
+          RawOverlayAnchor(
+            controller: MenuController(),
+            isOpen: open,
+            open: toggle,
+            close: toggle,
+            toggle: toggle,
+          ),
+        ),
       ),
     );
     return chosen;
@@ -1678,10 +1692,21 @@ class _ClockLine extends StatelessWidget {
           semanticLabel: label,
           width: 280,
           alignEnd: true,
-          builder: (context, toggle, open) => StudioButton(
-            Text(time, semanticsLabel: '$label: $time'),
-            style: _DeskKit.small,
-            onPressed: toggle,
+          // Two lines of a form touch: the bezels of their keys don't, and
+          // all times are as wide.
+          builder: (context, toggle, open) => Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: StudioButton(
+              Text(
+                time,
+                semanticsLabel: '$label: $time',
+                style: const TextStyle(
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
+              ),
+              style: _DeskKit.small,
+              onPressed: toggle,
+            ),
           ),
           content: (context, close) => StudioTimePicker(
             semanticLabel: label,

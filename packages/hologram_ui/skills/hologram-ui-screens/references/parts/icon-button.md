@@ -1,0 +1,57 @@
+# Icon button: `HologramIconButton`
+
+An icon button is a button with a symbol in place of words.
+
+**Use it** for a familiar action in a bar or beside an item, such as search, close or delete.
+
+**Use instead:**
+
+- [`HologramButton`](button.md) when the symbol alone could be misread.
+- [`HologramToolbar`](toolbar.md) for a whole set of tools.
+
+## How it is made
+
+`HologramIconButton(…)`
+
+- `required Widget icon`: The glyph.
+- `required String semanticLabel`: What the button does, for a screen reader.
+- `required VoidCallback? onPressed`: Called on a tap; null turns it off.
+- `bool? selected`: Whether a toggle is on; null when it is not a toggle.
+- `bool outlined = false`: Whether it shows a control's edge at rest.
+- `FocusNode? focusNode`: The focus node.
+- `bool autofocus = false`: Whether it takes focus first.
+
+## Add a day
+
+Activate the plus to extend a loan by one day. The number below it shows the new loan period.
+
+```dart
+import 'package:hologram_ui/hologram_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+class AddADay extends StatefulWidget {
+  const AddADay({super.key});
+
+  @override
+  State<AddADay> createState() => _AddADayState();
+}
+
+class _AddADayState extends State<AddADay> {
+  int days = 7;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      HologramIconButton(
+        icon: const Icon(LucideIcons.plus),
+        semanticLabel: 'Add a day',
+        outlined: true,
+        onPressed: () => setState(() => days++),
+      ),
+      const SizedBox(height: 12),
+      Text('Loan period: $days days'),
+    ],
+  );
+}
+```

@@ -14,6 +14,7 @@ import '../parts/cap_label.dart';
 import '../parts/part_style.dart';
 import '../parts/state_container.dart';
 import '../parts/whole_words.dart';
+import '../shape.dart';
 import '../spacing.dart';
 import '../theme.dart';
 import 'loading.dart';
@@ -209,12 +210,17 @@ class ExpressiveSlideToConfirm extends StatelessWidget {
                     top: _inset,
                     bottom: _inset,
                     width: height - 2 * _inset,
-                    // A filled icon button: held, its corners tighten.
+                    // A filled icon button: held, its corners tighten, as far as
+                    // the round it stands in at the track's end leaves them room.
                     child: ExpressiveStateContainer(
                       states: settled
                           ? const {}
                           : ({...states}..remove(WidgetState.focused)),
-                      shape: held ? t.shapes.large : t.shapes.full,
+                      shape: held
+                          ? const ExpressiveCornerBorder.all(
+                              ExpressiveCornerSize.fraction(.42),
+                            )
+                          : t.shapes.full,
                       color: off
                           ? c.onSurface.withValues(alpha: .12)
                           : run.fill,

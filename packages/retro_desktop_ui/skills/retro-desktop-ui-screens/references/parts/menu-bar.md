@@ -1,0 +1,70 @@
+# Menu bar: `RetroDesktopMenuBar`
+
+A menu bar holds all the commands of an app in a row of named menus.
+
+**Use it** on a desktop, for an app with many commands, such as an editor.
+
+**Use instead:**
+
+- [`RetroDesktopMenuAnchor`](menu.md) for the commands of one thing.
+- [`RetroDesktopToolbar`](toolbar.md) for the few tools people need all the time.
+
+## How it is made
+
+`RetroDesktopMenuBar(…)`
+
+- `required List<RawMenuEntry> menus`: Top-level menus and their ordered commands.
+- `String? semanticLabel`: The bar's name for a screen reader.
+- `Widget? leading`: Before the titles: the app's mark.
+- `Widget? trailing`: At the bar's end: a fact or one quiet action.
+
+Used with it: [`RetroDesktopSurface`](page.md).
+
+## Run an editing command
+
+Open Edit and choose Mark reviewed. Reopen Edit and choose Clear review to restore the draft.
+
+```dart
+import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+
+class EditNote extends StatefulWidget {
+  const EditNote({super.key});
+  @override
+  State<EditNote> createState() => _EditNoteState();
+}
+
+class _EditNoteState extends State<EditNote> {
+  bool reviewed = false;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 460),
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RetroDesktopMenuBar(
+            menus: [
+              RawMenuEntry(
+                label: 'Edit',
+                children: [
+                  RawMenuEntry(
+                    label: 'Mark reviewed',
+                    onPressed: () => setState(() => reviewed = true),
+                  ),
+                  RawMenuEntry(
+                    label: 'Clear review',
+                    onPressed: () => setState(() => reviewed = false),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(reviewed ? 'Reviewed' : 'Draft'),
+        ],
+      ),
+    ),
+  );
+}
+```

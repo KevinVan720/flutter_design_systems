@@ -1,3 +1,61 @@
+## 5.11.0
+
+### Added
+
+- `CyberdeckMenuItem.checked`: the choice in force has a check at the end of its row in `CyberdeckMenu`, before the keys.
+  The rows' texts keep one edge, and a screen reader says that it is chosen.
+
+### Changed
+
+- On a phone the button in a `CyberdeckScreen`'s footer is as wide as the page. It was as wide as its words, in the
+  middle. From 600 wide it stands at the end, as wide as its words, as before.
+- A `CyberdeckMenu` and a `CyberdeckContextMenu` are as wide as their words, from 180 up to the width they always had
+  (320 and 300). `minimumSize` in the menu's style widens them, as before.
+
+### Fixed
+
+- An entry is drawn as given in a `CyberdeckContextMenu` and a `CyberdeckMenuBar`: its `leading` stands before its words
+  and its check at the end, and in the bar one that destroys something is in the danger colour. They were left out.
+- A press on a `CyberdeckOtpField`, or on what has a `CyberdeckTooltip`, no longer reaches what lies behind it.
+- The words of a menu start at one edge as soon as one of its entries has an icon: `CyberdeckMenu`,
+  `CyberdeckContextMenu` and `CyberdeckMenuBar`. Those without one started further out.
+- The `leading` of a `RawSplitAction` is drawn in the menu of a `CyberdeckSplitButton`. It was left out.
+- A long label takes a second line before a `CyberdeckButton` cuts it, and a third in large text, and the button grows.
+  It was cut after one. A label that fits looks as before, and a height the style sets keeps as many lines as it holds.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+- With less motion a page is there, and gone, within 100 ms. With an iPhone's Reduce Motion it faded for as long as it
+  is otherwise cut in, 220 ms.
+
+## 5.10.0
+
+### Added
+
+- A skill for coding agents, `cyberdeck-ui-screens`: which part to use for what, their names and parameters, what
+  makes a screen Cyberpunk, and a checklist. `dart run skills@ get --skill cyberdeck-ui-screens` puts it in your app.
+
+### Changed
+
+- A `CyberdeckScreen` stands in the middle of a wide window, with its bar and its footer, the open grid on both sides
+  of it. It stood at the start. `alignment` stands it elsewhere: `AlignmentDirectional.topStart` where it was.
+
+### Fixed
+
+- The line along the top of a `CyberdeckAppBar`, and of a `CyberdeckScaffold`'s rail and sidebar, runs under a phone's
+  status bar. It ran along the screen's edge, over the signs there, and a round corner cut it.
+- An open menu has its line down both sides, and so do the lists of `CyberdeckSelect`, `CyberdeckCombobox`,
+  `CyberdeckSplitButton`, `CyberdeckMenuBar` and `CyberdeckMentions`, and the menu of a chosen text. The rows lay over it.
+- A frame keeps its line where what is in it runs to its sides: `CyberdeckTable` and `CyberdeckDataTable` beside their
+  head, `CyberdeckDataFrame` beside a chosen row, `CyberdeckCodeBlock` beside a changed line, and `CyberdeckMedia`,
+  `CyberdeckCarousel` and a `CyberdeckAvatar` with a picture all round it.
+- New `colors` in `CyberdeckThemeData.copyWith` change the text's colours alone. The typeface, sizes and lettering you had
+  set in the `textTheme` went back to Cyberdeck's own.
+- A key with words at the end of a page's bar stands on the page's margin; it stood 8 outside it.
+- `package:cyberdeck_ui/cyberdeck_ui.dart` exports ui_core's `RawCarouselController`, `RawCommand`, `RawCorner`,
+  `RawCornerStyle`, `RawCorners`, `RawDataColumn`, `RawDataTableController`, `RawForm`, `RawGlyph`, `RawGlyphs`,
+  `RawMotion`, `RawNamedPalette`, `RawPieSlice`, `RawRangeValues`, `RawSplitAction`, `RawStyle`, `RawSwipeAction`,
+  `RawTapTargetScope`, `RawTextField`, `RawThemeExtension`, `RawThemeExtensions`, `RawTimeOfDay`, `RawTreeController`
+  and `RawTypeface`, which the README and the docs tell a page to use. It had to import ui_core for them.
+
 ## 5.9.0
 
 ### Added

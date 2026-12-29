@@ -1,7 +1,7 @@
 name: material_expressive_ui
 description: >-
   Unofficial Material 3 Expressive for Flutter, ported from Compose: shapes that morph on springs, a 35-shape library, tonal colour and motion that overshoots.
-version: 5.6.0
+version: 5.6.2
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/material_expressive/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/material_expressive_ui
@@ -15,11 +15,11 @@ topics:
 screenshots:
   - description: "Material 3 Expressive on a 1024 × 768 desktop in light mode: the running timer in a scalloped pink shape beside questions from agents."
     path: screenshots/desktop_light.webp
-  - description: "Material 3 Expressive on a 375 × 812 phone in light mode: a wavy line for the weekly target over the week's hours as rounded bars."
+  - description: "Material 3 Expressive on a 402 × 874 phone in light mode: a wavy line for the weekly target over the week's hours as rounded bars."
     path: screenshots/phone_light.webp
   - description: "Material 3 Expressive on a 1024 × 768 desktop in dark mode: projects on rounded cards with their hours, people and agents."
     path: screenshots/desktop_dark.webp
-  - description: "Material 3 Expressive on a 375 × 812 phone in dark mode: the running timer in a large scalloped shape over Switch task and Stop."
+  - description: "Material 3 Expressive on a 402 × 874 phone in dark mode: the running timer in a large scalloped shape over Switch task and Stop."
     path: screenshots/phone_dark.webp
 
 environment:
@@ -31,7 +31,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.18.0
+  ui_core: ^3.20.0
   material_color_utilities: ^0.13.0
 
 dev_dependencies:
@@ -42,7 +42,7 @@ dev_dependencies:
     sdk: flutter
   leak_tracker_flutter_testing: any
   material_ui: ^1.9.0
-  ui_core_test: ^2.9.0
+  ui_core_test: ^2.11.0
 
 flutter:
   # Material's sparkle ripple (Android), copied with the ripple. Under lib/, so

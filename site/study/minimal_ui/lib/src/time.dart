@@ -8,25 +8,27 @@ extension _Time on _WorkspaceState {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          MinimalAppBar(
-            title: w.time,
-            large: false,
-            actions: [
-              if (context.isPhone)
-                _IconAct(
-                  icon: LucideIcons.plus,
-                  label: w.addEntry,
-                  act: addTime,
-                )
-              else
-                MinimalButton(
-                  variant: MinimalButtonVariant.secondary,
-                  icon: const Icon(LucideIcons.plus),
-                  onPressed: addTime,
-                  child: Text(w.addEntry),
-                ),
-              ?searchAct,
-            ],
+          _InBar(
+            child: MinimalAppBar(
+              title: w.time,
+              large: false,
+              actions: [
+                if (context.isPhone)
+                  _IconAct(
+                    icon: LucideIcons.plus,
+                    label: w.addEntry,
+                    act: addTime,
+                  )
+                else
+                  MinimalButton(
+                    variant: _newAct(context),
+                    icon: const Icon(LucideIcons.plus),
+                    onPressed: addTime,
+                    child: Text(w.addEntry),
+                  ),
+                ?searchAct,
+              ],
+            ),
           ),
           _BarTabs(
             selected: view.index,

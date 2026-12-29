@@ -26,7 +26,7 @@ class _StartListState extends State<StartList> {
               ],
             )
           : WeStatusView(
-              icon: WeIcons.folder,
+              icon: const WeIcon(WeIcons.folder),
               title: const Text('No books yet'),
               message: const Text('Books you save will appear here.'),
               actions: [

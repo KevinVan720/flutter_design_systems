@@ -458,7 +458,7 @@ class WeRadioGroup<T> extends StatelessWidget {
     this.itemBuilder,
     this.isEnabled,
     this.direction = Axis.vertical,
-    this.legendText,
+    this.labelText,
     this.helperText,
     this.errorText,
     this.semanticLabel,
@@ -487,7 +487,7 @@ class WeRadioGroup<T> extends StatelessWidget {
   final Axis direction;
 
   /// The group's name over it.
-  final String? legendText;
+  final String? labelText;
 
   /// A line under it.
   final String? helperText;
@@ -495,7 +495,7 @@ class WeRadioGroup<T> extends StatelessWidget {
   /// What is wrong, under it in place of [helperText].
   final String? errorText;
 
-  /// What a screen reader calls it; [legendText] when null.
+  /// What a screen reader calls it; [labelText] when null.
   final String? semanticLabel;
 
   /// Each choice's look over [WeThemeData.radioStyle].
@@ -535,7 +535,7 @@ class WeRadioGroup<T> extends StatelessWidget {
       ),
     );
     return weField(
-      labelText: legendText,
+      labelText: labelText,
       helperText: helperText,
       errorText: errorText,
       enabled: change != null,

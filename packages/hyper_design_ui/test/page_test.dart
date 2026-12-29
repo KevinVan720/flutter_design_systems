@@ -233,7 +233,7 @@ void main() {
     await show(
       tester,
       HyperCheckboxGroup<String>(
-        legendText: 'Send me',
+        labelText: 'Send me',
         options: const ['Comments', 'Reminders'],
         labelOf: (option) => option,
         value: const {'Comments'},
@@ -247,7 +247,7 @@ void main() {
     await show(
       tester,
       HyperRadioGroup<String>(
-        legendText: 'Sort by',
+        labelText: 'Sort by',
         options: const ['Due', 'Name'],
         labelOf: (option) => option,
         groupValue: 'Due',

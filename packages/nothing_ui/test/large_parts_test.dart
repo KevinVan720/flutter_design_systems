@@ -11,6 +11,7 @@ void main() => testLargeParts(
       debugShowCheckedModeBanner: false,
       home: child,
     ),
+    slideFillInset: 4,
     slideToConfirm: (label, onConfirm) =>
         NothingSlideToConfirm(label: label, onConfirm: onConfirm),
     holdToConfirm: (label, onConfirm) =>

@@ -236,6 +236,7 @@ class _SpectrumPromptFieldState extends State<SpectrumPromptField> {
             child: SpectrumPromptGlow(
               isBusy: widget.isGenerating,
               hasRing: !compact,
+              radius: part.corners.panel * (compact ? 1 : 1.5),
               outline: _focus.hasFocus && MediaQuery.highContrastOf(context)
                   ? c.body
                   : null,
@@ -370,6 +371,8 @@ class _SpectrumPromptFieldState extends State<SpectrumPromptField> {
         SpectrumButton.icon(
           size: part.size,
           staticColor: own,
+          // On the light it is filled in every theme.
+          fillStyle: SpectrumFillStyle.fill,
           semanticLabel: stops ? widget.stopLabel! : widget.sendLabel,
           onPressed: stops
               ? widget.onStop

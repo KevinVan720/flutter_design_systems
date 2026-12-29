@@ -5,6 +5,7 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -13,6 +14,7 @@ import 'icons.dart';
 import 'parts/styled.dart';
 import 'parts/words.dart';
 import 'pencil.dart';
+import 'route_theme.dart';
 import 'theme.dart';
 
 /// A dialog: paper laid over the page, a darker pencil drawn round it,
@@ -188,6 +190,7 @@ Future<T?> showSketchDialog<T>({
   final spring =
       sketchSpring(RawStyleOf([theme.dialogStyle], const {})) ??
       SketchMotion.of(context).panelSpring;
+  final dressed = sketchRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
       motion: RawMotion.spring(
@@ -197,9 +200,8 @@ Future<T?> showSketchDialog<T>({
       isAlert: isAlert,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
-      builder: (context, details) => SketchTheme(
-        data: theme,
-        child: RawAboveKeyboard(
+      builder: (context, details) => dressed(
+        RawAboveKeyboard(
           child: SafeArea(
             child: Center(
               child: Padding(
@@ -363,11 +365,13 @@ class SketchSheet extends StatelessWidget {
           SketchSpacing.large,
         );
     const box = Size(400, 300);
-    const corners = RawCorners(
+    final dialog = RawBottomSheetRoute.isDialogOf(context);
+    final foot = dialog ? RawCorner.large : RawCorner.none;
+    final corners = RawCorners(
       topStart: RawCorner.large,
       topEnd: RawCorner.large,
-      bottomStart: RawCorner.none,
-      bottomEnd: RawCorner.none,
+      bottomStart: foot,
+      bottomEnd: foot,
     );
     return ConstrainedBox(
       constraints: sketchConstraints(
@@ -411,55 +415,60 @@ class SketchSheet extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const SizedBox(height: SketchSpacing.regular),
-                          Padding(
-                            padding: const EdgeInsetsDirectional.fromSTEB(
-                              SketchSpacing.large,
-                              SketchSpacing.small,
-                              SketchSpacing.regular,
-                              0,
-                            ),
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                minHeight: RawTapTargets.of(context)
-                                    .touch
-                                    .height,
+                          // Room for the grip.
+                          if (!dialog)
+                            const SizedBox(height: SketchSpacing.regular),
+                          if (title != null || onClose != null)
+                            Padding(
+                              padding: EdgeInsetsDirectional.fromSTEB(
+                                SketchSpacing.large,
+                                dialog
+                                    ? SketchSpacing.regular
+                                    : SketchSpacing.small,
+                                SketchSpacing.regular,
+                                0,
                               ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: title == null
-                                        ? const SizedBox()
-                                        : Semantics(
-                                            header: true,
-                                            // A title wraps, as the dialog's
-                                            // does.
-                                            child: sketchSlotText(
-                                              title!,
-                                              maxLines: 3,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: theme.textTheme.title
-                                                  .merge(layered.textStyle)
-                                                  .copyWith(
-                                                    color:
-                                                        layered.foregroundColor,
-                                                  ),
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  minHeight: RawTapTargets.of(context)
+                                      .touch
+                                      .height,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: title == null
+                                          ? const SizedBox()
+                                          : Semantics(
+                                              header: true,
+                                              // A title wraps, as the dialog's
+                                              // does.
+                                              child: sketchSlotText(
+                                                title!,
+                                                maxLines: 3,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: theme.textTheme.title
+                                                    .merge(layered.textStyle)
+                                                    .copyWith(
+                                                      color: layered
+                                                          .foregroundColor,
+                                                    ),
+                                              ),
                                             ),
-                                          ),
-                                  ),
-                                  if (onClose != null)
-                                    SketchIconButton(
-                                      icon: sketchGlyph(
-                                        context,
-                                        RawGlyph.close,
-                                      ),
-                                      semanticLabel: words.closeButtonLabel,
-                                      onPressed: onClose,
                                     ),
-                                ],
+                                    if (onClose != null)
+                                      SketchIconButton(
+                                        icon: sketchGlyph(
+                                          context,
+                                          RawGlyph.close,
+                                        ),
+                                        semanticLabel: words.closeButtonLabel,
+                                        onPressed: onClose,
+                                      ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
                         ],
                       ),
                       bottom: footer.isEmpty
@@ -577,10 +586,12 @@ class _GripPainter extends CustomPainter {
 
 // Slides [builder]'s sheet up from the screen's foot on the app's root
 // navigator: the page dims; a tap on the dim (unless [barrierDismissible]
-// is false), Escape or a drag down closes it.
+// is false), Escape or a drag down closes it. In a window [dialogFrom] wide it
+// stands in the middle.
 Future<T?> _showSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
+  required double? dialogFrom,
   bool barrierDismissible = true,
   String? semanticLabel,
 }) {
@@ -588,10 +599,12 @@ Future<T?> _showSheet<T>({
   final spring =
       sketchSpring(RawStyleOf([theme.sheetStyle], const {})) ??
       SketchMotion.of(context).sheetSpring;
+  final dressed = sketchRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       // Clear of a phone's status bar.
       useSafeArea: true,
+      dialogFrom: dialogFrom,
       motion: RawMotion.spring(
         dampingRatio: spring.dampingRatio,
         stiffness: spring.stiffness,
@@ -599,9 +612,8 @@ Future<T?> _showSheet<T>({
       barrierColor: theme.colors.scrim,
       barrierDismissible: barrierDismissible,
       semanticLabel: semanticLabel,
-      builder: (context, details) => SketchTheme(
-        data: theme,
-        child: _SheetScroll(
+      builder: (context, details) => dressed(
+        _SheetScroll(
           controller: details.scrollController,
           child: _AtTheFoot(
             onTap: barrierDismissible ? details.close : null,
@@ -613,8 +625,8 @@ Future<T?> _showSheet<T>({
   );
 }
 
-/// The width from which a window is a desk: there a bottom sheet shows as
-/// a dialog, and a scaffold's places stand in a side column.
+/// The width from which a window is a desk: there a scaffold's places stand in
+/// a side column.
 ///
 /// {@category Overlays}
 const double sketchDeskWidth = 1024;
@@ -622,10 +634,9 @@ const double sketchDeskWidth = 1024;
 /// A [SketchSheet] round [builder]'s content, named [title], with a close
 /// key and [footer] keys, sliding up from the screen's foot on the app's
 /// root navigator: the page dims; a tap on the dim (unless
-/// [barrierDismissible] is false), Escape or a drag down closes it. On a
-/// desk (from [sketchDeskWidth]) the same content shows as a
-/// [SketchDialog] in the window's middle instead, [footer] its keys (or
-/// a close key); with [dialogOnDesk] false it stays a sheet there too.
+/// [barrierDismissible] is false), Escape or a drag down closes it. In a window
+/// [dialogFrom] wide it stands in the middle, as a dialog; null keeps it at the
+/// foot there too.
 ///
 /// ```dart
 /// showSketchBottomSheet(context: context, title: const Text('Sort by'), builder: (context) => choices)
@@ -638,30 +649,12 @@ Future<T?> showSketchBottomSheet<T>({
   Widget? title,
   List<Widget> footer = const [],
   bool barrierDismissible = true,
-  bool dialogOnDesk = true,
+  double? dialogFrom = 600,
+  @Deprecated('Use dialogFrom: null.') bool dialogOnDesk = true,
 }) {
-  if (dialogOnDesk && MediaQuery.widthOf(context) >= sketchDeskWidth) {
-    return showSketchDialog<T>(
-      context: context,
-      barrierDismissible: barrierDismissible,
-      builder: (context) => SketchDialog(
-        title: title,
-        content: Builder(builder: builder),
-        actions: footer.isNotEmpty
-            ? footer
-            : [
-                SketchButton.text(
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  child: Text(
-                    RawWidgetsLocalizations.of(context).closeButtonLabel,
-                  ),
-                ),
-              ],
-      ),
-    );
-  }
   return _showSheet<T>(
     context: context,
+    dialogFrom: dialogOnDesk ? dialogFrom : null,
     barrierDismissible: barrierDismissible,
     semanticLabel: sketchStringOf(title),
     builder: (context) => SketchSheet(
@@ -702,6 +695,7 @@ Future<T?> showSketchSideSheet<T>({
   final spring =
       sketchSpring(RawStyleOf([theme.sheetStyle], const {})) ??
       SketchMotion.of(context).sheetSpring;
+  final dressed = sketchRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       motion: RawMotion.spring(
@@ -713,9 +707,8 @@ Future<T?> showSketchSideSheet<T>({
       barrierColor: theme.colors.scrim,
       barrierLabel: words.modalBarrierDismissLabel,
       semanticLabel: sketchStringOf(title),
-      builder: (context, details) => SketchTheme(
-        data: theme,
-        child: _SidePanel(
+      builder: (context, details) => dressed(
+        _SidePanel(
           details: details,
           title: title,
           footer: footer,
@@ -882,7 +875,8 @@ class SketchSheetAction<T> {
   final bool enabled;
 }
 
-/// Shows an action sheet: a sheet from the screen's foot with its [title]
+/// Shows an action sheet: a sheet from the screen's foot, in the middle of a
+/// window [dialogFrom] wide, with its [title]
 /// in the hand, its [message], a key for each action and Cancel under a
 /// pencil line. Gives back the chosen action's value, or null. [style]
 /// overrides, over [SketchThemeData.actionSheetStyle], what
@@ -906,10 +900,12 @@ Future<T?> showSketchActionSheet<T>({
   Widget? message,
   String? cancelLabel,
   SketchStyle? style,
+  double? dialogFrom = 600,
 }) {
   final words = RawWidgetsLocalizations.of(context);
   return _showSheet<T>(
     context: context,
+    dialogFrom: dialogFrom,
     semanticLabel: sketchStringOf(title),
     builder: (context) => _ActionSheet<T>(
       title: title,
@@ -1124,43 +1120,61 @@ class _Toast extends StatelessWidget {
                     constraints: const BoxConstraints(minHeight: 48),
                     child: Row(
                       children: [
+                        // The action stands on the line of the words, and in the middle of
+                        // several.
                         Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: SketchSpacing.small,
-                            ),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                if (t.title != null)
-                                  Text(
-                                    t.title!,
-                                    style: theme.textTheme.label
-                                        .merge(layered.textStyle)
-                                        .copyWith(color: ink),
+                          child: Row(
+                            crossAxisAlignment:
+                                t.title == null && !t.message.contains('\n')
+                                ? CrossAxisAlignment.baseline
+                                : CrossAxisAlignment.center,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              Expanded(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: SketchSpacing.small,
                                   ),
-                                Text(
-                                  t.message,
-                                  style: theme.textTheme.body
-                                      .copyWith(color: ink)
-                                      .merge(layered.textStyle),
+                                  child: _MidLine(
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        if (t.title != null)
+                                          Text(
+                                            t.title!,
+                                            style: theme.textTheme.label
+                                                .merge(layered.textStyle)
+                                                .copyWith(color: ink),
+                                          ),
+                                        Text(
+                                          t.message,
+                                          style: theme.textTheme.body
+                                              .copyWith(color: ink)
+                                              .merge(layered.textStyle),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              if (t.actionLabel != null &&
+                                  details.runAction != null) ...[
+                                const SizedBox(width: SketchSpacing.small),
+                                SketchButton.text(
+                                  onPressed: details.runAction!,
+                                  style: RawStyle(
+                                    foregroundColor: WidgetStatePropertyAll(
+                                      action,
+                                    ),
+                                  ),
+                                  child: Text(t.actionLabel!),
                                 ),
                               ],
-                            ),
+                            ],
                           ),
                         ),
-                        if (t.actionLabel != null &&
-                            details.runAction != null) ...[
-                          const SizedBox(width: SketchSpacing.small),
-                          SketchButton.text(
-                            onPressed: details.runAction!,
-                            style: RawStyle(
-                              foregroundColor: WidgetStatePropertyAll(action),
-                            ),
-                            child: Text(t.actionLabel!),
-                          ),
-                        ],
                         SketchIconButton(
                           icon: sketchGlyph(
                             context,
@@ -1181,6 +1195,38 @@ class _Toast extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// The words of a toast, on whose line its action stands. The line of several is
+/// in their middle, where the toast's sign stands.
+class _MidLine extends SingleChildRenderObjectWidget {
+  const _MidLine({required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderMidLine();
+}
+
+class _RenderMidLine extends RenderProxyBox {
+  /// How far the middle of words [height] high is under the one of a line.
+  double _down(double height) =>
+      (height - child!.getMinIntrinsicHeight(double.infinity)) / 2;
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) {
+    final first = super.computeDistanceToActualBaseline(baseline);
+    return first == null ? null : first + _down(size.height);
+  }
+
+  @override
+  double? computeDryBaseline(
+    BoxConstraints constraints,
+    TextBaseline baseline,
+  ) {
+    final first = super.computeDryBaseline(constraints, baseline);
+    return first == null
+        ? null
+        : first + _down(getDryLayout(constraints).height);
   }
 }
 

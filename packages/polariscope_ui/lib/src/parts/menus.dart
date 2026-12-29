@@ -30,6 +30,7 @@ class PolariscopeMenuEntry {
     this.onPressed,
     this.children,
     this.icon,
+    this.checked,
     this.shortcut,
     this.isDestructiveAction = false,
   }) : divider = false;
@@ -41,6 +42,7 @@ class PolariscopeMenuEntry {
       onPressed = null,
       children = null,
       icon = null,
+      checked = null,
       shortcut = null,
       isDestructiveAction = false,
       divider = true;
@@ -60,6 +62,10 @@ class PolariscopeMenuEntry {
   /// An icon before the words.
   final Widget? icon;
 
+  /// Whether it is the choice in force: a check at its end, and a screen
+  /// reader says so. Null where the item is no choice.
+  final bool? checked;
+
   /// The keys that do it too, as words (`Ctrl+S`).
   final String? shortcut;
 
@@ -76,6 +82,7 @@ class PolariscopeMenuEntry {
           labelWidget: labelWidget,
           leading: icon,
           onPressed: onPressed,
+          checked: checked,
           shortcut: shortcut,
           isDestructiveAction: isDestructiveAction,
           children: children?.map((e) => e._entry()).toList(),
@@ -302,6 +309,10 @@ class PolariscopeMenu extends StatelessWidget {
       'A PolariscopeMenu opens no submenus: give them to a '
       'PolariscopeContextMenu or a PolariscopeMenuBar.',
     );
+    // The choice in force, which the keys start on.
+    final chosen = entries
+        .where((e) => (e.checked ?? false) && e.onPressed != null)
+        .firstOrNull;
     return RawPopover(
       arrowKeyNavigation: true,
       semanticLabel: semanticLabel,
@@ -330,7 +341,11 @@ class PolariscopeMenu extends StatelessWidget {
                   },
                   null => null,
                 },
-                role: RawButtonRole.menuItem,
+                autofocus: identical(entry, chosen),
+                role: entry.checked == null
+                    ? RawButtonRole.menuItem
+                    : RawButtonRole.button,
+                checked: entry.checked,
                 semanticLabel: entry.label,
                 excludeSemantics: true,
                 builder: (context, states, _) => _row(entry._entry(), states),

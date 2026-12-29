@@ -32,8 +32,8 @@ abstract final class HologramProgram {
   /// The shader asset.
   static const String asset = 'packages/hologram_ui/shaders/hologram.frag';
 
-  /// How many floats the program takes: twelve `vec4` uniforms.
-  static const int floats = 48;
+  /// How many floats the program takes: twelve `vec4` uniforms and a `vec2`.
+  static const int floats = 50;
 
   /// The program, loaded on the first call; null if the asset cannot load
   /// (a widget test cannot read a package's shaders), in which case
@@ -107,6 +107,8 @@ abstract final class HologramProgram {
         u[45] = 0.1;
         u[46] = 0.1;
         u[47] = 1; // panel blank
+        u[48] = 0.5;
+        u[49] = 4; // outline between the corners, a bracket's arm
         for (var i = 0; i < floats; i++) {
           shader.setFloat(i, u[i]);
         }

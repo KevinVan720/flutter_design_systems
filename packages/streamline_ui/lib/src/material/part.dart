@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show rawReduceMotionOf;
 
 import '../theme/theme.dart';
 import 'ink.dart';
@@ -114,7 +115,7 @@ class _MetalPartState extends State<MetalPart> with TickerProviderStateMixin {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _still = rawReduceMotionOf(context);
     final motion = StreamlineTheme.of(context).motion;
     _press
       ..duration = motion.press

@@ -226,7 +226,7 @@ void main() {
     (
       'a day and a time',
       () => SpectrumDatePicker(
-        showsTime: true,
+        showTime: true,
         labelText: 'Meeting',
         value: DateTime(2026, 6, 18, 14, 30),
         firstDate: DateTime(2020),
@@ -267,8 +267,11 @@ void main() {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SpectrumStepProgress(steps: ['A', 'B', 'C'], current: 0),
-              const SpectrumPagination(page: 0, count: 5, onChanged: any),
+              const SpectrumStepProgress(
+                steps: ['A', 'B', 'C'],
+                currentStep: 0,
+              ),
+              const SpectrumPagination(page: 0, pageCount: 5, onChanged: any),
               SpectrumAvatarGroup(
                 max: 1,
                 children: [

@@ -110,7 +110,18 @@ class CivicTabBar extends StatefulWidget {
 
 class _CivicTabBarState extends State<CivicTabBar>
     with TickerProviderStateMixin {
-  late RawTabController _controller = _make();
+  late RawTabController _controller;
+  bool _made = false;
+
+  // Made as the bar comes, not when it is first laid out: a bar taken away
+  // before that would make it as it goes, where no theme can be read.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_made) return;
+    _controller = _make();
+    _made = true;
+  }
 
   RawTabController _make() => RawTabController(
     motion: RawMotion.spring(
@@ -364,6 +375,9 @@ class _Tab extends StatelessWidget {
         ? civicShape(t, so, RawCorner.none)
         : null;
     final least = t.controlHeight + 4;
+    // Across the room, at the tab's top: a label's underline never lifts or
+    // drops it as the choice moves. A box holds its name in the middle.
+    final at = boxed ? Alignment.center : Alignment.topCenter;
     final face = CivicSpringValue(
       value: states.contains(WidgetState.focused) ? 1 : 0,
       role: CivicMotionRole.focus,
@@ -416,10 +430,9 @@ class _Tab extends StatelessWidget {
                 words: icon == null ? civicTextOf(label) : null,
                 name: name,
                 style: base,
-                // Across the room, at the tab's top as before: a label's
-                // underline never lifts or drops it as the choice moves.
+                alignment: at,
                 child: Align(
-                  alignment: Alignment.topCenter,
+                  alignment: at,
                   widthFactor: 1,
                   heightFactor: 1,
                   child: CivicUnderlined(
@@ -504,12 +517,14 @@ class _BoldRoom extends StatelessWidget {
     required this.words,
     required this.name,
     required this.style,
+    required this.alignment,
     required this.child,
   });
 
   final String? words;
   final Widget name;
   final TextStyle style;
+  final Alignment alignment;
   final Widget child;
 
   @override
@@ -522,7 +537,7 @@ class _BoldRoom extends StatelessWidget {
       );
     }
     return Stack(
-      alignment: Alignment.topCenter,
+      alignment: alignment,
       children: [
         Visibility.maintain(
           visible: false,

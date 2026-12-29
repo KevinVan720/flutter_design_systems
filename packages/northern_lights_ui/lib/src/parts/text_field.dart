@@ -549,13 +549,14 @@ String _apart(String words) => '${Unicode.FSI}$words${Unicode.PDI}';
 AuroraFace auroraWellFace(AuroraPart part) {
   final c = part.colors;
   final focused = part.isFocused && !part.isDisabled;
+  final wrong = part.isError && !part.hasErrorSide;
   final own = part.face(AuroraFace(fill: c.well, hairline: 0.11, radius: 13));
   if (part.isDisabled) return own.copyWith(hairline: 0.07);
   if (part.isPlain) {
     return own.copyWith(
       hairline: part.isPressed ? 0.34 : (part.isHovered ? 0.24 : null),
       line: focused ? 1 : 0,
-      edge: part.isError ? c.danger : null,
+      edge: wrong ? c.danger : null,
     );
   }
   return own.copyWith(
@@ -564,6 +565,6 @@ AuroraFace auroraWellFace(AuroraPart part) {
     lights: part.isError ? AuroraLights.danger : null,
     flare: focused ? const AuroraFlare(width: 1, maxWidth: 240) : null,
     // What is wrong has a red line round it: light would read as in use.
-    edge: part.isError ? c.danger : null,
+    edge: wrong ? c.danger : null,
   );
 }

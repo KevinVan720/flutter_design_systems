@@ -805,7 +805,9 @@ class FrostedGrain with Diagnosticable {
 /// The rim of light along a glass's edge and the sheen along its lit side:
 /// [width] how wide the rim and the sheen are, [strength] how bright (0 none,
 /// 1 Frosted's own, more for a stronger catch of light), and [angle] where
-/// the light comes from, in degrees clockwise from straight above.
+/// the light comes from, in degrees clockwise from straight above. A field, a
+/// checkbox, a radio and a switch keep their line at a lower [strength]: an
+/// empty one would have nothing else to be seen by.
 ///
 /// ```dart
 /// FrostedThemeData.opal().copyWith(rim: const FrostedRim(strength: 1.6))

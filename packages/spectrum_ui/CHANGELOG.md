@@ -1,3 +1,72 @@
+## 1.1.0
+
+### Added
+
+- `SpectrumThemeData.outlinedButtons`: the variants of a `SpectrumButton` and a `SpectrumSplitButton` that have an edge
+  alone where a button doesn't say, as the main, the secondary and the negative one had in the first Spectrum. A
+  button's own `fillStyle` goes before it; it is null now where none is given.
+
+### Fixed
+
+- A `SpectrumPromptField` takes its corner from `SpectrumCorners.panel`, and the ring round it and its glow follow. Its
+  corners were fixed. In the usual theme it looks as before.
+- A `SpectrumSplitButton` takes its corners from `SpectrumCorners.button`. It had round ends whatever the theme said.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+
+## 1.0.0
+
+The names stay as they are until 2.0. Some change once more before that, so that a part, a parameter or a style is called
+the same in every look.
+
+### Fixed
+
+- In `SpectrumBreadcrumbs` the button of the steps left out works over its whole width. At its outer edge a press did
+  nothing.
+
+### Moving from 0.x
+
+Set the constraint to `^1.0.0` and run `dart fix --apply`. It makes these changes:
+
+| 0.x | 1.0 |
+| --- | --- |
+| `SpectrumPagination.count` | `pageCount` |
+| `SpectrumStepProgress.current` | `currentStep` |
+| `SpectrumSegment.showsLabel` | `showLabel` |
+| `SpectrumPopover.showsArrow` | `showArrow` |
+| `SpectrumDatePicker.showsTime` | `showTime` |
+| `SpectrumNumberField.showsStepper` | `showStepper` |
+| `SpectrumKbd(label: '⌘K')` | `SpectrumKbd('⌘K')` |
+
+These are yours to make; the analyzer names each place:
+
+| 0.x | 1.0 |
+| --- | --- |
+| `RenderSpectrumSurface`, `SpectrumRunsInSight`, `spectrumPageMargin` | not in the library any more: they had no use outside |
+
+## 0.2.0
+
+### Added
+
+- A skill for coding agents, `spectrum-ui-screens`: which part to use for what, their names and parameters, what makes
+  a screen Adobe Spectrum, and a checklist. `dart run skills@ get --skill spectrum-ui-screens` puts it in your app.
+
+### Changed
+
+- In a window from 600 wide a bottom sheet and an action sheet are a modal in the middle: Adobe keeps a tray for small
+  screens. On a phone they rise from the foot as before. `dialogFrom` on `showSpectrumBottomSheet` and
+  `showSpectrumActionSheet` sets the width; null keeps them at the foot of every window.
+
+### Fixed
+
+- A style's `side` and `shadows` are drawn: the width of the line round a button, a field, a card, a menu or a dialog,
+  and shadows of your own. Both had no effect. In a theme they leave out quiet buttons and quiet pickers.
+- The words of a toast stand in the middle of the sign before them, and on the line of the action beside them. They
+  stood 1.5 over it.
+- New `colors` in `SpectrumThemeData.copyWith` colour the text too. It kept the old ones: dark words on a dark page. The
+  typeface, sizes, weights and colours you had set in the `textTheme` stay.
+- `package:spectrum_ui/spectrum_ui.dart` exports ui_core's `RawTapTargetScope`, `RawTapTargets` and `RawTypeface`, which
+  the README and the docs tell a page to use. It had to import ui_core for them.
+
 ## 0.1.0
 
 The first release of the Adobe Spectrum look: grey frames round white panels, black headings, pills that decide and boxes

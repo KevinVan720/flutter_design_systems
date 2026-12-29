@@ -1,0 +1,40 @@
+// The names northern_lights_ui 1.0.0 changes. names_1_0.dart calls them as before `dart fix --apply`, names_1_0.dart.expect
+// as after.
+// ignore_for_file: avoid_print, missing_required_argument
+import 'package:northern_lights_ui/northern_lights_ui.dart';
+
+void calls(
+  AuroraPagination auroraPagination,
+  AuroraStepProgress auroraStepProgress,
+  AuroraRadioGroup auroraRadioGroup,
+  AuroraCheckboxGroup auroraCheckboxGroup,
+  AuroraSegmentedButton auroraSegmentedButton,
+  AuroraToggleGroup auroraToggleGroup,
+  AuroraButtonGroup auroraButtonGroup,
+  AuroraThemeData auroraThemeData,
+) {
+  print(AuroraPagination(pageCount: 4));
+  print(auroraPagination.pageCount);
+  print(AuroraStepProgress(currentStep: 1));
+  print(auroraStepProgress.currentStep);
+  print(AuroraRadioGroup(labelText: 'Send me'));
+  print(auroraRadioGroup.labelText);
+  print(AuroraCheckboxGroup(labelText: 'Send me'));
+  print(auroraCheckboxGroup.labelText);
+  print(AuroraSegmentedButton(expand: true));
+  print(auroraSegmentedButton.expand);
+  print(AuroraToggleGroup(expand: true));
+  print(auroraToggleGroup.expand);
+  print(AuroraButtonGroup(expand: true));
+  print(auroraButtonGroup.expand);
+  print(AuroraThemeData(stepProgressStyle: null));
+  print(AuroraThemeData.dark(stepProgressStyle: null));
+  print(AuroraThemeData.light(stepProgressStyle: null));
+  print(auroraThemeData.copyWith(stepProgressStyle: null));
+  print(auroraThemeData.stepProgressStyle);
+  print(AuroraThemeData(toggleGroupStyle: null));
+  print(AuroraThemeData.dark(toggleGroupStyle: null));
+  print(AuroraThemeData.light(toggleGroupStyle: null));
+  print(auroraThemeData.copyWith(toggleGroupStyle: null));
+  print(auroraThemeData.toggleGroupStyle);
+}

@@ -79,7 +79,7 @@ class HyperSplitButton extends StatefulWidget {
   /// How high it is.
   final HyperButtonSize size;
 
-  /// Its look over [HyperThemeData.buttonStyle]: the levers, the face, the
+  /// Its look over [HyperThemeData.buttonStyle]: the feel, the face, the
   /// words, the icon, the corner and the padding.
   final HyperStyle? style;
 

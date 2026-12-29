@@ -1,0 +1,294 @@
+# The names nothing_ui 1.0.0 changes, which `dart fix` moves an app to; the old ones are gone. test_fixes/ holds each
+# change before and after (`dart fix --compare-to-golden test_fixes`).
+version: 1
+transforms:
+  - title: "Rename to 'pageCount'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      constructor: ''
+      inClass: 'NothingPagination'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'count'
+        newName: 'pageCount'
+  - title: "Rename to 'pageCount'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      getter: 'count'
+      inClass: 'NothingPagination'
+    changes:
+      - kind: 'rename'
+        newName: 'pageCount'
+  - title: "Rename to 'currentStep'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      constructor: ''
+      inClass: 'NothingStepProgress'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'current'
+        newName: 'currentStep'
+  - title: "Rename to 'currentStep'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      getter: 'current'
+      inClass: 'NothingStepProgress'
+    changes:
+      - kind: 'rename'
+        newName: 'currentStep'
+  - title: "Rename to 'labelText'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      constructor: ''
+      inClass: 'NothingRadioGroup'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'legendText'
+        newName: 'labelText'
+  - title: "Rename to 'labelText'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      getter: 'legendText'
+      inClass: 'NothingRadioGroup'
+    changes:
+      - kind: 'rename'
+        newName: 'labelText'
+  - title: "Rename to 'labelText'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      constructor: ''
+      inClass: 'NothingCheckboxGroup'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'legendText'
+        newName: 'labelText'
+  - title: "Rename to 'labelText'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      getter: 'legendText'
+      inClass: 'NothingCheckboxGroup'
+    changes:
+      - kind: 'rename'
+        newName: 'labelText'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      constructor: ''
+      inClass: 'NothingSegmentedButton'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'expanded'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      getter: 'expanded'
+      inClass: 'NothingSegmentedButton'
+    changes:
+      - kind: 'rename'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      constructor: ''
+      inClass: 'NothingToggleGroup'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'expanded'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      getter: 'expanded'
+      inClass: 'NothingToggleGroup'
+    changes:
+      - kind: 'rename'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      constructor: ''
+      inClass: 'NothingButtonGroup'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'expanded'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      getter: 'expanded'
+      inClass: 'NothingButtonGroup'
+    changes:
+      - kind: 'rename'
+        newName: 'expand'
+  - title: "Rename to 'stepProgressStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      constructor: ''
+      inClass: 'NothingThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stepStyle'
+        newName: 'stepProgressStyle'
+  - title: "Rename to 'stepProgressStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      constructor: 'dark'
+      inClass: 'NothingThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stepStyle'
+        newName: 'stepProgressStyle'
+  - title: "Rename to 'stepProgressStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      constructor: 'light'
+      inClass: 'NothingThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stepStyle'
+        newName: 'stepProgressStyle'
+  - title: "Rename to 'stepProgressStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      method: 'copyWith'
+      inClass: 'NothingThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stepStyle'
+        newName: 'stepProgressStyle'
+  - title: "Rename to 'stepProgressStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      getter: 'stepStyle'
+      inClass: 'NothingThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'stepProgressStyle'
+  - title: "Rename to 'toggleGroupStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      constructor: ''
+      inClass: 'NothingThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'toggleStyle'
+        newName: 'toggleGroupStyle'
+  - title: "Rename to 'toggleGroupStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      constructor: 'dark'
+      inClass: 'NothingThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'toggleStyle'
+        newName: 'toggleGroupStyle'
+  - title: "Rename to 'toggleGroupStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      constructor: 'light'
+      inClass: 'NothingThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'toggleStyle'
+        newName: 'toggleGroupStyle'
+  - title: "Rename to 'toggleGroupStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      method: 'copyWith'
+      inClass: 'NothingThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'toggleStyle'
+        newName: 'toggleGroupStyle'
+  - title: "Rename to 'toggleGroupStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      getter: 'toggleStyle'
+      inClass: 'NothingThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'toggleGroupStyle'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      constructor: ''
+      inClass: 'NothingButton'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wide'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      constructor: 'primary'
+      inClass: 'NothingButton'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wide'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      constructor: 'accent'
+      inClass: 'NothingButton'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wide'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      constructor: 'soft'
+      inClass: 'NothingButton'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wide'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      constructor: 'text'
+      inClass: 'NothingButton'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wide'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['nothing_ui.dart']
+      getter: 'wide'
+      inClass: 'NothingButton'
+    changes:
+      - kind: 'rename'
+        newName: 'expand'

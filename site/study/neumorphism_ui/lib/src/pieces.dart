@@ -232,7 +232,8 @@ class _Board extends StatelessWidget {
   final ValueChanged<Task> onOpen;
   final Widget Function(Task task) card;
 
-  static const _least = 252.0, _gap = 0.0;
+  /// The room a stage has at both sides of its cards.
+  static const _side = 16.0;
 
   @override
   Widget build(BuildContext context) {
@@ -240,9 +241,11 @@ class _Board extends StatelessWidget {
     final crew = context.crew;
     return LayoutBuilder(
       builder: (context, box) {
-        final fits = box.maxWidth >= 4 * _least + 3 * _gap;
+        final least = leastStage(context) + 2 * _side;
+        final share = (box.maxWidth + 2 * _side) / 4;
+        final fits = share >= least;
         // Where the stages don't all fit, they go on to the window's edges.
-        final over = fits ? 16.0 : _Page.marginOf(context);
+        final over = fits ? _side : _Page.marginOf(context);
         return Stack(
           clipBehavior: Clip.none,
           children: [
@@ -252,14 +255,11 @@ class _Board extends StatelessWidget {
               top: 0,
               bottom: 0,
               child: RawBoard<Task>(
-                padding: EdgeInsets.symmetric(horizontal: over),
+                padding: EdgeInsets.symmetric(horizontal: over - _side),
                 semanticLabel: label,
                 columns: columns,
-                columnSpacing: _gap,
-                columnWidth: math.max(
-                  _least,
-                  ((box.maxWidth + 2 * over - 3 * _gap) / 4).floorToDouble(),
-                ),
+                columnSpacing: 0,
+                columnWidth: math.max(least, share.floorToDouble()),
                 itemSpacing: 14,
                 keyOf: (task) => task.id,
                 labelOf: (task) => context.words.text(task.title),

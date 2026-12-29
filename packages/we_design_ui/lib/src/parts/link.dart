@@ -73,6 +73,7 @@ class WeLink extends StatelessWidget {
         final ink = part.isPressed ? own.withValues(alpha: own.a / 2) : own;
         final words = part.surface(
           weLinkFace(part),
+          rim: false,
           child: Padding(
             padding: part.padding(
               EdgeInsets.symmetric(

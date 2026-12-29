@@ -39,7 +39,7 @@ A loud design, where character must not cost usability.
 - States are expressed in ink: focus as an ink change, not a ring; pressed
   distinct from focus and hover; the star's two states read at a glance.
 - The overshoot is spatial only and disappears under Reduce Motion, and
-  colour changes still settle within 150 ms there.
+  colour changes still settle within 100 ms there.
 - The search field, the select and the menu look printed, not like Material
   with pink.
 

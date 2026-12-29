@@ -3,6 +3,23 @@
 /// `builder:` and build with the parts.
 library;
 
+// ui_core's types a page gives the parts, so that it needs no other import.
+export 'package:ui_core/ui_core.dart'
+    show
+        RawCarouselController,
+        RawCornerStyle,
+        RawForm,
+        RawFormField,
+        RawGlyph,
+        RawGlyphs,
+        RawMotion,
+        RawNamedPalette,
+        RawRadioGroupTraversal,
+        RawTapTargets,
+        RawTextField,
+        RawTypeface,
+        RawWidgetsLocalizations;
+
 export 'clay/actions.dart';
 export 'clay/animated_rows.dart';
 export 'clay/app.dart';

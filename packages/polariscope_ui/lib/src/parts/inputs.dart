@@ -475,7 +475,7 @@ class PolariscopeSwitch extends StatelessWidget {
         final theme = PolariscopeTheme.of(context);
         final c = theme.colors;
         final off = disabledIn(states);
-        final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+        final reduce = rawReduceMotionOf(context);
         const w = 52.0;
         const h = 30.0;
         final rtl = Directionality.of(context) == TextDirection.rtl;

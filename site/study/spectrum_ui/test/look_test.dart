@@ -21,6 +21,7 @@ void main() {
 
   checkEnds(studio);
   checkFacesAtEnds(studio);
+  checkBoard(studio);
   checkHoursTable(studio);
 
   Finder pane(StintPaneKind kind) =>

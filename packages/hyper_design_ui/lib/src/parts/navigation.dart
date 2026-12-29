@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart' show SchedulerPhase;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -10,6 +11,7 @@ import '../face/ground.dart';
 import '../face/scene.dart';
 import '../face/surface.dart';
 import '../icons/icons.dart';
+import '../page_route.dart' show HyperPlaceScope;
 import '../theme/colors.dart';
 import '../theme/motion.dart';
 import '../theme/style.dart';
@@ -53,8 +55,16 @@ class HyperDestination {
       badge == null ? label : '$label, ${badgeLabel ?? badge}';
 }
 
+/// What a [HyperScaffold.branches] does on "back" at a place's first page.
+///
+/// {@category Navigation}
+typedef HyperBackBehavior = RawBranchBackBehavior;
+
 /// An app's places round its pages: a floating bar on a phone, a list at the
 /// side of a wide window.
+///
+/// Give it the open page as [body], or let each place keep the pages opened in
+/// it: [HyperScaffold.branches].
 ///
 /// The list can be put away; a small bar at the top takes its place then, as it
 /// does from the start on a tablet held upright.
@@ -84,7 +94,7 @@ class HyperScaffold extends StatefulWidget {
     required this.destinations,
     required this.selectedIndex,
     required this.onDestinationSelected,
-    required this.body,
+    required Widget this.body,
     this.floatingAction,
     this.sideActions = const [],
     this.sideChildren = const [],
@@ -92,7 +102,42 @@ class HyperScaffold extends StatefulWidget {
     this.bar,
     this.backdrop,
     this.style,
-  });
+  }) : branches = null,
+       navigatorKeys = null,
+       backBehavior = RawBranchBackBehavior.firstDestination,
+       hideBarOnPush = true;
+
+  /// The [destinations] round a navigator for each of them, which begins on
+  /// its page of [branches].
+  ///
+  /// ```dart
+  /// HyperScaffold.branches(
+  ///   destinations: places,
+  ///   selectedIndex: place,
+  ///   onDestinationSelected: (index) => setState(() => place = index),
+  ///   branches: [
+  ///     (context) => const Today(),
+  ///     (context) => const Tasks(),
+  ///   ],
+  /// )
+  /// ```
+  const HyperScaffold.branches({
+    super.key,
+    required this.destinations,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+    required List<WidgetBuilder> this.branches,
+    this.navigatorKeys,
+    this.backBehavior = RawBranchBackBehavior.firstDestination,
+    this.hideBarOnPush = true,
+    this.floatingAction,
+    this.sideActions = const [],
+    this.sideChildren = const [],
+    this.showNavigation = true,
+    this.bar,
+    this.backdrop,
+    this.style,
+  }) : body = null;
 
   /// The places, in order.
   final List<HyperDestination> destinations;
@@ -106,7 +151,22 @@ class HyperScaffold extends StatefulWidget {
   /// The open page. Under a phone's bar it runs on, with the bar's height in
   /// its [MediaQueryData.padding]. It stands over a phone's keyboard, which
   /// covers the bar.
-  final Widget body;
+  final Widget? body;
+
+  /// The first page of each place, each in a navigator of its own. A page opened
+  /// in one is plain, also where the place has a [backdrop]; a `HyperScene`
+  /// gives it a ground.
+  final List<WidgetBuilder>? branches;
+
+  /// The keys of the places' navigators, to open a page in one from outside.
+  final List<GlobalKey<NavigatorState>>? navigatorKeys;
+
+  /// What going back does at a place's first page.
+  final HyperBackBehavior backBehavior;
+
+  /// Whether a phone's bar goes away while a place has a page open over its
+  /// first.
+  final bool hideBarOnPush;
 
   /// The app's main action, beside a phone's bar: a
   /// `HyperFloatingActionButton`. A wide window has room for it on the page.
@@ -132,7 +192,7 @@ class HyperScaffold extends StatefulWidget {
   /// [HyperScene] says.
   final HyperBackdrop? backdrop;
 
-  /// The places' look over [HyperThemeData.navigationStyle]: the levers, the
+  /// The places' look over [HyperThemeData.navigationStyle]: the feel, the
   /// words, the icons and the cursor; [HyperStyle.backgroundColor] in
   /// [WidgetState.selected] is the pill under the open place.
   final HyperStyle? style;
@@ -146,6 +206,7 @@ class HyperScaffold extends StatefulWidget {
     properties
       ..add(IntProperty('selectedIndex', selectedIndex))
       ..add(IntProperty('destinations', destinations.length))
+      ..add(IntProperty('branches', branches?.length, defaultValue: null))
       ..add(EnumProperty<HyperBarPlace>('bar', bar, defaultValue: null))
       ..add(
         DiagnosticsProperty<HyperBackdrop>(
@@ -164,6 +225,55 @@ class _HyperScaffoldState extends State<HyperScaffold> {
   // Whether the list at the side is open: null until someone said.
   bool? _side;
 
+  // The place that was open before.
+  int _before = 0;
+  final List<GlobalKey<NavigatorState>> _own = [];
+
+  // The places' navigators.
+  List<GlobalKey<NavigatorState>> get _navigators {
+    if (widget.navigatorKeys case final keys?) return keys;
+    while (_own.length < widget.destinations.length) {
+      _own.add(GlobalKey<NavigatorState>());
+    }
+    return _own;
+  }
+
+  // The pages open over the first one of each place, plain ones all.
+  final Map<int, Set<Route<dynamic>>> _open = {};
+
+  // Whether a plain page lies between the open place's ground and what floats.
+  bool get _isPlain => _open[widget.selectedIndex]?.isNotEmpty ?? false;
+
+  void _onPage(int place, Route<dynamic> page, bool isOpen) {
+    final pages = _open.putIfAbsent(place, () => {});
+    if (!(isOpen ? pages.add(page) : pages.remove(page))) return;
+    if (pages.length > 1 || isOpen != pages.isNotEmpty) return;
+    void change() {
+      if (mounted) setState(() {});
+    }
+
+    // A router changes its pages while the app is built.
+    if (WidgetsBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => change());
+    } else {
+      change();
+    }
+  }
+
+  // What floats over the open page, in the look for what is behind it.
+  Widget _floats(WidgetBuilder builder) => HyperOffScene(
+    isOff: _isPlain,
+    backdrop: widget.backdrop,
+    child: Builder(builder: builder),
+  );
+
+  @override
+  void didUpdateWidget(HyperScaffold old) {
+    super.didUpdateWidget(old);
+    if (old.selectedIndex != widget.selectedIndex) _before = old.selectedIndex;
+  }
+
   // From here on the list stands beside the page; under it, over the page.
   static const double _beside = 1180;
 
@@ -174,6 +284,14 @@ class _HyperScaffoldState extends State<HyperScaffold> {
 
   void _choose(int index, {required bool over}) {
     if (over && (_side ?? false)) setState(() => _side = false);
+    widget.onDestinationSelected(index);
+  }
+
+  // The small bar's places: the open one goes back to its first page.
+  void _chooseSmall(int index) {
+    if (widget.branches != null && index == widget.selectedIndex) {
+      _navigators[index].currentState?.popUntil((route) => route.isFirst);
+    }
     widget.onDestinationSelected(index);
   }
 
@@ -195,41 +313,116 @@ class _HyperScaffoldState extends State<HyperScaffold> {
         builder: (context) {
           final beside = box.maxWidth >= _beside + _widthOf(context) - 272;
           final open = wide && (_side ?? beside);
-          return RawAdaptiveShell(
-            mode: wide ? RawNavigationMode.sidebar : RawNavigationMode.bar,
-            showNavigation: widget.showNavigation,
-            navigationMotion: HyperMotion.fold,
-            extendBody: true,
-            destinations: [
-              for (final d in widget.destinations)
-                RawNavigationDestination(label: d._spoken, icon: d.icon),
-            ],
-            selectedIndex: widget.selectedIndex,
-            onDestinationSelected: (index) => _choose(index, over: !beside),
-            mouseCursor: HyperPart.cursor(layers),
-            destinationBuilder: (context, _, details) => _Place(
-              destination: widget.destinations[details.index],
-              open: details.index == widget.selectedIndex,
-              wide: wide,
-              states: details.states,
-              layers: layers,
-            ),
-            navigationBuilder: (context, details) => wide
-                ? _list(context, layers, details, open: open, beside: beside)
-                : _dock(context, layers, details, place),
-            body: wide
-                ? _page(context, layers, open, beside)
-                : HyperPlaces(
-                    index: widget.selectedIndex,
-                    slides: widget.showNavigation,
-                    page: widget.backdrop == null
-                        ? HyperTheme.of(context).colors.page
-                        : null,
-                    child: HyperGrounded(
-                      backdrop: widget.backdrop,
-                      place: widget.selectedIndex,
-                      child: RawAboveKeyboard(child: widget.body),
-                    ),
+          final mode = wide ? RawNavigationMode.sidebar : RawNavigationMode.bar;
+          final places = [
+            for (final d in widget.destinations)
+              RawNavigationDestination(label: d._spoken, icon: d.icon),
+          ];
+          final cursor = HyperPart.cursor(layers);
+          void choose(int index) => _choose(index, over: !beside);
+          Widget piece(
+            BuildContext context,
+            RawNavigationDestination _,
+            RawDestinationDetails details,
+          ) => _Place(
+            destination: widget.destinations[details.index],
+            open: details.index == widget.selectedIndex,
+            wide: wide,
+            states: details.states,
+            layers: layers,
+          );
+          Widget navigation(
+            BuildContext context,
+            RawNavigationDetails details,
+          ) => wide && beside
+              ? _list(context, layers, details, open: open, beside: true)
+              : _floats(
+                  (context) => wide
+                      ? _list(
+                          context,
+                          layers,
+                          details,
+                          open: open,
+                          beside: false,
+                        )
+                      : _dock(context, layers, details, place),
+                );
+          final pages = widget.branches;
+          return HyperSprung(
+            value: open ? 1 : 0,
+            motion: HyperMotion.fold,
+            builder: (context, t, child) => _Fold(t: t, child: child!),
+            child: pages == null
+                ? RawAdaptiveShell(
+                    mode: mode,
+                    showNavigation: widget.showNavigation,
+                    navigationMotion: HyperMotion.fold,
+                    extendBody: true,
+                    destinations: places,
+                    selectedIndex: widget.selectedIndex,
+                    onDestinationSelected: choose,
+                    mouseCursor: cursor,
+                    destinationBuilder: piece,
+                    navigationBuilder: navigation,
+                    body: wide
+                        ? Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              _besideList(open, beside, widget.body!),
+                              _smallBar(layers, open: open, beside: beside),
+                            ],
+                          )
+                        : HyperPlaces(
+                            index: widget.selectedIndex,
+                            slides: widget.showNavigation,
+                            page: widget.backdrop == null
+                                ? HyperTheme.of(context).colors.page
+                                : null,
+                            child: HyperGrounded(
+                              backdrop: widget.backdrop,
+                              place: widget.selectedIndex,
+                              child: RawAboveKeyboard(child: widget.body!),
+                            ),
+                          ),
+                  )
+                : Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      RawAdaptiveShell.branches(
+                        mode: mode,
+                        showNavigation: widget.showNavigation,
+                        navigationMotion: HyperMotion.fold,
+                        extendBody: true,
+                        navigatorKeys: _navigators,
+                        backBehavior: widget.backBehavior,
+                        hideBarOnPush: widget.hideBarOnPush,
+                        destinations: places,
+                        selectedIndex: widget.selectedIndex,
+                        onDestinationSelected: choose,
+                        mouseCursor: cursor,
+                        destinationBuilder: piece,
+                        navigationBuilder: navigation,
+                        transitionMotion: wide || !widget.showNavigation
+                            ? RawMotion.none
+                            : _Branch.motion,
+                        transitionBuilder: (context, coming, going, pages) =>
+                            _Branch(
+                              selected: widget.selectedIndex,
+                              before: _before,
+                              coming: coming,
+                              going: going,
+                              backdrop: widget.backdrop,
+                              wide: wide,
+                              navigators: _navigators,
+                              onPage: _onPage,
+                              child: wide
+                                  ? _besideList(open, beside, pages)
+                                  : RawAboveKeyboard(child: pages),
+                            ),
+                        branches: pages,
+                      ),
+                      if (wide) _smallBar(layers, open: open, beside: beside),
+                    ],
                   ),
           );
         },
@@ -237,60 +430,72 @@ class _HyperScaffoldState extends State<HyperScaffold> {
     );
   }
 
-  // The page beside the list, or under it, with the small bar at its top while
-  // the list is away.
-  Widget _page(
-    BuildContext context,
-    List<HyperStyle?> layers,
-    bool open,
-    bool beside,
-  ) => Builder(
+  // The page beside the list, or under it.
+  Widget _besideList(bool open, bool beside, Widget page) => Builder(
     builder: (context) {
       final media = MediaQuery.of(context);
-      final width = _widthOf(context);
       final view = MediaQueryData.fromView(View.of(context));
-      final start = Directionality.of(context) == TextDirection.ltr
-          ? view.padding.left
-          : view.padding.right;
       final padding = media.padding.copyWith(
         left: view.padding.left,
         right: view.padding.right,
         top: media.padding.top + (open ? 0 : 58),
       );
-      final page = MediaQuery(
+      final shown = MediaQuery(
         data: media.copyWith(padding: padding),
-        child: RawAboveKeyboard(child: widget.body),
+        child: RawAboveKeyboard(child: page),
       );
-      return HyperSprung(
-        value: open ? 1 : 0,
-        motion: HyperMotion.fold,
-        builder: (context, t, page) => Stack(
-          fit: StackFit.expand,
-          children: [
-            Padding(
-              padding: EdgeInsetsDirectional.only(
-                start: beside ? (start + width) * math.max(0, t) : 0,
-              ),
-              child: page,
-            ),
-            if (t < 0.999)
-              PositionedDirectional(
-                top: media.padding.top + 16,
-                start: beside ? (start + width) * math.max(0, t) : 0,
-                end: 0,
-                child: IgnorePointer(
-                  ignoring: open,
-                  child: ExcludeSemantics(
-                    excluding: open,
-                    child: HyperFading(
-                      opacity: AlwaysStoppedAnimation((1 - t).clamp(0.0, 1.0)),
-                      child: Transform.translate(
-                        offset: Offset(0, -14 * t),
-                        child: Transform.scale(
-                          scale: 1 - 0.2 * t,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            child: Center(child: _small(context, layers)),
+      return Builder(
+        builder: (context) => Padding(
+          padding: EdgeInsetsDirectional.only(
+            start: beside ? _startOf(context, _Fold.of(context)) : 0,
+          ),
+          child: shown,
+        ),
+      );
+    },
+  );
+
+  // Where the page begins beside a list that is open by [t].
+  static double _startOf(BuildContext context, double t) {
+    final view = MediaQueryData.fromView(View.of(context));
+    final start = Directionality.of(context) == TextDirection.ltr
+        ? view.padding.left
+        : view.padding.right;
+    return (start + _widthOf(context)) * math.max(0, t);
+  }
+
+  // The small bar at the page's top while the list is away.
+  Widget _smallBar(
+    List<HyperStyle?> layers, {
+    required bool open,
+    required bool beside,
+  }) => Builder(
+    builder: (context) {
+      final t = _Fold.of(context);
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          if (t < 0.999)
+            PositionedDirectional(
+              top: MediaQuery.paddingOf(context).top + 16,
+              start: beside ? _startOf(context, t) : 0,
+              end: 0,
+              child: IgnorePointer(
+                ignoring: open,
+                child: ExcludeSemantics(
+                  excluding: open,
+                  child: HyperFading(
+                    opacity: AlwaysStoppedAnimation((1 - t).clamp(0.0, 1.0)),
+                    child: Transform.translate(
+                      offset: Offset(0, -14 * t),
+                      child: Transform.scale(
+                        scale: 1 - 0.2 * t,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Center(
+                            child: _floats(
+                              (context) => _small(context, layers),
+                            ),
                           ),
                         ),
                       ),
@@ -298,9 +503,8 @@ class _HyperScaffoldState extends State<HyperScaffold> {
                   ),
                 ),
               ),
-          ],
-        ),
-        child: page,
+            ),
+        ],
       );
     },
   );
@@ -368,7 +572,7 @@ class _HyperScaffoldState extends State<HyperScaffold> {
     int index,
     List<HyperStyle?> layers,
   ) => RawButton(
-    onPressed: () => widget.onDestinationSelected(index),
+    onPressed: () => _chooseSmall(index),
     selected: index == widget.selectedIndex,
     semanticSelected: index == widget.selectedIndex,
     mouseCursor: HyperPart.cursor(layers),
@@ -427,18 +631,20 @@ class _HyperScaffoldState extends State<HyperScaffold> {
           padding: const EdgeInsets.all(12),
           child: HyperSurface(
             feel: part.feel,
-            face: HyperFace(
-              // Beside the page nothing goes on behind it that could be seen.
-              fill: beside && !c.isScene
-                  ? Color.lerp(c.page, c.card, 0.45)!
-                  : c.raised,
-              edge: c.isScene
-                  ? null
-                  : Color(c.isDark ? 0x14FFFFFF : 0xFFFFFFFF),
-              edgeWidth: c.isScene ? 0 : 1,
-              material: beside ? HyperMaterial.card : HyperMaterial.glass,
-              radius: 20 * part.feel.corners!,
-              lift: HyperLift.low,
+            face: part.rimmed(
+              HyperFace(
+                // Beside the page nothing goes on behind it that could be seen.
+                fill: beside && !c.isScene
+                    ? Color.lerp(c.page, c.card, 0.45)!
+                    : c.raised,
+                edge: c.isScene
+                    ? null
+                    : Color(c.isDark ? 0x14FFFFFF : 0xFFFFFFFF),
+                edgeWidth: c.isScene ? 0 : 1,
+                material: beside ? HyperMaterial.card : HyperMaterial.glass,
+                radius: 20 * part.feel.corners!,
+                lift: HyperLift.low,
+              ),
             ),
             child: Padding(
               padding: const EdgeInsets.all(12),
@@ -610,6 +816,107 @@ class _HyperScaffoldState extends State<HyperScaffold> {
   }
 }
 
+// How far the list at the side is open.
+class _Fold extends InheritedWidget {
+  const _Fold({required this.t, required super.child});
+
+  final double t;
+
+  static double of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_Fold>()!.t;
+
+  @override
+  bool updateShouldNotify(_Fold old) => t != old.t;
+}
+
+// The pages of one place with a navigator of its own. On a phone the pages of
+// two places go past side by side, each on its own ground.
+class _Branch extends StatefulWidget {
+  const _Branch({
+    required this.selected,
+    required this.before,
+    required this.coming,
+    required this.going,
+    required this.backdrop,
+    required this.wide,
+    required this.navigators,
+    required this.onPage,
+    required this.child,
+  });
+
+  /// The place that is open, and the one that was before.
+  final int selected, before;
+
+  /// How far these pages have come, and how far they have gone.
+  final Animation<double> coming, going;
+
+  /// The open place's ground.
+  final HyperBackdrop? backdrop;
+
+  final bool wide;
+
+  /// The navigators of all places.
+  final List<GlobalKey<NavigatorState>> navigators;
+
+  /// Called as a page opens over the first one of a place, and as it goes.
+  final void Function(int place, Route<dynamic> page, bool isOpen) onPage;
+
+  final Widget child;
+
+  /// [HyperMotion.places], a moment after the pill has left.
+  static const motion = RawMotion.timed(
+    duration: Duration(milliseconds: 600),
+    curve: Interval(1 / 6, 1, curve: HyperSpringCurve(0.92, 341, 0.5)),
+  );
+
+  @override
+  State<_Branch> createState() => _BranchState();
+}
+
+class _BranchState extends State<_Branch> {
+  // A place's pages are made as it opens for the first time.
+  late final int _place = widget.selected;
+
+  // The ground it had when it was open last.
+  HyperBackdrop? _backdrop;
+
+  @override
+  Widget build(BuildContext context) {
+    final isOpen = widget.selected == _place;
+    if (isOpen) _backdrop = widget.backdrop;
+    final other = isOpen ? widget.before : widget.selected;
+    final ltr = Directionality.of(context) == TextDirection.ltr;
+    final side = (_place < other) == ltr ? -1.0 : 1.0;
+    return AnimatedBuilder(
+      animation: Listenable.merge([widget.coming, widget.going]),
+      builder: (context, child) => FractionalTranslation(
+        translation: Offset(
+          widget.wide
+              ? 0
+              : side * (1 - widget.coming.value + widget.going.value),
+          0,
+        ),
+        child: child,
+      ),
+      child: HyperSceneTheme(
+        backdrop: _backdrop,
+        child: HyperGrounded(
+          backdrop: _backdrop,
+          paints: !widget.wide,
+          place: _place,
+          child: RepaintBoundary(
+            child: HyperPlaceScope(
+              navigator: widget.navigators[_place],
+              onPage: (page, isOpen) => widget.onPage(_place, page, isOpen),
+              child: widget.child,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 // The pill under the open place.
 Widget _pill(HyperPart part, List<HyperStyle?> layers, {required bool held}) {
   final c = part.colors;
@@ -772,13 +1079,15 @@ class _GlassBar extends StatelessWidget {
     kind: HyperGroundKind.glass,
     child: HyperSurface(
       feel: part.feel,
-      face: HyperFace(
-        fill: fill ?? part.colors.bar,
-        material: HyperMaterial.glass,
-        radius: part.feel.corners == 0 ? 0 : 100,
-        edge: part.isStrong ? part.colors.rule : null,
-        edgeWidth: part.isStrong ? 1 : 0,
-        lift: HyperLift.low,
+      face: part.rimmed(
+        HyperFace(
+          fill: fill ?? part.colors.bar,
+          material: HyperMaterial.glass,
+          radius: part.feel.corners == 0 ? 0 : 100,
+          edge: part.isStrong ? part.colors.rule : null,
+          edgeWidth: part.isStrong ? 1 : 0,
+          lift: HyperLift.low,
+        ),
       ),
       child: child,
     ),

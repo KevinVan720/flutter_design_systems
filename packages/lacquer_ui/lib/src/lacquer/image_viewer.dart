@@ -12,6 +12,7 @@ import 'corners.dart';
 import 'feedback.dart' show LacquerSpinner;
 import 'paint.dart';
 import 'popovers.dart' show LacquerTooltip;
+import 'route_theme.dart';
 import 'spring_value.dart';
 import 'states.dart';
 import 'theme.dart';
@@ -256,9 +257,7 @@ Future<int?> showLacquerImageViewer(
 }) {
   final theme = LacquerTheme.of(context);
   final navigator = Navigator.of(context, rootNavigator: true);
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
-  Widget dressed(Widget child) =>
-      themes.wrap(DefaultTextStyle(style: theme.textTheme.body, child: child));
+  final dressed = lacquerRouteTheme(context);
   return navigator.push(
     RawImageViewerRoute(
       images: images,

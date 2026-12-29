@@ -2,6 +2,7 @@
 // stands over the theme by day and by night, a palette's or the app's own: an
 // app sets how tightly its controls are set in one place, without building
 // both themes itself. Left null, each theme keeps its own.
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
@@ -32,6 +33,41 @@ Future<LedgerThemeData> _seen(WidgetTester tester, LedgerHost host) async {
 }
 
 void main() {
+  // Without a theme a computer had the phone's heights.
+  for (final (platform, density) in const [
+    (TargetPlatform.macOS, LedgerDensity.compact),
+    (TargetPlatform.windows, LedgerDensity.compact),
+    (TargetPlatform.iOS, LedgerDensity.standard),
+    (TargetPlatform.android, LedgerDensity.standard),
+  ]) {
+    for (final brightness in Brightness.values) {
+      testWidgets("Ledger's own ${brightness.name} theme takes the density of "
+          '${platform.name}', (tester) async {
+        debugDefaultTargetPlatformOverride = platform;
+        try {
+          final seen = await _seen(
+            tester,
+            LedgerHost(
+              currency: 'USD',
+              brightness: brightness,
+              child: const SizedBox(),
+            ),
+          );
+          expect(seen.density, density);
+          expect(
+            LedgerThemeData.fromPalette(
+              LedgerThemeData.defaultPalette,
+              brightness,
+            ).density,
+            density,
+          );
+        } finally {
+          debugDefaultTargetPlatformOverride = null;
+        }
+      });
+    }
+  }
+
   for (final brightness in Brightness.values) {
     testWidgets("density stands over the palette's ${brightness.name} theme", (
       tester,

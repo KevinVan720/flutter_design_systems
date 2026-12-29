@@ -465,91 +465,85 @@ class CyberdeckTable extends StatelessWidget {
           horizontal: CyberdeckSpacing.regular,
           vertical: CyberdeckSpacing.medium,
         );
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: layered.backgroundColor ?? c.surface,
-        shape: cyberdeckEdged(
-          border,
-          layered.side,
-          color: layered.sideColor ?? c.edge,
-          width: theme.stroke,
-        ),
+    return cyberdeckRowsPanel(
+      context,
+      color: layered.backgroundColor ?? c.surface,
+      shape: cyberdeckEdged(
+        border,
+        layered.side,
+        color: layered.sideColor ?? c.edge,
+        width: theme.stroke,
       ),
-      child: ClipPath(
-        clipper: ShapeBorderClipper(shape: border, textDirection: dir),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: c.well,
-                border: Border(
-                  bottom: BorderSide(
-                    color: c.fillEdge,
-                    width: theme.stroke * 1.5,
-                  ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: c.well,
+              border: Border(
+                bottom: BorderSide(
+                  color: c.fillEdge,
+                  width: theme.stroke * 1.5,
                 ),
               ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: CyberdeckSpacing.regular,
+                vertical: CyberdeckSpacing.small,
+              ),
+              child: Row(
+                children: [
+                  for (final col in columns)
+                    Expanded(
+                      child: cyberdeckText(
+                        context,
+                        col,
+                        caps: true,
+                        inherit: false,
+                        style: cyberdeckLabelStyle(
+                          context,
+                          theme.textTheme.caption.copyWith(color: c.textMuted),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          for (final (i, row) in rows.indexed)
+            DecoratedBox(
+              decoration: BoxDecoration(
+                border: i == rows.length - 1
+                    ? null
+                    : Border(bottom: BorderSide(color: c.rule)),
+              ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: CyberdeckSpacing.regular,
-                  vertical: CyberdeckSpacing.small,
-                ),
+                padding: cellPad,
                 child: Row(
                   children: [
-                    for (final col in columns)
+                    for (final cell in row)
                       Expanded(
                         child: cyberdeckText(
                           context,
-                          col,
-                          caps: true,
-                          inherit: false,
-                          style: cyberdeckLabelStyle(
-                            context,
-                            theme.textTheme.caption.copyWith(
-                              color: c.textMuted,
-                            ),
+                          cell,
+                          style: cyberdeckTextOf(
+                            layered.foregroundColor == null
+                                ? theme.textTheme.body
+                                : theme.textTheme.body.copyWith(
+                                    color: layered.foregroundColor,
+                                  ),
+                            layered.textStyle,
                           ),
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                   ],
                 ),
               ),
             ),
-            for (final (i, row) in rows.indexed)
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  border: i == rows.length - 1
-                      ? null
-                      : Border(bottom: BorderSide(color: c.rule)),
-                ),
-                child: Padding(
-                  padding: cellPad,
-                  child: Row(
-                    children: [
-                      for (final cell in row)
-                        Expanded(
-                          child: cyberdeckText(
-                            context,
-                            cell,
-                            style: cyberdeckTextOf(
-                              layered.foregroundColor == null
-                                  ? theme.textTheme.body
-                                  : theme.textTheme.body.copyWith(
-                                      color: layered.foregroundColor,
-                                    ),
-                              layered.textStyle,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -621,70 +615,157 @@ class CyberdeckDataTable<R> extends StatelessWidget {
     );
     return cyberdeckSized(
       layered,
-      DecoratedBox(
-        decoration: ShapeDecoration(
-          color: layered.backgroundColor ?? c.surface,
-          shape: cyberdeckEdged(
-            border,
-            layered.side,
-            color: layered.sideColor ?? c.edge,
-            width: theme.stroke,
-          ),
+      cyberdeckRowsPanel(
+        context,
+        color: layered.backgroundColor ?? c.surface,
+        shape: cyberdeckEdged(
+          border,
+          layered.side,
+          color: layered.sideColor ?? c.edge,
+          width: theme.stroke,
         ),
-        child: ClipPath(
-          clipper: ShapeBorderClipper(shape: border, textDirection: dir),
-          child: RawDataTable<R>(
-            controller: controller,
-            selectable: selectable,
-            onActivate: onActivate,
-            detailBuilder: detailBuilder,
-            motion: CyberdeckMotion.of(context, own: layered.motion).travel,
-            // On the well, a lit bar along its start as far as the row reaches.
-            detailRowBuilder: (context, row, detail, animation) =>
-                SizeTransition(
-                  sizeFactor: animation,
-                  alignment: Alignment.topCenter,
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: c.well,
-                        border: BorderDirectional(
-                          start: BorderSide(
-                            color: c.brightness == Brightness.dark
-                                ? c.fill
-                                : c.fillEdge,
-                            width: 3,
+        child: RawDataTable<R>(
+          controller: controller,
+          selectable: selectable,
+          onActivate: onActivate,
+          detailBuilder: detailBuilder,
+          motion: CyberdeckMotion.of(context, own: layered.motion).travel,
+          // On the well, a lit bar along its start as far as the row reaches.
+          detailRowBuilder: (context, row, detail, animation) => SizeTransition(
+            sizeFactor: animation,
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              width: double.infinity,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: c.well,
+                  border: BorderDirectional(
+                    start: BorderSide(
+                      color: c.brightness == Brightness.dark
+                          ? c.fill
+                          : c.fillEdge,
+                      width: 3,
+                    ),
+                    bottom: BorderSide(color: c.rule),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    start: CyberdeckSpacing.regular + _opener,
+                    end: CyberdeckSpacing.regular,
+                    top: CyberdeckSpacing.medium,
+                    bottom: CyberdeckSpacing.regular,
+                  ),
+                  child: DefaultTextStyle.merge(
+                    style: theme.textTheme.secondary.copyWith(color: c.text),
+                    child: detail,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          headerRowBuilder: (context, cells) => DecoratedBox(
+            decoration: BoxDecoration(
+              color: c.well,
+              border: Border(
+                bottom: BorderSide(
+                  color: c.fillEdge,
+                  width: theme.stroke * 1.5,
+                ),
+              ),
+            ),
+            child: Padding(
+              padding:
+                  layered.padding(dir) ??
+                  const EdgeInsets.symmetric(
+                    horizontal: CyberdeckSpacing.regular,
+                    vertical: CyberdeckSpacing.small,
+                  ),
+              child: Row(
+                children: [
+                  if (detailBuilder != null) const SizedBox(width: _opener),
+                  if (selectable) const SizedBox(width: 36),
+                  for (final cell in cells) Expanded(child: cell),
+                ],
+              ),
+            ),
+          ),
+          // A heading that sorts answers as a row does: the text's ink
+          // over it under the pointer and a press, the keys' pips round it.
+          headerBuilder: (context, col, sort, states) => CyberdeckPips(
+            shown: states.contains(WidgetState.focused),
+            color: c.focus,
+            border: const RoundedRectangleBorder(),
+            spec: const CyberdeckPipSpec.cut(4),
+            child: ColoredBox(
+              // The keys' heading takes the pointer's wash too: its pips
+              // alone are small on a wide column.
+              color: cyberdeckTouchedFill(c, {
+                ...states,
+                if (states.contains(WidgetState.focused)) WidgetState.hovered,
+              }, c.well.withValues(alpha: 0)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: CyberdeckSpacing.tight,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: col.numeric
+                      ? MainAxisAlignment.end
+                      : MainAxisAlignment.start,
+                  children: [
+                    Flexible(
+                      child: DefaultTextStyle(
+                        style: cyberdeckLabelStyle(
+                          context,
+                          theme.textTheme.caption.copyWith(
+                            color: sort != null || cyberdeckTouched(states)
+                                ? c.text
+                                : c.textMuted,
                           ),
-                          bottom: BorderSide(color: c.rule),
                         ),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                          start: CyberdeckSpacing.regular + _opener,
-                          end: CyberdeckSpacing.regular,
-                          top: CyberdeckSpacing.medium,
-                          bottom: CyberdeckSpacing.regular,
-                        ),
-                        child: DefaultTextStyle.merge(
-                          style: theme.textTheme.secondary.copyWith(
-                            color: c.text,
-                          ),
-                          child: detail,
+                        child: cyberdeckCaps(
+                          context,
+                          col.labelWidget ?? Text(col.label),
                         ),
                       ),
                     ),
-                  ),
+                    if (sort != null) ...[
+                      const SizedBox(width: CyberdeckSpacing.tight),
+                      cyberdeckGlyph(
+                        context,
+                        sort == RawSortDirection.ascending
+                            ? RawGlyph.sortAscending
+                            : RawGlyph.sortDescending,
+                        size: 14,
+                        color: c.lineText,
+                      ),
+                    ],
+                  ],
                 ),
-            headerRowBuilder: (context, cells) => DecoratedBox(
+              ),
+            ),
+          ),
+          // Numbers stand at their column's end, under their heading.
+          cellBuilder: (context, row, column) => column.numeric
+              ? Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  heightFactor: 1,
+                  child: cellBuilder(context, row, column),
+                )
+              : cellBuilder(context, row, column),
+          rowBuilder: (context, row, cells) {
+            final sel = row.selected;
+            // Under the pointer or a press a row takes the text's ink, as
+            // a list's row; the chosen row keeps its block.
+            final fill = sel
+                ? c.fill
+                : cyberdeckTouchedFill(c, row.states, c.surface);
+            final ink = sel ? c.onFill : c.text;
+            return DecoratedBox(
               decoration: BoxDecoration(
-                color: c.well,
-                border: Border(
-                  bottom: BorderSide(
-                    color: c.fillEdge,
-                    width: theme.stroke * 1.5,
-                  ),
-                ),
+                color: fill,
+                border: Border(bottom: BorderSide(color: c.rule)),
               ),
               child: Padding(
                 padding:
@@ -693,138 +774,44 @@ class CyberdeckDataTable<R> extends StatelessWidget {
                       horizontal: CyberdeckSpacing.regular,
                       vertical: CyberdeckSpacing.small,
                     ),
-                child: Row(
-                  children: [
-                    if (detailBuilder != null) const SizedBox(width: _opener),
-                    if (selectable) const SizedBox(width: 36),
-                    for (final cell in cells) Expanded(child: cell),
-                  ],
-                ),
-              ),
-            ),
-            // A heading that sorts answers as a row does: the text's ink
-            // over it under the pointer and a press, the keys' pips round it.
-            headerBuilder: (context, col, sort, states) => CyberdeckPips(
-              shown: states.contains(WidgetState.focused),
-              color: c.focus,
-              border: const RoundedRectangleBorder(),
-              spec: const CyberdeckPipSpec.cut(4),
-              child: ColoredBox(
-                // The keys' heading takes the pointer's wash too: its pips
-                // alone are small on a wide column.
-                color: cyberdeckTouchedFill(c, {
-                  ...states,
-                  if (states.contains(WidgetState.focused)) WidgetState.hovered,
-                }, c.well.withValues(alpha: 0)),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: CyberdeckSpacing.tight,
+                child: DefaultTextStyle(
+                  style: cyberdeckTextOf(
+                    theme.textTheme.body.copyWith(color: ink),
+                    layered.textStyle,
                   ),
                   child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: col.numeric
-                        ? MainAxisAlignment.end
-                        : MainAxisAlignment.start,
                     children: [
-                      Flexible(
-                        child: DefaultTextStyle(
-                          style: cyberdeckLabelStyle(
-                            context,
-                            theme.textTheme.caption.copyWith(
-                              color: sort != null || cyberdeckTouched(states)
-                                  ? c.text
-                                  : c.textMuted,
+                      if (detailBuilder != null)
+                        SizedBox(
+                          width: _opener,
+                          child: switch (row.toggleExpanded) {
+                            null => null,
+                            final toggle => _opens(
+                              context,
+                              row.isExpanded,
+                              ink,
+                              toggle,
+                            ),
+                          },
+                        ),
+                      if (selectable)
+                        SizedBox(
+                          width: 36,
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: CyberdeckCheckIndicator(
+                              value: sel,
+                              states: row.states,
                             ),
                           ),
-                          child: cyberdeckCaps(
-                            context,
-                            col.labelWidget ?? Text(col.label),
-                          ),
                         ),
-                      ),
-                      if (sort != null) ...[
-                        const SizedBox(width: CyberdeckSpacing.tight),
-                        cyberdeckGlyph(
-                          context,
-                          sort == RawSortDirection.ascending
-                              ? RawGlyph.sortAscending
-                              : RawGlyph.sortDescending,
-                          size: 14,
-                          color: c.lineText,
-                        ),
-                      ],
+                      for (final cell in cells) Expanded(child: cell),
                     ],
                   ),
                 ),
               ),
-            ),
-            // Numbers stand at their column's end, under their heading.
-            cellBuilder: (context, row, column) => column.numeric
-                ? Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    heightFactor: 1,
-                    child: cellBuilder(context, row, column),
-                  )
-                : cellBuilder(context, row, column),
-            rowBuilder: (context, row, cells) {
-              final sel = row.selected;
-              // Under the pointer or a press a row takes the text's ink, as
-              // a list's row; the chosen row keeps its block.
-              final fill = sel
-                  ? c.fill
-                  : cyberdeckTouchedFill(c, row.states, c.surface);
-              final ink = sel ? c.onFill : c.text;
-              return DecoratedBox(
-                decoration: BoxDecoration(
-                  color: fill,
-                  border: Border(bottom: BorderSide(color: c.rule)),
-                ),
-                child: Padding(
-                  padding:
-                      layered.padding(dir) ??
-                      const EdgeInsets.symmetric(
-                        horizontal: CyberdeckSpacing.regular,
-                        vertical: CyberdeckSpacing.small,
-                      ),
-                  child: DefaultTextStyle(
-                    style: cyberdeckTextOf(
-                      theme.textTheme.body.copyWith(color: ink),
-                      layered.textStyle,
-                    ),
-                    child: Row(
-                      children: [
-                        if (detailBuilder != null)
-                          SizedBox(
-                            width: _opener,
-                            child: switch (row.toggleExpanded) {
-                              null => null,
-                              final toggle => _opens(
-                                context,
-                                row.isExpanded,
-                                ink,
-                                toggle,
-                              ),
-                            },
-                          ),
-                        if (selectable)
-                          SizedBox(
-                            width: 36,
-                            child: Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: CyberdeckCheckIndicator(
-                                value: sel,
-                                states: row.states,
-                              ),
-                            ),
-                          ),
-                        for (final cell in cells) Expanded(child: cell),
-                      ],
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
+            );
+          },
         ),
       ),
     );
@@ -1249,7 +1236,6 @@ class CyberdeckCarousel extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
-    final dir = Directionality.of(context);
     final layered = RawStyleOf([style, theme.carouselStyle], const {});
     final border = cyberdeckBorder(
       theme,
@@ -1282,23 +1268,16 @@ class CyberdeckCarousel extends StatelessWidget {
               color: c.focus,
               border: border,
               spec: CyberdeckPipSpec.cut(cut),
-              child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: layered.backgroundColor ?? c.surface,
-                  shape: cyberdeckEdged(
-                    border,
-                    layered.side,
-                    color: layered.sideColor ?? c.edge,
-                    width: theme.stroke,
-                  ),
+              child: cyberdeckRowsPanel(
+                context,
+                color: layered.backgroundColor ?? c.surface,
+                shape: cyberdeckEdged(
+                  border,
+                  layered.side,
+                  color: layered.sideColor ?? c.edge,
+                  width: theme.stroke,
                 ),
-                child: ClipPath(
-                  clipper: ShapeBorderClipper(
-                    shape: border,
-                    textDirection: dir,
-                  ),
-                  child: SizedBox(height: height, child: viewport),
-                ),
+                child: SizedBox(height: height, child: viewport),
               ),
             ),
             const SizedBox(height: CyberdeckSpacing.small),
@@ -1968,7 +1947,6 @@ class CyberdeckAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
-    final dir = Directionality.of(context);
     final layered = RawStyleOf([
       style,
       theme.avatarStyle,
@@ -1989,52 +1967,48 @@ class CyberdeckAvatar extends StatelessWidget {
         excludeSemantics: child == null,
         child: SizedBox.square(
           dimension: size,
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              color: layered.backgroundColor ?? c.well,
-              shape: cyberdeckEdged(
-                border,
-                layered.side,
-                color: layered.sideColor ?? c.edge,
-                width: theme.stroke * 1.5,
-              ),
+          child: cyberdeckRowsPanel(
+            context,
+            color: layered.backgroundColor ?? c.well,
+            shape: cyberdeckEdged(
+              border,
+              layered.side,
+              color: layered.sideColor ?? c.edge,
+              width: theme.stroke * 1.5,
             ),
-            child: ClipPath(
-              clipper: ShapeBorderClipper(shape: border, textDirection: dir),
-              child: Center(
-                child:
-                    child ??
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: size / 8),
-                      // Large text stays inside the tile.
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          theme.textTheme.lettering.capitals
-                              // Each letter on its own: initials are not a word.
-                              ? [
-                                  for (final letter
-                                      in (initials ?? '').characters)
-                                    upperCaseFor(
-                                      letter,
-                                      Localizations.maybeLocaleOf(context),
-                                    ),
-                                ].join()
-                              : initials ?? '',
-                          style: cyberdeckTextOf(
-                            theme.textTheme.mono.copyWith(
-                              // By default a third of the size, kept between 11
-                              // and 18 px; a text style's size as given.
-                              fontSize: (size * 0.35).clamp(11.0, 18.0),
-                              fontWeight: FontWeight.w700,
-                              color: layered.foregroundColor ?? c.text,
-                            ),
-                            layered.textStyle,
+            child: Center(
+              child:
+                  child ??
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: size / 8),
+                    // Large text stays inside the tile.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        theme.textTheme.lettering.capitals
+                            // Each letter on its own: initials are not a word.
+                            ? [
+                                for (final letter
+                                    in (initials ?? '').characters)
+                                  upperCaseFor(
+                                    letter,
+                                    Localizations.maybeLocaleOf(context),
+                                  ),
+                              ].join()
+                            : initials ?? '',
+                        style: cyberdeckTextOf(
+                          theme.textTheme.mono.copyWith(
+                            // By default a third of the size, kept between 11
+                            // and 18 px; a text style's size as given.
+                            fontSize: (size * 0.35).clamp(11.0, 18.0),
+                            fontWeight: FontWeight.w700,
+                            color: layered.foregroundColor ?? c.text,
                           ),
+                          layered.textStyle,
                         ),
                       ),
                     ),
-              ),
+                  ),
             ),
           ),
         ),
@@ -2240,7 +2214,6 @@ class CyberdeckMedia extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
-    final dir = Directionality.of(context);
     final layered = RawStyleOf([
       style,
       theme.mediaStyle,
@@ -2304,20 +2277,16 @@ class CyberdeckMedia extends StatelessWidget {
         excludeSemantics: true,
         child: AspectRatio(
           aspectRatio: aspectRatio,
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              color: layered.backgroundColor ?? c.well,
-              shape: cyberdeckEdged(
-                border,
-                layered.side,
-                color: layered.sideColor ?? c.edge,
-                width: theme.stroke,
-              ),
+          child: cyberdeckRowsPanel(
+            context,
+            color: layered.backgroundColor ?? c.well,
+            shape: cyberdeckEdged(
+              border,
+              layered.side,
+              color: layered.sideColor ?? c.edge,
+              width: theme.stroke,
             ),
-            child: ClipPath(
-              clipper: ShapeBorderClipper(shape: border, textDirection: dir),
-              child: content,
-            ),
+            child: content,
           ),
         ),
       ),

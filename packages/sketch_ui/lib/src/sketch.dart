@@ -3,6 +3,19 @@
 /// (Caveat), text and numbers in a calm print (Shantell Sans).
 library;
 
+// ui_core's types a page gives the parts, so that it needs no other import.
+export 'package:ui_core/ui_core.dart'
+    show
+        RawCarouselController,
+        RawCorner,
+        RawForm,
+        RawGlyph,
+        RawGlyphs,
+        RawNamedPalette,
+        RawRangeValues,
+        RawTextField,
+        RawTypeface;
+
 export 'sketch/actions.dart';
 export 'sketch/animated_rows.dart';
 export 'sketch/app.dart';

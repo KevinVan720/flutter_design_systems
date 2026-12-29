@@ -295,7 +295,7 @@ class SpectrumFloating extends StatelessWidget {
               foregroundPainter: _Arrow(
                 at,
                 fill: part.look.backgroundColor ?? c.layer2,
-                line: part.look.sideColor ?? (c.isDark ? c.gray[200] : null),
+                line: part.rimColor ?? (c.isDark ? c.gray[200] : null),
                 isDark: c.isDark,
                 corners: corners,
                 direction: part.direction,

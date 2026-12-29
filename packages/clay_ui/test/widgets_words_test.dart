@@ -3,7 +3,6 @@
 // row's actions in German, and Arabic reads right to left.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 Future<BuildContext> _home(WidgetTester tester, Locale locale) async {
   await tester.pumpWidget(

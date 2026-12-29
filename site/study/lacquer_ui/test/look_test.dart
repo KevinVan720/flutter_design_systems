@@ -1,9 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lacquer_ui/lacquer_ui.dart' show LacquerCard, lacquerLoadFonts;
+import 'package:lacquer_ui/lacquer_ui.dart' show LacquerCard;
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_lacquer/design/theme.dart';
+import 'package:stint_lacquer/fonts.dart';
 import 'package:stint_lacquer/stint_lacquer.dart';
 
 import '../../stint_core/test/support/ends.dart';
@@ -17,10 +18,11 @@ void main() {
   final studio = StudioTester(
     (launch, repository) =>
         StintLacquer(launch: launch, repository: repository),
-    loadFonts: lacquerLoadFonts,
+    loadFonts: loadLacquerSiteFonts,
   );
   checkEnds(studio);
   checkFacesAtEnds(studio);
+  checkBoard(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {

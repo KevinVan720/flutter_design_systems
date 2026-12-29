@@ -11,9 +11,6 @@ import 'package:design_system_examples/components/chat-bubble/ant/compare_answer
 import 'package:design_system_examples/appliance/theme.dart' as appliance_look;
 import 'package:design_system_examples/components/chat-bubble/appliance/compare_answers.dart'
     as appliance;
-import 'package:design_system_examples/backlit/theme.dart' as backlit_look;
-import 'package:design_system_examples/components/chat-bubble/backlit/compare_answers.dart'
-    as backlit;
 import 'package:design_system_examples/brutal/theme.dart' as brutal_look;
 import 'package:design_system_examples/components/chat-bubble/brutal/compare_answers.dart'
     as brutal;
@@ -127,7 +124,6 @@ final _examples = <String, (_Wrap, Widget Function())>{
     appliance_look.wrapLook,
     () => const appliance.CompareAnswers(),
   ),
-  'backlit': (backlit_look.wrapLook, () => const backlit.CompareAnswers()),
   'brutal': (brutal_look.wrapLook, () => const brutal.CompareAnswers()),
   'carbon': (carbon_look.wrapLook, () => const carbon.CompareAnswers()),
   'civic': (civic_look.wrapLook, () => const civic.CompareAnswers()),

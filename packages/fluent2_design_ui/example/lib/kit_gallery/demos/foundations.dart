@@ -6,7 +6,6 @@
 /// the page restyles with the preset and the appearance.
 library;
 
-import 'package:ui_core/ui_core.dart' show RawNamedPalette;
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 import '../kit.dart';

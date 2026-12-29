@@ -82,7 +82,7 @@ class HyperDataTable<R> extends StatelessWidget {
   /// localized "Select all" when null.
   final String? selectAllLabel;
 
-  /// Its look over [HyperThemeData.dataTableStyle]: the levers, the
+  /// Its look over [HyperThemeData.dataTableStyle]: the feel, the
   /// rows' face, the cells' words and padding, and the cursor.
   final HyperStyle? style;
 
@@ -208,6 +208,7 @@ class HyperDataTable<R> extends StatelessWidget {
               child: HyperTouch(
                 child: part.surface(
                   hyperRowFace(part, selected: row.selected, radius: 14),
+                  rim: false,
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
                       minHeight: least ?? part.height(52),
@@ -346,7 +347,11 @@ class HyperDataTable<R> extends StatelessWidget {
             : AlignmentDirectional.centerStart,
         heightFactor: 1,
         child: column.sortable
-            ? part.surface(hyperRowFace(part, radius: 10), child: words)
+            ? part.surface(
+                hyperRowFace(part, radius: 10),
+                rim: false,
+                child: words,
+              )
             : words,
       ),
     );
@@ -413,6 +418,7 @@ class _RowArrowState extends State<_RowArrow> {
             child: Center(
               child: part.surface(
                 HyperFace(fill: c.wash.withValues(alpha: 0), radius: 100),
+                rim: false,
                 child: SizedBox.square(
                   dimension: 28,
                   child: HyperSprung(

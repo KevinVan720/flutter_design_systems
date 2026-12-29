@@ -8,7 +8,6 @@ import 'package:ui_core/ui_core.dart';
 import 'action_rows.dart' show comicRaisedSurface;
 import 'knobs.dart' show ComicSpace;
 import 'parts/menu_rows.dart';
-import 'raised.dart' show ComicMenuRowBox;
 import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawMenuEntry;
@@ -46,16 +45,8 @@ class ComicContextMenu extends StatelessWidget {
     return RawContextMenu(
       semanticLabel: semanticLabel,
       menuChildren: entries,
-      itemBuilder: (context, entry, level, states) => comicMenuRow(
-        states,
-        (states) => ComicMenuRowBox(
-          states: states,
-          label: entry.labelWidget ?? Text(entry.label),
-          icon: entry.leading,
-          isDestructiveAction: entry.isDestructiveAction,
-          trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
-        ),
-      ),
+      itemBuilder: (context, entry, level, states) =>
+          comicMenuEntryRow(entry, entries, states),
       dividerBuilder: (context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: ComicSpace.tight),
         child: SizedBox(

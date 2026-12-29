@@ -36,17 +36,20 @@ MinimalThemeData siteTheme(
   String? palette,
   Brightness brightness,
 ) {
-  final p = siteStyles.containsKey(style) ? _styles[style] : null;
+  final base = _base(style, palette, brightness);
+  return _styles[style]?.style(base) ?? base;
+}
+
+/// The colours [style] is drawn over: the [palette]'s, else its own.
+MinimalThemeData _base(String? style, String? palette, Brightness brightness) {
   final offered = siteStylePalettes[style] ?? sitePalettes;
   if (!offered.any((entry) => entry.id == palette)) {
-    return p == null
-        ? MinimalThemeData.standard(brightness)
-        : p.theme(brightness);
+    return _styles[style]?.colors(brightness) ??
+        MinimalThemeData.standard(brightness);
   }
-  final base = siteStylePalettes.containsKey(style)
+  return siteStylePalettes.containsKey(style)
       ? recipes.minimalPresetPalette(palette!, brightness)
       : colors.minimalPaletteTheme(palette!, brightness);
-  return p == null ? base : p.style(base);
 }
 
 /// [siteTheme] with the density of the platform in force ([shownDensity]).
@@ -56,17 +59,48 @@ MinimalThemeData siteThemeOn(
   String? palette,
   Brightness brightness,
 ) {
-  final theme = siteTheme(style, palette, brightness);
+  final theme = style == 'swiss_poster'
+      ? recipes.swissPosterStyle(
+          _base(style, palette, brightness),
+          width: MediaQuery.sizeOf(context).width,
+        )
+      : siteTheme(style, palette, brightness);
   return theme.copyWith(
     density: shownDensity(
       context,
       theme.density,
       compact: MinimalDensity.compact,
       standard: MinimalDensity.standard,
-      fixed: style == 'console',
+      fixed: const {'console', 'control_room', 'merge'}.contains(style),
     ),
   );
 }
+
+/// The theme of the app's sidebar and tab bar beside a page in [page].
+MinimalThemeData siteSideTheme(
+  String? style,
+  String? palette,
+  MinimalThemeData page,
+) {
+  final side = _styles[style]?.side;
+  if (side == null) return page;
+  return side(_base(style, palette, page.brightness))
+      .copyWith(density: page.density);
+}
+
+/// Whether [style] stands every group in a box with its heading in a row of its
+/// own at the top, its counts on pills, and has a main button on every page.
+bool siteHeadRows(String? style) => style == 'merge';
+
+/// The theme of the bar across the top of the window over a page in [page], for
+/// a style that has one; on a phone, of the page's own bar.
+MinimalThemeData? siteBarTheme(
+  String? style,
+  String? palette,
+  MinimalThemeData page,
+) => _styles[style]?.bar
+    ?.call(_base(style, palette, page.brightness))
+    .copyWith(density: page.density);
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the
 /// roles each palette's own swatches show, in their order.

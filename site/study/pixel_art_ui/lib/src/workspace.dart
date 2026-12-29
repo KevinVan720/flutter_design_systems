@@ -125,10 +125,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       // Notices stand in the middle of the page beside it.
-                      RawToasterKeepClear(
-                        edge: RawKeepClearEdge.start,
-                        child: beside ? const _Menu() : const _Rail(),
-                      ),
+                      StintSide(child: beside ? const _Menu() : const _Rail()),
                       Expanded(child: page),
                     ],
                   ),

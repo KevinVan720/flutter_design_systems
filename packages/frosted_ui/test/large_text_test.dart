@@ -5,7 +5,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/src/frosted/parts/face.dart';
-import 'package:ui_core/ui_core.dart' show RawTextField;
 
 Future<void> _pump(
   WidgetTester t,

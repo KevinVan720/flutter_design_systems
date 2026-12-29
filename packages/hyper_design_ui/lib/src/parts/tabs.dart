@@ -77,7 +77,7 @@ class HyperTabBar extends StatelessWidget {
   /// What a screen reader calls the row.
   final String? semanticLabel;
 
-  /// Their look over [HyperThemeData.tabStyle]: the levers, the words, the
+  /// Their look over [HyperThemeData.tabStyle]: the feel, the words, the
   /// icons, the padding and the cursor; [HyperStyle.backgroundColor] in
   /// [WidgetState.selected] is the chosen tab's face.
   final HyperStyle? style;

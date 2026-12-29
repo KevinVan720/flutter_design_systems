@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
@@ -19,6 +20,7 @@ void main() {
   );
 
   checkFacesAtEnds(studio);
+  checkBoard(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {
@@ -63,6 +65,61 @@ void main() {
         }
       }
     }
+  });
+
+  // The names took 56 cells, so the ends of the facts were cut on every width.
+  testWidgets('what everybody does now is read whole on the team page', (
+    tester,
+  ) async {
+    for (final width in [1024.0, 1366.0, 2560.0]) {
+      await studio.open(tester, 'page=team', width: width);
+      final now = find.textContaining('Now: ');
+      expect(now, findsWidgets);
+      for (final facts in now.evaluate()) {
+        final lines = find.descendant(
+          of: find.byWidget(facts.widget),
+          matching: find.byType(RichText),
+        );
+        final paragraph = tester.renderObject<RenderParagraph>(lines.first);
+        expect(
+          paragraph.didExceedMaxLines,
+          isFalse,
+          reason: '${paragraph.text.toPlainText()} at $width',
+        );
+      }
+    }
+  });
+
+  // "Fieldwork · 478h…", where the row has a count at its end.
+  testWidgets('beside a short name the facts of a row are read whole', (
+    tester,
+  ) async {
+    final all = <String>[];
+    for (final page in ['projects', 'report', 'time']) {
+      for (final width in [
+        360.0,
+        402.0,
+        540.0,
+        600.0,
+        640.0,
+        700.0,
+        760.0,
+        834.0,
+      ]) {
+        await studio.open(tester, 'page=$page', width: width);
+        all.addAll([
+          for (final line in tester.renderObjectList<RenderParagraph>(
+            find.descendant(
+              of: find.byType(TermListTile),
+              matching: find.byType(RichText),
+            ),
+          ))
+            if (line.didExceedMaxLines)
+              '$page at $width: ${line.text.toPlainText()}',
+        ]);
+      }
+    }
+    expect(all, isEmpty);
   });
 
   testWidgets('a room is a log: when, who and what in three columns', (

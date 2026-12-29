@@ -12,17 +12,17 @@ import 'common.dart';
 /// ```dart
 /// const WeStepProgress(
 ///   steps: ['Account', 'Workspace', 'People'],
-///   current: 1,
+///   currentStep: 1,
 /// )
 /// ```
 ///
 /// {@category Navigation}
 class WeStepProgress extends StatelessWidget {
-  /// [steps] with [current] under way.
+  /// [steps] with [currentStep] under way.
   const WeStepProgress({
     super.key,
     required this.steps,
-    required this.current,
+    required this.currentStep,
     this.style,
   });
 
@@ -31,15 +31,15 @@ class WeStepProgress extends StatelessWidget {
 
   /// The step under way; the first is 0. As many as there are steps: all are
   /// done.
-  final int current;
+  final int currentStep;
 
-  /// Its look over [WeThemeData.stepStyle]: the green
+  /// Its look over [WeThemeData.stepProgressStyle]: the green
   /// ([WeStyle.backgroundColor]) and the words.
   final WeStyle? style;
 
   @override
   Widget build(BuildContext context) {
-    final layers = [style, WeTheme.of(context).stepStyle];
+    final layers = [style, WeTheme.of(context).stepProgressStyle];
     final words = RawWidgetsLocalizations.of(context);
     final n = steps.length;
     final part = WePart(context, layers, const {});
@@ -51,8 +51,8 @@ class WeStepProgress extends StatelessWidget {
     Widget step(int i, Widget child) => Semantics(
       container: true,
       label: steps[i],
-      value: i < current ? words.doneButtonLabel : null,
-      selected: i == current,
+      value: i < currentStep ? words.doneButtonLabel : null,
+      selected: i == currentStep,
       hint: words.positionLabel(i + 1, n),
       excludeSemantics: true,
       child: child,
@@ -62,11 +62,11 @@ class WeStepProgress extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: i <= current ? on : c.line,
+          color: i <= currentStep ? on : c.line,
         ),
       ),
     );
-    Widget rule(int from) => WeHairline(color: from < current ? on : null);
+    Widget rule(int from) => WeHairline(color: from < currentStep ? on : null);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -88,7 +88,7 @@ class WeStepProgress extends StatelessWidget {
                           bottom: 8.5 - line / 2,
                           child: WeHairline(
                             direction: Axis.vertical,
-                            color: i < current ? on : null,
+                            color: i < currentStep ? on : null,
                           ),
                         ),
                       PositionedDirectional(
@@ -175,7 +175,7 @@ class WeStepProgress extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IterableProperty<String>('steps', steps))
-      ..add(IntProperty('current', current))
+      ..add(IntProperty('currentStep', currentStep))
       ..add(DiagnosticsProperty<WeStyle>('style', style, defaultValue: null));
   }
 }

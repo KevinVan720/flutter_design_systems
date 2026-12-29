@@ -6,7 +6,12 @@ export 'package:flutter/services.dart'
     show TextCapitalization, TextInputAction, TextInputType;
 export 'package:flutter/widgets.dart';
 export 'package:ui_core/ui_core.dart'
-    show RawNamedDateRange, RawWidgetsLocalizations;
+    show
+        RawNamedDateRange,
+        RawTapTargetScope,
+        RawTapTargets,
+        RawTypeface,
+        RawWidgetsLocalizations;
 
 export 'src/app.dart';
 export 'src/icons/icons.dart'
@@ -75,7 +80,7 @@ export 'src/parts/navigation.dart';
 export 'src/parts/number_field.dart';
 export 'src/parts/opening.dart' show SpectrumPlacement;
 export 'src/parts/otp_field.dart';
-export 'src/parts/page.dart';
+export 'src/parts/page.dart' hide spectrumPageMargin;
 export 'src/parts/page_order.dart' show SpectrumTraversalPolicy;
 export 'src/parts/pagination.dart';
 export 'src/parts/password_field.dart';
@@ -83,7 +88,7 @@ export 'src/parts/picker.dart' show SpectrumPicker, SpectrumPickerItem;
 export 'src/parts/value_pickers.dart';
 export 'src/parts/pixel_loader.dart';
 export 'src/parts/popover.dart';
-export 'src/parts/progress.dart' hide SpectrumBar;
+export 'src/parts/progress.dart' hide SpectrumBar, SpectrumRunsInSight;
 export 'src/parts/prompt_field.dart';
 export 'src/parts/rating.dart';
 export 'src/parts/refresh_indicator.dart';
@@ -122,7 +127,7 @@ export 'src/parts/tour.dart';
 export 'src/parts/tree.dart';
 export 'src/parts/work_mark.dart';
 export 'src/surface/face.dart';
-export 'src/surface/surface.dart' show RenderSpectrumSurface, SpectrumSurface;
+export 'src/surface/surface.dart' show SpectrumSurface;
 export 'src/theme/colors.dart';
 export 'src/theme/palette.dart';
 export 'src/theme/scale.dart';

@@ -95,7 +95,7 @@ class _AnswersState extends State<_Answers> {
   @override
   Widget build(BuildContext context) {
     final up = _Turn.of(context), numbered = _numbered;
-    return context.kit.run([
+    final keys = [
       for (final (i, (label, answer)) in widget.answers.indexed)
         _AnswerKey(
           label,
@@ -104,10 +104,17 @@ class _AnswersState extends State<_Answers> {
           // One coloured key to a page: of several questions, on the one that
           // is up.
           main: i == 0 && up != false,
+          beside: i > 0 && up != false,
           down: down == i,
           onPressed: answer,
         ),
-    ]);
+    ];
+    return Wrap(
+      spacing: KeycapSpacing.small,
+      runSpacing: KeycapSpacing.small,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: keys,
+    );
   }
 }
 
@@ -117,6 +124,7 @@ class _AnswerKey extends StatelessWidget {
     required this.number,
     required this.numbered,
     required this.main,
+    required this.beside,
     required this.down,
     required this.onPressed,
   });
@@ -127,6 +135,9 @@ class _AnswerKey extends StatelessWidget {
   final int? number;
   final bool numbered;
   final bool main;
+
+  /// Whether it stands beside the [main] one, as deep, as high and on its line.
+  final bool beside;
   final bool down;
   final VoidCallback onPressed;
 
@@ -134,7 +145,11 @@ class _AnswerKey extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.keycapTheme;
     final number = this.number;
-    final quick = MediaQuery.disableAnimationsOf(context)
+    // The answer an agent would give is a whole key, and so are those beside it.
+    final full = main || beside;
+    final strength = full ? KeycapStrength.full : KeycapStrength.half;
+    final corner = full && theme.legend != KeycapLegendPlacement.centred;
+    final quick = rawReduceMotionOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 160);
     return RawButton(
@@ -147,57 +162,61 @@ class _AnswerKey extends StatelessWidget {
           main ? KeycapKind.accent : KeycapKind.alpha,
           {...states, if (down) WidgetState.pressed},
           backlit: !MediaQuery.highContrastOf(context),
+          strength: strength,
+          ground: KeycapGroundScope.of(context),
         );
         final words = theme.textTheme.label.copyWith(color: face.legend);
         return RawTapTargetPadding(
-          child: _Socket(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minWidth: 64,
-                minHeight: KeycapMetrics.grown(
-                  context,
-                  theme.controlHeight,
-                  words,
-                ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: 64,
+              minHeight: KeycapMetrics.grown(
+                context,
+                keycapHeight(theme, strength),
+                words,
               ),
-              child: AnimatedKeycapCap(
-                decoration: face,
-                walls: theme.profile.walls(theme.controlHeight),
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    if (number != null)
-                      PositionedDirectional(
-                        top: 1,
-                        start: 6,
-                        child: AnimatedOpacity(
-                          opacity: numbered ? 1 : 0,
-                          duration: quick,
-                          child: Text(
-                            context.words.number(number),
-                            style: theme.textTheme.legend.copyWith(
-                              color: face.legend,
-                              fontSize: 11,
-                              height: 14 / 11,
-                              letterSpacing: 0,
-                            ),
+            ),
+            child: AnimatedKeycapCap(
+              decoration: face,
+              walls: keycapWalls(theme, theme.controlHeight, strength),
+              child: Stack(
+                alignment: corner
+                    ? keycapLegendAlignment(theme)
+                    : Alignment.center,
+                children: [
+                  if (number != null)
+                    PositionedDirectional(
+                      top: 1,
+                      end: 6,
+                      child: AnimatedOpacity(
+                        opacity: numbered ? 1 : 0,
+                        duration: quick,
+                        child: Text(
+                          context.words.number(number),
+                          style: theme.textTheme.legend.copyWith(
+                            color: face.legend,
+                            fontSize: 11,
+                            height: 14 / 11,
+                            letterSpacing: 0,
                           ),
                         ),
                       ),
-                    AnimatedPadding(
-                      duration: quick,
-                      padding: EdgeInsetsDirectional.only(
-                        start: numbered ? 20 : 14,
-                        end: 14,
-                      ),
-                      child: Text(
-                        label,
-                        textAlign: TextAlign.center,
-                        style: words,
-                      ),
                     ),
-                  ],
-                ),
+                  AnimatedPadding(
+                    duration: quick,
+                    padding: corner
+                        ? keycapLegendPadding(theme, 18)
+                        : EdgeInsetsDirectional.only(
+                            start: 14,
+                            end: numbered ? 20 : 14,
+                          ),
+                    child: Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: words,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

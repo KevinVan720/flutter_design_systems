@@ -1056,6 +1056,7 @@ class RetroDesktopDateTimePicker extends StatelessWidget {
       ),
     );
     final note = errorText ?? helperText;
+    final here = retroDesktopThemeHere(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1065,7 +1066,7 @@ class RetroDesktopDateTimePicker extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: RetroDesktopSpacing.s6),
             child: ExcludeSemantics(
-              child: Text(labelText!, style: t.textTheme.body),
+              child: Text(labelText!, style: here.textTheme.body),
             ),
           ),
         RawDateTimeField(
@@ -1090,7 +1091,7 @@ class RetroDesktopDateTimePicker extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.only(top: RetroDesktopSpacing.s6),
               child: retroDesktopFieldNote(
-                t,
+                here,
                 Text(note),
                 error: errorText != null,
               ),

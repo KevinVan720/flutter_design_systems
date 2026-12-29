@@ -94,9 +94,7 @@ class _CarbonSpinnerState extends State<CarbonSpinner>
   }
 
   void _sync() {
-    final still =
-        widget.value != null ||
-        MediaQuery.maybeDisableAnimationsOf(context) == true;
+    final still = widget.value != null || rawReduceMotionOf(context);
     if (still) {
       _turn.stop();
     } else if (!_turn.isAnimating) {
@@ -1283,7 +1281,7 @@ class _CarbonSkeletonState extends State<CarbonSkeleton>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _still = rawReduceMotionOf(context);
     if (_still) {
       _sweep.stop();
     } else if (!_sweep.isAnimating) {

@@ -3,7 +3,6 @@
 // 60 ms, the field below it showing through its words.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 import 'support/plain_page.dart';
 

@@ -103,7 +103,7 @@ class OneBoard<T extends Object> extends StatelessWidget {
   /// What a screen reader calls the board.
   final String? semanticLabel;
 
-  /// A card's look over [OneThemeData.boardStyle]: the levers, the face, the
+  /// A card's look over [OneThemeData.boardStyle]: the feel, the face, the
   /// words, the corner and the padding.
   final OneStyle? style;
 

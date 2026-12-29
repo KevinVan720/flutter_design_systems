@@ -142,6 +142,7 @@ class _Level extends StatelessWidget {
         w.stageName(plan.stage),
         w.usedOfBudget(used, plan.budget),
         if (needs > 0) w.waitingForYou(needs),
+        teamWords(context, id),
       ].join(w.listSeparator),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -182,13 +183,12 @@ class _Level extends StatelessWidget {
             over ? text.quiet.copyWith(color: text.bad) : text.quiet,
           ),
           const PixelGapY(8),
-          Wrap(
-            spacing: grid.art(2),
-            runSpacing: grid.art(2),
-            children: [
-              for (final who in ['maya', ...crew.roomOf(id).members])
-                _Face(who, size: grid.art(18)),
-            ],
+          TeamFaces(
+            ['maya', ...crew.roomOf(id).members],
+            size: grid.art(18),
+            gap: grid.art(2),
+            face: (who) => _Face(who, size: grid.art(18)),
+            more: (count) => _Face.more(count, size: grid.art(18)),
           ),
         ],
       ),

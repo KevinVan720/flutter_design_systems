@@ -12,8 +12,25 @@ import '../select.dart';
 import '../theme.dart';
 import 'glyphs.dart';
 
-/// A row of a menu ([RawMenuLevel.menu]) for [states]: a submenu's
-/// chevron or a command's shortcut in key caps at its end, a check's lamp.
+/// A menu row's [own] icon. Where it has none and another of its menu's [icons]
+/// is there, an empty place as wide, so that the words of a menu start at one
+/// edge.
+Widget? applianceIconColumn(Widget? own, Iterable<Widget?> icons) =>
+    own ?? (icons.any((icon) => icon != null) ? const Icon(null) : null);
+
+/// The entries of the menu that [entry] stands in: [menu] or a submenu of it.
+List<RawMenuEntry> _menuOf(RawMenuEntry entry, List<RawMenuEntry> menu) {
+  if (menu.contains(entry)) return menu;
+  for (final other in menu) {
+    final found = _menuOf(entry, other.children ?? const []);
+    if (found.isNotEmpty) return found;
+  }
+  return const [];
+}
+
+/// The row of [entry] of [menu] or a submenu of it for [states]: its glyph, a
+/// submenu's chevron or a command's shortcut in key caps at its end, a
+/// check's lamp.
 ///
 /// [style] reads only `fill`, `foreground`, `edge`, `side`, `shape`,
 /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -21,13 +38,17 @@ import 'glyphs.dart';
 Widget applianceMenuEntryRow(
   BuildContext context,
   RawMenuEntry entry,
+  List<RawMenuEntry> menu,
   Set<WidgetState> states, {
   ApplianceStyle? style,
 }) {
   final c = ApplianceTheme.of(context).colors;
   return ApplianceMenuRow(
     style: style,
-    label: Text(entry.label),
+    label: entry.labelWidget ?? Text(entry.label),
+    leading: applianceIconColumn(entry.leading, [
+      for (final other in _menuOf(entry, menu)) other.leading,
+    ]),
     states: states,
     enabled: entry.enabled,
     selected: entry.checked,

@@ -1,7 +1,10 @@
 part of '../stint_cupertino.dart';
 
 extension _Look on BuildContext {
-  bool get still => MediaQuery.disableAnimationsOf(this);
+  bool get still => rawReduceMotionOf(this);
+
+  /// The quarter turn that brings a sign from the way one reads to down.
+  double get down => Directionality.of(this) == TextDirection.rtl ? -.25 : .25;
   bool get isDark => CupertinoTheme.brightnessOf(this) == Brightness.dark;
   Color ios(Color color) => CupertinoDynamicColor.resolve(color, this);
   Color get accent => CupertinoTheme.of(this).primaryColor;
@@ -184,10 +187,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                   children: [
                     // What was done is said in the middle of the page, not of
                     // the page and the list beside it.
-                    RawToasterKeepClear(
-                      edge: RawKeepClearEdge.start,
-                      child: _Side(this),
-                    ),
+                    StintSide(child: _Side(this)),
                     Expanded(child: page),
                   ],
                 ),
@@ -325,6 +325,13 @@ class _Side extends StatelessWidget {
     return (wide ? 300.0 : 236.0) *
         MediaQuery.textScalerOf(context).scale(1).clamp(1, wide ? 1.2 : 1.1);
   }
+
+  /// Whether it leaves the page less room than a small phone has, with the text set
+  /// large. What stands at a row's end stands under its words then, as iOS has it.
+  static bool crowds(BuildContext context) =>
+      largeText(context) &&
+      !context.isPhone &&
+      MediaQuery.sizeOf(context).width - widthOf(context) < 375;
 
   /// What a tile counts.
   String? _counted(Place place) {

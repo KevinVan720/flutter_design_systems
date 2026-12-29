@@ -272,7 +272,7 @@ class _ViewerState extends State<_Viewer> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             turn(
-                              CupertinoIcons.chevron_back,
+                              CupertinoIcons.back,
                               words.previousImageTooltip,
                               controls.previous,
                             ),
@@ -281,7 +281,7 @@ class _ViewerState extends State<_Viewer> {
                               style: context.type(15),
                             ),
                             turn(
-                              CupertinoIcons.chevron_forward,
+                              CupertinoIcons.forward,
                               words.nextImageTooltip,
                               controls.next,
                             ),
@@ -470,13 +470,13 @@ class _Pictures extends StatelessWidget {
           for (final (align, icon, label, act) in [
             (
               AlignmentDirectional.centerStart,
-              CupertinoIcons.chevron_back,
+              CupertinoIcons.back,
               words.previousImageTooltip,
               details.previous,
             ),
             (
               AlignmentDirectional.centerEnd,
-              CupertinoIcons.chevron_forward,
+              CupertinoIcons.forward,
               words.nextImageTooltip,
               details.next,
             ),

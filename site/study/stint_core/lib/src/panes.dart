@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart'
+    show RawKeepClearEdge, RawToasterKeepClear;
 
 import 'models.dart' show Place;
 import 'page_turn.dart';
@@ -166,6 +168,29 @@ class StintPane extends StatelessWidget {
       ),
       StintPaneKind.detail || StintPaneKind.side => child,
     },
+  );
+}
+
+/// The ways to the places at the window's start, beside the page.
+///
+/// Notices stand in the middle of the page and keep clear of it, and Tab goes
+/// through it in one piece, from its top: read with the page in one order, what
+/// stands further from the edge than its rows came after all of them. Its rows
+/// keep their turn as they scroll under what stands at its foot.
+class StintSide extends StatelessWidget {
+  /// The list or the rail [child].
+  const StintSide({super.key, required this.child});
+
+  /// The list or the rail.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => FocusTraversalGroup(
+    policy: StintPaneTraversalPolicy(
+      requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+          ?.requestFocusCallback,
+    ),
+    child: RawToasterKeepClear(edge: RawKeepClearEdge.start, child: child),
   );
 }
 

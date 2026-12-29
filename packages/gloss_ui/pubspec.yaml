@@ -1,7 +1,7 @@
 name: gloss_ui
 description: >-
   Skeuomorphic widgets for Flutter with glazed controls, recessed panels, accessible forms, navigation, and charts in coordinated light and dark themes.
-version: 5.6.0
+version: 5.8.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/gloss/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/gloss_ui
@@ -15,11 +15,11 @@ topics:
 screenshots:
   - description: "Gloss on a 1024 × 768 desktop in light mode: three projects as glossy green folders with glass tubes for their hours, under a bar of round buttons."
     path: screenshots/desktop_light.webp
-  - description: "Gloss on a 375 × 812 phone in light mode: the running timer in large green figures over a glass tube, and a glossy green Stop button."
+  - description: "Gloss on a 402 × 874 phone in light mode: the running timer in large green figures over a glass tube, and a glossy green Stop button."
     path: screenshots/phone_light.webp
   - description: "Gloss on a 1024 × 768 desktop in dark mode: the running timer on a dark card, a glossy green Stop button, and questions from agents under it."
     path: screenshots/desktop_dark.webp
-  - description: "Gloss on a 375 × 812 phone in dark mode: the week's hours as glass tubes filled with green, over the entries of each day."
+  - description: "Gloss on a 402 × 874 phone in dark mode: the week's hours as glass tubes filled with green, over the entries of each day."
     path: screenshots/phone_dark.webp
 
 environment:
@@ -31,7 +31,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.18.0
+  ui_core: ^3.20.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
 
 dev_dependencies:
@@ -41,7 +41,7 @@ dev_dependencies:
     sdk: flutter
   leak_tracker_flutter_testing: any
   material_ui: ^1.9.0
-  ui_core_test: ^2.9.0
+  ui_core_test: ^2.11.0
 
 flutter:
   fonts:

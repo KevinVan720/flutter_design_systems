@@ -11,6 +11,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'opening.dart';
+import 'route_theme.dart';
 import 'select.dart';
 import 'text_field.dart';
 
@@ -86,7 +87,7 @@ class HyperCommandPalette extends StatelessWidget {
   /// [HyperCommand.onPressed].
   final ValueChanged<HyperCommand>? onSelected;
 
-  /// Its look over [HyperThemeData.commandPaletteStyle]: the levers, the
+  /// Its look over [HyperThemeData.commandPaletteStyle]: the feel, the
   /// face, the rows' words, the corner and the padding.
   final HyperStyle? style;
 
@@ -199,6 +200,7 @@ Future<void> showHyperCommandPalette(
   HyperStyle? style,
 }) async {
   final theme = HyperTheme.of(context);
+  final dressed = hyperRouteTheme(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<HyperCommand>(
         RawModalDialogRoute<HyperCommand>(
@@ -206,9 +208,8 @@ Future<void> showHyperCommandPalette(
           semanticLabel: RawWidgetsLocalizations.of(context)
               .commandPaletteLabel,
           barrierColor: theme.colors.scrim,
-          builder: (context, details) => HyperTheme(
-            data: theme,
-            child: RawAboveKeyboard(
+          builder: (context, details) => dressed(
+            RawAboveKeyboard(
               child: SafeArea(
                 child: _PalettePlace(
                   child: Padding(

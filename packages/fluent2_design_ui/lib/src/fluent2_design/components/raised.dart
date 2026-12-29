@@ -206,20 +206,24 @@ class Fluent2BottomSheet extends StatelessWidget {
 
 /// A sheet laid in a page from 600 ([fluent2Roomy]): at most [maxWidth]
 /// (Fluent's dialog for a bottom sheet, a menu's 320 for an action sheet),
-/// at the page's start; the sheet's route, which holds it to the dialog's
-/// width, centres it. On a phone it runs the width.
-Widget _sheetWidth(BuildContext context, double maxWidth, Widget sheet) =>
-    !fluent2Roomy(context)
-    ? sheet
-    : Align(
-        alignment: AlignmentDirectional.topStart,
-        widthFactor: 1,
-        heightFactor: 1,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: maxWidth),
-          child: sheet,
-        ),
-      );
+/// at the page's start, and in a sheet's route in the middle. On a phone it runs
+/// the width.
+Widget _sheetWidth(BuildContext context, double maxWidth, Widget sheet) {
+  // What is in it goes along as the window grows past 600.
+  final kept = KeyedSubtree(key: GlobalObjectKey(context), child: sheet);
+  if (!fluent2Roomy(context)) return kept;
+  return Align(
+    alignment: ModalRoute.of(context) is RawBottomSheetRoute
+        ? Alignment.topCenter
+        : AlignmentDirectional.topStart,
+    widthFactor: 1,
+    heightFactor: 1,
+    child: ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxWidth),
+      child: kept,
+    ),
+  );
+}
 
 /// Raises what [builder] makes (a [Fluent2BottomSheet], usually) off the
 /// bottom edge over the overlay, at most 600 wide; completes with what it pops
@@ -235,6 +239,13 @@ Widget _sheetWidth(BuildContext context, double maxWidth, Widget sheet) =>
 Future<T?> showFluent2BottomSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
+}) => _raise<T>(context, builder: builder, dialogFrom: null);
+
+// The sheet at the window's foot, and in the middle of one [dialogFrom] wide.
+Future<T?> _raise<T>(
+  BuildContext context, {
+  required WidgetBuilder builder,
+  required double? dialogFrom,
 }) {
   final t = context.fluent2Theme;
   final navigator = Fluent2Host.navigatorOf(context);
@@ -243,6 +254,7 @@ Future<T?> showFluent2BottomSheet<T>(
     RawBottomSheetRoute<T>(
       // Clear of a phone's status bar.
       useSafeArea: true,
+      dialogFrom: dialogFrom,
       motion: const RawMotion.spring(
         dampingRatio: Fluent2Motion.springDamping,
         stiffness: Fluent2Motion.springGentle,
@@ -303,8 +315,8 @@ class Fluent2ActionSheetAction<T> {
   final bool enabled;
 }
 
-/// A short list of acts up from the foot of the page, on Fluent 2's bottom
-/// sheet: an optional [title] and [message], each act a row the height of a
+/// A short list of acts up from the foot of a phone's page, on Fluent 2's bottom
+/// sheet, and on a dialog's card in the middle of a wide window: an optional [title] and [message], each act a row the height of a
 /// phone's menu row, the way out apart under a hairline. Each row is the
 /// menu's own surface. [showFluent2ActionSheet] raises one and answers the
 /// chosen value.
@@ -383,19 +395,23 @@ class Fluent2ActionSheet<T> extends StatelessWidget {
         emphasis: emphasis,
       ),
     );
+    final dialog = RawBottomSheetRoute.isDialogOf(context);
     // From 600 it stands as an iPad's action sheet does, a card at most 320
-    // wide (at the start of a page; the sheet's route centres it); its rows
+    // wide (at the start of a page, in the middle of a sheet's route); its rows
     // are a menu's, not a page's.
+    Widget card(Widget child) => dialog
+        ? Fluent2SheetCard.dialog(child: child)
+        : Fluent2SheetCard.bottom(child: child);
     final sheet = Semantics(
       scopesRoute: true,
       explicitChildNodes: true,
-      child: Fluent2SheetCard.bottom(
-        child: SafeArea(
+      child: card(
+        SafeArea(
           top: false,
           child: Padding(
             padding: EdgeInsets.fromLTRB(
               t.spacing.s,
-              Fluent2ChromeMetrics.sheetTop,
+              dialog ? t.spacing.s : Fluent2ChromeMetrics.sheetTop,
               t.spacing.s,
               t.spacing.s,
             ),
@@ -403,7 +419,7 @@ class Fluent2ActionSheet<T> extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Fluent2SheetHandle(),
+                if (!dialog) const Fluent2SheetHandle(),
                 if (heading != null || body != null)
                   Padding(
                     padding: EdgeInsets.fromLTRB(
@@ -487,8 +503,9 @@ class Fluent2ActionSheet<T> extends StatelessWidget {
   }
 }
 
-/// Raises a [Fluent2ActionSheet] of [actions] off the bottom edge; answers the
-/// chosen value, or null on the way out, Escape or the overlay.
+/// Raises a [Fluent2ActionSheet] of [actions] off the bottom edge, or in the
+/// middle of a window [dialogFrom] wide (null: off the bottom edge there too);
+/// answers the chosen value, or null on the way out, Escape or the overlay.
 ///
 /// ```dart
 /// final act = await showFluent2ActionSheet<String>(context, actions: const [Fluent2ActionSheetAction('delete', 'Delete', destructive: true)]);
@@ -499,8 +516,10 @@ Future<T?> showFluent2ActionSheet<T>(
   String? title,
   String? message,
   String? cancelLabel,
-}) => showFluent2BottomSheet<T>(
+  double? dialogFrom = 600,
+}) => _raise<T>(
   context,
+  dialogFrom: dialogFrom,
   builder: (sheetContext) => Fluent2ActionSheet<T>(
     actions: actions,
     title: title == null ? null : Text(title),

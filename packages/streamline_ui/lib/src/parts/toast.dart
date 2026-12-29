@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -86,35 +87,51 @@ class _Toast extends StatelessWidget {
                       painter: _Lamp(m, c.teal),
                     ),
                     const Gap(10),
+                    // The action stands on the line of the words, and in the middle of
+                    // several.
                     Flexible(
-                      child: Column(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment:
+                            title == null && !t.message.contains('\n')
+                            ? CrossAxisAlignment.baseline
+                            : CrossAxisAlignment.center,
+                        textBaseline: TextBaseline.alphabetic,
                         children: [
-                          if (title != null)
-                            DefaultTextStyle.merge(
-                              style: theme.textTheme.label,
-                              child: title,
+                          Flexible(
+                            child: _MidLine(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (title != null)
+                                    DefaultTextStyle.merge(
+                                      style: theme.textTheme.label,
+                                      child: title,
+                                    ),
+                                  DefaultTextStyle.merge(
+                                    style: title == null
+                                        ? theme.textTheme.label
+                                        : theme.textTheme.small,
+                                    maxLines: 3,
+                                    overflow: TextOverflow.ellipsis,
+                                    child: t.messageWidget ?? Text(t.message),
+                                  ),
+                                ],
+                              ),
                             ),
-                          DefaultTextStyle.merge(
-                            style: title == null
-                                ? theme.textTheme.label
-                                : theme.textTheme.small,
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                            child: t.messageWidget ?? Text(t.message),
                           ),
+                          if (action != null && run != null) ...[
+                            const Gap(10),
+                            StreamlineButton.text(
+                              onPressed: run,
+                              small: true,
+                              child: action,
+                            ),
+                          ],
                         ],
                       ),
                     ),
-                    if (action != null && run != null) ...[
-                      const Gap(10),
-                      StreamlineButton.text(
-                        onPressed: run,
-                        small: true,
-                        child: action,
-                      ),
-                    ],
                     StreamlineIconButton(
                       icon: const StreamlineIcon(StreamlineIcons.close),
                       semanticLabel: words.closeButtonLabel,
@@ -130,6 +147,38 @@ class _Toast extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// The words of a toast, on whose line its action stands. The line of several is
+/// in their middle, where the toast's sign stands.
+class _MidLine extends SingleChildRenderObjectWidget {
+  const _MidLine({required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderMidLine();
+}
+
+class _RenderMidLine extends RenderProxyBox {
+  /// How far the middle of words [height] high is under the one of a line.
+  double _down(double height) =>
+      (height - child!.getMinIntrinsicHeight(double.infinity)) / 2;
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) {
+    final first = super.computeDistanceToActualBaseline(baseline);
+    return first == null ? null : first + _down(size.height);
+  }
+
+  @override
+  double? computeDryBaseline(
+    BoxConstraints constraints,
+    TextBaseline baseline,
+  ) {
+    final first = super.computeDryBaseline(constraints, baseline);
+    return first == null
+        ? null
+        : first + _down(getDryLayout(constraints).height);
   }
 }
 

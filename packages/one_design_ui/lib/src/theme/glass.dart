@@ -9,7 +9,7 @@ import 'package:flutter/painting.dart' show ColorProperty;
 ///
 /// Every value but [tint] is a multiple of the look's own, so that one number
 /// changes all of these pieces alike. It goes in the same three places as the
-/// other levers of `OneFeel`, and a value left null is the next place's.
+/// other values of `OneFeel`, and a value left null is the next place's.
 ///
 /// ```dart
 /// OneApp(

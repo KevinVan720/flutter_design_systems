@@ -1,0 +1,63 @@
+# Slider: `TermSlider`
+
+A slider sets a value by moving a handle along a track.
+
+**Use it** for a value people judge by its effect, such as sound or brightness.
+
+**Use instead:**
+
+- [`TermNumberField`](number-field.md) for an exact number.
+- [`TermRangeSlider`](range-slider.md) for a lowest and a highest value.
+- [`TermDialPicker`](dial-picker.md) for a value people know from a knob, such as the temperature of a room.
+
+## How it is made
+
+`TermSlider(…)`
+
+- `required double value`: Current volume on the track.
+- `required ValueChanged<double>? onChanged`: Receives the new volume.
+- `required String semanticLabel`: Names the volume control.
+- `double min = 0`: The least value.
+- `double max = 1`: Highest volume the thumb can reach.
+- `double? step`: How far an arrow moves it; null: a hundredth of the range.
+- `int? divisions`: Number of equal intervals on the track.
+- `String Function(double)? semanticFormatterCallback`: What a screen reader says the value is; null: a percentage.
+- `FocusNode? focusNode`
+- `bool autofocus = false`
+
+## Set the volume
+
+Move the thumb and watch the volume readout change in five-point steps.
+
+```dart
+import 'package:terminal_ui/terminal_ui.dart';
+
+class SetVolume extends StatefulWidget {
+  const SetVolume({super.key});
+  @override
+  State<SetVolume> createState() => _SetVolumeState();
+}
+
+class _SetVolumeState extends State<SetVolume> {
+  double volume = 40;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 420),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        TermSlider(
+          value: volume,
+          max: 100,
+          divisions: 20,
+          semanticLabel: 'Volume',
+          onChanged: (next) => setState(() => volume = next),
+        ),
+        const SizedBox(height: 12),
+        Text('Volume ${volume.round()}%'),
+      ],
+    ),
+  );
+}
+```

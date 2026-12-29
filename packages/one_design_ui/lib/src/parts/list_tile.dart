@@ -89,7 +89,7 @@ class OneListTile extends StatelessWidget {
   /// Its states when it is pressed, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [OneThemeData.listTileStyle]: the levers, the face, the
+  /// Its look over [OneThemeData.listTileStyle]: the feel, the face, the
   /// words, the icons, the corner, the padding, the least size and the cursor.
   final OneStyle? style;
 
@@ -172,13 +172,16 @@ class _Row extends StatelessWidget {
             fill: tile.selected ? c.chosen : c.card.withValues(alpha: 0),
             lineGap: -3,
           ),
+          rim: false,
         )
         .copyWith(edgeWidth: 0);
     final name = part.text(type.body, part.ink(c.ink));
     final row = OneSurface(
       states: part.states,
       feel: part.feel,
-      corners: part.isFocused || place.apart ? OneCorners.all : place.corners,
+      corners: part.isFocused || place.apart
+          ? OneRoundedCorners.all
+          : place.corners,
       face: part.isFocused
           ? face.copyWith(radius: 14, smooth: 0)
           : place.apart
@@ -291,7 +294,7 @@ class OneRowPlace extends InheritedWidget {
   });
 
   /// The row's round corners.
-  final OneCorners corners;
+  final OneRoundedCorners corners;
 
   /// Whether a line stands over it.
   final bool ruled;
@@ -300,7 +303,7 @@ class OneRowPlace extends InheritedWidget {
   final bool apart;
 
   static const OneRowPlace _alone = OneRowPlace(
-    corners: OneCorners.all,
+    corners: OneRoundedCorners.all,
     apart: true,
     child: SizedBox.shrink(),
   );

@@ -51,7 +51,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       NothingApp(
-        theme: NothingThemeData.light(density: NothingDensity.comfortable),
+        theme: NothingThemeData.light(density: NothingDensity.standard),
         home: const CustomScrollView(
           slivers: [
             NothingSliverAppBar(title: 'Tasks', actions: [action]),
@@ -79,7 +79,7 @@ void main() {
     addTearDown(page.dispose);
     await tester.pumpWidget(
       NothingApp(
-        theme: NothingThemeData.light(density: NothingDensity.comfortable),
+        theme: NothingThemeData.light(density: NothingDensity.standard),
         home: CustomScrollView(
           controller: page,
           slivers: [
@@ -183,7 +183,7 @@ void main() {
     expect(back.reversed, there);
   });
 
-  for (final density in [NothingDensity.compact, NothingDensity.comfortable]) {
+  for (final density in [NothingDensity.compact, NothingDensity.standard]) {
     testWidgets('what stands over the places is on the line of the page\'s '
         'name, ${density.name}', (tester) async {
       tester.view.devicePixelRatio = 1;
@@ -253,7 +253,7 @@ void main() {
       tester.view.physicalSize = Size(width, 800);
       await tester.pumpWidget(
         NothingApp(
-          theme: NothingThemeData.light(density: NothingDensity.comfortable),
+          theme: NothingThemeData.light(density: NothingDensity.standard),
           home: const Center(
             child: NothingCommandPalette(
               commands: [

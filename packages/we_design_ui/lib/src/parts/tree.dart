@@ -88,6 +88,7 @@ class WeTree<T extends Object> extends StatelessWidget {
     final into = weSide + item.row.depth * 24;
     final row = part.surface(
       weRowFace(part, selected: item.selected, radius: 0),
+      rim: false,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minHeight: part.look.minimumSize?.height ?? part.rowHeight,

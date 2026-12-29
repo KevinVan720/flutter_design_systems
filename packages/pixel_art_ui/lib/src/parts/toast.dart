@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -101,32 +102,47 @@ class _Toast extends StatelessWidget {
                 children: [
                   PixelIcon(PixelIcons.info, color: look.glyph(c.fill.shade)),
                   const PixelGapX(4),
+                  // The action stands on the line of the words, and in the middle of
+                  // several.
                   Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Row(
+                      crossAxisAlignment:
+                          title == null && !t.message.contains('\n')
+                          ? CrossAxisAlignment.baseline
+                          : CrossAxisAlignment.center,
+                      textBaseline: TextBaseline.alphabetic,
                       children: [
-                        if (title != null)
-                          pixelLabel(
-                            title,
-                            style: theme.textTheme.title,
-                            color: look.words(c.text),
+                        Expanded(
+                          child: _MidLine(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (title != null)
+                                  pixelLabel(
+                                    title,
+                                    style: theme.textTheme.title,
+                                    color: look.words(c.text),
+                                  ),
+                                pixelLabel(
+                                  t.messageWidget ?? Text(t.message),
+                                  style: theme.textTheme.body,
+                                  color: look.words(
+                                    title == null ? c.text : c.textMuted,
+                                  ),
+                                  maxLines: 3,
+                                ),
+                              ],
+                            ),
                           ),
-                        pixelLabel(
-                          t.messageWidget ?? Text(t.message),
-                          style: theme.textTheme.body,
-                          color: look.words(
-                            title == null ? c.text : c.textMuted,
-                          ),
-                          maxLines: 3,
                         ),
+                        if (action != null && run != null) ...[
+                          const PixelGapX(4),
+                          PixelButton.text(onPressed: run, child: action),
+                        ],
                       ],
                     ),
                   ),
-                  if (action != null && run != null) ...[
-                    const PixelGapX(4),
-                    PixelButton.text(onPressed: run, child: action),
-                  ],
                   const PixelGapX(2),
                   PixelIconButton(
                     icon: const PixelIcon(PixelIcons.close),
@@ -141,6 +157,38 @@ class _Toast extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// The words of a toast, on whose line its action stands. The line of several is
+/// in their middle, where the toast's sign stands.
+class _MidLine extends SingleChildRenderObjectWidget {
+  const _MidLine({required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderMidLine();
+}
+
+class _RenderMidLine extends RenderProxyBox {
+  /// How far the middle of words [height] high is under the one of a line.
+  double _down(double height) =>
+      (height - child!.getMinIntrinsicHeight(double.infinity)) / 2;
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) {
+    final first = super.computeDistanceToActualBaseline(baseline);
+    return first == null ? null : first + _down(size.height);
+  }
+
+  @override
+  double? computeDryBaseline(
+    BoxConstraints constraints,
+    TextBaseline baseline,
+  ) {
+    final first = super.computeDryBaseline(constraints, baseline);
+    return first == null
+        ? null
+        : first + _down(getDryLayout(constraints).height);
   }
 }
 

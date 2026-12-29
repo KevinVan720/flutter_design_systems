@@ -6,13 +6,18 @@ export 'package:flutter/services.dart'
     show TextCapitalization, TextInputAction, TextInputType;
 export 'package:flutter/widgets.dart';
 export 'package:ui_core/ui_core.dart'
-    show RawNamedDateRange, RawWidgetsLocalizations;
+    show
+        RawNamedDateRange,
+        RawTapTargetScope,
+        RawTapTargets,
+        RawTypeface,
+        RawWidgetsLocalizations;
 
 export 'src/app.dart';
 export 'src/page_route.dart';
 export 'src/icons/icons.dart' show NothingIcon, NothingIconData, NothingIcons;
 export 'src/surface/face.dart';
-export 'src/surface/surface.dart' show NothingSurface, RenderNothingSurface;
+export 'src/surface/surface.dart' show NothingSurface;
 export 'src/parts/accordion.dart';
 export 'src/parts/action_sheet.dart';
 export 'src/parts/animated_rows.dart';
@@ -125,4 +130,5 @@ export 'src/theme/colors.dart';
 export 'src/theme/shape.dart';
 export 'src/theme/style.dart';
 export 'src/theme/text_theme.dart';
-export 'src/theme/theme.dart' hide NothingOnFill, NothingOverPage;
+export 'src/theme/theme.dart'
+    hide NothingOnFill, NothingOverPage, nothingThemesFrom;

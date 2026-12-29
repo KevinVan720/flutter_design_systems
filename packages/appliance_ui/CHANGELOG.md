@@ -1,3 +1,42 @@
+## 5.9.1
+
+### Fixed
+
+- An entry is drawn as given in an `ApplianceMenu`, an `ApplianceContextMenu` and an `ApplianceMenuBar`: its `leading`
+  stands before its words, and its `labelWidget` in place of its label. Both were left out.
+- The words of a menu start at one edge as soon as one of its entries has an icon: `ApplianceMenu`,
+  `ApplianceContextMenu` and `ApplianceMenuBar`. Those without one started further out.
+- The `leading` and the `labelWidget` of a `RawSplitAction` are drawn in the menu of an `ApplianceSplitButton`. They
+  were left out.
+- With less motion a page is there, and gone, within 100 ms. With an iPhone's Reduce Motion it faded for as long as it
+  otherwise moves, 340 ms.
+- An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+
+## 5.9.0
+
+### Added
+
+- A skill for coding agents, `appliance-ui-screens`: which part to use for what, their names and parameters, what
+  makes a screen Appliance, and a checklist. `dart run skills@ get --skill appliance-ui-screens` puts it in your app.
+
+### Changed
+
+- In a window from 600 wide a bottom sheet and an action sheet stand in the middle, as a dialog does, with no grip.
+  They stood at the foot, far from what opened them. On a phone they rise from the foot as before. `dialogFrom` on
+  `showApplianceSheet`, `showApplianceBottomSheet`, `showApplianceActionSheet` and `ApplianceSheetPage` sets the
+  width; null keeps them at the foot of every window.
+
+### Fixed
+
+- `package:appliance_ui/appliance_ui.dart` exports ui_core's `RawCarouselController`, `RawDensity`, `RawFormField`,
+  `RawGlyph`, `RawGlyphs`, `RawInputDecorator`, `RawMotion`, `RawNamedPalette`, `RawTapTargetScope`, `RawTapTargets`,
+  `RawTextField`, `RawTimeOfDay` and `RawTypeface`, which the README and the docs tell a page to use. It had to import
+  ui_core for them.
+- What the image viewer says of a picture stands in a display of its own, as its place in the row does. Zoomed in, the
+  words lay on the picture and could not be read.
+- An iPhone's Reduce Motion reaches the page change, the progress bar and ring, the skeleton and the change of theme. They
+  moved on; only Android's setting and the web's reached them.
+
 ## 5.8.0
 
 ### Added

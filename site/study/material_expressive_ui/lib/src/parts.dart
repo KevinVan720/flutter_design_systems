@@ -63,14 +63,18 @@ OutlinedBorder _round(double corner) =>
 /// A teammate's picture: a person is round, with initials; an agent is a flower
 /// of the primary colour with a sign, so that nobody takes one for the other.
 class _Face extends StatelessWidget {
-  const _Face(this.who, {this.size = 36});
+  const _Face(this.who, {this.size = 36}) : more = 0;
+
+  /// The face for [more] of a team, who have no room beside the others.
+  const _Face.more(this.more, {this.size = 36}) : who = '';
 
   final String who;
+  final int more;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final name = context.crew.c.personName(who), sign = _agentSigns[who];
+    final name = nameOnFace(context, who, more: more), sign = _agentSigns[who];
     final (ground, ink) = sign == null
         ? _toneOf(context, everybody.indexOf(who))
         : (context.colors.primary, context.colors.onPrimary);
@@ -672,8 +676,22 @@ class _Views extends StatelessWidget {
               [for (var i = 0; i < count; i++) widthOf(i, counted: counted)]
                   .every((width) => width <= box.maxWidth / count);
           final fills = wide && fits(counted: false);
+          // Where one doesn't fit in an equal part, each takes what its words
+          // need and a share of the rest.
+          final rest =
+              box.maxWidth -
+              [for (var i = 0; i < count; i++) widthOf(i, counted: false) - 2]
+                  .reduce((a, b) => a + b);
+          final shares = wide && !fills && rest >= 0;
+          final side = fills
+              ? _side
+              : shares
+              ? _side + rest / count / 2
+              : 20.0;
           final counted =
-              views.counts != null && (!fills || fits(counted: true));
+              views.counts != null &&
+              !shares &&
+              (!fills || fits(counted: true));
           final group = ExpressiveSegmentedButton<int>(
             value: views.open,
             onChanged: (i) {
@@ -683,7 +701,7 @@ class _Views extends StatelessWidget {
             expand: fills,
             style: ExpressiveComponentThemeData(
               padding: WidgetStatePropertyAll(
-                EdgeInsets.symmetric(horizontal: fills ? _side : 20),
+                EdgeInsets.symmetric(horizontal: side),
               ),
             ),
             segments: [
@@ -709,7 +727,7 @@ class _Views extends StatelessWidget {
                 ),
             ],
           );
-          return fills
+          return fills || shares
               ? group
               : SingleChildScrollView(
                   scrollDirection: Axis.horizontal,

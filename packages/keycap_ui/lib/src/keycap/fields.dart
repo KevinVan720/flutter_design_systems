@@ -932,40 +932,34 @@ class KeycapStepper extends StatelessWidget {
                   children: [
                     Expanded(
                       child: RawCapCenter(
-                        // Material's field keeps a node of its own; the
-                        // stepper's node takes the value from here
-                        // (RawNumberField's contract).
-                        child: ListenableBuilder(
-                          listenable: d.controller,
-                          builder: (context, child) =>
-                              Semantics(value: d.controller.text, child: child),
-                          child: RawTextField(
-                            controller: d.controller,
-                            focusNode: d.focusNode,
-                            keyboardType: d.keyboardType,
-                            inputFormatters: d.inputFormatters,
-                            onEditingComplete: d.onEditingComplete,
-                            enabled: enabled,
-                            textAlign: TextAlign.center,
-                            cursorColor: c.accent.top,
-                            cursorWidth: 2,
-                            // What Material's field laid under the look's words, the words winning.
-                            style: _materialBody.merge(
-                              theme.textTheme.figure
-                                  .copyWith(fontSize: 16)
-                                  .merge(layered.textStyle)
-                                  .copyWith(
-                                    color: enabled ? c.text : c.textDisabled,
-                                  ),
-                            ),
-                            keyboardAppearance: c.brightness,
-                            contextMenuBuilder: KeycapTextContextMenu.editable,
-                            selectionControls: KeycapTextSelectionControls.of(
-                              defaultTargetPlatform,
-                            ),
-                            magnifierConfiguration:
-                                KeycapTextMagnifier.configuration,
+                        // The input joins the field's node, which takes its
+                        // value from it: the number is heard once.
+                        child: RawTextField(
+                          controller: d.controller,
+                          focusNode: d.focusNode,
+                          keyboardType: d.keyboardType,
+                          inputFormatters: d.inputFormatters,
+                          onEditingComplete: d.onEditingComplete,
+                          enabled: enabled,
+                          textAlign: TextAlign.center,
+                          cursorColor: c.accent.top,
+                          cursorWidth: 2,
+                          // What Material's field laid under the look's words, the words winning.
+                          style: _materialBody.merge(
+                            theme.textTheme.figure
+                                .copyWith(fontSize: 16)
+                                .merge(layered.textStyle)
+                                .copyWith(
+                                  color: enabled ? c.text : c.textDisabled,
+                                ),
                           ),
+                          keyboardAppearance: c.brightness,
+                          contextMenuBuilder: KeycapTextContextMenu.editable,
+                          selectionControls: KeycapTextSelectionControls.of(
+                            defaultTargetPlatform,
+                          ),
+                          magnifierConfiguration:
+                              KeycapTextMagnifier.configuration,
                         ),
                       ),
                     ),
@@ -1008,7 +1002,7 @@ class KeycapStepper extends StatelessWidget {
             dimension: h,
             child: AnimatedKeycapCap(
               decoration: face,
-              walls: theme.profile.walls(h),
+              walls: keycapWalls(theme, h),
               child: Center(
                 child: keycapGlyph(
                   context,

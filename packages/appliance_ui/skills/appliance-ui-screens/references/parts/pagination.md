@@ -1,0 +1,55 @@
+# Pagination: `AppliancePagination`
+
+Pagination divides a long list into numbered pages.
+
+**Use it** for results people go through in order, or come back to.
+
+**Use instead:**
+
+- [`AppliancePageDots`](page-dots.md) for a few pages people swipe through.
+- [`ApplianceScrollArea`](scroll-area.md) for a list that scrolls in its own part of the page.
+
+## How it is made
+
+`AppliancePagination(…)`
+
+- `required int page`: Current page, counted from 1.
+- `required int pageCount`: Total number of result pages.
+- `ValueChanged<int>? onChanged`: Receives the requested page.
+- `String? semanticLabel`: The keys' name for a screen reader; null says `ApplianceLocalizations.paginationLabel` ("Pages").
+
+## Browse result pages
+
+Move between three pages of notes. Each page contains a different title, shown with its page number.
+
+```dart
+import 'package:appliance_ui/appliance_ui.dart';
+
+class BrowseResults extends StatefulWidget {
+  const BrowseResults({super.key});
+  @override
+  State<BrowseResults> createState() => _BrowseResultsState();
+}
+
+class _BrowseResultsState extends State<BrowseResults> {
+  int page = 1;
+  static const titles = ['Field notes', 'Reading list', 'Trip plan'];
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 600),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AppliancePagination(
+          pageCount: titles.length,
+          page: page,
+          onChanged: (next) => setState(() => page = next),
+        ),
+        const SizedBox(height: 12),
+        Text('Page $page · ${titles[page - 1]}'),
+      ],
+    ),
+  );
+}
+```

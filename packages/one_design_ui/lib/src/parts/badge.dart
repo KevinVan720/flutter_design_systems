@@ -29,10 +29,9 @@ class OneBadge extends StatelessWidget {
     this.label,
     this.child,
     this.tone = OneTone.neutral,
-    this.active = false,
     this.semanticLabel,
     this.style,
-  }) : assert(!active || tone == OneTone.neutral, 'a tone has its own colour');
+  });
 
   /// The count, in the reader's digits; null for a dot.
   final String? label;
@@ -40,18 +39,15 @@ class OneBadge extends StatelessWidget {
   /// What it stands on the corner of.
   final Widget? child;
 
-  /// What it says about the count.
+  /// What it says about the count: a neutral one is orange, for something that
+  /// waits; [OneTone.accent] is for something new.
   final OneTone tone;
-
-  /// Whether it is in the accent in place of red: something new, not something
-  /// that waits.
-  final bool active;
 
   /// What a screen reader hears in place of [label]. A dot says nothing
   /// without it.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.badgeStyle]: the levers, the
+  /// Its look over [OneThemeData.badgeStyle]: the feel, the
   /// face and the words.
   final OneStyle? style;
 
@@ -106,22 +102,21 @@ class OneBadge extends StatelessWidget {
     );
   }
 
-  // What waits for the person; a tone or [active] gives it another colour.
+  // What waits for the person; a [tone] gives it another colour.
   static const Color _waits = Color(0xFFE65B18);
 
   // White on it is too faint for someone who asks for more contrast.
-  Color _fill(OnePart part, bool strong) => active
-      ? part.accent
-      : tone == OneTone.neutral
-      ? strong
-            ? part.colors.danger
-            : _waits
-      : tone.of(part.colors);
+  Color _fill(OnePart part, bool strong) => switch (tone) {
+    OneTone.neutral => strong ? part.colors.danger : _waits,
+    OneTone.accent => part.accent,
+    _ => tone.of(part.colors),
+  };
 
   OneFace _face(OnePart part, bool strong) =>
       OneFace(fill: _fill(part, strong), radius: 9);
 
-  Color _ink(OnePart part, bool strong) => active
+  Color _ink(OnePart part, bool strong) =>
+      tone == OneTone.accent && part.look.backgroundColor == null
       ? part.onAccent
       : oneOn(part.look.backgroundColor ?? _fill(part, strong));
 
@@ -131,7 +126,6 @@ class OneBadge extends StatelessWidget {
     properties
       ..add(StringProperty('label', label, defaultValue: null))
       ..add(EnumProperty<OneTone>('tone', tone))
-      ..add(FlagProperty('active', value: active, ifTrue: 'active'))
       ..add(DiagnosticsProperty<OneStyle>('style', style, defaultValue: null));
   }
 }

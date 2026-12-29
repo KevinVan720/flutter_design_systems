@@ -151,6 +151,7 @@ class NothingDisclosure extends StatelessWidget {
     final least = part.look.minimumSize;
     return part.surface(
       nothingRowFace(part),
+      rim: false,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: least?.width ?? 0,

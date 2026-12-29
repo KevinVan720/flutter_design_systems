@@ -1,23 +1,20 @@
 import 'package:flutter/painting.dart';
 
 import 'colors.dart';
+import 'text_theme.dart';
 import 'theme.dart';
 
 // Not exported.
 
-/// [data] with [colors], and its words in their tones where they were in those
-/// of the old ones.
-WeThemeData weRecolored(WeThemeData data, WeColors colors) {
-  final was = data.colors;
-  if (colors == was) return data;
+/// [text] with the inks of [was] turned into those of [now]; a colour the app
+/// set stays.
+WeTextTheme weRecolored(WeTextTheme text, WeColors was, WeColors now) {
   TextStyle inked(TextStyle style) => switch (style.color) {
-    final own when own == was.inkMuted => style.copyWith(
-      color: colors.inkMuted,
-    ),
-    final own when own == was.ink => style.copyWith(color: colors.ink),
+    final own when own == was.inkMuted => style.copyWith(color: now.inkMuted),
+    final own when own == was.ink => style.copyWith(color: now.ink),
     _ => style,
   };
-  return data.copyWith(colors: colors, textTheme: data.textTheme.map(inked));
+  return text.map(inked);
 }
 
 /// [data] for what stands on a piece filled with [fill] whose words are in
@@ -47,5 +44,5 @@ WeThemeData weOnFill(WeThemeData data, Color fill, Color ink) {
     accent: was.accent,
     onAccent: was.onAccent,
   );
-  return weRecolored(data, colors);
+  return data.copyWith(colors: colors);
 }

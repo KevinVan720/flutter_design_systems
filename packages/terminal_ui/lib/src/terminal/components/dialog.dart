@@ -19,6 +19,7 @@ import '../localizations.dart';
 import 'button.dart';
 import 'key_hint.dart';
 import 'pane.dart';
+import 'route_theme.dart';
 import 'text_field.dart';
 
 /// A dialog's surface: a raised pane, its line doubled (it has the focus), its
@@ -151,9 +152,8 @@ Future<T?> _pushSurface<T>(
   required Widget Function(Widget child) page,
   required WidgetBuilder builder,
 }) {
-  final theme = TermTheme.of(context);
   final navigator = Navigator.of(context, rootNavigator: useRootNavigator);
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
+  final dressed = termRouteTheme(context, rootNavigator: useRootNavigator);
   return navigator.push<T>(
     RawModalDialogRoute<T>(
       motion: RawMotion.spring(
@@ -163,10 +163,11 @@ Future<T?> _pushSurface<T>(
       barrierDismissible: barrierDismissible,
       isAlert: isAlert,
       semanticLabel: semanticLabel,
-      barrierColor: theme.background.withValues(alpha: 0.72),
+      barrierBuilder: (context, animation) =>
+          dressed(TermVeil(animation: animation)),
       builder: (routeContext, details) => FadeTransition(
         opacity: details.animation,
-        child: themes.wrap(page(Builder(builder: builder))),
+        child: dressed(page(Builder(builder: builder))),
       ),
     ),
   );
@@ -470,6 +471,8 @@ Future<bool?> showTermConfirmDialog({
           context: context,
           isAlert: true,
           barrierDismissible: true,
+          // Asked for as a sheet, it stays one in a wide window.
+          dialogFrom: sheet == null ? 600 : null,
           builder: question,
         )
       : showTermDialog<bool>(
@@ -480,8 +483,8 @@ Future<bool?> showTermConfirmDialog({
         );
 }
 
-/// A sheet: a raised pane standing at the foot of the screen (on a phone's
-/// window list, where there is one), [title] cut
+/// A sheet: a raised pane standing at the foot of a phone's screen (on its
+/// window list, where there is one) and in the middle of a wide window, [title] cut
 /// into its top line, [child], then [actions] at the end, the strongest
 /// last. It is a [TermDialog] that stands where a thumb reaches; show one
 /// with [showTermSheet].
@@ -587,6 +590,9 @@ class _ModalPaneState extends State<_ModalPane> {
   // null when it shows it all.
   final _more = ValueNotifier<String?>(null);
 
+  // The content goes with the heading, on the line or under it.
+  final _content = GlobalKey();
+
   @override
   void dispose() {
     _more.dispose();
@@ -610,7 +616,9 @@ class _ModalPaneState extends State<_ModalPane> {
     final theme = TermTheme.of(context);
     final title = widget.title;
     final footer = widget.footer;
-    final content = widget.content;
+    final content = widget.content == null
+        ? null
+        : KeyedSubtree(key: _content, child: widget.content!);
     final actions = widget.actions;
     final fixed = _ModalFixed.of(context);
     // The line after the body. Where the body is cut, its end says which
@@ -726,7 +734,8 @@ class _ModalPaneState extends State<_ModalPane> {
   }
 }
 
-/// Raises the sheet [builder] makes at the foot of the screen, the screen
+/// Raises the sheet [builder] makes at the foot of the screen, or in the middle
+/// of a window [dialogFrom] wide (null: at the foot of every window), the screen
 /// behind dimmed, and completes with what it pops. On ui_core's bottom sheet
 /// route, as the family's sheets: it stands on the window list and the
 /// status line (the bar shows under the dimmed screen, and a tap on it
@@ -742,42 +751,55 @@ Future<T?> showTermSheet<T>({
   bool isAlert = false,
   String? semanticLabel,
   bool useRootNavigator = true,
+  double? dialogFrom = 600,
 }) {
-  final theme = TermTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);
   final navigator = Navigator.of(context, rootNavigator: useRootNavigator);
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
+  final dressed = termRouteTheme(context, rootNavigator: useRootNavigator);
   return navigator.push<T>(
     _TermSheetRoute<T>(
+      dialogFrom: dialogFrom,
       motion: context.termTheme.motion,
       barrierDismissible: barrierDismissible,
-      barrierColor: theme.background.withValues(alpha: 0.72),
+      barrierBuilder: (context, animation) =>
+          dressed(TermVeil(animation: animation)),
       barrierLabel: words.modalBarrierDismissLabel,
       semanticLabel: isAlert
           ? semanticLabel ?? words.alertDialogLabel
           : semanticLabel,
       builder: (context, details) {
         final grid = context.termGrid;
+        final dialog = details.isDialog;
         // The sheet's ground runs edge to edge and down to the foot of
         // its room, so nothing of the screen shows in a margin beside it;
-        // half a line under the top of the screen stays clear.
+        // half a line under the top of the screen stays clear. A dialog's
+        // ground is its pane's.
         Widget sheet = LayoutBuilder(
-          builder: (context, room) => ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: math.max(0, room.maxHeight - grid.lineHeight * 0.5),
-            ),
-            child: ColoredBox(
-              color: TermTheme.of(context).background,
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    grid.cellWidth,
-                    grid.lineHeight * 0.5,
-                    grid.cellWidth,
-                    grid.lineHeight * 0.5,
+          builder: (context, room) => Align(
+            alignment: Alignment.bottomCenter,
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minWidth: dialog ? 0 : room.maxWidth,
+                maxHeight: dialog
+                    ? room.maxHeight
+                    : math.max(0, room.maxHeight - grid.lineHeight * 0.5),
+              ),
+              child: ColoredBox(
+                color: TermTheme.of(context).background,
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: dialog
+                        ? EdgeInsets.zero
+                        : EdgeInsets.fromLTRB(
+                            grid.cellWidth,
+                            grid.lineHeight * 0.5,
+                            grid.cellWidth,
+                            grid.lineHeight * 0.5,
+                          ),
+                    child: Builder(builder: builder),
                   ),
-                  child: Builder(builder: builder),
                 ),
               ),
             ),
@@ -792,8 +814,8 @@ Future<T?> showTermSheet<T>({
         // its rest by that same animation (under Reduce Motion the route's
         // panel already stands, and its presence is always complete).
         final presence = ModalRoute.of(context)!.animation!;
-        final stands = details.animation == kAlwaysCompleteAnimation;
-        return themes.wrap(
+        final stands = dialog || details.animation == kAlwaysCompleteAnimation;
+        return dressed(
           AnimatedBuilder(
             animation: presence,
             builder: (context, child) => FractionalTranslation(
@@ -818,9 +840,10 @@ class _TermSheetRoute<T> extends RawBottomSheetRoute<T> {
   _TermSheetRoute({
     required super.builder,
     required super.barrierDismissible,
-    required super.barrierColor,
+    required super.barrierBuilder,
     required super.barrierLabel,
     super.semanticLabel,
+    required super.dialogFrom,
     required TermMotion motion,
   }) : super(
          useSafeArea: true,
@@ -853,13 +876,12 @@ class _OnCells extends StatelessWidget {
   Widget build(BuildContext context) {
     final grid = context.termGrid;
     return LayoutBuilder(
-      builder: (context, c) =>
-          c.maxWidth.isFinite && c.maxWidth < grid.cols(cols)
-          ? SizedBox(width: c.maxWidth, child: child)
-          : ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: grid.cols(cols)),
-              child: child,
-            ),
+      builder: (context, c) => ConstrainedBox(
+        constraints: c.maxWidth.isFinite && c.maxWidth < grid.cols(cols)
+            ? BoxConstraints.tightFor(width: c.maxWidth)
+            : BoxConstraints(maxWidth: grid.cols(cols)),
+        child: child,
+      ),
     );
   }
 }

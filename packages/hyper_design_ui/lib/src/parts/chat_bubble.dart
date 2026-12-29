@@ -83,7 +83,7 @@ class HyperChatBubble extends StatelessWidget {
   /// Whether the time counts 24 hours; as the device does when null.
   final bool? alwaysUse24HourFormat;
 
-  /// Its look over [HyperThemeData.chatBubbleStyle]: the levers, the
+  /// Its look over [HyperThemeData.chatBubbleStyle]: the feel, the
   /// face, the words, the corner and the padding.
   final HyperStyle? style;
 

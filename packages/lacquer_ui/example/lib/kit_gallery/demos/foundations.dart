@@ -13,7 +13,7 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
   sections: const [
     KitSection(
       title: 'Lacquers',
-      note: 'Each set by day and by night; the brass is the one metal.',
+      note: 'Each in light and in dark mode; the brass is the one metal.',
       children: [_Palettes()],
     ),
     KitSection(title: 'Type', children: [_Type()]),

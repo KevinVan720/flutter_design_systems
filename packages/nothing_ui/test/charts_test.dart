@@ -436,7 +436,7 @@ void main() {
         ),
       );
       final reading = tester.widget<Text>(find.text('95%'));
-      expect(reading.style!.color, NothingColors.dark.danger);
+      expect(reading.style!.color, NothingColors.dark.dangerText);
       expect((await colour(tester)).most, greaterThan(60));
       expect(find.bySemanticsLabel('Load'), findsOne);
     });
@@ -464,7 +464,7 @@ void main() {
   testWidgets('A stat says whether a change is good', (tester) async {
     for (final (good, ink) in [
       (true, NothingColors.dark.success),
-      (false, NothingColors.dark.danger),
+      (false, NothingColors.dark.dangerText),
     ]) {
       await show(
         tester,

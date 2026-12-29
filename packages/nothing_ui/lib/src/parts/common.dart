@@ -17,13 +17,24 @@ const Curve nothingEase = Cubic(0.2, 0.9, 0.25, 1);
 /// One part at its states: its style and what its states say.
 class NothingPart {
   /// The part whose styles are [layers] (the first wins), in [states].
-  NothingPart(BuildContext context, List<NothingStyle?> layers, this.states)
-    : theme = NothingTheme.of(context),
-      look = RawStyleOf(layers, states),
-      direction = Directionality.of(context);
+  NothingPart(
+    BuildContext context,
+    List<NothingStyle?> layers,
+    this.states, {
+    this.isTurning = false,
+  }) : _layers = layers,
+       theme = NothingTheme.of(context),
+       look = RawStyleOf(layers, states),
+       direction = Directionality.of(context);
+
+  final List<NothingStyle?> _layers;
 
   /// Its states.
   final Set<WidgetState> states;
+
+  /// Whether its ground is on its way from one colour to another: see
+  /// [NothingTurn].
+  final bool isTurning;
 
   /// The theme round it.
   final NothingThemeData theme;
@@ -110,18 +121,58 @@ class NothingPart {
   Color overSolid(Color color) =>
       isOver ? Color.lerp(color, colors.page, isPressed ? 0.2 : 0.14)! : color;
 
-  /// [own] with what the style gives and what the states ask of every part:
-  /// faint when it is off, and the ring of focus.
-  NothingFace face(NothingFace own) => own.copyWith(
-    fill: look.backgroundColor,
-    line: look.sideColor,
-    corners: look.borderRadius?.resolve(direction),
-    opacity: isDisabled ? 0.38 * own.opacity : null,
-    focus: isFocused && !isDisabled ? 1 : null,
-  );
+  /// [own] with the side and the shadows of the style alone, where a part puts
+  /// the rest of it on by itself.
+  NothingFace rimmed(NothingFace own) =>
+      own.copyWith(rim: look.side, shadows: look.shadows);
+
+  /// [face], a field's, with the line of the style. Where the style has one line
+  /// for every state, focus and what is wrong keep their colour on it: [says],
+  /// [width] wide where the style takes the line away.
+  NothingFace rimmedField(
+    NothingFace face, {
+    required Color? says,
+    required double width,
+  }) {
+    final own = rimmed(face);
+    final rim = own.rim;
+    if (rim == null || says == null) return own;
+    final rest = RawStyleOf(
+      _layers,
+      states.difference(const {WidgetState.focused, WidgetState.error}),
+    );
+    if (rest.side != look.side || rest.sideColor != look.sideColor) return own;
+    return own.copyWith(
+      rim: BorderSide(
+        color: says,
+        width: rim.style == BorderStyle.none ? width : rim.width,
+      ),
+    );
+  }
+
+  /// [own] with what the style gives, with [rim] its side and shadows too, and
+  /// what the states ask of every part: faint when it is off, and the ring of
+  /// focus.
+  NothingFace face(NothingFace own, {bool rim = true}) {
+    final face = own.copyWith(
+      fill: look.backgroundColor,
+      line: look.sideColor,
+      corners: look.borderRadius?.resolve(direction),
+      opacity: isDisabled ? 0.38 * own.opacity : null,
+      focus: isFocused && !isDisabled ? 1 : null,
+    );
+    return rim ? rimmed(face) : face;
+  }
+
+  /// The colour of words that stand back. While the ground turns they don't:
+  /// they would be lost on it.
+  Color get quietInk => isTurning ? colors.ink : colors.inkMuted;
 
   /// What is wrong or destroys something.
   Color get danger => colors.danger;
+
+  /// The same for words and signs.
+  Color get dangerText => colors.dangerText;
 
   /// The words' colour: the style's, or [own]. On a [solid] face the words of
   /// a part that is off keep their colour, and the face alone goes faint.
@@ -160,9 +211,18 @@ class NothingPart {
   }
 
   /// A piece with [own] as this part's face. Under a press it shrinks to
-  /// [shrink] of its size.
-  Widget surface(NothingFace own, {double shrink = 1, Widget? child}) {
-    final piece = NothingSurface(face: face(own), child: child);
+  /// [shrink] of its size. Without the [rim] of the style on what is no box of
+  /// its own.
+  Widget surface(
+    NothingFace own, {
+    double shrink = 1,
+    bool rim = true,
+    Widget? child,
+  }) {
+    final piece = NothingSurface(
+      face: face(own, rim: rim),
+      child: child,
+    );
     return shrink == 1
         ? piece
         : NothingShrink(
@@ -222,12 +282,118 @@ Widget nothingWords(
   ),
 );
 
+/// What stands on a piece that is filled while it is chosen. The piece takes a
+/// moment to turn, and what stands on it turns when the ground is as far from
+/// one ink as from the other, so that it can be read all the way.
+class NothingTurn extends StatefulWidget {
+  /// What stands on [part], which is chosen when [on].
+  const NothingTurn({
+    super.key,
+    required this.part,
+    required this.on,
+    required this.builder,
+  });
+
+  /// The part, at its states now.
+  final NothingPart part;
+
+  /// Whether it is chosen.
+  final bool on;
+
+  /// Builds it with the part, and whether it is chosen, as the ground is.
+  final Widget Function(BuildContext context, NothingPart part, bool on)
+  builder;
+
+  @override
+  State<NothingTurn> createState() => _NothingTurnState();
+}
+
+class _NothingTurnState extends State<NothingTurn>
+    with SingleTickerProviderStateMixin {
+  // Made when it first turns: most pieces never do.
+  AnimationController? _clock;
+  late bool _on = widget.on;
+  NothingColors? _colors;
+
+  // How much of the way the ground has gone when it is as far from one ink as
+  // from the other: contrast is counted in light, so nearer to the dark end.
+  double get _middle => switch ((widget.part.colors.isDark, widget.on)) {
+    (false, true) => 0.53,
+    (false, false) => 0.47,
+    (true, true) => 0.33,
+    (true, false) => 0.67,
+  };
+
+  void _tick() {
+    if (_on != widget.on && _clock!.value >= _middle || _clock!.isCompleted) {
+      setState(() => _on = widget.on);
+    }
+  }
+
+  @override
+  void didUpdateWidget(NothingTurn old) {
+    super.didUpdateWidget(old);
+    final colors = widget.part.colors;
+    if (_colors != null && _colors != colors ||
+        RawMotionScope.of(context) == RawMotionMode.off) {
+      // The ground turns at once too.
+      _clock?.stop();
+      _on = widget.on;
+    } else if (widget.on != old.on) {
+      (_clock ??= AnimationController(
+        vsync: this,
+        // As long as a [NothingSurface] takes.
+        duration: const Duration(milliseconds: 150),
+      )..addListener(_tick)).forward(from: 0);
+    }
+    _colors = colors;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _colors = widget.part.colors;
+  }
+
+  @override
+  void dispose() {
+    _clock?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final part = widget.part;
+    if (!(_clock?.isAnimating ?? false)) {
+      return widget.builder(context, part, _on);
+    }
+    const chosen = {WidgetState.selected};
+    // A part's style may tell the chosen from the others too.
+    final told = part.states.contains(WidgetState.selected) == widget.on;
+    return widget.builder(
+      context,
+      NothingPart(
+        context,
+        part._layers,
+        !told
+            ? part.states
+            : _on
+            ? part.states.union(chosen)
+            : part.states.difference(chosen),
+        isTurning: true,
+      ),
+      _on,
+    );
+  }
+}
+
 /// Words that change colour quickly, never at once.
 class NothingWords extends StatefulWidget {
   /// [child] in [style].
   const NothingWords({
     super.key,
     required this.style,
+    this.turnsAtOnce = false,
     this.maxLines,
     this.textAlign,
     required this.child,
@@ -235,6 +401,10 @@ class NothingWords extends StatefulWidget {
 
   /// The words' style; its colour is the icons' too.
   final TextStyle style;
+
+  /// Whether they change at once after all: on a ground that turns, words that
+  /// fade with it are as grey as it is half way.
+  final bool turnsAtOnce;
 
   /// The most lines they take.
   final int? maxLines;
@@ -261,7 +431,10 @@ class _NothingWordsState extends State<NothingWords> {
     _colors = colors;
     final maxLines = widget.maxLines;
     return AnimatedDefaultTextStyle(
-      duration: turned || RawMotionScope.of(context) == RawMotionMode.off
+      duration:
+          turned ||
+              widget.turnsAtOnce ||
+              RawMotionScope.of(context) == RawMotionMode.off
           ? Duration.zero
           : const Duration(milliseconds: 150),
       style: widget.style,
@@ -320,4 +493,13 @@ NothingStyle? nothingItemStyle(NothingStyle? style) => style?.copyWith(
   borderRadius: const WidgetStatePropertyAll(null),
   padding: const WidgetStatePropertyAll(null),
   minimumSize: const WidgetStatePropertyAll(null),
+  side: const WidgetStatePropertyAll(null),
+  shadows: const WidgetStatePropertyAll(null),
+);
+
+/// [style], a theme's, without its line and its shadows: for what has no box to
+/// put them round, such as a button of words alone. Not exported.
+NothingStyle? nothingBoxlessStyle(NothingStyle? style) => style?.copyWith(
+  side: const WidgetStatePropertyAll(null),
+  shadows: const WidgetStatePropertyAll(null),
 );

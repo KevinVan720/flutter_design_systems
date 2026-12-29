@@ -69,11 +69,9 @@ class SpectrumDropZone extends StatelessWidget {
     final corners =
         part.look.borderRadius?.resolve(part.direction) ??
         BorderRadius.circular(part.corners.card);
-    final line =
-        part.look.sideColor ?? (isDropTarget ? blue[800] : c.gray[300]);
     final edge = RoundedRectangleBorder(
       borderRadius: corners,
-      side: BorderSide(color: line, width: 2),
+      side: part.rimOr(isDropTarget ? blue[800] : c.gray[300], width: 2),
     );
     final words = replaceMessage;
     return Semantics(

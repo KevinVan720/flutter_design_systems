@@ -9,6 +9,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'dropdown.dart';
 import 'outset.dart';
+import 'way_back.dart';
 
 /// One step of an [AntBreadcrumb].
 ///
@@ -75,7 +76,7 @@ class AntBreadcrumb extends StatelessWidget {
   Widget build(BuildContext context) {
     final part = AntPart(context, const [], const {});
     final quiet = part.type.base.copyWith(color: part.colors.textTertiary);
-    return Semantics(
+    final way = Semantics(
       container: true,
       explicitChildNodes: true,
       label: semanticLabel,
@@ -104,6 +105,7 @@ class AntBreadcrumb extends StatelessWidget {
         ],
       ),
     );
+    return AntLeadsBack(leads: items.length > 1, child: way);
   }
 
   @override

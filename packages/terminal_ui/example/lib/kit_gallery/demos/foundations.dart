@@ -6,7 +6,6 @@
 library;
 
 import 'package:terminal_ui/terminal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 import '../kit.dart';
 

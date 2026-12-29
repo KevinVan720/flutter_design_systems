@@ -1,7 +1,7 @@
 // No line in Stint ends inside a word: at the end of every line, on every
 // page, in every edition, stands a space, a hyphen, a slash or another sign.
-// English, Spanish and Arabic, on two phones, a tablet and a desktop, at the
-// text's own size and half as large again.
+// English, Spanish and Arabic, on two phones, in three narrow windows, on a
+// tablet and a desktop, at the text's own size and half as large again.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -35,6 +35,9 @@ const pages = [
 const windows = [
   Size(375, 812),
   Size(402, 874),
+  Size(600, 900),
+  Size(660, 900),
+  Size(740, 1000),
   Size(834, 1112),
   Size(1440, 960),
 ];

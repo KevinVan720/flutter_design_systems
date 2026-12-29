@@ -4,7 +4,6 @@
 const sharedPages = {
   'ant',
   'appliance',
-  'backlit',
   'brutal',
   'carbon',
   'civic',

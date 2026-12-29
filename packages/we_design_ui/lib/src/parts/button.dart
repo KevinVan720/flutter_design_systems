@@ -51,7 +51,7 @@ enum _Kind { plain, primary, text }
 /// [WeButton.primary] is the one main action of a page, white on green, or on
 /// red when it destroys something. [WeButton.text] is words alone in the
 /// colour of a link. A large one is at least 184 wide and at most 280, however
-/// wide the page is: only with [wide] it takes the whole width, as two beside
+/// wide the page is: only with [expand] it takes the whole width, as two beside
 /// each other do.
 ///
 /// At the foot of a [WeDialog] it is words in a cell, whatever its size.
@@ -77,7 +77,7 @@ class WeButton extends StatelessWidget {
     this.isDestructiveAction = false,
     this.loading = false,
     this.size = WeButtonSize.large,
-    this.wide = false,
+    this.expand = false,
     this.focusNode,
     this.autofocus = false,
     this.semanticLabel,
@@ -95,7 +95,7 @@ class WeButton extends StatelessWidget {
     this.isDestructiveAction = false,
     this.loading = false,
     this.size = WeButtonSize.large,
-    this.wide = false,
+    this.expand = false,
     this.focusNode,
     this.autofocus = false,
     this.semanticLabel,
@@ -113,7 +113,7 @@ class WeButton extends StatelessWidget {
     this.isDestructiveAction = false,
     this.loading = false,
     this.size = WeButtonSize.large,
-    this.wide = false,
+    this.expand = false,
     this.focusNode,
     this.autofocus = false,
     this.semanticLabel,
@@ -146,7 +146,7 @@ class WeButton extends StatelessWidget {
   final WeButtonSize size;
 
   /// Whether it takes the whole width of its place.
-  final bool wide;
+  final bool expand;
 
   /// Its focus; its own when null.
   final FocusNode? focusNode;
@@ -166,7 +166,8 @@ class WeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final layers = [style, WeTheme.of(context).buttonStyle];
+    final base = WeTheme.of(context).buttonStyle;
+    final layers = [style, _kind == _Kind.text ? weBoxlessStyle(base) : base];
     final press = onPressed;
     final button = RawButton(
       onPressed: press == null ? null : (loading ? () {} : press),
@@ -185,7 +186,7 @@ class WeButton extends StatelessWidget {
     // At the foot of a dialog it fills its cell.
     if (WeFootScope.maybeOf(context)?.cells ?? false) return button;
     // In a column that stretches it keeps its own width, in the middle.
-    return wide
+    return expand
         ? button
         : Align(widthFactor: 1, heightFactor: 1, child: button);
   }
@@ -259,7 +260,7 @@ class WeButton extends StatelessWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: width,
-          maxWidth: wide || !large ? double.infinity : math.max(280, width),
+          maxWidth: expand || !large ? double.infinity : math.max(280, width),
           minHeight: least?.height ?? size._height,
         ),
         child: Padding(
@@ -267,7 +268,7 @@ class WeButton extends StatelessWidget {
             EdgeInsets.symmetric(horizontal: size._side, vertical: size._room),
           ),
           child: Center(
-            widthFactor: wide ? null : 1,
+            widthFactor: expand ? null : 1,
             heightFactor: 1,
             child: weWords(
               words,
@@ -296,6 +297,7 @@ class WeButton extends StatelessWidget {
             : c.inkHalf);
     return part.surface(
       WeFace(veil: loading ? null : part.veil, radius: 0, focusGap: -4),
+      rim: false,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minHeight: part.look.minimumSize?.height ?? 64,
@@ -339,7 +341,7 @@ class WeButton extends StatelessWidget {
       ..add(EnumProperty<WeButtonSize>('size', size))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(FlagProperty('loading', value: loading, ifTrue: 'loading'))
-      ..add(FlagProperty('wide', value: wide, ifTrue: 'wide'))
+      ..add(FlagProperty('expand', value: expand, ifTrue: 'expand'))
       ..add(
         FlagProperty(
           'isDestructiveAction',
@@ -444,7 +446,11 @@ class WeIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final layers = [style, WeTheme.of(context).iconButtonStyle];
+    final base = WeTheme.of(context).iconButtonStyle;
+    final layers = [
+      style,
+      _kind == _IconKind.plain ? weBoxlessStyle(base) : base,
+    ];
     final press = onPressed;
     return RawButton(
       onPressed: press == null ? null : (loading ? () {} : press),

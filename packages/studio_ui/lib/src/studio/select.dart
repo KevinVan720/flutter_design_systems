@@ -371,6 +371,7 @@ class StudioMenuEntry<T> {
     required this.label,
     this.semanticLabel,
     this.enabled = true,
+    this.checked,
     this.icon,
     this.shortcut,
     this.isDestructiveAction = false,
@@ -387,6 +388,10 @@ class StudioMenuEntry<T> {
 
   /// Whether it can be chosen.
   final bool enabled;
+
+  /// Whether it is a menu's choice in force, with a lamp of its own; null where
+  /// the row is no choice, or the list's own value says it.
+  final bool? checked;
 
   /// A glyph before its text.
   final Widget? icon;
@@ -532,13 +537,15 @@ class _StudioMenuListState<T> extends State<StudioMenuList<T>> {
   }
 
   Widget _row(int i, StudioMenuEntry<T> item, double rowHeight) {
-    final isChosen = item.value == widget.value && widget.value != null;
+    final isValue = item.value == widget.value && widget.value != null;
+    final isChosen = item.checked ?? isValue;
     return RawButton(
       onPressed: item.enabled ? () => widget.onChosen(item.value) : null,
       focusNode: _nodes[i],
       autofocus: i == _first,
-      selected: isChosen,
-      semanticSelected: widget.showLamps ? isChosen : null,
+      selected: isValue,
+      semanticSelected: widget.showLamps ? isValue : null,
+      checked: item.checked,
       semanticLabel: item._said,
       excludeSemantics: item.semanticLabel != null,
       // The pointer's row takes the focus, so the keys go on from it, and stays lit when the pointer leaves the
@@ -555,7 +562,7 @@ class _StudioMenuListState<T> extends State<StudioMenuList<T>> {
               (item.enabled && states.contains(WidgetState.hovered)) ||
               (_pointer && _nodes[i].hasPrimaryFocus),
           chosen: isChosen,
-          showLamp: widget.showLamps,
+          showLamp: widget.showLamps || item.checked != null,
           isDestructiveAction: item.isDestructiveAction,
           height: rowHeight,
         ),

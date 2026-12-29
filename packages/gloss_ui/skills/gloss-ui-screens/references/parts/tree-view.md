@@ -1,0 +1,69 @@
+# Tree view: `GlossTree`
+
+A tree view shows items within items, which open and close in place.
+
+**Use it** for folders and other things several levels deep.
+
+**Use instead:**
+
+- [`GlossBreadcrumb`](breadcrumbs.md) for the way back from one page.
+- [`GlossAccordion`](accordion.md) for a single level.
+- [`GlossSidebar`](navigation-drawer.md) for the main places of an app.
+
+## How it is made
+
+`GlossTree<T>(…)`
+
+- `required GlossTreeController<T> controller`: Its nodes and state.
+- `required String Function(T) labelOf`: A node's label.
+- `Widget? Function(T)? iconOf`: A node's icon.
+- `Widget Function(BuildContext, T)? itemBuilder`: A custom label for this node.
+- `ValueChanged<T>? onActivate`: A node opened (Enter, a press).
+- `String? semanticLabel`: What a screen reader calls it.
+
+## Its pieces
+
+`GlossTreeController<T>(…)`
+
+- `required List<T> roots`
+- `required List<T> Function(T) childrenOf`: A node's children (empty: a leaf).
+- `Iterable<T> expanded = const []`
+
+## Browse folders
+
+Expand Files to reveal Notes and Maps. Move to Maps, then return to Files and close the branch.
+
+```dart
+import 'package:gloss_ui/gloss_ui.dart';
+
+class BrowseFolders extends StatefulWidget {
+  const BrowseFolders({super.key});
+  @override
+  State<BrowseFolders> createState() => _BrowseFoldersState();
+}
+
+class _BrowseFoldersState extends State<BrowseFolders> {
+  final folders = GlossTreeController<String>(
+    roots: const ['Files'],
+    childrenOf: (folder) =>
+        folder == 'Files' ? const ['Notes', 'Maps'] : const [],
+  );
+  @override
+  void dispose() {
+    folders.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: GlossTree<String>(
+        semanticLabel: 'Folders',
+        controller: folders,
+        labelOf: (folder) => folder,
+      ),
+    ),
+  );
+}
+```

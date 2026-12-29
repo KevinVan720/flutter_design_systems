@@ -10,6 +10,6 @@
     "semanticLabel": "The name of the rating, for a screen reader.",
     "focusNode": "The focus node of the rating.",
     "autofocus": "Whether it takes the focus when it appears.",
-    "style": "The levers for this rating: `accent` colours the stars up to the value."
+    "style": "The feel for this rating: `accent` colours the stars up to the value."
   }
 }

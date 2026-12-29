@@ -1,0 +1,79 @@
+# Inline calendar: `CivicCalendar`
+
+An inline calendar keeps a month on the page, where people choose a day.
+
+**Use it** when people look at the days again and again, such as beside a schedule.
+
+**Use instead:**
+
+- [`CivicDateInput`](date-picker.md) for a date in a form.
+
+## How it is made
+
+`CivicCalendar(…)`
+
+- `required RawCalendarController controller`: Holds the month shown, the dates that can be chosen and the date chosen.
+- `ValueChanged<DateTime>? onChanged`: Receives the day chosen.
+- `int months = 1`: How many months show side by side where there is room.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as "Last 7 days", beside the months or in a row over them, the one with the days chosen marked.
+- `FocusNode? focusNode`: Supplies the FocusNode owned by the caller.
+- `bool autofocus = false`
+
+## Choose a day on the calendar
+
+Choose a day in November, then browse to December and choose another. The date below the calendar follows the selection.
+
+```dart
+import 'package:civic_ui/civic_ui.dart';
+
+const _months = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+String _date(DateTime day) =>
+    '${day.day} ${_months[day.month - 1]} ${day.year}';
+
+class PickDay extends StatefulWidget {
+  const PickDay({super.key});
+  @override
+  State<PickDay> createState() => _PickDayState();
+}
+
+class _PickDayState extends State<PickDay> {
+  DateTime chosen = DateTime(2026, 11, 12);
+  late final dates = RawCalendarController(
+    firstDate: DateTime(2026, 11),
+    lastDate: DateTime(2026, 12, 31),
+    selectedDate: chosen,
+  );
+  @override
+  void dispose() {
+    dates.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 16,
+    children: [
+      CivicCalendar(
+        controller: dates,
+        onChanged: (day) => setState(() => chosen = day),
+      ),
+      Text('Chosen: ${_date(chosen)}'),
+    ],
+  );
+}
+```

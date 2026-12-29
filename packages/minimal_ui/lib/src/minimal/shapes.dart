@@ -25,7 +25,8 @@ import 'package:ui_core/ui_core.dart';
 /// the capsules too. A part inside another takes its frame's shape [inset]
 /// by the gap between them, so the two stay concentric. What is round by
 /// meaning stays round whatever the scale: a radio, a slider's thumb, an
-/// avatar, a status dot and a step's marker. One part's own corners are its
+/// avatar, a status dot and a step's marker. A checkbox's box, 16 wide, takes
+/// its step to 5: rounder, it reads as a radio. One part's own corners are its
 /// style's `corners` (or its whole outline, its `shape`).
 ///
 /// `MinimalShapes(radius: r)` is the one-knob way to a scheme, every step
@@ -83,7 +84,7 @@ class MinimalShapes with Diagnosticable {
     borderRadius: BorderRadius.all(Radius.circular(math.max(0, r))),
   );
 
-  /// A checkbox's box, a tag, a key cap, a segment's plate.
+  /// A checkbox's box (to 5), a tag, a key cap, a segment's plate.
   OutlinedBorder get mark => _at(corners.extraSmall);
 
   /// Buttons, fields, selects, the segmented track, chips and steppers.

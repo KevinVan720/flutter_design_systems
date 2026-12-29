@@ -78,6 +78,7 @@ class _Says extends StatelessWidget {
             edge: c.accent,
             stroke: t.stroke,
             wobbleScale: 1.1,
+            radii: _sheetCornersOf(context),
           ),
           child: Padding(padding: _room, child: child),
         ),

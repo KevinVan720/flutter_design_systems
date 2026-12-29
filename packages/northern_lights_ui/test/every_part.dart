@@ -134,12 +134,12 @@ final Map<String, Widget Function()> everyPart = {
     ],
   ),
   'pagination': () =>
-      const AuroraPagination(page: 4, count: 24, onChanged: any),
+      const AuroraPagination(page: 4, pageCount: 24, onChanged: any),
   'page dots': () =>
       const AuroraPageDots(pageCount: 5, page: 1, onPageChanged: any),
   'steps': () => const AuroraStepProgress(
     steps: ['Account', 'Workspace', 'People'],
-    current: 1,
+    currentStep: 1,
   ),
   'navigation bar': () => const AuroraNavigationBar(
     destinations: places,
@@ -164,7 +164,7 @@ final Map<String, Widget Function()> everyPart = {
     ),
   ),
   'checkbox group': () => AuroraCheckboxGroup<int>(
-    legendText: 'Days at the studio',
+    labelText: 'Days at the studio',
     selectAllLabel: 'All days',
     options: const [1, 2],
     labelOf: (day) => 'Day $day',
@@ -292,7 +292,7 @@ final Map<String, Widget Function()> everyPart = {
     ],
   ),
   'radio group': () => AuroraRadioGroup<int>(
-    legendText: 'Delivery',
+    labelText: 'Delivery',
     options: const [1, 2],
     labelOf: (way) => 'Way $way',
     groupValue: 1,

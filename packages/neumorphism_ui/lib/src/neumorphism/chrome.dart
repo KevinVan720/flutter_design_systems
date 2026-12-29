@@ -17,6 +17,7 @@ import 'localizations.dart';
 import 'frames.dart';
 import 'helpers/geometry.dart';
 import 'heads.dart';
+import 'helpers/page_foot.dart';
 import 'helpers/part_layout.dart';
 import 'ornaments.dart';
 import 'chrome_metrics.dart';
@@ -520,12 +521,7 @@ class NeumorphicRailLink extends StatelessWidget {
               t.density.padding(
                 const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               );
-          final face =
-              selected ||
-              look.backgroundColor != null ||
-              look.side != null ||
-              look.sideColor != null ||
-              look.shape != null;
+          final face = selected || _drawsFace(look);
           return ConstrainedBox(
             constraints: BoxConstraints(
               minHeight: math.max(
@@ -1225,10 +1221,7 @@ class _TabFace extends StatelessWidget {
     final pad = _BarRoom.tightOf(context)
         ? tightInset.copyWith(top: dense.top, bottom: dense.bottom)
         : dense;
-    final styled =
-        !(style?.isEmpty ?? true) ||
-        !(neumorphicUnsized(t.segmentedButtonStyle)?.isEmpty ?? true);
-    return on || styled
+    return on || _drawsFace(look)
         ? NeumorphicSurface(
             cast: on
                 ? NeumorphicSurfaceLevel.groove
@@ -1240,12 +1233,26 @@ class _TabFace extends StatelessWidget {
             padding: pad,
             child: Center(heightFactor: 1, child: column),
           )
-        : Padding(
-            padding: pad,
-            child: Center(heightFactor: 1, child: column),
+        : neumorphicSized(
+            look,
+            Padding(
+              padding: look.padding(Directionality.of(context)) ?? pad,
+              child: Center(heightFactor: 1, child: column),
+            ),
           );
   }
 }
+
+/// Whether a place at rest has a face in [look]: only where its style gives it something to draw. One that speaks of the
+/// chosen place alone, or of words and sizes, leaves the others flat on the bar.
+bool _drawsFace(RawStyleOf look) =>
+    look.backgroundColor != null ||
+    look.side != null ||
+    look.sideColor != null ||
+    look.shape != null ||
+    look.depth != null ||
+    look.shadows != null ||
+    look.backgroundBuilder != null;
 
 /// What a destination on the sidebar shows in the states of the pressable round it (its [NeumorphicStatesScope]).
 class _NavRowFace extends StatelessWidget {
@@ -1306,13 +1313,10 @@ class _NavRowFace extends StatelessWidget {
     final pad = t.density.padding(
       const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
     );
-    final styled =
-        !(style?.isEmpty ?? true) ||
-        !(neumorphicUnsized(t.segmentedButtonStyle)?.isEmpty ?? true);
     return ConstrainedBox(
       key: item.key,
       constraints: BoxConstraints(minHeight: t.density.height(48)),
-      child: on || styled
+      child: on || _drawsFace(look)
           ? NeumorphicSurface(
               cast: on
                   ? NeumorphicSurfaceLevel.groove
@@ -1323,7 +1327,13 @@ class _NavRowFace extends StatelessWidget {
               padding: pad,
               child: row,
             )
-          : Padding(padding: pad, child: row),
+          : neumorphicSized(
+              look,
+              Padding(
+                padding: look.padding(Directionality.of(context)) ?? pad,
+                child: row,
+              ),
+            ),
     );
   }
 }
@@ -1564,7 +1574,8 @@ class NeumorphicScaffold extends StatelessWidget {
   /// Usually `NeumorphicAppBar`: a pushed page's way back and title, a root's page head.
   final Widget? topBar;
 
-  /// What stands fixed at a pushed page's foot (the one action).
+  /// What stands fixed at a pushed page's foot (the one action). A [NeumorphicButton] there is as wide as the page on a
+  /// phone; from 600 wide it is as wide as its words, at the end of the page's column.
   final Widget? footer;
 
   /// False: [body] takes the height left and scrolls itself.
@@ -1806,26 +1817,40 @@ class NeumorphicScaffold extends StatelessWidget {
               ),
               child: SafeArea(
                 top: false,
-                // On a desktop its acts end where the page's words end.
-                child: t.desk && !sheet
+                // From a tablet on its acts end where the page's words end, a key as wide as its words, as a slab's keys
+                // stand at its end; across a phone they take the width. What fills a width, a field or a row of keys,
+                // fills the column, on a desktop 360 of it.
+                child: MediaQuery.widthOf(context) >= 600
                     ? onMeasure(
                         Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            inset.left,
-                            12,
-                            inset.right,
-                            12,
-                          ),
+                          padding: sheet
+                              ? const EdgeInsets.fromLTRB(20, 12, 20, 12)
+                              : EdgeInsets.fromLTRB(
+                                  inset.left,
+                                  12,
+                                  inset.right,
+                                  12,
+                                ),
                           child: Align(
                             alignment: AlignmentDirectional.centerEnd,
                             heightFactor: 1,
-                            child: SizedBox(width: 360, child: footer!),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth: t.desk && !sheet
+                                    ? 360
+                                    : double.infinity,
+                              ),
+                              child: NeumorphicPageFoot(
+                                whole: false,
+                                child: footer!,
+                              ),
+                            ),
                           ),
                         ),
                       )
                     : Padding(
                         padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-                        child: footer!,
+                        child: NeumorphicPageFoot(whole: true, child: footer!),
                       ),
               ),
             ),
@@ -2175,7 +2200,9 @@ class NeumorphicAppBar extends StatelessWidget {
             children: [
               for (var i = 0; i < actions.length; i++) ...[
                 if (i > 0) const SizedBox(width: 8),
-                actions[i],
+                // Large text in a narrow window: a key takes the room there
+                // is, and its words with it.
+                Flexible(child: actions[i]),
               ],
             ],
           );
@@ -2206,11 +2233,16 @@ class NeumorphicAppBar extends StatelessWidget {
               (t.desk
                   ? const EdgeInsets.fromLTRB(48, 16, 48, 0)
                   : const EdgeInsets.fromLTRB(20, 12, 20, 0)),
-          child: Row(
+          child: NeumorphicFitRow(
+            fill: 1,
+            gap: 10,
+            // The title keeps some of the line beside large words.
+            fillShare: .3,
             children: [
               exit,
-              const SizedBox(width: 10),
-              Expanded(
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                heightFactor: 1,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
@@ -2239,7 +2271,7 @@ class NeumorphicAppBar extends StatelessWidget {
                   ],
                 ),
               ),
-              if (end != null) ...[const SizedBox(width: 10), end],
+              ?end,
             ],
           ),
         ),

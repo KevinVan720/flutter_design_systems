@@ -2,7 +2,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_parts.dart' show GlossGroundScope;
+import 'package:gloss_ui/gloss_ui.dart' show GlossBar, GlossColors, GlossTheme;
 import 'package:stint_core/stint_core.dart';
+import 'package:stint_gloss/design/presets/grand_piano.dart' as piano;
 import 'package:stint_gloss/design/theme.dart';
 import 'package:stint_gloss/fonts.dart';
 import 'package:stint_gloss/stint_gloss.dart';
@@ -21,6 +23,7 @@ void main() {
   );
   checkEnds(studio);
   checkFacesAtEnds(studio);
+  checkBoard(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {
@@ -46,6 +49,33 @@ void main() {
       }
     });
   }
+
+  testWidgets(
+    "Grand piano's bars are black by day round a page of ivory, and it "
+    'takes no palette',
+    (tester) async {
+      for (final width in [402.0, 1440.0]) {
+        await studio.open(
+          tester,
+          'page=tasks&preset=grand_piano&palette=rose&theme=day',
+          width: width,
+        );
+        GlossColors on(Finder finder) =>
+            GlossTheme.of(tester.element(finder)).colors;
+        final own = piano.grandPianoColors(Brightness.light);
+        expect(on(find.text('Send the materials list')), own);
+        for (final bar in find.byType(GlossBar).evaluate()) {
+          expect(
+            GlossTheme.of(bar).colors.page.computeLuminance(),
+            lessThan(.02),
+          );
+        }
+        expect(find.byType(GlossBar), findsWidgets);
+        // And a phone's clock over them is light.
+        expect(SystemChrome.latestStyle!.statusBarBrightness, Brightness.dark);
+      }
+    },
+  );
 
   testWidgets('the time of the running task stands once on every page of a '
       'desktop', (tester) async {
@@ -187,6 +217,53 @@ void main() {
       });
     }
   }
+
+  // In Spanish at 640 the bar was 36 px too long.
+  testWidgets('a narrow bar has all its keys, and Stint where there is room', (
+    tester,
+  ) async {
+    for (final language in StintLanguage.values) {
+      final w = StintWords(language);
+      for (final scale in ['1', '1.5', '2']) {
+        for (var width = 600.0; width <= 1020; width += 20) {
+          await studio.open(
+            tester,
+            'page=today&lang=${language.name}&scale=$scale',
+            width: width,
+          );
+          final where = '${language.name}, ${width.round()}, $scale';
+          fits(tester, where);
+          final names = [
+            for (final place in Place.values)
+              if (find.text(w.nameOf(place)).evaluate().isNotEmpty)
+                w.nameOf(place),
+            w.searchOrAsk,
+            w.startNew,
+          ];
+          Rect? inBar(String name) => [
+            for (final e in find.text(name).evaluate())
+              if (tester.getRect(find.byWidget(e.widget)).bottom < 100)
+                tester.getRect(find.byWidget(e.widget)),
+          ].firstOrNull;
+          final line = [?inBar('Stint'), for (final name in names) ?inBar(name)]
+            ..sort((a, b) => a.left.compareTo(b.left));
+          expect(line.length, greaterThanOrEqualTo(8), reason: where);
+          expect(line.first.left, greaterThanOrEqualTo(6), reason: where);
+          expect(line.last.right, lessThanOrEqualTo(width - 6), reason: where);
+          for (final (i, part) in line.indexed.skip(1)) {
+            expect(
+              part.left - line[i - 1].right,
+              greaterThan(6),
+              reason: where,
+            );
+          }
+          if (language == StintLanguage.es && width == 640 && scale == '1') {
+            expect(inBar('Stint'), isNotNull);
+          }
+        }
+      }
+    }
+  });
 
   testWidgets('a task of the list slides out beside it', (tester) async {
     await studio.open(tester, 'page=tasks&layout=list', width: 1440);

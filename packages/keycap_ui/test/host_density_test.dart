@@ -2,7 +2,6 @@
 // builds stand at that density, and a theme the app gives keeps its own.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 import 'palette_fixtures.dart';
 import 'support/plain_page.dart';

@@ -2,7 +2,6 @@
 // ١٢.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:clay_ui/clay_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 void main() {
   final counts = <String, (Widget, String)>{

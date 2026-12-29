@@ -2,7 +2,7 @@
   "widget": "AntPagination",
   "parameters": {
     "page": "The open page; the first is 0.",
-    "count": "How many pages there are.",
+    "pageCount": "How many pages there are.",
     "onChanged": "Called with the page to open; null turns the row off.",
     "size": "How large the numbers' boxes are.",
     "semanticLabel": "Its name for a screen reader."

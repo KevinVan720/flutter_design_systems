@@ -1,15 +1,15 @@
 # material_expressive_ui
 
 Material 3 Expressive for Flutter, after the AndroidX Compose implementation: buttons that morph on springs, form
-fields, pickers, charts and adaptive navigation.
+fields, pickers, charts and adaptive navigation. An independent package, not affiliated with or endorsed by Google.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/desktop_light.webp" width="72.7%" alt="Material 3 Expressive on a 1024 × 768 desktop in light mode: the running timer in a scalloped pink shape beside questions from agents.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/phone_light.webp" width="25.2%" alt="Material 3 Expressive on a 375 × 812 phone in light mode: a wavy line for the weekly target over the week's hours as rounded bars.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/desktop_light.webp" width="71.9%" alt="Material 3 Expressive on a 1024 × 768 desktop in light mode: the running timer in a scalloped pink shape beside questions from agents.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/phone_light.webp" width="26%" alt="Material 3 Expressive on a 402 × 874 phone in light mode: a wavy line for the weekly target over the week's hours as rounded bars.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Material 3 Expressive on a 1024 × 768 desktop in dark mode: projects on rounded cards with their hours, people and agents.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/phone_dark.webp" width="25.2%" alt="Material 3 Expressive on a 375 × 812 phone in dark mode: the running timer in a large scalloped shape over Switch task and Stop.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Material 3 Expressive on a 1024 × 768 desktop in dark mode: projects on rounded cards with their hours, people and agents.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/phone_dark.webp" width="26%" alt="Material 3 Expressive on a 402 × 874 phone in dark mode: the running timer in a large scalloped shape over Switch task and Stop.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive/) · [Try it in
@@ -21,6 +21,10 @@ reference](https://pub.dev/documentation/material_expressive_ui/latest/)
 ```sh
 flutter pub add material_expressive_ui
 ```
+
+The package carries a skill that tells a coding agent which part to use and what makes a screen look like Material 3
+Expressive: `dart run skills@ get --skill material-expressive-ui-screens` puts it in your app. In an app with no folder
+of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
 
 ## A first app
 

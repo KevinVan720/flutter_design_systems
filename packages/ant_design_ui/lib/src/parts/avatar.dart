@@ -259,8 +259,8 @@ class AntAvatarGroup extends StatelessWidget {
                   // An edge in the card's colour parts it from the one before.
                   decoration: BoxDecoration(
                     borderRadius: corners,
-                    border: Border.all(
-                      color: part.look.sideColor ?? part.colors.container,
+                    border: Border.fromBorderSide(
+                      part.rimOr(part.colors.container),
                     ),
                   ),
                   child: _Grouped(

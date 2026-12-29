@@ -1,0 +1,332 @@
+# The names hyper_design_ui 1.0.0 changes, which `dart fix` moves an app to; the old ones are gone. test_fixes/ holds each
+# change before and after (`dart fix --compare-to-golden test_fixes`).
+version: 1
+transforms:
+  - title: "Rename to 'pageCount'"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      constructor: ''
+      inClass: 'HyperPagination'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'count'
+        newName: 'pageCount'
+  - title: "Rename to 'pageCount'"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      getter: 'count'
+      inClass: 'HyperPagination'
+    changes:
+      - kind: 'rename'
+        newName: 'pageCount'
+  - title: "Rename to 'currentStep'"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      constructor: ''
+      inClass: 'HyperStepProgress'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'current'
+        newName: 'currentStep'
+  - title: "Rename to 'currentStep'"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      getter: 'current'
+      inClass: 'HyperStepProgress'
+    changes:
+      - kind: 'rename'
+        newName: 'currentStep'
+  - title: "Rename to 'labelText'"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      constructor: ''
+      inClass: 'HyperRadioGroup'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'legendText'
+        newName: 'labelText'
+  - title: "Rename to 'labelText'"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      getter: 'legendText'
+      inClass: 'HyperRadioGroup'
+    changes:
+      - kind: 'rename'
+        newName: 'labelText'
+  - title: "Rename to 'labelText'"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      constructor: ''
+      inClass: 'HyperCheckboxGroup'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'legendText'
+        newName: 'labelText'
+  - title: "Rename to 'labelText'"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      getter: 'legendText'
+      inClass: 'HyperCheckboxGroup'
+    changes:
+      - kind: 'rename'
+        newName: 'labelText'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      constructor: ''
+      inClass: 'HyperSegmentedButton'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'expanded'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      getter: 'expanded'
+      inClass: 'HyperSegmentedButton'
+    changes:
+      - kind: 'rename'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      constructor: ''
+      inClass: 'HyperToggleGroup'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'expanded'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      getter: 'expanded'
+      inClass: 'HyperToggleGroup'
+    changes:
+      - kind: 'rename'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      constructor: ''
+      inClass: 'HyperButtonGroup'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'expanded'
+        newName: 'expand'
+  - title: "Rename to 'expand'"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      getter: 'expanded'
+      inClass: 'HyperButtonGroup'
+    changes:
+      - kind: 'rename'
+        newName: 'expand'
+  - title: "Rename to 'stepProgressStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      constructor: ''
+      inClass: 'HyperThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stepStyle'
+        newName: 'stepProgressStyle'
+  - title: "Rename to 'stepProgressStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      constructor: 'dark'
+      inClass: 'HyperThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stepStyle'
+        newName: 'stepProgressStyle'
+  - title: "Rename to 'stepProgressStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      constructor: 'light'
+      inClass: 'HyperThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stepStyle'
+        newName: 'stepProgressStyle'
+  - title: "Rename to 'stepProgressStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      method: 'copyWith'
+      inClass: 'HyperThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stepStyle'
+        newName: 'stepProgressStyle'
+  - title: "Rename to 'stepProgressStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      getter: 'stepStyle'
+      inClass: 'HyperThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'stepProgressStyle'
+  - title: "Rename to 'toggleGroupStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      constructor: ''
+      inClass: 'HyperThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'toggleStyle'
+        newName: 'toggleGroupStyle'
+  - title: "Rename to 'toggleGroupStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      constructor: 'dark'
+      inClass: 'HyperThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'toggleStyle'
+        newName: 'toggleGroupStyle'
+  - title: "Rename to 'toggleGroupStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      constructor: 'light'
+      inClass: 'HyperThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'toggleStyle'
+        newName: 'toggleGroupStyle'
+  - title: "Rename to 'toggleGroupStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      method: 'copyWith'
+      inClass: 'HyperThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'toggleStyle'
+        newName: 'toggleGroupStyle'
+  - title: "Rename to 'toggleGroupStyle'"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      getter: 'toggleStyle'
+      inClass: 'HyperThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'toggleGroupStyle'
+  - title: "Rename to 'showChevron'"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      constructor: ''
+      inClass: 'HyperListTile'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'showArrow'
+        newName: 'showChevron'
+  - title: "Rename to 'showChevron'"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      constructor: 'hint'
+      inClass: 'HyperListTile'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'showArrow'
+        newName: 'showChevron'
+  - title: "Rename to 'showChevron'"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      getter: 'showArrow'
+      inClass: 'HyperListTile'
+    changes:
+      - kind: 'rename'
+        newName: 'showChevron'
+  - title: "Rename to 'HyperRoundedCorners'"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      enum: 'HyperCorners'
+    changes:
+      - kind: 'rename'
+        newName: 'HyperRoundedCorners'
+  - title: "Say it with the accent's tone"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      constructor: ''
+      inClass: 'HyperTag'
+    oneOf:
+      - if: "active == 'true'"
+        changes:
+          - kind: 'removeParameter'
+            name: 'active'
+          - kind: 'addParameter'
+            index: 0
+            name: 'tone'
+            style: required_named
+            argumentValue:
+              expression: '{% tone %}.accent'
+              variables:
+                tone:
+                  kind: 'import'
+                  uris: ['hyper_design_ui.dart']
+                  name: 'HyperTone'
+      - if: "active == 'false'"
+        changes:
+          - kind: 'removeParameter'
+            name: 'active'
+    variables:
+      active:
+        kind: 'fragment'
+        value: 'arguments[active]'
+  - title: "Say it with the accent's tone"
+    date: 2026-12-28
+    element:
+      uris: ['hyper_design_ui.dart']
+      constructor: ''
+      inClass: 'HyperBadge'
+    oneOf:
+      - if: "active == 'true'"
+        changes:
+          - kind: 'removeParameter'
+            name: 'active'
+          - kind: 'addParameter'
+            index: 0
+            name: 'tone'
+            style: required_named
+            argumentValue:
+              expression: '{% tone %}.accent'
+              variables:
+                tone:
+                  kind: 'import'
+                  uris: ['hyper_design_ui.dart']
+                  name: 'HyperTone'
+      - if: "active == 'false'"
+        changes:
+          - kind: 'removeParameter'
+            name: 'active'
+    variables:
+      active:
+        kind: 'fragment'
+        value: 'arguments[active]'

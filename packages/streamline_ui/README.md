@@ -5,12 +5,12 @@ that travel into their bezels when pressed, lit from behind by one warm lamp. Da
 Dark mode is navy enamel, with chrome that reflects a dark sky and brass lamps.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/desktop_light.webp" width="72.7%" alt="Streamline on a 1024 × 768 desktop in light mode: the running timer on a chrome-rimmed dial, the day's plan as stops on a line, a red Stop button.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/phone_light.webp" width="25.2%" alt="Streamline on a 375 × 812 phone in light mode: chrome keys for Timesheet and Report, the week's hours in red, and each day as a line.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/desktop_light.webp" width="71.9%" alt="Streamline on a 1024 × 768 desktop in light mode: the running timer on a chrome-rimmed dial, the day's plan as stops on a line, a red Stop button.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/phone_light.webp" width="26%" alt="Streamline on a 402 × 874 phone in light mode: chrome keys for Timesheet and Report, the week's hours in red, and each day as a line.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Streamline on a 1024 × 768 desktop in dark mode: the days of a week as lines with blocks of work on navy enamel, under chrome keys.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/phone_dark.webp" width="25.2%" alt="Streamline on a 375 × 812 phone in dark mode: the running timer on a chrome-rimmed dial, over an orange Stop button.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Streamline on a 1024 × 768 desktop in dark mode: the days of a week as lines with blocks of work on navy enamel, under chrome keys.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/phone_dark.webp" width="26%" alt="Streamline on a 402 × 874 phone in dark mode: the running timer on a chrome-rimmed dial, over an orange Stop button.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/streamline/) · [Try it in
@@ -25,6 +25,10 @@ flutter pub add streamline_ui
 
 The typefaces (Jost, Courier Prime for code, and Noto Kufi Arabic for Arabic, Persian and Urdu) and the icons come with
 the package.
+
+The package carries a skill that tells a coding agent which part to use and what makes a screen look like Streamline:
+`dart run skills@ get --skill streamline-ui-screens` puts it in your app. In an app with no folder of your agent yet,
+add `--agent claude`, `cursor`, `codex` or another the command lists.
 
 ## A first app
 

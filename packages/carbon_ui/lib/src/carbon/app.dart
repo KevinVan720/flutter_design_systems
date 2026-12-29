@@ -472,7 +472,10 @@ class CarbonHost extends StatelessWidget {
       child: Builder(
         builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
           value: _statusBarOver(CarbonTheme.of(context).colors.background),
-          child: CarbonToaster(child: child),
+          child: ColoredBox(
+            color: CarbonTheme.of(context).colors.background,
+            child: CarbonToaster(child: child),
+          ),
         ),
       ),
     );

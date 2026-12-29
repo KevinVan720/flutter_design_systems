@@ -5,6 +5,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -13,6 +14,7 @@ import 'border.dart';
 import 'corners.dart';
 import 'field_room.dart';
 import 'paint.dart';
+import 'route_theme.dart';
 import 'spring_value.dart';
 import 'ornaments.dart';
 import 'plate.dart';
@@ -441,6 +443,7 @@ Future<T?> showLacquerDialog<T>({
   bool isAlert = false,
 }) {
   final theme = LacquerTheme.of(context);
+  final dressed = lacquerRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
       motion: RawMotion.spring(
@@ -450,9 +453,8 @@ Future<T?> showLacquerDialog<T>({
       isAlert: isAlert,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
-      builder: (context, details) => LacquerTheme(
-        data: theme,
-        child: RawAboveKeyboard(
+      builder: (context, details) => dressed(
+        RawAboveKeyboard(
           child: SafeArea(
             child: Center(
               child: Padding(
@@ -591,6 +593,7 @@ class LacquerSheet extends StatelessWidget {
     ], const {});
     final media = MediaQuery.of(context);
     final words = RawWidgetsLocalizations.of(context);
+    final dialog = RawBottomSheetRoute.isDialogOf(context);
     return ConstrainedBox(
       constraints: lacquerConstraints(
         layered,
@@ -600,7 +603,7 @@ class LacquerSheet extends StatelessWidget {
       child: Semantics(
         explicitChildNodes: true,
         child: LacquerPanel(
-          foot: false,
+          foot: dialog,
           // Its top corners stand beside the grip, clear of the content
           // under it: a mount needs no more room.
           style: _panelOf(
@@ -616,22 +619,25 @@ class LacquerSheet extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Center(
-                    child: RawBottomSheetDragHandle(
-                      builder: (context, states) => RawTapTargetPadding(
-                        alignment: AlignmentDirectional.topCenter,
-                        child: LacquerSpringValue(
-                          value: states.contains(WidgetState.focused) ? 1 : 0,
-                          spring: LacquerMotion.of(context).focusSpring,
-                          spatial: false,
-                          builder: (context, f, _) => CustomPaint(
-                            size: const Size(72, 44),
-                            painter: _GripPainter(c, f),
+                  if (dialog)
+                    const SizedBox(height: LacquerSpacing.regular)
+                  else
+                    Center(
+                      child: RawBottomSheetDragHandle(
+                        builder: (context, states) => RawTapTargetPadding(
+                          alignment: AlignmentDirectional.topCenter,
+                          child: LacquerSpringValue(
+                            value: states.contains(WidgetState.focused) ? 1 : 0,
+                            spring: LacquerMotion.of(context).focusSpring,
+                            spatial: false,
+                            builder: (context, f, _) => CustomPaint(
+                              size: const Size(72, 44),
+                              painter: _GripPainter(c, f),
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
                   Padding(
                     padding: const EdgeInsetsDirectional.fromSTEB(28, 0, 16, 0),
                     child: ConstrainedBox(
@@ -742,18 +748,22 @@ class _GripPainter extends CustomPainter {
 
 // Raises [builder]'s sheet from the screen's foot on the app's root
 // navigator: the page dims; a tap on the dim (unless [barrierDismissible]
-// is false), Escape or a drag down closes it.
+// is false), Escape or a drag down closes it. In a window [dialogFrom] wide it
+// stands in the middle.
 Future<T?> _showLacquerSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
+  required double? dialogFrom,
   bool barrierDismissible = true,
   String? semanticLabel,
 }) {
   final theme = LacquerTheme.of(context);
+  final dressed = lacquerRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       // Clear of a phone's status bar.
       useSafeArea: true,
+      dialogFrom: dialogFrom,
       motion: RawMotion.spring(
         dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
         stiffness: LacquerMotion.of(context).panelSpring.stiffness,
@@ -761,9 +771,8 @@ Future<T?> _showLacquerSheet<T>({
       barrierColor: theme.colors.scrim,
       barrierDismissible: barrierDismissible,
       semanticLabel: semanticLabel,
-      builder: (context, details) => LacquerTheme(
-        data: theme,
-        child: _SheetScroll(
+      builder: (context, details) => dressed(
+        _SheetScroll(
           controller: details.scrollController,
           child: _AtTheFoot(
             onTap: barrierDismissible ? details.close : null,
@@ -776,14 +785,13 @@ Future<T?> _showLacquerSheet<T>({
 }
 
 /// Raises a [LacquerSheet] round [builder]'s content from the screen's foot,
-/// named [title], with a close button and [footer] buttons. On a phone and
-/// a tablet the sheet rises on `RawBottomSheetRoute` and stands on the
-/// scaffold's bar of places, which stays whole under it, or on the screen's
-/// foot where there is none; a screen's footer is part of the page under
-/// its barrier, and the sheet covers it. On a desk (a window 1024 wide and
-/// more, whatever the width of the pane it is opened from) it is Lacquer's
-/// dialog instead, the same title, content and buttons centred over the
-/// page.
+/// named [title], with a close button and [footer] buttons. On a phone the
+/// sheet rises on `RawBottomSheetRoute` and stands on the scaffold's bar of
+/// places, which stays whole under it, or on the screen's foot where there is
+/// none; a screen's footer is part of the page under its barrier, and the sheet
+/// covers it. In a window [dialogFrom] wide, whatever the width of the pane it
+/// is opened from, it stands in the middle, as a dialog; null keeps it at the
+/// foot there too.
 ///
 /// ```dart
 /// showLacquerBottomSheet(context: context, title: const Text('Move to shelf'), builder: (context) => shelves)
@@ -794,35 +802,11 @@ Future<T?> showLacquerBottomSheet<T>({
   Widget? title,
   List<Widget> footer = const [],
   bool barrierDismissible = true,
+  double? dialogFrom = 600,
 }) {
-  // The route stands over the whole window, on the root navigator: the
-  // window's width decides, not the width of the pane [context] is in.
-  final window = MediaQuery.sizeOf(
-    Navigator.of(context, rootNavigator: true).context,
-  );
-  if (window.width >= lacquerDeskWidth) {
-    return showLacquerDialog<T>(
-      context: context,
-      barrierDismissible: barrierDismissible,
-      builder: (context) => LacquerDialog(
-        title: title,
-        alignment: AlignmentDirectional.centerStart,
-        content: Builder(builder: builder),
-        actions: footer.isNotEmpty
-            ? footer
-            : [
-                LacquerButton.text(
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  child: Text(
-                    RawWidgetsLocalizations.of(context).closeButtonLabel,
-                  ),
-                ),
-              ],
-      ),
-    );
-  }
   return _showLacquerSheet<T>(
     context: context,
+    dialogFrom: dialogFrom,
     barrierDismissible: barrierDismissible,
     semanticLabel: lacquerTextOf(title),
     builder: (context) => LacquerSheet(
@@ -834,8 +818,8 @@ Future<T?> showLacquerBottomSheet<T>({
   );
 }
 
-/// The width from which a window is a desk: a bottom sheet shows as a
-/// dialog there, and a scaffold's places stand in a side column.
+/// The width from which a window is a desk: a scaffold's places stand in a side
+/// column there.
 const double lacquerDeskWidth = 1024;
 
 /// Shows a Lacquer side sheet: a tall lacquer panel sliding in from the
@@ -861,6 +845,7 @@ Future<T?> showLacquerSideSheet<T>({
 }) {
   final theme = LacquerTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);
+  final dressed = lacquerRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       motion: RawMotion.spring(
@@ -872,9 +857,8 @@ Future<T?> showLacquerSideSheet<T>({
       barrierColor: theme.colors.scrim,
       barrierLabel: words.modalBarrierDismissLabel,
       semanticLabel: lacquerTextOf(title),
-      builder: (context, details) => LacquerTheme(
-        data: theme,
-        child: _SidePanel(
+      builder: (context, details) => dressed(
+        _SidePanel(
           details: details,
           title: title,
           footer: footer,
@@ -1046,10 +1030,12 @@ Future<T?> showLacquerActionSheet<T>({
   Widget? title,
   Widget? message,
   String? cancelLabel,
+  double? dialogFrom = 600,
 }) {
   final words = RawWidgetsLocalizations.of(context);
   return _showLacquerSheet<T>(
     context: context,
+    dialogFrom: dialogFrom,
     semanticLabel: lacquerTextOf(title),
     builder: (context) => _ActionSheet<T>(
       title: title,
@@ -1080,12 +1066,13 @@ class _ActionSheet<T> extends StatelessWidget {
     final navigator = Navigator.of(context);
     final pad = MediaQuery.paddingOf(context);
     final layered = RawStyleOf([theme.sheetStyle], const {});
+    final dialog = RawBottomSheetRoute.isDialogOf(context);
     final (frame, room) = _panelFrame(
       context,
       layered,
       null,
       const EdgeInsets.fromLTRB(24, 28, 24, 16),
-      foot: false,
+      foot: dialog,
     );
     final sides = EdgeInsets.only(left: room.left, right: room.right);
     return ConstrainedBox(
@@ -1093,7 +1080,7 @@ class _ActionSheet<T> extends StatelessWidget {
       child: Semantics(
         explicitChildNodes: true,
         child: LacquerPanel(
-          foot: false,
+          foot: dialog,
           style: _panelOf(layered, frame),
           child: RawScrollingBody(
             controller: _SheetScroll.of(context),
@@ -1308,40 +1295,56 @@ class _Toast extends StatelessWidget {
                       child: LacquerLozenge(size: 7, color: c.metal),
                     ),
                     Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: LacquerSpacing.small,
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (t.title != null)
-                              Text(
-                                upperCaseFor(
-                                  t.title!,
-                                  Localizations.maybeLocaleOf(context),
-                                ),
-                                semanticsLabel: t.title,
-                                style: theme.textTheme.label.copyWith(
-                                  color: c.accent,
+                      // The action stands on the line of the words, and in the middle of
+                      // several.
+                      child: Row(
+                        crossAxisAlignment:
+                            t.title == null && !t.message.contains('\n')
+                            ? CrossAxisAlignment.baseline
+                            : CrossAxisAlignment.center,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: LacquerSpacing.small,
+                              ),
+                              child: _MidLine(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    if (t.title != null)
+                                      Text(
+                                        upperCaseFor(
+                                          t.title!,
+                                          Localizations.maybeLocaleOf(context),
+                                        ),
+                                        semanticsLabel: t.title,
+                                        style: theme.textTheme.label.copyWith(
+                                          color: c.accent,
+                                        ),
+                                      ),
+                                    Text(
+                                      t.message,
+                                      style: theme.textTheme.body
+                                          .copyWith(color: ink)
+                                          .merge(layered.textStyle),
+                                    ),
+                                  ],
                                 ),
                               ),
-                            Text(
-                              t.message,
-                              style: theme.textTheme.body
-                                  .copyWith(color: ink)
-                                  .merge(layered.textStyle),
                             ),
-                          ],
-                        ),
+                          ),
+                          if (t.actionLabel != null &&
+                              details.runAction != null)
+                            LacquerButton.text(
+                              onPressed: details.runAction,
+                              child: Text(t.actionLabel!),
+                            ),
+                        ],
                       ),
                     ),
-                    if (t.actionLabel != null && details.runAction != null)
-                      LacquerButton.text(
-                        onPressed: details.runAction,
-                        child: Text(t.actionLabel!),
-                      ),
                     LacquerIconButton(
                       icon: lacquerGlyph(context, RawGlyph.close),
                       semanticLabel: words.closeButtonLabel,
@@ -1355,6 +1358,38 @@ class _Toast extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// The words of a toast, on whose line its action stands. The line of several is
+/// in their middle, where the toast's sign stands.
+class _MidLine extends SingleChildRenderObjectWidget {
+  const _MidLine({required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderMidLine();
+}
+
+class _RenderMidLine extends RenderProxyBox {
+  /// How far the middle of words [height] high is under the one of a line.
+  double _down(double height) =>
+      (height - child!.getMinIntrinsicHeight(double.infinity)) / 2;
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) {
+    final first = super.computeDistanceToActualBaseline(baseline);
+    return first == null ? null : first + _down(size.height);
+  }
+
+  @override
+  double? computeDryBaseline(
+    BoxConstraints constraints,
+    TextBaseline baseline,
+  ) {
+    final first = super.computeDryBaseline(constraints, baseline);
+    return first == null
+        ? null
+        : first + _down(getDryLayout(constraints).height);
   }
 }
 

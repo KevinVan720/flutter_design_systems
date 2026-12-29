@@ -100,7 +100,9 @@ class AntCollapse<T> extends StatelessWidget {
   /// Whether one closes when another opens.
   final bool accordion;
 
-  /// Whether a line is round it and each open panel is white.
+  /// Whether a line is round it and each open panel is white. On a phone it goes
+  /// from edge to edge with a line over it and one under it, unless [style] or
+  /// the theme gives a side: that one is round it all.
   final bool bordered;
 
   /// Whether it has no ground and no lines at all.
@@ -125,7 +127,10 @@ class AntCollapse<T> extends StatelessWidget {
     final part = AntPart(context, layers, const {}, size: size);
     final c = part.colors;
     final phone = part.isMobile;
-    final framed = bordered && !ghost && !phone;
+    final edge = part.rimOr(c.border);
+    // A phone's goes from edge to edge between two lines, unless a style gives
+    // it a side: that is round it all.
+    final framed = bordered && !ghost && (!phone || (part.rimWidth ?? 0) > 0);
     final line = part.look.sideColor ?? c.border;
     final face = AntFace(
       fill:
@@ -136,10 +141,9 @@ class AntCollapse<T> extends StatelessWidget {
               ? c.container
               : c.fillQuaternary),
       line: framed ? line : null,
-      radius: phone ? 0 : part.corners.lg,
+      radius: phone && !framed ? 0 : part.corners.lg,
       corners: part.look.borderRadius?.resolve(part.direction),
     );
-    final edge = BorderSide(color: line);
     return RawAccordion<T>(
       expanded: expanded,
       initiallyExpanded: initiallyExpanded,
@@ -148,16 +152,22 @@ class AntCollapse<T> extends StatelessWidget {
       child: DecoratedBox(
         position: DecorationPosition.foreground,
         decoration: BoxDecoration(
-          border: phone && !ghost ? Border.symmetric(horizontal: edge) : null,
+          border: phone && !ghost && !framed
+              ? Border.symmetric(horizontal: edge)
+              : null,
         ),
         child: AntSurface(
-          face: face,
+          face: framed ? part.rimmed(face) : face,
           child: Padding(
             padding: framed
                 ? const EdgeInsets.all(1)
-                : EdgeInsets.symmetric(vertical: phone && !ghost ? 1 : 0),
+                : EdgeInsets.symmetric(
+                    vertical: phone && !ghost ? edge.width : 0,
+                  ),
             child: ClipRRect(
-              borderRadius: phone ? BorderRadius.zero : part.cornersOf(face),
+              borderRadius: phone && !framed
+                  ? BorderRadius.zero
+                  : part.cornersOf(face),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -350,6 +360,7 @@ class AntCollapse<T> extends StatelessWidget {
         // Inside: the next title leaves no room for a ring.
         focusGap: -3,
       ),
+      rim: false,
       child: antPale(
         part,
         Padding(

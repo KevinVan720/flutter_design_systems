@@ -330,7 +330,7 @@ class PixelScrollBehavior extends ScrollBehavior {
 /// way a game's screen changes; nothing slides, scales or fades.
 ///
 /// {@category Motion}
-class PixelPageRoute<T> extends PageRoute<T> {
+class PixelPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
   /// A page built by [builder].
   PixelPageRoute({
     required this.builder,
@@ -354,7 +354,7 @@ class PixelPageRoute<T> extends PageRoute<T> {
   bool get opaque => true;
 
   @override
-  Duration get transitionDuration => PixelMotion.standard.frames(4);
+  Duration get motionDuration => PixelMotion.standard.frames(4);
 
   // On its own ground: the page under it never shows through as it comes, or
   // goes under a finger.

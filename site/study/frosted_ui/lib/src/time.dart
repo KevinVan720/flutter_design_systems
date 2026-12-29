@@ -147,7 +147,11 @@ extension _Timesheet on _WorkspaceState {
       children: [
         Text(w.weekTarget, style: glass.textTheme.labelMedium),
         Text(w.duration(target), style: glass.textTheme.titleLarge),
-        Text(w.toTarget(total, target), style: glass.textTheme.bodyMedium),
+        Text(
+          w.toTarget(total, target),
+          textAlign: TextAlign.start,
+          style: glass.textTheme.bodyMedium,
+        ),
       ],
     );
     return FrostedCard.hero(

@@ -209,6 +209,38 @@ Widget civicClipInside(
   );
 }
 
+/// [child], as large as [frame] and drawn over it, kept inside the line [frame]
+/// has round it, [line] wide: rows that reach a panel's edges never cover the
+/// line where it turns a corner.
+Widget civicInsideLine(
+  BuildContext context,
+  OutlinedBorder frame,
+  double line,
+  Widget child,
+) => ClipPath(
+  clipper: _InsideLine(frame, line, Directionality.of(context)),
+  child: child,
+);
+
+class _InsideLine extends CustomClipper<Path> {
+  const _InsideLine(this.frame, this.line, this.direction);
+
+  final OutlinedBorder frame;
+  final double line;
+  final TextDirection direction;
+
+  @override
+  Path getClip(Size size) => civicInset(
+    frame,
+    line,
+    direction,
+  ).getOuterPath((Offset.zero & size).deflate(line), textDirection: direction);
+
+  @override
+  bool shouldReclip(_InsideLine old) =>
+      frame != old.frame || line != old.line || direction != old.direction;
+}
+
 /// A control's height in [so] (a field's, a select's): its finite
 /// `fixedSize` height, else its `minimumSize` height, else [t]'s
 /// [CivicThemeData.controlHeight]; at most its `maximumSize` height. The

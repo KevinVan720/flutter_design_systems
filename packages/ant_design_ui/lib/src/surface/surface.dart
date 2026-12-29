@@ -258,12 +258,37 @@ class RenderAntSurface extends RenderProxyBox {
     }
   }
 
+  static void _drawLine(Canvas canvas, AntFace f, RRect box) {
+    final line = f.line;
+    if (line == null || line.a <= 0 || f.lineWidth <= 0) return;
+    final edge = box.deflate(f.lineWidth / 2);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = f.lineWidth
+      ..color = line;
+    f.dashed
+        ? _dash(canvas, edge, paint, f.lineWidth)
+        : canvas.drawRRect(edge, paint);
+  }
+
   @override
   void paint(PaintingContext context, Offset offset) {
     final f = face;
     final canvas = context.canvas;
     final box = f.boxIn(offset & size);
     if (!size.isEmpty) {
+      // Under a clear face a style's shadows would show through.
+      final cut = f.isRimmed && f.fill.a < 1 && f.shadows.isNotEmpty;
+      if (cut) {
+        canvas
+          ..save()
+          ..clipPath(
+            Path()
+              ..fillType = PathFillType.evenOdd
+              ..addRect(paintBounds.shift(offset).inflate(1))
+              ..addRRect(box),
+          );
+      }
       for (final shadow in f.shadows) {
         if (shadow.color.a <= 0) continue;
         canvas.drawRRect(
@@ -271,24 +296,16 @@ class RenderAntSurface extends RenderProxyBox {
           shadow.toPaint(),
         );
       }
+      if (cut) canvas.restore();
       if (f.glow case final glow? when glow.a > 0) {
         canvas.drawDRRect(box.inflate(_band), box, Paint()..color = glow);
       }
       if (f.fill.a > 0) canvas.drawRRect(box, Paint()..color = f.fill);
-      final line = f.line;
-      if (line != null && line.a > 0 && f.lineWidth > 0) {
-        final edge = box.deflate(f.lineWidth / 2);
-        final paint = Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = f.lineWidth
-          ..color = line;
-        f.dashed
-            ? _dash(canvas, edge, paint, f.lineWidth)
-            : canvas.drawRRect(edge, paint);
-      }
+      if (!f.isRimmed) _drawLine(canvas, f, box);
     }
     super.paint(context, offset);
     if (size.isEmpty) return;
+    if (f.isRimmed) _drawLine(context.canvas, f, box);
     if (f.veil case final veil?) {
       context.canvas.drawRRect(box, Paint()..color = veil);
     }

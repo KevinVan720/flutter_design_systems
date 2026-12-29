@@ -274,19 +274,11 @@ class _Fluent2SpinButtonState extends State<Fluent2SpinButton> {
         states: button.states,
         glyph: look.iconSize ?? 16,
       ),
-      // ui_core's node steps the value: it says the value too. A Material
-      // text field and that node both say whether they are enabled, which
-      // Flutter will not merge, so the field stands in a node of its own
-      // under it.
-      layoutBuilder: (context, field, down, up) => Semantics(
-        // At rest, [format]'s words, as its next values say theirs.
-        value:
-            words.isEmpty ||
-                format == null ||
-                states.contains(WidgetState.focused)
-            ? words
-            : format(widget.value),
-        child: SizedBox(
+      // The editor joins ui_core's node, which takes its value from it: the
+      // number is heard once, with its name and its steps. Not with [format]:
+      // that node says its words at rest, and the editor the number under it.
+      layoutBuilder: (context, field, down, up) {
+        final frame = SizedBox(
           width: touch ? width + 2 * target - 24 : width,
           child: Fluent2FieldFrame(
             appearance: widget.appearance,
@@ -297,9 +289,10 @@ class _Fluent2SpinButtonState extends State<Fluent2SpinButton> {
                 widget.invalid ||
                 (scope?.invalid ?? false) ||
                 states.contains(WidgetState.error),
-            // The field's words, flags and editing in one node the frame's
-            // size, as a text field's (under ui_core's node, which steps).
-            textNode: true,
+            // With [format] the words, flags and editing in one node the frame's
+            // size, under ui_core's.
+            textNode: format != null,
+            editable: true,
             minHeight: h,
             padding: EdgeInsetsDirectional.only(
               start: (small ? t.spacing.s : t.spacing.mNudge) - strokes.left,
@@ -329,8 +322,15 @@ class _Fluent2SpinButtonState extends State<Fluent2SpinButton> {
               ),
             ),
           ),
-        ),
-      ),
+        );
+        if (format == null) return frame;
+        return Semantics(
+          value: words.isEmpty || states.contains(WidgetState.focused)
+              ? words
+              : format(widget.value),
+          child: frame,
+        );
+      },
     );
   }
 }

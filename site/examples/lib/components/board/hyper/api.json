@@ -9,6 +9,6 @@
     "keyOf": "Provides a stable identity for a card whose content changes.",
     "onActivate": "Runs when the reader opens a card.",
     "columnWidth": "A column’s width.",
-    "style": "The levers for the cards of this board: `corners` is how round they are."
+    "style": "The feel for the cards of this board: `corners` is how round they are."
   }
 }

@@ -201,6 +201,7 @@ class NeumorphicSheetPage<T> extends Page<T> {
     // A sheet on a desktop is a phone-wide panel, so its parts lay out as they do on a phone: one column, phone type.
     Widget card(BuildContext sheetContext, {required bool desk}) {
       final media = MediaQuery.of(sheetContext);
+      final now = NeumorphicTheme.of(sheetContext);
       return MediaQuery(
         data: media.copyWith(
           size: Size(
@@ -208,20 +209,17 @@ class NeumorphicSheetPage<T> extends Page<T> {
             media.size.height,
           ),
         ),
-        child: NeumorphicTheme(
-          data: t,
-          child: RawRoutePresentationScope(
-            presentation: RawRoutePresentation.sheet,
-            child: ClipRRect(
-              borderRadius: desk
-                  ? BorderRadius.circular(t.shapes.corner(24).radius)
-                  : BorderRadius.vertical(
-                      top: Radius.circular(t.shapes.corner(24).radius),
-                    ),
-              child: ColoredBox(
-                color: t.colors.background,
-                child: current(sheetContext),
-              ),
+        child: RawRoutePresentationScope(
+          presentation: RawRoutePresentation.sheet,
+          child: ClipRRect(
+            borderRadius: desk
+                ? BorderRadius.circular(now.shapes.corner(24).radius)
+                : BorderRadius.vertical(
+                    top: Radius.circular(now.shapes.corner(24).radius),
+                  ),
+            child: ColoredBox(
+              color: now.colors.background,
+              child: current(sheetContext),
             ),
           ),
         ),
@@ -242,14 +240,15 @@ class NeumorphicSheetPage<T> extends Page<T> {
           child: RawRoutePresentationScope(
             presentation: RawRoutePresentation.sheet,
             child: ColoredBox(
-              color: t.colors.background,
+              color: NeumorphicTheme.of(sheetContext).colors.background,
               child: current(sheetContext),
             ),
           ),
         ),
       );
     }
-    final barrier = neumorphicVeil(t.colors);
+    Widget barrier(BuildContext context, Animation<double> animation) =>
+        NeumorphicVeil(animation: animation);
     final stiffness = neumorphicRouteStiffness(t.motion.move);
     final close = NeumorphicLocalizations.of(context).close;
     if (t.desk) {
@@ -258,7 +257,7 @@ class NeumorphicSheetPage<T> extends Page<T> {
         settings: this,
         barrierDismissible: true,
         barrierLabel: close,
-        barrierColor: barrier,
+        barrierBuilder: barrier,
         builder: (sheetContext, details) => FadeTransition(
           opacity: details.animation,
           child: RawAboveKeyboard(
@@ -281,7 +280,7 @@ class NeumorphicSheetPage<T> extends Page<T> {
     return RawBottomSheetRoute<T>(
       motion: RawMotion.spring(dampingRatio: 1, stiffness: stiffness),
       settings: this,
-      barrierColor: barrier,
+      barrierBuilder: barrier,
       barrierLabel: close,
       builder: (sheetContext, details) => PrimaryScrollController(
         controller: details.scrollController,

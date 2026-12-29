@@ -1,8 +1,0 @@
-{
-  "widget": "BacklitRefreshIndicator",
-  "parameters": {
-    "onRefresh": "Called when a pull past the mark is let go; a light runs round the mark until it completes.",
-    "child": "The scrollable to pull.",
-    "refreshLabel": "What a screen reader calls the refresh action."
-  }
-}

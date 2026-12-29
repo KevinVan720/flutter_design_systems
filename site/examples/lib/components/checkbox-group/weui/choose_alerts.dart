@@ -19,7 +19,7 @@ class _ChooseAlertsState extends State<ChooseAlerts> {
         mainAxisSize: MainAxisSize.min,
         children: [
           WeCheckboxGroup<String>(
-            legendText: 'Send me alerts about',
+            labelText: 'Send me alerts about',
             helperText: 'Choose at least one.',
             errorText: alerts.isEmpty ? 'Choose at least one alert.' : null,
             options: options,

@@ -7,8 +7,8 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  minimal_ui: ^5.6.0
-  ui_core: ^3.18.0
+  minimal_ui: ^5.7.0
+  ui_core: ^3.19.0
   stint_core:
     path: ../stint_core
   lucide_icons_flutter: '>=3.1.25 <5.0.0'
@@ -25,3 +25,13 @@ flutter:
     - packages/stint_minimal/assets/BodoniModa-OFL.txt
     - packages/stint_minimal/assets/Outfit.ttf
     - packages/stint_minimal/assets/Outfit-OFL.txt
+    - packages/stint_minimal/assets/InterTight.ttf
+    - packages/stint_minimal/assets/InterTight-OFL.txt
+    - packages/stint_minimal/assets/Cabin.ttf
+    - packages/stint_minimal/assets/Cabin-OFL.txt
+    - packages/stint_minimal/assets/PlusJakartaSans.ttf
+    - packages/stint_minimal/assets/PlusJakartaSans-OFL.txt
+    - packages/stint_minimal/assets/OpenSans.ttf
+    - packages/stint_minimal/assets/OpenSans-OFL.txt
+    - packages/stint_minimal/assets/Literata.ttf
+    - packages/stint_minimal/assets/Literata-OFL.txt

@@ -217,6 +217,15 @@ class DrawnPage {
   static Future<DrawnPage> of(WidgetTester tester, {bool soft = false}) async {
     final view = tester.binding.renderViews.first;
     final window = Offset.zero & view.size;
+    // A file's own picture is its row's sign: it is there before the page is
+    // read, also where no page before it asked for it.
+    await tester.runAsync(
+      () => Future.wait([
+        for (final element in find.byType(Image).evaluate())
+          precacheImage((element.widget as Image).image, element),
+      ]),
+    );
+    await tester.pump();
     final picture = await _Picture.of(tester);
     final signs = <Rect>[], words = wordsOn(tester, signs);
     final keys = <DrawnKey>[], rows = <DrawnRow>[], middles = <DrawnWords>[];

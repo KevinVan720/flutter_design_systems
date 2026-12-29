@@ -1,0 +1,59 @@
+# Ruler picker: `WeRulerPicker`
+
+A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape measure.
+
+**Use it** for a long range with small steps, such as a weight or a length.
+
+**Use instead:**
+
+- [`WeSlider`](slider.md) for a short range, or a rough value.
+- [`WeNumberField`](number-field.md) for a number people know and type.
+
+## How it is made
+
+`WeRulerPicker(…)`
+
+- `required double value`: The number under the line.
+- `required ValueChanged<double>? onChanged`: Called with each number the line passes; null turns it off.
+- `double min = 0`: The least number.
+- `double max = 100`: The greatest number.
+- `double step = 1`: The number from one mark to the next.
+- `int majorEvery = 10`: Every how many marks one is long and has its number.
+- `String Function(double, RawWidgetsLocalizations)? format`: The words of a number, such as "62.5 kg".
+- `String? semanticLabel`: Its name for a screen reader.
+- `ValueChanged<double>? onChangeStart`: Called as a drag begins.
+- `ValueChanged<double>? onChangeEnd`: Called as a drag ends.
+- `FocusNode? focusNode`: Its focus; its own when null.
+- `bool autofocus = false`: Whether it takes the focus when the page opens.
+
+## Set your weight
+
+The scale starts at 68 kg. Drag it, or fling it and let it settle on a whole kilogram. With the picker focused, arrow keys move one kilogram and Page Up and Page Down ten.
+
+```dart
+import 'package:we_design_ui/we_design_ui.dart';
+
+class SetWeight extends StatefulWidget {
+  const SetWeight({super.key});
+
+  @override
+  State<SetWeight> createState() => _SetWeightState();
+}
+
+class _SetWeightState extends State<SetWeight> {
+  double kilograms = 68;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 420),
+    child: WeRulerPicker(
+      value: kilograms,
+      min: 30,
+      max: 150,
+      semanticLabel: 'Weight',
+      format: (kg, words) => '${words.formatDecimal(kg)} kg',
+      onChanged: (next) => setState(() => kilograms = next),
+    ),
+  );
+}
+```

@@ -6,10 +6,27 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawMenuEntry;
 
 import '../surface.dart';
 import '../theme.dart';
 import 'own_tones.dart';
+
+/// A menu row's [own] icon. Where it has none and another of its menu's [icons]
+/// is there, an empty place as wide, so that the words of a menu start at one
+/// edge.
+Widget? glossIconColumn(Widget? own, Iterable<Widget?> icons) =>
+    own ?? (icons.any((icon) => icon != null) ? const Icon(null) : null);
+
+/// The entries of the menu that [entry] stands in: [menu] or a submenu of it.
+List<RawMenuEntry> glossMenuOf(RawMenuEntry entry, List<RawMenuEntry> menu) {
+  if (menu.contains(entry)) return menu;
+  for (final other in menu) {
+    final found = glossMenuOf(entry, other.children ?? const []);
+    if (found.isNotEmpty) return found;
+  }
+  return const [];
+}
 
 /// The inset between a floating list's panel and its rows, all round.
 const double glossPanelInset = 4;

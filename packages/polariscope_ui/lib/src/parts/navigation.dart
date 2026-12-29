@@ -14,13 +14,26 @@ import '../material/surface.dart';
 import '../theme/theme.dart';
 import '../theme/style.dart';
 import 'button.dart';
+import 'groups.dart' show PolariscopeButtonGroup, PolariscopeSplitButton;
+import 'overlays.dart' show PolariscopeTooltip;
 import 'choices.dart';
 import 'common.dart';
 import 'field.dart';
+import 'route_theme.dart';
 
 // An app bar's band, as tall as a bar with keys; a sidebar's name stands in
 // one as tall.
 const double _barHeight = 48;
+
+// Whether [key] is drawn out to its own edge, as a key with words is: at the
+// bar's end it stands on the page's margin. A sign alone, and words without a
+// ground, keep clear room round themselves, which stands in the margin.
+bool _reachesItsEdge(Widget key) => switch (key) {
+  PolariscopeButton(:final isDrawnRound) => isDrawnRound,
+  PolariscopeButtonGroup() || PolariscopeSplitButton() => true,
+  PolariscopeTooltip(:final child) => _reachesItsEdge(child),
+  _ => false,
+};
 
 /// A page's bar on the stage: a way back at its start, the page's [title]
 /// and its [actions] at its end. It is no part of its own: the page's
@@ -101,7 +114,7 @@ class PolariscopeAppBar extends StatelessWidget {
       padding: EdgeInsetsDirectional.fromSTEB(
         back == null ? titleSpacing : 8,
         8 + MediaQuery.paddingOf(context).top,
-        12,
+        actions.isNotEmpty && _reachesItsEdge(actions.last) ? titleSpacing : 12,
         8,
       ),
       child: ConstrainedBox(
@@ -1512,7 +1525,8 @@ Future<void> showPolariscopeCommandPalette(
   String? hintText,
 }) async {
   final theme = PolariscopeTheme.of(context);
-  final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  final reduce = rawReduceMotionOf(context);
+  final dressed = polariscopeRouteTheme(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<PolariscopeCommand>(
         RawModalDialogRoute<PolariscopeCommand>(
@@ -1535,9 +1549,8 @@ Future<void> showPolariscopeCommandPalette(
                 child: palette,
               );
             }
-            return PolariscopeTheme(
-              data: theme,
-              child: RawAboveKeyboard(
+            return dressed(
+              RawAboveKeyboard(
                 child: SafeArea(
                   child: RawSteadyAlign(
                     alignment: const Alignment(0, -0.6),

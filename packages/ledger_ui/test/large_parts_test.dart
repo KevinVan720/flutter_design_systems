@@ -1,6 +1,5 @@
 // The large parts as Ledger draws them: they behave as in every design system.
 import 'package:ledger_ui/ledger_ui.dart';
-import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/large_parts.dart';
 
 void main() {
@@ -14,6 +13,8 @@ void main() {
         debugShowCheckedModeBanner: false,
         home: child,
       ),
+      // Nothing fills behind its knob.
+      slideFillInset: null,
       slideToConfirm: (label, onConfirm) =>
           LedgerSlideToConfirm(label: label, onConfirm: onConfirm),
       holdToConfirm: (label, onConfirm) =>

@@ -142,6 +142,7 @@ class AuroraListTile extends StatelessWidget {
     }
     return part.surface(
       face,
+      rim: false,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: least?.width ?? 0,

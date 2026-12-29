@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart';
 import 'block.dart';
 import 'button.dart';
 import 'feedback.dart';
+import 'route_theme.dart';
 import 'shared/glyph_slot.dart';
 import 'shared/pointer_rule.dart';
 import 'shared/state_rule.dart';
@@ -162,13 +163,7 @@ Future<int?> showBrutalImageViewer(
 }) {
   final theme = BrutalTheme.of(context);
   final navigator = Navigator.of(context, rootNavigator: true);
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
-  Widget dressed(Widget child) => themes.wrap(
-    BrutalTheme(
-      data: theme,
-      child: DefaultTextStyle(style: theme.textTheme.body, child: child),
-    ),
-  );
+  final dressed = brutalRouteTheme(context);
   return navigator.push(
     RawImageViewerRoute(
       images: images,

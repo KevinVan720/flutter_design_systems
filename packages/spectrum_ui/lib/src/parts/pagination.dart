@@ -20,18 +20,18 @@ import 'common.dart';
 /// ```dart
 /// SpectrumPagination(
 ///   page: page,
-///   count: 12,
+///   pageCount: 12,
 ///   onChanged: (next) => setState(() => page = next),
 /// )
 /// ```
 ///
 /// {@category Navigation}
 class SpectrumPagination extends StatelessWidget {
-  /// [count] pages with [page] open.
+  /// [pageCount] pages with [page] open.
   const SpectrumPagination({
     super.key,
     required this.page,
-    required this.count,
+    required this.pageCount,
     required this.onChanged,
     this.semanticLabel,
     this.style,
@@ -41,7 +41,7 @@ class SpectrumPagination extends StatelessWidget {
   final int page;
 
   /// How many pages there are.
-  final int count;
+  final int pageCount;
 
   /// Called with the page to open; null turns the row off.
   final ValueChanged<int>? onChanged;
@@ -66,7 +66,7 @@ class SpectrumPagination extends StatelessWidget {
     ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
     // The last page's number is the widest, as the figures are all as wide.
     final widest = TextPainter(
-      text: TextSpan(text: words.formatDecimal(count), style: figures),
+      text: TextSpan(text: words.formatDecimal(pageCount), style: figures),
       textDirection: TextDirection.ltr,
       textScaler: MediaQuery.textScalerOf(context),
     )..layout();
@@ -77,7 +77,7 @@ class SpectrumPagination extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) => RawPagination(
         page: page,
-        count: count,
+        count: pageCount,
         onChanged: onChanged,
         semanticLabel: semanticLabel,
         window: _windowFor(box.maxWidth, wide, tall),
@@ -198,7 +198,7 @@ class SpectrumPagination extends StatelessWidget {
     ];
     if (!width.isFinite) return windows.first;
     for (final window in windows) {
-      final items = window.itemsFor(page, count);
+      final items = window.itemsFor(page, pageCount);
       var row = 2 * tall + (items.length + 1) * _gap;
       for (final item in items) {
         row += item.isGap ? tall : wide;
@@ -213,7 +213,7 @@ class SpectrumPagination extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('page', page))
-      ..add(IntProperty('count', count))
+      ..add(IntProperty('pageCount', pageCount))
       ..add(
         DiagnosticsProperty<SpectrumStyle>('style', style, defaultValue: null),
       );

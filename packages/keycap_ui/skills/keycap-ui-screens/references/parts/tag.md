@@ -1,0 +1,62 @@
+# Tag: `KeycapTag`
+
+A tag is a word or two that says what state or kind an item is.
+
+**Use it** beside an item, for a state such as Draft or Paid.
+
+**Use instead:**
+
+- [`KeycapBadge`](badge.md) for a number.
+- [`KeycapChip`](chips.md) for a filter people press.
+- [`KeycapBanner`](banner.md) for a state of the whole page.
+
+## How it is made
+
+`KeycapTag(label, …)`
+
+- `Widget label`: Its word.
+- `KeycapTone? tone`: Its colour; the muted colour when null.
+- `Widget? icon`: An icon before the word.
+
+## Its pieces
+
+`KeycapTone`: `info`, `success`, `warning`, `danger`
+
+Used with it: [`KeycapButton`](button.md).
+
+## Label a draft
+
+The item starts as Draft. Publish it to change its tag, then return it to Draft.
+
+```dart
+import 'package:keycap_ui/keycap_ui.dart';
+
+class LabelDraft extends StatefulWidget {
+  const LabelDraft({super.key});
+  @override
+  State<LabelDraft> createState() => _LabelDraftState();
+}
+
+class _LabelDraftState extends State<LabelDraft> {
+  bool published = false;
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        KeycapTag(
+          Text(published ? 'Published' : 'Draft'),
+          tone: published ? KeycapTone.success : null,
+        ),
+        const SizedBox(height: 12),
+        KeycapButton(
+          onPressed: () => setState(() => published = !published),
+          child: Text(published ? 'Return to draft' : 'Publish'),
+        ),
+      ],
+    ),
+  );
+}
+```

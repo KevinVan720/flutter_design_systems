@@ -63,7 +63,7 @@ class OneSegmentedButton<T> extends StatelessWidget {
     required this.segments,
     required this.value,
     required this.onChanged,
-    this.expanded = false,
+    this.expand = false,
     this.semanticLabel,
     this.style,
   });
@@ -78,12 +78,12 @@ class OneSegmentedButton<T> extends StatelessWidget {
   final ValueChanged<T>? onChanged;
 
   /// Whether it is as wide as its place.
-  final bool expanded;
+  final bool expand;
 
   /// What a screen reader calls it.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.segmentedStyle]: the levers, the words
+  /// Its look over [OneThemeData.segmentedStyle]: the feel, the words
   /// and the cursor; [OneStyle.backgroundColor] in [WidgetState.selected] is
   /// the pill's colour.
   final OneStyle? style;
@@ -130,18 +130,20 @@ class OneSegmentedButton<T> extends StatelessWidget {
     final corner = radius ?? (part.feel.corners == 0 ? 0.0 : 100.0);
     return OneSurface(
       feel: part.feel,
-      face: OneFace(
-        fill: part.ground == OneGroundKind.card
-            ? c.segments
-            : part.ground.cardColor(c),
-        radius: corner,
-        edge: c.rule,
-        edgeWidth: part.isStrong ? 1 : 0,
+      face: part.rimmed(
+        OneFace(
+          fill: part.ground == OneGroundKind.card
+              ? c.segments
+              : part.ground.cardColor(c),
+          radius: corner,
+          edge: c.rule,
+          edgeWidth: part.isStrong ? 1 : 0,
+        ),
       ),
       child: OnePillRow(
         index: chosen,
         equal: true,
-        expand: expanded,
+        expand: expand,
         stacks: true,
         onCarried: off
             ? null

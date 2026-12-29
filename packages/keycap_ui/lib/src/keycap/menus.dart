@@ -18,6 +18,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'cap.dart';
 import 'parts/backlight.dart';
+import 'route_theme.dart';
 import 'select.dart';
 import 'theme.dart';
 
@@ -386,7 +387,7 @@ class KeycapMenuBar extends StatelessWidget {
                   theme.menuBarStyle,
                 ], keyStates).motion,
                 decoration: face,
-                walls: theme.profile.walls(tall),
+                walls: keycapWalls(theme, tall),
                 child: Padding(
                   padding:
                       sized.padding(Directionality.of(context)) ??
@@ -646,6 +647,7 @@ Future<void> showKeycapCommandPalette({
 }) {
   final c = KeycapTheme.of(context).colors;
   final words = RawWidgetsLocalizations.of(context);
+  final dressed = keycapRouteTheme(context);
   return showRawCommandPalette(
     context: context,
     barrierColor: c.scrim,
@@ -655,18 +657,22 @@ Future<void> showKeycapCommandPalette({
       hint: hintText ?? words.searchFieldLabel,
       empty: empty ?? Text(words.noResultsLabel),
     ),
-    surfaceBuilder: (context, palette) => KeycapMenuLayer(
-      style: KeycapTheme.of(context).commandPaletteStyle,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: KeycapSpacing.regular,
-          ),
-          child: KeycapPanel(
+    surfaceBuilder: (context, palette) => dressed(
+      Builder(
+        builder: (context) => KeycapMenuLayer(
+          style: KeycapTheme.of(context).commandPaletteStyle,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
             child: Padding(
-              padding: const EdgeInsets.all(KeycapSpacing.medium),
-              child: palette,
+              padding: const EdgeInsets.symmetric(
+                horizontal: KeycapSpacing.regular,
+              ),
+              child: KeycapPanel(
+                child: Padding(
+                  padding: const EdgeInsets.all(KeycapSpacing.medium),
+                  child: palette,
+                ),
+              ),
             ),
           ),
         ),
@@ -777,7 +783,6 @@ class _Card extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.only(bottom: KeycapSpacing.small),
         child: KeycapPanel(
-          radius: BorderRadius.circular(KeycapMenuPanel.radius),
           color: layered.backgroundColor,
           child: ConstrainedBox(
             constraints: keycapConstraints(

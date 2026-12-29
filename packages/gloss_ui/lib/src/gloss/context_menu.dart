@@ -4,8 +4,11 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'parts/glyph.dart' show GlossRoleIcon;
+import 'parts/menu_parts.dart' show glossIconColumn, glossMenuOf;
 import 'popovers.dart' show GlossMenuPanel, GlossMenuRow, glossPanelArrival;
 import 'surface.dart' show GlossEngravedLine;
 import 'theme.dart';
@@ -50,10 +53,20 @@ class GlossContextMenu extends StatelessWidget {
     ),
     itemBuilder: (context, entry, level, states) => GlossMenuRow(
       label: entry.labelWidget ?? Text(entry.label),
-      states: {...states, if (entry.onPressed == null) WidgetState.disabled},
-      icon: entry.leading,
-      trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
+      states: {...states, if (!entry.enabled) WidgetState.disabled},
+      icon: glossIconColumn(entry.leading, [
+        for (final other in glossMenuOf(entry, entries)) other.leading,
+      ]),
+      trailing: entry.isSubmenu
+          ? const GlossRoleIcon(
+              LucideIcons.chevronRight,
+              role: RawGlyph.chevronEnd,
+            )
+          : entry.shortcut == null
+          ? null
+          : Text(entry.shortcut!),
       isDestructiveAction: entry.isDestructiveAction,
+      checked: entry.checked ?? false,
     ),
     dividerBuilder: (context) => const Padding(
       padding: EdgeInsets.symmetric(vertical: GlossSpacing.tight),

@@ -20,7 +20,7 @@ class HyperToaster extends StatelessWidget {
   /// The app's pages.
   final Widget child;
 
-  /// Each toast's look over [HyperThemeData.toastStyle]: the levers, the
+  /// Each toast's look over [HyperThemeData.toastStyle]: the feel, the
   /// piece, the words, the button, the corner and the padding.
   final HyperStyle? style;
 
@@ -76,7 +76,14 @@ class _Toast extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 50),
           child: Padding(
             padding: part.padding(
-              const EdgeInsetsDirectional.fromSTEB(18, 9, 14, 9),
+              // The action's word ends as far from the edge as the message
+              // begins, its own room counted.
+              EdgeInsetsDirectional.fromSTEB(
+                18,
+                9,
+                action == null ? 14 : 9.6,
+                9,
+              ),
             ),
             child: Row(
               children: [

@@ -12,6 +12,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
+import 'route_theme.dart';
 
 // The grip at a bottom sheet's top: it grows a little while it is held. It
 // takes a touch further down than it is drawn.
@@ -163,7 +164,7 @@ class HyperSheet extends StatelessWidget {
   /// its top.
   final ScrollController? scrollController;
 
-  /// Its look over [HyperThemeData.sheetStyle]: the levers, the
+  /// Its look over [HyperThemeData.sheetStyle]: the feel, the
   /// face, the title's words, the corner and the padding.
   final HyperStyle? style;
 
@@ -181,7 +182,7 @@ class HyperSheet extends StatelessWidget {
       child: HyperSurface(
         // Its foot stays under the screen's when it is pulled up.
         overhang: const EdgeInsets.only(bottom: 80),
-        corners: HyperCorners.top,
+        corners: HyperRoundedCorners.top,
         states: part.states,
         feel: part.feel,
         face: part
@@ -263,6 +264,7 @@ Future<T?> showHyperBottomSheet<T>({
   HyperStyle? style,
 }) {
   final theme = HyperTheme.of(context);
+  final dressed = hyperRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       snapSizes: snapSizes,
@@ -273,9 +275,8 @@ Future<T?> showHyperBottomSheet<T>({
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel,
-      builder: (context, details) => HyperTheme(
-        data: theme,
-        child: Align(
+      builder: (context, details) => dressed(
+        Align(
           alignment: Alignment.bottomCenter,
           heightFactor: 1,
           child: ConstrainedBox(
@@ -410,6 +411,7 @@ Future<T?> showHyperSideSheet<T>({
   HyperStyle? style,
 }) {
   final theme = HyperTheme.of(context);
+  final dressed = hyperRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       edge: edge,
@@ -417,9 +419,8 @@ Future<T?> showHyperSideSheet<T>({
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel,
-      builder: (context, sheet) => HyperTheme(
-        data: theme,
-        child: RawAboveKeyboard(
+      builder: (context, sheet) => dressed(
+        RawAboveKeyboard(
           child: HyperSideSheet(
             title: title,
             actions: actions,

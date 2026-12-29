@@ -76,7 +76,16 @@ class _Toast extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
           child: Padding(
-            padding: part.padding(const EdgeInsets.symmetric(horizontal: 20)),
+            padding: part.padding(
+              // What is pressed has room of its own round it: its word ends as
+              // far from the edge as the message begins.
+              EdgeInsetsDirectional.only(
+                start: 20,
+                end: action != null && run != null || toast.duration == null
+                    ? 10
+                    : 20,
+              ),
+            ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
