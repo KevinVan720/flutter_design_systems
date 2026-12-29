@@ -256,7 +256,11 @@ void main() {
     const sections = [
       GlassSidebarSection(
         items: [
-          GlassSidebarItem(value: 0, icon: SizedBox(), label: Text('Stays')),
+          GlassSidebarItem(
+            value: 0,
+            icon: Icon(IconData(0xe001)),
+            label: Text('Stays'),
+          ),
           GlassSidebarItem(
             value: 1,
             icon: SizedBox(),
@@ -268,7 +272,11 @@ void main() {
       GlassSidebarSection(
         title: Text('Shared'),
         items: [
-          GlassSidebarItem(value: 2, icon: SizedBox(), label: Text('Coast')),
+          GlassSidebarItem(
+            value: 2,
+            icon: SizedBox.square(dimension: 24, key: Key('drawn')),
+            label: Text('Coast'),
+          ),
         ],
       ),
     ];
@@ -410,4 +418,23 @@ void main() {
       expect(step(page, 1), closeTo(20, 3));
     }
   });
+
+  // Taller than the line, a symbol goes past it as far above as below: Apple's stand so in both sidebars.
+  for (final tabs in [true, false]) {
+    testWidgets(
+      "a symbol's middle is its words' in a sidebar of ${tabs ? 'tabs' : 'a split view'}",
+      (t) async {
+        await show(t, side(tabs: tabs), font: font);
+        double middle(Finder it) => t.getCenter(it).dy;
+        expect(
+          middle(find.byType(Icon)),
+          closeTo(middle(find.text('Stays')), .1),
+        );
+        expect(
+          middle(find.byKey(const Key('drawn'))),
+          closeTo(middle(find.text('Coast')), .1),
+        );
+      },
+    );
+  }
 }

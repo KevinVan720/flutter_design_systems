@@ -2147,7 +2147,6 @@ class _SideRows {
     this.icon = 24,
     this.corner,
     this.idle = _sideIdle,
-    this.iconMid = false,
     this.heading = 54,
     this.headingWords = 17,
     this.headingWeight = FontWeight.w600,
@@ -2188,9 +2187,6 @@ class _SideRows {
 
   /// The chosen place's grey while another column is in use.
   final Tones idle;
-
-  /// Whether the icon lies in the middle of the words' line. If not, one taller than the line starts at its top and so lies a little lower.
-  final bool iconMid;
 
   /// A heading's height, the size of its words, the line they may grow to before the heading does, the room before and under them, and the
   /// share of what a heading grows by that goes under them.
@@ -2286,7 +2282,6 @@ const _deskRows = _SideRows(
   icon: 20,
   corner: 8.5,
   idle: _deskIdle,
-  iconMid: true,
   apple: true,
   heading: 32,
   headingWords: 11,
@@ -3257,17 +3252,13 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
                                 ? CrossAxisAlignment.start
                                 : CrossAxisAlignment.center,
                             children: [
-                              // The symbol stands by the first line.
+                              // The symbol has its middle on the first line's, whichever of the two is taller.
                               SizedBox(
                                 width: _sideAt(grown, 24, 43.5, 59.5) * icon,
                                 height: line,
                                 child: OverflowBox(
                                   minWidth: 0,
                                   minHeight: 0,
-                                  // One taller than the line starts at its top.
-                                  alignment: rows.iconMid
-                                      ? Alignment.center
-                                      : Alignment.topCenter,
                                   maxHeight: double.infinity,
                                   child: IconTheme.merge(
                                     data: IconThemeData(
