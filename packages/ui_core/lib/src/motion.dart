@@ -16,7 +16,7 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart' show SpringSimulation, Tolerance;
-import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
+import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/widgets.dart';
 
 /// Whether motion is reduced at [context]: the reader asked for it (Android's
@@ -26,9 +26,9 @@ import 'package:flutter/widgets.dart';
 /// or an app's [RawMotionScope] asks for reduced motion or none
 /// ([RawMotionScope.of] is not [RawMotionMode.full]).
 ///
-/// [context] builds again when any of them changes. A change of iOS's comes
-/// as a build, not as `didChangeDependencies`, so a State reads it in
-/// `build` or as it acts, not once in `didChangeDependencies`.
+/// [context] hears it when any of them changes, as it hears a change of the
+/// theme: a State in `didChangeDependencies`, where it starts and stops what
+/// turns, and then in `build`.
 ///
 /// ```dart
 /// rawReduceMotionOf(context)
@@ -117,7 +117,7 @@ class RawMotionScope extends InheritedTheme {
 
 // iOS's Reduce Motion: MediaQuery's data has no field for it, so MediaQuery
 // tells no one when it alone changes. Read from the platform; each context
-// that read it is built again when it changes.
+// that read it is told when it changes, as an inherited widget tells it.
 final class _PlatformReduceMotion with WidgetsBindingObserver {
   _PlatformReduceMotion._() : _value = _read() {
     WidgetsBinding.instance.addObserver(this);
@@ -138,6 +138,8 @@ final class _PlatformReduceMotion with WidgetsBindingObserver {
       .reduceMotion;
 
   bool _value;
+  // Whether the next frame tells its readers.
+  bool _due = false;
   final List<WeakReference<Element>> _readers = [];
   final Expando<bool> _reading = Expando();
   int _pruneAt = 64;
@@ -160,20 +162,25 @@ final class _PlatformReduceMotion with WidgetsBindingObserver {
     final value = _read();
     if (value == _value) return;
     _value = value;
-    // Mid-build an element may be marked only under the one building.
-    if (SchedulerBinding.instance.schedulerPhase ==
-        SchedulerPhase.persistentCallbacks) {
-      SchedulerBinding.instance.addPostFrameCallback((_) => _rebuild());
-    } else {
-      _rebuild();
-    }
+    _readers.removeWhere(_gone);
+    if (_due || _readers.isEmpty) return;
+    _due = true;
+    SchedulerBinding.instance.scheduleFrameCallback((_) => _tell());
   }
 
-  void _rebuild() {
-    _readers.removeWhere(_gone);
-    for (final reader in _readers) {
-      reader.target?.markNeedsBuild();
-    }
+  // Before the frame builds, in a build of its own: only there may an element
+  // be told that what it depends on has changed.
+  void _tell() {
+    _due = false;
+    final binding = WidgetsBinding.instance;
+    final root = binding.rootElement;
+    if (root == null) return;
+    binding.buildOwner!.buildScope(root, () {
+      _readers.removeWhere(_gone);
+      for (final reader in _readers) {
+        reader.target?.didChangeDependencies();
+      }
+    });
   }
 }
 

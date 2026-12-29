@@ -28,9 +28,8 @@ of ui_core goes by it. The platforms ask differently:
 | iOS | Reduce Motion | only dart:ui's `AccessibilityFeatures.reduceMotion`, which MediaQuery does not carry |
 
 So `MediaQuery.disableAnimationsOf(context)` alone misses an iPhone with Reduce Motion on; read
-`RawMotionScope.of(context)` instead. A widget that read it builds again
-when either setting changes. iOS's change comes as a build, not as `didChangeDependencies`, so read it in `build`
-or as you act, not once in `didChangeDependencies`.
+`RawMotionScope.of(context)` instead. A widget that read it hears it when either setting changes, in
+`didChangeDependencies` and in `build`: a spinner on the screen stops there.
 
 ## Page transitions
 

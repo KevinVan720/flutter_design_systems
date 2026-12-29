@@ -210,6 +210,24 @@ void main() {
       expect(seen, [false, true, false]);
     });
 
+    testWidgets('a spinner that reads it in didChangeDependencies stops and '
+        'starts as iOS\'s Reduce Motion is switched', (tester) async {
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await tester.pumpWidget(
+        MediaQuery.fromView(view: tester.view, child: const _Spinner()),
+      );
+      final turn = tester.state<_SpinnerState>(find.byType(_Spinner)).turn;
+      expect(turn.isAnimating, isTrue);
+      for (final reduce in [true, false, true]) {
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            FakeAccessibilityFeatures(reduceMotion: reduce);
+        await tester.pump();
+        expect(turn.isAnimating, !reduce);
+      }
+    });
+
     test('equal policies share a hash; reduced and full differ', () {
       expect(
         RawMotionPolicy(
@@ -306,4 +324,35 @@ void main() {
       expect(controller.value, 0.0);
     });
   });
+}
+
+// A design system's spinner, which starts and stops as its dependencies change.
+class _Spinner extends StatefulWidget {
+  const _Spinner();
+
+  @override
+  State<_Spinner> createState() => _SpinnerState();
+}
+
+class _SpinnerState extends State<_Spinner>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController turn = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 1),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    rawReduceMotionOf(context) ? turn.stop() : turn.repeat();
+  }
+
+  @override
+  void dispose() {
+    turn.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RotationTransition(turns: turn);
 }
