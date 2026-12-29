@@ -100,10 +100,14 @@ class _DeskKit extends StudioKit {
 
   @override
   Widget dot(BuildContext context, String who) =>
-      // In one ink the dots are all the same, and the bar has its hatches.
+      _Lamp(on: _toneOf(context, who));
+
+  /// In one ink the dots are all the same, and the bar has its hatches.
+  @override
+  Widget share(BuildContext context, String who, int at) =>
       context.desk.colors.chartTones.toSet().length == 1
-      ? const SizedBox.shrink()
-      : _Lamp(on: _toneOf(context, who));
+      ? _Hatch(at)
+      : dot(context, who);
 
   @override
   Widget state(RawWorkState state, {double? size, String? label}) =>

@@ -141,6 +141,10 @@ Color _toneOf(BuildContext context, String who) {
 Color _tintOf(RetroDesktopColors c) =>
     c.highlightContainer == c.iconLine ? c.paper : c.highlightContainer;
 
+/// The line round that tint. On a chosen row one bit has only its words' ink.
+Color _lineOf(RetroDesktopColors c) =>
+    _tintOf(c) == c.iconLine ? c.text : c.iconLine;
+
 /// A small lamp: something in there is new.
 class _Lamp extends StatelessWidget {
   const _Lamp({this.on});
@@ -152,6 +156,72 @@ class _Lamp extends StatelessWidget {
     dimension: 7,
     child: ColoredBox(color: on ?? context.desk.colors.highlight),
   );
+}
+
+/// A part of a bar in one ink: the hatch the machine's meter draws its [at]th part
+/// in.
+class _Hatch extends StatelessWidget {
+  const _Hatch(this.at);
+
+  final int at;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 20,
+    height: 12,
+    child: CustomPaint(painter: _HatchPainter(at % 5, context.desk.colors)),
+  );
+}
+
+class _HatchPainter extends CustomPainter {
+  const _HatchPainter(this.kind, this.colors);
+
+  final int kind;
+  final RetroDesktopColors colors;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Size(:width, :height) = size;
+    final box = Offset.zero & size;
+    final paper = Paint()
+      ..color = colors.paper
+      ..strokeWidth = 1;
+    canvas
+      ..save()
+      ..clipRect(box)
+      ..drawRect(box, Paint()..color = colors.chartTones.first);
+    switch (kind) {
+      // Rising, falling, upright and level lines; the first is solid.
+      case 1:
+        for (var x = -height; x < width; x += 6) {
+          canvas.drawLine(Offset(x, height), Offset(x + height, 0), paper);
+        }
+      case 2:
+        for (var x = 0.0; x < width + height; x += 6) {
+          canvas.drawLine(Offset(x, height), Offset(x - height, 0), paper);
+        }
+      case 3:
+        for (var x = 3.0; x < width; x += 6) {
+          canvas.drawLine(Offset(x, 0), Offset(x, height), paper);
+        }
+      case 4:
+        for (var y = 3.0; y < height; y += 6) {
+          canvas.drawLine(Offset(0, y), Offset(width, y), paper);
+        }
+    }
+    canvas
+      ..restore()
+      ..drawRect(
+        box.deflate(.5),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..color = colors.outline,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_HatchPainter old) =>
+      old.kind != kind || old.colors != colors;
 }
 
 /// A sign on a plate of the machine.
@@ -229,7 +299,7 @@ class _FolderMark extends StatelessWidget {
             child: Icon(
               _iconOf(context, project),
               size: (size * .46).roundToDouble(),
-              color: c.iconLine,
+              color: _lineOf(c),
             ),
           ),
         ),
@@ -261,7 +331,7 @@ class _FolderPainter extends CustomPainter {
         path,
         Paint()
           ..style = PaintingStyle.stroke
-          ..color = colors.iconLine,
+          ..color = _lineOf(colors),
       );
   }
 
