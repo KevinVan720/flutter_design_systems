@@ -187,7 +187,7 @@ class OneButtonGroup extends StatelessWidget {
                   OneFace(
                     fill: part.colors.card.withValues(alpha: 0),
                     radius: 100,
-                    lineGap: -2,
+                    lineGap: oneInside,
                   ),
                   label: item.label,
                   icon: item.icon,
@@ -315,7 +315,7 @@ class OneToggleGroup<T> extends StatelessWidget {
                 ? part.colors.chosen
                 : part.colors.card.withValues(alpha: 0),
             radius: 100,
-            lineGap: -2,
+            lineGap: oneInside,
           ),
           label: option.label,
           icon: option.icon,

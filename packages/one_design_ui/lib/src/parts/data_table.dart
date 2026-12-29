@@ -213,6 +213,7 @@ class OneDataTable<R> extends StatelessWidget {
               padding: const EdgeInsets.only(top: 2),
               child: part.surface(
                 oneRowFace(part, selected: row.selected, radius: 14),
+                isQuiet: !row.selected,
                 rim: false,
                 child: ConstrainedBox(
                   constraints: BoxConstraints(

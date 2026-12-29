@@ -382,6 +382,8 @@ class OneDialPicker extends StatelessWidget {
         child: part.surface(
           OneFace(fill: c.card.withValues(alpha: 0), radius: size / 2),
           rim: false,
+          // The knob has the line of focus.
+          ring: false,
           washes: false,
           child: Stack(
             children: [

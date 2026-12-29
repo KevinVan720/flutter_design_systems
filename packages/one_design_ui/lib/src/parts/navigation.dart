@@ -249,6 +249,7 @@ class _OneScaffoldState extends State<OneScaffold> {
           names: widget.destinations.map((d) => d.label),
           open: details.index == widget.selectedIndex,
           wide: wide,
+          isFixed: wide ? null : place == OneBarPlace.fixed,
           states: details.states,
           layers: layers,
         );
@@ -457,6 +458,11 @@ class _OneScaffoldState extends State<OneScaffold> {
   }
 }
 
+// How far the pill under the open place of a phone's bar reaches past the place.
+EdgeInsets _pillOf(bool fixed) => fixed
+    ? const EdgeInsets.symmetric(horizontal: -6, vertical: -4)
+    : const EdgeInsets.symmetric(horizontal: 4, vertical: -4);
+
 // What lies under the open place.
 Color _chosen(List<OneStyle?> layers, OneColors c) =>
     RawStyleOf(layers, const {WidgetState.selected}).backgroundColor ??
@@ -486,9 +492,7 @@ class _BarPiece extends StatelessWidget {
     final row = OnePillRow(
       index: selected,
       expand: true,
-      spread: fixed
-          ? const EdgeInsets.symmetric(horizontal: -6, vertical: -4)
-          : const EdgeInsets.symmetric(horizontal: 4, vertical: -4),
+      spread: _pillOf(fixed),
       pill: (context, held) => OneSurface(
         feel: part.feel,
         face: OneFace(
@@ -599,6 +603,7 @@ class OneNavigationBar extends StatelessWidget {
                   names: destinations.map((d) => d.label),
                   open: index == selectedIndex,
                   wide: false,
+                  isFixed: false,
                   states: states,
                   layers: layers,
                 ),
@@ -805,6 +810,7 @@ class _Place extends StatelessWidget {
     required this.states,
     required this.layers,
     this.fills = false,
+    this.isFixed,
   });
 
   final OneDestination destination;
@@ -817,6 +823,10 @@ class _Place extends StatelessWidget {
   /// Whether one with its name under the icon brings its own face when it is
   /// open; in the bar a pill lies under it.
   final bool fills;
+
+  /// Whether it is in a phone's bar from side to side, or in one that floats;
+  /// null in neither.
+  final bool? isFixed;
 
   final Set<WidgetState> states;
   final List<OneStyle?> layers;
@@ -838,6 +848,7 @@ class _Place extends StatelessWidget {
         feel: part.feel,
         // The pill under the open place answers for it.
         washes: wide || fills || !open,
+        isQuiet: !open && isFixed != false,
         face: OneFace(
           fill: open && (wide || fills) ? own : own.withValues(alpha: 0),
           radius:
@@ -850,8 +861,14 @@ class _Place extends StatelessWidget {
                   : 100) *
               part.feel.corners!.clamp(0, wide ? 2.5 : 1),
           line: part.isFocused ? 1 : 0,
-          lineGap: wide ? -1 : 0,
+          lineGap: oneInside,
         ),
+        // Where the pill is, or beside the one of its neighbour.
+        overhang: switch (isFixed) {
+          null => EdgeInsets.zero,
+          false when !open => const EdgeInsets.all(-4),
+          final fixed => _pillOf(fixed),
+        },
         child: wide
             ? _row(part, beside)
             : _stack(

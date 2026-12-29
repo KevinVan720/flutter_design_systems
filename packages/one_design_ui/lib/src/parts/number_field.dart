@@ -119,10 +119,11 @@ class OneNumberField extends StatelessWidget {
     final line = theme.textTheme.body;
     final over = math.max(
       0.0,
-      (part.height(36) - line.fontSize! * line.height!) / 2,
+      (oneFieldHeight(context, part) - line.fontSize! * line.height!) / 2,
     );
     final ownRoom = part.look.padding(Directionality.of(context));
     return oneField(
+      isTyped: true,
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,

@@ -119,7 +119,7 @@ class OneThumbnail extends StatelessWidget {
               OneSurface(
                 states: states,
                 feel: part.feel,
-                wash: const Color(0xFF000000),
+                wash: const Color(0x40000000),
                 face: OneFace(
                   fill: clear,
                   radius: radius,

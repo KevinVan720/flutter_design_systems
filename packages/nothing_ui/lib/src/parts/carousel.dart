@@ -96,7 +96,8 @@ class NothingCarousel extends StatelessWidget {
     final layers = [style, NothingTheme.of(context).carouselStyle];
     final peeks = viewportFraction < 1;
     BorderRadiusGeometry corner(NothingPart part) =>
-        part.look.borderRadius ?? BorderRadius.circular(16);
+        part.look.borderRadius ??
+        BorderRadius.circular(math.min(16, part.corners.card));
     return RawCarousel(
       itemCount: itemCount,
       controller: controller,
@@ -122,7 +123,7 @@ class NothingCarousel extends StatelessWidget {
         });
         final window = NothingFocusFrame(
           part: part,
-          radius: 16,
+          radius: math.min(16, part.corners.card),
           child: peeks
               ? viewport
               : ClipRRect(borderRadius: corner(part), child: viewport),

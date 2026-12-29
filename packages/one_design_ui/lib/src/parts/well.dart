@@ -10,6 +10,7 @@ import '../face/surface.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'field.dart' show OneTypedFocus;
 import 'text_field.dart' show OneFieldLine, oneEntry;
 
 /// A small button at the end of a field: clear, show, open a calendar.
@@ -63,9 +64,7 @@ class OneFieldButton extends StatelessWidget {
       final face = oneFieldKey(context, icon, states, style: style);
       final isLast = OneFieldEnd.of(context);
       return OnePressable(
-        minSize: Size.square(
-          RawTapTargets.of(context).inputOn() == RawInput.touch ? 44 : 30,
-        ),
+        minSize: Size.square(oneFieldKeyTarget(context)),
         alignment: isLast
             ? AlignmentDirectional.centerEnd
             : AlignmentDirectional.center,
@@ -83,6 +82,10 @@ class OneFieldButton extends StatelessWidget {
       ..add(DiagnosticsProperty<OneStyle>('style', style, defaultValue: null));
   }
 }
+
+/// How large an [OneFieldButton] at [context] is to press. Not exported.
+double oneFieldKeyTarget(BuildContext context) =>
+    RawTapTargets.of(context).inputOn() == RawInput.touch ? 44 : 30;
 
 /// Marks what stands last in a field: the sign of an [OneFieldButton] in [child]
 /// ends where the field's line does, not the room round it for a finger. Not
@@ -150,7 +153,7 @@ Widget oneFieldKey(
 }
 
 /// A field that holds more than one line of text (a number with its buttons,
-/// tags): the line under it gets darker while something in it has the focus.
+/// tags): the line under it gets darker while what is written in it has the focus.
 /// Not exported.
 class OneWell extends StatefulWidget {
   /// A box round [child].
@@ -194,9 +197,21 @@ class _OneWellState extends State<OneWell> {
   bool _focused = false;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    includeSemantics: false,
+    onFocusChange: (focused) => setState(() => _focused = focused),
+    child: OneTypedFocus(
+      hasFocus: _focused,
+      // A button in it has an outline of its own.
+      builder: _well,
+    ),
+  );
+
+  Widget _well(BuildContext context, bool isTyped) {
     final states = {
-      if (_focused || widget.active) WidgetState.focused,
+      if (isTyped || widget.active) WidgetState.focused,
       if (widget.isError || RawInputDecorator.isErrorOf(context))
         WidgetState.error,
       if (!widget.enabled) WidgetState.disabled,
@@ -206,7 +221,8 @@ class _OneWellState extends State<OneWell> {
     final Widget box = ConstrainedBox(
       constraints: BoxConstraints(
         minWidth: part.look.minimumSize?.width ?? 0,
-        minHeight: part.look.minimumSize?.height ?? part.height(36),
+        minHeight:
+            part.look.minimumSize?.height ?? oneFieldHeight(context, part),
       ),
       child: Padding(
         padding: part.padding(
@@ -221,27 +237,23 @@ class _OneWellState extends State<OneWell> {
         ),
       ),
     );
-    return Focus(
-      canRequestFocus: false,
-      skipTraversal: true,
-      includeSemantics: false,
-      onFocusChange: (has) => setState(() => _focused = has),
-      child: MouseRegion(
-        opaque: false,
-        cursor: widget.onTap == null || !widget.enabled
-            ? MouseCursor.defer
-            : SystemMouseCursors.text,
-        child: OneFieldLine(
-          part: part,
-          child: widget.onTap == null
-              ? box
-              : GestureDetector(
-                  behavior: HitTestBehavior.translucent,
-                  excludeFromSemantics: true,
-                  onTap: widget.enabled ? widget.onTap : null,
-                  child: box,
-                ),
-        ),
+    return MouseRegion(
+      // Hit where what is in it is hit: a field sends a press beside its words on
+      // to them, once.
+      hitTestBehavior: HitTestBehavior.translucent,
+      cursor: widget.onTap == null || !widget.enabled
+          ? MouseCursor.defer
+          : SystemMouseCursors.text,
+      child: OneFieldLine(
+        part: part,
+        child: widget.onTap == null
+            ? box
+            : GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                excludeFromSemantics: true,
+                onTap: widget.enabled ? widget.onTap : null,
+                child: box,
+              ),
       ),
     );
   }

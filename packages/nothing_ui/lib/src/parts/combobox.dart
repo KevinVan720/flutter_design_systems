@@ -138,15 +138,15 @@ class NothingCombobox<T extends Object> extends StatelessWidget {
         enabled: enabled,
         onSubmitted: (_) => field.submit(),
         style: style,
-        trailing: NothingTheme.glyph(
-          context,
-          field.isOpen ? RawGlyph.collapse : RawGlyph.expand,
-        ),
+        trailing: NothingOpenArrow(isOpen: field.isOpen),
       ),
+      highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       optionBuilder: (context, option, states) => NothingMenuRow(
         label: Text(displayStringForOption(option)),
         states: states,
-        chosen: option == value,
+        // While nothing is chosen the words need no room for a tick.
+        chosen: value == null ? null : option == value,
         style: menuStyle,
       ),
       surfaceBuilder: (context, list) => Padding(

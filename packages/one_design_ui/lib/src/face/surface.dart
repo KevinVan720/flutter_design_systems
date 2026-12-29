@@ -42,6 +42,7 @@ class OneSurface extends StatefulWidget {
     this.washes = true,
     this.sinks = false,
     this.wash,
+    this.isQuiet = false,
     this.corners = OneRoundedCorners.all,
     this.overhang = EdgeInsets.zero,
     this.opacity,
@@ -65,6 +66,10 @@ class OneSurface extends StatefulWidget {
 
   /// What is laid over it then; the theme's `OneColors.wash` when null.
   final Color? wash;
+
+  /// Whether it stands on the page beside a piece that is chosen: under the pointer
+  /// it is paler than that one.
+  final bool isQuiet;
 
   /// Which of its corners are round.
   final OneRoundedCorners corners;
@@ -201,7 +206,7 @@ class _OneSurfaceState extends State<OneSurface>
         : _pressed
         ? 1.0
         : states.contains(WidgetState.hovered)
-        ? 0.45
+        ? (widget.isQuiet && !colors.isDark ? 0.3 : 0.55)
         : 0.0;
     final wash = washTo * _feel.press!;
     final sink = widget.sinks && _pressed && mode == RawMotionMode.full

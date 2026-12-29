@@ -111,6 +111,8 @@ class NothingMentions extends StatelessWidget {
       },
       loadingBuilder: nothingSearching,
       errorBuilder: nothingSearchFailed,
+      highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       optionBuilder: (context, option, states) => NothingMenuRow(
         label: _Option(option),
         states: states,

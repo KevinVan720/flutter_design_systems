@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -227,6 +229,10 @@ class _StripState extends State<_Strip> {
       );
 }
 
+// What a tab's face leaves free over and under it, so that a press and the ring
+// stay clear of the line.
+const double _clear = 4;
+
 class _Tab extends StatelessWidget {
   const _Tab({
     required this.index,
@@ -256,49 +262,55 @@ class _Tab extends StatelessWidget {
         part.type.reading.copyWith(height: 1.3),
         part.ink(chosen || part.isOver ? c.ink : c.inkMuted),
       );
-      return NothingPressable(
-        child: NothingSurface(
-          face: NothingFace(
-            fill: part.isPressed ? part.veil : c.ink.withValues(alpha: 0),
-            radius: 8,
-            focus: part.isFocused ? 1 : 0,
-            focusGap: -4,
+      final face = NothingSurface(
+        face: NothingFace(
+          fill: part.isPressed ? part.veil : c.ink.withValues(alpha: 0),
+          radius: math.min(8, part.corners.control),
+          focus: part.isFocused ? 1 : 0,
+          focusGap: nothingInside,
+        ),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: (part.isCompact ? 42 : 46) - 2 * _clear,
           ),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: part.isCompact ? 42 : 46),
-            child: Padding(
-              padding: part.padding(const EdgeInsets.symmetric(horizontal: 14)),
-              child: Center(
-                widthFactor: 1,
-                heightFactor: 1,
-                child: NothingWords(
-                  style: style,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (tab.icon case final icon?) ...[
-                        icon,
-                        const SizedBox(width: 8),
-                      ],
-                      Flexible(child: Text(tab.label)),
-                      if (tab.badge case final badge?) ...[
-                        const SizedBox(width: 7),
-                        Text(
-                          badge,
-                          style: part.type.secondary.copyWith(
-                            color: c.inkMuted.withValues(
-                              alpha: part.isDisabled ? 0.38 : 1,
-                            ),
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ],
+          child: Padding(
+            padding: part.padding(const EdgeInsets.symmetric(horizontal: 14)),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: NothingWords(
+                style: style,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (tab.icon case final icon?) ...[
+                      icon,
+                      const SizedBox(width: 8),
                     ],
-                  ),
+                    Flexible(child: Text(tab.label)),
+                    if (tab.badge case final badge?) ...[
+                      const SizedBox(width: 7),
+                      Text(
+                        badge,
+                        style: part.type.secondary.copyWith(
+                          color: c.inkMuted.withValues(
+                            alpha: part.isDisabled ? 0.38 : 1,
+                          ),
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ),
           ),
+        ),
+      );
+      return NothingPressable(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: _clear),
+          child: face,
         ),
       );
     },

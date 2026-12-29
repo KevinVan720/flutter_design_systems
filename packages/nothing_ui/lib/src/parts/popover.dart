@@ -59,8 +59,7 @@ class NothingFloating extends StatelessWidget {
       alignment: alignment,
       face: NothingFace(
         fill: overDim ? c.panel : c.menu,
-        // It may lie over the lit part of the page too, which is as grey.
-        line: overDim && c.isDark ? c.rim : null,
+        line: part.openEdge,
         radius: part.corners.menu,
         lift: 6,
       ),

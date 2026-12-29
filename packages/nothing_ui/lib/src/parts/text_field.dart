@@ -12,7 +12,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
 import 'ground.dart';
-import 'well.dart' show NothingFieldButton;
+import 'well.dart' show NothingFieldButton, nothingFieldKeyTarget;
 
 /// A text field: a box with a thin edge, which turns black (white on a dark
 /// page) while it is typed in.
@@ -164,6 +164,10 @@ class NothingTextField extends StatefulWidget {
 
   /// Its look over [NothingThemeData.textFieldStyle]: the box, its
   /// edge, the text, the icons, the corner, the padding and the least size.
+  ///
+  /// With a [NothingStyle.side] of [BorderSide.none] and a clear
+  /// [NothingStyle.backgroundColor] it has no frame in any state, for one that
+  /// you draw round it and what stands beside it.
   final NothingStyle? style;
 
   /// Says what is wrong with the text, or null, in a [Form].
@@ -328,17 +332,30 @@ class _NothingTextFieldState extends State<NothingTextField> {
     final least = part.look.minimumSize;
     final button = widget.trailing is NothingFieldButton;
     final side = part.isCompact ? 14.0 : 16.0;
-    final room = part.padding(
+    final given = part.padding(
       nothingWellRoom(
         context,
         part,
         EdgeInsetsDirectional.fromSTEB(side, 8, button ? 8 : side, 8),
       ),
     );
+    // Each of several lines has the room that a button beside the last one needs:
+    // a higher button would push the words out of the middle.
+    final oneHigh =
+        MediaQuery.textScalerOf(context).scale(words.fontSize!) * words.height!;
+    final more = button && !oneLine
+        ? math.max(
+            0.0,
+            (nothingFieldKeyTarget(context) - oneHigh) / 2 - given.bottom,
+          )
+        : 0.0;
+    final room = given + EdgeInsets.symmetric(vertical: more);
     final tall = EdgeInsets.only(top: room.top, bottom: room.bottom);
-    // Beside a line: in its middle. Beside several: at the first.
-    Widget beside(Widget child) =>
-        oneLine ? child : Padding(padding: tall, child: child);
+    // Beside a line: in its middle. Beside several: at the first. Over a
+    // dialog's line the words are not in the middle of the field.
+    Widget beside(Widget child) => oneLine && !nothingIsLine(context, part)
+        ? child
+        : Padding(padding: tall, child: child);
     final text = Row(
       crossAxisAlignment: oneLine
           ? CrossAxisAlignment.center
@@ -375,10 +392,7 @@ class _NothingTextFieldState extends State<NothingTextField> {
       ],
     );
     // A button stands on the last line of several, where the text goes on.
-    final line =
-        MediaQuery.textScalerOf(context).scale(words.fontSize!) *
-            words.height! +
-        room.vertical;
+    final line = oneHigh + room.vertical;
     final row = Padding(
       padding: EdgeInsets.only(left: room.left, right: room.right),
       child: button
@@ -552,6 +566,11 @@ NothingFace nothingWellFace(BuildContext context, NothingPart part) {
       radius: 0,
     );
   }
+  // Without a line and without a ground of its own it is part of what stands
+  // round it, which has the frame: in no state does it draw one more.
+  final isBare =
+      part.look.side?.style == BorderStyle.none &&
+      part.look.backgroundColor?.a == 0;
   return part.rimmedField(
     part
         .face(
@@ -559,7 +578,9 @@ NothingFace nothingWellFace(BuildContext context, NothingPart part) {
           rim: false,
         )
         .copyWith(focus: 0),
-    says: !part.isDisabled && (part.isError || part.isFocused) ? line : null,
+    says: !isBare && !part.isDisabled && (part.isError || part.isFocused)
+        ? line
+        : null,
     width: 1,
   );
 }

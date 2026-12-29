@@ -16,6 +16,24 @@ import 'button.dart' show OneFootScope;
 
 // What every part shares. Not exported.
 
+/// Where the outline of keyboard focus stands on a piece whose neighbours lie
+/// close to it, or that ends at the edge of a card: inside it.
+const double oneInside = -3;
+
+/// Whether the pieces under it stand close together: in a bar of tools, a row
+/// of pages. Not exported.
+class OneTight extends InheritedWidget {
+  /// The pieces in [child] stand close together.
+  const OneTight({super.key, required super.child});
+
+  /// Whether those at [context] do.
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<OneTight>() != null;
+
+  @override
+  bool updateShouldNotify(OneTight old) => false;
+}
+
 /// One part at its states: its style, its feel and what its states say.
 class OnePart {
   /// The part whose styles are [layers] (the first wins), in [states].
@@ -25,6 +43,7 @@ class OnePart {
       look = RawStyleOf(layers, states),
       direction = Directionality.of(context),
       ground = OneGround.of(context),
+      isTight = OneTight.of(context),
       isStrong = MediaQuery.maybeHighContrastOf(context) ?? false {
     feel = oneFeelOf(context, style: look);
   }
@@ -45,6 +64,9 @@ class OnePart {
 
   /// What it stands on.
   final OneGroundKind ground;
+
+  /// Whether its neighbours leave no room for a line round it.
+  final bool isTight;
 
   /// Whether the system asks for more contrast.
   final bool isStrong;
@@ -141,6 +163,11 @@ class OnePart {
     final own = rimmed(face);
     final rim = own.rim;
     if (rim == null || says == null) return own;
+    // Without a line and without a ground of its own it is part of what stands
+    // round it, which has the frame: in no state does it draw one more.
+    if (rim.style == BorderStyle.none && look.backgroundColor?.a == 0) {
+      return own;
+    }
     final rest = RawStyleOf(
       _layers,
       states.difference(const {WidgetState.focused, WidgetState.error}),
@@ -163,6 +190,7 @@ class OnePart {
       radius: given ?? own.radius * feel.corners!,
       smooth: own.smooth * feel.smooth!,
       line: isFocused ? 1 : null,
+      lineGap: isTight && own.lineGap > oneInside ? oneInside : null,
       edge: isStrong && own.edge == null && own.opacity == 1
           ? colors.rule
           : null,
@@ -199,20 +227,24 @@ class OnePart {
       RawStyleOf(layers, {if (!enabled) WidgetState.disabled}).mouseCursor;
 
   /// A piece with [own] as this part's face; without the [rim] of the style on
-  /// what is no box of its own.
+  /// what is no box of its own, and without the [ring] of keyboard focus on what
+  /// shows it otherwise. One that [isQuiet] has a chosen one beside it.
   Widget surface(
     OneFace own, {
     bool rim = true,
+    bool ring = true,
     bool washes = true,
     bool sinks = false,
+    bool isQuiet = false,
     Color? wash,
     Widget? child,
   }) => OneSurface(
-    face: face(own, rim: rim),
+    face: ring ? face(own, rim: rim) : face(own, rim: rim).copyWith(line: 0),
     states: states,
     feel: feel,
     washes: washes,
     sinks: sinks,
+    isQuiet: isQuiet,
     wash: wash,
     child: child,
   );
@@ -506,6 +538,24 @@ class _OneWordsState extends State<OneWords> {
   }
 }
 
+/// How high a field of one line on a page is: every one the same, with a button at
+/// its end and without. Not exported.
+double oneFieldHeight(BuildContext context, OnePart part) => part.height(
+  RawTapTargets.of(context).inputOn() == RawInput.touch ? 44 : 36,
+);
+
+/// How high one line of words in [style] is at [context]'s text size.
+double oneLineHeight(BuildContext context, TextStyle style) {
+  final line = TextPainter(
+    text: TextSpan(text: '0', style: style),
+    textDirection: TextDirection.ltr,
+    textScaler: MediaQuery.textScalerOf(context),
+  )..layout();
+  final height = line.height;
+  line.dispose();
+  return height;
+}
+
 /// [style] at [weight], in a typeface with one axis for it too.
 TextStyle oneWeight(TextStyle style, double weight) => style.copyWith(
   fontWeight: FontWeight.values[((weight / 100).round() - 1).clamp(0, 8)],
@@ -727,8 +777,12 @@ double oneFieldRoom(BuildContext context) =>
 /// The buttons at the foot of a dialog or a sheet: words side by side with a
 /// short line between two of them, or each on a line of its own where they have
 /// no room. Null when there are none.
-Widget? oneFoot(List<Widget> actions, {double gap = 10}) =>
-    actions.isEmpty ? null : _Foot(gap: gap, actions: actions);
+Widget? oneFoot(List<Widget> actions, {double gap = 10}) => actions.isEmpty
+    ? null
+    // Lines part them.
+    : OneTight(
+        child: _Foot(gap: gap, actions: actions),
+      );
 
 class _Foot extends StatefulWidget {
   const _Foot({required this.gap, required this.actions});

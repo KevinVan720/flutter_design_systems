@@ -177,18 +177,21 @@ class OneChatBubble extends StatelessWidget {
                 if (about.isNotEmpty)
                   Text(
                     about,
-                    style: type.caption.copyWith(
-                      color: details.isFailed ? c.danger : null,
+                    style: oneWeight(type.caption, 400).copyWith(
+                      color: details.isFailed ? c.danger : c.inkMuted,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                 if (retry != null)
-                  DefaultTextStyle(
-                    style: type.caption,
-                    child: OneLink(
-                      onPressed: retry,
-                      child: Text(
-                        RawWidgetsLocalizations.of(context).retryButtonLabel,
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 4),
+                    child: DefaultTextStyle(
+                      style: type.caption,
+                      child: OneLink(
+                        onPressed: retry,
+                        child: Text(
+                          RawWidgetsLocalizations.of(context).retryButtonLabel,
+                        ),
                       ),
                     ),
                   ),

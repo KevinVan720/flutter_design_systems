@@ -153,7 +153,7 @@ class OneFocusFrame extends StatelessWidget {
         foregroundPainter: _FramePainter(
           t.clamp(0.0, 1.0),
           radius,
-          part.accent,
+          part.colors.ink,
         ),
         child: child,
       ),
@@ -172,12 +172,12 @@ class _FramePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (shown <= 0.01) return;
     OneOutline(Offset.zero & size, radius)
-        .deflate(1.25)
+        .deflate(1)
         .draw(
           canvas,
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 2.5
+            ..strokeWidth = 2
             ..color = color.withValues(alpha: color.a * shown),
         );
   }

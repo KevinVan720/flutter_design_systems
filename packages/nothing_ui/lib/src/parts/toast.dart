@@ -177,7 +177,7 @@ class _Toast extends StatelessWidget {
           child: NothingSurface(
             face: NothingFace(
               fill: c.page.withValues(alpha: over),
-              radius: 8,
+              radius: math.min(8, NothingTheme.of(context).corners.control),
               line: states.contains(WidgetState.focused) ? c.page : null,
             ),
             child: Padding(

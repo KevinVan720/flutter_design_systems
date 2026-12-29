@@ -197,7 +197,7 @@ class OneSegmentedButton<T> extends StatelessWidget {
     );
     final glyph = segment.icon;
     // The segment itself shows no face: the pill under it does. The line of
-    // keyboard focus goes round the segment.
+    // keyboard focus lies in the segment.
     return OneSurface(
       states: states,
       feel: part.feel,
@@ -206,6 +206,7 @@ class OneSegmentedButton<T> extends StatelessWidget {
         fill: c.card.withValues(alpha: 0),
         radius: part.feel.corners == 0 ? 0 : 100,
         line: part.isFocused ? 1 : 0,
+        lineGap: oneInside,
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: part.height(39)),

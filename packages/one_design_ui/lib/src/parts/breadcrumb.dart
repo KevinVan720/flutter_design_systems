@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../face/surface.dart';
 import '../icons/icons.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -130,9 +131,15 @@ class OneBreadcrumb extends StatelessWidget {
       builder: (context, states, _) {
         final part = OnePart(context, layers, states);
         return OnePressable(
-          child: part.surface(
-            oneLinkFace(part),
-            rim: false,
+          child: OneSurface(
+            states: part.states,
+            feel: part.feel,
+            face: part.face(oneLinkFace(part), rim: false),
+            // As much room before the first word as before the others.
+            overhang: first
+                ? const EdgeInsetsDirectional.only(start: 3)
+                      .resolve(part.direction)
+                : EdgeInsets.zero,
             child: words(part, here: false),
           ),
         );

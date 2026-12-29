@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -32,7 +34,10 @@ class NothingKbd extends StatelessWidget {
     final c = theme.colors;
     final scale = MediaQuery.textScalerOf(context).scale(1);
     return NothingSurface(
-      face: NothingFace(fill: c.disc, radius: 6),
+      face: NothingFace(
+        fill: c.disc,
+        radius: math.min(6, theme.corners.control),
+      ),
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: 22 * scale,

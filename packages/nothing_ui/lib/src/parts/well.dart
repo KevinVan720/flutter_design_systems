@@ -9,6 +9,7 @@ import '../surface/face.dart';
 import '../surface/surface.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'button.dart' show NothingButton;
 import 'common.dart';
 import 'text_field.dart'
     show nothingEntry, nothingWellFace, nothingWellHeight, nothingWellRoom;
@@ -61,9 +62,7 @@ class NothingFieldButton extends StatelessWidget {
     semanticSelected: isSelected,
     selected: isSelected ?? false,
     builder: (context, states, _) => NothingPressable(
-      minSize: Size.square(
-        RawTapTargets.of(context).inputOn() == RawInput.touch ? 44 : 30,
-      ),
+      minSize: Size.square(nothingFieldKeyTarget(context)),
       child: nothingFieldKey(context, icon, states, style: style),
     ),
   );
@@ -80,6 +79,10 @@ class NothingFieldButton extends StatelessWidget {
   }
 }
 
+/// How large a [NothingFieldButton] at [context] is to press. Not exported.
+double nothingFieldKeyTarget(BuildContext context) =>
+    RawTapTargets.of(context).inputOn() == RawInput.touch ? 44 : 30;
+
 /// The face of a small button in a field. Not exported.
 Widget nothingFieldKey(
   BuildContext context,
@@ -92,7 +95,8 @@ Widget nothingFieldKey(
       nothingItemStyle(layer),
   ], states);
   return part.surface(
-    NothingFace(fill: part.veil, radius: part.corners.control),
+    // The ring of focus stays clear of the field's own line.
+    NothingFace(fill: part.veil, radius: part.corners.control, focusGap: 0),
     shrink: 0.9,
     child: SizedBox.square(
       dimension: math.max(
@@ -113,8 +117,8 @@ Widget nothingFieldKey(
 }
 
 /// The box of a field that holds more than one line of text (a number with its
-/// buttons, tags): its edge turns black while something in it has the focus.
-/// Not exported.
+/// buttons, tags): its edge turns black while what is written in it has the
+/// focus. A button in it has a ring of its own. Not exported.
 class NothingWell extends StatefulWidget {
   /// A box round [child].
   const NothingWell({
@@ -158,6 +162,31 @@ class _NothingWellState extends State<NothingWell> {
   bool _focused = false;
 
   @override
+  void dispose() {
+    FocusManager.instance.removeListener(_look);
+    super.dispose();
+  }
+
+  void _hold(bool has) {
+    // The focus goes from one thing to the next inside it.
+    if (has) {
+      FocusManager.instance.addListener(_look);
+    } else {
+      FocusManager.instance.removeListener(_look);
+    }
+    _look(has);
+  }
+
+  void _look([bool has = true]) {
+    final at = FocusManager.instance.primaryFocus?.context;
+    final on =
+        has &&
+        at?.findAncestorWidgetOfExactType<NothingButton>() == null &&
+        at?.findAncestorWidgetOfExactType<NothingFieldButton>() == null;
+    if (on != _focused) setState(() => _focused = on);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final states = {
       if (_hovered) WidgetState.hovered,
@@ -186,7 +215,7 @@ class _NothingWellState extends State<NothingWell> {
       canRequestFocus: false,
       skipTraversal: true,
       includeSemantics: false,
-      onFocusChange: (has) => setState(() => _focused = has),
+      onFocusChange: _hold,
       child: MouseRegion(
         cursor: widget.onTap == null || !widget.enabled
             ? MouseCursor.defer
@@ -333,11 +362,12 @@ class NothingWellSpot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final disc = NothingTheme.of(context).colors.disc;
+    final NothingThemeData(:colors, :corners) = NothingTheme.of(context);
+    final disc = colors.disc;
     return NothingSurface(
       face: NothingFace(
         fill: active ? disc : disc.withValues(alpha: 0),
-        radius: 6,
+        radius: math.min(6, corners.control),
       ),
       child: child,
     );

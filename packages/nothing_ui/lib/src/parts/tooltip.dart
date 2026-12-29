@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -90,7 +92,12 @@ class NothingTooltip extends StatelessWidget {
       child: NothingOpening(
         part: part,
         animation: animation,
-        face: NothingFace(fill: c.panel, radius: 10, lift: 10),
+        face: NothingFace(
+          fill: c.panel,
+          line: part.openEdge,
+          radius: math.min(10, part.corners.menu),
+          lift: 10,
+        ),
         child: Padding(
           padding: part.padding(
             const EdgeInsets.symmetric(horizontal: 10, vertical: 6),

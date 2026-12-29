@@ -4,11 +4,13 @@ import 'package:ui_core/ui_core.dart';
 
 import '../face/face.dart';
 import '../face/ground.dart';
+import '../face/outline.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 import 'list_tile.dart';
+import 'opening.dart';
 import 'route_theme.dart';
 
 /// One choice of an [OneActionSheet].
@@ -96,79 +98,87 @@ class OneActionSheet extends StatelessWidget {
           kind: OneGroundKind.sheet,
           child: part.surface(
             OneFace(fill: c.sheet),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (title case final words?)
-                  Padding(
-                    padding: room + const EdgeInsets.only(top: 24),
-                    child: Semantics(
-                      header: true,
+            child: OneCut(
+              face: part.face(OneFace(fill: c.sheet)),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (title case final words?)
+                    Padding(
+                      padding: room + const EdgeInsets.only(top: 24),
+                      child: Semantics(
+                        header: true,
+                        child: oneWords(
+                          words,
+                          style: part.text(type.title, part.ink(c.ink)),
+                        ),
+                      ),
+                    ),
+                  if (message case final words?)
+                    Padding(
+                      padding:
+                          room +
+                          EdgeInsets.only(top: title == null ? 23 : 11.5),
                       child: oneWords(
                         words,
-                        style: part.text(type.title, part.ink(c.ink)),
+                        style: type.reading.copyWith(
+                          fontSize: 14.6,
+                          height: 22.7 / 14.6,
+                          color: c.ink,
+                        ),
                       ),
                     ),
-                  ),
-                if (message case final words?)
-                  Padding(
-                    padding:
-                        room + EdgeInsets.only(top: title == null ? 23 : 11.5),
-                    child: oneWords(
-                      words,
-                      style: type.reading.copyWith(
-                        fontSize: 14.6,
-                        height: 22.7 / 14.6,
-                        color: c.ink,
-                      ),
-                    ),
-                  ),
-                const SizedBox(height: 10),
-                Flexible(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final action in actions)
-                          OneListTile(
-                            leading: action.icon,
-                            title: Text(action.label),
-                            onTap: action.onPressed,
-                            style: OneStyle(
-                              // At the title's edge.
-                              padding: const WidgetStatePropertyAll(
-                                EdgeInsets.symmetric(horizontal: 24),
+                  const SizedBox(height: 10),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final action in actions)
+                            // From side to side of the sheet, which cuts it.
+                            OneRowPlace(
+                              corners: OneRoundedCorners.none,
+                              child: OneListTile(
+                                leading: action.icon,
+                                title: Text(action.label),
+                                onTap: action.onPressed,
+                                style: OneStyle(
+                                  // At the title's edge.
+                                  padding: const WidgetStatePropertyAll(
+                                    EdgeInsets.symmetric(horizontal: 24),
+                                  ),
+                                  foregroundColor: action.isDestructiveAction
+                                      ? WidgetStatePropertyAll(c.danger)
+                                      : null,
+                                  iconColor: action.isDestructiveAction
+                                      ? WidgetStatePropertyAll(c.danger)
+                                      : null,
+                                ),
                               ),
-                              foregroundColor: action.isDestructiveAction
-                                  ? WidgetStatePropertyAll(c.danger)
-                                  : null,
-                              iconColor: action.isDestructiveAction
-                                  ? WidgetStatePropertyAll(c.danger)
-                                  : null,
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 15),
-                  child: oneFoot([
-                    OneButton.text(
-                      onPressed: onCancel,
-                      style: feel,
-                      child:
-                          cancelLabel ??
-                          Text(
-                            RawWidgetsLocalizations.of(context)
-                                .cancelButtonLabel,
-                          ),
-                    ),
-                  ]),
-                ),
-              ],
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 15),
+                    child: oneFoot([
+                      OneButton.text(
+                        onPressed: onCancel,
+                        style: feel,
+                        child:
+                            cancelLabel ??
+                            Text(
+                              RawWidgetsLocalizations.of(context)
+                                  .cancelButtonLabel,
+                            ),
+                      ),
+                    ]),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

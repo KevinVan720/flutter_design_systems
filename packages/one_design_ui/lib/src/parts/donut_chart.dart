@@ -184,46 +184,57 @@ class OneDonutChart extends StatelessWidget {
     final h = highlighted;
     final shown =
         d.active ?? (h != null && h >= 0 && h < d.slices.length ? h : null);
-    return OneFocusFrame(
-      part: part,
-      radius: size / 2,
-      child: Stack(
-        children: [
-          // The others step back while one is picked.
-          OneSprung(
-            value: shown == null ? 0 : 1,
-            motion: OneMotion.colour,
-            effects: true,
-            builder: (context, away, _) => CustomPaint(
-              size: d.size,
-              painter: _RingPainter(
-                details: d,
-                colors: [
-                  for (var i = 0; i < d.slices.length; i++)
-                    i == shown
-                        ? oneSeriesColor(part, i)
-                        : Color.lerp(
-                            oneSeriesColor(part, i),
-                            oneChartGround(part),
-                            (away * 0.62).clamp(0.0, 1.0),
-                          )!,
-                ],
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        // The others step back while one is picked.
+        OneSprung(
+          value: shown == null ? 0 : 1,
+          motion: OneMotion.colour,
+          effects: true,
+          builder: (context, away, _) => CustomPaint(
+            size: d.size,
+            painter: _RingPainter(
+              details: d,
+              colors: [
+                for (var i = 0; i < d.slices.length; i++)
+                  i == shown
+                      ? oneSeriesColor(part, i)
+                      : Color.lerp(
+                          oneSeriesColor(part, i),
+                          oneChartGround(part),
+                          (away * 0.62).clamp(0.0, 1.0),
+                        )!,
+              ],
+            ),
+          ),
+        ),
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Center(
+              child: SizedBox.square(
+                // The square that fits in the hole.
+                dimension: d.holeRadius * 1.36,
+                child: Center(child: _middle(part, d, l)),
               ),
             ),
           ),
-          Positioned.fill(
-            child: IgnorePointer(
-              child: Center(
-                child: SizedBox.square(
-                  // The square that fits in the hole.
-                  dimension: d.holeRadius * 1.36,
-                  child: Center(child: _middle(part, d, l)),
-                ),
-              ),
+        ),
+        // As far from the chart as from any other piece.
+        Positioned.fill(
+          left: -4,
+          top: -4,
+          right: -4,
+          bottom: -4,
+          child: IgnorePointer(
+            child: OneFocusFrame(
+              part: part,
+              radius: size / 2 + 4,
+              child: const SizedBox.expand(),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

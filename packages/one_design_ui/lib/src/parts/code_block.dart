@@ -178,7 +178,9 @@ class OneCodeBlock extends StatelessWidget {
                           ),
                         ),
                         if (copyable)
-                          _copy(part, details, copyWord, copiedWord),
+                          OneTight(
+                            child: _copy(part, details, copyWord, copiedWord),
+                          ),
                       ],
                     ),
                   ),

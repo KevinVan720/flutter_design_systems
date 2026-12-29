@@ -189,38 +189,49 @@ class NothingDonutChart extends StatelessWidget {
     final h = highlighted;
     final shown =
         d.active ?? (h != null && h >= 0 && h < d.slices.length ? h : null);
-    return NothingFocusFrame(
-      part: part,
-      radius: size / 2,
-      child: Stack(
-        children: [
-          CustomPaint(
-            size: d.size,
-            painter: _RingPainter(
-              details: d,
-              shades: [
-                for (var i = 0; i < d.slices.length; i++)
-                  nothingSeriesShade(
-                    c,
-                    i,
-                    math.max(2, d.slices.length),
-                  ).withValues(alpha: shown == null || i == shown ? 1 : 0.36),
-              ],
-            ),
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        CustomPaint(
+          size: d.size,
+          painter: _RingPainter(
+            details: d,
+            shades: [
+              for (var i = 0; i < d.slices.length; i++)
+                nothingSeriesShade(
+                  c,
+                  i,
+                  math.max(2, d.slices.length),
+                ).withValues(alpha: shown == null || i == shown ? 1 : 0.36),
+            ],
           ),
-          Positioned.fill(
-            child: IgnorePointer(
-              child: Center(
-                child: SizedBox.square(
-                  // The square that fits in the hole.
-                  dimension: d.holeRadius * 1.36,
-                  child: Center(child: _middle(part, d, l)),
-                ),
+        ),
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Center(
+              child: SizedBox.square(
+                // The square that fits in the hole.
+                dimension: d.holeRadius * 1.36,
+                child: Center(child: _middle(part, d, l)),
               ),
             ),
           ),
-        ],
-      ),
+        ),
+        // As far from the ring as from any other piece.
+        Positioned.fill(
+          left: -2,
+          top: -2,
+          right: -2,
+          bottom: -2,
+          child: IgnorePointer(
+            child: NothingFocusFrame(
+              part: part,
+              radius: size / 2 + 2,
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      ],
     );
   }
 

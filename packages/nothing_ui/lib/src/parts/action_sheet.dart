@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -200,35 +202,46 @@ class _Row extends StatelessWidget {
         isDestructiveAction ? part.dangerText : part.colors.ink,
       );
       return NothingPressable(
-        child: part.surface(
-          NothingFace(fill: part.veil, radius: 0, focusGap: -4),
-          rim: false,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 56),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              child: nothingWords(
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (icon case final glyph?) ...[
-                      glyph,
-                      const SizedBox(width: 12),
+        child: Padding(
+          // Its pill stays within the round corners of the piece.
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: part.surface(
+            NothingFace(
+              fill: part.rowMark,
+              radius: math.max(0, part.corners.sheet - 6),
+              focusGap: -2,
+            ),
+            rim: false,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
+                child: nothingWords(
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (icon case final glyph?) ...[
+                        glyph,
+                        const SizedBox(width: 12),
+                      ],
+                      Flexible(child: label),
                     ],
-                    Flexible(child: label),
-                  ],
+                  ),
+                  style: part.text(
+                    strong
+                        ? type.body.copyWith(
+                            fontWeight: FontWeight.w500,
+                            fontVariations: const [FontVariation.weight(500)],
+                          )
+                        : type.body,
+                    ink,
+                  ),
+                  iconSize: 22,
+                  textAlign: TextAlign.center,
                 ),
-                style: part.text(
-                  strong
-                      ? type.body.copyWith(
-                          fontWeight: FontWeight.w500,
-                          fontVariations: const [FontVariation.weight(500)],
-                        )
-                      : type.body,
-                  ink,
-                ),
-                iconSize: 22,
-                textAlign: TextAlign.center,
               ),
             ),
           ),
