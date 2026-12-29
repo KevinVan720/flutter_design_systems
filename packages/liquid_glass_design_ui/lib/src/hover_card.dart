@@ -291,7 +291,7 @@ class _GlassHoverCardState extends State<GlassHoverCard>
                                     shape:
                                         alone(widget.shape) ??
                                         popoverShapeAt(context),
-                                    child: Ground.unknown(
+                                    child: Ground.glass(
                                       child: Builder(builder: widget.content),
                                     ),
                                   ),

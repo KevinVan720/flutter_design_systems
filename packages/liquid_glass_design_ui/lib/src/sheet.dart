@@ -2008,7 +2008,7 @@ class _GlassSheetState extends State<GlassSheet>
                                                 child: _carried(
                                                   ShapeHolder(
                                                     shape: rests,
-                                                    child: Ground.unknown(
+                                                    child: Ground.glass(
                                                       child: child!,
                                                     ),
                                                   ),

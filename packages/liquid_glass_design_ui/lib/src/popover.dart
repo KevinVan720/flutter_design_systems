@@ -631,7 +631,7 @@ class _GlassPopoverState extends State<GlassPopover>
                       child: _Held(
                         child: ShapeHolder(
                           shape: shape,
-                          child: Ground.unknown(
+                          child: Ground.glass(
                             child: PageOrder(
                               child: ConstrainedBox(
                                 constraints: BoxConstraints(minHeight: least),

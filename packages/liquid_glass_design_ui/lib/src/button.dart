@@ -553,7 +553,8 @@ class _GlassButtonState extends State<GlassButton>
   // page's accent on an iPhone and an iPad and in near black or near white on a Mac, or `.borderedProminent` in a colour of its own, with
   // white words. Apple's grey lets the page through; this one is opaque, so that its words read over a photograph too: the grey Apple's makes
   // over what the button lies on, a card or a page of the app's colour (see Ground), where that is about as light as a light page or as dark
-  // as a dark one, and else over a white page in the light and over a black one in the dark (a Mac's window of 30). The colours are Apple's:
+  // as a dark one, and else over a white page in the light and over a black one in the dark (a Mac's window of 30). On glass, as on a sheet, it
+  // lets that through as Apple's does: an opaque one would be as light as the glass, or lighter. The colours are Apple's:
   // only someone who asks for more contrast gets the deeper tone of the accent, or of a colour under white words.
   //
   // Pressed, an iPhone's goes lighter: in the light a quarter of the way to white, its words at three quarters over that; in the dark the grey a
@@ -579,6 +580,7 @@ class _GlassButtonState extends State<GlassButton>
             : mac
             ? const Color(0xFF1E1E1E)
             : black,
+        through = ground == null && Ground.isGlassAt(context),
         down = pressed && !off;
     Color toward(Color colour, Color to, double t) =>
         Color.lerp(colour, to, t)!;
@@ -604,24 +606,26 @@ class _GlassButtonState extends State<GlassButton>
       final fill = toward(rest, white, dark ? .2 : .25);
       return (fill: fill, words: over(words, .75, fill));
     }
-    final rest = Color.alphaBlend(
-          mac
-              ? (dark ? white : black).withValues(
-                  alpha: !off
-                      ? .078
-                      : dark
-                      ? .036
-                      : .039,
-                )
-              : const Color(0xFF787880).withValues(alpha: dark ? .32 : .16),
-          page,
-        ),
+    // Words at a share of themselves: mixed with an opaque fill, and as they are over one that lets the glass through.
+    Color on(Color words, double share, Color fill) => through
+        ? words.withValues(alpha: words.a * share)
+        : over(words, share, fill);
+    final grey = mac
+            ? (dark ? white : black).withValues(
+                alpha: !off
+                    ? .078
+                    : dark
+                    ? .036
+                    : .039,
+              )
+            : const Color(0xFF787880).withValues(alpha: dark ? .32 : .16),
+        rest = through ? grey : Color.alphaBlend(grey, page),
         words = off
             ? mac
                   ? (dark ? white : black).withValues(alpha: .25)
-                  : Color.alphaBlend(
-                      (dark ? const Color(0xFFEBEBF5) : const Color(0xFF3C3C43))
-                          .withValues(alpha: .225),
+                  : on(
+                      dark ? const Color(0xFFEBEBF5) : const Color(0xFF3C3C43),
+                      .225,
                       rest,
                     )
             : widget.color ??
@@ -635,14 +639,12 @@ class _GlassButtonState extends State<GlassButton>
                           Tinted.words,
                         ));
     if (!down) return (fill: rest, words: words);
-    if (mac) {
-      return (fill: toward(rest, dark ? white : black, .1), words: words);
-    }
-    if (dark) {
-      return (fill: toward(rest, white, .05), words: toward(words, white, .1));
-    }
-    final fill = toward(rest, white, .25);
-    return (fill: fill, words: over(words, .75, fill));
+    Color under(Color veil, double t) =>
+        Color.alphaBlend(veil.withValues(alpha: t), rest);
+    if (mac) return (fill: under(dark ? white : black, .1), words: words);
+    if (dark) return (fill: under(white, .05), words: toward(words, white, .1));
+    final fill = under(white, .25);
+    return (fill: fill, words: on(words, .75, fill));
   }
 
   // A plain one off: Apple's grey for it, with nothing of the colour left (197, 197, 199 on white and 70, 70, 73 on black).
