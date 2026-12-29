@@ -287,20 +287,26 @@ class OpenTouchLaws extends TouchLaws {
 
 /// The answer of a sheet, which goes where the finger goes: the way itself is not part of it, only how the glass gives.
 class SheetTouchLaws extends TouchLaws {
-  /// Works out the numbers.
-  SheetTouchLaws(super.size);
+  /// Works out the numbers. An [opaque] sheet keeps its size and its shape.
+  SheetTouchLaws(super.size, {this.opaque = false});
+
+  /// Whether nothing of its glass is to see.
+  final bool opaque;
+
+  @override
+  double get growth => opaque ? 0 : super.growth;
 
   @override
   bool get goes => true;
 
   @override
-  double pull(double scale) => 4.5e-5;
+  double pull(double scale) => opaque ? 0 : 4.5e-5;
 
   @override
   double get inside => 1;
 
   @override
-  double get hurry => 9.4e-6;
+  double get hurry => opaque ? 0 : 9.4e-6;
 }
 
 /// Says that something opens.
@@ -534,6 +540,9 @@ class GlassMotion extends ChangeNotifier {
     _lit.go(0, TouchLaws.lightIn);
     _start();
   }
+
+  /// Whether nothing touches it and it has come to rest.
+  bool get idle => _idle;
 
   /// What the glass looks like now.
   GlassPose get pose => _pose;

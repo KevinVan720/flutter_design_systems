@@ -98,6 +98,38 @@ void main() {
   double spring(double w, int frames) =>
       1 - (1 + w * frames / 60) * math.exp(-w * frames / 60);
 
+  // An iPhone Air (iOS 27.2 simulator): the grabber of a sheet at its full height stays where it is to .01 point under a finger that rests
+  // on it, and glass grows.
+  testWidgets('it keeps its size under a finger while it is opaque', (t) async {
+    final bar = find.bySemanticsLabel('Drag handle');
+    await show(t, const [.5, 1]);
+    for (final large in [false, true]) {
+      if (large) {
+        await grab(t);
+        await t.pumpAndSettle();
+      }
+      final rest = t.getRect(bar);
+      final finger = await t.startGesture(rest.center + const Offset(90, 60));
+      await t.pump(const Duration(milliseconds: 600));
+      await t.pump(const Duration(milliseconds: 600));
+      expect(
+        rest.top - t.getRect(bar).top,
+        large ? closeTo(0, .01) : greaterThan(1),
+        reason: large ? 'opaque' : 'glass',
+      );
+      // Taken so, it doesn't start to grow on its way down either.
+      if (large) {
+        final wide = t.getRect(bar).width;
+        await finger.moveBy(const Offset(0, 11));
+        await finger.moveBy(const Offset(0, 60));
+        await t.pump(const Duration(milliseconds: 600));
+        expect(t.getRect(bar).width, lessThanOrEqualTo(wide));
+      }
+      await finger.up();
+      await t.pumpAndSettle();
+    }
+  });
+
   testWidgets(
     'at the full height it is opaque and as wide as the screen, from the safe area to the foot, with square lower corners',
     (t) async {
