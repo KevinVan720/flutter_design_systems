@@ -1,3 +1,10 @@
+## 5.7.1
+
+### Fixed
+
+- The corner of a `PolariscopeListTile` follows `PolariscopeShapes.control`, as a button's does. It was 12 whatever the
+  theme said, and still is with the look's own shapes.
+
 ## 5.7.0
 
 ### Added
