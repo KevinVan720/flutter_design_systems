@@ -1760,6 +1760,7 @@ class _WeKit extends StudioKit {
           title: Text(label),
           flush: true,
           builder: (sheet) => Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
               for (final (i, choice) in choices.indexed) ...[
                 if (i > 0) const _Rule(inset: 16, reach: false),
