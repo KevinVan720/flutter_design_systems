@@ -1,0 +1,79 @@
+# Button group: `SpectrumActionButtonGroup`
+
+A button group joins a few buttons that act on the same thing.
+
+**Use it** for two to four actions that belong together, such as zooming in and out.
+
+**Use instead:**
+
+- [`SpectrumToggleButtonGroup`](toggle-group.md) for options that stay on.
+- [`SpectrumToolbar`](toolbar.md) for a longer set of tools.
+- [`SpectrumSplitButton`](split-button.md) for one main action and its variants.
+
+## How it is made
+
+`SpectrumActionButtonGroup(…)`
+
+- `required List<Widget> children`: The buttons, in reading order.
+- `SpectrumSize size = SpectrumSize.m`: How large it is, from `SpectrumSize.xs` to `SpectrumSize.xl`.
+- `SpectrumGroupDensity density = SpectrumGroupDensity.regular`: Apart, or joined in one row with `SpectrumGroupDensity.compact`.
+- `Axis direction = Axis.horizontal`: Along the page, or down it.
+- `bool quiet = false`: Whether the buttons have no background until you point at them.
+- `bool justified = false`: Whether they share the whole width.
+- `bool enabled = true`: Whether they can be used.
+- `SpectrumStaticColor? staticColor`: Their colour on a picture or a coloured ground.
+- `String? semanticLabel`: The name of the group, for a screen reader.
+
+## Its pieces
+
+`SpectrumGroupDensity`: `regular`, `compact`
+
+`SpectrumSize`: `xs`, `s`, `m`, `l`, `xl`
+
+`SpectrumStaticColor`: `white`, `black`
+
+Used with it: [`SpectrumActionButton`](tools-and-work.md), [`SpectrumIcon`](page.md).
+
+## Adjust zoom
+
+Use Out or In to change the zoom by ten percentage points. The current value appears below the controls.
+
+```dart
+import 'package:spectrum_ui/spectrum_ui.dart';
+
+class AdjustZoom extends StatefulWidget {
+  const AdjustZoom({super.key});
+
+  @override
+  State<AdjustZoom> createState() => _AdjustZoomState();
+}
+
+class _AdjustZoomState extends State<AdjustZoom> {
+  int zoom = 100;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      SpectrumActionButtonGroup(
+        semanticLabel: 'Zoom',
+        density: SpectrumGroupDensity.compact,
+        children: [
+          SpectrumActionButton.icon(
+            icon: const SpectrumIcon(SpectrumIcons.zoomOut),
+            semanticLabel: 'Zoom out',
+            onPressed: zoom > 10 ? () => setState(() => zoom -= 10) : null,
+          ),
+          SpectrumActionButton.icon(
+            icon: const SpectrumIcon(SpectrumIcons.zoomIn),
+            semanticLabel: 'Zoom in',
+            onPressed: () => setState(() => zoom += 10),
+          ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      Text('Zoom: $zoom%'),
+    ],
+  );
+}
+```

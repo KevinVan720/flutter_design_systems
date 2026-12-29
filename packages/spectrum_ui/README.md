@@ -27,6 +27,10 @@ flutter pub add spectrum_ui
 The typefaces come with the package: Frame Sans, made from Source Sans 3, and Frame Code, made from Source Code Pro. So
 do 374 icons and 86 pictures for empty pages.
 
+The package carries a skill that tells a coding agent which part to use and what makes a screen look like Adobe
+Spectrum: `dart run skills@ get --skill spectrum-ui-screens` puts it in your app. In an app with no folder of your
+agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+
 ## A first app
 
 ```dart
