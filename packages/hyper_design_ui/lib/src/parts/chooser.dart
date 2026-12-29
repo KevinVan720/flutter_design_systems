@@ -35,6 +35,7 @@ class HyperChooser extends StatefulWidget {
     this.semanticLabel,
     required this.fieldBuilder,
     required this.builder,
+    this.spreads = false,
   });
 
   /// The sheet's heading.
@@ -50,12 +51,20 @@ class HyperChooser extends StatefulWidget {
   /// argument.
   final Widget Function(BuildContext context, VoidCallback close) builder;
 
+  /// Whether it is one month, or the wheels of a time, which can be as wide as
+  /// its field in any window.
+  final bool spreads;
+
   @override
   State<HyperChooser> createState() => _HyperChooserState();
 }
 
 class _HyperChooserState extends State<HyperChooser> {
   static const double _pad = 14;
+
+  // What a day under a pointer can be so that the month ends where its field
+  // does: narrower the figures crowd, wider the weeks fall apart.
+  static const double _leastDay = 40, _mostDay = 54;
 
   bool _sheet = false;
 
@@ -100,28 +109,38 @@ class _HyperChooserState extends State<HyperChooser> {
       isOpen: _sheet || anchor.isOpen,
       open: _onPhone(context) ? _showSheet : anchor.toggle,
     ),
-    overlayBuilder: (context, info) => ConstrainedBox(
-      constraints: BoxConstraints.loose(
-        Size(_widest(info), info.maxSize.height),
-      ),
-      child: HyperFloating(
-        info: info,
-        style: const HyperStyle(
-          padding: WidgetStatePropertyAll(EdgeInsets.all(_pad)),
+    overlayBuilder: (context, info) {
+      // A day where the calendar is as wide as its field.
+      final day =
+          (math.min(info.anchorRect.width, info.maxSize.width) - 2 * _pad) / 7;
+      final narrow = MediaQuery.sizeOf(context).width < 600;
+      // In a wider window it is that only near its own width.
+      final fits =
+          !narrow &&
+          widget.spreads &&
+          day >= _leastDay &&
+          day <= _mostDay &&
+          RawTapTargets.of(context).inputOn() != RawInput.touch;
+      return ConstrainedBox(
+        constraints: BoxConstraints.loose(
+          Size(_widest(info), info.maxSize.height),
         ),
-        // In a phone's window a calendar is as wide as its field; in a wider
-        // one it keeps its own width.
-        child: HyperDayWidth(
-          width: MediaQuery.sizeOf(context).width < 600
-              ? (math.min(info.anchorRect.width, info.maxSize.width) -
-                        2 * _pad) /
-                    7
-              : 0,
-          child: SingleChildScrollView(
-            child: widget.builder(context, info.close),
+        child: HyperFloating(
+          info: info,
+          style: const HyperStyle(
+            padding: WidgetStatePropertyAll(EdgeInsets.zero),
+          ),
+          child: HyperDayWidth(
+            width: narrow || fits ? day : 0,
+            exact: fits,
+            // In a low window what is on it goes on to its edge.
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(_pad),
+              child: widget.builder(context, info.close),
+            ),
           ),
         ),
-      ),
-    ),
+      );
+    },
   );
 }

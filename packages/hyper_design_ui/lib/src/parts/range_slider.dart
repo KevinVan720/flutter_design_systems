@@ -2,12 +2,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../face/face.dart';
-import '../face/surface.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'choices.dart' show HyperKnob, hyperKnobOn;
+import 'scroll_area.dart' show HyperFocusFrame, hyperGroundColor;
 import 'slider.dart' show HyperValueTrack;
 
 /// Where the two knobs of a [HyperRangeSlider] stand: its `start` and its
@@ -135,14 +134,13 @@ class HyperRangeSlider extends StatelessWidget {
             ...states,
             if (onChanged == null) WidgetState.disabled,
           });
-          return HyperSurface(
-            feel: part.feel,
-            washes: false,
-            face: HyperFace(
-              fill: part.colors.knob.withValues(alpha: 0),
-              radius: _knob / 2,
-              line: part.isFocused ? 1 : 0,
-            ),
+          return HyperFocusFrame(
+            part: part,
+            radius: _knob / 2,
+            gap: 2.5,
+            // Over the bar, which has the accent's own colour.
+            color: part.colors.ink.withValues(alpha: 1),
+            halo: hyperGroundColor(part),
             child: Center(
               child: HyperKnob(
                 grown:

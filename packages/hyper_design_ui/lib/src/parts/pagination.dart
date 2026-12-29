@@ -10,6 +10,7 @@ import '../theme/motion.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'row_face.dart' show hyperRowHover;
 
 /// The pages of a long list, with an arrow at each end: the open one stands on
 /// a pill.
@@ -135,6 +136,7 @@ class HyperPagination extends StatelessWidget {
               : c.wash.withValues(alpha: 0),
           radius: size.height / 2,
         ),
+        hoverBy: hyperRowHover,
         child: SizedBox.fromSize(
           size: size,
           child: Center(

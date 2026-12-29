@@ -127,6 +127,8 @@ class HyperSelect<T extends Object> extends StatelessWidget {
       focusNode: focusNode,
       semanticLabel: labelText,
       displayStringForOption: _label,
+      // Opened with a press the keys go on from the choice made.
+      pointerOpenPlace: RawSelectOpenPlace.chosenNotHighlighted,
       isOptionEnabled: (option) =>
           items.firstWhere((item) => item.value == option).enabled,
       presentation: RawSelectPopover<T>(
@@ -163,6 +165,7 @@ class HyperSelect<T extends Object> extends StatelessWidget {
         label: Text(_label(option)),
         states: states,
         chosen: option == value,
+        underField: true,
         style: menuStyle,
       ),
     );
@@ -224,6 +227,8 @@ class HyperMenuPanel extends StatelessWidget {
     ], const {});
     final face = HyperFace(
       fill: part.colors.menu,
+      edge: part.floatEdge,
+      edgeWidth: part.floatEdge == null ? 0 : 1,
       material: HyperMaterial.glass,
       radius: 22,
       smooth: HyperFace.soft,
@@ -260,6 +265,7 @@ class HyperMenuRow extends StatelessWidget {
     this.leading,
     this.trailing,
     this.isDestructiveAction = false,
+    this.underField = false,
     this.style,
   });
 
@@ -280,6 +286,10 @@ class HyperMenuRow extends StatelessWidget {
 
   /// Whether it destroys something.
   final bool isDestructiveAction;
+
+  /// Whether its list opens from a field: its words then stand under the
+  /// field's, and its tick under the field's icon.
+  final bool underField;
 
   /// Its look over [HyperThemeData.menuStyle].
   final HyperStyle? style;
@@ -314,7 +324,9 @@ class HyperMenuRow extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: part.height(44)),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+            padding: underField
+                ? const EdgeInsetsDirectional.fromSTEB(10, 9, 8, 9)
+                : const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
             child: hyperWords(
               Row(
                 children: [
@@ -473,7 +485,8 @@ class HyperMenu extends StatelessWidget {
     required bool icons,
   }) {
     final run = entry.onPressed;
-    return RawButton(
+    // The row under the pointer and the row the arrow keys are at are one.
+    return RawMenuRow(
       onPressed: run == null
           ? null
           : () {
@@ -482,8 +495,7 @@ class HyperMenu extends StatelessWidget {
             },
       checked: entry.checked,
       semanticLabel: entry.label,
-      excludeSemantics: true,
-      builder: (context, states, _) =>
+      builder: (context, states) =>
           hyperMenuEntryRow(entry, states, icons: icons, style: style),
     );
   }
@@ -581,6 +593,12 @@ Widget hyperChoiceField(
   final part = HyperPart(context, layers, states);
   final c = part.colors;
   final least = part.look.minimumSize;
+  final words = part.text(
+    shown == null
+        ? hyperFirm(part.theme.textTheme.body, part)
+        : part.theme.textTheme.body,
+    part.ink(shown == null ? c.hint : c.ink),
+  );
   return HyperPressable(
     child: part.surface(
       part.rimmedField(
@@ -592,7 +610,6 @@ Widget hyperChoiceField(
           edgeWidth: part.isError ? 2 : 0,
         ),
         says: part.isError ? c.danger : null,
-        width: 2,
       ),
       rim: false,
       child: ConstrainedBox(
@@ -612,12 +629,7 @@ Widget hyperChoiceField(
                   // What is chosen is read whole.
                   maxLines: shown == null ? 1 : null,
                   overflow: shown == null ? TextOverflow.ellipsis : null,
-                  style: part.text(
-                    shown == null
-                        ? hyperFirm(part.theme.textTheme.body, part)
-                        : part.theme.textTheme.body,
-                    part.ink(shown == null ? c.hint : c.ink),
-                  ),
+                  style: words,
                 ),
               ),
               const SizedBox(width: 10),

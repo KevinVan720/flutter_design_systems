@@ -12,7 +12,8 @@ import '../theme/motion.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
-import 'list_tile.dart' show HyperRowPlace;
+import 'list_tile.dart' show HyperRowPlace, hyperRowCorners;
+import 'row_face.dart' show hyperRowHover;
 import 'row_layout.dart';
 
 /// A row that opens what stands under it.
@@ -147,13 +148,19 @@ class HyperDisclosure extends StatelessWidget {
       builder: (context) => HyperSurface(
         states: part.states,
         feel: part.feel,
-        // The first and the last row of a card have its corners.
+        hoverBy: hyperRowHover,
+        // The first and the last row of a card have its corners; an open one is
+        // square towards what it opens.
         corners: part.isFocused
             ? HyperRoundedCorners.all
-            : HyperRowPlace.of(context).corners,
+            : hyperRowCorners(
+                HyperRowPlace.of(context).corners,
+                isFirst: true,
+                isLast: !details.isExpanded,
+              ),
         face: part
             .face(
-              HyperFace(fill: c.card.withValues(alpha: 0), lineGap: -5),
+              HyperFace(fill: c.card.withValues(alpha: 0), lineGap: -2.5),
               rim: false,
             )
             .copyWith(edgeWidth: 0),

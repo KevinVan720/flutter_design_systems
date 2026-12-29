@@ -196,7 +196,10 @@ class FilterFields extends StatelessWidget {
         open: live,
         onChanged: (v) => change((f) => f.labels = v.toSet()),
       );
-      Widget column(List<Widget> fields) => kit.form(context, fields, gap: 16);
+      // A group's name belongs to what is under it, so it stands further from the
+      // choices over it.
+      Widget column(List<Widget> fields) =>
+          kit.form(context, fields, gap: live ? 24 : 16);
       // The board has a column for each stage, in an order of its own.
       if (!paired) {
         return column([

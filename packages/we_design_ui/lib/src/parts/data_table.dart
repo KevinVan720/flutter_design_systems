@@ -14,6 +14,7 @@ import 'choices.dart';
 import 'common.dart';
 import 'opening.dart';
 import 'row_face.dart';
+import 'row_place.dart';
 
 /// A column of a [WeDataTable].
 ///
@@ -136,6 +137,12 @@ class WeDataTable<R> extends StatelessWidget {
     final layers = [style, theme.dataTableStyle];
     final c = theme.colors;
     final head = theme.textTheme.secondary;
+    // In a group its last row has the corners at the foot of the block.
+    final foot = weRowCorners(
+      WeRowPlace.maybeOf(context)?.resolve(Directionality.of(context)),
+      isFirst: false,
+      isLast: true,
+    );
     // Tab goes through the box and the headings, then the rows.
     Widget table({double? inView}) => FocusTraversalGroup(
       policy: WidgetOrderTraversalPolicy(
@@ -217,7 +224,16 @@ class WeDataTable<R> extends StatelessWidget {
                 ),
               ),
               child: part.surface(
-                weRowFace(part, selected: row.selected, radius: 0),
+                weRowFace(
+                  part,
+                  selected: row.selected,
+                  // The last row ends in the corners of its block.
+                  corners:
+                      row.index == controller.pageRows.length - 1 &&
+                          !row.isExpanded
+                      ? foot
+                      : BorderRadius.zero,
+                ),
                 rim: false,
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
@@ -257,7 +273,7 @@ class WeDataTable<R> extends StatelessWidget {
                       Expanded(
                         child: WeOnFill(
                           fill: row.selected
-                              ? part.look.backgroundColor ?? c.fill
+                              ? part.look.backgroundColor ?? weRowChosen(c)
                               : null,
                           ink: part.look.foregroundColor ?? c.ink,
                           child: _across(cells),

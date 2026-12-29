@@ -182,6 +182,8 @@ class _WeTagInputState<T extends Object> extends State<WeTagInput<T>> {
               weOptionsFailed(context, error, style: widget.menuStyle),
           displayStringForOption: widget.displayStringForOption,
           onCreate: widget.onCreate,
+          highlightFollowsPointer: true,
+          focusedByKeysOnly: true,
           maxTags: widget.maxTags,
           separators: widget.separators,
           controller: widget.controller,

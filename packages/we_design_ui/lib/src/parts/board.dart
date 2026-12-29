@@ -16,6 +16,9 @@ export 'package:ui_core/ui_core.dart'
 // Between a column's edge and its cards, and between the cards.
 const double _inset = 8;
 
+// Over the first card, in the list that scrolls: the ring round it shows whole.
+const double _over = 4;
+
 /// A board: columns of cards that move within a column and from one to another,
 /// like the steps of a job. Each column is a grey group with white cards in it.
 /// The one in the hand casts a shadow on the others, and a grey place opens where it
@@ -122,7 +125,7 @@ class WeBoard<T extends Object> extends StatelessWidget {
       controller: controller,
       semanticLabel: semanticLabel,
       itemSpacing: _inset,
-      itemsPadding: const EdgeInsets.fromLTRB(_inset, 0, _inset, _inset),
+      itemsPadding: const EdgeInsets.fromLTRB(_inset, _over, _inset, _inset),
       slotBuilder: (context) => WeSurface(
         face: WeFace(
           fill: c.fill,
@@ -204,14 +207,14 @@ class _Heading extends StatelessWidget {
     final c = theme.colors;
     final column = details.column;
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 44),
+      constraints: const BoxConstraints(minHeight: 44 - _over),
       child: Padding(
         // The name stands over the cards' own words.
         padding: const EdgeInsetsDirectional.fromSTEB(
           _inset + 12,
           4,
           _inset,
-          4,
+          4 - _over,
         ),
         child: Row(
           children: [

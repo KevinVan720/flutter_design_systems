@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../face/ground.dart';
 import '../face/outline.dart';
 import '../theme/motion.dart';
 import '../theme/style.dart';
@@ -130,6 +131,10 @@ class HyperFocusFrame extends StatelessWidget {
     super.key,
     required this.part,
     required this.radius,
+    this.gap = 0,
+    this.inside = 0,
+    this.color,
+    this.halo,
     required this.child,
   });
 
@@ -138,6 +143,18 @@ class HyperFocusFrame extends StatelessWidget {
 
   /// The corner of the line, where the part's look sets none.
   final double radius;
+
+  /// How far outside [child] the line stands.
+  final double gap;
+
+  /// How far inside its edge it stands.
+  final double inside;
+
+  /// The line's colour, where the accent would not show; the accent when null.
+  final Color? color;
+
+  /// What the [gap] is filled with, on a ground in the line's own colour.
+  final Color? halo;
 
   /// What it stands round.
   final Widget child;
@@ -155,7 +172,10 @@ class HyperFocusFrame extends StatelessWidget {
         foregroundPainter: _FramePainter(
           t.clamp(0.0, 1.0),
           radius,
-          part.accent,
+          gap,
+          inside,
+          color ?? part.ring,
+          halo,
         ),
         child: child,
       ),
@@ -164,17 +184,48 @@ class HyperFocusFrame extends StatelessWidget {
   }
 }
 
-class _FramePainter extends CustomPainter {
-  const _FramePainter(this.shown, this.radius, this.color);
+/// What [part] lies on, as one colour. Not exported.
+Color hyperGroundColor(HyperPart part) {
+  final c = part.colors;
+  return switch (part.ground) {
+    HyperGroundKind.page => c.page,
+    HyperGroundKind.card => c.card,
+    HyperGroundKind.sheet => c.sheet,
+    HyperGroundKind.glass => c.menu,
+  };
+}
 
-  final double shown, radius;
+class _FramePainter extends CustomPainter {
+  const _FramePainter(
+    this.shown,
+    this.radius,
+    this.gap,
+    this.inside,
+    this.color,
+    this.halo,
+  );
+
+  final double shown, radius, gap, inside;
   final Color color;
+  final Color? halo;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (shown <= 0.01) return;
-    HyperOutline(Offset.zero & size, radius)
-        .deflate(1.25)
+    final box = HyperOutline(Offset.zero & size, radius);
+    if (halo case final under?) {
+      box
+          .deflate(-gap / 2)
+          .draw(
+            canvas,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = gap + 0.5
+              ..color = under.withValues(alpha: under.a * shown),
+          );
+    }
+    box
+        .deflate(1.25 + inside - (gap == 0 ? 0 : gap + 2.5))
         .draw(
           canvas,
           Paint()
@@ -186,5 +237,10 @@ class _FramePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_FramePainter old) =>
-      shown != old.shown || radius != old.radius || color != old.color;
+      shown != old.shown ||
+      radius != old.radius ||
+      gap != old.gap ||
+      inside != old.inside ||
+      color != old.color ||
+      halo != old.halo;
 }

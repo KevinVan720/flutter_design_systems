@@ -42,7 +42,13 @@ class WeFloating extends StatelessWidget {
       child: WeGround.raised(child: child),
     );
     final face = part.face(
-      WeFace(fill: c.raised, radius: part.corners.menu, lift: 1),
+      WeFace(
+        fill: c.raised,
+        line: c.line,
+        lineWidth: weLine,
+        radius: part.corners.menu,
+        lift: 1,
+      ),
     );
     return WeOpening(
       animation: animation,

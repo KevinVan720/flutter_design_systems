@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../face/face.dart';
 import '../face/ground.dart';
+import '../face/ring.dart';
 import '../face/surface.dart';
 import '../face/touch.dart';
 import '../theme/colors.dart';
@@ -58,6 +59,16 @@ class HyperPart {
   /// Its accent: the feel's, or the theme's.
   Color get accent => feel.accent ?? colors.accent;
 
+  /// The line round what opens over a page in the dark, where no shadow shows
+  /// and a card under it can have its colour.
+  Color? get floatEdge => colors.isDark && !colors.isScene && !isStrong
+      ? const Color(0x1FFFFFFF)
+      : null;
+
+  /// The line of the keyboard, and the frame of a field with the caret: the
+  /// accent, strong enough for every ground.
+  Color get ring => hyperRing(colors, accent);
+
   /// Words and icons on [accent].
   Color get onAccent =>
       feel.onAccent ??
@@ -105,26 +116,22 @@ class HyperPart {
   }
 
   /// [face], a field's, with the line of the style. Where the style has one line
-  /// for every state, focus and what is wrong keep their colour on it: [says],
-  /// [width] wide where the style takes the line away.
-  HyperFace rimmedField(
-    HyperFace face, {
-    required Color? says,
-    required double width,
-  }) {
+  /// for every state, focus and what is wrong keep their colour on it: [says].
+  /// Where it takes the line away the field has none, focused and wrong too: it
+  /// stands in a box of the app's, which has the one line.
+  HyperFace rimmedField(HyperFace face, {required Color? says}) {
     final own = rimmed(face);
     final rim = own.rim;
-    if (rim == null || says == null) return own;
+    if (rim == null || says == null || rim.style == BorderStyle.none) {
+      return own;
+    }
     final rest = RawStyleOf(
       _layers,
       states.difference(const {WidgetState.focused, WidgetState.error}),
     );
     if (rest.side != look.side || rest.sideColor != look.sideColor) return own;
     return own.copyWith(
-      rim: BorderSide(
-        color: says,
-        width: rim.style == BorderStyle.none ? width : rim.width,
-      ),
+      rim: BorderSide(color: says, width: rim.width),
     );
   }
 
@@ -181,6 +188,8 @@ class HyperPart {
     bool tilts = false,
     bool washes = true,
     Color? wash,
+    double hoverBy = 1,
+    EdgeInsets overhang = EdgeInsets.zero,
     Widget? child,
   }) => HyperSurface(
     face: face(own, rim: rim),
@@ -190,6 +199,8 @@ class HyperPart {
     tilts: tilts,
     washes: washes,
     wash: wash,
+    hoverBy: hoverBy,
+    overhang: overhang,
     child: child,
   );
 }
@@ -341,7 +352,8 @@ class HyperTabRun extends StatelessWidget {
   );
 }
 
-/// A bar of tools: a menu that opens in one stands beside it. Not exported.
+/// A bar of tools: a menu that opens in one stands beside it, and the line of
+/// keyboard focus on a tool stays inside it. Not exported.
 class HyperToolbarScope extends InheritedWidget {
   /// Tells [child].
   const HyperToolbarScope({super.key, required super.child});
@@ -349,6 +361,10 @@ class HyperToolbarScope extends InheritedWidget {
   /// Whether [context] is in one.
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<HyperToolbarScope>() != null;
+
+  /// [face], a tool's: as round as the bar, with the line on its own edge.
+  static HyperFace faceOf(BuildContext context, HyperFace face) =>
+      of(context) ? face.copyWith(radius: 100, smooth: 0, lineGap: -2.5) : face;
 
   @override
   bool updateShouldNotify(HyperToolbarScope old) => false;

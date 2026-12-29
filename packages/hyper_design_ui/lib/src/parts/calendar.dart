@@ -283,10 +283,12 @@ class HyperMonths extends StatefulWidget {
   }
 
   /// How wide a day is here.
-  static double dayOf(BuildContext context) => math.max(
-    _ownDayOf(context),
-    context.dependOnInheritedWidgetOfExactType<HyperDayWidth>()?.width ?? 0,
-  );
+  static double dayOf(BuildContext context) {
+    final given = context.dependOnInheritedWidgetOfExactType<HyperDayWidth>();
+    final own = _ownDayOf(context);
+    if (given == null) return own;
+    return given.exact ? given.width : math.max(own, given.width);
+  }
 
   static double _ownDayOf(BuildContext context) =>
       (_onTouch(context) ? 49.0 : 42.0) + math.max(0, _figures(context) - 18);
@@ -302,17 +304,32 @@ class HyperMonths extends StatefulWidget {
   State<HyperMonths> createState() => _HyperMonthsState();
 }
 
-/// How wide a day is at least in the calendars under it: under a field in a
-/// phone's window the days spread as wide as the field. Not exported.
+/// How wide a day is in the calendars under it: under a field the days spread
+/// as wide as the field. Not exported.
 class HyperDayWidth extends InheritedWidget {
-  /// Days at least [width] wide in [child].
-  const HyperDayWidth({super.key, required this.width, required super.child});
+  /// Days at least [width] wide in [child]; just as wide when [exact].
+  const HyperDayWidth({
+    super.key,
+    required this.width,
+    this.exact = false,
+    required super.child,
+  });
 
-  /// The least width of a day.
+  /// The width of a day.
   final double width;
 
+  /// Whether a day is [width] wide also where its own is more.
+  final bool exact;
+
+  /// How wide seven such days are at [context]: what else opens under a field
+  /// is as wide as a month. 0 where a day has its own width.
+  static double weekOf(BuildContext context) =>
+      7 *
+      (context.dependOnInheritedWidgetOfExactType<HyperDayWidth>()?.width ?? 0);
+
   @override
-  bool updateShouldNotify(HyperDayWidth old) => width != old.width;
+  bool updateShouldNotify(HyperDayWidth old) =>
+      width != old.width || exact != old.exact;
 }
 
 class _HyperMonthsState extends State<HyperMonths> {

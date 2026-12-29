@@ -196,7 +196,7 @@ class WeBubble extends StatelessWidget {
               padding: const EdgeInsets.only(top: 4),
               child: Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 6,
+                spacing: 8,
                 children: [
                   if (details.isFailed)
                     WeIcon(WeIcons.errorFilled, size: 16, color: c.danger),

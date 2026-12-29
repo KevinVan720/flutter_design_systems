@@ -157,6 +157,8 @@ class _HyperTagInputState<T extends Object> extends State<HyperTagInput<T>> {
           options: widget.options,
           displayStringForOption: widget.displayStringForOption,
           onCreate: widget.onCreate,
+          highlightFollowsPointer: true,
+          focusedByKeysOnly: true,
           maxTags: widget.maxTags,
           separators: widget.separators,
           controller: widget.controller,
@@ -179,6 +181,7 @@ class _HyperTagInputState<T extends Object> extends State<HyperTagInput<T>> {
           optionBuilder: (context, option, states) => HyperMenuRow(
             label: Text(widget.displayStringForOption(option)),
             states: states,
+            underField: true,
             style: widget.menuStyle,
           ),
           surfaceBuilder: (context, list) => Padding(

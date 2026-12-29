@@ -185,6 +185,7 @@ class WeDonutChart extends StatelessWidget {
     return WeFocusFrame(
       part: part,
       radius: size / 2,
+      gap: 2,
       child: Stack(
         children: [
           CustomPaint(

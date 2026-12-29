@@ -6,6 +6,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'rise.dart';
+import 'row_place.dart';
 
 /// A column of rows that follows its [items]: give it the new list, and what
 /// came, went and moved is worked out from the one before. The room of a new
@@ -58,7 +59,22 @@ class WeAnimatedRows<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => RawAnimatedRows<T>(
     items: items,
-    itemBuilder: itemBuilder,
+    itemBuilder: (context, item) {
+      final row = itemBuilder(context, item);
+      final place = WeRowPlace.of(context);
+      if (place == null || spacing > 0) return row;
+      // Rows of one block: the first and the last have its corners.
+      return WeRowPlace(
+        corners: weRowCorners(
+          place.corners?.resolve(Directionality.of(context)),
+          isFirst: items.isNotEmpty && items.first == item,
+          isLast: items.isNotEmpty && items.last == item,
+        ),
+        apart: place.apart,
+        last: place.last && items.isNotEmpty && items.last == item,
+        child: row,
+      );
+    },
     keyOf: keyOf,
     spacing: spacing,
     motion:

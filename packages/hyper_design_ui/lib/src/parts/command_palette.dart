@@ -122,19 +122,25 @@ class HyperCommandPalette extends StatelessWidget {
           child: RawCommandPalette(
             commands: raws,
             autofocus: true,
+            focusedByKeysOnly: true,
             maxHeight: 360,
             onSelected: chosen == null
                 ? null
                 : (raw) => chosen(commands[raws.indexOf(raw)]),
-            fieldBuilder: (context, field) => HyperTextField(
-              controller: field.controller,
-              focusNode: field.focusNode,
-              style: part.feel.asStyle(),
-              hintText:
-                  hintText ??
-                  RawWidgetsLocalizations.of(context).searchFieldLabel,
-              leading: const HyperIcon(HyperIcons.search),
-              onSubmitted: (_) => field.submit(),
+            fieldBuilder: (context, field) => Padding(
+              // The first row is marked at once, and stands clear of the
+              // field's line.
+              padding: const EdgeInsets.only(bottom: 8),
+              child: HyperTextField(
+                controller: field.controller,
+                focusNode: field.focusNode,
+                style: part.feel.asStyle(),
+                hintText:
+                    hintText ??
+                    RawWidgetsLocalizations.of(context).searchFieldLabel,
+                leading: const HyperIcon(HyperIcons.search),
+                onSubmitted: (_) => field.submit(),
+              ),
             ),
             groupBuilder: (context, group) => Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(14, 16, 14, 6),
@@ -145,11 +151,7 @@ class HyperCommandPalette extends StatelessWidget {
             ),
             itemBuilder: (context, command, states) => HyperMenuRow(
               label: Text(command.label),
-              // The keys are in the field; the row Enter runs has its grey.
-              states: {
-                for (final state in states)
-                  state == WidgetState.focused ? WidgetState.hovered : state,
-              },
+              states: states,
               leading:
                   command.leading ?? (icons ? const SizedBox(width: 20) : null),
               // A phone has no keys to press.

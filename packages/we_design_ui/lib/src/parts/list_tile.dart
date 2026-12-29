@@ -231,7 +231,7 @@ class WeListTile extends StatelessWidget {
     );
     return WeSurface(
       face: WeFace(
-        fill: selected ? part.colors.fill : const Color(0x00000000),
+        fill: selected ? weRowChosen(part.colors) : const Color(0x00000000),
         corners: corners,
       ),
       child: Row(

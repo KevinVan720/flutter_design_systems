@@ -140,6 +140,7 @@ class HyperDatePicker extends StatelessWidget {
       enabled: change != null,
       focusNode: focusNode,
       child: HyperChooser(
+        spreads: true,
         title: labelText ?? words.datePickerHelpText,
         fieldBuilder: (context, {required isOpen, required open}) => _field(
           context,
@@ -442,6 +443,7 @@ class HyperDateTimePicker extends StatelessWidget {
       enabled: change != null,
       focusNode: focusNode,
       child: HyperChooser(
+        spreads: true,
         title: labelText ?? words.datePickerHelpText,
         fieldBuilder: (context, {required isOpen, required open}) => _field(
           context,

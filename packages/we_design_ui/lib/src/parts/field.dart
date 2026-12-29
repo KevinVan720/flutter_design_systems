@@ -277,9 +277,9 @@ Widget weNamed(
                 // A name on two lines keeps its room in the cell.
                 child: Padding(
                   padding: EdgeInsets.symmetric(vertical: beside ?? top),
-                  // Up to the first word of [child].
+                  // Just up to the first word of [child].
                   child: OverflowBox(
-                    maxWidth: weNameWidth,
+                    maxWidth: weNameWidth - weNameGap,
                     alignment: AlignmentDirectional.centerStart,
                     fit: OverflowBoxFit.deferToChild,
                     child: words,
@@ -292,8 +292,9 @@ Widget weNamed(
         );
 }
 
-/// How wide the column of the fields' names is. Not exported.
-const double weNameWidth = 105;
+/// How wide the column of the fields' names is, with the room after them:
+/// WeUI's, five letters of its own script, 8 and 16. Not exported.
+const double weNameWidth = 109;
 
 // Whether [name] stands in that column on two lines at most, its words whole.
 bool _fitsBeside(BuildContext context, String name) {
@@ -302,9 +303,9 @@ bool _fitsBeside(BuildContext context, String name) {
     text: TextSpan(text: name, style: WeTheme.of(context).textTheme.body),
     textDirection: Directionality.of(context),
     textScaler: MediaQuery.textScalerOf(context),
-  )..layout(maxWidth: weNameWidth);
+  )..layout(maxWidth: weNameWidth - weNameGap);
   final fits =
-      painter.minIntrinsicWidth <= weNameWidth &&
+      painter.minIntrinsicWidth <= weNameWidth - weNameGap &&
       painter.computeLineMetrics().length <= 2;
   painter.dispose();
   return fits;

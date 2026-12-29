@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -41,8 +43,8 @@ class WeChooser extends StatefulWidget {
   /// argument.
   final Widget Function(BuildContext context, VoidCallback close) builder;
 
-  /// Whether it takes the whole width there is on a phone: its field's, or its
-  /// sheet's.
+  /// Whether it is as wide as its field, on a phone and under a field about as
+  /// wide as a month is, or as its sheet.
   final bool spreads;
 
   @override
@@ -95,15 +97,16 @@ class _WeChooserState extends State<WeChooser> {
     ),
     overlayBuilder: (context, info) {
       final field = info.anchorRect.width;
+      // Under a field from edge to edge it keeps off the edges.
+      final wide = math.min(field, info.maxSize.width);
       final spread =
           widget.spreads &&
-          weIsPhone(context) &&
-          field <= info.maxSize.width &&
-          field >= _least(context);
+          (weIsPhone(context) || field <= _most) &&
+          wide >= _least(context);
       final child = widget.builder(context, info.close);
       return ConstrainedBox(
         constraints: BoxConstraints.loose(info.maxSize)
-            .tighten(width: spread ? field : null),
+            .tighten(width: spread ? wide : null),
         child: WeFloating(
           animation: info.animation,
           style: const WeStyle(
@@ -117,6 +120,9 @@ class _WeChooserState extends State<WeChooser> {
       );
     },
   );
+
+  // Under a wider field the days of a month fall apart.
+  static const double _most = 420;
 
   // Seven days and the room at their sides: under a field that is narrower the
   // calendar keeps its own width.
