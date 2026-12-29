@@ -18,6 +18,7 @@ void main() {
   );
 
   checkFacesAtEnds(studio);
+  checkBoard(studio);
 
   Rect key(WidgetTester tester, String label) => tester.getRect(
     find.byWidgetPredicate(

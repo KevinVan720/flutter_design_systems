@@ -1493,7 +1493,7 @@ class _LedgerKit extends StudioKit {
             ),
           ),
       ],
-      columnWidth: math.max(240, ((box.maxWidth - 60) / 4).floorToDouble()),
+      columnWidth: math.max(leastStage(context), ((box.maxWidth - 60) / 4).floorToDouble()),
       keyOf: (task) => task.id,
       labelOf: (task) => context.words.text(task.title),
       canMove: canMove,

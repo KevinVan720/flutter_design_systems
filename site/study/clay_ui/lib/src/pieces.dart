@@ -182,7 +182,7 @@ class _Board extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: over),
       semanticLabel: label,
       columns: columns,
-      columnWidth: math.max(248, ((box.maxWidth - 36) / 4).floorToDouble()),
+      columnWidth: math.max(leastStage(context), ((box.maxWidth - 36) / 4).floorToDouble()),
       keyOf: (task) => task.id,
       labelOf: (task) => context.words.text(task.title),
       canMove: canMove,

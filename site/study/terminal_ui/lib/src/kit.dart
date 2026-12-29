@@ -1369,7 +1369,8 @@ class _TerminalKit extends StudioKit {
   }) => TermBoard<Task>(
     semanticLabel: label,
     columns: columns,
-    columnCols: 28,
+    // All four stand in a laptop's window.
+    columnCols: 24,
     keyOf: (task) => task.id,
     labelOf: (task) => context.words.text(task.title),
     canMove: canMove,

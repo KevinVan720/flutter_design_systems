@@ -1431,7 +1431,7 @@ class _MinimalKit extends StudioKit {
     builder: (context, box) => MinimalBoard<Task>(
       semanticLabel: label,
       columns: columns,
-      columnWidth: math.max(256, ((box.maxWidth - 36) / 4).floorToDouble()),
+      columnWidth: math.max(leastStage(context), ((box.maxWidth - 36) / 4).floorToDouble()),
       keyOf: (task) => task.id,
       labelOf: (task) => context.words.text(task.title),
       canMove: canMove,

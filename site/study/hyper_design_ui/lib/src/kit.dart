@@ -1507,7 +1507,10 @@ class _HyperKit extends StudioKit {
     builder: (context, box) => HyperBoard<Task>(
       semanticLabel: label,
       columns: columns,
-      columnWidth: math.max(240, ((box.maxWidth - 36) / 4).floorToDouble()),
+      columnWidth: math.max(
+        leastStage(context),
+        ((box.maxWidth - 36) / 4).floorToDouble(),
+      ),
       keyOf: (task) => task.id,
       labelOf: (task) => context.words.text(task.title),
       canMove: canMove,

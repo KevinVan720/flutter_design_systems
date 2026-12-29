@@ -1778,7 +1778,8 @@ class _Board extends StatelessWidget {
     final colors = context.colors, type = context.type;
     return LayoutBuilder(
       builder: (context, box) {
-        const least = 256.0, gaps = 36.0;
+        const gaps = 36.0;
+        final least = leastStage(context);
         // Where the stages don't all fit, they go on to the window's edges.
         final over = box.maxWidth >= 4 * least + gaps
             ? 0.0

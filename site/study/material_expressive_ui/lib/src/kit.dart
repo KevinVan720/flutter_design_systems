@@ -1374,7 +1374,8 @@ class _ExpressiveKit extends StudioKit {
     required Widget Function(Task task) card,
   }) => LayoutBuilder(
     builder: (context, box) {
-      const least = 256.0, gaps = 36.0;
+      const gaps = 36.0;
+      final least = leastStage(context);
       // Where the stages don't all fit, they go on to the sheet's edges.
       final over = box.maxWidth >= 4 * least + gaps
           ? 0.0

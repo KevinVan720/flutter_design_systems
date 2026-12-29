@@ -61,13 +61,14 @@ class _Board extends StatelessWidget {
   final ValueChanged<Task> onOpen;
   final Widget Function(Task task) card;
 
-  static const _least = 248.0, _gaps = 3 * KeycapSpacing.medium;
+  static const _gaps = 3 * KeycapSpacing.medium;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       // Where the wells don't all fit, they go on to the window's edges.
-      final over = box.maxWidth < 4 * _least + _gaps
+      final least = leastStage(context);
+      final over = box.maxWidth < 4 * least + _gaps
           ? _Page.marginOf(context)
           : 0.0;
       return Stack(
@@ -83,7 +84,7 @@ class _Board extends StatelessWidget {
               semanticLabel: label,
               columns: columns,
               columnWidth: math.max(
-                _least,
+                least,
                 ((box.maxWidth - _gaps) / 4).floorToDouble(),
               ),
               keyOf: (task) => task.id,

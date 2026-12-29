@@ -18,6 +18,7 @@ void main() {
 
   checkEnds(studio);
   checkFacesAtEnds(studio);
+  checkBoard(studio);
 
   Future<void> sheet(WidgetTester tester) async {
     await studio.open(tester, 'page=today');

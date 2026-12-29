@@ -21,6 +21,7 @@ void main() {
   );
   checkEnds(studio);
   checkFacesAtEnds(studio);
+  checkBoard(studio);
 
   Finder large(String title) => find
       .byWidgetPredicate(

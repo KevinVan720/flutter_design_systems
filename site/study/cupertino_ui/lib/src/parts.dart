@@ -1963,7 +1963,8 @@ class _Board extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      const least = 232.0, gaps = 48.0;
+      const gaps = 48.0;
+      final least = leastStage(context);
       // Where the stages don't all fit, they go on to the window's edges.
       final over = box.maxWidth >= 4 * least + gaps
           ? 0.0

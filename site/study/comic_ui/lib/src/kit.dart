@@ -1400,7 +1400,7 @@ class _ComicKit extends StudioKit {
       semanticLabel: label,
       columns: columns,
       columnWidth: math.max(
-        256,
+        leastStage(context),
         ((box.maxWidth - 3 * ComicSpace.gap) / 4).floorToDouble(),
       ),
       keyOf: (task) => task.id,

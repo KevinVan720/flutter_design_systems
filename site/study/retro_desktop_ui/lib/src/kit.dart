@@ -1338,7 +1338,7 @@ class _DeskKit extends StudioKit {
       semanticLabel: label,
       columns: columns,
       // All four stand side by side in a window of 1,280.
-      columnWidth: math.max(224, ((box.maxWidth - 3 * 12) / 4).floorToDouble()),
+      columnWidth: math.max(leastStage(context), ((box.maxWidth - 3 * 12) / 4).floorToDouble()),
       keyOf: (task) => task.id,
       labelOf: (task) => context.words.text(task.title),
       canMove: canMove,

@@ -41,6 +41,11 @@ class WeekReadings {
 /// phone's column too narrow for a long word.
 bool largeText(BuildContext context) => StintTextSize.of(context) >= 1.4;
 
+/// How narrow a stage of the tasks' board may be before the stages are pushed
+/// sideways instead: all four stand in a laptop's window, 1,280 wide, in the
+/// room most looks leave the page. Large text keeps more.
+double leastStage(BuildContext context) => largeText(context) ? 256 : 200;
+
 /// Whether the text is too large for two lines in a bar that keeps its height. A
 /// phone's bar is set smaller and has room for them as long as text isn't large.
 bool barHasOneLine(BuildContext context) =>

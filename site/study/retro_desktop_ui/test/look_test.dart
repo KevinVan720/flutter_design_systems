@@ -20,6 +20,7 @@ void main() {
   );
 
   checkFacesAtEnds(studio);
+  checkBoard(studio);
 
   for (final style in siteStyles.keys) {
     testWidgets('every page fits in $style', (tester) async {
@@ -139,23 +140,6 @@ void main() {
       isTrue,
     );
     expect(tester.takeException(), isNull);
-  });
-
-  // The fourth was cut in its last 16 px at 1,366.
-  testWidgets('the four columns of the board fit in the window of a laptop', (
-    tester,
-  ) async {
-    for (final width in [1280.0, 1366.0, 1440.0]) {
-      await studio.open(tester, 'page=tasks', width: width);
-      final across = find.descendant(
-        of: find.byType(RetroDesktopBoard<Task>),
-        matching: find.byWidgetPredicate(
-          (it) => it is Scrollable && it.axis == Axis.horizontal,
-        ),
-      );
-      final position = tester.state<ScrollableState>(across.first).position;
-      expect(position.maxScrollExtent, 0, reason: 'at $width');
-    }
   });
 
   testWidgets('a talk opens beside the page on a wide desk', (tester) async {

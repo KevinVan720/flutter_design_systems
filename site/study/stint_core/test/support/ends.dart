@@ -107,6 +107,30 @@ void checkFacesAtEnds(StudioTester studio) {
   }
 }
 
+/// All four stages of the tasks stand side by side in a laptop's window: the last
+/// one isn't cut at the window's edge.
+void checkBoard(StudioTester studio) {
+  testWidgets('the four stages of the board fit in a laptop\'s window', (
+    tester,
+  ) async {
+    for (final width in [1280.0, 1366.0]) {
+      await studio.open(tester, 'page=tasks', width: width);
+      final last = RegExp(const StintWords().done, caseSensitive: false);
+      expect(find.textContaining(last), findsWidgets);
+      for (final scrollable in tester.stateList<ScrollableState>(
+        find.byType(Scrollable),
+      )) {
+        if (scrollable.widget.axis != Axis.horizontal) continue;
+        expect(
+          scrollable.position.maxScrollExtent,
+          lessThanOrEqualTo(.5),
+          reason: 'at ${width.round()}',
+        );
+      }
+    }
+  });
+}
+
 /// The stages of the tasks stand in one row on a phone, all in one size at every
 /// size of text: where one has no room, all are smaller, not that one alone.
 void checkOneSize(StudioTester studio) {
