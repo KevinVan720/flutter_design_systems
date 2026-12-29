@@ -113,4 +113,23 @@ void main() {
     await tab(tester);
     expect(await dark(), greaterThanOrEqualTo(3));
   });
+
+  testWidgets('the line between two steps is one line', (tester) async {
+    await show(
+      tester,
+      const AuroraStepProgress(
+        steps: ['Cart', 'Address', 'Review'],
+        currentStep: 1,
+      ),
+      theme: AuroraThemeData.dark(),
+      width: 361,
+    );
+    final from = tester.getCenter(find.text('Cart')).dx + 22;
+    final to = tester.getCenter(find.text('2')).dx - 22;
+    final y = tester.getCenter(find.text('2')).dy.floorToDouble();
+    final shades = {
+      for (var x = from; x < to; x++) await pixel(tester, Offset(x, y)),
+    };
+    expect(shades, hasLength(1));
+  });
 }

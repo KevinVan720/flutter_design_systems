@@ -112,38 +112,38 @@ class AuroraStepProgress extends StatelessWidget {
             ],
           );
         }
-        Widget beside({required bool shown, required bool done}) => Expanded(
-          child: shown
-              ? SizedBox(height: 1, child: line(done: done))
-              : const SizedBox.shrink(),
-        );
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        final wide = constraints.maxWidth / n;
+        return Stack(
           children: [
-            for (var i = 0; i < n; i++)
-              Expanded(
-                child: step(
-                  i,
-                  Column(
-                    children: [
-                      Row(
+            for (var i = 0; i < n - 1; i++)
+              PositionedDirectional(
+                start: wide * (i + 0.5) + _size / 2 + 6,
+                top: _size / 2 - 0.5,
+                width: wide - _size - 12,
+                height: 1,
+                child: line(done: i < currentStep),
+              ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < n; i++)
+                  Expanded(
+                    child: step(
+                      i,
+                      Column(
                         children: [
-                          beside(shown: i > 0, done: i <= currentStep),
-                          const SizedBox(width: 6),
                           mark(i),
-                          const SizedBox(width: 6),
-                          beside(shown: i < n - 1, done: i < currentStep),
+                          const SizedBox(height: 7),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: name(i, TextAlign.center),
+                          ),
                         ],
                       ),
-                      const SizedBox(height: 7),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: name(i, TextAlign.center),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
+              ],
+            ),
           ],
         );
       },
