@@ -1,3 +1,11 @@
+## 5.8.0
+
+### Added
+
+- `StudioMenuItem.checked`: an action that is a choice has a lamp at the end of its row, lit on the one in force, as in a
+  select's list, in `StudioMenu` and `StudioMenuBar`. The rows' texts keep one edge, and a screen reader says which is
+  chosen.
+
 ## 5.7.0
 
 ### Added
