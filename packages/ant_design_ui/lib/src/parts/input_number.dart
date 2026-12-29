@@ -186,7 +186,11 @@ class _AntInputNumberState extends State<AntInputNumber> {
   Widget build(BuildContext context) {
     final size = AntFormScope.sizeOf(context, widget.size);
     final variant = AntFormScope.variantOf(context, widget.variant);
-    final layers = [widget.style, AntTheme.of(context).inputStyle];
+    final layers = antFieldLayers(
+      widget.style,
+      AntTheme.of(context).inputStyle,
+      variant,
+    );
     final part = AntPart(context, layers, {
       if (!_enabled) WidgetState.disabled,
     }, size: size);
@@ -327,7 +331,11 @@ class _AntInputNumberState extends State<AntInputNumber> {
             final active = _focus.hasFocus;
             final own = AntPart(
               context,
-              [widget.style, AntTheme.of(context).inputStyle],
+              antFieldLayers(
+                widget.style,
+                AntTheme.of(context).inputStyle,
+                variant,
+              ),
               {
                 ...part.states,
                 if (_over) WidgetState.hovered,

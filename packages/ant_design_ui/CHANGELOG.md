@@ -1,3 +1,15 @@
+## 1.1.0
+
+### Fixed
+
+- A field with `AntFieldVariant.borderless` has no box whatever the theme's `inputStyle` or `selectStyle` says: no line,
+  no ground, no shadow and no room at its edge. A `side` in the theme drew a box round it, on a phone too. The words, the
+  icons and the least height still come from the theme.
+- A field with `AntFieldVariant.underlined` has the theme's `side` as the line under it and none round it. It had a thin
+  line on all four sides, and so had every such field that is off.
+- The calendar's button in an `AntDatePicker`, an `AntDateRangePicker` and an `AntTimePicker` no longer takes the
+  ground, the line and the shadow of the theme's `inputStyle`; they are the field's alone.
+
 ## 1.0.0
 
 The names stay as they are until 2.0. Some change once more before that, so that a part, a parameter or a style is called

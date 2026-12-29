@@ -103,17 +103,111 @@ void main() {
     });
   }
 
-  testWidgets('a field without a box takes none from the theme', (
-    tester,
-  ) async {
-    for (final variant in [
-      AntFieldVariant.borderless,
-      AntFieldVariant.underlined,
-    ]) {
-      final part = AntInput(variant: variant);
-      await show(tester, part, theme: _theme(AntFormFactor.desktop));
-      expect(_rims(tester, find.byWidget(part)), isEmpty, reason: variant.name);
+  final fields = <String, Widget Function(AntFieldVariant variant)>{
+    'input': (variant) => AntInput(variant: variant, hintText: 'Task'),
+    'number': (variant) =>
+        AntInputNumber(variant: variant, value: 2, onChanged: _anyNumber),
+    'number between its buttons': (variant) => AntInputNumber(
+      variant: variant,
+      controls: AntNumberControls.sides,
+      value: 2,
+      onChanged: _anyNumber,
+    ),
+    'select': (variant) => AntSelect<int>(
+      variant: variant,
+      value: 0,
+      onChanged: _any,
+      options: const [AntSelectOption(value: 0, label: 'By day')],
+    ),
+    'select of several': (variant) => AntMultiSelect<String>(
+      variant: variant,
+      values: const ['By day'],
+      onChanged: (_) {},
+      options: const ['By day', 'By week'],
+    ),
+    'date': (variant) => AntDatePicker(
+      variant: variant,
+      value: null,
+      onChanged: (_) {},
+      firstDate: DateTime(2026),
+      lastDate: DateTime(2027),
+    ),
+    'code': (variant) => AntOtp(variant: variant, length: 4),
+  };
+  final boxed = AntStyle(
+    backgroundColor: const WidgetStatePropertyAll(Color(0xFFFFEEDD)),
+    side: _style.side,
+    shadows: _style.shadows,
+    padding: const WidgetStatePropertyAll(
+      EdgeInsets.symmetric(horizontal: 30, vertical: 20),
+    ),
+    foregroundColor: const WidgetStatePropertyAll(Color(0xFF335577)),
+  );
+  // How each of its boxes looks.
+  Iterable<AntFace> faces(WidgetTester tester, Widget part) => tester
+      .widgetList<AntSurface>(
+        find.descendant(
+          of: find.byWidget(part),
+          matching: find.byType(AntSurface),
+        ),
+      )
+      .map((surface) => surface.face);
+  for (final form in AntFormFactor.values) {
+    for (final MapEntry(key: name, value: field) in fields.entries) {
+      // A phone's code has its box always.
+      if (form == AntFormFactor.mobile && name == 'code') continue;
+      testWidgets('$name without a box takes none from the theme, '
+          '${form.name}', (tester) async {
+        final plain = AntThemeData.light(formFactor: form);
+        final part = field(AntFieldVariant.borderless);
+        await show(tester, part, theme: plain);
+        final size = tester.getSize(find.byWidget(part));
+        await show(
+          tester,
+          part,
+          theme: plain.copyWith(inputStyle: boxed, selectStyle: boxed),
+        );
+        expect(tester.getSize(find.byWidget(part)), size);
+        for (final face in faces(tester, part)) {
+          expect(face.line, isNot(_ink));
+          expect(face.fill, isNot(const Color(0xFFFFEEDD)));
+          expect(face.shadows, isEmpty);
+        }
+      });
     }
+  }
+
+  for (final MapEntry(key: name, value: field) in fields.entries) {
+    testWidgets('$name with a line under it has the theme\'s there, and none '
+        'round it', (tester) async {
+      final part = field(AntFieldVariant.underlined);
+      await show(
+        tester,
+        part,
+        theme: AntThemeData.light(formFactor: AntFormFactor.desktop)
+            .copyWith(inputStyle: _style, selectStyle: _style),
+      );
+      for (final face in faces(tester, part)) {
+        expect(face.line, isNot(_ink));
+      }
+      final unders = tester
+          .widgetList<DecoratedBox>(
+            find.descendant(
+              of: find.byWidget(part),
+              matching: find.byType(DecoratedBox),
+            ),
+          )
+          .map((box) => (box.decoration as BoxDecoration).border)
+          .whereType<Border>()
+          .where((border) => border.top == BorderSide.none);
+      expect(unders.map((border) => border.bottom), contains(_side));
+    });
+  }
+
+  testWidgets('a date has one box, and none round its button', (tester) async {
+    final part = fields['date']!(AntFieldVariant.outlined);
+    await show(tester, part, theme: _theme(AntFormFactor.desktop));
+    expect(_rims(tester, find.byWidget(part)), hasLength(1));
   });
 
   testWidgets('the line is 3 wide, the shadow round the box', (tester) async {
@@ -173,3 +267,4 @@ void main() {
 
 void _none() {}
 void _any(int value) {}
+void _anyNumber(num? value) {}

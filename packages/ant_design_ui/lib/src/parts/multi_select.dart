@@ -165,7 +165,11 @@ class _AntMultiSelectState<T extends Object> extends State<AntMultiSelect<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final layers = [widget.style, AntTheme.of(context).selectStyle];
+    final layers = antFieldLayers(
+      widget.style,
+      AntTheme.of(context).selectStyle,
+      AntFormScope.variantOf(context, widget.variant),
+    );
     final own = AntFormScope.sizeOf(context, widget.size);
     final name = widget.labelText ?? widget.semanticLabel;
     final change = widget.onChanged;
