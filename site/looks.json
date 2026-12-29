@@ -2183,7 +2183,8 @@
       "merge": "Merge",
       "swiss_poster": "Swiss poster",
       "metro_map": "Metro map",
-      "pinboard": "Pinboard"
+      "pinboard": "Pinboard",
+      "control_room": "Control room"
     },
     "styleCredits": {
       "bento": {
@@ -2219,6 +2220,11 @@
       "pinboard": {
         "after": "Gestalt",
         "url": "https://gestalt.pinterest.systems",
+        "licence": "Apache-2.0"
+      },
+      "control_room": {
+        "after": "Blueprint",
+        "url": "https://blueprintjs.com",
         "licence": "Apache-2.0"
       }
     },
@@ -2263,7 +2269,8 @@
       ]
     },
     "styleSides": {
-      "swiss_poster": "swissPosterSide"
+      "swiss_poster": "swissPosterSide",
+      "control_room": "controlRoomSide"
     },
     "paletteOptions": [
       {
@@ -2573,6 +2580,32 @@
             "#000000"
           ]
         }
+      ],
+      "control_room": [
+        {
+          "id": "control_room_teal",
+          "name": "Teal",
+          "day": [
+            "#007067",
+            "#edeff2"
+          ],
+          "night": [
+            "#00837a",
+            "#15181d"
+          ]
+        },
+        {
+          "id": "control_room_indigo",
+          "name": "Indigo",
+          "day": [
+            "#634dbf",
+            "#edeff2"
+          ],
+          "night": [
+            "#7961db",
+            "#15181d"
+          ]
+        }
       ]
     },
     "parts": {
@@ -2589,7 +2622,8 @@
       "merge": "minimal_presets.dart#mergeStyle",
       "swiss_poster": "minimal_presets.dart#swissPosterStyle",
       "metro_map": "minimal_presets.dart#metroMapStyle",
-      "pinboard": "minimal_presets.dart#pinboardStyle"
+      "pinboard": "minimal_presets.dart#pinboardStyle",
+      "control_room": "minimal_presets.dart#controlRoomStyle"
     }
   },
   "neumorphism": {

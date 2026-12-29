@@ -71,7 +71,7 @@ MinimalThemeData siteThemeOn(
       theme.density,
       compact: MinimalDensity.compact,
       standard: MinimalDensity.standard,
-      fixed: style == 'console',
+      fixed: style == 'console' || style == 'control_room',
     ),
   );
 }

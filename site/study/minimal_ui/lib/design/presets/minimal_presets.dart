@@ -1,4 +1,4 @@
-// Ten ways to make Minimal an app's own, written with the look's public API
+// Eleven ways to make Minimal an app's own, written with the look's public API
 // only (README "Make it yours"). Each preset is a style and its own colours,
 // apart: the style (corners, lines, type, density, cards, dividers, depth,
 // icon stroke and part themes) reads colours by role only, so it lays over
@@ -63,7 +63,7 @@ class MinimalPreset {
   MinimalThemeData theme(Brightness brightness) => style(colors(brightness));
 }
 
-/// The look as it ships, then the ten presets.
+/// The look as it ships, then the eleven presets.
 const minimalPresets = <MinimalPreset>[
   MinimalPreset(
     id: 'minimal',
@@ -176,6 +176,17 @@ const minimalPresets = <MinimalPreset>[
     colors: pinboardColors,
     style: pinboardStyle,
     palettes: pinboardPalettes,
+  ),
+  MinimalPreset(
+    id: 'control_room',
+    name: 'Control room',
+    description:
+        'Screens that are watched all day: a dark side, a grey page, white '
+        'panels with small corners, and much on them.',
+    colors: controlRoomColors,
+    style: controlRoomStyle,
+    side: controlRoomSide,
+    palettes: controlRoomPalettes,
   ),
 ];
 
@@ -2173,6 +2184,269 @@ const pinboardPalettes = <MinimalPresetPalette>[
       danger: Color(0xFFFF97A3),
       successText: Color(0xFF6FD08C),
       ring: Color(0xFFF9F8F2),
+    ),
+  ),
+];
+
+/// Control room's colours: white panels on grey, and blue.
+MinimalThemeData controlRoomColors(Brightness brightness) =>
+    controlRoomPalettes.first.theme(brightness);
+
+/// Control room, after Blueprint: panels with small corners close together on
+/// a grey page, controls 30 high and semibold words on them, a deep shadow
+/// under what floats and none under anything else. [controlRoomSide] is its
+/// dark side.
+MinimalThemeData controlRoomStyle(MinimalThemeData palette) {
+  final colors = palette.colors;
+  final text = palette.text;
+  final dark = palette.brightness == Brightness.dark;
+  TextStyle head(TextStyle s, double size, double line) => s.copyWith(
+    fontWeight: FontWeight.w600,
+    fontSize: size,
+    height: line / size,
+    letterSpacing: 0,
+  );
+  final line = WidgetStatePropertyAll(BorderSide(color: colors.borderStrong));
+  final edge = WidgetStatePropertyAll(BorderSide(color: colors.border));
+  const low = WidgetStatePropertyAll(Size.fromHeight(30));
+  const button = MinimalStyle(
+    fixedSize: low,
+    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 10)),
+  );
+  // At least this tall: a text area grows past it.
+  final field = MinimalStyle(
+    side: line,
+    minimumSize: const WidgetStatePropertyAll(Size(0, 30)),
+    backgroundColor: WidgetStatePropertyAll(dark ? colors.sunken : colors.card),
+  );
+  final panel = MinimalStyle(
+    side: edge,
+    backgroundColor: WidgetStatePropertyAll(colors.card),
+  );
+  final plate = WidgetStateProperty.resolveWith(
+    (states) => states.contains(WidgetState.selected) ? colors.primary : null,
+  );
+  final onPlate = WidgetStateProperty.resolveWith(
+    (states) =>
+        states.contains(WidgetState.selected) ? colors.primaryForeground : null,
+  );
+  // One close shadow and one wide: what floats stands well above the panels.
+  final deep = [
+    BoxShadow(
+      color: Color(dark ? 0x66000000 : 0x1A111418),
+      offset: const Offset(0, 2),
+      blurRadius: 4,
+    ),
+    BoxShadow(
+      color: Color(dark ? 0x99000000 : 0x40111418),
+      offset: const Offset(0, 12),
+      blurRadius: 32,
+    ),
+  ];
+  // On a dark track the accent's lighter shade is the one that shows.
+  final mark = WidgetStatePropertyAll(
+    dark ? colors.primaryText : colors.primary,
+  );
+  return palette.copyWith(
+    shapeScheme: const MinimalShapes(radius: 4).scheme,
+    elevation: MinimalElevation(md: deep, lg: deep),
+    cardTreatment: MinimalCardTreatment.raised,
+    density: MinimalDensity.compact,
+    text: text.copyWith(
+      hero: head(text.hero, 40, 44),
+      display: head(text.display, 26, 32),
+      h1: head(text.h1, 22, 28),
+      h2: head(text.h2, 18, 24),
+      h3: head(text.h3, 14, 20),
+      control: text.control.copyWith(fontWeight: FontWeight.w600),
+      label: head(text.label, 13, 18).copyWith(color: colors.foreground),
+    ),
+    components: palette.components.copyWith(
+      primaryButton: button,
+      secondaryButton: button.copyWith(
+        side: line,
+        backgroundColor: WidgetStatePropertyAll(
+          dark ? colors.muted : colors.card,
+        ),
+      ),
+      ghostButton: button,
+      destructiveButton: button,
+      card: panel,
+      dialog: panel,
+      menu: panel,
+      textField: field,
+      searchField: field,
+      select: field,
+      datePicker: field,
+      composer: field,
+      segmentedButton: MinimalStyle(
+        fixedSize: low,
+        side: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? BorderSide.none
+              : BorderSide(color: colors.borderStrong),
+        ),
+        backgroundColor: plate,
+        foregroundColor: onPlate,
+      ),
+      slider: MinimalStyle(backgroundColor: mark),
+      progress: MinimalStyle(foregroundColor: mark),
+      barChart: MinimalStyle(
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? colors.primary
+              : colors.borderStrong,
+        ),
+      ),
+    ),
+  );
+}
+
+/// The dark side of a control room, by day too: Control room over slate, the
+/// current place on a plate of the palette's colour, in a phone's bar in a
+/// light shade of it.
+MinimalThemeData controlRoomSide(MinimalThemeData palette) {
+  final colors = palette.colors;
+  final night = controlRoomColors(Brightness.dark);
+  final dark = palette.brightness == Brightness.dark;
+  final ground = Color(dark ? 0xFF0A0C0F : 0xFF252A31);
+  final lit = dark
+      ? colors.primaryText
+      : Color.lerp(colors.primary, const Color(0xFFFFFFFF), .55)!;
+  final theme = controlRoomStyle(
+    night.copyWith(
+      colors: night.colors.copyWith(
+        background: ground,
+        card: ground,
+        primary: colors.primary,
+        primaryForeground: colors.primaryForeground,
+        primaryText: lit,
+      ),
+    ),
+  );
+  final here = MinimalStyle(
+    side: const WidgetStatePropertyAll(BorderSide.none),
+    backgroundColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.selected) ? colors.primary : null,
+    ),
+    foregroundColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.selected)
+          ? colors.primaryForeground
+          : null,
+    ),
+  );
+  return theme.copyWith(
+    components: theme.components.copyWith(
+      navigationDrawer: here,
+      navigationRail: here,
+      navigationBar: MinimalStyle(
+        side: const WidgetStatePropertyAll(BorderSide.none),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? lit : null,
+        ),
+      ),
+    ),
+  );
+}
+
+/// Control room's palettes: the colour of what is lit.
+const controlRoomPalettes = <MinimalPresetPalette>[
+  MinimalPresetPalette(
+    id: 'control_room',
+    name: 'Blue',
+    neutral: Color(0xFF5F6B7C),
+    light: MinimalPresetPage(
+      primary: Color(0xFF2D72D2),
+      primaryText: Color(0xFF215DB0),
+      ink: Color(0xFF1C2127),
+      quiet: Color(0xFF5B6575),
+      page: Color(0xFFEDEFF2),
+      card: Color(0xFFFFFFFF),
+      muted: Color(0xFFE5E8EB),
+      sunken: Color(0xFFF6F7F9),
+      border: Color(0xFFD3D8DE),
+      borderStrong: Color(0xFFABB3BF),
+      danger: Color(0xFFAC2F33),
+      successText: Color(0xFF0F6B43),
+      warning: Color(0xFF85500A),
+    ),
+    dark: MinimalPresetPage(
+      primary: Color(0xFF2D72D2),
+      primaryText: Color(0xFF8ABBFF),
+      ink: Color(0xFFF6F7F9),
+      quiet: Color(0xFFABB3BF),
+      page: Color(0xFF15181D),
+      card: Color(0xFF252A31),
+      muted: Color(0xFF383E47),
+      sunken: Color(0xFF1C2127),
+      border: Color(0xFF404854),
+      borderStrong: Color(0xFF5F6B7C),
+      danger: Color(0xFFFA999C),
+    ),
+  ),
+  MinimalPresetPalette(
+    id: 'control_room_teal',
+    name: 'Teal',
+    neutral: Color(0xFF5F6B7C),
+    light: MinimalPresetPage(
+      primary: Color(0xFF007067),
+      ink: Color(0xFF1C2127),
+      quiet: Color(0xFF5B6575),
+      page: Color(0xFFEDEFF2),
+      card: Color(0xFFFFFFFF),
+      muted: Color(0xFFE5E8EB),
+      sunken: Color(0xFFF6F7F9),
+      border: Color(0xFFD3D8DE),
+      borderStrong: Color(0xFFABB3BF),
+      danger: Color(0xFFAC2F33),
+      successText: Color(0xFF0F6B43),
+      warning: Color(0xFF85500A),
+    ),
+    dark: MinimalPresetPage(
+      primary: Color(0xFF00837A),
+      primaryText: Color(0xFF7AE1D8),
+      ink: Color(0xFFF6F7F9),
+      quiet: Color(0xFFABB3BF),
+      page: Color(0xFF15181D),
+      card: Color(0xFF252A31),
+      muted: Color(0xFF383E47),
+      sunken: Color(0xFF1C2127),
+      border: Color(0xFF404854),
+      borderStrong: Color(0xFF5F6B7C),
+      danger: Color(0xFFFA999C),
+    ),
+  ),
+  MinimalPresetPalette(
+    id: 'control_room_indigo',
+    name: 'Indigo',
+    neutral: Color(0xFF5F6B7C),
+    light: MinimalPresetPage(
+      primary: Color(0xFF634DBF),
+      primaryText: Color(0xFF5642A6),
+      ink: Color(0xFF1C2127),
+      quiet: Color(0xFF5B6575),
+      page: Color(0xFFEDEFF2),
+      card: Color(0xFFFFFFFF),
+      muted: Color(0xFFE5E8EB),
+      sunken: Color(0xFFF6F7F9),
+      border: Color(0xFFD3D8DE),
+      borderStrong: Color(0xFFABB3BF),
+      danger: Color(0xFFAC2F33),
+      successText: Color(0xFF0F6B43),
+      warning: Color(0xFF85500A),
+    ),
+    dark: MinimalPresetPage(
+      primary: Color(0xFF7961DB),
+      primaryText: Color(0xFFBDADFF),
+      ink: Color(0xFFF6F7F9),
+      quiet: Color(0xFFABB3BF),
+      page: Color(0xFF15181D),
+      card: Color(0xFF252A31),
+      muted: Color(0xFF383E47),
+      sunken: Color(0xFF1C2127),
+      border: Color(0xFF404854),
+      borderStrong: Color(0xFF5F6B7C),
+      danger: Color(0xFFFA999C),
     ),
   ),
 ];
