@@ -12,8 +12,9 @@ import '../select.dart';
 import '../theme.dart';
 import 'glyphs.dart';
 
-/// A row of a menu ([RawMenuLevel.menu]) for [states]: a submenu's
-/// chevron or a command's shortcut in key caps at its end, a check's lamp.
+/// A row of a menu ([RawMenuLevel.menu]) for [states]: its glyph, a
+/// submenu's chevron or a command's shortcut in key caps at its end, a
+/// check's lamp.
 ///
 /// [style] reads only `fill`, `foreground`, `edge`, `side`, `shape`,
 /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
@@ -27,7 +28,8 @@ Widget applianceMenuEntryRow(
   final c = ApplianceTheme.of(context).colors;
   return ApplianceMenuRow(
     style: style,
-    label: Text(entry.label),
+    label: entry.labelWidget ?? Text(entry.label),
+    leading: entry.leading,
     states: states,
     enabled: entry.enabled,
     selected: entry.checked,

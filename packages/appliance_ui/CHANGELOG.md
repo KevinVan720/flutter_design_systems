@@ -1,3 +1,10 @@
+## 5.9.1
+
+### Fixed
+
+- An entry is drawn as given in an `ApplianceMenu`, an `ApplianceContextMenu` and an `ApplianceMenuBar`: its `leading`
+  stands before its words, and its `labelWidget` in place of its label. Both were left out.
+
 ## 5.9.0
 
 ### Added
