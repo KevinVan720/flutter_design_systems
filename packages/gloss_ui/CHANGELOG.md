@@ -20,6 +20,8 @@
 - `depth` in the style of a button, or of another raised part, shows. It moved only the faint shadow under a key; now a key
   under 1 is flatter with less light on it, and one above 1 rounder with more. Without a `depth`, or at 1, a key is as it
   was. An app that sets one sees its keys change.
+- `GlossPageTexture.pinstripes` shows on a dark page, in lines of light. Its lines were dark there too, and one saw a
+  plain page.
 
 ## 5.7.0
 
