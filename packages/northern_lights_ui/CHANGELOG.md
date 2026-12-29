@@ -1,5 +1,11 @@
 ## 0.4.0
 
+### Added
+
+- A skill for coding agents, `northern-lights-ui-screens`: which part to use for what, their names and parameters,
+  what makes a screen Northern Lights, and a checklist. `dart run skills@ get --skill northern-lights-ui-screens` puts
+  it in your app.
+
 ### Changed
 
 - In a window from 600 wide a bottom sheet and an action sheet stand in the middle, as a dialog does, with no grip.
