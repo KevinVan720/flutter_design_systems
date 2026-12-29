@@ -30,6 +30,7 @@ const _rearranging = {
   'phone, ant: text',
   'phone, spectrum: scale',
   'phone, terminal: text',
+  'computer, terminal: text',
 };
 
 /// The values whose pictures are looked at: a slider's ends, each of the others.

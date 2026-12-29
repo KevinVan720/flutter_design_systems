@@ -23,7 +23,7 @@ final siteSettings = LookSettings<TermThemeData>([
     id: 'text',
     name: 'Text size',
     from: 13,
-    to: 16,
+    to: 17,
     step: 1,
     read: (theme) => theme.grid.fontSize,
     set: (theme, value) => theme.copyWith(
