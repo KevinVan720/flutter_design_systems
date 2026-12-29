@@ -4,6 +4,7 @@ import 'package:civic_ui/civic_ui.dart' show CivicThemeData;
 import 'package:clay_ui/clay_ui.dart' show ClayThemeData;
 import 'package:comic_ui/comic_ui.dart' show ComicThemeData;
 import 'package:cyberdeck_ui/cyberdeck_ui.dart' show CyberdeckThemeData;
+import 'package:fluent2_design_ui/fluent2_design_ui.dart' show Fluent2ThemeData;
 import 'package:flutter/widgets.dart' show Brightness;
 import 'package:frosted_ui/frosted_ui.dart' show FrostedThemeData;
 import 'package:gloss_ui/gloss_ui.dart' show GlossThemeData;
@@ -40,6 +41,8 @@ import 'package:stint_core/stint_core.dart'
         LookSwitch;
 import 'package:stint_cyberdeck/design/settings.dart' as cyberdeck;
 import 'package:stint_cyberdeck/design/theme.dart' as cyberdeck;
+import 'package:stint_fluent2_design/design/settings.dart' as fluent2_design;
+import 'package:stint_fluent2_design/design/theme.dart' as fluent2_design;
 import 'package:stint_frosted/design/settings.dart' as frosted;
 import 'package:stint_frosted/design/theme.dart' as frosted;
 import 'package:stint_gloss/design/settings.dart' as gloss;
@@ -110,6 +113,11 @@ final lookSettings = <String, SiteLook>{
     cyberdeck.siteSettings,
     cyberdeck.siteStyles.keys,
     (style, brightness) => cyberdeck.siteTheme(style, null, brightness),
+  ),
+  'fluent2': SiteLook<Fluent2ThemeData>(
+    fluent2_design.siteSettings,
+    fluent2_design.siteStyles.keys,
+    (style, brightness) => fluent2_design.siteTheme(style, null, brightness),
   ),
   'frosted': SiteLook<FrostedThemeData>(
     frosted.siteSettings,
