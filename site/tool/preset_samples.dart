@@ -40,7 +40,7 @@ String presetSample(String id, Json look, String style, String palette) {
   if (id == 'nothing') return nothingSample(look, style, palette);
   if (id == 'one_ui') return oneSample(style, palette);
   if (id == 'hyper') return hyperSample(style, palette);
-  if (id == 'spectrum') return spectrumSample(look, palette);
+  if (id == 'spectrum') return spectrumSample(look, style, palette);
   if (id == 'weui') return weuiSample(look, style, palette);
   if (id == 'pixel_art') return pixelArtSample(look, style, palette);
   if (id == 'hologram') return hologramSample(look, style, palette);
@@ -764,8 +764,25 @@ void main() => runApp(
 }
 
 // Spectrum: a site palette is one of its hues, as the accent.
-String spectrumSample(Json look, String palette) {
+String spectrumSample(Json look, String style, String palette) {
   final first = ((look['paletteOptions'] as List).first as Map)['id'];
+  if ((look['recipeSources'] as Map)[style] case final String source) {
+    final [file, symbol] = source.split('#');
+    final accent = palette == 'preset' ? '' : ', accent: SpectrumHue.$palette';
+    return '''import 'package:spectrum_ui/spectrum_ui.dart';
+import 'presets/$file' as preset;
+
+SpectrumThemeData themeFor(Brightness brightness) =>
+    preset.$symbol(brightness$accent);
+
+void main() => runApp(
+  SpectrumApp(
+    theme: themeFor(Brightness.light),
+    darkTheme: themeFor(Brightness.dark),
+    home: const Center(child: Text('Hello')),
+  ),
+);''';
+  }
   final given = palette == 'preset' || palette == first
       ? '()'
       : '(accent: SpectrumHue.$palette)';

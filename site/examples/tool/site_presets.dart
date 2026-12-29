@@ -45,6 +45,7 @@ import 'package:stint_pixel_art/design/theme.dart' as pixel_art;
 import 'package:stint_polariscope/design/theme.dart' as polariscope;
 import 'package:stint_retro_desktop/design/theme.dart' as retro_desktop;
 import 'package:stint_sketch/design/theme.dart' as sketch;
+import 'package:stint_spectrum/design/theme.dart' as spectrum;
 import 'package:stint_streamline/design/theme.dart' as streamline;
 import 'package:stint_studio/design/theme.dart' as studio;
 import 'package:stint_terminal/design/theme.dart' as terminal;
@@ -410,6 +411,13 @@ const _facts = <String, List<_Fact>>{
     _Fact('metrics.buttonHeight', 'Button height', as: _As.px),
     _Fact('effects.overshoot', 'Lines past a corner', as: _As.percent),
   ],
+  'spectrum': [
+    _Fact('corners.control', 'Corners', as: _As.px),
+    _Fact('corners.panel', 'Panels', as: _As.px),
+    _Fact('colors.layer1', 'Frame', as: _As.colour),
+    _Fact('colors.base', 'Page', as: _As.colour),
+    _Fact('colors.accent', 'Accent', as: _As.colour),
+  ],
   'streamline': [
     _Fact('effects.finish', 'Chrome'),
     _Fact('effects.reflection', 'Reflection', as: _As.percent),
@@ -558,6 +566,10 @@ final _looks = <String, ({Map<String, String> styles, _Theme theme})>{
   'sketch': (
     styles: sketch.siteStyles,
     theme: (style, brightness) => sketch.siteTheme(style, null, brightness),
+  ),
+  'spectrum': (
+    styles: spectrum.siteStyles,
+    theme: (style, brightness) => spectrum.siteTheme(style, null, brightness),
   ),
   'streamline': (
     styles: streamline.siteStyles,

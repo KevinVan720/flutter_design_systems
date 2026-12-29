@@ -3826,7 +3826,15 @@
     "stintDensity": false,
     "note": "An independent Flutter look after Adobe's Spectrum, not affiliated with or endorsed by Adobe.",
     "styles": {
-      "default": "Default"
+      "default": "Default",
+      "editing_suite": "Editing suite"
+    },
+    "styleCredits": {
+      "editing_suite": {
+        "after": "the first Spectrum",
+        "url": "https://github.com/adobe/spectrum-css",
+        "licence": "Apache-2.0"
+      }
     },
     "shipsPalettes": true,
     "paletteOptions": [
@@ -3935,7 +3943,9 @@
       "SpectrumStatusLight": "spectrum_ui/SpectrumStatusLight-class.html",
       "SpectrumStyle": "spectrum_ui/SpectrumStyle-class.html"
     },
-    "recipeSources": {}
+    "recipeSources": {
+      "editing_suite": "spectrum_presets.dart#editingSuite"
+    }
   },
   "streamline": {
     "name": "Streamline",
