@@ -34,6 +34,10 @@ enum _Seen { rest, open, press }
 /// press looks on a phone as it does on a computer.
 const _ownOnPhone = {'liquid_glass'};
 
+/// Liquid Glass's tint changes a part by a step or two over a plain page, and by
+/// far more with something under it: there every change counts.
+const _byAStep = {'liquid_glass'};
+
 /// Nobody sees a pixel change by less than [_faintest] of its 255 steps, or
 /// fewer pixels than [_pixels]. The more faintly they change the more of them
 /// it takes: their steps, each squared, come to [_enough] together, as 40
@@ -73,6 +77,7 @@ class _Measure {
   late final look = lookSettings[id]!;
   late final own = look.values('default');
   late final settings = look.settings.all;
+  late final _anyStep = _byAStep.contains(id);
 
   Future<void> run() async {
     const only = String.fromEnvironment('only'),
@@ -150,6 +155,16 @@ class _Measure {
       if (!found.contains(_Seen.rest)) continue;
       for (final (i, settings) in faint.indexed) {
         if (settings.contains(setting)) found[i] = _Seen.rest;
+      }
+    }
+    // Glass over black may be the same at both ends, and over white it isn't.
+    if (_anyStep) {
+      for (final found in seen.values) {
+        for (final at in const [0, 2]) {
+          final when = [?found[at], ?found[at + 1]]
+            ..sort((a, b) => a.index - b.index);
+          if (when.isNotEmpty) found.fillRange(at, at + 2, when.first);
+        }
       }
     }
     return {
@@ -473,6 +488,35 @@ class _Measure {
       return bytes!.buffer.asUint8List();
     }))!;
   }
+
+  /// The pixels, by their place, in which [a] and [b] can be told apart.
+  Set<int> _differing(Uint8List a, Uint8List b) {
+    final one = Uint32List.sublistView(a), other = Uint32List.sublistView(b);
+    return {
+      for (var i = 0; i < one.length; i++)
+        if (one[i] != other[i] && (_anyStep || _step(a, b, i) >= _faintest)) i,
+    };
+  }
+
+  /// How much [a] and [b] differ, outside what [mask] says changes by itself, up
+  /// to [_enough]: the steps of their pixels, each squared.
+  int _changes(Uint8List a, Uint8List b, Set<int> mask) {
+    final one = Uint32List.sublistView(a), other = Uint32List.sublistView(b);
+    var pixels = 0, sum = 0;
+    for (var i = 0; i < one.length; i++) {
+      if (one[i] == other[i] || mask.contains(i)) continue;
+      if (_anyStep) return _enough;
+      final step = _step(a, b, i);
+      if (step < _faintest) continue;
+      sum += step * step;
+      if (++pixels >= _pixels && sum >= _enough) return _enough;
+    }
+    return pixels < _pixels ? 0 : math.min(sum, _enough - 1);
+  }
+
+  /// Whether anybody sees that [a] and [b] differ.
+  bool _seen(Uint8List a, Uint8List b, Set<int> mask) =>
+      _changes(a, b, mask) >= _enough;
 }
 
 /// How far pixel [i] of [a] is from the one of [b], in the channel that changes
@@ -485,31 +529,3 @@ int _step(Uint8List a, Uint8List b, int i) {
   }
   return most;
 }
-
-/// The pixels, by their place, in which [a] and [b] can be told apart.
-Set<int> _differing(Uint8List a, Uint8List b) {
-  final one = Uint32List.sublistView(a), other = Uint32List.sublistView(b);
-  return {
-    for (var i = 0; i < one.length; i++)
-      if (one[i] != other[i] && _step(a, b, i) >= _faintest) i,
-  };
-}
-
-/// How much [a] and [b] differ, outside what [mask] says changes by itself, up
-/// to [_enough]: the steps of their pixels, each squared.
-int _changes(Uint8List a, Uint8List b, Set<int> mask) {
-  final one = Uint32List.sublistView(a), other = Uint32List.sublistView(b);
-  var pixels = 0, sum = 0;
-  for (var i = 0; i < one.length; i++) {
-    if (one[i] == other[i] || mask.contains(i)) continue;
-    final step = _step(a, b, i);
-    if (step < _faintest) continue;
-    sum += step * step;
-    if (++pixels >= _pixels && sum >= _enough) return _enough;
-  }
-  return pixels < _pixels ? 0 : math.min(sum, _enough - 1);
-}
-
-/// Whether anybody sees that [a] and [b] differ.
-bool _seen(Uint8List a, Uint8List b, Set<int> mask) =>
-    _changes(a, b, mask) >= _enough;
