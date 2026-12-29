@@ -105,7 +105,7 @@ void main() {
           (
             'Splash title over illustrated art',
             const ComicSplash(title: spaced, art: ComicArtBand(background: 2)),
-            (c) => c.sky,
+            (c) => c.art2,
             (c) => c.paper,
           ),
           if (width == 390)
@@ -116,7 +116,7 @@ void main() {
                 compact: true,
                 art: ComicArtBand(background: 2),
               ),
-              (c) => c.sky,
+              (c) => c.art2,
               (c) => c.paper,
             ),
           (

@@ -879,6 +879,19 @@ class RenderComicLettering extends RenderBox
     _layers.add((_painter(fontSize, max, null, null), Offset.zero));
   }
 
+  /// The widest of its lines as the text itself breaks them, before any wrapping.
+  @internal
+  double get widestLine => getMaxIntrinsicWidth(double.infinity);
+
+  /// The widest of its words: in less width than this the word breaks.
+  @internal
+  double get widestWord {
+    final tp = _painter(_w.size, 100000, _c.paper, null);
+    final w = tp.minIntrinsicWidth;
+    tp.dispose();
+    return w;
+  }
+
   @override
   double computeMinIntrinsicWidth(double height) =>
       computeMaxIntrinsicWidth(height);

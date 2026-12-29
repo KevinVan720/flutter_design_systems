@@ -11,6 +11,10 @@
 
 - `ComicSlideToConfirm` fills its track to the far side of the knob, and all of it once the knob is at the end. The
   fill stopped half-way under the knob.
+- `ComicSplash` with its title low keeps the title clear of the burst: a long one wraps beside it, or stands below it
+  in a taller panel. It ran under the burst.
+- `heroSize` sizes a title that stands low too. It sized only one that stands high.
+- In dark mode the title of a `ComicSplash` stands on the colour of its `ComicArtBand`. A darker box lay behind it.
 
 ## 5.9.0
 
