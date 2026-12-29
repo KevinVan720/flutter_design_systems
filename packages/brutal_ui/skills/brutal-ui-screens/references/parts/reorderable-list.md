@@ -15,7 +15,7 @@ A reorderable list lets people put its rows in their own order.
 `BrutalReorderableList<T>(…)`
 
 - `required List<T> items`: The rows, in order.
-- `required void Function(int, int) onReorder`: Moves the row at from to to (an index in the list without it).
+- `required void Function(int, int) onReorder`: Moves the row at `from` to `to`, an index in the list without it.
 - `required Widget Function(BuildContext, T) itemBuilder`: What a row shows, beside its handle.
 - `required String Function(T) labelOf`: What a screen reader calls a row.
 - `bool shrinkWrap = true`: Whether the list is as tall as its rows (in a page that scrolls).

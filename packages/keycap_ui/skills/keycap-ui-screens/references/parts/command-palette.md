@@ -15,7 +15,7 @@ A command palette finds a command by its name and runs it.
 
 - `required List<RawCommand> commands`: What can be run.
 - `ValueChanged<RawCommand>? onSelected`: Called with the command run.
-- `String? hintText`: What the empty field says; the kit's "Search" when null.
+- `String? hintText`: What the empty field says; "Search" when null.
 - `Widget? empty`: What the list says when nothing fits; Keycap's "No results" when null.
 - `bool autofocus = false`: Whether the well takes focus when it first appears.
 - `double maxHeight = 320`: The tallest the list stands.

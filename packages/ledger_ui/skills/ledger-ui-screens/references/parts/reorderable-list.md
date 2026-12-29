@@ -15,7 +15,7 @@ A reorderable list lets people put its rows in their own order.
 `LedgerReorderableList<T>(…)`
 
 - `required List<T> items`: The items, in order.
-- `required void Function(int, int) onReorder`: Moves the item at from to to (both counted before the move).
+- `required void Function(int, int) onReorder`: Moves the item at `from` to `to`, both counted before the move.
 - `required String Function(T) labelOf`: What a screen reader calls an item.
 - `required Widget Function(BuildContext, T) itemBuilder`: A line's content, beside its grip.
 - `Object Function(T)? keyOf`: Returns a stable identity for each item as its position changes.

@@ -15,7 +15,7 @@ A reorderable list lets people put its rows in their own order.
 `MinimalReorderableListView<T>(…)`
 
 - `required List<T> items`: The items, in order.
-- `required void Function(int, int) onReorder`: Moves the item at from to to (counted after it left).
+- `required void Function(int, int) onReorder`: Moves the item at `from` to `to`, counted after it left.
 - `required String Function(T) labelOf`: What a screen reader calls an item.
 - `required Widget Function(BuildContext, T) itemBuilder`: Paints a row's content, after the grip.
 - `Object Function(T)? keyOf`: Returns a stable identity for each item as its position changes.

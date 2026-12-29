@@ -15,7 +15,7 @@ A command palette finds a command by its name and runs it.
 
 - `required List<PixelCommand> commands`: What can be run.
 - `ValueChanged<PixelCommand>? onSelected`: Called with the command chosen, over its own `PixelCommand.onPressed`.
-- `String? hintText`: What the empty field says; the kit's "Search" when null.
+- `String? hintText`: What the empty field says; "Search" when null.
 - `String? emptyText`: What it says when nothing matches.
 - `bool autofocus = false`: Whether the field takes the focus when the palette appears.
 

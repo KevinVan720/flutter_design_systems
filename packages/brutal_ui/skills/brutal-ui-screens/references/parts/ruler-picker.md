@@ -20,7 +20,7 @@ A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape
 - `double step = 1`: The scale's step: a tick each, and what a drag settles on.
 - `int majorEvery = 10`: How many steps from one labelled tick to the next: 10.
 - `String Function(double, RawWidgetsLocalizations)? format`: How the value is written over the scale, under its long ticks and to a screen reader: '68 kg'.
-- `String? semanticLabel`: What a screen reader calls the slider: Weight. Neo-brutalism has no ruler: the scale slides in a ruled field under a block in the signal colour, the value in the headline's figures over it.
+- `String? semanticLabel`: What a screen reader calls the slider: Weight. Brutalism has no ruler: the scale slides in a ruled field under a block in the signal colour, the value in the headline's figures over it.
 - `ValueChanged<double>? onChangeStart`: Called when a drag or a key starts to change the value.
 - `ValueChanged<double>? onChangeEnd`: Called when the value settles.
 - `FocusNode? focusNode`: The ruler's focus node; null: its own.

@@ -15,7 +15,7 @@ A reorderable list lets people put its rows in their own order.
 `NeumorphicReorderableListView<T>(…)`
 
 - `required List<T> items`: The rows, in order.
-- `required void Function(int, int) onReorder`: Moves the row at from to to.
+- `required void Function(int, int) onReorder`: Moves the row at `from` to `to`.
 - `required String Function(T) labelOf`: What a screen reader calls a row.
 - `required Widget Function(BuildContext, T) itemBuilder`: Builds the content for each item.
 - `bool shrinkWrap = true`: Whether the list takes only its rows' height.

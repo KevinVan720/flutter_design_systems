@@ -15,7 +15,7 @@ A reorderable list lets people put its rows in their own order.
 `GlossReorderableList<T>(…)`
 
 - `required List<T> items`: The items.
-- `required void Function(int, int) onReorder`: Moves the item at from to to (after it is taken out).
+- `required void Function(int, int) onReorder`: Moves the item at `from` to `to`, counted after it is taken out.
 - `required Widget Function(BuildContext, T) itemBuilder`: A row's body.
 - `required String Function(T) labelOf`: An item's label, for a screen reader's moves.
 - `bool shrinkWrap = true`: Whether it is as tall as its rows (inside another scroll).

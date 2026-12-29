@@ -15,7 +15,7 @@ A reorderable list lets people put its rows in their own order.
 `StudioReorderableList<T>(…)`
 
 - `required List<T> items`: The items, in order.
-- `required void Function(int, int) onReorder`: Moves the item at from to to.
+- `required void Function(int, int) onReorder`: Moves the item at `from` to `to`.
 - `required Widget Function(BuildContext, T) itemBuilder`: An item's row content.
 - `required String Function(T) labelOf`: An item's label, for a screen reader.
 - `bool shrinkWrap = true`: Whether it takes only its rows' height.

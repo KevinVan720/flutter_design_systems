@@ -18,7 +18,7 @@ A search field narrows a list to what matches the words typed into it.
 - `FocusNode? focusNode`: Its focus node.
 - `String? labelText`: The words over the well.
 - `String? hintText`: The words in the empty well.
-- `String? semanticLabel`: Its name for a screen reader when there is no labelText; the kit's "Search" when both are null.
+- `String? semanticLabel`: Its name for a screen reader when there is no labelText; "Search" when both are null.
 - `ValueChanged<String>? onChanged`: Called as the words change (and with '' when cleared).
 - `ValueChanged<String>? onSubmitted`: Called when the reader searches.
 - `bool enabled = true`: Whether it takes input.
