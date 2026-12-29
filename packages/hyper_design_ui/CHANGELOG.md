@@ -6,6 +6,10 @@
   phone it rises from the foot as before. `dialogFrom` on `showHyperActionSheet` sets the width; null keeps it at the
   foot of every window.
 
+### Fixed
+
+- A toast leaves as much room after its action as before its message. It left 4 more.
+
 ## 0.3.0
 
 - `namedRanges` on `HyperCalendar.range` and `HyperDateRangePicker`: ranges to choose by their names, "Last 7 days" or
