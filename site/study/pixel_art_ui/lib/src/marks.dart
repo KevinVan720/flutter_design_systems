@@ -20,6 +20,10 @@ extension _Look on BuildContext {
       readersSize >= 1.4 &&
           grid.floor(MediaQuery.sizeOf(this).width) / readersSize < 200;
 
+  /// Whether a phone's line is too short for a long word beside a picture.
+  bool get isNarrow =>
+      isPhone && grid.floor(MediaQuery.sizeOf(this).width) / readersSize < 130;
+
   /// The app round the page, as Pixel has it.
   _WorkspaceState get game => host as _WorkspaceState;
 }
@@ -658,8 +662,11 @@ class _Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // On a short line, what stands at the end goes under the words.
+    // On a short line, what stands at the end goes under the words. On a shorter
+    // one with a key at its end the words, which name what a picture shows, have
+    // the rest to themselves.
     final under = trailing != null && context.isTight;
+    final bare = act != null && context.isNarrow;
     final line = Padding(
       padding: EdgeInsets.symmetric(
         horizontal: context.grid.art(5),
@@ -667,7 +674,7 @@ class _Row extends StatelessWidget {
       ),
       child: Row(
         children: [
-          if (leading case final leading?) ...[
+          if (leading case final leading? when !bare) ...[
             // Marks of any size stand on one line, and the words after them.
             ConstrainedBox(
               constraints: BoxConstraints(minWidth: context.grid.art(20)),
@@ -735,7 +742,7 @@ class _DayBars extends StatelessWidget {
     final most = math.max(1, minutes.reduce(math.max));
     // Over each column how many, or, where the columns are too narrow for it, over
     // all of them how many on the day that is lit.
-    Widget bar(int i, {required bool told}) => Padding(
+    Widget bar(int i, String name, {required bool told}) => Padding(
       padding: EdgeInsets.symmetric(vertical: context.grid.art(3)),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -767,7 +774,7 @@ class _DayBars extends StatelessWidget {
           ),
           const PixelGapY(3),
           _set(
-            names[i],
+            name,
             t.textTheme.caption.copyWith(
               color: i == lit ? c.text : c.textMuted,
             ),
@@ -792,12 +799,19 @@ class _DayBars extends StatelessWidget {
               (grid.floor(box.maxWidth) - gap * (names.length - 1)) ~/
               names.length;
           final column = math.min(wide, 60);
-          final told = minutes.every(
-            (minutes) =>
-                widthOfAll(context, [
-                  TextSpan(text: w.duration(minutes)),
-                ], t.textTheme.caption) <=
-                grid.art(column),
+          bool fits(String words) =>
+              widthOfAll(context, [
+                TextSpan(text: words),
+              ], t.textTheme.caption) <=
+              grid.art(column);
+          final told = minutes.every((minutes) => fits(w.duration(minutes)));
+          // The days' names as short as the columns ask for.
+          final under = [names, w.weekdayLetters].firstWhere(
+            (names) => names.every(fits),
+            orElse: () => [
+              for (var i = 0; i < names.length; i++)
+                w.weekdayNarrow(addDays(mondayOf(studyToday), i)),
+            ],
           );
           final bars = Row(
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -808,14 +822,14 @@ class _DayBars extends StatelessWidget {
                 SizedBox(
                   width: grid.art(column),
                   child: onPressed == null
-                      ? bar(i, told: told)
+                      ? bar(i, under[i], told: told)
                       : _Press(
                           onPressed: () => onPressed!(i),
                           label: said[i],
                           checked: i == lit,
                           role: RawButtonRole.radio,
                           inside: false,
-                          child: bar(i, told: told),
+                          child: bar(i, under[i], told: told),
                         ),
                 ),
             ],
