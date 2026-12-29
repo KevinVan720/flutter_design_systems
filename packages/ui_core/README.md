@@ -117,6 +117,7 @@ Flutter's widgets' words in 30 languages. [Start an app](doc/app_setup.md) build
 | Overlay padding (a design system's chrome a surface keeps clear of) | `RawPopoverPadding` | `MediaQuery.padding` |
 | An overlay that asks before it opens or closes (`onOpenChangeRequested`) | `RawOpenChangeRequest`, `RawOpenChangeReason` | `PopScope` |
 | Context menu | `RawContextMenu` | `ContextMenuController` |
+| A row of a menu that a design system builds itself in a `RawPopover` | `RawMenuRow` | `MenuItemButton` |
 | Tooltip | `RawTooltipFocusTrigger`, `RawTooltipPlacement` and `RawTooltipSemantics`, round Flutter's `RawTooltip` | `Tooltip` |
 | Shortcut label (a menu row's keys) | `rawShortcutLabel`, `rawShortcutKeys` | `MenuItemButton`'s |
 | Bottom sheet | `RawBottomSheetRoute`, `RawBottomSheetController`, `RawBottomSheetDragHandle` | `ModalBottomSheetRoute`, `DraggableScrollableSheet` |

@@ -151,6 +151,7 @@ class RawCommandPalette extends StatefulWidget {
     this.focusNode,
     this.autofocus = true,
     this.mouseCursor,
+    this.focusedByKeysOnly = false,
   }) : assert(maxHeight > 0);
 
   /// The commands, in the order they list with no query.
@@ -164,7 +165,8 @@ class RawCommandPalette extends StatefulWidget {
   /// Null: a click cursor over what presses, the one under it over what does not.
   final MouseCursor? mouseCursor;
 
-  /// Paints a command; [WidgetState.focused] marks the highlighted one.
+  /// Paints a command; [WidgetState.focused] marks the highlighted one, or
+  /// [WidgetState.hovered] with [focusedByKeysOnly].
   final Widget Function(
     BuildContext context,
     RawCommand command,
@@ -211,6 +213,12 @@ class RawCommandPalette extends StatefulWidget {
   /// Whether the field takes focus once it is built: true for a palette opened over the page, false for one that
   /// stands inline on a page and waits to be reached.
   final bool autofocus;
+
+  /// Whether a command is [WidgetState.focused] only where an arrow key moved
+  /// the highlight, as [RawCombobox.focusedByKeysOnly]. It is
+  /// [WidgetState.hovered] where the palette opened with it, typing found it or
+  /// the pointer brought it, and no other command is either of them.
+  final bool focusedByKeysOnly;
 
   @override
   State<RawCommandPalette> createState() => _RawCommandPaletteState();
@@ -295,6 +303,13 @@ class RawCommandPalette extends StatefulWidget {
           ifFalse: 'autofocus: false',
           defaultValue: true,
         ),
+      )
+      ..add(
+        FlagProperty(
+          'focusedByKeysOnly',
+          value: focusedByKeysOnly,
+          ifTrue: 'focusedByKeysOnly',
+        ),
       );
   }
 }
@@ -330,6 +345,8 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
   TextEditingController? _ownText;
   FocusNode? _ownFocus;
   int _highlight = 0;
+  // Whether an arrow key moved the highlight where it is.
+  bool _byKey = false;
   final RawRowReveal _reveal = RawRowReveal();
   // The list row last brought into view for the highlight.
   int _shownRow = -1;
@@ -442,6 +459,7 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
       _query = _text.text;
       _shown = _filter(_query);
       _highlight = _firstEnabled(0, 1) ?? 0;
+      _byKey = false;
       _reveal.forget();
     });
     final n = _shown.length;
@@ -471,8 +489,21 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
     if (_shown.isEmpty) return;
     final i = _firstEnabled((_highlight + by) % _shown.length, by);
     if (i == null) return;
-    setState(() => _highlight = i);
+    setState(() {
+      _highlight = i;
+      _byKey = true;
+    });
     rawAnnounce(context, _shown[i].label);
+  }
+
+  // The pointer is on the command at [i], or a finger holds it.
+  void _point(int i) {
+    if (i >= _shown.length || !_shown[i].enabled) return;
+    if (_highlight == i && !_byKey) return;
+    setState(() {
+      _highlight = i;
+      _byKey = false;
+    });
   }
 
   void _run([RawCommand? command]) {
@@ -529,6 +560,7 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
         ),
       ),
     );
+    final keysOnly = widget.focusedByKeysOnly;
     final items = <Widget>[];
     var litRow = -1;
     String? group;
@@ -554,16 +586,24 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
             onHover: (event) {
               // Not a finger's hover: the web sends one as a finger lifts, and no
               // exit follows it.
-              if (event.kind == PointerDeviceKind.touch) return;
-              if (_highlight != i && c.enabled) setState(() => _highlight = i);
+              if (event.kind != PointerDeviceKind.touch) _point(i);
             },
             child: RawButton(
               onPressed: c.enabled ? () => _run(c) : null,
+              // A finger's press takes the highlight, as a mouse's hover has.
+              onStatesChanged: (states) {
+                if (states.contains(WidgetState.pressed)) _point(i);
+              },
               mouseCursor: widget.mouseCursor,
               semanticSelected: lit,
               builder: (context, states, _) => widget.itemBuilder(context, c, {
-                ...states,
-                if (lit) WidgetState.focused,
+                ...keysOnly
+                    ? states.difference(const {WidgetState.hovered})
+                    : states,
+                if (lit)
+                  _byKey || !keysOnly
+                      ? WidgetState.focused
+                      : WidgetState.hovered,
               }),
             ),
           ),

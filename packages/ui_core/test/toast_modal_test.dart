@@ -485,6 +485,13 @@ void main() {
   for (final MapEntry(key: name, value: route) in {
     ..._modals,
     'slow menu': _SlowRoute.new,
+    // A page over the page, as a file's.
+    'page': () => PageRouteBuilder<void>(
+      transitionsBuilder: (context, animation, _, child) =>
+          FadeTransition(opacity: animation, child: child),
+      pageBuilder: (context, _, _) =>
+          const SizedBox.expand(child: Text('The file')),
+    ),
   }.entries) {
     testWidgets('in a page, a toast shown as a $name closes is heard', (
       tester,

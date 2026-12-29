@@ -186,6 +186,29 @@ void main() {
       expect(_host.ends, ['start 3.0', 'end 2.0']);
     });
 
+    testWidgets('a press takes the keyboard: the arrow keys go on from there', (
+      tester,
+    ) async {
+      await tester.pumpWidget(harness(const _Host(value: 1)));
+      await tester.tapAt(_on(tester, 2, 0.5));
+      await tester.pump();
+      expect(_host.value, 3);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      expect(_host.value, 4);
+    });
+
+    testWidgets('a drag takes the keyboard, too', (tester) async {
+      await tester.pumpWidget(harness(const _Host(value: 1)));
+      final drag = await tester.startGesture(_on(tester, 3, 0.5));
+      await drag.moveTo(_on(tester, 1, 0.5));
+      await tester.pump();
+      await drag.up();
+      await tester.pump();
+      expect(_host.value, 2);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      expect(_host.value, 3);
+    });
+
     testWidgets('half steps: the first half of an item is a half', (
       tester,
     ) async {
@@ -250,6 +273,26 @@ void main() {
       expect(_items[3]!.isPreview, isFalse);
       expect(_items[0]!.states, isNot(contains(WidgetState.hovered)));
       await mouse.removePointer();
+    });
+
+    testWidgets('a key ends the preview of a pointer that rests on it', (
+      tester,
+    ) async {
+      await tester.pumpWidget(harness(const _Host(value: 3)));
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: _on(tester, 1, 0.5));
+      await mouse.moveTo(_on(tester, 1, 0.6));
+      await tester.pump();
+      expect(_items[2]!.fill, 0);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      expect(_host.value, 4);
+      expect([for (var i = 0; i < 5; i++) _items[i]!.fill], [1, 1, 1, 1, 0]);
+      await mouse.moveTo(_on(tester, 1, 0.5));
+      await tester.pump();
+      expect(_items[2]!.fill, 0, reason: 'it moves on');
     });
 
     testWidgets('a finger lifting on the web leaves no preview behind', (

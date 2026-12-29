@@ -122,6 +122,71 @@ class DrawnPixels {
     return got;
   }
 
+  /// Draws [rect] of [layer], in the layer's own measure, with [scale] pixels to
+  /// each of it, [ratio] pixels to a logical one. Takes real time, as [of] does.
+  static Future<DrawnPixels> ofLayer(
+    OffsetLayer layer,
+    Rect rect, {
+    required double scale,
+    required double ratio,
+  }) async {
+    final image = await layer.toImage(rect, pixelRatio: scale);
+    try {
+      final data = await image.toByteData();
+      return DrawnPixels._(image.width, image.height, ratio, data!);
+    } finally {
+      image.dispose();
+    }
+  }
+
+  /// How much here differs from [other], an image of the same place, in square
+  /// logical pixels: each pixel in [contrast] to 1 against the same one there.
+  double changedFrom(DrawnPixels other, double contrast) {
+    var count = 0;
+    _eachChanged(other, contrast, (_, _) => count++);
+    return count / (ratio * ratio);
+  }
+
+  /// How far out of [rect] (logical, from the top left) what differs from [other]
+  /// by [contrast] reaches at the middle half of each side: at its top, its foot,
+  /// its left and its right. Below zero where it stays inside, and null where
+  /// nothing at that side differs.
+  List<double?> reachPast(Rect rect, DrawnPixels other, double contrast) {
+    final out = List<double?>.filled(4, null);
+    void reach(int side, double to) =>
+        out[side] = math.max(out[side] ?? double.negativeInfinity, to);
+    _eachChanged(other, contrast, (px, py) {
+      final x = (px + 0.5) / ratio, y = (py + 0.5) / ratio;
+      final from = Offset(x, y) - rect.center, half = 0.5 / ratio;
+      if (from.dx.abs() < rect.width / 4) {
+        from.dy < 0
+            ? reach(0, rect.top - y + half)
+            : reach(1, y + half - rect.bottom);
+      }
+      if (from.dy.abs() < rect.height / 4) {
+        from.dx < 0
+            ? reach(2, rect.left - x + half)
+            : reach(3, x + half - rect.right);
+      }
+    });
+    return out;
+  }
+
+  void _eachChanged(
+    DrawnPixels other,
+    double contrast,
+    void Function(int x, int y) tell,
+  ) {
+    for (var y = 0; y < math.min(height, other.height); y++) {
+      for (var x = 0; x < math.min(width, other.width); x++) {
+        final here = _at(x, y), there = other._at(x, y);
+        if (here == there) continue;
+        final a = _luminance(here) + 0.05, b = _luminance(there) + 0.05;
+        if (math.max(a, b) / math.min(a, b) >= contrast) tell(x, y);
+      }
+    }
+  }
+
   /// The image's size in pixels.
   final int width;
 

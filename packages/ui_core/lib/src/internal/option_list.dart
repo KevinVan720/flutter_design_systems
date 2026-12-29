@@ -50,6 +50,10 @@ class RawListKeys {
   /// Whether a list of options is on screen.
   bool get isOpen => _list != null && _shown;
 
+  // Whether an arrow key opened the list that is about to show: its highlight is
+  // the keys' from the start.
+  bool _openedByKey = false;
+
   // The views marked as the options under the field ([surface]).
   int _surfaces = 0;
   final ValueNotifier<bool> _opened = ValueNotifier(false);
@@ -72,6 +76,7 @@ class RawListKeys {
 
   void _surfaceGone() {
     _surfaces--;
+    if (_surfaces == 0) _openedByKey = false;
     _syncBack();
     _publish();
   }
@@ -253,6 +258,7 @@ class RawListKeys {
 
   void _attach(_KeyedRows list) {
     _list = list;
+    _openedByKey = false;
     _shown = true;
     _syncBack();
   }
@@ -327,6 +333,11 @@ class _ListKeyAction<I extends Intent> extends ContextAction<I> {
     // own, which no list reads); its highlight starts where it should.
     final field = keys._field;
     if (field == null || !field.mounted) return null;
+    keys._openedByKey = true;
+    // Nothing opened, not even a search's loading view: nothing to tell.
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (keys._surfaces == 0) keys._openedByKey = false;
+    });
     Actions.maybeInvoke<Intent>(field, intent);
     if (list != null) {
       // Hidden and shown again within a frame: it stayed built.
@@ -376,6 +387,8 @@ class RawOptionList<T extends Object> extends StatefulWidget {
     required this.value,
     required this.isOptionEnabled,
     required this.highlightFollowsPointer,
+    required this.focusedByKeysOnly,
+    this.opensHighlighted = false,
     required this.displayStringForOption,
     required this.optionBuilder,
     required this.surfaceBuilder,
@@ -409,6 +422,14 @@ class RawOptionList<T extends Object> extends StatefulWidget {
   /// [WidgetState.hovered].
   final bool highlightFollowsPointer;
 
+  /// Whether an option is [WidgetState.focused] only where a key moved the
+  /// highlight, as [RawCombobox.focusedByKeysOnly].
+  final bool focusedByKeysOnly;
+
+  /// Whether a list that opens on its chosen option shows it as hovered too, with
+  /// [focusedByKeysOnly].
+  final bool opensHighlighted;
+
   /// An option's text, for the announcement.
   final String Function(T option) displayStringForOption;
 
@@ -441,9 +462,13 @@ abstract class _KeyedRows {
   void _restart();
 }
 
+// What put the highlight where it is.
+enum _HighlightedBy { opening, typing, pointer, key }
+
 class _OptionListState<T extends Object> extends State<RawOptionList<T>>
     implements _KeyedRows {
   late int _highlighted = widget.start;
+  _HighlightedBy _by = _HighlightedBy.opening;
   int? _announced;
 
   final RawRowReveal _reveal = RawRowReveal();
@@ -453,6 +478,7 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
   @override
   void initState() {
     super.initState();
+    if (widget.keys._openedByKey) _by = _HighlightedBy.key;
     widget.keys._attach(this);
     // Opened: the chosen option in view, else the highlighted one.
     final value = widget.value;
@@ -467,8 +493,9 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
       oldWidget.keys._detach(this);
       widget.keys._attach(this);
     }
-    if (!listEquals(oldWidget.options, widget.options)) {
+    if (!_same(oldWidget)) {
       _highlighted = widget.start;
+      _by = _HighlightedBy.typing;
       _reveal.forget();
     }
   }
@@ -480,17 +507,51 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
     super.dispose();
   }
 
+  // Whether the options are those of [old]: the same ones, or a page's own built
+  // anew, which say the same.
+  bool _same(RawOptionList<T> old) {
+    if (identical(old.options, widget.options)) return true;
+    if (old.options.length != _count) return false;
+    for (final (i, before) in old.options.indexed) {
+      final now = widget.options[i];
+      if (before != now &&
+          old.displayStringForOption(before) !=
+              widget.displayStringForOption(now)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   int get _count => widget.options.length;
 
   bool _enabled(int i) =>
       widget.isOptionEnabled?.call(widget.options[i]) ?? true;
 
-  void _moveTo(int index) {
-    if (index != _highlighted) setState(() => _highlighted = index);
+  void _moveTo(int index, [_HighlightedBy by = _HighlightedBy.key]) {
+    if (index == _highlighted && by == _by) return;
+    setState(() {
+      _highlighted = index;
+      _by = by;
+    });
   }
 
   @override
-  void _restart() => _moveTo(widget.start);
+  void _restart() {
+    widget.keys._openedByKey = false;
+    _moveTo(widget.start);
+  }
+
+  // The highlighted [option]'s state.
+  WidgetState? _lit(T option) => switch (_by) {
+    _ when !widget.focusedByKeysOnly => WidgetState.focused,
+    _HighlightedBy.key => WidgetState.focused,
+    // It is selected, and that says it.
+    _HighlightedBy.opening
+        when option == widget.value && !widget.opensHighlighted =>
+      null,
+    _ => WidgetState.hovered,
+  };
 
   // Up and Down: the next enabled option that way, round past the ends.
   @override
@@ -567,6 +628,14 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
           final follows = widget.highlightFollowsPointer;
           Widget item = RawButton(
             onPressed: enabled ? () => widget.onSelected(option) : null,
+            // A finger's press takes the highlight, as a mouse's hover has.
+            onStatesChanged: follows
+                ? (states) {
+                    if (states.contains(WidgetState.pressed)) {
+                      _moveTo(index, _HighlightedBy.pointer);
+                    }
+                  }
+                : null,
             selected: option == widget.value,
             semanticSelected: option == widget.value,
             builder: (context, states, _) =>
@@ -574,7 +643,7 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
                   ...follows
                       ? states.difference(const {WidgetState.hovered})
                       : states,
-                  if (lit) WidgetState.focused,
+                  if (lit) ?_lit(option),
                 }),
           );
           // The pointer's moves, not a row scrolled under a resting
@@ -585,7 +654,9 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
               // Not a finger's hover: the web sends one as a finger lifts, and no
               // exit follows it.
               onHover: (event) {
-                if (event.kind != PointerDeviceKind.touch) _moveTo(index);
+                if (event.kind != PointerDeviceKind.touch) {
+                  _moveTo(index, _HighlightedBy.pointer);
+                }
               },
               child: item,
             );

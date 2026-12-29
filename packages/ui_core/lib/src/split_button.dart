@@ -10,8 +10,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'anchored_overlay.dart';
-import 'internal/menu_items.dart';
 import 'localizations.dart';
+import 'menu_row.dart';
 import 'open_request.dart';
 import 'pressable.dart';
 

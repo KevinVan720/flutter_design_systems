@@ -138,6 +138,14 @@ sheet.
 `package:ui_core_test/tooltip.dart` tests a tooltip: `testTooltip` holds that it shows while a mouse rests on its child,
 with a message, with a rich message and round a button of the same name, and that it goes when the mouse leaves.
 
+`package:ui_core_test/select_beside_combobox.dart` tests open lists: `testSelectBesideCombobox` holds that a combobox and
+a tag input mark their value, the row under the pointer and the row the keyboard is on as the select does, at the same
+distance from the field, and that a menu and a command palette mark one row at most.
+
+`package:ui_core_test/field_line.dart` tests every part that holds words in a field: `testFieldLine` holds that one line
+stands in the middle of its field, that a button beside it has the same middle, and that in a message field of several
+lines it keeps to the last one, at 100 % and at 200 % text size.
+
 `package:ui_core_test/panel_theme.dart` tests what opens over a page: `testPanelTheme` holds that an open dialog, sheet or
 menu follows the app's theme from light to dark, by what it draws, and that one opened from a part of the page with a
 theme of its own wears that and keeps it.
@@ -245,6 +253,10 @@ What is drawn wrong, from the painted pixels where only they show it (each check
 - `DesignFocusInViewCheck` goes through a page with Tab, and back with Shift and Tab, scrolling it away from the focus
   before each press, and names a control that stays out of view, and a page that scrolls though the control was in
   sight.
+- `DesignTabRoundCheck` goes through a page with Tab until it comes round, and names a control or a part that Tab
+  doesn't leave.
+- `DesignFocusMarkCheck` goes through a page with Tab and names a control that hardly shows it has the focus, and a
+  focus ring that is cut at a side by the list it is in or the row beside it.
 - `DesignFillWidthCheck` lays a part without a width (a placeholder, a progress bar, a divider, a text field) out in a
   `Column` from its start, a list, an `Expanded` and, where it has a width of its own, a `Row`, and names one that
   throws, draws nothing or stands narrower than its room.

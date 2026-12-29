@@ -9,7 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:ui_core/src/internal/menu_items.dart';
+import 'package:ui_core/src/internal/surface_focus.dart';
 
 import 'behaviour_contract.dart';
 import 'behaviour_harness.dart';

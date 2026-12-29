@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart' show RenderCustomPaint;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -221,6 +223,7 @@ void main() {
       Alignment where, {
       RawPopoverPlacement placement = RawTooltipPlacement.defaultPlacement,
       TextDirection textDirection = TextDirection.ltr,
+      Widget? tip,
     }) => harness(
       Align(
         alignment: where,
@@ -234,7 +237,8 @@ void main() {
               key: _tip,
               width: 120,
               height: 24,
-              child: Text('${RawTooltipPlacement.sideOf(context)?.name}'),
+              child:
+                  tip ?? Text('${RawTooltipPlacement.sideOf(context)?.name}'),
             ),
             child: const SizedBox(width: 80, height: 40, child: Text('Save')),
           ),
@@ -293,21 +297,81 @@ void main() {
       expect(find.text('end'), findsOneWidget);
     });
 
+    for (final textDirection in TextDirection.values) {
+      testWidgets('its arrow has the control\'s middle in the frame the tip is '
+          'first painted, shifted or not, ${textDirection.name}', (
+        tester,
+      ) async {
+        for (final where in [
+          Alignment.center,
+          Alignment.centerLeft,
+          Alignment.centerRight,
+          Alignment.topRight,
+        ]) {
+          await tester.pumpWidget(const SizedBox());
+          await tester.pumpWidget(
+            app(where, textDirection: textDirection, tip: const _Arrow()),
+          );
+          await tester.tap(find.text('Save'));
+          await tester.pump();
+          await tester.pump();
+          final painted = tester.renderObject<RenderCustomPaint>(
+            find.byKey(_arrow),
+          );
+          final middle =
+              tester.getCenter(find.text('Save')) -
+              tester.getTopLeft(find.byKey(_tip));
+          expect((painted.painter! as _ArrowPainter).painted, middle);
+          await tester.pumpAndSettle();
+          expect((painted.painter! as _ArrowPainter).painted, middle);
+        }
+      });
+    }
+
     testWidgets('the tip is told nothing outside a RawTooltipPlacement', (
       tester,
     ) async {
+      ValueListenable<Offset?>? anchor = const AlwaysStoppedAnimation(null);
       RawPopoverSide? side = RawPopoverSide.below;
       await tester.pumpWidget(
         harness(
           Builder(
             builder: (context) {
               side = RawTooltipPlacement.sideOf(context);
+              anchor = RawTooltipPlacement.anchorOf(context);
               return const SizedBox();
             },
           ),
         ),
       );
       expect(side, isNull);
+      expect(anchor, isNull);
     });
   });
+}
+
+const Key _arrow = Key('arrow');
+
+// A tip's arrow, that keeps where it was painted last.
+class _Arrow extends StatelessWidget {
+  const _Arrow();
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    key: _arrow,
+    painter: _ArrowPainter(RawTooltipPlacement.anchorOf(context)),
+  );
+}
+
+class _ArrowPainter extends CustomPainter {
+  _ArrowPainter(this.anchor) : super(repaint: anchor);
+
+  final ValueListenable<Offset?>? anchor;
+  Offset? painted;
+
+  @override
+  void paint(Canvas canvas, Size size) => painted = anchor?.value;
+
+  @override
+  bool shouldRepaint(_ArrowPainter old) => old.anchor != anchor;
 }

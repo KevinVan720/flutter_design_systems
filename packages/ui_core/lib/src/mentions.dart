@@ -530,6 +530,7 @@ class RawMentions extends StatefulWidget {
     this.pieceDecoration,
     this.piecePadding = const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
     this.highlightFollowsPointer = false,
+    this.focusedByKeysOnly = false,
     this.maxHeight = 300,
     this.optionsPadding = EdgeInsets.zero,
     this.gap = 6,
@@ -572,6 +573,10 @@ class RawMentions extends StatefulWidget {
 
   /// Whether the pointer moves the highlight, as in `RawCombobox`.
   final bool highlightFollowsPointer;
+
+  /// Whether an option is [WidgetState.focused] only where a key moved the
+  /// highlight, as [RawCombobox.focusedByKeysOnly].
+  final bool focusedByKeysOnly;
 
   /// The list's greatest height; past it, it scrolls.
   final double maxHeight;
@@ -619,6 +624,13 @@ class RawMentions extends StatefulWidget {
           'highlightFollowsPointer',
           value: highlightFollowsPointer,
           ifTrue: 'highlightFollowsPointer',
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'focusedByKeysOnly',
+          value: focusedByKeysOnly,
+          ifTrue: 'focusedByKeysOnly',
         ),
       )
       ..add(DoubleProperty('maxHeight', maxHeight, defaultValue: 300))
@@ -1160,6 +1172,7 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
       value: null,
       isOptionEnabled: null,
       highlightFollowsPointer: widget.highlightFollowsPointer,
+      focusedByKeysOnly: widget.focusedByKeysOnly,
       displayStringForOption: (option) => option.title,
       optionBuilder: widget.optionBuilder,
       surfaceBuilder: _surface,

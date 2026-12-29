@@ -60,6 +60,7 @@ export 'src/list_detail.dart';
 export 'src/list_row.dart';
 export 'src/localizations.dart';
 export 'src/mentions.dart';
+export 'src/menu_row.dart';
 export 'src/menubar.dart';
 export 'src/motion.dart';
 export 'src/number_field.dart';

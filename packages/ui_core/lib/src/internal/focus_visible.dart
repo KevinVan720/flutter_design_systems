@@ -27,6 +27,7 @@ import 'package:flutter/widgets.dart';
 
 import 'quiet_focus.dart';
 import 'range_cursor.dart';
+import 'tab_way_out.dart';
 
 /// How the primary focus arrived.
 enum RawFocusArrival {
@@ -153,6 +154,8 @@ abstract final class RawFocusVisible {
     // range input: the page takes the rule that shows the part's cursor
     // there as the first part that shows a focus mounts.
     RawRangeCursor.ensure();
+    // And Tab finds the way out of the app there from its last stop.
+    RawTabWayOut.ensure();
     _input(FocusManager.instance);
     final hearing = _hearing ??= RawFocusHearing._().._start();
     hearing._holds++;

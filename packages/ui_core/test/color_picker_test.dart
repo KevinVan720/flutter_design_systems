@@ -133,11 +133,11 @@ void main() {
     await tester.pump();
     expect(c.value.saturation, closeTo(0.25, 0.001));
     expect(c.value.value, closeTo(0.75, 0.001));
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-    await tester.pump();
-    expect(_area, contains(WidgetState.focused));
+    // The press has taken the keyboard, too.
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
     expect(c.value.saturation, closeTo(0.26, 0.001));
+    expect(_area, contains(WidgetState.focused));
     await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);

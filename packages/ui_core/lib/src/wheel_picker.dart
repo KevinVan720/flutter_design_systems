@@ -852,7 +852,12 @@ class _RawWheelPickerState extends State<RawPicker> {
     Widget item(BuildContext context, int index) {
       final live = enabled && column.isEnabled(index);
       return GestureDetector(
-        onTap: live ? () => _moveTo(c, index) : null,
+        onTap: live
+            ? () {
+                _nodes[c].requestFocus();
+                _moveTo(c, index);
+              }
+            : null,
         child: widget.itemBuilder(
           context,
           RawPickerItemDetails(

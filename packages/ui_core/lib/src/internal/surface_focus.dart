@@ -84,3 +84,26 @@ class RawSurfaceFocus extends InheritedWidget {
       onKey != oldWidget.onKey ||
       openedBy != oldWidget.openedBy;
 }
+
+/// The states a row is painted with when the highlight follows the pointer:
+/// one current row highlighted, the one with the focus ([current]), hovered
+/// when the pointer moved last ([byPointer]) and focused when the keyboard
+/// did (as [states] says: in the keyboard's highlight mode); no other row
+/// hovered or focused.
+Set<WidgetState> rawMenuRowStates(
+  Set<WidgetState> states, {
+  required bool current,
+  required bool byPointer,
+}) {
+  final out = {...states}
+    ..remove(WidgetState.hovered)
+    ..remove(WidgetState.focused);
+  if (current) {
+    if (byPointer) {
+      out.add(WidgetState.hovered);
+    } else if (states.contains(WidgetState.focused)) {
+      out.add(WidgetState.focused);
+    }
+  }
+  return out;
+}
