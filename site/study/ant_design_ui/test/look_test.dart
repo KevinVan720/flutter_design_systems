@@ -138,6 +138,23 @@ void main() {
     }
   });
 
+  testWidgets('the button in a phone’s notice can be read in Picture book', (
+    tester,
+  ) async {
+    for (final theme in ['light', 'dark']) {
+      await studio.open(
+        tester,
+        'page=chat&id=quill&preset=picture_book&theme=$theme',
+      );
+      await press(tester, w.more);
+      await press(tester, w.deleteChat);
+      final word = tester.widget<RichText>(
+        find.descendant(of: find.text(w.undo), matching: find.byType(RichText)),
+      );
+      expect(word.text.style!.color!.computeLuminance(), greaterThan(.7));
+    }
+  });
+
   testWidgets('a bubble is as wide as what it holds', (tester) async {
     await studio.open(tester, 'page=chat&id=quill', width: 1440);
     double wide() => tester

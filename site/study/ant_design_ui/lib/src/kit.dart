@@ -1776,7 +1776,16 @@ class _AntKit extends StudioKit {
     Text(text),
     type: AntMessageType.success,
     duration: act == null ? null : const Duration(seconds: 6),
-    actionLabel: stintText(act?.$1),
+    // A phone's notice is dark in every style: its button's word is light, as
+    // the notice's own words are, where a style's main button has dark ones.
+    actionLabel: act == null
+        ? null
+        : Text(
+            act.$1,
+            style: context.isPhone
+                ? const TextStyle(color: Color(0xFFFFFFFF))
+                : null,
+          ),
     onAction: act?.$2,
   );
 
