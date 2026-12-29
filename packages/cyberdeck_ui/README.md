@@ -113,8 +113,9 @@ Every value Cyberpunk draws is open.
   its `builder`, above the navigator.
 - **The shell.** `CyberdeckScaffold` puts its destinations in a navigation bar under 600 wide, a rail to 1024 and a
   side column past it (`modeForWidth` changes where).
-- **Pages and rows.** A `CyberdeckScreen` holds its top bar, its body (held to `maxWidth`, 1040 by default) and its
-  `footer`; a `CyberdeckAppBar` takes an `onBack` for a pushed page.
+- **Pages and rows.** A `CyberdeckScreen` holds its top bar, its body and its `footer` on one column, `maxWidth` wide
+  (1040 by default), in the middle of a wide window; `alignment` stands it elsewhere. A `CyberdeckAppBar` takes an
+  `onBack` for a pushed page.
 - **Forms.** `CyberdeckTextField` is a form field itself: under ui_core's `RawForm` its `validator`, `onSaved` and
   `autovalidateMode` take part when the form's `submit()` checks and saves the fields and when `reset()` puts them
   back, and an `errorText` you give wins over the form's.

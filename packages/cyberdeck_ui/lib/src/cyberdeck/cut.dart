@@ -2761,7 +2761,7 @@ class CyberdeckTopTrimPainter extends CustomPainter {
 /// Full-bleed HUD coordinate grid field for [CyberdeckScreen]:
 /// - Under the content region: faint grid lines and major intersection `+`
 ///   reticles, held back so the text over them read.
-/// - In open desktop bays beyond [contentSpan] (zero text): a stronger
+/// - In open desktop bays on either side of the content (zero text): a stronger
 ///   diagnostic grid, vertical bay boundary rail, graduated outer calibration
 ///   ruler scale, and corner reticle markers.
 class CyberdeckHudGridPainter extends CustomPainter {
@@ -2776,6 +2776,7 @@ class CyberdeckHudGridPainter extends CustomPainter {
     required this.direction,
     required this.cell,
     required this.contentSpan,
+    this.contentStart = 0,
     this.showNodes = true,
     this.showOpenBay = true,
     this.showRuler = true,
@@ -2808,10 +2809,14 @@ class CyberdeckHudGridPainter extends CustomPainter {
   /// Width of the primary content column (maxWidth + 2 * margin).
   final double contentSpan;
 
+  /// How far from the window's start edge that column begins.
+  final double contentStart;
+
   /// Whether to paint major intersection `+` crosshairs.
   final bool showNodes;
 
-  /// Whether to paint the stronger open desktop diagnostic bay beyond [contentSpan].
+  /// Whether to paint the stronger open desktop diagnostic bays on either side
+  /// of the content.
   final bool showOpenBay;
 
   /// Whether to paint the far-edge graduated calibration ruler in the open bay.
@@ -2821,9 +2826,8 @@ class CyberdeckHudGridPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
     final rtl = direction == TextDirection.rtl;
-    final hasOpenBay =
-        showOpenBay && contentSpan.isFinite && size.width - contentSpan > 96;
-    final bayX = rtl ? size.width - contentSpan : contentSpan;
+    final open = showOpenBay && contentSpan.isFinite;
+    final contentEnd = contentStart + contentSpan;
 
     final gridPaint = Paint()
       ..color = gridColor
@@ -2902,9 +2906,15 @@ class CyberdeckHudGridPainter extends CustomPainter {
       }
     }
 
-    // 3. Open exterior diagnostic bay on wide screens (zero text lives here)
-    if (hasOpenBay) {
-      final bayRect = rtl
+    // 3. Open exterior diagnostic bays on wide screens (zero text lives here)
+    for (final atStart in [
+      if (open && contentStart > 96) true,
+      if (open && size.width - contentEnd > 96) false,
+    ]) {
+      final from = atStart ? contentStart : contentEnd;
+      final bayX = rtl ? size.width - from : from;
+      final left = atStart != rtl;
+      final bayRect = left
           ? Rect.fromLTRB(0, 0, bayX, size.height)
           : Rect.fromLTRB(bayX, 0, size.width, size.height);
       canvas
@@ -2934,7 +2944,7 @@ class CyberdeckHudGridPainter extends CustomPainter {
         ..color = openBayRuleColor
         ..strokeWidth = 1.5;
       for (var d = 12.0; d <= 60.0; d += 10.0) {
-        if (!rtl) {
+        if (!left) {
           canvas.drawLine(
             Offset(size.width - d, size.height),
             Offset(size.width, size.height - d),
@@ -2973,7 +2983,7 @@ class CyberdeckHudGridPainter extends CustomPainter {
 
       // Far-edge graduated vertical calibration ruler rail
       if (showRuler) {
-        final rulerX = rtl ? 14.0 : size.width - 14.0;
+        final rulerX = left ? 14.0 : size.width - 14.0;
         canvas.drawLine(
           Offset(rulerX, 34),
           Offset(rulerX, size.height - 34),
@@ -2985,7 +2995,7 @@ class CyberdeckHudGridPainter extends CustomPainter {
         for (var y = 40.0; y < size.height - 36; y += 16.0, idx++) {
           final major = idx % 4 == 0;
           final len = major ? 10.0 : 5.0;
-          final rx = rtl ? rulerX : rulerX - len;
+          final rx = left ? rulerX : rulerX - len;
           canvas.drawRect(
             Rect.fromLTWH(rx, y, len, major ? 1.5 : 1.0),
             Paint()..color = major ? openBayReticleColor : openBayRuleColor,
@@ -3013,6 +3023,7 @@ class CyberdeckHudGridPainter extends CustomPainter {
       old.direction != direction ||
       old.cell != cell ||
       old.contentSpan != contentSpan ||
+      old.contentStart != contentStart ||
       old.showNodes != showNodes ||
       old.showOpenBay != showOpenBay ||
       old.showRuler != showRuler;
@@ -3033,6 +3044,7 @@ class CyberdeckCachedHudGrid extends StatefulWidget {
     required this.direction,
     required this.cell,
     required this.contentSpan,
+    this.contentStart = 0,
     this.showNodes = true,
     this.showOpenBay = true,
     this.showRuler = true,
@@ -3065,10 +3077,14 @@ class CyberdeckCachedHudGrid extends StatefulWidget {
   /// Width of the primary content column (`double.infinity` for full-width).
   final double contentSpan;
 
+  /// How far from the window's start edge that column begins.
+  final double contentStart;
+
   /// Whether to paint major intersection `+` crosshairs.
   final bool showNodes;
 
-  /// Whether to paint the open desktop diagnostic bay beyond [contentSpan].
+  /// Whether to paint the open desktop diagnostic bays on either side of the
+  /// content.
   final bool showOpenBay;
 
   /// Whether to paint the far-edge calibration ruler in the open bay.
@@ -3115,6 +3131,7 @@ class _DeckCachedHudGridState extends State<CyberdeckCachedHudGrid> {
         old.direction != widget.direction ||
         old.cell != widget.cell ||
         old.contentSpan != widget.contentSpan ||
+        old.contentStart != widget.contentStart ||
         old.showNodes != widget.showNodes ||
         old.showOpenBay != widget.showOpenBay ||
         old.showRuler != widget.showRuler) {
@@ -3143,6 +3160,7 @@ class _DeckCachedHudGridState extends State<CyberdeckCachedHudGrid> {
       direction: widget.direction,
       cell: widget.cell,
       contentSpan: widget.contentSpan,
+      contentStart: widget.contentStart,
       showNodes: widget.showNodes,
       showOpenBay: widget.showOpenBay,
       showRuler: widget.showRuler,
@@ -3166,6 +3184,7 @@ class _DeckCachedHudGridState extends State<CyberdeckCachedHudGrid> {
         direction: widget.direction,
         cell: widget.cell,
         contentSpan: widget.contentSpan,
+        contentStart: widget.contentStart,
         showNodes: widget.showNodes,
         showOpenBay: widget.showOpenBay,
         showRuler: widget.showRuler,
@@ -3186,6 +3205,7 @@ class _PictureReplayPainter extends CustomPainter {
     required this.direction,
     required this.cell,
     required this.contentSpan,
+    required this.contentStart,
     required this.showNodes,
     required this.showOpenBay,
     required this.showRuler,
@@ -3201,6 +3221,7 @@ class _PictureReplayPainter extends CustomPainter {
   final TextDirection direction;
   final double cell;
   final double contentSpan;
+  final double contentStart;
   final bool showNodes;
   final bool showOpenBay;
   final bool showRuler;
@@ -3224,6 +3245,7 @@ class _PictureReplayPainter extends CustomPainter {
       old.direction != direction ||
       old.cell != cell ||
       old.contentSpan != contentSpan ||
+      old.contentStart != contentStart ||
       old.showNodes != showNodes ||
       old.showOpenBay != showOpenBay ||
       old.showRuler != showRuler;
@@ -3271,6 +3293,7 @@ class CyberdeckViewportFramePainter extends CustomPainter {
     required this.tickColor,
     required this.direction,
     required this.busInset,
+    this.contentStart = 0,
     required this.bracketArm,
     required this.showBrackets,
     required this.showBusOverride,
@@ -3295,6 +3318,10 @@ class CyberdeckViewportFramePainter extends CustomPainter {
 
   /// Inset from viewport edge to the frame perimeter / vertical bus line.
   final double busInset;
+
+  /// How far from the viewport's start edge the page's column begins: the bus
+  /// line stands beside that column.
+  final double contentStart;
 
   /// Arm length of the 4 symmetric armored viewport corner brackets.
   final double bracketArm;
@@ -3323,7 +3350,8 @@ class CyberdeckViewportFramePainter extends CustomPainter {
 
     // 1. Continuous vertical HUD bus spine along reading start (only when nodes exist)
     if (drawBus) {
-      final busX = rtl ? r : l;
+      final apart = contentStart > 0;
+      final busX = rtl ? r - contentStart : l + contentStart;
       final topY = showBrackets ? t + bracketArm : 10.0;
       final botY = showBrackets ? b - bracketArm : size.height - 10.0;
       if (botY > topY) {
@@ -3334,7 +3362,9 @@ class CyberdeckViewportFramePainter extends CustomPainter {
             ..color = busColor
             ..strokeWidth = showBrackets ? 2.0 : 1.5,
         );
-        if (!showBrackets) {
+        // Beside a column in the middle it meets no bracket, and has ends of
+        // its own.
+        if (!showBrackets || apart) {
           final cap = Paint()..color = bracketColor;
           paintCyberdeckDiamond(canvas, Offset(busX, topY), 2.4, cap);
           paintCyberdeckDiamond(canvas, Offset(busX, botY), 2.4, cap);
@@ -3353,15 +3383,17 @@ class CyberdeckViewportFramePainter extends CustomPainter {
 
     if (!showBrackets) return;
 
-    // Quiet end-edge perimeter hairline balancing the viewport
-    final endX = rtl ? l : r;
-    canvas.drawLine(
-      Offset(endX, t + bracketArm),
-      Offset(endX, b - bracketArm),
-      Paint()
-        ..color = ruleColor
-        ..strokeWidth = 1.0,
-    );
+    // Quiet perimeter hairline balancing the viewport: at the end edge, and at
+    // the start one too where the bus stands beside a column further in
+    for (final x in [rtl ? l : r, if (contentStart > 0) rtl ? r : l]) {
+      canvas.drawLine(
+        Offset(x, t + bracketArm),
+        Offset(x, b - bracketArm),
+        Paint()
+          ..color = ruleColor
+          ..strokeWidth = 1.0,
+      );
+    }
 
     // 2. Four symmetric armored corner-lock L-brackets (3 px stroke)
     final bp = Paint()
@@ -3428,6 +3460,7 @@ class CyberdeckViewportFramePainter extends CustomPainter {
       old.tickColor != tickColor ||
       old.direction != direction ||
       old.busInset != busInset ||
+      old.contentStart != contentStart ||
       old.bracketArm != bracketArm ||
       old.showBrackets != showBrackets ||
       old.showBusOverride != showBusOverride ||

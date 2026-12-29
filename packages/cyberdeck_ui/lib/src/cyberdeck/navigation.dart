@@ -552,19 +552,21 @@ class CyberdeckAppBar extends StatelessWidget {
             ),
             child: Padding(
               padding:
-                  layered
-                      .padding(dir)
-                      ?.add(EdgeInsets.only(top: media.padding.top)) ??
-                  EdgeInsetsDirectional.only(
-                    start: onBack == null && leading == null
-                        ? margin
-                        : margin - 8,
-                    end: actions.isEmpty || _reachesItsEdge(actions.last)
-                        ? margin
-                        : margin - 8,
-                    top: media.padding.top + (wide ? _barTopWide : 10),
-                    bottom: wide ? _barTopWide : 12,
-                  ),
+                  (layered
+                              .padding(dir)
+                              ?.add(EdgeInsets.only(top: media.padding.top)) ??
+                          EdgeInsetsDirectional.only(
+                            start: onBack == null && leading == null
+                                ? margin
+                                : margin - 8,
+                            end:
+                                actions.isEmpty || _reachesItsEdge(actions.last)
+                                ? margin
+                                : margin - 8,
+                            top: media.padding.top + (wide ? _barTopWide : 10),
+                            bottom: wide ? _barTopWide : 12,
+                          ))
+                      .add(_ScreenColumn.insetOf(context)),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1404,10 +1406,25 @@ class _SideItem extends StatelessWidget {
   }
 }
 
+// What a [CyberdeckScreen] leaves free on either side of its column, told to
+// the bar over it, so that its title and its keys stand on the same one.
+class _ScreenColumn extends InheritedWidget {
+  const _ScreenColumn({required this.inset, required super.child});
+
+  final EdgeInsetsDirectional inset;
+
+  static EdgeInsetsDirectional insetOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_ScreenColumn>()?.inset ??
+      EdgeInsetsDirectional.zero;
+
+  @override
+  bool updateShouldNotify(_ScreenColumn old) => old.inset != inset;
+}
+
 /// A page: its [topBar], its [body] inside the page margin (16 on a phone,
-/// 24 on a tablet, 32 on a desktop), capped at [maxWidth] on its start edge
-/// (pass `double.infinity` for a full-width dashboard or wide table),
-/// scrolling over a cached HUD coordinate grid, and a [footer] of buttons at
+/// 24 on a tablet, 32 on a desktop), capped at [maxWidth] in the middle of a
+/// wider window ([alignment]; pass `double.infinity` for a full-width dashboard
+/// or wide table), scrolling over a cached HUD coordinate grid, and a [footer] of buttons at
 /// its foot. On tablet and desktop, armored viewport corner brackets frame the
 /// region; on phone, cards and data frames carry the single bracket system so
 /// rows keep full width. When section headers, hero cards or data frames are
@@ -1428,6 +1445,7 @@ class CyberdeckScreen extends StatefulWidget {
     this.showHudFrame = true,
     this.showBus,
     this.maxWidth = pageWidth,
+    this.alignment = Alignment.topCenter,
     this.scrollController,
     this.style,
   });
@@ -1455,6 +1473,11 @@ class CyberdeckScreen extends StatefulWidget {
 
   /// The widest the body stands; pass `double.infinity` for full viewport width.
   final double maxWidth;
+
+  /// Where the page's column stands in a window wider than it, its top bar's
+  /// title and keys and its [footer] with it: in the middle by default,
+  /// [AlignmentDirectional.topStart] at the start.
+  final AlignmentGeometry alignment;
 
   /// The body's scroll controller.
   final ScrollController? scrollController;
@@ -1503,7 +1526,13 @@ class _CyberdeckScreenState extends State<CyberdeckScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => widget.maxWidth.isFinite
+      ? LayoutBuilder(
+          builder: (context, room) => _build(context, room.maxWidth),
+        )
+      : _build(context, 0);
+
+  Widget _build(BuildContext context, double room) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final fx = theme.effects;
@@ -1533,6 +1562,10 @@ class _CyberdeckScreenState extends State<CyberdeckScreen> {
     final maxSpan = widget.maxWidth.isFinite
         ? widget.maxWidth + 2 * margin
         : double.infinity;
+    // What the column leaves free before it and after it.
+    final free = maxSpan.isFinite ? math.max(0.0, room - maxSpan) : 0.0;
+    final x = widget.alignment.resolve(dir).x;
+    final before = free * (1 + (dir == TextDirection.ltr ? x : -x)) / 2;
     final layered = RawStyleOf([widget.style, theme.screenStyle], const {});
     final Widget page = Padding(
       padding:
@@ -1555,7 +1588,7 @@ class _CyberdeckScreenState extends State<CyberdeckScreen> {
     );
     final Widget column = maxSpan.isFinite
         ? Align(
-            alignment: AlignmentDirectional.topStart,
+            alignment: widget.alignment,
             heightFactor: widget.scroll ? 1 : null,
             child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: maxSpan),
@@ -1584,7 +1617,7 @@ class _CyberdeckScreenState extends State<CyberdeckScreen> {
         registry: _busRegistry,
         enabled: busAllowed,
         scopeKey: _busViewportKey,
-        startMargin: margin,
+        startMargin: margin + before,
         child: KeyedSubtree(key: _busViewportKey, child: framedContent),
       );
       if (showGrid || showBrackets || busAllowed || grid.scanlines) {
@@ -1603,6 +1636,7 @@ class _CyberdeckScreenState extends State<CyberdeckScreen> {
                   direction: dir,
                   cell: grid.pitch ?? (phone ? 40 : 48),
                   contentSpan: maxSpan,
+                  contentStart: before,
                   showNodes: grid.nodes,
                   showOpenBay: grid.bay,
                   showRuler: fx.rulerTicks,
@@ -1637,6 +1671,7 @@ class _CyberdeckScreenState extends State<CyberdeckScreen> {
                         tickColor: c.edge.withValues(alpha: 0.55),
                         direction: dir,
                         busInset: busInset,
+                        contentStart: before,
                         bracketArm: phone ? 16 : 20,
                         showBrackets: showBrackets,
                         showBusOverride: fx.connectors ? widget.showBus : false,
@@ -1660,7 +1695,14 @@ class _CyberdeckScreenState extends State<CyberdeckScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ?bar,
+            if (bar != null)
+              _ScreenColumn(
+                inset: EdgeInsetsDirectional.only(
+                  start: before,
+                  end: free - before,
+                ),
+                child: bar,
+              ),
             Expanded(child: content),
             if (foot != null)
               RawToasterKeepClear(
@@ -1677,7 +1719,7 @@ class _CyberdeckScreenState extends State<CyberdeckScreen> {
                     ),
                   ),
                   child: Align(
-                    alignment: AlignmentDirectional.topStart,
+                    alignment: widget.alignment,
                     child: ConstrainedBox(
                       constraints: BoxConstraints(maxWidth: maxSpan),
                       child: Padding(

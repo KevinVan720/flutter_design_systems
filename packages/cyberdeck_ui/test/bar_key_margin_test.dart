@@ -47,7 +47,7 @@ void main() {
     ),
   };
   for (final MapEntry(key: name, value: key) in keys.entries) {
-    for (final width in [402.0, 834.0]) {
+    for (final width in [402.0, 834.0, 1440.0]) {
       for (final direction in TextDirection.values) {
         testWidgets('$name at ${width.round()}, ${direction.name}', (
           tester,
