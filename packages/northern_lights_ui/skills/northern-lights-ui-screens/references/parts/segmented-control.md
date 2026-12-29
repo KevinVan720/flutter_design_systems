@@ -17,7 +17,7 @@ A segmented control is a row of short options, one of which is always on.
 - `required List<AuroraSegment<T>> segments`: The choices. Each `AuroraSegment` has a value and a label.
 - `required T? value`: The chosen value.
 - `required ValueChanged<T>? onChanged`: Called with the chosen value. Null disables the control.
-- `bool expanded = false`: Whether the segments share the whole width.
+- `bool expand = false`: Whether the segments share the whole width.
 - `String? semanticLabel`: The name of the group, for a screen reader.
 
 ## Its pieces

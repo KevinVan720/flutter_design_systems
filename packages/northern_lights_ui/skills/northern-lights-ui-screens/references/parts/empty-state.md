@@ -14,22 +14,16 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 - `required Widget title`: What happened, in a few words.
 - `Widget? message`: What to do next.
-- `AuroraIconData? icon`: The icon above the title. By default it follows the tone.
+- `Widget? icon`: The icon above the title. By default it follows the tone.
 - `AuroraTone tone = AuroraTone.neutral`: What it says has happened.
 - `List<Widget> actions = const []`: Buttons under the message.
 - `bool compact = false`: Whether to use a smaller icon and title, for a small panel.
 
 ## Its pieces
 
-`AuroraIconData(path, …)`
-
-- `String path`: The SVG path data.
-- `bool directional = false`: Whether it points along the reading direction, and is mirrored from right to left.
-- `bool filled = false`: Whether what the lines enclose is filled.
-
 `AuroraTone`: `neutral`, `success`, `warning`, `danger`
 
-Used with it: [`AuroraButton`](button.md).
+Used with it: [`AuroraButton`](button.md), [`AuroraIcon`](light.md).
 
 ## Start a reading list
 
@@ -64,7 +58,7 @@ class _StartListState extends State<StartList> {
               ],
             )
           : AuroraStatusView(
-              icon: AuroraIcons.folder,
+              icon: const AuroraIcon(AuroraIcons.folder),
               title: const Text('No books yet'),
               message: const Text('Books you save will appear here.'),
               actions: [

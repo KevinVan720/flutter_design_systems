@@ -20,7 +20,7 @@ A checkbox group is one question with several answers, any number of which can b
 - `required ValueChanged<Set<T>>? onChanged`: Called with the checked options after a press. Null disables the group.
 - `bool Function(T)? isEnabled`: Decides which options can be checked.
 - `Axis direction = Axis.vertical`: Whether the boxes are in a column, or in a row that wraps.
-- `String? legendText`: The question above the boxes.
+- `String? labelText`: The question above the boxes.
 - `String? helperText`: Help under the boxes.
 - `String? errorText`: An error message under the boxes.
 - `bool required = false`: Whether at least one option must be checked. A screen reader says so.
@@ -67,7 +67,7 @@ class _ChooseAlertsState extends State<ChooseAlerts> {
         ),
         const SizedBox(height: 12),
         AuroraCheckboxGroup<String>(
-          legendText: 'Send me alerts about',
+          labelText: 'Send me alerts about',
           helperText: 'Choose at least one.',
           errorText: alerts.isEmpty ? 'Choose at least one alert.' : null,
           options: options,
