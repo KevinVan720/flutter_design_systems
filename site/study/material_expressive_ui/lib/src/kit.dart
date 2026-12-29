@@ -646,6 +646,13 @@ class _ExpressiveKit extends StudioKit {
     required bool value,
     required ValueChanged<bool> onChanged,
   }) => ExpressiveSwitchRow(
+    // The switch says that it is on: its row isn't filled as a chosen one is.
+    style: ExpressiveComponentThemeData(
+      backgroundColor: const WidgetStatePropertyAll(Color(0x00000000)),
+      foregroundColor: WidgetStatePropertyAll(
+        context.expressiveTheme.colors.onSurface,
+      ),
+    ),
     label: Text(label),
     supportingText: stintText(note),
     contentPadding: EdgeInsets.zero,

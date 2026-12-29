@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:stint_material_expressive/design/theme.dart';
 import 'package:stint_material_expressive/stint_material_expressive.dart';
 
 import '../../stint_core/test/support/ends.dart';
@@ -39,6 +40,32 @@ void main() {
       expect(figures(tester).first, ExpressiveMaterialShape.circle);
       await press(tester, w.startTimer);
       expect(figures(tester).first, ExpressiveMaterialShape.cookie4Sided);
+    }
+  });
+
+  // Monochrome fills what is chosen with ink. A row whose switch was on was a
+  // black bar.
+  testWidgets('a row with its switch on is no chosen row', (tester) async {
+    for (final style in siteStyles.keys) {
+      await studio.open(tester, 'page=settings&preset=$style', height: 1600);
+      Color ink(String words) => tester
+          .widget<RichText>(
+            find
+                .descendant(
+                  of: find.textContaining(words).first,
+                  matching: find.byType(RichText),
+                )
+                .first,
+          )
+          .text
+          .style!
+          .color!;
+      expect(
+        ink('An agent has a question'),
+        ink('The day is over'),
+        reason:
+            'the words of a switch that is on and of one that is off, $style',
+      );
     }
   });
 
