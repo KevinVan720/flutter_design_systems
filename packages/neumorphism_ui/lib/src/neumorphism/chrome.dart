@@ -1817,8 +1817,9 @@ class NeumorphicScaffold extends StatelessWidget {
               ),
               child: SafeArea(
                 top: false,
-                // From a tablet on its acts end where the page's words end, a key as wide as its words and a row of
-                // them at most 360, as a slab's keys stand at its end; across a phone they take the width.
+                // From a tablet on its acts end where the page's words end, a key as wide as its words, as a slab's keys
+                // stand at its end; across a phone they take the width. What fills a width, a field or a row of keys,
+                // fills the column, on a desktop 360 of it.
                 child: MediaQuery.widthOf(context) >= 600
                     ? onMeasure(
                         Padding(
@@ -1834,7 +1835,11 @@ class NeumorphicScaffold extends StatelessWidget {
                             alignment: AlignmentDirectional.centerEnd,
                             heightFactor: 1,
                             child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 360),
+                              constraints: BoxConstraints(
+                                maxWidth: t.desk && !sheet
+                                    ? 360
+                                    : double.infinity,
+                              ),
                               child: NeumorphicPageFoot(
                                 whole: false,
                                 child: footer!,

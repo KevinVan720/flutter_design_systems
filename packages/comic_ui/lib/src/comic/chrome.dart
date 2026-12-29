@@ -1219,7 +1219,8 @@ class ComicScaffold extends StatelessWidget {
                         ),
                         child: SafeArea(
                           top: false,
-                          // From 600 wide the act is as wide as its words and ends where the page's column ends.
+                          // From 600 wide the act is as wide as its words and ends where the page's column ends. What fills a
+                          // width, a field, fills the column, on a desktop 360 of it.
                           child: _OnMeasure(
                             measure: sheet ? double.infinity : measure,
                             child: Padding(
@@ -1234,8 +1235,10 @@ class ComicScaffold extends StatelessWidget {
                                       alignment: AlignmentDirectional.centerEnd,
                                       heightFactor: 1,
                                       child: ConstrainedBox(
-                                        constraints: const BoxConstraints(
-                                          maxWidth: 360,
+                                        constraints: BoxConstraints(
+                                          maxWidth: t.desk
+                                              ? 360
+                                              : double.infinity,
                                         ),
                                         child: footer!,
                                       ),
