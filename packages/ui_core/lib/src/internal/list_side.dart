@@ -86,6 +86,22 @@ class RawListSide extends SingleChildRenderObjectWidget {
   }
 }
 
+/// Tells what is under it which side of its field a list is on.
+class RawListSideScope extends InheritedWidget {
+  /// A list on [side] of its field.
+  const RawListSideScope({super.key, required this.side, required super.child});
+
+  /// The side: [RawPopoverSide.above] or [RawPopoverSide.below].
+  final RawPopoverSide side;
+
+  /// The side the list round [context] is on; null outside a list.
+  static RawPopoverSide? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<RawListSideScope>()?.side;
+
+  @override
+  bool updateShouldNotify(RawListSideScope old) => old.side != side;
+}
+
 class _RenderListSide extends RenderProxyBox {
   _RenderListSide(
     this.field,

@@ -16,7 +16,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import 'anchored_overlay.dart' show RawPopoverTapRegion;
+import 'anchored_overlay.dart' show RawPopoverSide, RawPopoverTapRegion;
 import 'internal/focus_leaving.dart';
 import 'internal/focus_visible.dart';
 import 'internal/list_side.dart';
@@ -241,7 +241,8 @@ class RawCombobox<T extends Object> extends StatefulWidget {
   /// is taken.
   final String Function(T option) displayStringForOption;
 
-  /// Paints the list's surface; null shows the bare list.
+  /// Paints the list's surface; null shows the bare list. [sideOf] tells it on
+  /// which side of the field it is.
   final RawOptionsSurfaceBuilder? surfaceBuilder;
 
   /// Called with the option taken.
@@ -339,6 +340,12 @@ class RawCombobox<T extends Object> extends StatefulWidget {
   /// appears, and the focus stays in the field. Null (the default): the list
   /// closes and the error goes to [FlutterError.reportError].
   final RawSearchErrorBuilder? errorBuilder;
+
+  /// The side of its field that the list round [context] is on, a combobox's or a
+  /// tag input's: [RawPopoverSide.above] or [RawPopoverSide.below]. Null outside
+  /// such a list, and with [OptionsViewOpenDirection.mostSpace].
+  static RawPopoverSide? sideOf(BuildContext context) =>
+      RawListSideScope.maybeOf(context);
 
   @override
   State<RawCombobox<T>> createState() => _RawComboboxState<T>();
@@ -673,7 +680,7 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
       optionsViewBuilder: (context, onSelected, options) {
         if (options.length == 1 && identical(options.single, _searching)) {
           return _onItsSide(
-            RawSearchScope(
+            (_) => RawSearchScope(
               run: _run,
               child: ListenableBuilder(
                 listenable: _run,
@@ -685,30 +692,36 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
             ),
           );
         }
-        return _onItsSide(_keys.surface(_list(context, onSelected, options)));
+        return _onItsSide(
+          (context) => _keys.surface(_list(context, onSelected, options)),
+        );
       },
     );
   }
 
   // The list, on the side it asks for unless that side can't hold it. A pick
   // in it is a press in a popover the field is in, which stays open.
-  Widget _onItsSide(Widget list) {
+  Widget _onItsSide(WidgetBuilder list) {
     final asked = widget.optionsViewOpenDirection;
     if (asked == OptionsViewOpenDirection.mostSpace) {
-      return RawPopoverTapRegion(child: list);
+      return RawPopoverTapRegion(child: Builder(builder: list));
     }
+    final opensUp =
+        rawListDirection(asked, flipped: _flipped) ==
+        OptionsViewOpenDirection.up;
     final side = RawListSide(
       field: context,
       asked: asked,
-      opensUp:
-          rawListDirection(asked, flipped: _flipped) ==
-          OptionsViewOpenDirection.up,
+      opensUp: opensUp,
       onFlip: (flipped) {
         if (mounted && flipped != _flipped) {
           setState(() => _flipped = flipped);
         }
       },
-      child: list,
+      child: RawListSideScope(
+        side: opensUp ? RawPopoverSide.above : RawPopoverSide.below,
+        child: Builder(builder: list),
+      ),
     );
     return RawPopoverTapRegion(child: side);
   }

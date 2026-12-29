@@ -6,13 +6,12 @@ library;
 
 import 'dart:async';
 
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../anchored_overlay.dart';
+import '../menu_row.dart';
 import '../menubar.dart';
-import '../pressable.dart';
 import 'surface_focus.dart';
 
 /// How a menu's rows and panels are painted, handed down its submenus.
@@ -28,7 +27,7 @@ class RawMenuPainters {
     this.mouseCursor,
   });
 
-  /// The cursor over a row; null: [RawButton]'s.
+  /// The cursor over a row; null: [RawMenuRow]'s.
   final MouseCursor? mouseCursor;
 
   /// Paints a row.
@@ -45,180 +44,6 @@ class RawMenuPainters {
 
   /// Whether a pointer over a row moves keyboard focus there.
   final bool highlightFollowsPointer;
-}
-
-/// The states a row is painted with when the highlight follows the pointer:
-/// one current row highlighted, the one with the focus ([current]), hovered
-/// when the pointer moved last ([byPointer]) and focused when the keyboard
-/// did (as [states] says: in the keyboard's highlight mode); no other row
-/// hovered or focused.
-Set<WidgetState> rawMenuRowStates(
-  Set<WidgetState> states, {
-  required bool current,
-  required bool byPointer,
-}) {
-  final out = {...states}
-    ..remove(WidgetState.hovered)
-    ..remove(WidgetState.focused);
-  if (current) {
-    if (byPointer) {
-      out.add(WidgetState.hovered);
-    } else if (states.contains(WidgetState.focused)) {
-      out.add(WidgetState.focused);
-    }
-  }
-  return out;
-}
-
-/// A menu's row: a [RawButton] that, with [highlightFollowsPointer],
-/// takes keyboard focus as a pointer moves over it (a disabled one gives it
-/// to the surface: no row highlighted), highlights none as the pointer
-/// leaves it for no other row, and paints [rawMenuRowStates].
-class RawMenuRow extends StatefulWidget {
-  /// A row [semanticLabel]led, that [onPressed] presses; null disables it.
-  const RawMenuRow({
-    super.key,
-    required this.onPressed,
-    required this.semanticLabel,
-    required this.builder,
-    this.focusNode,
-    this.semanticHint,
-    this.checked,
-    this.selected = false,
-    this.expanded,
-    this.highlightFollowsPointer = true,
-    this.onPointerOver,
-    this.mouseCursor,
-    this.autofocus = false,
-    this.semanticSelected,
-  });
-
-  /// Whether it takes the focus as it mounts (a select's chosen option).
-  final bool autofocus;
-
-  /// A screen reader's selected flag, for a row that is a choice; null
-  /// leaves it out.
-  final bool? semanticSelected;
-
-  /// The cursor over it; null: [RawButton]'s.
-  final MouseCursor? mouseCursor;
-
-  /// The row's focus; null: its own.
-  final FocusNode? focusNode;
-
-  /// Presses it; null disables it.
-  final VoidCallback? onPressed;
-
-  /// What a screen reader calls it.
-  final String semanticLabel;
-
-  /// What a screen reader adds (its shortcut).
-  final String? semanticHint;
-
-  /// Its check, for a row that toggles.
-  final bool? checked;
-
-  /// Whether its submenu is open.
-  final bool selected;
-
-  /// Whether its submenu is open, for a row that opens one.
-  final bool? expanded;
-
-  /// Whether the pointer moves keyboard focus.
-  final bool highlightFollowsPointer;
-
-  /// Told as a pointer comes over it (a submenu's row opens its menu).
-  final VoidCallback? onPointerOver;
-
-  /// Paints it for its states.
-  final Widget Function(BuildContext context, Set<WidgetState> states) builder;
-
-  @override
-  State<RawMenuRow> createState() => _RawMenuRowState();
-}
-
-class _RawMenuRowState extends State<RawMenuRow> {
-  FocusNode? _own;
-
-  FocusNode get _node =>
-      widget.focusNode ?? (_own ??= FocusNode(debugLabel: 'menu row'));
-
-  @override
-  void dispose() {
-    _own?.dispose();
-    super.dispose();
-  }
-
-  // The pointer over the row: the keys come here, or, on a disabled row,
-  // go to the surface (none lit).
-  void _over(RawSurfaceFocus shared) {
-    if (widget.onPressed == null || !_node.canRequestFocus) {
-      shared.focusSurface();
-    } else if (!_node.hasPrimaryFocus) {
-      _node.requestFocus();
-    }
-  }
-
-  // The pointer left the row: none lit, unless the keys moved last (or the
-  // next row takes it, in the same dispatch).
-  void _left(RawSurfaceFocus shared) {
-    if (!mounted || !shared.byPointer.value || !_node.hasPrimaryFocus) return;
-    shared.focusSurface();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final shared = widget.highlightFollowsPointer
-        ? RawSurfaceFocus.maybeOf(context)
-        : null;
-    final node = _node;
-    Widget row = RawButton(
-      focusNode: node,
-      onPressed: widget.onPressed,
-      mouseCursor: widget.mouseCursor,
-      checked: widget.checked,
-      selected: widget.selected,
-      semanticSelected: widget.semanticSelected,
-      autofocus: widget.autofocus,
-      expanded: widget.expanded,
-      semanticLabel: widget.semanticLabel,
-      semanticHint: widget.semanticHint,
-      excludeSemantics: true,
-      builder: (context, states, _) {
-        if (shared == null) return widget.builder(context, states);
-        return ListenableBuilder(
-          listenable: Listenable.merge([shared.byPointer, node]),
-          builder: (context, _) => widget.builder(
-            context,
-            rawMenuRowStates(
-              states,
-              current: node.hasPrimaryFocus,
-              byPointer: shared.byPointer.value,
-            ),
-          ),
-        );
-      },
-    );
-    final onPointerOver = widget.onPointerOver;
-    if (shared != null || onPointerOver != null) {
-      row = MouseRegion(
-        onEnter: (_) {
-          if (shared != null) _over(shared);
-          onPointerOver?.call();
-        },
-        // Not a finger's hover: the web sends one as a finger lifts, and no
-        // exit follows it.
-        onHover: shared == null
-            ? null
-            : (event) {
-                if (event.kind != PointerDeviceKind.touch) _over(shared);
-              },
-        onExit: shared == null ? null : (_) => _left(shared),
-        child: row,
-      );
-    }
-    return row;
-  }
 }
 
 /// A menu's panel of [entries], painted by [painters]: its rows and typed
