@@ -179,7 +179,8 @@ class _RawTooltipFocusTriggerState extends State<RawTooltipFocusTrigger> {
 
   @override
   Widget build(BuildContext context) => MouseRegion(
-    opaque: false,
+    // Hit where the control is hit, as if nothing stood round it.
+    hitTestBehavior: HitTestBehavior.deferToChild,
     onEnter: (_) {
       _over = true;
       _watch();
