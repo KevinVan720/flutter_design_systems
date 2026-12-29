@@ -231,10 +231,10 @@ class RenderWeSurface extends RenderProxyBox {
     }
   }
 
-  // A line inside a row is a little round at every corner, also where the row
-  // is not.
+  // A line inside a row is at every corner as round as a block's, one in from
+  // its edge: words under a field end the block at any row.
   static RRect _inside(RRect box) {
-    Radius round(Radius own) => Radius.circular(math.max(own.x, 4));
+    Radius round(Radius own) => Radius.circular(math.max(own.x, 7));
     return RRect.fromRectAndCorners(
       box.outerRect,
       topLeft: round(box.tlRadius),

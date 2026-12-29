@@ -19,7 +19,8 @@
 - The ring of the keyboard touches nothing beside it: in a `WePagination`, a `WeBreadcrumb`, a `WeDonutChart` and the
   legend of a `WeMeter`. Each half of a `WeSplitButton` has its own inside the button, and the one round the copy button
   of a `WeCodeBlock` keeps off its edge. On a dark shade of a `WeColorPicker` it is white, and round a square corner it
-  is square. In a field with a button in it, a `WeTimeField`, it goes round one of them and no longer round both.
+  is square. In a field with a button in it, a `WeTimeField`, it goes round one of them and no longer round both. In a
+  row it is as round as the block, whose corner cut it away beside the words under a field.
 - A `WeTooltip` stands clear of that ring, and the list of a `WeBoard`'s column no longer cuts it off its first card.
 - One's own message is on the light green in care mode too, `WeColors.careLight.lightGreen`. Black on the dark green was
   hard to read.

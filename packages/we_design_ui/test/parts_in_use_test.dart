@@ -499,6 +499,48 @@ void main() {
     expect(wide.last, closeTo(402, 16));
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
+  testWidgets('the line of focus in a row is as round as the block', (
+    tester,
+  ) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(800, 600);
+    addTearDown(tester.view.reset);
+    await show(
+      tester,
+      const WeListGroup(
+        inset: true,
+        children: [
+          WeTextField(labelText: 'Amount', errorText: 'At most 8 figures'),
+          WeTextField(
+            key: ValueKey('note'),
+            labelText: 'Note',
+            autofocus: true,
+            helperText: 'Only you see it.',
+          ),
+          WeListTile(title: Text('Receipts'), onTap: _nothing),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    final field = tester.getRect(
+      find
+          .descendant(
+            of: find.byKey(const ValueKey('note')),
+            matching: find.byType(WeSurface),
+          )
+          .first,
+    );
+    final picture = await _seen(tester);
+    final wide = tester.view.physicalSize.width ~/ 1;
+    Color at(Offset place) => _colorIn(picture, wide, place.dx, place.dy);
+    // Where the line runs through a corner as round as the block's: it is as
+    // firm there as at the side, and not cut away.
+    final line = at(field.topLeft + Offset(0.5, field.height / 2));
+    final corner = at(field.topLeft + const Offset(3.2, 3.2));
+    expect(_apart(corner, line), lessThan(0.2));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
   testWidgets('a button in a field has the one line of focus', (tester) async {
     await show(
       tester,
