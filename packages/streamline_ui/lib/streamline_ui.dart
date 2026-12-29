@@ -73,7 +73,7 @@ export 'src/theme/fonts.dart';
 export 'src/theme/merge.dart';
 export 'src/theme/motion.dart';
 export 'src/theme/style.dart';
-export 'src/theme/theme.dart';
+export 'src/theme/theme.dart' hide streamlinePartTheme, streamlineThemesFrom;
 export 'src/parts/animated_rows.dart';
 export 'src/parts/arriving_text.dart';
 export 'src/parts/code_block.dart';

@@ -15,6 +15,7 @@ import 'entries.dart';
 import 'field_room.dart';
 import 'menus.dart';
 import 'rim_scroll.dart';
+import 'route_theme.dart';
 
 /// A small enamel plate in a chrome rim that floats over the page, sliding
 /// a few pixels toward its anchor as it opens.
@@ -646,6 +647,7 @@ Future<T?> showStreamlineBottomSheet<T>({
   double? dialogFrom = 600,
 }) {
   final theme = StreamlineTheme.of(context);
+  final dressed = streamlineRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       // Clear of a phone's status bar.
@@ -655,9 +657,8 @@ Future<T?> showStreamlineBottomSheet<T>({
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel,
-      builder: (context, details) => StreamlineTheme(
-        data: theme,
-        child: Align(
+      builder: (context, details) => dressed(
+        Align(
           alignment: Alignment.bottomCenter,
           heightFactor: 1,
           child: ConstrainedBox(
@@ -776,6 +777,7 @@ Future<T?> showStreamlineSideSheet<T>({
   bool barrierDismissible = true,
 }) {
   final theme = StreamlineTheme.of(context);
+  final dressed = streamlineRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       edge: edge,
@@ -783,9 +785,8 @@ Future<T?> showStreamlineSideSheet<T>({
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
       semanticLabel: semanticLabel,
-      builder: (context, sheet) => StreamlineTheme(
-        data: theme,
-        child: StreamlineSideSheet(
+      builder: (context, sheet) => dressed(
+        StreamlineSideSheet(
           title: title,
           footer: footer,
           edge: edge,
@@ -1014,6 +1015,7 @@ Future<void> showStreamlineActionSheet({
   double? dialogFrom = 600,
 }) async {
   final theme = StreamlineTheme.of(context);
+  final dressed = streamlineRouteTheme(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<StreamlineSheetAction>(
         RawBottomSheetRoute<StreamlineSheetAction>(
@@ -1022,9 +1024,8 @@ Future<void> showStreamlineActionSheet({
           dialogFrom: dialogFrom,
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,
-          builder: (context, details) => StreamlineTheme(
-            data: theme,
-            child: Align(
+          builder: (context, details) => dressed(
+            Align(
               alignment: Alignment.bottomCenter,
               heightFactor: 1,
               child: ConstrainedBox(
@@ -1223,6 +1224,7 @@ Future<void> showStreamlineCommandPalette(
 }) async {
   final theme = StreamlineTheme.of(context);
   final reduce = rawReduceMotionOf(context);
+  final dressed = streamlineRouteTheme(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<StreamlineCommand>(
         RawModalDialogRoute<StreamlineCommand>(
@@ -1243,9 +1245,8 @@ Future<void> showStreamlineCommandPalette(
                 child: palette,
               );
             }
-            return StreamlineTheme(
-              data: theme,
-              child: RawAboveKeyboard(
+            return dressed(
+              RawAboveKeyboard(
                 child: SafeArea(
                   child: RawSteadyAlign(
                     alignment: const Alignment(0, -0.6),
