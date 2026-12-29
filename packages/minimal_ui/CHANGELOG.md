@@ -4,6 +4,8 @@
 
 - The frame a `MinimalSearchField` draws round itself with the focus has the field's own corners, as every other field's.
   It took the theme's.
+- No corner of a `MinimalMessageBubble` is rounder than the bubble, and none of a `MinimalPaletteSwatch` rounder than a
+  small control's: in a square theme both are square.
 - What stands outside an edge follows its corner: the keyboard's ring round a square button, and the rim of a square
   `MinimalBadge`, are square. They were rounded by their distance.
 - In a `MinimalSegmentedButton` whose style gives it one corner all round, full for a pill, the chosen segment has it all
