@@ -34,6 +34,8 @@
 - With less motion a page is there, and gone, within 100 ms, also a `GlossSheetPage` with `fullScreen`. With an iPhone's
   Reduce Motion it faded for as long as it otherwise moves, 380 ms.
 - An open dialog or sheet follows the app's theme when it changes. It kept the one it was opened in.
+- Under the pointer the head of a `GlossDisclosure` in a `GlossDisclosureGroup` or a `GlossAccordion` stands clear of the
+  well's edge, as a list row does. It covered the edge above the first head and below the last.
 
 ## 5.7.0
 

@@ -164,68 +164,79 @@ class _GlossDisclosureState extends State<GlossDisclosure> {
             Directionality.of(context),
           );
           final radius = glossCorner(theme, RawCorner.small);
+          // In a well the head's plate stands clear of the well's edge and of
+          // the lines between the heads, as a list row's does; alone it is as
+          // tall as its head.
+          final clear = _InGroup.of(context) ? GlossSpacing.tight : 0.0;
           // Its head glazes evenly across the whole row under the pointer
           // or the keys (the keys' lights its rim in the gel's colour), and
           // sinks under a press.
-          return ConstrainedBox(
-            constraints: BoxConstraints(minHeight: theme.controlHeight + 4),
-            child: AnimatedGlossSurface(
-              decoration: pressed
-                  ? GlossSurfaceDecoration.well(
-                      c,
-                      radius: radius,
-                    ).copyWith(lift: -0.6, corners: corners)
-                  : glossRowGlaze(
-                      c,
-                      highlight: states.contains(WidgetState.hovered) ? 1 : 0,
-                      keyed: keyed ? 1 : 0,
-                      radius: radius,
-                      corners: corners,
-                    ),
-              // Its words 8 in from its plate, as a row's stand in theirs;
-              // the body under it on the same line.
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: GlossSpacing.small,
-                  vertical: GlossSpacing.small,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          glossContent(
-                            widget.title,
-                            style: theme.textTheme.label
-                                .copyWith(color: c.text)
-                                .merge(layered.textStyle),
-                          ),
-                          if (widget.subtitle != null)
+          return Padding(
+            padding: EdgeInsets.symmetric(vertical: clear),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: theme.controlHeight + 4 - 2 * clear,
+              ),
+              child: AnimatedGlossSurface(
+                decoration: pressed
+                    ? GlossSurfaceDecoration.well(
+                        c,
+                        radius: radius,
+                      ).copyWith(lift: -0.6, corners: corners)
+                    : glossRowGlaze(
+                        c,
+                        highlight: states.contains(WidgetState.hovered) ? 1 : 0,
+                        keyed: keyed ? 1 : 0,
+                        radius: radius,
+                        corners: corners,
+                      ),
+                // Its words 8 in from its plate, as a row's stand in theirs;
+                // the body under it on the same line.
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: GlossSpacing.small,
+                    vertical: GlossSpacing.small - clear,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                             glossContent(
-                              widget.subtitle!,
-                              style: theme.textTheme.secondary,
+                              widget.title,
+                              style: theme.textTheme.label
+                                  .copyWith(color: c.text)
+                                  .merge(layered.textStyle),
                             ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: GlossSpacing.medium),
-                    SizedBox.square(
-                      dimension: 28,
-                      child: AnimatedGlossSurface(
-                        decoration: GlossSurfaceDecoration.pearl(c).copyWith(
-                          travel: states.contains(WidgetState.pressed) ? 1 : 0,
+                            if (widget.subtitle != null)
+                              glossContent(
+                                widget.subtitle!,
+                                style: theme.textTheme.secondary,
+                              ),
+                          ],
                         ),
-                        child: Center(
-                          child: GlossChevron(
-                            open: details.isExpanded,
-                            color: glossBeadColor(c),
+                      ),
+                      const SizedBox(width: GlossSpacing.medium),
+                      SizedBox.square(
+                        dimension: 28,
+                        child: AnimatedGlossSurface(
+                          decoration: GlossSurfaceDecoration.pearl(c).copyWith(
+                            travel: states.contains(WidgetState.pressed)
+                                ? 1
+                                : 0,
+                          ),
+                          child: Center(
+                            child: GlossChevron(
+                              open: details.isExpanded,
+                              color: glossBeadColor(c),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
