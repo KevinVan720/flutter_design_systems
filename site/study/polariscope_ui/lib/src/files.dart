@@ -70,7 +70,7 @@ class _FileMark extends StatelessWidget {
         SizedBox.square(
           dimension: 48,
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(context.polar.shapes.field + 2),
             child: Semantics(
               image: file.picture != null,
               label: file.picture == null

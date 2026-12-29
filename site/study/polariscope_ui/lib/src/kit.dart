@@ -417,7 +417,12 @@ class _ModelKit extends StudioKit {
     BuildContext context,
     Widget child, {
     required EdgeInsets padding,
-  }) => _Piece(load: null, padding: padding, radius: 14, child: child);
+  }) => _Piece(
+    load: null,
+    padding: padding,
+    radius: context.polar.shapes.control,
+    child: child,
+  );
 
   @override
   Widget terms(
@@ -1418,7 +1423,7 @@ class _ModelKit extends StudioKit {
     final c = context.polar.colors;
     return _Piece(
       load: over ? 1 : 0,
-      radius: 14,
+      radius: context.polar.shapes.control,
       padding: EdgeInsets.zero,
       child: Center(
         child: Text(
