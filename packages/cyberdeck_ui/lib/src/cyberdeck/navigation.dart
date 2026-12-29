@@ -1456,7 +1456,8 @@ class CyberdeckScreen extends StatefulWidget {
   /// Its top bar.
   final Widget? topBar;
 
-  /// Buttons at its foot (a form's Save).
+  /// Buttons at its foot (a form's Save). One button is as wide as the page on
+  /// a phone; from 600 wide it is as wide as its words, at the end.
   final Widget? footer;
 
   /// Whether the body scrolls.
@@ -1734,7 +1735,8 @@ class _CyberdeckScreenState extends State<CyberdeckScreen> {
                                 alignment: AlignmentDirectional.centerEnd,
                                 child: foot,
                               )
-                            : foot,
+                            // On a phone the one act is as wide as the page.
+                            : SizedBox(width: double.infinity, child: foot),
                       ),
                     ),
                   ),

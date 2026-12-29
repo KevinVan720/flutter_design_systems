@@ -1,5 +1,10 @@
 ## 5.11.0
 
+### Changed
+
+- On a phone the button in a `CyberdeckScreen`'s footer is as wide as the page. It was as wide as its words, in the
+  middle. From 600 wide it stands at the end, as wide as its words, as before.
+
 ### Fixed
 
 - An entry is drawn as given in a `CyberdeckContextMenu` and a `CyberdeckMenuBar`: its `leading` stands before its words
