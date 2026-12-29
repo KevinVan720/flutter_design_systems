@@ -289,9 +289,9 @@ final Map<String, (Widget Function(), List<LogicalKeyboardKey>)> _parts = {
     [_tab, _tab],
   ),
   'meter of parts': (
-    () => TermMeter.parts(
-      const [RawMeterPart('photos', 40), RawMeterPart('music', 25)],
-      label: const Text('storage'),
+    () => const TermMeter.parts(
+      [RawMeterPart('photos', 40), RawMeterPart('music', 25)],
+      label: Text('storage'),
       total: 100,
     ),
     [_tab, _down, _right],
