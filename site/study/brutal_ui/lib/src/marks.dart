@@ -726,7 +726,7 @@ Widget _barOf(
                       alignment: AlignmentDirectional.centerStart,
                       child: Semantics(
                         header: true,
-                        child: facts == null || largeText(context)
+                        child: facts == null || barHasOneLine(context)
                             ? one
                             : Column(
                                 mainAxisSize: MainAxisSize.min,

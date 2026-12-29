@@ -41,6 +41,12 @@ class WeekReadings {
 /// phone's column too narrow for a long word.
 bool largeText(BuildContext context) => StintTextSize.of(context) >= 1.4;
 
+/// Whether the text is too large for two lines in a bar that keeps its height. A
+/// phone's bar is set smaller and has room for them as long as text isn't large.
+bool barHasOneLine(BuildContext context) =>
+    largeText(context) ||
+    MediaQuery.sizeOf(context).width >= 600 && StintTextSize.of(context) > 1.25;
+
 /// The reader's text size, 1 at the usual one, over a look that sets it in its
 /// type itself and leaves [MediaQuery.textScalerOf] none.
 class StintTextSize extends InheritedWidget {

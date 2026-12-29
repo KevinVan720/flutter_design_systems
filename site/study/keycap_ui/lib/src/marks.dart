@@ -514,7 +514,7 @@ Widget _barOf(
     children: [
       if (!context.isPhone) ?mark,
       Expanded(
-        child: facts == null || largeText(context)
+        child: facts == null || barHasOneLine(context)
             ? RawCapCenter(child: one)
             : Column(
                 mainAxisSize: MainAxisSize.min,

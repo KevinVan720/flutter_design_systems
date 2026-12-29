@@ -65,7 +65,7 @@ class _Page extends StatelessWidget {
       final under =
           acts.isNotEmpty &&
           !phone &&
-          largeText(context) &&
+          StintTextSize.of(context) > 1 &&
           box.maxWidth / StintTextSize.of(context) < 560;
       final name = Semantics(
         header: true,
