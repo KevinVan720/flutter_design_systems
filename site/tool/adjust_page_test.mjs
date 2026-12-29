@@ -196,6 +196,18 @@ await check('A component’s page shows only the settings that are seen there', 
   assert.equal(await slider(page, 'shadow').isVisible(), false, 'nobody sees a shadow in the dark');
 });
 
+await check('What stands behind the glass is offered beside what is seen, without a word under it', 'slider/liquid_glass/', {}, async page => {
+  await page.waitForFunction(() => document.querySelector('#adjust [data-setting="behind"]'));
+  await page.click('#adjust summary');
+  const under = id => page.locator('#adjust .adjust-row:has([data-setting="' + id + '"]) small');
+  assert.equal(await under('bend').textContent(), 'While it is pressed');
+  assert.equal(await under('behind').isVisible(), false);
+  // Where nothing is seen it isn't offered alone.
+  await page.goto(args.base + 'toggle-group/liquid_glass/');
+  await page.waitForTimeout(1500);
+  assert.equal(await page.locator('#adjust').isVisible(), false);
+});
+
 // Every slider in the dock, and the example above it.
 const docked = async (page, picture) => {
   const at = await page.evaluate(picture => {

@@ -604,7 +604,7 @@ html.locked { overflow: hidden; }
   .settings { position: fixed; z-index: 40; inset-block: 0; right: 0; width: min(340px, calc(100vw - 40px)); border: 0; box-shadow: -14px 0 34px #0003; transform: translateX(100%); visibility: hidden; transition: transform .22s ease, visibility 0s .22s; }
   .settings.open { transform: none; visibility: visible; transition: transform .22s ease; touch-action: pan-y; }
 }
-@media (max-width: 1299px) {
+@media (max-width: 1319px) {
   .stint-bar .lead { visibility: hidden; }
 }
 @media (min-width: 1024px) and (max-width: 1199px) {

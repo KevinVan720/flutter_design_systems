@@ -244,7 +244,7 @@ class AdjustSection {
   seen(setting) {
     const {on} = this.chosen;
     const acts = on && this.data.acts?.[on.component];
-    if (!acts) return 'r';
+    if (!acts || setting.kind === 'ground') return 'r';
     return (acts[setting.id] || '----')[(on.phone ? 2 : 0) + (this.chosen.night ? 1 : 0)];
   }
 
@@ -287,7 +287,7 @@ class AdjustSection {
       const row = control.closest('.adjust-row');
       // What somebody has changed stays in sight, to be taken back, also while it passes the style's own value.
       if (this.values.has(setting.id)) this.stay.add(setting.id);
-      row.hidden = this.gone(setting) || this.seen(setting) === '-' && !this.stay.has(setting.id) && setting.kind !== 'ground';
+      row.hidden = this.gone(setting) || this.seen(setting) === '-' && !this.stay.has(setting.id);
       if (row.hidden) continue;
       (setting.kind === 'ground' ? ground : shown).push(setting);
       const note = row.querySelector('small');
