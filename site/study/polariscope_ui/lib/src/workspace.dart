@@ -202,22 +202,21 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!opened)
-            StintSide(
-              child: SafeArea(
-                right: false,
-                left: false,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(12, 16, 12, 16),
-                  child: PolariscopeNavigationRail(
-                    action: Center(child: _startNew),
-                    destinations: items,
-                    selectedIndex: open,
-                    onDestinationSelected: (i) => go(places[i]),
-                  ),
+          StintSide(
+            child: SafeArea(
+              right: false,
+              left: false,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(12, 16, 12, 16),
+                child: PolariscopeNavigationRail(
+                  action: Center(child: _startNew),
+                  destinations: items,
+                  selectedIndex: open,
+                  onDestinationSelected: (i) => go(places[i]),
                 ),
               ),
             ),
+          ),
           Expanded(child: page),
         ],
       );

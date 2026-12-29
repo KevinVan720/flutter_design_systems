@@ -189,15 +189,14 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!opened)
-            StintSide(
-              child: NeumorphicNavigationRail(
-                leading: _startNew,
-                items: items,
-                selectedIndex: open,
-                onDestinationSelected: (i) => go(places[i]),
-              ),
+          StintSide(
+            child: NeumorphicNavigationRail(
+              leading: _startNew,
+              items: items,
+              selectedIndex: open,
+              onDestinationSelected: (i) => go(places[i]),
             ),
+          ),
           Expanded(child: page),
         ],
       );
