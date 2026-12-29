@@ -1,3 +1,10 @@
+## 5.8.1
+
+### Fixed
+
+- With several lines in a `SketchTextField` the `trailing` stands on the last one, in its middle, at 200 % text and in
+  every size of field. It stood at the top. A message field of one line is as high as any other field.
+
 ## 5.8.0
 
 ### Added
