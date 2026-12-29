@@ -29,3 +29,5 @@ flutter:
     - packages/stint_minimal/assets/InterTight-OFL.txt
     - packages/stint_minimal/assets/Cabin.ttf
     - packages/stint_minimal/assets/Cabin-OFL.txt
+    - packages/stint_minimal/assets/PlusJakartaSans.ttf
+    - packages/stint_minimal/assets/PlusJakartaSans-OFL.txt

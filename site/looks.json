@@ -2182,7 +2182,8 @@
       "dairy": "Dairy",
       "merge": "Merge",
       "swiss_poster": "Swiss poster",
-      "metro_map": "Metro map"
+      "metro_map": "Metro map",
+      "pinboard": "Pinboard"
     },
     "styleCredits": {
       "bento": {
@@ -2214,6 +2215,11 @@
         "after": "Grommet",
         "url": "https://grommet.io",
         "licence": "Apache-2.0"
+      },
+      "pinboard": {
+        "after": "Gestalt",
+        "url": "https://gestalt.pinterest.systems",
+        "licence": "Apache-2.0"
       }
     },
     "styleFonts": {
@@ -2244,6 +2250,14 @@
           "family": "Cabin",
           "file": "Cabin.ttf",
           "licence": "Cabin-OFL.txt",
+          "sets": "everything"
+        }
+      ],
+      "pinboard": [
+        {
+          "family": "Plus Jakarta Sans",
+          "file": "PlusJakartaSans.ttf",
+          "licence": "PlusJakartaSans-OFL.txt",
           "sets": "everything"
         }
       ]
@@ -2533,6 +2547,32 @@
             "#1c1612"
           ]
         }
+      ],
+      "pinboard": [
+        {
+          "id": "pinboard_blue",
+          "name": "Blue",
+          "day": [
+            "#0a5fd6",
+            "#ffffff"
+          ],
+          "night": [
+            "#1f71e6",
+            "#000000"
+          ]
+        },
+        {
+          "id": "pinboard_green",
+          "name": "Green",
+          "day": [
+            "#006b4f",
+            "#ffffff"
+          ],
+          "night": [
+            "#00875f",
+            "#000000"
+          ]
+        }
       ]
     },
     "parts": {
@@ -2548,7 +2588,8 @@
       "dairy": "minimal_presets.dart#dairyStyle",
       "merge": "minimal_presets.dart#mergeStyle",
       "swiss_poster": "minimal_presets.dart#swissPosterStyle",
-      "metro_map": "minimal_presets.dart#metroMapStyle"
+      "metro_map": "minimal_presets.dart#metroMapStyle",
+      "pinboard": "minimal_presets.dart#pinboardStyle"
     }
   },
   "neumorphism": {

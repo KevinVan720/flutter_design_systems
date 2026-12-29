@@ -177,7 +177,7 @@ double _tabFoot(BuildContext context) {
   final plate = t.components.navigationBar?.backgroundColor?.resolve(const {
     WidgetState.selected,
   });
-  return plate != null && t.shapeScheme.corners.small == 0
+  return (plate?.a ?? 0) > 0 && t.shapeScheme.corners.small == 0
       ? MediaQuery.paddingOf(context).bottom
       : 0;
 }
@@ -206,6 +206,7 @@ class _Destination extends StatelessWidget {
     final own = rail ? t.components.navigationRail : t.components.navigationBar;
     final plate =
         own?.backgroundColor?.resolve(here) ?? (rail ? t.muted : null);
+    final plated = own?.backgroundColor != null && (plate?.a ?? 0) > 0;
     final ink = selected
         ? own?.foregroundColor?.resolve(here) ?? t.foreground
         : states.contains(WidgetState.hovered)
@@ -226,11 +227,11 @@ class _Destination extends StatelessWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: selected && own?.backgroundColor != null
-                    ? ink
-                    : t.primary,
+                color: selected && plated ? ink : t.primary,
                 border: Border.all(
-                  color: selected ? plate ?? t.background : t.background,
+                  color: selected && (plate?.a ?? 0) > 0
+                      ? plate!
+                      : t.background,
                   width: 1.5,
                 ),
               ),

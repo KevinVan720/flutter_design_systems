@@ -230,6 +230,7 @@ class _SideRow extends StatelessWidget {
     final place = t.components.navigationDrawer;
     final plate = place?.backgroundColor?.resolve(here) ?? t.muted;
     final words = place?.foregroundColor?.resolve(here) ?? t.foreground;
+    final plated = place?.backgroundColor != null && plate.a > 0;
     final marked = switch (state) {
       RawWorkState.working ||
       RawWorkState.needsYou ||
@@ -286,7 +287,7 @@ class _SideRow extends StatelessWidget {
                 MinimalStatusIcon.work(
                   state!,
                   size: 14,
-                  style: selected && place?.backgroundColor != null
+                  style: selected && plated
                       ? MinimalStyle(iconColor: WidgetStatePropertyAll(words))
                       : null,
                 ),
@@ -302,9 +303,7 @@ class _SideRow extends StatelessWidget {
               if (end case final end?)
                 IconTheme.merge(
                   data: IconThemeData(
-                    color: selected && place?.backgroundColor != null
-                        ? words
-                        : t.mutedForeground,
+                    color: selected && plated ? words : t.mutedForeground,
                   ),
                   child: end,
                 ),

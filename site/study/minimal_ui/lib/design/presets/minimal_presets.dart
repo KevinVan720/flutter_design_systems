@@ -1,4 +1,4 @@
-// Nine ways to make Minimal an app's own, written with the look's public API
+// Ten ways to make Minimal an app's own, written with the look's public API
 // only (README "Make it yours"). Each preset is a style and its own colours,
 // apart: the style (corners, lines, type, density, cards, dividers, depth,
 // icon stroke and part themes) reads colours by role only, so it lays over
@@ -6,16 +6,16 @@
 // the colours give its theme in light and dark mode. The later ones leave
 // what the look itself keeps to where their idea asks for it: Bento's boxes
 // are raised and its buttons are pills, Magazine's fields are a line, Swiss
-// poster and Metro map draw in lines of two pixels and more. Every one keeps
-// an icon stroke Lucide cuts (1.5 to 2) and a 40 px target. Copy the one
-// nearest your brand and change what you like; none is part of the package's
-// API.
+// poster and Metro map draw in lines of two pixels and more, Pinboard in none.
+// Every one keeps an icon stroke Lucide cuts (1.5 to 2). Copy the one nearest
+// your brand and change what you like; none is part of the package's API.
 //
 // Magazine's headings are set in Bodoni Moda and Dairy's in Outfit, all of
-// Swiss poster in Inter Tight and all of Metro map in Cabin, each under the SIL
-// Open Font License: copy the file and its licence and list it under `fonts:`
-// in your own pubspec.yaml. The Cabin here has figures of equal width, cut from
-// its narrower widths, for clocks and columns.
+// Swiss poster in Inter Tight, of Metro map in Cabin and of Pinboard in Plus
+// Jakarta Sans, each under the SIL Open Font License: copy the file and its
+// licence and list it under `fonts:` in your own pubspec.yaml. The Cabin here
+// has figures of equal width, cut from its narrower widths, for clocks and
+// columns, and the Plus Jakarta Sans a wider word space.
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -63,7 +63,7 @@ class MinimalPreset {
   MinimalThemeData theme(Brightness brightness) => style(colors(brightness));
 }
 
-/// The look as it ships, then the nine presets.
+/// The look as it ships, then the ten presets.
 const minimalPresets = <MinimalPreset>[
   MinimalPreset(
     id: 'minimal',
@@ -167,6 +167,16 @@ const minimalPresets = <MinimalPreset>[
     style: metroMapStyle,
     palettes: metroMapPalettes,
   ),
+  MinimalPreset(
+    id: 'pinboard',
+    name: 'Pinboard',
+    description:
+        'A board of pins: soft boxes the colour of sand on white, no line '
+        'anywhere, black where you are, and a single red.',
+    colors: pinboardColors,
+    style: pinboardStyle,
+    palettes: pinboardPalettes,
+  ),
 ];
 
 /// A palette drawn for one preset, in light and in dark mode.
@@ -228,7 +238,7 @@ class MinimalPresetPalette {
         warning: page.warning,
         warningText: page.warning,
         info: page.primary,
-        ring: page.primary,
+        ring: page.ring ?? page.primary,
         selection: page.muted,
       ),
     );
@@ -254,6 +264,7 @@ class MinimalPresetPage {
     this.successText,
     this.primaryText,
     this.warning,
+    this.ring,
   });
 
   /// The accent.
@@ -299,6 +310,10 @@ class MinimalPresetPage {
 
   /// That green as words on the page.
   final Color? successText;
+
+  /// The ring round what the keyboard is on, where the accent would read as an
+  /// error.
+  final Color? ring;
 }
 
 /// The theme of the palette [id] among every preset's own.
@@ -1876,6 +1891,288 @@ const metroMapPalettes = <MinimalPresetPalette>[
       border: Color(0xFF473A31),
       borderStrong: Color(0xFFFF9452),
       danger: Color(0xFFFF7A93),
+    ),
+  ),
+];
+
+/// Pinboard's colours: sand and black on white, and one red.
+MinimalThemeData pinboardColors(Brightness brightness) =>
+    pinboardPalettes.first.theme(brightness);
+
+/// Pinboard, after Gestalt: what belongs together lies in a soft box, a shade
+/// off the page, and nothing has a line. What is chosen is black, and the one
+/// colour is kept for the act that matters. Set in Plus Jakarta Sans.
+MinimalThemeData pinboardStyle(MinimalThemeData palette) {
+  final colors = palette.colors;
+  final text = palette.text;
+  final dark = palette.brightness == Brightness.dark;
+  TextStyle face(TextStyle s) => s.copyWith(
+    fontFamily: 'Plus Jakarta Sans',
+    fontFamilyFallback: [?s.fontFamily, ...?s.fontFamilyFallback],
+    letterSpacing: 0,
+    wordSpacing: 0,
+  );
+  TextStyle head(TextStyle s, double size, double line) => face(s).copyWith(
+    fontWeight: FontWeight.w700,
+    fontSize: size,
+    height: line / size,
+    letterSpacing: size * -.02,
+  );
+  const none = WidgetStatePropertyAll(BorderSide.none);
+  WidgetStatePropertyAll<Color> fill(Color color) =>
+      WidgetStatePropertyAll(color);
+  WidgetStatePropertyAll<OutlinedBorder> corner(double radius) =>
+      WidgetStatePropertyAll(
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(radius)),
+        ),
+      );
+  final button = MinimalStyle(
+    shape: corner(16),
+    side: none,
+    fixedSize: const WidgetStatePropertyAll(Size.fromHeight(40)),
+    padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 16)),
+  );
+  // At least this tall: a text area grows past it.
+  final field = MinimalStyle(
+    shape: corner(16),
+    side: none,
+    minimumSize: const WidgetStatePropertyAll(Size(0, 40)),
+    backgroundColor: fill(colors.muted),
+  );
+  // A plate in the text's colour: where one is, and what is chosen.
+  final plate = WidgetStateProperty.resolveWith(
+    (states) =>
+        states.contains(WidgetState.selected) ? colors.foreground : null,
+  );
+  final onPlate = WidgetStateProperty.resolveWith(
+    (states) =>
+        states.contains(WidgetState.selected) ? colors.background : null,
+  );
+  final chosen = MinimalStyle(
+    shape: corner(16),
+    side: none,
+    backgroundColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.selected)
+          ? colors.foreground
+          : colors.muted,
+    ),
+    foregroundColor: onPlate,
+  );
+  final here = MinimalStyle(
+    side: none,
+    backgroundColor: plate,
+    foregroundColor: onPlate,
+  );
+  // The edge of a check or a radio button goes with its fill.
+  final ticked = MinimalStyle(
+    side: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.selected)
+          ? BorderSide(color: colors.foreground)
+          : null,
+    ),
+    backgroundColor: plate,
+    foregroundColor: onPlate,
+  );
+  // What floats over the page has no line either: a wide, soft shadow holds it.
+  final soft = BoxShadow(
+    color: Color(dark ? 0x99000000 : 0x24000000),
+    blurRadius: 24,
+  );
+  const floating = MinimalStyle(side: none);
+  return palette.copyWith(
+    shapeScheme: const RawShapeScheme(
+      corners: RawCornerScale(
+        extraSmall: 8,
+        small: 16,
+        medium: 20,
+        large: 28,
+        extraLarge: 32,
+      ),
+    ),
+    elevation: MinimalElevation(md: [soft], lg: [soft]),
+    cardTreatment: MinimalCardTreatment.raised,
+    dividers: const MinimalDividers.none(gap: 12),
+    hairline: 0,
+    iconStroke: 2,
+    text: text.copyWith(
+      hero: head(text.hero, 52, 56),
+      display: head(text.display, 40, 44),
+      h1: head(text.h1, 32, 38),
+      h2: head(text.h2, 22, 28),
+      h3: head(text.h3, 17, 22),
+      bodyLarge: face(text.bodyLarge),
+      body: face(text.body),
+      bodySmall: face(text.bodySmall),
+      caption: face(text.caption),
+      mono: face(text.mono),
+      figure: face(text.figure).copyWith(fontWeight: FontWeight.w700),
+      control: face(text.control).copyWith(fontWeight: FontWeight.w600),
+      label: face(text.label)
+          .copyWith(color: colors.foreground, fontWeight: FontWeight.w700),
+    ),
+    components: palette.components.copyWith(
+      primaryButton: button,
+      secondaryButton: button.copyWith(backgroundColor: fill(colors.muted)),
+      ghostButton: button,
+      destructiveButton: button.copyWith(
+        backgroundColor: fill(colors.muted),
+        foregroundColor: WidgetStatePropertyAll(colors.destructiveText),
+        iconColor: WidgetStatePropertyAll(colors.destructiveText),
+      ),
+      iconButton: MinimalStyle(shape: corner(16)),
+      card: MinimalStyle(side: none, backgroundColor: fill(colors.sunken)),
+      textField: field,
+      searchField: field,
+      select: field,
+      datePicker: field,
+      composer: field.copyWith(shape: corner(20)),
+      segmentedButton: MinimalStyle(
+        shape: corner(16),
+        side: none,
+        fixedSize: const WidgetStatePropertyAll(Size.fromHeight(40)),
+        backgroundColor: plate,
+        foregroundColor: onPlate,
+      ),
+      chip: chosen,
+      filter: chosen,
+      checkbox: ticked.copyWith(shape: corner(6)),
+      radio: ticked,
+      switchTheme: MinimalStyle(
+        backgroundColor: plate,
+        foregroundColor: onPlate,
+      ),
+      slider: MinimalStyle(backgroundColor: fill(colors.foreground)),
+      progress: MinimalStyle(foregroundColor: fill(colors.foreground)),
+      calendar: here,
+      dialog: floating,
+      menu: floating,
+      snackBar: floating,
+      bottomSheet: floating,
+      sheet: floating,
+      // On a board the pins are white, on columns of sand.
+      board: MinimalStyle(side: none, backgroundColor: fill(colors.background)),
+      appBar: const MinimalStyle(side: none),
+      tabBar: const MinimalStyle(side: none),
+      navigationBar: MinimalStyle(
+        side: none,
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? colors.foreground : null,
+        ),
+      ),
+      navigationRail: here,
+      navigationDrawer: here,
+    ),
+  );
+}
+
+/// Pinboard's palettes: the one colour beside sand and black.
+const pinboardPalettes = <MinimalPresetPalette>[
+  MinimalPresetPalette(
+    id: 'pinboard',
+    name: 'Red',
+    neutral: Color(0xFF7A7970),
+    light: MinimalPresetPage(
+      primary: Color(0xFFE60023),
+      primaryText: Color(0xFFC4001E),
+      ink: Color(0xFF111111),
+      quiet: Color(0xFF5F5F58),
+      page: Color(0xFFFFFFFF),
+      card: Color(0xFFFFFFFF),
+      muted: Color(0xFFE5E4DC),
+      sunken: Color(0xFFF4F3EC),
+      border: Color(0xFFDFDED5),
+      borderStrong: Color(0xFFC9C8BE),
+      danger: Color(0xFFB3001B),
+      successText: Color(0xFF00602F),
+      warning: Color(0xFF855000),
+      ring: Color(0xFF111111),
+    ),
+    dark: MinimalPresetPage(
+      primary: Color(0xFFE60023),
+      primaryText: Color(0xFFFF8A97),
+      ink: Color(0xFFF9F8F2),
+      quiet: Color(0xFFB5B4AB),
+      page: Color(0xFF000000),
+      card: Color(0xFF292926),
+      muted: Color(0xFF3A3A35),
+      sunken: Color(0xFF242421),
+      border: Color(0xFF3A3A35),
+      borderStrong: Color(0xFF6B6B63),
+      danger: Color(0xFFFF97A3),
+      successText: Color(0xFF6FD08C),
+      ring: Color(0xFFF9F8F2),
+    ),
+  ),
+  MinimalPresetPalette(
+    id: 'pinboard_blue',
+    name: 'Blue',
+    neutral: Color(0xFF7A7970),
+    light: MinimalPresetPage(
+      primary: Color(0xFF0A5FD6),
+      ink: Color(0xFF111111),
+      quiet: Color(0xFF5F5F58),
+      page: Color(0xFFFFFFFF),
+      card: Color(0xFFFFFFFF),
+      muted: Color(0xFFE5E4DC),
+      sunken: Color(0xFFF4F3EC),
+      border: Color(0xFFDFDED5),
+      borderStrong: Color(0xFFC9C8BE),
+      danger: Color(0xFFB3001B),
+      successText: Color(0xFF00602F),
+      warning: Color(0xFF855000),
+      ring: Color(0xFF111111),
+    ),
+    dark: MinimalPresetPage(
+      primary: Color(0xFF1F71E6),
+      primaryText: Color(0xFF8AB8FF),
+      ink: Color(0xFFF9F8F2),
+      quiet: Color(0xFFB5B4AB),
+      page: Color(0xFF000000),
+      card: Color(0xFF292926),
+      muted: Color(0xFF3A3A35),
+      sunken: Color(0xFF242421),
+      border: Color(0xFF3A3A35),
+      borderStrong: Color(0xFF6B6B63),
+      danger: Color(0xFFFF97A3),
+      successText: Color(0xFF6FD08C),
+      ring: Color(0xFFF9F8F2),
+    ),
+  ),
+  MinimalPresetPalette(
+    id: 'pinboard_green',
+    name: 'Green',
+    neutral: Color(0xFF7A7970),
+    light: MinimalPresetPage(
+      primary: Color(0xFF006B4F),
+      ink: Color(0xFF111111),
+      quiet: Color(0xFF5F5F58),
+      page: Color(0xFFFFFFFF),
+      card: Color(0xFFFFFFFF),
+      muted: Color(0xFFE5E4DC),
+      sunken: Color(0xFFF4F3EC),
+      border: Color(0xFFDFDED5),
+      borderStrong: Color(0xFFC9C8BE),
+      danger: Color(0xFFB3001B),
+      successText: Color(0xFF00602F),
+      warning: Color(0xFF855000),
+      ring: Color(0xFF111111),
+    ),
+    dark: MinimalPresetPage(
+      primary: Color(0xFF00875F),
+      primaryText: Color(0xFF63D2A8),
+      ink: Color(0xFFF9F8F2),
+      quiet: Color(0xFFB5B4AB),
+      page: Color(0xFF000000),
+      card: Color(0xFF292926),
+      muted: Color(0xFF3A3A35),
+      sunken: Color(0xFF242421),
+      border: Color(0xFF3A3A35),
+      borderStrong: Color(0xFF6B6B63),
+      danger: Color(0xFFFF97A3),
+      successText: Color(0xFF6FD08C),
+      ring: Color(0xFFF9F8F2),
     ),
   ),
 ];
