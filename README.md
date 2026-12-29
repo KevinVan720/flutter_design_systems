@@ -63,7 +63,7 @@ For apps with a creative or fun theme.
 32 design systems are built on `ui_core`. The [demo site](https://wenkaifan0720.github.io/flutter_design_systems/docs/) shows each one's components side by side, with the Dart code
 behind them, and runs [Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/), a team planner, in every one.
 
-Most packages carry a skill that tells a coding agent which part to use and what makes a screen look right:
+Every design system carries a skill that tells a coding agent which part to use and what makes a screen look right:
 `dart run skills@ get --skill frosted-ui-screens` puts Frosted Glass's in your app, and each package's README names its
 own.
 
@@ -92,8 +92,7 @@ agent.
 
 ## Feedback
 
-Most packages are at version 5, the newest at version 1: a name stays until the next whole number. Liquid Glass is at
-0.x, where a name can still change from one release to the next.
+A name stays until the next whole number of its package's version: most packages are at version 5, the newest at 1.
 If a component is missing, a name reads wrong or a control looks off at some size, open an issue and say which package,
 which component and the screen size.
 
