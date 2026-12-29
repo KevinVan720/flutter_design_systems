@@ -245,6 +245,7 @@ class SpectrumDisclosure extends StatelessWidget {
         focusGap: -2,
       ),
       sinks: false,
+      rim: false,
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: height),
         child: Padding(

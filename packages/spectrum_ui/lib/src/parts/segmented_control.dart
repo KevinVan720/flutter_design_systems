@@ -114,10 +114,12 @@ class SpectrumSegmentedControl<T> extends StatelessWidget {
       itemBuilder: (context, v, states) =>
           _Segment<T>(segment: byValue[v]!, states: states, layers: layers),
       layoutBuilder: (context, items) => SpectrumSurface(
-        face: SpectrumFace(
-          fill: part.look.backgroundColor ?? c.gray[100],
-          radius: part.radius,
-          corners: part.look.borderRadius?.resolve(part.direction),
+        face: part.rimmed(
+          SpectrumFace(
+            fill: part.look.backgroundColor ?? c.gray[100],
+            radius: part.radius,
+            corners: part.look.borderRadius?.resolve(part.direction),
+          ),
         ),
         child: SpectrumGlideRow(
           index: index,
@@ -125,12 +127,14 @@ class SpectrumSegmentedControl<T> extends StatelessWidget {
           stacks: true,
           gap: 4,
           piece: SpectrumSurface(
-            face: SpectrumFace(
-              fill: chosen.look.backgroundColor ?? c.gray[25],
-              line: chosen.look.sideColor ?? (off ? c.disabled : c.gray[900]),
-              lineWidth: 2,
-              radius: part.corners.card,
-              corners: chosen.look.borderRadius?.resolve(part.direction),
+            face: chosen.rimmed(
+              SpectrumFace(
+                fill: chosen.look.backgroundColor ?? c.gray[25],
+                line: chosen.look.sideColor ?? (off ? c.disabled : c.gray[900]),
+                lineWidth: 2,
+                radius: part.corners.card,
+                corners: chosen.look.borderRadius?.resolve(part.direction),
+              ),
             ),
           ),
           children: items,

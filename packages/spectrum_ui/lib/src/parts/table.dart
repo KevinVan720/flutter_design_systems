@@ -254,11 +254,11 @@ class SpectrumTableFrame extends StatelessWidget {
     final corners =
         part.look.borderRadius?.resolve(part.direction) ??
         BorderRadius.circular(part.corners.control * 0.75);
-    return DecoratedBox(
+    final box = DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
         borderRadius: corners,
-        border: Border.all(color: part.look.sideColor ?? part.colors.gray[300]),
+        border: Border.fromBorderSide(part.rimOr(part.colors.gray[300])),
       ),
       child: ClipRRect(
         borderRadius: corners,
@@ -271,6 +271,12 @@ class SpectrumTableFrame extends StatelessWidget {
           ),
         ),
       ),
+    );
+    final shadows = part.look.shadows;
+    if (shadows == null) return box;
+    return DecoratedBox(
+      decoration: BoxDecoration(borderRadius: corners, boxShadow: shadows),
+      child: box,
     );
   }
 }

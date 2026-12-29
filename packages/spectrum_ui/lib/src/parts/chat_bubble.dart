@@ -145,6 +145,7 @@ class SpectrumChatBubble extends StatelessWidget {
             fill: mine ? fill : fill.withValues(alpha: 0),
             radius: part.corners.card,
           ),
+          rim: hasPiece,
           child: Padding(
             padding: part.padding(
               EdgeInsets.symmetric(

@@ -93,10 +93,12 @@ class SpectrumList extends StatelessWidget {
       child: quiet
           ? rows
           : SpectrumSurface(
-              face: SpectrumFace(
-                fill: part.look.backgroundColor ?? c.gray[25],
-                line: part.look.sideColor ?? c.gray[300],
-                corners: own,
+              face: part.rimmed(
+                SpectrumFace(
+                  fill: part.look.backgroundColor ?? c.gray[25],
+                  line: part.look.sideColor ?? c.gray[300],
+                  corners: own,
+                ),
               ),
               child: Padding(padding: EdgeInsets.all(edge), child: rows),
             ),
@@ -352,14 +354,16 @@ class SpectrumListTile extends StatelessWidget {
       ),
       child: SpectrumSurface(
         fades: false,
-        face: SpectrumFace(
-          fill: part.look.backgroundColor ?? fill,
-          corners:
-              part.look.borderRadius?.resolve(part.direction) ??
-              place?.corners ??
-              BorderRadius.circular(part.corners.control),
-          focus: part.isFocused && !part.isDisabled,
-          focusGap: -2,
+        face: part.rimmed(
+          SpectrumFace(
+            fill: part.look.backgroundColor ?? fill,
+            corners:
+                part.look.borderRadius?.resolve(part.direction) ??
+                place?.corners ??
+                BorderRadius.circular(part.corners.control),
+            focus: part.isFocused && !part.isDisabled,
+            focusGap: -2,
+          ),
         ),
         child: ConstrainedBox(
           constraints: BoxConstraints(

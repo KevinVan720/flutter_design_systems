@@ -13,6 +13,8 @@
 
 ### Fixed
 
+- A style's `side` and `shadows` are drawn: the width of the line round a button, a field, a card, a menu or a dialog,
+  and shadows of your own. Both had no effect. In a theme they leave out quiet buttons and quiet pickers.
 - The words of a toast stand in the middle of the sign before them, and on the line of the action beside them. They
   stood 1.5 over it.
 - New `colors` in `SpectrumThemeData.copyWith` colour the text too. It kept the old ones: dark words on a dark page. The

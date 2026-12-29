@@ -136,11 +136,13 @@ class SpectrumSlideToConfirm extends StatelessWidget {
                 (failed ? _signRoom(context) : 0) >
             box.maxWidth - 2 * start;
         return SpectrumSurface(
-          face: SpectrumFace(
-            fill: part.isDisabled ? c.disabledFill : c.gray[100],
-            line: failed ? hue[900] : null,
-            radius: double.infinity,
-            focus: part.isFocused,
+          face: part.rimmed(
+            SpectrumFace(
+              fill: part.isDisabled ? c.disabledFill : c.gray[100],
+              line: failed ? hue[900] : null,
+              radius: double.infinity,
+              focus: part.isFocused,
+            ),
           ),
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: height),
