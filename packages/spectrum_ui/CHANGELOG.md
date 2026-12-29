@@ -23,6 +23,7 @@
 - The numbers of a `SpectrumPagination` stand 8 apart, as Adobe's own buttons in a row, so that the ring round one keeps
   off the next. They stood 2 apart, and it lay on the open page. Round a star of a `SpectrumRating` it is closer, and
   keeps off the stars beside it.
+- The focus ring round the first card of a `SpectrumBoard`'s column is whole while the column scrolls. Its top was cut.
 
 ## 1.1.0
 

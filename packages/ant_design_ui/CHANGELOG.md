@@ -18,6 +18,7 @@
 - Under a finger the button of an `AntSearch` stands on the field's line. It hung 4 px lower.
 - Round a square piece the ring of the focus, the wave of a press and the band of an open field are square. Their corners were
   round.
+- The focus ring round the first card of a column in an `AntBoard` is whole while the column scrolls. Its top was cut.
 
 ## 1.1.0
 
