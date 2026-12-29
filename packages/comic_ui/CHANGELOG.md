@@ -12,6 +12,8 @@
 - An entry is drawn as given in a `ComicContextMenu` and a `ComicMenuBar`: in the bar its `leading` and its
   `labelWidget`, in the context menu its check and the arrow of a submenu. They were left out.
 - A press on a `ComicMultiSelect` or a `ComicInputOtp` no longer reaches what lies behind it.
+- With less motion a page that closes is gone within 100 ms. With an iPhone's Reduce Motion it stood there unchanged for
+  110 ms.
 
 ## 5.10.0
 

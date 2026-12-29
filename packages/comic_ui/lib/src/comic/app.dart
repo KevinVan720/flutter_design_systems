@@ -408,7 +408,7 @@ class _ComicAppState extends State<ComicApp> {
 /// ```dart
 /// Navigator.of(context).push(ComicPageRoute<void>(builder: (context) => const ComicScaffold(topBar: ComicAppBar(title: Text('Stoner')), body: Text('John Williams'))))
 /// ```
-class ComicPageRoute<T> extends PageRoute<T> {
+class ComicPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
   /// A route whose page [builder] builds.
   ComicPageRoute({
     required this.builder,
@@ -425,10 +425,10 @@ class ComicPageRoute<T> extends PageRoute<T> {
   static const _swipe = SwipeBackPageTransitionsBuilder(_change);
 
   @override
-  Duration get transitionDuration => _change.transitionDuration;
+  Duration get motionDuration => _change.transitionDuration;
 
   @override
-  Duration get reverseTransitionDuration => _change.reverseTransitionDuration;
+  Duration get reverseMotionDuration => _change.reverseTransitionDuration;
 
   @override
   Color? get barrierColor => null;
