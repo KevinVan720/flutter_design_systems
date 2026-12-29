@@ -81,14 +81,20 @@ void main() {
   });
 
   group('A skeleton', () {
-    testWidgets('is grey and says that it loads', (tester) async {
+    testWidgets('has a faint light at most and says that it loads', (
+      tester,
+    ) async {
       await show(
         tester,
         const BacklitSkeleton(semanticLabel: 'Loading'),
         settle: false,
       );
-      await tester.pump(const Duration(milliseconds: 500));
-      expect((await colour(tester)).most, lessThan(12));
+      // All of a wave, wherever the clock of all skeletons stands. A lit meter
+      // has over 60.
+      for (var i = 0; i < 24; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+        expect((await colour(tester)).most, lessThan(30));
+      }
       expect(find.bySemanticsLabel('Loading'), findsOne);
     });
 
