@@ -1,0 +1,85 @@
+# Skeleton: `AntSkeleton`
+
+A skeleton shows the shape of content that is still loading.
+
+**Use it** for a page or a list that takes longer than a moment.
+
+**Use instead:**
+
+- [`AntSpin`](circular-progress.md) for a task people started.
+- [`AntEmpty`](empty-state.md) when there is nothing to load yet.
+- [`AntResult`](status-view.md) when loading failed.
+
+## How it is made
+
+`AntSkeleton(…)`
+
+- `bool avatar = false`: Whether a disc stands before the lines.
+- `bool title = true`: Whether a shorter line stands over them.
+- `int? rows`: How many lines there are.
+- `bool round = false`: Whether the ends are round.
+- `bool active = true`: Whether the light goes over it.
+- `String? semanticLabel`: What a screen reader says: "Loading". Say it on one of several.
+
+`AntSkeleton.block(…)`: A block: a picture, a card. Also takes `double? width`, `double height = 96`. Without `avatar`, `title`, `rows`, `round`.
+
+`AntSkeleton.text(…)`: A line of words. Also takes `double? width`, `TextStyle? textStyle`. Without `avatar`, `title`, `rows`, `round`.
+
+`AntSkeleton.avatar(…)`: A disc: an avatar; a rounded square when not `round`. Also takes `AntSize size = AntSize.middle`, `double? width`. Without `avatar`, `title`, `rows`.
+
+`AntSkeleton.button(…)`: A button. Also takes `AntSize size = AntSize.middle`, `double? width`. Without `avatar`, `title`, `rows`.
+
+`AntSkeleton.input(…)`: A field. Also takes `AntSize size = AntSize.middle`, `double? width`. Without `avatar`, `title`, `rows`, `round`.
+
+## Its pieces
+
+`AntSize`: `small`, `middle`, `large`
+
+Used with it: [`AntButton`](icon-button.md).
+
+## Load file details
+
+Read the loading state, then choose Show details. The placeholder gives way to a file name and its owner. Choose Reload to try again.
+
+```dart
+import 'package:ant_design_ui/ant_design_ui.dart';
+
+class LoadFileDetails extends StatefulWidget {
+  const LoadFileDetails({super.key});
+  @override
+  State<LoadFileDetails> createState() => _LoadFileDetailsState();
+}
+
+class _LoadFileDetailsState extends State<LoadFileDetails> {
+  bool loading = true;
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 280),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 10,
+      children: [
+        if (loading) ...[
+          const Text('Loading file details'),
+          const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
+            children: [
+              AntSkeleton.block(width: 176, height: 16),
+              AntSkeleton.block(width: 120, height: 16),
+            ],
+          ),
+        ] else ...[
+          const Text('Planning notes'),
+          const Text('Owner: Mara Chen'),
+        ],
+        AntButton(
+          onPressed: () => setState(() => loading = !loading),
+          child: Text(loading ? 'Show details' : 'Reload'),
+        ),
+      ],
+    ),
+  );
+}
+```

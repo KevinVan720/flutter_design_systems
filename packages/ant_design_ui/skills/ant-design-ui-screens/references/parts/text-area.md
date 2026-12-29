@@ -1,0 +1,95 @@
+# Text area: `AntInput`
+
+A text area takes an answer of several lines.
+
+**Use it** for a note, a message or a description.
+
+**Use instead:**
+
+- [`AntMentions`](mentions.md) when the text should name people, dates or files.
+- [`AntCodeBlock`](code-block.md) for code to read or copy.
+
+## How it is made
+
+`AntInput(…)`
+
+- `TextEditingController? controller`: Its text; its own when null.
+- `FocusNode? focusNode`: Its focus; its own when null.
+- `String? labelText`: Its name, over it.
+- `String? hintText`: What stands in it while it is empty.
+- `String? helperText`: A line of help under it.
+- `String? errorText`: What is wrong, in place of `helperText`.
+- `String? semanticLabel`: What a screen reader calls it when it has no `labelText`.
+- `Widget? prefix`: What stands before the text and is not part of it: an icon, or words such as a currency.
+- `Widget? suffix`: What stands after the text and is not part of it: a unit, an icon.
+- `bool allowClear = false`: Whether a cross empties it once there is something in it.
+- `bool showCount = false`: Whether it shows how many characters are in it.
+- `AntSize? size`: How large it is; its form's size when null, and the middle one outside one.
+- `AntFieldVariant? variant`: How its box looks; as its form says when null.
+- `ValueChanged<String>? onChanged`: Called with the text at each change.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the reader is done with it.
+- `VoidCallback? onEditingComplete`: Called as `onSubmitted`, in place of moving the focus on.
+- `TextInputType? keyboardType`: The keyboard a phone shows.
+- `TextInputAction? textInputAction`: The keyboard's action key.
+- `TextCapitalization textCapitalization = TextCapitalization.none`: What the keyboard capitalises.
+- `bool obscureText = false`: Whether the text is hidden, as a password's.
+- `Iterable<String>? autofillHints`: What the platform can fill in.
+- `List<TextInputFormatter>? inputFormatters`: What may be typed.
+- `bool enabled = true`: Whether it can be used.
+- `bool readOnly = false`: Whether it can be read and copied but not changed.
+- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `int? maxLines = 1`: The most lines it shows; null grows with the text.
+- `int? minLines`: The least lines it shows.
+- `int? maxLength`: The most characters it takes.
+- `String? suggestion`: How the text could read: what it has beyond the text typed stands after the cursor in grey.
+- `EditableTextContextMenuBuilder? contextMenuBuilder = RawTextField.defaultContextMenuBuilder`: The menu over a selection.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
+- `FormFieldValidator<String>? validator`: Says what is wrong with the text, or null, in a `Form`.
+- `FormFieldSetter<String>? onSaved`: Called with the text when the `Form` is saved.
+- `AutovalidateMode? autovalidateMode`: When `validator` runs by itself.
+- `bool required = false`: Whether it has to be filled in.
+
+## Its pieces
+
+`AntFieldVariant`: `outlined`, `filled`, `borderless`, `underlined`
+
+`AntSize`: `small`, `middle`, `large`
+
+## Write a note
+
+Write a delivery note. Press Enter to add another line and watch the line count change.
+
+```dart
+import 'package:ant_design_ui/ant_design_ui.dart';
+
+class WriteNote extends StatefulWidget {
+  const WriteNote({super.key});
+  @override
+  State<WriteNote> createState() => _WriteNoteState();
+}
+
+class _WriteNoteState extends State<WriteNote> {
+  int lines = 0;
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 360),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AntInput(
+          labelText: 'Delivery note',
+          hintText: 'Where to leave the parcel',
+          minLines: 2,
+          maxLines: 3,
+          keyboardType: TextInputType.multiline,
+          onChanged: (note) => setState(
+            () => lines = note.isEmpty ? 0 : note.split('\n').length,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text('Lines: $lines'),
+      ],
+    ),
+  );
+}
+```

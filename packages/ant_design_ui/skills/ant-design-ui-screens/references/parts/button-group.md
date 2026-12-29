@@ -1,0 +1,70 @@
+# Button group: `AntCompact`
+
+A button group joins a few buttons that act on the same thing.
+
+**Use it** for two to four actions that belong together, such as zooming in and out.
+
+**Use instead:**
+
+- [`AntRadioGroup.buttons`](toggle-group.md) for options that stay on.
+- [`AntToolbar`](toolbar.md) for a longer set of tools.
+
+## How it is made
+
+`AntCompact(…)`
+
+- `required List<Widget> children`: The controls; one in an `Expanded` takes the room that is left.
+
+## Its pieces
+
+`AntIcon(icon, …)`
+
+- `AntIconData icon`: The icon.
+- `double? size`: Its size; the `IconTheme`'s when null.
+- `Color? color`: Its colour; the `IconTheme`'s when null.
+- `String? semanticLabel`: What a screen reader hears.
+- `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in Ant Design's own theme, it does).
+
+Used with it: [`AntButton`](icon-button.md).
+
+## Adjust zoom
+
+Use Out or In to change the zoom by ten percentage points. The current value appears below the controls.
+
+```dart
+import 'package:ant_design_ui/ant_design_ui.dart';
+
+class AdjustZoom extends StatefulWidget {
+  const AdjustZoom({super.key});
+
+  @override
+  State<AdjustZoom> createState() => _AdjustZoomState();
+}
+
+class _AdjustZoomState extends State<AdjustZoom> {
+  int zoom = 100;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      AntCompact(
+        children: [
+          AntButton.icon(
+            icon: const AntIcon(AntIcons.zoomOutOutlined),
+            semanticLabel: 'Zoom out',
+            onPressed: zoom > 10 ? () => setState(() => zoom -= 10) : null,
+          ),
+          AntButton.icon(
+            icon: const AntIcon(AntIcons.zoomInOutlined),
+            semanticLabel: 'Zoom in',
+            onPressed: () => setState(() => zoom += 10),
+          ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      Text('Zoom: $zoom%'),
+    ],
+  );
+}
+```
