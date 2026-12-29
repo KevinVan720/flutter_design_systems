@@ -2,7 +2,7 @@
   "widget": "showNeumorphicMenu",
   "parameters": {
     "anchor": "Global bounds of the button that opened the menu.",
-    "items": "Typed commands with visible names.",
+    "items": "Typed commands with visible names. `selected` marks the one in force.",
     "label": "Accessible name for the menu.",
     "width": "Requested width of the menu."
   }

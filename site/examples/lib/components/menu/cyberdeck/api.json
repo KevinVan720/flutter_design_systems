@@ -1,7 +1,7 @@
 {
   "widget": "CyberdeckMenu",
   "parameters": {
-    "items": "Menu entries.",
+    "items": "Menu entries. `checked` marks the one in force.",
     "anchorBuilder": "Builds the button or widget that toggles the menu.",
     "controller": "Optional controller.",
     "placement": "Placement relative to the anchor.",

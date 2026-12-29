@@ -1,7 +1,7 @@
 {
   "widget": "Fluent2Menu",
   "parameters": {
-    "items": "Commands and their return values.",
+    "items": "Commands and their return values. `checked` marks the one in force.",
     "semanticLabel": "Accessible name for the menu.",
     "title": "Optional heading above the commands."
   }
