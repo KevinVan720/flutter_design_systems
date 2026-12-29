@@ -55,6 +55,9 @@ class _SheetState extends State<_Sheet> {
   final _ways = ValueNotifier<_Ways?>(null);
   bool _begun = false;
 
+  /// How high what lies on it is: a window with the room for that shows it whole.
+  double _high = 0;
+
   @override
   void initState() {
     super.initState();
@@ -79,7 +82,7 @@ class _SheetState extends State<_Sheet> {
         // question, and would ask again.
         if (!open && widget.animation.status.isForwardOrCompleted) widget.leave != null ? widget.leave!() : Navigator.pop(context);
       },
-      card: GlassSizes.isDesktopOf(context) ? const Size(440, 640) : const Size(580, 660),
+      card: GlassSizes.isDesktopOf(context) ? Size(440, math.max(640, _high)) : Size(580, math.max(660, _high)),
       grouped: true,
       semanticLabel: widget.title,
       content: (context) => _SheetBar(
@@ -91,8 +94,17 @@ class _SheetState extends State<_Sheet> {
             _bar(context),
             Flexible(
               child: SingleChildScrollView(
-                padding: _sides(context).copyWith(bottom: math.max(MediaQuery.paddingOf(context).bottom, 12)),
-                child: Builder(builder: _parts),
+                child: _Measured(
+                  onSize: (size) {
+                    if (!mounted) return;
+                    final high = _gap(context) + _barHigh(context) + size.height;
+                    if (high != _high) setState(() => _high = high);
+                  },
+                  child: Padding(
+                    padding: _sides(context).copyWith(bottom: math.max(MediaQuery.paddingOf(context).bottom, 12)),
+                    child: Builder(builder: _parts),
+                  ),
+                ),
               ),
             ),
           ],
@@ -111,6 +123,10 @@ class _SheetState extends State<_Sheet> {
     );
   }
 
+  /// The room round its bar, and how high that is.
+  double _gap(BuildContext context) => GlassSizes.isDesktopOf(context) ? 12 : 16;
+  double _barHigh(BuildContext context) => GlassSizes.isDesktopOf(context) ? 36 : 44;
+
   /// The cross at its start, the title in its middle, and the tinted check at its end where something is to be kept.
   Widget _bar(BuildContext context) => ListenableBuilder(
     listenable: _ways,
@@ -118,9 +134,9 @@ class _SheetState extends State<_Sheet> {
       final w = context.words, ways = _ways.value, desk = GlassSizes.isDesktopOf(context);
       final closes = ways != null && ways.other.$1 == w.cancel;
       return Padding(
-        padding: desk ? const EdgeInsets.fromLTRB(12, 12, 12, 0) : const EdgeInsets.fromLTRB(16, 16, 16, 0),
+        padding: EdgeInsets.all(_gap(context)).copyWith(bottom: 0),
         child: SizedBox(
-          height: desk ? 36 : 44,
+          height: _barHigh(context),
           child: NavigationToolbar(
             leading: GlassButtonGroup(
               items: [

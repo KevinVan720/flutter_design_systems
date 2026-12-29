@@ -151,7 +151,7 @@ void main() {
     expect(words(tester), contains(w.taskDetail));
     expect(words(tester), isNot(contains(w.stopTimer)));
     expect(words(tester), isNot(contains(w.nameOf(Place.chats))));
-    await press(tester, w.close);
+    await press(tester, w.back);
     expect(words(tester), contains(w.stopTimer));
     expect(words(tester), contains(w.nameOf(Place.chats)));
   });

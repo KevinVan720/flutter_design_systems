@@ -24,7 +24,7 @@ class _Form extends StatelessWidget {
           margin: EdgeInsets.zero,
           children: [
             for (final part in parts)
-              if (part is! _Ways) _inCard(context, part),
+              if (part case final _Choices choices) ...choices.rowsIn(context) else if (part is! _Ways) _inCard(context, part),
           ],
         ),
         ...parts.whereType<_Ways>(),
@@ -218,8 +218,9 @@ class _Toggle extends StatelessWidget implements _Bleeds {
   );
 }
 
-/// Several to choose from, all in sight: a row for each, the chosen ones checked.
-class _Choices<T extends Object> extends StatelessWidget implements _Bleeds {
+/// Several to choose from, all in sight: a row for each, the chosen ones checked. In a form each is a row of the form's card, which has a line
+/// under every row but its last.
+class _Choices<T extends Object> extends StatelessWidget implements _Bleeds, _HasRows {
   const _Choices({required this.label, this.error, this.named = true, required this.chosen, required this.options, required this.onPressed});
 
   final String label;
@@ -232,21 +233,18 @@ class _Choices<T extends Object> extends StatelessWidget implements _Bleeds {
   final ValueChanged<T> onPressed;
 
   @override
-  Widget build(BuildContext context) {
+  List<Widget> rowsIn(BuildContext context) {
     final text = context.kit.text(context), side = _inset(context).left;
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label: label,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (named)
-            Padding(
-              padding: EdgeInsets.fromLTRB(side, 12, side, 2),
-              child: ExcludeSemantics(child: Text(label, style: text.quiet)),
-            ),
-          for (final (value, name) in options)
+    return [
+      for (final (i, (value, name)) in options.indexed)
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (named && i == 0)
+              Padding(
+                padding: EdgeInsets.fromLTRB(side, 12, side, 2),
+                child: Semantics(header: true, child: Text(label, style: text.quiet)),
+              ),
             Semantics(
               checked: chosen.contains(value),
               child: GlassListRow(
@@ -255,11 +253,19 @@ class _Choices<T extends Object> extends StatelessWidget implements _Bleeds {
                 onTap: () => onPressed(value),
               ),
             ),
-          if (error case final error?) Padding(padding: EdgeInsets.fromLTRB(side, 0, side, 10), child: _Wrong(error)),
-        ],
-      ),
-    );
+            if (error case final error? when i == options.length - 1) Padding(padding: EdgeInsets.fromLTRB(side, 0, side, 10), child: _Wrong(error)),
+          ],
+        ),
+    ];
   }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    explicitChildNodes: true,
+    label: label,
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rowsIn(context)),
+  );
 }
 
 /// A row of a form that opens what sets it under itself, and Escape shuts.

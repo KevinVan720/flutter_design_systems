@@ -155,7 +155,7 @@ class _PageState extends State<_Page> {
   Widget _build(BuildContext context, BoxConstraints box) {
     final page = widget, media = MediaQuery.of(context), safe = media.padding, keys = media.viewInsets.bottom;
     final host = context.workspace, frame = host.frameOf(context);
-    // A task that is open is over its place, with a cross rather than a way back.
+    // A task that is open is over its place, or beside it.
     final task = context.findAncestorWidgetOfExactType<TaskPage>() != null, first = page.back == null && !task;
     // The places at the foot, or the timer alone, go with the page of a place; a page over it has neither.
     final foots = frame != _Frame.side && first;
@@ -292,13 +292,15 @@ class _PageState extends State<_Page> {
     final page = widget, host = context.workspace, w = context.words;
     // The keys share one glass, search the last of them in every place; what isn't a sign stands beside it.
     bool finds(Widget act) => act is _SignKey && act.sign == CupertinoIcons.search;
-    final search = page.acts.where(finds).firstOrNull ?? (first ? host.searchAct : null);
-    final keys = [...page.acts.where((act) => !finds(act)), ?search, if (_Sided.of(context)) _SignKey(CupertinoIcons.sidebar_right, label: w.details, onPressed: host.inspect)];
+    final search = page.acts.where(finds).firstOrNull ?? (first ? host.searchAct : null), desk = GlassSizes.isDesktopOf(context);
+    // A task that comes in over its place is left by the way back at the bar's start, as on a phone; beside its list, and on a Mac, by its cross.
+    final cross = desk || aside ? null : page.acts.whereType<_SignKey>().where((act) => act.sign == StudioSign.close).firstOrNull;
+    final keys = [...page.acts.where((act) => !finds(act) && act != cross), ?search, if (_Sided.of(context)) _SignKey(CupertinoIcons.sidebar_right, label: w.details, onPressed: host.inspect)];
     final acts = <Widget>[
       if (keys.whereType<_OnBar>() case final keys when keys.isNotEmpty) GlassButtonGroup(key: page.spot, items: [for (final key in keys) key.item(context)]),
       ...page.acts.where((act) => act is! _OnBar),
     ];
-    final large = frame == _Frame.foot && first && page.mark == null, desk = GlassSizes.isDesktopOf(context);
+    final large = frame == _Frame.foot && first && page.mark == null;
     return _InBar(
       child: GlassNavigationBar(
         title: frame == _Frame.side || frame == _Frame.strip && first ? null : Text(page.title),
@@ -308,7 +310,7 @@ class _PageState extends State<_Page> {
         controller: page.scroll ? _scroll : null,
         scrollEdge: page.scroll && page.views == null,
         leading: [
-          if (page.back case final back?)
+          if (page.back ?? cross?.onPressed case final back?)
             GlassButtonGroup(
               items: [GlassBarItem.back(onPressed: back, semanticLabel: w.back)],
             ),
