@@ -24,6 +24,7 @@ import 'parts/layout.dart'
     show RetroDesktopReach, retroDesktopHugMost, retroDesktopHugs;
 import 'press.dart';
 import 'raised.dart';
+import 'route_theme.dart';
 import 'theme.dart';
 import 'parts/caps.dart';
 import 'parts/glyph.dart' show retroDesktopGlyph;
@@ -437,8 +438,7 @@ Future<T?> showRetroDesktopSheet<T>(
   Widget? icon,
 }) {
   // The theme round the button that opens it, in the page's colours, as the look's other windows take.
-  final theme = RetroDesktopTheme.of(context);
-  final carried = theme.copyWith(colors: theme.page);
+  final dressed = retroDesktopRouteTheme(context, rootNavigator: false);
   return Navigator.of(context).push<T>(
     _SideSheetRoute<T>(
       edge: edge,
@@ -452,9 +452,8 @@ Future<T?> showRetroDesktopSheet<T>(
       // top, up to the screen's height (stretched to the foot, a short form stood over a tall empty grey window); on a
       // phone it runs the screen's height, as a phone's sheet does. Where a menu bar runs across the screen it stands
       // 8 below the bar, as an alert does: nothing the look raises covers the bar.
-      builder: (context, sheet) => RetroDesktopTheme(
-        data: carried,
-        child: Builder(
+      builder: (context, sheet) => dressed(
+        Builder(
           builder: (context) {
             final window = RetroDesktopSheet(
               title: Text(title),

@@ -35,7 +35,8 @@ export 'retro_desktop/theme.dart'
         RetroDesktopOffHighlight,
         RetroDesktopOnHighlight,
         retroDesktopDeskWidth,
-        retroDesktopThemeWith;
+        retroDesktopThemeWith,
+        retroDesktopThemesFrom;
 
 export 'retro_desktop/behavior.dart';
 export 'retro_desktop/component_themes.dart'

@@ -198,17 +198,14 @@ class RetroDesktopSheetPage<T> extends Page<T> {
             media.size.height,
           ),
         ),
-        child: RetroDesktopTheme(
-          data: currentTheme,
-          child: RawRoutePresentationScope(
-            presentation: RawRoutePresentation.sheet,
-            child: retroDesktopSurface(
-              states: const {},
-              component: currentTheme.sheetTheme,
-              scale: RetroDesktopSurfaceScale.window,
-              padding: EdgeInsets.zero,
-              child: current(sheetContext),
-            ),
+        child: RawRoutePresentationScope(
+          presentation: RawRoutePresentation.sheet,
+          child: retroDesktopSurface(
+            states: const {},
+            component: currentTheme.sheetTheme,
+            scale: RetroDesktopSurfaceScale.window,
+            padding: EdgeInsets.zero,
+            child: current(sheetContext),
           ),
         ),
       );
