@@ -684,7 +684,8 @@ class WeThemeData with Diagnosticable {
   /// Whether this is the dark look.
   bool get isDark => colors.isDark;
 
-  /// A copy with the values given changed.
+  /// A copy with the values given changed. New [colors] with no [textTheme]
+  /// recolour the text and keep its sizes, weights and typeface.
   WeThemeData copyWith({
     WeColors? colors,
     WeTextTheme? textTheme,
@@ -763,7 +764,11 @@ class WeThemeData with Diagnosticable {
     WeStyle? boardStyle,
   }) => WeThemeData(
     colors: colors ?? this.colors,
-    textTheme: textTheme ?? this.textTheme,
+    textTheme:
+        textTheme ??
+        (colors == null
+            ? this.textTheme
+            : weRecolored(this.textTheme, this.colors, colors)),
     corners: corners ?? this.corners,
     glyphs: glyphs ?? this.glyphs,
     buttonStyle: buttonStyle ?? this.buttonStyle,
