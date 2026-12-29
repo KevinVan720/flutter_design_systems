@@ -1,0 +1,104 @@
+# Bottom sheet: `GlassSheet`
+
+A bottom sheet slides up from the bottom of the screen and keeps the page in place behind it.
+
+**Use it** for a short task or a few details that belong to the page, above all on a phone.
+
+**Use instead:**
+
+- [`GlassInspector`](side-sheet.md) for details beside the page on a wide window.
+- [`GlassConfirmationDialog`](action-sheet.md) for a few commands on one item.
+- [`showGlassAlert`](dialog.md) for a question that has to be answered.
+
+## How it is made
+
+`GlassSheet(…)`
+
+- `required bool open`: Whether it is there.
+- `ValueChanged<bool>? onOpenChanged`: Asks to close it, after a tap beside it, when a finger has pulled it away, after Escape or the system's back.
+- `Key? from`: The key of what it comes out of on the page: a `GlassButton` or a `GlassButtonGroup`, or a `GlassSource` round a card, a picture or a row.
+- `GlassKind kind = GlassKind.regular`: What it is made of.
+- `GlassShape? shape`: Its outline.
+- `Brightness? brightness`: Light or dark glass; the platform's when null.
+- `GlassTouch? touch = const GlassTouch()`: How the glass answers a finger.
+- `double margin = 8`: How far it stays away from the sides of the overlay.
+- `Size card = const Size(580, 660)`: The room it has in the middle of a screen that is wider.
+- `Color? shade`: What lies over the page under it.
+- `String? semanticLabel`: What a screen reader calls it.
+- `List<double>? heights`: The heights it can rest at, each a share of the room there is, from 0 to 1; it opens at the lowest.
+- `double? height`: The one of `heights` it is at.
+- `ValueChanged<double>? onHeightChanged`: Asks for another of `heights`, after a finger has let the sheet go near that, or its grabber was pressed.
+- `double? undimmedUpTo`: Up to which of `heights` the page keeps its light and answers: it can be scrolled and pressed beside the sheet, the keyboard and a screen reader reach it, and only a pull or the app closes the sheet, not a tap beside it.
+- `bool dismissible = true`: Whether a tap beside it, a pull, Escape and the system's back ask to close it.
+- `bool? grabber`: Whether a grabber shows at its top: a button that takes it to its next height, from the highest back to the lowest, and closes one of a single height.
+- `bool grouped = false`: Whether what lies on it is an inset grouped list, `GlassListSection`s as a SwiftUI Form's: at the full height of the room, where it is opaque, it is then the grouped page colour under the cards rather than white, as Apple's sheet is under a Form.
+- `required WidgetBuilder content`: What lies on it.
+- `required Widget child`: What is there before.
+
+## Its pieces
+
+`GlassKind`: `regular`, `clear`, `sheet`
+
+`GlassShape.capsule()`
+
+`GlassShape.rounded(…)`: A rectangle with corners of `radius` that ease into its sides. Also takes `double radius`, `double? bottom`.
+
+`GlassShape.concentric(…)`: Corners that follow those of what holds the part, as a button in the corner of a card has them: each is as round as the container's there less the distance to the container's sides, the larger of the two. Also takes `double? minimum`, `bool uniform = false`.
+
+`GlassTouch(…)`
+
+- `double growth = 1`: How much the glass, with what is on it, grows under a finger.
+- `double stretch = 1`: How far it stretches after a finger that pulls at it.
+- `double light = 1`: How brightly it lights up around the finger.
+
+`GlassTouch.bar(…)`: Answers as a bar does that has controls on it.
+
+Used with it: [`GlassButton`](icon-button.md).
+
+## Read a delivery note
+
+Open Delivery note to read where the parcel will be left. Close the sheet to return to the page.
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class ReadDeliveryNote extends StatefulWidget {
+  const ReadDeliveryNote({super.key});
+
+  @override
+  State<ReadDeliveryNote> createState() => _ReadDeliveryNoteState();
+}
+
+class _ReadDeliveryNoteState extends State<ReadDeliveryNote> {
+  bool open = false;
+
+  @override
+  Widget build(BuildContext context) => GlassSheet(
+    open: open,
+    onOpenChanged: (next) => setState(() => open = next),
+    semanticLabel: 'Delivery note',
+    content: (context) => const Padding(
+      padding: EdgeInsets.fromLTRB(20, 24, 20, 32),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 8,
+        children: [
+          Text(
+            'Delivery note',
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+          ),
+          Text('Leave the parcel at the side door.'),
+        ],
+      ),
+    ),
+    child: Center(
+      child: GlassButton(
+        onPressed: () => setState(() => open = true),
+        child: const Text('Delivery note'),
+      ),
+    ),
+  );
+}
+```

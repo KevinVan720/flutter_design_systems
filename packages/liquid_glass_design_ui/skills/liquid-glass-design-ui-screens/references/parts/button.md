@@ -1,0 +1,95 @@
+# Button: `GlassButton`
+
+A button runs an action on the current screen.
+
+**Use it** for what people do here, named with a verb, such as Save a draft.
+
+**Use instead:**
+
+- [`GlassLink`](link.md) to take people to another page.
+- [`GlassButton.round`](icon-button.md) where there is no room for words and everyone knows the symbol.
+- [`GlassSplitButton`](split-button.md) for an action that comes in a few variants.
+
+## How it is made
+
+`GlassButton(…)`
+
+- `required VoidCallback? onPressed`: What a tap, Enter or Space does.
+- `VoidCallback? onLongPress`: What a long press does.
+- `GlassButtonSize size = GlassButtonSize.medium`: How large it is.
+- `GlassKind kind = GlassKind.regular`: Regular or clear glass.
+- `GlassShape shape = const GlassShape.capsule()`: Its outline.
+- `Brightness? brightness`: Light or dark glass; the platform's when null.
+- `Color? tint`: A colour to dye it in, for the one thing that matters most on a screen.
+- `Color? color`: The colour of what is on it; white on a tint when null. Give a dark one on yellow, mint and cyan, where white is hard to read.
+- `bool shown = true`: Whether it is there: see `Glass.shown`.
+- `Key? from`: The glass it comes out of and goes back into, by its key: see `Glass.from`.
+- `Object? union`: The glass it is drawn as one with in its `GlassGroup`: see `Glass.union`.
+- `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
+- `bool autofocus = false`: Requests focus when the control first appears.
+- `String? semanticLabel`: What a screen reader calls it; the words on it when null.
+- `bool? expanded`: Whether what it opens is open, for a screen reader (a button that shows more); null leaves it out.
+- `Widget? icon`: Comes before the `child`.
+- `required Widget child`: What is on it.
+
+`GlassButton.round(…)`: Creates a round button with an `icon` on it. Also takes `double? diameter`. Without `size`, `shape`, `child`.
+
+## Its pieces
+
+`GlassButtonSize(…)`
+
+- `required double text`: The size of its words.
+- `required EdgeInsetsGeometry padding`: The room around what is on it.
+
+`GlassKind`: `regular`, `clear`, `sheet`
+
+`GlassScope(…)`
+
+- `bool? reduceTransparency`: Whether the glass on it lets through only a hint of what is behind it, for people who read it better that way.
+- `GlassAccent? accent`: The accent of the parts on it given no colour of their own, and of the ring that shows where the keyboard is.
+- `double? tintAmount`: How tinted the glass on it is, from -1 to 1, as Apple's Tint Amount in Settings > Appearance > Liquid Glass: -1 is its clear end, where glass lets more of the page through and frosts it less, 0 its default, and 1 its tinted end, where glass is more opaque and frosted more, so that what is on it stands out more.
+- `Widget? child`: What is on it.
+
+`GlassShape.capsule()`
+
+`GlassShape.rounded(…)`: A rectangle with corners of `radius` that ease into its sides. Also takes `double radius`, `double? bottom`.
+
+`GlassShape.concentric(…)`: Corners that follow those of what holds the part, as a button in the corner of a card has them: each is as round as the container's there less the distance to the container's sides, the larger of the two. Also takes `double? minimum`, `bool uniform = false`.
+
+## Save a draft
+
+Save the draft, then reset the example to try the action again.
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class SaveDraft extends StatefulWidget {
+  const SaveDraft({super.key});
+
+  @override
+  State<SaveDraft> createState() => _SaveDraftState();
+}
+
+class _SaveDraftState extends State<SaveDraft> {
+  bool saved = false;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    alignment: WrapAlignment.center,
+    spacing: 12,
+    runSpacing: 12,
+    children: [
+      GlassButton(
+        tint: GlassScope.accentOf(context),
+        onPressed: saved ? null : () => setState(() => saved = true),
+        child: Text(saved ? 'Draft saved' : 'Save draft'),
+      ),
+      GlassButton(
+        onPressed: saved ? () => setState(() => saved = false) : null,
+        child: const Text('Reset'),
+      ),
+    ],
+  );
+}
+```

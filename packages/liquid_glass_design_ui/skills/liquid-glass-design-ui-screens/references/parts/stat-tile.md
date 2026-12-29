@@ -1,0 +1,84 @@
+# Stat tile: `GlassStat`
+
+A stat tile shows one figure with its name, and often its change.
+
+**Use it** for the few figures people open a page for.
+
+**Use instead:**
+
+- [`GlassLineChart`](line-chart.md) for how a figure came about.
+- [`GlassDescriptionList`](description-list.md) for many facts of one thing.
+- [`GlassBadge`](badge.md) for a small number beside a name.
+
+## How it is made
+
+`GlassStat(…)`
+
+- `required String label`: What the figure is ("Steps today").
+- `required String value`: The figure, written as it is read ("8,412").
+- `String? change`: How much it moved, without a sign ("12 %"); null: no move shown.
+- `RawStatTrend? trend`: Which way it moved; given with `change`.
+- `bool increaseIsPositive = true`: Whether a rise is good news, a green arrow; false for a figure where less is better.
+- `String? comparison`: What it is measured against, after `change` ("more than last week").
+- `List<double>? history`: Its recent values, oldest first and now last, drawn as a thin line at the end; null: none.
+- `String? historySummary`: The line of `history` in a few words, for a screen reader ("rising all week"); null: the line is not read.
+- `String? footnote`: A line under the rest ("Updated 5 min ago"); null: none.
+- `bool shadow = true`: Whether the soft shadow lies under its card.
+- `EdgeInsetsGeometry? padding`: The room between the card's edge and what it says; 18 all round when null, and 12 with a Mac's sizes (`GlassSizes`).
+- `VoidCallback? onPressed`: Called after a tap, Enter or Space; the stat is a button when it is set.
+- `bool enabled = true`: Whether it can be used: at half its strength when not, and it takes no press.
+- `Brightness? brightness`: Light or dark; the platform's when null.
+- `FocusNode? focusNode`
+- `bool autofocus = false`
+
+## Read the week's figures
+
+Three tiles. Revenue rose 12% on last month, a good change. Refunds fell 25%: a fall is good for refunds, so the tile shows it as good too. Focus time writes its units smaller beside the figure. The figures share one baseline even where a name wraps.
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+// Three tiles on one baseline: a row lines the figures up even where a name wraps.
+class ReadWeeklyFigures extends StatelessWidget {
+  const ReadWeeklyFigures({super.key});
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 640),
+    child: const Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      spacing: 16,
+      children: [
+        Expanded(
+          child: GlassStat(
+            label: 'Revenue',
+            value: r'$12,400',
+            change: '12%',
+            trend: RawStatTrend.up,
+            comparison: 'vs last month',
+          ),
+        ),
+        Expanded(
+          child: GlassStat(
+            label: 'Refunds',
+            value: r'$310',
+            change: '25%',
+            trend: RawStatTrend.down,
+            increaseIsPositive: false,
+            comparison: 'vs last month',
+          ),
+        ),
+        Expanded(
+          child: GlassStat(
+            label: 'Focus time',
+            value: '15h 45m',
+            footnote: 'this week',
+          ),
+        ),
+      ],
+    ),
+  );
+}
+```
