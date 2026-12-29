@@ -5,13 +5,20 @@ part of '../stint_brutal.dart';
 /// colour is kept for what waits for Maya; once she has answered, the page is
 /// ink on paper. A style with corners of its own cuts the sheet up into pieces.
 class _BrutalKit extends StudioKit {
-  const _BrutalKit({required this.cut, required this.margin});
+  const _BrutalKit({
+    required this.cut,
+    required this.margin,
+    required this.shadow,
+  });
 
   /// Whether the sheet is cut up: its cells are pieces with room between them.
   final bool cut;
 
   /// How far a page's words stand in from its edge.
   final double margin;
+
+  /// How far a piece's shadow reaches past it.
+  final double shadow;
 
   /// The room a cell keeps round its words.
   EdgeInsets room(BuildContext context) => EdgeInsets.symmetric(
@@ -24,7 +31,8 @@ class _BrutalKit extends StudioKit {
   // Room.
 
   @override
-  double get gutter => cut ? BrutalSpacing.regular : 0;
+  double get gutter =>
+      cut ? math.max(BrutalSpacing.regular, shadow + BrutalSpacing.medium) : 0;
   @override
   double apart(double gap) => cut ? super.apart(gap) : 0;
   @override
@@ -715,12 +723,12 @@ class _BrutalKit extends StudioKit {
     return wide ? SizedBox(width: double.infinity, child: button) : button;
   }
 
-  // Their shadows keep room from each other.
   @override
-  Widget run(List<Widget> buttons) => Wrap(
-    spacing: BrutalSpacing.medium,
-    runSpacing: BrutalSpacing.medium,
-    children: buttons,
+  Widget run(List<Widget> buttons) => Builder(
+    builder: (context) {
+      final apart = _apart(context);
+      return Wrap(spacing: apart, runSpacing: apart, children: buttons);
+    },
   );
 
   /// A button among a cell's words, whose fellow has room beside it.
@@ -784,11 +792,11 @@ class _BrutalKit extends StudioKit {
       wide: phone,
     );
     return phone
-        ? StintPair(first: no, second: yes, spacing: BrutalSpacing.medium)
+        ? StintPair(first: no, second: yes, spacing: _apart(context))
         : Wrap(
             alignment: WrapAlignment.end,
-            spacing: BrutalSpacing.medium,
-            runSpacing: BrutalSpacing.medium,
+            spacing: _apart(context),
+            runSpacing: _apart(context),
             children: [no, yes],
           );
   }

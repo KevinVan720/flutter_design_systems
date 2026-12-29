@@ -1,7 +1,10 @@
+import 'package:brutal_ui/brutal_ui.dart' show BrutalThemeData;
 import 'package:clay_ui/clay_ui.dart' show ClayThemeData;
 import 'package:flutter/widgets.dart' show Brightness;
 import 'package:minimal_ui/minimal_ui.dart' show MinimalThemeData;
 import 'package:sketch_ui/sketch_ui.dart' show SketchThemeData;
+import 'package:stint_brutal/design/settings.dart' as brutal;
+import 'package:stint_brutal/design/theme.dart' as brutal;
 import 'package:stint_clay/design/settings.dart' as clay;
 import 'package:stint_clay/design/theme.dart' as clay;
 import 'package:stint_core/stint_core.dart'
@@ -22,6 +25,11 @@ import 'package:stint_sketch/design/theme.dart' as sketch;
 /// The design systems whose settings the documentation offers under Adjust, by
 /// id: each its settings, its styles and what a style gives its app.
 final lookSettings = <String, SiteLook>{
+  'brutal': SiteLook<BrutalThemeData>(
+    brutal.siteSettings,
+    brutal.siteStyles.keys,
+    (style, brightness) => brutal.siteTheme(style, null, brightness),
+  ),
   'clay': SiteLook<ClayThemeData>(
     clay.siteSettings,
     clay.siteStyles.keys,
