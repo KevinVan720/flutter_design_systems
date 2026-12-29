@@ -1,3 +1,12 @@
+## 5.10.1
+
+### Fixed
+
+- A `LacquerTag`'s pointed ends are cut, and a `LacquerBadge` is round, at most as deep as the theme's corner scale's
+  `fullMaxRadius`. They kept their own cut, whatever the scale.
+- With smaller medium corners than the look's own a `LacquerWorkMark` is cut less, as a card is, and the tight corners of
+  a `LacquerMessageBubble` in a run are never rounder than its others.
+
 ## 5.10.0
 
 ### Added
