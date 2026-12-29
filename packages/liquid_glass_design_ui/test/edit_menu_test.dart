@@ -421,7 +421,7 @@ void main() {
           label: label,
           icon: const SizedBox.square(dimension: 20, key: ValueKey('mark')),
           onPressed: () => ran.add(label),
-          destructive: red,
+          isDestructiveAction: red,
         );
     List<GlassEditMenuItem> apple() => [
       GlassEditMenuItem.button(item(ContextMenuButtonType.cut)),

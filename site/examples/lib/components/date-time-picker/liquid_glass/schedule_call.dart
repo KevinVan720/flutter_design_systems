@@ -19,7 +19,7 @@ class _ScheduleCallState extends State<ScheduleCall> {
       const Text('Call starts'),
       GlassDatePicker(
         semanticLabel: 'Call starts',
-        mode: GlassDateWheelMode.dateAndTime,
+        mode: GlassDatePickerMode.dateAndTime,
         value: starts,
         firstDate: DateTime(2026, 11),
         lastDate: DateTime(2026, 12, 31),

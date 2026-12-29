@@ -732,7 +732,7 @@ Future<void> _split(
                         GlassMenu(
                           semanticLabel: 'More',
                           items: [
-                            GlassMenuItem(label: 'Edit', onSelected: () {}),
+                            GlassMenuItem(label: 'Edit', onPressed: () {}),
                           ],
                           child: const Text('+'),
                         ),

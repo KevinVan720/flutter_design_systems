@@ -22,7 +22,7 @@ void main() {
   }) => GlassMenuItem(
     label: label,
     shortcut: keys,
-    onSelected: on ? () => ran.add(label) : null,
+    onPressed: on ? () => ran.add(label) : null,
   );
   List<GlassMenuItem> menus() => [
     GlassMenuItem.submenu(

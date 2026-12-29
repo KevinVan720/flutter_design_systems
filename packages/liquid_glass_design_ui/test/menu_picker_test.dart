@@ -223,12 +223,8 @@ void main() {
           child: GlassMenu(
             semanticLabel: 'Options',
             items: [
-              GlassMenuItem(label: 'Copy', onSelected: () {}),
-              GlassMenuItem(
-                label: 'Share',
-                checked: checked,
-                onSelected: () {},
-              ),
+              GlassMenuItem(label: 'Copy', onPressed: () {}),
+              GlassMenuItem(label: 'Share', checked: checked, onPressed: () {}),
             ],
             child: const SizedBox.square(key: Key('button'), dimension: 48),
           ),

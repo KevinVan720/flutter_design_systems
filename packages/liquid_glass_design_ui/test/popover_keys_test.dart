@@ -176,7 +176,7 @@ void main() {
                               actions: [
                                 GlassAlertAction(
                                   label: 'Discard',
-                                  destructive: true,
+                                  isDestructiveAction: true,
                                   onPressed: () => chosen.add('Discard'),
                                 ),
                               ],

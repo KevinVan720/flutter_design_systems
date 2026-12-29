@@ -726,11 +726,11 @@ void main() {
                       label: 'Sort',
                       items: [
                         for (final name in ['Date', 'Name', 'Size', 'Kind'])
-                          GlassMenuItem(label: name, onSelected: () {}),
+                          GlassMenuItem(label: name, onPressed: () {}),
                       ],
                     ),
                     for (final name in ['Cut', 'Copy', 'Paste'])
-                      GlassMenuItem(label: name, onSelected: () {}),
+                      GlassMenuItem(label: name, onPressed: () {}),
                   ],
                   child: const SizedBox.square(key: Key('menu'), dimension: 48),
                 ),

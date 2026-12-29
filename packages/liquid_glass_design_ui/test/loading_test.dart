@@ -90,7 +90,7 @@ void main() {
                 child: Center(
                   child: GlassMenu(
                     semanticLabel: 'More',
-                    items: [GlassMenuItem(label: 'Copy', onSelected: () {})],
+                    items: [GlassMenuItem(label: 'Copy', onPressed: () {})],
                     child: const Text('More'),
                   ),
                 ),

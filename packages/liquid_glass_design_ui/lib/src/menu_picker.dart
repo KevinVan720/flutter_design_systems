@@ -155,7 +155,7 @@ class GlassMenuPicker<T> extends StatelessWidget {
             GlassMenuItem(
               label: _label(option),
               checked: option == value,
-              onSelected: () => onChanged(option),
+              onPressed: () => onChanged(option),
             ),
       ],
       // The value is in the button's name.

@@ -11,26 +11,34 @@ void main() {
   void nothing() {}
   final menus = <String, List<GlassMenuItem>>{
     'a red row': [
-      GlassMenuItem(label: 'Rename', onSelected: nothing),
+      GlassMenuItem(label: 'Rename', onPressed: nothing),
       const GlassMenuItem.divider(),
-      GlassMenuItem(label: 'Delete', destructive: true, onSelected: nothing),
+      GlassMenuItem(
+        label: 'Delete',
+        isDestructiveAction: true,
+        onPressed: nothing,
+      ),
     ],
     'a red row that does nothing': [
-      GlassMenuItem(label: 'Rename', onSelected: nothing),
-      const GlassMenuItem(label: 'Delete', destructive: true, onSelected: null),
+      GlassMenuItem(label: 'Rename', onPressed: nothing),
+      const GlassMenuItem(
+        label: 'Delete',
+        isDestructiveAction: true,
+        onPressed: null,
+      ),
     ],
     'a tick, a second line, a row that does nothing': [
-      GlassMenuItem(label: 'Name', checked: true, onSelected: nothing),
+      GlassMenuItem(label: 'Name', checked: true, onPressed: nothing),
       GlassMenuItem(
         label: 'Date',
         subtitle: 'Newest first',
         checked: false,
-        onSelected: nothing,
+        onPressed: nothing,
       ),
-      const GlassMenuItem(label: 'Size', onSelected: null),
+      const GlassMenuItem(label: 'Size', onPressed: null),
       GlassMenuItem.submenu(
         label: 'More',
-        items: [GlassMenuItem(label: 'Colour', onSelected: nothing)],
+        items: [GlassMenuItem(label: 'Colour', onPressed: nothing)],
       ),
     ],
   };
@@ -126,7 +134,7 @@ void main() {
                     GlassEditMenuItem(label: 'Copy', onPressed: nothing),
                     GlassEditMenuItem(
                       label: 'Delete',
-                      destructive: true,
+                      isDestructiveAction: true,
                       onPressed: nothing,
                     ),
                   ],
@@ -206,7 +214,7 @@ void main() {
             actions: [
               GlassAlertAction(
                 label: 'Discard',
-                destructive: true,
+                isDestructiveAction: true,
                 onPressed: nothing,
               ),
             ],

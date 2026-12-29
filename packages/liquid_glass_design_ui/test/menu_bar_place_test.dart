@@ -14,7 +14,7 @@ void main() {
     semanticLabel: 'More',
     menu: [
       for (final name in ['Share', 'Rename', 'Duplicate'])
-        GlassMenuItem(label: name, onSelected: () {}),
+        GlassMenuItem(label: name, onPressed: () {}),
     ],
   );
 

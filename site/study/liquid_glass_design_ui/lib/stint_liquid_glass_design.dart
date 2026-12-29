@@ -144,7 +144,7 @@ class _AppState extends State<StintLiquidGlassDesign> {
                     accent: siteAccent(s.accent),
                     style: glassStyles[glassStyle.value],
                     tintAmount: glassAmount.value,
-                    color: _Ink.ground.at(context),
+                    pageColor: _Ink.ground.at(context),
                     textStyle: const TextStyle(fontFamily: 'Roboto', fontFamilyFallback: ['NotoSansArabic']),
                     child: StintTapTargets(
                       settings: s,

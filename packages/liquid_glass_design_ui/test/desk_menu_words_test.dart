@@ -36,26 +36,26 @@ void main() {
   List<GlassMenuItem> photo() => [
     GlassMenuItem(
       label: 'Rotate Left',
-      onSelected: () {},
+      onPressed: () {},
       shortcut: const SingleActivator(LogicalKeyboardKey.keyL, meta: true),
     ),
     GlassMenuItem(
       label: 'Rotate Right',
-      onSelected: () {},
+      onPressed: () {},
       shortcut: const SingleActivator(LogicalKeyboardKey.keyR, meta: true),
     ),
     const GlassMenuItem.divider(),
-    GlassMenuItem(label: 'Show Grid', onSelected: () {}, checked: true),
-    GlassMenuItem(label: 'Show Labels', onSelected: () {}, checked: false),
+    GlassMenuItem(label: 'Show Grid', onPressed: () {}, checked: true),
+    GlassMenuItem(label: 'Show Labels', onPressed: () {}, checked: false),
     GlassMenuItem.submenu(
       label: 'Adjust',
-      items: [GlassMenuItem(label: 'Light', onSelected: () {})],
+      items: [GlassMenuItem(label: 'Light', onPressed: () {})],
     ),
     const GlassMenuItem.divider(),
-    const GlassMenuItem(label: 'Set as Wallpaper', onSelected: null),
+    const GlassMenuItem(label: 'Set as Wallpaper', onPressed: null),
     GlassMenuItem(
       label: 'Duplicate',
-      onSelected: () {},
+      onPressed: () {},
       shortcut: const SingleActivator(LogicalKeyboardKey.keyD, meta: true),
     ),
   ];
@@ -226,7 +226,7 @@ void main() {
               home: GlassContextMenu(
                 items: [
                   for (final name in ['Play Tone', 'Speak Text', 'Do Nothing'])
-                    GlassMenuItem(label: name, onSelected: () {}),
+                    GlassMenuItem(label: name, onPressed: () {}),
                 ],
                 semanticLabel: 'Action',
                 child: SizedBox.expand(child: ColoredBox(color: page)),

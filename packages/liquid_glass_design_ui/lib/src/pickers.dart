@@ -205,10 +205,10 @@ class GlassCalendar extends StatefulWidget {
     required this.firstDate,
     required this.lastDate,
     this.currentDate,
-    this.selectable,
+    this.selectableDayPredicate,
     this.showTime = false,
     this.timeLabel,
-    this.use24HourFormat,
+    this.alwaysUse24HourFormat,
     this.brightness,
   }) : _popover = false,
        _isRange = false,
@@ -250,7 +250,7 @@ class GlassCalendar extends StatefulWidget {
     required this.firstDate,
     required this.lastDate,
     this.currentDate,
-    this.selectable,
+    this.selectableDayPredicate,
     this.namedRanges = const [],
     this.brightness,
   }) : value = range?.start ?? firstDate,
@@ -259,7 +259,7 @@ class GlassCalendar extends StatefulWidget {
        _isRange = true,
        showTime = false,
        timeLabel = null,
-       use24HourFormat = null;
+       alwaysUse24HourFormat = null;
 
   static void _ignore(DateTime _) {}
 
@@ -270,7 +270,7 @@ class GlassCalendar extends StatefulWidget {
     required this.firstDate,
     required this.lastDate,
     this.currentDate,
-    this.selectable,
+    this.selectableDayPredicate,
     this.brightness,
   }) : _popover = true,
        _isRange = false,
@@ -279,7 +279,7 @@ class GlassCalendar extends StatefulWidget {
        onRangeChanged = null,
        showTime = false,
        timeLabel = null,
-       use24HourFormat = null;
+       alwaysUse24HourFormat = null;
 
   final bool _popover;
 
@@ -313,7 +313,7 @@ class GlassCalendar extends StatefulWidget {
   final DateTime? currentDate;
 
   /// Which days can be chosen, beside the bounds; null for all.
-  final bool Function(DateTime day)? selectable;
+  final bool Function(DateTime day)? selectableDayPredicate;
 
   /// Whether a row under the weeks shows [value]'s time, in a capsule that opens its wheels on glass, as SwiftUI's graphical date picker
   /// with the hour and minute does. A day chosen keeps the time.
@@ -323,7 +323,7 @@ class GlassCalendar extends StatefulWidget {
   final String? timeLabel;
 
   /// Whether the time is shown in 24 hours; null: as the platform shows it.
-  final bool? use24HourFormat;
+  final bool? alwaysUse24HourFormat;
 
   /// Light or dark; the platform's when null.
   final Brightness? brightness;
@@ -488,7 +488,9 @@ class _GlassCalendarState extends State<GlassCalendar>
           : (month == null ? widget.value : _days.selectedDate),
       currentDate: widget.currentDate,
       // A calendar that can't be used takes no day: a tap or a key must not move its choice.
-      selectable: widget.onChanged == null ? _never : widget.selectable,
+      selectable: widget.onChanged == null
+          ? _never
+          : widget.selectableDayPredicate,
     );
     if (month == null) days.addListener(_changed);
     return days;
@@ -539,7 +541,7 @@ class _GlassCalendarState extends State<GlassCalendar>
     if (old.firstDate != widget.firstDate ||
         old.lastDate != widget.lastDate ||
         old.currentDate != widget.currentDate ||
-        old.selectable != widget.selectable ||
+        old.selectableDayPredicate != widget.selectableDayPredicate ||
         (old.onChanged == null) != (widget.onChanged == null)) {
       _days.dispose();
       _days = _controller();
@@ -555,7 +557,9 @@ class _GlassCalendarState extends State<GlassCalendar>
           initialMonth: month,
           selectedRange: widget.range,
           currentDate: widget.currentDate,
-          selectable: widget.onChanged == null ? _never : widget.selectable,
+          selectable: widget.onChanged == null
+              ? _never
+              : widget.selectableDayPredicate,
         )..addListener(_changed);
       }
     } else if (!_sameDay(old.value, widget.value) &&
@@ -646,7 +650,7 @@ class _GlassCalendarState extends State<GlassCalendar>
                 ),
               ),
               GlassDatePicker(
-                mode: GlassDateWheelMode.time,
+                mode: GlassDatePickerMode.time,
                 value: v,
                 onChanged: changed == null
                     ? null
@@ -655,7 +659,7 @@ class _GlassCalendarState extends State<GlassCalendar>
                       ),
                 firstDate: widget.firstDate,
                 lastDate: widget.lastDate,
-                use24HourFormat: widget.use24HourFormat,
+                alwaysUse24HourFormat: widget.alwaysUse24HourFormat,
                 semanticLabel: timeLabel,
                 brightness: widget.brightness,
               ),
@@ -1325,7 +1329,7 @@ class _Hidden extends StatelessWidget {
 }
 
 /// What a [GlassDateWheel] turns through.
-enum GlassDateWheelMode {
+enum GlassDatePickerMode {
   /// The month, the day and the year.
   date,
 
@@ -1744,7 +1748,7 @@ class GlassPicker extends StatelessWidget {
 /// points). Give them 320 to keep every word inside.
 ///
 /// ```dart
-/// SizedBox(width: 320, child: GlassDateWheel(value: alarm, onChanged: (next) => setState(() => alarm = next), mode: GlassDateWheelMode.time))
+/// SizedBox(width: 320, child: GlassDateWheel(value: alarm, onChanged: (next) => setState(() => alarm = next), mode: GlassDatePickerMode.time))
 /// ```
 class GlassDateWheel extends StatelessWidget {
   /// Creates wheels showing [value].
@@ -1752,10 +1756,10 @@ class GlassDateWheel extends StatelessWidget {
     super.key,
     required this.value,
     required this.onChanged,
-    this.mode = GlassDateWheelMode.date,
+    this.mode = GlassDatePickerMode.date,
     this.firstDate,
     this.lastDate,
-    this.use24HourFormat,
+    this.alwaysUse24HourFormat,
     this.semanticLabel,
     this.brightness,
   }) : _monthsOnly = false,
@@ -1768,8 +1772,8 @@ class GlassDateWheel extends StatelessWidget {
     this.lastDate,
     this.brightness,
     double width = 408,
-  }) : mode = GlassDateWheelMode.date,
-       use24HourFormat = false,
+  }) : mode = GlassDatePickerMode.date,
+       alwaysUse24HourFormat = false,
        semanticLabel = null,
        _monthsOnly = true,
        _width = width;
@@ -1778,9 +1782,9 @@ class GlassDateWheel extends StatelessWidget {
   const GlassDateWheel._popover({
     required this.value,
     required this.onChanged,
-    this.use24HourFormat,
+    this.alwaysUse24HourFormat,
     this.brightness,
-  }) : mode = GlassDateWheelMode.time,
+  }) : mode = GlassDatePickerMode.time,
        firstDate = null,
        lastDate = null,
        semanticLabel = null,
@@ -1794,7 +1798,7 @@ class GlassDateWheel extends StatelessWidget {
   final ValueChanged<DateTime>? onChanged;
 
   /// Which wheels show.
-  final GlassDateWheelMode mode;
+  final GlassDatePickerMode mode;
 
   /// The earliest it offers; null: a hundred years back.
   final DateTime? firstDate;
@@ -1803,7 +1807,7 @@ class GlassDateWheel extends StatelessWidget {
   final DateTime? lastDate;
 
   /// Whether the hours go to 23 without AM and PM; null: as the device's settings or else the language say.
-  final bool? use24HourFormat;
+  final bool? alwaysUse24HourFormat;
 
   /// What a screen reader calls it.
   final String? semanticLabel;
@@ -1858,14 +1862,14 @@ class GlassDateWheel extends StatelessWidget {
       return after ? '$day $weekday' : '$weekday $day';
     }
 
-    final h24 = _hours24(context, use24HourFormat);
+    final h24 = _hours24(context, alwaysUse24HourFormat);
     final parts = _monthsOnly
         ? [
             for (final part in _dateParts(loc))
               if (part != _Part.day) part,
           ]
         : _partsOf(mode, loc, h24: h24, rtl: rtl);
-    final time = mode == GlassDateWheelMode.time;
+    final time = mode == GlassDatePickerMode.time;
     int of(List<int> rows, _Part part) => rows[parts.indexOf(part)];
     List<String> count(int from, int to) => [
       for (var i = from; i <= to; i++) loc.formatDecimal(i),
@@ -1956,7 +1960,7 @@ class GlassDateWheel extends StatelessWidget {
       var day = value, hour = value.hour, minute = value.minute;
       if (_monthsOnly) {
         return DateTime(years[of(rows, _Part.year)], of(rows, _Part.month) + 1);
-      } else if (mode == GlassDateWheelMode.date) {
+      } else if (mode == GlassDatePickerMode.date) {
         day = DateTime(
           years[of(rows, _Part.year)],
           of(rows, _Part.month) + 1,
@@ -1966,7 +1970,7 @@ class GlassDateWheel extends StatelessWidget {
         final row = of(rows, _Part.hour);
         minute = of(rows, _Part.minute);
         hour = h24 ? row : (row + 1) % 12 + 12 * of(rows, _Part.half);
-        if (mode == GlassDateWheelMode.dateAndTime) {
+        if (mode == GlassDatePickerMode.dateAndTime) {
           day = DateTime(
             start.year,
             start.month,
@@ -2023,18 +2027,18 @@ enum _Part { year, month, day, date, hour, minute, half }
 // The columns in the order they are read. A date's is the one the language writes a day in. The hours stand left of the minutes in every
 // language, right to left too, as a clock's digits do; AM and PM come where the language says them.
 List<_Part> _partsOf(
-  GlassDateWheelMode mode,
+  GlassDatePickerMode mode,
   RawWidgetsLocalizations loc, {
   required bool h24,
   required bool rtl,
 }) {
-  if (mode == GlassDateWheelMode.date) return _dateParts(loc);
+  if (mode == GlassDatePickerMode.date) return _dateParts(loc);
   final clock = rtl
           ? const [_Part.minute, _Part.hour]
           : const [_Part.hour, _Part.minute],
       halfFirst = loc.timeFieldPattern().startsWith('a');
   return [
-    if (mode == GlassDateWheelMode.dateAndTime) _Part.date,
+    if (mode == GlassDatePickerMode.dateAndTime) _Part.date,
     if (!h24 && halfFirst) _Part.half,
     ...clock,
     if (!h24 && !halfFirst) _Part.half,
@@ -2134,7 +2138,7 @@ final _letter = RegExp(r'\p{L}', unicode: true);
 ///   onChanged: (next) => setState(() => start = next),
 ///   firstDate: DateTime(2026),
 ///   lastDate: DateTime(2027),
-///   mode: GlassDateWheelMode.dateAndTime,
+///   mode: GlassDatePickerMode.dateAndTime,
 /// )
 /// ```
 class GlassDatePicker extends StatefulWidget {
@@ -2145,10 +2149,10 @@ class GlassDatePicker extends StatefulWidget {
     required this.onChanged,
     required this.firstDate,
     required this.lastDate,
-    this.mode = GlassDateWheelMode.date,
+    this.mode = GlassDatePickerMode.date,
     this.currentDate,
-    this.selectable,
-    this.use24HourFormat,
+    this.selectableDayPredicate,
+    this.alwaysUse24HourFormat,
     this.fieldStyle,
     this.semanticLabel,
     this.errorText,
@@ -2167,17 +2171,17 @@ class GlassDatePicker extends StatefulWidget {
   /// The latest day the calendar offers.
   final DateTime lastDate;
 
-  /// A day ([GlassDateWheelMode.date]), a time, or a day and a time.
-  final GlassDateWheelMode mode;
+  /// A day ([GlassDatePickerMode.date]), a time, or a day and a time.
+  final GlassDatePickerMode mode;
 
   /// Today, its number in the accent colour on a faint disc of it in the calendar; null: the device's today.
   final DateTime? currentDate;
 
   /// Which days the calendar lets be chosen, beside the bounds; null for all.
-  final bool Function(DateTime day)? selectable;
+  final bool Function(DateTime day)? selectableDayPredicate;
 
   /// A 24-hour clock; null: as the device's settings or else the language say.
-  final bool? use24HourFormat;
+  final bool? alwaysUse24HourFormat;
 
   /// With a Mac's sizes, what the typed day and time lie in: a white box with a line ([GlassTextFieldStyle.bordered]) when null, or a grey
   /// capsule ([GlassTextFieldStyle.filled]). Phones and iPads keep their capsules.
@@ -2205,8 +2209,8 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
   void didUpdateWidget(GlassDatePicker old) {
     super.didUpdateWidget(old);
     if (widget.onChanged == null ||
-        (widget.mode == GlassDateWheelMode.date && _shown == 1) ||
-        (widget.mode == GlassDateWheelMode.time && _shown == 0)) {
+        (widget.mode == GlassDatePickerMode.date && _shown == 1) ||
+        (widget.mode == GlassDatePickerMode.time && _shown == 0)) {
       _open = null;
     }
   }
@@ -2260,9 +2264,9 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
         value = widget.value;
     final desk = GlassSizes.isDesktopOf(context),
         body = MediaQuery.textScalerOf(context).scale(Sizes.of(context).body),
-        h24 = _hours24(context, widget.use24HourFormat);
-    final day = widget.mode != GlassDateWheelMode.time,
-        time = widget.mode != GlassDateWheelMode.date;
+        h24 = _hours24(context, widget.alwaysUse24HourFormat);
+    final day = widget.mode != GlassDatePickerMode.time,
+        time = widget.mode != GlassDatePickerMode.date;
     // Apple's capsule is as tall as its line and 14 points, 36 with a time in it (34.33 and 36 at 17 points, 53.67 and 54 at accessibility
     // 2). With a Mac's sizes 24 high, as its small controls: ours.
     // AppKit's box is 26.
@@ -2326,7 +2330,7 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
                     firstDate: widget.firstDate,
                     lastDate: widget.lastDate,
                     currentDate: widget.currentDate,
-                    selectable: widget.selectable,
+                    selectableDayPredicate: widget.selectableDayPredicate,
                     brightness: widget.brightness,
                   ),
                 )
@@ -2341,7 +2345,7 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
                       child: GlassDateWheel._popover(
                         value: value,
                         onChanged: on ? _chose : null,
-                        use24HourFormat: h24,
+                        alwaysUse24HourFormat: h24,
                         brightness: widget.brightness,
                       ),
                     ),

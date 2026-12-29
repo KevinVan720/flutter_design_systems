@@ -1191,7 +1191,7 @@ void main() {
   testWidgets(
     "points lie on x's ticks past the values, and a finger held picks the nearest",
     (t) async {
-      ({int series, int index})? point;
+      RawChartPointRef? point;
       await ready(t);
       await t.pumpWidget(
         stage(
@@ -1249,7 +1249,7 @@ void main() {
         reason: '150 lies past 140, where the plot starts',
       );
       await hold(t, Offset(low.x, low.y - 3));
-      expect(point, (series: 0, index: 0));
+      expect(point, const RawChartPointRef(0, 0));
       expect(find.text('150'), findsOneWidget);
       expect(find.text('Walkers 57'), findsOneWidget);
     },

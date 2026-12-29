@@ -22,7 +22,7 @@ void main() {
       child: GlassOtpField(
         controller: code,
         verified: verified,
-        error: error,
+        errorText: error,
         onCompleted: done.add,
       ),
     ),

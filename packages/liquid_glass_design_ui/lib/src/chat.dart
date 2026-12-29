@@ -88,7 +88,7 @@ Color _over(Color? ground, Color fill, double dark) {
 ///   text: 'See you at the lookout.',
 ///   position: RawChatRunPosition.last,
 ///   status: RawChatStatus.delivered,
-///   menu: [GlassMenuItem(label: 'Copy', onSelected: copy)],
+///   menu: [GlassMenuItem(label: 'Copy', onPressed: copy)],
 /// )
 /// ```
 class GlassChatBubble extends StatelessWidget {

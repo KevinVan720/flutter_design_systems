@@ -3619,7 +3619,7 @@ class _Away extends StatelessWidget {
 ///   icon: const Icon(Symbols.add_photo_alternate),
 ///   shortcut: const SingleActivator(LogicalKeyboardKey.keyN, meta: true, shift: true),
 ///   keywords: const ['create', 'folder'],
-///   onSelected: newAlbum,
+///   onPressed: newAlbum,
 /// )
 /// ```
 @immutable
@@ -3630,8 +3630,8 @@ class GlassCommand {
     this.icon,
     this.shortcut,
     this.keywords = const [],
-    required this.onSelected,
-    this.destructive = false,
+    required this.onPressed,
+    this.isDestructiveAction = false,
   });
 
   /// What it says, and what a screen reader says.
@@ -3648,10 +3648,10 @@ class GlassCommand {
   final List<String> keywords;
 
   /// Called when it is chosen. It is grey, passed over by the arrows and can't be chosen when null.
-  final VoidCallback? onSelected;
+  final VoidCallback? onPressed;
 
   /// Whether it destroys something: it is red.
-  final bool destructive;
+  final bool isDestructiveAction;
 }
 
 // The commands that have each typed word in their label or keywords; those whose label starts with what was typed come first.
@@ -3733,7 +3733,7 @@ const _red = Tones(
 ///
 /// ```dart
 /// GlassCommandPalette(
-///   commands: [GlassCommand(label: 'New Album', icon: const Icon(Symbols.add_photo_alternate), onSelected: newAlbum)],
+///   commands: [GlassCommand(label: 'New Album', icon: const Icon(Symbols.add_photo_alternate), onPressed: newAlbum)],
 ///   onClose: () => setState(() => palette = false),
 /// )
 /// ```
@@ -3808,7 +3808,7 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
     final n = _shown.length;
     for (var k = 0; k < n; k++) {
       i = (i + by) % n;
-      if (_shown[i].onSelected != null) return i;
+      if (_shown[i].onPressed != null) return i;
     }
     return null;
   }
@@ -3853,7 +3853,7 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
 
   void _enter() {
     final i = _mark;
-    if (i != null) _shown[i].onSelected?.call();
+    if (i != null) _shown[i].onPressed?.call();
   }
 
   @override
@@ -3889,8 +3889,8 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
           alpha: ink.computeLuminance() > .5 ? .14 : .135,
         );
         Widget row(int i) {
-          final c = _shown[i], act = c.onSelected, keys = c.shortcut;
-          final full = c.destructive ? _red.at(dark, strong) : ink,
+          final c = _shown[i], act = c.onPressed, keys = c.shortcut;
+          final full = c.isDestructiveAction ? _red.at(dark, strong) : ink,
               color = act == null ? full.withValues(alpha: full.a * .3) : full;
           return MergeSemantics(
             key: _keys.putIfAbsent(c, GlobalKey.new),
@@ -4256,8 +4256,8 @@ Future<void> showGlassCommandPalette(
         icon: c.icon,
         shortcut: c.shortcut,
         keywords: c.keywords,
-        destructive: c.destructive,
-        onSelected: c.onSelected == null
+        isDestructiveAction: c.isDestructiveAction,
+        onPressed: c.onPressed == null
             ? null
             : () {
                 chosen = c;
@@ -4366,7 +4366,7 @@ Future<void> showGlassCommandPalette(
       ),
     ),
   );
-  chosen?.onSelected?.call();
+  chosen?.onPressed?.call();
 }
 
 // Larger as it comes, settling from its top, and fading where it is as it goes: as an alert, which comes 52 points wider than it stays

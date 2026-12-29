@@ -36,14 +36,14 @@ void main() {
       ),
     ),
     'a rating': GlassRating(value: 3, onChanged: (_) {}),
-    'a ruler': GlassRuler(value: 0, min: -10, max: 10, onChanged: (_) {}),
+    'a ruler': GlassRulerPicker(value: 0, min: -10, max: 10, onChanged: (_) {}),
     'a menu picker': GlassMenuPicker<int>(
       value: 1,
       options: const [1, 2],
       onChanged: (_) {},
     ),
     'a menu of plain words': GlassMenu(
-      items: [GlassMenuItem(label: 'Copy', onSelected: () {})],
+      items: [GlassMenuItem(label: 'Copy', onPressed: () {})],
       child: const Text('More'),
     ),
     'a stepper': GlassStepper(value: 1, onChanged: (_) {}),

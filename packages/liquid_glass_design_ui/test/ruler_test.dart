@@ -13,7 +13,7 @@ import 'scene.dart';
 void main() {
   SceneBinding.instance;
   const wide = 360.0;
-  final it = find.byType(GlassRuler);
+  final it = find.byType(GlassRulerPicker);
   late double value;
   late List<String> told;
   late int felt;
@@ -34,7 +34,7 @@ void main() {
       width: axis == Axis.horizontal ? wide : null,
       height: axis == Axis.vertical ? wide : null,
       child: StatefulBuilder(
-        builder: (context, set) => GlassRuler(
+        builder: (context, set) => GlassRulerPicker(
           value: value,
           min: -45,
           max: 45,

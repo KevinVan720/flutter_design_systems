@@ -10,13 +10,13 @@ void main() {
   late List<String> chosen;
   setUp(() => chosen = []);
   GlassMenuItem item(String name) =>
-      GlassMenuItem(label: name, onSelected: () => chosen.add(name));
+      GlassMenuItem(label: name, onPressed: () => chosen.add(name));
   const icon = SizedBox.square(dimension: 18);
   List<GlassMenuItem> grouped({bool deep = false}) => [
     GlassMenuItem(
       label: 'Copy',
       icon: icon,
-      onSelected: () => chosen.add('Copy'),
+      onPressed: () => chosen.add('Copy'),
     ),
     GlassMenuItem.submenu(
       label: 'Sort By',
@@ -41,8 +41,8 @@ void main() {
     GlassMenuItem(
       label: 'Delete',
       icon: icon,
-      destructive: true,
-      onSelected: () => chosen.add('Delete'),
+      isDestructiveAction: true,
+      onPressed: () => chosen.add('Delete'),
     ),
   ];
 

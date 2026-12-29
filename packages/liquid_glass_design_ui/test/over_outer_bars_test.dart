@@ -153,7 +153,7 @@ void main() {
       child: GlassMenu(
         items: [
           for (final name in ['Heard', 'Copy', 'Move', 'Delete'])
-            GlassMenuItem(label: name, onSelected: () {}),
+            GlassMenuItem(label: name, onPressed: () {}),
         ],
         child: const Text('Open'),
       ),
@@ -209,7 +209,7 @@ void main() {
               label: 'Sort',
               items: [
                 for (final name in ['One', 'Two', 'Three'])
-                  GlassMenuItem(label: name, onSelected: () {}),
+                  GlassMenuItem(label: name, onPressed: () {}),
               ],
             ),
           ],

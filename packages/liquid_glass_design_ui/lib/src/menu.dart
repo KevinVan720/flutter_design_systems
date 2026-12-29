@@ -45,7 +45,7 @@ import 'web_focus.dart';
 /// ```dart
 /// GlassMenu(
 ///   semanticLabel: 'More',
-///   items: [GlassMenuItem(label: 'Share', icon: const Icon(Symbols.share), onSelected: share)],
+///   items: [GlassMenuItem(label: 'Share', icon: const Icon(Symbols.share), onPressed: share)],
 ///   child: const SizedBox.square(dimension: 48, child: Icon(Symbols.more_horiz)),
 /// )
 /// ```

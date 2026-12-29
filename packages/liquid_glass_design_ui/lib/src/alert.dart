@@ -36,7 +36,7 @@ import 'tones.dart';
 /// One answer an alert or a confirmation dialog offers.
 ///
 /// ```dart
-/// GlassAlertAction(label: 'Delete', destructive: true, onPressed: () => photos.remove(photo))
+/// GlassAlertAction(label: 'Delete', isDestructiveAction: true, onPressed: () => photos.remove(photo))
 /// ```
 @immutable
 class GlassAlertAction {
@@ -44,9 +44,9 @@ class GlassAlertAction {
   const GlassAlertAction({
     required this.label,
     required this.onPressed,
-    this.destructive = false,
+    this.isDestructiveAction = false,
     this.cancel = false,
-    this.preferred = false,
+    this.isDefaultAction = false,
     this.value,
   });
 
@@ -57,7 +57,7 @@ class GlassAlertAction {
   final VoidCallback? onPressed;
 
   /// Whether it destroys or removes something: its words are red.
-  final bool destructive;
+  final bool isDestructiveAction;
 
   /// Whether it puts the question away without doing anything. It stands first in the row, last when the answers are stacked, and Escape
   /// chooses it. A confirmation dialog leaves it out: a tap beside the dialog does the same.
@@ -65,7 +65,7 @@ class GlassAlertAction {
 
   /// Whether it is the answer an alert suggests, as Save once a name is typed: filled with the accent, its words white, and Return chooses
   /// it wherever the keyboard is in the alert. One answer at most; a confirmation dialog shows it as the others.
-  final bool preferred;
+  final bool isDefaultAction;
 
   /// What [showGlassAlert] hands back when it is chosen, for an app that would rather wait for the answer than give each something to do:
   ///
@@ -75,7 +75,7 @@ class GlassAlertAction {
   ///   title: 'Delete this photograph?',
   ///   actions: [
   ///     GlassAlertAction(label: 'Cancel', cancel: true, onPressed: () {}),
-  ///     GlassAlertAction(label: 'Delete', destructive: true, value: true, onPressed: () {}),
+  ///     GlassAlertAction(label: 'Delete', isDestructiveAction: true, value: true, onPressed: () {}),
   ///   ],
   /// );
   /// if (sure == true) photos.remove(photo);
@@ -210,13 +210,13 @@ class _Answer extends StatelessWidget {
       builder: (context, dark, strong) {
         final filled = this.filled && !off,
             // On a Mac an answer's words are a push button's, softer than the alert's own.
-            tone = (action.destructive ? _redFill : pageInk(context)).at(
-              dark,
-              strong,
-            );
+            tone = (action.isDestructiveAction ? _redFill : pageInk(context))
+                .at(dark, strong);
         final words = filled ? const Color(0xFFFFFFFF) : tone;
         final fill = filled
-            ? (action.destructive ? tone : accentTone(context, dark, strong))
+            ? (action.isDestructiveAction
+                  ? tone
+                  : accentTone(context, dark, strong))
             : Color.lerp(
                 const Color(0xFF000000),
                 const Color(0xFFFFFFFF),
@@ -253,7 +253,7 @@ class _Answer extends StatelessWidget {
                 ),
                 child: Center(
                   widthFactor: 1,
-                  child: action.destructive && !filled
+                  child: action.isDestructiveAction && !filled
                       ? ColourOnGlass(
                           colour: _red,
                           opacity: off ? .3 : 1,
@@ -547,7 +547,7 @@ class _RenderRoom extends RenderShiftedBox {
 ///       message: 'It will be gone from all your devices.',
 ///       actions: [
 ///         GlassAlertAction(label: 'Cancel', cancel: true, onPressed: () => Navigator.pop(context)),
-///         GlassAlertAction(label: 'Delete', destructive: true, onPressed: () => photos.remove(photo)),
+///         GlassAlertAction(label: 'Delete', isDestructiveAction: true, onPressed: () => photos.remove(photo)),
 ///       ],
 ///     ),
 ///   ),
@@ -634,7 +634,7 @@ class GlassAlert extends StatelessWidget {
         tall / 2;
     final apart = _Apart();
     assert(
-      actions.where((a) => a.preferred).length <= 1,
+      actions.where((a) => a.isDefaultAction).length <= 1,
       'One answer at most is the one the alert suggests.',
     );
     final alert = TonesChange(
@@ -660,7 +660,7 @@ class GlassAlert extends StatelessWidget {
                     action: a,
                     states: states,
                     least: order.length > 2 ? _stack : 0,
-                    filled: a.preferred,
+                    filled: a.isDefaultAction,
                   ),
                 ),
             ],
@@ -716,7 +716,7 @@ class GlassAlert extends StatelessWidget {
                 RawDialogAction(
                   label: a.label,
                   onPressed: a.onPressed,
-                  isDestructiveAction: a.destructive,
+                  isDestructiveAction: a.isDestructiveAction,
                 ),
           ],
           actionBuilder: (context, action, details) => const SizedBox.shrink(),
@@ -741,7 +741,10 @@ class GlassAlert extends StatelessWidget {
         );
       },
     );
-    final choose = actions.where((a) => a.preferred).firstOrNull?.onPressed;
+    final choose = actions
+        .where((a) => a.isDefaultAction)
+        .firstOrNull
+        ?.onPressed;
     return choose == null ? alert : _Suggests(choose: choose, child: alert);
   }
 }
@@ -815,7 +818,7 @@ class _SuggestsState extends State<_Suggests> {
 ///   message: 'It is removed from every album on all your devices.',
 ///   actions: [
 ///     GlassAlertAction(label: 'Cancel', cancel: true, onPressed: () {}),
-///     GlassAlertAction(label: 'Delete', destructive: true, onPressed: delete),
+///     GlassAlertAction(label: 'Delete', isDestructiveAction: true, onPressed: delete),
 ///   ],
 /// );
 /// ```
@@ -867,9 +870,9 @@ Future<Object?> showGlassAlert(
               for (final a in actions)
                 GlassAlertAction(
                   label: a.label,
-                  destructive: a.destructive,
+                  isDestructiveAction: a.isDestructiveAction,
                   cancel: a.cancel,
-                  preferred: a.preferred,
+                  isDefaultAction: a.isDefaultAction,
                   onPressed: a.onPressed == null
                       ? null
                       : () {
@@ -975,7 +978,7 @@ class _Grows extends StatelessWidget {
 ///   onOpenChanged: (open) => setState(() => asking = open),
 ///   title: 'Delete this photo?',
 ///   actions: [
-///     GlassAlertAction(label: 'Delete Photo', destructive: true, onPressed: () => photos.remove(photo)),
+///     GlassAlertAction(label: 'Delete Photo', isDestructiveAction: true, onPressed: () => photos.remove(photo)),
 ///     GlassAlertAction(label: 'Cancel', cancel: true, onPressed: () {}),
 ///   ],
 ///   child: GlassButton(onPressed: () => setState(() => asking = true), child: const Icon(Symbols.delete)),

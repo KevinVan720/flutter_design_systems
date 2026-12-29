@@ -541,8 +541,8 @@ class _GlassKit extends StudioKit {
       value: atMinute(studyToday, minute),
       firstDate: _first,
       lastDate: _last,
-      mode: GlassDateWheelMode.time,
-      use24HourFormat: true,
+      mode: GlassDatePickerMode.time,
+      alwaysUse24HourFormat: true,
       semanticLabel: label,
       onChanged: (time) => onChanged(minuteOfDay(time)),
     ),
@@ -824,7 +824,7 @@ class _GlassKit extends StudioKit {
   @override
   Widget swipe(BuildContext context, {Key? key, required String label, required VoidCallback onDelete, required Widget child}) => GlassSwipeRow(
     key: key,
-    endActions: [GlassSwipeAction(label: label, icon: sign(StudioSign.delete), destructive: true, onPressed: onDelete)],
+    endActions: [GlassSwipeAction(label: label, icon: sign(StudioSign.delete), isDestructiveAction: true, onPressed: onDelete)],
     child: child,
   );
 

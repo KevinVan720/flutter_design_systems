@@ -184,7 +184,7 @@ void main() {
                   GlassAlertAction(label: 'Save changes', onPressed: () {}),
                   GlassAlertAction(
                     label: 'Discard',
-                    destructive: true,
+                    isDestructiveAction: true,
                     onPressed: () {},
                   ),
                   GlassAlertAction(

@@ -550,7 +550,7 @@ void main() {
                 firstDate: DateTime(2027, 3, 3),
                 lastDate: DateTime(2027, 3, 29),
                 currentDate: DateTime(2000),
-                selectable: (day) => day.day != 18,
+                selectableDayPredicate: (day) => day.day != 18,
                 onChanged: (_) {},
               ),
             ),
@@ -734,9 +734,9 @@ void main() {
       bool off = false,
       bool? h24,
     }) => GlassDateWheel(
-      mode: GlassDateWheelMode.time,
+      mode: GlassDatePickerMode.time,
       value: _march14,
-      use24HourFormat: h24,
+      alwaysUse24HourFormat: h24,
       onChanged: off ? null : (changed ?? (_) {}),
     );
 
@@ -774,7 +774,7 @@ void main() {
               DateTime(2027, 9, 29, 22, 45),
               DateTime(2027, 12, 31, 10, 5),
             ]) {
-              for (final mode in GlassDateWheelMode.values) {
+              for (final mode in GlassDatePickerMode.values) {
                 await ready(t);
                 await t.pumpWidget(const SizedBox());
                 await t.pumpWidget(
@@ -1038,7 +1038,7 @@ void main() {
 
   group('compact date picker', () {
     Widget picker({
-      GlassDateWheelMode mode = GlassDateWheelMode.date,
+      GlassDatePickerMode mode = GlassDatePickerMode.date,
       ValueChanged<DateTime>? changed,
       bool off = false,
       double top = 100,
@@ -1093,7 +1093,7 @@ void main() {
           t.getSize(capsule('Mar 14, 2027')).height,
           moreOrLessEquals(34.33, epsilon: .01),
         );
-        await t.pumpWidget(_on(picker(mode: GlassDateWheelMode.dateAndTime)));
+        await t.pumpWidget(_on(picker(mode: GlassDatePickerMode.dateAndTime)));
         expect(t.getSize(capsule('Mar 14, 2027')).height, 36);
         expect(t.getSize(capsule(time)).height, 36);
         // Side by side, 4 apart, the time at the end.
@@ -1103,7 +1103,7 @@ void main() {
           moreOrLessEquals(4, epsilon: .01),
         );
         await t.pumpWidget(
-          _on(picker(mode: GlassDateWheelMode.dateAndTime), text: 28 / 17),
+          _on(picker(mode: GlassDatePickerMode.dateAndTime), text: 28 / 17),
         );
         expect(find.text('Mar 14, 2027'), findsOneWidget);
         // Where the two don't fit side by side, the time goes under the day.
@@ -1111,7 +1111,7 @@ void main() {
           _on(
             SizedBox(
               width: 260,
-              child: picker(mode: GlassDateWheelMode.dateAndTime),
+              child: picker(mode: GlassDatePickerMode.dateAndTime),
             ),
             text: 33 / 17,
           ),
@@ -1129,7 +1129,7 @@ void main() {
         await ready(t);
         await t.pumpWidget(
           _on(
-            picker(mode: GlassDateWheelMode.dateAndTime),
+            picker(mode: GlassDatePickerMode.dateAndTime),
             way: TextDirection.rtl,
           ),
         );
@@ -1208,7 +1208,7 @@ void main() {
         await ready(t);
         DateTime? got;
         await t.pumpWidget(
-          _on(picker(mode: GlassDateWheelMode.time, changed: (d) => got = d)),
+          _on(picker(mode: GlassDatePickerMode.time, changed: (d) => got = d)),
         );
         final box = t.getRect(find.byType(GlassDatePicker));
         await t.tap(find.text(time));
@@ -1285,7 +1285,7 @@ void main() {
       (t) async {
         // Apple's in a Form.
         await ready(t);
-        Widget inRow(GlassDateWheelMode mode, double top) => Overlay.wrap(
+        Widget inRow(GlassDatePickerMode mode, double top) => Overlay.wrap(
           child: Padding(
             padding: EdgeInsets.only(top: top),
             child: Align(
@@ -1308,7 +1308,7 @@ void main() {
             ),
           ),
         );
-        await t.pumpWidget(_on(inRow(GlassDateWheelMode.time, 300)));
+        await t.pumpWidget(_on(inRow(GlassDatePickerMode.time, 300)));
         var cap = t.getRect(capsule(time));
         await t.tap(find.text(time));
         await t.pumpAndSettle();
@@ -1320,7 +1320,7 @@ void main() {
           t.getRect(wheels).bottom,
           moreOrLessEquals(cap.top - 8.25, epsilon: .01),
         );
-        await t.pumpWidget(_on(inRow(GlassDateWheelMode.date, 20)));
+        await t.pumpWidget(_on(inRow(GlassDatePickerMode.date, 20)));
         await t.pumpAndSettle();
         cap = t.getRect(capsule('Mar 14, 2027'));
         await t.tap(find.text('Mar 14, 2027'));
@@ -1344,7 +1344,7 @@ void main() {
         await ready(t);
         Widget at(TextDirection way, {required bool row}) {
           final picker = GlassDatePicker(
-            mode: GlassDateWheelMode.dateAndTime,
+            mode: GlassDatePickerMode.dateAndTime,
             value: _march14,
             firstDate: DateTime(1900),
             lastDate: DateTime(2100, 12, 31),
@@ -2203,7 +2203,7 @@ void main() {
             lastDate: DateTime(2100, 12, 31),
             currentDate: DateTime(2000),
             showTime: time,
-            use24HourFormat: hours24,
+            alwaysUse24HourFormat: hours24,
             onChanged: off ? null : (changed ?? (_) {}),
           ),
         ),
@@ -2384,10 +2384,10 @@ void main() {
     (t) async {
       Future<(Rect, Rect)> at(double? width) async {
         final wheel = GlassDateWheel(
-          mode: GlassDateWheelMode.dateAndTime,
+          mode: GlassDatePickerMode.dateAndTime,
           value: _march14,
           onChanged: (_) {},
-          use24HourFormat: false,
+          alwaysUse24HourFormat: false,
         );
         await t.pumpWidget(
           _on(

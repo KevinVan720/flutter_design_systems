@@ -159,7 +159,7 @@ mixin MenuPanels<T extends StatefulWidget> on State<T> {
     required int depth,
     bool heading = false,
   }) {
-    final more = item.items != null, does = item.onSelected;
+    final more = item.items != null, does = item.onPressed;
     final act = heading
         ? shutSubs
         : more
@@ -167,12 +167,12 @@ mixin MenuPanels<T extends StatefulWidget> on State<T> {
         : does == null
         ? null
         : () => choose(does);
-    final color = item.destructive
+    final color = item.isDestructiveAction
             ? menuRed.at(dark, strong)
             : menuInk.at(dark, strong),
         ink = act == null ? color.withValues(alpha: color.a * .3) : color;
     // A row that destroys something has its icon and label in red, their shade following the glass.
-    Widget inked(Widget Function(Color ink) build) => item.destructive
+    Widget inked(Widget Function(Color ink) build) => item.isDestructiveAction
         ? ColourOnGlass(
             colour: menuRed,
             opacity: act == null ? .3 : 1,

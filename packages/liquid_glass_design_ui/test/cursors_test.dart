@@ -213,8 +213,8 @@ void main() {
       Center(
         child: GlassMenu(
           items: [
-            GlassMenuItem(label: 'Rename', onSelected: () {}),
-            const GlassMenuItem(label: 'Delete', onSelected: null),
+            GlassMenuItem(label: 'Rename', onPressed: () {}),
+            const GlassMenuItem(label: 'Delete', onPressed: null),
           ],
           child: const Text('Options'),
         ),
@@ -236,8 +236,8 @@ void main() {
       t,
       GlassContextMenu(
         items: [
-          GlassMenuItem(label: 'Rename', onSelected: () {}),
-          const GlassMenuItem(label: 'Delete', onSelected: null),
+          GlassMenuItem(label: 'Rename', onPressed: () {}),
+          const GlassMenuItem(label: 'Delete', onPressed: null),
         ],
         child: const SizedBox(
           key: Key('photo'),
@@ -272,7 +272,7 @@ void main() {
         menus: [
           GlassMenuItem.submenu(
             label: 'File',
-            items: [GlassMenuItem(label: 'Open', onSelected: () {})],
+            items: [GlassMenuItem(label: 'Open', onPressed: () {})],
           ),
         ],
         child: const SizedBox.expand(),

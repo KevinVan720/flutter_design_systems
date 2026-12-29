@@ -20,7 +20,7 @@ void main() {
     bool h24 = true,
     bool on = true,
     bool desk = true,
-    GlassDateWheelMode mode = GlassDateWheelMode.time,
+    GlassDatePickerMode mode = GlassDatePickerMode.time,
     DateTime? at,
     GlassTextFieldStyle? fieldStyle,
   }) async {
@@ -41,7 +41,7 @@ void main() {
                   firstDate: DateTime(2026),
                   lastDate: DateTime(2028),
                   mode: mode,
-                  use24HourFormat: h24,
+                  alwaysUse24HourFormat: h24,
                   fieldStyle: fieldStyle,
                   semanticLabel: 'Starts',
                 ),
@@ -88,7 +88,7 @@ void main() {
           around('22').whereType<ShapeDecoration>().first.shape;
       Color? ink() => t.widget<Text>(find.text('22')).style!.color;
 
-      await show(t, mode: GlassDateWheelMode.date);
+      await show(t, mode: GlassDatePickerMode.date);
       expect(frame(), isA<RoundedRectangleBorder>());
       await t.tap(find.text('22'));
       await t.pump();
@@ -98,7 +98,7 @@ void main() {
       await t.pumpWidget(const SizedBox());
       await show(
         t,
-        mode: GlassDateWheelMode.date,
+        mode: GlassDatePickerMode.date,
         fieldStyle: GlassTextFieldStyle.filled,
       );
       expect(frame(), isA<StadiumBorder>());
@@ -117,7 +117,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(GlassDateWheel), findsOneWidget);
     await t.pumpWidget(const SizedBox());
-    await show(t, desk: false, mode: GlassDateWheelMode.dateAndTime);
+    await show(t, desk: false, mode: GlassDatePickerMode.dateAndTime);
     expect(find.byType(DateField), findsNothing);
     await t.tap(find.textContaining('2026'));
     await t.pumpAndSettle();
@@ -127,7 +127,7 @@ void main() {
   testWidgets(
     "at a Mac's sizes a day is typed too, beside the time, and nothing opens",
     (t) async {
-      await show(t, mode: GlassDateWheelMode.dateAndTime);
+      await show(t, mode: GlassDatePickerMode.dateAndTime);
       final day = t.getRect(find.byType(DateField)),
           time = t.getRect(find.byType(TimeField));
       expect(day.height, 26);
@@ -148,7 +148,7 @@ void main() {
   );
 
   testWidgets('a day is typed, its time kept', (t) async {
-    await show(t, mode: GlassDateWheelMode.dateAndTime);
+    await show(t, mode: GlassDatePickerMode.dateAndTime);
     await t.tap(find.text('22'));
     await t.pump();
     await t.sendKeyEvent(LogicalKeyboardKey.digit2, character: '2');
@@ -160,7 +160,7 @@ void main() {
   testWidgets(
     'the stepper moves the day, then the part typed in, within the first and last days',
     (t) async {
-      await show(t, mode: GlassDateWheelMode.date);
+      await show(t, mode: GlassDatePickerMode.date);
       await step(t, up: true);
       expect(when, DateTime(2026, 12, 23, 16, 30));
       await t.tap(find.text('12'));
@@ -185,7 +185,7 @@ void main() {
   );
 
   testWidgets("a day past the month's end moves back to its last", (t) async {
-    await show(t, mode: GlassDateWheelMode.date, at: DateTime(2027, 1, 31, 9));
+    await show(t, mode: GlassDatePickerMode.date, at: DateTime(2027, 1, 31, 9));
     await t.tap(find.text('1'));
     await t.pump();
     await step(t, up: true);
@@ -193,7 +193,7 @@ void main() {
   });
 
   testWidgets("a day that can't be used takes no step", (t) async {
-    await show(t, mode: GlassDateWheelMode.date, on: false);
+    await show(t, mode: GlassDatePickerMode.date, on: false);
     await step(t, up: true);
     expect(when, DateTime(2026, 12, 22, 16, 30));
   });

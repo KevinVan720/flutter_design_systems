@@ -236,8 +236,8 @@ void main() {
           GlassMenu(
             glass: false,
             items: [
-              GlassMenuItem(label: 'One', onSelected: () {}),
-              GlassMenuItem(label: 'Two', onSelected: () {}),
+              GlassMenuItem(label: 'One', onPressed: () {}),
+              GlassMenuItem(label: 'Two', onPressed: () {}),
             ],
             child: const Text('Sort'),
           ),

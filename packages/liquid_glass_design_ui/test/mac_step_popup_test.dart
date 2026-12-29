@@ -574,7 +574,7 @@ void main() {
         StatefulBuilder(
           builder: (context, set) => GlassDatePicker(
             value: time,
-            mode: GlassDateWheelMode.time,
+            mode: GlassDatePickerMode.time,
             firstDate: DateTime(2026),
             lastDate: DateTime(2027),
             onChanged: (v) => set(() => time = v),

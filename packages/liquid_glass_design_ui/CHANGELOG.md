@@ -1,4 +1,30 @@
-## 0.6.3
+## 1.0.0
+
+The names are final with this version: from here on nothing goes or gets another name before 2.0.
+
+### Moving to 1.0
+
+Run `dart fix --apply`: it writes these new names into your code.
+
+| Before | Now |
+| --- | --- |
+| `destructive` of a `GlassMenuItem`, `GlassCommand`, `GlassAlertAction`, `GlassSwipeAction` and `GlassEditMenuItem` | `isDestructiveAction` |
+| `preferred` of a `GlassAlertAction` | `isDefaultAction` |
+| `onSelected` of a `GlassMenuItem` and a `GlassCommand` | `onPressed` |
+| `error` of `GlassPasswordField` and `GlassOtpField` | `errorText` |
+| `selectable` of `GlassCalendar` and `GlassDatePicker` | `selectableDayPredicate` |
+| `use24HourFormat` of `GlassCalendar`, `GlassDatePicker` and `GlassDateWheel` | `alwaysUse24HourFormat` |
+| `GlassDateWheelMode` | `GlassDatePickerMode` |
+| `GlassRuler` and its `major` | `GlassRulerPicker` and `majorEvery` |
+| `color` of `GlassApp` and `GlassHost`, the page's | `pageColor` |
+| `card` and `shade` of `GlassSheet` | `cardSize` and `barrierColor` |
+
+This is left to you:
+
+- `GlassScatterChart.onSelected` hands over a `RawChartPointRef`, with the `series` and the `index` it had before. Change the type where you
+  wrote it out.
+
+### New and mended
 
 - **A page of cards is far less work to draw as it scrolls.** The soft shadow under a `GlassCard`, and under a pane that isn't glass, as a
   search field in a page has, was blurred anew in every frame. It looks as before.

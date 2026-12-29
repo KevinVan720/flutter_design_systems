@@ -41,7 +41,7 @@ void main() {
             actions: [
               GlassAlertAction(
                 label: 'Delete Photo',
-                destructive: true,
+                isDestructiveAction: true,
                 onPressed: () => run('delete'),
               ),
               GlassAlertAction(label: 'Cancel', cancel: true, onPressed: () {}),
@@ -62,7 +62,7 @@ void main() {
         GlassAlertAction(label: 'Cancel', cancel: true, onPressed: () {}),
         GlassAlertAction(
           label: 'Delete',
-          destructive: true,
+          isDestructiveAction: true,
           onPressed: () => run('delete'),
         ),
       ],
@@ -86,20 +86,20 @@ void main() {
       ),
     ];
     final menu = [
-      GlassMenuItem(label: 'Copy', icon: icon, onSelected: () => run('copy')),
+      GlassMenuItem(label: 'Copy', icon: icon, onPressed: () => run('copy')),
       GlassMenuItem.submenu(
         label: 'Sort By',
         items: [
-          GlassMenuItem(label: 'Date', onSelected: () {}),
-          GlassMenuItem(label: 'Name', onSelected: () {}),
+          GlassMenuItem(label: 'Date', onPressed: () {}),
+          GlassMenuItem(label: 'Name', onPressed: () {}),
         ],
       ),
       const GlassMenuItem.divider(),
       GlassMenuItem(
         label: 'Delete',
         icon: icon,
-        destructive: true,
-        onSelected: () => run('delete'),
+        isDestructiveAction: true,
+        onPressed: () => run('delete'),
       ),
     ];
     expect((edit.length, menu.length), (2, 4));
@@ -130,7 +130,12 @@ void main() {
       subtitle: Text('Lunch on Friday?'),
     );
     expect(
-      (swipe.destructive, section.items.length, drafts.value, item.value),
+      (
+        swipe.isDestructiveAction,
+        section.items.length,
+        drafts.value,
+        item.value,
+      ),
       (false, 2, Box.drafts, 1),
     );
   });

@@ -99,7 +99,7 @@ void main() {
             color: const Color(0xFF000000),
             builder: (context, _) => GlassHost(
               brightness: Brightness.light,
-              color: const Color(0xFFFFFFFF),
+              pageColor: const Color(0xFFFFFFFF),
               child: Column(
                 children: [
                   Focus(

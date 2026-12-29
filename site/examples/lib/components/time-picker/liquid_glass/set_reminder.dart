@@ -24,7 +24,7 @@ class _SetReminderState extends State<SetReminder> {
             const Text('Reminder'),
             GlassDatePicker(
               semanticLabel: 'Reminder',
-              mode: GlassDateWheelMode.time,
+              mode: GlassDatePickerMode.time,
               value: reminder,
               firstDate: DateTime(2026),
               lastDate: DateTime(2027),

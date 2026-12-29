@@ -744,7 +744,7 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
         : GlassMenuItem(
             label: label,
             icon: icon,
-            onSelected: item.onPressed,
+            onPressed: item.onPressed,
             checked: item._toggles || item.selected ? item.selected : null,
           );
   }

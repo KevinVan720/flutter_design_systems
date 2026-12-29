@@ -64,7 +64,7 @@ class GlassHost extends StatefulWidget {
     this.accent,
     this.style,
     this.tintAmount,
-    this.color,
+    this.pageColor,
     this.textStyle,
     this.toasts = true,
     this.tapTargets = glassTapTargets,
@@ -89,7 +89,7 @@ class GlassHost extends StatefulWidget {
   final double? tintAmount;
 
   /// The page's own colour, where nothing else lies; white in light mode and black in dark mode when null.
-  final Color? color;
+  final Color? pageColor;
 
   /// The words' style, over 17 points, or a Mac's 13 ([GlassSizes]), in the ink of the brightness.
   ///
@@ -142,7 +142,7 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
             .at(dark ? 1 : 0, GlassScope.highContrastOf(context) ? 1 : 0),
         desk = GlassSizes.isDesktopOf(context);
     final ground =
-        widget.color ??
+        widget.pageColor ??
         (dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF));
     // The host's own scrolling (Material's, Cupertino's) gives way to glass's. What the app puts here, a navigator of its own above all, has
     // a node of its own for a screen reader from the start: else the first menu or list that opens over a page would put a node above the
@@ -159,9 +159,9 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
     if (Overlay.maybeOf(context) != null) child = Overlay.wrap(child: child);
     child = ScreenHolder(child: ScrollOwner(child: child));
     // What lies on the page takes its colour into account where the app gives one.
-    child = widget.color == null
+    child = widget.pageColor == null
         ? Ground.unknown(child: child)
-        : Ground(color: widget.color, child: child);
+        : Ground(color: widget.pageColor, child: child);
     final Widget page = GlassScope(
       accent: widget.accent,
       style: widget.style,
@@ -281,7 +281,7 @@ class GlassApp extends StatefulWidget {
     this.accent,
     this.style,
     this.tintAmount,
-    this.color,
+    this.pageColor,
     this.textStyle,
     this.locale,
     this.localizationsDelegates,
@@ -318,7 +318,7 @@ class GlassApp extends StatefulWidget {
     this.accent,
     this.style,
     this.tintAmount,
-    this.color,
+    this.pageColor,
     this.textStyle,
     this.locale,
     this.localizationsDelegates,
@@ -407,8 +407,8 @@ class GlassApp extends StatefulWidget {
   /// See [GlassHost.tintAmount]. An app may bind a slider of its own to it: a new amount draws the glass again, and nothing else.
   final double? tintAmount;
 
-  /// See [GlassHost.color].
-  final Color? color;
+  /// See [GlassHost.pageColor].
+  final Color? pageColor;
 
   /// See [GlassHost.textStyle].
   final TextStyle? textStyle;
@@ -469,7 +469,7 @@ class _GlassAppState extends State<GlassApp> {
       accent: widget.accent,
       style: widget.style,
       tintAmount: widget.tintAmount,
-      color: widget.color,
+      pageColor: widget.pageColor,
       textStyle: widget.textStyle,
       scrollBehavior: widget.scrollBehavior ?? const GlassScrollBehavior(),
       glassWithoutWasm: widget.glassWithoutWasm,

@@ -14,7 +14,7 @@ void main() {
   Future<List<DateTime>> show(
     WidgetTester t,
     Locale locale,
-    GlassDateWheelMode mode, {
+    GlassDatePickerMode mode, {
     DateTime? at,
     bool device24 = false,
     bool? h24,
@@ -47,7 +47,7 @@ void main() {
                       firstDate: DateTime(1990),
                       lastDate: DateTime(2050, 12, 31),
                       mode: mode,
-                      use24HourFormat: h24,
+                      alwaysUse24HourFormat: h24,
                       onChanged: got.add,
                     ),
                   ),
@@ -87,7 +87,7 @@ void main() {
     ('he', ['2026', 'מרץ', '9']),
   ]) {
     testWidgets('a date in $tag: ${words.join(' ')}', (t) async {
-      await show(t, _locale(tag), GlassDateWheelMode.date);
+      await show(t, _locale(tag), GlassDatePickerMode.date);
       expect(read(t), words);
     });
   }
@@ -106,7 +106,7 @@ void main() {
   ]) {
     if (tag == 'hi') continue;
     testWidgets('a time in $tag: ${words.join(' ')}', (t) async {
-      await show(t, _locale(tag), GlassDateWheelMode.time);
+      await show(t, _locale(tag), GlassDatePickerMode.time);
       expect(read(t), words);
     });
   }
@@ -121,7 +121,7 @@ void main() {
     ('he', ['15', '30', 'ב׳ 9 במרץ']),
   ]) {
     testWidgets('a date and time in $tag: ${words.join(' | ')}', (t) async {
-      await show(t, _locale(tag), GlassDateWheelMode.dateAndTime);
+      await show(t, _locale(tag), GlassDatePickerMode.dateAndTime);
       expect(read(t), words);
     });
   }
@@ -129,7 +129,7 @@ void main() {
   testWidgets(
     'a device set to 24 hours, or use24HourFormat, comes before the language',
     (t) async {
-      const mode = GlassDateWheelMode.time;
+      const mode = GlassDatePickerMode.time;
       await show(t, const Locale('en'), mode, device24: true);
       expect(read(t), ['15', '30']);
       await show(t, const Locale('en'), mode, h24: true);
@@ -143,7 +143,7 @@ void main() {
     final down = const Offset(0, -(18 + 29.06));
     Future<DateTime> turn(
       String tag,
-      GlassDateWheelMode mode,
+      GlassDatePickerMode mode,
       String word,
     ) async {
       final got = await show(t, _locale(tag), mode);
@@ -156,9 +156,9 @@ void main() {
       return got.last;
     }
 
-    const date = GlassDateWheelMode.date,
-        time = GlassDateWheelMode.time,
-        both = GlassDateWheelMode.dateAndTime;
+    const date = GlassDatePickerMode.date,
+        time = GlassDatePickerMode.time,
+        both = GlassDatePickerMode.dateAndTime;
     for (final (tag, year, month, day) in [
       ('en', '2026', 'March', '9'),
       ('de', '2026', 'März', '9.'),
@@ -177,15 +177,15 @@ void main() {
 
   // The wheels' left sides and widths, in points from the wheels' own, read from the accessibility tree of an iPhone.
   for (final (tag, mode, frames) in [
-    ('en', GlassDateWheelMode.date, [(27, 133), (165, 49), (219, 75)]),
-    ('en', GlassDateWheelMode.time, [(70, 55), (130, 50), (185, 65)]),
+    ('en', GlassDatePickerMode.date, [(27, 133), (165, 49), (219, 75)]),
+    ('en', GlassDatePickerMode.time, [(70, 55), (130, 50), (185, 65)]),
     (
       'en',
-      GlassDateWheelMode.dateAndTime,
+      GlassDatePickerMode.dateAndTime,
       [(12, 135), (152, 45), (202, 50), (257, 51)],
     ),
-    ('de', GlassDateWheelMode.date, [(24, 54), (83, 133), (221, 75)]),
-    ('de', GlassDateWheelMode.time, [(103, 59), (167, 50)]),
+    ('de', GlassDatePickerMode.date, [(24, 54), (83, 133), (221, 75)]),
+    ('de', GlassDatePickerMode.time, [(103, 59), (167, 50)]),
   ]) {
     testWidgets('the ${mode.name} wheels in $tag stand where iOS has them', (
       t,
@@ -223,7 +223,7 @@ void main() {
     await show(
       t,
       const Locale('en'),
-      GlassDateWheelMode.dateAndTime,
+      GlassDatePickerMode.dateAndTime,
       at: DateTime(2026, 7, 15, 9),
     );
     expect(read(t).first, 'Wed Jul 15');

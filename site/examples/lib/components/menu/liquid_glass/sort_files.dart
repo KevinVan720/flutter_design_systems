@@ -22,7 +22,7 @@ class _SortFilesState extends State<SortFiles> {
             GlassMenuItem(
               label: sort,
               checked: order == sort,
-              onSelected: () => setState(() => order = sort),
+              onPressed: () => setState(() => order = sort),
             ),
         ],
         child: const Padding(

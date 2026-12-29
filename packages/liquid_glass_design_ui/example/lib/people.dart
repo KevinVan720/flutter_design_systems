@@ -163,13 +163,13 @@ class _PeoplePageState extends State<PeoplePage> {
           menu: [
             GlassMenuItem(
               label: 'Copy',
-              onSelected: () =>
+              onPressed: () =>
                   Clipboard.setData(ClipboardData(text: message.words)),
             ),
             GlassMenuItem(
               label: 'Delete',
-              destructive: true,
-              onSelected: () => setState(() => _messages.removeAt(i)),
+              isDestructiveAction: true,
+              onPressed: () => setState(() => _messages.removeAt(i)),
             ),
           ],
           brightness: b,

@@ -80,12 +80,12 @@ void main() {
       label: 'Copy',
       icon: checks ? null : const SizedBox.square(key: sign, dimension: 18),
       checked: checks ? true : null,
-      onSelected: () {},
+      onPressed: () {},
     ),
-    GlassMenuItem(label: 'Rename', onSelected: () {}),
+    GlassMenuItem(label: 'Rename', onPressed: () {}),
     GlassMenuItem.submenu(
       label: 'Sort By',
-      items: [GlassMenuItem(label: 'Date', onSelected: () {})],
+      items: [GlassMenuItem(label: 'Date', onPressed: () {})],
     ),
   ];
 
@@ -233,13 +233,13 @@ void main() {
             checks: false,
             text: text,
             items: [
-              GlassMenuItem(label: long, onSelected: () {}),
+              GlassMenuItem(label: long, onPressed: () {}),
               const GlassMenuItem.submenu(
                 label: 'Sort by the day they were taken',
                 items: [],
               ),
-              GlassMenuItem(label: 'Rename', subtitle: long, onSelected: () {}),
-              GlassMenuItem(label: 'Copy', subtitle: 'One', onSelected: () {}),
+              GlassMenuItem(label: 'Rename', subtitle: long, onPressed: () {}),
+              GlassMenuItem(label: 'Copy', subtitle: 'One', onPressed: () {}),
             ],
           );
           Rect row(String label) => t.getRect(

@@ -146,7 +146,7 @@ void main() {
           GlassBarItem.menu(
             icon: const SizedBox.square(dimension: 24),
             semanticLabel: 'Sort',
-            menu: [GlassMenuItem(label: 'Name', onSelected: () {})],
+            menu: [GlassMenuItem(label: 'Name', onPressed: () {})],
           ),
         ],
       ),

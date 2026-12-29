@@ -241,7 +241,7 @@ class _BarsState extends State<_Bars> {
       GlassAlertAction(label: 'Cancel', cancel: true, onPressed: () {}),
       GlassAlertAction(
         label: 'Clear',
-        destructive: true,
+        isDestructiveAction: true,
         onPressed: () => setState(() => _places = [1, 2, 3, 4, 5, 6]),
       ),
     ],
@@ -454,7 +454,7 @@ class _BarsState extends State<_Bars> {
                     actions: [
                       GlassAlertAction(
                         label: 'Remove',
-                        destructive: true,
+                        isDestructiveAction: true,
                         onPressed: _removeLast,
                       ),
                       GlassAlertAction(
@@ -521,11 +521,11 @@ class _BarsState extends State<_Bars> {
           items: [
             GlassMenuItem(
               label: 'Sort by number',
-              onSelected: () => setState(() => _places = [..._places]..sort()),
+              onPressed: () => setState(() => _places = [..._places]..sort()),
             ),
             GlassMenuItem(
               label: 'Newest first',
-              onSelected: () =>
+              onPressed: () =>
                   setState(() => _places = [..._places]..sort((a, b) => b - a)),
             ),
           ],
@@ -591,22 +591,22 @@ class _BarsState extends State<_Bars> {
         GlassMenuItem(
           label: _liked ? 'Unlike' : 'Like',
           icon: const _Icon(_Shape.star),
-          onSelected: () => setState(() => _liked = !_liked),
+          onPressed: () => setState(() => _liked = !_liked),
         ),
         GlassMenuItem.submenu(
           label: 'Move to',
           icon: const _Icon(_Shape.bar),
           items: [
             for (final album in ['Holidays', 'Family', 'Work'])
-              GlassMenuItem(label: album, onSelected: () {}),
+              GlassMenuItem(label: album, onPressed: () {}),
           ],
         ),
         const GlassMenuItem.divider(),
         GlassMenuItem(
           label: 'Remove',
           icon: const _Icon(_Shape.bin),
-          destructive: true,
-          onSelected: _added ? _removeLast : null,
+          isDestructiveAction: true,
+          onPressed: _added ? _removeLast : null,
         ),
       ],
       child: ClipRRect(
@@ -636,7 +636,7 @@ class _BarsState extends State<_Bars> {
       GlassSwipeAction(
         label: 'Remove',
         icon: const _Icon(_Shape.bin),
-        destructive: true,
+        isDestructiveAction: true,
         onPressed: () => setState(
           () => _places = [
             for (final p in _places)
