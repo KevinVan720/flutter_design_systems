@@ -404,11 +404,13 @@ function changedCall(path, changes, objects) {
   };
 }
 
-// An expression that can stand on several lines: a call or a list and what it is given, or a condition and its two sides.
-// Any other is its text.
+// An expression that can stand on several lines: a call or a list and what it is given, a condition and its two sides, or a
+// call of what another call gives. Any other is its text.
 function codeOf(text) {
   const named = text.match(/^(\w+): (.*)$/s);
   if (named) return {...codeOf(named[2]), name: named[1]};
+  const [, first, then] = text.match(/^(.+\))(\.\w+\(.*\))$/s) || [];
+  if (then && [first, then].every(part => inParts(part, [',']).length)) return {text: first, then};
   const [, yes, no] = inParts(text, [' ? ', ' : ']);
   if (no) return {when: text.slice(0, text.indexOf(' ? ')), given: [codeOf(yes), codeOf(no)]};
   const [, call, open, inside] = text.match(/^((?:const )?[\w.?]*)([([])(.+)[)\]]$/s) || [];
@@ -458,7 +460,10 @@ function splits(code) {
 // after it.
 function setCode(code, indent, column, room) {
   const name = code.name ? code.name + ': ' : '';
-  if (code.text !== undefined) return name + code.text;
+  if (code.then && column + name.length + code.text.length + code.then.length + room > 80) {
+    return name + code.text + '\n' + ' '.repeat(indent + 4) + code.then;
+  }
+  if (code.text !== undefined) return name + code.text + (code.then || '');
   const end = (code.open === '[' ? ']' : ')') + (code.after || '');
   const flat = code.given.map(part => setCode(part, 0, -Infinity, 0));
   const short = code.when ? code.when + ' ? ' + flat[0] + ' : ' + flat[1] : code.call + code.open + flat.join(', ') + end;
