@@ -273,15 +273,17 @@ class _Transport extends StatelessWidget {
                     spacing: StudioSpacing.medium,
                     children: [
                       lamp,
+                      // In large text a narrow window has no room for the name
+                      // beside the clock: it stands over it.
                       Expanded(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [name, facts],
+                          children: [name, if (room < 440) clock else facts],
                         ),
                       ),
                       if (room >= 760) SizedBox(width: 168, child: share),
-                      clock,
+                      if (room >= 440) clock,
                     ],
                   ),
                 ),
