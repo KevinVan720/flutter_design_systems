@@ -614,8 +614,15 @@ class _Commands extends StatelessWidget {
                         () => _more(anchor, all.skip(shown).toList()),
                       ),
                     ),
-                  const Spacer(),
-                  if (runs) _Running(host),
+                  // The timer has all the room that is left for its task's name.
+                  Expanded(
+                    child: runs
+                        ? Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: _Running(host),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
                 ],
               );
             },
@@ -664,8 +671,7 @@ class _Running extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: 4,
       children: [
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 186),
+        Flexible(
           child: _Told(
             label: [w.runningTimer, w.text(task.title)].join(w.listSeparator),
             onTap: () => host.showTimer(),
