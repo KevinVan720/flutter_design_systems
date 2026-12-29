@@ -4,7 +4,7 @@
 
 - With a bar, an underline or an outline for the cursor (`TermCursor`), what the keyboard's focus stands on can be read
   where it is chosen or in inverse video: a row of a list, a menu, a select or the command palette, a tab, a day, a
-  heading of a table. Its fill went while its words kept the page's colour, so they were not to be seen. The fill stays
+  heading of a table. Its fill went while its words kept the page's colour, so they could not be seen. The fill stays
   now, and the cursor stands inside it in the page's colour. A block is as it was.
 
 ## 5.10.0
