@@ -102,9 +102,13 @@ class _StintPixelArtState extends State<StintPixelArt> {
           home: _Workspace(key: workspace, model: model),
           builder: (context, child) => StintTapTargets(
             settings: settings,
-            // Its type is set at the reader's size already.
+            // Its type is set at the reader's size already, and is as much larger as
+            // its pixels are.
             child: StintTextSize(
-              size: PixelTheme.textScaleOf(context),
+              size:
+                  PixelTheme.textScaleOf(context) *
+                  themed(Brightness.light).pixelSize /
+                  PixelGrid.defaultArtPixel,
               child: CallbackShortcuts(
                 bindings: {
                   for (final meta in [false, true]) ...{
