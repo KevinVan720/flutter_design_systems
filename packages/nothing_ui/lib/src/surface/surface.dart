@@ -100,16 +100,20 @@ class _NothingSurfaceState extends State<NothingSurface>
   }
 
   @override
-  Widget build(BuildContext context) => _Piece(
-    from: _from,
-    to: _to,
-    clock: _clock,
-    ink: NothingTheme.of(context).colors.ink,
-    page: NothingTheme.of(context).colors.page,
-    opacity: widget.opacity,
-    overhang: widget.overhang,
-    child: widget.child,
-  );
+  Widget build(BuildContext context) {
+    final NothingThemeData(:colors, :corners) = NothingTheme.of(context);
+    return _Piece(
+      from: _from,
+      to: _to,
+      clock: _clock,
+      ink: colors.ink,
+      page: colors.page,
+      ringCorner: math.min(8, corners.group),
+      opacity: widget.opacity,
+      overhang: widget.overhang,
+      child: widget.child,
+    );
+  }
 }
 
 class _Piece extends SingleChildRenderObjectWidget {
@@ -119,6 +123,7 @@ class _Piece extends SingleChildRenderObjectWidget {
     required this.clock,
     required this.ink,
     required this.page,
+    required this.ringCorner,
     required this.opacity,
     required this.overhang,
     super.child,
@@ -127,6 +132,9 @@ class _Piece extends SingleChildRenderObjectWidget {
   final NothingFace from, to;
   final Animation<double>? clock, opacity;
   final Color ink, page;
+
+  // The least corner of a ring inside it.
+  final double ringCorner;
   final EdgeInsets overhang;
 
   @override
@@ -165,6 +173,7 @@ class RenderNothingSurface extends RenderProxyBox {
         was.opacity != piece.opacity ||
         was.ink != piece.ink ||
         was.page != piece.page ||
+        was.ringCorner != piece.ringCorner ||
         was.overhang != piece.overhang) {
       markNeedsPaint();
     }
@@ -233,7 +242,10 @@ class RenderNothingSurface extends RenderProxyBox {
     for (final shadow in shadows) {
       final color = shadow.color;
       canvas.drawRRect(
-        box.shift(shadow.offset).inflate(shadow.spreadRadius),
+        RawCornerBorder.outsetRRect(
+          box.shift(shadow.offset),
+          shadow.spreadRadius,
+        ),
         shadow.toPaint()..color = color.withValues(alpha: color.a * shown),
       );
     }
@@ -271,8 +283,9 @@ class RenderNothingSurface extends RenderProxyBox {
   }
 
   // A ring inside a row is round at every corner, also where the row is not.
-  static RRect _inside(RRect box) {
-    Radius round(Radius own) => Radius.circular(math.max(own.x, 8));
+  RRect _inside(RRect box) {
+    Radius round(Radius own) =>
+        Radius.circular(math.max(own.x, _piece.ringCorner));
     return RRect.fromRectAndCorners(
       box.outerRect,
       topLeft: round(box.tlRadius),
@@ -337,7 +350,9 @@ class RenderNothingSurface extends RenderProxyBox {
       final box = f.boxIn(_drawn.shift(offset));
       final out = f.focusGap + _ring / 2;
       context.canvas.drawRRect(
-        out >= 0 ? box.inflate(out) : _inside(box.deflate(-out)),
+        out >= 0
+            ? RawCornerBorder.outsetRRect(box, out)
+            : _inside(box.deflate(-out)),
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = _ring

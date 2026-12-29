@@ -148,7 +148,9 @@ class NothingOtpField extends StatelessWidget {
     final here = slot.active && slot.focused;
     final part = NothingPart(context, layers, {
       if (here) WidgetState.focused,
-      if (wrong) WidgetState.error,
+      // Of red boxes the one that the next figure goes to is not red, or nobody
+      // sees which it is.
+      if (wrong && !here) WidgetState.error,
       if (!enabled) WidgetState.disabled,
     });
     final c = part.colors;

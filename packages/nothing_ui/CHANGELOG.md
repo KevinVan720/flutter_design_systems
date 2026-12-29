@@ -17,6 +17,8 @@
   card, whose column cut it, round a pie chart, where it lay on the edge, and on pieces side by side, where it lay over
   the next. A slider has it round the handle that moves, a colour picker round its knob, and a picked cell of a heat
   map is the only one in its map to have it.
+- In a one-time code that is wrong the box you write in is black. All were red.
+- A ring round a square corner is square.
 - A row under the pointer is darker than its card and than the page. It had the page's colour and seemed to go away.
 - A question under the pointer keeps the round corners of its group, and a row of an action sheet stays within the
   sheet's.
