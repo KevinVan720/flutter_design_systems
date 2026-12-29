@@ -14,6 +14,7 @@ import 'border.dart';
 import 'corners.dart';
 import 'field_room.dart';
 import 'paint.dart';
+import 'route_theme.dart';
 import 'spring_value.dart';
 import 'ornaments.dart';
 import 'plate.dart';
@@ -442,6 +443,7 @@ Future<T?> showLacquerDialog<T>({
   bool isAlert = false,
 }) {
   final theme = LacquerTheme.of(context);
+  final dressed = lacquerRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
       motion: RawMotion.spring(
@@ -451,9 +453,8 @@ Future<T?> showLacquerDialog<T>({
       isAlert: isAlert,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
-      builder: (context, details) => LacquerTheme(
-        data: theme,
-        child: RawAboveKeyboard(
+      builder: (context, details) => dressed(
+        RawAboveKeyboard(
           child: SafeArea(
             child: Center(
               child: Padding(
@@ -757,6 +758,7 @@ Future<T?> _showLacquerSheet<T>({
   String? semanticLabel,
 }) {
   final theme = LacquerTheme.of(context);
+  final dressed = lacquerRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       // Clear of a phone's status bar.
@@ -769,9 +771,8 @@ Future<T?> _showLacquerSheet<T>({
       barrierColor: theme.colors.scrim,
       barrierDismissible: barrierDismissible,
       semanticLabel: semanticLabel,
-      builder: (context, details) => LacquerTheme(
-        data: theme,
-        child: _SheetScroll(
+      builder: (context, details) => dressed(
+        _SheetScroll(
           controller: details.scrollController,
           child: _AtTheFoot(
             onTap: barrierDismissible ? details.close : null,
@@ -844,6 +845,7 @@ Future<T?> showLacquerSideSheet<T>({
 }) {
   final theme = LacquerTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);
+  final dressed = lacquerRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       motion: RawMotion.spring(
@@ -855,9 +857,8 @@ Future<T?> showLacquerSideSheet<T>({
       barrierColor: theme.colors.scrim,
       barrierLabel: words.modalBarrierDismissLabel,
       semanticLabel: lacquerTextOf(title),
-      builder: (context, details) => LacquerTheme(
-        data: theme,
-        child: _SidePanel(
+      builder: (context, details) => dressed(
+        _SidePanel(
           details: details,
           title: title,
           footer: footer,

@@ -16,6 +16,7 @@ import 'entry_well.dart';
 import 'menu_frame.dart';
 import 'paint.dart';
 import 'plate.dart';
+import 'route_theme.dart';
 import 'spring_value.dart';
 import 'states.dart';
 import 'popovers.dart' show LacquerMenuItem;
@@ -1302,13 +1303,13 @@ Future<void> showLacquerCommandPalette(
     autofocus: true,
     style: style,
   );
+  final dressed = lacquerRouteTheme(context);
   return showRawCommandPalette(
     context: context,
     barrierColor: theme.colors.scrim,
     palette: (run) => palette._body(context, run),
-    surfaceBuilder: (context, body) => LacquerTheme(
-      data: theme,
-      child: Padding(
+    surfaceBuilder: (context, body) => dressed(
+      Padding(
         padding: const EdgeInsets.all(LacquerSpacing.regular),
         child: _palettePanel(body, palette._styleIn(context)),
       ),
