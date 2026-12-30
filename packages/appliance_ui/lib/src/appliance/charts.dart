@@ -871,12 +871,11 @@ class _SeriesPainter extends CustomPainter {
         // glass in the focus lamp's colour. Nothing is drawn round it.
         final lamp = focus;
         if (lamp != null) {
-          canvas.drawCircle(
-            p,
-            9,
-            Paint()
-              ..color = lamp.withValues(alpha: 0.55)
-              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+          paintSoftShadow(
+            canvas,
+            RRect.fromRectXY(Rect.fromCircle(center: p, radius: 9), 9, 9),
+            color: lamp.withValues(alpha: 0.55),
+            sigma: 4,
           );
         }
         canvas

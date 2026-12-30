@@ -317,7 +317,7 @@ Decoration applianceShadowed({
   required List<BoxShadow> shadows,
 }) => radii == null
     ? RawBoxDecoration(color: color, borderRadius: own, boxShadow: shadows)
-    : ShapeDecoration(
+    : RawShapeDecoration(
         color: color,
         shape: ApplianceCornerShape(radii),
         shadows: shadows,

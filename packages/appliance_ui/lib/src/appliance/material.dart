@@ -1878,14 +1878,17 @@ class _LampPainter extends CustomPainter {
     final r = size.shortestSide / 2;
     final night = colors.brightness == Brightness.dark;
     if (lit > 0 && glow > 0) {
-      canvas.drawCircle(
-        c,
-        r * (1 + 0.4 * glow),
-        Paint()
-          ..color = light.withValues(
-            alpha: math.min(1, (night ? 0.55 : 0.4) * lit * glow),
-          )
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.9 * glow),
+      paintSoftShadow(
+        canvas,
+        RRect.fromRectXY(
+          Rect.fromCircle(center: c, radius: r * (1 + 0.4 * glow)),
+          r * (1 + 0.4 * glow),
+          r * (1 + 0.4 * glow),
+        ),
+        color: light.withValues(
+          alpha: math.min(1, (night ? 0.55 : 0.4) * lit * glow),
+        ),
+        sigma: r * 0.9 * glow,
       );
     }
     final hot = HSLColor.fromColor(light);

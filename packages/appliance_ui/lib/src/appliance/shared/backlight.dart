@@ -182,29 +182,31 @@ Offset applianceFocusLampAt(Rect rect, TextDirection direction) {
 void paintApplianceFocusLamp(Canvas canvas, Offset centre, Color light) {
   if (light.a <= 0) return;
   const r = applianceFocusLampSize / 2;
-  canvas
-    ..drawCircle(
-      centre,
+  paintSoftShadow(
+    canvas,
+    RRect.fromRectXY(
+      Rect.fromCircle(center: centre, radius: r + 3),
       r + 3,
-      Paint()
-        ..color = light.withValues(alpha: light.a * 0.75)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-    )
-    ..drawCircle(
-      centre,
-      r,
-      Paint()
-        ..shader = RadialGradient(
-          colors: [
-            Color.lerp(
-              light,
-              const Color(0xFFFFFFFF),
-              0.55,
-            )!.withValues(alpha: light.a),
+      r + 3,
+    ),
+    color: light.withValues(alpha: light.a * 0.75),
+    sigma: 3,
+  );
+  canvas.drawCircle(
+    centre,
+    r,
+    Paint()
+      ..shader = RadialGradient(
+        colors: [
+          Color.lerp(
             light,
-          ],
-        ).createShader(Rect.fromCircle(center: centre, radius: r)),
-    );
+            const Color(0xFFFFFFFF),
+            0.55,
+          )!.withValues(alpha: light.a),
+          light,
+        ],
+      ).createShader(Rect.fromCircle(center: centre, radius: r)),
+  );
 }
 
 /// How [ApplianceBacklit] shows the keys are on its part.

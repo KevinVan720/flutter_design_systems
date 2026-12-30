@@ -413,7 +413,7 @@ class ApplianceTag extends StatelessWidget {
               border: Border.fromBorderSide(rule),
               boxShadow: layered.shadows,
             ),
-            final radii => ShapeDecoration(
+            final radii => RawShapeDecoration(
               color: layered.backgroundColor ?? c.well,
               shape: ApplianceCornerShape(radii, side: rule),
               shadows: layered.shadows,

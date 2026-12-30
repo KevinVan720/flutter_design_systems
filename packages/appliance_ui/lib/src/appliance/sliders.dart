@@ -603,12 +603,15 @@ class _KnobPainter extends CustomPainter {
     final c = size.center(Offset.zero);
     final r = size.shortestSide / 2;
     final ring = Rect.fromCircle(center: c, radius: r);
-    canvas.drawCircle(
-      c.translate(0, 2),
-      r,
-      Paint()
-        ..color = colors.shade.withValues(alpha: 0.18)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
+    paintSoftShadow(
+      canvas,
+      RRect.fromRectXY(
+        Rect.fromCircle(center: c.translate(0, 2), radius: r),
+        r,
+        r,
+      ),
+      color: colors.shade.withValues(alpha: 0.18),
+      sigma: 2,
     );
     final smooth = knob.form == ApplianceKnobForm.smooth;
     if (!smooth) {

@@ -154,14 +154,17 @@ class _JewelPainter extends CustomPainter {
     final r = box.width / 2;
     final dark = colors.brightness == Brightness.dark;
     if (lit > 0 && glow > 0) {
-      canvas.drawCircle(
-        centre,
-        r * (1 + .12 * glow),
-        Paint()
-          ..color = glass.withValues(
-            alpha: ((dark ? .5 : .32) * lit * glow).clamp(0, 1),
-          )
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * .4 * glow),
+      paintSoftShadow(
+        canvas,
+        RRect.fromRectXY(
+          Rect.fromCircle(center: centre, radius: r * (1 + .12 * glow)),
+          r * (1 + .12 * glow),
+          r * (1 + .12 * glow),
+        ),
+        color: glass.withValues(
+          alpha: ((dark ? .5 : .32) * lit * glow).clamp(0, 1),
+        ),
+        sigma: r * .4 * glow,
       );
     }
     // The metal collar, lit from above.
