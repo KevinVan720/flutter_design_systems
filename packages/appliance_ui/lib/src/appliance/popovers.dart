@@ -376,7 +376,7 @@ Decoration _tooltipGlass(
       shadows: shadows,
     );
   }
-  return BoxDecoration(
+  return RawBoxDecoration(
     color: glass,
     borderRadius: BorderRadius.circular(radius),
     border: Border.fromBorderSide(bezel),

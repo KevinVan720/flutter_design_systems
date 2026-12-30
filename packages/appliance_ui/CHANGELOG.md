@@ -11,6 +11,9 @@
   the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The arrows of an `ApplianceBreadcrumb` stand in the middle of the words. They were 1 px over it.
 - The last step of an `ApplianceBreadcrumb` is as far from its arrow as the others. It was 2 px nearer.
+- The shade of raised and sunken plastic, the light under a focused key and the glow of a lamp cost a phone's browser
+  less: the engine blurred each in passes of its own, again in every frame, also while a page only scrolled. They are
+  drawn without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same, in a shape of your own too.
 
 ## 5.9.2
 

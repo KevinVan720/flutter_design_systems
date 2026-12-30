@@ -1538,7 +1538,7 @@ class _ApplianceColorPickerState extends State<ApplianceColorPicker> {
       areaThumbBuilder: (context, area) => Container(
         width: 18,
         height: 18,
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           shape: BoxShape.circle,
           color: area.color.toColor(),
           border: Border.all(color: const Color(0xFFFFFFFF), width: 2),
