@@ -2,6 +2,10 @@
 
 ### Fixed
 
+- The list of a `Fluent2Combobox`, a `Fluent2MultiSelect` and a `Fluent2TagPicker` marks one row, as a `Fluent2Select`'s
+  does: the pointer's row and the keys' look alike, and the focus ring comes with the first arrow key. It was there as
+  soon as the list opened.
+- The words in a `Fluent2Composer` stand on the middle of its buttons, at 200 % text too. They stood up to 7 px off.
 - The focus ring on a half of a `Fluent2SplitButton` is square where the halves meet, as the half is; it was round at all
   four corners. In a control whose style has a `shape` its two lines keep their distance round the corners, and the
   place that opens for a card in a `Fluent2Board` has the card's shape.

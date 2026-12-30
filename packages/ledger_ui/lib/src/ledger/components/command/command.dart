@@ -91,6 +91,7 @@ class LedgerCommandPalette extends StatelessWidget {
   /// The palette as ui_core's [RawCommandPalette], drawn in Ledger's hand
   /// (what [LedgerCommandPalette.show] opens).
   RawCommandPalette toDesign() => RawCommandPalette(
+    focusedByKeysOnly: true,
     commands: commands,
     onSelected: onSelected,
     autofocus: autofocus,
@@ -213,17 +214,13 @@ class LedgerCommandPalette extends StatelessWidget {
         ),
       ),
     ),
-    itemBuilder: (context, command, states) => Row(
-      children: [
-        Expanded(
-          child: LedgerOptionRow(label: Text(command.label), states: states),
-        ),
-        if (command.shortcut case final keys?)
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: LedgerSpacing.s16),
-            child: LedgerKbd(keys.split('+')),
-          ),
-      ],
+    itemBuilder: (context, command, states) => LedgerOptionRow(
+      label: Text(command.label),
+      states: states,
+      trailing: switch (command.shortcut) {
+        final keys? => LedgerKbd(keys.split('+')),
+        null => null,
+      },
     ),
     emptyBuilder: (context) => LedgerNoOption(
       Text(RawWidgetsLocalizations.of(context).noResultsLabel),

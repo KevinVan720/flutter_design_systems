@@ -1149,6 +1149,7 @@ class StreamlineCommandPalette extends StatelessWidget {
         radius: theme.shapes.card,
         padding: const EdgeInsets.all(12),
         child: RawCommandPalette(
+          focusedByKeysOnly: true,
           commands: raws,
           autofocus: true,
           maxHeight: 360,

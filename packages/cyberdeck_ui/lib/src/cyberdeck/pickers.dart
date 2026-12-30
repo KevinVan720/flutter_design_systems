@@ -167,13 +167,16 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
       theme.calendarStyle,
       theme.cardStyle,
     ], const {});
-    final frameBorder = cyberdeckBorder(
+    final frame = cyberdeckBorder(
       theme,
       RawCorner.large,
       corners: layered.corners,
       shape: layered.shape,
       borderRadius: layered.borderRadius,
     );
+    final frameBorder = _CalendarRoom.over(context)
+        ? cyberdeckWholeEdge(theme, frame)
+        : frame;
     final dayBorder = cyberdeckBorder(theme, RawCorner.extraSmall);
     final words = RawWidgetsLocalizations.of(context);
     final side = cyberdeckStateSide(layered, c.edge, theme.stroke);
@@ -338,6 +341,10 @@ class _CalendarRoom extends InheritedWidget {
   const _CalendarRoom({required this.height, required super.child});
 
   final double height;
+
+  // Whether [context]'s calendar opened over the page.
+  static bool over(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_CalendarRoom>() != null;
 
   // [child] in [padding], scrolling between the [rule]s of its [frame] round
   // [context]'s calendar.
@@ -517,6 +524,8 @@ class CyberdeckDatePicker extends StatelessWidget {
                   // against the danger rim.
                   color: c.focus,
                   border: border,
+                  isField: true,
+                  isError: isError,
                   spec: CyberdeckPipSpec.cut(defaultCut),
                   child: CyberdeckSurface(
                     style: layered,
@@ -816,6 +825,8 @@ class CyberdeckDateRangePicker extends StatelessWidget {
                   shown: focused,
                   color: c.focus,
                   border: border,
+                  isField: true,
+                  isError: isError,
                   spec: CyberdeckPipSpec.cut(defaultCut),
                   child: CyberdeckSurface(
                     style: layered,
@@ -1041,6 +1052,8 @@ class CyberdeckTimePicker extends StatelessWidget {
           shown: focused,
           color: c.focus,
           border: border,
+          isField: true,
+          isError: wrong,
           spec: const CyberdeckPipSpec.cut(10),
           child: CyberdeckSurface(
             style: layered,

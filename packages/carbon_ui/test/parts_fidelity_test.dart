@@ -356,11 +356,17 @@ void main() {
     expect(plane.center.dx, closeTo(key.center.dx, 0.5));
     expect(plane.top - key.bottom, 10);
     expect(frame, _fills(c.layer01));
+    // The caret's foot on the panel's edge, its tip toward the key.
+    final caret = find.ancestor(of: frame, matching: find.byType(CustomPaint));
+    final x = plane.center.dx - tester.getTopLeft(caret.first).dx;
+    expect(tester.getTopLeft(caret.first).dy, plane.top - 6);
     expect(
-      find.byWidgetPredicate(
-        (w) => w is CustomPaint && w.size == const Size(12, 6),
+      caret.first,
+      paints..path(
+        color: c.layer01,
+        includes: [Offset(x, 0.5), Offset(x - 5, 5.5), Offset(x + 5, 5.5)],
+        excludes: [Offset(x - 5, 0.5), Offset(x + 5, 0.5), Offset(x, 6.5)],
       ),
-      findsOneWidget,
     );
   });
 

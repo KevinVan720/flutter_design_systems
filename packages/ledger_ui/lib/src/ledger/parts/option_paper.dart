@@ -10,6 +10,7 @@ import 'face.dart';
 import 'content.dart';
 
 import 'end_glyph.dart';
+import 'pointer_wash.dart';
 import 'styled.dart';
 
 /// The raised paper a suggestion list stands on, as the select's: the
@@ -35,6 +36,13 @@ Widget ledgerOptionPaper(BuildContext context, Widget list, {RawStyle? style}) {
   );
 }
 
+/// [ledgerOptionPaper] under a field that is typed in, or over it: as far from
+/// the field as a select's list.
+Widget ledgerFieldPaper(BuildContext context, Widget list) => Padding(
+  padding: const EdgeInsets.symmetric(vertical: LedgerSpacing.s6),
+  child: ledgerOptionPaper(context, list),
+);
+
 /// The menu's paper under [so] (over `components.menu`): the surface in the
 /// rule, the medium corners, the menu's shadow, each as the style sets it.
 BoxDecoration ledgerMenuPaper(LedgerThemeData t, RawStyleOf so) => so.paper(
@@ -50,13 +58,15 @@ BoxDecoration ledgerMenuPaper(LedgerThemeData t, RawStyleOf so) => so.paper(
 /// hairline over it after the first. The one that is the value stands on
 /// the menu's paper, its text semibold, the green tick at its end; the
 /// pointer's or the keyboard's marks run under its text alone
-/// ([LedgerOptionLabel]).
+/// ([LedgerOptionLabel]), and its row takes the light impression that any
+/// surface takes there, as a select's rows do.
 class LedgerOptionRow extends StatelessWidget {
   /// A suggestion worded [label] for [states].
   const LedgerOptionRow({
     required this.label,
     required this.states,
     this.note,
+    this.trailing,
     super.key,
   });
 
@@ -65,6 +75,9 @@ class LedgerOptionRow extends StatelessWidget {
 
   /// The note at its end, in the mono (a balance, a count).
   final Widget? note;
+
+  /// What stands past all of it, at the row's very end: a command's keys.
+  final Widget? trailing;
 
   /// Highlighted (focused), hovered, pressed, selected.
   final Set<WidgetState> states;
@@ -75,6 +88,7 @@ class LedgerOptionRow extends StatelessWidget {
     properties
       ..add(ledgerSlotProperty('label', label))
       ..add(ledgerSlotProperty('note', note, defaultValue: null))
+      ..add(ledgerSlotProperty('trailing', trailing, defaultValue: null))
       ..add(IterableProperty<WidgetState>('states', states));
   }
 
@@ -85,7 +99,7 @@ class LedgerOptionRow extends StatelessWidget {
       leadingDistribution: TextLeadingDistribution.even,
     );
     final chosen = states.contains(WidgetState.selected);
-    return LedgerSurface(
+    final row = LedgerSurface(
       style: LedgerSurfaceStyle(
         foregroundColor: t.textPrimary,
         decoration: BoxDecoration(color: chosen ? t.menuSelected : null),
@@ -121,16 +135,59 @@ class LedgerOptionRow extends StatelessWidget {
               )
             else
               const SizedBox(width: _glyph),
+            ?trailing,
           ],
         ),
       ),
     );
+    return LedgerOptionWash(states: states, child: row);
   }
 
   static const double _row = 48;
   static const double _pad = LedgerSpacing.s16;
   static const double _glyph = 18;
   static const double _gap = LedgerSpacing.s12;
+}
+
+/// The light impression a list's row takes for its [states], as deep as a
+/// [LedgerPressable]'s, which a select's rows are: under the pointer, where the
+/// keyboard is, and deeper under a press. Plumbing of the lists.
+class LedgerOptionWash extends StatelessWidget {
+  /// [child], a row, in [states].
+  const LedgerOptionWash({
+    required this.states,
+    required this.child,
+    super.key,
+  });
+
+  /// Highlighted (focused), hovered, pressed.
+  final Set<WidgetState> states;
+
+  /// The row.
+  final Widget child;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(IterableProperty<WidgetState>('states', states));
+  }
+
+  @override
+  Widget build(BuildContext context) => LedgerEase(
+    value:
+        (states.contains(WidgetState.pressed) ? LedgerImpression.pressed : 0) +
+        (states.contains(WidgetState.hovered) ||
+                states.contains(WidgetState.focused)
+            ? LedgerPointerWash.depth
+            : 0),
+    builder: (context, depth, row) => LedgerImpression(
+      color: context.ledgerTheme.textPrimary,
+      depth: depth,
+      borderRadius: BorderRadius.zero,
+      child: row,
+    ),
+    child: child,
+  );
 }
 
 /// An option's text in an open list (a select's, a menu's, a combobox's or

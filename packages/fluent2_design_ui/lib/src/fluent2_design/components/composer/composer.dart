@@ -232,6 +232,7 @@ class _Fluent2ComposerState extends State<Fluent2Composer> {
         onChanged: widget.onChanged,
         minLines: assistant ? 2 : 1,
         maxLines: widget.maxLines,
+        capCentred: !assistant,
         keyboardType: TextInputType.multiline,
         textInputAction: TextInputAction.newline,
         style: type.c(
@@ -330,15 +331,15 @@ class _Fluent2ComposerState extends State<Fluent2Composer> {
     // Centre the first line and its actions in the 40 px face, under a
     // finger the floor's target (40 too). As the entry grows, the actions stay against its bottom edge.
     final strokes = Fluent2FieldFrame.strokesOf(Fluent2InputAppearance.outline);
-    final line = math.max(
+    final lineHeight = MediaQuery.textScalerOf(context)
+        .scale(type.fontSize! * (type.height ?? 1));
+    final line = [
       t.density.height(40) - strokes.vertical,
-      Fluent2Layout.padded(context) ? Fluent2Layout.hitTargetOf(context) : 0.0,
-    );
-    final lineHeight = type.fontSize! * (type.height ?? 1);
-    final lead = math.max(
-      0.0,
-      (line - MediaQuery.textScalerOf(context).scale(lineHeight)) / 2,
-    );
+      if (Fluent2Layout.padded(context)) Fluent2Layout.hitTargetOf(context),
+      // At a large text size a line is higher than the face.
+      lineHeight,
+    ].reduce(math.max);
+    final lead = (line - lineHeight) / 2;
     Widget level(Widget child, AlignmentGeometry at) => ConstrainedBox(
       constraints: BoxConstraints(minHeight: line),
       child: Align(
@@ -360,7 +361,7 @@ class _Fluent2ComposerState extends State<Fluent2Composer> {
       ),
       child: _ComposerRow(
         // Past one line by half a line of text: the words run to a second.
-        fold: line + MediaQuery.textScalerOf(context).scale(lineHeight) / 2,
+        fold: line + lineHeight / 2,
         gap: t.spacing.xs,
         textDirection: Directionality.of(context),
         children: [

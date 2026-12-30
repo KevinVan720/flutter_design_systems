@@ -38,6 +38,21 @@ OutlinedBorder cyberdeckBorder(
   borderRadius: borderRadius,
 ).border;
 
+/// [border] with its edge whole, for a surface over the page (a list, a menu, a
+/// popover, a calendar opened from its field): held by its corners alone, the
+/// parts it covers would look out along its open sides. Its corners' line is
+/// [theme]'s own then, or one unbroken line.
+OutlinedBorder cyberdeckWholeEdge(
+  CyberdeckThemeData theme,
+  OutlinedBorder border,
+) => border is CyberdeckCutBorder && border.line == CyberdeckLineStyle.brackets
+    ? border.withLine(
+        theme.lineStyle == CyberdeckLineStyle.brackets
+            ? CyberdeckLineStyle.solid
+            : theme.lineStyle,
+      )
+    : border;
+
 /// [cut], a part's own cut at [step] in Cyberdeck's scheme
 /// ([cyberdeckShapeScheme]), as [theme]'s scheme sizes that step: as given
 /// under Cyberdeck's own, deeper or shallower with the theme's step, none
@@ -1175,11 +1190,21 @@ class CyberdeckPips extends StatefulWidget {
     required this.border,
     required this.spec,
     this.onSurfaceColor,
+    this.isField = false,
+    this.isError = false,
     required this.child,
   });
 
   /// Whether they show: the keyboard's focus.
   final bool shown;
+
+  /// Whether the part is a field, whose edge [CyberdeckFocus.outline] draws
+  /// over: one frame, not a second round it.
+  final bool isField;
+
+  /// Whether a field's edge says it is wrong: the outline goes close round it
+  /// then, and leaves it to be seen.
+  final bool isError;
 
   /// Their text colour.
   final Color color;
@@ -1253,6 +1278,9 @@ class _DeckPipsState extends State<CyberdeckPips>
         spec: widget.spec,
         kind: kind,
         direction: Directionality.of(context),
+        width: widget.isField ? math.max(2, theme.stroke * 1.5) : 2,
+        isField: widget.isField,
+        isError: widget.isError,
       ),
       child: widget.child,
     );
@@ -1268,6 +1296,9 @@ class _PipPainter extends CustomPainter {
     required this.spec,
     required this.kind,
     required this.direction,
+    required this.width,
+    required this.isField,
+    required this.isError,
   }) : super(repaint: t);
 
   final Animation<double> t;
@@ -1277,6 +1308,9 @@ class _PipPainter extends CustomPainter {
   final CyberdeckPipSpec spec;
   final CyberdeckFocus kind;
   final TextDirection direction;
+  final double width;
+  final bool isField;
+  final bool isError;
 
   Size? _lastSize;
   late List<Path> _pips;
@@ -1328,9 +1362,11 @@ class _PipPainter extends CustomPainter {
   }
 
   // The outline or the brackets: the part's shape a gap off it (inside it
-  // for a row's marks), a 2 px line.
+  // for a row's marks), a 2 px line. A field's outline is its edge.
   void _paintLine(Canvas canvas, Rect box, double v) {
-    final gap = spec.gap.dx + 1;
+    final gap = isField && kind == CyberdeckFocus.outline
+        ? (isError ? width / 2 : -width / 2)
+        : spec.gap.dx + 1;
     final at = box.inflate(gap);
     if (at.isEmpty) return;
     final path = cyberdeckInset(
@@ -1341,7 +1377,7 @@ class _PipPainter extends CustomPainter {
     final paint = Paint()
       ..color = ink.withValues(alpha: ink.a * v)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2;
+      ..strokeWidth = width;
     final scale = 1.08 - 0.08 * v;
     canvas
       ..save()
@@ -1377,7 +1413,10 @@ class _PipPainter extends CustomPainter {
       old.border != border ||
       old.spec != spec ||
       old.kind != kind ||
-      old.direction != direction;
+      old.direction != direction ||
+      old.width != width ||
+      old.isField != isField ||
+      old.isError != isError;
 }
 
 /// A flat cut block: [fill] inside [border], an [edge] line of [width]

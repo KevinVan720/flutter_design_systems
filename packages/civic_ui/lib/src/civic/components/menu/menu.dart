@@ -178,7 +178,7 @@ class CivicMenu<T> extends StatelessWidget {
               children: [
                 for (final (i, item) in items.indexed) ...[
                   if (item.startsGroup && i > 0) const CivicMenuDivider(),
-                  RawButton(
+                  RawMenuRow(
                     onPressed: item.enabled
                         ? () {
                             info.close();
@@ -187,11 +187,10 @@ class CivicMenu<T> extends StatelessWidget {
                         : null,
                     checked: item.checked,
                     semanticLabel: item.label,
-                    excludeSemantics: true,
                     mouseCursor: item.enabled
                         ? SystemMouseCursors.click
                         : SystemMouseCursors.basic,
-                    builder: (context, states, _) => CivicMenuRow(
+                    builder: (context, states) => CivicMenuRow(
                       label: item.label,
                       labelWidget: item.labelWidget,
                       states: states,

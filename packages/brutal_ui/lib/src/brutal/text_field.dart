@@ -590,11 +590,21 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
       ),
       magnifierConfiguration: BrutalTextMagnifier.configuration,
       builder: (context, field) {
+        final height = brutalGrownHeight(
+          context,
+          layered.minimumSize?.height ?? theme.controlHeight,
+        );
+        // In a field of several lines, what stands at its start is on the first
+        // line and what stands at its end on the last: each is as high as a field
+        // of one line.
+        Widget beside(Widget child) => oneLine
+            ? child
+            : ConstrainedBox(
+                constraints: BoxConstraints(minHeight: height),
+                child: Center(widthFactor: 1, heightFactor: 1, child: child),
+              );
         final Widget entryBox = RawTextEntryBox(
-          minHeight: brutalGrownHeight(
-            context,
-            layered.minimumSize?.height ?? theme.controlHeight,
-          ),
+          minHeight: height,
           controller: _controller,
           maxLines: widget.maxLines,
           hint:
@@ -652,38 +662,46 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
                     child: Row(
                       crossAxisAlignment: oneLine
                           ? CrossAxisAlignment.center
-                          : CrossAxisAlignment.start,
+                          : CrossAxisAlignment.end,
                       children: [
-                        if (widget.prefixIcon != null)
-                          Padding(
-                            padding: EdgeInsetsDirectional.only(
-                              start: BrutalSpacing.medium,
-                              top: oneLine ? 0 : BrutalSpacing.medium + rule,
-                            ),
-                            child: IconTheme.merge(
-                              data: IconThemeData(
-                                size: layered.iconSize ?? 20,
-                                color: widget.enabled
-                                    ? c.foreground
-                                    : c.disabled,
-                              ),
-                              child: widget.prefixIcon!,
-                            ),
-                          ),
                         Expanded(
-                          child: Padding(
-                            padding:
-                                layered.padding(Directionality.of(context)) ??
-                                const EdgeInsets.symmetric(
-                                  horizontal: BrutalSpacing.medium,
+                          child: Row(
+                            crossAxisAlignment: oneLine
+                                ? CrossAxisAlignment.center
+                                : CrossAxisAlignment.start,
+                            children: [
+                              if (widget.prefixIcon != null)
+                                Padding(
+                                  padding: const EdgeInsetsDirectional.only(
+                                    start: BrutalSpacing.medium,
+                                  ),
+                                  child: IconTheme.merge(
+                                    data: IconThemeData(
+                                      size: layered.iconSize ?? 20,
+                                      color: widget.enabled
+                                          ? c.foreground
+                                          : c.disabled,
+                                    ),
+                                    child: beside(widget.prefixIcon!),
+                                  ),
                                 ),
-                            child: oneLine
-                                ? RawCapCenter(
+                              Expanded(
+                                child: Padding(
+                                  padding:
+                                      layered.padding(
+                                        Directionality.of(context),
+                                      ) ??
+                                      const EdgeInsets.symmetric(
+                                        horizontal: BrutalSpacing.medium,
+                                      ),
+                                  child: RawCapCenter(
                                     capHeightFactor: BrutalTheme.of(context)
                                         .capHeightFactor,
                                     child: entry,
-                                  )
-                                : entry,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         if (widget.suffix != null)
@@ -693,7 +711,7 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
                             ),
                             child: DefaultTextStyle(
                               style: theme.textTheme.secondary,
-                              child: widget.suffix!,
+                              child: beside(widget.suffix!),
                             ),
                           ),
                       ],

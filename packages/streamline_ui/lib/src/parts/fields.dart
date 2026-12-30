@@ -352,6 +352,8 @@ class StreamlineTagInput<T extends Object> extends StatelessWidget {
           onCreate: onCreate,
           maxTags: maxTags,
           separators: separators,
+          highlightFollowsPointer: true,
+          focusedByKeysOnly: true,
           controller: controller,
           focusNode: focusNode,
           semanticLabel: label,
@@ -391,7 +393,8 @@ class StreamlineTagInput<T extends Object> extends StatelessWidget {
                 states.contains(WidgetState.hovered),
           ),
           surfaceBuilder: (context, list) => Padding(
-            padding: const EdgeInsets.only(top: 6),
+            // On both sides: the list may open upwards.
+            padding: const EdgeInsets.symmetric(vertical: 6),
             child: AppContent(
               child: StreamlineMenuSurface(
                 child: Padding(

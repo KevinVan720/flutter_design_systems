@@ -2,6 +2,11 @@
 
 ### Fixed
 
+- The value in the list of a `BrutalCombobox` and a `BrutalTagInput` is marked as in a `BrutalSelect`'s.
+- An open list and a command palette mark one row, and the focus ring comes with the first arrow key. It was there as
+  soon as they opened.
+- With several lines in a `BrutalTextField` the `suffix` keeps to the last one, and the words stand in the middle of the
+  field. The `suffix` stayed on the first.
 - The heavier rule under a mouse, the outline of the focus and a shadow's `spreadRadius` keep their distance round the
   corners of a part whose style has a `shape`: concentric round a round corner, and as wide along a cut one as at the
   sides. They had the part's own radius further out, so they came closer at the corners.

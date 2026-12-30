@@ -195,12 +195,11 @@ class _Plan extends StatelessWidget {
                               cursor: SystemMouseCursors.grab,
                               child: SizedBox.square(
                                 dimension: 40,
-                                child: ColoredBox(
-                                  color: states.contains(WidgetState.focused)
-                                      ? context.civicTheme.focus
-                                      : context.civicTheme.focus.withValues(
-                                          alpha: 0,
-                                        ),
+                                child: CivicSurface(
+                                  fill: context.civicTheme.focus.withValues(
+                                    alpha: 0,
+                                  ),
+                                  focused: states.contains(WidgetState.focused),
                                   child: Icon(
                                     LucideIcons.gripVertical,
                                     size: 20,

@@ -1130,6 +1130,7 @@ class BrutalCommandPalette extends StatelessWidget {
   final bool autofocus;
 
   RawCommandPalette _body(ValueChanged<RawCommand>? run) => RawCommandPalette(
+    focusedByKeysOnly: true,
     commands: [
       for (final c in commands)
         RawCommand(

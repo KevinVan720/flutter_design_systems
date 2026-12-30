@@ -75,6 +75,7 @@ class CyberdeckMentions extends StatelessWidget {
         );
       },
       highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       gap: 0,
       surfaceBuilder: (context, list) => _Panel(layers: layers, child: list),
       headerBuilder: (context, label) => Padding(
@@ -145,12 +146,15 @@ class _Panel extends StatelessWidget {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf(layers, const {});
-    final border = cyberdeckBorder(
+    final border = cyberdeckWholeEdge(
       theme,
-      RawCorner.medium,
-      corners: layered.corners,
-      shape: layered.shape,
-      borderRadius: layered.borderRadius,
+      cyberdeckBorder(
+        theme,
+        RawCorner.medium,
+        corners: layered.corners,
+        shape: layered.shape,
+        borderRadius: layered.borderRadius,
+      ),
     );
     final side = cyberdeckMenuSide(theme, layered);
     final place = RawMentions.placeOf(context);

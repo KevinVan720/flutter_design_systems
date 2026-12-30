@@ -146,8 +146,8 @@ void main() {
       expect(second.since(first).over24, greaterThan(120));
     });
 
-    testWidgets("a menu's command is lit under the pointer as under the keys "
-        '($by)', (tester) async {
+    testWidgets("a menu's command is quietly filled under the pointer and lit "
+        'under the keys ($by)', (tester) async {
       await _show(
         tester,
         ApplianceMenu(
@@ -175,14 +175,14 @@ void main() {
       final hovered = await paintOf(tester, row);
       final change = hovered.since(rest);
       expect(change.drawn, isTrue, reason: '$change');
-      // The same light the keys bring.
+      // The keys bring the light and the underline.
       await pointer.moveTo(const Offset(1, 1));
       await tester.pumpAndSettle();
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.pumpAndSettle();
       final keyed = (await paintOf(tester, first)).since(firstAtRest);
       expect(keyed.drawn, isTrue, reason: '$keyed');
-      expect(keyed.over24, closeTo(change.over24, change.over24 * 0.25));
+      expect(keyed.over24, greaterThan(change.over24));
     });
 
     testWidgets('a held page lamp sinks its seat ($by)', (tester) async {

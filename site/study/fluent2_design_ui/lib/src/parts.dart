@@ -487,6 +487,7 @@ class _Row extends StatelessWidget {
     this.trailing,
     this.act,
     this.selected = false,
+    this.lit = false,
     this.done,
     this.label,
     this.onPressed,
@@ -503,6 +504,9 @@ class _Row extends StatelessWidget {
   /// A control at its end, no part of the row.
   final Widget? act;
   final bool selected;
+
+  /// Whether Return takes it: as under the pointer, nothing is chosen yet.
+  final bool lit;
 
   /// Whether a press checked it off; null where a press does something else.
   final bool? done;
@@ -595,11 +599,13 @@ class _Row extends StatelessWidget {
             ? words
             : _Told(
                 label: label,
-                selected: selected ? true : null,
+                selected: selected || lit ? true : null,
                 checked: done,
                 radius: 0,
                 color: selected
                     ? colors.subtleBackgroundSelected
+                    : lit
+                    ? colors.subtleBackgroundHover
                     : const Color(0x00000000),
                 onTap: onPressed,
                 child: words,

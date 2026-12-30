@@ -7,7 +7,10 @@
   does a tag input's. In a menu and a command palette one row at most is marked. It needs ui_core 3.21.0.
 - `field_line.dart` with `testFieldLine`: one line of words stands in the middle of its field, and what stands beside it
   on that line has the same middle, within half a pixel, at 200 % text size too. With more lines, what stands at the end
-  of a message field keeps to the last one.
+  of a message field keeps to the last one, or to the first (`endOnFirstLine`).
+- `states_read.dart` with `testStatesRead`: every word and sign of a part can be read against what is under it, at rest,
+  with the keyboard's focus, chosen, under the pointer and held, and so in the list it opens. In each theme you give it.
+  `unreadStates` tells what can't be read, for a test of your own.
 - `loadFontManifest(package: …)` loads the families of the package whose tests run under the names its text styles use.
   Without it a design system's own tests drew its words in the test's letters.
 - `DesignTabRoundCheck` goes through a page with Tab and names where it is caught: at a control that takes the focus

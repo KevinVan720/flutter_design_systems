@@ -76,7 +76,8 @@ class CivicMentions extends StatelessWidget {
     );
     return RawMentions(
       triggers: triggers,
-      highlightFollowsPointer: false,
+      highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       // As bold as a label, on a square-cut tint of the action's colour.
       pieceStyle: (mention) => TextStyle(
         color: RawPalette.readableTone(

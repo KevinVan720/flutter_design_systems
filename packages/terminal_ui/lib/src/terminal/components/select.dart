@@ -403,7 +403,9 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
       semanticLabel: widget.labelText ?? termTextOf(widget.label),
       placement: RawPopoverPlacement(
         gap: 0,
-        margin: cw,
+        // Up to the window's edge: kept a cell from it, the list of a field
+        // that stands nearer would leave the field's columns.
+        margin: 0,
         preferredExtent: lh * 6,
       ),
       anchorBuilder: (context, anchor) => field(anchor),
@@ -439,7 +441,7 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
             // Revealed from the field's side, the menu itself never moving:
             // as wide as it is from the first frame (widthFactor 1, so the
             // reveal never widens it to the screen), the same tree once open.
-            return ClipRect(
+            final shown = ClipRect(
               clipBehavior: t >= 1 ? Clip.none : Clip.hardEdge,
               child: Align(
                 alignment: info.side == RawPopoverSide.above
@@ -450,6 +452,19 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
                 child: menu,
               ),
             );
+            // In brackets it has no lower line.
+            return widget.inline
+                ? shown
+                : TermOnFieldEdge(
+                    side: info.side,
+                    hasWords:
+                        (widget.helperText ??
+                            widget.errorText ??
+                            widget.helper ??
+                            widget.error) !=
+                        null,
+                    list: shown,
+                  );
           },
           child: TermPane(
             raised: true,

@@ -481,9 +481,9 @@ class _LedgerTextFieldState extends State<LedgerTextField> {
           maxLines: widget.maxLines,
           child: editable,
         );
-        // One line: its capitals on the box's middle, as every face's label
-        // (the typed words and the hint share their baseline, so either reads).
-        final entry = oneLine ? ledgerCapCenter(words, box) : box;
+        // Its capitals on the middle of their line, as every face's label (the
+        // typed words and the hint share their baseline, so either reads).
+        final entry = ledgerCapCenter(words, box);
         final prefix = widget.prefix;
         final trailing = widget.trailing;
         final across = oneLine
@@ -498,7 +498,10 @@ class _LedgerTextFieldState extends State<LedgerTextField> {
             ? hinted
             : Semantics(expanded: open, child: hinted);
         final line = Row(
-          crossAxisAlignment: across,
+          // What stands at the end is on the last line, in its middle.
+          crossAxisAlignment: oneLine
+              ? CrossAxisAlignment.center
+              : CrossAxisAlignment.end,
           spacing: _gap,
           children: [
             Expanded(
@@ -527,7 +530,22 @@ class _LedgerTextFieldState extends State<LedgerTextField> {
                       ),
                     ),
             ),
-            ?trailing,
+            if (trailing != null)
+              oneLine
+                  ? trailing
+                  : ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: ledgerGrownHeight(
+                          context,
+                          LedgerTextField.heightOf(t),
+                        ),
+                      ),
+                      child: Center(
+                        widthFactor: 1,
+                        heightFactor: 1,
+                        child: trailing,
+                      ),
+                    ),
           ],
         );
         final field = RawInputDecorator(

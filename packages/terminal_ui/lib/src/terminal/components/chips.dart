@@ -164,7 +164,17 @@ class TermTag extends StatelessWidget {
                           ? ground
                           : termCursorTextColor(
                               theme,
-                              termHoverTextColor(theme, words, states),
+                              termHoverTextColor(
+                                theme,
+                                words,
+                                states,
+                                to: RawPalette.readableTone(
+                                  theme.accent,
+                                  on: [ground],
+                                  // A little over the 4.5:1 it must have.
+                                  ratio: 4.6,
+                                ),
+                              ),
                               cursor,
                             ),
                     ),

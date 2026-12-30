@@ -4,9 +4,11 @@ import 'package:flutter/foundation.dart' show SynchronousFuture, listEquals;
 import 'package:flutter/services.dart';
 import 'package:ledger_ui/ledger_parts.dart'
     show
+        LedgerOptionLabel,
         LedgerPaperPainter,
-        LedgerPressable,
         LedgerPressRole,
+        LedgerPressStates,
+        LedgerPressable,
         LedgerShellDestination,
         LedgerShellDestinations,
         LedgerSideInset;

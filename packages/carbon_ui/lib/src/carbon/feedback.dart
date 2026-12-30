@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'parts/caret.dart';
 import 'parts/spring.dart';
 import 'parts/styled.dart';
 import 'icons.dart';
@@ -695,10 +696,7 @@ class _TagWordsState extends State<_TagWords> {
       overlayBuilder: (context, info) => ExcludeSemantics(
         child: FadeTransition(
           opacity: info.animation,
-          child: _DefinitionNote(
-            words: said,
-            below: info.side != RawPopoverSide.above,
-          ),
+          child: _DefinitionNote(words: said, info: info),
         ),
       ),
     );
@@ -747,19 +745,15 @@ class _RenderCutWatch extends RenderProxyBox {
 // under and 16 either side, 176 wide at most, 2 px corners, and a 12 by 6
 // caret pointing at the words.
 class _DefinitionNote extends StatelessWidget {
-  const _DefinitionNote({required this.words, required this.below});
+  const _DefinitionNote({required this.words, required this.info});
 
   final String words;
-  final bool below;
+  final RawPopoverInfo info;
 
   @override
   Widget build(BuildContext context) {
     final theme = CarbonTheme.of(context);
     final c = theme.colors;
-    final caret = CustomPaint(
-      size: const Size(12, 6),
-      painter: _CaretPainter(color: c.backgroundInverse, up: below),
-    );
     final note = ConstrainedBox(
       constraints: BoxConstraints(maxWidth: carbonRem(context, 176)),
       child: DecoratedBox(
@@ -779,33 +773,6 @@ class _DefinitionNote extends StatelessWidget {
         ),
       ),
     );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: below ? [caret, note] : [note, caret],
-    );
+    return CarbonCaret.of(info, color: c.backgroundInverse, child: note);
   }
-}
-
-class _CaretPainter extends CustomPainter {
-  const _CaretPainter({required this.color, required this.up});
-
-  final Color color;
-  final bool up;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final path = up
-        ? (Path()
-            ..moveTo(0, size.height)
-            ..lineTo(size.width / 2, 0)
-            ..lineTo(size.width, size.height))
-        : (Path()
-            ..moveTo(0, 0)
-            ..lineTo(size.width / 2, size.height)
-            ..lineTo(size.width, 0));
-    canvas.drawPath(path..close(), Paint()..color = color);
-  }
-
-  @override
-  bool shouldRepaint(_CaretPainter old) => old.color != color || old.up != up;
 }

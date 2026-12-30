@@ -147,6 +147,10 @@ distance from the field, and that a menu and a command palette mark one row at m
 stands in the middle of its field, that a button beside it has the same middle, and that in a message field of several
 lines it keeps to the last one, at 100 % and at 200 % text size.
 
+`package:ui_core_test/states_read.dart` tests the parts whose drawing changes as they are used: `testStatesRead` holds
+that every word of a row, a select, a menu or a tab can be read at rest, with the keyboard's focus on it, chosen, under
+the pointer and held, in light, dark and high contrast, and so in the list it opens.
+
 `package:ui_core_test/panel_theme.dart` tests what opens over a page: `testPanelTheme` holds that an open dialog, sheet or
 menu follows the app's theme from light to dark, by what it draws, and that one opened from a part of the page with a
 theme of its own wears that and keeps it.

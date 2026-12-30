@@ -1881,31 +1881,43 @@ class TermTree<T extends Object> extends StatelessWidget {
                                   color: lit
                                       ? own.backgroundColor ?? ink
                                       : _clear,
-                                  child: termLabel(
-                                    context,
-                                    labelBuilder?.call(
-                                          context,
-                                          item.row.node,
-                                          item.states,
-                                        ) ??
-                                        Text(labelOf(item.row.node)),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style:
-                                        (item.selected
-                                                ? theme.boldStyle.merge(
-                                                    rest.textStyle,
-                                                  )
-                                                : theme.textStyle.merge(
-                                                    rest.textStyle,
-                                                  ))
-                                            .copyWith(
-                                              color: lit
-                                                  ? theme.background
-                                                  : focused
-                                                  ? theme.onAccent
-                                                  : name,
-                                            ),
+                                  // Signs and marks in the name are in
+                                  // the cursor's one ink with it.
+                                  child: TermTheme(
+                                    data: termUnderCursor(
+                                      theme,
+                                      focused ? 1 : 0,
+                                      block: theme.accent,
+                                      fills: true,
+                                    ),
+                                    child: Builder(
+                                      builder: (context) => termLabel(
+                                        context,
+                                        labelBuilder?.call(
+                                              context,
+                                              item.row.node,
+                                              item.states,
+                                            ) ??
+                                            Text(labelOf(item.row.node)),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style:
+                                            (item.selected
+                                                    ? theme.boldStyle.merge(
+                                                        rest.textStyle,
+                                                      )
+                                                    : theme.textStyle.merge(
+                                                        rest.textStyle,
+                                                      ))
+                                                .copyWith(
+                                                  color: lit
+                                                      ? theme.background
+                                                      : focused
+                                                      ? theme.onAccent
+                                                      : name,
+                                                ),
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),

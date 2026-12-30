@@ -68,10 +68,10 @@ Iterable<CivicListOption> _rows() => find
 /// The answers the open list shows, in order; empty while it is closed.
 List<String> _listed() => [for (final row in _rows()) row.label];
 
-/// The one answer lit (the keys' place), null unless exactly one is.
+/// The answer the keys are on: the one filled, else the one chosen, where a list opens.
 String? _lit() {
-  final lit = _rows().where((row) => row.focused).toList();
-  return lit.length == 1 ? lit.single.label : null;
+  final lit = _rows().where((row) => row.focused || row.hovered).toList();
+  return lit.isEmpty ? _chosen() : lit.singleOrNull?.label;
 }
 
 /// The one answer marked chosen, null unless exactly one is.
@@ -125,11 +125,14 @@ void main() {
     await tester.tap(find.byType(EditableText));
     await tester.pumpAndSettle();
     expect(_lit(), 'Castle Hill');
-    expect(rule('Castle Hill'), isNull, reason: 'a rule over the plate');
+    expect(rule('Castle Hill'), isNotNull, reason: 'no key was pressed yet');
     await _press(tester, LogicalKeyboardKey.arrowDown);
     expect(_lit(), 'Dock Lane');
     expect(rule('Castle Hill'), isNotNull, reason: 'the chosen mark');
     expect(rule('Dock Lane'), isNull);
+    await _press(tester, LogicalKeyboardKey.arrowUp);
+    expect(_lit(), 'Castle Hill');
+    expect(rule('Castle Hill'), isNull, reason: 'a rule over the plate');
   });
 
   testWidgets('Up and Down walk the list round its ends', (tester) async {

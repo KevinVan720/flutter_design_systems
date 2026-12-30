@@ -528,7 +528,18 @@ class _FluentKit extends StudioKit {
     required String label,
     required VoidCallback onPressed,
     required Widget child,
-  }) => _Told(label: label, onTap: onPressed, child: child);
+  }) => _Told(
+    label: label,
+    onTap: onPressed,
+    // The focus's ring goes round a round picture, as Fluent's own round
+    // button beside its avatars has it.
+    radius: switch (child) {
+      _Face(:final who, :final size) when !_agentSigns.containsKey(who) =>
+        size / 2,
+      _ => 4,
+    },
+    child: child,
+  );
 
   @override
   Widget pick<T>(

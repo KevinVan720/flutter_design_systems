@@ -3,7 +3,8 @@
 ///
 /// One line of words stands in the middle of its field, by its capitals, and what
 /// stands beside it on that line has the same middle. As more lines come, what
-/// stands at the end keeps to the last one. All of it at 200 % text size, too.
+/// stands at the end keeps to the last one, or to the first where the design
+/// system has it there. All of it at 200 % text size, too.
 ///
 /// It goes by what is drawn: the design system's own letters, so give it the
 /// fonts.
@@ -51,9 +52,13 @@ typedef FieldOfWords = Widget Function(
 );
 
 /// Tests that each of [fields], and each of [messageFields] with one line in it,
-/// has its words and its mark in its middle, within half a pixel; and that a
+/// has its words and its mark in its middle, [within] that many pixels; and that a
 /// message field's mark stands on its last line, with as much room under that as
-/// over the first.
+/// over the first. With [endOnFirstLine] the mark stays on the first line, as the
+/// send button does in IBM's Carbon.
+///
+/// Where all that is on a line stands on one grid, as in a terminal, the words
+/// can't leave it: say how far its capitals are from the middle of their cell.
 ///
 /// [loadFonts] loads the design system's own fonts first
 /// (`loadFontManifest(package: …)`). Without them the words are drawn in the
@@ -64,9 +69,12 @@ void testFieldLine({
   Map<String, FieldOfWords> fields = const {},
   Map<String, FieldOfWords> messageFields = const {},
   required Future<void> Function() loadFonts,
+  double within = .5,
+  bool endOnFirstLine = false,
 }) {
   assert(fields.isNotEmpty || messageFields.isNotEmpty, 'Name a field.');
   setUpAll(loadFonts);
+  final line = endOnFirstLine ? 'first' : 'last';
   for (final letters in const [1.0, 2.0]) {
     final size = letters == 1 ? '' : ', letters twice as large';
     for (final MapEntry(key: name, value: field) in {
@@ -82,19 +90,20 @@ void testFieldLine({
           letters: letters,
         );
         expect(lines, hasLength(1));
-        _expectLine(lines.single, height / 2, "the field's middle");
+        _expectLine(lines.single, height / 2, "the field's middle", within);
         if (mark != null) {
           _expectLine(
             mark,
             lines.single,
             "the words' middle",
+            within,
             what: 'the mark',
           );
         }
       });
     }
     for (final MapEntry(key: name, value: field) in messageFields.entries) {
-      testWidgets('$name: what is at its end keeps to the last line$size', (
+      testWidgets('$name: what is at its end keeps to the $line line$size', (
         tester,
       ) async {
         final (:lines, :mark, :height) = await _measure(
@@ -108,8 +117,9 @@ void testFieldLine({
         if (mark != null) {
           _expectLine(
             mark,
-            lines.last,
-            "the last line's middle",
+            endOnFirstLine ? lines.first : lines.last,
+            "the $line line's middle",
+            within,
             what: 'the mark',
           );
         }
@@ -117,6 +127,7 @@ void testFieldLine({
           (lines.first + lines.last) / 2,
           height / 2,
           "the field's middle",
+          within,
           what: 'the middle of the three lines',
         );
       });
@@ -127,11 +138,12 @@ void testFieldLine({
 void _expectLine(
   double at,
   double middle,
-  String of, {
+  String of,
+  double within, {
   String what = "the words' middle",
 }) => expect(
   at,
-  moreOrLessEquals(middle, epsilon: .55),
+  moreOrLessEquals(middle, epsilon: within + .05),
   reason:
       '$what stands ${(at - middle).abs().toStringAsFixed(1)} px '
       '${at > middle ? 'under' : 'over'} $of',
@@ -233,29 +245,34 @@ class _Picture {
   }
 
   // What differs from the picture without words is the letters alone, whatever
-  // they stand on. The first is an H, whose first stem is as high as the
-  // capitals: the rows it takes in each line.
-  List<(int, int)> _stems(_Picture blank) {
+  // they stand on. They are H's, as high as the capitals: the rows the first of
+  // them take in each line, at any slant. What comes with words at the field's
+  // end, a button that clears it, is further on.
+  List<(int, int)> _rows(_Picture blank) {
     final high = math.min(height, blank.height);
-    final (column, ink) = _stem(blank);
+    final (from, to, ink) = _letters(blank);
+    bool inked(int y) =>
+        [for (var x = from; x < to; x++) _apart(blank, x, y) > ink]
+            .any((ink) => ink);
     final rows = <(int, int)>[];
-    int? from;
+    int? top;
     for (var y = 0; y <= high; y++) {
-      if (y < high && column >= 0 && _apart(blank, column, y) > ink) {
-        from ??= y;
-      } else if (from != null) {
-        rows.add((from, y));
-        from = null;
+      if (y < high && inked(y)) {
+        top ??= y;
+      } else if (top != null) {
+        rows.add((top, y));
+        top = null;
       }
     }
     return rows;
   }
 
-  // The column of the first stem, -1 without one, and from what difference on a
-  // pixel is ink.
-  (int, double) _stem(_Picture blank) {
+  // The columns of the first letters, none without words, and from what
+  // difference on a pixel is ink.
+  (int, int, double) _letters(_Picture blank) {
+    final wide = math.min(width, blank.width);
     final strong = [
-      for (var x = 0; x < math.min(width, blank.width); x++)
+      for (var x = 0; x < wide; x++)
         [
           for (var y = 0; y < math.min(height, blank.height); y++)
             _apart(blank, x, y),
@@ -263,25 +280,26 @@ class _Picture {
     ];
     final ink = strong.reduce(math.max) / 2;
     final first = ink == 0 ? -1 : strong.indexWhere((apart) => apart > ink);
-    return (first < 0 ? first : math.min(first + 1, strong.length - 1), ink);
+    return first < 0
+        ? (0, 0, ink)
+        : (first, math.min(first + (24 * _ratio).round(), wide), ink);
   }
 
   /// The middle of the capitals of every line, in logical pixels.
   List<double> capitalsAgainst(_Picture blank) => [
-    for (final (top, foot) in _stems(blank)) (top + foot) / 2 / _ratio,
+    for (final (top, foot) in _rows(blank)) (top + foot) / 2 / _ratio,
   ];
 
-  /// Whether the first letter is a box: beside an H's stem, over its bar, there
-  /// is nothing.
+  /// Whether the first letter is a box, inked from edge to edge.
   bool isSolidAgainst(_Picture blank) {
-    final rows = _stems(blank);
+    final rows = _rows(blank);
     if (rows.isEmpty) return false;
     final (top, foot) = rows.first;
-    final (column, ink) = _stem(blank);
-    final y = top + (foot - top) ~/ 4;
+    final (from, _, ink) = _letters(blank);
+    final side = (foot - top) ~/ 2;
     return [
-      for (var x = column; x < column + (foot - top) ~/ 2; x++)
-        _apart(blank, x, y) > ink,
+      for (var x = from + 1; x < from + side; x++)
+        for (var y = top + 1; y < foot - 1; y++) _apart(blank, x, y) > ink,
     ].every((ink) => ink);
   }
 }

@@ -170,10 +170,11 @@ class _LedgerMultiSelectState<T extends Object>
     final row = math.max(floor.height, pill);
     final input = RawTagInput<T>(
       values: widget.values,
-      // The pointer's mark (an underline) and the keyboard's (the double
-      // rule) differ on purpose, and only the chosen option stands on the
-      // menu's paper, ticked: a pointer leaves the keyboard's place alone.
-      highlightFollowsPointer: false,
+      // One row is current, the pointer's or the keyboard's: its words
+      // underlined, on the double rule once an arrow key has moved it. Only
+      // the chosen option stands on the menu's paper, ticked.
+      highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       onChanged: enabled ? widget.onChanged : (_) {},
       options: widget.options,
       displayStringForOption: _words,
@@ -210,7 +211,7 @@ class _LedgerMultiSelectState<T extends Object>
       ),
       optionBuilder: (context, option, states) =>
           LedgerOptionRow(label: Text(_words(option)), states: states),
-      surfaceBuilder: ledgerOptionPaper,
+      surfaceBuilder: ledgerFieldPaper,
       tagBuilder: (context, value, tag) => _Tag(
         words: _words(value),
         focused: tag.focused,

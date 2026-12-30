@@ -83,7 +83,8 @@ class Fluent2Mentions extends StatelessWidget {
     };
     return RawMentions(
       triggers: triggers,
-      highlightFollowsPointer: false,
+      highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       pieceStyle: (mention) => TextStyle(
         color: switch (colorOf?.call(mention)) {
           null => c.brandForeground2,

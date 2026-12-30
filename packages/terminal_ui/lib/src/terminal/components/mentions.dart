@@ -85,9 +85,10 @@ class TermMentions extends StatelessWidget {
 
     return RawMentions(
       triggers: triggers,
-      // Two marks, as in a combobox: the pointer's row takes the accent, the
-      // keys' the cursor.
-      highlightFollowsPointer: false,
+      // One current row, as in a combobox: it takes the accent, and the cursor
+      // once a key has moved it.
+      highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       gap: 0,
       maxHeight: grid.lines(10),
       // The letters alone: a cell more would push the words apart.

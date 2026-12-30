@@ -275,6 +275,8 @@ Widget _well(
     shown: focused,
     color: c.focus,
     border: border,
+    isField: true,
+    isError: wrong,
     spec: const CyberdeckPipSpec.cut(10),
     child: CyberdeckSurface(
       style: layered,

@@ -273,10 +273,6 @@ class StreamlineField extends StatelessWidget {
   );
 }
 
-/// The room over and under the line of a field that grows from one, with a key
-/// on it.
-const double _growsRoom = 5;
-
 /// A Streamline text field: a window of glass over a printed dial, set in a
 /// chrome bezel on the page or in a seat on a card. Focus lights the dial
 /// from below with the warm lamp; an error lights a red jewel at the
@@ -431,7 +427,7 @@ class StreamlineTextField extends StatelessWidget {
       fontSize: look.textStyle?.fontSize ?? 16,
       color: c.ink,
     );
-    final multi = (maxLines ?? 2) > 1;
+    final several = (maxLines ?? 2) > 1;
     return FieldFrame(
       label: label,
       helperText: helperText,
@@ -474,115 +470,114 @@ class StreamlineTextField extends StatelessWidget {
           final seated = streamlineSeated(context, StreamlineTextField);
           final rtl = Directionality.of(context) == TextDirection.rtl;
           final error = field.states.contains(WidgetState.error);
-          // Over several lines the error jewel stands on the first.
+          // As high as a field of one line.
+          final height = heightOf(context, look, fieldHeight);
           final shown = field.style ?? style;
+          // A line is laid out on whole pixels.
           final line =
-              MediaQuery.textScalerOf(context).scale(shown.fontSize ?? 16) *
-              (shown.height ?? 1.35);
-          // Growing from one line, it is a field of one line until then: its words
-          // and its key share the line, and the key keeps to the last one.
-          final grows = multi && (minLines ?? 2) <= 1;
-          final row = math.max(
-            0.0,
-            heightOf(context, look, fieldHeight) - 2 * _growsRoom,
-          );
-          final foot = multi && !grows ? 14.0 : (grows ? _growsRoom : 0.0);
-          return ConstrainedBox(
-            // A field of several lines starts at as many as [minLines] asks
-            // for: a composer of one line grows as it is written.
-            constraints: BoxConstraints(
-              minHeight: heightOf(
-                context,
-                look,
-                multi && (minLines ?? 2) > 1 ? 96 : fieldHeight,
-              ),
+              (MediaQuery.textScalerOf(context).scale(shown.fontSize ?? 16) *
+                      (shown.height ?? 1.35))
+                  .roundToDouble();
+          // Over several lines, what stands at the start and the error jewel are on
+          // the first, and the key at the end is on the last: each has the middle of
+          // a field of one line.
+          Widget beside(Widget child) => several
+              ? ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: height),
+                  child: Center(widthFactor: 1, heightFactor: 1, child: child),
+                )
+              : child;
+          return MetalPart(
+            states: field.states,
+            paint: (cv, s, v) => m.window(
+              cv,
+              rr(Offset.zero & s, theme.shapes.field),
+              v,
+              seated,
+              error: error,
+              rtl: rtl,
+              errorLine: several ? math.max(height, line) / 2 : null,
             ),
-            child: MetalPart(
-              states: field.states,
-              paint: (cv, s, v) => m.window(
-                cv,
-                rr(Offset.zero & s, theme.shapes.field),
-                v,
-                seated,
-                error: error,
-                rtl: rtl,
-                errorLine: grows
-                    ? _growsRoom + math.max(row, line) / 2
-                    : multi
-                    ? 14 + line / 2
-                    : null,
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(
+                start: 18,
+                end: trailing is StreamlineFieldButton || trailing is ListKey
+                    ? fieldKeyEnd(error: error)
+                    : error
+                    ? Metal.windowJewelRoom + 8
+                    : 16,
               ),
-              child: Padding(
-                padding: EdgeInsetsDirectional.fromSTEB(
-                  18,
-                  foot,
-                  trailing is StreamlineFieldButton || trailing is ListKey
-                      ? fieldKeyEnd(error: error)
-                      : error
-                      ? Metal.windowJewelRoom + 8
-                      : 16,
-                  foot,
-                ),
-                child: IconTheme.merge(
-                  data: IconThemeData(color: c.inkSoft, size: 20),
-                  child: Row(
-                    crossAxisAlignment: grows
-                        ? CrossAxisAlignment.end
-                        : multi
-                        ? CrossAxisAlignment.start
-                        : CrossAxisAlignment.center,
-                    children: [
-                      if (leading case final leading?) ...[
-                        grows
-                            ? SizedBox(
-                                height: row,
-                                child: Center(
-                                  widthFactor: 1,
-                                  child: AppContent.orWords(leading),
+              child: IconTheme.merge(
+                data: IconThemeData(color: c.inkSoft, size: 20),
+                child: Row(
+                  crossAxisAlignment: several
+                      ? CrossAxisAlignment.end
+                      : CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: ConstrainedBox(
+                        // A field of several lines starts at as many as
+                        // [minLines] asks for: a composer of one line grows as it
+                        // is written.
+                        constraints: BoxConstraints(
+                          minHeight: several && (minLines ?? 2) > 1
+                              ? heightOf(context, look, 96)
+                              : height,
+                        ),
+                        child: Row(
+                          crossAxisAlignment: several
+                              ? CrossAxisAlignment.start
+                              : CrossAxisAlignment.center,
+                          children: [
+                            if (leading case final leading?) ...[
+                              beside(AppContent.orWords(leading)),
+                              const Gap(10),
+                            ],
+                            Expanded(
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(
+                                  vertical: several
+                                      ? math.max(0, (height - line) / 2)
+                                      : airOf(theme),
                                 ),
-                              )
-                            : AppContent.orWords(leading),
-                        const Gap(10),
-                      ],
-                      Expanded(
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            vertical: grows
-                                ? math.max(0, (row - line) / 2 - 1)
-                                : multi
-                                ? 0
-                                : airOf(theme),
-                          ),
-                          child: FieldList.say(
-                            context,
-                            RawTextFieldHint(
-                              field: field,
-                              // Suggested words stand where the hint would.
-                              hint: Text(
-                                field.suggested == null
-                                    ? field.hintText ?? ''
-                                    : '',
-                                style: TextStyle(color: c.inkSoft),
-                                strutStyle: StrutStyle.fromTextStyle(
-                                  field.style ?? style,
-                                  forceStrutHeight: true,
+                                child: FieldList.say(
+                                  context,
+                                  RawCapCenter(
+                                    child: RawTextFieldHint(
+                                      field: field,
+                                      // Suggested words stand where the hint
+                                      // would.
+                                      hint: Text(
+                                        field.suggested == null
+                                            ? field.hintText ?? ''
+                                            : '',
+                                        style: TextStyle(color: c.inkSoft),
+                                        strutStyle: StrutStyle.fromTextStyle(
+                                          field.style ?? style,
+                                          forceStrutHeight: true,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
+                          ],
                         ),
                       ),
-                      if (trailing != null) ...[
-                        const Gap(8),
+                    ),
+                    if (trailing case final trailing?) ...[
+                      const Gap(8),
+                      beside(
                         AppContent.orWords(
-                          trailing!,
+                          trailing,
                           key:
                               trailing is StreamlineFieldButton ||
                               trailing is ListKey,
                         ),
-                      ],
+                      ),
                     ],
-                  ),
+                  ],
                 ),
               ),
             ),

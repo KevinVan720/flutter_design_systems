@@ -2,6 +2,13 @@
 
 ### Fixed
 
+- The list of a `GlossCombobox` and a `GlossTagInput` has the rows of a `GlossSelect`'s: the value in jade, semibold,
+  with the same tick. The list hangs as far from its field, over it and under it.
+- An open list and a command palette mark one row, and the focus ring comes with the first arrow key. It was there as
+  soon as they opened.
+- The jade words of a chosen row can be read under the pointer in dark mode.
+- With several lines in a `GlossTextField` the `suffix` keeps to the last one, and the words stand in the middle of the
+  field, at 200 % text too.
 - A corner scale's `fullMaxRadius` is the most a round end reaches, in buttons, icon buttons, chips, tags, counts,
   segments, tabs, search fields, chosen labels, a stepper's keys, the key of a `GlossDisclosure`, skeletons and days. It
   did nothing in Gloss. A switch, a slider, a progress bar, a radio button and a person's picture stay round.

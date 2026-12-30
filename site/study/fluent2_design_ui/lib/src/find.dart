@@ -207,7 +207,7 @@ class _FindViewState<T> extends State<_FindView<T>> {
     required ValueChanged<T> onTap,
   }) => _Row(
     key: on ? chosen : null,
-    selected: on,
+    lit: on,
     leading: ExcludeSemantics(
       child: SizedBox(width: 24, child: Center(child: one.leading)),
     ),

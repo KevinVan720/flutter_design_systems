@@ -783,7 +783,9 @@ class _DateFieldState extends State<_DateField> {
       // screen's foot, and scrolls only when neither side holds the month.
       placement: RawPopoverPlacement(
         gap: 0,
-        margin: grid.cellWidth,
+        // Up to the window's edge, as a select's list, to stay in the field's
+        // columns.
+        margin: 0,
         fit: RawPopoverFit.whole,
         matchAnchorWidth: widget.beside == 0,
       ),
@@ -947,7 +949,7 @@ class _DateFieldState extends State<_DateField> {
                 : 7 * dayWidth + grid.cols(2),
           ),
         );
-        return TermMenuReveal(
+        final calendar = TermMenuReveal(
           info: info,
           child: SizedBox(
             width: width,
@@ -972,6 +974,16 @@ class _DateFieldState extends State<_DateField> {
               ),
             ),
           ),
+        );
+        return TermOnFieldEdge(
+          side: info.side,
+          hasWords:
+              (widget.helperText ??
+                  widget.errorText ??
+                  widget.helper ??
+                  widget.error) !=
+              null,
+          list: calendar,
         );
       },
     );
@@ -1366,9 +1378,9 @@ class TermDateTimePicker extends StatelessWidget {
         stiffness: theme.motion.reveal.stiffness,
       ),
       semanticLabel: labelText,
-      placement: RawPopoverPlacement(
+      placement: const RawPopoverPlacement(
         gap: 0,
-        margin: grid.cellWidth,
+        margin: 0,
         fit: RawPopoverFit.whole,
       ),
       anchorBuilder: (context, anchor) => field(anchor: anchor),
@@ -1381,7 +1393,7 @@ class TermDateTimePicker extends StatelessWidget {
           info.maxSize.width,
           math.max(info.anchorRect.width, 7 * dayWidth + grid.cols(2)),
         );
-        return TermMenuReveal(
+        final panel = TermMenuReveal(
           info: info,
           child: SizedBox(
             width: width,
@@ -1451,6 +1463,11 @@ class TermDateTimePicker extends StatelessWidget {
               ),
             ),
           ),
+        );
+        return TermOnFieldEdge(
+          side: info.side,
+          hasWords: (helperText ?? errorText) != null,
+          list: panel,
         );
       },
     );

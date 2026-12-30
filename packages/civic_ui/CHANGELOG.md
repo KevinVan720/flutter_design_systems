@@ -2,6 +2,11 @@
 
 ### Fixed
 
+- A palette of three colours or more colours what lies between the page and its words too: an open list, another
+  person's message, a rule, quiet words. On a brown page they stayed Civic's grey (`CivicThemeData.fromPalette`).
+- The list of a `CivicCombobox`, a `CivicMultiSelect` and a `CivicMentions`, and a command palette, mark one row. The
+  pointer's row and the keys' were two, and the focus edge was there as soon as the list opened.
+- A list that opens upwards keeps as far from its field as one that opens downwards. It touched it.
 - The list of a `CivicSelect`, a `CivicCombobox` and a `CivicMultiSelect`, and the calendar of a date picker, are as
   round as the field they open from, where an app gives its fields a rounder corner than its controls have. They kept a
   control's.
