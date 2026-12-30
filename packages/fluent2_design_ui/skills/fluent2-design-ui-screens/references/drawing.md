@@ -119,6 +119,8 @@ void dotted(Canvas canvas, Fluent2ThemeData theme, Offset at, Color color) =>
 - A ring for a day or a timer is closed and starts at the top. All of it is drawn first, as the empty part, then what
   counts on it. Now, and other points, lie on the band. A full turn is `addOval`, for a band twice, with
   `PathFillType.evenOdd`: `arcTo` draws nothing then.
+- A hole in any other shape is a second outline in its path, with `PathFillType.evenOdd` too, or a clip with
+  `ClipOp.difference` from `dart:ui`. Cut out with `Path.combine`, it comes back filled in a browser.
 - The words of a scale are `ScaleWords`, here below. Those down the side of a drawing come first, unless this page says
   that they stand at its end.
 - From right to left the drawing is mirrored, and its words are not.
@@ -224,6 +226,8 @@ class ScaleWords extends StatelessWidget {
 A day from 6 to 22: the hours taken, the ones chosen, and now. All the code on this page is one file, its imports first.
 
 ```dart
+import 'dart:ui' show ClipOp;
+
 import 'package:fluent2_design_ui/fluent2_design_parts.dart';
 
 class DayStrip extends StatelessWidget {
@@ -283,10 +287,11 @@ class _DayPainter extends CustomPainter {
     final track = Rect.fromLTRB(0, 4, size.width, 16);
     final pill = Path()
       ..addRRect(RRect.fromRectAndRadius(track, const Radius.circular(6)));
-    final gap = Path()..addRect(Rect.fromLTRB(now - 3, 4, now + 3, 16));
+    final gap = Rect.fromLTRB(now - 3, 4, now + 3, 16);
     canvas
       ..save()
-      ..clipPath(Path.combine(PathOperation.difference, pill, gap));
+      ..clipPath(pill)
+      ..clipRect(gap, clipOp: ClipOp.difference);
     void part(double from, double to, Color color, [double strength = 1]) {
       if (to <= from) return;
       final box = Rect.fromLTRB(x(from) + 1, 4, x(to) - 1, 16);

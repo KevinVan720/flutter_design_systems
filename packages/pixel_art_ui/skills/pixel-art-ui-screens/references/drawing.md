@@ -128,6 +128,8 @@ void marked(PixelCanvas canvas, PixelColors c, Offset at, double foot) {
 - A ring for a day or a timer is closed and starts at the top. All of it is drawn first, as the empty part, then what
   counts on it. Now, and other points, lie on the band. A full turn is `addOval`, for a band twice, with
   `PathFillType.evenOdd`: `arcTo` draws nothing then.
+- A hole in any other shape is a second outline in its path, with `PathFillType.evenOdd` too, or a clip with
+  `ClipOp.difference` from `dart:ui`. Cut out with `Path.combine`, it comes back filled in a browser.
 - The words of a scale are `ScaleWords`, here below. Those down the side of a drawing come first, unless this page says
   that they stand at its end.
 - From right to left the drawing is mirrored, and its words are not.

@@ -99,6 +99,8 @@ void dotted(Canvas canvas, Fluent2ThemeData theme, Offset at, Color color) =>
 ## One, whole
 
 ```dart
+import 'dart:ui' show ClipOp;
+
 import 'package:fluent2_design_ui/fluent2_design_parts.dart';
 
 class DayStrip extends StatelessWidget {
@@ -158,10 +160,11 @@ class _DayPainter extends CustomPainter {
     final track = Rect.fromLTRB(0, 4, size.width, 16);
     final pill = Path()
       ..addRRect(RRect.fromRectAndRadius(track, const Radius.circular(6)));
-    final gap = Path()..addRect(Rect.fromLTRB(now - 3, 4, now + 3, 16));
+    final gap = Rect.fromLTRB(now - 3, 4, now + 3, 16);
     canvas
       ..save()
-      ..clipPath(Path.combine(PathOperation.difference, pill, gap));
+      ..clipPath(pill)
+      ..clipRect(gap, clipOp: ClipOp.difference);
     void part(double from, double to, Color color, [double strength = 1]) {
       if (to <= from) return;
       final box = Rect.fromLTRB(x(from) + 1, 4, x(to) - 1, 16);
