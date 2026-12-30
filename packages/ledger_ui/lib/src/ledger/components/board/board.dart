@@ -157,7 +157,7 @@ class LedgerBoard<T extends Object> extends StatelessWidget {
       style: so.dress(
         LedgerSurfaceStyle(
           foregroundColor: t.textPrimary,
-          decoration: BoxDecoration(
+          decoration: RawBoxDecoration(
             color: t.surface,
             borderRadius: ledgerRadius(t, so, RawCorner.small),
             border: Border.all(color: held ? t.borderStrong : t.border),

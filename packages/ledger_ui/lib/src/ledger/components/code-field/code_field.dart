@@ -215,7 +215,7 @@ class _LedgerCodeFieldState extends State<LedgerCodeField> {
           ),
           padding: so.padding(Directionality.of(context)),
           decoration: boxed
-              ? BoxDecoration(
+              ? RawBoxDecoration(
                   color: so.backgroundColor,
                   borderRadius: ledgerRadius(t, so, RawCorner.none),
                   border: ring == null ? null : Border.fromBorderSide(ring),

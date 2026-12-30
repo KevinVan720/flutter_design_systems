@@ -806,7 +806,7 @@ class LedgerToggleRow extends StatelessWidget {
                 so.shadows == null &&
                 !ledgerGivesCorners(so)
             ? null
-            : BoxDecoration(
+            : RawBoxDecoration(
                 color: so.backgroundColor,
                 borderRadius: ledgerGivesCorners(so)
                     ? ledgerRadius(t, so, RawCorner.none)
@@ -1006,7 +1006,7 @@ class LedgerSettingRow extends StatelessWidget {
               so.shadows == null &&
               !ledgerGivesCorners(so)
           ? null
-          : BoxDecoration(
+          : RawBoxDecoration(
               color: so.backgroundColor,
               borderRadius: ledgerGivesCorners(so)
                   ? ledgerRadius(t, so, RawCorner.none)
@@ -1216,7 +1216,7 @@ class LedgerSearchField extends StatelessWidget {
                 ? (LedgerChromeMetrics.searchHeight - _clear) / 2 - 1
                 : LedgerChromeMetrics.searchPad,
           ),
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: so.backgroundColor ?? t.surface,
         borderRadius: corners,
         border: Border.fromBorderSide(
@@ -1606,7 +1606,7 @@ class LedgerField extends StatelessWidget {
     return Container(
       constraints: so.sized(const BoxConstraints()),
       padding: shown == null ? null : space,
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: so.backgroundColor,
         borderRadius: ledgerGivesCorners(so)
             ? ledgerRadius(t, so, RawCorner.none)

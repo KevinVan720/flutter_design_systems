@@ -167,7 +167,7 @@ class LedgerActionBar extends StatelessWidget {
       child: floating
           ? DecoratedBox(
               decoration: so.paper(
-                BoxDecoration(
+                RawBoxDecoration(
                   color: t.surface,
                   borderRadius: ledgerStep(t, RawCorner.medium),
                   border: Border.all(color: t.border),
@@ -180,7 +180,7 @@ class LedgerActionBar extends StatelessWidget {
               ),
             )
           : DecoratedBox(
-              decoration: BoxDecoration(
+              decoration: RawBoxDecoration(
                 color: so.backgroundColor ?? t.background,
                 borderRadius: ledgerGivesCorners(so)
                     ? ledgerRadius(t, so, RawCorner.none)

@@ -353,7 +353,7 @@ class LedgerHoldToConfirm extends StatelessWidget {
         ),
       ),
     );
-    final paper = BoxDecoration(
+    final paper = RawBoxDecoration(
       border: face.decoration.border,
       borderRadius: face.decoration.borderRadius,
       boxShadow: face.decoration.boxShadow,

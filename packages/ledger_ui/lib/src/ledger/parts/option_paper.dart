@@ -37,7 +37,7 @@ Widget ledgerOptionPaper(BuildContext context, Widget list, {RawStyle? style}) {
 /// the tone of a chosen or a pointed row reaches the paper's edge, and under it
 /// the line would be gone beside that row. Plumbing of the lists.
 Widget ledgerOnPaper(BoxDecoration paper, Widget list) => DecoratedBox(
-  decoration: BoxDecoration(
+  decoration: RawBoxDecoration(
     color: paper.color,
     image: paper.image,
     borderRadius: paper.borderRadius,
@@ -70,7 +70,7 @@ Widget ledgerFieldPaper(BuildContext context, Widget list) => Padding(
 /// The menu's paper under [so] (over `components.menu`): the surface in the
 /// rule, the medium corners, the menu's shadow, each as the style sets it.
 BoxDecoration ledgerMenuPaper(LedgerThemeData t, RawStyleOf so) => so.paper(
-  BoxDecoration(
+  RawBoxDecoration(
     color: t.surface,
     borderRadius: ledgerRadius(t, so, RawCorner.medium),
     border: Border.all(color: t.border),

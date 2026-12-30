@@ -187,7 +187,7 @@ class LedgerMenu<T> extends StatelessWidget {
             so.padding(Directionality.of(context)) ??
             const EdgeInsets.symmetric(vertical: _padY),
         decoration: so.paper(
-          BoxDecoration(
+          RawBoxDecoration(
             color: t.surface,
             borderRadius: ledgerStep(t, RawCorner.medium),
             boxShadow: t.menuShadow,
@@ -808,7 +808,7 @@ class LedgerIconPicker extends StatelessWidget {
             BoxConstraints.tight(const Size.square(_round)),
           ),
           decoration: so.paper(
-            BoxDecoration(
+            RawBoxDecoration(
               color: on ? t.accentSubtle : t.background,
               shape: BoxShape.circle,
               border: Border.all(color: on ? t.accent : t.border),
@@ -1245,7 +1245,7 @@ class LedgerAllocationRow extends StatelessWidget {
                 so.shadows == null &&
                 !ledgerGivesCorners(so)
             ? null
-            : BoxDecoration(
+            : RawBoxDecoration(
                 color: so.backgroundColor,
                 borderRadius: ledgerGivesCorners(so)
                     ? ledgerRadius(t, so, RawCorner.none)

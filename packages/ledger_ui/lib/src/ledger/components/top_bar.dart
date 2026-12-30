@@ -663,7 +663,7 @@ class LedgerTopBar extends StatelessWidget {
       // on half pixels; on the whole 60 they stand on whole pixels (10 and
       // 16 down), as the browser's snapped paint shows them.
       child: Container(
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           color: so.backgroundColor ?? t.topBarFill,
           borderRadius: ledgerGivesCorners(so)
               ? ledgerRadius(t, so, RawCorner.none)

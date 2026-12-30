@@ -310,7 +310,7 @@ class LedgerToastCard extends StatelessWidget {
             LedgerChromeMetrics.toastPad,
           ),
       decoration: so.paper(
-        BoxDecoration(
+        RawBoxDecoration(
           color: t.toast,
           borderRadius: ledgerRadius(t, so, RawCorner.medium),
           boxShadow: t.toastShadow,

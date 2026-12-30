@@ -105,7 +105,7 @@ class LedgerTextContextMenu extends StatelessWidget {
             ),
           );
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: t.surface,
         borderRadius: ledgerStep(t, RawCorner.medium),
         boxShadow: t.menuShadow,

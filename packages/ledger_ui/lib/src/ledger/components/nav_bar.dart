@@ -372,7 +372,7 @@ class LedgerNavBar extends StatelessWidget {
       );
     }
     final ground = DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: so.backgroundColor ?? t.tabBarFill,
         borderRadius: ledgerGivesCorners(so)
             ? ledgerRadius(t, so, RawCorner.none)
@@ -513,7 +513,7 @@ class _Tab extends StatelessWidget {
         child: Container(
           width: d,
           height: d,
-          decoration: BoxDecoration(
+          decoration: RawBoxDecoration(
             shape: BoxShape.circle,
             color: t.accent,
             // The paper ring round the disc, over any drop a theme gives it

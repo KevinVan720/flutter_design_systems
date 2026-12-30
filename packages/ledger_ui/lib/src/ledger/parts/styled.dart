@@ -84,7 +84,7 @@ extension LedgerStyled on RawStyleOf {
       foregroundColor: foregroundColor ?? face.foregroundColor,
       quiet: face.quiet,
       rule: face.rule == null ? null : (foregroundColor ?? face.rule),
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: wash == null
             ? paper
             : Color.alphaBlend(wash, paper ?? const Color(0x00000000)),
@@ -229,7 +229,7 @@ extension LedgerStyled on RawStyleOf {
         shadows != null ||
         cornered) {
       out = DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           color: backgroundColor,
           borderRadius: cornered ? ledgerRadius(t, this, RawCorner.none) : null,
           border: edgeLine == null ? null : Border.fromBorderSide(edgeLine),

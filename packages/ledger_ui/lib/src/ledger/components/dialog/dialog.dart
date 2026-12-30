@@ -416,7 +416,7 @@ class LedgerDialog extends StatelessWidget {
           constraints: so.sized(const BoxConstraints(maxWidth: _width)),
           child: DecoratedBox(
             decoration: so.paper(
-              BoxDecoration(
+              RawBoxDecoration(
                 color: t.surface,
                 borderRadius: ledgerRadius(t, so, RawCorner.large),
                 boxShadow: t.dialogShadow,
