@@ -987,7 +987,7 @@ transforms:
   - title: "Give 'motion' in place of 'dampingRatio' and 'stiffness'"
     date: 2026-12-05
     element:
-      uris: ['minimal_parts.dart', 'minimal_ui.dart']
+      uris: ['minimal_parts.dart', 'minimal_ui.dart', 'src/minimal.dart']
       constructor: ''
       inClass: 'RawTabController'
     variables:
