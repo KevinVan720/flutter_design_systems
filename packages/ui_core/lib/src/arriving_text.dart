@@ -3,7 +3,7 @@
 library;
 
 import 'dart:math' as math;
-import 'dart:ui' as ui show BoxHeightStyle, ClipOp, TextBox;
+import 'dart:ui' as ui show BoxHeightStyle, TextBox;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -597,6 +597,47 @@ class _RenderArriving extends RenderParagraph {
     ];
   }
 
+  // The whole plane round [holes], in upright boxes. Only those with letters in
+  // them that have arrived.
+  List<Rect> _round(List<Rect> holes) {
+    var parts = [Rect.largest];
+    for (final hole in holes) {
+      parts = [
+        for (final part in parts)
+          if (!part.overlaps(hole))
+            part
+          else
+            for (final piece in [
+              Rect.fromLTRB(part.left, part.top, part.right, hole.top),
+              part.intersect(
+                Rect.fromLTRB(part.left, hole.top, hole.left, hole.bottom),
+              ),
+              part.intersect(
+                Rect.fromLTRB(hole.right, hole.top, part.right, hole.bottom),
+              ),
+              Rect.fromLTRB(part.left, hole.bottom, part.right, part.bottom),
+            ])
+              if (!piece.isEmpty) piece,
+      ];
+    }
+    final standing = <Rect>[];
+    void stands(int from, int to) {
+      if (from >= to) return;
+      standing.addAll(_boxesOf(from, to).map((box) => box.toRect()));
+    }
+
+    var from = 0;
+    for (final w in arrivals.words) {
+      stands(from, w.start);
+      from = w.end;
+    }
+    stands(from, _plain.length);
+    return [
+      for (final part in parts)
+        if (standing.any(part.overlaps)) part,
+    ];
+  }
+
   @override
   void paint(PaintingContext context, Offset offset) {
     final words = arrivals.words;
@@ -611,15 +652,24 @@ class _RenderArriving extends RenderParagraph {
       for (final w in words)
         (end: w.end, presence: arrivals.presenceOf(w), places: _placesOf(w)),
     ];
-    // What has arrived, without the words on their way.
-    canvas.save();
-    for (final w in coming) {
-      for (final place in w.places) {
-        canvas.clipRect(place.rect.shift(offset), clipOp: ui.ClipOp.difference);
-      }
+    // Cut between whole pixels, where what stands beside it is cut as well.
+    void paintIn(Rect box) {
+      canvas
+        ..save()
+        ..clipRect(box, doAntiAlias: false);
+      super.paint(letters, offset);
+      canvas.restore();
     }
-    super.paint(letters, offset);
-    canvas.restore();
+
+    // What has arrived, without the words on their way: in boxes round them. To
+    // cut holes into it takes a renderer a program for each number of holes, or
+    // a mask painted anew in every frame.
+    for (final part in _round([
+      for (final w in coming)
+        for (final place in w.places) place.rect,
+    ])) {
+      paintIn(part.shift(offset));
+    }
     var there = words.first.start;
     var moving = false;
     for (final w in coming) {
@@ -629,17 +679,9 @@ class _RenderArriving extends RenderParagraph {
       for (final place in w.places) {
         if (place.presence <= 0) continue;
         final box = place.rect.shift(offset);
-        void letter() {
-          canvas
-            ..save()
-            ..clipRect(box);
-          super.paint(letters, offset);
-          canvas.restore();
-        }
-
         // There, while the next line fills.
         if (place.presence >= 1 && w.presence < 1) {
-          letter();
+          paintIn(box);
           continue;
         }
         canvas.save();
@@ -649,7 +691,7 @@ class _RenderArriving extends RenderParagraph {
             box: box,
             presence: place.presence,
             textDirection: place.direction,
-            paint: letter,
+            paint: () => paintIn(box),
           ),
         );
         canvas.restore();

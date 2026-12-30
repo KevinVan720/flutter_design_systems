@@ -39,6 +39,8 @@
   every frame as a bar that is there.
 - The page of a `RawAdaptiveShell` and its navigation are painted apart: what changes on the one leaves the other as it was
   painted.
+- Words that arrive with an animation, one after another, are drawn by the graphics chip alone in a browser. Each one that
+  was on its way cut a hole into those that stand, which was painted on the processor in every frame.
 - The parts of a `RawDateField` and a `RawTimeField` share one tap target, the field: a press beside them goes to the
   nearest, or to the first empty one. It always went to the first. So the least size their builders read has no width
   any more (`RawTapTargets.inLine`), which had moved the figures of a time apart: 8 : 30.
