@@ -358,11 +358,11 @@ Each rule has a way to check it.
 - DefaultGlassTextTone: Words on glass in a first, second or third strength.
 
 ### Boxes, pictures and gradients of your own
-- GlassRoundedSuperellipseBorder: The shape of a box you paint. Flutter's own holds an iPhone's browser up in every frame.
-- GlassClipRSuperellipse: Cuts a picture to such a box, in the place of Flutter's.
-- GlassLinearGradient: A gradient a browser draws at once. Flutter's own stops an iPhone's for a moment.
-- GlassRadialGradient: The same from a middle outwards.
-- GlassSweepGradient: The same round a middle.
+- GlassRoundedSuperellipseBorder: The shape of a box of your own. In an iPhone's browser it is faster than Flutter's.
+- GlassClipRSuperellipse: Cuts a picture to that shape. In an iPhone's browser it is faster than Flutter's.
+- GlassLinearGradient: A gradient of your own. An iPhone's browser pauses as it first draws one of Flutter's.
+- GlassRadialGradient: The same, from a middle outwards.
+- GlassSweepGradient: The same, round a middle.
 
 ### Bars
 - GlassBarItem: One button of a bar.

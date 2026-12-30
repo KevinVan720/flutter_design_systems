@@ -1,23 +1,20 @@
 ## 1.1.0
 
-- **In a browser, above all on an iPhone, the first menu, sheet, page and tab no longer stand still for seconds.** A browser compiles a shader
-  when something is first drawn with it, and on an iPhone nothing moves while it does, for up to a third of a second each. Cards, sheets,
-  gradients, shadows and what clears out of a blur take far fewer of them, and those are made in the first quiet moments. In Safari and in
-  every browser on an iPhone they are made beside the page, which moves on meanwhile.
-- **There a page scrolls and a sheet follows the finger with next to nothing painted on the processor.** The outline of a card, the corners of a
-  sheet, what a lens leaves of the word it crosses, and the shadow round a sheet on an iPad, round a page that comes out of a card and round
-  what a context menu lifts were, in every frame. What lies in a card or a sheet is cut with plain round corners there, less than half a point
-  off on a card.
-- **A page with much on it no longer ends in "Maximum call stack size exceeded"** as it first appears on an iPhone. It is built in two steps.
-- **Memory no longer grows while a page scrolls or animates in a browser.** In an app built with Flutter 3.50 it did, by some 3 MB a second, and
-  none of it came back.
+- **In a browser, above all on an iPhone, the first menu, sheet, page and tab open without a long pause.** The page stood still for seconds
+  there, as a browser prepares a shader when something is first drawn with it. The package needs far fewer shaders now and has them prepared
+  while nobody touches the page. In Safari, and in every browser on an iPhone, the page goes on moving meanwhile.
+- **In a phone's browser a page scrolls and a sheet follows the finger more smoothly.** The outline of a card, the round corners of a sheet and
+  some shadows were painted by the processor in every frame. Now the graphics chip draws them. What lies in a card or a sheet has plain round
+  corners in a browser, less than half a point off on a card.
+- **A page with much on it no longer fails with "Maximum call stack size exceeded"** as it first appears in an iPhone's browser.
+- **Memory no longer grows while a page scrolls or animates in a browser.** In an app built with Flutter 3.50 it grew by some 3 MB a second.
 - **Glass paints only as far as its shadow can be seen**, on every platform: about half the pixels of a button.
 - **A form in a `GlassList` goes on under an iPhone's keyboard**, in a `GlassSheet` and on a page that ends at the keyboard: its rows shine through
   the keyboard's glass and between its round corners. They stopped there in a line. The field one types in and the last row come over the
   keyboard, as before. A `GlassTable` and a `GlassColumnList` do the same.
-- **New: `GlassLinearGradient`, `GlassRadialGradient`, `GlassSweepGradient`, `GlassRoundedSuperellipseBorder` and `GlassClipRSuperellipse`**, for
-  what an app draws itself. They take the place of Flutter's classes of the same names without `Glass`, with the same parameters, and cost an
-  iPhone's browser as little as the package's own components. In an app for a phone or a desktop they are Flutter's own.
+- **New: `GlassLinearGradient`, `GlassRadialGradient`, `GlassSweepGradient`, `GlassRoundedSuperellipseBorder` and `GlassClipRSuperellipse`**,
+  for gradients, boxes and pictures of your own. They have the parameters of Flutter's classes without `Glass` in the name. With them an
+  iPhone's browser pauses much less and scrolls more smoothly. Outside a browser they are Flutter's own.
 - **New: `GlassList.shrinkWrap`**, for a sheet that is no higher than the form on it.
 - **New: `RawStatGroup`** round `GlassStat`s that stand beside each other draws their figures in one size. Each shrank to its own tile, so the
   longer figure was the smaller one.

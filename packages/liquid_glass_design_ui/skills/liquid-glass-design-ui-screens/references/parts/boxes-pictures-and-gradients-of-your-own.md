@@ -2,16 +2,16 @@
 
 ## `GlassRoundedSuperellipseBorder`
 
-The shape of a box you paint. Flutter's own holds an iPhone's browser up in every frame.
+The shape of a box of your own. In an iPhone's browser it is faster than Flutter's.
 
 `GlassRoundedSuperellipseBorder(…)`
 
 - `BorderSide side = BorderSide.none`: The border outline's color and weight.
-- `BorderRadiusGeometry? borderRadius`
+- `BorderRadiusGeometry? borderRadius`: The radii for each corner.
 
 ## `GlassClipRSuperellipse`
 
-Cuts a picture to such a box, in the place of Flutter's.
+Cuts a picture to that shape. In an iPhone's browser it is faster than Flutter's.
 
 `GlassClipRSuperellipse(…)`
 
@@ -22,7 +22,7 @@ Cuts a picture to such a box, in the place of Flutter's.
 
 ## `GlassLinearGradient`
 
-A gradient a browser draws at once. Flutter's own stops an iPhone's for a moment.
+A gradient of your own. An iPhone's browser pauses as it first draws one of Flutter's.
 
 `GlassLinearGradient(…)`
 
@@ -35,7 +35,7 @@ A gradient a browser draws at once. Flutter's own stops an iPhone's for a moment
 
 ## `GlassRadialGradient`
 
-The same from a middle outwards.
+The same, from a middle outwards.
 
 `GlassRadialGradient(…)`
 
@@ -50,7 +50,7 @@ The same from a middle outwards.
 
 ## `GlassSweepGradient`
 
-The same round a middle.
+The same, round a middle.
 
 `GlassSweepGradient(…)`
 

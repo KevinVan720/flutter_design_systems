@@ -197,6 +197,36 @@ GlassCard(
 
 `GlassContainerShape` lets them follow a box of your own.
 
+## Your own boxes and gradients in a browser
+
+An iPhone's browser pauses for up to a third of a second the first time a page draws a gradient, and a box or a picture with an iPhone's corners makes it scroll less smoothly. Draw your own with these classes, which avoid both:
+
+- `GlassLinearGradient`, `GlassRadialGradient` and `GlassSweepGradient`
+- `GlassRoundedSuperellipseBorder`
+- `GlassClipRSuperellipse`
+
+Each takes the place of the Flutter class with the same name without `Glass`, and has the same parameters:
+
+```dart
+DecoratedBox(
+  decoration: const ShapeDecoration(
+    shape: GlassRoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(26))),
+    gradient: GlassLinearGradient(colors: [Color(0xFF3478F6), Color(0xFFFFB35C)]),
+  ),
+  child: GlassClipRSuperellipse(
+    borderRadius: const BorderRadius.all(Radius.circular(26)),
+    child: Image.asset('assets/ridge.jpg'),
+  ),
+)
+```
+
+Outside a browser they are Flutter's own. In a browser:
+
+- `GlassClipRSuperellipse` cuts plain round corners. On a card that is less than half a point off.
+- Don't clip to the border, with `ClipPath.shape`, the `clipBehavior` of a `Container` or the `image` of a `ShapeDecoration`. That is as slow as before.
+- A gradient with more than 64 colours is Flutter's own.
+- `RoundedSuperellipseBorder` draws a gradient in the wrong place, as of Flutter 3.50, and often only one of its colours shows. In a `GlassRoundedSuperellipseBorder` it is right.
+
 ## Speed
 
 An iPhone Air draws 119 to 120 frames a second in everything we tried, and a Pixel 10 102 to 117. When the page is painted again, all glass over it blurs again. So:
@@ -233,36 +263,6 @@ class EveryFrame extends CustomPainter {
 - Clear glass doesn't get darker under white text. Over a bright picture put a dark layer between them, black at 35 percent.
 - Glass shows the page behind it, but not other glass.
 - A `FadeTransition` around text on glass makes it plain grey for as long as it runs. Fade it with `DefaultGlassTextTone.opacity`.
-
-## Your own boxes and gradients on the web
-
-An iPhone's browser stops for up to a third of a second when it first draws a gradient, and again for each new way in which one is cut. A box with an iPhone's corners, and a picture cut to it, it paints on the processor in every frame. These classes are drawn without either:
-
-- `GlassLinearGradient`, `GlassRadialGradient` and `GlassSweepGradient`
-- `GlassRoundedSuperellipseBorder`
-- `GlassClipRSuperellipse`
-
-Each takes the place of Flutter's class of that name without `Glass`, and has the same parameters:
-
-```dart
-DecoratedBox(
-  decoration: const ShapeDecoration(
-    shape: GlassRoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(26))),
-    gradient: GlassLinearGradient(colors: [Color(0xFF3478F6), Color(0xFFFFB35C)]),
-  ),
-  child: GlassClipRSuperellipse(
-    borderRadius: const BorderRadius.all(Radius.circular(26)),
-    child: Image.asset('assets/ridge.jpg'),
-  ),
-)
-```
-
-In an app for a phone or a desktop they are Flutter's own. In a browser:
-
-- `GlassClipRSuperellipse` cuts plain round corners. On a card that is less than half a point off.
-- Don't cut along the border, as `ClipPath.shape`, the `clipBehavior` of a `Container` and the `image` of a `ShapeDecoration` do. The processor paints that again.
-- A gradient of more than 64 colours is Flutter's own.
-- `RoundedSuperellipseBorder` puts a gradient in the wrong place, as of Flutter 3.50, and often only one of its colours shows. In a `GlassRoundedSuperellipseBorder` it lies where it should.
 
 ## The round corners of an iPhone's screen
 
