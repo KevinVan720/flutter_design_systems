@@ -1,5 +1,13 @@
 ## 1.1.0
 
+- **In a browser, above all on an iPhone, the first menu, sheet, page and tab no longer stand still for seconds.** A browser compiles a shader
+  when something is first drawn with it, and on an iPhone nothing moves while it does, for up to a fifth of a second each. Cards, sheets,
+  gradients, shadows and what clears out of a blur take far fewer of them, and those are made in the first quiet moments.
+- **There a page scrolls and a sheet follows the finger with next to nothing painted on the processor.** The outline of a card, the corners of a
+  sheet and what a lens leaves of the word it crosses were, in every frame. What lies in a card or a sheet is cut with plain round corners
+  there, less than half a point off on a card.
+- **A page with much on it no longer ends in "Maximum call stack size exceeded"** as it first appears on an iPhone. It is built in two steps.
+- **Glass paints only as far as its shadow can be seen**, on every platform: about half the pixels of a button.
 - **A form in a `GlassList` goes on under an iPhone's keyboard**, in a `GlassSheet` and on a page that ends at the keyboard: its rows shine through
   the keyboard's glass and between its round corners. They stopped there in a line. The field one types in and the last row come over the
   keyboard, as before. A `GlassTable` and a `GlassColumnList` do the same.
