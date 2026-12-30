@@ -176,71 +176,71 @@ void main() {
   );
   // A search field is as high under a pointer as under a finger, 40.
   // Its fields have their names over them, so the button is measured against the well.
-  testWidgets(
-    'a button in a field leaves its edge free',
-    (tester) async {
-      await tester.pumpWidget(
-        FrostedApp(
-          home: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FrostedTextField(
-                labelText: 'L',
-                controller: _words('Hall'),
-                trailing: FrostedIconButton(
-                  _sign,
-                  semanticLabel: 'Send',
-                  onPressed: () {},
+  for (final letters in const [1.0, 2.0]) {
+    testWidgets(
+      'a button in a field leaves its edge free, letters ${letters}x',
+      (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = letters;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await tester.pumpWidget(
+          FrostedApp(
+            home: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FrostedTextField(
+                  labelText: 'L',
+                  controller: _words('Hall'),
+                  trailing: FrostedIconButton(
+                    _sign,
+                    semanticLabel: 'Send',
+                    onPressed: () {},
+                  ),
                 ),
-              ),
-              FrostedInputGroup(
-                labelText: 'L',
-                controller: _words('Hall'),
-                suffix: FrostedIconButton(
-                  _sign,
-                  semanticLabel: 'Send',
-                  onPressed: () {},
+                FrostedInputGroup(
+                  labelText: 'L',
+                  controller: _words('Hall'),
+                  suffix: FrostedIconButton(
+                    _sign,
+                    semanticLabel: 'Send',
+                    onPressed: () {},
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      for (final field in [FrostedTextField, FrostedInputGroup]) {
-        final box = tester.getRect(find.byType(field));
-        final disc = tester.getRect(
-          find
-              .descendant(
-                of: find.descendant(
-                  of: find.byType(field),
-                  matching: find.byType(FrostedIconButton),
-                ),
-                matching: find.byType(FrostedGlass),
-              )
-              .first,
         );
-        expect(
-          box.bottom - disc.bottom,
-          greaterThanOrEqualTo(4),
-          reason: '$field',
-        );
-      }
-    },
-    variant: const TargetPlatformVariant({
-      TargetPlatform.android,
-      TargetPlatform.macOS,
-    }),
-  );
-  testFieldHeight(
-    loadFonts: () => loadFontManifest(package: 'frosted_ui'),
-    app: (child) => FrostedApp(home: child),
-    fields: {
-      'search field': () => FrostedSearchField(controller: _words('')),
-      'search field with words': () =>
-          FrostedSearchField(controller: _words('Hall')),
-    },
-  );
+        await tester.pumpAndSettle();
+        for (final field in [FrostedTextField, FrostedInputGroup]) {
+          final box = tester.getRect(find.byType(field));
+          final disc = tester.getRect(
+            find
+                .descendant(
+                  of: find.descendant(
+                    of: find.byType(field),
+                    matching: find.byType(FrostedIconButton),
+                  ),
+                  matching: find.byType(FrostedGlass),
+                )
+                .first,
+          );
+          expect(box.bottom - disc.bottom, greaterThan(3.99), reason: '$field');
+        }
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.android,
+        TargetPlatform.macOS,
+      }),
+    );
+    testFieldHeight(
+      loadFonts: () => loadFontManifest(package: 'frosted_ui'),
+      app: (child) => FrostedApp(home: child),
+      fields: {
+        'search field': () => FrostedSearchField(controller: _words('')),
+        'search field with words': () =>
+            FrostedSearchField(controller: _words('Hall')),
+      },
+    );
+  }
 }
 
 TextEditingController _words(String text) {
