@@ -60,12 +60,17 @@ class SaveButton extends StatelessWidget {
 ui_core's own texts, such as "Next month", are in English. For 30 languages, add them to your app:
 
 ```dart
-WidgetsApp(
-  color: const Color(0xFF2563EB),
-  localizationsDelegates: RawWidgetsLocalizations.delegates,
-  supportedLocales: RawWidgetsLocalizations.supportedLocales,
-  builder: (context, child) => const Placeholder(),
-)
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+void main() => runApp(
+  WidgetsApp(
+    color: const Color(0xFF2563EB),
+    localizationsDelegates: RawWidgetsLocalizations.delegates,
+    supportedLocales: RawWidgetsLocalizations.supportedLocales,
+    builder: (context, child) => const Placeholder(),
+  ),
+);
 ```
 
 ## Widgets
