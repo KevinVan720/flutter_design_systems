@@ -28,6 +28,10 @@
 - A `ComicIconButton` in a `ComicTextField` or a `ComicInputGroup` stands clear of the field's thick line, with its
   print. It is smaller there, and so is its glyph.
 - At 200 % text size a `ComicInputGroup` and a `ComicMultiSelect` grow as a `ComicTextField` does. They stayed 48.
+- A page in pen and halftone scrolls in a phone's browser. The outlines a `ComicPen` swells and shakes, the lines of
+  `ComicLines` and `ComicCrosshatch`, the dots of `ComicDots` and the grains of `ComicStipple` were drawn one by one
+  in every frame, most of the time a frame has. An outline and a tone are one draw each now and look the same.
+  Only the grains of a stipple lie elsewhere, as many of them.
 
 ## 5.11.1
 

@@ -7,7 +7,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
-import 'package:ui_core/ui_core.dart' show RawPattern, RawPatternKind;
+import 'package:ui_core/ui_core.dart'
+    show RawMarks, RawPattern, RawPatternKind, tileShader;
 
 import 'print.dart' show ComicScreenGrid;
 
@@ -111,17 +112,15 @@ class ComicPen with Diagnosticable {
       );
       return;
     }
-    final ink = Path();
+    final marks = RawMarks();
     for (final metric in path.computeMetrics()) {
-      _contour(ink, metric, width);
+      _contour(marks, metric, width);
     }
-    final opaque = color.a >= 1;
-    final paint = Paint()..color = opaque ? color : color.withValues(alpha: 1);
-    if (!opaque) {
-      canvas.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, color.a));
-    }
-    canvas.drawPath(ink, paint);
-    if (!opaque) canvas.restore();
+    if (color.a >= 1) return marks.paint(canvas, color);
+    // Where the line crosses itself it shows no darker.
+    canvas.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, color.a));
+    marks.paint(canvas, color.withValues(alpha: 1));
+    canvas.restore();
   }
 
   // The pen's share of [width] at [u] (0 to 1 along a contour of [length]) running in [direction].
@@ -152,7 +151,7 @@ class ComicPen with Diagnosticable {
     }
   }
 
-  void _contour(Path ink, ui.PathMetric metric, double width) {
+  void _contour(RawMarks marks, ui.PathMetric metric, double width) {
     final length = metric.length;
     if (length <= 0) return;
     final closed = metric.isClosed;
@@ -176,42 +175,80 @@ class ComicPen with Diagnosticable {
     }
     final count = points.length;
     if (count < 2) return;
-    Offset left(int i) => points[i] + normals[i] * halves[i];
-    Offset right(int i) => points[i] - normals[i] * halves[i];
-    final segments = closed ? count : count - 1;
-    for (var s = 0; s < segments; s++) {
-      final a = s, b = (s + 1) % count;
-      _addPolygon(ink, [left(a), left(b), right(b), right(a)]);
-    }
-    // Round joins where the line turns (a corner), and round ends for an open line.
+    // How far the line turns on its way to each point.
+    final turns = Float64List(count);
     for (var i = 0; i < count; i++) {
-      final prev = closed ? (i - 1 + count) % count : i - 1;
-      final turn = prev < 0
-          ? 0.0
-          : ((angles[i] - angles[prev] + 3 * math.pi) % (2 * math.pi) - math.pi)
-                .abs();
-      final end = !closed && (i == 0 || i == count - 1);
-      if (turn > .2 || end || (kind == ComicPenKind.marker && i % 6 == 0)) {
-        _addDisc(ink, points[i], halves[i]);
+      if (i == 0 && !closed) continue;
+      final from = angles[(i - 1 + count) % count];
+      turns[i] = ((angles[i] - from + 3 * math.pi) % (2 * math.pi) - math.pi)
+          .abs();
+    }
+    bool bends(int i) {
+      final reach = halves[i].ceil() + 1;
+      for (var k = i - reach; k <= i + reach + 1; k++) {
+        if (turns[k % count] > .05) return true;
+      }
+      return false;
+    }
+
+    // Round joins where the line turns (a corner), and round ends for an open line. A
+    // marker rests now and then, which shows only by a bend.
+    for (var i = 0; i < count; i++) {
+      if (turns[i] > .2 ||
+          !closed && (i == 0 || i == count - 1) ||
+          kind == ComicPenKind.marker && i % 6 == 0 && bends(i)) {
+        marks.addDot(points[i], halves[i]);
       }
     }
+    final kept = _thinned(points, normals, halves);
+    marks.addRibbon(
+      [for (final i in kept) points[i]],
+      [for (final i in kept) normals[i]],
+      [for (final i in kept) halves[i]],
+      closed: closed,
+    );
   }
 
-  static void _addPolygon(Path into, List<Offset> p) {
-    var area = 0.0;
-    for (var i = 0; i < p.length; i++) {
-      final a = p[i], b = p[(i + 1) % p.length];
-      area += a.dx * b.dy - b.dx * a.dy;
+  // The points a line needs: along a straight side two do, however far apart.
+  static List<int> _thinned(
+    List<Offset> points,
+    List<Offset> normals,
+    List<double> halves,
+  ) {
+    // Where its two edges run: x and y of the one, x and y of the other.
+    final edges = Float64List(4 * points.length);
+    for (var i = 0; i < points.length; i++) {
+      final at = points[i], out = normals[i] * halves[i];
+      edges[4 * i] = at.dx + out.dx;
+      edges[4 * i + 1] = at.dy + out.dy;
+      edges[4 * i + 2] = at.dx - out.dx;
+      edges[4 * i + 3] = at.dy - out.dy;
     }
-    into.addPolygon(area >= 0 ? p : p.reversed.toList(), true);
-  }
+    // Whether both run straight from [a] to [b], to a twentieth of a pixel.
+    bool straight(int a, int b) {
+      for (var k = 0; k < 4; k++) {
+        final from = edges[4 * a + k];
+        final step = (edges[4 * b + k] - from) / (b - a);
+        for (var i = a + 1; i < b; i++) {
+          if ((edges[4 * i + k] - from - step * (i - a)).abs() > .05) {
+            return false;
+          }
+        }
+      }
+      return true;
+    }
 
-  static void _addDisc(Path into, Offset c, double r) {
-    if (r <= 0) return;
-    _addPolygon(into, [
-      for (var k = 0; k < 16; k++)
-        c + Offset(math.cos(k * math.pi / 8), math.sin(k * math.pi / 8)) * r,
-    ]);
+    final last = points.length - 1;
+    final kept = [0];
+    while (kept.last < last) {
+      final from = kept.last;
+      var step = math.min(64, last - from);
+      while (step > 1 && !straight(from, from + step)) {
+        step = step * 2 ~/ 3;
+      }
+      kept.add(from + step);
+    }
+    return kept;
   }
 
   @override
@@ -658,25 +695,33 @@ class ComicStipple extends ComicScreen {
   }) {
     if (rect.isEmpty || color.a == 0) return;
     final c = ComicScreen.coverage(pitch, radius, rowFactor);
-    final count =
-        (c * rect.width * rect.height / (math.pi * this.radius * this.radius))
-            .round();
-    final random = math.Random(seed);
-    final points = Float32List(count * 2);
-    for (var i = 0; i < count; i++) {
-      points[2 * i] = rect.left + random.nextDouble() * rect.width;
-      points[2 * i + 1] = rect.top + random.nextDouble() * rect.height;
-    }
+    // A piece as wide as a phone's card, repeated, or a small one for a cell of a
+    // heatmap.
+    final side = rect.longestSide <= 96 ? 96.0 : 384.0;
+    final count = (c * side * side / (math.pi * this.radius * this.radius))
+        .round();
     canvas
       ..save()
-      ..clipRect(rect)
-      ..drawRawPoints(
-        ui.PointMode.points,
-        points,
+      ..translate(rect.left, rect.top)
+      ..drawRect(
+        Offset.zero & rect.size,
         Paint()
-          ..color = color
-          ..strokeCap = StrokeCap.round
-          ..strokeWidth = 2 * this.radius,
+          ..colorFilter = ColorFilter.mode(color, BlendMode.srcIn)
+          ..shader = tileShader(
+            (this, count, side),
+            size: Size.square(side),
+            pixelRatio: dpr,
+            draw: (canvas) {
+              final random = math.Random(seed);
+              final dot = Paint()..color = const Color(0xFFFFFFFF);
+              final seen = canvas.getLocalClipBounds().inflate(this.radius);
+              for (var i = 0; i < count; i++) {
+                final at =
+                    Offset(random.nextDouble(), random.nextDouble()) * side;
+                if (seen.contains(at)) canvas.drawCircle(at, this.radius, dot);
+              }
+            },
+          ),
       )
       ..restore();
   }
