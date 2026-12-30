@@ -136,7 +136,8 @@ class LacquerBoard<T extends Object> extends StatelessWidget {
           color: c.surface,
           shape: lacquerShape(
             theme,
-            RawCorner.medium,
+            // The cards' own step, close inside it.
+            RawCorner.small,
             side: BorderSide(
               // The column a card would drop in is edged in brass.
               color: column.isTarget ? c.metal : c.line,
@@ -149,7 +150,7 @@ class LacquerBoard<T extends Object> extends StatelessWidget {
           padding: EdgeInsets.all(theme.stroke),
           child: ClipPath(
             clipper: ShapeBorderClipper(
-              shape: lacquerShape(theme, RawCorner.medium),
+              shape: lacquerShape(theme, RawCorner.small),
               textDirection: Directionality.of(context),
             ),
             child: Column(
