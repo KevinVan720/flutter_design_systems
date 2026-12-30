@@ -222,9 +222,24 @@ class _LinePainter extends _AxesPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    paintAxes(canvas);
     final d = details;
     final plot = d.plotArea;
+    final a = _keysAt(d);
+    final picked = [
+      if (a != null)
+        for (final (i, s) in d.series.indexed)
+          if (a.index < s.points.length)
+            if (s.points[a.index] case RawChartPoint(:final x, y: final y?))
+              (i, Offset(d.x.map(x), d.y.map(y))),
+    ];
+    // A picked point is cut free of the lines, on a page, a tile or a colour of the
+    // app's own.
+    canvas.save();
+    clipOut(canvas, Offset.zero & size, [
+      for (final (_, at) in picked)
+        Path()..addRect(Rect.fromCenter(center: at, width: 12, height: 12)),
+    ]);
+    paintAxes(canvas);
     for (final (i, s) in d.series.indexed) {
       final color = palette[i % palette.length];
       final runs = <List<Offset>>[[]];
@@ -277,35 +292,26 @@ class _LinePainter extends _AxesPainter {
         }
       }
     }
-    final a = _keysAt(d);
     if (a != null) {
       final x = d.x.map(d.series[a.series].points[a.index].x);
       canvas.drawRect(
         Rect.fromLTRB(x - 0.5, plot.top, x + 0.5, base),
         Paint()..color = axis ?? colors.borderStrong01,
       );
-      for (final (i, s) in d.series.indexed) {
-        if (a.index >= s.points.length) continue;
-        final pt = s.points[a.index];
-        if (pt.y == null) continue;
-        final at = Offset(d.x.map(pt.x), d.y.map(pt.y!));
-        canvas
-          ..drawRect(
-            Rect.fromCenter(center: at, width: 12, height: 12),
-            Paint()..color = colors.background,
-          )
-          ..drawRect(
-            Rect.fromCenter(center: at, width: 8, height: 8),
-            Paint()..color = palette[i % palette.length],
-          );
-        // The keys' focus round the marker they are on.
-        if (i == a.series && d.states.contains(WidgetState.focused)) {
-          _focusBox(
-            canvas,
-            Rect.fromCenter(center: at, width: 18, height: 18),
-            colors.focus,
-          );
-        }
+    }
+    canvas.restore();
+    for (final (i, at) in picked) {
+      canvas.drawRect(
+        Rect.fromCenter(center: at, width: 8, height: 8),
+        Paint()..color = palette[i % palette.length],
+      );
+      // The keys' focus round the marker they are on.
+      if (i == a!.series && d.states.contains(WidgetState.focused)) {
+        _focusBox(
+          canvas,
+          Rect.fromCenter(center: at, width: 18, height: 18),
+          colors.focus,
+        );
       }
     }
   }
@@ -1141,7 +1147,7 @@ class CarbonPieChart extends StatelessWidget {
                 painter: _PiePainter(
                   details: d,
                   palette: palette,
-                  surface: rest.backgroundColor ?? c.background,
+                  surface: rest.backgroundColor,
                   at: a,
                   focus: keys ? c.focus : null,
                 ),
@@ -1247,7 +1253,10 @@ class _PiePainter extends CustomPainter {
 
   final RawPieChartDetails details;
   final List<Color> palette;
-  final Color surface;
+
+  /// The seams' colour, and what stands under a slice's pattern; null leaves them
+  /// open, so they are whatever the chart stands on.
+  final Color? surface;
 
   /// The slice picked, or the keys' place.
   final int? at;
@@ -1255,25 +1264,6 @@ class _PiePainter extends CustomPainter {
   /// The keys' focus, a line round the slice they are on; null while it
   /// doesn't show.
   final Color? focus;
-
-  // A slice: an arc of the rim (and of the hole, in a ring) and its two
-  // straight sides.
-  Path _slice(Offset centre, double start, double sweep) {
-    final d = details;
-    final outer = Rect.fromCircle(center: centre, radius: d.radius);
-    final path = Path()..arcTo(outer, start, sweep, true);
-    if (d.holeRadius > 0) {
-      path.arcTo(
-        Rect.fromCircle(center: centre, radius: d.holeRadius),
-        start + sweep,
-        -sweep,
-        false,
-      );
-    } else {
-      path.lineTo(centre.dx, centre.dy);
-    }
-    return path..close();
-  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1284,24 +1274,16 @@ class _PiePainter extends CustomPainter {
       final shift = Offset(math.cos(s.midAngle), math.sin(s.midAngle)) * out;
       final centre = d.centre + shift;
       final outer = Rect.fromCircle(center: centre, radius: d.radius);
-      final path = _slice(centre, s.startAngle, s.sweepAngle);
-      final color = palette[i % palette.length];
+      // The slices part along a 2 px seam.
+      final path = d.slicePath(s, gap: 2, out: out);
+      if (surface case final surface?) {
+        canvas.drawPath(d.slicePath(s, out: out), Paint()..color = surface);
+      }
       canvas
         ..save()
-        ..clipPath(path)
-        ..drawRect(outer, Paint()..color = surface);
-      _seriesFill(canvas, outer, color);
-      canvas
-        ..restore()
-        // The slices part along a 2 px seam of the page.
-        ..drawPath(
-          path,
-          Paint()
-            ..color = surface
-            ..style = PaintingStyle.stroke
-            ..strokeJoin = StrokeJoin.miter
-            ..strokeWidth = 2,
-        );
+        ..clipPath(path);
+      _seriesFill(canvas, outer, palette[i % palette.length]);
+      canvas.restore();
       final ring = focus;
       if (ring != null && at == i) {
         // Carbon's focus: a 2 px line of the focus colour round the slice,
@@ -1315,7 +1297,7 @@ class _PiePainter extends CustomPainter {
               ..color = ring
               ..style = PaintingStyle.stroke
               ..strokeJoin = StrokeJoin.miter
-              ..strokeWidth = 6,
+              ..strokeWidth = 4,
           )
           ..restore();
       }
