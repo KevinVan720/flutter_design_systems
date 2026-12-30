@@ -3,6 +3,8 @@
 ### Fixed
 
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
+- A date's window at larger pixels (`pixelSize: 3`) is as wide as a phone allows. Its month was cut, its weekdays ran
+  into each other and the chosen day was wider than its tile.
 
 ## 5.7.1
 

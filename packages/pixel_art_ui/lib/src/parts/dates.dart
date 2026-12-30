@@ -328,6 +328,9 @@ class _CalendarView extends StatelessWidget {
                       Text(header.label),
                       style: theme.textTheme.body,
                       color: c.text,
+                      // Whole in large pixels too, where a month and its
+                      // year are wider than the room beside the arrows.
+                      maxLines: 2,
                     ),
                   ),
                 ),
@@ -846,7 +849,7 @@ class _PixelDatePickerState extends State<PixelDatePicker> {
           open: anchor.isOpen,
         ),
         overlayBuilder: (context, info) => ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: _widest(info)),
+          constraints: BoxConstraints(maxWidth: _widest(context, info)),
           child: PixelPopoverWindow(
             animation: info.animation,
             side: info.side,
@@ -1052,7 +1055,7 @@ class _PixelDateRangePickerState extends State<PixelDateRangePicker> {
           open: anchor.isOpen,
         ),
         overlayBuilder: (context, info) => ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: _widest(info)),
+          constraints: BoxConstraints(maxWidth: _widest(context, info)),
           child: PixelPopoverWindow(
             animation: info.animation,
             side: info.side,
@@ -1088,9 +1091,13 @@ class _PixelDateRangePickerState extends State<PixelDateRangePicker> {
 
 // The widest a panel stands: on a phone it ends where its field does, if a
 // month has room there.
-double _widest(RawPopoverInfo info) {
+double _widest(BuildContext context, RawPopoverInfo info) {
   final field = info.anchorRect.width;
-  return info.maxSize.width < 464 && field >= 304 && field < info.maxSize.width
+  // Seven days and the window's sides, in the pixels the theme draws.
+  final month = PixelGrid.of(context).art(7 * _cell(context) + 12);
+  return info.maxSize.width < 464 &&
+          field >= math.max(304, month) &&
+          field < info.maxSize.width
       ? field
       : info.maxSize.width;
 }
