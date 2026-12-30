@@ -472,6 +472,43 @@ void main() {
       );
     });
 
+    testWidgets('a bar over cards of one group', (tester) async {
+      await _looksTheSame(
+        tester,
+        () => [
+          _light(),
+          BackdropGroup(
+            child: Stack(
+              children: [
+                Positioned(
+                  left: 16,
+                  right: 16,
+                  top: 20,
+                  height: 160,
+                  child: _glass(
+                    grouped: true,
+                    child: const Center(
+                      child: SizedBox.square(
+                        dimension: 60,
+                        child: ColoredBox(color: Color(0xFFFFE040)),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 60,
+                  height: 80,
+                  child: _glass(sigma: 8),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    });
+
     testWidgets('over a page of many colours', (tester) async {
       List<Widget> behind() => [
         _light(),
@@ -782,6 +819,47 @@ void main() {
         ],
       );
     });
+  });
+
+  testWidgets('glass of one group sees nothing of the other', (tester) async {
+    _size(tester);
+    Widget page({required bool group}) {
+      final both = Stack(
+        children: [
+          Positioned(
+            left: 20,
+            top: 200,
+            width: 240,
+            height: 60,
+            child: _glass(
+              grouped: true,
+              child: const SizedBox.expand(
+                child: ColoredBox(color: Color(0xFFFF0000)),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 220,
+            top: 200,
+            width: 60,
+            height: 60,
+            child: _glass(colors: null, grouped: true),
+          ),
+        ],
+      );
+      return _app([if (group) BackdropGroup(child: both) else both]);
+    }
+
+    // How red the second one is where it lies over the first.
+    Future<int> red({required bool group}) async {
+      await tester.pumpWidget(page(group: group));
+      await _frames(tester, 2);
+      final shot = await _picture(tester);
+      return shot[(230 * 3 * _window.width.toInt() * 3 + 240 * 3) * 4];
+    }
+
+    final alone = await red(group: true), seen = await red(group: false);
+    expect(seen, greaterThan(alone + 20));
   });
 
   testWidgets('what lies on the glass fades with it', (tester) async {

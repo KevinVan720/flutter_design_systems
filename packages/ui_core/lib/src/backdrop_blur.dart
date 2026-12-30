@@ -91,6 +91,11 @@ class RawBackdropScope extends StatelessWidget {
 /// on the part (a caret, a press) paints nothing anew behind it. Elsewhere this
 /// is [child].
 ///
+/// Glass that isn't [RawBackdropBlur.grouped], a bar say, does see the parts
+/// under it and near it, and blurs them with the page. Parts that float beside
+/// each other, a bar and the button beside it, have a [BackdropGroup] round them
+/// and grouped glass: none of them sees another.
+///
 /// {@category Shapes & painting}
 class RawBackdropSurface extends StatelessWidget {
   /// Marks [child] as one part with glass.
@@ -100,8 +105,9 @@ class RawBackdropSurface extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) =>
-      RawBackdropScope.shares ? _Surface(child: child) : child;
+  Widget build(BuildContext context) => RawBackdropScope.shares
+      ? _Surface(group: BackdropGroup.of(context)?.backdropKey, child: child)
+      : child;
 }
 
 /// A pane of glass: what lies behind it, blurred by [sigma] and recoloured by
@@ -373,13 +379,29 @@ class _RenderScope extends RenderProxyBox {
 abstract interface class RawPaintsNothing {}
 
 class _Surface extends SingleChildRenderObjectWidget {
-  const _Surface({super.child});
+  const _Surface({required this.group, super.child});
+
+  final BackdropKey? group;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderSurface();
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderSurface(group);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderSurface renderObject) =>
+      renderObject.group = group;
 }
 
 class _RenderSurface extends RenderProxyBox {
+  _RenderSurface(this._group);
+
+  BackdropKey? _group;
+  set group(BackdropKey? to) {
+    if (to == _group) return;
+    _group = to;
+    markNeedsCompositedLayerUpdate();
+  }
+
   @override
   bool get isRepaintBoundary => true;
 
@@ -387,6 +409,7 @@ class _RenderSurface extends RenderProxyBox {
   OffsetLayer updateCompositedLayer({required _SurfaceLayer? oldLayer}) =>
       (oldLayer ?? _SurfaceLayer())
         ..size = size
+        ..group = _group
         ..of = this;
 
   // What only places, clips or fades its children and paints nothing itself.
@@ -485,7 +508,12 @@ class _RenderSurface extends RenderProxyBox {
 
 class _SurfaceLayer extends OffsetLayer {
   Size size = Size.zero;
+  BackdropKey? group;
   _RenderSurface? of;
+
+  // Whether it floats beside [other], in one group with it.
+  bool beside(_SurfaceLayer? other) =>
+      other != null && other != this && group != null && group == other.group;
 }
 
 class _Blur extends SingleChildRenderObjectWidget {
@@ -899,6 +927,9 @@ class _Op {
   final Rect bounds;
   final ui.Picture? picture;
 
+  // The part it was painted in.
+  _SurfaceLayer? part;
+
   // The layer it was painted on, of all that is painted together.
   final Layer? home;
   final RawBackdropBlurLayer? pane;
@@ -940,6 +971,7 @@ class _Part {
     for (var l = layer.parent; l != null; l = l.parent)
       if (l is OffsetLayer) l,
   ];
+
   late final int _clear = layer.of?.clear ?? 0;
 
   // Whether nothing painted on [home] lies under it.
@@ -1085,7 +1117,7 @@ class _ScopeLayer extends ContainerLayer {
   }
 
   void _add(_Op op, _Part? part) {
-    _all.add(op);
+    _all.add(op..part = part?.layer);
     (part?.ops ?? _page).add(op);
   }
 
@@ -1316,11 +1348,14 @@ class _ScopeLayer extends ContainerLayer {
   void _find(RawBackdropBlurLayer p, Rect box, List<_Wrap> wraps, _Part? part) {
     final sight = box.inflate(3 * p.sigma), seen = box.intersect(area);
     final behind = <_Op>[];
+    // Only glass that takes part in its group: any other sees all under it.
+    bool beside(_Op o) => p.grouped && (part?.layer.beside(o.part) ?? false);
     final own = wraps.lastIndexWhere((w) => w.apart);
     p._apart = own >= 0;
     if (p._apart) {
       for (final o in _all) {
         if (o.bounds.overlaps(sight) &&
+            !beside(o) &&
             own < o.wraps.length &&
             identical(o.wraps[own], wraps[own])) {
           behind.add(_Op.within(o, own + 1));
@@ -1332,7 +1367,7 @@ class _ScopeLayer extends ContainerLayer {
       }
     } else if (!p.grouped) {
       for (final o in _all) {
-        if (o.bounds.overlaps(sight)) behind.add(o);
+        if (o.bounds.overlaps(sight) && !beside(o)) behind.add(o);
       }
     } else {
       // What it lies on. What is only near it counts where the two may move
@@ -1347,7 +1382,10 @@ class _ScopeLayer extends ContainerLayer {
       }
       var mixed = false;
       for (final other in _parts) {
-        if (other != part && !other.rect.overlaps(box)) continue;
+        if (other != part &&
+            (other.layer.beside(part?.layer) || !other.rect.overlaps(box))) {
+          continue;
+        }
         for (final o in other.ops) {
           if (o.bounds.overlaps(sight)) {
             behind.add(o);
