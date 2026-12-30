@@ -1,6 +1,5 @@
-/// A Flutter component library in the style of One UI: a large title in the
-/// middle of an empty upper part, white groups on pale grey under it, floating
-/// bars and one blue.
+/// The components of One UI: buttons, fields, lists and charts in white groups
+/// on pale grey, with one blue and with a large title above the page.
 library;
 
 export 'package:flutter/widgets.dart';

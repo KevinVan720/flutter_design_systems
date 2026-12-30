@@ -8,16 +8,14 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'row_face.dart';
 
-/// The nodes of an [OneTree], which of them are open and which are chosen.
+/// The rows of a [OneTree], with those that are open or chosen.
 ///
 /// {@category Containers}
 typedef OneTreeController<T extends Object> = RawTreeController<T>;
 
-/// Rows inside rows: folders, chapters, the parts of a plan. The one chosen is
-/// grey.
-///
-/// The arrow keys go through the rows, and open and close them; a letter goes
-/// to the next row that begins with it.
+/// Rows with other rows inside, such as folders. With a keyboard, the arrow
+/// keys move, open and close, and a letter goes to the next row that starts
+/// with it.
 ///
 /// ```dart
 /// OneTree<Folder>(
@@ -31,7 +29,7 @@ typedef OneTreeController<T extends Object> = RawTreeController<T>;
 ///
 /// {@category Containers}
 class OneTree<T extends Object> extends StatelessWidget {
-  /// The tree of [controller]'s nodes, each named by [labelOf].
+  /// A tree of what [controller] has, with labels from [labelOf].
   const OneTree({
     super.key,
     required this.controller,
@@ -42,24 +40,24 @@ class OneTree<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The nodes.
+  /// The rows.
   final OneTreeController<T> controller;
 
-  /// A node's words.
+  /// The label of a row.
   final String Function(T node) labelOf;
 
-  /// What stands before a node's words.
+  /// Builds what is before the label of a row.
   final Widget? Function(T node, {required bool expanded})? iconOf;
 
-  /// Called with a node that is opened: by Enter, or a press on one that has
-  /// no others in it.
+  /// Called when a row is opened with Enter, or when one without rows inside is
+  /// pressed.
   final ValueChanged<T>? onActivate;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.treeStyle]: the feel, the rows' face,
-  /// the words, the icons, the corner, the least height and the cursor.
+  /// Its style, over [OneThemeData.treeStyle]: the background of the rows, the
+  /// text, the icons, the corners, the smallest height and the mouse cursor.
   final OneStyle? style;
 
   @override

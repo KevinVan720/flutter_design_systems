@@ -3,9 +3,7 @@ import 'package:ui_core/ui_core.dart';
 
 // How One UI's parts move. Not exported.
 
-/// One UI's curve and times: what moves runs on one curve, small things in 100
-/// to 250 ms, larger ones in 250 to 350 and a whole page in 350 to 500; what
-/// only fades does so evenly.
+/// The curves and durations of One UI.
 abstract final class OneMotion {
   /// The curve of everything that moves.
   static const Curve curve = Cubic(0.22, 0.25, 0, 1);
@@ -16,29 +14,29 @@ abstract final class OneMotion {
   // What is quick from the start and long in coming to rest.
   static const Curve _out = Cubic(0.17, 0.17, 0.2, 1);
 
-  /// A switch's knob on its way.
+  /// The knob of a switch that moves.
   static const knob = RawMotion.timed(
     duration: Duration(milliseconds: 240),
     curve: _out,
     reverseCurve: Cubic(0.8, 0, 0.83, 0.83),
   );
 
-  /// A ring round a knob that is held.
+  /// The circle around a knob that is held.
   static const grow = RawMotion.spring(dampingRatio: 1, stiffness: 900);
 
-  /// Colour that changes with a part's state.
+  /// A colour that changes with a state.
   static const colour = RawMotion.spring(dampingRatio: 1, stiffness: 2200);
 
-  /// A press coming.
+  /// The start of a press.
   static const pressIn = RawMotion.spring(dampingRatio: 1, stiffness: 2600);
 
-  /// A press going, a pointer coming or going.
+  /// The end of a press, and hovering.
   static const pressOut = RawMotion.spring(dampingRatio: 1, stiffness: 300);
 
-  /// A button let go, getting its size back.
+  /// A button that gets its size back after a press.
   static const comesBack = RawMotion.spring(dampingRatio: 1, stiffness: 1200);
 
-  /// A menu, a popover or a command list.
+  /// A menu, a popover or a command palette.
   static const pop = RawMotion.timed(
     duration: Duration(milliseconds: 230),
     reverseDuration: Duration(milliseconds: 140),
@@ -47,45 +45,45 @@ abstract final class OneMotion {
     exact: true,
   );
 
-  /// A dialog, and the dark behind it, which comes and goes evenly.
+  /// A dialog, and what dims the page behind it.
   static const dialog = RawMotion.timed(
     duration: Duration(milliseconds: 290),
     curve: Curves.linear,
     exact: true,
   );
 
-  /// How the dialog itself comes in that time.
+  /// The curve of the dialog itself.
   static const Curve dialogCurve = Cubic(0.33, 1, 0.68, 1);
 
-  /// A sheet, and the list at a window's side.
+  /// A sheet, and the sidebar.
   static const sheet = RawMotion.timed(
     duration: Duration(milliseconds: 350),
     curve: curve,
     reverseCurve: _back,
   );
 
-  /// The pill under what is chosen.
+  /// The background of what is chosen, which moves to another item.
   static const pill = RawMotion.timed(
     duration: Duration(milliseconds: 200),
     curve: curve,
     reverseCurve: _back,
   );
 
-  /// What folds.
+  /// Something that folds.
   static const fold = RawMotion.timed(
     duration: Duration(milliseconds: 300),
     curve: curve,
     reverseCurve: _back,
   );
 
-  /// A note at the foot of the page.
+  /// A toast.
   static const fade = RawMotion.timed(
     duration: Duration(milliseconds: 400),
     reverseDuration: Duration(milliseconds: 250),
     curve: Curves.linear,
   );
 
-  /// A tick being drawn.
+  /// A check mark that is drawn.
   static const tick = RawMotion.timed(
     duration: Duration(milliseconds: 290),
     reverseDuration: Duration(milliseconds: 200),
@@ -93,21 +91,21 @@ abstract final class OneMotion {
     reverseCurve: _back,
   );
 
-  /// A page coming over another.
+  /// A page that opens above another.
   static const page = Duration(milliseconds: 370);
 
-  /// The same page going back.
+  /// The same page when it closes.
   static const pageBack = Duration(milliseconds: 340);
 
-  /// How it goes back: it sets off a little slower than it came.
+  /// The curve with which it closes.
   static const Curve pageBackCurve = Cubic(0.25, 0.05, 0.1, 1);
 
-  /// A page coming in where it stands, as a search does.
+  /// A page that fades in, as a search does.
   static const pageFade = Duration(milliseconds: 150);
 }
 
-/// The time and the path of [motion] under [mode], for a part that animates by
-/// time.
+/// The duration and the curve of [motion] in [mode], for an animation that
+/// needs them.
 ({Duration duration, Curve curve}) oneTimed(
   RawMotion motion,
   RawMotionMode mode, {

@@ -13,7 +13,7 @@ import 'common.dart';
 import 'field.dart' show OneTypedFocus;
 import 'text_field.dart' show OneFieldLine, oneEntry;
 
-/// A small button at the end of a field: clear, show, open a calendar.
+/// A small button at the end of a field, such as one that clears it.
 ///
 /// ```dart
 /// OneTextField(
@@ -28,7 +28,7 @@ import 'text_field.dart' show OneFieldLine, oneEntry;
 ///
 /// {@category Inputs}
 class OneFieldButton extends StatelessWidget {
-  /// A button that shows [icon].
+  /// A button with [icon].
   const OneFieldButton({
     super.key,
     required this.icon,
@@ -41,17 +41,16 @@ class OneFieldButton extends StatelessWidget {
   /// The icon.
   final Widget icon;
 
-  /// What it does, for a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether it is on, for one that toggles; null for one that acts.
+  /// Whether it is on; null for a button that is never on or off.
   final bool? isSelected;
 
-  /// Its look over [OneThemeData.iconButtonStyle]: the feel, the face
-  /// and the icon.
+  /// Its style, over [OneThemeData.iconButtonStyle]: the background and the icon.
   final OneStyle? style;
 
   @override
@@ -83,13 +82,11 @@ class OneFieldButton extends StatelessWidget {
   }
 }
 
-/// How large an [OneFieldButton] at [context] is to press. Not exported.
+/// The size of the area of a [OneFieldButton] that can be pressed.
 double oneFieldKeyTarget(BuildContext context) =>
     RawTapTargets.of(context).inputOn() == RawInput.touch ? 44 : 30;
 
-/// Marks what stands last in a field: the sign of an [OneFieldButton] in [child]
-/// ends where the field's line does, not the room round it for a finger. Not
-/// exported.
+/// Marks what is last in a field, so that the icon of a [OneFieldButton] in [child] ends where the field's line does.
 class OneFieldEnd extends InheritedWidget {
   /// [child] at the end of a field.
   const OneFieldEnd({super.key, required super.child});
@@ -105,8 +102,7 @@ class OneFieldEnd extends InheritedWidget {
 // The face of a small button and the sign on it.
 const double _keySize = 28, _signSize = 20;
 
-/// [key], a small button's face, moved on by the room between its sign and its
-/// side. Not exported.
+/// [key], the surface of a small button, moved so that its icon is at the end of the line.
 Widget oneAtLineEnd(BuildContext context, Widget key, {bool? scales}) {
   final grows = scales ?? IconTheme.of(context).applyTextScaling ?? false;
   final sign = grows
@@ -122,7 +118,7 @@ Widget oneAtLineEnd(BuildContext context, Widget key, {bool? scales}) {
   );
 }
 
-/// The face of a small button in a field. Not exported.
+/// What a small button in a field looks like.
 Widget oneFieldKey(
   BuildContext context,
   Widget icon,
@@ -152,11 +148,9 @@ Widget oneFieldKey(
   );
 }
 
-/// A field that holds more than one line of text (a number with its buttons,
-/// tags): the line under it gets darker while what is written in it has the focus.
-/// Not exported.
+/// A field with more in it than one line of text, such as tags.
 class OneWell extends StatefulWidget {
-  /// A box round [child].
+  /// A box around [child].
   const OneWell({
     super.key,
     required this.layers,
@@ -168,22 +162,22 @@ class OneWell extends StatefulWidget {
     required this.child,
   });
 
-  /// Its styles, the first wins.
+  /// Its styles, of which the first wins.
   final List<OneStyle?> layers;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether what is in it is wrong.
+  /// Whether it has an error.
   final bool isError;
 
-  /// Whether it has its line without the focus: a file is held over it.
+  /// Whether it has the outline of the focus without it, as while a file is over it.
   final bool active;
 
-  /// The room inside.
+  /// The space inside.
   final EdgeInsetsGeometry padding;
 
-  /// Called on a press on its empty room.
+  /// Called when its empty space is pressed.
   final VoidCallback? onTap;
 
   /// What is in it.
@@ -259,10 +253,9 @@ class _OneWellState extends State<OneWell> {
   }
 }
 
-/// A line of typed text without a box of its own, for a [OneWell]. Not
-/// exported.
+/// A line of typed text without a box, for a [OneWell].
 class OneEntry extends StatefulWidget {
-  /// A line for [controller].
+  /// A line with the text of [controller].
   const OneEntry({
     super.key,
     required this.controller,
@@ -278,37 +271,37 @@ class OneEntry extends StatefulWidget {
     this.suffix,
   });
 
-  /// The text.
+  /// The text controller.
   final TextEditingController controller;
 
   /// The focus node.
   final FocusNode focusNode;
 
-  /// Its styles, the first wins.
+  /// Its styles, of which the first wins.
   final List<OneStyle?> layers;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// The on-screen keyboard.
+  /// The kind of keyboard.
   final TextInputType? keyboardType;
 
-  /// What changes the text as it is typed.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Called when the keyboard's done is pressed.
+  /// Called when the keyboard's action button is pressed.
   final VoidCallback? onEditingComplete;
 
-  /// Called with the text on Enter.
+  /// Called with the text when Enter is pressed.
   final ValueChanged<String>? onSubmitted;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The room round it that is pressed to write in it.
+  /// The space around the text, which can be pressed too.
   final EdgeInsetsGeometry padding;
 
-  /// What stands after the text; a press on it writes in the line too.
+  /// What is after the text. A press on it starts typing too.
   final Widget? suffix;
 
   @override
@@ -371,13 +364,13 @@ class _OneEntryState extends State<OneEntry> {
   }
 }
 
-/// A part of a [OneWell] that is edited without a caret, a day or an hour: it
-/// lies on a pale piece of the accent while it is [active]. Not exported.
+/// A piece of a [OneWell] that is changed without a cursor, such as a day or an hour. It has a pale background while it
+/// is [active].
 class OneWellSpot extends StatelessWidget {
-  /// A place under [child].
+  /// Marks [child] as such a piece.
   const OneWellSpot({super.key, required this.active, required this.child});
 
-  /// Whether it is edited now.
+  /// Whether it is the one that is being changed.
   final bool active;
 
   /// What is edited.

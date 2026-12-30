@@ -19,9 +19,9 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `DateTime? currentDate`: The day marked as today. Null uses the device's date.
 - `bool Function(DateTime)? selectableDayPredicate`: Decides which days can be chosen.
 - `bool autofocus = false`: Whether the calendar takes the focus when it appears.
-- `bool cells = true`: Whether each day has a cell, as in a calendar on a page.
+- `bool cells = true`: Whether each day has a cell, for a calendar on a page.
 
-`OneCalendar.range(…)`: A month to choose a span of days from: one press on its first day, one on its last. Also takes `required ValueChanged<OneDateRange>? onRangeChanged`, `OneDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
+`OneCalendar.range(…)`: A calendar for a range of days: press the first one and the last one. Also takes `required ValueChanged<OneDateRange>? onRangeChanged`, `OneDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
 
 ## Its pieces
 

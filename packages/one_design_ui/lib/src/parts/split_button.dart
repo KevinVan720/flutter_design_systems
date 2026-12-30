@@ -10,15 +10,13 @@ import 'button.dart';
 import 'common.dart';
 import 'select.dart';
 
-/// One action behind the arrow of an [OneSplitButton].
+/// An action in the menu of a [OneSplitButton].
 ///
 /// {@category Actions}
 typedef OneSplitAction = RawSplitAction;
 
-/// A button with an arrow beside it: the button does the usual thing, the
-/// arrow opens the others.
-///
-/// [OneSplitButton.primary] is the page's main action, in the accent.
+/// A button with an arrow beside it that opens a menu with more actions.
+/// [OneSplitButton.primary] is for the main action of a page.
 ///
 /// ```dart
 /// OneSplitButton(
@@ -32,7 +30,7 @@ typedef OneSplitAction = RawSplitAction;
 ///
 /// {@category Actions}
 class OneSplitButton extends StatefulWidget {
-  /// A grey one.
+  /// A grey button.
   const OneSplitButton({
     super.key,
     required this.label,
@@ -45,7 +43,7 @@ class OneSplitButton extends StatefulWidget {
     this.menuStyle,
   }) : _primary = false;
 
-  /// The main action, in the accent.
+  /// A main button, in the accent colour.
   const OneSplitButton.primary({
     super.key,
     required this.label,
@@ -60,29 +58,29 @@ class OneSplitButton extends StatefulWidget {
 
   final bool _primary;
 
-  /// The words.
+  /// The label.
   final String label;
 
-  /// Called on a press on the words; null turns them off.
+  /// Called when the label is pressed; null disables that side.
   final VoidCallback? onPressed;
 
-  /// What the arrow opens.
+  /// The actions in the menu.
   final List<OneSplitAction> actions;
 
-  /// An icon before the words.
+  /// The icon before the label.
   final Widget? icon;
 
-  /// What a screen reader says for the arrow.
+  /// The name of the arrow for a screen reader.
   final String? menuLabel;
 
-  /// How high it is.
+  /// Its size.
   final OneButtonSize size;
 
-  /// Its look over [OneThemeData.buttonStyle]: the feel, the face, the
-  /// words, the icon, the corner and the padding.
+  /// Its style, over [OneThemeData.buttonStyle]: the background, the text, the
+  /// icon, the corners and the space inside.
   final OneStyle? style;
 
-  /// The menu's look over [OneThemeData.menuStyle].
+  /// The style of the menu, over [OneThemeData.menuStyle].
   final OneStyle? menuStyle;
 
   @override

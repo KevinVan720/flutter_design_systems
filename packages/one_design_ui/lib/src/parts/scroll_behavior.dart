@@ -5,12 +5,12 @@ import '../theme/theme.dart';
 import 'bar_reach.dart';
 import 'stretch.dart';
 
-/// How the scroll views of a [OneApp] scroll: what is on them stretches at
-/// their ends, and a thin grey bar shows while the page moves.
+/// How the scroll views of a [OneApp] scroll: what is in them stretches at
+/// their ends.
 ///
 /// {@category App}
 class OneScrollBehavior extends ScrollBehavior {
-  /// The look's own way to scroll.
+  /// The scrolling of One UI.
   const OneScrollBehavior();
 
   @override

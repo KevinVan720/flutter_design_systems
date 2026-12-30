@@ -10,12 +10,12 @@ import 'common.dart';
 import 'popover.dart' show OneFloating;
 import 'select.dart' show oneOpeningMotion;
 
-/// One stop of an [OneTour]: a part of the page and words about it.
+/// A step of a [OneTour]: something on the page and a text about it.
 ///
 /// {@category Overlays}
 @immutable
 class OneTourStep {
-  /// A stop at [target].
+  /// A step for [target].
   const OneTourStep({
     this.target,
     required this.title,
@@ -25,28 +25,27 @@ class OneTourStep {
     this.targetInteractive = false,
   });
 
-  /// The key of the part it is about; null puts the card in the middle.
+  /// The key of the widget it explains; null shows the card in the middle.
   final GlobalKey? target;
 
-  /// The card's heading.
+  /// The title of the card.
   final Widget title;
 
-  /// More words.
+  /// The text of the card.
   final Widget? body;
 
-  /// What a screen reader says for it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The side of the part the card stands on, where there is room.
+  /// The side of the widget the card is at, if it fits there.
   final RawPopoverSide side;
 
-  /// Whether the part can be used during the stop.
+  /// Whether the widget can be used during this step.
   final bool targetInteractive;
 }
 
-/// A walk through a page: the page grows dim but for one part, which has a
-/// white line round it, and a card beside it says what it is for, with Skip,
-/// Back and Next.
+/// A tour of a page: it dims all but one widget and explains that on a card,
+/// with buttons to go on, to go back and to skip the rest.
 ///
 /// ```dart
 /// OneTour(
@@ -65,7 +64,7 @@ class OneTourStep {
 ///
 /// {@category Overlays}
 class OneTour extends StatelessWidget {
-  /// A walk through [steps] over [child].
+  /// A tour with [steps] over [child].
   const OneTour({
     super.key,
     required this.steps,
@@ -77,23 +76,23 @@ class OneTour extends StatelessWidget {
     required this.child,
   });
 
-  /// The stops, in order.
+  /// The steps in their order.
   final List<OneTourStep> steps;
 
-  /// The stop that is shown; null when no tour runs.
+  /// The number of the current step; null while there is no tour.
   final int? step;
 
-  /// Called with the next stop, or null when the tour ends.
+  /// Called with the next step, or with null when the tour ends.
   final ValueChanged<int?> onStepChanged;
 
-  /// Called when Done is pressed on the last stop.
+  /// Called when the last step is finished.
   final VoidCallback? onFinish;
 
-  /// Called when Skip is pressed.
+  /// Called when the tour is skipped.
   final VoidCallback? onSkip;
 
-  /// Its look over [OneThemeData.popoverStyle]: the feel, and the
-  /// card's face, words, corner and padding.
+  /// Its style, over [OneThemeData.popoverStyle]: the background, the text, the
+  /// corners and the space inside of the card.
   final OneStyle? style;
 
   /// The page.

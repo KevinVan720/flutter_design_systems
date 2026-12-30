@@ -10,12 +10,12 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'pill_row.dart';
 
-/// One choice of a [OneSegmentedButton].
+/// A segment of a [OneSegmentedButton] or an option of a [OneToggleGroup].
 ///
 /// {@category Inputs}
 @immutable
 class OneSegment<T> {
-  /// The choice [value], shown as [label].
+  /// A segment for [value], called [label].
   const OneSegment({
     required this.value,
     required this.label,
@@ -24,24 +24,23 @@ class OneSegment<T> {
     this.enabled = true,
   });
 
-  /// What it stands for.
+  /// The value it stands for.
   final T value;
 
-  /// Its words.
+  /// Its label.
   final String label;
 
-  /// An icon before them.
+  /// The icon before the label.
   final Widget? icon;
 
-  /// What a screen reader reads instead of the text.
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A few choices side by side on one pale bar, of which one holds: it is bold
-/// on a grey pill, which a finger can carry to another.
+/// A few options beside each other, of which one is chosen.
 ///
 /// ```dart
 /// OneSegmentedButton<int>(
@@ -57,7 +56,7 @@ class OneSegment<T> {
 ///
 /// {@category Inputs}
 class OneSegmentedButton<T> extends StatelessWidget {
-  /// The choices [segments], at [value].
+  /// A control with [segments], of which that of [value] is chosen.
   const OneSegmentedButton({
     super.key,
     required this.segments,
@@ -68,24 +67,24 @@ class OneSegmentedButton<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices, in order.
+  /// The segments in their order.
   final List<OneSegment<T>> segments;
 
-  /// The one chosen; null for none yet.
+  /// The chosen value; null for none.
   final T? value;
 
-  /// Called with the choice made; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Whether it is as wide as its place.
+  /// Whether it fills the width.
   final bool expand;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.segmentedStyle]: the feel, the words
-  /// and the cursor; [OneStyle.backgroundColor] in [WidgetState.selected] is
-  /// the pill's colour.
+  /// Its style, over [OneThemeData.segmentedStyle]: the text, the space inside
+  /// and the mouse cursor. [OneStyle.backgroundColor] in [WidgetState.selected]
+  /// is behind the chosen segment.
   final OneStyle? style;
 
   @override

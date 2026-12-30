@@ -3,8 +3,8 @@ import 'package:ui_core/ui_core.dart';
 
 import 'weight.dart';
 
-/// An icon of One UI: round lines, or a filled shape, in a box 24 by 24 unless it
-/// says otherwise.
+/// An icon of One UI: rounded lines or a filled shape, in a box of 24 by 24 unless [box] says otherwise. Make your own
+/// from the path of an SVG file.
 ///
 /// ```dart
 /// const compass = OneIconData(
@@ -15,7 +15,7 @@ import 'weight.dart';
 /// {@category Icons}
 @immutable
 class OneIconData {
-  /// The SVG path data [path], drawn as lines or, when [filled], as a shape.
+  /// An icon from the SVG path [path], as lines or, when [filled], as a shape.
   const OneIconData(
     this.path, {
     this.box = const Size(24, 24),
@@ -23,17 +23,16 @@ class OneIconData {
     this.filled = false,
   });
 
-  /// The SVG path data.
+  /// The path, as in the `d` of an SVG path.
   final String path;
 
-  /// The box the path lies in.
+  /// The box that the path is in.
   final Size box;
 
-  /// Whether it points along the reading direction, and is mirrored from
-  /// right to left.
+  /// Whether it is mirrored where the text runs from right to left.
   final bool directional;
 
-  /// Whether it is a shape and not lines.
+  /// Whether it is a filled shape and not lines.
   final bool filled;
 
   @override
@@ -48,8 +47,7 @@ class OneIconData {
   int get hashCode => Object.hash(path, box, directional, filled);
 }
 
-/// The icons One UI draws its parts with, and those of an app's most
-/// common actions.
+/// The icons of One UI' components, and those for the usual actions of an app.
 ///
 /// {@category Icons}
 abstract final class OneIcons {
@@ -63,14 +61,14 @@ abstract final class OneIcons {
     filled: true,
   );
 
-  /// A house in outline.
+  /// A house, as an outline.
   static const homeOutline = OneIconData(
     'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10'
     'a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6'
     'A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
   );
 
-  /// Lines with ticks: tasks.
+  /// Lines with check marks, for tasks.
   static const checklist = OneIconData(
     'M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208'
     'a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM117.66,149.66l-32,32'
@@ -130,7 +128,7 @@ abstract final class OneIcons {
     filled: true,
   );
 
-  /// A folder in outline.
+  /// A folder, as an outline.
   static const folderOutline = OneIconData(
     'M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9'
     'L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z',
@@ -188,7 +186,7 @@ abstract final class OneIcons {
     filled: true,
   );
 
-  /// A globe: the language.
+  /// A globe, for the language.
   static const globe = OneIconData(
     'M128,24h0A104,104,0,1,0,232,128,104.12,104.12,0,0,0,128,24Z'
     'M206.36 88H170.71a135.28,135.28,0,0,0-22.3-45.6'
@@ -203,7 +201,7 @@ abstract final class OneIcons {
     filled: true,
   );
 
-  /// A palette: the look.
+  /// A palette, for the colours.
   static const palette = OneIconData(
     'M200.77,53.89A103.27,103.27,0,0,0,128,24h-1.07'
     'A104,104,0,0,0,24,128c0,43,26.58,79.06,69.36,94.17'
@@ -217,7 +215,7 @@ abstract final class OneIcons {
     filled: true,
   );
 
-  /// A moon: the dark look.
+  /// A moon, for dark mode.
   static const moon = OneIconData(
     'M235.54,150.21a104.84,104.84,0,0,1-37,52.91'
     'A104,104,0,0,1,32,120,103.09,103.09,0,0,1,52.88,57.48'
@@ -227,7 +225,7 @@ abstract final class OneIcons {
     filled: true,
   );
 
-  /// A sun: the light look.
+  /// A sun, for light mode.
   static const sun = OneIconData(
     'M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0ZM128 64'
     'a64,64,0,1,0,64,64A64.07,64.07,0,0,0,128,64ZM58.34,69.66'
@@ -242,7 +240,7 @@ abstract final class OneIcons {
     filled: true,
   );
 
-  /// Letters: the text size.
+  /// Letters, for the text size.
   static const type = OneIconData(
     'M200,156c0,6.5-7.33,12-16,12s-16-5.5-16-12,7.33-12,16-12'
     'S200,149.5,200,156ZM232,56V200a16,16,0,0,1-16,16H40'
@@ -259,7 +257,7 @@ abstract final class OneIcons {
     filled: true,
   );
 
-  /// A calendar page, filled.
+  /// A page of a calendar, filled.
   static const calendarFilled = OneIconData(
     'M7 1.700a1.050 1.050 0 0 1 1.050 1.050V4h7.900V2.750'
     'a1.050 1.050 0 0 1 2.100 0V4H18.500a3 3 0 0 1 3 3v1.300h-19V7'
@@ -278,7 +276,7 @@ abstract final class OneIcons {
     filled: true,
   );
 
-  /// An i on a disc.
+  /// An i in a circle.
   static const infoFilled = OneIconData(
     'M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24ZM124 72'
     'a12,12,0,1,1-12,12A12,12,0,0,1,124,72ZM136 184a16,16,0,0,1-16-16'
@@ -287,7 +285,7 @@ abstract final class OneIcons {
     filled: true,
   );
 
-  /// A tick on a disc.
+  /// A check mark in a circle.
   static const done = OneIconData(
     'M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Z'
     'M173.66 109.66l-56,56a8,8,0,0,1-11.32,0l-24-24'
@@ -375,7 +373,7 @@ abstract final class OneIcons {
     filled: true,
   );
 
-  /// A triangle that points on.
+  /// A triangle that points to the end.
   static const play = OneIconData(
     'M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65'
     'a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87'
@@ -393,7 +391,7 @@ abstract final class OneIcons {
     filled: true,
   );
 
-  /// Two bars side by side.
+  /// Two bars beside each other.
   static const pause = OneIconData(
     'M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48'
     'a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56'
@@ -421,14 +419,14 @@ abstract final class OneIcons {
     filled: true,
   );
 
-  /// A speech bubble in outline.
+  /// A speech bubble, as an outline.
   static const chatOutline = OneIconData(
     'M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29'
     'a1 1 0 0 0 1.236 1.168l3.413-.998'
     'a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719',
   );
 
-  /// Small stars: an assistant.
+  /// Small stars, for an assistant.
   static const sparkle = OneIconData(
     'M208,144a15.78,15.78,0,0,1-10.42,14.94L146,178l-19,51.62'
     'a15.92,15.92,0,0,1-29.88,0L78,178l-51.62-19'
@@ -461,7 +459,7 @@ abstract final class OneIcons {
   /// A cross.
   static const close = OneIconData('M18 6 6 18M6 6l12 12');
 
-  /// A tick.
+  /// A check mark.
   static const check = OneIconData('M6.2 12.4l 3.900 3.900 7.700-8.200');
 
   /// A magnifying glass.
@@ -477,7 +475,7 @@ abstract final class OneIcons {
     'a3.1 3.1 0 1 0 -6.2 0',
   );
 
-  /// Three dots, one over the other.
+  /// Three dots above each other.
   static const more = OneIconData(
     'M12 3.95a1.55 1.55 0 1 1 0 3.1 1.55 1.55 0 0 1 0-3.1zM12 10.45'
     'a1.55 1.55 0 1 1 0 3.1 1.55 1.55 0 0 1 0-3.1zM12 16.95'
@@ -488,7 +486,7 @@ abstract final class OneIcons {
   /// Three lines.
   static const menu = OneIconData('M5 5.600h14M5 12h14M5 18.400h14');
 
-  /// A window with a list at its side.
+  /// A window with a sidebar.
   static const sidebar = OneIconData(
     'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14'
     'a2 2 0 0 1 2 -2zM9 3v18',
@@ -500,7 +498,7 @@ abstract final class OneIcons {
     directional: true,
   );
 
-  /// On, toward the end of a line.
+  /// Forward, toward the end of a line.
   static const forward = OneIconData(
     'M7.800 3.200 16.600 12l-8.800 8.800',
     directional: true,
@@ -513,7 +511,7 @@ abstract final class OneIcons {
     directional: true,
   );
 
-  /// Two arrows at the end of a field that opens a menu.
+  /// Two arrows, for a field that opens a menu.
   static const updown = OneIconData(
     'M1.800 6 5.500 2.200 9.200 6M1.800 11l3.700 3.800L9.200 11',
     box: Size(11, 17),
@@ -548,7 +546,7 @@ abstract final class OneIcons {
     directional: true,
   );
 
-  /// An arrow on.
+  /// An arrow forward.
   static const arrowForward = OneIconData(
     'M5 12h14M12 5l7 7-7 7',
     directional: true,
@@ -567,7 +565,7 @@ abstract final class OneIcons {
     'a2 2 0 0 0 .83-.497zM15 5l4 4',
   );
 
-  /// A bin.
+  /// A waste bin.
   static const trash = OneIconData(
     'M10 11v6M14 11v6M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6'
     'h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2',
@@ -580,7 +578,7 @@ abstract final class OneIcons {
     'c1.1 0 2 .9 2 2',
   );
 
-  /// Three points, joined.
+  /// Three points that are joined.
   static const share = OneIconData(
     'M18 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM6 9'
     'a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM18 16'
@@ -588,19 +586,19 @@ abstract final class OneIcons {
     'M15.41 6.51L8.59 10.49',
   );
 
-  /// An arrow out of a tray.
+  /// An arrow up out of a tray.
   static const upload = OneIconData(
     'M12 3v12M17 8l-5-5-5 5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2'
     'v-4',
   );
 
-  /// Two arrows in a round: again and again.
+  /// Two arrows in a circle, for repeating.
   static const repeat = OneIconData(
     'M17 2l 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1'
     'a4 4 0 0 1-4 4H3',
   );
 
-  /// An arrow back round.
+  /// An arrow that turns back.
   static const undo = OneIconData(
     'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5',
   );
@@ -629,7 +627,7 @@ abstract final class OneIcons {
     'l-3.086-3.086a2 2 0 0 0-2.828 0L6 21',
   );
 
-  /// A pipette, to take a colour from the screen.
+  /// A pipette, for taking a colour from the screen.
   static const pipette = OneIconData(
     'M12 9l-8.414 8.414A2 2 0 0 0 3 18.828v1.344a2 2 0 0 1-.586 1.414'
     'A2 2 0 0 1 3.828 21h1.344a2 2 0 0 0 1.414-.586L15 12M18 9l.4.4'
@@ -637,13 +635,13 @@ abstract final class OneIcons {
     'M2 22l.414-.414',
   );
 
-  /// A written sheet, in outline.
+  /// A written page, as an outline.
   static const document = OneIconData(
     'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'
     'M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8',
   );
 
-  /// Sheets that lie on each other.
+  /// Sheets on top of each other.
   static const layers = OneIconData(
     'M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91'
     'a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83zM2 12a1 1 0 0 0 .58.91'
@@ -680,7 +678,7 @@ abstract final class OneIcons {
     '10.75 10.75 0 0 1-19.876 0M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',
   );
 
-  /// A struck-out eye.
+  /// An eye with a line through it.
   static const conceal = OneIconData(
     'M10.733 5.076'
     'a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747'
@@ -690,12 +688,12 @@ abstract final class OneIcons {
     ' 0 1 4.446-5.143M2 2l20 20',
   );
 
-  /// An i in a ring.
+  /// An i in a circle.
   static const info = OneIconData(
     'M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zM12 16v-4M12 8h.01',
   );
 
-  /// A tick in a ring.
+  /// A check mark in a circle.
   static const success = OneIconData(
     'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M9 12l2 2 4-4',
   );
@@ -706,17 +704,17 @@ abstract final class OneIcons {
     'a2 2 0 0 0 1.73-3M12 9v4M12 17h.01',
   );
 
-  /// An exclamation mark in a ring.
+  /// An exclamation mark in a circle.
   static const error = OneIconData(
     'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M12 8L12 12M12 16L12.01 16',
   );
 
-  /// A cross in a ring.
+  /// A cross in a circle.
   static const clear = OneIconData(
     'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M15 9l-6 6M9 9l6 6',
   );
 
-  /// Six dots: a row that can be moved.
+  /// Six dots, for a row that can be moved.
   static const dragHandle = OneIconData(
     'M8 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M8 5a1 1 0 1 0 2 0'
     'a1 1 0 1 0 -2 0M8 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M14 12'
@@ -727,12 +725,12 @@ abstract final class OneIcons {
   /// Three quarters of a ring.
   static const busy = OneIconData('M21 12a9 9 0 1 1-6.219-8.56');
 
-  /// Lines with ticks in outline.
+  /// Lines with check marks, as an outline.
   static const checklistOutline = OneIconData(
     'M13 5h8M13 12h8M13 19h8M3 17l2 2 4-4M3 7l2 2 4-4',
   );
 
-  /// A gear in outline.
+  /// A gear, as an outline.
   static const settingsOutline = OneIconData(
     'M9.671 4.136'
     'a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34'
@@ -743,7 +741,7 @@ abstract final class OneIcons {
     'a2.34 2.34 0 0 0 3.319-1.915M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z',
   );
 
-  /// A star in outline.
+  /// A star, as an outline.
   static const starOutline = OneIconData(
     'M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679'
     'a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904'
@@ -755,27 +753,27 @@ abstract final class OneIcons {
     'a2.122 2.122 0 0 0 1.597-1.16z',
   );
 
-  /// A flag in outline.
+  /// A flag, as an outline.
   static const flagOutline = OneIconData(
     'M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2'
     'c1.333 0 2.356-.267 3.067-.8A1 1 0 0 1 20 4v10'
     'a1 1 0 0 1-.4 .8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528',
   );
 
-  /// A bell in outline.
+  /// A bell, as an outline.
   static const bellOutline = OneIconData(
     'M10.268 21a2 2 0 0 0 3.464 0M3.262 15.326A1 1 0 0 0 4 17h16'
     'a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8'
     'c0 4.499-1.411 5.956-2.738 7.326',
   );
 
-  /// A person in outline.
+  /// A person, as an outline.
   static const userOutline = OneIconData(
     'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 3'
     'a4 4 0 1 1 0 8 4 4 0 0 1 0-8z',
   );
 
-  /// A tag in outline.
+  /// A tag, as an outline.
   static const tagOutline = OneIconData(
     'M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172'
     'a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0'
@@ -790,19 +788,19 @@ abstract final class OneIcons {
     'a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2',
   );
 
-  /// Sliders: what can be set.
+  /// Sliders, for settings.
   static const sliders = OneIconData(
     'M10 5H3M12 19H3M14 3v4M16 17v4M21 12h-9M21 19h-5M21 5h-7M8 10'
     'v4M8 12H3',
   );
 
-  /// A sheet with lines, in outline.
+  /// A page with lines, as an outline.
   static const note = OneIconData(
     'M8 3h8a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3v-12'
     'a3 3 0 0 1 3-3zM9 8.500h6M9 12.500h6M9 16.500h3',
   );
 
-  /// A ring with dots round it: how bright.
+  /// A ring with dots around it, for the brightness.
   static const brightness = OneIconData(
     'M12 5.95a6.05 6.05 0 1 1 0 12.1 6.05 6.05 0 0 1 0-12.1zM12 7.65'
     'a4.35 4.35 0 1 0 0 8.7 4.35 4.35 0 0 0 0-8.7zM21.6 11.15'
@@ -818,7 +816,7 @@ abstract final class OneIcons {
   );
 }
 
-/// The glyphs ui_core's parts draw in One UI.
+/// The icons that ui_core's widgets show in One UI.
 final RawGlyphs oneGlyphs = RawGlyphs({
   for (final MapEntry(:key, :value) in const {
     RawGlyph.back: OneIcons.back,
@@ -857,11 +855,11 @@ final RawGlyphs oneGlyphs = RawGlyphs({
         OneIcon(OneIconData(value.path, box: value.box, filled: value.filled)),
 });
 
-/// Draws an [OneIconData] in the [IconTheme]'s size and colour.
+/// Shows a [OneIconData] in the size and colour of the [IconTheme].
 ///
 /// {@category Icons}
 class OneIcon extends StatelessWidget {
-  /// Draws [icon]; [semanticLabel] null leaves it out of the semantics tree.
+  /// Shows [icon]. Without a [semanticLabel] a screen reader leaves it out.
   const OneIcon(
     this.icon, {
     super.key,
@@ -875,21 +873,19 @@ class OneIcon extends StatelessWidget {
   /// The icon.
   final OneIconData icon;
 
-  /// Its size; the [IconTheme]'s when null.
+  /// Its size; null takes that of the [IconTheme].
   final double? size;
 
-  /// Its colour; the [IconTheme]'s when null.
+  /// Its colour; null takes that of the [IconTheme].
   final Color? color;
 
-  /// How thick its lines are, in the units of its box; 1.75 when null, and finer
-  /// where a part shows it large.
+  /// The width of its lines, in the units of its box; null takes 1.75, or less where a component shows it large.
   final double? weight;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether it grows with the reader's text size; the [IconTheme]'s when
-  /// null (in One UI's own theme, it does).
+  /// Whether it grows with the text size; null takes the setting of the [IconTheme], which is yes in One UI.
   final bool? applyTextScaling;
 
   @override
@@ -924,7 +920,7 @@ class OneIcon extends StatelessWidget {
 
 final Map<String, Path> _paths = <String, Path>{};
 
-/// The path of [icon], in its box. Not exported.
+/// The path of [icon].
 Path oneIconPath(OneIconData icon) =>
     _paths[icon.path] ??= oneSvgPath(icon.path)
       ..fillType = icon.filled ? PathFillType.evenOdd : PathFillType.nonZero;
@@ -970,7 +966,7 @@ class _IconPainter extends CustomPainter {
       old.filled != filled;
 }
 
-/// Parses SVG path data (all commands but none of the shorthands' errors).
+/// Reads an SVG path.
 @visibleForTesting
 Path oneSvgPath(String d) {
   final path = Path();

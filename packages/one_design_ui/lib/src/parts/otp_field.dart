@@ -10,10 +10,8 @@ import 'common.dart';
 import 'field.dart';
 import 'text_field.dart' show OneFieldLine;
 
-/// A field for a code that was sent: one box a character, the one being typed
-/// with a line in the accent.
-///
-/// The keyboard's code from a message fills it at once, and so does a paste.
+/// A field for a code that was sent, with a box for each character. A phone's
+/// keyboard can fill it in from the message, and it can be pasted.
 ///
 /// ```dart
 /// OneOtpField(
@@ -25,7 +23,7 @@ import 'text_field.dart' show OneFieldLine;
 ///
 /// {@category Inputs}
 class OneOtpField extends StatelessWidget {
-  /// A field for [length] characters.
+  /// A field for a code of [length] characters.
   const OneOtpField({
     super.key,
     this.length = 6,
@@ -46,16 +44,16 @@ class OneOtpField extends StatelessWidget {
   /// How many characters the code has.
   final int length;
 
-  /// Its text; its own when null.
+  /// The controller of the code; null creates one.
   final RawOtpController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Called with the code so far as it changes.
+  /// Called with the code so far when it changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the code once it is whole.
+  /// Called with the code when it is complete.
   final ValueChanged<String>? onCompleted;
 
   /// The label above it.
@@ -64,13 +62,13 @@ class OneOtpField extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// Its name for a screen reader, where no [labelText] shows one.
+  /// The name for a screen reader, if there is no [labelText].
   final String? semanticLabel;
 
-  /// Whether dots stand for the characters.
+  /// Whether dots replace the characters.
   final bool obscureText;
 
   /// Whether it can be used.
@@ -79,8 +77,8 @@ class OneOtpField extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [OneThemeData.textFieldStyle]: the feel, the faces,
-  ///  the characters and the corner.
+  /// Its style, over [OneThemeData.textFieldStyle]: the background, the outline
+  /// of the box that is being filled, the text and the corners.
   final OneStyle? style;
 
   @override

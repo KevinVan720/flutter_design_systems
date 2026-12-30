@@ -7,33 +7,31 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A column of an [OneTable].
+/// A column of a [OneTable].
 ///
 /// {@category Containers}
 @immutable
 class OneTableColumn {
-  /// A column under [label].
+  /// A column with the title [label].
   const OneTableColumn({
     required this.label,
     this.numeric = false,
     this.flex = 1,
   }) : assert(flex > 0);
 
-  /// Its heading.
+  /// The title.
   final Widget label;
 
-  /// Whether it holds figures, which stand at its end, one under the other.
+  /// Whether it has numbers, which are aligned at the end.
   final bool numeric;
 
-  /// Its share of the room that is left once every column has what its words
-  /// need.
+  /// Its share of the width that is left when each column has what its text
+  /// needs.
   final double flex;
 }
 
-/// Figures and words in rows and columns, to be read. One that sorts, or
-/// whose rows are chosen, is an `OneDataTable`.
-///
-/// Where the columns have no room, the table goes sideways; no word breaks.
+/// A table to read. For one that can be sorted or whose rows can be chosen, use
+/// a `OneDataTable`. A table that is too wide scrolls sideways.
 ///
 /// ```dart
 /// const OneTable(
@@ -50,7 +48,7 @@ class OneTableColumn {
 ///
 /// {@category Containers}
 class OneTable extends StatelessWidget {
-  /// A table of [rows] under [columns].
+  /// A table with [rows] and [columns].
   const OneTable({
     super.key,
     required this.columns,
@@ -60,19 +58,20 @@ class OneTable extends StatelessWidget {
     this.style,
   });
 
-  /// The columns, in reading order.
+  /// The columns in their order.
   final List<OneTableColumn> columns;
 
-  /// The rows, from the top, each with a cell for every column.
+  /// The rows, each with a cell for every column.
   final List<List<Widget>> rows;
 
-  /// Whether every second row has a grey ground, in place of the hairlines.
+  /// Whether every second row has a grey background, in place of lines.
   final bool striped;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.tableStyle]: the cells' words and their padding.
+  /// Its style, over [OneThemeData.tableStyle]: the text of the cells and the
+  /// space around it.
   final OneStyle? style;
 
   @override
@@ -190,7 +189,7 @@ class OneTable extends StatelessWidget {
   }
 }
 
-/// A column's width: its share of the room, and never less than its words need.
+/// The width of a column: its share, but never less than its text needs.
 class _ByWords extends IntrinsicColumnWidth {
   const _ByWords({super.flex});
 

@@ -18,17 +18,17 @@ import 'button.dart' show OneFootScope;
 
 // What every part shares. Not exported.
 
-/// Where the outline of keyboard focus stands on a piece whose neighbours lie
-/// close to it, or that ends at the edge of a card: inside it.
+/// The distance to the focus ring of a component that has no space around it:
+/// the ring is inside.
 const double oneInside = -3;
 
-/// Whether the pieces under it stand close together: in a bar of tools, a row
-/// of pages. Not exported.
+/// Tells components that others are close to them, as in a toolbar or a row of
+/// page numbers.
 class OneTight extends InheritedWidget {
-  /// The pieces in [child] stand close together.
+  /// Marks the components in [child].
   const OneTight({super.key, required super.child});
 
-  /// Whether those at [context] do.
+  /// Whether the components at [context] have others close to them.
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<OneTight>() != null;
 
@@ -36,9 +36,9 @@ class OneTight extends InheritedWidget {
   bool updateShouldNotify(OneTight old) => false;
 }
 
-/// One part at its states: its style, its feel and what its states say.
+/// The style and the states of a component, for drawing it.
 class OnePart {
-  /// The part whose styles are [layers] (the first wins), in [states].
+  /// A component in [states] with the styles [layers], of which the first wins.
   OnePart(BuildContext context, List<OneStyle?> layers, this.states)
     : _layers = layers,
       theme = OneTheme.of(context),
@@ -55,80 +55,79 @@ class OnePart {
   /// Its states.
   final Set<WidgetState> states;
 
-  /// The theme round it.
+  /// The theme.
   final OneThemeData theme;
 
-  /// Its style read at [states].
+  /// Its style in the [states].
   final RawStyleOf look;
 
-  /// The reading direction.
+  /// The direction of the text.
   final TextDirection direction;
 
-  /// What it stands on.
+  /// What it is on.
   final OneGroundKind ground;
 
-  /// Whether its neighbours leave no room for a line round it.
+  /// Whether others are so close to it that a ring around it has no space.
   final bool isTight;
 
-  /// Whether the system asks for more contrast.
+  /// Whether the system setting for more contrast is on.
   final bool isStrong;
 
-  /// How solid a part is: one that can't be used lets most of its ground
-  /// through.
+  /// The opacity of the component, which is low when it is disabled.
   double get opacity => isDisabled ? 0.4 : 1;
 
-  /// Its feel.
+  /// Its values of [OneFeel].
   late final OneFeel feel;
 
-  /// A grey [fill] of a part that can't be used: half gone into its ground.
+  /// The grey [fill] of a component that is disabled.
   Color faded(Color fill) => Color.lerp(
     fill,
     ground.isPage ? colors.page : ground.cardColor(colors),
     0.5,
   )!;
 
-  /// The look's colours.
+  /// The colours of the theme.
   OneColors get colors => theme.colors;
 
-  /// Its accent: the feel's, or the theme's.
+  /// Its accent colour: that of the [feel], or the theme's.
   Color get accent => feel.accent ?? colors.accent;
 
-  /// Words and icons on [accent].
+  /// Text and icons on [accent].
   Color get onAccent =>
       feel.onAccent ??
       (feel.accent == null ? colors.onAccent : oneOn(feel.accent!));
 
-  /// Words in the accent, dark enough (in the dark look, light enough) to read.
+  /// The accent colour for text, dark enough or in dark mode light enough to
+  /// read.
   Color get accentInk => feel.accent == null
       ? colors.accentInk
       : OneColors.inkOf(feel.accent!, brightness: colors.brightness);
 
-  /// Under a pointer.
+  /// Whether the mouse is over it.
   bool get isHovered => states.contains(WidgetState.hovered);
 
-  /// Under a press.
+  /// Whether it is pressed.
   bool get isPressed => states.contains(WidgetState.pressed);
 
-  /// Under a pointer or a press.
+  /// Whether it is hovered or pressed, and not disabled.
   bool get isOver => !isDisabled && (isHovered || isPressed);
 
-  /// Keyboard focus on it.
+  /// Whether it has the keyboard focus.
   bool get isFocused => states.contains(WidgetState.focused) && !isDisabled;
 
-  /// Chosen, or on.
+  /// Whether it is chosen, or on.
   bool get isSelected => states.contains(WidgetState.selected);
 
-  /// Off.
+  /// Whether it is disabled.
   bool get isDisabled => states.contains(WidgetState.disabled);
 
-  /// Wrong.
+  /// Whether it has an error.
   bool get isError => states.contains(WidgetState.error);
 
-  /// [own] at the theme's density.
+  /// The height [own] in the theme's density.
   double height(double own) => theme.density.height(own, least: 20);
 
-  /// [own] with the line and the shadows of the style alone, where a part puts
-  /// the rest of it on by itself.
+  /// A copy of [own] with only the border and the shadows of the style.
   OneFace rimmed(OneFace own) {
     final color = look.sideColor;
     return own.copyWith(
@@ -144,8 +143,8 @@ class OnePart {
     );
   }
 
-  /// The room at the sides of a field's words: a field on a line begins and ends
-  /// with it, one in the box that a style draws stands off it.
+  /// The space at the sides of a field's text: none in a field with a line, and
+  /// some in one with a box.
   double get fieldInset {
     final side = look.side, shadows = look.shadows;
     final isBoxed =
@@ -154,9 +153,9 @@ class OnePart {
     return isBoxed ? 12 : 0;
   }
 
-  /// [face], a field's, with the line of the style. Where the style has one line
-  /// for every state, focus and what is wrong keep their colour on it: [says],
-  /// [width] wide where the style takes the line away.
+  /// The surface [face] of a field with the border of the style, in the colour
+  /// [says] while it has the focus or an error, unless the style has a border
+  /// for that. Without a border in the style it is [width] wide then.
   OneFace rimmedField(
     OneFace face, {
     required Color? says,
@@ -183,8 +182,8 @@ class OnePart {
     );
   }
 
-  /// [own] with what the style and the feel give, with [rim] the style's line
-  /// and shadows too, and the outline of keyboard focus.
+  /// A copy of [own] with the style, the [feel] and the focus ring; [rim] adds
+  /// the style's border and shadows.
   OneFace face(OneFace own, {bool rim = true}) {
     final given = look.borderRadius?.resolve(direction).topLeft.x;
     final face = own.copyWith(
@@ -201,16 +200,16 @@ class OnePart {
     return rim ? rimmed(face) : face;
   }
 
-  /// The words' colour: the style's, or [own].
+  /// The text colour: the style's, or [own].
   Color ink(Color own) =>
       isDisabled ? colors.inkOff : look.foregroundColor ?? own;
 
-  /// An icon's colour: the style's, or [own].
+  /// The icon colour: the style's, or [own].
   Color iconInk(Color own) => isDisabled
       ? colors.inkOff
       : look.iconColor ?? look.foregroundColor ?? own;
 
-  /// The words' style: [own] with the style's over it, in [ink].
+  /// The text style: [own] with the style's over it, in the colour [ink].
   TextStyle text(TextStyle own, Color ink) {
     final given = look.textStyle;
     // A colour in the style's words counts where it sets none for the part.
@@ -220,17 +219,17 @@ class OnePart {
     return own.merge(given).copyWith(color: color);
   }
 
-  /// The room inside: the style's, or [own] at the theme's density.
+  /// The space inside: the style's, or [own].
   EdgeInsets padding(EdgeInsetsGeometry own) =>
       look.padding(direction) ?? own.resolve(direction);
 
-  /// The pointer's shape over it.
+  /// The mouse cursor of the style.
   static MouseCursor? cursor(List<OneStyle?> layers, {bool enabled = true}) =>
       RawStyleOf(layers, {if (!enabled) WidgetState.disabled}).mouseCursor;
 
-  /// A piece with [own] as this part's face; without the [rim] of the style on
-  /// what is no box of its own, and without the [ring] of keyboard focus on what
-  /// shows it otherwise. One that [isQuiet] has a chosen one beside it.
+  /// A surface that looks like [own] in these states; [rim] adds the style's
+  /// border and shadows, and [ring] the focus ring. Set [isQuiet] beside a
+  /// chosen one.
   Widget surface(
     OneFace own, {
     bool rim = true,
@@ -271,27 +270,26 @@ const _wayOut = [
   (1.0, 0.0),
 ];
 
-/// Paints how what scrolls goes out into [page] under the buttons at the top, in
-/// [box]; [shown] from 0 to 1.
+/// Fades out the page below the buttons at the top, in [box], into the colour
+/// [page]; [shown] is the opacity.
 void onePaintWayOut(Canvas canvas, Rect box, Color page, double shown) =>
     onePaintRows(canvas, box, [
       for (final (at, share) in _wayOut) (at, _thin(page, share * shown)),
     ]);
 
-/// How a page goes out under what floats at its foot: it begins well over it,
-/// and hardly to be seen. It takes the lowest [share] of a page that looks like
-/// [ground].
+/// Fades out a page toward its bottom, behind what is above it there. It covers
+/// the lowest [share] of a page with the colours [ground].
 class OneFootFade extends Decoration {
   /// The lowest [share] of [ground].
   const OneFootFade(this.ground, {this.share = 0.2, this.under = 0});
 
-  /// The page's colours.
+  /// The colours of the page.
   final OneGroundLook ground;
 
-  /// How much of the page's height it takes.
+  /// How much of the page's height it covers.
   final double share;
 
-  /// How much of the page's height lies under it, behind a keyboard.
+  /// How much of the page's height is below it, behind a keyboard.
   final double under;
 
   @override
@@ -331,50 +329,49 @@ class _FootFadePainter extends BoxPainter {
 Color _thin(Color color, double much) =>
     color.withValues(alpha: color.a * much);
 
-/// The face of a card or a group of rows on what [part] stands on.
+/// The surface of a card or a group of rows on what [part] is on.
 OneFace oneCardFace(OnePart part) => OneFace(
   fill: part.ground.cardColor(part.colors),
   smooth: OneFace.running,
   lift: part.ground == OneGroundKind.glow ? OneLift.slight : OneLift.none,
 );
 
-/// The room a field keeps round the line being typed on as the page scrolls to
-/// it: clear of what floats at the page's foot. Not exported.
+/// The space that a field keeps around the line that is typed when the page
+/// scrolls to it.
 EdgeInsets oneRoomRoundLine(BuildContext context) =>
     const EdgeInsets.all(20) +
     EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom);
 
-/// Says that the parts in [child] stand at the foot of a page, over it: a button
-/// is large there, and one that [isAlone] has a shadow. Not exported.
+/// Tells the buttons in [child] that they are above the bottom of a page: they
+/// are large there, and one that [isAlone] has a shadow.
 class OneAtFoot extends InheritedWidget {
   /// Tells [child].
   const OneAtFoot({super.key, this.isAlone = true, required super.child});
 
-  /// Whether nothing stands beside it.
+  /// Whether nothing is beside it.
   final bool isAlone;
 
   static OneAtFoot? _at(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<OneAtFoot>();
 
-  /// Whether [context] is at a page's foot.
+  /// Whether [context] is at the bottom of a page.
   static bool of(BuildContext context) => _at(context) != null;
 
-  /// Whether [context] is there by itself.
+  /// Whether [context] is there alone.
   static bool isAloneAt(BuildContext context) => _at(context)?.isAlone ?? false;
 
   @override
   bool updateShouldNotify(OneAtFoot old) => isAlone != old.isAlone;
 }
 
-/// Keeps the notes of a page clear of [child], which stays where it is.
-///
-/// A [RawToasterKeepClear] round [child] itself would take it along with a bar
-/// that leaves under it. Not exported.
+/// Keeps toasts away from [child], which stays where it is. A
+/// [RawToasterKeepClear] around [child] would move it together with the
+/// navigation bar.
 class OneKeepsClear extends StatelessWidget {
-  /// Keeps them clear of [child].
+  /// Keeps toasts away from [child].
   const OneKeepsClear({super.key, required this.child});
 
-  /// What stands at the page's foot.
+  /// What is at the bottom of the page.
   final Widget child;
 
   @override
@@ -390,16 +387,13 @@ class OneKeepsClear extends StatelessWidget {
   );
 }
 
-/// [child], a sheet over the page, as if no bar of places stood under it: it
-/// goes over the bar to the window's foot. Not exported.
-///
-/// A sheet of ui_core's stands on the bar that the nearest toaster keeps clear,
-/// and this one keeps nothing clear.
+/// Puts [child], a sheet above the page, in front of the navigation bar and not
+/// above it.
 class OneOverBar extends StatelessWidget {
-  /// Puts [child] over the bar.
+  /// Puts [child] in front of the bar.
   const OneOverBar({super.key, required this.child});
 
-  /// What the sheet's route draws.
+  /// What the route of the sheet draws.
   final Widget child;
 
   @override
@@ -410,7 +404,7 @@ class OneOverBar extends StatelessWidget {
   );
 }
 
-/// The route of a sheet at the window's foot. Not exported.
+/// The route of a sheet at the bottom of the window.
 class OneBottomRoute<T> extends RawBottomSheetRoute<T> with OneRouteFade<T> {
   /// Shows what [builder] builds.
   OneBottomRoute({
@@ -453,12 +447,12 @@ class OneBottomRoute<T> extends RawBottomSheetRoute<T> with OneRouteFade<T> {
   );
 }
 
-/// White or black, whichever shows better on [color].
+/// White or black, whichever is easier to read on [color].
 Color oneOn(Color color) => color.computeLuminance() > 0.42
     ? const Color(0xFF000000)
     : const Color(0xFFFFFFFF);
 
-/// Words and icons in one colour.
+/// Text and icons in one colour.
 Widget oneWords(
   Widget child, {
   required TextStyle style,
@@ -477,9 +471,9 @@ Widget oneWords(
   ),
 );
 
-/// Words that change colour with their part, never at once.
+/// Text whose colour fades to a new one.
 class OneWords extends StatefulWidget {
-  /// [child] in [style].
+  /// The text [child] in [style].
   const OneWords({
     super.key,
     required this.style,
@@ -489,19 +483,19 @@ class OneWords extends StatefulWidget {
     required this.child,
   });
 
-  /// The words' style; its colour is the icons' too.
+  /// The text style; its colour is for icons too.
   final TextStyle style;
 
-  /// The most lines they take.
+  /// The greatest number of lines.
   final int? maxLines;
 
-  /// How they stand.
+  /// How the text is aligned.
   final TextAlign? textAlign;
 
-  /// How large the icons among them are.
+  /// The size of the icons in it.
   final double? iconSize;
 
-  /// The words.
+  /// The text.
   final Widget child;
 
   @override
@@ -544,8 +538,8 @@ class _OneWordsState extends State<OneWords> {
   }
 }
 
-/// How high a field of one line on a page is: every one the same, with a button at
-/// its end and without. Not exported.
+/// The height of a field with one line on a page, with or without a button at
+/// its end.
 double oneFieldHeight(BuildContext context, OnePart part) {
   final words = part.theme.textTheme.body;
   return math.max(
@@ -557,7 +551,7 @@ double oneFieldHeight(BuildContext context, OnePart part) {
   );
 }
 
-/// How high one line of words in [style] is at [context]'s text size.
+/// The height of a line in [style] with the text size at [context].
 double oneLineHeight(BuildContext context, TextStyle style) {
   final line = TextPainter(
     text: TextSpan(text: '0', style: style),
@@ -569,7 +563,7 @@ double oneLineHeight(BuildContext context, TextStyle style) {
   return height;
 }
 
-/// [style] at [weight], in a typeface with one axis for it too.
+/// [style] in the font weight [weight], also for a font with an axis for it.
 TextStyle oneWeight(TextStyle style, double weight) => style.copyWith(
   fontWeight: FontWeight.values[((weight / 100).round() - 1).clamp(0, 8)],
   fontVariations: style.fontVariations == null
@@ -577,8 +571,8 @@ TextStyle oneWeight(TextStyle style, double weight) => style.copyWith(
       : [FontVariation.weight(weight)],
 );
 
-/// A number on its way: [builder] draws it as it goes to [value], from
-/// wherever it is. Not exported.
+/// A number that moves to a new [value] like a spring. [builder] draws it on
+/// its way.
 class OneSprung extends StatefulWidget {
   /// [value], moved by [motion].
   const OneSprung({
@@ -590,14 +584,14 @@ class OneSprung extends StatefulWidget {
     this.child,
   });
 
-  /// Where it goes.
+  /// The number to move to.
   final double value;
 
-  /// How it goes there.
+  /// How it moves.
   final RawMotion motion;
 
-  /// Whether it is a colour or an opacity, which Reduce Motion lets change,
-  /// and not a place or a size, which it doesn't.
+  /// Whether it is a colour or an opacity, which also change with the system
+  /// setting for less motion; a position and a size don't.
   final bool effects;
 
   /// Draws it.
@@ -647,10 +641,10 @@ class _OneSprungState extends State<OneSprung>
   );
 }
 
-/// The soft disc round something small while a finger holds it: a box, a ring, a
-/// switch's knob. Not exported.
+/// The soft circle around something small while a finger holds it, such as a
+/// checkbox or the knob of a switch.
 class OneHalo extends StatelessWidget {
-  /// A disc of [size] behind [child], while [shows].
+  /// A circle of [size] behind [child], while it [shows].
   const OneHalo({
     super.key,
     required this.part,
@@ -659,16 +653,16 @@ class OneHalo extends StatelessWidget {
     required this.child,
   });
 
-  /// The part it belongs to.
+  /// The component it belongs to.
   final OnePart part;
 
-  /// Whether it is there.
+  /// Whether the ring is shown.
   final bool shows;
 
-  /// How wide it is.
+  /// Its width.
   final double size;
 
-  /// What it goes round.
+  /// What it is around.
   final Widget child;
 
   @override
@@ -710,10 +704,9 @@ class _HaloPainter extends CustomPainter {
       color != old.color || size != old.size;
 }
 
-/// A pressable part: its target is at least what a finger or a pointer needs,
-/// round [child]'s face.
+/// Something that can be pressed, large enough for a finger.
 class OnePressable extends StatelessWidget {
-  /// A target round [child].
+  /// Something that can be pressed, built by [builder].
   const OnePressable({
     super.key,
     this.minSize,
@@ -722,18 +715,17 @@ class OnePressable extends StatelessWidget {
     required this.child,
   });
 
-  /// Whether a screen reader hears all that is in it as one. A row with a
-  /// control in it doesn't: it is as high as a target by itself, and has no
-  /// room round it.
+  /// Whether a screen reader reads all that is in it as one. Not for a row with
+  /// a control in it.
   final bool merges;
 
-  /// The least target; the app's when null.
+  /// The smallest size that can be pressed; null takes the app's.
   final Size? minSize;
 
-  /// Where the face stands in a larger target.
+  /// Where [child] is in a larger area that can be pressed.
   final AlignmentGeometry alignment;
 
-  /// The face.
+  /// What is shown.
   final Widget child;
 
   @override
@@ -754,8 +746,8 @@ class OnePressable extends StatelessWidget {
   );
 }
 
-/// Where the part stands that was pressed a moment ago: on a wide window what
-/// opens from it opens beside it. Not exported.
+/// The place in the window that was just pressed: on a wide window, what opens
+/// is beside it.
 abstract final class OnePressedPlace {
   static Rect? _place;
   static final Stopwatch _since = Stopwatch();
@@ -769,7 +761,7 @@ abstract final class OnePressedPlace {
       ..start();
   }
 
-  /// Its place in the window; null when nothing was pressed just now.
+  /// The place; null if nothing was just pressed.
   static Rect? get now {
     if (_place != null && _since.elapsedMilliseconds < 1500) return _place;
     // With the keyboard it is what has the focus.
@@ -782,14 +774,14 @@ abstract final class OnePressedPlace {
   }
 }
 
-/// The least height a dialog's or a sheet's content scrolls in by itself: a
-/// field with its name, at the reader's text size.
+/// The smallest height at which the content of a dialog or a sheet scrolls by
+/// itself.
 double oneFieldRoom(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(40) + 40;
 
-/// The buttons at the foot of a dialog or a sheet: words side by side with a
-/// short line between two of them, or each on a line of its own where they have
-/// no room. Null when there are none.
+/// The buttons at the bottom of a dialog or a sheet: beside each other with a
+/// short line between two, or below each other where they don't fit. Null if
+/// there are none.
 Widget? oneFoot(List<Widget> actions, {double gap = 10}) => actions.isEmpty
     ? null
     // Lines part them.
@@ -846,13 +838,12 @@ class _FootState extends State<_Foot> {
   );
 }
 
-/// The short upright line before a switch, and between two buttons of a
-/// dialog. Not exported.
+/// The short upright line before a switch and between two buttons of a dialog.
 class OneSplit extends StatelessWidget {
-  /// A line [height] high.
+  /// A line that is [height] high.
   const OneSplit({super.key, this.height = 22});
 
-  /// How high it is.
+  /// The height.
   final double height;
 
   @override
@@ -863,8 +854,8 @@ class OneSplit extends StatelessWidget {
   );
 }
 
-/// [style] without its face and its corner, which are the whole part's: for
-/// the rows and items on it.
+/// A copy of [style] without its background and its corners, for the rows in a
+/// component.
 OneStyle? oneItemStyle(OneStyle? style) => style?.copyWith(
   backgroundColor: const WidgetStatePropertyAll(null),
   borderRadius: const WidgetStatePropertyAll(null),
@@ -875,15 +866,13 @@ OneStyle? oneItemStyle(OneStyle? style) => style?.copyWith(
   shadows: const WidgetStatePropertyAll(null),
 );
 
-/// One run of Tab's stops, in the app's own way of going to them: the bar at a
-/// page's top is one, and what goes by under it another. Sorted by their
-/// places alone, the rows that have gone up behind the bar would come before
-/// it, and its buttons between two rows. Not exported.
+/// A group of its own in the order of the Tab key, so that a page's bar and the
+/// rows behind it don't mix.
 class OneTabRun extends StatelessWidget {
-  /// Round a box or a sliver.
+  /// For a box or a sliver.
   const OneTabRun({super.key, required this.child});
 
-  /// What Tab goes through as one.
+  /// What the Tab key goes through as one group.
   final Widget child;
 
   @override
@@ -896,13 +885,13 @@ class OneTabRun extends StatelessWidget {
   );
 }
 
-/// A row that something in it can be pressed for itself: a switch, a button.
-/// That one shows the press then, and the row does not. Not exported.
+/// A row with something in it that can be pressed by itself, such as a switch.
+/// The row doesn't show that press.
 class OneRowPress extends StatefulWidget {
   /// Builds the row.
   const OneRowPress({super.key, required this.builder});
 
-  /// The row, and the states it shows of those it has.
+  /// Builds the row, with those of its states that it shows.
   final Widget Function(
     BuildContext context,
     Set<WidgetState> Function(Set<WidgetState> states) own,
@@ -949,8 +938,7 @@ class _InRowPress extends InheritedWidget {
   bool updateShouldNotify(_InRowPress old) => false;
 }
 
-/// Tells a field that it stands in a row, whose own line is under it. Not
-/// exported.
+/// Tells a field that it is in a row, which has a line of its own.
 class OneInRow extends InheritedWidget {
   /// Tells [child].
   const OneInRow({super.key, required super.child});
@@ -963,8 +951,8 @@ class OneInRow extends InheritedWidget {
   bool updateShouldNotify(OneInRow old) => false;
 }
 
-/// [style], a theme's, without its line and its shadows: for what has no box to
-/// put them round, such as a button of words alone. Not exported.
+/// A copy of [style] without its border and its shadows, for a component
+/// without a box.
 OneStyle? oneBoxlessStyle(OneStyle? style) => style?.copyWith(
   sideColor: const WidgetStatePropertyAll(null),
   side: const WidgetStatePropertyAll(null),

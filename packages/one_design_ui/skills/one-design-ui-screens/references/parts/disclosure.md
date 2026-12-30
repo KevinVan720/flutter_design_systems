@@ -25,7 +25,7 @@ A disclosure hides a detail under a line that opens it.
 - `int? headingLevel`: The level of the heading for a screen reader, from 1 to 6.
 - `bool maintainState = false`: Whether the content keeps its state while it is closed.
 
-`OneDisclosure.section(…)`: The name `title` over a group on a page, which shows and hides `child`: cards, as wide as the page. Without `leading`.
+`OneDisclosure.section(…)`: The title of a group on a page, which shows and hides the cards in `child`. Without `leading`.
 
 ## Read pickup instructions
 

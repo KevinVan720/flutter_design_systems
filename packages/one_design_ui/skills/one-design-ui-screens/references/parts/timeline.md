@@ -19,12 +19,12 @@ A timeline lists events in the order they happened.
 
 `OneTimelineEntry(…)`
 
-- `required Widget title`: What happens.
-- `Widget? time`: When.
-- `Widget? details`: More about it.
-- `OneTimelineStatus status = OneTimelineStatus.done`: How far it has come.
-- `Widget? mark`: A mark of its own in place of `status`'s, such as an `OneWorkMark`: the line makes room for it.
-- `String? semanticStatus`: How far it has come, in words for a screen reader; null: what goes on, is still to come or went wrong is said in the app's language, and `mark` speaks for itself; empty: nothing.
+- `required Widget title`: What happened.
+- `Widget? time`: When it happened.
+- `Widget? details`: More text below the title.
+- `OneTimelineStatus status = OneTimelineStatus.done`: Its state.
+- `Widget? mark`: A mark in place of that of the `status`, such as a `OneWorkMark`.
+- `String? semanticStatus`: The state for a screen reader.
 
 Used with it: [`OneButton`](button.md).
 

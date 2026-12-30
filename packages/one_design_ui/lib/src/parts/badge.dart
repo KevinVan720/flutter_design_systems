@@ -7,7 +7,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A small count or a dot, alone or on the corner of [child].
+/// A number or a dot, alone or at the corner of [child].
 ///
 /// ```dart
 /// OneBadge(
@@ -33,22 +33,22 @@ class OneBadge extends StatelessWidget {
     this.style,
   });
 
-  /// The count, in the reader's digits; null for a dot.
+  /// The number, as text; null shows a dot.
   final String? label;
 
-  /// What it stands on the corner of.
+  /// What it is at the corner of; null shows the badge alone.
   final Widget? child;
 
-  /// What it says about the count: a neutral one is orange, for something that
-  /// waits; [OneTone.accent] is for something new.
+  /// What it means; it decides the colour. A neutral one is orange, for
+  /// something that waits; use [OneTone.accent] for something new.
   final OneTone tone;
 
-  /// What a screen reader hears in place of [label]. A dot says nothing
-  /// without it.
+  /// The name for a screen reader; null reads the [label]. A dot needs one to
+  /// be read.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.badgeStyle]: the feel, the
-  /// face and the words.
+  /// Its style, over [OneThemeData.badgeStyle]: the background, the text and
+  /// the space inside.
   final OneStyle? style;
 
   @override

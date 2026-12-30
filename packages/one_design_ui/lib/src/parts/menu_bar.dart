@@ -8,11 +8,8 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'select.dart';
 
-/// The menus of a desktop app in a row: File, Edit, View. The one that is open
-/// is grey.
-///
-/// Each entry holds its own menu in `RawMenuEntry.children`; a menu can open
-/// another. The arrow keys go from one to the next.
+/// The menus of a desktop app in a row, such as File, Edit and View. For a menu
+/// inside a menu, use `RawMenuEntry.children`.
 ///
 /// ```dart
 /// OneMenuBar(
@@ -26,7 +23,7 @@ import 'select.dart';
 ///
 /// {@category Navigation}
 class OneMenuBar extends StatelessWidget {
-  /// A bar of [menus].
+  /// A bar with [menus].
   const OneMenuBar({
     super.key,
     required this.menus,
@@ -34,14 +31,14 @@ class OneMenuBar extends StatelessWidget {
     this.style,
   });
 
-  /// The menus, each an entry with entries of its own.
+  /// The menus, each with its entries.
   final List<OneMenuEntry> menus;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.menuStyle]: the feel, the menus'
-  /// faces and words, the corner and the padding.
+  /// Its style, over [OneThemeData.menuStyle]: the background and the text of
+  /// the menus, the corners and the space inside.
   final OneStyle? style;
 
   @override
@@ -103,11 +100,9 @@ class OneMenuBar extends StatelessWidget {
   }
 }
 
-/// A menu for [child]: a right click opens it where the pointer is, a long
-/// press under the finger, and the keyboard's menu key beside what has the
-/// focus.
-///
-/// Nobody sees that it is there, so put what it holds somewhere else too.
+/// A menu for [child] that opens with a right click, a long press, or the menu
+/// key of a keyboard. Nobody can see that it is there, so offer its actions
+/// elsewhere too.
 ///
 /// ```dart
 /// OneContextMenu(
@@ -125,7 +120,7 @@ class OneMenuBar extends StatelessWidget {
 ///
 /// {@category Overlays}
 class OneContextMenu extends StatelessWidget {
-  /// A menu of [entries] for [child].
+  /// A menu with [entries] for [child].
   const OneContextMenu({
     super.key,
     required this.entries,
@@ -134,17 +129,17 @@ class OneContextMenu extends StatelessWidget {
     required this.child,
   });
 
-  /// The menu's rows.
+  /// The entries of the menu.
   final List<OneMenuEntry> entries;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.menuStyle]: the face, the rows' words and
-  /// icons, the corner and the padding.
+  /// Its style, over [OneThemeData.menuStyle]: the background, the text and the
+  /// icons of the entries, the corners and the space inside.
   final OneStyle? style;
 
-  /// What it is for.
+  /// What the menu is for.
   final Widget child;
 
   @override

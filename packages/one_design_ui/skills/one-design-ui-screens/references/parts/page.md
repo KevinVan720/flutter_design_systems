@@ -2,7 +2,7 @@
 
 ## `OneApp`
 
-The app itself: the look in light and dark mode, page motion, toasts.
+The whole app, with light and dark mode and toasts.
 
 `OneApp(…)`
 
@@ -15,16 +15,16 @@ The app itself: the look in light and dark mode, page motion, toasts.
 - `RouteFactory? onUnknownRoute`: As `WidgetsApp.onUnknownRoute`.
 - `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`: As `WidgetsApp.onNavigationNotification`.
 - `List<NavigatorObserver> navigatorObservers = const []`: As `WidgetsApp.navigatorObservers`.
-- `TransitionBuilder? builder`: Builds what stands round every page, inside the theme.
-- `String title = ''`: The app's name, for the system.
-- `GenerateAppTitle? onGenerateTitle`: The app's name in the reader's language, in place of `title`.
-- `Color? color`: The app's colour for the system; the look's blue when null.
-- `OneThemeData? theme`: The light theme; `OneThemeData.light` when null.
-- `OneThemeData? darkTheme`: The dark theme; `OneThemeData.dark` when null.
-- `Brightness? brightness`: Light or dark; null follows the platform.
-- `OneFeel? feel`: The look's feel in both themes, in place of their own.
-- `Locale? locale`: The language; the system's when null.
-- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own words, before ui_core's.
+- `TransitionBuilder? builder`: Builds what is around every page, inside the theme.
+- `String title = ''`: The app's name for the system, such as in the list of open apps.
+- `GenerateAppTitle? onGenerateTitle`: The app's name in the app's language, in place of `title`.
+- `Color? color`: The app's colour for the system; null takes the blue of One UI.
+- `OneThemeData? theme`: The light theme; null takes `OneThemeData.light`.
+- `OneThemeData? darkTheme`: The dark theme; null takes `OneThemeData.dark`.
+- `Brightness? brightness`: Whether the app is light or dark; null follows the device.
+- `OneFeel? feel`: The corners, the glass and the other values of `OneFeel` for both themes, in place of their own.
+- `Locale? locale`: The language; null takes the device's.
+- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The texts of the app, before ui_core's.
 - `LocaleListResolutionCallback? localeListResolutionCallback`: As `WidgetsApp.localeListResolutionCallback`.
 - `LocaleResolutionCallback? localeResolutionCallback`: As `WidgetsApp.localeResolutionCallback`.
 - `Iterable<Locale> supportedLocales = const [Locale('en', 'US')]`: The languages the app has.
@@ -40,38 +40,38 @@ The app itself: the look in light and dark mode, page motion, toasts.
 
 ## `OneScreen`
 
-One page: its bar, what is on it, and what floats at its foot.
+A page: its bar, its content, and what is above its bottom.
 
 `OneScreen(…)`
 
-- `Widget? appBar`: The page's bar: a `OneSliverAppBar`.
-- `required List<Widget> slivers`: What is on the page, from the top.
-- `Widget? foot`: What floats in the middle of the page's foot: a search field, a field to write in (`OneTextField.isFloating`), a floating `OneToolbar` or `OneFootButtons`.
-- `OneGlow? glow`: The soft colour behind the page; null for a plain one.
-- `double maxWidth = cards`: How wide the content gets, without the room beside it; `double.infinity` for the whole width.
-- `EdgeInsetsGeometry? padding`: The room round the content; when null 10 at a phone's sides, 20 in a wide window, and 24 under it.
-- `ScrollController? controller`: Its scrolling; its own when null.
+- `Widget? appBar`: The bar of the page, a `OneSliverAppBar`.
+- `required List<Widget> slivers`: The content of the page, from the top.
+- `Widget? foot`: What is above the bottom of the page, in the middle: a search field, a field for a message (`OneTextField.isFloating`), a `OneToolbar` or `OneFootButtons`.
+- `OneGlow? glow`: The soft colour behind the page; null for none.
+- `double maxWidth = cards`: The largest width of the content, without the space beside it; `double.infinity` for the whole width.
+- `EdgeInsetsGeometry? padding`: The space around the content.
+- `ScrollController? controller`: The scroll controller; null creates one.
 
-`OneScreen.custom(…)`: A page round a scroll view of your own. Also takes `required Widget child`. Without `appBar`, `slivers`, `padding`, `controller`.
+`OneScreen.custom(…)`: A page around a scroll view of your own, which has to set the width of its content by itself. Also takes `required Widget child`. Without `appBar`, `slivers`, `padding`, `controller`.
 
 ## `OneSliverAppBar`
 
-The large name in the empty upper part, which shrinks as the page goes up.
+The large title in an empty space at the top, which goes away when the page scrolls.
 
 `OneSliverAppBar(…)`
 
-- `required Widget title`: The page's name.
-- `Widget? largeTitle`: What stands large in its place in the empty part; `title` when null.
-- `Widget? subtitle`: A line under the large name.
-- `Widget? leading`: What stands before the small name, in place of the button back.
-- `List<Widget> actions = const []`: Buttons at its end.
-- `bool automaticallyImplyLeading = true`: Whether a page that can be left gets a button back.
-- `bool? isLarge`: Whether the page has the empty part with the large name; when null, one that was not opened from another.
+- `required Widget title`: The title.
+- `Widget? largeTitle`: The large title, if it differs from `title`.
+- `Widget? subtitle`: A line below the large title.
+- `Widget? leading`: What is before the small title, in place of the back button.
+- `List<Widget> actions = const []`: The buttons at the end.
+- `bool automaticallyImplyLeading = true`: Whether it has a back button on a page that was opened from another one.
+- `bool? isLarge`: Whether the page has the empty space with the large title; null gives it to a page that wasn't opened from another one.
 - `double? maxWidth`: As `OneAppBar.maxWidth`.
 
 ## `OneFootButtons`
 
-One or two buttons floating over the foot of a page.
+One or two buttons above the bottom of a page.
 
 `OneFootButtons(…)`
 
@@ -84,13 +84,13 @@ A group for hundreds of rows.
 `OneSliverListGroup(…)`
 
 - `required int itemCount`: How many rows there are.
-- `required IndexedWidgetBuilder itemBuilder`: Builds one row.
-- `ChildIndexGetter? findChildIndexCallback`: Where the row with a key is now, so that it keeps its state when the rows change places: the key of what `itemBuilder` builds.
+- `required IndexedWidgetBuilder itemBuilder`: Builds the row at an index.
+- `ChildIndexGetter? findChildIndexCallback`: The index of the row with a key, so that it keeps its state when the rows change places: the key of what `itemBuilder` builds.
 - `bool framed = true`: As `OneListGroup.framed`.
 
 ## `OnePageRoute`
 
-Pushes a page.
+Opens a page with the `Navigator`.
 
 `OnePageRoute<T>(…)`
 
@@ -101,7 +101,7 @@ Pushes a page.
 - `bool? requestFocus`
 - `bool maintainState = true`
 
-`OnePageRoute<T>.fade(…)`: A page that comes in where it stands, through the one before it, which doesn't move. Without `fullscreenDialog`.
+`OnePageRoute<T>.fade(…)`: A page that fades in above the one before, which doesn't move. Without `fullscreenDialog`.
 
 ## `OnePage`
 
@@ -109,7 +109,7 @@ A page in a router's list.
 
 `OnePage<T>(…)`
 
-- `required Widget child`: What it shows.
+- `required Widget child`: The content.
 - `bool maintainState = true`: As `ModalRoute.maintainState`.
 - `bool fullscreenDialog = false`: As `PageRoute.fullscreenDialog`.
 - `bool allowSnapshotting = true`: As `TransitionRoute.allowSnapshotting`.
@@ -120,79 +120,79 @@ A page in a router's list.
 
 ## `OneHost`
 
-The look in a MaterialApp or another app widget, in its builder.
+One UI in a MaterialApp or another app widget, in its builder.
 
 `OneHost(…)`
 
 - `required Widget child`: The app's pages.
-- `OneThemeData? theme`: The light theme; `OneThemeData.light` when null.
-- `OneThemeData? darkTheme`: The dark theme; `OneThemeData.dark` when null.
-- `Brightness? brightness`: Light or dark; null follows the platform.
-- `OneFeel? feel`: The look's feel in both themes, in place of their own.
+- `OneThemeData? theme`: The light theme; null takes `OneThemeData.light`.
+- `OneThemeData? darkTheme`: The dark theme; null takes `OneThemeData.dark`.
+- `Brightness? brightness`: Whether it is light or dark; null follows the device.
+- `OneFeel? feel`: The corners, the glass and the other values of `OneFeel` for both themes, in place of their own.
 - `ScrollBehavior scrollBehavior = const OneScrollBehavior()`: How the scroll views in it scroll.
 
 ## `OneDestination`
 
-One place of the app shell.
+A page of the app's navigation.
 
 `OneDestination(…)`
 
-- `required Widget icon`: Its icon, one in outline.
-- `required String label`: Its name.
-- `Widget? selectedIcon`: Its icon in the bar while the place is open, a filled one; `icon` when null.
-- `String? badge`: A short count: on the icon in the bar, after the name in the list.
-- `String? badgeLabel`: What a screen reader says for `badge`: "3 unread" for a 3.
+- `required Widget icon`: The icon, one as an outline.
+- `required String label`: The label.
+- `Widget? selectedIcon`: The icon in the bar while the destination is open, a filled one; null takes `icon`.
+- `String? badge`: A short number: on the icon in the bar of a phone, and after the label in the sidebar.
+- `String? badgeLabel`: What a screen reader says for `badge`, such as "3 unread"; null reads the badge.
 
 ## `OneFeel`
 
-The look's settings (accent, corners, empty part, shadows), for the app or one part.
+The accent colour, the corners, the empty space at the top and the shadows, for the app or for one component.
 
 `OneFeel(…)`
 
-- `Color? accent`: What is on, what is chosen and the main action; the theme's `OneColors.accent` when null.
-- `Color? onAccent`: Words and icons on `accent`; when null, the theme's on its own accent, and on one given here white or black, whichever shows better.
-- `double? corners`: How round the corners are, as a multiple of the look's own: 0 is square.
-- `double? smooth`: How far the corners of groups, cards and menus run into their sides: 1 as designed, 0 a plain quarter circle.
-- `bool? lines`: Whether a line stands between two rows of a group.
-- `double? headroom`: How high the empty part over a page at rest is, with the page's name in its middle, as a share of the window's height; 0 for none.
-- `double? glow`: How strong the soft colour behind a page that has one is (`OneGlow`), as a multiple of the look's own; 0 leaves the page plain.
-- `OneGlass? glass`: How much shows through what floats: dialogs, menus, bars, the round buttons over a page.
-- `double? track`: How thick a slider's bar is.
-- `double? press`: How much darker (in the dark look, lighter) a part gets under a finger or a pointer, and how much smaller a button under a finger, as a multiple of the look's own; 0 leaves it as it is.
-- `double? lift`: How strong the shadows of what floats are, as a multiple of the look's own; 0 for none.
+- `Color? accent`: The accent colour: what is on, what is chosen, and the main button.
+- `Color? onAccent`: Text and icons on `accent`.
+- `double? corners`: The corners, as a multiple of One UI's own: 0 is square.
+- `double? smooth`: How smoothly the corners of groups, cards and menus go into their sides: 1 as in One UI, 0 for quarter circles.
+- `bool? lines`: Whether there are lines between the rows of a group.
+- `double? headroom`: The height of the empty space above a page with its large title, as a share of the window's height; 0 for none.
+- `double? glow`: How strong a `OneGlow` is, as a multiple of One UI's own; 0 for none.
+- `OneGlass? glass`: How much of what is behind them shows through dialogs, menus, bars and round buttons above a page; nothing with `OneGlass.solid`.
+- `double? track`: The height of a slider's bar.
+- `double? press`: How much a component changes its colour when it is hovered or pressed, and how much smaller a button gets, as a multiple of One UI's own; 0 for not at all.
+- `double? lift`: How strong the shadows are, as a multiple of One UI's own; 0 for none.
 
 ## `OneIcon`
 
-An icon with round lines.
+An icon with rounded lines.
 
 `OneIcon(icon, …)`
 
 - `OneIconData icon`: The icon.
-- `double? size`: Its size; the `IconTheme`'s when null.
-- `Color? color`: Its colour; the `IconTheme`'s when null.
-- `double? weight`: How thick its lines are, in the units of its box; 1.75 when null, and finer where a part shows it large.
+- `double? size`: Its size; null takes that of the `IconTheme`.
+- `Color? color`: Its colour; null takes that of the `IconTheme`.
+- `double? weight`: The width of its lines, in the units of its box; null takes 1.75, or less where a component shows it large.
 - `String? semanticLabel`: The name for a screen reader.
-- `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in One UI's own theme, it does).
+- `bool? applyTextScaling`: Whether it grows with the text size; null takes the setting of the `IconTheme`, which is yes in One UI.
 
 ## Its pieces
 
 `OneGlass(…)`
 
-- `Color? tint`: The colour of these pieces; each one's own when null.
-- `double? through`: How much of what lies behind comes through; 0 for none.
-- `double? blur`: How far what lies behind is blurred.
-- `double? vividness`: How strong the colours behind come through; at 0 as they are.
-- `double? edge`: How bright the thin line on their edge is; 0 for none.
+- `Color? tint`: The colour of these surfaces; null takes that of each component.
+- `double? through`: How much of what is behind them shows through; 0 for nothing.
+- `double? blur`: How strongly what is behind it is blurred.
+- `double? vividness`: How strong the colours behind it are; with 0 they stay as they are.
+- `double? edge`: How bright their thin outline is; 0 for none.
 
 `OneGlow(…)`
 
-- `Color? color`: The colour where it is strongest; made from the accent when null.
-- `Color? page`: The colour of the page it lies on; the theme's when null.
+- `Color? color`: The colour where it is strongest; null makes it from the accent colour.
+- `Color? page`: The colour of the page behind it; null takes the theme's.
 - `Alignment place = const Alignment(0, 0.54)`: Where on the page it is strongest.
 
 `OneIconData(path, …)`
 
-- `String path`: The SVG path data.
-- `Size box = const Size(24, 24)`: The box the path lies in.
-- `bool directional = false`: Whether it points along the reading direction, and is mirrored from right to left.
-- `bool filled = false`: Whether it is a shape and not lines.
+- `String path`: The path, as in the `d` of an SVG path.
+- `Size box = const Size(24, 24)`: The box that the path is in.
+- `bool directional = false`: Whether it is mirrored where the text runs from right to left.
+- `bool filled = false`: Whether it is a filled shape and not lines.
