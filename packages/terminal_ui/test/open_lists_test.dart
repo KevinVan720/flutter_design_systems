@@ -8,6 +8,7 @@
 // the field, so Escape, however it opened, gives the focus back to it. Its
 // rows stand a cell inside the frame each side, as a menu's do.
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_parts.dart'
@@ -57,6 +58,27 @@ Future<void> _click(WidgetTester tester, Finder f) async {
   // Off the list, so no row is under the pointer.
   await mouse.moveTo(const Offset(2, 2));
   await _settle(tester);
+}
+
+// The colour at a place of [page] as drawn, one pixel a point.
+Future<int Function(int x, int y)> _picture(
+  WidgetTester tester,
+  GlobalKey page,
+) async {
+  final box = page.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  final (width, data) = (await tester.runAsync(() async {
+    final image = await box.toImage();
+    final data = await image.toByteData();
+    image.dispose();
+    return (box.size.width.round(), data!);
+  }))!;
+  return (x, y) {
+    final at = (y * width + x) * 4;
+    return data.getUint8(at + 3) << 24 |
+        data.getUint8(at) << 16 |
+        data.getUint8(at + 1) << 8 |
+        data.getUint8(at + 2);
+  };
 }
 
 // The select's rows that show the keys' block.
@@ -220,6 +242,66 @@ void main() {
           } else {
             expect(list.top, closeTo(at.bottom - over * line, .01));
           }
+        }, variant: _desk);
+      }
+
+      // Words in every row round the field: none is cut in half by the list's frame.
+      for (final over in const [false, true]) {
+        testWidgets('$name covers the rows its frame ends in'
+            '${over ? ', over it' : ''}', (tester) async {
+          final built = field(null);
+          final words = Text(
+            'm' * 24,
+            style: TermThemeData.dark().dimStyle,
+          );
+          final page = GlobalKey();
+          tester.view
+            ..physicalSize = const Size(800, 900)
+            ..devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          final rows = 860 ~/ const TermGrid().lineHeight - 6;
+          await tester.pumpWidget(
+            RepaintBoundary(
+              key: page,
+              child: _host(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (var i = 0; i < (over ? rows : 1); i++) words,
+                    built,
+                    for (var i = 0; i < (over ? 1 : rows); i++) words,
+                  ],
+                ),
+              ),
+            ),
+          );
+          await _click(tester, find.byWidget(built));
+          await tester.pumpAndSettle();
+          final list = tester.getRect(find.byType(TermPane).last);
+          final half = const TermGrid().lineHeight / 2;
+          final picture = await _picture(tester, page);
+          final ground = TermThemeData.dark().background.toARGB32();
+          // Off the frame's double line in the row's middle.
+          final row = over
+              ? Rect.fromLTRB(list.left, list.top, list.right, list.top + half)
+              : Rect.fromLTRB(
+                  list.left,
+                  list.bottom - half,
+                  list.right,
+                  list.bottom,
+                );
+          final (from, to) = over
+              ? (row.top.ceil(), (row.bottom - 4).floor())
+              : ((row.top + 4).ceil(), row.bottom.floor());
+          expect(to - from, greaterThan(2));
+          expect(
+            {
+              for (var y = from; y < to; y++)
+                for (var x = row.left.ceil(); x < row.right.floor(); x++)
+                  picture(x, y),
+            },
+            {ground},
+          );
         }, variant: _desk);
       }
     }

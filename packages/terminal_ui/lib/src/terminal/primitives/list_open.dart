@@ -58,6 +58,9 @@ class TermListOpen extends InheritedWidget {
 /// a line further down it would run through the next field's label. Over the
 /// field it keeps off the label in the field's upper line, and where the field
 /// [hasWords] in its lower line, help or an error, it keeps off those.
+///
+/// The rows its frame ends in are its own whole, as cells on a screen are: a label
+/// standing in one isn't cut in half.
 class TermOnFieldEdge extends StatelessWidget {
   /// [list] on [side] of its field.
   const TermOnFieldEdge({
@@ -77,12 +80,51 @@ class TermOnFieldEdge extends StatelessWidget {
   final Widget list;
 
   @override
-  Widget build(BuildContext context) => Transform.translate(
-    offset: side == RawPopoverSide.below && !hasWords
-        ? Offset(0, -context.termGrid.lineHeight)
-        : Offset.zero,
-    child: list,
-  );
+  Widget build(BuildContext context) {
+    final line = context.termGrid.lineHeight;
+    final joined = side == RawPopoverSide.below && !hasWords;
+    return Transform.translate(
+      offset: joined ? Offset(0, -line) : Offset.zero,
+      child: CustomPaint(
+        painter: _EndRows(
+          color: TermTheme.of(context).background,
+          line: line,
+          first: !joined,
+        ),
+        child: list,
+      ),
+    );
+  }
+}
+
+// The page's background in the outer half of a frame's last row, and of its [first]:
+// the frame's line runs through the row's middle.
+class _EndRows extends CustomPainter {
+  const _EndRows({
+    required this.color,
+    required this.line,
+    required this.first,
+  });
+
+  final Color color;
+  final double line;
+  final bool first;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.height < 2 * line) return;
+    final paint = Paint()..color = color;
+    final half = line / 2;
+    if (first) canvas.drawRect(Offset.zero & Size(size.width, half), paint);
+    canvas.drawRect(
+      Offset(0, size.height - half) & Size(size.width, half),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_EndRows old) =>
+      old.color != color || old.line != line || old.first != first;
 }
 
 /// Calls [onChanged] with true once [child], a field's list, is built and

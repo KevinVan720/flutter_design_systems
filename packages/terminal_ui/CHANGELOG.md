@@ -3,7 +3,8 @@
 ### Fixed
 
 - What a field opens has its upper line on the field's own lower one, so it covers the next field's label whole. It ran
-  through the label's letters. Where the field has help or an error there, the list keeps under those.
+  through the label's letters. Where the field has help or an error there, the list keeps under those. The row its frame
+  ends in is covered whole too.
 - A field near the window's edge opens its list and its calendar in its own columns. They stood half a character to the
   side.
 - The list of a `TermCombobox`, a `TermTagInput`, a `TermMentions` and a `TermCommandPalette` marks one row: in the
