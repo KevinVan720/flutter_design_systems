@@ -12,7 +12,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## How it is made
 
-`showPixelActionSheet(…)` gives `Future<void>`: Shows a `PixelActionSheet` of `actions` at the screen's foot, and in the middle of a window `dialogFrom` wide, over a dithered scrim.
+`showPixelActionSheet(…)` gives `Future<void>`: Opens a `PixelActionSheet` at the bottom of the window, or in the middle from a window width of `dialogFrom`.
 
 - `required BuildContext context`
 - `required List<PixelSheetAction> actions`: Lists the choices in reading order: each a `PixelSheetAction` with its label, a glyph if it has one, and the danger colour for one that destroys.
@@ -26,11 +26,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `PixelSheetAction(label, …)`
 
-- `Widget label`: What it says: usually a `Text`.
-- `required VoidCallback onPressed`: What it does; the sheet closes first.
-- `bool isDestructiveAction = false`: Whether it destroys something: its words take the danger colour.
-- `Widget? icon`: A glyph before its label.
-- `String? semanticLabel`: What a screen reader calls it, when `label` is not text.
+- `Widget label`: The label, usually a `Text`.
+- `required VoidCallback onPressed`: Called when it is chosen, after `showPixelActionSheet` has closed the sheet.
+- `bool isDestructiveAction = false`: Whether the action destroys something.
+- `Widget? icon`: An icon before the label.
+- `String? semanticLabel`: The name for a screen reader, when `label` isn't a text.
 
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md), [`PixelText`](drawn-in-pixels.md).
 

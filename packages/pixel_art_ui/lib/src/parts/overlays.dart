@@ -21,34 +21,30 @@ import 'focus.dart';
 import 'route_theme.dart';
 import 'select.dart';
 
-/// A menu's row, divider or submenu: its label, its press, its shortcut,
-/// its check.
+/// A row of a menu: an action, a line or a submenu.
 ///
 /// {@category Overlays}
 typedef PixelMenuEntry = RawMenuEntry;
 
-/// The side of its control a popover, a tip or a tour's card takes.
+/// The side of a control on which a popover, a tooltip or the card of a tour
+/// is.
 ///
 /// {@category Overlays}
 typedef PixelPopoverSide = RawPopoverSide;
 
-/// The screen's edge a side sheet stands at, in reading order.
+/// The side of the window at which a side sheet is, in the reading direction.
 ///
 /// {@category Overlays}
 typedef PixelSheetEdge = RawSheetEdge;
 
-/// A popover's or a menu's control's handle on it: open, close, toggle,
-/// isOpen.
+/// Opens and closes the popover or the menu of a button.
 ///
 /// {@category Overlays}
 typedef PixelOverlayAnchor = RawOverlayAnchor;
 
-/// A popover's window: the surface, framed, its light from the top,
-/// unrolling in three steps with [animation] (at once without one) from
-/// the edge facing its anchor ([side]), [child] 6 art pixels in. It takes
-/// its whole size from the first step, so its anchor's overlay picks the
-/// side with room for all of it. A date picker's calendar stands on one,
-/// and a popover of an app's own.
+/// The box of a popover, around [child].
+///
+/// A [PixelPopover] has one already; this one is for a popover of your own.
 ///
 /// ```dart
 /// PixelPopoverWindow(
@@ -60,7 +56,7 @@ typedef PixelOverlayAnchor = RawOverlayAnchor;
 ///
 /// {@category Overlays}
 class PixelPopoverWindow extends StatelessWidget {
-  /// A window round [child].
+  /// A box around [child].
   const PixelPopoverWindow({
     super.key,
     required this.child,
@@ -69,21 +65,18 @@ class PixelPopoverWindow extends StatelessWidget {
     this.style,
   });
 
-  /// What it holds.
+  /// The content.
   final Widget child;
 
-  /// Its travel, 0 to 1; null, open.
+  /// The animation that opens it, from 0 to 1; when null, it is open.
   final Animation<double>? animation;
 
-  /// The side of its anchor it stands on ([RawPopoverInfo.side]): over its
-  /// anchor, it unrolls up from its foot.
+  /// The side of the button on which it is, from [RawPopoverInfo.side].
   final PixelPopoverSide side;
 
-  /// Overrides, over [PixelThemeData.popoverStyle]: the window
-  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), its frame
-  /// (`sideColor`) and the room inside it (`padding`, whole art pixels).
+  /// Its style, over [PixelThemeData.popoverStyle].
   ///
-  /// Reads only `backgroundColor`, `sideColor`, `padding` and `slots`.
+  /// Uses only `backgroundColor`, `sideColor`, `padding` and `slots`.
   final PixelStyle? style;
 
   @override
@@ -154,9 +147,8 @@ class PixelPopoverWindow extends StatelessWidget {
   }
 }
 
-/// [child] at its whole size, painted and reached only in the [fraction] of
-/// it shown, cut on a whole art pixel as its window is: its top part, at
-/// its top or, [fromFoot], at its foot.
+/// The visible [fraction] of [child] while it opens, from its top, or from its
+/// bottom with [fromFoot].
 class _Unrolled extends SingleChildRenderObjectWidget {
   const _Unrolled({
     required this.fraction,
@@ -257,10 +249,10 @@ class _RenderUnrolled extends RenderProxyBox {
   }
 }
 
-/// A tip over [child]: a small plate in the text colour, its words in the
-/// page colour, shown after a pointer rests on [child] half a second, on a
-/// long press, and at once on the keyboard's focus. The plate is flat: a tip
-/// never stands up from the page.
+/// A short text about a control, shown when the pointer stays on it, on a long
+/// press or when it gets the keyboard's focus.
+///
+/// Don't put anything important in it: not everybody gets to see it.
 ///
 /// ```dart
 /// PixelTooltip(
@@ -275,7 +267,7 @@ class _RenderUnrolled extends RenderProxyBox {
 ///
 /// {@category Overlays}
 class PixelTooltip extends StatelessWidget {
-  /// A tip reading [message], or showing [richMessage].
+  /// A tooltip for [child], with [message] or [richMessage].
   const PixelTooltip({
     super.key,
     this.message,
@@ -284,22 +276,20 @@ class PixelTooltip extends StatelessWidget {
     this.style,
   }) : assert(message != null || richMessage != null);
 
-  /// What it says; a screen reader hears it with [child].
+  /// The text. A screen reader reads it with [child].
   final String? message;
 
-  /// What it shows in place of [message]: a [Text.rich], say. A screen reader
-  /// hears [message] when it is given.
+  /// Shown instead of [message], such as a [Text.rich]. A screen reader reads
+  /// [message] when you give both.
   final Widget? richMessage;
 
-  /// The control it explains.
+  /// The control.
   final Widget child;
 
-  /// Overrides, over [PixelThemeData.tooltipStyle]: the plate
-  /// (`backgroundColor`), its words (`foregroundColor`, `textStyle`) and the
-  /// room inside it (`padding`, whole art pixels, 3 of its own).
+  /// Its style, over [PixelThemeData.tooltipStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `textStyle`, `padding`
-  /// and `slots`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `textStyle`, `padding` and
+  /// `slots`.
   final PixelStyle? style;
 
   @override
@@ -372,11 +362,9 @@ class PixelTooltip extends StatelessWidget {
   }
 }
 
-/// A popover: [builder] draws the control that opens it (call the anchor's
-/// [RawOverlayAnchor.toggle]), [content] what it holds, in a
-/// [PixelPopoverWindow] [width] art pixels wide, under the control or over
-/// it where there is no room. Escape, a press outside or [content]'s close
-/// shuts it, and the focus goes back to the control.
+/// A panel with a few controls or some text beside [builder]'s button.
+///
+/// Escape or a press outside closes it, and the focus goes back to the button.
 ///
 /// ```dart
 /// PixelPopover(
@@ -388,7 +376,7 @@ class PixelTooltip extends StatelessWidget {
 ///
 /// {@category Overlays}
 class PixelPopover extends StatelessWidget {
-  /// A popover opened from [builder]'s control.
+  /// A popover for the button that [builder] builds.
   const PixelPopover({
     super.key,
     required this.builder,
@@ -399,23 +387,23 @@ class PixelPopover extends StatelessWidget {
     this.style,
   });
 
-  /// The control that opens it.
+  /// Builds the button. Call `toggle` of the anchor when it is pressed.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
-  /// What it holds; close shuts it.
+  /// Builds the content. Call `close` to close it.
   final Widget Function(BuildContext context, VoidCallback close) content;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its width, in art pixels; a narrow screen takes it in.
+  /// The width in art pixels; less in a narrow window.
   final int width;
 
-  /// Which edge of the control it keeps to: the end for one at the end of a
-  /// page.
+  /// Which side of the button it is aligned with. Use the end for a button at
+  /// the end of a page.
   final RawPopoverAlign align;
 
-  /// Overrides, as [PixelPopoverWindow.style].
+  /// Its style, as [PixelPopoverWindow.style].
   final PixelStyle? style;
 
   @override
@@ -438,10 +426,11 @@ class PixelPopover extends StatelessWidget {
   }
 }
 
-/// A card that shows while a pointer rests on [child] (or the keyboard's
-/// focus is on it, or a finger holds it): a person's card over their name,
-/// a book's blurb over its title. It takes no focus; what it says is a
-/// glance, so what needs a press belongs on a page or a popover.
+/// Shows more about [child] while the pointer is on it or it has the keyboard's
+/// focus, such as a card about a person.
+///
+/// Nothing in it can get the focus, so put buttons in a [PixelPopover] or on a
+/// page.
 ///
 /// ```dart
 /// PixelHoverCard(
@@ -452,7 +441,7 @@ class PixelPopover extends StatelessWidget {
 ///
 /// {@category Overlays}
 class PixelHoverCard extends StatelessWidget {
-  /// A card over [child].
+  /// A card for [child].
   const PixelHoverCard({
     super.key,
     required this.card,
@@ -461,16 +450,16 @@ class PixelHoverCard extends StatelessWidget {
     this.style,
   });
 
-  /// What the card shows.
+  /// Builds the content of the card.
   final WidgetBuilder card;
 
-  /// What it is about.
+  /// The widget that the card is about.
   final Widget child;
 
-  /// Its width, in art pixels.
+  /// The width of the card, in art pixels.
   final int width;
 
-  /// Overrides, as [PixelPopoverWindow.style].
+  /// Its style, as [PixelPopoverWindow.style].
   final PixelStyle? style;
 
   @override
@@ -549,11 +538,10 @@ class _OverlayCard extends StatelessWidget {
   }
 }
 
-/// A menu of [entries] that opens over [child] where a person asks for it:
-/// a right click or a long press at the pointer, Shift+F10 or the Menu key
-/// at the focus. Its rows are the select's (a lit band, the cursor's two
-/// bars at its ends), a shortcut at a row's end, a submenu's arrow, a
-/// destructive row in the danger colour.
+/// A menu for [child] that opens with a right click, a long press, or Shift+F10
+/// or the menu key.
+///
+/// Not everybody finds it, so put its actions in another place too.
 ///
 /// ```dart
 /// PixelContextMenu(
@@ -568,7 +556,7 @@ class _OverlayCard extends StatelessWidget {
 ///
 /// {@category Overlays}
 class PixelContextMenu extends StatelessWidget {
-  /// A menu over [child].
+  /// A menu with [entries] for [child].
   const PixelContextMenu({
     super.key,
     required this.entries,
@@ -577,17 +565,17 @@ class PixelContextMenu extends StatelessWidget {
     this.style,
   });
 
-  /// Its rows, dividers and submenus.
+  /// The rows, lines and submenus, in order.
   final List<RawMenuEntry> entries;
 
-  /// The region that opens it.
+  /// The widget that the menu is for.
   final Widget child;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [PixelThemeData.menuStyle], as [PixelMenuWindow.style]
-  /// and [PixelMenuRow.style].
+  /// Its style, over [PixelThemeData.menuStyle], as [PixelMenuWindow.style] and
+  /// [PixelMenuRow.style].
   final PixelStyle? style;
 
   @override
@@ -616,13 +604,10 @@ class PixelContextMenu extends StatelessWidget {
   }
 }
 
-/// A menu that opens from a key: [builder] draws the key (call the anchor's
-/// [RawOverlayAnchor.toggle]), and [entries] stand in a [PixelMenuWindow]
-/// under it, or over it where there is no room. Its rows are the context
-/// menu's: a lit band between the cursor's two bars, a shortcut at a row's
-/// end, a destructive row in the danger colour. The arrows move the lit
-/// row; Enter or a press closes the menu, then runs the row. Escape closes
-/// it, and the focus goes back to the key.
+/// A menu of actions that opens from a button.
+///
+/// [builder] builds the button and opens the menu with `anchor.toggle`. The
+/// arrow keys move between the rows, and Escape closes it.
 ///
 /// ```dart
 /// PixelMenu(
@@ -642,7 +627,7 @@ class PixelContextMenu extends StatelessWidget {
 ///
 /// {@category Overlays}
 class PixelMenu extends StatelessWidget {
-  /// A menu of [entries] opened from [builder]'s key.
+  /// A menu with [entries].
   const PixelMenu({
     super.key,
     required this.entries,
@@ -652,21 +637,22 @@ class PixelMenu extends StatelessWidget {
     this.style,
   });
 
-  /// Its rows and dividers. A submenu opens from a [PixelContextMenu] or a
-  /// [PixelMenuBar], not from here.
+  /// The rows and lines, in order. They can't have submenus; for those take a
+  /// [PixelContextMenu] or a [PixelMenuBar].
   final List<RawMenuEntry> entries;
 
-  /// The key that opens it.
+  /// Builds the button. Call `toggle` of the anchor when it is pressed.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Which edge of the key it keeps to: the end for one at the end of a page.
+  /// Which side of the button it is aligned with. Use the end for a button at
+  /// the end of a page.
   final RawPopoverAlign align;
 
-  /// Overrides, over [PixelThemeData.menuStyle], as [PixelMenuWindow.style]
-  /// and [PixelMenuRow.style].
+  /// Its style, over [PixelThemeData.menuStyle], as [PixelMenuWindow.style] and
+  /// [PixelMenuRow.style].
   final PixelStyle? style;
 
   @override
@@ -729,11 +715,10 @@ class PixelMenu extends StatelessWidget {
   }
 }
 
-/// A row for [entry] in a menu, a context menu or a menu bar's menu: its
-/// label, its leading glyph, a check when it is checked, its shortcut or a
-/// submenu's arrow at its end. With [reserveLeading], a row with no glyph
-/// keeps a glyph's room, so the labels of a menu where some rows have one
-/// line up.
+/// The row of [entry] in a menu.
+///
+/// With [reserveLeading] a row without an icon leaves space for one, so that
+/// all labels start at the same place.
 ///
 /// {@category Overlays}
 Widget pixelMenuEntryRow(
@@ -780,8 +765,7 @@ Widget pixelMenuEntryRow(
   );
 }
 
-/// A menu's divider: a dotted line across it, with 3 art pixels of room
-/// above and under it.
+/// The line between two groups in a menu.
 ///
 /// {@category Overlays}
 Widget pixelMenuDivider(BuildContext context) {
@@ -826,15 +810,15 @@ class _MenuColumn extends StatelessWidget {
   }
 }
 
-/// A bottom sheet's panel: the surface rising from the screen's foot, its
-/// top corners stepped, a grip to drag it by, [title] with a close key,
-/// [child] scrolling under it and [footer]'s buttons at its end, the same
-/// room on every side. In the middle of a wide window all its corners show, and
-/// it has no grip. [showPixelBottomSheet] puts one on the screen.
+/// The panel of a sheet at the bottom of the window, with a [title], [child]
+/// and the buttons in [footer].
+///
+/// Show it with [showPixelBottomSheet]. The content scrolls when it is too
+/// long.
 ///
 /// {@category Overlays}
 class PixelSheet extends StatelessWidget {
-  /// A panel holding [child].
+  /// A sheet with [child].
   const PixelSheet({
     super.key,
     required this.child,
@@ -845,28 +829,25 @@ class PixelSheet extends StatelessWidget {
     this.style,
   });
 
-  /// What it holds.
+  /// The content.
   final Widget child;
 
-  /// Its title: usually a [Text].
+  /// The title, usually a [Text].
   final Widget? title;
 
-  /// Its buttons, the main one last.
+  /// The buttons at the bottom, the main one last.
   final List<Widget> footer;
 
-  /// The close key's press; null, no close key.
+  /// Called when the close button is pressed; null shows no button.
   final VoidCallback? onClose;
 
-  /// The scroll controller of [child]'s scroll view, which a sheet's drag
-  /// hands over to.
+  /// The controller for scrolling [child]. With that of the route, a drag at
+  /// the top of the content moves the sheet.
   final ScrollController? scrollController;
 
-  /// Overrides, over [PixelThemeData.sheetStyle]: the panel
-  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`; `sideColor` its
-  /// frame), the title (`foregroundColor`, `textStyle`) and the room inside
-  /// it (`padding`, 8 art pixels of its own).
+  /// Its style, over [PixelThemeData.sheetStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `sideColor`, `padding`,
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `padding`,
   /// `textStyle` and `slots`.
   final PixelStyle? style;
 
@@ -1051,13 +1032,13 @@ class _PanelHeading extends StatelessWidget {
   }
 }
 
-/// Shows a [PixelSheet] holding [builder]'s content over a dithered scrim,
-/// rising in four frames (at once under Reduce Motion). A drag on its grip
-/// or its content moves it, and down far enough closes it; so do Escape,
-/// back, its close key and a press on the scrim unless
-/// [barrierDismissible] is false. It is [maxWidth] art pixels wide at most. In
-/// a window [dialogFrom] wide it stands in the middle, as a dialog; null keeps
-/// it at the foot there too.
+/// Opens a sheet at the bottom of the window, with the content of [builder].
+///
+/// A drag down, Escape, back and its close button close it, and so does a press
+/// outside unless [barrierDismissible] is false.
+///
+/// It is up to [maxWidth] art pixels wide. From a window width of [dialogFrom]
+/// it is a dialog in the middle; null keeps it at the bottom.
 ///
 /// ```dart
 /// showPixelBottomSheet<void>(
@@ -1147,14 +1128,14 @@ Future<T?> _pushSheet<T>(
   );
 }
 
-/// A side sheet's panel: the surface standing the screen's full height at
-/// [edge], its corners stepped on the side facing the page, [title] with a
-/// close key, [child] scrolling under it, [footer]'s buttons at its foot.
-/// [showPixelSideSheet] puts one on the screen.
+/// The panel of a sheet at the side of the window, with a [title], [child] and
+/// the buttons in [footer].
+///
+/// Show it with [showPixelSideSheet].
 ///
 /// {@category Overlays}
 class PixelSideSheet extends StatelessWidget {
-  /// A panel holding [child].
+  /// A sheet with [child].
   const PixelSideSheet({
     super.key,
     required this.child,
@@ -1165,22 +1146,22 @@ class PixelSideSheet extends StatelessWidget {
     this.style,
   });
 
-  /// What it holds.
+  /// The content.
   final Widget child;
 
-  /// Its title: usually a [Text].
+  /// The title, usually a [Text].
   final Widget? title;
 
-  /// Its buttons, the main one last.
+  /// The buttons at the bottom, the main one last.
   final List<Widget> footer;
 
-  /// The close key's press; null, no close key.
+  /// Called when the close button is pressed; null shows no button.
   final VoidCallback? onClose;
 
-  /// The screen's edge it stands at, in reading order.
+  /// The side of the window, in the reading direction.
   final RawSheetEdge edge;
 
-  /// Overrides, as [PixelSheet.style].
+  /// Its style, as [PixelSheet.style].
   final PixelStyle? style;
 
   @override
@@ -1262,10 +1243,11 @@ class PixelSideSheet extends StatelessWidget {
   }
 }
 
-/// Shows a [PixelSideSheet] holding [builder]'s content at [edge] over a
-/// dithered scrim, sliding in four frames (at once under Reduce Motion),
-/// [width] art pixels wide (less on a narrow screen). A drag toward its
-/// edge, Escape, back, its close key and a press on the scrim close it.
+/// Opens a sheet at the side of the window, with the content of [builder].
+///
+/// It is [width] art pixels wide, or less in a narrow window. A drag to its
+/// side, Escape, back and its close button close it, and so does a press
+/// outside unless [barrierDismissible] is false.
 ///
 /// {@category Overlays}
 Future<T?> showPixelSideSheet<T>({
@@ -1306,12 +1288,12 @@ Future<T?> showPixelSideSheet<T>({
   );
 }
 
-/// One of a [PixelActionSheet]'s commands.
+/// An action of a [PixelActionSheet].
 ///
 /// {@category Overlays}
 @immutable
 class PixelSheetAction {
-  /// A command reading [label].
+  /// An action with [label].
   const PixelSheetAction(
     this.label, {
     required this.onPressed,
@@ -1320,30 +1302,31 @@ class PixelSheetAction {
     this.semanticLabel,
   });
 
-  /// What it says: usually a [Text].
+  /// The label, usually a [Text].
   final Widget label;
 
-  /// What it does; the sheet closes first.
+  /// Called when it is chosen, after [showPixelActionSheet] has closed the
+  /// sheet.
   final VoidCallback onPressed;
 
-  /// Whether it destroys something: its words take the danger colour.
+  /// Whether the action destroys something. Its text then has the danger
+  /// colour.
   final bool isDestructiveAction;
 
-  /// A glyph before its label.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// What a screen reader calls it, when [label] is not text.
+  /// The name for a screen reader, when [label] isn't a text.
   final String? semanticLabel;
 }
 
-/// A command menu at the screen's foot: [title] and [message] over a
-/// window of [actions], one row each (the select's rows: a lit band, the
-/// cursor's two bars), and a Cancel key of its own under the window.
-/// [showPixelActionSheet] puts one on the screen.
+/// A sheet with actions, one below the other, and a Cancel button.
+///
+/// Show it with [showPixelActionSheet].
 ///
 /// {@category Overlays}
 class PixelActionSheet extends StatelessWidget {
-  /// A sheet of [actions].
+  /// A sheet with [actions].
   const PixelActionSheet({
     super.key,
     required this.actions,
@@ -1354,27 +1337,25 @@ class PixelActionSheet extends StatelessWidget {
     this.style,
   });
 
-  /// Its commands.
+  /// The actions, in order.
   final List<PixelSheetAction> actions;
 
-  /// The Cancel key's press.
+  /// Called when Cancel is pressed.
   final VoidCallback onCancel;
 
-  /// What it is about.
+  /// The title.
   final Widget? title;
 
-  /// More about it.
+  /// A text below the title.
   final Widget? message;
 
-  /// The Cancel key's words; null, the localized Cancel.
+  /// The label of the Cancel button; "Cancel" in the app's language when null.
   final Widget? cancelLabel;
 
-  /// Overrides, over [PixelThemeData.actionSheetStyle]: the window
-  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`; `sideColor` its
-  /// frame) and the title (`foregroundColor`, `textStyle`).
+  /// Its style, over [PixelThemeData.actionSheetStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `sideColor`,
-  /// `textStyle` and `slots`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `textStyle`
+  /// and `slots`.
   final PixelStyle? style;
 
   @override
@@ -1509,9 +1490,11 @@ class _ActionRow extends StatelessWidget {
   );
 }
 
-/// Shows a [PixelActionSheet] of [actions] at the screen's foot, and in the
-/// middle of a window [dialogFrom] wide, over a dithered scrim. A command closes it before it runs; Cancel, Escape,
-/// back and a press on the scrim close it running nothing.
+/// Opens a [PixelActionSheet] at the bottom of the window, or in the middle
+/// from a window width of [dialogFrom].
+///
+/// It closes before the chosen action is called. Cancel, Escape, back and a
+/// press outside close it without an action.
 ///
 /// ```dart
 /// showPixelActionSheet(
@@ -1571,15 +1554,15 @@ Widget _handsDrags(RawBottomSheetDetails details, Widget child) =>
       child: child,
     );
 
-/// One stop of a [PixelTour]: the part it points at ([target]'s widget),
-/// what its card says, and the side the card takes. A stop with no target
-/// (a welcome, a last word) puts its card in the middle of the screen.
+/// A step of a [PixelTour].
+///
+/// Without a [target], such as for a welcome, its card is in the middle of the
+/// window.
 ///
 /// {@category Overlays}
 @immutable
 class PixelTourStep {
-  /// A stop at [target]'s widget; with no [target], a card in the middle of
-  /// the screen.
+  /// A step about [target].
   const PixelTourStep({
     this.target,
     required this.title,
@@ -1589,33 +1572,30 @@ class PixelTourStep {
     this.targetInteractive = false,
   });
 
-  /// The key of the widget it points at; null, none: the card stands in the
-  /// middle of the dithered screen.
+  /// The key of the widget that the step is about; when null, the card is in
+  /// the middle.
   final GlobalKey? target;
 
-  /// The card's title.
+  /// The title of the card.
   final Widget title;
 
-  /// The card's words.
+  /// The text of the card.
   final Widget? body;
 
-  /// What a screen reader calls the step; null, its title's text.
+  /// The name for a screen reader; the text of [title] when null.
   final String? semanticLabel;
 
-  /// The side of the target the card takes, the other where there is no
-  /// room.
+  /// The side of the target on which the card is, where it has space.
   final RawPopoverSide side;
 
-  /// Whether a press reaches the target through the spotlight.
+  /// Whether the target can be used during the step.
   final bool targetInteractive;
 }
 
-/// A guided walk over a screen: each step dithers the screen but for a
-/// spotlight round its target, framed by a line in the ink, and puts a card
-/// beside it with the step's count, title and words, and Skip, Back and
-/// Next keys. A step with no target dithers the whole screen and puts its
-/// card in the middle. Drive [step]: null while no tour runs, 0 to start;
-/// [onStepChanged] hears every move (null as it ends).
+/// Shows the user around a page: one widget after another is highlighted, with
+/// a card that explains it.
+///
+/// Set [step] to 0 to start and change it in [onStepChanged].
 ///
 /// ```dart
 /// PixelTour(
@@ -1628,7 +1608,7 @@ class PixelTourStep {
 ///
 /// {@category Overlays}
 class PixelTour extends StatelessWidget {
-  /// A tour of [steps] over [child].
+  /// A tour with [steps] over [child].
   const PixelTour({
     super.key,
     required this.steps,
@@ -1640,25 +1620,25 @@ class PixelTour extends StatelessWidget {
     this.style,
   });
 
-  /// Its stops, in order.
+  /// The steps, in order.
   final List<PixelTourStep> steps;
 
-  /// The step showing; null, none.
+  /// The index of the current step; null when the tour isn't running.
   final int? step;
 
-  /// Hears each move the card or a key asks; null as it ends.
+  /// Called with the index of the next step, and with null when the tour ends.
   final ValueChanged<int?> onStepChanged;
 
-  /// The screen it walks over.
+  /// The page.
   final Widget child;
 
-  /// Heard when the last step's Done is pressed.
+  /// Called when the user finishes the last step.
   final VoidCallback? onFinish;
 
-  /// Heard when Skip or Escape ends it.
+  /// Called when the user skips the rest or presses Escape.
   final VoidCallback? onSkip;
 
-  /// Overrides for the card, over [PixelThemeData.tourStyle], as
+  /// The style of the card, over [PixelThemeData.tourStyle], as
   /// [PixelPopoverWindow.style].
   final PixelStyle? style;
 

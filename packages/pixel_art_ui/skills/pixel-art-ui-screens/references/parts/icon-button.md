@@ -20,7 +20,7 @@ An icon button is a button with a symbol in place of words.
 - `bool flat = false`: Whether it shows no key at rest, as a bar's quiet action.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `WidgetStatesController? statesController`: Its states, to read or to set.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
 Used with it: [`PixelGapY`](page.md), [`PixelIcon`](drawn-in-pixels.md), [`PixelText`](drawn-in-pixels.md).
 

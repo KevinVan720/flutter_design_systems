@@ -24,13 +24,9 @@ import 'select.dart';
 
 part 'tag_input.dart';
 
-/// A text field: a sunken well with its words set in device pixels, so the
-/// glyphs, the caret (one art pixel wide), the selection and the composing
-/// underline all sit on the art grid at any density, through every edit,
-/// scroll and selection. Its label sits over the well, its help or error
-/// under it; focus is the corner brackets round the well.
+/// A text field with a label above it and a help or error text below.
 ///
-/// [maxLines] above 1 (or null) makes a text area.
+/// With [maxLines] above 1 or null it has several lines.
 ///
 /// ```dart
 /// PixelTextField(labelText: 'Title', hintText: 'A book', onChanged: (v) => title = v)
@@ -133,55 +129,60 @@ class PixelTextField extends StatefulWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the well; it marks the field in error.
+  /// The error text under it; null when there is no error.
   final String? errorText;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// A glyph at the well's start.
+  /// An icon before the text.
   final Widget? leading;
 
-  /// A glyph or a short word at the well's end.
+  /// An icon, a button or a short text after the text. A field with an error
+  /// shows the error icon instead.
   final Widget? trailing;
 
-  /// Words before the text inside the well, muted ("https://", "\$").
+  /// A text before the user's text, such as "https://" or a currency.
   final String? prefixText;
 
-  /// Words after the text inside the well, muted ("kg", ".com").
+  /// A text after the user's text, such as a unit.
   final String? suffixText;
 
   /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the reader submits.
+  /// Called with the text when the user presses Enter, or the button for done
+  /// on an on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called when editing finishes.
+  /// Called when the user submits the text, before [onSubmitted].
+  ///
+  /// When null, the focus also moves: to the next field, or out of this one
+  /// when it is done.
   final VoidCallback? onEditingComplete;
 
-  /// The keyboard.
+  /// The kind of keyboard to show, such as one for numbers.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// What the button for done on an on-screen keyboard says and does.
   final TextInputAction? textInputAction;
 
-  /// How the keyboard capitalises.
+  /// How text is capitalised while typing.
   final TextCapitalization textCapitalization;
 
   /// Whether the text is hidden.
   final bool obscureText;
 
-  /// What autofill may offer.
+  /// What autofill can fill in.
   final Iterable<String>? autofillHints;
 
-  /// Rules for what may be typed.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether the text can be read and selected but not changed.
+  /// Whether the text can be selected but not changed.
   final bool readOnly;
 
   /// Whether it takes the focus when it first appears.
@@ -190,47 +191,44 @@ class PixelTextField extends StatefulWidget {
   /// The most lines it grows to; null for no limit.
   final int? maxLines;
 
-  /// The fewest lines it shows.
+  /// The least lines it shows.
   final int? minLines;
 
-  /// The most characters it takes.
+  /// The most characters; null for no limit.
   final int? maxLength;
 
-  /// The menu over a selection: Pixel's ([PixelTextContextMenu]) unless
-  /// given; null for none.
+  /// Builds the menu for selected text; null for none.
   final EditableTextContextMenuBuilder? contextMenuBuilder;
 
-  /// States to hold on (as a state sheet does).
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Overrides, over [PixelThemeData.textFieldStyle], for the well in each
-  /// state: its face (`backgroundColor`), its outline (`sideColor`; an
-  /// error keeps the danger colour), the words (`foregroundColor`,
-  /// `textStyle`), the glyphs at its ends (`iconColor`), the room inside
-  /// (`padding`, 5, 3, 4, 3 art pixels of its own) and the least size
-  /// (`minimumSize`).
+  /// Its style, over [PixelThemeData.textFieldStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
-  /// `sideColor`, `padding`, `minimumSize` and `textStyle`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `iconColor`, `sideColor`,
+  /// `padding`, `minimumSize` and `textStyle`.
   final PixelStyle? style;
 
-  /// Checks the text in a `RawForm` (or a [Form]): what is wrong, or null.
-  /// Its answer shows under the well, as [errorText] does; [errorText] wins.
+  /// Checks the text in a `RawForm` or a [Form] and returns the error, or null
+  /// when it is good.
+  ///
+  /// An [errorText] is shown instead of it.
   final FormFieldValidator<String>? validator;
 
   /// Called with the text when the form is saved.
   final FormFieldSetter<String>? onSaved;
 
-  /// When [validator] runs on its own; null: the form's mode.
+  /// When [validator] checks the text; as the form does when null.
   final AutovalidateMode? autovalidateMode;
 
-  /// Whether an answer is required: a star after the label, and said.
+  /// Whether it must be filled in. The label then has a star.
   final bool required;
 
-  /// Words that would go on from the text (the end of an address, the rest of a
-  /// reply), shown muted after the caret while it stands at the end. Tab, the
-  /// right arrow, a swipe over the words or the small key behind them take them;
-  /// typing on narrows them, and Escape puts them away.
+  /// How the text could go on: the whole text, with what is typed at its
+  /// beginning.
+  ///
+  /// The rest is shown after the caret. Tab takes it, typing on makes it
+  /// shorter, and Escape hides it. A phone shows a button.
   final String? suggestion;
 
   @override
@@ -551,7 +549,7 @@ class _TakeKey extends StatefulWidget {
 
   final VoidCallback take;
 
-  /// The grid it is drawn on; null, the one round it.
+  /// The grid it is drawn on; when null, that of the widgets around it.
   final PixelGrid? grid;
 
   @override
