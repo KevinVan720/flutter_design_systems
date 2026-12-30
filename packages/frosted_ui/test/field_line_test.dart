@@ -2,7 +2,7 @@
 // them on the same line does too. In a message field what stands at the end keeps
 // to the last line.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frosted_ui/frosted_ui.dart';
+import 'package:frosted_ui/frosted_parts.dart';
 import 'package:ui_core_test/field_height.dart';
 import 'package:ui_core_test/field_line.dart';
 import 'package:ui_core_test/ui_core_test.dart' show loadFontManifest;
@@ -175,6 +175,63 @@ void main() {
     },
   );
   // A search field is as high under a pointer as under a finger, 40.
+  // Its fields have their names over them, so the button is measured against the well.
+  testWidgets(
+    'a button in a field leaves its edge free',
+    (tester) async {
+      await tester.pumpWidget(
+        FrostedApp(
+          home: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FrostedTextField(
+                labelText: 'L',
+                controller: _words('Hall'),
+                trailing: FrostedIconButton(
+                  _sign,
+                  semanticLabel: 'Send',
+                  onPressed: () {},
+                ),
+              ),
+              FrostedInputGroup(
+                labelText: 'L',
+                controller: _words('Hall'),
+                suffix: FrostedIconButton(
+                  _sign,
+                  semanticLabel: 'Send',
+                  onPressed: () {},
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      for (final field in [FrostedTextField, FrostedInputGroup]) {
+        final box = tester.getRect(find.byType(field));
+        final disc = tester.getRect(
+          find
+              .descendant(
+                of: find.descendant(
+                  of: find.byType(field),
+                  matching: find.byType(FrostedIconButton),
+                ),
+                matching: find.byType(FrostedGlass),
+              )
+              .first,
+        );
+        expect(
+          box.bottom - disc.bottom,
+          greaterThanOrEqualTo(4),
+          reason: '$field',
+        );
+      }
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.macOS,
+    }),
+  );
   testFieldHeight(
     loadFonts: () => loadFontManifest(package: 'frosted_ui'),
     app: (child) => FrostedApp(home: child),

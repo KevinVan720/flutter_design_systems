@@ -21,6 +21,7 @@ import '../../parts/field_owner.dart';
 import '../../parts/field_text.dart';
 import '../../parts/field_words.dart';
 import '../../parts/hit_slop.dart';
+import '../../parts/in_field.dart';
 import '../../parts/measure.dart' show FrostedFieldWidth;
 import '../../parts/styled.dart';
 import '../../parts/suggestion.dart';
@@ -390,12 +391,15 @@ class _FrostedTextFieldState extends State<FrostedTextField>
         ? ((room.minHeight - line) / 2).clamp(0.0, double.infinity)
         : 0.0;
     // Beside several lines it has the middle of a field of one line.
-    Widget beside(Widget child) => multi && !padded
-        ? ConstrainedBox(
-            constraints: BoxConstraints(minHeight: room.minHeight),
-            child: Center(widthFactor: 1, heightFactor: 1, child: child),
-          )
-        : child;
+    Widget beside(Widget child) => FrostedInField(
+      most: room.minHeight - 8,
+      child: multi && !padded
+          ? ConstrainedBox(
+              constraints: BoxConstraints(minHeight: room.minHeight),
+              child: Center(widthFactor: 1, heightFactor: 1, child: child),
+            )
+          : child,
+    );
     final maxLength = widget.maxLength;
     // The label, the well and the help or error are drawn in the text field's
     // builder: a tap or a long press anywhere on the field reaches it, as on

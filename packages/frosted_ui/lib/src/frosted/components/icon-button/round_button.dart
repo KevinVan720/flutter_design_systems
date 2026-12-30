@@ -5,6 +5,7 @@ import '../../chrome_metrics.dart';
 import '../../parts/cut.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
+import '../../parts/in_field.dart';
 import '../../parts/styled.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
@@ -42,11 +43,11 @@ enum FrostedIconButtonSize {
   double of(BuildContext context) {
     final t = FrostedTheme.of(context);
     final steps = t.controlHeights.atDensity(t.density);
-    return switch (this) {
+    return FrostedInField.heightOf(context, switch (this) {
       regular => steps.medium,
       small => steps.small,
       large => steps.large,
-    };
+    });
   }
 }
 
