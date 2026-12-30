@@ -225,28 +225,40 @@ void checkPhone({
     }, variant: phone);
   }
 
-  testWidgets('the lowest field of a task comes over a phone\'s keyboard', (
+  testWidgets('the notes of a task come over a low phone\'s keyboard', (
     tester,
   ) async {
+    const low = 600.0;
     await open(tester, 'detail');
-    final field = find
-        .descendant(
-          of: find.byType(UnderViews),
-          matching: find.byType(EditableText),
-        )
-        .last;
-    // Its first line at the screen's foot, where the thumb is.
-    final page = Scrollable.of(tester.element(field), axis: Axis.vertical);
-    final low = page.position.pixels + tester.getRect(field).top - 790;
-    page.position.jumpTo(low.clamp(0, page.position.maxScrollExtent));
+    tester.view.physicalSize = Size(window.width, low);
     await tester.pumpAndSettle();
-    await tester.tapAt(tester.getTopLeft(field) + const Offset(20, 8));
+    final notes = typed(w.text(repository.snapshot.tasks.first.notes));
+    // The end of what is written, which the keyboard comes to stand over.
+    await tester.tapAt(tester.getBottomLeft(notes) + const Offset(40, -8));
+    await tester.pumpAndSettle();
+    final field = tester.state<EditableTextState>(notes);
+    expect(field.widget.focusNode.hasFocus, isTrue);
+    double foot() {
+      final words = field.renderEditable;
+      final caret = words.getLocalRectForCaret(words.selection!.extent);
+      return words.localToGlobal(caret.bottomLeft).dy;
+    }
+
+    expect(foot(), greaterThan(low - keyboard), reason: 'It tests nothing.');
     await raise(tester);
-    final words = tester.state<EditableTextState>(field).renderEditable;
-    final caret = words.getLocalRectForCaret(words.selection!.extent);
-    final foot = words.localToGlobal(caret.bottomLeft).dy;
-    expect(foot, lessThanOrEqualTo(874 - keyboard));
-    expect(foot, greaterThan(top));
+    expect(foot(), lessThanOrEqualTo(low - keyboard));
+    expect(
+      foot(),
+      greaterThan(
+        tester
+            .getRect(
+              find.byWidget(
+                tester.widget<UnderViews>(find.byType(UnderViews)).views,
+              ),
+            )
+            .bottom,
+      ),
+    );
   }, variant: phone);
 
   testWidgets('a new task that is made goes as it was written', (tester) async {
