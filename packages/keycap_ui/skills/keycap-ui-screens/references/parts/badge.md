@@ -16,7 +16,7 @@ A count badge shows a small number beside a name or a symbol.
 - `required int count`: The figure; none for a dot.
 - `String? semanticLabel`: What a screen reader hears; the figure when null.
 
-`KeycapBadge.dot(…)`: A badge with no figure: something new. Without `count`.
+`KeycapBadge.dot(…)`: A small dot without a number, for something new. Without `count`.
 
 Used with it: [`KeycapButton`](button.md).
 

@@ -1,4 +1,4 @@
-/// The colour picker, painted on ui_core's `RawColorPicker`.
+/// The colour picker.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -15,21 +15,14 @@ import '../strings.dart';
 import '../theme.dart';
 import 'text_fields.dart';
 
-/// A colour chosen on a saturation and brightness area, a hue slider and,
-/// with [showAlpha], an opacity slider, its hex code typed beside a swatch
-/// (shadcn's colour picker; Material has none). The area stands on the
-/// medium corner; the sliders are 12dp pill tracks (the hue's spectrum, the
-/// opacity's fade over a checker); every thumb is a 20dp circle of the
-/// colour under a 2dp `surface` ring and an `outline` hairline, which grows
-/// its state layer's halo under a pointer and wears the focus ring under
-/// the keyboard. The keys are ui_core's: the arrows step a thumb, Page Up
-/// and Down by ten; each part reads as an adjustable value.
+/// A colour picker: an area for saturation and brightness, a slider for the hue
+/// and an optional one for the opacity, and a field for the hex code.
 ///
 /// ```dart
 /// ExpressiveColorPicker(value: brand, onChanged: setBrand)
 /// ```
 class ExpressiveColorPicker extends StatefulWidget {
-  /// A picker showing [value].
+  /// A colour picker at [value].
   const ExpressiveColorPicker({
     required this.value,
     required this.onChanged,
@@ -40,26 +33,26 @@ class ExpressiveColorPicker extends StatefulWidget {
     super.key,
   });
 
-  /// Stateful visual overrides before the color picker theme: the area's
-  /// outline (shape) and the swatch's edge (side).
+  /// Its style, over [ExpressiveThemeData.colorPickerTheme].
   ///
-  /// Uses only `side`, `shape`, `corners`, `minimumSize`, `borderRadius`,
-  /// `maximumSize` and `fixedSize`.
+  /// `shape` is for the area, and `side` for the border of the sample. Uses
+  /// only these and `corners`, `borderRadius`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
   final ExpressiveComponentThemeData? style;
 
   /// The colour.
   final Color value;
 
-  /// Told each new colour; out of use when null.
+  /// Called with the new colour while it changes; null disables it.
   final ValueChanged<Color>? onChanged;
 
-  /// Whether an opacity slider stands under the hue.
+  /// Whether it has a slider for the opacity.
   final bool showAlpha;
 
-  /// Whether the hex field stands under the sliders.
+  /// Whether it has a field for the hex code.
   final bool showHex;
 
-  /// The area's height.
+  /// The height of the area.
   final double areaHeight;
 
   @override
@@ -93,8 +86,8 @@ class _ExpressiveColorPickerState extends State<ExpressiveColorPicker> {
     text: _color.hex,
   );
 
-  /// Whether the controller is taking a new [ExpressiveColorPicker.value]
-  /// from the parent, which is not a change to report back.
+  /// Whether it takes a new [ExpressiveColorPicker.value], which isn't a change
+  /// by the user.
   bool _syncing = false;
 
   void _changed() {
@@ -150,8 +143,7 @@ class _ExpressiveColorPickerState extends State<ExpressiveColorPicker> {
     );
   }
 
-  /// The halo a pointer or a press draws round a thumb: the state layer of
-  /// `onSurface` on a 40dp circle behind it.
+  /// The circle around a handle under a pointer or while it is pressed.
   Widget _halo(BuildContext context, Set<WidgetState> states, Widget thumb) {
     final t = context.expressiveTheme;
     final layer = states.contains(WidgetState.disabled)
@@ -349,7 +341,7 @@ class _ExpressiveColorPickerState extends State<ExpressiveColorPicker> {
   }
 }
 
-/// The checker an opacity shows through.
+/// The squares behind a colour that isn't opaque.
 class _Checker extends CustomPainter {
   const _Checker(this.dark, this.light, {this.shape});
 

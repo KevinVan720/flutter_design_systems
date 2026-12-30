@@ -124,6 +124,7 @@ class StudioButton extends StatelessWidget {
         );
         final text = _kind == _KeyKind.text;
         final lit = _kind == _KeyKind.lit;
+        final box = layered.grownBox(context, Size(0, theme.controlHeight));
         final disabled = states.contains(WidgetState.disabled);
         final padding =
             layered.padding(Directionality.of(context)) ??
@@ -161,10 +162,10 @@ class StudioButton extends StatelessWidget {
         );
         return RawTapTargetPadding(
           minSize: studioMinTapTargetSize(context, layered.tapTargetSize),
+          alignment: StudioInField.placeOf(context),
           child: ConstrainedBox(
-            constraints: layered.grownBox(
-              context,
-              Size(0, StudioInField.heightOf(context, theme.controlHeight)),
+            constraints: box.copyWith(
+              minHeight: StudioInField.heightOf(context, box.minHeight),
             ),
             child: AnimatedStudioSurface(
               seated: true,
@@ -412,6 +413,7 @@ class StudioIconButton extends StatelessWidget {
             StudioInField.heightOf(context, theme.controlHeight);
         return RawTapTargetPadding(
           minSize: studioMinTapTargetSize(context, layered.tapTargetSize),
+          alignment: StudioInField.placeOf(context),
           child: SizedBox.fromSize(
             size: layered.size(Size.square(side)),
             child: AnimatedStudioSurface(
@@ -590,3 +592,11 @@ class StudioTransportKey extends StatelessWidget {
     return studioNamed(context, tooltip, child: key);
   }
 }
+
+/// Whether [child] is a button with a border or a background: at the end of a
+/// field it is then as far from the end as from the top. Not exported.
+bool studioHasFace(Widget? child) => switch (child) {
+  StudioButton(:final _kind) => _kind != _KeyKind.text,
+  StudioIconButton() => true,
+  _ => false,
+};

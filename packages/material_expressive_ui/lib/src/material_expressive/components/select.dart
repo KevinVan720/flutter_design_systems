@@ -1,4 +1,4 @@
-/// Read-only selects and editable comboboxes backed by a menu of options.
+/// A field to choose from a list, and one that filters the list while typing.
 library;
 
 import 'dart:math' as math;
@@ -24,12 +24,10 @@ import 'package:ui_core/ui_core.dart';
 
 import '../glyphs.dart';
 
-/// One choice of an [ExpressiveSelect] or an [ExpressiveCombobox]: the
-/// [value] the app keeps and the [label] the field and the menu show, as
-/// Material's `DropdownMenuEntry`.
+/// One option of an [ExpressiveSelect] or an [ExpressiveCombobox].
 @immutable
 class ExpressiveSelectOption<T> {
-  /// An option standing for [value], labelled [label].
+  /// An option of [value] with [label].
   const ExpressiveSelectOption(
     this.value,
     this.label, {
@@ -39,41 +37,38 @@ class ExpressiveSelectOption<T> {
     this.enabled = true,
   });
 
-  /// What choosing the option reports.
+  /// The value it stands for.
   final T value;
 
-  /// The option's text: the field's text once chosen, what typing matches,
-  /// and the menu's row unless [labelWidget] is given.
+  /// The label. It is also the text in the field when the option is chosen, and
+  /// what typing looks for.
   final String label;
 
-  /// The menu's row in place of [label]'s text (Material's
-  /// `DropdownMenuEntry.labelWidget`); a [Text] is drawn in the menu's
-  /// lettering, any other widget as given.
+  /// What the menu shows in place of [label].
   final Widget? labelWidget;
 
-  /// A leading glyph in the menu.
+  /// An icon before the label.
   final Widget? icon;
 
   /// A second line under the label in the menu.
   final Widget? supportingText;
 
-  /// Whether it can be chosen.
+  /// Whether it can be selected.
   final bool enabled;
 }
 
-/// `ExposedDropdownMenuDefaults.TrailingIcon`: `arrow_drop_down`, pointing
-/// up while [expanded]. Size and colour come from the field's icon theme.
+/// The arrow of a select, which points up while the menu is open.
 class ExpressiveSelectTrailingIcon extends StatelessWidget {
-  /// A trailing icon, pointing up while [expanded].
+  /// An arrow that points up while [expanded].
   const ExpressiveSelectTrailingIcon({
     required this.expanded,
     this.style,
     super.key,
   });
 
-  /// Visual overrides: the arrow's colour (foregroundColor) and size (iconSize).
+  /// Its style.
   ///
-  /// Reads only `foregroundColor` and `iconSize`.
+  /// Uses only `foregroundColor` and `iconSize`.
   final ExpressiveComponentThemeData? style;
 
   /// Whether the menu is open.
@@ -113,17 +108,12 @@ class ExpressiveSelectTrailingIcon extends StatelessWidget {
 // ---------------------------------------------------------------------------
 // Select.
 
-/// An exposed dropdown menu (Compose's `ExposedDropdownMenuBox` around a
-/// read-only field): shows the chosen option's label, opens a menu of
-/// [options] below itself on a tap, Enter or Space, and reports the choice
-/// through [onChanged]. Disabled when [onChanged] is null or [enabled] is
-/// false.
+/// A field that opens a list to choose one option from.
 ///
-/// In a column it takes the column's width at every window width, as a
-/// text field does (Material's `DropdownMenu` in a form); give it a width
-/// of its own with a `SizedBox`.
+/// It is as wide as its column. For a list that people search by typing, use an
+/// [ExpressiveCombobox].
 class ExpressiveSelect<T> extends StatefulWidget {
-  /// A select of [options] with [value] chosen, reporting a choice through [onChanged].
+  /// A select with [options], of which the one for [value] is chosen.
   const ExpressiveSelect({
     required this.options,
     required this.value,
@@ -148,38 +138,36 @@ class ExpressiveSelect<T> extends StatefulWidget {
     super.key,
   });
 
-  /// The choices, in menu order.
+  /// The options, in order.
   final List<ExpressiveSelectOption<T>> options;
 
-  /// The chosen option's value; null shows [hintText] (or the bare
-  /// label).
+  /// The value of the chosen option; null for none.
   final T? value;
 
-  /// Told the value of the option chosen; the select is disabled when
-  /// null.
+  /// Called with the value the user chose; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// The field's container: filled or outlined.
+  /// Whether it is filled or has a border.
   final ExpressiveTextFieldKind kind;
 
-  /// Stateful visual overrides before the component theme.
+  /// Its style, over [ExpressiveThemeData.selectTheme].
   ///
   /// Doesn't use `iconColor`. Also uses `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// Expressive's rounded field shape.
+  /// Whether it has round ends.
   final bool rounded;
 
-  /// Expressive's tonal field colours.
+  /// Whether it has the tonal colours.
   final bool tonal;
 
-  /// The field's label.
+  /// The label.
   final String? labelText;
 
-  /// Shown while nothing is chosen.
+  /// Shown while nothing is selected.
   final String? hintText;
 
-  /// A leading icon in the field.
+  /// An icon at the start.
   final Widget? leading;
 
   /// The help text under it.
@@ -188,38 +176,32 @@ class ExpressiveSelect<T> extends StatefulWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// Checks the chosen value when an enclosing [Form] validates (or as
-  /// [autovalidateMode] says): the message it returns shows as the error,
-  /// after [errorText]. Given this, [onSaved] or [autovalidateMode], the
-  /// field is one of the [Form]'s fields.
+  /// Checks the chosen value in a [Form], and returns the error text, or null
+  /// when the value is right.
   final FormFieldValidator<T>? validator;
 
-  /// Told the chosen value when an enclosing [Form] saves.
+  /// Called with the chosen value when the [Form] is saved.
   final FormFieldSetter<T>? onSaved;
 
-  /// When [validator] runs on its own; on the [Form]'s word only when
-  /// null.
+  /// When [validator] runs by itself; when null, only with the [Form].
   final AutovalidateMode? autovalidateMode;
 
-  /// Whether the select can be used (a null [onChanged] disables it too).
+  /// Whether it can be used.
   final bool enabled;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Opens and closes the menu from the app.
+  /// Opens and closes the menu.
   final ExpressiveMenuController? controller;
 
-  /// The tallest the menu grows before it scrolls; the window bounds it
-  /// otherwise.
+  /// The largest height of the menu; null for the height of the window.
   final double? menuMaxHeight;
 
-  /// What the select is called to assistive technology ([labelText] when
-  /// null).
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// The window width from which a select stops taking its column's width:
-  /// Material's medium window class, where the shell's rail stands in.
+  /// The window width from which a page has a navigation rail.
   static const double wideFrom = ExpressiveChromeMetrics.railMinWindowWidth;
 
   @override
@@ -288,7 +270,7 @@ class _ExpressiveSelectState<T> extends State<ExpressiveSelect<T>>
   final TextEditingController _text = TextEditingController();
   ExpressiveMenuController? _ownMenu;
 
-  /// The click key pressed down on the field, toggling on its release.
+  /// The key that is held down on the field.
   LogicalKeyboardKey? _pressed;
 
   ExpressiveMenuController get _menu =>
@@ -296,8 +278,7 @@ class _ExpressiveSelectState<T> extends State<ExpressiveSelect<T>>
 
   bool get _enabled => widget.enabled && widget.onChanged != null;
 
-  /// The chosen option's icon, for a select with none of its own whose
-  /// options carry icons: its list's icons then sit under it.
+  /// The icon of the chosen option, for a field without an icon of its own.
   Widget? get _chosenIcon => switch (_chosen?.icon) {
     final Widget icon => icon,
     null => null,
@@ -345,9 +326,8 @@ class _ExpressiveSelectState<T> extends State<ExpressiveSelect<T>>
     if (_enabled) _menu.toggle();
   }
 
-  /// `expandable`'s keys: Enter or Space (on key up) toggles the menu, and
-  /// Down or Up opens it, as a listbox's field does. Opened from the
-  /// keyboard, the menu takes it on its chosen option, else its first.
+  /// Enter and Space open and close the menu, and the up and down arrows open
+  /// it.
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (!_enabled) return KeyEventResult.ignored;
     final key = event.logicalKey;
@@ -452,27 +432,18 @@ class _ExpressiveSelectState<T> extends State<ExpressiveSelect<T>>
 // ---------------------------------------------------------------------------
 // Combobox.
 
-/// Whether [option] matches what the user typed.
+/// Whether [option] fits what the user typed.
 typedef ExpressiveComboboxFilter<T> = bool Function(
   ExpressiveSelectOption<T> option,
   String query,
 );
 
-/// An editable exposed dropdown menu (Compose's `ExposedDropdownMenuBox`
-/// around an editable field, the `EditableExposedDropdownMenu` sample):
-/// typing opens a menu of the [options] that match the text ([filter]; by
-/// default, the label contains it, ignoring case) while focus and typing
-/// stay in the field. Choosing one puts its label in the field, the caret
-/// at its end, and reports it through [onSelected]. The trailing arrow
-/// opens and closes the menu on its own.
+/// A text field that shows the options that fit while the user types.
 ///
-/// While the field holds an option's label (one chosen, or set by the app),
-/// the menu offers every option, that one marked by the row's fill as a
-/// select's choice is: the field holds a choice, not text to filter by, so
-/// opening it again shows what else there is and which is chosen. Typing
-/// filters again.
+/// When an option is chosen, its label is in the field, and the menu then shows
+/// all options again. To choose without typing use an [ExpressiveSelect].
 class ExpressiveCombobox<T> extends StatefulWidget {
-  /// A combobox of [options] that match the typed text.
+  /// A field with [options].
   const ExpressiveCombobox({
     required this.options,
     this.onSelected,
@@ -505,53 +476,52 @@ class ExpressiveCombobox<T> extends StatefulWidget {
     super.key,
   });
 
-  /// Every choice, in menu order; the menu shows those [filter] keeps.
+  /// The options, in order.
   final List<ExpressiveSelectOption<T>> options;
 
-  /// Told the option chosen from the menu.
+  /// Called with the option the user chose.
   final ValueChanged<ExpressiveSelectOption<T>>? onSelected;
 
-  /// Told the text as the user types.
+  /// Called with the text while the user types.
   final ValueChanged<String>? onChanged;
 
-  /// Told the text when the user submits it (Enter); the field keeps the
-  /// focus.
+  /// Called with the text when the user presses Enter, or the button for done
+  /// on an on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// Which options the menu shows for the text typed; a case-insensitive
-  /// "label contains the text" when null.
+  /// Which options fit the text; when null, those with the text in their label.
   final ExpressiveComboboxFilter<T>? filter;
 
-  /// The text; null creates a controller.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Opens and closes the menu from the app.
+  /// Opens and closes the menu.
   final ExpressiveMenuController? menuController;
 
-  /// The field's container: filled or outlined.
+  /// Whether it is filled or has a border.
   final ExpressiveTextFieldKind kind;
 
-  /// Stateful visual overrides before the component theme.
+  /// Its style, over [ExpressiveThemeData.selectTheme].
   ///
   /// Doesn't use `iconColor`. Also uses `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// Expressive's rounded field shape.
+  /// Whether it has round ends.
   final bool rounded;
 
-  /// Expressive's tonal field colours.
+  /// Whether it has the tonal colours.
   final bool tonal;
 
-  /// The field's label.
+  /// The label.
   final String? labelText;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// A leading icon in the field.
+  /// An icon at the start.
   final Widget? leading;
 
   /// The help text under it.
@@ -560,60 +530,52 @@ class ExpressiveCombobox<T> extends StatefulWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// Checks the typed text when an enclosing [Form] validates (or as
-  /// [autovalidateMode] says): the message it returns shows as the error,
-  /// after [errorText]. Given this, [onSaved] or [autovalidateMode], the
-  /// field is one of the [Form]'s fields.
+  /// Checks the text in a [Form], and returns the error text, or null when the
+  /// text is right.
   final FormFieldValidator<String>? validator;
 
-  /// Told the typed text when an enclosing [Form] saves.
+  /// Called with the text when the [Form] is saved.
   final FormFieldSetter<String>? onSaved;
 
-  /// When [validator] runs on its own; on the [Form]'s word only when
-  /// null.
+  /// When [validator] runs by itself; when null, only with the [Form].
   final AutovalidateMode? autovalidateMode;
 
-  /// Whether the combobox can be used.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The keyboard the field asks for.
+  /// The on-screen keyboard to show.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action button.
+  /// The button for done on an on-screen keyboard.
   final TextInputAction? textInputAction;
 
-  /// How the keyboard capitalizes.
+  /// Which letters the on-screen keyboard makes capital.
   final TextCapitalization textCapitalization;
 
-  /// The tallest the menu grows before it scrolls; the window bounds it
-  /// otherwise.
+  /// The largest height of the menu; null for the height of the window.
   final double? menuMaxHeight;
 
-  /// What the combobox is called to assistive technology ([labelText] when
-  /// null).
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// What the menu says while the field holds text no option fits, in the
-  /// menu's supporting text style and colour. Null, the default, closes the menu on a
-  /// miss, as Compose's `ExposedDropdownMenu` does
-  /// (`if (filteredOptions.isNotEmpty())`), and brings it back with the
-  /// first match. [noResults] says the look's
-  /// [ExpressiveLocalizations.noResults].
+  /// What the menu shows when no option fits; when null, the menu then closes.
+  ///
+  /// [noResults] shows "No results" in the app's language.
   ///
   /// ```dart
   /// ExpressiveCombobox<String>(options: const [], emptyBuilder: ExpressiveCombobox.noResults)
   /// ```
   final WidgetBuilder? emptyBuilder;
 
-  /// An [emptyBuilder] that says the look's
-  /// [ExpressiveLocalizations.noResults] ("No results").
+  /// The text "No results", for [emptyBuilder].
   static Widget noResults(BuildContext context) =>
       Text(ExpressiveLocalizations.of(context).noResults);
 
-  /// The default [filter]: the label contains [query], ignoring case.
+  /// The usual [filter]: whether the label has [query] in it, in capitals or
+  /// not.
   static bool labelContains<T>(
     ExpressiveSelectOption<T> option,
     String query,
@@ -739,10 +701,10 @@ class _ExpressiveComboboxState<T> extends State<ExpressiveCombobox<T>>
   FocusNode? _ownFocus;
   ExpressiveMenuController? _ownMenu;
 
-  /// Whether the user wants the menu: it shows while something matches.
+  /// Whether the user opened the menu.
   bool _expanded = false;
 
-  /// The click key pressed down on the field, toggling on its release.
+  /// The key that is held down on the field.
   LogicalKeyboardKey? _pressed;
 
   TextEditingController get _text =>
@@ -751,7 +713,7 @@ class _ExpressiveComboboxState<T> extends State<ExpressiveCombobox<T>>
   ExpressiveMenuController get _menu =>
       widget.menuController ?? (_ownMenu ??= ExpressiveMenuController());
 
-  /// The option whose label the field holds: the one chosen.
+  /// The option whose label is in the field, or null.
   ExpressiveSelectOption<T>? get _chosen {
     final text = _text.text;
     for (final option in widget.options) {
@@ -760,8 +722,7 @@ class _ExpressiveComboboxState<T> extends State<ExpressiveCombobox<T>>
     return null;
   }
 
-  /// What the menu offers: every option while the field holds a choice,
-  /// those [ExpressiveCombobox.filter] keeps for the text typed otherwise.
+  /// The options to show: all when one is chosen, or those that fit the text.
   List<ExpressiveSelectOption<T>> get _matches {
     if (_chosen != null) return widget.options;
     final filter = widget.filter ?? ExpressiveCombobox.labelContains<T>;
@@ -798,22 +759,19 @@ class _ExpressiveComboboxState<T> extends State<ExpressiveCombobox<T>>
     super.dispose();
   }
 
-  /// Whether the field holds text no option fits and the app asked the
-  /// menu to say so ([ExpressiveCombobox.emptyBuilder]).
+  /// Whether to say that no option fits.
   bool _saysNoMatch(List<ExpressiveSelectOption<T>> matches) =>
       widget.emptyBuilder != null &&
       matches.isEmpty &&
       _text.text.trim().isNotEmpty;
 
-  /// Whether the menu has anything to show: a match, or the text that
-  /// nothing matches when the app gave them.
+  /// Whether the menu has something to show.
   bool get _hasMenu {
     final matches = _matches;
     return matches.isNotEmpty || _saysNoMatch(matches);
   }
 
-  /// The menu opened or closed itself (a choice, a tap outside, the app's
-  /// controller): the user's wish follows it.
+  /// Follows the menu when it opens or closes by itself.
   void _menuChanged() {
     if (!mounted) return;
     final open = _menu.isOpen;
@@ -825,10 +783,7 @@ class _ExpressiveComboboxState<T> extends State<ExpressiveCombobox<T>>
     setState(() {});
   }
 
-  /// Shows the menu while the user wants it and it has something to show
-  /// (Compose: `if (filteredOptions.isNotEmpty()) ExposedDropdownMenu(…)`;
-  /// with an [ExpressiveCombobox.emptyBuilder], typed text no option fits
-  /// keep it, to say so), after the frame that rebuilt its entries.
+  /// Shows the menu when the user wants it and there is something in it.
   void _sync() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -862,11 +817,8 @@ class _ExpressiveComboboxState<T> extends State<ExpressiveCombobox<T>>
     if (mounted) setState(() {});
   }
 
-  /// `expandable`'s keys for `PrimaryEditable`: Enter toggles the menu;
-  /// Down or Up opens it; while it is open, Down, Up or Tab hand the
-  /// keyboard to its items, on the chosen option (else the first), and
-  /// Escape closes it. While it only says nothing matches, Down and Up stay
-  /// in the field and Tab closes it and moves on.
+  /// The keys: Enter opens and closes the menu, the arrows go into it, and
+  /// Escape closes it.
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (!widget.enabled) return KeyEventResult.ignored;
     final key = event.logicalKey;
@@ -982,9 +934,7 @@ class _ExpressiveComboboxState<T> extends State<ExpressiveCombobox<T>>
   }
 }
 
-/// A combobox's trailing arrow (`menuAnchor(SecondaryEditable)`): a
-/// button, not focusable, that toggles the menu without focusing the
-/// field; announced with its expanded state.
+/// The arrow of the field, which opens the menu without moving the focus.
 class _ComboboxToggle extends StatelessWidget {
   const _ComboboxToggle({
     required this.expanded,
@@ -1033,8 +983,7 @@ class _ComboboxToggle extends StatelessWidget {
   );
 }
 
-/// Compose's `isClick` keys: Enter, the numpad's Enter, the D-pad centre
-/// and, when [space], the space bar.
+/// Whether [key] works as a press.
 bool _isClickKey(LogicalKeyboardKey key, {required bool space}) =>
     key == LogicalKeyboardKey.enter ||
     key == LogicalKeyboardKey.numpadEnter ||

@@ -17,10 +17,10 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `required ValueChanged<DateTime>? onDateChanged`: A day chosen; null disables it.
 - `DateTime? selectedDate`: The chosen day.
 - `DateTime? currentDate`: Today; null: the clock's.
-- `bool Function(DateTime)? selectableDayPredicate`: Whether a day may be chosen; null: all between the bounds.
+- `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; null allows all.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
-`ClayCalendar.range(…)`: A calendar choosing a span of days: a first press its start, a second its end. Also takes `required ValueChanged<ClayDateRange>? onRangeChanged`, `ClayDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
+`ClayCalendar.range(…)`: A calendar to choose the first and the last day of a range in. Also takes `required ValueChanged<ClayDateRange>? onRangeChanged`, `ClayDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
 
 ## Its pieces
 

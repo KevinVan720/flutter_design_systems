@@ -16,12 +16,12 @@ A disclosure hides a detail under a line that opens it.
 - `required Widget title`: Its title.
 - `required Widget child`: What opens.
 - `Widget? subtitle`: Text under the title.
-- `String? semanticLabel`: What a screen reader calls it: `title`'s text when it is a `Text`.
-- `bool? expanded`: Whether it is open; its own state when null.
+- `String? semanticLabel`: The name for a screen reader; null uses the text of `title`.
+- `bool? expanded`: Whether it is open, if you keep the state yourself; null lets it keep its own.
 - `ValueChanged<bool>? onExpansionChanged`: Called with its new state.
-- `bool initiallyExpanded = false`: Whether it starts open (when `expanded` is null).
-- `Object? value`: Which section of a `KeycapAccordion` it is: the accordion keeps its open state by this value.
-- `int? headingLevel`: The title's level as a heading (1 to 6), as the page's outline places it; a `KeycapAccordion`'s sections take the accordion's.
+- `bool initiallyExpanded = false`: Whether it is open at first, if you don't give `expanded`.
+- `Object? value`: What stands for it in a `KeycapAccordion`.
+- `int? headingLevel`: The level of the title as a heading, from 1 to 6, for a screen reader.
 
 ## Read pickup instructions
 

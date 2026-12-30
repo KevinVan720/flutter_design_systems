@@ -12,7 +12,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 ## How it is made
 
-`showClayBottomSheet<T>(…)` gives `Future<T?>`: Shows a Clay sheet: a slab of clay floating up from the foot of the screen (edge to edge on a phone, its top corners at the extra-large step), a grip pressed into its top, its `title` and a close ball, `builder`'s content under them and `footerBuilder`'s keys at its foot.
+`showClayBottomSheet<T>(…)` gives `Future<T?>`: Shows a sheet at the bottom of the screen, with a `title`, a close button, the content from `builder` and buttons from `footerBuilder`.
 
 - `required BuildContext context`
 - `required WidgetBuilder builder`: Builds the content inside the sheet.

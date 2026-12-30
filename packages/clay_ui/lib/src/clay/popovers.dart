@@ -1,6 +1,4 @@
-/// Clay's floating surfaces anchored to a part: a menu under a key, a
-/// context menu at the pointer, a popover, a hover card and a tooltip, each
-/// a small slab of clay floating over the page.
+/// Claymorphism's menu, context menu, popover, hover card, tooltip and tour.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -18,10 +16,10 @@ import 'theme.dart';
 import 'shared/slot.dart';
 import 'button.dart';
 
-/// One item of a [ClayMenu], a [ClayContextMenu] or a menu bar's menu.
+/// An item of a [ClayMenu] or a [ClayContextMenu].
 @immutable
 class ClayMenuItem {
-  /// An item named [label] that does [onPressed]; null shows it off.
+  /// An item with [label] that calls [onPressed]; null disables it.
   const ClayMenuItem({
     required this.label,
     required this.onPressed,
@@ -31,44 +29,42 @@ class ClayMenuItem {
     this.isDestructiveAction = false,
   });
 
-  /// Its text.
+  /// The label.
   final Widget label;
 
-  /// Whether it is the choice in force: its text in the accent's colour with a
-  /// check at the row's end, as a select's chosen item, and a screen reader says
-  /// so. Null where the item is no choice.
+  /// Whether it is checked, with a tick at its end; null for an action that is
+  /// no choice.
   final bool? checked;
 
-  /// What it does; null shows it off.
+  /// Called when it is chosen; null disables it.
   final VoidCallback? onPressed;
 
-  /// Its glyph, before the text: an [Icon] or any widget.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Its keys, as the reader's keyboard writes them (⌘D).
+  /// The keyboard shortcut to show at the end, such as "⌘D". The menu doesn't
+  /// listen for it.
   final String? shortcut;
 
-  /// Whether it destroys something: its text in the danger text colour.
+  /// Whether it destroys something. Its label is then red.
   final bool isDestructiveAction;
 
   @override
   String toString() => 'ClayMenuItem($label)';
 }
 
-/// The narrowest and widest a key's menu stands.
+/// The smallest and the largest width of a menu.
 const double _menuMinWidth = 160;
 const double _menuMaxWidth = 320;
 
-/// A menu that floats under the key [builder] makes: a slab of clay, its
-/// items as rows that dent under the pointer and the keys. Down on the key
-/// opens it; the arrows walk it; Escape closes it. A tooltip on the key
-/// stays down while the menu is open.
+/// A menu that opens from the button of [builder]. The arrow keys move through
+/// it, and Escape closes it.
 ///
 /// ```dart
 /// ClayMenu(items: [ClayMenuItem(label: const Text('Edit'), onPressed: () {})], builder: (context, toggle, open) => ClayIconButton(onPressed: toggle, icon: const Icon(IconData(0x2026)), tooltip: 'More'))
 /// ```
 class ClayMenu extends StatelessWidget {
-  /// A menu of [items] under [builder]'s key.
+  /// A menu with [items] for the button of [builder].
   const ClayMenu({
     super.key,
     required this.items,
@@ -78,23 +74,24 @@ class ClayMenu extends StatelessWidget {
     this.style,
   });
 
-  /// What it holds.
+  /// The items, in order.
   final List<ClayMenuItem> items;
 
-  /// The key that opens it: given the toggle and whether it is open.
+  /// Builds the button, with a function that opens and closes the menu and
+  /// whether it is open.
   final Widget Function(BuildContext context, VoidCallback toggle, bool open)
   builder;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether it lines up with the key's end rather than its start.
+  /// Whether the menu is at the end of the button instead of its start.
   final bool alignEnd;
 
-  /// This menu's own style, over [ClayThemeData.menuStyle]: `fill` the slab
-  /// its rows float on.
+  /// The style; it overrides [ClayThemeData.menuStyle]. `backgroundColor` is
+  /// for the panel.
   ///
-  /// Doesn't use `foreground`.
+  /// Doesn't use `foregroundColor`.
   final ClayStyle? style;
 
   @override
@@ -178,14 +175,14 @@ class ClayMenu extends StatelessWidget {
   }
 }
 
-/// A menu at the pointer: a right click, a long press, or the keyboard's
-/// menu key on [child] floats [items] there on a slab of clay.
+/// A menu for [child], opened at the pointer by a right click, a long press or
+/// the menu key.
 ///
 /// ```dart
 /// ClayContextMenu(items: [ClayMenuItem(label: const Text('Pause'), onPressed: () {})], child: const Text('Drink water'))
 /// ```
 class ClayContextMenu extends StatelessWidget {
-  /// [items] for a menu at the pointer over [child].
+  /// A menu with [items] for [child].
   const ClayContextMenu({
     super.key,
     required this.items,
@@ -194,19 +191,19 @@ class ClayContextMenu extends StatelessWidget {
     this.style,
   });
 
-  /// What it holds.
+  /// The items, in order.
   final List<ClayMenuItem> items;
 
-  /// What it is the menu of.
+  /// The widget the menu is for.
   final Widget child;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// This menu's own style, over [ClayThemeData.contextMenuStyle]: `fill`
-  /// the slab its rows float on.
+  /// The style; it overrides [ClayThemeData.contextMenuStyle].
+  /// `backgroundColor` is for the panel.
   ///
-  /// Doesn't use `foreground`.
+  /// Doesn't use `foregroundColor`.
   final ClayStyle? style;
 
   RawStyleOf _layers(BuildContext context) =>
@@ -265,7 +262,7 @@ class ClayContextMenu extends StatelessWidget {
   }
 }
 
-/// A small slab of floating clay holding [child], [width] wide.
+/// The panel of a popover or a hover card, [width] wide, with [child].
 class _Card extends StatelessWidget {
   const _Card({required this.width, required this.style, required this.child});
 
@@ -308,15 +305,14 @@ class _Card extends StatelessWidget {
   }
 }
 
-/// A popover: a small slab of clay floating beside the key [builder]
-/// makes, holding [content]; a tap beside it or Escape closes it. A
-/// tooltip on the key stays down while the popover is open.
+/// A small panel with [content] that opens beside the button of [builder]. A
+/// press outside or Escape closes it.
 ///
 /// ```dart
 /// ClayPopover(builder: (context, toggle, open) => ClayButton(onPressed: toggle, child: const Text('Streak')), content: (context, close) => const Text('Twelve days running'))
 /// ```
 class ClayPopover extends StatelessWidget {
-  /// A popover of [content] beside [builder]'s key.
+  /// A popover for the button of [builder].
   const ClayPopover({
     super.key,
     required this.builder,
@@ -328,27 +324,27 @@ class ClayPopover extends StatelessWidget {
     this.style,
   });
 
-  /// The key that opens it: given the toggle and whether it is open.
+  /// Builds the button, with a function that opens and closes the panel.
   final Widget Function(BuildContext context, VoidCallback toggle, bool open)
   builder;
 
-  /// What it holds, given a way to close it.
+  /// Builds the content, with a function that closes the panel.
   final Widget Function(BuildContext context, VoidCallback close) content;
 
-  /// Which side of the key it floats on.
+  /// The side of the button where it opens; the opposite one when there is no
+  /// space.
   final RawPopoverSide side;
 
-  /// Whether its end lines up with the button's end (a button at a page's end)
-  /// instead of its start with the start.
+  /// Whether the panel is at the end of the button instead of its start.
   final bool alignEnd;
 
-  /// Its width.
+  /// The width.
   final double width;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// This popover's own style, over [ClayThemeData.popoverStyle].
+  /// The style; it overrides [ClayThemeData.popoverStyle]. It is for the panel.
   ///
   /// Doesn't use `iconSize`.
   final ClayStyle? style;
@@ -390,16 +386,15 @@ class ClayPopover extends StatelessWidget {
   }
 }
 
-/// A hover card: a slab of clay that floats under [child] while the pointer
-/// rests on it (or the keys are on it, or a finger holds it), holding
-/// [content]. For a tap to open it too, give [child]'s press the
-/// [controller]'s `open`.
+/// A small panel with [content] that opens while a mouse is over [child]. The
+/// keyboard focus and a long press open it too. For a tap to open it, call
+/// `open` of the [controller].
 ///
 /// ```dart
 /// ClayHoverCard(content: (context) => const Text('Mia, 41-day streak'), child: ClayLink(const Text('Mia'), onPressed: () {}))
 /// ```
 class ClayHoverCard extends StatelessWidget {
-  /// A card of [content] over [child].
+  /// A hover card for [child].
   const ClayHoverCard({
     super.key,
     required this.child,
@@ -410,23 +405,22 @@ class ClayHoverCard extends StatelessWidget {
     this.style,
   });
 
-  /// What it is the card of.
+  /// The widget that opens it.
   final Widget child;
 
-  /// What it holds.
+  /// The content of the panel.
   final WidgetBuilder content;
 
-  /// Its width.
+  /// The width.
   final double width;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Opens and closes the card from outside: a tap on [child] opens it on a
-  /// phone, where no pointer rests; null keeps one of its own.
+  /// Opens and closes the card, as with a tap on a phone; null creates one.
   final MenuController? controller;
 
-  /// This card's own style, over [ClayThemeData.popoverStyle].
+  /// The style; it overrides [ClayThemeData.popoverStyle]. It is for the panel.
   ///
   /// Doesn't use `iconSize`.
   final ClayStyle? style;
@@ -472,18 +466,14 @@ class ClayHoverCard extends StatelessWidget {
   }
 }
 
-/// A tooltip: a small dark slab of clay with [message], floating above
-/// [child] once the pointer rests on it, or on a long press. One shows at a
-/// time; Escape hides it, and it stays down while a [ClayMenu] or
-/// [ClayPopover] that [child] opened is open. Where no overlay stands over it (a toast's key,
-/// over the app's navigator) it shows nothing and names [child] for a
-/// screen reader alone.
+/// A tooltip: a short text above [child] while a mouse is over it, when it gets
+/// the keyboard focus, or on a long press. A screen reader reads it too.
 ///
 /// ```dart
 /// ClayTooltip(message: 'Streak so far', child: const Text('12'))
 /// ```
 class ClayTooltip extends StatelessWidget {
-  /// A tooltip saying [message] over [child].
+  /// A tooltip for [child] with [message].
   const ClayTooltip({
     super.key,
     required this.message,
@@ -491,13 +481,13 @@ class ClayTooltip extends StatelessWidget {
     this.style,
   });
 
-  /// What it says.
+  /// The text.
   final String message;
 
-  /// What it is the tooltip of.
+  /// The widget it explains.
   final Widget child;
 
-  /// This tooltip's own style, over [ClayThemeData.tooltipStyle].
+  /// The style; it overrides [ClayThemeData.tooltipStyle].
   ///
   /// Doesn't use `iconSize`.
   final ClayStyle? style;
@@ -565,8 +555,8 @@ class ClayTooltip extends StatelessWidget {
   }
 }
 
-/// Whether the menu or popover that the control under it opens is open: a
-/// tip on that control stays down while it is, never over what it opened.
+/// Tells a tooltip whether the menu or the popover of its button is open, so
+/// that it doesn't show over it.
 class _Opened extends InheritedWidget {
   const _Opened({required this.open, required super.child});
 
@@ -579,9 +569,7 @@ class _Opened extends InheritedWidget {
   bool updateShouldNotify(_Opened old) => open != old.open;
 }
 
-/// The tip's presence: to 1 on an effects spring while [shown] says it
-/// shows, back to 0 as it goes (critically damped, stiffness 1600; Reduce
-/// Motion honoured), from wherever it was.
+/// Shows and hides the tooltip as [shown] says.
 class _TipPresence extends StatefulWidget {
   const _TipPresence({required this.shown, required this.builder});
 
@@ -641,11 +629,8 @@ class _TipPresenceState extends State<_TipPresence>
   Widget build(BuildContext context) => widget.builder(context, _presence);
 }
 
-/// The tip arriving as Clay's floating lists do ([ClayMenuReveal]): it grows
-/// from 96% of its size toward the control, on [presence], opaque from its
-/// first frame. A
-/// screen reader hears the text as the control's tooltip, so the tip itself
-/// is left out.
+/// Shows the tooltip with [presence]: it grows a little, from the side of its
+/// button.
 class _TipReveal extends StatelessWidget {
   const _TipReveal({
     required this.presence,
@@ -726,11 +711,11 @@ class _Tip extends StatelessWidget {
 // Tour
 // ---------------------------------------------------------------------------
 
-/// One step of a [ClayTour]: the part it points at and what its card says.
+/// A step of a [ClayTour].
 @immutable
 class ClayTourStep {
-  /// A step pointing at [target]; with none its card stands in the middle of
-  /// the screen (a welcome, a last word).
+  /// A step that points at [target], or is in the middle of the screen without
+  /// one, such as a welcome.
   const ClayTourStep({
     this.target,
     required this.title,
@@ -740,48 +725,38 @@ class ClayTourStep {
     this.targetInteractive = false,
   });
 
-  /// The key of the part the step points at; null: no part.
+  /// The key of the widget the step points at.
   final GlobalKey? target;
 
-  /// What the step is about: its card's title, and the name a screen reader
-  /// hears with the step's place ("Search, Step 1 of 3").
+  /// The title. A screen reader reads it with the number of the step.
   final String title;
 
-  /// What the card says.
+  /// The text below the title.
   final String body;
 
-  /// A picture over the title; null: none.
+  /// A picture above the title.
   final Widget? media;
 
-  /// The side of the target the card stands on; it flips to the other side
-  /// when that one lacks room.
+  /// The side of the target where the step is; the opposite one when there is
+  /// no space.
   final RawPopoverSide side;
 
-  /// Whether the target takes pointers through the spotlight.
+  /// Whether the target can be pressed while the step shows.
   final bool targetInteractive;
 }
 
-/// A tour: walks a person through a screen a step at a time, each part it points at lifted out of the dim
-/// in a spotlight with a slab's round corners, and the popover's slab of clay
-/// beside it with the step's place, its title and words, and Skip, Back and
-/// Next as Clay's text button, button and filled button.
+/// A tour of a page: a small panel beside one widget after the other, while the
+/// rest of the page is darker.
 ///
-/// [step] is the step shown, null for none: the page holds it, as a tab
-/// bar's index. Next moves on and finishes on the last step ([onFinish]),
-/// Back returns a step, Skip or Escape ends the tour early ([onSkip]); each
-/// calls [onStepChanged] with the step to show, null when it ends. The
-/// target is scrolled into view and followed through scrolls and resizes;
-/// the card stands beside it on [ClayTourStep.side], flipping when that
-/// side lacks room, mirrored right to left. Focus moves into the card on
-/// Next, Tab stays inside it, and returns to where it was when the tour
-/// ends; each step is announced with its title and its place, and the
-/// screen behind is hidden from a screen reader.
+/// [step] says which step shows. The buttons for the next and the previous
+/// step, Skip and Escape call [onStepChanged], where you change it. The page
+/// scrolls to the target by itself.
 ///
 /// ```dart
 /// ClayTour(steps: [ClayTourStep(target: searchKey, title: 'Search', body: 'Find any task by its words.')], step: step, onStepChanged: (s) => setState(() => step = s), child: page)
 /// ```
 class ClayTour extends StatelessWidget {
-  /// A tour of [child] through [steps], at [step].
+  /// A tour of [steps] over [child].
   const ClayTour({
     super.key,
     required this.steps,
@@ -795,19 +770,20 @@ class ClayTour extends StatelessWidget {
   /// The steps, in order.
   final List<ClayTourStep> steps;
 
-  /// The step shown; null: no tour.
+  /// The index of the step that shows; null shows no tour.
   final int? step;
 
-  /// Called with the step to show next; null when the tour ends.
+  /// Called with the index of the step to show, or with null when the tour
+  /// ends.
   final ValueChanged<int?> onStepChanged;
 
-  /// Called when Done ends the tour on its last step.
+  /// Called when the tour ends with "Done" on the last step.
   final VoidCallback? onFinish;
 
-  /// Called when Skip or Escape ends the tour early.
+  /// Called when the tour ends with "Skip" or Escape.
   final VoidCallback? onSkip;
 
-  /// The screen the tour walks.
+  /// The page.
   final Widget child;
 
   @override

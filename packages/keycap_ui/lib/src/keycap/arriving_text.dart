@@ -4,22 +4,18 @@ import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 
-/// Text that is still being written: live captions, dictation, a translation
-/// while someone speaks. Give it all the text so far, again and again. New
-/// words are struck in one after another, and a small key in the accent's
-/// colour stands after the last one until [done]. What has arrived never moves;
-/// the last word waits until it is whole. Under Reduce Motion new words stand
-/// there at once.
+/// Text that is still being written, such as live captions or an answer. Give
+/// it all the text so far each time. New words fade in, and the last word waits
+/// until it is complete. With Reduce Motion new words appear at once.
 ///
-/// It is set as a [Text] is, one paragraph to each: a long text is a list of
-/// them, and only the last one costs anything as it grows. A screen reader
-/// reads what has arrived; say once that it began and once that it ended.
+/// It is for one paragraph; for a long text use a list of them. A screen reader
+/// reads what has arrived. Tell it yourself when the text begins and ends.
 ///
 /// ```dart
 /// KeycapArrivingText('The first train leaves at ', done: false)
 /// ```
 class KeycapArrivingText extends StatelessWidget {
-  /// [text], all of it so far.
+  /// Shows [text], all of it so far.
   KeycapArrivingText(
     String text, {
     super.key,
@@ -29,8 +25,8 @@ class KeycapArrivingText extends StatelessWidget {
     this.style,
   }) : span = TextSpan(text: text);
 
-  /// [span], all of it so far: words in several styles, links, small widgets in
-  /// the line.
+  /// Shows [span], all of it so far, with several styles, links or widgets in
+  /// it.
   const KeycapArrivingText.rich(
     this.span, {
     super.key,
@@ -43,20 +39,19 @@ class KeycapArrivingText extends StatelessWidget {
   /// All the text so far.
   final InlineSpan span;
 
-  /// Whether nothing more will come.
+  /// Whether no more text will come.
   final bool done;
 
-  /// Whether the words it starts with come in as well: the next paragraph of a
-  /// text that is still being written.
+  /// Whether the text it starts with fades in too, such as for the next
+  /// paragraph of an answer.
   final bool isNew;
 
-  /// The text's own style, over the [DefaultTextStyle].
+  /// The style of the text, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// This part's style, over [KeycapThemeData.arrivingTextStyle]: `iconColor`
-  /// the small key's.
-  ///
-  /// Reads only `iconColor` and `motion`.
+  /// The style; it overrides [KeycapThemeData.arrivingTextStyle]. `iconColor`
+  /// is for the small mark after the last word. Uses only `iconColor` and
+  /// `motion`.
   final KeycapStyle? style;
 
   @override

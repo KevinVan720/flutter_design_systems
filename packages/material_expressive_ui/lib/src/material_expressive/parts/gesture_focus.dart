@@ -1,30 +1,17 @@
-/// The focus a user gesture takes from one of the look's own routes, given
-/// back when it ends: a parts helper, for a copied route or sheet.
-///
-/// While a user gesture runs on a navigator (the iOS swipe down on a
-/// full-screen dialog, Android's predictive back), Flutter's [ModalRoute]
-/// lets nothing in its scope hold the focus, and when the gesture ends
-/// nothing brings it back: a dialog swiped and let go open would leave
-/// Escape and the keys to the page under it. ui_core 0.3.0 gives it back on
-/// its own routes (its private `GestureFocus`); this is the same rule
-/// for the look's.
+/// Keeps the focus while the user swipes a page away.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-/// Holds the focus through the user gestures on a route: once they are
-/// over, the navigator's current route has it back (the route itself when
-/// it stays, the one under it when it went), on the child that held it
-/// there (its scope remembers which).
+/// Gives the focus back when a swipe has ended.
 class ExpressiveGestureFocus {
   NavigatorState? _navigator;
   ValueListenable<bool>? _gestures;
 
-  /// As a gesture on [route] starts, before its navigator is told: if the
-  /// route holds the focus, the current route has it back once the
-  /// navigator's user gestures are over.
+  /// Keeps the focus of [route] until the swipe has ended. Call it when the
+  /// swipe starts.
   void hold(ModalRoute<Object?> route) {
     final navigator = route.navigator;
     if (_gestures != null || navigator == null) return;

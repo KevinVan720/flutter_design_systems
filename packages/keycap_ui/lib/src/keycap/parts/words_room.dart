@@ -1,19 +1,15 @@
-/// The room over and under a key's words that gives way when the key is held
-/// lower than it would stand.
+/// The space above and below the label of a button, which gets smaller in a low
+/// button.
 library;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Puts [room] over and under [child], a key's words in at most [lines] lines
-/// of [line] each.
-///
-/// In a key that is held lower than it would stand (in a bar, in a box an app
-/// gives it) the words come first: the room gives way, and of the lines only
-/// those are set that stand there whole, so the last one ends in the words' own
-/// ellipsis and is not cut off by the key's edge.
+/// Puts [room] above and below [child], the label of a button. In a button that
+/// is too low for both, the space gets smaller first, and then the text has
+/// fewer lines.
 class KeycapWordsRoom extends SingleChildRenderObjectWidget {
-  /// [child] with [room] over and under it, where there is any.
+  /// [child] with [room] above and below it.
   const KeycapWordsRoom({
     super.key,
     required this.room,
@@ -22,13 +18,13 @@ class KeycapWordsRoom extends SingleChildRenderObjectWidget {
     required super.child,
   });
 
-  /// What is left free over the words, and under them.
+  /// The space above the label, and below it.
   final double room;
 
-  /// One line's height, at the reader's text size.
+  /// The height of a line, in the user's text size.
   final double line;
 
-  /// The most lines the words may take.
+  /// The most lines of the label.
   final int lines;
 
   @override

@@ -167,8 +167,12 @@ class AuroraButton extends StatelessWidget {
                 minHeight: least?.height ?? height,
               ),
               child: Padding(
+                // In a field its text needs no space above it.
                 padding: part.padding(
-                  const EdgeInsets.symmetric(horizontal: 17, vertical: 9),
+                  EdgeInsets.symmetric(
+                    horizontal: 17,
+                    vertical: AuroraInField.isRound(context) ? 0 : 9,
+                  ),
                 ),
                 child: Center(
                   widthFactor: 1,
@@ -484,3 +488,11 @@ class AuroraIconButton extends StatelessWidget {
       );
   }
 }
+
+/// Whether [child] is a button with a border or a background: at the end of a
+/// field it is then as far from the end as from the top. Not exported.
+bool auroraHasFace(Widget? child) => switch (child) {
+  AuroraButton(:final _kind) ||
+  AuroraIconButton(:final _kind) => _kind != _Kind.text,
+  _ => false,
+};

@@ -23,6 +23,8 @@
   `AuroraFieldButton` does. An `AuroraIconButton` made a field of 46 one of 66.
 - An `AuroraIconButton` or an `AuroraButton` in an `AuroraTextField` leaves the field's edge free, 4 px over and under
   it. It was 1 px from it.
+- The space after such a button is the same as above it, 5 px under a finger and 4 under a mouse, right to left too. It
+  was 14 to 18. With a mouse an `AuroraButton` had only 2 px above it.
 - At 200 % text size an `AuroraNumberField`, an `AuroraDateField`, an `AuroraTimeField` and an `AuroraTagInput` grow as
   an `AuroraTextField` does, to 62. They were 46 to 56.
 - In a browser the first menu, sheet or dialog of a visit opens sooner: the engine compiled a program for each kind of

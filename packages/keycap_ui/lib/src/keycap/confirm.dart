@@ -1,4 +1,4 @@
-/// Slide to confirm and hold to confirm: a step that should not happen by accident.
+/// Slide to confirm and hold to confirm, for a step that shouldn't happen by accident.
 library;
 
 import 'dart:math' as math;
@@ -17,23 +17,19 @@ import 'whole_words.dart';
 export 'package:ui_core/ui_core.dart'
     show RawConfirmCallback, RawConfirmErrorCallback;
 
-/// Slide to confirm: a loose cap pushed along a channel in the case onto the switch
-/// at its end, for a step that should not happen by accident. Light follows it along
-/// the channel, and on the switch it goes down.
+/// Slide to confirm, for a step that shouldn't happen by accident, such as a payment. The user drags a knob to the end
+/// of its track. If they let go earlier, it goes back.
 ///
-/// [onConfirm] may return a Future: the cap stays on the switch while the work runs, then shows a check, or goes
-/// back if it fails, and a screen reader hears each. Done stays
-/// done; to start again, give it a new key.
+/// [onConfirm] can return a Future: the knob shows that it is working and then a check mark, or goes back if it fails.
+/// Once done it stays done; give it a new key to start again.
 ///
-/// Without sliding: press the cap, then its place at the end. With the
-/// keyboard, the arrow keys and End move the cap and Enter confirms at the
-/// end. In a right-to-left page it runs to the left.
+/// Without dragging: press the knob, then the end of the track. With the keyboard, use the arrow keys and Enter.
 ///
 /// ```dart
 /// KeycapSlideToConfirm(label: r'Slide to pay $48.00', doneLabel: r'Paid $48.00', onConfirm: () {})
 /// ```
 class KeycapSlideToConfirm extends StatelessWidget {
-  /// A channel whose cap confirms on the switch at its end.
+  /// A slider with [label] that calls [onConfirm] at the end.
   const KeycapSlideToConfirm({
     super.key,
     required this.label,
@@ -48,26 +44,25 @@ class KeycapSlideToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words in the track: what sliding does.
+  /// The text on the track, which says what it does.
   final String label;
 
-  /// Called at the end; null turns it off. While the Future it returns runs,
-  /// it can't be slid again.
+  /// Called at the end; null disables it. While its Future runs, it can't be used again.
   final RawConfirmCallback? onConfirm;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The text while the Future of [onConfirm] runs; null says "Working" in the user's language.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The text when it is done; null says "Done" in the user's language.
   final String? doneLabel;
 
-  /// On the cap at rest, such as an [Icon]; null draws an arrow the way it slides.
+  /// The icon on the knob; null shows an arrow.
   final Widget? icon;
 
-  /// For what cannot be undone: the cap and the light in the danger colour.
+  /// Whether it destroys something. It is then red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error when [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro design.focusNode}
@@ -76,9 +71,9 @@ class KeycapSlideToConfirm extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// This part's style, over [KeycapThemeData.confirmStyle]: `fill` the cap and the
-  /// light, `foreground` and `textStyle` the words, `side`, `shape`, `borderRadius` or
-  /// `corners` the channel.
+  /// The style; it overrides [KeycapThemeData.confirmStyle]. `backgroundColor` is for the knob and the light behind it,
+  /// and `foregroundColor` and `textStyle` for the text. `side`, `shape`, `borderRadius` and `corners` are for the
+  /// track.
   final KeycapStyle? style;
 
   @override
@@ -314,21 +309,17 @@ class KeycapSlideToConfirm extends StatelessWidget {
   }
 }
 
-/// Hold to confirm: a key that acts once it was held down for [duration], for a step
-/// that should not happen by accident. It stays down while the light along its front
-/// edge fills, and comes up when it is let go.
+/// Hold to confirm, for a step that shouldn't happen by accident, such as deleting. The user holds the button, Enter or
+/// Space until it is full. A screen reader gets two steps instead.
 ///
-/// [onConfirm] may return a Future: the key shows the work, then a check, or
-/// says that it failed. Done stays done; to start again, give it a new key.
-///
-/// Enter or Space held fills it as well. A screen reader gets two steps in its
-/// place.
+/// [onConfirm] can return a Future: the button shows that it is working and then a check mark, or says that it failed.
+/// Once done it stays done; give it a new key to start again.
 ///
 /// ```dart
 /// KeycapHoldToConfirm(label: 'Hold to delete', isDestructiveAction: true, onConfirm: () {})
 /// ```
 class KeycapHoldToConfirm extends StatelessWidget {
-  /// A key that confirms when it is held.
+  /// A button with [label] that calls [onConfirm] when it has been held long enough.
   const KeycapHoldToConfirm({
     super.key,
     required this.label,
@@ -344,29 +335,28 @@ class KeycapHoldToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the key: what holding does.
+  /// The text on the button, which says what it does.
   final String label;
 
-  /// Called once it is full; null turns it off. While the Future it returns
-  /// runs, it can't be held again.
+  /// Called when it has been held long enough; null disables it. While its Future runs, it can't be used again.
   final RawConfirmCallback? onConfirm;
 
-  /// How long it is held.
+  /// How long it has to be held.
   final Duration duration;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The text while the Future of [onConfirm] runs; null says "Working" in the user's language.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The text when it is done; null says "Done" in the user's language.
   final String? doneLabel;
 
-  /// The icon before the words; null: none.
+  /// An icon before the text; null shows none.
   final Widget? icon;
 
-  /// For what cannot be undone: the words and the light in the danger colour.
+  /// Whether it destroys something. It is then red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error when [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro design.focusNode}
@@ -375,9 +365,8 @@ class KeycapHoldToConfirm extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// This part's style, over [KeycapThemeData.confirmStyle]: `fill` the light,
-  /// `foreground` and `textStyle` the words, `side`, `shape`, `borderRadius`, `corners`
-  /// and `depth` the key.
+  /// The style; it overrides [KeycapThemeData.confirmStyle]. `backgroundColor` is for the light that fills it, and
+  /// `foregroundColor` and `textStyle` for the text.
   final KeycapStyle? style;
 
   @override

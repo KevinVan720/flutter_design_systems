@@ -1,11 +1,4 @@
-/// Read-only records drawn in the type and tokens of the rest: a timeline
-/// of what happened ([ExpressiveTimeline]) and a list of terms and their
-/// values ([ExpressiveDescriptionList]).
-///
-/// Material has neither as a component; each is drawn from the parts it
-/// does have: the timeline a list whose leading widget is a marker on a
-/// hairline, the description list a list section's rows in `labelLarge`
-/// over `bodyLarge`. Neither takes a press, so neither has a state layer.
+/// Timelines and lists of terms with their values.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -21,9 +14,9 @@ import '../parts/part_style.dart';
 import '../parts/style_layers.dart';
 import '../component_themes.dart';
 
-/// One thing that happened, on an [ExpressiveTimeline].
+/// One event of an [ExpressiveTimeline].
 class ExpressiveTimelineEntry {
-  /// [title] at [time], with [description] under it.
+  /// An event with [title].
   const ExpressiveTimelineEntry({
     required this.title,
     this.time,
@@ -31,32 +24,26 @@ class ExpressiveTimelineEntry {
     this.icon,
   });
 
-  /// What happened, in `titleSmall`.
+  /// The title.
   final Widget title;
 
-  /// When, in `labelMedium` `onSurfaceVariant` beside the title.
+  /// The time or the date.
   final Widget? time;
 
-  /// More about it, in `bodyMedium` `onSurfaceVariant`.
+  /// More about it, below the title.
   final Widget? description;
 
-  /// A glyph in the marker (one of `ExpressiveSymbols`); a dot when null.
+  /// The icon of its mark; a dot when null.
   final Widget? icon;
 }
 
-/// What happened, in order: each entry a marker on a hairline that joins it
-/// to the next, its title and time, and what more there is to say.
-///
-/// A dot (8dp, `outlineVariant`) or a glyph (24dp, on a
-/// `secondaryContainer` circle) marks each entry; the [currentStep]'s marker
-/// is drawn in `primary`. The hairline is `outlineVariant`. Entries are read
-/// in order, each as one node.
+/// A list of events in the order of time, such as the history of an order.
 ///
 /// ```dart
 /// ExpressiveTimeline(currentStep: 1, entries: [ExpressiveTimelineEntry(title: Text('Order placed'), time: Text('09:12')), ExpressiveTimelineEntry(title: Text('Shipped'), time: Text('14:40'))])
 /// ```
 class ExpressiveTimeline extends StatelessWidget {
-  /// A timeline of [entries], oldest first.
+  /// A timeline of [entries].
   const ExpressiveTimeline({
     required this.entries,
     this.currentStep,
@@ -67,21 +54,17 @@ class ExpressiveTimeline extends StatelessWidget {
          'currentStep counts from 0',
        );
 
-  /// What happened, in the order it is read.
+  /// The events, in order.
   final List<ExpressiveTimelineEntry> entries;
 
-  /// The index of the entry where things stand now, if any.
+  /// The index of the event where things are now, whose mark stands out.
   final int? currentStep;
 
-  /// Stateful visual overrides before the timeline theme: titles
-  /// (textStyle, foregroundColor), the line and resting marks (outline) and
-  /// the current mark (backgroundColor).
+  /// Its style, over [ExpressiveThemeData.timelineTheme].
   ///
-  /// Uses only `backgroundColor`, `foregroundColor`, `outline`, `side`,
-  /// `shape`, `corners`, `padding`, `textStyle` and `borderRadius`.
-  /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: the timeline
-  /// takes its parent's width and its entries' height; its markers keep their
-  /// 8dp dot and 24dp disc.
+  /// `textStyle` and `foregroundColor` are for the titles, `outline` for the
+  /// line, and `backgroundColor` for the mark of [currentStep]. Uses only these
+  /// and `side`, `shape`, `corners`, `padding` and `borderRadius`.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -268,24 +251,21 @@ class ExpressiveTimeline extends StatelessWidget {
   }
 }
 
-/// One term and its value, in an [ExpressiveDescriptionList].
+/// A term and its value, in an [ExpressiveDescriptionList].
 class ExpressiveDescriptionItem {
-  /// [term] is [value].
+  /// The term [term] with [value].
   const ExpressiveDescriptionItem(this.term, this.value);
 
-  /// What is described, in `labelLarge` `onSurfaceVariant`.
+  /// The term.
   final Widget term;
 
-  /// What it is, in `bodyLarge` `onSurface`.
+  /// The value.
   final Widget value;
 }
 
-/// Terms and their values, a row each between hairline dividers: an
-/// order's details, a file's properties.
+/// Terms with their values, such as the details of an order.
 ///
-/// From 600dp wide the term stands in a column of its own (a third of the
-/// width) beside the value; narrower, the term stands over it. Each row is
-/// read as one node, "term, value".
+/// In a narrow place the value is below its term.
 ///
 /// ```dart
 /// ExpressiveDescriptionList(items: [ExpressiveDescriptionItem(Text('Order'), Text('#4821')), ExpressiveDescriptionItem(Text('Placed'), Text('14 March'))])
@@ -299,18 +279,15 @@ class ExpressiveDescriptionList extends StatelessWidget {
     super.key,
   });
 
-  /// Stateful visual overrides before the description list theme: the
-  /// values' text (textStyle, foregroundColor) and each row's padding.
+  /// The style of the values, over [ExpressiveThemeData.descriptionListTheme].
   ///
-  /// Uses only `foregroundColor`, `padding` and `textStyle`. `minimumSize`,
-  /// `maximumSize` and `fixedSize` don't apply: the list takes its parent's
-  /// width and its entries' height.
+  /// Uses only `foregroundColor`, `padding` and `textStyle`.
   final ExpressiveComponentThemeData? style;
 
-  /// The terms and values, in order.
+  /// The labels and values, in order.
   final List<ExpressiveDescriptionItem> items;
 
-  /// Whether hairlines stand between the rows.
+  /// Whether there are lines between the rows.
   final bool dividers;
 
   @override

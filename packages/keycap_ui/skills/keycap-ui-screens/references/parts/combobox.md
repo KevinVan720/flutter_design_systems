@@ -15,24 +15,24 @@ A combobox is a field that suggests matching items from a list as people type.
 `KeycapCombobox<T>(…)`
 
 - `List<T> options = const []`: What can be chosen.
-- `RawOptionSearch<T>? search`: Looks the text up instead of filtering `options`.
-- `Duration? debounceDuration`: How long the typing rests before `search` runs; null runs it at once.
+- `RawOptionSearch<T>? search`: Finds the options for what is typed, in place of `options`, such as on a server.
+- `Duration? debounceDuration`: How long to wait after typing before `search` is called; null doesn't wait.
 - `ValueChanged<T>? onSelected`: Called with the option taken.
 - `T? value`: The option chosen, ticked in the list.
-- `String Function(T)? displayStringForOption`: An option's text; `toString` otherwise.
+- `String Function(T)? displayStringForOption`: The text of an option; null uses its `toString`.
 - `String? labelText`: The label above the field.
-- `Widget? label`: The label as a widget, in place of `labelText`'s text.
-- `Widget? helper`: Help as a widget, in place of `helperText`'s.
-- `Widget? error`: What is wrong as a widget, in place of `errorText`'s.
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`.
 - `String? hintText`: Shown while it is empty.
-- `Widget? hint`: The hint as a widget, in place of `hintText`'s text.
+- `Widget? hint`: A widget in place of `hintText`.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
-- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
-- `Widget? empty`: What the list says when nothing fits; Keycap's "No results" when null.
-- `bool requireSelection = false`: Whether leaving the field puts back the chosen option's text.
+- `String? semanticLabel`: The name for a screen reader, if there is no `labelText`.
+- `Widget? empty`: Shown if nothing matches; null says "No results" in the user's language.
+- `bool requireSelection = false`: Whether it can only hold an option, and not other text.
 - `bool enabled = true`: Whether it can be used.
-- `TextEditingController? controller`: The text's controller; one you give is yours to dispose.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Find a city

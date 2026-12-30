@@ -1,4 +1,4 @@
-/// Clay's scatter: [ClayScatter], points as balls of clay.
+/// A chart of points by two values.
 library;
 
 import 'dart:math' as math;
@@ -19,27 +19,17 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawChartInteraction, RawChartPointRef, RawChartValueFormat;
 
-/// Points on two number scales (weight by height, time by distance): each
-/// a small ball of clay in its series' colour over the chart's pressed
-/// grid grooves, each series also its own shape (a ball, a pillow, a
-/// diamond) so colour is never the only channel. The x scale is rounded out
-/// so no ball sits on the edge; the y scale fits the data (it need not reach
-/// zero). A legend names the series when there are two or more.
+/// A chart of points by two values, such as weight by height. Each series has
+/// its own colour and shape, and with two or more their names are below the
+/// chart. The y axis needn't begin at zero.
 ///
-/// A mouse picks the nearest point in both directions, a finger scrubs, a
-/// tap holds; the picked ball rises and a slab of the inverse clay reads it.
-/// The keyboard (one tab stop): Left and Right step along x, Up and Down to
-/// the next series, Home and End, Escape lets go; its focus is Clay's focus
-/// rim. A screen reader hears [semanticLabel] and the data in a sentence,
-/// or the picked point; "Show data table" calls [onShowTable].
-///
-/// Each series' points go in x order.
+/// The pointer, a finger or the arrow keys pick a point and show its values.
 ///
 /// ```dart
 /// ClayScatter(semanticLabel: 'Steps by sleep', formatX: (h) => '$h h', series: const [ClayChartSeries(label: 'Days', points: [ClayChartPoint(6, 4200), ClayChartPoint(7.5, 8100), ClayChartPoint(8, 9600)])])
 /// ```
 class ClayScatter extends StatelessWidget {
-  /// A scatter of [series].
+  /// A chart of [series].
   const ClayScatter({
     super.key,
     required this.series,
@@ -56,35 +46,38 @@ class ClayScatter extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The data: each series' points in order along x.
+  /// The series, each with its points in the order of x.
   final List<ClayChartSeries> series;
 
-  /// Its name, said first ("Steps by sleep").
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// How an x value is written on the axis and in the readout.
+  /// Writes an x value; null writes the number in the user's language.
   final String Function(double value)? formatX;
 
-  /// How a y value is written on the axis and in the readout.
+  /// Writes a y value; null writes the number in the user's language.
   final String Function(double value)? formatY;
 
-  /// How a value is written for a screen reader and the readout, in place
-  /// of [formatY].
+  /// How a y value is written beside a picked point and for a screen reader, in
+  /// place of [formatY].
   final RawChartValueFormat? valueFormat;
 
-  /// The data in a sentence for a screen reader.
+  /// A sentence on what the data shows, for a screen reader; null makes one
+  /// from the data.
   final String? semanticSummary;
 
-  /// The plot's height, its axes' words included.
+  /// The height, with the labels of the axes.
   final double height;
 
-  /// Called with the point picked, or null when none is.
+  /// Called with the picked point, or null when there is none.
   final ValueChanged<RawChartPointRef?>? onActivePointChanged;
 
-  /// Which touches and clicks pick a point.
+  /// What a press does. On a card that can be pressed, use
+  /// [RawChartInteraction.hoverOnly], so that the card gets the press.
   final RawChartInteraction interaction;
 
-  /// Shows the values as a table ("Show data table"); null: not offered.
+  /// Called when a screen reader asks for the values as a table; null doesn't
+  /// offer it.
   final VoidCallback? onShowTable;
 
   /// {@macro flutter.widgets.Focus.focusNode}
@@ -502,8 +495,8 @@ class _DotPainter extends CustomPainter {
       old.mirrored != mirrored;
 }
 
-/// Places the readout above the point it reads (below when there is no
-/// room), clear of a finger, inside the chart.
+/// Places the value above the picked cell, or below when there is no room, and
+/// away from the finger.
 class _ReadoutLayout extends SingleChildLayoutDelegate {
   _ReadoutLayout(this.anchor, this.gap);
 
@@ -533,7 +526,8 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
       old.anchor != anchor || old.gap != gap;
 }
 
-/// The picked point in words, on a small raised slab of the inverse clay.
+/// Shows the picked values above the chart. A screen reader gets them from the
+/// chart itself.
 class _Readout extends StatelessWidget {
   const _Readout({
     required this.title,

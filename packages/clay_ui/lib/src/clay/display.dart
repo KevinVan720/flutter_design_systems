@@ -1,6 +1,5 @@
-/// Clay's display parts: disclosures and the accordion, a plain table, a description list, a
-/// timeline, avatars, a count badge, tags, media, skeletons, a meter, a
-/// banner and the state views (empty, error, loading, done).
+/// Claymorphism's disclosures and accordion, table, description list, timeline,
+/// avatars, badge, tags, pictures, skeletons, meter, banner and status views.
 library;
 
 import 'dart:math' as math;
@@ -28,21 +27,15 @@ import 'shared/mound.dart';
 
 export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
-/// A section that opens and closes: its title and a chevron on a row that
-/// dents under a press; what it holds slides open under it on a spring.
-/// Alone it is a clay card; in a [ClayDisclosureGroup] or a [ClayAccordion]
-/// the group is, and there the arrows move between the rows. In a
-/// [ClayAccordion] its [value] names it in the accordion's open set.
-///
-/// A screen reader hears the row as a button that says whether it is
-/// expanded, a heading too in a group or at a [headingLevel]; what it holds,
-/// open, is a region named by its title.
+/// A section that opens and closes with a press on its title. To put several on
+/// one card, use a [ClayDisclosureGroup], or a [ClayAccordion], where [value]
+/// names each one.
 ///
 /// ```dart
 /// ClayDisclosure(title: const Text('Why it matters'), child: const Text('A glass before coffee.'))
 /// ```
 class ClayDisclosure extends StatefulWidget {
-  /// A disclosure titled [title] holding [child].
+  /// A section with [title] and [child].
   const ClayDisclosure({
     super.key,
     required this.title,
@@ -59,34 +52,35 @@ class ClayDisclosure extends StatefulWidget {
          'a heading level is 1 to 6',
        );
 
-  /// Its title.
+  /// The title, usually a [Text].
   final Widget title;
 
-  /// What it holds.
+  /// The content shown while it is open.
   final Widget child;
 
-  /// A line under the title.
+  /// A second text below the title.
   final Widget? subtitle;
 
-  /// Whether it is open, when the caller keeps it; null: it keeps its own.
+  /// Whether it is open, if you keep the state yourself; null lets it keep its
+  /// own.
   final bool? expanded;
 
-  /// Whether it starts open, when it keeps its own.
+  /// Whether it is open at first, if you don't give [expanded].
   final bool initiallyExpanded;
 
-  /// It opened (true) or closed.
+  /// Called when it opens or closes.
   final ValueChanged<bool>? onExpansionChanged;
 
-  /// Its name in a [ClayAccordion]'s open set; null keeps its own state.
+  /// What stands for it in a [ClayAccordion]. If null, it keeps by itself
+  /// whether it is open.
   final Object? value;
 
-  /// The row's level as a heading to a screen reader, 1 to 6, where the
-  /// page's outline places it. Null: a heading with no level in a group,
-  /// none alone.
+  /// The level of the title as a heading, from 1 to 6, for a screen reader.
+  /// Null is a heading without a level in a group, and no heading outside of
+  /// one.
   final int? headingLevel;
 
-  /// This disclosure's own style, over [ClayThemeData.disclosureStyle]:
-  /// `fill` the card.
+  /// The style; it overrides [ClayThemeData.disclosureStyle].
   ///
   /// Doesn't use `iconSize`.
   final ClayStyle? style;
@@ -305,28 +299,21 @@ class _InGroup extends InheritedWidget {
       old.slab != slab || old.outlined != outlined;
 }
 
-/// Disclosures on one clay card, a groove between each.
-///
-/// Each keeps its own state. Each row is a Tab stop; while one has the
-/// focus, Down and Up move to the next and the previous row, round the
-/// ends, and Home and End to the first and the last. Each is a heading to a
-/// screen reader. For one open at a time, or open state held by value, use a
-/// [ClayAccordion].
+/// [ClayDisclosure]s below each other on one card, each open or closed by
+/// itself. To allow only one open, use a [ClayAccordion].
 ///
 /// ```dart
 /// ClayDisclosureGroup(children: [ClayDisclosure(title: const Text('Reminders'), child: const Text('Each habit sets its own.'))])
 /// ```
 class ClayDisclosureGroup extends StatelessWidget {
-  /// A card of [children].
+  /// A group of [children].
   const ClayDisclosureGroup({super.key, required this.children, this.style});
 
   /// The disclosures.
   final List<Widget> children;
 
-  /// This group's own style, over [ClayThemeData.disclosureStyle]: `fill`
-  /// the card.
-  ///
-  /// Uses only `fill`, `side`, `shape`, `borderRadius`, `corners`, `depth` and
+  /// The style; it overrides [ClayThemeData.disclosureStyle]. Uses only
+  /// `backgroundColor`, `side`, `shape`, `borderRadius`, `corners`, `depth` and
   /// `shadows`.
   final ClayStyle? style;
 
@@ -336,22 +323,16 @@ class ClayDisclosureGroup extends StatelessWidget {
   );
 }
 
-/// An accordion: [children] ([ClayDisclosure]s, each with its own
-/// [ClayDisclosure.value]) on one clay card, a groove between each, as a
-/// [ClayDisclosureGroup] sets them. One or several open at once
-/// ([multiple]); the open one shuts again when [collapsible]. Which are open
-/// is the caller's ([expanded], told through [onExpansionChanged]) or the
-/// accordion's own from [initiallyExpanded].
+/// Sections that open and close on one card, several at once or, if [multiple]
+/// is false, one at a time. Give each [ClayDisclosure] a `value`.
 ///
-/// Each row is a Tab stop; while one has the focus, Down and Up move to the
-/// next and the previous row, round the ends, and Home and End to the first
-/// and the last. Each is a heading to a screen reader.
+/// The accordion keeps which ones are open, unless you set [expanded].
 ///
 /// ```dart
 /// ClayAccordion<String>(multiple: false, initiallyExpanded: const {'water'}, children: const [ClayDisclosure(value: 'water', title: Text('Water'), child: Text('A glass before coffee.')), ClayDisclosure(value: 'walk', title: Text('Walk'), child: Text('Ten minutes after lunch.'))])
 /// ```
 class ClayAccordion<T> extends StatelessWidget {
-  /// An accordion of [children].
+  /// An accordion of [children], usually [ClayDisclosure]s.
   const ClayAccordion({
     super.key,
     required this.children,
@@ -366,28 +347,26 @@ class ClayAccordion<T> extends StatelessWidget {
          'every section of a multiple accordion can shut',
        );
 
-  /// The disclosures, each with a value.
+  /// The sections, in order.
   final List<Widget> children;
 
-  /// The open disclosures' values, the caller's; null: its own, from
-  /// [initiallyExpanded].
+  /// The values of the open sections. If null, the accordion keeps them itself.
   final Set<T>? expanded;
 
-  /// The disclosures open at first, by value.
+  /// The values of the sections that are open at first, if [expanded] is null.
   final Set<T> initiallyExpanded;
 
-  /// Called with the open disclosures' values after a press.
+  /// Called with the values of the open sections when one opens or closes.
   final ValueChanged<Set<T>>? onExpansionChanged;
 
-  /// Whether more than one may stand open.
+  /// Whether several sections can be open at once.
   final bool multiple;
 
-  /// Whether the open one may be shut again (with none open after).
+  /// Whether the open section can be closed when [multiple] is false.
   final bool collapsible;
 
-  /// Its own style, over [ClayThemeData.disclosureStyle]: `fill` the card.
-  ///
-  /// Uses only `fill`, `side`, `shape`, `borderRadius`, `corners`, `depth` and
+  /// The style; it overrides [ClayThemeData.disclosureStyle]. Uses only
+  /// `backgroundColor`, `side`, `shape`, `borderRadius`, `corners`, `depth` and
   /// `shadows`.
   final ClayStyle? style;
 
@@ -481,27 +460,28 @@ class _DisclosureCard extends StatelessWidget {
 /// A column of a [ClayTable].
 @immutable
 class ClayTableColumn {
-  /// A column headed [label].
+  /// A column with [label].
   const ClayTableColumn(this.label, {this.numeric = false, this.flex = 1});
 
-  /// Its heading.
+  /// The label.
   final String label;
 
-  /// Whether it holds figures: they stand at its end, in even widths.
+  /// Whether it holds numbers, which are then at the end of the column.
   final bool numeric;
 
   /// Its share of the width.
   final int flex;
 }
 
-/// A plain table on a clay card: headings, then rows between soft grooves.
-/// Narrower than [minColumnWidth] a column, it scrolls sideways.
+/// A simple table. If a column would be narrower than [minColumnWidth], it
+/// scrolls sideways. For one whose rows can be sorted and selected, use a
+/// [ClayDataTable].
 ///
 /// ```dart
 /// ClayTable(columns: const [ClayTableColumn('Habit'), ClayTableColumn('Streak', numeric: true)], rows: const [['Walk', '12'], ['Read', '4']])
 /// ```
 class ClayTable extends StatelessWidget {
-  /// A table of [rows] under [columns].
+  /// A table with [columns] and [rows].
   const ClayTable({
     super.key,
     required this.columns,
@@ -511,26 +491,25 @@ class ClayTable extends StatelessWidget {
     this.style,
   });
 
-  /// The columns.
+  /// The columns, in order.
   final List<ClayTableColumn> columns;
 
-  /// The rows, a cell's words per column.
+  /// The rows, each with a text for every column.
   final List<List<String>> rows;
 
-  /// A body cell as a widget, by its row and column (0 first), over its text
-  /// in [rows]; null keeps the text. It stands in the cell's words and text colour (a
-  /// [Text] in it takes them), at the column's end when the column is
-  /// numeric. The text still set the column's width.
+  /// Builds the content of a cell in place of its text; null shows the text.
+  /// The first row and the first column are 0. The text in [rows] still sets
+  /// the width of the column.
   final Widget? Function(BuildContext context, int row, int column)?
   cellBuilder;
 
-  /// The narrowest a column may be before the table scrolls.
+  /// The narrowest a column gets before the table scrolls.
   final double minColumnWidth;
 
-  /// This table's own style, over [ClayThemeData.tableStyle]: `fill` the
-  /// card.
+  /// The style; it overrides [ClayThemeData.tableStyle]. `backgroundColor` is
+  /// for the card.
   ///
-  /// Doesn't use `foreground`.
+  /// Doesn't use `foregroundColor`.
   final ClayStyle? style;
 
   @override
@@ -680,21 +659,21 @@ class ClayTable extends StatelessWidget {
   }
 }
 
-/// One pair of a [ClayDescriptionList].
+/// A term with its value in a [ClayDescriptionList].
 @immutable
 class ClayDescription {
-  /// [term], described by [description].
+  /// [term] with its [description].
   const ClayDescription(this.term, this.description);
 
-  /// What is described.
+  /// The term.
   final Widget term;
 
-  /// What it is.
+  /// The value, usually a [Text].
   final Widget description;
 }
 
-/// Terms and what they are, between soft grooves: side by side where there
-/// is space, the term over its description where there is not.
+/// A list of terms with their values, such as for an order or a device. With
+/// too little space, a value is below its term.
 ///
 /// ```dart
 /// ClayDescriptionList(entries: const [ClayDescription(Text('Started'), Text('2 November')), ClayDescription(Text('Best streak'), Text('21 days'))])
@@ -703,14 +682,12 @@ class ClayDescriptionList extends StatelessWidget {
   /// A list of [entries].
   const ClayDescriptionList({super.key, required this.entries, this.style});
 
-  /// The pairs, in order.
+  /// The terms and values, in order.
   final List<ClayDescription> entries;
 
-  /// This list's own style, over [ClayThemeData.descriptionListStyle]:
-  /// `foreground` the descriptions, `textStyle` their words.
-  ///
-  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// The style; it overrides [ClayThemeData.descriptionListStyle]. Uses only
+  /// `foregroundColor`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`
+  /// and `textStyle`.
   final ClayStyle? style;
 
   @override
@@ -795,10 +772,10 @@ class ClayDescriptionList extends StatelessWidget {
   }
 }
 
-/// One event of a [ClayTimeline].
+/// One entry of a [ClayTimeline].
 @immutable
 class ClayTimelineEntry {
-  /// An event titled [title].
+  /// An entry with [title].
   const ClayTimelineEntry({
     required this.title,
     this.time,
@@ -810,37 +787,37 @@ class ClayTimelineEntry {
   /// What happened.
   final Widget title;
 
-  /// When, in the reader's words.
+  /// The time, as text.
   final Widget? time;
 
-  /// More about it.
+  /// A second text below the title.
   final Widget? body;
 
-  /// Whether it has happened: a coral ball; else a cup still to fill.
+  /// Whether it has happened. Its dot is then filled.
   final bool done;
 
-  /// A small mark in the ball's place, 20 across at the reader's normal text
-  /// size: a `ClayWorkMark`. [done] isn't shown then.
+  /// A small widget in place of the dot, such as a `ClayWorkMark`, 20 wide at
+  /// the normal text size. [done] isn't shown then.
   final Widget? mark;
 }
 
-/// Events down a soft groove: each a ball on the groove (coral once done, a
-/// cup before), its title, time and words beside it.
+/// Events in order along a line, each with a dot, which is filled if it has
+/// happened.
 ///
 /// ```dart
 /// ClayTimeline(entries: const [ClayTimelineEntry(title: Text('Started Drink water'), time: Text('2 Nov')), ClayTimelineEntry(title: Text('First week kept'), time: Text('9 Nov'))])
 /// ```
 class ClayTimeline extends StatelessWidget {
-  /// A timeline of [entries], oldest first.
+  /// A timeline of [entries], the oldest first.
   const ClayTimeline({super.key, required this.entries, this.style});
 
-  /// The events.
+  /// The entries, in order.
   final List<ClayTimelineEntry> entries;
 
-  /// This timeline's own style, over [ClayThemeData.timelineStyle]: `fill`
-  /// the balls of events done.
+  /// The style; it overrides [ClayThemeData.timelineStyle]. `backgroundColor`
+  /// is for the dots of what has happened.
   ///
-  /// Doesn't use `foreground`.
+  /// Doesn't use `foregroundColor`.
   final ClayStyle? style;
 
   @override
@@ -978,7 +955,7 @@ class ClayTimeline extends StatelessWidget {
   }
 }
 
-/// [name]'s initials, one or two.
+/// The first letters of a name, two at most.
 String _initials(String name, Locale? locale) {
   final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
   return [
@@ -996,14 +973,13 @@ TextStyle _avatarLetters(
     .copyWith(color: color, fontSize: side * 0.38, height: 1)
     .merge(layered.textStyle);
 
-/// A person as a ball of tinted clay: their picture set in it, or their
-/// initials on a pastel picked from their name.
+/// An avatar: the picture of a person, or their initials if there is none.
 ///
 /// ```dart
 /// const ClayAvatar(name: 'Mia Okafor')
 /// ```
 class ClayAvatar extends StatelessWidget {
-  /// [name]'s avatar.
+  /// An avatar for the person called [name].
   const ClayAvatar({
     super.key,
     required this.name,
@@ -1013,20 +989,19 @@ class ClayAvatar extends StatelessWidget {
     this.style,
   });
 
-  /// Who it is: said to a screen reader, and their initials.
+  /// The name, for the initials and for a screen reader.
   final String name;
 
-  /// Their picture.
+  /// The picture; null shows the initials.
   final ImageProvider? image;
 
-  /// Its side.
+  /// The width and height.
   final double size;
 
-  /// Its pastel; null: one picked from [name].
+  /// The colour behind the initials; null chooses one by the [name].
   final ClayTint? tint;
 
-  /// This avatar's own style, over [ClayThemeData.avatarStyle]: `fill` the
-  /// ball.
+  /// The style; it overrides [ClayThemeData.avatarStyle].
   ///
   /// Doesn't use `iconSize`.
   final ClayStyle? style;
@@ -1112,14 +1087,14 @@ class ClayAvatar extends StatelessWidget {
   }
 }
 
-/// Avatars overlapping in a row, each ringed in the background so they part;
-/// past [max], one ball counts the rest.
+/// The avatars of several people, one over the other. Above [max], the last one
+/// shows how many more there are.
 ///
 /// ```dart
 /// ClayAvatarGroup(avatars: const [ClayAvatar(name: 'Mia'), ClayAvatar(name: 'Sam'), ClayAvatar(name: 'Lee')])
 /// ```
 class ClayAvatarGroup extends StatelessWidget {
-  /// A row of [avatars].
+  /// A group of [avatars].
   const ClayAvatarGroup({
     super.key,
     required this.avatars,
@@ -1128,20 +1103,20 @@ class ClayAvatarGroup extends StatelessWidget {
     this.style,
   });
 
-  /// The people.
+  /// The avatars.
   final List<ClayAvatar> avatars;
 
-  /// How many show before the count.
+  /// How many avatars show at most.
   final int max;
 
-  /// Each ball's side.
+  /// The width and height of an avatar.
   final double size;
 
-  /// This group's own style, over [ClayThemeData.avatarGroupStyle]: `edge`
-  /// the ring round each surface (the background's colour by default), `fill` the
-  /// ball that counts the rest, `foreground` its text.
+  /// The style; it overrides [ClayThemeData.avatarGroupStyle]. `sideColor` is
+  /// for the ring round each avatar, and `backgroundColor` and
+  /// `foregroundColor` for the number of those that don't show.
   ///
-  /// Doesn't use `iconSize`. Also uses `edge`.
+  /// Doesn't use `iconSize`. Also uses `sideColor`.
   final ClayStyle? style;
 
   @override
@@ -1281,14 +1256,14 @@ class ClayAvatarGroup extends StatelessWidget {
   }
 }
 
-/// A count on a small raised coral pill: alone, or over [child]'s top end
-/// corner. Past [max] it reads "99+"; at 0 it hides.
+/// A badge: a small number, alone or over the corner of [child]. At 0 it
+/// doesn't show.
 ///
 /// ```dart
 /// const ClayBadge(count: 3, child: Icon(IconData(0x1F514)))
 /// ```
 class ClayBadge extends StatelessWidget {
-  /// A badge of [count].
+  /// A badge with [count].
   const ClayBadge({
     super.key,
     required this.count,
@@ -1301,17 +1276,17 @@ class ClayBadge extends StatelessWidget {
   /// The number.
   final int count;
 
-  /// What it sits on.
+  /// What it marks; null shows the badge on its own.
   final Widget? child;
 
-  /// The most it shows before "+".
+  /// The largest number shown. Above it, a plus sign follows, such as "99+".
   final int maxCount;
 
-  /// What a screen reader says; null: "[count] new".
+  /// What a screen reader reads for it, such as "3 new"; null reads what the
+  /// badge shows.
   final String? semanticLabel;
 
-  /// This badge's own style, over [ClayThemeData.badgeStyle]: `fill` the
-  /// pill.
+  /// The style; it overrides [ClayThemeData.badgeStyle].
   ///
   /// Doesn't use `iconSize`.
   final ClayStyle? style;
@@ -1414,18 +1389,18 @@ class ClayBadge extends StatelessWidget {
   }
 }
 
-/// The colour a [ClayTag] says itself in.
+/// What a [ClayTag] means, which decides its colour.
 enum ClayTagTone {
-  /// Plain clay.
+  /// No special meaning.
   neutral,
 
-  /// The accent: new, chosen.
+  /// Something new or chosen, in the accent colour.
   accent,
 
-  /// Done, kept.
+  /// Something done or going well.
   success,
 
-  /// Wrong, behind.
+  /// Something wrong.
   danger,
 }
 
@@ -1588,19 +1563,13 @@ double _deltaE2000(Color p, Color q) {
   );
 }
 
-/// A tag: a short word on a small pill pressed into the clay, tinted by its
-/// [tone]; the word says it too. In every palette, in light and dark mode, the
-/// four tones' fills stand apart (CIEDE2000 15 or more): neutral is plain
-/// clay, and a status whose colour the key shares (Mint's success, Clay's
-/// danger) is moulded deeper and carries its glyph before its word (a check,
-/// an alert), since its fill differs from the key's tag mostly in how deep it
-/// is. The glyph is not heard: the word says it.
+/// A small label for a state or a category. It can't be pressed.
 ///
 /// ```dart
 /// const ClayTag(Text('Morning'))
 /// ```
 class ClayTag extends StatelessWidget {
-  /// A tag reading [label].
+  /// A tag with [label].
   const ClayTag(
     this.label, {
     super.key,
@@ -1609,17 +1578,17 @@ class ClayTag extends StatelessWidget {
     this.style,
   });
 
-  /// Its word.
+  /// The text, usually a [Text].
   final Widget label;
 
-  /// Its tint.
+  /// What it means, which decides its colour and mark.
   final ClayTagTone tone;
 
-  /// A glyph before the word, in place of the glyph a status in the key's
-  /// hue family carries.
+  /// An icon before the text. Without one, a tag for success or danger has a
+  /// mark if its colour is close to the accent colour.
   final Widget? icon;
 
-  /// This tag's own style, over [ClayThemeData.tagStyle].
+  /// The style; it overrides [ClayThemeData.tagStyle].
   final ClayStyle? style;
 
   @override
@@ -1711,14 +1680,14 @@ class ClayTag extends StatelessWidget {
   }
 }
 
-/// A picture set into the clay: a well with rounded corners round it, a
-/// quiet glyph in its place while it loads or if it cannot.
+/// A picture with round corners. While it loads, or if it can't be loaded, an
+/// icon is in its place.
 ///
 /// ```dart
 /// const ClayMedia(image: AssetImage('images/walk.jpg'), semanticLabel: 'A path through birch trees')
 /// ```
 class ClayMedia extends StatelessWidget {
-  /// [image], said as [semanticLabel]; with no image yet, its frame.
+  /// The picture [image].
   const ClayMedia({
     super.key,
     required this.image,
@@ -1729,26 +1698,24 @@ class ClayMedia extends StatelessWidget {
     this.style,
   });
 
-  /// The picture; null: the frame and its glyph alone.
+  /// The picture; null shows only the icon.
   final ImageProvider? image;
 
-  /// What it shows, for a screen reader; '' for a picture that only
-  /// decorates.
+  /// What the picture shows, for a screen reader; use an empty text for a
+  /// picture that is only decoration.
   final String semanticLabel;
 
-  /// Its shape.
+  /// The width divided by the height.
   final double aspectRatio;
 
-  /// How it fills its frame.
+  /// How the picture fills the frame.
   final BoxFit fit;
 
-  /// Its corners; null, the theme's large step ([RawCorner.large] of
-  /// [ClayThemeData.shapeScheme]).
+  /// The corner radius; the theme's [RawCorner.large] when null.
   final double? radius;
 
-  /// Its own style, over [ClayThemeData.mediaStyle]: `fill` the frame's
-  /// well, `foreground` the glyph shown while there is no picture, `shape`
-  /// its corners (over [radius]).
+  /// The style; it overrides [ClayThemeData.mediaStyle]. `backgroundColor` and
+  /// `foregroundColor` are for the place of a picture that isn't there.
   ///
   /// Doesn't use `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
   /// `iconSize`.
@@ -1822,14 +1789,15 @@ class ClayMedia extends StatelessWidget {
   }
 }
 
-/// A place holding the shape of what is loading: a soft cup that breathes
-/// slowly (still under Reduce Motion).
+/// A placeholder in the shape of content that is still loading. It moves
+/// slowly, but not with Reduce Motion.
 ///
 /// ```dart
 /// const ClaySkeleton(width: 160, height: 16)
 /// ```
 class ClaySkeleton extends StatefulWidget {
-  /// A skeleton [width] by [height]; null width spans its parent.
+  /// A placeholder that is [width] by [height]. Without a [width] it is as wide
+  /// as its place.
   const ClaySkeleton({
     super.key,
     this.width,
@@ -1838,20 +1806,19 @@ class ClaySkeleton extends StatefulWidget {
     this.style,
   });
 
-  /// Its width; null fills the width it is given (160 in a [Row], which gives
-  /// none).
+  /// The width; null fills the width, or is 160 in a [Row], which sets no
+  /// limit.
   final double? width;
 
-  /// Its height.
+  /// The height.
   final double height;
 
-  /// Its corners; null: half its height.
+  /// The corner radius; null rounds the ends fully.
   final double? radius;
 
-  /// Its own style, over [ClayThemeData.skeletonStyle]: `fill` the deeper
-  /// end of its breath.
+  /// The style; it overrides [ClayThemeData.skeletonStyle].
   ///
-  /// Doesn't use `foreground`, `padding`, `textStyle` and `iconSize`.
+  /// Doesn't use `foregroundColor`, `padding`, `textStyle` and `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -1923,17 +1890,16 @@ class _ClaySkeletonState extends State<ClaySkeleton>
   }
 }
 
-/// A meter: how much of a known whole, as a groove filled in coral (in the
-/// danger red past [high]), its name and value above it.
+/// A meter: a bar that shows how much of a whole there is, such as the storage
+/// of a phone. For several values in one bar, use [ClayMeter.parts]. For the
+/// progress of a task, use a [ClayProgressBar]. ```dart const ClayMeter(value:
+/// 6, max: 8, label: Text('Glasses today'), valueText: '6 of 8') ```
 ///
 /// ```dart
 /// const ClayMeter(value: 6, max: 8, label: Text('Glasses today'), valueText: '6 of 8')
 /// ```
-///
-/// What it measures in several parts, each a piece of clay of its own, is a
-/// [ClayMeter.parts].
 class ClayMeter extends StatelessWidget {
-  /// A meter at [value] of [max].
+  /// A meter at [value], of [max].
   const ClayMeter({
     super.key,
     required this.value,
@@ -1949,11 +1915,9 @@ class ClayMeter extends StatelessWidget {
        legend = false,
        onActivePartChanged = null;
 
-  /// A meter of several [parts]: pieces of clay lying one after the other in the
-  /// groove, and under it a line for each with its name and its value.
-  ///
-  /// The pointer, a tap or the arrow keys pick a part: it comes up, and the
-  /// others lie back.
+  /// A meter with several [parts] of a whole, each in its own colour, with a
+  /// row below for the name and the value of each. A mouse, a tap or the arrow
+  /// keys pick one, and the others get paler.
   ///
   /// ```dart
   /// ClayMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], label: const Text('Storage'), total: 256, freeLabel: 'Free', formatValue: (value) => '$value GB')
@@ -1973,47 +1937,49 @@ class ClayMeter extends StatelessWidget {
        max = 1,
        high = null;
 
-  /// The parts, in order ([ClayMeter.parts]); null: it measures one thing.
+  /// What the whole consists of, with [ClayMeter.parts]; null for a single
+  /// value.
   final List<RawMeterPart>? parts;
 
-  /// The whole the [parts] are of; null, or less than they are together: their
-  /// sum.
+  /// The whole that the [parts] belong to. If it is null or less than their
+  /// sum, the sum is used.
   final double? total;
 
-  /// What is left of [total], in words ("Free"), which makes it a part to pick
-  /// as the others; null: only the empty groove.
+  /// The name of what is left of [total], such as "Free", which can then be
+  /// picked too; null leaves it empty.
   final String? freeLabel;
 
-  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  /// Writes the value of one of the [parts], such as "84.2 GB"; null writes the
+  /// number in the user's language.
   final String Function(double value)? formatValue;
 
-  /// Whether each part has a line under the groove with its name and its value.
+  /// Whether the rows with the names and values show below.
   final bool legend;
 
-  /// Hears the part picked, by its place in [parts], or [parts]' length for what
-  /// is free; null: none.
+  /// Called with the index in [parts] of the one that is picked, with the
+  /// length of [parts] for what is free, or with null for none.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// How much.
+  /// The value.
   final double value;
 
-  /// What it measures.
+  /// What it measures, above the bar; usually a [Text].
   final Widget label;
 
-  /// The whole.
+  /// The value of a full bar.
   final double max;
 
-  /// Past this it turns to the danger red.
+  /// The bar is red for a value above this; null for never.
   final double? high;
 
-  /// The value in words; null: a percentage in the reader's digits, or of
-  /// [parts] nothing.
+  /// A text for the value, at the end of the line of the [label]; null shows a
+  /// percentage, or nothing for [ClayMeter.parts].
   final String? valueText;
 
-  /// This meter's own style, over [ClayThemeData.meterStyle]: `fill` the
-  /// run. [parts] have colours of their own and take none of it.
+  /// The style; it overrides [ClayThemeData.meterStyle]. `backgroundColor` is
+  /// for the bar. The [parts] have colours of their own.
   ///
-  /// Doesn't use `foreground`, `padding` and `iconSize`.
+  /// Doesn't use `foregroundColor`, `padding` and `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -2370,7 +2336,7 @@ class _PartsMeter extends StatelessWidget {
   }
 }
 
-/// What a [ClayBanner] says itself as.
+/// What a [ClayBanner] means, which decides its colour and its icon.
 enum ClayBannerTone {
   /// Something to know.
   info,
@@ -2385,15 +2351,14 @@ enum ClayBannerTone {
   danger,
 }
 
-/// A banner across a page: a clay card faintly tinted by its [tone], a ball
-/// with its glyph, its title and message, and keys to act on it. A [live]
-/// banner is said as it appears.
+/// A message in the page, with an icon for its [tone], a [title], a [message]
+/// and buttons, [actions].
 ///
 /// ```dart
 /// const ClayBanner(title: Text('Reminders are off'), message: Text('Turn them on in Settings to be nudged.'), tone: ClayBannerTone.warning)
 /// ```
 class ClayBanner extends StatelessWidget {
-  /// A banner titled [title].
+  /// A banner with [title].
   const ClayBanner({
     super.key,
     required this.title,
@@ -2405,28 +2370,28 @@ class ClayBanner extends StatelessWidget {
     this.style,
   });
 
-  /// What it says first.
+  /// The title.
   final Widget title;
 
-  /// More.
+  /// The text.
   final Widget? message;
 
-  /// Its tint and glyph.
+  /// What the message means, which decides its colour and its icon.
   final ClayBannerTone tone;
 
-  /// Its glyph; null: its tone's.
+  /// The icon; null uses the one of [tone].
   final Widget? icon;
 
-  /// Keys to act on it, at its foot.
+  /// Buttons below the text.
   final List<Widget> actions;
 
-  /// Whether a screen reader says it as it appears.
+  /// Whether a screen reader reads it as soon as it appears.
   final bool live;
 
-  /// This banner's own style, over [ClayThemeData.bannerStyle]: `fill` the
-  /// card.
+  /// The style; it overrides [ClayThemeData.bannerStyle]. `backgroundColor` is
+  /// for the card.
   ///
-  /// Doesn't use `foreground`.
+  /// Doesn't use `foregroundColor`.
   final ClayStyle? style;
 
   @override
@@ -2533,7 +2498,7 @@ class ClayBanner extends StatelessWidget {
   }
 }
 
-/// Which state a [ClayStateView] shows.
+/// What a [ClayStateView] says about a page.
 enum ClayState {
   /// Nothing here yet.
   empty,
@@ -2541,23 +2506,21 @@ enum ClayState {
   /// Something went wrong.
   error,
 
-  /// On its way.
+  /// It is loading.
   loading,
 
-  /// Done.
+  /// It is done.
   success,
 }
 
-/// What a place says when it has nothing to show: a big ball of clay (a cup
-/// pressed in when empty, coral when done, rose when wrong, a spinner while
-/// loading), a title, a line and the keys to move on. It spans its parent,
-/// its text centred.
+/// A message in the middle of a page that is empty, loading, failed or done,
+/// with what to do next.
 ///
 /// ```dart
 /// ClayStateView(state: ClayState.empty, title: const Text('No habits yet'), message: const Text('Start with one small thing.'), actions: [ClayButton.filled(onPressed: () {}, child: const Text('New habit'))])
 /// ```
 class ClayStateView extends StatelessWidget {
-  /// A [state] view titled [title].
+  /// A view of [state] with [title].
   const ClayStateView({
     super.key,
     required this.state,
@@ -2568,25 +2531,25 @@ class ClayStateView extends StatelessWidget {
     this.style,
   });
 
-  /// Which state.
+  /// The state.
   final ClayState state;
 
-  /// What it says first.
+  /// The title.
   final Widget title;
 
-  /// More.
+  /// More about it.
   final Widget? message;
 
-  /// Its glyph; null: its state's.
+  /// The icon; null uses the one of [state].
   final Widget? icon;
 
-  /// Keys to move on.
+  /// Buttons to go on.
   final List<Widget> actions;
 
-  /// This view's own style, over [ClayThemeData.stateViewStyle]: `fill`
-  /// the ball.
+  /// The style; it overrides [ClayThemeData.stateViewStyle]. `backgroundColor`
+  /// is for the circle round the icon.
   ///
-  /// Doesn't use `foreground`.
+  /// Doesn't use `foregroundColor`.
   final ClayStyle? style;
 
   @override

@@ -17,7 +17,7 @@ A segmented control is a row of short options, one of which is always on.
 - `required List<ClaySegment<T>> segments`: The segments, two or more.
 - `required T selected`: The chosen segment's value.
 - `required ValueChanged<T>? onChanged`: Called with the value chosen; null turns it off.
-- `bool? expanded`: Whether it fills its row; null: below 600 px of window.
+- `bool? expanded`: Whether it fills its row; null does so in a window under 600 wide.
 - `String? semanticLabel`: What a screen reader calls the group.
 
 ## Its pieces
@@ -25,8 +25,8 @@ A segmented control is a row of short options, one of which is always on.
 `ClaySegment<T>(…)`
 
 - `required T value`: The value it stands for.
-- `required Widget label`: Its text.
-- `Widget? icon`: A glyph before its text; under large text the text stands alone.
+- `required Widget label`: The label.
+- `Widget? icon`: An icon before the label.
 
 ## Choose a reporting period
 

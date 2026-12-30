@@ -1,5 +1,4 @@
-/// Expressive's app: [ExpressiveApp], a [WidgetsApp] with the look
-/// installed, as `CupertinoApp` is Cupertino's.
+/// The app widget.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -12,23 +11,16 @@ import 'strings.dart';
 import 'theme.dart';
 import 'parts/scroll_behavior.dart';
 
-/// An Expressive app: a [WidgetsApp] with Material 3 Expressive installed,
-/// as `CupertinoApp` is Cupertino's. One import draws an app.
+/// An app in Material 3 Expressive: a [WidgetsApp] with the theme, snack bars
+/// and page transitions.
 ///
-/// It mounts an [ExpressiveHost] over its navigator (the theme in light and dark
-/// mode, the background, the snackbars), pushes its [routes] and named routes
-/// on an [ExpressivePageRoute] (fade-forwards, and the slide with the edge
-/// swipe on iOS), scrolls as Material does (the stretch on Android, the bar
-/// on a desktop), and gives every part its strings: ui_core's
-/// [RawWidgetsLocalizations], [ExpressiveLocalizations], and the pickers'
-/// and text fields' strings in each of Material's languages. An app adds its
-/// own strings through [localizationsDelegates], and its languages through
-/// [supportedLocales] (`RawWidgetsLocalizations.supportedLocales` holds
-/// ui_core's 30).
+/// [theme] and [darkTheme] are Material's baseline themes when null; make your
+/// own with [ExpressiveThemeData.from]. The device chooses one of them unless
+/// [brightness] is set.
 ///
-/// [theme] and [darkTheme] are the themes in light and dark mode (Baseline's
-/// when null; an app's own from [ExpressiveThemeData.from]); the platform's
-/// appearance picks one unless [brightness] pins it.
+/// For more languages, set [supportedLocales] to
+/// `RawWidgetsLocalizations.supportedLocales`. An app that needs another app
+/// widget puts an [ExpressiveHost] in its `builder:`.
 ///
 /// ```dart
 /// runApp(
@@ -40,12 +32,8 @@ import 'parts/scroll_behavior.dart';
 ///   ),
 /// );
 /// ```
-///
-/// A `WidgetsApp` (or a `MaterialApp`) takes Expressive as well: put an
-/// [ExpressiveHost] in its `builder:`.
 class ExpressiveApp extends StatefulWidget {
-  /// An Expressive app on a [Navigator]: [home], [routes] and the route
-  /// callbacks are [WidgetsApp]'s.
+  /// An app that starts with [home].
   const ExpressiveApp({
     super.key,
     this.navigatorKey,
@@ -87,9 +75,10 @@ class ExpressiveApp extends StatefulWidget {
        backButtonDispatcher = null,
        routerConfig = null;
 
-  /// An Expressive app on a [Router] ([routerConfig], or [routerDelegate]
-  /// with its parser and provider), as `WidgetsApp.router` is. A page the
-  /// router builds is an [ExpressivePage].
+  /// An app whose pages come from a router: give [routerConfig], or
+  /// [routerDelegate] and what it needs.
+  ///
+  /// Return an [ExpressivePage] for each page.
   const ExpressiveApp.router({
     super.key,
     this.routeInformationProvider,
@@ -137,8 +126,7 @@ class ExpressiveApp extends StatefulWidget {
   /// The first page, as [WidgetsApp.home].
   final Widget? home;
 
-  /// The named pages, as [WidgetsApp.routes]: each pushed on an
-  /// [ExpressivePageRoute].
+  /// The pages by their name, as [WidgetsApp.routes].
   final Map<String, WidgetBuilder>? routes;
 
   /// The first route's name, as [WidgetsApp.initialRoute].
@@ -150,20 +138,18 @@ class ExpressiveApp extends StatefulWidget {
   /// The first routes, as [WidgetsApp.onGenerateInitialRoutes].
   final InitialRouteListFactory? onGenerateInitialRoutes;
 
-  /// Builds a route for a name nothing else built, as
+  /// Builds the route for a name that nothing else knows, as
   /// [WidgetsApp.onUnknownRoute].
   final RouteFactory? onUnknownRoute;
 
-  /// Hears the navigator's notifications, as
-  /// [WidgetsApp.onNavigationNotification].
+  /// As [WidgetsApp.onNavigationNotification].
   final NotificationListenerCallback<NavigationNotification>?
   onNavigationNotification;
 
   /// The navigator's observers, as [WidgetsApp.navigatorObservers].
   final List<NavigatorObserver>? navigatorObservers;
 
-  /// Provides route information to the router, as
-  /// [WidgetsApp.routeInformationProvider].
+  /// As [WidgetsApp.routeInformationProvider].
   final RouteInformationProvider? routeInformationProvider;
 
   /// Reads the route, as [WidgetsApp.routeInformationParser].
@@ -172,16 +158,13 @@ class ExpressiveApp extends StatefulWidget {
   /// Builds the pages, as [WidgetsApp.routerDelegate].
   final RouterDelegate<Object>? routerDelegate;
 
-  /// Hands the system's back button to the router, as
-  /// [WidgetsApp.backButtonDispatcher].
+  /// As [WidgetsApp.backButtonDispatcher].
   final BackButtonDispatcher? backButtonDispatcher;
 
-  /// The router's whole configuration, as [WidgetsApp.routerConfig].
+  /// As [WidgetsApp.routerConfig].
   final RouterConfig<Object>? routerConfig;
 
-  /// Wraps the navigator (a scope over the whole app, a state provider, a
-  /// banner), as [WidgetsApp.builder]: built under the [ExpressiveHost], so
-  /// it reads the theme.
+  /// Builds something around every page, inside the theme.
   final TransitionBuilder? builder;
 
   /// The app's name to the platform, as [WidgetsApp.title].
@@ -190,44 +173,40 @@ class ExpressiveApp extends StatefulWidget {
   /// Builds [title] in the app's language, as [WidgetsApp.onGenerateTitle].
   final GenerateAppTitle? onGenerateTitle;
 
-  /// The app's colour to the platform (its task switcher); null is the light
-  /// theme's primary.
+  /// The colour of the app in the task switcher;
+  /// [ExpressiveColorScheme.primary] of the light theme when null.
   final Color? color;
 
-  /// The theme in light mode; null is Baseline's.
+  /// The theme in light mode; Material's baseline theme when null.
   final ExpressiveThemeData? theme;
 
-  /// The theme in dark mode; null is Baseline's. An app's own colour gives both:
-  /// [ExpressiveThemeData.from] with each brightness.
+  /// The theme in dark mode; Material's baseline theme when null.
   final ExpressiveThemeData? darkTheme;
 
-  /// The theme in light mode while the platform asks for high contrast, as
-  /// [ExpressiveHost.highContrastTheme].
+  /// The theme in light mode while the device asks for high contrast; [theme]
+  /// when null.
   final ExpressiveThemeData? highContrastTheme;
 
-  /// The theme in dark mode while the platform asks for high contrast, as
-  /// [ExpressiveHost.highContrastDarkTheme].
+  /// The theme in dark mode while the device asks for high contrast;
+  /// [darkTheme] when null.
   final ExpressiveThemeData? highContrastDarkTheme;
 
-  /// Light or dark; null follows the platform.
+  /// Light or dark; when null, as on the device.
   final Brightness? brightness;
 
-  /// The platform whose behaviour the app follows, as
-  /// [ExpressiveHost.platform]; null follows the device's.
+  /// The platform the app behaves like; null takes the device's.
   final TargetPlatform? platform;
 
-  /// How tight the controls stand, as [ExpressiveHost.density].
+  /// How much space the controls take; null keeps each theme's own.
   final ExpressiveDensity? density;
 
   /// The app's language, as [WidgetsApp.locale]; null follows the device.
   final Locale? locale;
 
-  /// The app's own strings, before the ones the app adds itself (ui_core's,
-  /// Expressive's and Material's), as [WidgetsApp.localizationsDelegates].
+  /// The app's own translations, used before those of the package.
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
 
-  /// Picks the language from the device's list, as
-  /// [WidgetsApp.localeListResolutionCallback].
+  /// As [WidgetsApp.localeListResolutionCallback].
   final LocaleListResolutionCallback? localeListResolutionCallback;
 
   /// Picks the language, as [WidgetsApp.localeResolutionCallback].
@@ -242,8 +221,7 @@ class ExpressiveApp extends StatefulWidget {
   /// Shows the semantics tree, as [WidgetsApp.showSemanticsDebugger].
   final bool showSemanticsDebugger;
 
-  /// Shows the debug banner in a debug build, as
-  /// [WidgetsApp.debugShowCheckedModeBanner].
+  /// As [WidgetsApp.debugShowCheckedModeBanner].
   final bool debugShowCheckedModeBanner;
 
   /// The app's key bindings, as [WidgetsApp.shortcuts].
@@ -255,9 +233,7 @@ class ExpressiveApp extends StatefulWidget {
   /// The restoration scope's id, as [WidgetsApp.restorationScopeId].
   final String? restorationScopeId;
 
-  /// How the app's scroll views scroll (their physics, the devices that
-  /// drag them, their bar and overscroll); null scrolls as Material does, in
-  /// the theme's colours.
+  /// How the scroll views in the app scroll; null scrolls as Material does.
   final ScrollBehavior? scrollBehavior;
 
   @override

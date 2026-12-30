@@ -16,17 +16,17 @@ A password field hides what is typed into it, and shows it when asked.
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
 - `String? labelText`: The label above the field.
-- `Widget? label`: The label above the field, as a widget: a `Text` takes Clay lettering.
+- `Widget? label`: A widget in place of `labelText`.
 - `String? hintText`: Shown while it is empty.
-- `Widget? hint`: The hint in the empty field, as a widget.
+- `Widget? hint`: A widget in place of `hintText`.
 - `String? helperText`: The help text under it.
-- `Widget? helper`: Help under the field, as a widget.
+- `Widget? helper`: A widget in place of `helperText`.
 - `String? errorText`: The error text under it.
-- `Widget? error`: What is wrong, as a widget, in the danger text colour; it replaces the help.
+- `Widget? error`: A widget in place of `errorText`.
 - `ValueChanged<String>? onChanged`: Each change of the password.
-- `ValueChanged<String>? onSubmitted`: Enter.
+- `ValueChanged<String>? onSubmitted`: Called when the text is submitted.
 - `bool enabled = true`: Whether it can be used.
-- `Iterable<String> autofillHints = const [AutofillHints.password]`: What autofill may offer: a password by default; give `AutofillHints.newPassword` where one is made.
+- `Iterable<String> autofillHints = const [AutofillHints.password]`: What the platform can fill in: a password by default.
 
 ## Check your typing
 

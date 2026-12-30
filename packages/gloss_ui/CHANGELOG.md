@@ -36,6 +36,10 @@
 - An `IntrinsicHeight` round a row of `GlossStat`s with a `history` makes them equally high. It threw an error.
 - An app stands still for less long on its first visit in a phone's browser: the gradients of its controls are drawn with
   shader programs that the browser builds quickly (`RawGradient` of ui_core 3.22.0). They look the same.
+- The space after a `GlossIconButton` or a `GlossButton` at the end of a `GlossTextField` is the same as above it, 4 px,
+  for a finger and for a mouse, right to left too. It was 12.
+- A `GlossButton` in a `GlossTextField` leaves the field's edge free, 4 px over and under it. It filled the field from
+  edge to edge.
 
 ## 5.8.1
 

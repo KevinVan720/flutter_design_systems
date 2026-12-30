@@ -7,38 +7,34 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// Density in Flutter's four-pixel steps: [standard], [comfortable] and
-/// [compact], as Flutter names them, and [adaptivePlatformDensity], compact
-/// where a pointer is the norm (macOS, Windows, Linux) and standard on
-/// touch. A part keeps each visual's minimum at every density, and the
-/// pressable keeps every touch target's accessible minimum.
+/// How tight the controls are.
 ///
 /// ```dart
 /// ExpressiveThemeData.baseline().copyWith(density: ExpressiveDensity.compact)
 /// ```
 @immutable
 class ExpressiveDensity with Diagnosticable {
-  /// Horizontal and vertical steps: Flutter's own run from -4 to 4, and
-  /// any step past them is drawn too (a part's visual minimum still holds).
+  /// A density with these steps; 0 is the usual size, and a negative number is
+  /// tighter.
   const ExpressiveDensity({this.horizontal = 0, this.vertical = 0});
 
-  /// Horizontal four-pixel steps.
+  /// The steps for widths.
   final double horizontal;
 
-  /// Vertical four-pixel steps.
+  /// The steps for heights.
   final double vertical;
 
-  /// The components' token measurements.
+  /// The usual sizes, for touch.
   static const standard = ExpressiveDensity();
 
-  /// One step closer together.
+  /// One step tighter.
   static const comfortable = ExpressiveDensity(horizontal: -1, vertical: -1);
 
-  /// Two steps closer together.
+  /// Two steps tighter, the default on a desktop.
   static const compact = ExpressiveDensity(horizontal: -2, vertical: -2);
 
-  /// The density for [platform]: [compact] on macOS, Windows and Linux,
-  /// [standard] on Android, iOS and Fuchsia.
+  /// The default for [platform]: [compact] on macOS, Windows and Linux,
+  /// [standard] on the others.
   static ExpressiveDensity defaultDensityForPlatform(TargetPlatform platform) =>
       switch (platform) {
         TargetPlatform.macOS ||
@@ -49,21 +45,19 @@ class ExpressiveDensity with Diagnosticable {
         TargetPlatform.fuchsia => standard,
       };
 
-  /// The density for the platform the app runs on
-  /// ([defaultDensityForPlatform] of `defaultTargetPlatform`): a theme's
-  /// density when it sets none.
+  /// The default for the platform the app runs on, also in a browser.
   static ExpressiveDensity get adaptivePlatformDensity =>
       defaultDensityForPlatform(defaultTargetPlatform);
 
-  /// Adjusts a visual width without reducing it below [minimum].
+  /// A width at this density, not below [minimum].
   double width(double own, {double minimum = 24}) =>
       (own + horizontal * 4).clamp(minimum, double.infinity);
 
-  /// Adjusts a visual height without reducing it below [minimum].
+  /// A height at this density, not below [minimum].
   double height(double own, {double minimum = 24}) =>
       (own + vertical * 4).clamp(minimum, double.infinity);
 
-  /// Adjusts each side's padding without negative insets.
+  /// The padding [own] at this density.
   EdgeInsets padding(EdgeInsets own) => EdgeInsets.fromLTRB(
     (own.left + horizontal * 2).clamp(0, double.infinity),
     (own.top + vertical * 2).clamp(0, double.infinity),
@@ -71,14 +65,14 @@ class ExpressiveDensity with Diagnosticable {
     (own.bottom + vertical * 2).clamp(0, double.infinity),
   );
 
-  /// This density with the given axes replaced.
+  /// A copy with some of the steps replaced.
   ExpressiveDensity copyWith({double? horizontal, double? vertical}) =>
       ExpressiveDensity(
         horizontal: horizontal ?? this.horizontal,
         vertical: vertical ?? this.vertical,
       );
 
-  /// Interpolates both axes.
+  /// The density between [a] and [b], where 0 is [a] and 1 is [b].
   static ExpressiveDensity lerp(
     ExpressiveDensity a,
     ExpressiveDensity b,

@@ -1,6 +1,4 @@
-/// Clay's sliding and rating choices: a ball rolled along a groove (a
-/// slider, or two for a range), stars pressed into the clay or raised out of
-/// it, and the tray files are chosen into.
+/// Claymorphism's sliders, rating and area for files.
 library;
 
 import 'dart:math' as math;
@@ -23,17 +21,16 @@ import 'shared/soft_shapes.dart';
 import 'surface.dart';
 import 'theme.dart';
 
-/// The ball a slider rolls: 28 across, in a slot a finger's height.
+/// The width of a slider's knob.
 const double _ball = 28;
 
-/// How tall a slider stands: a finger's height (the minimum touch target, on every
-/// input, so a slider keeps one height beside the fields round it).
+/// The height of a slider, which is large enough for a finger.
 double _slot(BuildContext context) => RawTapTargets.of(context).touch.height;
 
-/// The groove's depth across.
+/// The height of a slider's track.
 const double _groove = 12;
 
-/// A slider's groove, the run up to [end] (from [start]) raised in [fill].
+/// The track of a slider, filled from [start] to [end].
 class _Groove extends StatelessWidget {
   const _Groove({
     required this.start,
@@ -108,8 +105,7 @@ class _Groove extends StatelessWidget {
   }
 }
 
-/// A slider's ball: [ClayColors.knob] raised over the groove, pressed while
-/// held, glowing under focus.
+/// The surface of a slider's knob.
 ClaySurfaceDecoration _ballFace(
   ClayColors c,
   Set<WidgetState> states, {
@@ -139,14 +135,15 @@ ClaySurfaceDecoration _ballFace(
   );
 }
 
-/// A slider: a white clay ball rolled along a groove, the run behind it
-/// raised in coral. Arrows step it; a tap on the groove sets it there.
+/// A slider to choose a value from [min] to [max]. The arrow keys and a press
+/// on the track move it too. It doesn't show the value; write it beside the
+/// slider if the user needs it.
 ///
 /// ```dart
 /// ClaySlider(value: 0.6, onChanged: (value) {}, semanticLabel: 'Volume')
 /// ```
 class ClaySlider extends StatefulWidget {
-  /// A slider at [value], between [min] and [max].
+  /// A slider at [value].
   const ClaySlider({
     super.key,
     required this.value,
@@ -163,33 +160,32 @@ class ClaySlider extends StatefulWidget {
     this.style,
   }) : assert(min < max);
 
-  /// Where the ball sits.
+  /// The value.
   final double value;
 
-  /// The new value as the ball moves; null turns the slider off.
+  /// Called as the value changes; null disables the slider.
   final ValueChanged<double>? onChanged;
 
-  /// The groove's start.
+  /// The smallest value.
   final double min;
 
-  /// The groove's end.
+  /// The largest value.
   final double max;
 
-  /// How many steps it snaps to; null: any value.
+  /// The number of steps; null moves freely.
   final int? divisions;
 
-  /// A drag begun.
+  /// Called when a drag begins.
   final ValueChanged<double>? onChangeStart;
 
-  /// A drag ended.
+  /// Called when a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How a screen reader says the value (and the values a step up and down
-  /// reach): `(goal) => '${goal.round()} books'`. By default a whole
-  /// percentage of the range, as Material's `Slider` says it.
+  /// Writes the value for a screen reader, such as "20 books"; null reads a
+  /// percentage of the range.
   final String Function(double value)? semanticFormatterCallback;
 
   /// {@macro design.focusNode}
@@ -198,8 +194,8 @@ class ClaySlider extends StatefulWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// This slider's own style, over [ClayThemeData.sliderStyle]: `fill` the
-  /// run, `foreground` the ball.
+  /// The style; it overrides [ClayThemeData.sliderStyle]. `backgroundColor` is
+  /// for the track up to the knob, and `foregroundColor` for the knob.
   ///
   /// Doesn't use `padding`, `textStyle` and `iconSize`.
   final ClayStyle? style;
@@ -354,18 +350,17 @@ class _ClaySliderState extends State<ClaySlider> {
   }
 }
 
-/// A range's two ends.
+/// The two values of a [ClayRangeSlider].
 typedef ClayRangeValues = RawRangeValues;
 
-/// A range slider: two clay balls on one groove, the run between them
-/// raised in coral. They never cross; a press on the groove moves the
-/// nearer.
+/// A slider with two knobs, for a range. A press on the track moves the nearer
+/// knob.
 ///
 /// ```dart
 /// ClayRangeSlider(values: const ClayRangeValues(6, 9), min: 5, max: 12, divisions: 7, onChanged: (values) {})
 /// ```
 class ClayRangeSlider extends StatelessWidget {
-  /// A range slider over [values].
+  /// A range slider at [values].
   const ClayRangeSlider({
     super.key,
     required this.values,
@@ -382,42 +377,43 @@ class ClayRangeSlider extends StatelessWidget {
     this.style,
   });
 
-  /// The range's two ends.
+  /// The two values.
   final ClayRangeValues values;
 
-  /// The new range as a ball moves; null turns the slider off.
+  /// Called when a knob moves; null disables the slider.
   final ValueChanged<ClayRangeValues>? onChanged;
 
-  /// The groove's start.
+  /// The smallest value.
   final double min;
 
-  /// The groove's end.
+  /// The largest value.
   final double max;
 
-  /// How many steps it snaps to; null: any value.
+  /// How many steps it has; null moves freely.
   final int? divisions;
 
-  /// How near the two ends may come.
+  /// The smallest distance between the two values.
   final double minGap;
 
-  /// A drag begun.
+  /// Called when a drag begins.
   final ValueChanged<ClayRangeValues>? onChangeStart;
 
-  /// A drag ended.
+  /// Called when a drag ends.
   final ValueChanged<ClayRangeValues>? onChangeEnd;
 
-  /// How a screen reader says each end: `(price) => '\$${price.round()}'`.
-  /// By default a whole percentage of the range, as Material's
-  /// `RangeSlider` says it.
+  /// Writes a value for a screen reader, such as "20 books"; null reads a
+  /// percentage of the range.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// What a screen reader calls the lower ball; null: the text's own.
+  /// The name of the lower knob for a screen reader; null uses a text in the
+  /// user's language.
   final String? startLabel;
 
-  /// What a screen reader calls the upper ball.
+  /// The name of the upper knob for a screen reader; null uses a text in the
+  /// user's language.
   final String? endLabel;
 
-  /// This slider's own style, over [ClayThemeData.sliderStyle].
+  /// The style; it overrides [ClayThemeData.sliderStyle].
   ///
   /// Doesn't use `padding`, `textStyle` and `iconSize`.
   final ClayStyle? style;
@@ -494,15 +490,13 @@ class ClayRangeSlider extends StatelessWidget {
   }
 }
 
-/// A rating: five stars pressed into the clay, those given raised out of
-/// it in warm coral. Half stars when [allowHalf]; a pointer over them shows
-/// what a tap would give.
+/// A rating with stars. With [allowHalf] it can have half stars.
 ///
 /// ```dart
 /// ClayRating(value: 4, onChanged: (value) {}, semanticLabel: 'How the week felt')
 /// ```
 class ClayRating extends StatefulWidget {
-  /// A rating at [value] of [itemCount].
+  /// A rating of [value].
   const ClayRating({
     super.key,
     required this.value,
@@ -516,22 +510,22 @@ class ClayRating extends StatefulWidget {
     this.style,
   });
 
-  /// How many stars are given.
+  /// The number of filled stars.
   final double value;
 
-  /// A new rating; null turns it off.
+  /// Called with the new rating; null disables it.
   final ValueChanged<double>? onChanged;
 
   /// How many stars there are.
   final int itemCount;
 
-  /// Whether half a star can be given.
+  /// Whether half stars can be set.
   final bool allowHalf;
 
-  /// Whether it only shows a rating.
+  /// Whether it only shows [value].
   final bool readOnly;
 
-  /// A star's size; each stands in a finger's square.
+  /// The width and height of a star.
   final double size;
 
   /// The name for a screen reader.
@@ -540,10 +534,10 @@ class ClayRating extends StatefulWidget {
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// This rating's own style, over [ClayThemeData.ratingStyle]: `fill` the
-  /// stars given.
+  /// The style; it overrides [ClayThemeData.ratingStyle]. `backgroundColor` is
+  /// for the filled stars.
   ///
-  /// Doesn't use `foreground`, `padding`, `textStyle` and `iconSize`.
+  /// Doesn't use `foregroundColor`, `padding`, `textStyle` and `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -671,9 +665,7 @@ class _ClayRatingState extends State<ClayRating> {
   }
 }
 
-/// A five-pointed star with soft points: a cup in [cup] where it is not
-/// given; [color] raised over it up to [fill], lit from above, its shadow
-/// under it.
+/// Draws a star, filled up to [fill], from 0 to 1, in [color].
 class _StarPainter extends CustomPainter {
   _StarPainter({
     required this.fill,
@@ -767,11 +759,10 @@ class _StarPainter extends CustomPainter {
       !listEquals(old.shadows, shadows);
 }
 
-/// One file in a [ClayFileDrop]: its name, its size and, while it goes up,
-/// how far it has gone.
+/// A file of a [ClayFileDrop].
 @immutable
 class ClayFile {
-  /// A file named [name] of [bytes].
+  /// A file called [name], with a size of [bytes].
   const ClayFile({required this.name, required this.bytes, this.progress});
 
   /// Its name.
@@ -780,7 +771,7 @@ class ClayFile {
   /// Its size in bytes.
   final int bytes;
 
-  /// How far its upload has gone, 0 to 1; null once it is up.
+  /// How much of it is uploaded, 0 to 1; null when it isn't uploading.
   final double? progress;
 }
 
@@ -796,17 +787,15 @@ String _size(BuildContext context, int bytes) {
   return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
 }
 
-/// The tray files are chosen into: a broad well with a key that opens the
-/// picker, and the files chosen listed under it, each with its progress
-/// while it goes up and a key that takes it out. The package takes no drops
-/// itself: an app that does sets [dragging] while a file is over the tray,
-/// and the well takes its focused face.
+/// An area for adding files, with the chosen ones listed below. Your app opens
+/// the file picker in [onChoose]; if it also accepts dropped files, set
+/// [dragging] while one is over the area.
 ///
 /// ```dart
 /// ClayFileDrop(labelText: 'Photo', hintText: 'A picture for this habit, up to 5 MB', onChoose: () {})
 /// ```
 class ClayFileDrop extends StatelessWidget {
-  /// A file tray.
+  /// An area for files.
   const ClayFileDrop({
     super.key,
     required this.onChoose,
@@ -820,40 +809,35 @@ class ClayFileDrop extends StatelessWidget {
     this.style,
   });
 
-  /// Opens the platform's picker; null turns the tray off.
+  /// Opens your app's file picker; null disables it.
   final VoidCallback? onChoose;
 
   /// The files chosen.
   final List<ClayFile> files;
 
-  /// Takes a file out; null: files stay.
+  /// Removes a file; null leaves out the button.
   final ValueChanged<ClayFile>? onRemove;
 
-  /// The text above the tray.
+  /// The label above it.
   final String? labelText;
 
-  /// What the tray says: what it takes.
+  /// The text in the area, such as which files it takes.
   final String? hintText;
 
-  /// What is wrong, under the tray, as a text field shows it: the tray
-  /// takes the danger tint and its key says it is invalid. Empty, the tint
-  /// alone (the words stand elsewhere). A [ClayFormField] round it does the
-  /// same with its own error.
+  /// The error text under it. An empty text shows only the red area, for an
+  /// error text of your own elsewhere. In a [ClayFormField], set the error
+  /// there.
   final String? errorText;
 
-  /// The key's words.
-  ///
-  /// Null says [ClayLocalizations.chooseFilesLabel] ("Choose files").
+  /// The label of the button; null uses [ClayLocalizations.chooseFilesLabel].
   final String? chooseLabel;
 
-  /// Whether a dragged file is over the tray: the well takes the face a
-  /// focused field's well has, until the file leaves or is let go. A tray
-  /// that is off stays as it is.
+  /// Whether a file is being dragged over it. It then looks as with the focus.
   final bool dragging;
 
-  /// This tray's own style, over [ClayThemeData.fileDropStyle].
+  /// The style; it overrides [ClayThemeData.fileDropStyle].
   ///
-  /// Doesn't use `foreground`.
+  /// Doesn't use `foregroundColor`.
   final ClayStyle? style;
 
   @override

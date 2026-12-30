@@ -56,6 +56,7 @@ Widget _fieldFrame(
   Set<WidgetState> states,
   Widget child, {
   EdgeInsetsGeometry? padding,
+  double? after,
   bool bleed = false,
   RawStyle? style,
 }) {
@@ -108,12 +109,14 @@ Widget _fieldFrame(
                               .dimensions
                               .resolve(Directionality.of(context))
                               .copyWith(top: 0, bottom: 0),
-                        );
-                return bleed
-                    ? inset
-                          .resolve(Directionality.of(context))
-                          .copyWith(left: 0, right: 0)
-                    : inset;
+                        )
+                        .resolve(Directionality.of(context));
+                if (bleed) return inset.copyWith(left: 0, right: 0);
+                // [after] is the whole space at the end, with the border's.
+                if (after == null) return inset;
+                return Directionality.of(context) == TextDirection.rtl
+                    ? inset.copyWith(left: after)
+                    : inset.copyWith(right: after);
               }(),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
@@ -803,6 +806,14 @@ class _ComicInputGroupState extends State<ComicInputGroup>
     final inside =
         ComicTrack.fieldHeight(context) -
         2 * comicBorderSide(t, look, c.darkModeLine).width;
+    // The same space after a button with a surface as above it.
+    final last = widget.trailing.lastOrNull;
+    final after = comicFaceEnd(
+      context,
+      last,
+      ComicTrack.fieldHeight(context),
+      inside - 8,
+    );
     Widget addOn(Widget part) => comicIconSized(
       look,
       DefaultTextStyle.merge(
@@ -815,7 +826,11 @@ class _ComicInputGroupState extends State<ComicInputGroup>
         ),
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: inside),
-          child: ComicInField(most: inside - 8, child: part),
+          child: ComicInField(
+            most: inside - 8,
+            atEnd: identical(part, last) && after != null,
+            child: part,
+          ),
         ),
       ),
     );
@@ -839,8 +854,9 @@ class _ComicInputGroupState extends State<ComicInputGroup>
                 look.padding(Directionality.of(context)) ??
                 EdgeInsetsDirectional.only(
                   start: widget.leading.isEmpty ? 18.5 : 12,
-                  end: widget.trailing.isEmpty ? 18.5 : 6,
+                  end: last == null ? 18.5 : 6,
                 ),
+            after: after,
           ),
           child: Row(
             children: [

@@ -17,20 +17,20 @@ Chips are small labels that each turn a filter on or off.
 - `Widget label`: Condition applied by the chip.
 - `VoidCallback? onPressed`: Updates the filter when the reader activates the chip.
 - `bool? selected`: Whether the saved-items filter is active.
-- `VoidCallback? onDeleted`: Removes an input chip: shows the trailing close glyph as its own target.
-- `String? deleteLabel`: What a screen reader calls the remove target (Material's `deleteButtonTooltipMessage`); "Remove `label`" when null.
-- `Widget? icon`: The leading glyph (a filter chip shows the check in its place while selected).
-- `bool enabled = true`: Whether the chip takes input; disabled colours when false.
+- `VoidCallback? onDeleted`: Called when its button to remove it is pressed; null shows none.
+- `String? deleteLabel`: The name of that button for a screen reader; when null, "Remove" with the `label`.
+- `Widget? icon`: An icon before the label.
+- `bool enabled = true`: Whether it can be used.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
-`ExpressiveChip.assist(…)`: An assist chip. Also takes `Widget? trailingIcon`, `bool elevated = false`. Without `selected`, `onDeleted`, `deleteLabel`.
+`ExpressiveChip.assist(…)`: A chip that does something, such as adding an event to the calendar. Also takes `Widget? trailingIcon`, `bool elevated = false`. Without `selected`, `onDeleted`, `deleteLabel`.
 
-`ExpressiveChip.filter(…)`: A filter chip: `onPressed` flips `selected`. Also takes `Widget? trailingIcon`, `bool elevated = false`, `bool morph = false`. Without `onDeleted`, `deleteLabel`.
+`ExpressiveChip.filter(…)`: A chip that is on or off. Also takes `Widget? trailingIcon`, `bool elevated = false`, `bool morph = false`. Without `onDeleted`, `deleteLabel`.
 
-`ExpressiveChip.input(…)`: An input chip. Also takes `Widget? avatar`, `bool morph = false`.
+`ExpressiveChip.input(…)`: A chip for something the user has entered, such as a person. Also takes `Widget? avatar`, `bool morph = false`.
 
-`ExpressiveChip.suggestion(…)`: A suggestion chip. Also takes `bool elevated = false`. Without `selected`, `onDeleted`, `deleteLabel`.
+`ExpressiveChip.suggestion(…)`: A chip that offers something, such as a short answer. Also takes `bool elevated = false`. Without `selected`, `onDeleted`, `deleteLabel`.
 
 ## Filter saved items
 

@@ -26,7 +26,7 @@ export 'src/parts/avatar.dart';
 export 'src/parts/badge.dart' hide antBadgeWords, antBadged;
 export 'src/parts/board.dart';
 export 'src/parts/breadcrumb.dart';
-export 'src/parts/button.dart';
+export 'src/parts/button.dart' hide antHasFace;
 export 'src/parts/calendar.dart';
 export 'src/parts/card.dart';
 export 'src/parts/carousel.dart';

@@ -9,8 +9,7 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 
-/// A small choice or filter that can be on or off. With [onPressed] it is a
-/// button, and with [onDeleted] it can be removed.
+/// A small choice or filter that can be on or off.
 ///
 /// ```dart
 /// HyperChip(
@@ -41,8 +40,7 @@ class HyperChip extends StatelessWidget {
   /// Whether it is on.
   final bool selected;
 
-  /// Called with the new value. Without it and [onPressed] the chip is only a
-  /// label.
+  /// Called with the new value. Without it the chip is only a label.
   final ValueChanged<bool>? onSelected;
 
   /// The icon before the label.

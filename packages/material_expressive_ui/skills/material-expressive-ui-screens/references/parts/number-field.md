@@ -18,10 +18,10 @@ A number field takes a number, typed or changed in steps.
 - `required ValueChanged<int>? onChanged`: Keeps the field and the total in sync.
 - `int min = 0`: Smallest quantity allowed.
 - `int max = 99`: Largest quantity allowed.
-- `int step = 1`: How far one press moves.
+- `int step = 1`: How much a press changes it.
 - `String? labelText`: Identifies the quantity being adjusted.
-- `String Function(int)? format`: How the value reads; its decimal digits when null.
-- `String? errorText`: What is wrong, under the stepper in the error colour, as an `ExpressiveFormField` writes it: the number takes the error colour and is heard as invalid.
+- `String Function(int)? format`: Writes the number, such as with a unit; null writes only the number.
+- `String? errorText`: The error text under it; null when there is no error.
 
 ## Choose a quantity
 

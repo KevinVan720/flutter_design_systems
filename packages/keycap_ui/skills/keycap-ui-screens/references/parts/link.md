@@ -14,8 +14,8 @@ A link is text that takes people somewhere else.
 
 - `required VoidCallback? onPressed`: Follows the link; null turns it off.
 - `required Widget child`: The text: usually a `Text`.
-- `FocusNode? focusNode`: The link's focus node.
-- `String? semanticLabel`: What a screen reader says, when the text is not enough.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? semanticLabel`: The name for a screen reader; `child` when null.
 
 Used with it: [`KeycapPageRoute`](page.md).
 

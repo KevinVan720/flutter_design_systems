@@ -1,7 +1,5 @@
-/// Clay's pickers: the calendar (days pressed into the clay, the chosen one
-/// a coral ball), the date and date-range fields that open it, the wheel (a
-/// drum turning in a well over a raised row), the time picker made of
-/// wheels, the time field typed in a well, and the colour picker.
+/// Claymorphism's calendar, its date and date range fields, wheel, time picker,
+/// time field and colour picker.
 library;
 
 import 'dart:math' as math;
@@ -33,7 +31,7 @@ export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
-/// A span of days, both ends counted.
+/// The days from [start] to [end], including both.
 @immutable
 class ClayDateRange {
   /// The days from [start] to [end].
@@ -48,7 +46,7 @@ class ClayDateRange {
   /// The last day.
   final DateTime end;
 
-  /// How many days it spans, both ends counted.
+  /// How many days it has, both ends included.
   int get days => end.difference(start).inDays + 1;
 
   @override
@@ -62,8 +60,8 @@ class ClayDateRange {
   String toString() => 'ClayDateRange($start – $end)';
 }
 
-/// A time of day (hour 0 to 23, minute); the reader's clock writes it with
-/// `RawWidgetsLocalizations.of(context).formatTimeOfDay(time)`.
+/// A time of day. To write it as text, use
+/// `RawWidgetsLocalizations.of(context).formatTimeOfDay`.
 typedef ClayTime = RawTimeOfDay;
 
 // [n] (0 to 99) as two figures in the reader's digits.
@@ -71,8 +69,8 @@ String _twoDigits(RawWidgetsLocalizations words, int n) => n < 10
     ? '${words.formatDecimal(0)}${words.formatDecimal(n)}'
     : words.formatDecimal(n);
 
-/// A day's surface: a coral ball for a chosen day (or a range's end), else
-/// bare clay that comes up under the pointer and sinks under a press.
+/// The surface of a day in a calendar. [end] is for a chosen day, or for the
+/// first or the last day of a range.
 ClaySurfaceDecoration _dayFace(
   ClayColors c,
   Set<WidgetState> states, {
@@ -102,16 +100,14 @@ ClaySurfaceDecoration _dayFace(
   ).copyWith(focus: focus, focusColor: c.focus);
 }
 
-/// A month calendar on clay: the month and its turning keys along the top,
-/// the weekdays, the days as figures. The chosen day is a coral ball;
-/// today's figure is coral with a dot under it; a range is a pale coral
-/// groove between its two balls.
+/// A calendar to choose a day in, or with [ClayCalendar.range] a range. The
+/// arrow keys move between the days.
 ///
 /// ```dart
 /// ClayCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027), selectedDate: DateTime(2026, 11, 19), onDateChanged: (day) {})
 /// ```
 class ClayCalendar extends StatefulWidget {
-  /// A calendar choosing one day.
+  /// A calendar to choose one day in.
   const ClayCalendar({
     super.key,
     required this.firstDate,
@@ -128,8 +124,7 @@ class ClayCalendar extends StatefulWidget {
        months = 1,
        _range = false;
 
-  /// A calendar choosing a span of days: a first press its start, a second
-  /// its end.
+  /// A calendar to choose the first and the last day of a range in.
   const ClayCalendar.range({
     super.key,
     required this.firstDate,
@@ -155,36 +150,35 @@ class ClayCalendar extends StatefulWidget {
   /// The chosen day.
   final DateTime? selectedDate;
 
-  /// A day chosen; null disables it.
+  /// Called with the day the user chose; null disables it.
   final ValueChanged<DateTime>? onDateChanged;
 
-  /// The chosen span.
+  /// The chosen range.
   final ClayDateRange? selectedRange;
 
-  /// A span chosen (once both ends are); null disables it.
+  /// Called with the range when its last day is chosen; null disables it.
   final ValueChanged<ClayDateRange>? onRangeChanged;
 
   /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
-  /// Whether a day may be chosen; null: all between the bounds.
+  /// Whether a day can be chosen; null allows all.
   final bool Function(DateTime day)? selectableDayPredicate;
 
   /// How many months show side by side.
   final int months;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the months
-  /// or in a row over them, the one with the days chosen marked. None by
-  /// default.
+  /// Ranges to choose by name, such as "Last 7 days", beside the months or in a
+  /// row above them.
   final List<RawNamedDateRange> namedRanges;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its own style, over [ClayThemeData.calendarStyle]: `fill` the chosen
-  /// day's ball.
+  /// The style; it overrides [ClayThemeData.calendarStyle]. `backgroundColor`
+  /// is for the chosen day.
   ///
-  /// Doesn't use `foreground` and `iconSize`.
+  /// Doesn't use `foregroundColor` and `iconSize`.
   final ClayStyle? style;
 
   final bool _range;
@@ -569,8 +563,7 @@ double _widestDay(
   return widest;
 }
 
-/// The well a picker field shows its value in, with a clay ball at its end
-/// that opens the picker.
+/// The field that shows a picker's value, with a button at its end.
 class _PickerField extends StatelessWidget {
   const _PickerField({
     required this.anchor,
@@ -588,11 +581,11 @@ class _PickerField extends StatelessWidget {
   final RawOverlayAnchor anchor;
   final String? text;
 
-  /// What a screen reader hears for [text]; null: [text].
+  /// The value for a screen reader; null uses [text].
   final String? spoken;
   final String? hint;
 
-  /// Drawn in place of [hint].
+  /// A widget in place of [hint].
   final Widget? hintWidget;
   final RawGlyph icon;
   final bool enabled;
@@ -780,14 +773,13 @@ Widget _calendarPanel(
   ),
 );
 
-/// A date field that opens a month calendar on clay. Choosing a day closes
-/// it and calls [onChanged].
+/// A field that shows a date and opens a calendar to choose it.
 ///
 /// ```dart
 /// ClayDatePicker(labelText: 'Starts on', value: DateTime(2026, 11, 23), firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (day) {})
 /// ```
 class ClayDatePicker extends StatelessWidget {
-  /// A date field at [value].
+  /// A field with [value].
   const ClayDatePicker({
     super.key,
     required this.value,
@@ -806,10 +798,10 @@ class ClayDatePicker extends StatelessWidget {
     this.style,
   });
 
-  /// The chosen day.
+  /// The chosen day; null for none.
   final DateTime? value;
 
-  /// A day chosen; null disables it.
+  /// Called with the chosen day; null disables it.
   final ValueChanged<DateTime>? onChanged;
 
   /// The first day that can be chosen.
@@ -821,35 +813,33 @@ class ClayDatePicker extends StatelessWidget {
   /// The label above it.
   final String? labelText;
 
-  /// The label above the field, as a widget: a [Text] takes Clay lettering. Used over [labelText].
+  /// A widget in place of [labelText].
   final Widget? label;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// The hint in the empty field, as a widget. Used over [hintText].
+  /// A widget in place of [hintText].
   final Widget? hint;
 
   /// The help text under it.
   final String? helperText;
 
-  /// Help under the field, as a widget. Used over [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
   /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, as a widget, in the danger text colour; it replaces the help. Used over [errorText].
+  /// A widget in place of [errorText].
   final Widget? error;
 
   /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
-  /// This field's own style, over [ClayThemeData.datePickerStyle]: `fill`
-  /// the well, `edge` its focus glow, `foreground` the date, `shape` its
-  /// corners.
+  /// The style; it overrides [ClayThemeData.datePickerStyle]. It is for the field.
   ///
-  /// Also uses `edge`.
+  /// Also uses `sideColor`.
   final ClayStyle? style;
 
   @override
@@ -933,15 +923,14 @@ class ClayDatePicker extends StatelessWidget {
   }
 }
 
-/// A date-range field that opens a calendar: a first day and a last close
-/// it and give the span to [onChanged]. Two months side by side where
-/// there is space.
+/// A field that shows a range of days and opens a calendar to choose it: first the first day, then the last one. With
+/// enough space it shows two months.
 ///
 /// ```dart
 /// ClayDateRangePicker(labelText: 'Break', value: null, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (range) {})
 /// ```
 class ClayDateRangePicker extends StatelessWidget {
-  /// A date-range field at [value].
+  /// A field with [value].
   const ClayDateRangePicker({
     super.key,
     required this.value,
@@ -961,10 +950,10 @@ class ClayDateRangePicker extends StatelessWidget {
     this.style,
   });
 
-  /// The chosen span.
+  /// The chosen range; null shows [hintText].
   final ClayDateRange? value;
 
-  /// A span chosen; null disables it.
+  /// Called with the range when its last day is chosen; null disables it.
   final ValueChanged<ClayDateRange>? onChanged;
 
   /// The first day that can be chosen.
@@ -976,40 +965,36 @@ class ClayDateRangePicker extends StatelessWidget {
   /// The label above it.
   final String? labelText;
 
-  /// The label above the field, as a widget: a [Text] takes Clay lettering. Used over [labelText].
+  /// A widget in place of [labelText].
   final Widget? label;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// The hint in the empty field, as a widget. Used over [hintText].
+  /// A widget in place of [hintText].
   final Widget? hint;
 
   /// The help text under it.
   final String? helperText;
 
-  /// Help under the field, as a widget. Used over [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
   /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, as a widget, in the danger text colour; it replaces the help. Used over [errorText].
+  /// A widget in place of [errorText].
   final Widget? error;
 
   /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the
-  /// calendar or in a row over it, the one with the days chosen marked. None
-  /// by default.
+  /// Ranges to choose by name, such as "Last 7 days", beside the calendar or in a row above it.
   final List<RawNamedDateRange> namedRanges;
 
-  /// This field's own style, over [ClayThemeData.dateRangePickerStyle]:
-  /// `fill` the well, `edge` its focus glow, `foreground` the span, `shape`
-  /// its corners.
+  /// The style; it overrides [ClayThemeData.dateRangePickerStyle]. It is for the field.
   ///
-  /// Also uses `edge`.
+  /// Also uses `sideColor`.
   final ClayStyle? style;
 
   @override
@@ -1105,9 +1090,8 @@ class ClayDateRangePicker extends StatelessWidget {
 double _rowHeight(BuildContext context) =>
     math.max(40, MediaQuery.textScalerOf(context).scale(18) * 1.25 + 12);
 
-/// Clay's drums on ui_core's wheel picker: each column turns in the well,
-/// its chosen row standing on a raised clay pill across the middle (one
-/// pill under every column of a [shared] wheel, read as one row).
+/// The columns of a wheel, on the wheel picker of ui_core. With [shared], one marked row goes across all of them, as
+/// for a time.
 Widget _drums(
   BuildContext context, {
   required List<RawPickerColumn> columns,
@@ -1286,15 +1270,14 @@ Widget _drumWell(
   );
 }
 
-/// A wheel: a drum of [items] turning in a well, the chosen one standing on
-/// a raised clay pill across the middle. A drag or a fling turns it; Up and
-/// Down turn it a row.
+/// A wheel to choose one value from a short list. The user drags it or uses the arrow keys. For a day or a time, use a
+/// [ClayDatePicker] or a [ClayTimePicker].
 ///
 /// ```dart
 /// ClayWheelPicker<int>(items: const [5, 10, 15, 20, 30], value: 10, labelOf: (n) => '$n min', onChanged: (n) {}, semanticLabel: 'Duration')
 /// ```
 class ClayWheelPicker<T> extends StatelessWidget {
-  /// A wheel of [items] at [value].
+  /// A wheel with [items], at [value].
   const ClayWheelPicker({
     super.key,
     required this.items,
@@ -1307,16 +1290,16 @@ class ClayWheelPicker<T> extends StatelessWidget {
     this.style,
   });
 
-  /// What it offers.
+  /// The values, in order.
   final List<T> items;
 
   /// The chosen one.
   final T value;
 
-  /// One chosen; null disables it.
+  /// Called with the value at which the wheel stops; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// An item's words.
+  /// The text of a value.
   final String Function(T item) labelOf;
 
   /// The name for a screen reader.
@@ -1325,11 +1308,10 @@ class ClayWheelPicker<T> extends StatelessWidget {
   /// How many rows show.
   final int visibleRows;
 
-  /// Its width.
+  /// The width.
   final double width;
 
-  /// This wheel's own style, over [ClayThemeData.wheelPickerStyle]: `fill`
-  /// the pill the chosen row stands on, `foreground` its text.
+  /// The style; it overrides [ClayThemeData.wheelPickerStyle]. It is for the row of the chosen value.
   ///
   /// Doesn't use `iconSize`.
   final ClayStyle? style;
@@ -1377,14 +1359,13 @@ class ClayWheelPicker<T> extends StatelessWidget {
   }
 }
 
-/// A time picker: drums for the hour and the minute (and the half of the
-/// day, on a 12-hour clock) in one well, the time standing on one pill.
+/// A choice of a time: the hour, the minute and, with a 12-hour clock, AM or PM.
 ///
 /// ```dart
 /// ClayTimePicker(value: const ClayTime(hour: 7, minute: 30), onChanged: (time) {})
 /// ```
 class ClayTimePicker extends StatelessWidget {
-  /// A time picker at [value].
+  /// A picker that shows [value].
   const ClayTimePicker({
     super.key,
     required this.value,
@@ -1398,22 +1379,20 @@ class ClayTimePicker extends StatelessWidget {
   /// The chosen time.
   final ClayTime value;
 
-  /// A time chosen; null disables it.
+  /// Called with the new time; null disables it.
   final ValueChanged<ClayTime>? onChanged;
 
-  /// The minutes it steps by.
+  /// The step between minutes.
   final int minuteInterval;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// What is wrong, under it, as a text field shows it: the pill takes the
-  /// danger tint. Empty, the tint alone (the words stand elsewhere). A
-  /// [ClayFormField] round it does the same with its own error.
+  /// The error text under it. An empty text shows only the red picker, for an error text of your own elsewhere. In a
+  /// [ClayFormField], set the error there.
   final String? errorText;
 
-  /// This picker's own style, over [ClayThemeData.timePickerStyle]: `fill`
-  /// the pill the time stands on, `foreground` its figures.
+  /// The style; it overrides [ClayThemeData.timePickerStyle]. It is for the row of the chosen time.
   ///
   /// Doesn't use `iconSize`.
   final ClayStyle? style;
@@ -1577,15 +1556,14 @@ class ClayTimePicker extends StatelessWidget {
   }
 }
 
-/// A time typed in a well: the hour, the minute (and the half of the day)
-/// as segments, each raised on a small pill while the keys are on it. Up
-/// and Down step a segment; typing fills it and moves on.
+/// A field to type a time into. The digits fill the hour and then the minutes, and the up and down arrow keys change
+/// them.
 ///
 /// ```dart
 /// ClayTimeField(labelText: 'Remind me at', value: const ClayTime(hour: 7, minute: 30), onChanged: (time) {})
 /// ```
 class ClayTimeField extends StatelessWidget {
-  /// A time field at [value].
+  /// A field with [value].
   const ClayTimeField({
     super.key,
     required this.value,
@@ -1601,39 +1579,39 @@ class ClayTimeField extends StatelessWidget {
     this.style,
   });
 
-  /// The time; null for none yet.
+  /// The time; null if it is empty.
   final ClayTime? value;
 
-  /// A time typed; null turns the field off.
+  /// Called with each new time, or with null when it is cleared; null disables the field.
   final ValueChanged<ClayTime?>? onChanged;
 
   /// The label above it.
   final String? labelText;
 
-  /// The label above the field, as a widget: a [Text] takes Clay lettering. Used over [labelText].
+  /// A widget in place of [labelText].
   final Widget? label;
 
   /// The help text under it.
   final String? helperText;
 
-  /// Help under the field, as a widget. Used over [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
   /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, as a widget, in the danger text colour; it replaces the help. Used over [errorText].
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// Whether it takes seconds too.
+  /// Whether it has seconds.
   final bool showSeconds;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// This field's own style, over [ClayThemeData.timeFieldStyle].
+  /// The style; it overrides [ClayThemeData.timeFieldStyle].
   ///
-  /// Doesn't use `foreground`. Also uses `edge`.
+  /// Doesn't use `foregroundColor`. Also uses `sideColor`.
   final ClayStyle? style;
 
   @override
@@ -1795,15 +1773,14 @@ class ClayTimeField extends StatelessWidget {
   }
 }
 
-/// A colour picker: the hue's shades pressed into a well, grooves for the
-/// hue (and the opacity), each with a white clay ball holding the colour,
-/// and the colour itself on a raised ball with its hex code.
+/// A colour picker: an area for brightness and saturation, a slider for the hue and, with [showAlpha], one for the
+/// opacity. The chosen colour shows with its hex code. The arrow keys move the knobs too.
 ///
 /// ```dart
 /// ClayColorPicker(value: const Color(0xFFF08A6B), onChanged: (color) {})
 /// ```
 class ClayColorPicker extends StatefulWidget {
-  /// A colour picker at [value].
+  /// A picker at [value].
   const ClayColorPicker({
     super.key,
     required this.value,
@@ -1815,15 +1792,14 @@ class ClayColorPicker extends StatefulWidget {
   /// The colour.
   final Color value;
 
-  /// A colour chosen; null disables the picker, which shows its colour
-  /// dimmed and takes no pointer, key or screen reader input.
+  /// Called with the new colour; null disables it.
   final ValueChanged<Color>? onChanged;
 
-  /// Whether the opacity can change.
+  /// Whether it has a slider for the opacity.
   final bool showAlpha;
 
-  /// This picker's own style, over [ClayThemeData.colorPickerStyle]: `fill`
-  /// the clay its balls are moulded in, `foreground` the hex words.
+  /// The style; it overrides [ClayThemeData.colorPickerStyle]. `backgroundColor` is for the knobs, and
+  /// `foregroundColor` for the hex code.
   ///
   /// Doesn't use `iconSize`.
   final ClayStyle? style;

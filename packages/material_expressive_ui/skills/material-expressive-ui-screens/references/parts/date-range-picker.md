@@ -16,19 +16,19 @@ A date range picker takes a first and a last day.
 - `DateTime? start`: First day of the stay.
 - `DateTime? end`: Last day of the stay.
 - `void Function(DateTime?, DateTime?)? onChanged`: Receives the endpoints as they are chosen.
-- `DateTime? firstDate`: As `ExpressiveDatePicker.firstDate`.
-- `DateTime? lastDate`: As `ExpressiveDatePicker.lastDate`.
-- `bool Function(DateTime)? selectableDayPredicate`: As `ExpressiveDatePicker.selectableDayPredicate`.
+- `DateTime? firstDate`: The first day that can be chosen.
+- `DateTime? lastDate`: The last day that can be chosen.
+- `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; when null, every day can.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
-- `int? firstYear`: As `ExpressiveDatePicker.firstYear`.
-- `int? lastYear`: As `ExpressiveDatePicker.lastYear`.
-- `DateTime? initialMonth`: The month scrolled to first; `start`'s (or `currentDate`'s) when null.
-- `ExpressiveDatePickerMode initialMode = ExpressiveDatePickerMode.picker`: The mode shown first.
-- `Widget? title`: The header's title; "Select dates" ("Enter dates" typing) when null.
-- `bool showModeToggle = true`: Whether the header's mode toggle shows.
-- `DateTime? currentDate`: As `ExpressiveDatePicker.currentDate`.
-- `int? firstDayOfWeek`: As `ExpressiveDatePicker.firstDayOfWeek`.
-- `String? errorText`: What is wrong, under the picker in the error colour, as an `ExpressiveFormField` writes it, and said with the picker as its hint.
+- `int? firstYear`: The first year; 1900 when null.
+- `int? lastYear`: The last year; 2100 when null.
+- `DateTime? initialMonth`: The month shown first; when null, the one of `start`, or else of today.
+- `ExpressiveDatePickerMode initialMode = ExpressiveDatePickerMode.picker`: Whether it starts with the calendar or with the fields.
+- `Widget? title`: The title; "Select dates" when null.
+- `bool showModeToggle = true`: Whether there is a button to type the dates.
+- `DateTime? currentDate`: The day marked as today; the device's date when null.
+- `int? firstDayOfWeek`: The first day of the week, from `DateTime.monday` to `DateTime.sunday`; that of the app's language when null.
+- `String? errorText`: The error text under it.
 
 ## Its pieces
 

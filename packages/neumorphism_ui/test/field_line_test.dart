@@ -57,12 +57,14 @@ void main() {
     },
   );
   testFieldHeight(
+    faces: const {NeumorphicSurface},
     loadFonts: () => loadFontManifest(package: 'neumorphism_ui'),
     app: (child) => NeumorphicApp(home: child),
     // A part is light and shade alone, and these fall on the edge. The test under this
     // one measures the faces.
     onEdge: const {
       'text field with a button',
+      'text field with a button of words',
       'message field with a button',
       'search field with words',
       'input group with a button',
@@ -72,6 +74,10 @@ void main() {
       'text field': () => NeumorphicTextField(controller: _words('')),
       'text field with a sign': () =>
           NeumorphicTextField(controller: _words('Hall'), trailing: _sign),
+      'text field with a button of words': () => NeumorphicTextField(
+        controller: _words('Hall'),
+        trailing: NeumorphicButton(onPressed: () {}, child: const Text('Go')),
+      ),
       'text field with a button': () => NeumorphicTextField(
         controller: _words('Hall'),
         trailing: NeumorphicIconButton(

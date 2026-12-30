@@ -1,7 +1,4 @@
-/// What Keycap lays over the keyboard: a dialog (a panel of keycap plastic
-/// set down over the keys, the keyboard dimmed under it), a sheet (a panel
-/// sliding up from the keyboard's front edge) and a toast (a dark panel at
-/// the foot).
+/// Keycap's dialog, sheets and toasts.
 library;
 
 import 'package:flutter/rendering.dart';
@@ -16,18 +13,15 @@ import 'parts/spring_value.dart';
 import 'route_theme.dart';
 import 'theme.dart';
 
-/// A dialog: a panel of keycap plastic laid over the keyboard, with a
-/// [title], its [content] and its [actions] at the foot. Below 600 wide the
-/// actions share the row; wider they stand at its end. When they do not fit
-/// in one row (long words, large text) they stack, each as wide as the
-/// panel, the main one on top (ui_core's `RawActionBar`). When it confirms a loss, its last action is
-/// `KeycapButton.accent(isDestructiveAction: true)`.
+/// A dialog with a [title], [content] and buttons, [actions]. Show it with [showKeycapDialog].
+///
+/// If it asks before something is destroyed, its last button is a `KeycapButton.accent` with `isDestructiveAction`.
 ///
 /// ```dart
 /// showKeycapDialog(context: context, builder: (context) => KeycapDialog(title: const Text('Delete note?'), actions: [KeycapButton(onPressed: keep, child: const Text('Keep')), KeycapButton.accent(isDestructiveAction: true, onPressed: delete, child: const Text('Delete'))]))
 /// ```
 class KeycapDialog extends StatelessWidget {
-  /// A dialog.
+  /// A dialog with [title].
   const KeycapDialog({
     super.key,
     this.title,
@@ -36,22 +30,20 @@ class KeycapDialog extends StatelessWidget {
     this.style,
   });
 
-  /// The dialog's question or name.
+  /// The title, usually a [Text].
   final Widget? title;
 
-  /// What it says.
+  /// A text or other widgets below the title.
   final Widget? content;
 
-  /// Its keys, the main one last.
+  /// The buttons, the main one last. They are side by side, or below each other when they don't fit.
   final List<Widget> actions;
 
-  /// Overrides, over [KeycapThemeData.dialogStyle]: [RawStyle.backgroundColor] the
-  /// panel, [RawStyle.padding] the space inside it.
-  ///
-  /// Uses only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// The style; it overrides [KeycapThemeData.dialogStyle]. It is for the panel. Uses only `backgroundColor`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
-  /// The widest a dialog stands.
+  /// The largest width of a dialog, unless its style sets one.
   static const double maxWidth = 440;
 
   @override
@@ -131,11 +123,8 @@ class KeycapDialog extends StatelessWidget {
   }
 }
 
-/// Lays [builder]'s dialog over the keyboard on the app's root navigator:
-/// the keyboard dims, the panel settles down onto it, and Escape or a tap
-/// on the dim closes it. [barrierDismissible] says whether a tap on the dim
-/// closes it; null closes on a tap unless [isAlert], which also marks it an
-/// alert for a screen reader.
+/// Shows a dialog over the page, usually a [KeycapDialog], and completes with the value it is closed with. Escape
+/// closes it. A press outside closes it too, but not an alert ([isAlert]), unless you set [barrierDismissible].
 ///
 /// ```dart
 /// showKeycapDialog<bool>(context: context, builder: (context) => const KeycapDialog(title: Text('Delete note?')))
@@ -202,8 +191,8 @@ class _SetDown extends StatelessWidget {
   );
 }
 
-/// The corners of a sheet: its top ones at the screen's foot, and all of them in
-/// the middle of a wide window.
+/// The corners of a sheet: only the upper ones at the bottom of the screen, and all of them in the middle of a wide
+/// window.
 BorderRadius keycapSheetRadius(BuildContext context) {
   final corner = Radius.circular(
     KeycapTheme.of(context).radius(RawCorner.medium),
@@ -213,8 +202,8 @@ BorderRadius keycapSheetRadius(BuildContext context) {
       : BorderRadius.vertical(top: corner);
 }
 
-/// The scroll controller of the sheet round [context], for what scrolls on it:
-/// a drag down at its top moves the sheet. Null on none.
+/// The scroll controller of the sheet round [context], for content of your own that scrolls. A drag down from the top
+/// of the content then moves the sheet. Null outside a sheet.
 ScrollController? keycapSheetScroll(BuildContext context) =>
     _SheetScroll.of(context);
 
@@ -254,16 +243,14 @@ class _AtTheFoot extends StatelessWidget {
   );
 }
 
-/// A sheet: a panel sliding up from the keyboard's front edge, a grip at
-/// its top (pressed, or Down on it, closes the sheet), a [title], a close
-/// key, its [child] scrolling, and [footer] keys sharing its foot. In the middle
-/// of a wide window all its corners are round and it has no grip.
+/// A sheet with a [title], a close button, a [child] that scrolls and buttons at the bottom, [footer]. Show it with
+/// [showKeycapSheet], or show one in a single call with [showKeycapBottomSheet].
 ///
 /// ```dart
 /// showKeycapSheet(context: context, builder: (context) => KeycapSheet(title: const Text('Move to folder'), child: folders))
 /// ```
 class KeycapSheet extends StatelessWidget {
-  /// A sheet.
+  /// A sheet with [title] and [child].
   const KeycapSheet({
     super.key,
     required this.child,
@@ -273,24 +260,23 @@ class KeycapSheet extends StatelessWidget {
     this.style,
   });
 
-  /// What the sheet holds.
+  /// The content. It scrolls when it is too long.
   final Widget child;
 
-  /// Its name.
+  /// The title, usually a [Text].
   final Widget? title;
 
-  /// Called by its close key; shows one when given.
+  /// Called by the close button; null shows no close button.
   final VoidCallback? onClose;
 
-  /// Keys at its foot, sharing the row.
+  /// The buttons at the bottom, side by side.
   final List<Widget> footer;
 
-  /// Overrides, over [KeycapThemeData.dialogStyle].
-  ///
-  /// Uses only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// The style; it overrides [KeycapThemeData.dialogStyle]. Uses only `backgroundColor`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
-  /// The widest a sheet stands.
+  /// The largest width of a sheet, unless its style sets one.
   static const double maxWidth = 560;
 
   @override
@@ -476,11 +462,10 @@ class KeycapSheet extends StatelessWidget {
   }
 }
 
-/// Slides [builder]'s sheet up from the screen's foot on the app's root
-/// navigator: the keyboard dims, a tap on the dim (unless
-/// [barrierDismissible] is false), Escape or a drag down closes it. In a window
-/// [dialogFrom] wide it stands in the middle, as a dialog; null keeps it at the
-/// foot there too.
+/// Shows a sheet at the bottom of the screen, usually a [KeycapSheet], and completes with the value it is closed with.
+/// A pull down, a press outside and Escape close it.
+///
+/// In a window of [dialogFrom] or wider it is in the middle, like a dialog; null keeps it at the bottom.
 ///
 /// ```dart
 /// showKeycapSheet(context: context, builder: (context) => KeycapSheet(title: const Text('Move'), child: list))
@@ -520,8 +505,8 @@ Future<T?> showKeycapSheet<T>({
   );
 }
 
-/// [showKeycapSheet] with a [KeycapSheet] round [builder]'s content, named
-/// [title], with a close key and [footer] keys.
+/// Shows a [KeycapSheet] with a [title], a close button, the content from [builder] and the buttons in [footer]. The
+/// rest is as in [showKeycapSheet].
 ///
 /// ```dart
 /// showKeycapBottomSheet(context: context, title: const Text('Move to folder'), builder: (context) => folders)
@@ -547,23 +532,22 @@ Future<T?> showKeycapBottomSheet<T>({
   ),
 );
 
-/// Shows [showKeycapToast]'s toasts over [child]: install it once, under
-/// [KeycapTheme] (`KeycapHost` does).
+/// Shows toasts over [child]: short messages at the bottom of the screen. Call [showKeycapToast] to show one. A
+/// `KeycapHost` has a toaster already.
 ///
 /// ```dart
 /// KeycapToaster(child: app)
 /// ```
 class KeycapToaster extends StatelessWidget {
-  /// A toaster over [child].
+  /// Shows toasts over [child].
   const KeycapToaster({super.key, required this.child, this.style});
 
   /// The app.
   final Widget child;
 
-  /// Overrides, over [KeycapThemeData.toastStyle]: [RawStyle.backgroundColor] the
-  /// panel, [RawStyle.foregroundColor] its text.
+  /// The style; it overrides [KeycapThemeData.toastStyle].
   ///
-  /// Doesn't use `edge`, `overlay`, `depth` and `shadows`.
+  /// Doesn't use `sideColor`, `overlayColor`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   @override
@@ -768,12 +752,11 @@ class _Toast extends StatelessWidget {
   }
 }
 
-/// Shows a toast at the foot of the screen: [message] (and a [title]),
-/// with an [actionLabel] key calling [onAction]. It leaves after
-/// [duration]: by default 4 seconds, and 10 with an action key, long enough
-/// to read it and reach the key. [persist] keeps it until it is closed. A
-/// screen reader hears [semanticLabel], or the [Text]s' text; the action
-/// key, [actionSemanticLabel] or its [Text]'s text.
+/// Shows a toast with [message] at the bottom of the screen, and with a button if you give [actionLabel] and
+/// [onAction]. It needs a [KeycapToaster], which a `KeycapHost` has.
+///
+/// It goes after [duration]: by default after 4 seconds, or 10 with a button. With [persist] it stays until the user
+/// closes it.
 ///
 /// ```dart
 /// showKeycapToast(context, const Text('Note moved to Work'), actionLabel: const Text('Undo'), onAction: undo)

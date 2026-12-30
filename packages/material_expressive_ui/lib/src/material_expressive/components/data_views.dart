@@ -1,4 +1,4 @@
-/// Material Expressive's gauge, heatmap and scatter chart.
+/// Gauges, heatmaps, scatter charts, and pickers with a ruler or a dial.
 library;
 
 import 'dart:math' as math;
@@ -28,18 +28,9 @@ export 'package:ui_core/ui_core.dart'
 
 part 'value_pickers.dart';
 
-/// A reading on an arc, as Material 3 draws a circular indicator: a thick
-/// round-capped arc, the track in the highest container and the reading in
-/// the primary along it from the scale's start (the tertiary, or the error,
-/// in the zone [low], [high] and [optimum] call worse), a 4 dp gap between
-/// them; the figure in the middle.
+/// A value on an arc, such as a speed.
 ///
-/// The gauge is ui_core's [RawGauge]: a screen reader hears one node, its
-/// [semanticLabel] (else [label]) and the reading as [valueFormat] writes it
-/// ("72 km/h"), else a whole percentage of the scale. [low], [high] and
-/// [optimum] split the scale into zones as an HTML meter's do, and the
-/// reading takes its zone's colour. The arc runs from the reading start, the
-/// other way round right to left.
+/// With [low] or [high] the colour shows whether the value is good.
 ///
 /// ```dart
 /// ExpressiveGauge(
@@ -51,7 +42,7 @@ part 'value_pickers.dart';
 /// )
 /// ```
 class ExpressiveGauge extends StatelessWidget {
-  /// A gauge reading [value] on a scale from [min] to [max].
+  /// A gauge from [min] to [max], at [value].
   const ExpressiveGauge({
     super.key,
     required this.value,
@@ -68,44 +59,43 @@ class ExpressiveGauge extends StatelessWidget {
     this.semanticValue,
   }) : assert(min <= max, 'min passes max');
 
-  /// The reading, from [min] to [max] (held between them).
+  /// The value, kept between [min] and [max].
   final double value;
 
-  /// The scale's least value.
+  /// The lowest value.
   final double min;
 
-  /// The scale's greatest value.
+  /// The highest value.
   final double max;
 
-  /// Where the low part of the scale ends; null, at [min].
+  /// Where the low part of the scale ends; null for none.
   final double? low;
 
-  /// Where the high part of the scale starts; null, at [max].
+  /// Where the high part of the scale starts; null for none.
   final double? high;
 
-  /// The best reading, which says which part of the scale is good; null,
-  /// the middle of the scale.
+  /// The best value, which decides whether low or high is good; the middle when
+  /// null.
   final double? optimum;
 
-  /// What it measures, under the reading; also its screen reader name when
-  /// [semanticLabel] is null.
+  /// The label below the value.
   final String? label;
 
-  /// How the reading and the scale's ends are written, with their unit;
-  /// null, a whole percentage of the scale.
+  /// How the value and the ends of the scale are written; when null, as per
+  /// cent.
   final RawChartValueFormat? valueFormat;
 
-  /// About how many ticks the scale has.
+  /// About how many marks the scale has.
   final int tickCount;
 
-  /// The gauge's width and height.
+  /// Its width and height.
   final double size;
 
   /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// What a screen reader hears as the reading; null, the reading as
-  /// [valueFormat] writes it.
+  /// What a screen reader reads as the value; when null, the text that is
+  /// shown.
   final String? semanticValue;
 
   @override
@@ -301,7 +291,7 @@ class _ExpressiveGaugePainter extends CustomPainter {
   final _ExpressiveDataInk ink;
   final TextScaler scaler;
 
-  /// The scale's least and greatest values, written.
+  /// The ends of the scale as text.
   final (String, String) ends;
 
   @override
@@ -360,22 +350,9 @@ class _ExpressiveGaugePainter extends CustomPainter {
       old.ends != ends;
 }
 
-/// A grid of values as rounded squares, as Material Expressive draws a chart:
-/// each cell in a tonal ramp of the primary, four steps from the highest
-/// container, values below zero (on a scale that crosses it) in the
-/// tertiary's; the picked cell, and the app's own ([highlight]), outlined in
-/// the on-surface, its value in a rich tooltip. Keyboard focus rings the
-/// picked cell in Material's focus indicator.
+/// A chart that shows each value of a table as a colour, such as hours by days.
 ///
-/// The heatmap is ui_core's [RawHeatmap]. A mouse shows the cell under it,
-/// a tap holds one, a finger scrubs along a row; it is one Tab stop, the
-/// arrows move a cell at a time (passing over cells with no value), Home
-/// and End go to a row's ends and, with Control or Command, the grid's,
-/// Escape lets go. A screen reader hears [semanticLabel] and a sentence
-/// about the data, or the picked cell ("Mon, 9 AM: 4"), and "Show data
-/// table" when [onShowTable] is given. Colour is never the only channel:
-/// the readout and the table say every value. Its cells are square, filling
-/// the width.
+/// The pointer, a finger or the arrow keys show one value.
 ///
 /// ```dart
 /// ExpressiveHeatmap(
@@ -389,7 +366,7 @@ class _ExpressiveGaugePainter extends CustomPainter {
 /// )
 /// ```
 class ExpressiveHeatmap extends StatelessWidget {
-  /// A heatmap of [values], a list per row.
+  /// A heatmap of [values].
   const ExpressiveHeatmap({
     super.key,
     required this.values,
@@ -411,49 +388,49 @@ class ExpressiveHeatmap extends StatelessWidget {
     this.interaction = RawChartInteraction.tapAndDrag,
   });
 
-  /// The values, a list per row; null, a cell with no value (drawn empty).
+  /// The values, a list for each row; null where one is missing.
   final List<List<double?>> values;
 
-  /// Each row's name, at the row's start.
+  /// The names of the rows.
   final List<String> rowLabels;
 
-  /// Each column's name, under the grid (as many as fit).
+  /// The names of the columns; those that don't fit are left out.
   final List<String> columnLabels;
 
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The scale's least value; null, the least value given.
+  /// The least value of the scale; null uses the least of [values].
   final double? min;
 
-  /// The scale's greatest value; null, the greatest value given.
+  /// The largest value of the scale; null uses the largest of [values].
   final double? max;
 
-  /// How a value is written, with its unit, in the readout, the legend and
-  /// what a screen reader hears; null, the reader's numbers.
+  /// How a value is written; as a plain number when null.
   final RawChartValueFormat? valueFormat;
 
-  /// Writes a value in place of [valueFormat].
+  /// Writes a value, in place of [valueFormat].
   final RawChartFormat? formatValue;
 
-  /// The app's own cell to mark (today, the current hour), drawn as the
-  /// picked cell is.
+  /// A cell with a border, such as today's.
   final RawHeatmapCell? highlight;
 
-  /// Show the scale's key, least to greatest, under the grid.
+  /// Whether the scale from the least to the largest value shows below.
   final bool legend;
 
-  /// What a screen reader hears of the data; null, a sentence built from it.
+  /// A sentence about the data, for a screen reader; null makes one from the
+  /// data.
   final String? semanticSummary;
 
-  /// The words a heatmap with no values shows; null, the look's own.
+  /// The text of a heatmap without values; null says "No results" in the user's
+  /// language.
   final String? emptyLabel;
 
-  /// Called when the picked cell changes; null when none is picked.
+  /// Called with the cell that is picked, or with null when none is.
   final ValueChanged<RawHeatmapCell?>? onActiveCellChanged;
 
-  /// Offered to a screen reader as "Show data table": show the values as a
-  /// table (`RawChartTable` of [RawHeatmap.seriesOf]).
+  /// Called when a screen reader asks for the values as a table; null doesn't
+  /// offer it.
   final VoidCallback? onShowTable;
 
   /// The focus node; null creates one.
@@ -462,10 +439,8 @@ class ExpressiveHeatmap extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a touch or a click does: picks a cell (the default), or goes on to
-  /// a card holding the grid ([RawChartInteraction.dragOnly],
-  /// [RawChartInteraction.hoverOnly]). A mouse's hover, the keyboard and a
-  /// screen reader pick in every mode.
+  /// Which touches and clicks pick a cell. The others go to what is around it,
+  /// such as a card that can be pressed.
   final RawChartInteraction interaction;
 
   @override
@@ -744,14 +719,14 @@ class _ExpressiveHeatmapPainter extends CustomPainter {
       !listEquals(old.columnLabels, columnLabels);
 }
 
-/// The scale's key: five cells from the least value to the greatest.
+/// Paints the scale: five cells from the lowest value to the highest.
 class _ExpressiveRampPainter extends CustomPainter {
   _ExpressiveRampPainter(this.ink, {required this.signed, required this.rtl});
 
   final _ExpressiveDataInk ink;
   final bool signed;
 
-  /// Whether the least value stands at the right, as the reader reads.
+  /// Whether the least value stands at the right.
   final bool rtl;
 
   @override
@@ -773,23 +748,9 @@ class _ExpressiveRampPainter extends CustomPainter {
       old.ink != ink || old.signed != signed || old.rtl != rtl;
 }
 
-/// Points against two scales, as Material Expressive draws a chart: a filled
-/// circle per point (the next series a square, a triangle) in its series'
-/// colour at the least strength that stands 3:1 on the surface; the picked
-/// one in full colour and larger, with a guide down to the base and its
-/// values in a rich tooltip. Keyboard focus rings the picked point in
-/// Material's focus indicator.
+/// A chart of points with two numbers each, such as weight and height.
 ///
-/// The chart is ui_core's [RawChart] picking the nearest point: a mouse
-/// shows the point nearest it, a tap holds one, a finger scrubs; it is one
-/// Tab stop, Left and Right step through a series' points in x order, Up and
-/// Down go to the next or previous series at the point nearest along x.
-/// A screen reader hears [semanticLabel] and a sentence about the data, or
-/// the picked point ("2.6, Cats: 4.4"), and "Show data table" when
-/// [onShowTable] is given. Each series has its own mark as well as its own
-/// ink, so colour is never the only channel. Points are taken in x order
-/// (the chart sorts them), and [RawChartPointRef.index] counts them in that
-/// order.
+/// The pointer, a finger or the arrow keys show the numbers of a point.
 ///
 /// ```dart
 /// ExpressiveScatterChart(
@@ -803,7 +764,7 @@ class _ExpressiveRampPainter extends CustomPainter {
 /// )
 /// ```
 class ExpressiveScatterChart extends StatelessWidget {
-  /// A scatter chart of [series].
+  /// A chart of [series].
   const ExpressiveScatterChart({
     super.key,
     required this.series,
@@ -821,36 +782,38 @@ class ExpressiveScatterChart extends StatelessWidget {
     this.interaction = RawChartInteraction.tapAndDrag,
   });
 
-  /// The points, a series each.
+  /// The series of points.
   final List<RawChartSeries> series;
 
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The plot's height with its labels (the key, for more than one series,
-  /// goes under it).
+  /// The height with the labels, but without the legend that more than one
+  /// series gets.
   final double height;
 
-  /// Writes an x value on the axis, in the readout and to a screen reader;
-  /// null, the reader's numbers.
+  /// Writes an x value; null writes the number in the user's language.
   final RawChartFormat? formatX;
 
-  /// Writes a y value in place of [valueFormat].
+  /// Writes a y value, in place of [valueFormat].
   final RawChartFormat? formatY;
 
-  /// How y values are written, with their unit; null, the reader's numbers.
+  /// Writes a y value with its unit; null writes the number in the user's
+  /// language.
   final RawChartValueFormat? valueFormat;
 
-  /// What a screen reader hears of the data; null, a sentence built from it.
+  /// A sentence about the data, for a screen reader; null makes one from the
+  /// data.
   final String? semanticSummary;
 
-  /// The words a chart with no points shows; null, the look's own.
+  /// The text of a chart without points; null says "No results" in the user's
+  /// language.
   final String? emptyLabel;
 
-  /// Called when the picked point changes; null when none is picked.
+  /// Called with the point that is picked, or with null when none is.
   final ValueChanged<RawChartPointRef?>? onActivePointChanged;
 
-  /// Offered to a screen reader as "Show data table".
+  /// Called by a screen reader's "Show data table"; null has no such action.
   final VoidCallback? onShowTable;
 
   /// The focus node; null creates one.
@@ -859,10 +822,8 @@ class ExpressiveScatterChart extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a touch or a click does: picks a point and a drag scrubs (the
-  /// default), or goes on to a card holding the chart
-  /// ([RawChartInteraction.dragOnly], [RawChartInteraction.hoverOnly]). A
-  /// mouse's hover, the keyboard and a screen reader pick in every mode.
+  /// Which touches and clicks pick a point. The others go to what is around it,
+  /// such as a card that can be pressed.
   final RawChartInteraction interaction;
 
   @override
@@ -1129,7 +1090,7 @@ class _ExpressiveScatterPainter extends CustomPainter {
       old.many != many;
 }
 
-/// A series' mark in the key.
+/// Draws the mark of a series beside its name.
 class _ExpressiveKeyPainter extends CustomPainter {
   _ExpressiveKeyPainter(this.ink, this.series);
 
@@ -1145,8 +1106,7 @@ class _ExpressiveKeyPainter extends CustomPainter {
       old.ink != ink || old.series != series;
 }
 
-/// Lays a readout over [anchor]: above it by [lift], below it when there is
-/// no room above, and inside the box.
+/// Puts [child] above [anchor], or below it when there is no room.
 class _Readout extends StatelessWidget {
   const _Readout({
     required this.anchor,
@@ -1158,8 +1118,7 @@ class _Readout extends StatelessWidget {
   final Offset anchor;
   final double lift;
 
-  /// How far the mark reaches below [anchor]: a readout with no room above
-  /// stands that far lower, clear of it.
+  /// How far the mark reaches below [anchor].
   final double extent;
   final Widget child;
 
@@ -1207,8 +1166,7 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
       old.anchor != anchor || old.lift != lift || old.extent != extent;
 }
 
-/// The mark of series [shape]: a disc, a square, a triangle, a diamond, in
-/// turn, each about as heavy as a disc of [radius] round [centre].
+/// The mark of a series: a circle, a square, a triangle or a diamond.
 Path _markPath(int shape, Offset centre, double radius) {
   switch (shape % 4) {
     case 0:
@@ -1246,18 +1204,15 @@ TextPainter _text(
   maxLines: 1,
 )..layout();
 
-/// How many of [ticks] each named one stands for, so that names [line] high
-/// up a plot's side stay clear of each other.
+/// How many of [ticks] share one number, so that numbers with a height of
+/// [line] don't touch.
 int _tickStride(List<RawScaleTick> ticks, double line) {
   if (ticks.length < 2) return 1;
   final pitch = (ticks[1].position - ticks[0].position).abs();
   return pitch <= 0 ? ticks.length : math.max(1, (line / pitch).ceil());
 }
 
-/// Paints the (name, centre) pairs [names] along a plot's foot at [top], each
-/// centred on its mark and held between [from] and [to]: every one, or every
-/// second, third and so on from the reading start, the most that stand [gap]
-/// apart.
+/// Paints [names] below a chart, or only some of them when they don't fit.
 void _paintFoot(
   Canvas canvas,
   List<(String, double)> names, {

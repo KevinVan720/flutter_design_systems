@@ -1,6 +1,5 @@
-/// Clay's theme: its clay colours and text colours, its type, its spacing, its
-/// corners and depths, its motion, its density, the part themes, and the
-/// [ClayTheme] every app installs once in its `builder:`.
+/// Claymorphism's theme: its colours, text styles, spacing, corners, depth,
+/// motion and density, and a style for each component.
 library;
 
 import 'dart:math' as math;
@@ -17,76 +16,67 @@ import 'merge.dart';
 import 'shared/glyph_slot.dart';
 import 'page_transitions.dart';
 
-/// How one part of Clay looks, as Material's `ButtonStyle` is: every slot a
-/// `WidgetStateProperty`, read from a part's `style:` first, then from its
-/// part theme on [ClayThemeData], then from the look's own default.
+/// The style of a component, as `ButtonStyle` is in Material. For each
+/// property, a component's own `style` comes first, then its style in
+/// `ClayThemeData`, then Claymorphism's default.
 ///
-/// A part reads `fill` as its clay's colour (its light, shade and shadow are
-/// drawn from it), `foreground` as its text and glyphs, `shape` as its
-/// outline (any border, as given), `corners` as the step its corners take
-/// (one on every corner, as a surface takes one radius; `shape` wins)
-/// where the part has an outline of its own, and `padding`, `minimumSize`, `textStyle` and `iconSize` as
-/// Material's buttons do. Clay has no strokes, so `side` and `edge` are not
-/// read.
-///
-/// A component uses `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-/// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-/// `textStyle`, `depth`, `iconSize` and `shadows`. Where it uses others, its
-/// `style` says so.
+/// A component uses `backgroundColor`, `foregroundColor`, `side`, `shape`,
+/// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+/// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`, unless its
+/// `style` says otherwise. Surfaces have no outline of their own; `side` gives
+/// them one.
 ///
 /// ```dart
 /// const ClayStyle(padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 32)))
 /// ```
 typedef ClayStyle = RawStyle;
 
-/// How tight Clay's controls stand: [RawDensity.standard] (a 48 px
-/// control), [RawDensity.comfortable] (44) or [RawDensity.compact] (40).
-/// The default adapts: compact on a desktop, standard on touch. A control's
-/// tap target stays at the minimum for the input whatever the density.
+/// How much space the controls take: a button is 48 high with
+/// [RawDensity.standard], 44 with [RawDensity.comfortable] and 40 with
+/// [RawDensity.compact]. By default it is compact on a desktop and standard on
+/// a phone. The area that can be pressed stays large enough.
 typedef ClayDensity = RawDensity;
 
-/// Clay's constants: its heights and breakpoints. They are not settings.
+/// The sizes of Claymorphism's components and pages. They can't be changed.
 abstract final class ClayMetrics {
-  /// A control's height at [RawDensity.standard], before density.
+  /// The height of a button with [RawDensity.standard].
   static const double controlHeight = 48;
 
-  /// Where a field's words start inside it, from its edge; its label, help,
-  /// error and count stand on the same line, above and under it.
+  /// The space between the edge of a field and its text. The label, the help
+  /// text and the error text begin there too.
   static const double fieldInset = ClaySpacing.regular;
 
-  /// A list row's least height, before density.
+  /// The smallest height of a row in a list, with [RawDensity.standard].
   static const double rowHeight = 56;
 
-  /// The widest a column of reading or of a form stands: a page holds its
-  /// own column to it with `ClayScreen(maxWidth: ClayMetrics.readingWidth)`,
-  /// and its top bar and footer keep to the same column.
+  /// The largest width of a text to read or of a form. Set it as the
+  /// [ClayScreen.maxWidth] of such a page.
   static const double readingWidth = 640;
 
-  /// The widest a page's body stands, inside the page's margins. On a
-  /// tablet and a desk a page's top bar and its footer stand on the same
-  /// column, so an app's own content lines up with them at this width.
+  /// The largest width of the content of a page. The bar at the top and the
+  /// footer have the same width.
   static const double pageWidth = 1080;
 
-  /// From this width the bottom bar gives way to the rail.
+  /// The width of a window from which the bar at the bottom becomes a rail.
   static const double railBreakpoint = 600;
 
-  /// From this width the rail gives way to the sidebar.
+  /// The width of a window from which the rail becomes a sidebar.
   static const double sidebarBreakpoint = 1024;
 
-  /// The rail's width.
+  /// The width of the rail.
   static const double railWidth = 96;
 
-  /// The sidebar's width.
+  /// The width of the sidebar.
   static const double sidebarWidth = 264;
 }
 
-/// Clay's spacing, on a 4 px grid.
+/// Claymorphism's distances, in steps of 4. [pageMargin] is the margin of a
+/// page.
 abstract final class ClaySpacing {
-  /// The grid every space stands on.
+  /// The step that the distances are made of.
   static const double grid = 4;
 
-  /// 2: half a step of the grid, for an optical nudge (a line's words set
-  /// under a figure, a hairline's space), never for a gap between parts.
+  /// 2: only for a small correction, and not between two components.
   static const double hairline = 2;
 
   /// 4.
@@ -113,8 +103,8 @@ abstract final class ClaySpacing {
   /// 48.
   static const double huge = 48;
 
-  /// The page's margin at [width]: 16 on a phone, 24 on a tablet, 32 on a
-  /// desk.
+  /// The margin of a page in a window of [width]: 16 below 600, 24 below 1024,
+  /// otherwise 32.
   static double pageMargin(double width) => width >= 1024
       ? extraLarge
       : width >= 600
@@ -122,19 +112,16 @@ abstract final class ClaySpacing {
       : regular;
 }
 
-/// Clay's motion, as ui_core's motion tokens: springs, settled within about
-/// 150 ms where a finger meets them, softer for a panel inflating into place.
-/// Each runs under the motion mode in force (`RawMotionScope`, the reader's
-/// Reduce Motion), and a part's own style `motion` wins over its token here.
-/// A timed token runs where Clay needs a spring as a critically damped one
-/// that settles in its time, and [RawMotion.none] lands at once.
+/// How Claymorphism's components move, for [ClayThemeData.motion]: a spring for
+/// each kind of change. If the user asks for less motion, the components follow
+/// that. The `motion` in the style of a component comes before the value here.
 ///
 /// ```dart
 /// ClayThemeData.clay(Brightness.light).copyWith(motion: ClayMotion.off)
 /// ```
 @immutable
 class ClayMotion with Diagnosticable {
-  /// Clay's tokens, each replaceable.
+  /// Claymorphism's motion, unless you give another.
   const ClayMotion({
     this.press = const RawMotion.spring(dampingRatio: 1, stiffness: 2000),
     this.lift = const RawMotion.spring(dampingRatio: 1, stiffness: 700),
@@ -143,10 +130,10 @@ class ClayMotion with Diagnosticable {
     this.panel = const RawMotion.spring(dampingRatio: 0.95, stiffness: 480),
   });
 
-  /// Clay's own motion.
+  /// Claymorphism's default motion.
   static const ClayMotion standard = ClayMotion();
 
-  /// No motion: every part lands where it goes at once.
+  /// No motion: every change happens at once.
   static const ClayMotion off = ClayMotion(
     press: RawMotion.none,
     lift: RawMotion.none,
@@ -155,44 +142,42 @@ class ClayMotion with Diagnosticable {
     panel: RawMotion.none,
   );
 
-  /// A press squashing in and coming back: by default settled within
-  /// 150 ms, so a quick run of presses never meets a key still moving.
+  /// A press on a button.
   final RawMotion press;
 
-  /// A part rising on hover or focus.
+  /// A component that rises, under the mouse or with the keyboard focus.
   final RawMotion lift;
 
-  /// A thumb or a selection sliding to its place.
+  /// Something that moves to another place, such as the knob of a switch.
   final RawMotion slide;
 
-  /// A colour changing (a check filling, a well lighting): by default
-  /// settled within 150 ms, so a frequent control never lags a finger.
+  /// A change of colour, such as in a checkbox.
   final RawMotion color;
 
-  /// A dialog, sheet or menu inflating into place.
+  /// A dialog, a sheet or a menu that opens.
   final RawMotion panel;
 
-  /// [press] as a spring ([claySpringOf]).
+  /// [press] as a spring.
   ({double dampingRatio, double stiffness}) get pressSpring =>
       claySpringOf(press);
 
-  /// [lift] as a spring ([claySpringOf]).
+  /// [lift] as a spring.
   ({double dampingRatio, double stiffness}) get liftSpring =>
       claySpringOf(lift);
 
-  /// [slide] as a spring ([claySpringOf]).
+  /// [slide] as a spring.
   ({double dampingRatio, double stiffness}) get slideSpring =>
       claySpringOf(slide);
 
-  /// [color] as a spring ([claySpringOf]).
+  /// [color] as a spring.
   ({double dampingRatio, double stiffness}) get colorSpring =>
       claySpringOf(color);
 
-  /// [panel] as a spring ([claySpringOf]).
+  /// [panel] as a spring.
   ({double dampingRatio, double stiffness}) get panelSpring =>
       claySpringOf(panel);
 
-  /// A copy with the given tokens replaced.
+  /// A copy with the given values replaced.
   ClayMotion copyWith({
     RawMotion? press,
     RawMotion? lift,
@@ -207,8 +192,7 @@ class ClayMotion with Diagnosticable {
     panel: panel ?? this.panel,
   );
 
-  /// Between [a] and [b] at [t]: like tokens blend, unlike ones step at half
-  /// way.
+  /// Between [a] and [b] at [t].
   static ClayMotion lerp(ClayMotion a, ClayMotion b, double t) {
     if (identical(a, b)) return a;
     if (t == 0) return a;
@@ -248,10 +232,8 @@ class ClayMotion with Diagnosticable {
   }
 }
 
-/// [motion] as a spring, for Clay's parts and ui_core's that run on one: a
-/// spring as it is, a timed token as a critically damped spring that
-/// settles (to 1%) in its time, [RawMotion.none] as one stiff enough to land
-/// within a frame.
+/// The spring for [motion]. A motion with a duration becomes a spring that
+/// stops in that time, and [RawMotion.none] one that stops at once.
 ({double dampingRatio, double stiffness}) claySpringOf(RawMotion motion) =>
     switch (motion) {
       RawSpringMotion(:final dampingRatio, :final stiffness) => (
@@ -267,25 +249,25 @@ class ClayMotion with Diagnosticable {
       _ => (dampingRatio: 1, stiffness: 1e6),
     };
 
-/// A pastel a part can be moulded in (a habit's colour, a card's), each
-/// designed in light and dark mode.
+/// A pastel colour, for a card, an icon or an avatar. Each has a light and a
+/// dark version.
 enum ClayTint {
-  /// Warm apricot.
+  /// A warm orange.
   peach,
 
-  /// Soft yellow.
+  /// A soft yellow.
   butter,
 
-  /// Fresh green.
+  /// A fresh green.
   mint,
 
-  /// Clear blue.
+  /// A clear blue.
   sky,
 
-  /// Pale violet.
+  /// A pale violet.
   lilac,
 
-  /// Dusty pink.
+  /// A soft pink.
   rose,
 }
 
@@ -309,14 +291,14 @@ const _nightTints = {
   ClayTint.rose: Color(0xFF833552),
 };
 
-/// Clay's colours: the pale background, the neutral clay most parts are made of,
-/// the wells pressed into the background, the text colours, the one accent and its
-/// danger twin, and six pastels. Clay's own palettes are chosen so every
-/// word reads on what it sits on, in light and dark mode; an app's own colours
-/// are drawn as given.
+/// Claymorphism's colours. [accent] is for the main button and for what is
+/// chosen, [background] for the page, and [clay] for the raised surfaces on it.
+///
+/// [ClayThemeData.from] uses your own accent colour. To change single colours,
+/// use [copyWith].
 @immutable
 class ClayColors with Diagnosticable {
-  /// Colours given one by one.
+  /// Colours with every value given.
   const ClayColors({
     required this.brightness,
     required this.background,
@@ -359,7 +341,8 @@ class ClayColors with Diagnosticable {
        // ignore: prefer_initializing_formals
        _tagInks = tagTextColors;
 
-  /// Clay in light mode: white clay on a pale lilac background, a coral accent.
+  /// The colours for light mode: white surfaces on pale lilac, with a coral
+  /// accent.
   const ClayColors.light()
     : brightness = Brightness.light,
       background = const Color(0xFFECEAF6),
@@ -394,8 +377,7 @@ class ClayColors with Diagnosticable {
         ClayTagTone.danger: Color(0xFF790020),
       };
 
-  /// Clay in dark mode: the same clay in low light, deep and saturated, darker
-  /// shades and no glow.
+  /// The colours for dark mode.
   const ClayColors.dark()
     : brightness = Brightness.dark,
       background = const Color(0xFF17142A),
@@ -429,108 +411,98 @@ class ClayColors with Diagnosticable {
   /// Light or dark.
   final Brightness brightness;
 
-  /// The pale background every part floats above, and the page's colour.
+  /// The background of a page.
   final Color background;
 
-  /// The hue of a shadow cast on the background by neutral clay: never grey.
+  /// The colour of shadows on the [background].
   final Color backgroundShade;
 
-  /// The neutral clay most parts are made of (groups, keys, menus).
+  /// The colour of raised surfaces, such as buttons, cards and menus.
   final Color clay;
 
-  /// The neutral clay's shade: its inner shade and its drop shadow.
+  /// The colour of the shadows of [clay].
   final Color clayShade;
 
-  /// A well pressed into the background (fields, grooves, tracks).
+  /// The colour of recessed surfaces, such as fields and tracks.
   final Color well;
 
-  /// Words and glyphs.
+  /// Text and icons.
   final Color text;
 
-  /// Secondary words: subtitles, help, captions.
+  /// Less important text, such as a subtitle, a help text or a caption.
   final Color textSecondary;
 
-  /// Words and glyphs of a part turned off: still there to be read on the
-  /// background, the clay and the well, and clearly quieter than [textSecondary].
+  /// Text and icons of a disabled component.
   final Color textDisabled;
 
-  /// The one confident accent: the primary key, what is on or chosen.
+  /// The accent colour: the main button and what is chosen.
   final Color accent;
 
-  /// Words and glyphs on [accent].
+  /// Text and icons on [accent].
   final Color onAccent;
 
-  /// The accent as words on the background or on clay (a link, a text key).
+  /// Text in the accent colour, such as a link.
   final Color accentText;
 
-  /// The clay of an action that destroys.
+  /// The surface of a button that destroys something.
   final Color danger;
 
-  /// Words and glyphs on [danger].
+  /// Text and icons on [danger].
   final Color onDanger;
 
-  /// Danger as words on the background or on clay.
+  /// Text about an error, or for an action that destroys something.
   final Color dangerText;
 
-  /// A done or healthy state's words and glyphs.
+  /// Text and icons for something that is done or going well.
   final Color success;
 
-  /// The glow a focused part takes, seen against the clay and the wells it sits
-  /// in: a light, the accent's own in light mode and its pale ink in dark mode.
-  /// A dark colour here falls as a deeper tinted shadow instead.
+  /// The light round a component with the keyboard focus.
   final Color focus;
 
-  /// A toast's clay: the text colour, for a message that floats over
-  /// everything.
+  /// The surface of a tooltip and of the values that a chart shows for a picked
+  /// point.
   final Color inverse;
 
-  /// Words on [inverse].
+  /// Text on [inverse].
   final Color onInverse;
 
-  /// What dims the page under a dialog or a sheet.
+  /// The colour over a page behind a dialog or a sheet.
   final Color scrim;
 
-  /// The light a volume catches inside its top-leading edge.
+  /// The light at the edge of a raised surface.
   final Color light;
 
-  /// The pastels, by [ClayTint].
+  /// The pastel colours.
   final Map<ClayTint, Color> tints;
 
-  /// The pastel this palette is moulded in, which an icon tile
-  /// (`ClayIconTile`) takes when it is given no tint of its own: lilac in Clay's own and in
-  /// Lavender, mint, sky, butter and peach in theirs, and for a brand's own
-  /// key ([ClayThemeData.from]) the pastel nearest its hue.
+  /// The pastel colour that goes with the accent colour. A [ClayIconTile]
+  /// without a colour of its own has it.
   final ClayTint paletteTint;
 
-  /// Secondary words on a chosen row's warm plate; [textSecondary] unless
-  /// given. Clay's dark palette gives a lighter lilac so they read on the
-  /// plate; a palette of an app's own takes [textSecondary] as it is.
+  /// Less important text on a chosen row; [textSecondary] if none is given.
   Color get chosenTextSecondary => _chosenInkSecondary ?? textSecondary;
 
   final Color? _chosenInkSecondary;
 
-  /// Secondary words on risen clay (a time picker's colon on its pill);
-  /// [textSecondary] unless given. Clay's dark palette gives a lighter lilac.
+  /// Less important text on a surface in the colour [risen]; [textSecondary] if
+  /// none is given.
   Color get risenTextSecondary => _risenInkSecondary ?? textSecondary;
 
   final Color? _risenInkSecondary;
 
-  /// Quiet words still there to be seen, below [textSecondary]: a calendar's
-  /// days of the months beside; [textDisabled] unless given.
+  /// Text that is even less important than [textSecondary], such as a day of
+  /// another month; [textDisabled] if none is given.
   Color get textQuiet => _inkQuiet ?? textDisabled;
 
   final Color? _inkQuiet;
 
-  /// The accent's words on a well (a menu's chosen row under the pointer or
-  /// the keys); [accentText] unless given.
+  /// Text in the accent colour on a recessed surface; [accentText] if none is
+  /// given.
   Color get wellAccentText => _wellAccentInk ?? accentText;
 
   final Color? _wellAccentInk;
 
-  /// A tag's words by its tone, on the tag's fill: neutral [textSecondary],
-  /// accent [accentText], success [text] and danger [dangerText] unless given.
-  /// Clay's own palettes give deeper tones in light mode (and a paler danger in
-  /// dark mode) so the text reads on the tags' pastel fills.
+  /// The text of a [ClayTag], for each of its tones.
   Map<ClayTagTone, Color> get tagTextColors => {
     ClayTagTone.neutral: textSecondary,
     ClayTagTone.accent: accentText,
@@ -541,39 +513,30 @@ class ClayColors with Diagnosticable {
 
   final Map<ClayTagTone, Color>? _tagInks;
 
-  /// The pastel [tint].
+  /// The pastel colour [tint].
   Color tint(ClayTint tint) => tints[tint]!;
 
-  /// The clay a part rises in when it is chosen out of a groove or a list of
-  /// places (a segment, a tab, a rail's or a sidebar's place): the clay
-  /// itself in light mode; in dark mode lifted toward the light, so it reads beside the
-  /// clay and the background.
+  /// The surface of a chosen option, such as in a segmented button, in tabs or
+  /// in a sidebar.
   Color get risen =>
       brightness == Brightness.dark ? Color.lerp(clay, text, 0.20)! : clay;
 
-  /// A ball rolled along a groove (a switch's, a slider's): white clay in
-  /// light mode; in dark mode a pale lilac clay, so it stands apart from its groove,
-  /// off or on, as light mode's white ball does (dark clay on a dark groove
-  /// all but vanished, and lay darker than an off track).
+  /// The knob of a switch or a slider.
   Color get knob =>
       brightness == Brightness.dark ? Color.lerp(clay, text, 0.85)! : clay;
 
-  /// A disabled [knob]: halfway back to the clay, still seen on its groove.
+  /// The knob of a disabled switch or slider.
   Color get knobDisabled => Color.lerp(clay, knob, 0.5)!;
 
-  /// The groove of a control that is off (a switch's track, an unchecked
-  /// box's border, an empty cup's): a quiet grey of the text colour, deep enough in light mode
-  /// and pale enough in dark mode to stand apart from the clay around it, and
-  /// without hue, so off never reads as a second colour of on.
+  /// The track of a switch that is off, and the edge of an empty checkbox.
   Color get track =>
       Color.lerp(well, text, brightness == Brightness.dark ? 0.45 : 0.44)!;
 
-  /// The groove of a control turned off: a ghost of [track], still there
-  /// to be seen on the background, in light and dark mode.
+  /// The track of a disabled switch or slider.
   Color get trackOff => Color.lerp(well, track, 0.3)!;
 
-  /// Words and glyphs that read on [fill]: [text] or the background's opposite,
-  /// whichever stands further from it.
+  /// The colour for text and icons on [fill]: a dark or a light one, whichever
+  /// can be read better.
   Color onColor(Color fill) {
     final dark = brightness == Brightness.dark ? onInverse : text;
     final pale = brightness == Brightness.dark ? text : onInverse;
@@ -583,10 +546,7 @@ class ClayColors with Diagnosticable {
         : pale;
   }
 
-  /// The shade [fill] casts and is shaded by: its own hue, deeper and richer.
-  /// Neutral clay takes [clayShade], the background and a well take
-  /// [backgroundShade], and in light mode a neutral of an app's own between
-  /// them takes what lies between; the shade is never grey.
+  /// The colour of the shadows of a surface in [fill].
   Color shadeOf(Color fill) {
     if (fill == clay) return clayShade;
     if (fill == well || fill == background) return backgroundShade;
@@ -639,7 +599,7 @@ class ClayColors with Diagnosticable {
     return null;
   }
 
-  /// A copy with the given colours changed.
+  /// A copy with the given colours replaced.
   ClayColors copyWith({
     Brightness? brightness,
     Color? background,
@@ -778,7 +738,7 @@ class ClayColors with Diagnosticable {
     'light',
   ];
 
-  /// Between [a] and [b].
+  /// Between [a] and [b] at [t].
   static ClayColors lerp(ClayColors a, ClayColors b, double t) {
     if (identical(a, b)) return a;
     Color l(Color x, Color y) => Color.lerp(x, y, t)!;
@@ -868,11 +828,10 @@ class ClayColors with Diagnosticable {
   }
 }
 
-/// Clay's type: one typeface (Rubik by default) in seven styles, with even
-/// leading so a one-line label centres in its box.
+/// Claymorphism's text styles, all in one font, Rubik.
 @immutable
 class ClayTextTheme with Diagnosticable {
-  /// Styles given one by one.
+  /// Text styles with each one given; [ClayTextTheme.from] makes them all.
   const ClayTextTheme({
     required this.display,
     required this.headline,
@@ -883,10 +842,8 @@ class ClayTextTheme with Diagnosticable {
     required this.caption,
   });
 
-  /// Clay's ramp in [typeface] (the bundled Rubik by default), coloured [color]
-  /// and [secondaryColor]. The surface's `fallback` reaches every style, as
-  /// [ThemeData.fontFamilyFallback] does: the typefaces a script the typeface lacks
-  /// is drawn in (a Japanese surface for Japanese words, say).
+  /// Claymorphism's text styles in [typeface] and in two colours. For languages
+  /// that the font doesn't have, set the `fallback` of the [typeface].
   factory ClayTextTheme.from({
     required Color color,
     required Color secondaryColor,
@@ -920,28 +877,28 @@ class ClayTextTheme with Diagnosticable {
     );
   }
 
-  /// A screen's one big figure or a page's hero title: 32.
+  /// A large number, or the title of a start page: 32.
   final TextStyle display;
 
-  /// A page title: 24.
+  /// The title of a page: 24.
   final TextStyle headline;
 
-  /// A card's or a dialog's title, a row's strong words: 18.
+  /// The title of a card or a dialog: 18.
   final TextStyle title;
 
-  /// Reading text: 16.
+  /// Text to read: 16.
   final TextStyle body;
 
-  /// A control's words (a key, a tab, a field's value): 16.
+  /// The label of a button, a tab or a field: 16.
   final TextStyle label;
 
-  /// Supporting words: a row's subtitle, help under a field: 14.
+  /// Less important text, such as a subtitle or a help text: 14.
   final TextStyle secondary;
 
-  /// Small words a person still reads: a section's name, a count: 12.
+  /// A caption: 12.
   final TextStyle caption;
 
-  /// A copy with the given styles changed.
+  /// A copy with the given values replaced.
   ClayTextTheme copyWith({
     TextStyle? display,
     TextStyle? headline,
@@ -960,9 +917,7 @@ class ClayTextTheme with Diagnosticable {
     caption: caption ?? this.caption,
   );
 
-  /// These styles in [typeface], their sizes, weights and colours kept; these
-  /// styles as they are when they are in it already (its family and its
-  /// fallbacks).
+  /// These styles in another font, [typeface].
   ClayTextTheme inTypeface(RawTypeface typeface) {
     TextStyle f(TextStyle s) => TextStyle(
       inherit: s.inherit,
@@ -1008,7 +963,7 @@ class ClayTextTheme with Diagnosticable {
     caption,
   ];
 
-  /// Between [a] and [b].
+  /// Between [a] and [b] at [t].
   static ClayTextTheme lerp(ClayTextTheme a, ClayTextTheme b, double t) {
     if (identical(a, b)) return a;
     TextStyle l(TextStyle x, TextStyle y) => TextStyle.lerp(x, y, t)!;
@@ -1023,9 +978,8 @@ class ClayTextTheme with Diagnosticable {
     );
   }
 
-  /// These styles moved from [from]'s colours to [to]'s: a style in one of
-  /// [from]'s two text colours takes [to]'s; its size, weight, family and any
-  /// other colour stay.
+  /// These styles with the text colours of [to] in place of those of [from].
+  /// Other colours, the sizes and the fonts stay.
   ClayTextTheme _recoloured(ClayColors from, ClayColors to) {
     TextStyle on(TextStyle style, {bool quiet = false}) =>
         switch (style.color) {
@@ -1072,18 +1026,16 @@ class ClayTextTheme with Diagnosticable {
   }
 }
 
-/// How strong Clay's relief is, each a factor of Clay's own (1): the light
-/// inside a raised part's lit edge, the shade inside its far edge, its drop
-/// shadow, and how soft all three fall, the two at the edges on their own if
-/// asked ([edgeSoftness]). How far a part stands from the background is
-/// [RawShapeScheme.depth].
+/// How strong and how soft the light and the shadows of all surfaces are, for
+/// [ClayThemeData.relief]. 1 is the default of each value. How far the surfaces
+/// are raised is `depth` in [ClayThemeData.shapeScheme].
 ///
 /// ```dart
 /// ClayThemeData.clay(Brightness.light).copyWith(relief: const ClayRelief(light: 1.2, shadow: 0.6))
 /// ```
 @immutable
 class ClayRelief with Diagnosticable {
-  /// A relief of the given strengths.
+  /// A relief with the given values.
   const ClayRelief({
     this.light = 1,
     this.shade = 1,
@@ -1092,28 +1044,27 @@ class ClayRelief with Diagnosticable {
     this.edgeSoftness,
   });
 
-  /// Clay's own relief.
+  /// Claymorphism's default relief.
   static const ClayRelief standard = ClayRelief();
 
-  /// The light inside a raised part's lit edge (a well's lower lip).
+  /// How strong the light at the edge of a surface is.
   final double light;
 
-  /// The shade inside a raised part's far edge (a well's upper border).
+  /// How strong the shadow inside the edge of a surface is.
   final double shade;
 
-  /// The shadow a raised part casts on the background.
+  /// How strong the shadow below a raised surface is.
   final double shadow;
 
-  /// How far the light, the shade and the shadow spread: below 1 crisper,
-  /// above 1 softer.
+  /// How soft the light and the shadows are: sharper below 1, and softer above
+  /// it.
   final double softness;
 
-  /// How far the light and the shade inside a part's edges spread, apart from
-  /// its shadow: 0 leaves them as crisp bands, like the seam of a cushion.
-  /// Null takes [softness].
+  /// How soft the light and the shadow inside the edge are; 0 makes sharp
+  /// lines. Null uses [softness].
   final double? edgeSoftness;
 
-  /// A copy with the given strengths changed.
+  /// A copy with the given values replaced.
   ClayRelief copyWith({
     double? light,
     double? shade,
@@ -1128,7 +1079,7 @@ class ClayRelief with Diagnosticable {
     edgeSoftness: edgeSoftness ?? this.edgeSoftness,
   );
 
-  /// Between [a] and [b].
+  /// Between [a] and [b] at [t].
   static ClayRelief lerp(ClayRelief a, ClayRelief b, double t) {
     if (identical(a, b)) return a;
     // An app can supply an unbounded relief factor.
@@ -1169,49 +1120,48 @@ class ClayRelief with Diagnosticable {
   }
 }
 
-/// The finish of Clay's surface.
+/// How much a surface shines.
 enum ClaySheenKind {
-  /// Chalky: the light inside the highlighted edge spreads wide and dim.
+  /// Not at all.
   matte,
 
-  /// Clay's own: a soft light inside the highlighted edge.
+  /// A little; the default.
   satin,
 
-  /// Glazed: the satin light and a bright streak across the highlighted side.
+  /// Strongly, with a bright line across the light side.
   gloss,
 }
 
-/// The finish of Clay's surface: [kind], and for a gloss how bright its
-/// streak is ([strength], 0 to 1).
+/// How much all surfaces shine, for [ClayThemeData.sheen].
 ///
 /// ```dart
 /// ClayThemeData.clay(Brightness.light).copyWith(sheen: const ClaySheen(kind: ClaySheenKind.gloss, strength: 0.8))
 /// ```
 @immutable
 class ClaySheen with Diagnosticable {
-  /// A finish of [kind].
+  /// A sheen of [kind].
   const ClaySheen({this.kind = ClaySheenKind.satin, this.strength = 0.6});
 
-  /// Chalky.
+  /// Surfaces that don't shine.
   static const ClaySheen matte = ClaySheen(kind: ClaySheenKind.matte);
 
-  /// Clay's own.
+  /// Surfaces that shine a little; the default.
   static const ClaySheen satin = ClaySheen();
 
-  /// Glazed.
+  /// Surfaces that shine strongly.
   static const ClaySheen gloss = ClaySheen(kind: ClaySheenKind.gloss);
 
-  /// The finish.
+  /// How much they shine.
   final ClaySheenKind kind;
 
-  /// How bright a gloss's streak is, 0 to 1.
+  /// How bright the line of a [gloss] is, from 0 to 1.
   final double strength;
 
-  /// A copy with the given values changed.
+  /// A copy with the given values replaced.
   ClaySheen copyWith({ClaySheenKind? kind, double? strength}) =>
       ClaySheen(kind: kind ?? this.kind, strength: strength ?? this.strength);
 
-  /// Between [a] and [b]: the finish switches halfway, the strength moves.
+  /// Between [a] and [b] at [t]. The [kind] changes in the middle.
   static ClaySheen lerp(ClaySheen a, ClaySheen b, double t) {
     if (identical(a, b)) return a;
     return ClaySheen(
@@ -1236,39 +1186,39 @@ class ClaySheen with Diagnosticable {
   }
 }
 
-/// The colour a raised part's drop shadow takes: the part's own shade, in
-/// its hue ([ofFill], Clay's own), a grey of the same depth ([neutral]), or
-/// any [color].
+/// The colour of the shadows below raised surfaces, for
+/// [ClayThemeData.shadowTint].
 ///
 /// ```dart
 /// ClayThemeData.clay(Brightness.light).copyWith(shadowTint: const ClayShadowTint.color(Color(0xFF7C4DFF)))
 /// ```
 @immutable
 class ClayShadowTint with Diagnosticable {
-  /// Every drop shadow in [color] (its alpha kept as the part's shade's).
+  /// Shadows in [color]. They stay as transparent as usual.
   const ClayShadowTint.color(Color this.color) : _neutral = false;
 
   const ClayShadowTint._(this.color, this._neutral);
 
-  /// The part's own shade, in its hue: Clay's own.
+  /// Shadows in a darker shade of the surface's own colour; the default.
   static const ClayShadowTint ofFill = ClayShadowTint._(null, false);
 
-  /// A grey as deep as the part's shade, without its hue.
+  /// Grey shadows.
   static const ClayShadowTint neutral = ClayShadowTint._(null, true);
 
-  /// The colour given, or null for [ofFill] and [neutral].
+  /// The colour; null for [ofFill] and [neutral].
   final Color? color;
 
   final bool _neutral;
 
-  /// The shadow's colour for a part whose shade is [shade].
+  /// The colour of the shadow for a surface whose own shadow colour is [shade].
   Color of(Color shade) {
     if (color case final c?) return c.withValues(alpha: shade.a);
     if (!_neutral) return shade;
     return HSLColor.fromColor(shade).withSaturation(0).toColor();
   }
 
-  /// Between [a] and [b]: two colours mix, else the tint switches halfway.
+  /// Between [a] and [b] at [t]. Only two given colours are mixed; anything
+  /// else changes in the middle.
   static ClayShadowTint lerp(ClayShadowTint a, ClayShadowTint b, double t) {
     if (identical(a, b)) return a;
     if (a.color != null && b.color != null) {
@@ -1298,42 +1248,36 @@ class ClayShadowTint with Diagnosticable {
   }
 }
 
-/// Where Clay's light falls from, on a part's box: [topStart] (Clay's own,
-/// the top left in a left-to-right app), [top], [topEnd], any other
-/// [AlignmentGeometry] ([ClayLight.new]) or an angle ([ClayLight.angle]).
-///
-/// The light sets which edges of every part catch it and which take the
-/// shade, and where a glaze's streak lies. The drop shadow always falls
-/// below the part, as under a space's light.
+/// Where the light on all surfaces comes from, for [ClayThemeData.light]. It
+/// decides which edges are light and which are dark. The shadow of a surface is
+/// always below it.
 ///
 /// ```dart
 /// ClayThemeData.clay(Brightness.light).copyWith(light: ClayLight.angle(-math.pi / 6))
 /// ```
 @immutable
 class ClayLight with Diagnosticable {
-  /// Light from [direction] on a part's box: the edges that surface it catch
-  /// it. The centre is taken as the top.
+  /// Light from [direction]. The centre counts as the top.
   const ClayLight(this.direction);
 
-  /// Light from [radians] clockwise from straight above, toward the end side
-  /// (so it mirrors right to left): 0 from the top, -π/4 from the top start,
-  /// π/4 from the top end, π/2 from the end.
+  /// Light from an angle in radians, clockwise from the top. In a right-to-left
+  /// language it is mirrored.
   ClayLight.angle(double radians)
     : direction = AlignmentDirectional(math.sin(radians), -math.cos(radians));
 
-  /// The top start corner: Clay's own.
+  /// Light from the top at the start; the default.
   static const ClayLight topStart = ClayLight(AlignmentDirectional.topStart);
 
-  /// Straight down from the top: the highlighted band runs along the top edge.
+  /// Light from the top.
   static const ClayLight top = ClayLight(Alignment.topCenter);
 
-  /// The top end corner.
+  /// Light from the top at the end.
   static const ClayLight topEnd = ClayLight(AlignmentDirectional.topEnd);
 
-  /// Where the light comes from on a part's box.
+  /// Where the light comes from.
   final AlignmentGeometry direction;
 
-  /// Between [a] and [b]: the light swings from one direction to the other.
+  /// Between [a] and [b] at [t].
   static ClayLight lerp(ClayLight a, ClayLight b, double t) {
     if (a == b || t == 0) return a;
     if (t == 1) return b;
@@ -1356,28 +1300,27 @@ class ClayLight with Diagnosticable {
   }
 }
 
-/// What a press does to a raised part: it sinks into the clay and dents
-/// (Clay's own), squashes a little where it stands, or stays put.
+/// What a raised surface does when it is pressed, for [ClayThemeData.press].
 enum ClayPress {
-  /// Sinks into the background and dents, its shadow gone: Clay's own.
+  /// It is pressed in; the default.
   sink,
 
-  /// Squashes a little where it stands, its shadow tightening.
+  /// It gets a little smaller.
   squash,
 
-  /// Stays put: only its colours answer.
+  /// It doesn't move; only its colours change.
   none,
 }
 
-/// Everything Clay's parts read: [colors], [textTheme], [density], the look's
-/// signature ([relief], [sheen], [shadowTint], [light], [press], [edge]),
-/// and one part theme per part, each a [ClayStyle] that every one of that
-/// part reads under its own `style:`.
+/// Claymorphism's theme: the colours, the text styles, the density, the
+/// corners, how the surfaces are drawn, and a style for each component.
+///
+/// [ClayThemeData.light] and [ClayThemeData.dark] are Claymorphism's own.
+/// [ClayThemeData.from] uses your own accent colour.
 @immutable
 class ClayThemeData with Diagnosticable {
-  /// A theme of [colors] (Clay in light mode when null), its text in [textTheme]
-  /// (Clay's ramp in Rubik when null), at [density] (the platform's when
-  /// null: compact on a desktop).
+  /// A theme with the given values. What isn't given is Claymorphism's own, in
+  /// light mode; without a [density], the platform decides it.
   ClayThemeData({
     ClayColors? colors,
     ClayTextTheme? textTheme,
@@ -1506,21 +1449,19 @@ class ClayThemeData with Diagnosticable {
        density = density ?? ClayDensity.adaptivePlatformDensity,
        shapeScheme = shapeScheme ?? defaultShapeScheme;
 
-  /// Clay in light mode, set in [typeface] (Rubik by default; its `fallback`
-  /// reaches every text style, as [ThemeData.fontFamilyFallback] does).
+  /// Claymorphism's theme for light mode, in [typeface] if you give one.
   factory ClayThemeData.light({
     ClayDensity? density,
     RawTypeface typeface = rubik,
   }) => _of(const ClayColors.light(), density, typeface);
 
-  /// Clay in dark mode, set in [typeface] (Rubik by default; its `fallback`
-  /// reaches every text style, as [ThemeData.fontFamilyFallback] does).
+  /// Claymorphism's theme for dark mode, in [typeface] if you give one.
   factory ClayThemeData.dark({
     ClayDensity? density,
     RawTypeface typeface = rubik,
   }) => _of(const ClayColors.dark(), density, typeface);
 
-  /// The clay preset at [brightness].
+  /// Claymorphism's theme for [brightness].
   factory ClayThemeData.clay(
     Brightness brightness, {
     ClayDensity? density,
@@ -1536,14 +1477,11 @@ class ClayThemeData with Diagnosticable {
     RawTypeface typeface,
   ) => ClayThemeData(colors: colors, typeface: typeface, density: density);
 
-  /// Clay in a brand's own [accent], at [brightness], set in the brand's
-  /// [typeface] when given (Clay's Rubik else). The accent is drawn as
-  /// given: the colour of the one key and of what is on or chosen, its text
-  /// Clay's text colour or its light, whichever stands further from it. Its text colour
-  /// and the focus glow are the accent's own hue at the tone of Clay's own
-  /// accent text colour, so its text sits on the background as Clay's coral words do. A
-  /// surface of the brand's own gives its `capHeight` so labels stay centred
-  /// on their pills.
+  /// Claymorphism with your own [accent] colour, and with your own font if you
+  /// give a [typeface]. The accent colour is used as given; the text on it is
+  /// dark or light, whichever can be read better.
+  ///
+  /// To change the background and other colours too, use [ClayColors.copyWith].
   ///
   /// ```dart
   /// ClayThemeData.from(accent: const Color(0xFF4F7BF7), brightness: Brightness.light)
@@ -1589,12 +1527,10 @@ class ClayThemeData with Diagnosticable {
     return ClayTint.values.reduce((a, b) => apart(b) < apart(a) ? b : a);
   }
 
-  /// Clay's own palette, the default, for an app's palette menu: its id
-  /// (`clay`), its name, and its key and background in light and dark mode (what
-  /// [ClayPaletteSwatch] draws). An app's own palettes go beside it as
-  /// [RawNamedPalette]s; [ClayThemeData.fromPalette] turns any of them into a
-  /// theme, and [ClayHost.palette] and [ClayApp.palette] take the stored
-  /// choice.
+  /// Claymorphism's own palette, for a list to choose from. Put
+  /// [RawNamedPalette]s of your own beside it, and show each with a
+  /// [ClayPaletteSwatch]. [ClayApp.palette] or [ClayHost.palette] takes the
+  /// chosen one.
   ///
   /// ```dart
   /// ClayApp(palette: ClayThemeData.defaultPalette, home: const Text('Shelf'))
@@ -1606,11 +1542,9 @@ class ClayThemeData with Diagnosticable {
     darkSwatches: [Color(0xFFF2785A), Color(0xFF17142A)],
   );
 
-  /// The theme of [palette] at [brightness]: [defaultPalette] gives Clay's
-  /// own ([ClayThemeData.clay]); an app's own gives [ClayThemeData.from]
-  /// its first swatch at [brightness] as the key. For a palette whose every
-  /// colour is the app's, build its [ClayColors] (`ClayColors.light()`
-  /// with `copyWith`) and hand `ClayThemeData(colors:)` to the host instead.
+  /// The theme of a [palette], such as [defaultPalette], for [brightness]. For
+  /// a palette of your own, its first colour becomes the accent colour. To
+  /// choose every colour, give [ClayThemeData.new] your own [ClayColors].
   factory ClayThemeData.fromPalette(
     RawNamedPalette palette,
     Brightness brightness, {
@@ -1635,72 +1569,66 @@ class ClayThemeData with Diagnosticable {
   /// The colours.
   final ClayColors colors;
 
-  /// The type.
+  /// The text styles.
   final ClayTextTheme textTheme;
 
-  /// How tight controls stand.
+  /// How much space the controls take. By default they are smaller on a desktop
+  /// than on a phone.
   final ClayDensity density;
 
-  /// The shapes, drawn as given: Clay's corner
-  /// steps, which its parts take by size (a checkbox and a tag
-  /// [RawCorner.small], a control [RawCorner.medium], a group of rows, a
-  /// card and a menu [RawCorner.large], a dialog and a sheet
-  /// [RawCorner.extraLarge], a chart's bars [RawCorner.extraSmall]), and the
-  /// [RawShapeScheme.depth] of its relief: how soft and far its shadows
-  /// fall, how deep its light and shade reach in, how far a press sinks.
-  /// Round parts (a radio, a switch's ball, a chip, the dock's places) stay
-  /// stadiums and circles, and the dock's corners follow its places'.
-  /// Clay draws no lines, so it opens no stroke.
+  /// The corner radii of all components, and how far the surfaces are raised
+  /// (`depth`); [defaultShapeScheme] by default. Each step is for a group of
+  /// components:
+  ///
+  /// - `extraSmall`: the bars of a chart
+  /// - `small`: checkboxes and tags
+  /// - `medium`: buttons and fields
+  /// - `large`: groups, cards and menus
+  /// - `extraLarge`: dialogs and sheets
   ///
   /// ```dart
   /// ClayThemeData.clay(Brightness.light).copyWith(shapeScheme: ClayThemeData.defaultShapeScheme.copyWith(depth: 1.25))
   /// ```
   final RawShapeScheme shapeScheme;
 
-  /// The surface every word is set in, with its cap height: Clay's Rubik
-  /// ([rubik]) unless given. Every label and title is centred by its
-  /// capitals on its pill (`RawCapCenter`); a surface of the app's own gives
-  /// its `capHeight` (or `RawTypeface.fromAsset` reads it from the font),
-  /// else Clay's 0.70 stands.
+  /// The font; [rubik] by default. Give a font of your own its `capHeight`, or
+  /// read it with `RawTypeface.fromAsset`, so that labels are exactly in the
+  /// middle of a button.
   ///
   /// ```dart
   /// ClayThemeData.from(accent: const Color(0xFF2F9E8F), typeface: const RawTypeface(family: 'Nunito', capHeight: 0.705))
   /// ```
   final RawTypeface typeface;
 
-  /// Clay's surface: Rubik, bundled, its capitals 0.70 of its size.
+  /// Claymorphism's own font, Rubik.
   static const RawTypeface rubik = RawTypeface(
     family: clayFontFamily,
     package: clayFontPackage,
     capHeight: clayCapHeightFactor,
   );
 
-  /// The capitals of [typeface] as a fraction of its size: its own
-  /// `capHeight`, else Rubik's.
+  /// The height of a capital letter in [typeface], as a share of the font size.
   double get capHeightFactor => typeface.capHeight ?? clayCapHeightFactor;
 
-  /// The glyphs Clay's parts draw by role (a close, a check, the chevrons,
-  /// search, a calendar, the sort marks, a grip, a field's reveal, a state's
-  /// mark): Lucide's by default ([lucide]). `glyphs.merge` swaps a few, any
-  /// widget a role.
+  /// The icons in the components, such as the close button or a check; [lucide]
+  /// by default. Use `glyphs.merge` to replace some of them.
   ///
   /// ```dart
   /// ClayThemeData.clay(Brightness.light).copyWith(glyphs: ClayThemeData.lucide.merge(RawGlyphs.icons({RawGlyph.close: Icons.close})))
   /// ```
   final RawGlyphs glyphs;
 
-  /// Clay's motion tokens: a press, a lift, a slide, a colour and a panel
-  /// ([ClayMotion.standard]; [ClayMotion.off] for none).
+  /// How the components move; [ClayMotion.standard] by default, and
+  /// [ClayMotion.off] for no motion.
   final ClayMotion motion;
 
-  /// An app's own tokens on Clay's theme, found by type ([extension]),
-  /// lerped with the theme.
+  /// Values of your own in the theme; read them with [extension].
   final RawThemeExtensions extensions;
 
-  /// The app's extension of type [T] on this theme, or null.
+  /// The extension of type [T], or null.
   T? extension<T>() => extensions.get<T>();
 
-  /// Clay's glyphs: Lucide's, by role.
+  /// Claymorphism's default icons, from Lucide.
   static const RawGlyphs lucide = RawGlyphs.icons({
     RawGlyph.back: LucideIcons.chevronLeft,
     RawGlyph.forward: LucideIcons.chevronRight,
@@ -1741,21 +1669,21 @@ class ClayThemeData with Diagnosticable {
     ClayGlyph.offline: LucideIcons.cloudOff,
   });
 
-  /// The least a finger and a pointer can hit, in every part (ui_core's
-  /// [RawTapTargetScope]): 40 by 40 for a finger, 24 by 24 for a pointer
-  /// unless given, as ui_core's defaults.
+  /// The smallest size of the area that can be pressed: 40 by 40 for a finger
+  /// and 24 by 24 for a mouse by default.
   ///
   /// ```dart
   /// ClayThemeData.clay(Brightness.light).copyWith(tapTargets: const RawTapTargets(touch: Size(48, 48)))
   /// ```
   final RawTapTargets tapTargets;
 
-  /// How strong the light, the shade and the shadow of every part are, and
-  /// how soft: [ClayRelief.standard] unless given.
+  /// How strong and how soft the light and the shadows are;
+  /// [ClayRelief.standard] by default.
   final ClayRelief relief;
 
-  /// How each kind of part relates to the slab it stands on ([ClayMerge]):
-  /// every part keeps to it unless given. A [ClayMergeScope] stands over it.
+  /// How a component on a card is drawn, such as a row in a [ClayGroup]: by
+  /// default with corners that fit those of the card. A [ClayMergeScope]
+  /// changes it for some of them.
   ///
   /// ```dart
   /// ClayThemeData.clay(Brightness.light).copyWith(
@@ -1764,29 +1692,28 @@ class ClayThemeData with Diagnosticable {
   /// ```
   final ClayMerges merges;
 
-  /// The finish of every part: [ClaySheen.satin] unless given.
+  /// How much the surfaces shine; [ClaySheen.satin] by default.
   final ClaySheen sheen;
 
-  /// The colour of every drop shadow: [ClayShadowTint.ofFill] unless given.
+  /// The colour of the shadows; [ClayShadowTint.ofFill] by default.
   final ClayShadowTint shadowTint;
 
-  /// Where the light falls from: [ClayLight.topStart] unless given.
+  /// Where the light comes from; [ClayLight.topStart] by default.
   final ClayLight light;
 
-  /// What a press does to a raised part: [ClayPress.sink] unless given.
+  /// What a raised surface does when it is pressed; [ClayPress.sink] by
+  /// default.
   final ClayPress press;
 
-  /// A line round every piece of clay, drawn inside its edge: none unless
-  /// given (Clay draws no lines; a paper cut-out look may want one).
+  /// An outline round every surface, inside its edge; none by default.
   ///
   /// ```dart
   /// ClayThemeData.clay(Brightness.light).copyWith(edge: const BorderSide(color: Color(0x33000000)))
   /// ```
   final BorderSide edge;
 
-  /// Clay's own shapes: continuous corners (a rounded superellipse, so a
-  /// corner flows into its side with no join) of 6, 9, 16, 24 and 32, and
-  /// its relief at 1.
+  /// Claymorphism's default corners, with radii of 6, 9, 16, 24 and 32, and the
+  /// default depth, 1.
   static const RawShapeScheme defaultShapeScheme = RawShapeScheme(
     corners: RawCornerScale(
       style: RawCornerStyle.continuous,
@@ -1799,314 +1726,318 @@ class ClayThemeData with Diagnosticable {
     depth: 1,
   );
 
-  /// Every `ClayButton`'s style.
+  /// The style of an ordinary [ClayButton].
   final ClayStyle? buttonStyle;
 
-  /// Every `ClayButton.filled`'s style.
+  /// The style of [ClayButton.filled].
   final ClayStyle? filledButtonStyle;
 
-  /// Every `ClayButton.text`'s style.
+  /// The style of [ClayButton.text].
   final ClayStyle? textButtonStyle;
 
-  /// Every `ClayIconButton`'s style.
+  /// The style of every [ClayIconButton].
   final ClayStyle? iconButtonStyle;
 
-  /// Every `ClayTextField`'s style.
+  /// The style of every [ClayTextField], [ClayTextArea] and
+  /// [ClayPasswordField].
   final ClayStyle? textFieldStyle;
 
-  /// Every `ClaySelect`'s style.
+  /// The style of every [ClaySelect]. The list has [menuStyle].
   final ClayStyle? selectStyle;
 
-  /// Every `ClayCheckbox`'s style.
+  /// The style of every [ClayCheckbox], also in a [ClayCheckboxGroup].
   final ClayStyle? checkboxStyle;
 
-  /// Every `ClayRadio`'s style.
+  /// The style of every [ClayRadio], also in a [ClayRadioGroup].
   final ClayStyle? radioStyle;
 
-  /// Every `ClaySwitch`'s style.
+  /// The style of every [ClaySwitch].
   final ClayStyle? switchStyle;
 
-  /// Every `ClaySegmentedButton`'s style.
+  /// The style of every [ClaySegmentedButton].
   final ClayStyle? segmentedButtonStyle;
 
-  /// Every `ClayChip`'s style.
+  /// The style of every [ClayChip].
   final ClayStyle? chipStyle;
 
-  /// Every `ClayListTile`'s style.
+  /// The style of every [ClayListTile].
   final ClayStyle? listTileStyle;
 
-  /// Every `ClayGroup`'s style.
+  /// The style of every [ClayGroup].
   final ClayStyle? groupStyle;
 
-  /// Every `ClayCard`'s style.
+  /// The style of every [ClayCard].
   final ClayStyle? cardStyle;
 
-  /// Every `ClaySectionHeader`'s style.
+  /// The style of every [ClaySectionHeader].
   final ClayStyle? sectionHeaderStyle;
 
-  /// Every `ClayTabBar`'s style.
+  /// The style of every [ClayTabBar].
   final ClayStyle? tabBarStyle;
 
-  /// Every `ClayTopBar`'s style.
+  /// The style of every [ClayTopBar].
   final ClayStyle? topBarStyle;
 
-  /// Every `ClayNavigationBar`'s style.
+  /// The style of every [ClayNavigationBar], also in a [ClayScaffold].
   final ClayStyle? navigationBarStyle;
 
-  /// Every `ClayNavigationRail`'s style.
+  /// The style of every [ClayNavigationRail], also in a [ClayScaffold].
   final ClayStyle? navigationRailStyle;
 
-  /// Every `ClaySidebar`'s style.
+  /// The style of every [ClaySidebar], also in a [ClayScaffold].
   final ClayStyle? sidebarStyle;
 
-  /// Every `ClayDialog`'s style.
+  /// The style of every [ClayDialog].
   final ClayStyle? dialogStyle;
 
-  /// Every bottom sheet's style.
+  /// The style of every sheet: those of [showClayBottomSheet] and
+  /// [showClaySideSheet], and a [ClaySheetPage].
   final ClayStyle? sheetStyle;
 
-  /// Every menu's and open list's style.
+  /// The style of every [ClayMenu], and of the list of a field, such as a
+  /// [ClaySelect].
   final ClayStyle? menuStyle;
 
-  /// Every toast's style.
+  /// The style of every toast.
   final ClayStyle? toastStyle;
 
-  /// Every progress ring's and bar's style.
+  /// The style of every [ClayProgressBar] and [ClayProgressRing].
   final ClayStyle? progressStyle;
 
-  /// Every button group's style.
+  /// The style of every [ClayButtonGroup].
   final ClayStyle? buttonGroupStyle;
 
-  /// Every toggle group's style.
+  /// The style of every [ClayToggleGroup].
   final ClayStyle? toggleGroupStyle;
 
-  /// Every split key's style.
+  /// The style of every [ClaySplitButton].
   final ClayStyle? splitButtonStyle;
 
-  /// Every link's style.
+  /// The style of every [ClayLink].
   final ClayStyle? linkStyle;
 
-  /// Every keycap's style.
+  /// The style of every [ClayKbd].
   final ClayStyle? kbdStyle;
 
-  /// Every search field's style.
+  /// The style of every [ClaySearchField].
   final ClayStyle? searchFieldStyle;
 
-  /// Every input group's style.
+  /// The style of every [ClayInputGroup].
   final ClayStyle? inputGroupStyle;
 
-  /// Every one-time code's cups' style.
+  /// The style of the boxes in every [ClayOtpField].
   final ClayStyle? otpFieldStyle;
 
-  /// Every number field's style.
+  /// The style of every [ClayNumberField].
   final ClayStyle? numberFieldStyle;
 
-  /// Every combobox's style.
+  /// The style of every [ClayCombobox].
   final ClayStyle? comboboxStyle;
 
-  /// Every tag input's style.
+  /// The style of every [ClayTagInput].
   final ClayStyle? tagInputStyle;
 
-  /// Every slider's style: fill the run, foreground the ball.
+  /// The style of every [ClaySlider] and [ClayRangeSlider].
   final ClayStyle? sliderStyle;
 
-  /// Every rating's style: fill the stars given.
+  /// The style of every [ClayRating].
   final ClayStyle? ratingStyle;
 
-  /// Every file tray's style.
+  /// The style of every [ClayFileDrop].
   final ClayStyle? fileDropStyle;
 
-  /// Every calendar's style: fill the chosen day's ball.
+  /// The style of every [ClayCalendar], also in the date pickers.
   final ClayStyle? calendarStyle;
 
-  /// Every time field's style.
+  /// The style of every [ClayTimeField].
   final ClayStyle? timeFieldStyle;
 
-  /// Every breadcrumb's style: foreground the current place.
+  /// The style of every [ClayBreadcrumb].
   final ClayStyle? breadcrumbStyle;
 
-  /// Every pagination's style: fill the current page.
+  /// The style of every [ClayPagination].
   final ClayStyle? paginationStyle;
 
-  /// Every step bar's style: fill the steps done.
+  /// The style of every [ClayStepProgress].
   final ClayStyle? stepProgressStyle;
 
-  /// Every set of page dots' style: fill the current dot.
+  /// The style of every [ClayPageDots], and of the dots of a [ClayCarousel].
   final ClayStyle? pageDotsStyle;
 
-  /// Every menu bar's style: fill the slab.
+  /// The style of every [ClayMenuBar].
   final ClayStyle? menuBarStyle;
 
-  /// Every command palette's style.
+  /// The style of every [ClayCommandPalette].
   final ClayStyle? commandPaletteStyle;
 
-  /// Every popover's and hover card's style.
+  /// The style of every [ClayPopover], [ClayHoverCard] and [ClayTour].
   final ClayStyle? popoverStyle;
 
-  /// Every tooltip's style: fill the slab.
+  /// The style of every [ClayTooltip].
   final ClayStyle? tooltipStyle;
 
-  /// Every data table's style: fill the card; under selected, a chosen row's dent.
+  /// The style of every [ClayDataTable].
   final ClayStyle? dataTableStyle;
 
-  /// Every scroll area's style: fill the thumb.
+  /// The style of every [ClayScrollArea].
   final ClayStyle? scrollAreaStyle;
 
-  /// Every split view's style: fill the grip.
+  /// The style of every [ClaySplitView].
   final ClayStyle? splitViewStyle;
 
-  /// Every tree's style: fill the chosen row's dent.
+  /// The style of every [ClayTree].
   final ClayStyle? treeStyle;
 
-  /// Every icon tile's style.
+  /// The style of every [ClayIconTile].
   final ClayStyle? iconTileStyle;
 
-  /// Every disclosure's style.
+  /// The style of every [ClayDisclosure], [ClayDisclosureGroup] and
+  /// [ClayAccordion].
   final ClayStyle? disclosureStyle;
 
-  /// Every plain table's style.
+  /// The style of every [ClayTable].
   final ClayStyle? tableStyle;
 
-  /// Every timeline's style.
+  /// The style of every [ClayTimeline].
   final ClayStyle? timelineStyle;
 
-  /// Every avatar's style.
+  /// The style of every [ClayAvatar], also in a [ClayAvatarGroup].
   final ClayStyle? avatarStyle;
 
-  /// Every count badge's style.
+  /// The style of every [ClayBadge].
   final ClayStyle? badgeStyle;
 
-  /// Every tag's style.
+  /// The style of every [ClayTag].
   final ClayStyle? tagStyle;
 
-  /// Every meter's style.
+  /// The style of every [ClayMeter].
   final ClayStyle? meterStyle;
 
-  /// Every banner's style.
+  /// The style of every [ClayBanner].
   final ClayStyle? bannerStyle;
 
-  /// Every state view's style.
+  /// The style of every [ClayStateView].
   final ClayStyle? stateViewStyle;
 
-  /// Every line chart's style.
+  /// The style of every [ClayLineChart].
   final ClayStyle? lineChartStyle;
 
-  /// Every area chart's style.
+  /// The style of every [ClayAreaChart].
   final ClayStyle? areaChartStyle;
 
-  /// Every bar chart's style.
+  /// The style of every [ClayBarChart].
   final ClayStyle? barChartStyle;
 
-  /// Every pie chart's style.
+  /// The style of every [ClayPieChart].
   final ClayStyle? pieChartStyle;
 
-  /// Every sparkline's style.
+  /// The style of every [ClaySparkline].
   final ClayStyle? sparklineStyle;
 
-  /// Every date field's style.
+  /// The style of the field of every [ClayDatePicker].
   final ClayStyle? datePickerStyle;
 
-  /// Every date-range field's style.
+  /// The style of the field of every [ClayDateRangePicker].
   final ClayStyle? dateRangePickerStyle;
 
-  /// Every wheel's style.
+  /// The style of every [ClayWheelPicker].
   final ClayStyle? wheelPickerStyle;
 
-  /// Every time picker's style.
+  /// The style of every [ClayTimePicker].
   final ClayStyle? timePickerStyle;
 
-  /// Every colour picker's style.
+  /// The style of every [ClayColorPicker].
   final ClayStyle? colorPickerStyle;
 
-  /// Every carousel's style.
+  /// The style of every [ClayCarousel].
   final ClayStyle? carouselStyle;
 
-  /// Every reorderable list's style.
+  /// The style of every [ClayReorderableList].
   final ClayStyle? reorderableListStyle;
 
-  /// Every swipe row's style.
+  /// The style of the actions in every [ClaySwipeRow].
   final ClayStyle? swipeRowStyle;
 
-  /// Every pull-to-refresh's style.
+  /// The style of every [ClayPullToRefresh].
   final ClayStyle? pullToRefreshStyle;
 
-  /// Every description list's style.
+  /// The style of every [ClayDescriptionList].
   final ClayStyle? descriptionListStyle;
 
-  /// Every avatar group's style.
+  /// The style of every [ClayAvatarGroup].
   final ClayStyle? avatarGroupStyle;
 
-  /// Every media frame's style.
+  /// The style of every [ClayMedia] and [ClayThumbnail].
   final ClayStyle? mediaStyle;
 
-  /// Every skeleton's style.
+  /// The style of every [ClaySkeleton].
   final ClayStyle? skeletonStyle;
 
-  /// Every column of moving rows' style.
+  /// The style of every [ClayAnimatedRows].
   final ClayStyle? animatedRowsStyle;
 
-  /// Every arriving text's style.
+  /// The style of every [ClayArrivingText].
   final ClayStyle? arrivingTextStyle;
 
-  /// Every code block's style: fill the panel.
+  /// The style of every [ClayCodeBlock].
   final ClayStyle? codeBlockStyle;
 
-  /// Every rolling number's style.
+  /// The style of every [ClayCounter].
   final ClayStyle? counterStyle;
 
-  /// Every followed list's style.
+  /// The style of every [ClayFollowEnd].
   final ClayStyle? followEndStyle;
 
-  /// Every sound's style: fill the pegs, edge the slots.
+  /// The style of every [ClaySoundBars].
   final ClayStyle? soundBarsStyle;
 
-  /// Every changing piece's style.
+  /// The style of every [ClaySwap].
   final ClayStyle? swapStyle;
 
-  /// Every work mark's style: fill the ball at work and the pegs, edge the cup.
+  /// The style of every [ClayWorkMark].
   final ClayStyle? workMarkStyle;
 
-  /// Every slide and hold to confirm's style: fill the clay that fills it, foreground its words.
+  /// The style of every [ClaySlideToConfirm] and [ClayHoldToConfirm].
   final ClayStyle? confirmStyle;
 
-  /// Every mentions panel's style: fill its clay.
+  /// The style of the list in every [ClayMentions].
   final ClayStyle? mentionsStyle;
 
-  /// Every image viewer's slabs: fill their clay, foreground the title.
+  /// The style of the image viewer that [showClayImageViewer] opens.
   final ClayStyle? imageViewerStyle;
 
-  /// Every board card's style: fill its clay, foreground its words.
+  /// The style of the cards in every [ClayBoard].
   final ClayStyle? boardStyle;
 
-  /// Every form field's style.
+  /// The style of every [ClayFormField].
   final ClayStyle? formFieldStyle;
 
-  /// Every spinner's style.
+  /// The style of every [ClaySpinner].
   final ClayStyle? spinnerStyle;
 
-  /// Every groove's style.
+  /// The style of every [ClayGroove].
   final ClayStyle? grooveStyle;
 
-  /// Every scaffold's style.
+  /// The style of every [ClayScaffold].
   final ClayStyle? scaffoldStyle;
 
-  /// Every context menu's style.
+  /// The style of every [ClayContextMenu].
   final ClayStyle? contextMenuStyle;
 
-  /// Every field label's style.
+  /// The style of every [ClayFieldLabel].
   final ClayStyle? fieldLabelStyle;
 
-  /// Every field message's style.
+  /// The style of every [ClayFieldMessage].
   final ClayStyle? fieldMessageStyle;
 
-  /// Light or dark.
+  /// Whether it is a light or a dark theme.
   Brightness get brightness => colors.brightness;
 
-  /// A control's height at this [density].
+  /// The height of a button at this [density].
   double get controlHeight =>
       density.height(ClayMetrics.controlHeight, least: 16);
 
-  /// A list row's least height at this [density].
+  /// The smallest height of a row in a list at this [density].
   double get rowHeight => density.height(ClayMetrics.rowHeight, least: 16);
 
   // This theme's text for a copy with new colours, a new typeface or both.
@@ -2117,9 +2048,9 @@ class ClayThemeData with Diagnosticable {
     return typeface == null ? text : text.inTypeface(typeface);
   }
 
-  /// A copy with the given fields changed. New [colors] with no [textTheme]
-  /// recolour the text and keep its sizes, weights and typeface; a new
-  /// [typeface] sets the same styles in it.
+  /// A copy with the given values replaced. New [colors] without a [textTheme]
+  /// change only the colours of the text styles, and a new [typeface] only
+  /// their font.
   ClayThemeData copyWith({
     ClayColors? colors,
     ClayTextTheme? textTheme,
@@ -2562,8 +2493,8 @@ class ClayThemeData with Diagnosticable {
     'fieldMessageStyle',
   ];
 
-  /// Between [a] and [b]: colours, type and density move; a part's style
-  /// changes at the middle.
+  /// The theme at [t] between [a] and [b]. The styles of the components change
+  /// in the middle.
   static ClayThemeData lerp(ClayThemeData a, ClayThemeData b, double t) {
     if (identical(a, b)) return a;
     final s = t < 0.5 ? a : b;
@@ -2707,28 +2638,28 @@ class ClayThemeData with Diagnosticable {
   }
 }
 
-/// Clay's theme for [child] and everything below: its colours, type, density,
-/// minimum tap targets, spacing grid, the look's own selection, and the text
-/// for everything below. It installs no Material theme: Material widgets of an
-/// app's own under it wear Material's defaults. Put it once in an app's
-/// `builder:`, above the navigator, with a `ClayToaster` inside it.
+/// Gives Claymorphism's theme to [child], with its text style and its selection
+/// colours. Put it once in the `builder` of the app, with a [ClayToaster]
+/// inside it; a [ClayHost] has both.
+///
+/// It has no Material theme: Material widgets below it look as usual.
 ///
 /// ```dart
 /// MaterialApp(theme: ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: clayPageTransitions)), builder: (context, child) => ClayTheme(data: ClayThemeData.clay(Brightness.light), child: ClayToaster(child: child!)), home: const Placeholder())
 /// ```
 class ClayTheme extends StatelessWidget {
-  /// [data] for [child] and everything below it.
+  /// Gives [data] to [child].
   const ClayTheme({super.key, required this.data, required this.child});
 
   /// The theme.
   final ClayThemeData data;
 
-  /// What the theme is for.
+  /// The widgets that use the theme.
   final Widget child;
 
   static final ClayThemeData _fallback = ClayThemeData.light();
 
-  /// The theme above [context], or Clay in light mode when there is none.
+  /// The theme above [context]; Claymorphism's light theme when there is none.
   static ClayThemeData of(BuildContext context) =>
       maybeOf(context) ?? _fallback;
 
@@ -2792,11 +2723,10 @@ class _InheritedClayTheme extends InheritedTheme
       theme.data != old.theme.data;
 }
 
-/// [ClayTheme] that moves to each new [data] over [duration], as
-/// `AnimatedTheme` does: light to dark, one accent to another. Under Reduce
-/// Motion it changes at once.
+/// A theme that changes to a new [data] slowly, as `AnimatedTheme` does. With
+/// Reduce Motion it changes at once.
 class AnimatedClayTheme extends ImplicitlyAnimatedWidget {
-  /// [child] under a theme that moves to [data].
+  /// Gives [data] to [child], and takes [duration] for a change.
   const AnimatedClayTheme({
     super.key,
     required this.data,
@@ -2806,10 +2736,10 @@ class AnimatedClayTheme extends ImplicitlyAnimatedWidget {
     super.onEnd,
   });
 
-  /// The theme to arrive at.
+  /// The theme.
   final ClayThemeData data;
 
-  /// What the theme is for.
+  /// The widgets that use the theme.
   final Widget child;
 
   @override
@@ -2850,15 +2780,15 @@ class _ClayThemeTween extends Tween<ClayThemeData> {
   ClayThemeData lerp(double t) => ClayThemeData.lerp(begin!, end!, t);
 }
 
-/// Reads the [ClayThemeData] above a context as `context.clayTheme`.
+/// Claymorphism's theme from a [BuildContext].
 extension ClayThemeContext on BuildContext {
-  /// The [ClayThemeData] above this context ([ClayTheme.of]).
+  /// The theme at this context, as [ClayTheme.of].
   ClayThemeData get clayTheme => ClayTheme.of(this);
 }
 
-/// Clay's page change on every platform, for an app's own `ThemeData`:
-/// `PageTransitionsTheme(builders: clayPageTransitions)`. On iOS the swipe
-/// from the screen's edge still pops a page, round Clay's own push.
+/// Claymorphism's page transition for each platform, for the `ThemeData` of a
+/// `MaterialApp`. Without it, a `MaterialPageRoute` uses Material's
+/// transitions. On iOS a swipe from the edge still goes back.
 const Map<TargetPlatform, PageTransitionsBuilder> clayPageTransitions = {
   TargetPlatform.android: ClayPageTransitionsBuilder(),
   TargetPlatform.fuchsia: ClayPageTransitionsBuilder(),
@@ -2870,21 +2800,19 @@ const Map<TargetPlatform, PageTransitionsBuilder> clayPageTransitions = {
   TargetPlatform.windows: ClayPageTransitionsBuilder(),
 };
 
-/// How a scroll looks under Clay: a thin bar in [thumb] on a desktop (macOS,
-/// Windows, Linux, a browser on one), the stretch on Android, and nothing of
-/// Material's. [ClayTheme] installs it, so an app's own scroll views take it
-/// under [ClayApp] and under any other app widget's host; a part that draws
-/// its own bar (`ClayScrollArea`) turns this one off for its scroll view.
+/// How scroll views behave in Claymorphism; [ClayApp] uses it. On a desktop
+/// they have a thin scroll bar; on a phone they are as the platform's. A
+/// `ClayScrollArea` has a scroll bar of its own.
 ///
 /// ```dart
 /// ScrollConfiguration(behavior: ClayScrollBehavior(ClayTheme.of(context).colors.textSecondary), child: ListView(children: const [Text('Stoner')]))
 /// ```
 @immutable
 class ClayScrollBehavior extends ScrollBehavior {
-  /// A behaviour whose bar is drawn in [thumb].
+  /// A scroll behaviour with a scroll bar in [thumb].
   const ClayScrollBehavior(this.thumb);
 
-  /// The bar's colour, drawn at a little under half its strength.
+  /// The colour of the scroll bar, which is drawn lighter than given.
   final Color thumb;
 
   @override

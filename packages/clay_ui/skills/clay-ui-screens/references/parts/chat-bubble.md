@@ -16,7 +16,7 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 - `required RawChatSide side`: Whose message: incoming at the start, outgoing (yours) at the end; mirrored right to left.
 - `required String text`: The words.
-- `Widget? child`: What the message holds, in `text`'s place (a photo); `text` still names it for a screen reader.
+- `Widget? child`: A widget in place of the text, such as a photo.
 - `RawChatRunPosition position = RawChatRunPosition.single`: Where it stands in a run from one sender, from RawChatMessage.runPositionsOf: a run's messages sit close together.
 - `String? sender`: Who sent an incoming message, over the first of a run.
 - `DateTime? time`: When it was sent, under the last of a run, in the reader's clock.
@@ -27,12 +27,12 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 `ClayMenuItem(…)`
 
-- `required Widget label`: Its text.
-- `required VoidCallback? onPressed`: What it does; null shows it off.
-- `Widget? icon`: Its glyph, before the text: an `Icon` or any widget.
-- `bool? checked`: Whether it is the choice in force: its text in the accent's colour with a check at the row's end, as a select's chosen item, and a screen reader says so.
-- `String? shortcut`: Its keys, as the reader's keyboard writes them (⌘D).
-- `bool isDestructiveAction = false`: Whether it destroys something: its text in the danger text colour.
+- `required Widget label`: The label.
+- `required VoidCallback? onPressed`: Called when it is chosen; null disables it.
+- `Widget? icon`: An icon before the label.
+- `bool? checked`: Whether it is checked, with a tick at its end; null for an action that is no choice.
+- `String? shortcut`: The keyboard shortcut to show at the end, such as "⌘D".
+- `bool isDestructiveAction = false`: Whether it destroys something.
 
 Used with it: [`ClayButton`](button.md), [`ClayContextMenu`](over-the-page.md), [`ClayIconButton`](icon-button.md).
 

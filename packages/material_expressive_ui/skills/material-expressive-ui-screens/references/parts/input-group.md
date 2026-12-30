@@ -17,12 +17,12 @@ An input group is a field with something fixed beside the answer, such as a unit
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `String? hintText`: Shown while it is empty.
 - `String? semanticLabel`: Identifies the value and its unit.
-- `List<Widget> leading = const <Widget>[]`: Add-ons before the input.
+- `List<Widget> leading = const <Widget>[]`: What is before the text.
 - `List<Widget> trailing = const <Widget>[]`: Fixed kilogram unit beside the editable value.
 - `bool enabled = true`: Whether it can be used.
-- `bool isError = false`: Whether the value is wrong: the error outline.
+- `bool isError = false`: Whether the value is wrong.
 - `TextInputType? keyboardType`: Requests a keyboard with decimal input.
-- `TextInputAction? textInputAction`: The keyboard's action.
+- `TextInputAction? textInputAction`: The button for done on an on-screen keyboard.
 - `ValueChanged<String>? onChanged`: Receives only the editable portion.
 - `ValueChanged<String>? onSubmitted`: Enter.
 

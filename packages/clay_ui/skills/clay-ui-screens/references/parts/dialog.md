@@ -15,7 +15,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 `ClayDialog(…)`
 
 - `required Widget title`: What the dialog asks or says.
-- `Widget? icon`: A glyph over the title (an `Icon` or any widget), in the accent's text colour at 24, as Material's `AlertDialog.icon` stands; null, none.
+- `Widget? icon`: An icon above the title.
 - `Widget? content`: More text under the title.
 - `List<ClayDialogAction> actions = const []`: Its keys, the safe one first.
 

@@ -4,7 +4,7 @@
 
 Shows a dialog and gives back its answer.
 
-`showKeycapDialog<T>(…)` gives `Future<T?>`: Lays `builder`'s dialog over the keyboard on the app's root navigator: the keyboard dims, the panel settles down onto it, and Escape or a tap on the dim closes it.
+`showKeycapDialog<T>(…)` gives `Future<T?>`: Shows a dialog over the page, usually a `KeycapDialog`, and completes with the value it is closed with.
 
 - `required BuildContext context`
 - `required WidgetBuilder builder`
@@ -17,8 +17,8 @@ Commands on a right click or a long press.
 
 `KeycapContextMenu(…)`
 
-- `required List<RawMenuEntry> entries`: The rows.
-- `required Widget child`: What it opens over.
+- `required List<RawMenuEntry> entries`: The rows, in order.
+- `required Widget child`: The widget the menu is for.
 - `String? semanticLabel`: The name for a screen reader.
-- `String? regionLabel`: What a screen reader calls the region the menu opens over, for a `child` of several parts each heard inside it; null: the words of the parts in it.
-- `bool mergeSemantics = false`: Whether `child` and the menu's "Show menu" are heard as one node, the child's words and actions with the menu's: for a child that is one thing (a message, a file's tile).
+- `String? regionLabel`: The name for a screen reader of a `child` that holds several things; null uses the text in it.
+- `bool mergeSemantics = false`: Whether a screen reader gets `child` and its menu as one item.

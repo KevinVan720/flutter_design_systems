@@ -1,6 +1,4 @@
-/// Clay's progress: a groove pressed into the background that fills with a
-/// coral volume, as a bar or a ring, and a calm spinner for a wait of
-/// unknown length.
+/// Claymorphism's progress bar, progress ring and spinner.
 library;
 
 import 'dart:math' as math;
@@ -16,15 +14,14 @@ import 'surface.dart';
 import 'theme.dart';
 import 'shared/corners.dart';
 
-/// A Clay progress bar: a groove pressed into the background, filled from its
-/// start by a coral volume as [value] grows (0 to 1). The fill slides to a
-/// new value on a calm spring.
+/// A progress bar, filled up to [value]. If you don't know how long something
+/// takes, use a [ClaySpinner].
 ///
 /// ```dart
 /// const ClayProgressBar(value: 0.6, semanticLabel: 'Weekly goal')
 /// ```
 class ClayProgressBar extends StatelessWidget {
-  /// A bar at [value].
+  /// A progress bar at [value], from 0 to 1.
   const ClayProgressBar({
     super.key,
     required this.value,
@@ -34,22 +31,22 @@ class ClayProgressBar extends StatelessWidget {
     this.style,
   });
 
-  /// How full it is, 0 to 1.
+  /// How much is done, from 0 to 1.
   final double value;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its thickness.
+  /// The height.
   final double height;
 
-  /// The fill's colour (a habit's pastel); the accent by default.
+  /// The colour of the bar; null uses the accent colour.
   final Color? color;
 
-  /// This bar's own style, over [ClayThemeData.progressStyle]: `fill` the
-  /// volume.
+  /// The style; it overrides [ClayThemeData.progressStyle]. `backgroundColor`
+  /// is for the filled length.
   ///
-  /// Doesn't use `foreground`, `padding`, `textStyle` and `iconSize`.
+  /// Doesn't use `foregroundColor`, `padding`, `textStyle` and `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -116,18 +113,13 @@ class ClayProgressBar extends StatelessWidget {
   }
 }
 
-/// A Clay progress ring: a round groove pressed into the background that fills
-/// with a coral band of clay as [value] grows, [child] (a count, a glyph) in
-/// its middle. The band is highlighted inside its top-leading edge and shaded inside
-/// its bottom-trailing one; its round ends stand exactly at 0 and at
-/// [value], so they never make it look further round than it is, and they
-/// close into a whole ring at 1.
+/// A progress ring, filled up to [value], with [child] in its middle.
 ///
 /// ```dart
 /// const ClayProgressRing(value: 0.6, child: Text('3/5'))
 /// ```
 class ClayProgressRing extends StatelessWidget {
-  /// A ring at [value].
+  /// A ring at [value], from 0 to 1.
   const ClayProgressRing({
     super.key,
     required this.value,
@@ -139,27 +131,26 @@ class ClayProgressRing extends StatelessWidget {
     this.style,
   });
 
-  /// How full it is, 0 to 1.
+  /// How much is done, from 0 to 1.
   final double value;
 
-  /// What stands in its middle.
+  /// A widget in the middle, such as a number.
   final Widget? child;
 
-  /// Its side.
+  /// The width and height.
   final double size;
 
-  /// Its groove's width.
+  /// The width of the ring's line.
   final double thickness;
 
-  /// The band's colour; the accent by default.
+  /// The colour of the ring; null uses the accent colour.
   final Color? color;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// This ring's own style, over [ClayThemeData.progressStyle].
-  ///
-  /// Uses only `fill`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// The style; it overrides [ClayThemeData.progressStyle]. Uses only
+  /// `backgroundColor`, `minimumSize`, `maximumSize` and `fixedSize`.
   final ClayStyle? style;
 
   @override
@@ -320,15 +311,14 @@ class _RingPainter extends CustomPainter {
       old.rtl != rtl;
 }
 
-/// A calm spinner for a wait of unknown length: a coral ball rolling round a
-/// small round groove, once every 1.4 s. Under Reduce Motion the ball
-/// stands still and pulses its colour.
+/// A circle with a dot that turns while something loads. With Reduce Motion it
+/// doesn't turn.
 ///
 /// ```dart
 /// const ClaySpinner(semanticLabel: 'Loading habits')
 /// ```
 class ClaySpinner extends StatefulWidget {
-  /// A spinner [size] across.
+  /// A spinner with a width of [size].
   const ClaySpinner({
     super.key,
     this.size = 32,
@@ -336,17 +326,17 @@ class ClaySpinner extends StatefulWidget {
     this.style,
   });
 
-  /// Its side.
+  /// The width and height.
   final double size;
 
-  /// What a screen reader calls the wait.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its own style, over [ClayThemeData.spinnerStyle]: `fill` the ball,
-  /// `edge` the well it rolls round.
+  /// The style; it overrides [ClayThemeData.spinnerStyle]. `backgroundColor` is
+  /// for the dot, and `sideColor` for the circle.
   ///
-  /// Doesn't use `foreground`, `padding`, `textStyle` and `iconSize`. Also uses
-  /// `edge`.
+  /// Doesn't use `foregroundColor`, `padding`, `textStyle` and `iconSize`. Also
+  /// uses `sideColor`.
   final ClayStyle? style;
 
   @override

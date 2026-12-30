@@ -1,9 +1,5 @@
-/// Keycap's other fields, each a well cut into the case as
-/// [KeycapTextField] is: [KeycapSearchField], [KeycapPasswordField],
-/// [KeycapInputGroup] (a field with its unit printed in the well),
-/// [KeycapOtpField] (a code in a row of small wells), [KeycapStepper] (a
-/// number between a minus key and a plus key) and [KeycapField] (any
-/// control under its label, over its help or error).
+/// Keycap's search field, password field, input group, field for a one-time
+/// code and stepper, and the label and the texts round a control.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -24,9 +20,7 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart' show RawPasswordController;
 export 'package:ui_core/ui_core.dart' show RawOtpController;
 
-/// A search field: a well with a magnifier at its start and, once there are
-/// text in it, a small clear key at its end. A screen reader hears a
-/// search field.
+/// A search field, with a button to clear the text.
 ///
 /// ```dart
 /// KeycapSearchField(hintText: 'Search notes', onChanged: search)
@@ -56,16 +50,16 @@ class KeycapSearchField extends StatefulWidget {
   /// Shown while it is empty.
   final String? hintText;
 
-  /// The hint as a widget, in place of [hintText]'s text.
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// The field's name for a screen reader; Keycap's "Search" when null.
+  /// The name for a screen reader; null says "Search" in the user's language.
   final String? semanticLabel;
 
-  /// Called as the text changes (and with '' when cleared).
+  /// Called as the text changes, also when it is cleared.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the reader submits.
+  /// Called when the text is submitted.
   final ValueChanged<String>? onSubmitted;
 
   /// Whether it takes the focus when it first appears.
@@ -74,10 +68,9 @@ class KeycapSearchField extends StatefulWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// Overrides, over [KeycapThemeData.textFieldStyle].
-  ///
-  /// Uses only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// The style; it overrides [KeycapThemeData.textFieldStyle]. Uses only
+  /// `backgroundColor`, `foregroundColor`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
   final KeycapStyle? style;
 
   @override
@@ -160,8 +153,7 @@ class _KeycapSearchFieldState extends State<KeycapSearchField> {
   }
 }
 
-/// A password field: its text hidden, and a small key at its end that
-/// shows them while it is latched. Built on ui_core's `RawPasswordReveal`.
+/// A password field, with a button that shows and hides the text.
 ///
 /// ```dart
 /// KeycapPasswordField(labelText: 'Password', onChanged: setPassword)
@@ -194,25 +186,25 @@ class KeycapPasswordField extends StatelessWidget {
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the text shows; the field keeps its own when null.
+  /// Shows and hides the text from your code; null creates one.
   final RawPasswordController? passwordController;
 
   /// The label above it.
   final String? labelText;
 
-  /// The label as a widget, in place of [labelText]'s text.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// Help as a widget, in place of [helperText]'s.
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong as a widget, in place of [errorText]'s.
+  /// A widget in place of [errorText].
   final Widget? error;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// The hint as a widget, in place of [hintText]'s text.
+  /// A widget in place of [hintText].
   final Widget? hint;
 
   /// The help text under it.
@@ -224,19 +216,19 @@ class KeycapPasswordField extends StatelessWidget {
   /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the reader submits.
+  /// Called when the text is submitted.
   final ValueChanged<String>? onSubmitted;
 
-  /// What autofill may offer (a new password's hint for a sign-up).
+  /// What the platform can fill in: a password by default. For a new password,
+  /// use [AutofillHints.newPassword].
   final Iterable<String> autofillHints;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Overrides, over [KeycapThemeData.textFieldStyle].
-  ///
-  /// Uses only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// The style; it overrides [KeycapThemeData.textFieldStyle]. Uses only
+  /// `backgroundColor`, `foregroundColor`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
   final KeycapStyle? style;
 
   @override
@@ -282,16 +274,14 @@ class KeycapPasswordField extends StatelessWidget {
   }
 }
 
-/// A field with text printed in its well beside the entry: a unit after
-/// it ("kg", "text"), a prefix before it ("https://"), set off from the
-/// entry by a hairline. The whole well takes focus as one field. Built on
-/// ui_core's `RawInputGroup`.
+/// A text field with a fixed text before or after it, such as "https://" or
+/// "kg".
 ///
 /// ```dart
 /// KeycapInputGroup(labelText: 'Goal', suffixText: 'words a day', keyboardType: TextInputType.number)
 /// ```
 class KeycapInputGroup extends StatefulWidget {
-  /// A field with a [prefixText], a [suffixText] or both.
+  /// A text field with a [prefixText], a [suffixText] or both.
   const KeycapInputGroup({
     super.key,
     this.controller,
@@ -324,19 +314,19 @@ class KeycapInputGroup extends StatefulWidget {
   /// The label above it.
   final String? labelText;
 
-  /// The label as a widget, in place of [labelText]'s text.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// Help as a widget, in place of [helperText]'s.
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong as a widget, in place of [errorText]'s.
+  /// A widget in place of [errorText].
   final Widget? error;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// The hint as a widget, in place of [hintText]'s text.
+  /// A widget in place of [hintText].
   final Widget? hint;
 
   /// The help text under it.
@@ -345,34 +335,33 @@ class KeycapInputGroup extends StatefulWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, if there is no [labelText].
   final String? semanticLabel;
 
-  /// Text printed before the entry.
+  /// A text before the field, such as "https://".
   final String? prefixText;
 
-  /// Text printed after it.
+  /// A text after the field, such as "ml".
   final String? suffixText;
 
   /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the reader submits.
+  /// Called when the text is submitted.
   final ValueChanged<String>? onSubmitted;
 
   /// The keyboard to show.
   final TextInputType? keyboardType;
 
-  /// Rules for what may be entered.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Overrides, over [KeycapThemeData.textFieldStyle].
-  ///
-  /// Uses only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// The style; it overrides [KeycapThemeData.textFieldStyle]. Uses only
+  /// `backgroundColor`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`
+  /// and `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -635,11 +624,8 @@ class _Hairline extends StatelessWidget {
   );
 }
 
-/// A code typed into a row of small wells, one character to each; the well
-/// the next character goes in is ringed in the focus band, with a caret
-/// at its foot. Six wells stand in two threes. [onCompleted] runs when
-/// every well is full. To a screen reader it is one text field, and it
-/// takes a pasted code. Built on ui_core's `RawOtpField`.
+/// A field for a one-time code, with a box for each character. The code can be
+/// typed or pasted.
 ///
 /// ```dart
 /// KeycapOtpField(onCompleted: verify)
@@ -661,26 +647,26 @@ class KeycapOtpField extends StatelessWidget {
     this.style,
   });
 
-  /// How many characters the code has.
+  /// The number of characters.
   final int length;
 
-  /// The code; the field keeps its own when null.
+  /// The controller of the code; null creates one.
   final RawOtpController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Called as the code changes.
+  /// Called when the code changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the whole code once every well is full.
+  /// Called with the complete code.
   final ValueChanged<String>? onCompleted;
 
-  /// The field's name for a screen reader; null says ui_core's word
-  /// (`RawWidgetsLocalizations.oneTimeCodeLabel`, One-time code).
+  /// The name for a screen reader; null says "One-time code" in the user's
+  /// language.
   final String? semanticLabel;
 
-  /// Whether the code was wrong: the wells' edges in the danger text colour.
+  /// Whether the code is wrong. The boxes then show an error.
   final bool invalid;
 
   /// Whether it can be used.
@@ -692,10 +678,9 @@ class KeycapOtpField extends StatelessWidget {
   /// Whether the characters are hidden.
   final bool obscureText;
 
-  /// Overrides, over [KeycapThemeData.textFieldStyle].
-  ///
-  /// Uses only `fill`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// The style; it overrides [KeycapThemeData.textFieldStyle]. It is for each
+  /// box. Uses only `backgroundColor`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -790,16 +775,13 @@ class KeycapOtpField extends StatelessWidget {
   }
 }
 
-/// A number between two keys: a minus key, a small well holding the
-/// figure (typed into, or stepped), a plus key. Held, a key repeats; the
-/// arrows step it too; at [min] or [max] its key goes off. Built on
-/// ui_core's `RawNumberField`.
+/// A number with a button on each side to make it smaller and larger.
 ///
 /// ```dart
 /// KeycapStepper(value: copies, min: 1, max: 20, onChanged: (v) => setState(() => copies = v), semanticLabel: 'Copies')
 /// ```
 class KeycapStepper extends StatelessWidget {
-  /// A number stepper.
+  /// A stepper from [min] to [max], at [value].
   const KeycapStepper({
     super.key,
     required this.value,
@@ -815,40 +797,38 @@ class KeycapStepper extends StatelessWidget {
     this.errorText,
   });
 
-  /// The number; null when empty.
+  /// The number; null if it is empty.
   final double? value;
 
-  /// Called with the new number; null turns the stepper off.
+  /// Called with the new number; null disables it.
   final ValueChanged<double?>? onChanged;
 
-  /// The least it may be.
+  /// The smallest number; null sets no limit.
   final double? min;
 
-  /// The most it may be.
+  /// The largest number; null sets no limit.
   final double? max;
 
-  /// How far a key steps it.
+  /// How much a button changes it. It stops at [min] and [max].
   final double step;
 
-  /// How many decimals it shows; whole numbers when null and [step] is.
+  /// The number of decimals; null shows none if [step] is a whole number.
   final int? fractionDigits;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// A unit printed after the figure, inside the well ("min").
+  /// A unit after the number, such as "min".
   final String? unit;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Overrides for the well, over [KeycapThemeData.textFieldStyle].
+  /// The style; it overrides [KeycapThemeData.textFieldStyle]. It is for the
+  /// field between the buttons.
   final KeycapStyle? style;
 
-  /// What is wrong, under the stepper after the error glyph, as a
-  /// [KeycapField] writes it: the well's edge turns to the danger text
-  /// colour, as a text field's, and the number is heard as invalid. Inside a
-  /// [KeycapField], leave it null and give the field the error.
+  /// The error text under it. In a [KeycapField], set the error there.
   final String? errorText;
 
   @override
@@ -1025,19 +1005,15 @@ class KeycapStepper extends StatelessWidget {
   }
 }
 
-/// Any control with its label over it and its help or error under it, as
-/// [KeycapTextField] stands: a switch, a select, a row of radios, a
-/// stepper. One control takes the label as its name and the error and help
-/// as its hint; a group of controls keeps each its own node, the label
-/// naming the group ([mergeSemantics]). A select or a date picker whose
-/// `semanticLabel` is the label's text is heard saying them once. Built on
-/// ui_core's `RawInputDecorator`.
+/// Puts a label above any control, and a help or an error text below it, as a
+/// [KeycapTextField] has them. A screen reader reads them together with the
+/// control.
 ///
 /// ```dart
 /// KeycapField(labelText: 'Copies', helperText: 'Up to 20.', child: KeycapStepper(value: 1, onChanged: setCopies))
 /// ```
 class KeycapField extends StatelessWidget {
-  /// [child] with its label, help and error.
+  /// [child] with a label and a help or error text.
   const KeycapField({
     super.key,
     required this.child,
@@ -1054,46 +1030,44 @@ class KeycapField extends StatelessWidget {
     this.mergeSemantics,
   });
 
-  /// The control.
+  /// The control, such as a select or a group of checkboxes.
   final Widget child;
 
-  /// What the control is.
+  /// The label above it, which is also the name for a screen reader.
   final String? labelText;
 
   /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it; an empty string marks it wrong without text,
-  /// as [invalid] does.
+  /// The error text under it, in place of [helperText]. An empty string marks
+  /// an error without a text.
   final String? errorText;
 
-  /// The label as a widget, in place of [labelText]'s text: a screen reader
-  /// hears [labelText], or the widget's text when it is a [Text].
+  /// A widget in place of [labelText]. A screen reader reads [labelText], or
+  /// the text of this if it is null.
   final Widget? label;
 
-  /// Help as a widget, in place of [helperText]'s.
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong as a widget, in place of [errorText]'s: the control
-  /// reads wrong while it is set.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// Whether its value is wrong with no text to say why: a screen reader
-  /// hears it invalid and the help gives way, as with [errorText].
+  /// Whether the control shows an error without a text.
   final bool invalid;
 
-  /// Whether an answer is required: said to a screen reader, and marked.
+  /// Whether an answer is required: the label gets a star, and a screen reader
+  /// says so.
   final bool required;
 
-  /// Whether the control takes input: its label greys when not.
+  /// Whether the control can be used. When false, the label is lighter.
   final bool enabled;
 
-  /// The control's focus node, so a tap on the label focuses it.
+  /// The focus node of the control, so that a tap on the label focuses it.
   final FocusNode? focusNode;
 
-  /// Whether the control is one node that takes the label as its name
-  /// (true) or a group the label names (false); read from the child when
-  /// null.
+  /// Whether a screen reader reads the label and the control as one. Null
+  /// decides it by the number of controls in [child].
   final bool? mergeSemantics;
 
   // The name a select or a date picker gives its own node, seen through the

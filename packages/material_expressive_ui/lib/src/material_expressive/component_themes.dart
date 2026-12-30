@@ -1,31 +1,4 @@
-/// Expressive's component themes, as Material's are: per-part colours an
-/// app sets once on [ExpressiveThemeData] (`copyWith(buttonTheme: …)`)
-/// instead of at every call. Each property is a [WidgetStateProperty]: it
-/// resolves for the states the part is in ([WidgetState.disabled],
-/// [WidgetState.selected], [WidgetState.dragged], [WidgetState.focused] and
-/// [WidgetState.error] where the part has them) and falls back to the part's own Compose
-/// default when it, or what it resolves to, is null. Hover, focus and press
-/// still draw their state layers over what the properties give, as Compose's
-/// ripple draws over a component's colours.
-///
-/// What each property paints, per part:
-///
-/// | part | [ExpressiveComponentThemeData.backgroundColor] | [ExpressiveComponentThemeData.foregroundColor] | [ExpressiveComponentThemeData.outline] |
-/// |---|---|---|---|
-/// | button, toggle button | the container | the label and icon | the outline, where the style draws one |
-/// | icon button, icon toggle button | the container | the icon | the outline, where the style draws one |
-/// | segmented button | a segment's container | a segment's label and icon | a segment's outline, where the style draws one |
-/// | chip | the container | the label and icons | the outline, where the chip draws one |
-/// | list tile | the row (a row's own `containerColor` wins) | every word and icon on it | (none) |
-/// | app bar | the bar ([WidgetState.scrolledUnder] once content passes under it) | the title, the subtitle and the icons | (none) |
-/// | menu | the menu's surface, and a selected item's container (resolved with [WidgetState.selected]) | the group labels, an item's label and icons | (none) |
-/// | snackbar | the bar | the message and the close icon (the action keeps `inversePrimary`) | (none) |
-/// | alert dialog | the dialog | the title and the body (the hero icon keeps `secondary`) | (none) |
-/// | text field | the container (outlined fields have none until given one) | the input, label, placeholder, icons and affixes | the indicator line or the outline (the tonal filled field draws none) |
-///
-/// A toggle button's own `colors:` wins over its theme, as a Material
-/// widget's `style:` wins over its component theme; a danger button keeps
-/// its error tones.
+/// The style of a component, and how styles are combined.
 ///
 /// ```dart
 /// final data = ExpressiveThemeData.baseline().copyWith(
@@ -46,7 +19,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// A component style with state-dependent properties, resolved before the look's tokens.
+/// The style of a component: its colours, border, shape, sizes and text, for
+/// each state it is in.
+///
+/// Give it to one component as its `style`, or to all of a kind in the
+/// [ExpressiveThemeData]. What is null keeps Material's own value.
 ///
 /// A component uses `backgroundColor`, `foregroundColor`, `outline`,
 /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
@@ -63,7 +40,7 @@ import 'package:ui_core/ui_core.dart';
 /// ```
 @immutable
 class ExpressiveComponentThemeData with Diagnosticable {
-  /// Unset properties preserve the component's existing appearance.
+  /// A style with the given values; the others are null.
   const ExpressiveComponentThemeData({
     this.backgroundColor,
     this.foregroundColor,
@@ -90,11 +67,10 @@ class ExpressiveComponentThemeData with Diagnosticable {
     this.foregroundBuilder,
   });
 
-  /// [layers] in priority order, as one style: each property is the first
-  /// layer's that resolves to a value for the states at hand, as ui_core's
-  /// `RawStyle.layered`. How a part lays its own `style:` over its
-  /// component theme. Unlike [merge], which keeps a whole property, this falls
-  /// through inside a property, state by state.
+  /// One style from several [layers], the first being the strongest.
+  ///
+  /// For each state, a value comes from the first style that has one for it.
+  /// [merge] compares whole properties instead.
   ///
   /// ```dart
   /// final pressedOnly = ExpressiveComponentThemeData(
@@ -173,106 +149,82 @@ class ExpressiveComponentThemeData with Diagnosticable {
     );
   }
 
-  /// The container colour, as `ButtonStyle.backgroundColor`.
+  /// The background colour.
   final WidgetStateProperty<Color?>? backgroundColor;
 
-  /// The content colour (label, icons), as `ButtonStyle.foregroundColor`.
+  /// The colour of the text and the icons.
   final WidgetStateProperty<Color?>? foregroundColor;
 
-  /// The outline colour when no explicit side is supplied. One that is the
-  /// same out of disabled fades in a disabled part as a plain [side] does.
+  /// The colour of the border, when there is no [side].
   final WidgetStateProperty<Color?>? outline;
 
-  /// The state layer's colour (hover, focus, press), as
-  /// `ButtonStyle.overlayColor`.
+  /// The colour over the background while it is hovered, focused or pressed.
   final WidgetStateProperty<Color?>? overlayColor;
 
-  /// The outline stroke. A plain side (the same out of disabled) draws in a
-  /// disabled part in its own colour faded as Expressive fades that part's
-  /// edge (an outline or a switch's track to 12%; a checkbox's box, a radio's
-  /// ring, a slider's handle and a filled field's indicator to 38%), at its
-  /// own width; a side that resolves a disabled value of its own draws it.
+  /// The border. A disabled component shows it weaker, unless it resolves
+  /// another one for [WidgetState.disabled].
   final WidgetStateProperty<BorderSide?>? side;
 
-  /// The outline; any Flutter OutlinedBorder is accepted. It wins over
-  /// [corners] and is drawn as given.
+  /// The outline. It comes before [corners] and [borderRadius].
   final WidgetStateProperty<OutlinedBorder?>? shape;
 
-  /// The part's own corners: a step of the theme's scale at each corner
-  /// (ui_core's `RawCorners`), start and end as the text reads, drawn as
-  /// given. A corner left null keeps the part's
-  /// own, and its press and selection morphs with it.
+  /// The step for each corner; one that is null keeps the component's own.
   final WidgetStateProperty<RawCorners?>? corners;
 
-  /// The foregroundColor padding before the outline safe inset.
+  /// The space around the content.
   final WidgetStateProperty<EdgeInsetsGeometry?>? padding;
 
-  /// The minimum visual size; touch targets keep their minimum size.
+  /// The least size. The tap target can be larger.
   final WidgetStateProperty<Size?>? minimumSize;
 
-  /// The foregroundColor text style.
+  /// The style of the text.
   final WidgetStateProperty<TextStyle?>? textStyle;
 
-  /// The foregroundColor icon size.
+  /// The size of the icons.
   final WidgetStateProperty<double?>? iconSize;
 
-  /// The glyphs' colour, where it differs from [foregroundColor], as
-  /// `ButtonStyle.iconColor`; null: [foregroundColor]'s.
+  /// The colour of the icons; that of [foregroundColor] when null.
   final WidgetStateProperty<Color?>? iconColor;
 
-  /// Each corner's radius, drawn in the theme's corner style
-  /// (`shapeScheme.corners.style`), every corner free and drawn as given.
-  /// Wins over [corners]; [shape] wins over it.
+  /// The radius of each corner. It comes before [corners], and [shape] before
+  /// it.
   final WidgetStateProperty<BorderRadiusGeometry?>? borderRadius;
 
-  /// The most size of the container, as `ButtonStyle.maximumSize`;
-  /// [Size.infinite] or null: no most.
+  /// The largest size; null has no limit.
   final WidgetStateProperty<Size?>? maximumSize;
 
-  /// The container's size, held between [minimumSize] and [maximumSize], as
-  /// `ButtonStyle.fixedSize`: an infinite side is the least on that side.
+  /// The size, within [minimumSize] and [maximumSize]. An infinite side keeps
+  /// the least size there.
   final WidgetStateProperty<Size?>? fixedSize;
 
-  /// Where the content stands in the container when the container is larger than it
-  /// (a [minimumSize] or [fixedSize] past the content), for every state.
+  /// Where the content is in a component that is larger than it.
   final AlignmentGeometry? alignment;
 
-  /// The cursor over the part; a `WidgetStateMouseCursor` resolves per
-  /// state as well.
+  /// The mouse cursor.
   final WidgetStateProperty<MouseCursor?>? mouseCursor;
 
-  /// The shadow's elevation, in dp, as `ButtonStyle.elevation`: drawn as
-  /// the theme draws elevation (its `shapeScheme.depth` scales it), and
-  /// springing between states as the part's own does. [shadows] win over it.
+  /// The height of the shadow. [shadows] come before it.
   final WidgetStateProperty<double?>? elevation;
 
-  /// Raw shadows round the container, drawn as given in place of the elevation's.
+  /// The shadows, in place of those of [elevation].
   final WidgetStateProperty<List<BoxShadow>?>? shadows;
 
-  /// The least area a tap reaches round the container, for every state:
-  /// [Size.zero] hugs the container (Material's shrink-wrap), null takes the
-  /// minimum of the nearest `RawTapTargetScope` (48 × 48 under the theme,
-  /// Compose's `minimumInteractiveComponentSize`).
+  /// The least size of the tap target; 48 by 48 when null. [Size.zero] makes it
+  /// as large as the component.
   final Size? tapTargetSize;
 
-  /// How the part moves between its states (its shape, colours and
-  /// elevation), for every state: a spring (`RawMotion.spring`), a duration
-  /// on a curve (`RawMotion.timed`, or `RawMotion.fromAnimationStyle` of a
-  /// Flutter `AnimationStyle`), or `RawMotion.none`; null takes the
-  /// theme's springs. A `RawMotionScope` or the reader's Reduce Motion
-  /// still holds.
+  /// How it moves between its states; the theme's motion when null.
+  ///
+  /// [RawMotion.none] stops it. With Reduce Motion on, it is always reduced.
   final RawMotion? motion;
 
-  /// Drawn under the part's content, inside its outline, as
-  /// `ButtonStyle.backgroundBuilder`: `child` is null, the container's fill
-  /// being drawn by the part.
+  /// Builds something behind the content, over the background colour.
   final RawStyleWidgetBuilder? backgroundBuilder;
 
-  /// Drawn over or round the part's content, as
-  /// `ButtonStyle.foregroundBuilder`: `child` is the content.
+  /// Builds something over or around the content, which it gets as `child`.
   final RawStyleWidgetBuilder? foregroundBuilder;
 
-  /// Whether every property is unset.
+  /// Whether every value is null.
   bool get isEmpty =>
       backgroundColor == null &&
       foregroundColor == null &&
@@ -298,14 +250,14 @@ class ExpressiveComponentThemeData with Diagnosticable {
       backgroundBuilder == null &&
       foregroundBuilder == null;
 
-  /// A colour property for the states, falling through when it resolves to null.
+  /// The colour of [slot] for [states], or [fallback] when it has none.
   static Color resolve(
     WidgetStateProperty<Color?>? slot,
     Set<WidgetState> states,
     Color fallback,
   ) => slot?.resolve(states) ?? fallback;
 
-  /// This style with supplied properties replaced.
+  /// A copy with some of the values replaced.
   ExpressiveComponentThemeData copyWith({
     WidgetStateProperty<Color?>? backgroundColor,
     WidgetStateProperty<Color?>? foregroundColor,
@@ -356,14 +308,10 @@ class ExpressiveComponentThemeData with Diagnosticable {
     foregroundBuilder: foregroundBuilder ?? this.foregroundBuilder,
   );
 
-  /// This style, with [other]'s properties where this has none, as
-  /// `ButtonStyle.merge` and ui_core's `RawStyle.merge` do: a property is
-  /// kept whole. [ExpressiveComponentThemeData.layered] falls through
-  /// within a property, state by state.
+  /// This style, with the values of [other] where it has none.
   ///
-  /// Before 0.2.0, [other] won: write `other.merge(this)` for that order,
-  /// or `ExpressiveComponentThemeData.layered([other, this])` for its
-  /// state-by-state fall-through.
+  /// A property is kept or taken as a whole.
+  /// [ExpressiveComponentThemeData.layered] does it for each state.
   ExpressiveComponentThemeData merge(ExpressiveComponentThemeData? other) {
     if (other == null) return this;
     return ExpressiveComponentThemeData(
@@ -393,7 +341,7 @@ class ExpressiveComponentThemeData with Diagnosticable {
     );
   }
 
-  /// Interpolates each state-dependent property as Flutter's ButtonStyle does.
+  /// The style between [a] and [b], where 0 is [a] and 1 is [b].
   static ExpressiveComponentThemeData lerp(
     ExpressiveComponentThemeData a,
     ExpressiveComponentThemeData b,
@@ -730,7 +678,7 @@ class ExpressiveComponentThemeData with Diagnosticable {
   }
 }
 
-/// The states a part is in, for its component theme.
+/// The states of a component as a set.
 Set<WidgetState> expressiveComponentStates({
   bool enabled = true,
   bool selected = false,

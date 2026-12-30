@@ -1,6 +1,4 @@
-/// Resolves the generated corner scale into [ExpressiveShapes]. The scale
-/// stores symbolic shape tokens so each theme can supply its own corner
-/// sizes.
+/// Makes the shapes of a theme from its values.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -12,11 +10,10 @@ import '../../internal/tokens/token_types.g.dart';
 
 export '../../internal/tokens/shape_tokens.g.dart' show ExpressiveShapeTokens;
 
-/// What a theme bakes for its shapes: the corners of each themeable step
-/// of the scale.
+/// The corners of a theme, from small to large.
 @immutable
 class ExpressiveBakedShapes {
-  /// Baked shapes with the given corners for each step.
+  /// The corners for each size.
   const ExpressiveBakedShapes({
     required this.extraSmall,
     required this.small,
@@ -28,33 +25,32 @@ class ExpressiveBakedShapes {
     required this.extraExtraLarge,
   });
 
-  /// The corners of the extra-small step.
+  /// The extra small corners.
   final ExpressiveCornersToken extraSmall;
 
-  /// The corners of the small step.
+  /// The small corners.
   final ExpressiveCornersToken small;
 
-  /// The corners of the medium step.
+  /// The medium corners.
   final ExpressiveCornersToken medium;
 
-  /// The corners of the large step.
+  /// The large corners.
   final ExpressiveCornersToken large;
 
-  /// The corners of the large-increased step.
+  /// The corners between large and extra large.
   final ExpressiveCornersToken largeIncreased;
 
-  /// The corners of the extra-large step.
+  /// The extra large corners.
   final ExpressiveCornersToken extraLarge;
 
-  /// The corners of the extra-large-increased step.
+  /// The corners between extra large and the largest.
   final ExpressiveCornersToken extraLargeIncreased;
 
-  /// The corners of the extra-extra-large step.
+  /// The largest corners.
   final ExpressiveCornersToken extraExtraLarge;
 }
 
-/// Compose's default corner scale, `ShapeDefaults`: what every theme bakes
-/// today.
+/// Material's own corners.
 const ExpressiveBakedShapes expressiveComposeDefaultShapes =
     ExpressiveBakedShapes(
       extraSmall: ExpressiveShapeTokens.cornerExtraSmall,
@@ -67,8 +63,7 @@ const ExpressiveBakedShapes expressiveComposeDefaultShapes =
       extraExtraLarge: ExpressiveShapeTokens.cornerExtraExtraLarge,
     );
 
-/// One token corner as a corner size: a length, or a share of the shorter
-/// side (Compose's `CornerSize(percent)`).
+/// One corner, as a length or a part of the shorter side.
 ExpressiveCornerSize _cornerSizeOf(ExpressiveCornerToken corner) =>
     switch (corner) {
       ExpressiveCornerDp(:final dp) => ExpressiveCornerSize.dp(dp),
@@ -77,8 +72,7 @@ ExpressiveCornerSize _cornerSizeOf(ExpressiveCornerToken corner) =>
       ),
     };
 
-/// [corners] as a border: a step of the theme's scale, so it keeps a
-/// part's body ([ExpressiveCornerBorder.keepsBody]).
+/// The [corners] as a border.
 ExpressiveCornerBorder _cornerBorderOf(ExpressiveCornersToken corners) =>
     ExpressiveCornerBorder(
       topStart: _cornerSizeOf(corners.topStart),
@@ -88,8 +82,7 @@ ExpressiveCornerBorder _cornerBorderOf(ExpressiveCornersToken corners) =>
       keepsBody: true,
     );
 
-/// [baked]'s five corner steps as a scheme: each step's start corner, in
-/// logical pixels (every baked theme's corners are round and alike).
+/// The corners of a theme as ui_core's [RawShapeScheme].
 RawShapeScheme expressiveResolveShapeScheme(ExpressiveBakedTheme baked) {
   final s = baked.shapes;
   double dp(ExpressiveCornersToken corners) => switch (corners.topStart) {
@@ -107,7 +100,7 @@ RawShapeScheme expressiveResolveShapeScheme(ExpressiveBakedTheme baked) {
   );
 }
 
-/// [baked]'s shape scale in [brightness] (shapes do not vary with it).
+/// The shapes of a theme, the same in light and dark mode.
 ExpressiveShapes expressiveResolveShapes(
   ExpressiveBakedTheme baked,
   Brightness brightness,

@@ -1,4 +1,4 @@
-/// Menus, menu bars, command palettes and multi-select fields.
+/// Menus, popovers, menu bars, command palettes and multi-select fields.
 library;
 
 import 'dart:async';
@@ -50,24 +50,21 @@ import '../glyphs.dart';
 // ---------------------------------------------------------------------------
 // Entries.
 
-/// One line of a menu group: an [ExpressiveMenuItem], an
-/// [ExpressiveMenuCheckItem], an [ExpressiveMenuRadioItem], an
-/// [ExpressiveMenuSubmenu], an [ExpressiveMenuDivider] or an
-/// [ExpressiveMenuNote].
+/// One row of a menu, such as an [ExpressiveMenuItem] or an
+/// [ExpressiveMenuDivider].
 sealed class ExpressiveMenuEntry {
   const ExpressiveMenuEntry({this.style});
 
-  /// Stateful visual overrides for this menu row.
+  /// The style of this row.
   ///
   /// Doesn't use `corners`, `padding`, `minimumSize`, `textStyle` and
   /// `iconSize`. Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 }
 
-/// An action (Compose's `DropdownMenuItem` with a shape): a tap closes the
-/// menu, then runs [onPressed]. Disabled when [onPressed] is null.
+/// An action in a menu. The menu closes, and then [onPressed] is called.
 class ExpressiveMenuItem extends ExpressiveMenuEntry {
-  /// An action labelled [label] that runs [onPressed].
+  /// An action with [label].
   const ExpressiveMenuItem(
     this.label, {
     super.style,
@@ -82,39 +79,32 @@ class ExpressiveMenuItem extends ExpressiveMenuEntry {
   /// The label.
   final Widget label;
 
-  /// What a tap does, after the menu closes.
+  /// Called when it is chosen; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether it destroys something (Delete, Remove): in a standard menu its
-  /// label and icons take the `error` role, as Compose's
-  /// `MenuDefaults.itemColors(textColor = error)` sets a loss. A vibrant
-  /// menu keeps its own colours.
+  /// Whether the action destroys something, such as deleting. It then has the
+  /// colour of errors, except in a vibrant menu.
   final bool isDestructiveAction;
 
-  /// A leading glyph.
+  /// An icon before the label.
   final Widget? icon;
 
   /// A second line under the label.
   final Widget? supportingText;
 
-  /// Trailing text: a keyboard shortcut (`MenuDefaults
-  /// .DropdownMenuItemTrailingLabel`).
+  /// A text at the end, such as a shortcut.
   final Widget? trailingText;
 
-  /// A trailing glyph (ignored when [trailingText] is set).
+  /// An icon at the end, when there is no [trailingText].
   final Widget? trailingIcon;
 
-  /// Whether it takes input: false when onPressed is null, as in Flutter.
+  /// Whether it can be chosen.
   bool get enabled => onPressed != null;
 }
 
-/// An on/off setting (Compose's `CheckableDropdownMenuItem`): a tap flips
-/// [checked] through [onChanged]. Checked, it wears the selected container
-/// and shape and shows [checkedIcon] (the check, grown in on a spring when
-/// there is no [icon]; a given [icon] fills instead). The menu stays open
-/// unless [closesMenu].
+/// A row that is on or off. The menu stays open unless [closesMenu] is true.
 class ExpressiveMenuCheckItem extends ExpressiveMenuEntry {
-  /// A setting labelled [label], on when [value].
+  /// A row with [label].
   const ExpressiveMenuCheckItem(
     this.label, {
     super.style,
@@ -127,41 +117,37 @@ class ExpressiveMenuCheckItem extends ExpressiveMenuEntry {
     this.closesMenu = false,
   });
 
-  /// The item's label.
+  /// The label.
   final Widget label;
 
-  /// Whether the setting is on.
+  /// Whether it is on.
   final bool value;
 
-  /// Told the new value on a tap; disabled when null.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// The leading glyph when unchecked (and, filled, when checked unless
-  /// [checkedIcon] is set).
+  /// An icon before the label.
   final Widget? icon;
 
-  /// The leading glyph when checked; the check when neither it nor [icon]
-  /// is set.
+  /// The icon while on; when null, the [icon] or else a check mark.
   final Widget? checkedIcon;
 
   /// A second line under the label.
   final Widget? supportingText;
 
-  /// Text at the end of the item, such as a shortcut.
+  /// A text at the end, such as a shortcut.
   final Widget? trailingText;
 
-  /// Whether a tap closes the menu.
+  /// Whether the menu closes when it is pressed.
   final bool closesMenu;
 
-  /// Whether it takes input: false when onChanged is null, as in Flutter.
+  /// Whether it can be changed.
   bool get enabled => onChanged != null;
 }
 
-/// One of a set of choices (Compose's `SelectableDropdownMenuItem`,
-/// announced as a radio button): a tap selects it through [onSelected] and
-/// closes the menu unless [closesMenu] is false.
+/// One of several options, of which one is chosen.
 class ExpressiveMenuRadioItem extends ExpressiveMenuEntry {
-  /// A choice labelled [label], chosen when [selected].
+  /// An option with [label].
   const ExpressiveMenuRadioItem(
     this.label, {
     super.style,
@@ -175,46 +161,40 @@ class ExpressiveMenuRadioItem extends ExpressiveMenuEntry {
     this.check = true,
   });
 
-  /// The item's label.
+  /// The label.
   final Widget label;
 
-  /// Whether this is the chosen one.
+  /// Whether it is the chosen one.
   final bool selected;
 
-  /// Whether a chosen item with neither [icon] nor [selectedIcon] shows the
-  /// check before its text. A select's list (false) shows it after them
-  /// instead, so every option's text keeps one edge, the field's; with the
-  /// row's fill it marks the choice, and it stays while another row is highlighted.
+  /// Whether the check mark is before the label. If false, it is at the end.
   final bool check;
 
-  /// Told when the item is tapped; disabled when null.
+  /// Called when it is chosen; null disables it.
   final VoidCallback? onSelected;
 
-  /// The leading glyph (filled when selected unless [selectedIcon] is set).
+  /// An icon before the label.
   final Widget? icon;
 
-  /// The leading glyph when selected; the check when neither it nor [icon]
-  /// is set.
+  /// The icon while chosen; when null, the [icon] or else a check mark.
   final Widget? selectedIcon;
 
   /// A second line under the label.
   final Widget? supportingText;
 
-  /// Text at the end of the item, such as a shortcut.
+  /// A text at the end, such as a shortcut.
   final Widget? trailingText;
 
-  /// Whether a tap closes the menu.
+  /// Whether the menu closes when it is chosen.
   final bool closesMenu;
 
-  /// Whether it takes input: false when onSelected is null, as in Flutter.
+  /// Whether it can be chosen.
   bool get enabled => onSelected != null;
 }
 
-/// An item that opens a cascading menu of [groups] beside it (Compose's
-/// `MenuWithCascadingMenusSample`: a second popup at
-/// `MenuAnchorPosition.End`). A choice in it closes both menus.
+/// A row that opens another menu beside it.
 class ExpressiveMenuSubmenu extends ExpressiveMenuEntry {
-  /// An item labelled [label] that opens a cascading menu of [groups].
+  /// A row with [label] that opens a menu of [groups].
   const ExpressiveMenuSubmenu(
     this.label, {
     super.style,
@@ -223,67 +203,59 @@ class ExpressiveMenuSubmenu extends ExpressiveMenuEntry {
     this.supportingText,
   });
 
-  /// The item's label.
+  /// The label.
   final Widget label;
 
-  /// The cascading menu's groups.
+  /// The groups of the menu that it opens.
   final List<ExpressiveMenuGroup> groups;
 
-  /// The glyph before the label.
+  /// An icon before the label.
   final Widget? icon;
 
   /// A second line under the label.
   final Widget? supportingText;
 
-  /// Whether it takes input: false when groups is null, as in Flutter.
+  /// Whether it can be opened.
   bool get enabled => groups.isNotEmpty;
 }
 
-/// A divider between a group's items (`HorizontalDivider` with
-/// `MenuDefaults.HorizontalDividerPadding`).
+/// A line between two rows.
 class ExpressiveMenuDivider extends ExpressiveMenuEntry {
-  /// A divider between items.
+  /// A line between two rows.
   const ExpressiveMenuDivider();
 }
 
-/// A line the menu says rather than offers: nothing presses or focuses it,
-/// and a screen reader hears it as it changes (a live region). It sits where
-/// an item would, in the item's supporting text style and colour, so [builder] gives
-/// only the text (a combobox's "No results").
+/// A line of text in a menu that can't be chosen, such as "No results". A
+/// screen reader reads it when it changes.
 class ExpressiveMenuNote extends ExpressiveMenuEntry {
-  /// A line built by [builder].
+  /// A text from [builder].
   const ExpressiveMenuNote(this.builder, {super.style});
 
-  /// Builds what the line says.
+  /// Builds the text.
   final WidgetBuilder builder;
 }
 
-/// A group of a menu (Compose's `DropdownMenuGroup`): an optional [label]
-/// (`MenuDefaults.DropdownMenuGroupLabel`) over its [entries].
+/// Rows of a menu that belong together, with an optional [label] above them.
 @immutable
 class ExpressiveMenuGroup {
-  /// A group of [entries] under an optional [label].
+  /// A group of [entries].
   const ExpressiveMenuGroup(this.entries, {this.label});
 
-  /// The group's items, in order.
+  /// The rows, in order.
   final List<ExpressiveMenuEntry> entries;
 
-  /// The group's label.
+  /// The label above the rows.
   final Widget? label;
 }
 
 // ---------------------------------------------------------------------------
 // The menu surface.
 
-/// A menu laid out: its [groups] as `DropdownMenuPopup` shows them, 2dp
-/// apart, as wide as the widest item. [ExpressiveMenu] shows it in a popup;
-/// laid out in place it is a menu at rest (a gallery, a screenshot).
-/// A bounded height scrolls the entries instead of clipping the last action.
+/// The surface of an open menu with its rows, for a place on a page.
 ///
-/// [vibrant] menus (`MenuDefaults.groupVibrantContainerColor`) are for the
-/// page's one standout menu, by Material's guidance.
+/// To open a menu from a button use an [ExpressiveMenu].
 class ExpressiveMenuSurface extends StatelessWidget {
-  /// A menu surface laying out [groups].
+  /// A surface with [groups].
   const ExpressiveMenuSurface({
     required this.groups,
     this.style,
@@ -298,22 +270,18 @@ class ExpressiveMenuSurface extends StatelessWidget {
     this._exposed = false,
   });
 
-  /// Stateful visual overrides for the menu.
+  /// Its style, over [ExpressiveThemeData.menuTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// The groups, top to bottom.
+  /// The groups, from top to bottom.
   final List<ExpressiveMenuGroup> groups;
 
-  /// Whether the menu wears the vibrant colours (a hero).
+  /// Whether it has stronger colours.
   final bool vibrant;
 
-  /// Whether it is in a menu's popup, which checked the hero at its anchor
-  /// (the popup is on the root overlay, outside the page's hero).
+  /// Whether it is in a menu that opened.
 
-  /// Whether it is a field's list (`ExposedDropdownMenu`, as wide as its
-  /// field): one group takes the menu's own shape, `MenuDefaults.shape`,
-  /// not a standalone group's, so its corners stay inside the field's
-  /// column and show nothing of what lies under them.
+  /// Whether it is the list of a field, which has other corners.
   final bool _exposed;
 
   @override
@@ -384,8 +352,7 @@ class ExpressiveMenuSurface extends StatelessWidget {
   }
 }
 
-/// `ExposedDropdownMenu`'s shape (`MenuDefaults.shape`), at rest and
-/// inactive alike.
+/// The corners of a field's list.
 ({ExpressiveCornerBorder rest, ExpressiveCornerBorder inactive}) _exposedShapes(
   BuildContext context,
 ) {
@@ -395,7 +362,7 @@ class ExpressiveMenuSurface extends StatelessWidget {
   return (rest: shape, inactive: shape);
 }
 
-/// `MenuDefaults.groupShape(index, count)`: rest and inactive shapes.
+/// The corners of group [index] of [count].
 ({ExpressiveCornerBorder rest, ExpressiveCornerBorder inactive}) _groupShapes(
   BuildContext context,
   int index,
@@ -442,10 +409,7 @@ typedef _MenuRowGeometry = ({
   bool last,
 });
 
-/// A row's one shape, highlighted or chosen alike: the selected item's corners
-/// (`md.comp.menus.item.selected.shape`) inside, and at a group's first and
-/// last row the group's corners less the row's 4dp inset, concentric with
-/// them. A hovered row and the chosen row read as one shape at one inset.
+/// The shape of a row, whose corners fit those of its group.
 _MenuRowGeometry _itemGeometry(
   BuildContext context,
   ExpressiveCornerBorder panel, {
@@ -480,8 +444,7 @@ _MenuRowGeometry _itemGeometry(
   );
 }
 
-/// A menu group: its surface, whose corners fall back to the inactive shape
-/// once the mouse has been over it and left.
+/// A group with its surface.
 class _MenuGroup extends StatefulWidget {
   const _MenuGroup({
     required this.group,
@@ -495,11 +458,10 @@ class _MenuGroup extends StatefulWidget {
   final ({ExpressiveCornerBorder rest, ExpressiveCornerBorder inactive}) shapes;
   final bool vibrant;
 
-  /// Whether its items scroll inside its padding when its height is bounded
-  /// (a menu of one group).
+  /// Whether its rows scroll when there is too little height.
   final bool scrolls;
 
-  /// The corners a menu style's `corners` reach: a group's outer ones.
+  /// The corners that a style's `corners` change.
   final ExpressiveOuterCorners reach;
 
   @override
@@ -577,15 +539,7 @@ class _MenuGroupState extends State<_MenuGroup> {
   }
 }
 
-/// A menu's list inside its container: every row's container 4dp clear of the
-/// container's edges (`md.comp.menus.group.padding`) and of the next row's
-/// container, at every density, so no item's fill or ring touches the container
-/// or another, and the items' corners stay concentric with its corners.
-/// Where touch targets are enforced each row is 48dp with its container
-/// 2dp in from either end ([_rowFace]), so the list stands 2dp in;
-/// otherwise the containers fill their rows and it stands the full 4dp in.
-/// [rowsInset] says the rows hold that 2dp themselves (a field's options).
-/// Scrolled ([scrolls]) inside that inset when its height is bounded.
+/// The space between the rows and the edge of the menu.
 Widget _menuInset(
   Widget list, {
   bool scrolls = false,
@@ -602,21 +556,16 @@ Widget _menuInset(
   ),
 );
 
-/// Half the 4dp between two rows' containers: what each row keeps clear at
-/// either end of its row.
+/// Half of the space between two rows.
 const double _rowGap = ExpressiveSegmentedMenuTokens.groupPadding / 2;
 
-/// Compose's row where touch targets are enforced: 48dp, its
-/// `minimumInteractiveComponentSize` (the minimum touch target), so a menu keeps
-/// Compose's rhythm.
+/// The height of a row with its tap target.
 const double _row = ExpressiveHostBehavior.minimumInteractiveComponentSize;
 
-/// A row container's least height where touch targets are enforced: the row
-/// less [_rowGap] at either end, at every density.
+/// The least height of a row as it is drawn.
 const double _rowFace = _row - 2 * _rowGap;
 
-/// An [ExpressiveMenuNote]: an item's padding and height, its supporting
-/// text's style and colour, nothing to press; a live region.
+/// A line of text that can't be chosen.
 class _MenuNote extends StatelessWidget {
   const _MenuNote(this.note, {required this.vibrant});
 
@@ -669,7 +618,7 @@ class _MenuNote extends StatelessWidget {
   }
 }
 
-/// `MenuDefaults.DropdownMenuGroupLabel`.
+/// The label of a group.
 class _GroupLabel extends StatelessWidget {
   const _GroupLabel(
     this.label, {
@@ -723,7 +672,7 @@ class _GroupLabel extends StatelessWidget {
   }
 }
 
-/// A group's divider.
+/// The line between two rows.
 class _MenuDivider extends StatelessWidget {
   const _MenuDivider();
 
@@ -744,8 +693,7 @@ class _MenuDivider extends StatelessWidget {
   );
 }
 
-/// An item's colours in one state (Compose's `MenuItemColors` /
-/// `SelectableMenuItemColors`, resolved).
+/// The colours of a row in one state.
 typedef _ItemColors = ({
   Color container,
   Color text,
@@ -753,8 +701,7 @@ typedef _ItemColors = ({
   Color trailing,
 });
 
-/// [colors] with a destructive item's label and icons in the `error` role,
-/// when [loss].
+/// [colors] with the colour of errors, for an action that destroys something.
 _ItemColors _lossColors(
   BuildContext context,
   _ItemColors colors, {
@@ -770,9 +717,7 @@ _ItemColors _lossColors(
   );
 }
 
-/// [_tokenItemColors] under the menu theme: the content colour paints the
-/// label and icons (resolved with disabled and selected), the container
-/// colour a selected item's container (resolved with selected).
+/// The colours of a row, with those of the menu's style.
 _ItemColors _itemColors(
   BuildContext context, {
   required bool selectable,
@@ -901,55 +846,46 @@ _ItemColors _tokenItemColors(
 // ---------------------------------------------------------------------------
 // One lit row.
 
-/// What last moved an open menu's highlight: the pointer or the keys.
+/// Whether the pointer or the keyboard last moved in the menu.
 enum _Lead {
-  /// The pointer, moving over a row.
+  /// The pointer.
   pointer,
 
-  /// A key, or anything else that moved the focus.
+  /// The keyboard, or something else that moved the focus.
   keys,
 }
 
-/// How a menu's row is highlighted.
+/// How a row is highlighted.
 enum _Light {
-  /// Not highlighted.
+  /// Not at all.
   off,
 
-  /// The pointer's: the hover layer.
+  /// As under the pointer.
   plate,
 
-  /// The keys': the focus indicator alone.
+  /// With a focus ring.
   ring,
 }
 
-/// One menu's highlight: the one row a person reads as current. The pointer
-/// moving over a row highlights it on the hover layer (in a popup that holds the
-/// focus, the focus moves there too, so the keys go on from it); the keys
-/// light the focused row with the focus indicator. Either puts the other's
-/// light out, so no frame shows two current rows. A pointer resting where a
-/// menu opened lights nothing until it moves.
+/// Which one row of the menu is highlighted, by the pointer or by the keyboard.
 class _MenuLead extends ValueNotifier<_Lead> {
   _MenuLead(super.value, {required this.followsPointer});
 
-  /// Whether the pointer takes the focus to the row it moves over: a popup
-  /// that holds the focus. A menu laid out on a page, or a list whose field
-  /// keeps the focus for typing, lights the row under the pointer alone,
-  /// and takes the focus there only while one of its rows holds it.
+  /// Whether the pointer takes the focus to the row under it.
   final bool followsPointer;
 
-  /// The node round the menu's rows, to tell whether one of them holds the
-  /// focus.
+  /// The focus node around the rows.
   FocusNode? rows;
 
-  /// The row the pointer last took the focus to.
+  /// The row to which the pointer last took the focus.
   FocusNode? pointerFocus;
 
-  /// The row highlighted now, if one is: a chosen row lends it the highlight.
+  /// The highlighted row, or null.
   final ValueNotifier<Object?> lit = ValueNotifier<Object?>(null);
 
   bool _disposed = false;
 
-  /// [row]'s light came on ([on]) or went out.
+  /// Notes that [row] is highlighted, or no longer.
   void lightChanged(Object row, {required bool on}) {
     if (_disposed) return;
     if (on) {
@@ -966,7 +902,7 @@ class _MenuLead extends ValueNotifier<_Lead> {
     super.dispose();
   }
 
-  /// The light of a row [focused] and [hovered] as it is.
+  /// How to highlight a row in this state.
   _Light lightOf({required bool focused, required bool hovered}) =>
       switch (value) {
         _Lead.pointer =>
@@ -974,8 +910,7 @@ class _MenuLead extends ValueNotifier<_Lead> {
         _Lead.keys => focused ? _Light.ring : _Light.off,
       };
 
-  /// The pointer moved over an enabled row, [focus] its node: the keys go
-  /// on from it whenever they are in the menu.
+  /// Highlights the row under the pointer, whose focus node is [focus].
   void pointerOver(FocusNode? focus) {
     value = _Lead.pointer;
     pointerFocus = focus;
@@ -988,29 +923,28 @@ class _MenuLead extends ValueNotifier<_Lead> {
   }
 }
 
-/// The highlighted row's light where no menu says ([_LeadScope] absent): the
-/// pointer's under the pointer, else the keys'.
+/// How to highlight a row outside a menu.
 _Light _lightAlone({required bool focused, required bool hovered}) => hovered
     ? _Light.plate
     : focused
     ? _Light.ring
     : _Light.off;
 
-/// A menu's [_MenuLead] for the rows under it.
+/// Gives the rows the menu's highlight.
 class _LeadScope extends InheritedNotifier<_MenuLead> {
   const _LeadScope({required _MenuLead lead, required super.child})
     : super(notifier: lead);
 
-  /// The lead over [context], rebuilding it as the lead moves.
+  /// The highlight of the menu around [context]; it follows its changes.
   static _MenuLead? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_LeadScope>()?.notifier;
 
-  /// The lead over [context], read once.
+  /// The highlight of the menu around [context], read once.
   static _MenuLead? read(BuildContext context) =>
       context.getInheritedWidgetOfExactType<_LeadScope>()?.notifier;
 }
 
-/// The keys that only change another key: they move no highlight.
+/// Keys such as Shift, which do nothing here.
 final Set<LogicalKeyboardKey> _modifierKeys = <LogicalKeyboardKey>{
   LogicalKeyboardKey.shift,
   LogicalKeyboardKey.shiftLeft,
@@ -1028,8 +962,8 @@ final Set<LogicalKeyboardKey> _modifierKeys = <LogicalKeyboardKey>{
   LogicalKeyboardKey.fn,
 };
 
-/// Holds one menu's [_MenuLead] round [child]: a key pressed in it hands
-/// the light to the keys.
+/// Keeps the highlight of a menu, and hands it to the keyboard when a key is
+/// pressed.
 class _LeadHost extends StatefulWidget {
   const _LeadHost({
     required this.initial,
@@ -1037,10 +971,10 @@ class _LeadHost extends StatefulWidget {
     required this.child,
   });
 
-  /// The lead as the menu appears.
+  /// Whether the pointer or the keyboard has the highlight at first.
   final _Lead initial;
 
-  /// [_MenuLead.followsPointer].
+  /// As [_MenuLead.followsPointer].
   final bool followsPointer;
 
   final Widget child;
@@ -1103,7 +1037,7 @@ class _LeadHostState extends State<_LeadHost> {
   );
 }
 
-/// One entry laid out as its item, wired to the popup it is in.
+/// One entry as a row.
 class _MenuEntryTile extends StatefulWidget {
   const _MenuEntryTile({
     required this.entry,
@@ -1120,9 +1054,7 @@ class _MenuEntryTile extends StatefulWidget {
 }
 
 class _MenuEntryTileState extends State<_MenuEntryTile> {
-  /// A checkable item's state as the user last set it: shown at once, even
-  /// in a menu whose entries were fixed when it opened, until the app's
-  /// entry says otherwise.
+  /// The new value after a press, until the app gives one.
   bool? _checked;
 
   bool _submenuOpen = false;
@@ -1139,8 +1071,7 @@ class _MenuEntryTileState extends State<_MenuEntryTile> {
     }
   }
 
-  /// Closes the menu this item is in (every level of a cascade), if it is
-  /// in one.
+  /// Closes the menu, and those that opened it.
   void _closeMenu() => _closeEnclosingMenu(context, chosen: true);
 
   Future<void> _openSubmenu(ExpressiveMenuSubmenu submenu) async {
@@ -1304,7 +1235,7 @@ class _MenuEntryTileState extends State<_MenuEntryTile> {
     }
   }
 
-  /// A selectable row's colours unchosen.
+  /// The colours of a row that isn't chosen.
   _ItemColors _restColors(BuildContext context, {required bool enabled}) =>
       _itemColors(
         context,
@@ -1327,9 +1258,7 @@ class _MenuEntryTileState extends State<_MenuEntryTile> {
   }
 }
 
-/// `DropdownMenuItemContent`: the item's surface on the shared pressable,
-/// its leading icon (the check growing in), label and trailing content laid
-/// out as `MenuArrangement` does.
+/// A row with its icon, its label and what is at its end.
 class _MenuItemTile extends StatelessWidget {
   const _MenuItemTile({
     required this.label,
@@ -1356,7 +1285,7 @@ class _MenuItemTile extends StatelessWidget {
   final _MenuRowGeometry geometry;
   final _ItemColors colors;
 
-  /// Its colours unchosen: a chosen row's while another row is highlighted.
+  /// The colours while not chosen.
   final _ItemColors restColors;
   final ExpressivePressRole role;
   final VoidCallback? onPressed;
@@ -1450,8 +1379,7 @@ class _MenuItemTile extends StatelessWidget {
     );
   }
 
-  /// The item's icon, text and trailing content in [colors], laid out as
-  /// `MenuArrangement` does.
+  /// The content of the row.
   Widget _itemContent(BuildContext context, _ItemColors colors) {
     final t = context.expressiveTheme;
     return Builder(
@@ -1589,16 +1517,13 @@ class _MenuItemTile extends StatelessWidget {
   }
 }
 
-/// Holds a menu item's focus and states, and highlights it as its menu's one
-/// highlighted row ([_MenuLead]): the pointer moving over it highlights it, and in a
-/// popup that holds the focus takes the focus there.
+/// A row that can be highlighted.
 class _LitItem extends StatefulWidget {
   const _LitItem({required this.enabled, required this.builder});
 
   final bool enabled;
 
-  /// The item for its focus, its states, its light, and whether another
-  /// row of its menu is highlighted ([yielded]: a chosen row lends it its fill).
+  /// Builds the row. `yielded` is whether another row is highlighted.
   final Widget Function(
     FocusNode focus,
     WidgetStatesController states,
@@ -1635,12 +1560,11 @@ class _LitItemState extends State<_LitItem> {
     if (mounted) setState(() {});
   }
 
-  /// The menu this row last told of its light, and whether it was on.
+  /// The menu that knows whether this row is highlighted.
   _MenuLead? _told;
   bool _toldOn = false;
 
-  /// Tells [lead] whether this row is highlighted, after the frame that highlighted it (a
-  /// chosen row elsewhere in the menu rebuilds to lend it the light).
+  /// Tells the menu whether this row is highlighted.
   void _tell(_MenuLead? lead, {required bool on}) {
     if (identical(lead, _told) && on == _toldOn) return;
     final before = _told;
@@ -1703,9 +1627,7 @@ class _LitItemState extends State<_LitItem> {
   }
 }
 
-/// An item's leading widget: the icon, the selected icon in its place when
-/// selected, or — with no icon — the selected icon growing in and fading in
-/// (`AnimatedVisibility(expandHorizontally + fadeIn)`) on the fast springs.
+/// The icon of a row, or its check mark.
 class _Leading extends StatelessWidget {
   const _Leading({
     required this.icon,
@@ -1761,67 +1683,58 @@ class _Leading extends StatelessWidget {
 // ---------------------------------------------------------------------------
 // The popup.
 
-/// Where a menu or popover opens against its anchor (Compose's
-/// `MenuAnchorPosition`): it takes the next of Compose's candidate
-/// positions when the preferred one leaves the window's margins.
+/// Where a menu or a popover opens. When it doesn't fit there, it opens on
+/// another side.
 enum ExpressiveMenuPosition {
-  /// Under the anchor, start edges aligned (`Below`, the default).
+  /// Below, starting at the same edge.
   below,
 
-  /// Over the anchor, start edges aligned (`Above`).
+  /// Above, starting at the same edge.
   above,
 
-  /// Before the anchor, top edges aligned (`Start`).
+  /// Before it, starting at the same height.
   start,
 
-  /// After the anchor, top edges aligned (`End`: cascading menus).
+  /// After it, starting at the same height.
   end,
 }
 
-/// How a menu or popover is opened from its [ExpressiveMenu.child]: a tap
-/// (an overflow button) or a long press (a context menu, also opened by a
-/// secondary click).
+/// What opens a menu or a popover from its `child`.
 enum ExpressiveMenuTrigger {
-  /// A tap on the anchor.
+  /// A press.
   tap,
 
-  /// A long press or secondary click on the anchor.
+  /// A long press or a right click.
   longPress,
 }
 
-/// Opens and closes an [ExpressiveMenu] or an [ExpressivePopover] from the
-/// app: an app bar's overflow button, a split button's trailing half, a
-/// select's field.
+/// Opens and closes an [ExpressiveMenu] or an [ExpressivePopover]. Dispose it
+/// yourself.
 class ExpressiveMenuController extends ChangeNotifier {
   _MenuAnchorState? _anchor;
 
   /// Whether the menu is open.
   bool get isOpen => _anchor?._isOpen ?? false;
 
-  /// Opens the menu.
+  /// Opens it.
   void open() => _anchor?._open();
 
   /// Closes the menu.
   void close() => _anchor?._close();
 
-  /// Opens the menu when closed, closes it when open.
+  /// Opens it, or closes it when it is open.
   void toggle() => isOpen ? close() : open();
 
-  /// Moves keyboard focus onto the open menu's first item (a select's
-  /// field hands the arrow keys over to its menu); nothing when closed.
+  /// Moves the focus to the first row of the open menu.
   void focusFirstItem() => _anchor?._focusFirstItem();
 
-  /// Moves keyboard focus onto the open menu's chosen item (a select's
-  /// choice), or its first when none is chosen: what a list opened from the
-  /// keyboard starts on. Called as the menu opens, it waits for the menu's
-  /// first frame.
+  /// Moves the focus to the chosen row of the open menu, or else to the first.
   void focusChosenItem() => _anchor?._focusChosenItem();
 
   void _changed() => notifyListeners();
 }
 
-/// Closes the menu a non-modal popup ([ExpressiveMenu.modal] false) holds:
-/// its items and [ExpressivePopover.close] find it before any route.
+/// Lets what is in the menu close it.
 class _MenuCloser extends InheritedWidget {
   const _MenuCloser({required this.close, required super.child});
 
@@ -1831,8 +1744,7 @@ class _MenuCloser extends InheritedWidget {
   bool updateShouldNotify(_MenuCloser oldWidget) => close != oldWidget.close;
 }
 
-/// Closes the menu or popover [context] is in — a non-modal popup's, else
-/// the [_MenuRoute]'s — if it is in one.
+/// Closes the menu around [context], if there is one.
 void _closeEnclosingMenu(BuildContext context, {bool chosen = false}) {
   final closer = context.getInheritedWidgetOfExactType<_MenuCloser>();
   if (closer != null) {
@@ -1843,9 +1755,7 @@ void _closeEnclosingMenu(BuildContext context, {bool chosen = false}) {
   if (route is _MenuRoute && route.isActive) route.close(chosen: chosen);
 }
 
-/// The popup a menu or popover is raised in: an [ExpressivePopupRoute] on
-/// the fast effects spring (the fade), whose content scales on the fast
-/// spatial spring.
+/// The route of an open menu.
 class _MenuRoute extends ExpressivePopupRoute<bool> {
   _MenuRoute({
     required super.builder,
@@ -1857,7 +1767,7 @@ class _MenuRoute extends ExpressivePopupRoute<bool> {
              FadeTransition(opacity: animation, child: child),
        );
 
-  /// Told when the route starts to close: the popup scales back.
+  /// Called when it starts to close.
   VoidCallback? _onClosing;
 
   @override
@@ -1868,8 +1778,7 @@ class _MenuRoute extends ExpressivePopupRoute<bool> {
     return true;
   }
 
-  /// Closes the menu; [chosen] when an item's choice closed it (a
-  /// cascade's parents close too).
+  /// Closes the menu. [chosen] is whether something was chosen in it.
   void close({bool chosen = false}) {
     final navigator = this.navigator;
     if (navigator == null || !isActive) return;
@@ -1881,9 +1790,7 @@ class _MenuRoute extends ExpressivePopupRoute<bool> {
   }
 }
 
-/// Raises [content] in a [_MenuRoute] on the root navigator, placed against
-/// [anchor] (global coordinates), or against [context]'s own box when null.
-/// Resolves to whether a choice closed it.
+/// Opens [content] beside [anchor]. Returns whether something was chosen in it.
 Future<bool?> _showMenuRoute(
   BuildContext context, {
   required Rect? anchor,
@@ -1947,8 +1854,7 @@ Future<bool?> _showMenuRoute(
   return RawPopover.stayOpenWhile(context, navigator.push<bool>(route));
 }
 
-/// The items of an open menu under [root], top to bottom: each item's own
-/// focus node, those that take focus.
+/// The focus nodes of the rows, from top to bottom.
 List<FocusNode> _menuItems(FocusNode root) {
   final seen = Set<_MenuItemTile>.identity();
   final items = <FocusNode>[];
@@ -1967,7 +1873,7 @@ List<FocusNode> _menuItems(FocusNode root) {
 _MenuItemTile? _tileOf(FocusNode node) =>
     node.context?.findAncestorWidgetOfExactType<_MenuItemTile>();
 
-/// Whether [node] is the chosen item: a select's choice.
+/// Whether the row of [node] is the chosen one.
 bool _isChosen(FocusNode node) {
   final tile = _tileOf(node);
   return tile != null &&
@@ -1975,14 +1881,12 @@ bool _isChosen(FocusNode node) {
       tile.selected;
 }
 
-/// The item a list opened from the keyboard starts on: the chosen one, else
-/// the first.
+/// The chosen row, or else the first.
 FocusNode? _chosenOrFirst(List<FocusNode> items) => items.isEmpty
     ? null
     : items.firstWhere(_isChosen, orElse: () => items.first);
 
-/// Scrolls the open menu's list the least that shows [node]'s item whole:
-/// a long list keeps the keys' item in view.
+/// Scrolls the menu so that the row of [node] can be seen.
 void _keepInView(FocusNode node) {
   final context = node.context;
   if (context == null || !context.mounted) return;
@@ -1994,8 +1898,7 @@ void _keepInView(FocusNode node) {
   }
 }
 
-/// Gives [node]'s item the focus and keeps it in view: the keys' move, so
-/// the menu's light goes to the keys.
+/// Moves the focus to the row of [node], and scrolls to it.
 void _focusInView(FocusNode? node) {
   if (node == null) return;
   final context = node.context;
@@ -2004,8 +1907,7 @@ void _focusInView(FocusNode? node) {
   _keepInView(node);
 }
 
-/// Whether a key that opens a menu is held: the menu opened from the
-/// keyboard.
+/// Whether a key opened the menu.
 bool _openKeyHeld() => HardwareKeyboard.instance.logicalKeysPressed.any(
   (key) =>
       key == LogicalKeyboardKey.enter ||
@@ -2016,10 +1918,7 @@ bool _openKeyHeld() => HardwareKeyboard.instance.logicalKeysPressed.any(
       key == LogicalKeyboardKey.arrowUp,
 );
 
-/// The popup's page: the surface placed against the anchor, scaling from
-/// [ExpressiveMenuBehavior.closedScale] as the route opens and back as it closes,
-/// scrolling when taller than the window's margins allow, and moving focus
-/// between items with the keys ([listKeys]).
+/// The open menu in its place, with its keys.
 class _MenuPopup extends StatefulWidget {
   const _MenuPopup({
     required this.anchor,
@@ -2044,56 +1943,40 @@ class _MenuPopup extends StatefulWidget {
   final ExpressiveMenuPosition position;
   final String? label;
 
-  /// Whether a popup that neither side of its anchor holds has the window's
-  /// height, over its anchor, rather than one side's: a picker with buttons.
+  /// Whether it can cover what opened it when there is no room beside that.
   final bool isWhole;
 
-  /// Whether the popup keeps clear of its anchor (a popover, which
-  /// explains or extends what opened it): below or above it whole, else on
-  /// the roomier side, held to that side's space.
+  /// Whether it never covers what opened it.
   final bool clearOfAnchor;
 
-  /// Whether the popup is a list from a field: as wide as the anchor
-  /// (`exposedDropdownSize(matchAnchorWidth = true)`), wider only as far
-  /// as its widest item needs, never past the window's margins.
+  /// Whether it is as wide as what opened it.
   final bool matchAnchorWidth;
 
-  /// The tallest the popup grows before it scrolls; the window's margins
-  /// bound it too.
+  /// The largest height; null for the height of the window.
   final double? maxHeight;
 
-  /// The focus scope holding the items, for
-  /// [ExpressiveMenuController.focusFirstItem]; none when null.
+  /// The focus of the rows.
   final FocusScopeNode? focusScope;
 
-  /// Set when a non-modal popup starts to close: the popup scales back
-  /// (a route's popup hears it from the route). Null for a route's popup.
+  /// Whether it is closing.
   final ValueListenable<bool>? closing;
 
-  /// Whether the popup is a list of items the keys walk, as a listbox's or
-  /// a menu's are: Down and Up move at once, wrapping at the ends; Home and
-  /// End go to them; a typed letter goes to the next item it starts. A
-  /// route's popup takes the keyboard itself as it opens, so the arrows
-  /// work right after a pointer opened it: from the chosen item (a
-  /// select's choice), else from the ends.
+  /// Whether the keyboard moves through its rows.
   final bool listKeys;
 
-  /// Whether a key opened the popup: its chosen item takes focus as it
-  /// appears, else its first.
+  /// Whether a row takes the focus at once.
   final bool focusItem;
 
-  /// Told after the popup's first frame, its items laid out.
+  /// Called after its first frame.
   final VoidCallback? onShown;
 
-  /// Escape with an item focused, for a non-modal popup (a route's own
-  /// dismiss closes a route's): it closes, and focus goes back to its field.
+  /// Called on Escape.
   final VoidCallback? onEscape;
 
-  /// The scale's spring, read where the menu was opened (its Reduce Motion,
-  /// its Standard pin).
+  /// The spring with which it opens.
   final SpringDescription spring;
 
-  /// The reading direction where the menu was opened.
+  /// The reading direction.
   final TextDirection textDirection;
 
   final Widget child;
@@ -2110,14 +1993,13 @@ class _MenuPopupState extends State<_MenuPopup>
   );
   _MenuRoute? _route;
 
-  /// The popup's own keyboard: an ancestor of every item, focused while no
-  /// item is (a route's popup opened by a pointer).
+  /// The focus node that hears the keys.
   final FocusNode _keys = FocusNode(
     debugLabel: 'ExpressiveMenu keys',
     skipTraversal: true,
   );
 
-  /// The letters typed in a row, for [_typeAhead], and when the last came.
+  /// The letters that were typed, to find a row.
   String _typed = '';
   DateTime _typedAt = DateTime.fromMillisecondsSinceEpoch(0);
 
@@ -2134,8 +2016,7 @@ class _MenuPopupState extends State<_MenuPopup>
     });
   }
 
-  /// A long list opens on its choice: the chosen item in the list's middle,
-  /// as far as the list scrolls (a select's value near its end shows).
+  /// Scrolls to the chosen row.
   void _revealChosen() {
     final chosen = _menuItems(widget.focusScope ?? _keys).where(_isChosen);
     final context = chosen.isEmpty ? null : chosen.first.context;
@@ -2143,8 +2024,7 @@ class _MenuPopupState extends State<_MenuPopup>
     Scrollable.ensureVisible(context, alignment: 0.5);
   }
 
-  /// The keys of [ExpressiveMenu]'s list ([_MenuPopup.listKeys]), heard
-  /// from the item with focus or from the popup itself.
+  /// Moves through the rows with the keyboard.
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is KeyUpEvent) return KeyEventResult.ignored;
     final primary = FocusManager.instance.primaryFocus;
@@ -2183,10 +2063,7 @@ class _MenuPopupState extends State<_MenuPopup>
     return KeyEventResult.handled;
   }
 
-  /// The item a typed letter goes to: the next one after [from] its label
-  /// starts with; letters typed in a row (within 700 ms) narrow it, one
-  /// letter pressed again moves on among the items it starts, and a run no
-  /// item starts with starts afresh from its last letter.
+  /// The next row whose label starts with the typed letters, or null.
   int? _typeAhead(KeyEvent event, List<FocusNode> items, int from) {
     final letter = event.character;
     if (letter == null || letter.length != 1 || letter.trim().isEmpty) {
@@ -2320,9 +2197,7 @@ class _MenuPopupState extends State<_MenuPopup>
   );
 }
 
-/// Places its child against the anchor as Compose's
-/// `DropdownMenuPositionProvider` does, and paints it at [scale] around the
-/// transform origin `calculateTransformOrigin` gives.
+/// Places the menu beside what opened it.
 class _MenuPlacement extends SingleChildRenderObjectWidget {
   const _MenuPlacement({
     required this.anchor,
@@ -2346,7 +2221,7 @@ class _MenuPlacement extends SingleChildRenderObjectWidget {
   final bool clearOfAnchor;
   final bool isWhole;
 
-  /// What the on-screen keyboard takes off the window's foot.
+  /// The height of the on-screen keyboard.
   final double keyboard;
 
   @override
@@ -2598,8 +2473,7 @@ class _RenderMenuPlacement extends RenderBox
     );
   }
 
-  /// A popover's tops beside [a], the side it was asked for first: where
-  /// [height] fits whole, else the roomier side.
+  /// The places above and below [a], the wanted one first.
   List<double> _clearSides(
     Rect a,
     double height,
@@ -2620,9 +2494,7 @@ class _RenderMenuPlacement extends RenderBox
     ];
   }
 
-  /// The widest [child]'s items need (its intrinsic width), or null when it
-  /// can't say before it lays out: a lazy list under it (a viewport answers
-  /// its intrinsic width with nothing), or a builder that answers none.
+  /// The width that [child] needs, or null when it can't say.
   static double? _widest(RenderBox child, double height) {
     var says = true;
     void visit(RenderObject node) {
@@ -2644,9 +2516,7 @@ class _RenderMenuPlacement extends RenderBox
     }
   }
 
-  /// `DropdownMenuPositionProvider.positioningLogic` on one axis: the first
-  /// candidate inside the margins, else the last one clamped into them (or
-  /// centred when the menu does not fit between them).
+  /// The first place that fits in the window, or the last one moved into it.
   static double _pick(
     List<double> candidates,
     double extent,
@@ -2662,8 +2532,7 @@ class _RenderMenuPlacement extends RenderBox
     return clampDouble(candidates.last, margin, space - margin - extent);
   }
 
-  /// `calculateTransformOrigin` on one axis: the fraction of the menu at
-  /// which it meets its anchor.
+  /// The point from which it grows, from 0 to 1.
   static double _pivot(
     double anchorStart,
     double anchorEnd,
@@ -2723,18 +2592,12 @@ class _RenderMenuPlacement extends RenderBox
 // ---------------------------------------------------------------------------
 // The anchors.
 
-/// A menu anchored to [child] (Compose's `DropdownMenuPopup` with its
-/// anchor): a tap on [child] — or a long press or secondary click, with
-/// [trigger] `longPress` — opens [groups] (or one group of [entries])
-/// below it. With [builder], the app draws the anchor and opens the menu
-/// through the controller it is handed (an overflow icon button, a split
-/// button's trailing half, a select's field); [controller] opens it from
-/// anywhere.
+/// A menu that opens from [child], or from what [builder] builds.
 ///
-/// [vibrant] menus are for the page's one standout menu, by Material's
-/// guidance.
+/// Give it [groups], or [entries] for a single group. Inside it, the arrow
+/// keys, Home, End and letters move through the rows.
 class ExpressiveMenu extends StatefulWidget {
-  /// A menu of [groups] or [entries], anchored to [child] or to what [builder] builds.
+  /// A menu of [groups] or of [entries].
   const ExpressiveMenu({
     this.groups,
     this.style,
@@ -2760,66 +2623,54 @@ class ExpressiveMenu extends StatefulWidget {
          'child or builder, one of them',
        );
 
-  /// Stateful visual overrides for the menu.
+  /// Its style, over [ExpressiveThemeData.menuTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// The menu's groups.
+  /// The groups of the menu.
   final List<ExpressiveMenuGroup>? groups;
 
-  /// The menu's entries, as one group.
+  /// The rows, when there is only one group.
   final List<ExpressiveMenuEntry>? entries;
 
-  /// The anchor, opening the menu on [trigger].
+  /// What the menu opens from.
   final Widget? child;
 
-  /// Builds an anchor that opens the menu itself.
+  /// Builds the button, which opens the menu with `menu.toggle`.
   final Widget Function(BuildContext context, ExpressiveMenuController menu)?
   builder;
 
   /// What opens the menu from [child].
   final ExpressiveMenuTrigger trigger;
 
-  /// Whether the menu wears the vibrant colours (a hero).
+  /// Whether it has stronger colours, for the one menu that should stand out.
   final bool vibrant;
 
-  /// Where the menu opens against the anchor.
+  /// Where the menu opens.
   final ExpressiveMenuPosition position;
 
-  /// What the anchor and the menu are called to assistive technology.
+  /// The name for a screen reader.
   final String? label;
 
-  /// Opens and closes the menu from the app.
+  /// Opens and closes the menu; null creates one.
   final ExpressiveMenuController? controller;
 
-  /// Whether the menu is a list from a field: as wide as its anchor, as an
-  /// exposed dropdown's is (`exposedDropdownSize(matchAnchorWidth = true)`),
-  /// wider only as far as its widest item needs (an item stops at 280dp),
-  /// never past the window's margins, from its first frame; else as wide
-  /// as its widest item.
+  /// Whether the menu is as wide as what opened it, or wider when a row needs
+  /// more.
   final bool matchAnchorWidth;
 
-  /// The tallest the menu grows before it scrolls (the window's margins
-  /// bound it too); null for no limit of its own.
+  /// The largest height; null for the height of the window.
   final double? maxHeight;
 
-  /// Where every item's text starts, from the menu's start edge, and an
-  /// item's icon centred 28dp before them, as a text field draws its
-  /// leading icon: a select's or a combobox's list puts its options' text
-  /// where its field's value starts (Flutter's `DropdownMenu` does). Null
-  /// keeps the items' own padding.
+  /// Where the text of the rows starts, from the edge of the menu, so that it
+  /// lines up with the text of a field; null keeps the usual place.
   final double? textStart;
 
-  /// Whether the menu is a modal popup — over a barrier, taking focus, as
-  /// `DropdownMenu` is. False raises it as a non-focusable popup
-  /// (`PopupProperties(focusable = false)`, a combobox's): no barrier,
-  /// focus and typing stay on the anchor, a tap outside the menu and its
-  /// anchor closes it, the system back closes it before it reaches the
-  /// page (`ExposedDropdownMenuBox`'s `BackHandler`;
-  /// [ExpressiveBackHandle]), and [ExpressiveMenuController.focusFirstItem]
-  /// hands the keyboard to the items.
+  /// Whether the menu takes the focus and a press outside only closes it. When
+  /// false, the focus stays where it is, as in a field that shows a list while
+  /// typing.
   final bool modal;
 
-  /// The menu's groups, however given.
+  /// The groups, also when [entries] are given.
   List<ExpressiveMenuGroup> get resolvedGroups =>
       groups ?? <ExpressiveMenuGroup>[ExpressiveMenuGroup(entries!)];
 
@@ -2887,14 +2738,13 @@ class ExpressiveMenu extends StatefulWidget {
   }
 }
 
-/// What a menu and a popover share: the anchor that opens and closes the
-/// popup, and the controller.
+/// What a menu and a popover have in common.
 abstract class _MenuAnchorState<W extends StatefulWidget> extends State<W>
     with SingleTickerProviderStateMixin {
   _MenuRoute? _route;
   ExpressiveMenuController? _ownController;
 
-  /// The items' focus scope, for [ExpressiveMenuController.focusFirstItem].
+  /// The focus of the rows.
   final FocusScopeNode _itemsScope = FocusScopeNode(
     debugLabel: 'ExpressiveMenu items',
   );
@@ -2920,7 +2770,7 @@ abstract class _MenuAnchorState<W extends StatefulWidget> extends State<W>
   String? get label;
   bool get canOpen;
 
-  /// Whether its popup keeps clear of the anchor ([_MenuPopup.clearOfAnchor]).
+  /// Whether it never covers what opened it.
   bool get clearOfAnchor => false;
   Widget? get anchorChild;
   Widget Function(BuildContext, ExpressiveMenuController)? get anchorBuilder;
@@ -2967,16 +2817,13 @@ abstract class _MenuAnchorState<W extends StatefulWidget> extends State<W>
     FocusTraversalGroup.of(context).findFirstFocus(_itemsScope)?.requestFocus();
   }
 
-  /// Whether the popup's chosen item (else its first) takes focus when it
-  /// appears: a key opened it, or [ExpressiveMenuController.focusChosenItem]
-  /// came before its first frame.
+  /// Whether a row takes the focus when the menu appears.
   bool _wantsItem = false;
 
-  /// What had focus as the popup opened: a non-modal popup's field, where
-  /// Escape returns it.
+  /// What had the focus before.
   FocusNode? _opener;
 
-  /// Whether the popup is a list the keys walk ([_MenuPopup.listKeys]).
+  /// Whether the keyboard moves through its rows.
   bool get listKeys => false;
 
   void _focusChosenItem() {
@@ -2994,8 +2841,7 @@ abstract class _MenuAnchorState<W extends StatefulWidget> extends State<W>
     if (_wantsItem) _focusChosenItem();
   }
 
-  /// Escape in a non-modal popup: it closes, and focus goes back to the
-  /// field that held it.
+  /// Closes it on Escape, and gives the focus back.
   void _escape() {
     final opener = _opener;
     _close();
@@ -3062,8 +2908,7 @@ abstract class _MenuAnchorState<W extends StatefulWidget> extends State<W>
     setState(() {});
   }
 
-  /// The non-modal popup, placed against the anchor's box in the root
-  /// overlay.
+  /// The open menu, when it isn't modal.
   Widget _portalPopup(BuildContext overlayContext) {
     final overlay =
         Overlay.of(context, rootOverlay: true).context.findRenderObject()!
@@ -3176,7 +3021,7 @@ abstract class _MenuAnchorState<W extends StatefulWidget> extends State<W>
 }
 
 class _ExpressiveMenuState extends _MenuAnchorState<ExpressiveMenu> {
-  /// The groups the open popup shows: updated as the app rebuilds the menu.
+  /// The groups that the open menu shows.
   late final ValueNotifier<List<ExpressiveMenuGroup>> _groups =
       ValueNotifier<List<ExpressiveMenuGroup>>(widget.resolvedGroups);
 
@@ -3246,10 +3091,7 @@ class _ExpressiveMenuState extends _MenuAnchorState<ExpressiveMenu> {
       );
 }
 
-/// An item asking at most [ExpressiveMenuBehavior.itemMaxWidth]: a menu sized to its
-/// items stops there. Given more, as in a field's list as wide as its
-/// field, the item takes it all, so its trailing mark (a select's check)
-/// stands at the row's end, under the field's own trailing icon.
+/// Limits the width that a row asks for.
 class _ItemWidth extends SingleChildRenderObjectWidget {
   const _ItemWidth({required super.child});
 
@@ -3271,7 +3113,7 @@ class _RenderItemWidth extends RenderProxyBox {
   );
 }
 
-/// [ExpressiveMenu.textStart], for the items under it.
+/// Where the text of the rows starts.
 class _WordsStart extends InheritedWidget {
   const _WordsStart({required this.start, required super.child});
 
@@ -3313,12 +3155,11 @@ class _LiveGroups extends StatelessWidget {
 // ---------------------------------------------------------------------------
 // Popovers.
 
-/// The menu surface holding arbitrary content: a standalone menu group's
-/// container (`surfaceContainerLow` on the large corner, elevation 2) with
-/// [padding] around [child]. [ExpressivePopover] shows it in a popup; laid
-/// out in place it is the surface alone.
+/// The surface of a popover, for a place on a page.
+///
+/// To open it from a button use an [ExpressivePopover].
 class ExpressivePopoverSurface extends StatelessWidget {
-  /// A popover surface holding [child] with [padding] around it.
+  /// A surface around [child].
   const ExpressivePopoverSurface({
     required this.child,
     this.style,
@@ -3326,13 +3167,13 @@ class ExpressivePopoverSurface extends StatelessWidget {
     super.key,
   });
 
-  /// Stateful visual overrides before the popover theme.
+  /// Its style, over [ExpressiveThemeData.popoverTheme].
   final ExpressiveComponentThemeData? style;
 
   /// The content.
   final Widget child;
 
-  /// The padding around [child].
+  /// The space around [child].
   final EdgeInsetsGeometry padding;
 
   @override
@@ -3377,13 +3218,13 @@ class ExpressivePopoverSurface extends StatelessWidget {
   }
 }
 
-/// A popover anchored to [child]: [content] on the menu surface
-/// ([ExpressivePopoverSurface]), opened and placed the way a menu is — a
-/// tap (or, with [trigger] `longPress`, a long press) on [child], or the
-/// [builder]'s controller, opens it; a tap outside or the system back
-/// closes it, and so does [ExpressivePopover.close] from inside it.
+/// A panel with a few controls or some text that opens from [child], or from
+/// what [builder] builds.
+///
+/// A press outside, Escape or the back button closes it, and so does
+/// [ExpressivePopover.close].
 class ExpressivePopover extends StatefulWidget {
-  /// A popover showing [content], anchored to [child] or to what [builder] builds.
+  /// A popover with [content].
   const ExpressivePopover({
     required this.content,
     this.style,
@@ -3400,35 +3241,35 @@ class ExpressivePopover extends StatefulWidget {
          'child or builder, one of them',
        );
 
-  /// Stateful visual overrides for the popover.
+  /// Its style, over [ExpressiveThemeData.popoverTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// Builds the popover's content.
+  /// Builds the content.
   final WidgetBuilder content;
 
-  /// The anchor, opening the popover on [trigger].
+  /// What the popover opens from.
   final Widget? child;
 
-  /// Builds an anchor that opens the popover itself.
+  /// Builds the button, which opens the popover with `popover.toggle`.
   final Widget Function(BuildContext context, ExpressiveMenuController popover)?
   builder;
 
-  /// How the popover is opened from its anchor.
+  /// What opens the popover from [child].
   final ExpressiveMenuTrigger trigger;
 
-  /// Where the popover opens against its anchor.
+  /// Where the popover opens.
   final ExpressiveMenuPosition position;
 
-  /// The padding around the content on the surface.
+  /// The space around the content.
   final EdgeInsetsGeometry padding;
 
-  /// What the anchor and the popover are called to assistive technology.
+  /// The name for a screen reader.
   final String? label;
 
-  /// Opens and closes the popover from outside, if given.
+  /// Opens and closes the popover; null creates one.
   final ExpressiveMenuController? controller;
 
-  /// Closes the popover (or menu) [context] is in, if it is in one.
+  /// Closes the popover or the menu around [context], if there is one.
   static void close(BuildContext context) {
     _closeEnclosingMenu(context);
   }
@@ -3480,19 +3321,12 @@ class ExpressivePopover extends StatefulWidget {
   }
 }
 
-/// Opens a popover of [builder]'s content against [anchor], a rectangle in
-/// global coordinates, or against [context]'s own box. Resolves when it
-/// closes.
+/// Opens a popover beside [anchor], an area of the screen, or beside [context]
+/// when null. Returns when it closes.
 ///
 /// ```dart
 /// showExpressivePopover(context, builder: (context) => const Text('Saved to your library'))
 /// ```
-///
-/// [style] reads only `backgroundColor`, `foregroundColor`, `outline`,
-/// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-/// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-/// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-/// `backgroundBuilder` and `foregroundBuilder`.
 Future<void> showExpressivePopover(
   BuildContext context, {
   required WidgetBuilder builder,
@@ -3516,8 +3350,8 @@ Future<void> showExpressivePopover(
   );
 }
 
-/// [showExpressivePopover] of a picker with buttons: whole in a low window, over
-/// what opened it as far as it must. Not exported.
+/// Opens a popover with a picker, which can cover what opened it when there is
+/// little room.
 Future<void> showExpressivePickerPopover(
   BuildContext context, {
   required WidgetBuilder builder,
@@ -3572,18 +3406,14 @@ class _ExpressivePopoverState extends _MenuAnchorState<ExpressivePopover> {
       );
 }
 
-/// Opens a menu of [groups] (or one group of [entries]) against [anchor], a
-/// rectangle in global coordinates, or against [context]'s own box
-/// (Material's `showMenu`, Compose's `DropdownMenu`); resolves when it
-/// closes. Closed with nothing chosen (Escape, a tap outside, Back), it
-/// gives the focus back to what opened it under [context], even a button
-/// the pointer pressed, so Enter opens it again.
+/// Opens a menu beside [anchor], an area of the screen, or beside [context]
+/// when null. Returns when it closes.
+///
+/// Give it [groups], or [entries] for a single group.
 ///
 /// ```dart
 /// showExpressiveMenu(context, entries: [ExpressiveMenuItem(const Text('Rename'), onPressed: rename)])
 /// ```
-///
-/// [style] reads every property.
 Future<void> showExpressiveMenu(
   BuildContext context, {
   Rect? anchor,
@@ -3623,9 +3453,7 @@ Future<void> showExpressiveMenu(
   }
 }
 
-/// What opened a menu from [context]: the focus at or under it, else the
-/// first node under it that takes the focus (the button a pointer pressed,
-/// which a press leaves unfocused).
+/// What opened a menu from [context], to give the focus back to.
 FocusNode? _openerUnder(BuildContext context) {
   bool under(FocusNode node) {
     final at = node.context;
@@ -3658,11 +3486,7 @@ FocusNode? _openerUnder(BuildContext context) {
 // palette's results, the menu bar's menus).
 // ---------------------------------------------------------------------------
 
-/// ui_core marks the highlighted option [WidgetState.focused] however it
-/// got there: the arrow keys, the pointer passing over it, or simply being
-/// first. The ring is the keyboard's alone (Material's focus indicator).
-/// Under the pointer, on a touch screen, or while the field that drives the
-/// list is not focused ([keyboard] false), the highlight is the hover layer.
+/// The states of an option, with a focus ring only when the keyboard is used.
 Set<WidgetState> _highlightStates(
   Set<WidgetState> states, {
   bool keyboard = true,
@@ -3678,13 +3502,7 @@ Set<WidgetState> _highlightStates(
     ..add(WidgetState.hovered);
 }
 
-/// One option on a menu's panel for ui_core's [states] (as they are when
-/// [resolved], the menu's one highlighted row already worked out): a standard menu
-/// item (48dp, `labelLarge`, 4dp in from the panel's sides), the state layer
-/// in its own shape, the selected item rounded out on
-/// `secondaryContainer`, the keyboard's highlight ([WidgetState.focused])
-/// ringed inside its edge, the pointer's on the hover layer
-/// ([_highlightStates]).
+/// One option in the list of a multi-select or in a command palette.
 Widget _optionFace(
   BuildContext context, {
   required Set<WidgetState> states,
@@ -3792,9 +3610,7 @@ Widget _optionFace(
   );
 }
 
-/// A menu's panel around [child]: the popover surface (the standard menu
-/// container, the large corner, elevation 2), its list 4dp clear of every
-/// edge at every density ([_menuInset]).
+/// The surface of a list around [child].
 Widget _panel(Widget child) => ExpressivePopoverSurface(
   padding: EdgeInsets.zero,
   child: _menuInset(child, rowsInset: true),
@@ -3804,29 +3620,18 @@ Widget _panel(Widget child) => ExpressivePopoverSurface(
 // The multi-select
 // ---------------------------------------------------------------------------
 
-/// Several of [options] chosen as input chips in a field that suggests the
-/// rest as you type (shadcn's multi-select; ui_core's `RawTagInput`):
-/// the outlined text field's container (2dp `primary` while anything in it
-/// has focus), each chosen value an input chip with its remove glyph, the
-/// keyboard's chip ringed, and the matching options on a menu's panel under
-/// it. The arrows (round past the ends, over a disabled option, which is
-/// offered dimmed), Enter and Escape work the suggestions; Backspace on an
-/// empty field, or Left at its start, steps onto the chips, and Backspace
-/// or Delete removes one. With [onCreate] the typed text make a value of
-/// their own.
+/// A field that holds several values as chips, and suggests [options] while the
+/// user types.
 ///
-/// With [search] the suggestions are found for what is typed (a server's,
-/// say) in place of filtering [options], once typing rests for
-/// [debounceDuration]: the panel says it is loading (a menu row with a
-/// spinner) while the search runs, and, when it fails, says so with a
-/// "Try again" row the arrows reach. [options] still name the chosen values
-/// a search has not found.
+/// With [onCreate], other texts can be added too. Give it a [search] when the
+/// options come from a server. Backspace in the empty field goes to the last
+/// chip, and once more removes it.
 ///
 /// ```dart
 /// ExpressiveMultiSelect<String>(labelText: 'Tags', options: const [ExpressiveSelectOption('red', 'Red'), ExpressiveSelectOption('blue', 'Blue')], values: tags, onChanged: setTags)
 /// ```
 class ExpressiveMultiSelect<T extends Object> extends StatefulWidget {
-  /// A multi-select of [options] with [values] chosen.
+  /// A field with [values] chosen from [options].
   const ExpressiveMultiSelect({
     required this.options,
     required this.values,
@@ -3847,49 +3652,49 @@ class ExpressiveMultiSelect<T extends Object> extends StatefulWidget {
          'maxValues allows at least one value',
        );
 
-  /// Stateful visual overrides before the multi-select theme: the field's
-  /// side, background, foreground and outline, state by state.
+  /// The style of the field, over [ExpressiveThemeData.multiSelectTheme].
   ///
   /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// What can be chosen (with [search], what names the chosen values).
+  /// The options, in order. With a [search], those that give the chosen values
+  /// their labels.
   final List<ExpressiveSelectOption<T>> options;
 
-  /// Finds the suggestions for what is typed, in place of filtering
-  /// [options] (ui_core's `RawTagInput.search`).
+  /// Finds the options for a text, in place of [options]. While it runs, and
+  /// when it fails, the list says so.
   final FutureOr<Iterable<ExpressiveSelectOption<T>>> Function(String query)?
   search;
 
-  /// How long typing rests before [search] runs; null runs it at every
-  /// change.
+  /// How long to wait after the last key before [search] runs; null runs it on
+  /// every change.
   final Duration? debounceDuration;
 
-  /// The focus node of the field's text; null makes and disposes its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What is chosen, in order.
+  /// The chosen values, in order.
   final List<T> values;
 
-  /// Told the new list; out of use when null.
+  /// Called with the new values; null disables it.
   final ValueChanged<List<T>>? onChanged;
 
-  /// What the field is called to assistive technology.
+  /// The name for a screen reader. It isn't shown.
   final String? labelText;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// At most this many values.
+  /// The most values that can be chosen; null for no limit.
   final int? maxValues;
 
-  /// Makes a value of typed text; none can be made when null.
+  /// Makes a value from a typed text; when null, only [options] can be chosen.
   final T? Function(String text)? onCreate;
 
-  /// Whether the choice is wrong: the error outline.
+  /// Whether the value is wrong.
   final bool isError;
 
   @override
@@ -3944,12 +3749,7 @@ class ExpressiveMultiSelect<T extends Object> extends StatefulWidget {
 
 class _ExpressiveMultiSelectState<T extends Object>
     extends State<ExpressiveMultiSelect<T>> {
-  /// The visible chip's height ([chipHeight]); the field's inset round the
-  /// chips' containers ([inset]), which makes a field with one line of them as
-  /// high as a text field, and at its sides while it has none ([side]); the
-  /// height of a line of tags ([tagLine]: their touch target round the container,
-  /// the entry's line as tall); and the frame's padding above and below
-  /// ([vertical]) that leaves the containers [inset] from the outline there too.
+  /// The heights and distances of the chips in the field.
   ({
     double chipHeight,
     double inset,
@@ -4020,8 +3820,7 @@ class _ExpressiveMultiSelectState<T extends Object>
 
   FocusNode? _ownNode;
 
-  /// The handed node, else one of its own (disposed with the state; a
-  /// handed one is the caller's).
+  /// The focus node you gave, or one of its own.
   FocusNode get _node =>
       widget.focusNode ??
       (_ownNode ??= FocusNode(debugLabel: 'ExpressiveMultiSelect'));
@@ -4042,8 +3841,7 @@ class _ExpressiveMultiSelectState<T extends Object>
     super.dispose();
   }
 
-  /// The options [ExpressiveMultiSelect.search] found, by value: their
-  /// labels name the suggestions, and the chips chosen from them.
+  /// The options that [ExpressiveMultiSelect.search] found.
   final Map<T, ExpressiveSelectOption<T>> _found =
       <T, ExpressiveSelectOption<T>>{};
 
@@ -4056,12 +3854,10 @@ class _ExpressiveMultiSelectState<T extends Object>
 
   String _label(T value) => _option(value)?.label ?? value.toString();
 
-  /// Whether [value]'s option can be chosen: a disabled one is offered
-  /// dimmed, as a select offers it, and passed over.
+  /// Whether [value] can be chosen.
   bool _enabled(T value) => _option(value)?.enabled ?? true;
 
-  /// [ExpressiveMultiSelect.search] as ui_core's tag input asks it: the
-  /// values found, their options kept for their labels.
+  /// Runs [ExpressiveMultiSelect.search] and keeps what it found.
   FutureOr<Iterable<T>> _search(String query) {
     Iterable<T> keep(Iterable<ExpressiveSelectOption<T>> found) {
       final list = found.toList();
@@ -4235,11 +4031,10 @@ class _ExpressiveMultiSelectState<T extends Object>
 // The menu bar
 // ---------------------------------------------------------------------------
 
-/// One entry of an [ExpressiveMenuBar]: a menu on the bar (its
-/// [children]), an item in a menu, a submenu, or a divider.
+/// A menu of an [ExpressiveMenuBar], or an entry in one of its menus.
 @immutable
 class ExpressiveMenuBarEntry {
-  /// An entry labelled [label].
+  /// An entry with [label].
   const ExpressiveMenuBarEntry(
     this.label, {
     this.onPressed,
@@ -4249,7 +4044,7 @@ class ExpressiveMenuBarEntry {
     this.isDestructiveAction = false,
   }) : _divider = false;
 
-  /// A hairline between groups of items.
+  /// A line between two groups.
   const ExpressiveMenuBarEntry.divider()
     : label = '',
       onPressed = null,
@@ -4259,27 +4054,26 @@ class ExpressiveMenuBarEntry {
       isDestructiveAction = false,
       _divider = true;
 
-  /// What it says.
+  /// The label.
   final String label;
 
-  /// What choosing it does.
+  /// Called when it is chosen.
   final VoidCallback? onPressed;
 
-  /// Its menu's entries: a menu on the bar, or a submenu.
+  /// The entries of its menu.
   final List<ExpressiveMenuBarEntry>? children;
 
-  /// Its shortcut, after it (`Ctrl S`).
+  /// Its shortcut as text, such as `Ctrl S`. Your app has to handle the keys.
   final String? shortcut;
 
-  /// A check item's state; null for a plain item.
+  /// Whether it has a check mark; null for an entry that is never checked.
   final bool? checked;
 
-  /// Whether it destroys something (Delete, Remove): its label and icons
-  /// take the `error` role, as an [ExpressiveMenuItem]'s do.
+  /// Whether the action destroys something, such as deleting. It then has the
+  /// colour of errors.
   final bool isDestructiveAction;
 
-  /// Whether it can be chosen: it has [onPressed] or [children], as a
-  /// Flutter menu item without a handler is disabled.
+  /// Whether it can be chosen: it needs [onPressed] or [children].
   bool get enabled => !_divider && (onPressed != null || children != null);
 
   final bool _divider;
@@ -4298,32 +4092,27 @@ class ExpressiveMenuBarEntry {
         );
 }
 
-/// A row of menus, a desktop app's File, Edit and View (shadcn's
-/// `Menubar`; ui_core's `RawMenuBar`): each menu's title a text button
-/// in `labelLarge` on the full corner (40dp, in its 48dp target), its open
-/// menu's title on `secondaryContainer`; each menu a menu's panel of items with their
-/// shortcuts, check items checked by a leading check, submenus marked by
-/// an arrow. The arrows move along the bar and through a menu, Escape
-/// closes it, and a pointer moving along an open bar opens each menu in
-/// turn. Material has no menu bar; this is its menus on a bar.
+/// The menus of a desktop app, such as File, Edit and View.
+///
+/// The left and right arrow keys move between the menus, and up and down in
+/// one.
 ///
 /// ```dart
 /// ExpressiveMenuBar(menus: [ExpressiveMenuBarEntry('File', children: [ExpressiveMenuBarEntry('New', onPressed: create, shortcut: 'Ctrl N')])])
 /// ```
 class ExpressiveMenuBar extends StatelessWidget {
-  /// A menu bar of [menus].
+  /// A bar with [menus].
   const ExpressiveMenuBar({required this.menus, this.style, super.key});
 
-  /// The menus, start to end.
+  /// The menus, from the start to the end.
   final List<ExpressiveMenuBarEntry> menus;
 
-  /// Stateful visual overrides before the menu bar theme: the bar's background
-  /// (backgroundColor at rest), outline and padding; the titles' text and
-  /// colour (textStyle, foregroundColor) and an open title's background
-  /// (backgroundColor in the selected state).
+  /// Its style, over [ExpressiveThemeData.menuBarTheme].
   ///
-  /// Doesn't use `overlayColor`, `iconColor`, `alignment`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `padding`, `side` and `shape` are for the bar, `textStyle` and
+  /// `foregroundColor` for the titles. The title of an open menu is
+  /// `WidgetState.selected`. Doesn't use `overlayColor`, `iconColor`,
+  /// `alignment`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -4484,14 +4273,11 @@ class ExpressiveMenuBar extends StatelessWidget {
   }
 }
 
-/// A multi-select's entry as [RawChipGroup] reads it: a container as tall as the
-/// tags' ([chipHeight]) on the entry's middle, so the line it shares with tags
-/// stands 8dp from the line above, container to container, as theirs do. It draws
-/// nothing, adds no node and takes no space of its own.
+/// Lines up the text of the field with the chips.
 class _TagFieldChips extends SingleChildRenderObjectWidget {
   const _TagFieldChips({required this.chipHeight, required super.child});
 
-  /// The tags' container height.
+  /// The height of a chip.
   final double chipHeight;
 
   @override

@@ -17,20 +17,20 @@ A text area takes an answer of several lines.
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
 - `String? labelText`: The label above the field.
-- `Widget? label`: The label above the field, as a widget: a `Text` takes Clay lettering.
+- `Widget? label`: A widget in place of `labelText`.
 - `String? hintText`: Shown while it is empty.
-- `Widget? hint`: The hint in the empty field, as a widget.
+- `Widget? hint`: A widget in place of `hintText`.
 - `String? helperText`: The help text under it.
-- `Widget? helper`: Help under the field, as a widget.
+- `Widget? helper`: A widget in place of `helperText`.
 - `String? errorText`: The error text under it.
-- `Widget? error`: What is wrong, as a widget, in the danger text colour; it replaces the help.
+- `Widget? error`: A widget in place of `errorText`.
 - `ValueChanged<String>? onChanged`: Each change of the text.
 - `bool enabled = true`: Whether it can be used.
-- `bool readOnly = false`: Whether the text can be read and selected but not changed.
+- `bool readOnly = false`: Whether the text can only be read and copied.
 - `int minLines = 3`: The lines it shows when empty.
 - `int? maxLines`: The most lines it grows to before it scrolls; null: any.
-- `int? maxLength`: The most characters it takes; the count shows under it.
-- `String? suggestion`: How the text could go on, whole, from its first letter, as on `ClayTextField.suggestion`; null: none.
+- `int? maxLength`: The largest number of characters, with a counter below the field; null sets no limit.
+- `String? suggestion`: The whole text that the user is probably typing, or null.
 
 ## Write a note
 

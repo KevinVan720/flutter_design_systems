@@ -6,13 +6,8 @@ import 'package:ui_core/ui_core.dart';
 import 'soft_shapes.dart';
 import 'sprites.dart';
 
-/// The soft glow a focused piece of clay catches, in [color] at [t]. Outside
-/// ([inside] false) it lies on the ground round the face of [rect] (Clay's
-/// corner of [radius], or [outline]), cut away under the face: a light (Clay's
-/// focus colour, the accent's own in light mode, its pale ink in dark mode) is a soft
-/// bloom all round, the rim catching it; a dark one (an app's own) falls as
-/// a deeper tinted shadow, heavier below, the part lifting on it. Inside, it rises from a recess's edge. No line:
-/// both fade out over several pixels. Clay's keyboard focus.
+/// Draws the light for the keyboard focus, in [color] and as strong as [t], from 0 to 1. It is round the surface
+/// [rect], or with [inside] along the inside of its edge.
 void clayPaintFocusGlow(
   Canvas canvas,
   Rect rect,

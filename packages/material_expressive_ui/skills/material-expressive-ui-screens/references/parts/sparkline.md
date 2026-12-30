@@ -15,17 +15,17 @@ A sparkline is a small line without axes that shows where a value is heading.
 
 - `required List<ExpressiveChartPoint> points`: Daily names and measurements in chronological order.
 - `double aspectRatio = 88 / 36`: Width of the small plot relative to its height.
-- `Color? color`: The line's colour; `primary` when null.
-- `String? semanticLabel`: What a screen reader calls the line; it then hears each value in order after the name.
+- `Color? color`: The colour of the line; when null, the theme's main colour.
+- `String? semanticLabel`: The name for a screen reader, which then reads the values too.
 
 ## Its pieces
 
 `ExpressiveChartPoint(label, value, …)`
 
-- `String label`: The axis label.
-- `double value`: The value (≥ 0 on a zero domain).
-- `double? at`: Where the point stands on the x axis, in the unit of the chart's `span` (days from the range's start, say: a reading at 8 PM stands at 8 PM of its day); by its index when null.
-- `Color? color`: The point's own colour on a line (the status its value is in: a score under its goal in an amber, a pulse in its zone's colour), drawing its dot and the segment that ends at it; the series' colour when null.
+- `String label`: The label below the chart.
+- `double value`: The value.
+- `double? at`: Where it is along the chart, such as the hour of a day; when null, its index.
+- `Color? color`: Its colour in a line chart, such as for a value that is too high; the line's when null.
 
 Used with it: [`ExpressiveFilledButton`](button.md).
 

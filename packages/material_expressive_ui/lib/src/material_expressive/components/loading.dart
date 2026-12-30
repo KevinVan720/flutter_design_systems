@@ -1,4 +1,4 @@
-/// Determinate and indeterminate Expressive loading indicators.
+/// The loading indicator, and pulling down to refresh.
 library;
 
 import 'dart:async';
@@ -25,8 +25,7 @@ import '../parts/style_layers.dart';
 // Geometry, built once
 // ---------------------------------------------------------------------------
 
-/// A morph sequence and its scale factor (`morphSequence` and
-/// `calculateScaleFactor(polygons) * ActiveIndicatorScale`).
+/// The shapes of the indicator and the size at which they fit.
 class _Sequence {
   _Sequence(List<ExpressiveRoundedPolygon> polygons, {required bool circular})
     : morphs = <ExpressivePolygonMorph>[
@@ -66,8 +65,7 @@ class _Sequence {
     return factor;
   }
 
-  /// `LoadingIndicatorDefaults.IndeterminateIndicatorPolygons`, as a
-  /// circular sequence.
+  /// The shapes while it isn't known how much is done.
   static final _Sequence indeterminate = _Sequence(<ExpressiveRoundedPolygon>[
     for (final name in ExpressiveLoadingIndicatorBehavior.indeterminateShapes)
       expressiveLibraryPolygon(
@@ -77,8 +75,7 @@ class _Sequence {
       ),
   ], circular: true);
 
-  /// `LoadingIndicatorDefaults.DeterminateIndicatorPolygons`: the circle
-  /// turned a twentieth, then the soft burst.
+  /// The shapes while the user pulls.
   static final _Sequence determinate = _Sequence(<ExpressiveRoundedPolygon>[
     expressiveRotated(
       expressiveLibraryPolygon(ExpressiveMaterialShape.circle),
@@ -89,16 +86,13 @@ class _Sequence {
   ], circular: false);
 }
 
-/// A full turn, in degrees and radians.
+/// A full turn.
 abstract final class _FullTurn {
   static const degrees = 360.0;
   static const radians = 2 * math.pi;
 }
 
-/// When Compose's morph `Animatable` finishes, released at rest one unit
-/// from its target: an underdamped spring when its envelope drops under
-/// the visibility threshold (`estimateAnimationDurationMillis`), otherwise
-/// when it comes within the threshold.
+/// How long one shape takes to turn into the next.
 double _settleSeconds(SpringDescription spring) {
   const threshold = ExpressiveLoadingIndicatorBehavior.morphVisibilityThreshold;
   final w0 = math.sqrt(spring.stiffness / spring.mass);
@@ -128,8 +122,7 @@ double _settleSeconds(SpringDescription spring) {
   return hi;
 }
 
-/// The indeterminate cycle at [elapsed] under [spring]: which morph, how
-/// far along it, and the angle to draw at (degrees).
+/// The shape and the angle at this time.
 ({int index, double progress, double degrees}) _loadingCycle(
   Duration elapsed,
   SpringDescription spring,
@@ -155,12 +148,7 @@ double _settleSeconds(SpringDescription spring) {
   );
 }
 
-/// Where an infinite timeline's zero is. Compose's infinite animations
-/// start their clock on the first frame their coroutine awaits, the frame
-/// after the one they are composed in; a Flutter ticker started while a
-/// frame is being built counts from that frame instead. So the timeline's
-/// zero is the ticker's first tick (the oracle's frame images agree only
-/// so).
+/// The time since the animation has started.
 class _TimelineOrigin {
   Duration? _origin;
 
@@ -173,20 +161,18 @@ class _TimelineOrigin {
 // The indicator
 // ---------------------------------------------------------------------------
 
-/// The Expressive loading indicator (Compose `LoadingIndicator`, or with
-/// [contained] `ContainedLoadingIndicator`): a shape that morphs through
-/// seven library shapes as it turns — the wait for anything under about
-/// five seconds.
+/// A shape that turns and changes while something loads that takes a few
+/// seconds.
 ///
-/// With [progress] 0–1 it is determinate: a circle growing into the soft
-/// burst as it turns back half a turn (what pull-to-refresh draws while
-/// pulling).
+/// For something that takes longer, use an `ExpressiveLinearProgressIndicator`
+/// or an `ExpressiveCircularProgressIndicator`.
 ///
 /// ```dart
 /// ExpressiveLoadingIndicator(contained: true, semanticLabel: 'Loading recipes')
 /// ```
 class ExpressiveLoadingIndicator extends StatefulWidget {
-  /// A loading indicator, indeterminate unless [progress] is given.
+  /// An indicator for something that loads. With [progress] it shows how much
+  /// is done.
   const ExpressiveLoadingIndicator({
     this.progress,
     this.contained = false,
@@ -197,24 +183,22 @@ class ExpressiveLoadingIndicator extends StatefulWidget {
     super.key,
   });
 
-  /// Stateful visual overrides for the indicator and its container.
+  /// Its style, over [ExpressiveThemeData.loadingIndicatorTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// The progress 0–1, or null for the indeterminate cycle.
+  /// How much is done, from 0 to 1; null when that isn't known.
   final double? progress;
 
-  /// Whether the shape sits on its container
-  /// (`ExpressiveLoadingIndicatorTokens.containedContainerColor`, fully round).
+  /// Whether it has a round background.
   final bool contained;
 
-  /// The shape's colour: `activeIndicatorColor`, or
-  /// `containedActiveColor` when contained.
+  /// The colour; the theme's when null.
   final Color? color;
 
-  /// The container's colour when [contained].
+  /// The colour of the background; the theme's when null.
   final Color? containerColor;
 
-  /// What a screen reader says the indicator is waiting for.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -248,15 +232,13 @@ class _ExpressiveLoadingIndicatorState extends State<ExpressiveLoadingIndicator>
   final _TimelineOrigin _origin = _TimelineOrigin();
   Ticker? _ticker;
 
-  /// Under Reduce Motion ([ExpressiveMotion.reduceMotion]) the
-  /// indeterminate indicator holds its first shape instead of morphing.
+  /// Whether it stands still because the device reduces motion.
   bool _still = false;
 
-  /// Whether [_still] has been read once and the ticker set to it.
+  /// Whether it has checked that already.
   bool _followed = false;
 
-  /// Reads Reduce Motion as the indicator builds: iOS's comes as a build,
-  /// not as a change of dependencies (`rawReduceMotionOf`).
+  /// Stops the animation when the device reduces motion.
   void _followReduceMotion() {
     final still = ExpressiveMotion.of(context).reduceMotion;
     if (_followed && still == _still) return;
@@ -445,20 +427,13 @@ class _LoadingPainter extends CustomPainter {
 // Pull to refresh
 // ---------------------------------------------------------------------------
 
-/// Pull-to-refresh with the Expressive loading indicator (Compose
-/// `PullToRefreshBox` with `PullToRefreshDefaults.LoadingIndicator`).
-///
-/// Pull [child]'s scrollable down from its top: the contained indicator
-/// slides in from the top edge, its shape growing with the pull (and
-/// turning back once past the threshold); release past the threshold and
-/// [onRefresh] runs while the indicator cycles at the threshold; it
-/// slides away when the future completes.
+/// A list that is loaded again when the user pulls it down at its top.
 ///
 /// ```dart
 /// ExpressiveRefreshIndicator(onRefresh: reload, child: ListView(children: tasks))
 /// ```
 class ExpressiveRefreshIndicator extends StatefulWidget {
-  /// A pull-to-refresh around [child] that awaits [onRefresh].
+  /// A list that calls [onRefresh].
   const ExpressiveRefreshIndicator({
     required this.onRefresh,
     required this.child,
@@ -467,21 +442,21 @@ class ExpressiveRefreshIndicator extends StatefulWidget {
     super.key,
   });
 
-  /// Visual overrides for both phases of the loading indicator.
+  /// The style of the indicator, over
+  /// [ExpressiveThemeData.loadingIndicatorTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// What a completed pull runs; the indicator cycles until it completes.
-  /// Null turns the pull off.
+  /// Loads the list again. The indicator is shown until the `Future` completes.
+  /// When null, pulling does nothing.
   final Future<void> Function()? onRefresh;
 
-  /// The scrollable content.
+  /// The list.
   final Widget child;
 
-  /// Whether a pull refreshes: [onRefresh] is set.
+  /// Whether it can be pulled.
   bool get enabled => onRefresh != null;
 
-  /// What a screen reader announces while refreshing (the strings'
-  /// `refreshing` when null).
+  /// Read while it loads; "Refreshing" in the app's language when null.
   final String? semanticLabel;
 
   @override
@@ -509,7 +484,7 @@ class ExpressiveRefreshIndicator extends StatefulWidget {
   }
 }
 
-/// The state of an [ExpressiveRefreshIndicator]: [show] refreshes as if pulled.
+/// Refreshes a list from elsewhere, through a `GlobalKey`: call [show].
 class ExpressivePullToRefreshState extends State<ExpressiveRefreshIndicator>
     with SingleTickerProviderStateMixin {
   // distanceFraction: the indicator's travel as a fraction of the threshold.
@@ -522,7 +497,7 @@ class ExpressivePullToRefreshState extends State<ExpressiveRefreshIndicator>
 
   double get _threshold => ExpressivePullToRefreshBehavior.positionalThreshold;
 
-  /// Whether a refresh is running.
+  /// Whether it is loading now.
   bool get refreshing => _refreshing;
 
   @override
@@ -534,7 +509,7 @@ class ExpressivePullToRefreshState extends State<ExpressiveRefreshIndicator>
   SpringDescription get _spring =>
       ExpressiveMotion.of(context).spring(ExpressiveMotionKey.fastSpatial);
 
-  /// `calculateVerticalOffset`: the pull, with tension past the threshold.
+  /// How far the indicator is from the top.
   double _offset() {
     final adjusted = _pulled * ExpressivePullToRefreshBehavior.dragMultiplier;
     if (adjusted <= _threshold) return adjusted;
@@ -563,8 +538,7 @@ class ExpressivePullToRefreshState extends State<ExpressiveRefreshIndicator>
     }
   }
 
-  /// Runs [ExpressiveRefreshIndicator.onRefresh] with the indicator at the
-  /// threshold, as a completed pull does.
+  /// Loads the list again, as if the user had pulled it.
   Future<void> show() async {
     if (_refreshing) return;
     setState(() => _refreshing = true);

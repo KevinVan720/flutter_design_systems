@@ -1,6 +1,5 @@
-/// Clay's choices: a checkbox and a radio pressed into the background that puff
-/// up in the accent when chosen, a switch's clay ball rolling in its groove,
-/// a segmented groove whose choice rises out of it, and chips.
+/// Claymorphism's checkboxes, radio buttons, switches, segmented buttons and
+/// chips.
 library;
 
 import 'dart:math' as math;
@@ -25,15 +24,14 @@ import 'shared/error_rims.dart';
 import 'shared/focus_glow.dart';
 import 'shared/mound.dart';
 
-/// A Clay checkbox: a small square well pressed into the background; checked, it
-/// puffs up into a coral volume with a dark check drawn across it. Mixed
-/// shows a dash. [isError] tints its clay toward the danger colour.
+/// A checkbox. With [tristate] it can also be partly checked. For several with
+/// labels, use a [ClayCheckboxGroup].
 ///
 /// ```dart
 /// ClayCheckbox(value: true, onChanged: (value) {}, semanticLabel: 'Done')
 /// ```
 class ClayCheckbox extends StatelessWidget {
-  /// A checkbox at [value].
+  /// A checkbox.
   const ClayCheckbox({
     super.key,
     required this.value,
@@ -46,23 +44,23 @@ class ClayCheckbox extends StatelessWidget {
     this.autofocus = false,
   }) : assert(tristate || value != null);
 
-  /// Whether it is checked; null is mixed, with [tristate].
+  /// Whether it is checked; null for partly checked, with [tristate].
   final bool? value;
 
-  /// Called with the next value; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool?>? onChanged;
 
-  /// Whether a press steps through mixed as well.
+  /// Whether a press can also set it to null, for partly checked.
   final bool tristate;
 
-  /// Whether its value is wrong: its clay takes the danger colour.
+  /// Whether it shows an error.
   final bool isError;
 
-  /// What a screen reader calls it, when no words beside it say.
+  /// The name for a screen reader, if no text beside it says it.
   final String? semanticLabel;
 
-  /// This checkbox's own style, over [ClayThemeData.checkboxStyle]: `fill`
-  /// the checked clay, `foreground` the check, `minimumSize` its side.
+  /// The style; it overrides [ClayThemeData.checkboxStyle]. `backgroundColor`
+  /// is for a checked box, and `foregroundColor` for the check.
   ///
   /// Doesn't use `textStyle` and `iconSize`. Also uses `tapTargetSize`.
   final ClayStyle? style;
@@ -124,25 +122,15 @@ class ClayCheckbox extends StatelessWidget {
   }
 }
 
-/// Checkboxes for one question, under one label: a [ClayFormField]'s
-/// [labelText] over a box per one of [options], each beside its words with
-/// the whole row one target, and the help or the error under them. The
-/// set's value is one [Set]. [selectAllLabel] adds a box over the options,
-/// mixed (a dash) while only some are checked, the options set in under it.
-/// [direction] [Axis.horizontal] lays them along a row, wrapping.
-///
-/// Each box is its own Tab stop and Space checks it. The label names the
-/// group to a screen reader and the error (else the help) is its hint; in
-/// error each box takes the danger tint and says it is invalid. A null
-/// [onChanged] disables them.
-///
-/// Reads [style] as [ClayCheckbox] does, over [ClayThemeData.checkboxStyle].
+/// Checkboxes for one question, of which any number can be checked.
+/// [selectAllLabel] adds a checkbox above them for all options, which shows a
+/// dash when only some are checked.
 ///
 /// ```dart
 /// ClayCheckboxGroup<String>(labelText: 'Remind me', options: const ['Morning', 'Evening'], labelOf: (v) => v, value: when, onChanged: (next) => setState(() => when = next))
 /// ```
 class ClayCheckboxGroup<T> extends StatelessWidget {
-  /// A checkbox per one of [options], under one label.
+  /// Checkboxes for [options].
   const ClayCheckboxGroup({
     super.key,
     required this.options,
@@ -164,21 +152,20 @@ class ClayCheckboxGroup<T> extends StatelessWidget {
   /// The options, in order.
   final List<T> options;
 
-  /// Each option's words, beside its box, which a screen reader says too.
+  /// The label of an option.
   final String Function(T value) labelOf;
 
-  /// The checked options, the caller's; null: its own, from [initialValue].
+  /// The checked options; null lets the group keep them itself, from
+  /// [initialValue].
   final Set<T>? value;
 
-  /// The options checked at first while [value] is null.
+  /// The options checked at first, if [value] is null.
   final Set<T> initialValue;
 
-  /// Called with the checked options after a press; null disables the
-  /// group.
+  /// Called with the checked options; null disables all.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// Whether one option can be changed; all can when null. One that can't
-  /// keeps its state, also under the select-all box's press.
+  /// Whether an option can be changed; null allows all.
   final bool Function(T value)? isEnabled;
 
   /// The label above it.
@@ -187,25 +174,24 @@ class ClayCheckboxGroup<T> extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the boxes in the danger colour; null while the
-  /// answer is fine.
+  /// The error text under it. All checkboxes show the error too.
   final String? errorText;
 
-  /// Whether it must be answered: the label says so.
+  /// Whether it must be answered, which the label shows.
   final bool isRequired;
 
-  /// The words of a box over the options that checks or clears them all;
-  /// null: none.
+  /// The label of a checkbox for all options, such as "Select all"; null shows
+  /// none.
   final String? selectAllLabel;
 
-  /// Down the page (the default) or along a row.
+  /// Whether the options are in a column or in a row that wraps.
   final Axis direction;
 
-  /// Whether its label, help and error start where a text field's words do,
-  /// as [ClayFormField.inset] says.
+  /// Whether the label, the help text and the error text begin where the text
+  /// of a field does. See [ClayFormField.inset].
   final bool inset;
 
-  /// The boxes' style, over [ClayThemeData.checkboxStyle].
+  /// The style of the checkboxes; it overrides [ClayThemeData.checkboxStyle].
   ///
   /// Doesn't use `textStyle` and `iconSize`.
   final ClayStyle? style;
@@ -363,14 +349,14 @@ class _CheckRow extends StatelessWidget {
   }
 }
 
-/// The checkbox's surface alone, in [states] at [value], for a row or a cell
-/// that is itself the control.
+/// The box of a checkbox that can't be pressed, for a row that is itself the
+/// control.
 ///
 /// ```dart
 /// const ClayCheckMark(value: true, states: {})
 /// ```
 class ClayCheckMark extends StatelessWidget {
-  /// A check surface at [value].
+  /// A box that is checked when [value] is true.
   const ClayCheckMark({
     super.key,
     required this.value,
@@ -379,16 +365,16 @@ class ClayCheckMark extends StatelessWidget {
     this.style,
   });
 
-  /// Checked, unchecked, or mixed (null).
+  /// Whether it is checked; null for partly checked.
   final bool? value;
 
-  /// The control's states.
+  /// The states to show.
   final Set<WidgetState> states;
 
-  /// Whether its value is wrong.
+  /// Whether it shows an error.
   final bool isError;
 
-  /// Its resolved style.
+  /// The style, already resolved.
   final RawStyleOf? style;
 
   @override
@@ -631,21 +617,15 @@ class _DashPainter extends CustomPainter {
   bool shouldRepaint(_DashPainter old) => old.color != color;
 }
 
-/// A Clay radio: a round cup pressed into the background; the chosen one holds a
-/// coral ball that swells into it.
-///
-/// It is Flutter's [RawRadio]. Inside a [RadioGroup] (with ui_core's
-/// [RawRadioGroupTraversal] round the radios), the group holds the choice:
-/// one Tab stop, the arrows choosing as they move. On its own, [groupValue]
-/// holds it and [onChanged] hears it. A screen reader hears a radio, checked
-/// or not, one of a group.
+/// A radio button. Put several into Flutter's [RadioGroup], which keeps the
+/// chosen value, or set [groupValue] and [onChanged] on each. For radio buttons
+/// with labels, use a [ClayRadioGroup].
 ///
 /// ```dart
 /// RadioGroup<String>(groupValue: 'morning', onChanged: (v) {}, child: const Row(children: [ClayRadio<String>(value: 'morning', semanticLabel: 'Morning'), ClayRadio<String>(value: 'evening', semanticLabel: 'Evening')]))
 /// ```
 class ClayRadio<T> extends StatefulWidget {
-  /// The radio for [value], in the [RadioGroup] round it or in a group
-  /// whose choice is [groupValue].
+  /// A radio button for [value].
   const ClayRadio({
     super.key,
     required this.value,
@@ -658,28 +638,28 @@ class ClayRadio<T> extends StatefulWidget {
     this.autofocus = false,
   });
 
-  /// The value this radio stands for.
+  /// Its value.
   final T value;
 
-  /// The group's choice, outside a [RadioGroup]; this radio is chosen when
-  /// it equals [value]. Inside one, the group's.
+  /// The chosen value of the group; the button is on when it equals [value]. In
+  /// a [RadioGroup] that of the group counts.
   final T? groupValue;
 
-  /// Called with [value] when chosen, outside a [RadioGroup]; inside one,
-  /// the group hears it.
+  /// Called with [value] when it is chosen. In a [RadioGroup] that of the group
+  /// is called.
   final ValueChanged<T>? onChanged;
 
-  /// Whether it can be chosen; null: when [onChanged] is set or a
-  /// [RadioGroup] is round it.
+  /// Whether it can be chosen; null allows it if there is an [onChanged] or a
+  /// [RadioGroup].
   final bool? enabled;
 
-  /// What a screen reader calls it, when no words beside it say.
+  /// The name for a screen reader, if no text beside it says it.
   final String? semanticLabel;
 
-  /// This radio's own style, over [ClayThemeData.radioStyle]: `fill` the
-  /// ball, `minimumSize` the cup.
+  /// The style; it overrides [ClayThemeData.radioStyle]. `backgroundColor` is
+  /// for the dot.
   ///
-  /// Doesn't use `foreground`, `textStyle` and `iconSize`. Also uses
+  /// Doesn't use `foregroundColor`, `textStyle` and `iconSize`. Also uses
   /// `tapTargetSize`.
   final ClayStyle? style;
 
@@ -786,13 +766,13 @@ class _OwnRegistry<T> extends RadioGroupRegistry<T> {
   void unregisterClient(RadioClient<T> radio) {}
 }
 
-/// A radio's cup and ball alone, for a row that is itself the control.
+/// A radio button that can't be pressed, for a row that is itself the control.
 ///
 /// ```dart
 /// const ClayRadioMark(chosen: true, states: {})
 /// ```
 class ClayRadioMark extends StatelessWidget {
-  /// A cup, its ball in when [chosen].
+  /// A radio button that is on when [chosen].
   const ClayRadioMark({
     super.key,
     required this.chosen,
@@ -800,15 +780,15 @@ class ClayRadioMark extends StatelessWidget {
     this.style,
   });
 
-  /// Whether the ball is in.
+  /// Whether it is on.
   final bool chosen;
 
-  /// The control's states.
+  /// The states to show.
   final Set<WidgetState> states;
 
-  /// The radio's own style, over [ClayThemeData.radioStyle].
+  /// The style; it overrides [ClayThemeData.radioStyle].
   ///
-  /// Doesn't use `foreground`, `textStyle` and `iconSize`.
+  /// Doesn't use `foregroundColor`, `textStyle` and `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -900,24 +880,14 @@ class ClayRadioMark extends StatelessWidget {
   }
 }
 
-/// Radios and their words, one choice of [options]: each row a cup beside
-/// its text, the whole row one target. It is Flutter's [RadioGroup], each
-/// row a [RawRadio], with ui_core's [RawRadioGroupTraversal]: Tab reaches the
-/// group once, at its choice (or its first that can be chosen, also when the
-/// choice is turned off); the arrows choose as they move, round its ends and
-/// past a choice turned off, Down and Right onward (Left right to left);
-/// Space chooses. A screen reader hears each row as a radio, checked or not.
-/// A null [onChanged] disables it.
-///
-/// A row can show a swatch or a glyph between its cup and its text
-/// ([leadingOf]): a palette picker is a group of these, each palette by its
-/// colour and its name, so a screen reader hears one choice of six.
+/// Radio buttons with labels, of which one can be chosen. The arrow keys choose
+/// the next or the previous one.
 ///
 /// ```dart
 /// ClayRadioGroup<String>(options: const ['morning', 'evening'], groupValue: 'morning', labelOf: (v) => v == 'morning' ? 'Morning' : 'Evening', onChanged: (v) {})
 /// ```
 class ClayRadioGroup<T> extends StatelessWidget {
-  /// A group of [options], [groupValue] chosen.
+  /// Radio buttons for [options], of which [groupValue] is chosen.
   const ClayRadioGroup({
     super.key,
     required this.options,
@@ -931,39 +901,38 @@ class ClayRadioGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices, in order.
+  /// The options, in order.
   final List<T> options;
 
-  /// The one chosen; none when null.
+  /// The chosen option; null for none.
   final T? groupValue;
 
-  /// The text beside a choice's cup, which a screen reader says too.
+  /// Returns the label of an option.
   final String Function(T value) labelOf;
 
-  /// A swatch or a glyph between a choice's cup and its text, as a list
-  /// row's leading part: decoration, which a screen reader does not hear;
-  /// null for a choice (or the group) with none.
+  /// Returns a widget to show before the label of an option, such as a colour;
+  /// null shows none. A screen reader doesn't read it.
   ///
   /// ```dart
   /// ClayRadioGroup<RawNamedPalette>(options: const [ClayThemeData.defaultPalette], groupValue: ClayThemeData.defaultPalette, labelOf: (p) => p.label, leadingOf: ClayPaletteSwatch.new, onChanged: (p) {})
   /// ```
   final Widget? Function(T value)? leadingOf;
 
-  /// Called with the choice made; null disables the group.
+  /// Called with the value of the chosen option; null disables the group.
   final ValueChanged<T>? onChanged;
 
-  /// Whether a choice can be made; null: all can.
+  /// Whether an option can be chosen; null allows all.
   final bool Function(T value)? isEnabled;
 
-  /// Which way the rows run.
+  /// Whether it is a column or a row.
   final Axis direction;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The cups' style, over [ClayThemeData.radioStyle].
+  /// The style of the radio buttons; it overrides [ClayThemeData.radioStyle].
   ///
-  /// Doesn't use `foreground`.
+  /// Doesn't use `foregroundColor`.
   final ClayStyle? style;
 
   @override
@@ -1054,15 +1023,13 @@ class ClayRadioGroup<T> extends StatelessWidget {
   }
 }
 
-/// A Clay switch: a ball of white clay in a groove pressed into the background.
-/// On, the groove fills with the accent and the ball rolls to its end; it
-/// can be dragged. A press squashes the ball a little.
+/// A switch. It can be pressed or dragged.
 ///
 /// ```dart
 /// ClaySwitch(value: true, onChanged: (value) {}, semanticLabel: 'Reminders')
 /// ```
 class ClaySwitch extends StatefulWidget {
-  /// A switch at [value].
+  /// A switch.
   const ClaySwitch({
     super.key,
     required this.value,
@@ -1076,14 +1043,14 @@ class ClaySwitch extends StatefulWidget {
   /// Whether it is on.
   final bool value;
 
-  /// Called with the new value; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// What a screen reader calls it, when no words beside it say.
+  /// The name for a screen reader, if no text beside it says it.
   final String? semanticLabel;
 
-  /// This switch's own style, over [ClayThemeData.switchStyle]: `fill` the
-  /// groove when on, `foreground` the ball.
+  /// The style; it overrides [ClayThemeData.switchStyle]. `backgroundColor` is
+  /// for the track of a switch that is on, and `foregroundColor` for the knob.
   ///
   /// Doesn't use `textStyle` and `iconSize`. Also uses `tapTargetSize`.
   final ClayStyle? style;
@@ -1287,40 +1254,35 @@ class _ClaySwitchState extends State<ClaySwitch>
   }
 }
 
-/// Whether a glyph stands beside a part's words: not under large text
-/// (150% and up), where the text alone carry it and keep their space.
+/// Whether there is space for icons beside labels: not when the user's text is
+/// 150% or larger.
 bool _glyphsBesideWords(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(10) < 15;
 
-/// One segment of a [ClaySegmentedButton].
+/// An option of a [ClaySegmentedButton].
 @immutable
 class ClaySegment<T> {
-  /// A segment for [value], reading [label].
+  /// An option for [value] with [label].
   const ClaySegment({required this.value, required this.label, this.icon});
 
   /// The value it stands for.
   final T value;
 
-  /// Its text.
+  /// The label.
   final Widget label;
 
-  /// A glyph before its text; under large text the text stands alone.
+  /// An icon before the label. It doesn't show with very large text.
   final Widget? icon;
 }
 
-/// A Clay segmented button: a groove pressed into the background holding its
-/// segments; the chosen one rises out of it as a white clay thumb that
-/// slides from segment to segment. Every segment is as wide as the widest.
-/// It fills its row below 600 px; above, it hugs its segments. One choice of
-/// several, it is a radio group: one Tab stop, on the choice; the arrows
-/// choose as they move, round its ends; a screen reader hears each segment
-/// as a radio, checked or not.
+/// Options side by side in one frame, of which one is chosen, such as day, week
+/// and month. All options have the same width.
 ///
 /// ```dart
 /// ClaySegmentedButton<String>(segments: const [ClaySegment(value: 'week', label: Text('Week')), ClaySegment(value: 'month', label: Text('Month'))], selected: 'week', onChanged: (value) {})
 /// ```
 class ClaySegmentedButton<T> extends StatelessWidget {
-  /// A segmented button over [segments], [selected] chosen.
+  /// A segmented button with [segments], of which [selected] is chosen.
   const ClaySegmentedButton({
     super.key,
     required this.segments,
@@ -1331,23 +1293,23 @@ class ClaySegmentedButton<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The segments, two or more.
+  /// The options, two or more.
   final List<ClaySegment<T>> segments;
 
-  /// The chosen segment's value.
+  /// The value of the chosen option.
   final T selected;
 
-  /// Called with the value chosen; null turns it off.
+  /// Called with the value the user chose; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Whether it fills its row; null: below 600 px of window.
+  /// Whether it fills its row; null does so in a window under 600 wide.
   final bool? expanded;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// This button's own style, over [ClayThemeData.segmentedButtonStyle]:
-  /// `fill` the thumb, `foreground` the chosen words.
+  /// The style; it overrides [ClayThemeData.segmentedButtonStyle].
+  /// `backgroundColor` and `foregroundColor` are for the chosen option.
   ///
   /// Also uses `tapTargetSize`.
   final ClayStyle? style;
@@ -1657,16 +1619,15 @@ class _Segment<T> extends StatelessWidget {
   }
 }
 
-/// A Clay chip: a small pill of white clay; on, it warms toward the accent
-/// and shows a check before its text. [onSelected] makes it a filter chip;
-/// with [onPressed] instead it is an action chip; with [onDeleted] it shows
-/// a remove key at its end.
+/// A chip: a short text on a small surface. With [onSelected] it is a filter
+/// that can be on or off, with [onPressed] a button, and with [onDeleted] it
+/// has a button to remove it.
 ///
 /// ```dart
 /// ClayChip(label: const Text('Morning'), selected: true, onSelected: (on) {})
 /// ```
 class ClayChip extends StatelessWidget {
-  /// A chip reading [label].
+  /// A chip with [label].
   const ClayChip({
     super.key,
     required this.label,
@@ -1679,27 +1640,26 @@ class ClayChip extends StatelessWidget {
     this.focusNode,
   });
 
-  /// Its text.
+  /// The label.
   final Widget label;
 
-  /// Whether a filter chip is on.
+  /// Whether a filter is on.
   final bool selected;
 
-  /// Called with the new state of a filter chip; null with [onPressed]
-  /// null turns it off.
+  /// Called with the new value of a filter.
   final ValueChanged<bool>? onSelected;
 
-  /// Called when an action chip is pressed.
+  /// Called when it is pressed; null for a chip that can't be pressed.
   final VoidCallback? onPressed;
 
-  /// Called by the remove key; null shows none.
+  /// Called when its remove button is pressed; null shows none.
   final VoidCallback? onDeleted;
 
-  /// A glyph before its text (an off filter chip's; on, the check stands
-  /// there).
+  /// An icon before the label. When a filter is on, a check mark is in its
+  /// place.
   final Widget? icon;
 
-  /// This chip's own style, over [ClayThemeData.chipStyle].
+  /// The style; it overrides [ClayThemeData.chipStyle].
   ///
   /// Also uses `tapTargetSize`.
   final ClayStyle? style;

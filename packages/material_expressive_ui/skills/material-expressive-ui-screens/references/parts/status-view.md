@@ -16,9 +16,9 @@ A status view says what happened to a part of the page and what people can do ab
 
 - `Widget? message`: Explains the failure.
 
-`ExpressiveStatusView.error(…)`: Failed: `title`, why in `message`, and a retry when `onRetry` is set. Also takes `required Widget title`, `VoidCallback? onRetry`, `Widget? retryLabel`, `Widget? icon = const ExpressiveGlyph(RawGlyph.error)`.
+`ExpressiveStatusView.error(…)`: A page that has failed, with a button to try again when there is an `onRetry`. Also takes `required Widget title`, `VoidCallback? onRetry`, `Widget? retryLabel`, `Widget? icon = const ExpressiveGlyph(RawGlyph.error)`.
 
-`ExpressiveStatusView.success(…)`: Done: `title`, what follows in `message`, and the next step when `actionLabel` and `onAction` are set. Also takes `required Widget title`, `Widget? actionLabel`, `VoidCallback? onAction`, `Widget icon = const ExpressiveGlyph(RawGlyph.check)`.
+`ExpressiveStatusView.success(…)`: A page that says that something is done, with a button when there is an `actionLabel`. Also takes `required Widget title`, `Widget? actionLabel`, `VoidCallback? onAction`, `Widget icon = const ExpressiveGlyph(RawGlyph.check)`.
 
 Used with it: [`ExpressiveFilledButton`](button.md).
 

@@ -16,7 +16,7 @@ A tree view shows items within items, which open and close in place.
 
 - `required ClayTreeController<T> controller`: The nodes and their state.
 - `required String Function(T) labelOf`: A node's label.
-- `Widget Function(BuildContext, T)? itemBuilder`: A node's row content as a widget, over `labelOf`'s words: a name with a count, a tag after it.
+- `Widget Function(BuildContext, T)? itemBuilder`: Builds the content of a row, in place of the text from `labelOf`.
 - `Widget? Function(T)? iconOf`: A node's icon.
 - `ValueChanged<T>? onActivate`: A node opened (Enter, or a tap on a leaf).
 - `String? semanticLabel`: What a screen reader calls it.

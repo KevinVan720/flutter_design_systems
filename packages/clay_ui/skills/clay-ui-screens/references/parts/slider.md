@@ -16,11 +16,11 @@ A slider sets a value by moving a handle along a track.
 
 - `required double value`: Where the ball sits.
 - `required ValueChanged<double>? onChanged`: The new value as the ball moves; null turns the slider off.
-- `double min = 0`: The groove's start.
+- `double min = 0`: The smallest value.
 - `double max = 1`: The groove's end.
 - `int? divisions`: How many steps it snaps to; null: any value.
-- `ValueChanged<double>? onChangeStart`: A drag begun.
-- `ValueChanged<double>? onChangeEnd`: A drag ended.
+- `ValueChanged<double>? onChangeStart`: Called when a drag begins.
+- `ValueChanged<double>? onChangeEnd`: Called when a drag ends.
 - `String? semanticLabel`: What a screen reader calls it.
 - `String Function(double)? semanticFormatterCallback`: How a screen reader says the value ((v) => '${v.round()} km'); null reads a percentage, as Flutter's Slider does.
 - `FocusNode? focusNode`

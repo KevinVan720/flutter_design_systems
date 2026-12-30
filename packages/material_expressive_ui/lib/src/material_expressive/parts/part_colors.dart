@@ -2,9 +2,7 @@ import 'dart:ui' show Color;
 
 import '../color.dart';
 
-/// The colours a whole's parts take in turn, in a donut and in a meter of
-/// several amounts: `primary`, `tertiary`, `secondary`, `outline`,
-/// `inverseSurface`.
+/// The colours for a donut chart or a meter, in their order.
 List<Color> expressivePartColors(ExpressiveColorScheme colors) => [
   colors.primary,
   colors.tertiary,

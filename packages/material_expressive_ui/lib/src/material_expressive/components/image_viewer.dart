@@ -1,5 +1,4 @@
-/// Images over the whole screen, one at a time, under an app bar and over a
-/// floating toolbar.
+/// Images over the whole screen.
 library;
 
 import 'dart:math' as math;
@@ -22,11 +21,9 @@ import 'loading.dart';
 
 export 'package:ui_core/ui_core.dart' show RawViewerImage;
 
-/// A small picture that opens the image viewer at itself: one of [images], as
-/// large as the box it is given.
+/// A small picture that opens [images] over the whole screen.
 ///
-/// The viewer opens out of it, and closes into the small picture of the image
-/// shown last.
+/// It is as large as the space it gets.
 ///
 /// ```dart
 /// const AspectRatio(aspectRatio: 3 / 2, child: ExpressiveThumbnail(images: [RawViewerImage(AssetImage('images/walk.jpg'), title: 'A path through birch trees')], index: 0))
@@ -45,19 +42,19 @@ class ExpressiveThumbnail extends StatelessWidget {
     this.style,
   });
 
-  /// The images the viewer turns through.
+  /// The images in the viewer.
   final List<RawViewerImage> images;
 
-  /// Which of them this is.
+  /// The index of its image.
   final int index;
 
-  /// Your own small picture, in place of the image's.
+  /// Shown instead of the image, such as a smaller file.
   final Widget? child;
 
-  /// What a press does; null: it opens the viewer.
+  /// Called when pressed; null opens the viewer.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says; null: the image's title.
+  /// The name for a screen reader; the title of the image when null.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -66,10 +63,9 @@ class ExpressiveThumbnail extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// This picture's style, over [ExpressiveThemeData.imageTheme].
+  /// Its style, over [ExpressiveThemeData.imageTheme].
   ///
-  /// Reads only `backgroundColor` (what is under the picture), `outline`,
-  /// `side`, `shape` and `shadows`.
+  /// Uses only `backgroundColor`, `outline`, `side`, `shape` and `shadows`.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -169,17 +165,12 @@ class ExpressiveThumbnail extends StatelessWidget {
   }
 }
 
-/// Shows [images] over the whole app, one at a time, from the [initialIndex]th
-/// on: turned with a swipe or the arrow keys, zoomed with a pinch, a double tap
-/// or the wheel, put away with a pull, Escape, Space or its button. Completes
-/// with the index of the image shown last.
+/// Opens [images] over the whole app, one at a time, starting with
+/// [initialIndex]. They can be turned and zoomed. Returns the index of the last
+/// one shown.
 ///
-/// The images stand on the page's surface, under an app bar with their words and
-/// over a floating toolbar that says which one it is, with the buttons where
-/// there is a mouse. It opens out of the image's [ExpressiveThumbnail], where one
-/// is on the page, and closes into that of the image shown last.
-/// [actionsBuilder] adds buttons to the app bar (share, delete) for the image
-/// shown.
+/// [actionsBuilder] adds buttons for the image that shows, such as one to share
+/// it.
 ///
 /// ```dart
 /// showExpressiveImageViewer(context, images: photos, actionsBuilder: (context, index) => [ExpressiveIconButton(const Icon(ExpressiveSymbols.share), semanticLabel: 'Share', onPressed: () {})])

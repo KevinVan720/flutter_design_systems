@@ -13,12 +13,12 @@ An inline calendar keeps a month on the page, where people choose a day.
 `KeycapCalendar(…)`
 
 - `required RawCalendarController controller`: What is chosen, and which month shows.
-- `ValueChanged<DateTime>? onChanged`: Called with each day chosen.
+- `ValueChanged<DateTime>? onChanged`: Called with the day that the user chose.
 - `int months = 1`: How many months show side by side.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as "Last 7 days", beside the months or in a row over them, the one with the days chosen marked.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by name, such as "Last 7 days", beside the months or in a row above them.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `double? maxTextScale = 2`: The most the reader's text size grows the days: past it the grid would outgrow a phone.
+- `double? maxTextScale = 2`: The most it grows with the user's text size, as a multiple; null has no limit.
 
 ## Choose a day on the calendar
 

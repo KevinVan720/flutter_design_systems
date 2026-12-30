@@ -15,15 +15,15 @@ A floating action button stays within reach while the page scrolls.
 
 - `required Widget icon`: Symbol on the floating action.
 - `required VoidCallback? onPressed`: Creates a note and updates the count.
-- `String? semanticLabel`: What a screen reader says: the action (`New message`).
-- `ExpressiveFabSize size = ExpressiveFabSize.standard`: The size: 56, 80 or 96dp.
-- `ExpressiveFabColor color = ExpressiveFabColor.primaryContainer`: The colour style.
-- `bool lowered = false`: Whether the FAB sits low (`loweredElevation`: level 1 rather than 3), for a FAB over a surface that already floats.
-- `String? tooltip`: A tooltip message, announced as the FAB's hint.
+- `String? semanticLabel`: The name for a screen reader, such as `New message`.
+- `ExpressiveFabSize size = ExpressiveFabSize.standard`: The size.
+- `ExpressiveFabColor color = ExpressiveFabColor.primaryContainer`: The colours.
+- `bool lowered = false`: Whether its shadow is lower, for a button over something that already floats.
+- `String? tooltip`: The text of its tooltip.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
-`ExpressiveFloatingActionButton.extended(…)`: An extended FAB (Flutter's `FloatingActionButton.extended`): the icon and a label on a pill 56, 80 or 96dp tall (Compose's `Small`/`Medium`/`LargeExtendedFloatingActionButton` with `expanded`). Also takes `required Widget label`, `bool expanded = true`, `Widget? mark`. Without `semanticLabel`.
+`ExpressiveFloatingActionButton.extended(…)`: A floating button with an icon and a `label`. Also takes `required Widget label`, `bool expanded = true`, `Widget? mark`. Without `semanticLabel`.
 
 ## Its pieces
 

@@ -1,6 +1,4 @@
-/// What a Keycap field shows while you edit in it, in place of Material's
-/// and Cupertino's: the menu over a selection (menu rows on a keycap panel), the selection
-/// handles (a small accent key on a stem) and the lens.
+/// What Keycap's fields show for selected text: the menu, the handles and the magnifier.
 library;
 
 import 'dart:math' as math;
@@ -14,34 +12,29 @@ import 'select.dart';
 import 'cap.dart' show keycapSmallCorner;
 import 'theme.dart';
 
-/// The menu over a selection in a Keycap field: Cut, Copy, Paste, Select
-/// All and what else the platform offers, as menu rows ([KeycapMenuRow]) on a keycap plastic panel
-/// ([KeycapMenuPanel]), the highlighted row on a plate of modifier plastic. On a phone it
-/// stands as one row over the selection (under it where there is no room
-/// above); on a desktop it is a column at the pointer. ui_core's
-/// [RawTextSelectionMenu] places it and words its entries in the platform's
-/// words.
+/// The menu for selected text in a field, with Cut, Copy, Paste, Select all and what else the platform has. On a phone
+/// it is a row above the selection, on a desktop a list at the pointer.
+///
+/// Keycap's fields have it already. Use it for a text field of your own.
 ///
 /// ```dart
 /// RawTextField(contextMenuBuilder: KeycapTextContextMenu.editable)
 /// ```
 class KeycapTextContextMenu extends StatelessWidget {
-  /// A menu of [buttonItems] at [anchors].
+  /// A menu with [buttonItems] at [anchors].
   const KeycapTextContextMenu({
     super.key,
     required this.anchors,
     required this.buttonItems,
   });
 
-  /// Where the selection is: the menu stands above it, or below where there
-  /// is no room above.
+  /// The position of the selection. The menu is above it, or below when there is no space.
   final TextSelectionToolbarAnchors anchors;
 
-  /// What the menu offers.
+  /// The actions in the menu.
   final List<ContextMenuButtonItem> buttonItems;
 
-  /// The menu for [editableTextState]'s selection: a field's
-  /// `contextMenuBuilder`.
+  /// The menu for the selection of [editableTextState], for a field's `contextMenuBuilder`.
   static Widget editable(
     BuildContext context,
     EditableTextState editableTextState,
@@ -135,12 +128,8 @@ class KeycapTextContextMenu extends StatelessWidget {
   }
 }
 
-/// A Keycap field's selection handles: a small key in the accent plastic, its front a shade darker
-/// under its top, on a stem of the same colour. On Android
-/// it hangs under each end of the selection (and under the caret); on iOS
-/// its stem runs the line's height with the key at its outer end, as iOS
-/// draws its own, and a tap on it does nothing. A desktop has none: a
-/// pointer selects.
+/// The handles at the ends of selected text. A desktop has none. Keycap's fields have them already; use this for a text
+/// field of your own.
 ///
 /// ```dart
 /// RawTextField(selectionControls: KeycapTextSelectionControls.of(defaultTargetPlatform))
@@ -302,16 +291,13 @@ class _UntappedHandles extends RawTextSelectionControls {
   }
 }
 
-/// A Keycap field's lens on Android and iOS: the page under the finger on a keycap panel's rounded card with a
-/// hairline round it and a soft shadow outside it, placed and
-/// moved as the platform's own (ui_core's [RawTextMagnifier]). None on a
-/// desktop.
+/// The magnifier under the finger in a text field, on Android and iOS.
 ///
 /// ```dart
 /// RawTextField(magnifierConfiguration: KeycapTextMagnifier.configuration)
 /// ```
 abstract final class KeycapTextMagnifier {
-  /// The lens for a field's `magnifierConfiguration`.
+  /// The magnifier for a field's `magnifierConfiguration`.
   static final TextMagnifierConfiguration configuration =
       TextMagnifierConfiguration(
         magnifierBuilder: (context, controller, magnifierInfo) {

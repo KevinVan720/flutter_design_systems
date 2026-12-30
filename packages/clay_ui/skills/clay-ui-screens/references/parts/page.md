@@ -18,26 +18,26 @@ The app itself: theme, dark theme, ground, toasts, page motion.
 - `TransitionBuilder? builder`
 - `String? title`
 - `GenerateAppTitle? onGenerateTitle`
-- `Color? color`: The app's colour in the operating system's task switcher; null, the accent in light mode.
-- `ClayThemeData? theme`: The theme in light mode; null, `palette` in light mode.
-- `ClayThemeData? darkTheme`: The theme in dark mode; null, `palette` in dark mode.
-- `RawNamedPalette? palette`: The palette in light and dark mode where `theme` or `darkTheme` is null: the app's own (built with `RawNamedPalette`); null, Clay's own.
+- `Color? color`: The app's colour in the platform's app switcher; null uses the accent colour of light mode.
+- `ClayThemeData? theme`: The theme in light mode; null uses the `palette`.
+- `ClayThemeData? darkTheme`: The theme in dark mode; null uses the `palette`.
+- `RawNamedPalette? palette`: The palette of the themes you don't give; null uses `ClayThemeData.defaultPalette`.
 - `Brightness? brightness`: Light or dark; null follows the platform.
-- `ClayDensity? density`: How tight the controls stand, in light and dark mode; null keeps the theme's own.
+- `ClayDensity? density`: How much space the controls take, in light and dark mode; null uses the themes'.
 - `Locale? locale`
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`
 - `LocaleListResolutionCallback? localeListResolutionCallback`
-- `LocaleResolutionCallback? localeResolutionCallback`: Picks the app's locale from the device's first one when `localeListResolutionCallback` is null or gives none, as `WidgetsApp.localeResolutionCallback` does.
+- `LocaleResolutionCallback? localeResolutionCallback`: Picks the language from the first language of the device.
 - `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`
-- `bool showPerformanceOverlay = false`: Whether a performance overlay stands over the app, as `WidgetsApp.showPerformanceOverlay` shows it.
-- `bool showSemanticsDebugger = false`: Whether the app shows what the semantics tree reports instead of itself, as `WidgetsApp.showSemanticsDebugger` does.
+- `bool showPerformanceOverlay = false`: Whether Flutter's performance overlay shows.
+- `bool showSemanticsDebugger = false`: Whether to show what a screen reader reads, over the app.
 - `bool debugShowCheckedModeBanner = true`
 - `Map<ShortcutActivator, Intent>? shortcuts`
 - `Map<Type, Action<Intent>>? actions`
 - `String? restorationScopeId`
-- `ScrollBehavior? scrollBehavior`: How the app's scroll views scroll; null, `ClayScrollBehavior`: Clay's thin bar on a desktop, the stretch on Android.
+- `ScrollBehavior? scrollBehavior`: How the app's scroll views scroll; null uses `ClayScrollBehavior`.
 
-`ClayApp.router(…)`: An app on a `Router`: `routerConfig` (a go_router's, say), or `routerDelegate` with `routeInformationParser` and `routeInformationProvider`. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`ClayApp.router(…)`: An app whose pages come from a `Router`, with a `routerConfig` or a `routerDelegate`. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
 
 ## `ClayScreen`
 
@@ -46,12 +46,12 @@ Every page: its bar, its scrolling body, its footer with the coral key.
 `ClayScreen(…)`
 
 - `required Widget body`: The page's content.
-- `Widget? topBar`: The bar over it, usually a `ClayTopBar`; null on a root that opens on its own head.
-- `Widget? footer`: The page's one action, a coral key.
-- `bool scroll = true`: Whether the page scrolls; false gives `body` the height left, to scroll itself.
-- `bool fullBleed = false`: Whether `body` takes the whole width with no margins of the page's.
-- `ScrollController? scrollController`: The page's scroll controller.
-- `double? maxWidth`: The widest the page's own column stands, inside its margins, at the start of the page's column: `ClayMetrics.readingWidth` for a list or a form a reader follows down the page.
+- `Widget? topBar`: The bar at the top, usually a `ClayTopBar`.
+- `Widget? footer`: The main button of the page, usually a `ClayButton.filled`.
+- `bool scroll = true`: Whether the page scrolls.
+- `bool fullBleed = false`: Whether `body` fills the width, without the margins of the page.
+- `ScrollController? scrollController`: The scroll controller of the page.
+- `double? maxWidth`: The largest width of the content; null uses `ClayMetrics.pageWidth`.
 
 ## `ClayPageRoute`
 
@@ -69,10 +69,10 @@ An icon on a small piece of coloured clay.
 
 `ClayIconTile(…)`
 
-- `required Widget child`: The glyph.
+- `required Widget child`: The icon.
 - `ClayTint? tint`
-- `Color? color`: A colour of its own instead of `tint`.
-- `double size = 36`: Its side.
+- `Color? color`: A colour of your own in place of `tint`.
+- `double size = 36`: The width and height.
 
 ## Its pieces
 

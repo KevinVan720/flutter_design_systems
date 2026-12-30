@@ -155,7 +155,7 @@ class NeumorphicTextContextMenu extends StatelessWidget {
   /// The actions in the menu.
   final List<ContextMenuButtonItem> buttonItems;
 
-  /// The menu for the selection of [editableTextState], for a field's `contextMenuBuilder`.
+  /// The menu for the selection of [state], for a field's `contextMenuBuilder`.
   static Widget editable(BuildContext context, EditableTextState state) =>
       NeumorphicTextContextMenu(
         anchors: state.contextMenuAnchors,

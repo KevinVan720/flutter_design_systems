@@ -28,6 +28,8 @@
 - A button in a `RetroDesktopTextField` or a `RetroDesktopInputGroup` takes the field's height. Under a pointer it made
   the field 4 px higher. A `RetroDesktopDateTimePicker` is as high as the other fields, and so is a `RetroDesktopSelect`
   under a finger.
+- The space after such a button is the same as above it, for a finger and for a mouse, right to left too: it stands
+  inside the field's sunken edge on three sides. There was a gap of 4 to 6 px behind it.
 - Under a pointer a `RetroDesktopDateField` and a `RetroDesktopTimeField` are drawn as high as a
   `RetroDesktopTextField`. They were 2 px lower. At 200 % text size a `RetroDesktopSelect` is as high as the other
   fields under a finger; it was 4 px higher.

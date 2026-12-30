@@ -16,7 +16,7 @@ A grouped list puts rows that belong together under one name.
 
 - `required List<Widget> children`: The rows.
 - `Widget? header`: A header over the slab.
-- `Widget? headerTrailing`: An action at the header's end.
+- `Widget? headerTrailing`: A widget at the end of the `header`, such as a button.
 - `Widget? footer`: A note under the slab.
 - `double? dividerIndent`: Where the grooves between rows start; by default the first row's text.
 

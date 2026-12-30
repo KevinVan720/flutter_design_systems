@@ -1,4 +1,4 @@
-/// A palette's swatch, for the choice that picks a palette.
+/// A small preview of a palette.
 library;
 
 import 'dart:math' as math;
@@ -11,19 +11,11 @@ import 'component_themes.dart';
 import 'parts/part_style.dart';
 import 'theme.dart';
 
-/// A palette (a [RawNamedPalette]: its primary and its surface, in light and
-/// dark mode) as a settings choice draws it beside the palette's name: Material's round
-/// colour option, the palette's primary as a disc inside a ring of its
-/// surface, as they show in light or dark mode.
+/// The colours of a palette as a small disc, for a setting where people choose
+/// a [RawNamedPalette].
 ///
-/// It is edged in the theme's `outline` role, so it keeps its edge on every
-/// background it stands on (a page, a menu, a selected row), in light and dark mode,
-/// whatever its own colours. It takes the size of an icon where it stands
-/// (the ambient [IconTheme]: 24 in a radio row or a list row), so it goes in
-/// a row's leading place: an `ExpressiveRadioOption`'s or an
-/// `ExpressiveListTile`'s `leading`. The name beside it says which palette
-/// it is: the swatch itself is left out of the semantics tree unless given a
-/// [semanticLabel].
+/// It is as large as an icon, so it can be the `leading` of a row. A screen
+/// reader skips it unless it has a [semanticLabel].
 ///
 /// ```dart
 /// ExpressiveRadioGroup<String>(
@@ -41,7 +33,7 @@ import 'theme.dart';
 /// )
 /// ```
 class ExpressivePaletteSwatch extends StatelessWidget {
-  /// [palette]'s swatch, [size] across.
+  /// A picture of [palette].
   const ExpressivePaletteSwatch(
     this.palette, {
     this.size,
@@ -51,25 +43,22 @@ class ExpressivePaletteSwatch extends StatelessWidget {
     super.key,
   });
 
-  /// Visual overrides: the edge's colour (outline).
+  /// Its style.
   ///
-  /// Reads only `outline` and `iconSize`.
+  /// Uses only `outline` and `iconSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// The palette it shows: its first swatch (its primary) fills the disc,
-  /// the rest share the ring round it, in order from the top.
+  /// The palette. Its first colour is in the middle, the others are around it.
   final RawNamedPalette palette;
 
-  /// Its width and height; null takes the ambient [IconTheme]'s size, 24
-  /// when none is set.
+  /// Its size; when null, that of the [IconTheme], or else 24.
   final double? size;
 
-  /// Whether it shows the palette in light or dark mode; null follows the
-  /// theme in scope.
+  /// Whether it shows the colours of light or of dark mode; null follows the
+  /// theme.
   final Brightness? brightness;
 
-  /// What a screen reader says for it alone; null leaves it out, for the
-  /// label beside it says it.
+  /// The name for a screen reader; null when the palette's name is beside it.
   final String? semanticLabel;
 
   @override
@@ -116,7 +105,7 @@ class ExpressivePaletteSwatch extends StatelessWidget {
   }
 }
 
-/// The disc, the ring of the other swatches and the outline round both.
+/// Draws the disc, the ring around it and the outline.
 class _SwatchPainter extends CustomPainter {
   const _SwatchPainter({
     required this.swatches,
@@ -128,7 +117,7 @@ class _SwatchPainter extends CustomPainter {
   final Color edge;
   final bool clockwise;
 
-  /// The outline's width.
+  /// The width of the outline.
   static const double edgeWidth = 1;
 
   @override

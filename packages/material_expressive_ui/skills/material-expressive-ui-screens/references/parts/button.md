@@ -27,7 +27,7 @@ A button runs an action on the current screen.
 - `FocusNode? focusNode`: Supplies the FocusNode owned by the caller.
 - `bool autofocus = false`: Requests keyboard focus when the control first appears.
 
-`ExpressiveFilledButton.tonal(…)`: A tonal button (Compose `FilledTonalButton`, Flutter's `FilledButton.tonal`).
+`ExpressiveFilledButton.tonal(…)`: A tonal button with `child` as its label.
 
 ## Its pieces
 

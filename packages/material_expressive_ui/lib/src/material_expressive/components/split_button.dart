@@ -1,4 +1,4 @@
-/// Split buttons with a primary action and an expandable menu.
+/// Split buttons: a button with a menu beside it.
 library;
 
 import 'dart:math' as math;
@@ -41,43 +41,40 @@ import '../theme.dart';
 import 'overlays.dart' show ExpressiveBackHandle;
 import '../parts/child_widgets.dart';
 
-/// The four split-button styles (`SplitButtonDefaults.LeadingButton` and
-/// its `Tonal…`, `Outlined…`, `Elevated…` forms).
+/// The kinds of split buttons.
 enum ExpressiveSplitButtonKind {
-  /// `primary`: the highest emphasis.
+  /// In the main colour, for the most important action.
   filled,
 
-  /// `secondaryContainer`.
+  /// In a light secondary colour.
   tonal,
 
-  /// An outline, no fill.
+  /// With a border.
   outlined,
 
-  /// `surfaceContainerLow`, lifted.
+  /// With a shadow.
   elevated,
 }
 
-/// The five split-button sizes: the container height.
+/// The heights of a split button.
 enum ExpressiveSplitButtonSize {
-  /// 32dp by its tokens; drawn at the small size's 40dp inside the layout,
-  /// as Compose draws it (the halves' `defaultMinSize`).
+  /// 32 in Material's list, but drawn 40 high, as Android does.
   extraSmall,
 
-  /// 40dp: the default.
+  /// 40, the usual height.
   small,
 
-  /// 56dp.
+  /// 56.
   medium,
 
-  /// 96dp: a hero size.
+  /// 96.
   large,
 
-  /// 136dp: a hero size.
+  /// 136.
   extraLarge,
 }
 
-/// One size's tokens: `SplitButton*Tokens` and the `ButtonDefaults` ladder
-/// Compose's samples size the content with.
+/// The sizes in a split button of one height.
 @immutable
 class _SplitMetrics {
   const _SplitMetrics({
@@ -207,16 +204,11 @@ class _SplitMetrics {
   final double iconSpacing;
   final ExpressiveTypeKey textStyle;
 
-  /// A half's smallest height: the size's height as the samples'
-  /// `heightIn(min = size)` sets it, but never under the small height —
-  /// both halves' rows carry `defaultMinSize(minHeight =
-  /// SmallContainerHeight)`, which `SplitButtonLayout`'s intrinsic
-  /// measure honours, so Compose draws an XS split button 40dp tall.
+  /// The least height of both halves.
   double get minHeight =>
       math.max(height, ExpressiveSplitButtonSmallTokens.containerHeight);
 
-  /// [minHeight] at the reader's text size: both halves grow by the label's
-  /// line, as a button's words grow it, and keep one height.
+  /// [minHeight], or more when the text is set larger.
   double heightIn(BuildContext context) => RawControlBox.grownHeight(
     context,
     minHeight,
@@ -224,12 +216,11 @@ class _SplitMetrics {
   );
 }
 
-/// The outer corner: the container shape token's (fully round).
+/// The outer corners, which are round.
 ExpressiveCornerSize _outer(ExpressiveShapes shapes) =>
     shapes.of(ExpressiveSplitButtonSmallTokens.containerShape).topStart;
 
-/// `leadingButtonShapesFor(height)`: full start corners, the size's inner
-/// end corners, tightening when pressed; no checked shape.
+/// The shapes of the first half.
 ExpressivePressShapes _leadingShapes(
   ExpressiveShapes shapes,
   _SplitMetrics metrics,
@@ -247,8 +238,7 @@ ExpressivePressShapes _leadingShapes(
   );
 }
 
-/// `trailingButtonShapesFor(height)`: the mirror of the leading shapes,
-/// checking to a circle (`TrailingCheckedShape`).
+/// The shapes of the second half. It is round while the menu is open.
 ExpressivePressShapes _trailingShapes(
   ExpressiveShapes shapes,
   _SplitMetrics metrics,
@@ -269,9 +259,7 @@ ExpressivePressShapes _trailingShapes(
   );
 }
 
-/// `Modifier.padding(contentPadding)` as Compose measures it: each side
-/// rounded to whole device pixels (`roundToPx`), so a 12dp side at a
-/// fractional density lands where Compose puts it.
+/// A space on both sides, in whole pixels of the device.
 EdgeInsetsDirectional _snappedPadding(
   BuildContext context,
   double start,
@@ -282,7 +270,7 @@ EdgeInsetsDirectional _snappedPadding(
   return EdgeInsetsDirectional.only(start: snap(start), end: snap(end));
 }
 
-/// What a split-button half paints with.
+/// The colours, border and shadow of a half.
 @immutable
 class _SplitPaint {
   const _SplitPaint({
@@ -333,9 +321,7 @@ const ExpressiveStateElevation _elevatedElevation = ExpressiveStateElevation(
   disabled: ExpressiveElevatedButtonTokens.disabledContainerElevation,
 );
 
-/// `ButtonDefaults.buttonColors`, `filledTonalButtonColors`,
-/// `outlinedButtonColors` and `elevatedButtonColors` with their elevations
-/// and `outlinedButtonBorder`, as the split button's halves default to.
+/// The colours, border and shadow of a split button.
 _SplitPaint _splitPaint(
   ExpressiveColorScheme colors,
   ExpressiveSplitButtonKind kind, {
@@ -436,12 +422,11 @@ _SplitPaint _splitPaint(
   }
 }
 
-/// `SplitButtonLayout`: [trailing] at its own width, [leading] in what is
-/// left, both as tall as the taller, [spacing] apart (the size's
-/// `between-space` when null). The pair keeps the touch target (the minimum size);
-/// its halves draw at their own size.
+/// Puts two halves of your own side by side as a split button.
+///
+/// For a label with a menu, use an [ExpressiveSplitButton].
 class ExpressiveSplitButtonLayout extends StatelessWidget {
-  /// A split button layout of [leading] and [trailing].
+  /// Puts [leading] and [trailing] side by side.
   const ExpressiveSplitButtonLayout({
     required this.leading,
     required this.trailing,
@@ -450,16 +435,16 @@ class ExpressiveSplitButtonLayout extends StatelessWidget {
     super.key,
   });
 
-  /// The leading button: an [ExpressiveSplitLeadingButton].
+  /// The first half, an [ExpressiveSplitLeadingButton].
   final Widget leading;
 
-  /// The trailing button: an [ExpressiveSplitTrailingButton].
+  /// The second half, an [ExpressiveSplitTrailingButton].
   final Widget trailing;
 
-  /// The size whose `between-space` separates the halves.
+  /// The size, which decides the space between the halves.
   final ExpressiveSplitButtonSize size;
 
-  /// The gap between the halves; the size's `between-space` when null.
+  /// The space between the halves; that of the [size] when null.
   final double? spacing;
 
   @override
@@ -574,7 +559,7 @@ class _RenderSplitPair extends RenderBox
     return math.max(_touchHeight, _faceHeight(width));
   }
 
-  /// Side by side, the halves' height: the taller half's.
+  /// The height of the taller half.
   double _faceHeight(double width) {
     final trailingWidth = lastChild!.getMaxIntrinsicWidth(double.infinity);
     return math.max(
@@ -696,11 +681,9 @@ class _RenderSplitPair extends RenderBox
   }
 }
 
-/// A split button's leading half (`SplitButtonDefaults.LeadingButton` and
-/// its styles): [child] in a row, the size's leading padding around it,
-/// the end corners tightening on press.
+/// The first half of a split button.
 class ExpressiveSplitLeadingButton extends StatelessWidget {
-  /// A leading button showing [child] that runs [onPressed].
+  /// A first half with [child].
   const ExpressiveSplitLeadingButton({
     required this.onPressed,
     required this.child,
@@ -712,17 +695,16 @@ class ExpressiveSplitLeadingButton extends StatelessWidget {
     super.key,
   });
 
-  /// What a tap does; null disables the half.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// The content: an icon and a label, usually ([ExpressiveSplitButton]
-  /// lays them out the way Compose's samples do).
+  /// The content, usually an icon and a label.
   final Widget child;
 
   /// The kind.
   final ExpressiveSplitButtonKind kind;
 
-  /// Stateful visual overrides for this half or both halves.
+  /// Its style, over [ExpressiveThemeData.splitButtonTheme].
   ///
   /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
@@ -730,7 +712,7 @@ class ExpressiveSplitLeadingButton extends StatelessWidget {
   /// The size.
   final ExpressiveSplitButtonSize size;
 
-  /// What a screen reader says, over the content's own text.
+  /// The name for a screen reader; null reads the text in [child].
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -813,13 +795,9 @@ class ExpressiveSplitLeadingButton extends StatelessWidget {
   }
 }
 
-/// A split button's trailing half (`SplitButtonDefaults.TrailingButton`
-/// and its styles): [child] centred optically between the size's trailing
-/// padding, the start corners tightening on press. With [checked] set it
-/// is a toggle: checked, it becomes a circle under a veil of its content
-/// colour at the pressed opacity.
+/// The second half of a split button. It is round while [checked].
 class ExpressiveSplitTrailingButton extends StatefulWidget {
-  /// A trailing button showing [child] that runs [onPressed].
+  /// A second half with [child].
   const ExpressiveSplitTrailingButton({
     required this.onPressed,
     required this.child,
@@ -845,19 +823,19 @@ class ExpressiveSplitTrailingButton extends StatefulWidget {
 
   final bool _menuTrigger;
 
-  /// What a tap does (a toggle: flip [checked]); null disables the half.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// The content: the chevron, usually.
+  /// The content, usually an arrow.
   final Widget child;
 
-  /// Whether the half is checked (its menu open); null for a plain button.
+  /// Whether its menu is open; null for a plain button.
   final bool? checked;
 
   /// The kind.
   final ExpressiveSplitButtonKind kind;
 
-  /// Stateful visual overrides for this half or both halves.
+  /// Its style, over [ExpressiveThemeData.splitButtonTheme].
   ///
   /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
@@ -865,7 +843,7 @@ class ExpressiveSplitTrailingButton extends StatefulWidget {
   /// The size.
   final ExpressiveSplitButtonSize size;
 
-  /// What a screen reader says.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -1012,11 +990,7 @@ class _ExpressiveSplitTrailingButtonState
   }
 }
 
-/// Compose's `Modifier.horizontalCenterOptically`: [child] shifted toward
-/// its rounder side by `ExpressiveSplitButtonBehavior.centerOpticallyCoefficient` of
-/// the difference between its start and end corner radii, clamped to
-/// [maxStart] toward the start and [maxEnd] toward the end, on the pixel
-/// grid.
+/// Moves [child] a little toward the rounder side, where it looks centred.
 class _OpticalCenter extends SingleChildRenderObjectWidget {
   const _OpticalCenter({
     required this.shape,
@@ -1100,7 +1074,7 @@ class _RenderOpticalCenter extends RenderProxyBox {
     markNeedsPaint();
   }
 
-  /// The shift, in logical pixels, positive toward the end.
+  /// How far it is moved toward the end.
   double get _shift {
     final shape = _shape;
     if (shape is! ExpressiveCornerBorder) return 0;
@@ -1145,24 +1119,12 @@ class _RenderOpticalCenter extends RenderProxyBox {
   }
 }
 
-/// A split button: a labelled leading action and a trailing chevron that
-/// opens [menu] under the pair (Compose's `SplitButtonLayout` with a
-/// `LeadingButton` and a checkable `TrailingButton`, as its samples compose
-/// them).
+/// A button with an arrow beside it that opens a [menu] with related actions.
 ///
-/// The menu's open state is [menuOpen] when the caller holds it (told
-/// through [onMenuOpenChanged]), else the button's own. A tap outside the
-/// menu, Escape, or the system back closes it; while it is open the back
-/// is the menu's, never the page's ([ExpressiveBackHandle]: a
-/// `DropdownMenu`'s focusable popup takes the back in Compose).
-///
-/// The keys walk the open menu as they walk every Expressive menu: opened
-/// from a key, its first row takes the focus; Down and Up move at once and
-/// wrap, from the row the pointer last highlighted when no row holds the focus yet;
-/// Home and End go to the ends. Escape, or a row that closes it, gives the
-/// focus back to the chevron.
+/// It keeps by itself whether the menu is open, or you give it [menuOpen] and
+/// [onMenuOpenChanged].
 class ExpressiveSplitButton extends StatefulWidget {
-  /// A split button labelled [label] that runs [onPressed].
+  /// A split button with [label].
   const ExpressiveSplitButton(
     this.label, {
     required this.onPressed,
@@ -1178,63 +1140,59 @@ class ExpressiveSplitButton extends StatefulWidget {
     super.key,
   });
 
-  /// The leading button's label.
+  /// The label.
   final Widget label;
 
-  /// The leading button's action.
+  /// Called when the button is pressed; null disables it, but not the menu.
   final VoidCallback? onPressed;
 
-  /// The leading button's icon, before the label.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// The kind of both halves.
+  /// The kind.
   final ExpressiveSplitButtonKind kind;
 
-  /// Stateful visual overrides for this half or both halves.
+  /// The style of both halves, over [ExpressiveThemeData.splitButtonTheme].
   ///
   /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// The size of both halves.
+  /// The size.
   final ExpressiveSplitButtonSize size;
 
-  /// The menu shown under the pair while it is open, handed a callback that
-  /// closes it: an `ExpressiveMenu`, usually.
+  /// Builds the menu, usually an `ExpressiveMenu`. Call `close` to close it.
   final Widget Function(BuildContext context, VoidCallback close)? menu;
 
-  /// Whether the menu is open, when the caller holds that state.
+  /// Whether the menu is open, when you keep that yourself.
   final bool? menuOpen;
 
-  /// Told when the trailing button opens or closes the menu.
+  /// Called when the user opens or closes the menu.
   final ValueChanged<bool>? onMenuOpenChanged;
 
-  /// What a screen reader says for the trailing button.
+  /// The arrow's name for a screen reader.
   final String? menuLabel;
 
-  /// The trailing glyph: the chevron, turning a half turn when open.
+  /// The arrow. It turns over while the menu is open.
   final Widget trailingIcon;
 
-  /// Whether it takes input: false when onPressed is null, as in Flutter.
+  /// Whether the button can be pressed.
   bool get enabled => onPressed != null;
 
-  /// The leading icon's size at [size] (`ButtonDefaults.iconSizeFor`).
+  /// The size of the icon before the label.
   static double iconSizeOf(ExpressiveSplitButtonSize size) =>
       _SplitMetrics.of(size).iconSize;
 
-  /// The trailing chevron's size at [size]
-  /// (`SplitButtonDefaults.trailingButtonIconSizeFor`).
+  /// The size of the arrow in a button of [size].
   static double trailingIconSizeOf(ExpressiveSplitButtonSize size) =>
       _SplitMetrics.of(size).trailingIconSize;
 
-  /// The leading half's resting shape at [size]
-  /// (`leadingButtonShapesFor(height).shape`), resolved from [shapes].
+  /// The shape of the first half at [size].
   static ShapeBorder leadingShapeOf(
     ExpressiveShapes shapes,
     ExpressiveSplitButtonSize size,
   ) => _leadingShapes(shapes, _SplitMetrics.of(size)).shape;
 
-  /// The trailing half's shape at [size], resting or [checked] (the
-  /// circle), resolved from [shapes] (`trailingButtonShapesFor(height)`).
+  /// The shape of the second half at [size].
   static ShapeBorder trailingShapeOf(
     ExpressiveShapes shapes,
     ExpressiveSplitButtonSize size, {
@@ -1356,9 +1314,7 @@ class _ExpressiveSplitButtonState extends State<ExpressiveSplitButton> {
 
   void _close() => _set(false);
 
-  /// The pair's rect in [overlay]'s coordinates, or null before it is laid
-  /// out (a menu held open from the first frame): then the overlay builds
-  /// again after this frame, once it is.
+  /// Where the button is in [overlay], or null before it is laid out.
   Rect? _anchorIn(BuildContext overlay) {
     final pair = _pairKey.currentContext?.findRenderObject();
     final theater = Overlay.maybeOf(overlay)?.context.findRenderObject();
@@ -1477,8 +1433,7 @@ class _ExpressiveSplitButtonState extends State<ExpressiveSplitButton> {
   }
 }
 
-/// Whether a key that activates a button is down: the chevron was pressed
-/// from the keyboard, not by a pointer.
+/// Whether a key opened the menu, and not a pointer.
 bool _activationKeyHeld() => HardwareKeyboard.instance.logicalKeysPressed.any(
   (key) =>
       key == LogicalKeyboardKey.enter ||
@@ -1487,20 +1442,15 @@ bool _activationKeyHeld() => HardwareKeyboard.instance.logicalKeysPressed.any(
       key == LogicalKeyboardKey.select,
 );
 
-/// The rows the keys walk in [scope], top to bottom.
+/// The rows in the menu, from top to bottom.
 List<FocusNode> _menuRows(FocusScopeNode scope) =>
     scope.traversalDescendants
         .where((node) => node.canRequestFocus && !node.skipTraversal)
         .toList()
       ..sort((a, b) => a.rect.top.compareTo(b.rect.top));
 
-/// The open menu: a dismissing barrier over the screen and [child] placed
-/// against the pair as Compose's `DropdownMenuPositionProvider` places a
-/// menu: under the pair with its end edge on the pair's end, else with its
-/// start on the pair's start, else against the window edge on the pair's
-/// side; above the pair when it does not fit below. Always inside the
-/// window by `ExpressiveMenuBehavior`'s margins, so a split button at the page's start
-/// never pushes its menu off the edge.
+/// The open menu, below the button, or above it when there is no room. A tap
+/// outside closes it.
 class _MenuLayer extends StatefulWidget {
   const _MenuLayer({
     required this.anchor,
@@ -1510,14 +1460,14 @@ class _MenuLayer extends StatefulWidget {
     required this.child,
   });
 
-  /// The pair, in the overlay's coordinates.
+  /// Where the button is.
   final Rect anchor;
   final VoidCallback onDismiss;
 
-  /// The menu's own focus scope, its rows the keys walk.
+  /// The focus in the menu.
   final FocusScopeNode scope;
 
-  /// Whether the menu opened from a key: its first row takes the focus.
+  /// Whether the first row takes the focus, as when a key opened the menu.
   final bool focusFirst;
   final Widget child;
 
@@ -1526,7 +1476,7 @@ class _MenuLayer extends StatefulWidget {
 }
 
 class _MenuLayerState extends State<_MenuLayer> {
-  /// Where the pointer last moved over the menu, globally.
+  /// Where the pointer was last over the menu.
   Offset? _pointer;
 
   @override
@@ -1681,9 +1631,7 @@ class _MenuPlacement extends SingleChildLayoutDelegate {
     );
   }
 
-  /// `DropdownMenuPositionProvider.positioningLogic` on one axis: the first
-  /// candidate inside the margins, else the last one clamped into them (or
-  /// centred when the menu does not fit between them).
+  /// The first place that fits in the window, or the last one moved into it.
   static double _pick(
     List<double> candidates,
     double extent,
@@ -1704,14 +1652,11 @@ class _MenuPlacement extends SingleChildLayoutDelegate {
       anchor != old.anchor || textDirection != old.textDirection;
 }
 
-/// One half's node, as tall as the layout's touch target: Compose extends
-/// each half's touch bounds to `minimumTouchTargetSize` (here the minimum) though it
-/// draws at the size's height, and assistive technology reads those
-/// bounds. The half's own node merges into this one.
+/// Gives a half its tap target.
 class _HalfTarget extends SingleChildRenderObjectWidget {
   const _HalfTarget({required this.touchHeight, required super.child});
 
-  /// The layout's touch target height; 0 where targets are shrunk.
+  /// The height of the tap target.
   final double touchHeight;
 
   @override

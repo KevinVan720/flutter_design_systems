@@ -1,4 +1,4 @@
-/// Text entry, text areas, password fields and number fields.
+/// Text fields, text areas, number fields and fields for a code.
 library;
 
 import 'dart:math' as math;
@@ -34,54 +34,31 @@ import '../parts/child_widgets.dart';
 import '../glyphs.dart';
 import 'text_editing.dart';
 
-/// A text field's container: Compose's two text fields.
+/// The kinds of text fields.
 enum ExpressiveTextFieldKind {
-  /// `TextField`: a filled container with an active indicator along its
-  /// bottom edge, the label inside.
+  /// With a background and a line at the bottom.
   filled,
 
-  /// `OutlinedTextField`: an outline, the label minimized into a cutout in
-  /// it.
+  /// With a border all around.
   outlined,
 }
 
-/// Where a text field's label rests once minimized (Compose's
-/// `TextFieldLabelPosition`).
+/// Where the label goes when the field has text or the focus.
 enum ExpressiveLabelPosition {
-  /// Inside the container, above the input (`Inside`): a filled field's,
-  /// and a tonal field's.
+  /// Inside the field, above the text.
   inside,
 
-  /// In a cutout across the outline's top edge (`Cutout`): an outlined
-  /// field's.
+  /// In a gap in the top border.
   cutout,
 }
 
-/// A single-line text field (Compose's `TextField` and `OutlinedTextField`;
-/// `SecureTextField` and `OutlinedSecureTextField` when `secure`).
+/// A text field with one line.
 ///
-/// [style] picks the container, [rounded] Expressive's rounded shape
-/// (`TextFieldDefaults.roundedShape`) and [tonal] its tonal colours
-/// (`TextFieldDefaults.tonalColors()`). The [labelText] rests inside the field
-/// while it is empty and unfocused and moves to its minimized place — the
-/// top of a filled field, the outline's cutout — on focus or input.
-/// [helperText] sits under the field; [errorText] replaces it in the
-/// error colours and puts the field in error (an empty one keeps
-/// [helperText]'s line, in the error colours). A
-/// [maxLength] adds the counter at the supporting line's end.
-///
-/// The field keeps Compose's minimum size (280 × 56dp) where its parent
-/// leaves it free, and stretches where its parent stretches it.
-///
-/// Given a [validator], [onSaved] or [autovalidateMode], the field is one of
-/// an enclosing [Form]'s fields: the Form's `validate()` shows the
-/// validator's message, `save()` calls [onSaved] and `reset()` puts back
-/// the text the Form first saw. Without them, a [Form] passes it by and its
-/// text stays: check its text when the reader saves and give a problem to
-/// [errorText]. To empty it after a save, clear its [controller]
-/// (`controller.clear()`).
+/// Its label is inside while it is empty, and moves up when it gets text or the
+/// focus. In a [Form], use [validator] and [onSaved]; without a form, check the
+/// text yourself and set [errorText].
 class ExpressiveTextField extends StatefulWidget {
-  /// A single-line text field.
+  /// A text field with one line.
   const ExpressiveTextField({
     this.controller,
     this.focusNode,
@@ -177,112 +154,94 @@ class ExpressiveTextField extends StatefulWidget {
        keyboardType = TextInputType.multiline,
        autofillHints = null;
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Filled or outlined.
+  /// Whether it is filled or has a border.
   final ExpressiveTextFieldKind kind;
 
-  /// Stateful visual overrides before the component theme.
+  /// Its style, over [ExpressiveThemeData.textFieldTheme].
   ///
   /// Doesn't use `iconColor`, `alignment`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`. A plain `side` (the same out of error) keeps the
-  /// error colour in error, at its own width.
+  /// `foregroundBuilder`. A `side` keeps its width but not its colour while
+  /// there is an error.
   final ExpressiveComponentThemeData? style;
 
-  /// Expressive's rounded container (`TextFieldDefaults.roundedShape`)
-  /// instead of the style's own.
+  /// Whether it has round ends.
   final bool rounded;
 
-  /// Expressive's tonal colours (`tonalColors()`): a filled field on
-  /// `surfaceContainer` with no indicator, an outlined one on `onPrimary`
-  /// with an `outlineVariant` outline.
+  /// Whether it has the tonal colours.
   final bool tonal;
 
-  /// The label: inside the field when it is empty and unfocused, minimized
-  /// otherwise.
+  /// The label.
   final String? labelText;
 
-  /// The label as a widget, drawn in the label's type and colour as it
-  /// springs between its places; over [labelText] when both are given. A
-  /// [Text]'s text names the field.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// Where the label rests once minimized; null is the style's own —
-  /// inside a filled or tonal field, in an outlined field's cutout.
+  /// Where the label goes when the field has text or the focus; when null, it
+  /// depends on [kind] and [tonal].
   final ExpressiveLabelPosition? labelPosition;
 
-  /// Whether the label stays minimized even when the field is empty and
-  /// unfocused (Compose's label position with `alwaysMinimize = true`).
+  /// Whether the label is always small, also while the field is empty.
   final bool alwaysMinimizeLabel;
 
-  /// Shown while the field is empty and its label minimized.
+  /// Shown while the field is empty and its label is small.
   final String? hintText;
 
-  /// A widget shown in place of [hintText], as `InputDecoration.hint`: drawn
-  /// in the hint's style, while the field is empty and its label minimized.
-  /// A field takes one or the other.
+  /// A widget in place of [hintText]. Give only one of them.
   final Widget? hint;
 
-  /// How the text could go on, whole, from its first letter: while the caret is
-  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
-  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
-  /// same letters goes on with it. On a phone a small button beside it takes it.
-  /// Null: none.
+  /// How the text could go on: the whole text, with what is typed at its
+  /// beginning.
+  ///
+  /// The rest is shown after the caret. Tab takes all of it, Alt (Ctrl on
+  /// Windows) with the arrow key one word, and Escape hides it. A phone shows a
+  /// button.
   final String? suggestion;
 
-  /// The leading icon (an `Icon` or `ExpressiveIcon`), in the field's icon
-  /// colour at 24dp, centred in Compose's 48dp icon box.
+  /// An icon at the start.
   final Widget? leading;
 
-  /// The trailing icon or icon button, like [leading]. A [obscureText] field
-  /// that is [revealable] puts its visibility toggle here when this is null.
+  /// An icon or a small button at the end. When null, a [revealable] password
+  /// has the button to show it there.
   final Widget? trailing;
 
-  /// Before the input (`Text('$')`, `Text('+1')`), shown with the input,
-  /// in the input's type and the prefix colour.
+  /// A text before the input, such as "$".
   final Widget? prefix;
 
-  /// After the input (`Text('kg')`, `Text('.com')`), shown with the
-  /// input, in the input's type and the suffix colour.
+  /// A text after the input, such as "kg".
   final Widget? suffix;
 
-  /// The line under the field: help, a format, a hint of what goes here.
+  /// The help text under it.
   final String? helperText;
 
-  /// The helper line as a widget, in the supporting type and colour; over
-  /// [helperText] when both are given. A [Text]'s text is read with the
-  /// field.
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong with the input, as `InputDecoration.errorText`: shown
-  /// instead of [helperText] in the error colours, and puts the field in
-  /// error. An empty one puts it in error and keeps [helperText]'s line.
+  /// The error text under it, in place of [helperText]. An empty text shows the
+  /// error but keeps the help text.
   final String? errorText;
 
-  /// The error as a widget, in the supporting type and the error colour,
-  /// putting the field in its error state; [errorText] wins when both are
-  /// given. A [Text]'s text is read with the field.
+  /// A widget in place of [errorText], which comes first when both are given.
   final Widget? error;
 
-  /// The most characters the field takes; shows the counter.
+  /// The most characters. A counter then shows how many there are.
   final int? maxLength;
 
-  /// Obscures the input (`SecureTextField`): no suggestions, no
-  /// autocorrect, the input shown as dots.
+  /// Whether the text is hidden, as a password is.
   final bool obscureText;
 
-  /// Whether a [obscureText] field has a visibility toggle.
+  /// Whether a hidden text has a button to show it.
   final bool revealable;
 
-  /// Whether the field takes input; a disabled field is dimmed and skipped
-  /// by focus.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether the text can be selected and copied but not edited.
+  /// Whether the text can be selected but not changed.
   final bool readOnly;
 
   /// Whether it takes the focus when it first appears.
@@ -291,56 +250,49 @@ class ExpressiveTextField extends StatefulWidget {
   /// The keyboard to show.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// The button for done on an on-screen keyboard.
   final TextInputAction? textInputAction;
 
-  /// How the keyboard capitalizes.
+  /// Which letters the on-screen keyboard makes capital.
   final TextCapitalization textCapitalization;
 
-  /// What autofill may fill the field with.
+  /// What autofill can offer.
   final Iterable<String>? autofillHints;
 
-  /// Formatters every edit runs through.
+  /// Rules that change the text while it is typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Told the text on every edit.
+  /// Called with the new text.
   final ValueChanged<String>? onChanged;
 
-  /// Told the text when the keyboard's action key is pressed.
+  /// Called with the text when the user presses Enter, or the button for done
+  /// on an on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// Told when editing completes (the action key), before [onSubmitted].
+  /// Called before [onSubmitted]. When null, the field loses the focus.
   final VoidCallback? onEditingComplete;
 
-  /// Told on a tap on the field (a read-only field that opens a picker).
+  /// Called when the field is pressed.
   final GestureTapCallback? onTap;
 
-  /// What a screen reader calls the field; [labelText], then [hintText],
-  /// when null.
+  /// The name for a screen reader; when null, [labelText] or else [hintText].
   final String? semanticLabel;
 
-  /// Wraps the editable alone, inside the field's own node, so what it adds
-  /// to the semantics (a name, a hint) is the input's, and the field's
-  /// trailing controls (a reveal toggle, a clear button) stay controls of
-  /// their own. A form that names its inputs itself passes its decorator
-  /// here, with an empty [semanticLabel] so the name is read once.
+  /// Wraps only the input, to give a screen reader your own name for it. Set
+  /// [semanticLabel] to an empty text then.
   final Widget Function(Widget editable)? decorate;
 
-  /// The typed text's style over the field's `bodyLarge` (its colour
-  /// over the field's text colour).
+  /// The style of the text.
   final TextStyle? textStyle;
 
-  /// Checks the text when an enclosing [Form] validates (or as
-  /// [autovalidateMode] says): the message it returns shows as the error,
-  /// after [errorText] and [error]. Given this, [onSaved] or
-  /// [autovalidateMode], the field is one of the [Form]'s fields.
+  /// Checks the text in a [Form], and returns the error text, or null when the
+  /// text is right.
   final FormFieldValidator<String>? validator;
 
-  /// Told the text when an enclosing [Form] saves.
+  /// Called with the text when the [Form] is saved.
   final FormFieldSetter<String>? onSaved;
 
-  /// When [validator] runs on its own; on the [Form]'s word only when
-  /// null.
+  /// When [validator] runs by itself; when null, only with the [Form].
   final AutovalidateMode? autovalidateMode;
 
   final bool _singleLine;
@@ -500,12 +452,9 @@ class ExpressiveTextField extends StatefulWidget {
   }
 }
 
-/// A multi-line text field that grows with its content (Compose's
-/// `TextField` and `OutlinedTextField` with `singleLine = false`): the same
-/// containers, colours and label motion as [ExpressiveTextField], its
-/// label and input aligned to the top.
+/// A text field with several lines, which grows with its text.
 class ExpressiveTextArea extends StatelessWidget {
-  /// A multi-line text field.
+  /// A text field with several lines.
   const ExpressiveTextArea({
     this.controller,
     this.focusNode,
@@ -548,125 +497,123 @@ class ExpressiveTextArea extends StatelessWidget {
     super.key,
   });
 
-  /// See [ExpressiveTextField.controller].
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
-  /// See [ExpressiveTextField.focusNode].
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// See [ExpressiveTextField.style].
+  /// Whether it is filled or has a border.
   final ExpressiveTextFieldKind kind;
 
-  /// Stateful visual overrides before the component theme.
+  /// Its style, over [ExpressiveThemeData.textFieldTheme].
   ///
   /// Doesn't use `iconColor`, `alignment`, `motion`, `backgroundBuilder` and
   /// `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
-  /// See [ExpressiveTextField.rounded].
+  /// Whether it is rounder.
   final bool rounded;
 
-  /// See [ExpressiveTextField.tonal].
+  /// Whether it has the tonal colours.
   final bool tonal;
 
-  /// See [ExpressiveTextField.labelText].
+  /// The label.
   final String? labelText;
 
-  /// See [ExpressiveTextField.label].
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// See [ExpressiveTextField.labelPosition].
+  /// As [ExpressiveTextField.labelPosition].
   final ExpressiveLabelPosition? labelPosition;
 
-  /// See [ExpressiveTextField.alwaysMinimizeLabel].
+  /// Whether the label is always small, also while the field is empty.
   final bool alwaysMinimizeLabel;
 
-  /// See [ExpressiveTextField.hintText].
+  /// Shown while the field is empty and its label is small.
   final String? hintText;
 
-  /// See [ExpressiveTextField.suggestion].
+  /// How the text could go on, as [ExpressiveTextField.suggestion].
   final String? suggestion;
 
-  /// See [ExpressiveTextField.hint].
+  /// A widget in place of [hintText]. Give only one of them.
   final Widget? hint;
 
-  /// See [ExpressiveTextField.leading].
+  /// An icon at the start.
   final Widget? leading;
 
-  /// See [ExpressiveTextField.trailing].
+  /// An icon or a small button at the end.
   final Widget? trailing;
 
-  /// See [ExpressiveTextField.helperText].
+  /// The help text under it.
   final String? helperText;
 
-  /// See [ExpressiveTextField.helper].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// See [ExpressiveTextField.errorText].
+  /// The error text under it, as [ExpressiveTextField.errorText].
   final String? errorText;
 
-  /// See [ExpressiveTextField.error].
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// See [ExpressiveTextField.maxLength].
+  /// The most characters. A counter then shows how many there are.
   final int? maxLength;
 
-  /// The lines the area shows when empty.
+  /// How many lines it shows at least.
   final int? minLines;
 
-  /// The lines it grows to before it scrolls; unbounded when null.
+  /// How many lines it grows to before it scrolls; null for no limit.
   final int? maxLines;
 
-  /// See [ExpressiveTextField.enabled].
+  /// Whether it can be used.
   final bool enabled;
 
-  /// See [ExpressiveTextField.readOnly].
+  /// Whether the text can be selected but not changed.
   final bool readOnly;
 
-  /// See [ExpressiveTextField.autofocus].
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The keyboard's action key; a new line when null.
+  /// The button on an on-screen keyboard; a new line when null.
   final TextInputAction? textInputAction;
 
-  /// See [ExpressiveTextField.textCapitalization].
+  /// Which letters the on-screen keyboard makes capital.
   final TextCapitalization textCapitalization;
 
-  /// See [ExpressiveTextField.inputFormatters].
+  /// Rules that change the text while it is typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// See [ExpressiveTextField.onChanged].
+  /// Called with the new text.
   final ValueChanged<String>? onChanged;
 
-  /// Told the text when the keyboard's action key is pressed: a
-  /// [textInputAction] other than a new line (Compose's `KeyboardActions`,
-  /// which a multi-line field takes too).
+  /// Called with the text when the button on the keyboard is pressed, if
+  /// [textInputAction] isn't a new line.
   final ValueChanged<String>? onSubmitted;
 
-  /// Told when the keyboard's action key completes editing, before
-  /// [onSubmitted]; Flutter's default (let go of focus, or move it for
-  /// Next and Previous) when null.
+  /// Called before [onSubmitted]. When null, the field loses the focus.
   final VoidCallback? onEditingComplete;
 
-  /// See [ExpressiveTextField.onTap].
+  /// Called when the field is pressed.
   final GestureTapCallback? onTap;
 
-  /// See [ExpressiveTextField.semanticLabel].
+  /// The name for a screen reader; when null, [labelText] or else [hintText].
   final String? semanticLabel;
 
-  /// See [ExpressiveTextField.decorate].
+  /// Wraps only the input, as [ExpressiveTextField.decorate].
   final Widget Function(Widget editable)? decorate;
 
-  /// See [ExpressiveTextField.textStyle].
+  /// The style of the text.
   final TextStyle? textStyle;
 
-  /// See [ExpressiveTextField.validator].
+  /// Checks the text in a [Form], and returns the error text, or null when the
+  /// text is right.
   final FormFieldValidator<String>? validator;
 
-  /// See [ExpressiveTextField.onSaved].
+  /// Called with the text when the [Form] is saved.
   final FormFieldSetter<String>? onSaved;
 
-  /// See [ExpressiveTextField.autovalidateMode].
+  /// When [validator] runs by itself; when null, only with the [Form].
   final AutovalidateMode? autovalidateMode;
 
   @override
@@ -841,13 +788,10 @@ class ExpressiveTextArea extends StatelessWidget {
   }
 }
 
-/// The message under an input that says what is wrong (the error
-/// supporting text of Compose's text fields): `bodySmall` in the `error`
-/// role, inset like a field's supporting text, announced when it appears.
-/// A text field shows its own through `errorText`; this is the same line
-/// for a control that has none (a code input, a group of choices).
+/// An error text under a control that has none of its own, such as a group of
+/// choices.
 class ExpressiveFieldError extends StatelessWidget {
-  /// An error showing [message].
+  /// The error text [message].
   const ExpressiveFieldError(
     this.message, {
     this.inset = true,
@@ -855,16 +799,15 @@ class ExpressiveFieldError extends StatelessWidget {
     super.key,
   });
 
-  /// Visual overrides: the text (textStyle, foregroundColor) and the inset (padding).
+  /// Its style. The theme has none for it.
   ///
   /// Uses only `foregroundColor`, `padding` and `textStyle`.
   final ExpressiveComponentThemeData? style;
 
-  /// What is wrong, and how to fix it.
+  /// What is wrong, and how to mend it.
   final Widget message;
 
-  /// Whether the line is inset like a field's supporting text (16dp at the
-  /// sides, 4dp above); flush when false.
+  /// Whether it has the same space at its sides as the help text of a field.
   final bool inset;
 
   @override
@@ -916,20 +859,11 @@ class ExpressiveFieldError extends StatelessWidget {
   }
 }
 
-/// Segmented entry for a short fixed-length code — a one-time code, a PIN
-/// (`code-input`, for sign-in screens): one cell per character, each a text
-/// field container, painted on ui_core's `RawOtpField`. It is one input
-/// under the cells, so a paste or the platform's one-time-code autofill
-/// fills every cell, backspace steps back a cell, and a long press or a
-/// secondary click offers Paste. The next cell to fill shows the focused
-/// outline; a screen reader hears one field, its length, and when the code
-/// is wrong.
+/// A field for a one-time code or a PIN, with a box for each character.
 ///
-/// Compose has no code input: the cells are Expressive's, built from the
-/// text field's tokens (the 56dp container, the field's shape, outline or
-/// indicator and colours, `headlineSmall` characters).
+/// Pasting works too, and so does a code from a text message.
 class ExpressiveInputOtp extends StatefulWidget {
-  /// A code input of [length] cells.
+  /// A field for [length] characters.
   const ExpressiveInputOtp({
     this.length = 6,
     this.controller,
@@ -954,33 +888,32 @@ class ExpressiveInputOtp extends StatefulWidget {
     super.key,
   }) : assert(length > 0, 'a code has at least one character');
 
-  /// How many characters the code has: one cell each.
+  /// How many characters the code has.
   final int length;
 
-  /// The code, read and written here (a form's or the form contract's
-  /// controller); the input keeps its own when null. The caller disposes it.
+  /// The controller of the code; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Outlined cells (the default) or filled ones.
+  /// Whether the boxes have a border or are filled.
   final ExpressiveTextFieldKind kind;
 
-  /// Stateful visual overrides before the component theme.
+  /// Its style, over [ExpressiveThemeData.inputOtpTheme].
   ///
   /// Doesn't use `iconSize`, `iconColor`, `elevation` and `shadows`. Also uses
-  /// `tapTargetSize`. A plain `side` (the same out of error) keeps the error
-  /// colour in error, at its own width.
+  /// `tapTargetSize`. A `side` keeps its width but not its colour while there
+  /// is an error.
   final ExpressiveComponentThemeData? style;
 
-  /// Expressive's rounded cells.
+  /// Whether the boxes are rounder.
   final bool rounded;
 
-  /// Whether the code is digits only (the number keyboard).
+  /// Whether the code has only digits.
   final bool numeric;
 
-  /// Whether the characters are shown as dots (a PIN).
+  /// Whether the characters are hidden, as for a PIN.
   final bool obscureText;
 
   /// Whether it can be used.
@@ -989,34 +922,33 @@ class ExpressiveInputOtp extends StatefulWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Whether the code is wrong, without a message of its own.
+  /// Whether the code is wrong, without a text that says so.
   final bool isError;
 
-  /// What is wrong with the code: shown under the cells
-  /// ([ExpressiveFieldError]), and puts them in error.
+  /// The error text under it.
   final String? errorText;
 
-  /// Told the code on every edit.
+  /// Called with the new code.
   final ValueChanged<String>? onChanged;
 
-  /// Told the code when its last cell is filled.
+  /// Called with the code when it is complete.
   final ValueChanged<String>? onCompleted;
 
-  /// Told the code when the keyboard's action key is pressed.
+  /// Called with the code when the user presses Enter, or the button for done
+  /// on an on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called when the action key is pressed; null lets go of the focus, as
-  /// any one-line input does.
+  /// Called before [onSubmitted]. When null, the field loses the focus.
   final VoidCallback? onEditingComplete;
 
-  /// The keyboard's action key.
+  /// The button for done on an on-screen keyboard.
   final TextInputAction textInputAction;
 
-  /// The caller's formatters, run before the code's own filter and length,
-  /// which have the last word.
+  /// Your own rules for what is typed, such as only capitals. They run before
+  /// those of the field.
   final List<TextInputFormatter> inputFormatters;
 
-  /// What autofill may offer; a one-time code by default.
+  /// What autofill can offer.
   final Iterable<String> autofillHints;
 
   /// The name for a screen reader.
@@ -1113,7 +1045,7 @@ class ExpressiveInputOtp extends StatefulWidget {
 
 // --- Colours -----------------------------------------------------------------
 
-/// One element's colour in each state (Compose's `TextFieldColors` quads).
+/// A colour for each state of a field.
 @immutable
 class _StateColor {
   const _StateColor(
@@ -1137,12 +1069,13 @@ class _StateColor {
 
   final WidgetStateProperty<Color?>? given;
 
-  /// Resolve [given] against the complete state set at paint time.
+  /// These with the colour from a style.
   _StateColor themed(WidgetStateProperty<Color?>? given) => given == null
       ? this
       : _StateColor(focused, unfocused, disabled, error, given: given);
 
-  /// Compose's resolution order: disabled, then error, then focus.
+  /// The colour for a state: disabled counts most, then an error, then the
+  /// focus.
   Color resolve({
     required bool enabled,
     required bool isError,
@@ -1162,8 +1095,7 @@ class _StateColor {
   }
 }
 
-/// A field's colours: `TextFieldDefaults.colors()` / `tonalColors()` and
-/// `OutlinedTextFieldDefaults.colors()` / `tonalColors()`.
+/// The colours of a field.
 @immutable
 class _FieldColors {
   const _FieldColors({
@@ -1181,10 +1113,7 @@ class _FieldColors {
     required this.errorCursor,
   });
 
-  /// The style's colours under the text field theme: its container colour
-  /// over the container, its outline colour over the indicator line or the
-  /// outline (where the style draws one: the tonal filled field draws
-  /// none).
+  /// The colours of a field in this theme.
   factory _FieldColors.of(
     ExpressiveThemeData theme,
     ExpressiveTextFieldKind style, {
@@ -1217,10 +1146,7 @@ class _FieldColors {
     );
   }
 
-  /// `TextFieldDefaults.tonalColors()` and
-  /// `OutlinedTextFieldDefaults.tonalColors()` (roles stated in Compose's
-  /// code until tokens state them; the ones that differ from the default
-  /// colours are `ExpressiveTextFieldBehavior`'s).
+  /// The tonal colours.
   static _FieldColors _tonal(
     ExpressiveThemeData theme,
     ExpressiveTextFieldKind style,
@@ -1282,7 +1208,7 @@ class _FieldColors {
     );
   }
 
-  /// `TextFieldDefaults.colors()`.
+  /// The colours of a filled field.
   static _FieldColors _filled(ExpressiveThemeData theme) {
     final c = theme.colors;
     Color role(ExpressiveColorRole r, [double opacity = 1]) =>
@@ -1371,7 +1297,7 @@ class _FieldColors {
     );
   }
 
-  /// `OutlinedTextFieldDefaults.colors()`.
+  /// The colours of an outlined field.
   static _FieldColors _outlined(ExpressiveThemeData theme) {
     final c = theme.colors;
     Color role(ExpressiveColorRole r, [double opacity = 1]) =>
@@ -1474,7 +1400,7 @@ class _FieldColors {
   final Color errorCursor;
 }
 
-/// The container's shape: the style's token, or Expressive's rounded one.
+/// The shape of the field.
 OutlinedBorder _shapeOf(
   ExpressiveThemeData theme,
   ExpressiveTextFieldKind style, {
@@ -1490,8 +1416,7 @@ OutlinedBorder _shapeOf(
         },
 );
 
-/// The indicator's (filled) or the outline's (outlined) thickness.
-/// In [theme]'s stroke ([ExpressiveThemeData.lineWidth]).
+/// The width of the line or of the border.
 double _indicatorWidthOf(
   ExpressiveThemeData theme,
   ExpressiveTextFieldKind style, {
@@ -1507,9 +1432,7 @@ double _indicatorWidthOf(
         : ExpressiveOutlinedTextFieldTokens.outlineWidth,
 });
 
-/// Half the minimized label's line height (Compose's
-/// `minimizedLabelHalfHeight`: `bodySmall`'s line height, which scales as
-/// sp).
+/// Half the height of the small label.
 double _minimizedLabelHalfHeight(BuildContext context) {
   final small = context.expressiveTheme.type.of(
     ExpressiveFilledTextFieldTokens.supportingFont,
@@ -1520,7 +1443,7 @@ double _minimizedLabelHalfHeight(BuildContext context) {
 
 // --- The text field ----------------------------------------------------------
 
-/// Compose's `InputPhase`.
+/// Whether the field has the focus, and whether it is empty.
 enum _Phase { focused, unfocusedEmpty, unfocusedNotEmpty }
 
 class _ExpressiveTextFieldState extends State<ExpressiveTextField>
@@ -1539,12 +1462,10 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
 
   late _Phase _phase = _phaseNow;
 
-  /// Whether the field's menu is open (a select's, a combobox's).
+  /// Whether the menu of a select is open.
   bool _expanded = false;
 
-  /// Whether the field shows its focus: it has the focus, or the menu it
-  /// opened does, as an exposed dropdown's field stays focused while its
-  /// menu is open.
+  /// Whether to show the focus: also while its menu is open.
   bool get _owning => _focusNode.hasFocus || _expanded;
 
   bool get _showExpandedLabel =>
@@ -1645,13 +1566,11 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
     setState(_settle);
   }
 
-  /// The enclosing Form's hold on the field, while it has a validator,
-  /// onSaved or autovalidateMode.
+  /// The field in a [Form], when it is in one.
   FormFieldState<String>? _form;
   String? _formInitial;
 
-  /// Moves to the phase focus and text now say, springing the label, the
-  /// placeholder and the affixes (Compose's `updateTransition` legs).
+  /// Moves the label to its new place.
   void _settle() {
     final next = _phaseNow;
     if (next == _phase) return;
@@ -1691,9 +1610,7 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
     super.dispose();
   }
 
-  /// A tap on a read-only one-line value's decoration outside the input
-  /// focuses it, as a tap anywhere on Compose's decorated `BasicTextField`
-  /// does (every other field's decoration is in its text field's builder).
+  /// Gives the field the focus on a press outside its text.
   // A tap on the decoration (padding, label, a decorative icon) acts like a
   // tap on the text: it focuses the field if needed and always reports
   // [ExpressiveTextField.onTap], so a read-only anchor (an exposed dropdown)
@@ -1704,8 +1621,7 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
     widget.onTap?.call();
   }
 
-  /// Whether [text] needs more than one line of an entry [width] wide (its
-  /// caret's space kept): a read-only value then wraps.
+  /// Whether [text] needs more than one line.
   static bool _wraps(
     String text,
     double width, {
@@ -1751,8 +1667,7 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
     );
   }
 
-  /// The field, showing [formError] (its validator's) when the app gives
-  /// no error of its own.
+  /// The field, with the error text of the form when it has none of its own.
   Widget _field(BuildContext context, String? formError) {
     final theme = context.expressiveTheme;
     final type = theme.type;
@@ -2410,7 +2325,7 @@ class _TakeKey extends StatelessWidget {
   }
 }
 
-/// A field's parts from its decorator, for its supporting line.
+/// The label and texts of a field, for the widgets in it.
 class _FieldParts extends InheritedWidget {
   const _FieldParts({required this.parts, required super.child});
 
@@ -2425,7 +2340,7 @@ class _FieldParts extends InheritedWidget {
       parts.error != oldWidget.parts.error;
 }
 
-/// The supporting line's text: the decorator's error, else its help.
+/// The error text, or else the help text.
 class _SupportingWords extends StatelessWidget {
   const _SupportingWords({required this.style});
 
@@ -2441,12 +2356,8 @@ class _SupportingWords extends StatelessWidget {
   }
 }
 
-/// What the input adds to the field's node: whether its menu is open
-/// (under a select or a combobox) and whether its value is invalid. The
-/// field's decorator ([RawInputDecorator]) makes the node, over the whole
-/// field as Material's text field's is, and names it: the input joins it,
-/// alone or beside a key of its own (a password's reveal, a combobox's
-/// toggle).
+/// Tells a screen reader whether the menu is open and whether the value is
+/// wrong.
 class _InputNode extends SingleChildRenderObjectWidget {
   const _InputNode({
     required this.expanded,
@@ -2497,8 +2408,7 @@ class _RenderInputNode extends RenderProxyBox {
   }
 }
 
-/// [child] at [opacity]'s value, gone (and silent) at zero: Compose drops
-/// a transparent placeholder or affix (b/261061240).
+/// [child] at this [opacity]; gone at 0.
 class _Faded extends StatelessWidget {
   const _Faded({required this.opacity, required this.child});
 
@@ -2520,9 +2430,7 @@ class _Faded extends StatelessWidget {
   );
 }
 
-/// A secure field's visibility toggle: a standard icon button (40dp,
-/// round, pressed morph) flipping between `visibility` and
-/// `visibility_off`.
+/// The button that shows and hides a password.
 class _RevealToggle extends StatelessWidget {
   const _RevealToggle({
     required this.revealed,
@@ -2573,7 +2481,7 @@ class _RevealToggle extends StatelessWidget {
 
 // --- The decoration's layout -------------------------------------------------
 
-/// The decoration's children (Compose's layout ids).
+/// The widgets in a field.
 enum _Slot {
   leading,
   trailing,
@@ -2585,11 +2493,7 @@ enum _Slot {
   supporting,
 }
 
-/// Compose's `InsideTextFieldLayout` / `CutoutTextFieldLayout` with its
-/// container: one render object that measures and places the children as
-/// `TextFieldMeasurePolicy` / `OutlinedTextFieldMeasurePolicy` do, and
-/// paints the container (its fill, the filled indicator or the outline and
-/// its cutout) under them.
+/// Lays out the widgets of a field, and paints its background and border.
 class _FieldLayout
     extends SlottedMultiChildRenderObjectWidget<_Slot, RenderBox> {
   const _FieldLayout({
@@ -2627,17 +2531,16 @@ class _FieldLayout
   final EdgeInsets contentPadding;
   final Size minimumSize;
 
-  /// The most the container takes: its width the whole field's, its height the
-  /// container's alone (the supporting line below it).
+  /// The largest width of the field and the largest height of its box.
   final Size maximumSize;
 
-  /// The shadow the container casts, in dp.
+  /// The height of the shadow.
   final double elevation;
 
-  /// Shadows the container casts as given.
+  /// The shadows, in place of those of [elevation].
   final List<BoxShadow>? shadows;
 
-  /// What paints [elevation]'s shadow.
+  /// Paints the shadow of [elevation].
   final ExpressiveElevation? elevationPainter;
   final double iconPadding;
   final double minimizedLabelHalfHeight;
@@ -2679,17 +2582,17 @@ class _FieldLayout
       renderObject._configure(this);
 }
 
-/// Where one layout pass (dry or real) put everything.
+/// Where everything is.
 class _Placement {
   _Placement(this.size, this.height, this.label);
 
-  /// The whole field, supporting text included.
+  /// The size of the field with its help text.
   final Size size;
 
-  /// The container's height: the field without its supporting text.
+  /// The height of the field without its help text.
   final double height;
 
-  /// The label's measured size, for the outline's cutout.
+  /// The size of the label.
   final Size label;
 
   final Map<_Slot, Offset> offsets = <_Slot, Offset>{};
@@ -2780,8 +2683,7 @@ class _RenderField extends RenderBox
     for (final slot in _paintOrder) ?childForSlot(slot),
   ];
 
-  /// Compose's `defaultMinSize(MinWidth, MinHeight)`: the minimum size where
-  /// the parent leaves the field free.
+  /// Gives the field its least size when the parent leaves it free.
   BoxConstraints _withMinSize(BoxConstraints incoming) {
     // A style's most (or own) width, as far as the parent allows.
     final c = incoming.copyWith(
@@ -2805,10 +2707,7 @@ class _RenderField extends RenderBox
   static double _less(double value, double amount) =>
       value.isInfinite ? value : math.max(0, value - amount);
 
-  /// `EasingEmphasizedAccelerateCubicBezier.transform(t)`: the cubic
-  /// Bézier through (0,0), (x1,y1), (x2,y2), (1,1), solved for x = [t]. A
-  /// layout mapping of the label's spring-driven progress, not a timing
-  /// curve.
+  /// A curve for the label's place.
   static double _emphasizedAccelerate(double t) {
     if (t <= 0) return 0;
     if (t >= 1) return 1;
@@ -2835,8 +2734,7 @@ class _RenderField extends RenderBox
     return bezier(y1, y2, s);
   }
 
-  /// Measures and places every child under [incoming], laying the children
-  /// out with [layoutChild] (a real or a dry layout).
+  /// Measures and places every widget.
   _Placement _measure(BoxConstraints incoming, ChildLayouter layoutChild) {
     final c = _withMinSize(incoming);
     final p = _labelProgress;
@@ -3214,8 +3112,7 @@ class _RenderField extends RenderBox
 class _ExpressiveCodeInputState extends State<ExpressiveInputOtp> {
   late RawOtpController _code = _makeCode();
 
-  /// ui_core's code over the caller's controller, when there is one (a
-  /// form's, the form contract's), so the code is read and written there.
+  /// The code in the controller you gave, or in one of its own.
   RawOtpController _makeCode() => RawOtpController(
     length: widget.length,
     allowed: widget.numeric ? RegExp(r'\d') : RegExp(r'\S'),
@@ -3447,7 +3344,7 @@ class _ExpressiveCodeInputState extends State<ExpressiveInputOtp> {
   }
 }
 
-/// A code cell's container: the field's fill and its indicator or outline.
+/// Paints one box of a code.
 class _CellPainter extends CustomPainter {
   const _CellPainter({
     required this.outlined,
@@ -3516,13 +3413,9 @@ class _CellPainter extends CustomPainter {
 // The password field
 // ---------------------------------------------------------------------------
 
-/// A password field: [ExpressiveTextField] with its text hidden and the
-/// eye after it (the secure text field's own toggle, a 40dp round icon
-/// button in `onSurfaceVariant`, `error` in error) that shows and hides it.
-/// The reveal is ui_core's `RawPasswordReveal`: the toggle is named
-/// "Show password" or "Hide password" and reads as a toggle, and with
-/// [hideOnBlur] the text hides again when the field loses focus. Autofill
-/// offers saved passwords.
+/// A text field for a password, with a button to show it.
+///
+/// Autofill offers saved passwords.
 ///
 /// ```dart
 /// ExpressivePasswordField(labelText: 'Password', controller: password)
@@ -3551,19 +3444,19 @@ class ExpressivePasswordField extends StatelessWidget {
     super.key,
   });
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Filled or outlined.
+  /// Whether it is filled or has a border.
   final ExpressiveTextFieldKind kind;
 
   /// The label.
   final String? labelText;
 
-  /// Stateful visual overrides before the text field theme, as [ExpressiveTextField.style].
+  /// Its style, over [ExpressiveThemeData.textFieldTheme].
   ///
   /// Doesn't use `iconColor`, `alignment`, `motion`, `backgroundBuilder` and
   /// `foregroundBuilder`.
@@ -3578,17 +3471,14 @@ class ExpressivePasswordField extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// Checks the password when an enclosing [Form] validates (or as
-  /// [autovalidateMode] says): the message it returns shows as the error,
-  /// after [errorText]. Given this, [onSaved] or [autovalidateMode], the
-  /// field is one of the [Form]'s fields.
+  /// Checks the text in a [Form], and returns the error text, or null when the
+  /// text is right.
   final FormFieldValidator<String>? validator;
 
-  /// Told the password when an enclosing [Form] saves.
+  /// Called with the text when the [Form] is saved.
   final FormFieldSetter<String>? onSaved;
 
-  /// When [validator] runs on its own; on the [Form]'s word only when
-  /// null.
+  /// When [validator] runs by itself; when null, only with the [Form].
   final AutovalidateMode? autovalidateMode;
 
   /// Whether it can be used.
@@ -3597,16 +3487,17 @@ class ExpressivePasswordField extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Whether the text hides again when the field loses focus.
+  /// Whether the password is hidden again when the field loses the focus.
   final bool hideOnBlur;
 
-  /// What autofill offers.
+  /// What a password manager can fill in. Use [AutofillHints.newPassword] for a
+  /// new account.
   final Iterable<String> autofillHints;
 
-  /// The keyboard's action.
+  /// The button for done on an on-screen keyboard.
   final TextInputAction? textInputAction;
 
-  /// Each edit.
+  /// Called with the new text.
   final ValueChanged<String>? onChanged;
 
   /// Enter.
@@ -3738,14 +3629,11 @@ class ExpressivePasswordField extends StatelessWidget {
   }
 }
 
-/// The space an editable line keeps past its text for the caret: its 2dp
-/// width and the 1dp gap before it.
+/// The space for the caret after the text.
 const double _caretRoom = 3;
 
-/// Builds a read-only entry as it is laid out, from the constraints it is
-/// given, so its value takes a second line only when one is too narrow for
-/// it. Unlike a [LayoutBuilder], it answers intrinsics and dry layout with
-/// the entry it last built.
+/// Lets a field that can't be edited use a second line when its text is too
+/// long for one.
 class _ValueLines extends ConstrainedLayoutBuilder<BoxConstraints> {
   const _ValueLines({required super.builder});
 
@@ -3765,8 +3653,7 @@ class _RenderValueLines extends RenderProxyBox
   }
 }
 
-/// A supporting line given as a widget, in the line's [style]: its text
-/// left to the decorator to read when they are plain text.
+/// Shows a widget as the text under a field.
 Widget _drawnLine(Widget line, TextStyle style) {
   final drawn = DefaultTextStyle.merge(style: style, child: line);
   return expressiveChildText(line) == null
@@ -3774,8 +3661,7 @@ Widget _drawnLine(Widget line, TextStyle style) {
       : ExcludeSemantics(child: drawn);
 }
 
-/// An app's plain side on a disabled field fades as the field's own edge
-/// does: an outline to 12%, a filled field's indicator to 38%.
+/// How weak the border of a disabled field is.
 double _edgeFade(ExpressiveTextFieldKind kind) => switch (kind) {
   ExpressiveTextFieldKind.outlined =>
     ExpressiveOutlinedTextFieldTokens.disabledOutlineOpacity,

@@ -21,10 +21,10 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 `ClaySwipeAction(…)`
 
-- `required Widget label`: Its text.
-- `required VoidCallback onPressed`: What it does.
-- `Widget? icon`: Its glyph, over the text: an `Icon` or any widget, drawn at the action's icon size in its text colour.
-- `bool isDestructiveAction = false`: Whether it destroys something: a danger slab.
+- `required Widget label`: The label.
+- `required VoidCallback onPressed`: Called when it is pressed.
+- `Widget? icon`: An icon above the label.
+- `bool isDestructiveAction = false`: Whether it destroys something.
 
 Used with it: [`ClayButton`](button.md), [`ClayListTile`](list-row.md).
 

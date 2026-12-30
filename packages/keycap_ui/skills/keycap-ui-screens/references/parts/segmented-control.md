@@ -17,9 +17,9 @@ A segmented control is a row of short options, one of which is always on.
 - `required List<KeycapSegment<T>> segments`: The keys.
 - `required Set<T> selected`: What is chosen.
 - `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the new choice; null turns the row off.
-- `bool multiSelectionEnabled = false`: Whether several keys can be latched at once.
-- `bool emptySelectionAllowed = false`: Whether every key can be let up.
-- `bool? expand`: Whether the keys share the row's width; by the screen's width when null (below 600 they do).
+- `bool multiSelectionEnabled = false`: Whether several options can be chosen.
+- `bool emptySelectionAllowed = false`: Whether the last chosen option can be deselected.
+- `bool? expand`: Whether it fills the available width; null does this in a window under 600 wide.
 - `bool? tray`: Whether the choices lie in one tray, the chosen one a key and the others plain words; the theme's tabTray when null.
 - `String? semanticLabel`: The row's name, for a screen reader.
 
@@ -27,10 +27,10 @@ A segmented control is a row of short options, one of which is always on.
 
 `KeycapSegment<T>(…)`
 
-- `required T value`: What choosing it gives.
-- `required Widget label`: Its legend: a `Text`, or any widget laid out as given.
-- `Widget? icon`: A glyph before the legend.
-- `String? semanticLabel`: What a screen reader says, when `label` is not enough.
+- `required T value`: The value it stands for.
+- `required Widget label`: The label, usually a `Text`.
+- `Widget? icon`: An icon before the label.
+- `String? semanticLabel`: The name for a screen reader; null uses `label`.
 
 ## Choose a reporting period
 

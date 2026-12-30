@@ -20,8 +20,8 @@ A description list sets labels and their values in pairs.
 
 `ClayDescription(term, description)`
 
-- `Widget term`: What is described.
-- `Widget description`: What it is.
+- `Widget term`: The term.
+- `Widget description`: The value, usually a `Text`.
 
 Used with it: [`ClayButton`](button.md).
 

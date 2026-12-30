@@ -14,47 +14,47 @@ A text field takes an answer of a few words on one line.
 
 `ExpressiveTextField(…)`
 
-- `TextEditingController? controller`: The text; null creates a controller.
+- `TextEditingController? controller`: The controller of the text; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `ExpressiveTextFieldKind kind = ExpressiveTextFieldKind.filled`: Filled or outlined.
-- `bool rounded = false`: Expressive's rounded container (`TextFieldDefaults.roundedShape`) instead of the style's own.
-- `bool tonal = false`: Expressive's tonal colours (`tonalColors()`): a filled field on `surfaceContainer` with no indicator, an outlined one on `onPrimary` with an `outlineVariant` outline.
-- `String? labelText`: The label: inside the field when it is empty and unfocused, minimized otherwise.
-- `Widget? label`: The label as a widget, drawn in the label's type and colour as it springs between its places; over `labelText` when both are given.
-- `ExpressiveLabelPosition? labelPosition`: Where the label rests once minimized; null is the style's own — inside a filled or tonal field, in an outlined field's cutout.
-- `bool alwaysMinimizeLabel = false`: Whether the label stays minimized even when the field is empty and unfocused (Compose's label position with `alwaysMinimize = true`).
-- `String? hintText`: Shown while the field is empty and its label minimized.
-- `Widget? hint`: A widget shown in place of `hintText`, as `InputDecoration.hint`: drawn in the hint's style, while the field is empty and its label minimized.
+- `ExpressiveTextFieldKind kind = ExpressiveTextFieldKind.filled`: Whether it is filled or has a border.
+- `bool rounded = false`: Whether it has round ends.
+- `bool tonal = false`: Whether it has the tonal colours.
+- `String? labelText`: The label.
+- `Widget? label`: A widget in place of `labelText`.
+- `ExpressiveLabelPosition? labelPosition`: Where the label goes when the field has text or the focus; when null, it depends on `kind` and `tonal`.
+- `bool alwaysMinimizeLabel = false`: Whether the label is always small, also while the field is empty.
+- `String? hintText`: Shown while the field is empty and its label is small.
+- `Widget? hint`: A widget in place of `hintText`.
 - `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
-- `Widget? leading`: The leading icon (an `Icon` or `ExpressiveIcon`), in the field's icon colour at 24dp, centred in Compose's 48dp icon box.
-- `Widget? trailing`: The trailing icon or icon button, like `leading`.
-- `Widget? prefix`: Before the input (`Text('$')`, `Text('+1')`), shown with the input, in the input's type and the prefix colour.
-- `Widget? suffix`: After the input (`Text('kg')`, `Text('.com')`), shown with the input, in the input's type and the suffix colour.
-- `String? helperText`: The line under the field: help, a format, a hint of what goes here.
-- `Widget? helper`: The helper line as a widget, in the supporting type and colour; over `helperText` when both are given.
-- `String? errorText`: What is wrong with the input, as `InputDecoration.errorText`: shown instead of `helperText` in the error colours, and puts the field in error.
-- `Widget? error`: The error as a widget, in the supporting type and the error colour, putting the field in its error state; `errorText` wins when both are given.
-- `int? maxLength`: The most characters the field takes; shows the counter.
-- `bool obscureText = false`: Obscures the input (`SecureTextField`): no suggestions, no autocorrect, the input shown as dots.
-- `bool revealable = true`: Whether a `obscureText` field has a visibility toggle.
-- `bool enabled = true`: Whether the field takes input; a disabled field is dimmed and skipped by focus.
-- `bool readOnly = false`: Whether the text can be selected and copied but not edited.
+- `Widget? leading`: An icon at the start.
+- `Widget? trailing`: An icon or a small button at the end.
+- `Widget? prefix`: A text before the input, such as "$".
+- `Widget? suffix`: A text after the input, such as "kg".
+- `String? helperText`: The help text under it.
+- `Widget? helper`: A widget in place of `helperText`.
+- `String? errorText`: The error text under it, in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`, which comes first when both are given.
+- `int? maxLength`: The most characters.
+- `bool obscureText = false`: Whether the text is hidden, as a password is.
+- `bool revealable = true`: Whether a hidden text has a button to show it.
+- `bool enabled = true`: Whether it can be used.
+- `bool readOnly = false`: Whether the text can be selected but not changed.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `TextInputType? keyboardType`: The keyboard to show.
-- `TextInputAction? textInputAction`: The keyboard's action key.
-- `TextCapitalization textCapitalization = TextCapitalization.none`: How the keyboard capitalizes.
-- `Iterable<String>? autofillHints`: What autofill may fill the field with.
-- `List<TextInputFormatter>? inputFormatters`: Formatters every edit runs through.
+- `TextInputAction? textInputAction`: The button for done on an on-screen keyboard.
+- `TextCapitalization textCapitalization = TextCapitalization.none`: Which letters the on-screen keyboard makes capital.
+- `Iterable<String>? autofillHints`: What autofill can offer.
+- `List<TextInputFormatter>? inputFormatters`: Rules that change the text while it is typed.
 - `ValueChanged<String>? onChanged`: Updates the draft heading after each edit.
-- `ValueChanged<String>? onSubmitted`: Told the text when the keyboard's action key is pressed.
-- `VoidCallback? onEditingComplete`: Told when editing completes (the action key), before `onSubmitted`.
-- `GestureTapCallback? onTap`: Told on a tap on the field (a read-only field that opens a picker).
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
+- `VoidCallback? onEditingComplete`: Called before `onSubmitted`.
+- `GestureTapCallback? onTap`: Called when the field is pressed.
 - `String? semanticLabel`: Visible name of the editable field.
-- `Widget Function(Widget)? decorate`: Wraps the editable alone, inside the field's own node, so what it adds to the semantics (a name, a hint) is the input's, and the field's trailing controls (a reveal toggle, a clear button) stay controls of their own.
-- `TextStyle? textStyle`: The typed text's style over the field's `bodyLarge` (its colour over the field's text colour).
-- `FormFieldValidator<String>? validator`: Checks the text when an enclosing `Form` validates (or as `autovalidateMode` says): the message it returns shows as the error, after `errorText` and `error`.
-- `FormFieldSetter<String>? onSaved`: Told the text when an enclosing `Form` saves.
-- `AutovalidateMode? autovalidateMode`: When `validator` runs on its own; on the `Form`'s word only when null.
+- `Widget Function(Widget)? decorate`: Wraps only the input, to give a screen reader your own name for it.
+- `TextStyle? textStyle`: The style of the text.
+- `FormFieldValidator<String>? validator`: Checks the text in a `Form`, and returns the error text, or null when the text is right.
+- `FormFieldSetter<String>? onSaved`: Called with the text when the `Form` is saved.
+- `AutovalidateMode? autovalidateMode`: When `validator` runs by itself; when null, only with the `Form`.
 
 ## Its pieces
 

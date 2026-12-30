@@ -1,5 +1,5 @@
 // The words of every field stand in its middle, and what stands beside them on the same line does too.
-import 'package:comic_ui/comic_ui.dart';
+import 'package:comic_ui/comic_parts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/field_height.dart';
 import 'package:ui_core_test/field_line.dart';
@@ -48,12 +48,17 @@ void _test(ComicThemeData Function() theme) {
   );
   // The chosen values of a multi-select stand under the field.
   testFieldHeight(
+    faces: const {ComicStateDecoration},
     loadFonts: comicLoadFonts,
     app: (child) => ComicApp(theme: theme(), home: child),
     fields: {
       'text field': () => ComicTextField(controller: _words('')),
       'text field with a sign': () =>
           ComicTextField(controller: _words('Hall'), trailing: _sign),
+      'text field with a button of words': () => ComicTextField(
+        controller: _words('Hall'),
+        trailing: ComicButton(onPressed: () {}, child: const Text('Go')),
+      ),
       'text field with a button': () => ComicTextField(
         controller: _words('Hall'),
         trailing: ComicIconButton(

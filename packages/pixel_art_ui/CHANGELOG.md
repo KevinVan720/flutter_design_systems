@@ -32,6 +32,9 @@
   Both threw an error.
 - What a `PixelDisclosure` shows, in a `PixelAccordion` too, begins under its heading in every density. In a compact one it
   began 4 px further in.
+- The space after a `PixelIconButton` or a `PixelButton` at the end of a `PixelTextField` is the same as above it, 2 art
+  pixels, for a finger and for a mouse, right to left too. It was 4 to 5.
+- A `PixelButton` in a `PixelTextField` stands clear of the field's lines. It filled the field from edge to edge.
 
 ## 5.7.2
 

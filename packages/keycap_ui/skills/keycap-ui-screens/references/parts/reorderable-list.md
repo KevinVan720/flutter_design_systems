@@ -17,8 +17,8 @@ A reorderable list lets people put its rows in their own order.
 - `required List<T> items`: The rows.
 - `required String Function(T) title`: A row's label.
 - `required void Function(int, int) onReorder`: Called to move a row from one place to another.
-- `String? Function(T)? subtitle`: Text under a row's.
-- `Widget Function(BuildContext, T)? itemBuilder`: A row's text as a widget, in place of `title`'s and `subtitle`'s: set in the row's text style.
+- `String? Function(T)? subtitle`: Returns a second text below the first one; null shows none.
+- `Widget Function(BuildContext, T)? itemBuilder`: Builds the content of a row in place of `title` and `subtitle`.
 
 Used with it: [`KeycapButton`](button.md).
 

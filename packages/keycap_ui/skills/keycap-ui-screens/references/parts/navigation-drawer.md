@@ -17,17 +17,17 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `required List<KeycapDestination> destinations`: The destinations.
 - `required int selectedIndex`: The current place.
 - `required ValueChanged<int> onDestinationSelected`: Called with the place chosen.
-- `Widget? header`: What stands over the places (the app's name).
-- `Widget? action`: A key under the header (a screen's main action).
-- `Widget? footer`: What stands at the column's foot.
+- `Widget? header`: A widget at the top, such as the app's name.
+- `Widget? action`: A button below the `header`, for the app's main action.
+- `Widget? footer`: A widget at the bottom, such as the user's account.
 
 ## Its pieces
 
 `KeycapDestination(…)`
 
-- `required Widget icon`: Its glyph: an `Icon` (sized and coloured by the bar, the rail or the side column), an SVG, a painted mark.
-- `required Widget label`: Its name: a `Text`, or any widget laid out as given.
-- `String? semanticLabel`: What a screen reader calls it: `label`'s text when it is a `Text`.
+- `required Widget icon`: The icon.
+- `required Widget label`: The label, usually a `Text`.
+- `String? semanticLabel`: The name for a screen reader; null uses the text of `label`.
 
 ## Choose from a sidebar
 

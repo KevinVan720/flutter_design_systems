@@ -16,9 +16,9 @@ A rating gives a mark on a short scale, such as one to five stars.
 - `required double value`: How many stars are given.
 - `ValueChanged<double>? onChanged`: A new rating; null turns it off.
 - `int itemCount = 5`: How many stars there are.
-- `bool allowHalf = false`: Whether half a star can be given.
-- `bool readOnly = false`: Whether it only shows a rating.
-- `double size = 28`: A star's size; each stands in a finger's square.
+- `bool allowHalf = false`: Whether half stars can be set.
+- `bool readOnly = false`: Whether it only shows `value`.
+- `double size = 28`: The width and height of a star.
 - `String? semanticLabel`: What a screen reader calls it.
 - `FocusNode? focusNode`
 

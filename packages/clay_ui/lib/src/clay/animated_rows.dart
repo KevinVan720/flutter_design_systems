@@ -5,23 +5,18 @@ import 'package:ui_core/ui_core.dart';
 import 'shared/settle.dart';
 import 'theme.dart';
 
-/// A column of rows that follows its [items]: give it the new list and what
-/// came, went and moved is worked out from the one before. Room opens for a
-/// new row and it plumps up in it; one that goes sinks flat before its room
-/// closes, and rows in a new order slide to their places.
-/// Changed half way, each row goes on from where it is. Under Reduce Motion
-/// every row stands in its place at once.
+/// A column of rows that shows changes of its [items]. Give it the new list: a
+/// new row grows into its place, a removed one sinks, and the others move. With
+/// Reduce Motion all rows change at once.
 ///
-/// A row on its way out takes no taps and isn't read; if it held the focus,
-/// the next row takes it. Every row is built, so it is for some hundred rows;
-/// a longer list is a `ListView`'s.
+/// It builds every row, so for a very long list use a `ListView`.
 ///
 /// ```dart
 /// ClayAnimatedRows<String>(items: tasks, itemBuilder: (context, task) =>
 /// Text(task), spacing: 12)
 /// ```
 class ClayAnimatedRows<T> extends StatelessWidget {
-  /// Rows of [items], first at the top.
+  /// A row for each of [items].
   const ClayAnimatedRows({
     super.key,
     required this.items,
@@ -37,16 +32,14 @@ class ClayAnimatedRows<T> extends StatelessWidget {
   /// Builds an item's row.
   final RawAnimatedRowBuilder<T> itemBuilder;
 
-  /// What tells an item from the others, the same from list to list; null:
-  /// the item itself.
+  /// What identifies an item when the list changes; null uses the item itself.
   final Object? Function(T item)? keyOf;
 
-  /// The room between two rows.
+  /// The space between two rows.
   final double spacing;
 
-  /// This part's style, over [ClayThemeData.animatedRowsStyle].
-  ///
-  /// Reads only `motion`.
+  /// The style; it overrides [ClayThemeData.animatedRowsStyle]. Uses only
+  /// `motion`.
   final ClayStyle? style;
 
   @override

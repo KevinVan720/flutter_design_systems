@@ -1,12 +1,11 @@
 import 'package:flutter/widgets.dart';
 
-/// Marks what a pressable card holds, so a chart in it lets a tap reach the
-/// card.
+/// Marks what is in a card that can be pressed.
 class ExpressiveCardTaps extends InheritedWidget {
-  /// Marks [child] as held by a card that takes a tap.
+  /// Marks [child] as the content of a card that can be pressed.
   const ExpressiveCardTaps({required super.child, super.key});
 
-  /// Whether a pressable card holds [context].
+  /// Whether [context] is in a card that can be pressed.
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ExpressiveCardTaps>() != null;
 

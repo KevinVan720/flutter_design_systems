@@ -1,4 +1,4 @@
-/// Top app bars, bottom app bars and expandable search.
+/// App bars, and the search bar.
 library;
 
 import 'dart:math' as math;
@@ -48,16 +48,10 @@ import 'text_editing.dart';
 // Easings Compose maps scroll and gesture fractions through (layout
 // mappings of a position, never timing curves).
 
-/// `TopTitleAlphaEasing` (AppBar.kt): `CubicBezierEasing(.8f, 0f, .8f,
-/// .15f)`, the collapsed title's alpha over the collapsed fraction. Inline
-/// until the behaviour parser reads Kotlin's leading-dot literals
-/// (behavior/app_bar.yaml).
+/// How the small title fades in while the bar gets smaller.
 const Curve _topTitleAlphaEasing = Cubic(0.8, 0, 0.8, 0.15);
 
-/// `FastOutLinearInEasing` (compose.animation.core; the pinned material3
-/// jar states the same curve as `MotionTokens.EasingLegacyAccelerate`): a
-/// two-row bar's container colour over its collapsed fraction
-/// (`TopAppBarColors.containerColor`).
+/// How the background changes while the bar gets smaller.
 const Curve _fastOutLinearIn = Cubic(
   ExpressiveAppBarBehavior.containerColorEasingX1,
   ExpressiveAppBarBehavior.containerColorEasingY1,
@@ -65,53 +59,48 @@ const Curve _fastOutLinearIn = Cubic(
   ExpressiveAppBarBehavior.containerColorEasingY2,
 );
 
-/// The overlapped fraction past which a single-row bar fills
-/// (`overlappingFraction > 0.01f`, AppBar.kt and SearchBar.kt).
+/// How far the page must have scrolled before the bar gets its background.
 const _overlapThreshold = 0.01;
 
-/// `SearchBarPredictiveBackMinScale` (SearchBar.kt): `9f / 10f`.
+/// How small the search page gets during a back gesture.
 const _predictiveBackMinScale = 9 / 10;
 
 // ---------------------------------------------------------------------------
 // Scroll state.
 
-/// Where a top bar stands against the content under it — Compose's
-/// `TopAppBarState` offsets, as a value: [heightOffset] (0 at rest, down to
-/// minus the bar's collapse range) and [contentOffset] (0 at rest, negative
-/// as content scrolls under the bar).
+/// How far a page has scrolled below its app bar.
 ///
-/// `ExpressiveScaffold` publishes one around its bar
-/// ([ExpressiveAppBarScrollScope]) from its scrollable; a bar outside a
-/// screen stands at rest unless given one (a still of a bar mid-collapse).
+/// An `ExpressiveScaffold` gives it to its bar by itself. Set it only for a bar
+/// outside one.
 ///
 /// ```dart
 /// ExpressiveAppBar(title: Text('Trips'), large: true, scroll: ExpressiveAppBarScroll(heightOffset: -28))
 /// ```
 @immutable
 class ExpressiveAppBarScroll {
-  /// A top bar scroll state of [heightOffset], [contentOffset] and [overlay].
+  /// A bar that is smaller by [heightOffset], over a page scrolled by
+  /// [contentOffset].
   const ExpressiveAppBarScroll({
     this.heightOffset = 0,
     this.contentOffset = 0,
     this.overlay = false,
   }) : assert(heightOffset <= 0, 'a bar only collapses (heightOffset <= 0)');
 
-  /// At rest.
+  /// A page that hasn't scrolled.
   static const ExpressiveAppBarScroll rest = ExpressiveAppBarScroll();
 
-  /// How far the bar has collapsed, in dp: 0 expanded, negative collapsing.
+  /// How much smaller the bar is: 0, or a negative number.
   final double heightOffset;
 
-  /// How far content has scrolled under the bar, in dp: 0 at rest,
-  /// negative scrolled.
+  /// How far the page has scrolled: 0, or a negative number.
   final double contentOffset;
 
-  /// Whether the bar stands over a full-bleed body (a hero under the status
-  /// bar): transparent at rest, it fills once content passes under it.
+  /// Whether the page begins behind the bar, which then has no background until
+  /// the page scrolls.
   final bool overlay;
 
-  /// Compose's `overlappedFraction` for a bar whose row is [rowHeight]
-  /// tall: how much of it the scrolled content has passed under, 0 to 1.
+  /// How much of a bar with a height of [rowHeight] has the page behind it,
+  /// from 0 to 1.
   double overlappedFraction(double rowHeight) =>
       rowHeight <= 0 ? 0 : (-contentOffset / rowHeight).clamp(0.0, 1.0);
 
@@ -126,20 +115,19 @@ class ExpressiveAppBarScroll {
   int get hashCode => Object.hash(heightOffset, contentOffset, overlay);
 }
 
-/// Publishes the [ExpressiveAppBarScroll] of the scrollable a screen's bar
-/// stands over; the bar reads it when it is given none of its own.
+/// Gives an [ExpressiveAppBarScroll] to the app bar below it.
 class ExpressiveAppBarScrollScope extends InheritedWidget {
-  /// A scope publishing [scroll] to the bar below it.
+  /// Gives [scroll] to [child].
   const ExpressiveAppBarScrollScope({
     required this.scroll,
     required super.child,
     super.key,
   });
 
-  /// Where the bar stands.
+  /// How far the page has scrolled.
   final ExpressiveAppBarScroll scroll;
 
-  /// The nearest published scroll, or null.
+  /// The nearest one, or null.
   static ExpressiveAppBarScroll? maybeOf(BuildContext context) => context
       .dependOnInheritedWidgetOfExactType<ExpressiveAppBarScrollScope>()
       ?.scroll;
@@ -160,29 +148,25 @@ class ExpressiveAppBarScrollScope extends InheritedWidget {
 // ---------------------------------------------------------------------------
 // The top bar.
 
-/// The top app bar's size (Compose's `TopAppBar`, `MediumFlexibleTopAppBar`,
-/// `LargeFlexibleTopAppBar`).
+/// The height of an app bar.
 enum ExpressiveAppBarSize {
-  /// One 64dp row: navigation, title, actions.
+  /// One row, 64 high.
   small,
 
-  /// Two rows: the small row over a `headlineMedium` title row (112dp, 136
-  /// with a subtitle).
+  /// The title is in a second row, 112 high in all, or 136 with a subtitle.
   medium,
 
-  /// Two rows: the small row over a `displaySmall` title row (120dp, 152
-  /// with a subtitle).
+  /// A larger title in a second row, 120 high in all, or 152 with a subtitle.
   large,
 }
 
-/// One action of an [ExpressiveAppBar]: an icon button that folds into the
-/// bar's overflow menu as an item when the bar has more than two.
+/// A button of an [ExpressiveAppBar]. From the third on, they are in a menu.
 ///
 /// ```dart
 /// ExpressiveAppBarAction(const Icon(ExpressiveSymbols.share), label: 'Share', onPressed: share)
 /// ```
 class ExpressiveAppBarAction extends StatelessWidget {
-  /// An action showing [icon], named [label], that runs [onPressed].
+  /// A button with an [icon].
   const ExpressiveAppBarAction(
     this.icon, {
     required this.label,
@@ -193,19 +177,18 @@ class ExpressiveAppBarAction extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// Stateful visual overrides, retained when the action folds into a menu.
+  /// Its style, over [ExpressiveThemeData.iconButtonTheme].
   ///
   /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// The glyph: one of [ExpressiveSymbols].
+  /// The icon, such as an [Icon] with one of [ExpressiveSymbols].
   final Widget icon;
 
-  /// What the action is called: the button's label and tooltip, the
-  /// overflow item's text.
+  /// The name for a screen reader and the tooltip, and the label in the menu.
   final String label;
 
-  /// What a tap does; null disables it.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// The focus node; null creates one.
@@ -249,32 +232,18 @@ class ExpressiveAppBarAction extends StatelessWidget {
   }
 }
 
-/// The authored screen header: Material's
-/// top app bar in its small, medium flexible and large flexible sizes, or
-/// the search app bar ([ExpressiveAppBar.search]).
+/// The bar at the top of a page, with its title and [actions].
 ///
-/// - [title] and [subtitle]; [centered] centres them (Compose's
-///   `titleHorizontalAlignment = CenterHorizontally`).
-/// - [leading] is the navigation icon; leave it unset and the route's exit
-///   appears ([autoLeading]: the back arrow on a pushed page, close in a
-///   sheet or a full-screen dialog, nothing on a root). Never author a back
-///   or close control.
-/// - [actions]: at most two show; with more, the rest — which must be
-///   [ExpressiveAppBarAction]s — fold into the overflow menu, followed by
-///   [overflow]'s entries.
-/// - [size] (or `large: true`); [collapsing] lets a flexible bar collapse
-///   to its small row as the screen's content scrolls, snapping on a spring
-///   when the scroll stops midway. Colour fills on scroll: the small bar
-///   springs to `surfaceContainer` when content passes under it; a flexible
-///   bar fills as it collapses.
-///
-/// [none] declines the bar a screen would otherwise derive.
+/// It has a back button by itself, or a close button in a sheet. The bar shows
+/// two actions; the others and [overflow] are in a menu, and have to be
+/// [ExpressiveAppBarAction]s. For a search in place of the title use
+/// [ExpressiveAppBar.search].
 ///
 /// ```dart
 /// ExpressiveAppBar(title: const Text('Trips'), subtitle: const Text('3 upcoming'), large: true, collapsing: true, actions: [ExpressiveAppBarAction(const Icon(ExpressiveSymbols.search), label: 'Search', onPressed: search)])
 /// ```
 class ExpressiveAppBar extends StatelessWidget {
-  /// A small, medium or large top app bar.
+  /// A bar with [title].
   const ExpressiveAppBar({
     this.title,
     this.subtitle,
@@ -297,8 +266,7 @@ class ExpressiveAppBar extends StatelessWidget {
          'collapsing is a flexible (medium or large) bar\'s',
        );
 
-  /// The search app bar (Compose's `AppBarWithSearch`): [search] between the
-  /// navigation icon and the actions.
+  /// A bar with a search bar in place of the title.
   const ExpressiveAppBar.search({
     required ExpressiveSearchBar this.search,
     this.leading,
@@ -313,59 +281,54 @@ class ExpressiveAppBar extends StatelessWidget {
        centered = false,
        collapsing = false;
 
-  /// The explicit bar-less register: `topBar: ExpressiveAppBar.none`
-  /// declines the bar the route would derive, for the page whose header is
-  /// its own body. Leaving `topBar` unset means the derived bar.
+  /// No bar at all: `ExpressiveScaffold(topBar: ExpressiveAppBar.none)`.
+  ///
+  /// Without a `topBar`, a page gets one by itself.
   static const Widget none = SizedBox.shrink(
     key: ValueKey<String>('expressive:top-bar:none'),
   );
 
-  /// Stateful visual overrides for this screen-edge frame.
+  /// Its style, over [ExpressiveThemeData.appBarTheme].
   ///
-  /// Doesn't use `iconColor`, `alignment`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`. `maximumSize` and `fixedSize` don't apply: the bar
-  /// spans its parent, and its height follows its [size] and its title
-  /// (`minimumSize` grows it).
+  /// Doesn't use `maximumSize`, `fixedSize`, `iconColor`, `alignment`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The title.
   final Widget? title;
 
-  /// One secondary line under the title.
+  /// A second line below the title.
   final Widget? subtitle;
 
-  /// The navigation icon; the route's exit ([autoLeading]) when null.
+  /// Something before the title; when null, the back or close button.
   final Widget? leading;
 
-  /// The trailing actions: two show, the rest fold into the overflow menu.
+  /// The buttons at the end. From the third on, they are in a menu.
   final List<Widget> actions;
 
-  /// Entries the overflow menu ends with.
+  /// More entries for the menu.
   final List<ExpressiveMenuEntry> overflow;
 
-  /// Small, medium flexible or large flexible.
+  /// The size.
   final ExpressiveAppBarSize size;
 
-  /// Whether the title and subtitle are centred.
+  /// Whether the title is in the middle.
   final bool centered;
 
-  /// Whether a flexible bar collapses as its screen's content scrolls.
+  /// Whether a medium or large bar gets small when the page scrolls.
   final bool collapsing;
 
-  /// Where the bar stands against its content; the scope's
-  /// ([ExpressiveAppBarScrollScope]) when null, else at rest.
+  /// How far the page has scrolled; when null, it comes from the
+  /// `ExpressiveScaffold`.
   final ExpressiveAppBarScroll? scroll;
 
-  /// The search app bar's search bar.
+  /// The search bar in place of the title.
   final ExpressiveSearchBar? search;
 
-  /// Whether this is a two-row (flexible) bar.
+  /// Whether the title has a row of its own.
   bool get isFlexible => search == null && size != ExpressiveAppBarSize.small;
 
-  /// The route's exit, drawn as the bar's navigation icon when [leading] is
-  /// unset: the back arrow (Material's on both platforms) on a pushed page,
-  /// close in a sheet or a full-screen dialog, nothing on a root. It pops
-  /// the route.
+  /// The back or close button for the current page; null on the first one.
   static Widget? autoLeading(BuildContext context) {
     final localizations = RawWidgetsLocalizations.of(context);
     void pop() => Navigator.maybePop(context);
@@ -384,9 +347,7 @@ class ExpressiveAppBar extends StatelessWidget {
     };
   }
 
-  /// The single row's height at [context] (Compose's
-  /// `TopAppBarExpandedHeight`, grown for a title that needs more), without
-  /// the status bar.
+  /// The height of the small bar, without the space for the status bar.
   double collapsedHeightOf(BuildContext context) {
     final resolved = context.expressiveTheme.appBarTheme.layeredUnder(style);
     const states = <WidgetState>{};
@@ -440,8 +401,7 @@ class ExpressiveAppBar extends StatelessWidget {
     );
   }
 
-  /// How far a flexible bar collapses at [context]: its title row's height
-  /// (0 for a small or a search bar).
+  /// How much smaller a medium or large bar can get.
   double collapseRangeOf(BuildContext context) {
     if (!isFlexible) return 0;
     final medium = size == ExpressiveAppBarSize.medium;
@@ -473,9 +433,7 @@ class ExpressiveAppBar extends StatelessWidget {
     );
   }
 
-  /// Whether a bar at [context] stands in a bottom sheet (not a full-screen
-  /// dialog): its container is then the sheet's, and it takes no
-  /// status-bar inset.
+  /// Whether the bar at [context] is in a bottom sheet.
   static bool inSheet(BuildContext context) {
     if (RawRoutePresentation.of(context) != RawRoutePresentation.sheet) {
       return false;
@@ -484,7 +442,7 @@ class ExpressiveAppBar extends StatelessWidget {
     return !(route is PageRoute && route.fullscreenDialog);
   }
 
-  /// The status-bar inset a bar at [context] pads itself by.
+  /// The space for the status bar above the bar at [context].
   static double topInsetOf(BuildContext context) =>
       inSheet(context) ? 0 : MediaQuery.paddingOf(context).top;
 
@@ -572,8 +530,7 @@ class ExpressiveAppBar extends StatelessWidget {
   }
 }
 
-/// The height a title (and subtitle) block needs at [context]: one line of
-/// each, at their styles and the text scale.
+/// The height of the title and the subtitle.
 double _titleBlockHeight(
   BuildContext context,
   Widget? title,
@@ -613,8 +570,7 @@ double _titleBlockHeight(
   return line(title, titleFont) + line(subtitle, subtitleFont);
 }
 
-/// The trailing actions: the first two, then the overflow menu's button
-/// when anything is left over.
+/// The first two buttons, and one for the menu with the others.
 class _ActionsRow extends StatelessWidget {
   const _ActionsRow({required this.actions, required this.overflow});
 
@@ -661,9 +617,7 @@ class _ActionsRow extends StatelessWidget {
   }
 }
 
-/// The bar's container at rest or [scrolled] under: the app bar theme's
-/// container colour (resolved with [WidgetState.scrolledUnder] when
-/// [scrolled]) over the token.
+/// The background of the bar.
 Color _barContainer(ExpressiveThemeData t, {required bool scrolled}) =>
     ExpressiveComponentThemeData.resolve(
       t.appBarTheme.backgroundColor,
@@ -675,8 +629,7 @@ Color _barContainer(ExpressiveThemeData t, {required bool scrolled}) =>
       ),
     );
 
-/// A title, subtitle or icon colour: the app bar theme's content colour over
-/// [role].
+/// The colour of the title, the subtitle or an icon.
 Color _barContent(BuildContext context, ExpressiveColorRole role) =>
     ExpressiveComponentThemeData.resolve(
       context.expressiveTheme.appBarTheme.foregroundColor,
@@ -684,8 +637,7 @@ Color _barContent(BuildContext context, ExpressiveColorRole role) =>
       context.expressiveTheme.colors.role(role),
     );
 
-/// The navigation icon's box: 4dp in from the start edge, in the leading
-/// icon colour (`TopAppBarLayout`'s `navigationIcon` box).
+/// The place of the back button.
 Widget? _navSlot(BuildContext context, Widget? leading) {
   if (leading == null) return null;
   final t = context.expressiveTheme;
@@ -708,7 +660,7 @@ Widget? _navSlot(BuildContext context, Widget? leading) {
   );
 }
 
-/// The actions' box: 4dp in from the end edge, in the trailing icon colour.
+/// The place of the buttons at the end.
 Widget _actionsSlot(BuildContext context, Widget actions) {
   final t = context.expressiveTheme;
   return Padding(
@@ -730,7 +682,7 @@ Widget _actionsSlot(BuildContext context, Widget actions) {
   );
 }
 
-/// The bar's container: its colour behind everything, a traversal group.
+/// The bar with its background.
 Widget _container(BuildContext context, Color color, Widget child) {
   final theme = context.expressiveTheme;
   final resolved = theme.appBarTheme;
@@ -761,8 +713,7 @@ Widget _container(BuildContext context, Color color, Widget child) {
   );
 }
 
-/// One row's title and subtitle lines, at [alpha], their semantics hidden
-/// when [hideSemantics] (a two-row bar announces one title at a time).
+/// The title and the subtitle of one row.
 ({Widget? title, Widget? subtitle}) _titles(
   BuildContext context, {
   required Widget? title,
@@ -821,8 +772,7 @@ Widget _container(BuildContext context, Color color, Widget child) {
   );
 }
 
-/// Compose's `SingleRowTopAppBar`: one row, its container springing to the
-/// scrolled colour when content passes under it.
+/// A bar with one row.
 class _SmallBar extends StatelessWidget {
   const _SmallBar({
     required this.bar,
@@ -887,10 +837,7 @@ class _SmallBar extends StatelessWidget {
   }
 }
 
-/// Compose's `TwoRowsTopAppBar` for the medium and large flexible bars: the
-/// small row (its title fading in as the bar collapses) over the title row,
-/// which shrinks by the height offset, its title fading out. The container
-/// fills with the collapsed fraction.
+/// A bar with the title in a second row, which gets smaller.
 class _FlexibleBar extends StatelessWidget {
   const _FlexibleBar({
     required this.bar,
@@ -1007,14 +954,7 @@ class _FlexibleBar extends StatelessWidget {
 
 enum _BarSlot { navigationIcon, title, subtitle, actions }
 
-/// Compose's `TopAppBarLayout` and `TopAppBarMeasurePolicy`: the navigation
-/// icon at the start and the actions at the end, centred vertically; the
-/// title block (title over subtitle, 4dp either side) after at least
-/// `TopAppBarTitleInset` or the navigation icon, aligned to the start or
-/// centred on the whole width and pushed clear of both ends, centred
-/// vertically or set on the bottom by its last baseline. The row is
-/// [height] tall (or the title block's height, if more) plus [heightOffset]
-/// (≤ 0).
+/// Places the title between the buttons.
 class _TopAppBarLayout
     extends SlottedMultiChildRenderObjectWidget<_BarSlot, RenderBox> {
   const _TopAppBarLayout({
@@ -1134,7 +1074,7 @@ class _RenderTopAppBarLayout extends RenderBox
   RenderBox? get _subtitle => childForSlot(_BarSlot.subtitle);
   RenderBox? get _actions => childForSlot(_BarSlot.actions);
 
-  /// The children in paint order.
+  /// The widgets in the order in which they are painted.
   List<RenderBox> get _ordered => <RenderBox>[
     ?_nav,
     ?_title,
@@ -1144,11 +1084,10 @@ class _RenderTopAppBarLayout extends RenderBox
 
   static const double _pad = ExpressiveAppBarBehavior.horizontalPadding;
 
-  /// `TopAppBarTitleInset`: 16dp less the title box's own padding.
+  /// The space before a title without a back button.
   static const double _titleInset = ExpressiveAppBarBehavior.titleStart - _pad;
 
-  /// The row's natural height for a title block [block] tall
-  /// (`maxLayoutHeight`), and its height at the offset.
+  /// The height of the row, and what is left of it.
   (double, double) _heights(double block) {
     final maxLayout = math.max(_height, block);
     return (maxLayout, math.max(0.0, maxLayout + _heightOffset));
@@ -1294,10 +1233,7 @@ class _RenderTopAppBarLayout extends RenderBox
 // ---------------------------------------------------------------------------
 // The search app bar.
 
-/// Compose's `AppBarWithSearch`: the navigation icon, the search bar (8dp
-/// either side, 4dp above and below, centred in the space left) and the
-/// actions. The bar's container springs to the scrolled colour, and the
-/// search bar's to `surfaceContainerHighest`, when content passes under it.
+/// A bar with a search bar.
 class _SearchAppBar extends StatelessWidget {
   const _SearchAppBar({
     required this.search,
@@ -1402,9 +1338,7 @@ class _SearchAppBar extends StatelessWidget {
   }
 }
 
-/// Tells a search bar it stands in a search app bar, and whether content
-/// has scrolled under the bar (its container is then
-/// `surfaceContainerHighest`).
+/// Tells a search bar that it is in an app bar.
 class _InAppBar extends InheritedWidget {
   const _InAppBar({required this.scrolled, required super.child});
 
@@ -1421,31 +1355,23 @@ class _InAppBar extends InheritedWidget {
 // ---------------------------------------------------------------------------
 // Search.
 
-/// What the search view shows under its field for the live query.
+/// Builds the results for the text in the search bar.
 typedef ExpressiveSearchResultsBuilder = Widget Function(
   BuildContext context,
   String query,
 );
 
-/// The search bar (Compose's `SearchBar` with its `InputField`): a 56dp
-/// pill on `surfaceContainerHigh` — the search glyph (or [leading]), the
-/// query or `placeholder`, [trailing] icons and an [avatar] — that opens
-/// the full-screen search view when tapped. The view (Compose's
-/// `ExpandedFullScreenSearchBar`, or with [contained] its
-/// `ExpandedFullScreenContainedSearchBar`) grows out of the bar: the field
-/// with a back arrow and a clear control, the [filters] chips under it, and
-/// [results] for the live query. The back arrow and the system back
-/// (predictive on Android) collapse it.
+/// A search bar that opens a search page over the whole screen when it is
+/// pressed.
 ///
-/// Standing alone it fills the width it is given (up to 720dp); in a search
-/// app bar ([ExpressiveAppBar.search]) it is Compose's 360dp where there is
-/// space.
+/// [results] builds what the page shows for the text. For a field that stays in
+/// its place use an [ExpressiveSearchField].
 ///
 /// ```dart
 /// ExpressiveSearchBar(hintText: 'Search recipes', avatar: const ExpressiveAvatar(name: 'Ana Ruiz'), filters: [ExpressiveChip(const Text('Vegetarian'), selected: veg, onPressed: toggleVeg)], results: (context, query) => recipeResults(query))
 /// ```
 class ExpressiveSearchBar extends StatefulWidget {
-  /// A search bar that opens into a full-screen search showing [results].
+  /// A search bar whose page shows [results].
   const ExpressiveSearchBar({
     this.style,
     this.controller,
@@ -1465,12 +1391,12 @@ class ExpressiveSearchBar extends StatefulWidget {
     super.key,
   });
 
-  /// Stateful visual overrides for the search input and its open view.
+  /// Its style, over [ExpressiveThemeData.searchTheme].
   ///
   /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// The input's height, including its outline inset and requested padding.
+  /// Its height at [context].
   double heightOf(BuildContext context) {
     final theme = context.expressiveTheme;
     final resolved = theme.searchTheme.layeredUnder(style);
@@ -1505,48 +1431,48 @@ class ExpressiveSearchBar extends StatefulWidget {
     );
   }
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
-  /// What the empty field says (the strings' `search` when null).
+  /// Shown while it is empty; "Search" when null.
   final String? hintText;
 
-  /// The leading icon; the search glyph when null.
+  /// An icon at the start; a magnifying glass when null.
   final Widget? leading;
 
-  /// Trailing icon buttons (a microphone, a filter).
+  /// Icon buttons at the end.
   final List<Widget> trailing;
 
-  /// The account avatar at the end (a 30dp circle).
+  /// A round picture of the user at the end.
   final Widget? avatar;
 
-  /// What a tap on the avatar does.
+  /// Called when [avatar] is pressed.
   final VoidCallback? onAvatarTap;
 
-  /// What the avatar is called to assistive technology.
+  /// The name of [avatar] for a screen reader.
   final String? avatarLabel;
 
-  /// Filter chips under the view's field.
+  /// Chips below the field on the search page.
   final List<Widget> filters;
 
-  /// The view's content for the live query.
+  /// Builds the results for the text.
   final ExpressiveSearchResultsBuilder? results;
 
-  /// Whether the view keeps the field's pill on a `surfaceContainerLow`
-  /// page (contained), rather than growing the bar into a full-screen
-  /// `surfaceContainerHigh` field over a divider.
+  /// Whether the field on the search page keeps its round shape. If not, it is
+  /// as wide as the page, with a line below it.
   final bool contained;
 
-  /// Told as the query changes.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Told when the keyboard's search action submits the query.
+  /// Called with the text when the user presses Enter, or the button for search
+  /// on an on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// Told when the view opens.
+  /// Called when the search page opens.
   final VoidCallback? onOpen;
 
-  /// Told when the view has closed.
+  /// Called when the search page has closed.
   final VoidCallback? onClose;
 
   @override
@@ -1594,7 +1520,8 @@ class ExpressiveSearchBar extends StatefulWidget {
   }
 }
 
-/// The state of an [ExpressiveSearchBar]: opens and closes its view.
+/// Opens and closes the search page of an [ExpressiveSearchBar], through a
+/// `GlobalKey`.
 class ExpressiveSearchBarState extends State<ExpressiveSearchBar> {
   TextEditingController? _owned;
   TextEditingController get _query =>
@@ -1602,12 +1529,11 @@ class ExpressiveSearchBarState extends State<ExpressiveSearchBar> {
 
   _SearchViewRoute? _route;
 
-  /// The bar as it is now, for the open view (its filters and results
-  /// follow the app's state).
+  /// The search bar as it is now.
   late final ValueNotifier<ExpressiveSearchBar> _current =
       ValueNotifier<ExpressiveSearchBar>(widget);
 
-  /// Whether the view is open.
+  /// Whether the search page is open.
   bool get isOpen => _route != null;
 
   @override
@@ -1634,7 +1560,7 @@ class ExpressiveSearchBarState extends State<ExpressiveSearchBar> {
     super.dispose();
   }
 
-  /// Opens the search view over the app; completes when it has closed.
+  /// Opens the search page, and returns when it has closed.
   Future<void> open() async {
     if (_route != null) return;
     _current.value = widget;
@@ -1665,7 +1591,7 @@ class ExpressiveSearchBarState extends State<ExpressiveSearchBar> {
     widget.onClose?.call();
   }
 
-  /// Closes the search view.
+  /// Closes the search page.
   void close() {
     final route = _route;
     if (route == null || !route.isActive) return;
@@ -1715,8 +1641,7 @@ class ExpressiveSearchBarState extends State<ExpressiveSearchBar> {
   }
 }
 
-/// The collapsed bar: a pill-shaped pressable holding the input field's
-/// layout (leading icon, text, trailing icons, avatar).
+/// The search bar while its page is closed.
 class _CollapsedSearchBar extends StatelessWidget {
   const _CollapsedSearchBar({
     required this.bar,
@@ -1815,7 +1740,7 @@ class _CollapsedSearchBar extends StatelessWidget {
   }
 }
 
-/// The avatar at the end of a search bar: a 30dp circle in Compose's 48dp box.
+/// The picture at the end of a search bar.
 class _SearchAvatar extends StatelessWidget {
   const _SearchAvatar({required this.avatar, this.onTap, this.label});
 
@@ -1858,9 +1783,7 @@ class _SearchAvatar extends StatelessWidget {
   }
 }
 
-/// The input field's row (`TextFieldDefaults.decorator` without a label):
-/// a 48dp leading box moved 4dp in, the text 4dp after it (16dp from the
-/// edge without it), and the trailing box moved 4dp in.
+/// A search field with what is before and after its text.
 class _SearchFieldRow extends StatelessWidget {
   const _SearchFieldRow({
     required this.text,
@@ -1875,11 +1798,10 @@ class _SearchFieldRow extends StatelessWidget {
   final Widget text;
   final List<Widget> trailing;
 
-  /// Whether [trailing] stays out of the enclosing pressable's node
-  /// ([ExpressiveOutsideOutline]).
+  /// Whether [trailing] is a control of its own for a screen reader.
   final bool trailingOutsideOutline;
 
-  /// `textFieldHorizontalIconPadding`: the 24dp icon inside its 48dp box.
+  /// The space around the icon.
   static const double _iconPadding =
       (ExpressiveHostBehavior.minimumInteractiveComponentSize -
           ExpressiveFilledTextFieldTokens.leadingIconSize) /
@@ -1980,19 +1902,15 @@ class _SearchFieldRow extends StatelessWidget {
   }
 }
 
-/// The search input field (Compose's `SearchBarDefaults.InputField`): a
-/// 56dp pill on `surfaceContainerHigh` that edits the query — a leading
-/// search glyph ([leading]), `placeholder`, a clear control ([clearable],
-/// "Clear search": empties the query and keeps focus), [trailing] icons —
-/// and, with [onCancel], a leading back arrow ("Cancel search": empties
-/// the query, lets go of focus and tells [onCancel]). It is the search
-/// view's field; on its own it is an inline search (a toolbar's, a list's).
+/// A search field, with a button that clears it once it has text.
+///
+/// For one that opens a page of its own use an [ExpressiveSearchBar].
 ///
 /// ```dart
 /// ExpressiveSearchField(hintText: 'Search messages', onChanged: filter, onCancel: endSearch)
 /// ```
 class ExpressiveSearchField extends StatefulWidget {
-  /// A search field for a typed query, with a clear button when [clearable].
+  /// A search field.
   const ExpressiveSearchField({
     this.style,
     this.controller,
@@ -2008,8 +1926,7 @@ class ExpressiveSearchField extends StatefulWidget {
     super.key,
   }) : _bare = false;
 
-  /// The field as the full-screen view draws it: autofocused, and with no
-  /// container of its own when [_bare].
+  /// The field on the search page.
   const ExpressiveSearchField._view({
     required this.style,
     required this.controller,
@@ -2024,35 +1941,36 @@ class ExpressiveSearchField extends StatefulWidget {
        clearable = true,
        autofocus = true;
 
-  /// Stateful visual overrides for the input.
+  /// Its style, over [ExpressiveThemeData.searchTheme].
   final ExpressiveComponentThemeData? style;
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// What the empty field says (the strings' `search` when null).
+  /// Shown while it is empty; "Search" when null.
   final String? hintText;
 
-  /// The leading icon; the search glyph when null (the back arrow with
-  /// [onCancel]).
+  /// An icon at the start; a magnifying glass when null.
   final Widget? leading;
 
-  /// Trailing icon buttons, after the clear control.
+  /// Icon buttons at the end.
   final List<Widget> trailing;
 
-  /// Whether a clear control shows while there is a query.
+  /// Whether it has a button that clears the text.
   final bool clearable;
 
-  /// Told as the query changes.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Told when the keyboard's search action submits the query.
+  /// Called with the text when the user presses Enter, or the button for search
+  /// on an on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// With it, the leading icon is a back arrow that cancels the search.
+  /// Called by a back button at the start, after the text is cleared. When
+  /// null, it has no such button.
   final VoidCallback? onCancel;
 
   /// Whether it takes the focus when it first appears.
@@ -2290,9 +2208,7 @@ class _ExpressiveSearchFieldState extends State<ExpressiveSearchField> {
 // ---------------------------------------------------------------------------
 // The search view.
 
-/// The full-screen search view's route: a popup over the app whose
-/// progress runs on springs, claiming the system's predictive back
-/// gesture on Android.
+/// The route of the search page.
 class _SearchViewRoute extends PopupRoute<void>
     with ExpressiveBackHandleRoute<void> {
   _SearchViewRoute({
@@ -2308,20 +2224,20 @@ class _SearchViewRoute extends PopupRoute<void>
   final ValueListenable<ExpressiveSearchBar> bar;
   final TextEditingController query;
 
-  /// The collapsed bar's rectangle in global coordinates, when it had one.
+  /// Where the search bar was.
   final Rect? collapsed;
   final CapturedThemes capturedThemes;
 
-  /// The spring the view opens on (`ExpressiveSearchBarBehavior.expandMotion`).
+  /// The spring with which it opens.
   final SpringDescription expand;
 
-  /// The spring the view closes on (`ExpressiveSearchBarBehavior.collapseMotion`).
+  /// The spring with which it closes.
   final SpringDescription collapse;
   final TargetPlatform platform;
 
   late final _SearchBackObserver _observer = _SearchBackObserver(this);
 
-  /// The predictive back gesture in flight, or null.
+  /// The back gesture, or null.
   final ValueNotifier<_BackState?> back = ValueNotifier<_BackState?>(null);
 
   @override
@@ -2429,8 +2345,7 @@ class _SearchViewRoute extends PopupRoute<void>
   );
 }
 
-/// A predictive back gesture in flight: the event it began with and the
-/// latest.
+/// A back gesture.
 @immutable
 class _BackState {
   const _BackState({required this.first, required this.last});
@@ -2438,17 +2353,17 @@ class _BackState {
   final PredictiveBackEvent first;
   final PredictiveBackEvent last;
 
-  /// The gesture's progress through `PredictiveBack.transform`.
+  /// How far the gesture has gone.
   double get progress => ExpressivePage.predictiveBackEasing.transform(
     last.progress.clamp(0.0, 1.0),
   );
 
-  /// How far the finger has moved vertically since the gesture began.
+  /// How far the finger has moved up or down.
   double get deltaY =>
       (last.touchOffset?.dy ?? 0) - (first.touchOffset?.dy ?? 0);
 }
 
-/// Hands the system's predictive back events to the search view's route.
+/// Gives the back gesture of Android to the search page.
 class _SearchBackObserver with WidgetsBindingObserver {
   _SearchBackObserver(this.route);
 
@@ -2469,11 +2384,7 @@ class _SearchBackObserver with WidgetsBindingObserver {
   void handleCommitBackGesture() => route._end(commit: true);
 }
 
-/// Compose's `FullScreenSearchBarLayout`: the surface grows from the
-/// collapsed bar to the screen (or, contained, fades in at full size), its
-/// corners going square; the field slides from the bar's place to the top,
-/// under the status bar; the content fades in below it. A predictive back
-/// gesture shrinks the whole view towards 90 % and the swiped-from edge.
+/// The search page, which grows out of the search bar.
 class _SearchView extends StatefulWidget {
   const _SearchView({
     required this.bar,
@@ -2498,7 +2409,7 @@ class _SearchView extends StatefulWidget {
 class _SearchViewState extends State<_SearchView> {
   final FocusNode _focus = FocusNode();
 
-  /// The last gesture, kept through a committed gesture's collapse.
+  /// The last back gesture.
   _BackState? _lastBack;
 
   @override
@@ -2653,12 +2564,7 @@ class _SearchViewState extends State<_SearchView> {
   }
 }
 
-/// The search view's frame at [progress] (0 collapsed, 1 expanded) and a
-/// predictive back gesture's transformed [backProgress], on a [screen]
-/// whose collapsed bar stood at [collapsed] (Compose's
-/// `FullScreenSearchBarLayout` measure and placement, point for point): the
-/// surface, the field, the content, the surface's corner radius and the
-/// surface's and content's alpha.
+/// Where the search page and its content are at this [progress].
 @visibleForTesting
 ({
   Rect surface,

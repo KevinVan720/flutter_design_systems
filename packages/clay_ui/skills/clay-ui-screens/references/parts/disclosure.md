@@ -19,8 +19,8 @@ A disclosure hides a detail under a line that opens it.
 - `bool? expanded`: Whether it is open, when the caller keeps it; null: it keeps its own.
 - `bool initiallyExpanded = false`: Whether it starts open, when it keeps its own.
 - `ValueChanged<bool>? onExpansionChanged`: It opened (true) or closed.
-- `Object? value`: Its name in a `ClayAccordion`'s open set; null keeps its own state.
-- `int? headingLevel`: The row's level as a heading to a screen reader, 1 to 6, where the page's outline places it.
+- `Object? value`: What stands for it in a `ClayAccordion`.
+- `int? headingLevel`: The level of the title as a heading, from 1 to 6, for a screen reader.
 
 ## Read pickup instructions
 

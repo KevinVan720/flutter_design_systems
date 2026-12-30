@@ -691,3 +691,11 @@ class _RenderEnds extends RenderShiftedBox {
     );
   }
 }
+
+/// Whether [child] is a button with a border or a background: at the end of a
+/// field it is then as far from the end as from the top. Not exported.
+bool streamlineHasFace(Widget? child) => switch (child) {
+  StreamlineButton(:final _kind) => _kind != _Kind.text,
+  StreamlineIconButton() => true,
+  _ => false,
+};

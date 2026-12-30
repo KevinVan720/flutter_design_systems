@@ -1,30 +1,22 @@
-/// How far a button group may narrow a member while another member is
-/// pressed. A squeeze never reflows or clips a member's content: a member
-/// with a label stops at its one-line width (its max intrinsic width, its
-/// padding kept), and an icon-only button, which has no label to wrap,
-/// keeps Compose's squeeze down to its glyph's own box. Internal: the barrel
-/// never exports it.
+/// How narrow a button can get while the one beside it is pressed.
 library;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Gives the pressable below an icon-only button its squeeze limit, the
-/// glyph's box. The pressable carries it under its semantics
-/// ([ExpressiveSqueezeLimit]), so the button's own render object, and the
-/// semantics node it owns, stay on top.
+/// Sets how narrow the button in it can get.
 class ExpressiveSqueezeLimitScope extends InheritedWidget {
-  /// A limit of [minWidth] for the pressable in [child].
+  /// At least [minWidth] for the button in [child].
   const ExpressiveSqueezeLimitScope({
     super.key,
     required this.minWidth,
     required super.child,
   });
 
-  /// The narrowest width a group's squeeze may give the pressable.
+  /// The least width.
   final double minWidth;
 
-  /// The limit the nearest scope gives, or null.
+  /// The least width from the nearest one above; null when there is none.
   static double? maybeOf(BuildContext context) => context
       .dependOnInheritedWidgetOfExactType<ExpressiveSqueezeLimitScope>()
       ?.minWidth;
@@ -40,16 +32,16 @@ class ExpressiveSqueezeLimitScope extends InheritedWidget {
   }
 }
 
-/// Marks a pressable that a group may narrow down to [minWidth].
+/// Marks how narrow a button of a group can get.
 class ExpressiveSqueezeLimit extends SingleChildRenderObjectWidget {
-  /// A mark around [child], which a group may narrow down to [minWidth].
+  /// At least [minWidth] for [child].
   const ExpressiveSqueezeLimit({
     super.key,
     required this.minWidth,
     required super.child,
   });
 
-  /// The narrowest width a group's squeeze may give the child.
+  /// The least width.
   final double minWidth;
 
   @override
@@ -87,9 +79,7 @@ class _RenderSqueezeFloor extends RenderProxyBox {
   }
 }
 
-/// The squeeze limit a group member carries: the first mark down its
-/// single-child render objects (a pressable's semantics, then its probes),
-/// or null for a member without one.
+/// How narrow a button of a group can get; null when nothing marks it.
 double? expressiveSqueezeLimitOf(RenderBox member) {
   RenderObject? node = member;
   for (var hop = 0; hop < 8 && node != null; hop++) {

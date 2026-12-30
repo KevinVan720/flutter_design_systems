@@ -1,4 +1,4 @@
-/// Text styles, font loading and variable font axes for Material Expressive.
+/// Text styles and fonts.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -14,25 +14,19 @@ import 'internal/tokens/token_types.g.dart';
 import 'internal/tokens/typography_tokens.g.dart';
 import 'internal/type/language_height.g.dart';
 
-/// How tall a language's script runs: the category of a locale's
-/// language.
-///
-/// Every category wears the tokens' line heights exactly, as Compose's
-/// `MaterialExpressiveTheme` lays out every locale (`ExpressiveTypeScaleTokens` has
-/// one line height per style, whatever the script). The category is
-/// informational: a caller may read it, the type scale does not vary by it.
+/// How tall the letters of a language are. The text styles are the same for all
+/// of them.
 enum ExpressiveLanguageHeight {
-  /// Latin, Greek, Cyrillic and the like.
+  /// Latin, Greek, Cyrillic and others like them.
   englishLike,
 
   /// Chinese, Japanese and Korean.
   dense,
 
-  /// Scripts that run taller than Latin (Arabic and Hebrew, the Indic and
-  /// South-East Asian scripts, Vietnamese's stacked diacritics).
+  /// Taller ones, such as Arabic, Hebrew, Hindi, Thai and Vietnamese.
   tall;
 
-  /// The category of [locale]'s language.
+  /// The height for the language of [locale].
   static ExpressiveLanguageHeight of(Locale locale) {
     final language = locale.languageCode;
     if (ExpressiveLanguageHeightTokens.denseLanguages.contains(language)) {
@@ -44,18 +38,14 @@ enum ExpressiveLanguageHeight {
     return englishLike;
   }
 
-  /// A style's line height [token] in this category: the token, always.
+  /// The line height for [token], which is the same for all.
   double lineHeight(ExpressiveSp token) => token;
 }
 
-/// The type scale of one theme: the 30 styles by [ExpressiveTypeKey]
-/// ([of]) and by name.
+/// The text styles: five roles in three sizes, each also in an emphasized form.
 ///
-/// A brand's typeface replaces the typefaces ([display], [text]): the typefaces
-/// Expressive bundles ([robotoFlex], [jost]) come from where it bundles
-/// them, an app's own from the app's assets or the `package` it names.
-/// Roboto Flex draws Latin, Greek and Cyrillic; the typefaces an app ships for
-/// the scripts it lacks (Japanese, Arabic) are a typeface's `fallback`:
+/// For a font of your own set [display] and [text]. Roboto Flex has Latin,
+/// Greek and Cyrillic letters; give a font for other scripts as its `fallback`.
 ///
 /// ```dart
 /// final type = const ExpressiveTextTheme().copyWith(
@@ -71,7 +61,7 @@ enum ExpressiveLanguageHeight {
 /// ```
 @immutable
 class ExpressiveTextTheme with Diagnosticable {
-  /// A type scale of the given [languageHeight].
+  /// Text styles in Roboto Flex, or in fonts of your own.
   const ExpressiveTextTheme({
     this.languageHeight = ExpressiveLanguageHeight.englishLike,
     this.display = robotoFlex,
@@ -79,37 +69,27 @@ class ExpressiveTextTheme with Diagnosticable {
     this.overrides = const <ExpressiveTextRole, TextStyle>{},
   });
 
-  /// The typeface of the display and headline styles: Roboto Flex
-  /// ([robotoFlex]) unless the app gives its own. A typeface's `fallback` names
-  /// the families that draw a letter it has no glyph for (the app's
-  /// `'NotoSansJP'`, `'NotoSansArabic'`), and its `capHeight` the height of
-  /// its capitals, by which every part centres its labels; a family
-  /// ui_core's `RawCapCenter.knownCapHeights` lists needs none. A typeface
-  /// Expressive bundles (`'RobotoFlex'`, `'Jost'`) named with no `package`
-  /// comes from this package.
+  /// The font of the display and headline styles.
+  ///
+  /// Its `fallback` is for letters it doesn't have, and its `capHeight` keeps
+  /// labels in the middle of their buttons.
   ///
   /// ```dart
   /// const ExpressiveTextTheme(display: ExpressiveTextTheme.jost, text: RawTypeface(family: 'Inter', package: 'brand_fonts'))
   /// ```
   final RawTypeface display;
 
-  /// The typeface of the title, body and label styles, as [display] is for the
-  /// display and headline ones. The Material theme [ExpressiveHost] lays
-  /// under the look's parts takes its `fallback`, as Material's
-  /// `ThemeData.fontFamilyFallback` does: on the web a typeface the app loads
-  /// at run time draws only where a style names it.
+  /// The font of the title, body and label styles.
+  ///
+  /// On the web, a font for other scripts is used only when it is a `fallback`
+  /// here.
   final RawTypeface text;
 
-  /// Styles laid over a role's three sizes (and their emphasized forms), as
-  /// Material's `TextTheme` styles are given one by one: a heavier display
-  /// (`FontWeight.w700`), tracked labels (`letterSpacing: 1.2`), an italic
-  /// body. A `fontWeight` turns the variable font's weight axis too, a
-  /// `fontSize` its optical size, unless the style gives its own
-  /// `fontVariations`. The typeface itself comes from [display] and [text].
-  /// Empty, the scale is Material's.
+  /// Changes to a role, for all its sizes, such as a heavier weight or more
+  /// space between the letters.
   final Map<ExpressiveTextRole, TextStyle> overrides;
 
-  /// This scale with the supplied settings replaced.
+  /// A copy with some of the values replaced.
   ExpressiveTextTheme copyWith({
     ExpressiveLanguageHeight? languageHeight,
     RawTypeface? display,
@@ -122,31 +102,27 @@ class ExpressiveTextTheme with Diagnosticable {
     overrides: overrides ?? this.overrides,
   );
 
-  /// The bundled variable Roboto Flex's family (declared in pubspec.yaml), in
-  /// [expressiveFontPackage].
+  /// The name of the font Roboto Flex.
   static const String family = 'RobotoFlex';
 
-  /// Roboto Flex, the typeface Expressive bundles and draws by default, its
-  /// capitals at 0.711 of its size.
+  /// Roboto Flex, the usual font. The package has it.
   static const RawTypeface robotoFlex = RawTypeface(
     family: family,
     package: expressiveFontPackage,
     capHeight: 0.711,
   );
 
-  /// Jost, the geometric typeface Expressive bundles beside Roboto Flex (static
-  /// weights 400, 500 and 600), centred as Roboto Flex is.
+  /// Jost, a geometric font. The package has it too.
   static const RawTypeface jost = RawTypeface(
     family: 'Jost',
     package: expressiveFontPackage,
     capHeight: 0.711,
   );
 
-  /// The typefaces Expressive bundles, which come from [expressiveFontPackage].
+  /// The fonts in the package.
   static const Set<String> _bundled = <String>{family, 'Jost'};
 
-  /// [typeface] as a style names it: a typeface Expressive bundles named with no
-  /// package comes from Expressive's.
+  /// [typeface], with this package named when the font is in it.
   static RawTypeface _resolved(RawTypeface typeface) =>
       typeface.package == null && _bundled.contains(typeface.family)
       ? RawTypeface(
@@ -157,22 +133,21 @@ class ExpressiveTextTheme with Diagnosticable {
         )
       : typeface;
 
-  /// The typefaces in use, as the theme's `RawTypefaceScope` lists them: what
-  /// centres each label by its own capitals.
+  /// The fonts in use, for a `RawTypefaceScope`.
   List<RawTypeface> get typefaces {
     final shown = _resolved(display);
     final body = _resolved(text);
     return shown == body ? [shown] : [shown, body];
   }
 
-  /// The language-height category the line heights follow.
+  /// How tall the letters are.
   final ExpressiveLanguageHeight languageHeight;
 
-  /// This scale in [locale]'s language-height category.
+  /// The styles for the language of [locale].
   ExpressiveTextTheme forLocale(Locale locale) =>
       copyWith(languageHeight: ExpressiveLanguageHeight.of(locale));
 
-  /// The style of [key].
+  /// The style for [key].
   TextStyle of(ExpressiveTypeKey key) =>
       (_styles[this] ??= <ExpressiveTypeKey, TextStyle>{}).putIfAbsent(
         key,
@@ -182,7 +157,7 @@ class ExpressiveTextTheme with Diagnosticable {
   // Animation frames must not be kept alive by a process-wide value-keyed cache.
   static final _styles = Expando<Map<ExpressiveTypeKey, TextStyle>>();
 
-  /// The nearest scale: font families and the locale do not interpolate.
+  /// [a] in the first half and [b] in the second.
   static ExpressiveTextTheme lerp(
     ExpressiveTextTheme a,
     ExpressiveTextTheme b,
@@ -230,108 +205,108 @@ class ExpressiveTextTheme with Diagnosticable {
     );
   }
 
-  /// Display, large.
+  /// The largest text, for a few large letters.
   TextStyle get displayLarge => of(ExpressiveTypeKey.displayLarge);
 
-  /// Display, medium.
+  /// A step smaller than [displayLarge].
   TextStyle get displayMedium => of(ExpressiveTypeKey.displayMedium);
 
-  /// Display, small.
+  /// A step smaller than [displayMedium].
   TextStyle get displaySmall => of(ExpressiveTypeKey.displaySmall);
 
-  /// Headline, large.
+  /// A large headline.
   TextStyle get headlineLarge => of(ExpressiveTypeKey.headlineLarge);
 
-  /// Headline, medium.
+  /// A headline.
   TextStyle get headlineMedium => of(ExpressiveTypeKey.headlineMedium);
 
-  /// Headline, small.
+  /// A small headline.
   TextStyle get headlineSmall => of(ExpressiveTypeKey.headlineSmall);
 
-  /// Title, large.
+  /// A large title, such as in an app bar.
   TextStyle get titleLarge => of(ExpressiveTypeKey.titleLarge);
 
-  /// Title, medium.
+  /// A title.
   TextStyle get titleMedium => of(ExpressiveTypeKey.titleMedium);
 
-  /// Title, small.
+  /// A small title.
   TextStyle get titleSmall => of(ExpressiveTypeKey.titleSmall);
 
-  /// Body, large.
+  /// Large text to read.
   TextStyle get bodyLarge => of(ExpressiveTypeKey.bodyLarge);
 
-  /// Body, medium.
+  /// The usual text to read.
   TextStyle get bodyMedium => of(ExpressiveTypeKey.bodyMedium);
 
-  /// Body, small.
+  /// Small text to read.
   TextStyle get bodySmall => of(ExpressiveTypeKey.bodySmall);
 
-  /// Label, large.
+  /// A large label, such as on a button.
   TextStyle get labelLarge => of(ExpressiveTypeKey.labelLarge);
 
-  /// Label, medium.
+  /// A label.
   TextStyle get labelMedium => of(ExpressiveTypeKey.labelMedium);
 
-  /// Label, small.
+  /// A small label.
   TextStyle get labelSmall => of(ExpressiveTypeKey.labelSmall);
 
-  /// Display, large, emphasized.
+  /// [displayLarge], emphasized.
   TextStyle get displayLargeEmphasized =>
       of(ExpressiveTypeKey.displayLargeEmphasized);
 
-  /// Display, medium, emphasized.
+  /// [displayMedium], emphasized.
   TextStyle get displayMediumEmphasized =>
       of(ExpressiveTypeKey.displayMediumEmphasized);
 
-  /// Display, small, emphasized.
+  /// [displaySmall], emphasized.
   TextStyle get displaySmallEmphasized =>
       of(ExpressiveTypeKey.displaySmallEmphasized);
 
-  /// Headline, large, emphasized.
+  /// [headlineLarge], emphasized.
   TextStyle get headlineLargeEmphasized =>
       of(ExpressiveTypeKey.headlineLargeEmphasized);
 
-  /// Headline, medium, emphasized.
+  /// [headlineMedium], emphasized.
   TextStyle get headlineMediumEmphasized =>
       of(ExpressiveTypeKey.headlineMediumEmphasized);
 
-  /// Headline, small, emphasized.
+  /// [headlineSmall], emphasized.
   TextStyle get headlineSmallEmphasized =>
       of(ExpressiveTypeKey.headlineSmallEmphasized);
 
-  /// Title, large, emphasized.
+  /// [titleLarge], emphasized.
   TextStyle get titleLargeEmphasized =>
       of(ExpressiveTypeKey.titleLargeEmphasized);
 
-  /// Title, medium, emphasized.
+  /// [titleMedium], emphasized.
   TextStyle get titleMediumEmphasized =>
       of(ExpressiveTypeKey.titleMediumEmphasized);
 
-  /// Title, small, emphasized.
+  /// [titleSmall], emphasized.
   TextStyle get titleSmallEmphasized =>
       of(ExpressiveTypeKey.titleSmallEmphasized);
 
-  /// Body, large, emphasized.
+  /// [bodyLarge], emphasized.
   TextStyle get bodyLargeEmphasized =>
       of(ExpressiveTypeKey.bodyLargeEmphasized);
 
-  /// Body, medium, emphasized.
+  /// [bodyMedium], emphasized.
   TextStyle get bodyMediumEmphasized =>
       of(ExpressiveTypeKey.bodyMediumEmphasized);
 
-  /// Body, small, emphasized.
+  /// [bodySmall], emphasized.
   TextStyle get bodySmallEmphasized =>
       of(ExpressiveTypeKey.bodySmallEmphasized);
 
-  /// Label, large, emphasized.
+  /// [labelLarge], emphasized.
   TextStyle get labelLargeEmphasized =>
       of(ExpressiveTypeKey.labelLargeEmphasized);
 
-  /// Label, medium, emphasized.
+  /// [labelMedium], emphasized.
   TextStyle get labelMediumEmphasized =>
       of(ExpressiveTypeKey.labelMediumEmphasized);
 
-  /// Label, small, emphasized.
+  /// [labelSmall], emphasized.
   TextStyle get labelSmallEmphasized =>
       of(ExpressiveTypeKey.labelSmallEmphasized);
 

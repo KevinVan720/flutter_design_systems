@@ -37,6 +37,10 @@ void main() {
       'text field': () => SpectrumTextField(controller: _words('')),
       'text field with a sign': () =>
           SpectrumTextField(controller: _words('Hall'), suffix: _sign),
+      'text field with a button of words': () => SpectrumTextField(
+        controller: _words('Hall'),
+        suffix: SpectrumActionButton(onPressed: () {}, child: const Text('Go')),
+      ),
       'text field with a button': () => SpectrumTextField(
         controller: _words('Hall'),
         suffix: SpectrumActionButton(

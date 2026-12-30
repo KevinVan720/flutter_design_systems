@@ -1,9 +1,4 @@
-/// Keycap's feedback: what the app says about itself. [KeycapProgressBar]
-/// and [KeycapMeter] fill a slot cut into the case; [KeycapSpinner] turns
-/// in its own small groove; [KeycapSkeleton] holds a place while it loads;
-/// [KeycapBanner] says something on a well of the page; [KeycapStatusView]
-/// and [KeycapEmptyState] fill a screen that has nothing else to show.
-/// None of it is a key: none of it is pressed.
+/// Keycap's progress bar, spinner, meter, placeholder, banner and status views.
 library;
 
 import 'dart:math' as math;
@@ -20,8 +15,8 @@ import 'parts/backlight.dart';
 import 'parts/series_caps.dart';
 import 'theme.dart';
 
-/// Repeats [builder] with a phase from 0 to 1 every [period], or holds
-/// [still] when the platform asks for less motion.
+/// Calls [builder] with a value that goes from 0 to 1 in each [period], or with
+/// [still] if the user asks for less motion.
 class _Turning extends StatefulWidget {
   const _Turning({
     required this.period,
@@ -71,8 +66,7 @@ class _TurningState extends State<_Turning>
   );
 }
 
-/// A slot cut into the case, [height] tall, with a bar of accent plastic
-/// lying in it. Shared by the progress bar and the meter.
+/// The track of a progress bar or a meter, with its filled length.
 class _Slot extends StatelessWidget {
   const _Slot({
     required this.height,
@@ -169,16 +163,14 @@ class _Slot extends StatelessWidget {
   }
 }
 
-/// How far a job has gone: a slot cut into the case with a bar of accent
-/// plastic lying in it, filling from the start. With no [value] the bar
-/// travels the slot, slowly, while the job's length is unknown (still under
-/// Reduce Motion). A screen reader hears the percentage.
+/// A progress bar, filled up to [value]. Without a [value] a short bar moves
+/// along it, for a task whose length isn't known.
 ///
 /// ```dart
 /// KeycapProgressBar(value: 0.4, semanticLabel: 'Exporting')
 /// ```
 class KeycapProgressBar extends StatelessWidget {
-  /// A progress bar at [value] (0 to 1), or travelling when null.
+  /// A progress bar at [value].
   const KeycapProgressBar({
     super.key,
     this.value,
@@ -186,17 +178,17 @@ class KeycapProgressBar extends StatelessWidget {
     this.style,
   });
 
-  /// How far it has gone, 0 to 1; null while unknown.
+  /// How much is done, from 0 to 1; null if that isn't known.
   final double? value;
 
-  /// What it is the progress of.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [KeycapThemeData.progressStyle]: [RawStyle.backgroundColor]
-  /// the bar's plastic, [RawStyle.minimumSize] the slot's height.
+  /// The style; it overrides [KeycapThemeData.progressStyle]. `backgroundColor`
+  /// is for the filled length, and `minimumSize` sets the height.
   ///
-  /// Doesn't use `foreground`, `edge`, `overlay`, `padding`, `textStyle`,
-  /// `depth` and `shadows`.
+  /// Doesn't use `foregroundColor`, `sideColor`, `overlayColor`, `padding`,
+  /// `textStyle`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   @override
@@ -259,15 +251,14 @@ class KeycapProgressBar extends StatelessWidget {
   }
 }
 
-/// A small turning arc in its own groove: something is on its way. Under
-/// Reduce Motion it holds still. A screen reader hears "Loading" (or
-/// [semanticLabel]).
+/// A ring that turns while something loads, or with a [value] shows how much is
+/// done. With Reduce Motion it doesn't turn.
 ///
 /// ```dart
 /// const KeycapSpinner()
 /// ```
 class KeycapSpinner extends StatelessWidget {
-  /// A spinner [size] across.
+  /// A spinner with a width of [size].
   const KeycapSpinner({
     super.key,
     this.size = 20,
@@ -277,25 +268,23 @@ class KeycapSpinner extends StatelessWidget {
     this.style,
   });
 
-  /// Its diameter.
+  /// The width and height.
   final double size;
 
-  /// How far a job has gone, 0 to 1, drawn as the arc's length; null while
-  /// unknown (it turns).
+  /// How much is done, from 0 to 1; null if that isn't known.
   final double? value;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The arc's colour; the accent when null.
+  /// The colour; null uses that of the style, or else the accent colour.
   final Color? color;
 
-  /// Overrides, over [KeycapThemeData.spinnerStyle] and
-  /// [KeycapThemeData.progressStyle]: [RawStyle.backgroundColor] the arc,
-  /// [RawStyle.sideColor] the track, [RawStyle.side]'s width the stroke.
-  ///
-  /// Uses only `fill`, `edge`, `side`, `minimumSize`, `maximumSize` and
-  /// `fixedSize`.
+  /// The style; it overrides [KeycapThemeData.spinnerStyle] and
+  /// [KeycapThemeData.progressStyle]. `backgroundColor` is for the line that
+  /// turns, `sideColor` for the ring behind it, and `side` for the width of
+  /// both. Uses only `backgroundColor`, `sideColor`, `side`, `minimumSize`,
+  /// `maximumSize` and `fixedSize`.
   final KeycapStyle? style;
 
   @override
@@ -394,16 +383,15 @@ class _Ring extends CustomPainter {
       old.stroke != stroke;
 }
 
-/// A known amount out of a whole (storage used, a goal's text): its
-/// [label] and its figure over a slot filled that far. Past [high] the bar
-/// is moulded in the danger plastic. Unlike a progress bar it is not a job
-/// under way; it does not move.
+/// A meter: a bar that shows how much of a whole there is, such as the storage
+/// of a phone. For several values in one bar, use [KeycapMeter.parts]. For the
+/// progress of a task, use a [KeycapProgressBar].
 ///
 /// ```dart
 /// KeycapMeter(label: const Text('Storage'), value: 0.72, valueLabel: const Text('7.2 of 10 GB'))
 /// ```
 class KeycapMeter extends StatelessWidget {
-  /// A meter at [value] (0 to 1).
+  /// A meter at [value].
   const KeycapMeter({
     super.key,
     required this.label,
@@ -419,10 +407,9 @@ class KeycapMeter extends StatelessWidget {
        legend = false,
        onActivePartChanged = null;
 
-  /// A meter of several [parts]: a row of keys in the chart's colours, each as wide
-  /// as its share, and under it each one's name and amount.
-  ///
-  /// The pointer, a tap or the arrow keys pick a part: its key goes down and is lit.
+  /// A meter with several [parts] of a whole, each in its own colour, with the
+  /// name and the value of each below. The pointer, a tap or the arrow keys
+  /// pick one.
   ///
   /// ```dart
   /// KeycapMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], label: const Text('Storage'), total: 256)
@@ -442,47 +429,48 @@ class KeycapMeter extends StatelessWidget {
   }) : value = 0,
        high = null;
 
-  /// The parts, in order ([KeycapMeter.parts]); null: it measures one thing.
+  /// What the whole consists of, with [KeycapMeter.parts]; null for a single
+  /// value.
   final List<RawMeterPart>? parts;
 
-  /// The whole the [parts] are of; null, or less than they are together: their
-  /// sum.
+  /// The whole that the [parts] belong to. If it is null or less than their
+  /// sum, the sum is used.
   final double? total;
 
-  /// What is left of [total], in words ("Free"), which makes it a part to pick
-  /// as the others; null: only the empty well.
+  /// The name of what is left of [total], such as "Free", which can then be
+  /// picked too; null leaves it empty.
   final String? freeLabel;
 
-  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  /// Writes the value of one of the [parts], such as "84.2 GB"; null writes the
+  /// number in the user's language.
   final String Function(double value)? formatValue;
 
-  /// Whether each part's name and value stand under the row.
+  /// Whether the rows with the names and values show below.
   final bool legend;
 
-  /// Hears the part picked, by its place in [parts], or [parts]' length for what
-  /// is free; null: none.
+  /// Called with the index in [parts] of the one that is picked, with the
+  /// length of [parts] for what is free, or with null for none.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// What it measures.
+  /// What it measures, above the bar; usually a [Text].
   final Widget label;
 
-  /// What a screen reader calls it: [label]'s text when it is a [Text].
+  /// The name for a screen reader; null uses the text of [label].
   final String? semanticLabel;
 
-  /// How full, 0 to 1.
+  /// How full it is, from 0 to 1.
   final double value;
 
-  /// The amount as text ("7.2 of 10 GB"); the percentage, in the reader's
-  /// digits, when null.
+  /// The text for the value; null shows a percentage, or nothing with [parts].
   final Widget? valueLabel;
 
-  /// Past this the bar turns to the danger plastic; never when null.
+  /// Above this the bar is red; null never makes it red.
   final double? high;
 
-  /// Overrides, over [KeycapThemeData.progressStyle].
+  /// The style; it overrides [KeycapThemeData.progressStyle].
   ///
-  /// Doesn't use `foreground`, `edge`, `overlay`, `padding`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `foregroundColor`, `sideColor`, `overlayColor`, `padding`,
+  /// `depth` and `shadows`.
   final KeycapStyle? style;
 
   @override
@@ -627,17 +615,15 @@ class KeycapMeter extends StatelessWidget {
   }
 }
 
-/// A place held while its content loads: a shallow well the shape of what
-/// is coming (a line of text, a row, a picture), its background breathing
-/// slowly (still under Reduce Motion). A screen reader passes it by; say
-/// "Loading" once for the whole region.
+/// A placeholder in the shape of content that is still loading. It moves
+/// slowly, but not with Reduce Motion.
 ///
 /// ```dart
 /// const KeycapSkeleton(height: 16, width: 180)
 /// ```
 class KeycapSkeleton extends StatelessWidget {
-  /// A placeholder [width] by [height]; the line's width when [width] is
-  /// null.
+  /// A placeholder that is [width] by [height]. Without a [width] it is as wide
+  /// as its place.
   const KeycapSkeleton({
     super.key,
     this.width,
@@ -646,7 +632,7 @@ class KeycapSkeleton extends StatelessWidget {
     this.style,
   });
 
-  /// A placeholder for [lines] lines of text, the last one shorter.
+  /// A placeholder for [lines] lines of text, with a shorter last one.
   static Widget lines(int lines, {double lineHeight = 16}) => LimitedBox(
     maxWidth: 160,
     child: Column(
@@ -664,21 +650,20 @@ class KeycapSkeleton extends StatelessWidget {
     ),
   );
 
-  /// Its width; null fills the width it is given (160 in a [Row], which gives
-  /// none).
+  /// The width; null fills the width, or is 160 in a [Row], which sets no
+  /// limit.
   final double? width;
 
-  /// Its height.
+  /// The height.
   final double height;
 
-  /// Its corners; a third of its height (at most the well's) when null.
+  /// The corner radius; null uses one that fits the [height].
   final double? radius;
 
-  /// Overrides, over [KeycapThemeData.skeletonStyle]: [RawStyle.backgroundColor] the
-  /// background it breathes from, [RawStyle.sideColor] its border.
+  /// The style; it overrides [KeycapThemeData.skeletonStyle].
   ///
-  /// Doesn't use `foreground`, `overlay`, `padding`, `textStyle`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `foregroundColor`, `overlayColor`, `padding`, `textStyle`,
+  /// `depth` and `shadows`.
   final KeycapStyle? style;
 
   @override
@@ -739,12 +724,12 @@ class KeycapSkeleton extends StatelessWidget {
   }
 }
 
-/// What a [KeycapBanner] or a [KeycapStatusView] says: its glyph and text colour.
+/// What a message or a label means, which decides its colour and its icon.
 enum KeycapTone {
   /// Something to know.
   info,
 
-  /// Something went well.
+  /// Done or in order.
   success,
 
   /// Something to watch.
@@ -753,9 +738,7 @@ enum KeycapTone {
   /// Something went wrong.
   danger;
 
-  /// The tone's colour in [colors]: what a banner's glyph and text, a status
-  /// view's glyph and a tag's text prints in. The four stay apart in every
-  /// colourway, in light and dark mode.
+  /// The colour for this meaning in [colors], for a text or an icon.
   ///
   /// ```dart
   /// KeycapTone.success.colorIn(KeycapTheme.of(context).colors)
@@ -778,16 +761,14 @@ enum KeycapTone {
   tone.colorIn(c),
 );
 
-/// A message on the page, in a well of its own: its glyph and text in the
-/// [tone]'s colour, a [title] over a [message], and its actions printed under
-/// them (or at the end, from 600 wide). [onDismissed] adds a small close
-/// key. Announced as it appears.
+/// A message in the page, with an icon for its [tone], a [title], a [message]
+/// and buttons, [actions]. A screen reader reads it when it appears.
 ///
 /// ```dart
 /// KeycapBanner(tone: KeycapTone.danger, title: const Text('Sync failed'), message: const Text('Your last 3 notes are only on this device.'), actions: [KeycapButton.text(onPressed: retry, child: const Text('Try again'))])
 /// ```
 class KeycapBanner extends StatelessWidget {
-  /// A banner.
+  /// A banner with [title].
   const KeycapBanner({
     super.key,
     required this.title,
@@ -798,27 +779,25 @@ class KeycapBanner extends StatelessWidget {
     this.style,
   });
 
-  /// Its headline.
+  /// The title, usually a [Text].
   final Widget title;
 
-  /// More text under it.
+  /// A text below the title.
   final Widget? message;
 
-  /// What kind of news it is.
+  /// What the message means, which decides its icon and its colour.
   final KeycapTone tone;
 
-  /// What can be done about it: printed keys (`KeycapButton.text`) or one
-  /// key.
+  /// Buttons below the text, or beside it in a window of 600 or wider, usually
+  /// [KeycapButton.text].
   final List<Widget> actions;
 
-  /// Puts it away; no close key when null.
+  /// Called when the close button is pressed; null shows no such button.
   final VoidCallback? onDismissed;
 
-  /// Overrides, over [KeycapThemeData.bannerStyle]: [RawStyle.backgroundColor] its
-  /// background.
-  ///
-  /// Uses only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// The style; it overrides [KeycapThemeData.bannerStyle]. Uses only
+  /// `backgroundColor`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`
+  /// and `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -933,7 +912,7 @@ class KeycapBanner extends StatelessWidget {
 
 /// What a [KeycapStatusView] shows.
 enum KeycapStatus {
-  /// Loading: a spinner over the text.
+  /// Something is loading.
   loading,
 
   /// Nothing here yet.
@@ -942,20 +921,18 @@ enum KeycapStatus {
   /// Something went wrong.
   error,
 
-  /// Done.
+  /// It is done.
   success,
 }
 
-/// A screen, or a region of one, with nothing to show but its state:
-/// loading, empty, failed, done. A glyph printed on the background of a small
-/// square well, a [title], a [message], and at most one [action] key
-/// under them, centred. A failure is announced.
+/// What a page shows in place of its content: that it is loading or empty, that
+/// something failed, or that something is done.
 ///
 /// ```dart
 /// KeycapStatusView(status: KeycapStatus.error, title: const Text('Sync failed'), message: const Text('Check your connection.'), action: KeycapButton(onPressed: retry, child: const Text('Try again')))
 /// ```
 class KeycapStatusView extends StatelessWidget {
-  /// A status view.
+  /// A status view that shows [status].
   const KeycapStatusView({
     super.key,
     required this.status,
@@ -980,27 +957,26 @@ class KeycapStatusView extends StatelessWidget {
   /// What it shows.
   final KeycapStatus status;
 
-  /// Its headline.
+  /// The title, usually a [Text].
   final Widget title;
 
-  /// More text.
+  /// A text below the title, such as the reason or what to do.
   final Widget? message;
 
-  /// The glyph; the status's own when null.
+  /// The icon; null uses the one of [status].
   final Widget? icon;
 
-  /// The one thing to do about it: a key.
+  /// A button below the text.
   final Widget? action;
 
-  /// A lesser thing to do: a printed key (`KeycapButton.text`).
+  /// A second button, for something less important.
   final Widget? secondaryAction;
 
-  /// Overrides, over [KeycapThemeData.statusViewStyle]: [RawStyle.backgroundColor] the
-  /// mark's well, [RawStyle.foregroundColor] its glyph, [RawStyle.textStyle] the
-  /// headline's, [RawStyle.padding] the space round it all.
-  ///
-  /// Uses only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// The style; it overrides [KeycapThemeData.statusViewStyle].
+  /// `backgroundColor` and `foregroundColor` are for the icon, and `textStyle`
+  /// is for the title. Uses only `backgroundColor`, `foregroundColor`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
+  /// `iconSize`.
   final KeycapStyle? style;
 
   // An empty state's layer, between [style] and the theme's status view.
@@ -1098,15 +1074,13 @@ class KeycapStatusView extends StatelessWidget {
   }
 }
 
-/// A list or a screen with nothing in it yet: a glyph in a small well, a
-/// [title] saying what will be here, a [message] saying how, and the one
-/// [action] that starts it. [KeycapStatusView] at [KeycapStatus.empty].
+/// What is shown where there is nothing yet, such as in an empty list.
 ///
 /// ```dart
 /// KeycapEmptyState(icon: const Icon(LucideIcons.notebookPen), title: const Text('No notes yet'), message: const Text('Notes you write show here.'), action: KeycapButton.accent(onPressed: write, child: const Text('New note')))
 /// ```
 class KeycapEmptyState extends StatelessWidget {
-  /// An empty state.
+  /// An empty state with [title].
   const KeycapEmptyState({
     super.key,
     required this.title,
@@ -1116,23 +1090,22 @@ class KeycapEmptyState extends StatelessWidget {
     this.style,
   });
 
-  /// What will be here.
+  /// The title.
   final Widget title;
 
-  /// How it gets here.
+  /// The text below the title.
   final Widget? message;
 
-  /// The glyph; an empty tray when null.
+  /// The icon; null shows an empty tray.
   final Widget? icon;
 
-  /// The one thing to do: a key.
+  /// A button below the text.
   final Widget? action;
 
-  /// Overrides, over [KeycapThemeData.emptyStateStyle] and
-  /// [KeycapThemeData.statusViewStyle]: as [KeycapStatusView.style].
-  ///
-  /// Uses only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// The style; it overrides [KeycapThemeData.emptyStateStyle] and
+  /// [KeycapThemeData.statusViewStyle]. See [KeycapStatusView.style]. Uses only
+  /// `backgroundColor`, `foregroundColor`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
   final KeycapStyle? style;
 
   @override

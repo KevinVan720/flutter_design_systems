@@ -1,10 +1,4 @@
-/// Keycap's menus and small panels over the keyboard: [KeycapMenu] (a
-/// key's list of actions), [KeycapContextMenu] (a secondary click's or a
-/// long press's), [KeycapMenuBar] (a row of small keys, as a keyboard's
-/// function row, each opening its menu), [KeycapCommandPalette] (a search
-/// over every command), [KeycapPopover], [KeycapHoverCard] and
-/// [KeycapTooltip]. Every open list is a [KeycapMenuPanel] of
-/// [KeycapMenuRow]s, the one highlighted row on a plate inset in it.
+/// Keycap's menus, menu bar, command palette, popover, hover card and tooltip.
 library;
 
 import 'editing.dart';
@@ -36,9 +30,7 @@ bool _lit(Set<WidgetState> states) =>
     states.contains(WidgetState.hovered) ||
     states.contains(WidgetState.pressed);
 
-/// A menu entry's row: its text (in the danger text colour when the entry
-/// destroys something), its shortcut or a chevron to its submenu at the
-/// end, a tick when it is checked.
+/// A row of a menu.
 Widget _entryRow(
   BuildContext context,
   RawMenuEntry entry,
@@ -62,7 +54,7 @@ Widget _entryRow(
   );
 }
 
-/// A hairline between groups of rows.
+/// A line between groups of rows.
 Widget _divider(BuildContext context) {
   final c = KeycapTheme.of(context).colors;
   return Padding(
@@ -74,7 +66,7 @@ Widget _divider(BuildContext context) {
   );
 }
 
-/// The panel a menu's rows stand on, revealed as [info] runs.
+/// The panel of a menu.
 Widget _panel(
   RawPopoverInfo info,
   List<Widget> items, {
@@ -108,18 +100,14 @@ Widget _panel(
 KeycapStyle? _over(KeycapStyle? style, KeycapStyle? family) =>
     style?.merge(family) ?? family;
 
-/// A key's menu: its actions in a panel laid over the keyboard. [builder]
-/// draws the key (usually a [KeycapIconButton] with a "More" glyph) and
-/// gets the anchor to open it with. The arrows move the highlighted row; Enter
-/// runs it; Escape closes the menu and gives the key back its focus. An
-/// entry marked [RawMenuEntry.isDestructiveAction] prints in the danger
-/// text colour.
+/// A menu that opens from the button of [builder]. The arrow keys move through
+/// it, Enter chooses, and Escape closes it.
 ///
 /// ```dart
 /// KeycapMenu(entries: [RawMenuEntry(label: 'Rename', onPressed: rename), const RawMenuEntry.divider(), RawMenuEntry(label: 'Delete', isDestructiveAction: true, onPressed: delete)], builder: (context, anchor) => KeycapIconButton(icon: const Icon(LucideIcons.ellipsis), semanticLabel: 'More', onPressed: anchor.toggle))
 /// ```
 class KeycapMenu extends StatelessWidget {
-  /// A menu of [entries].
+  /// A menu with [entries] for the button of [builder].
   const KeycapMenu({
     super.key,
     required this.entries,
@@ -129,25 +117,24 @@ class KeycapMenu extends StatelessWidget {
     this.style,
   });
 
-  /// The rows.
+  /// The rows, in order.
   final List<RawMenuEntry> entries;
 
-  /// Draws the key that opens it.
+  /// Builds the button, which opens the menu with the anchor it gets.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How it lines up with what opens it: with its start, its middle or its end.
+  /// Whether it is in line with the start, the middle or the end of the button.
   final RawPopoverAlign align;
 
-  /// Overrides, over [KeycapThemeData.menuStyle]: [RawStyle.backgroundColor] the
-  /// panel, [RawStyle.overlayColor] the highlighted row's plate, [RawStyle.foregroundColor]
-  /// and [RawStyle.textStyle] the rows' text, [RawStyle.padding] the
-  /// panel's inset.
+  /// The style; it overrides [KeycapThemeData.menuStyle]. `backgroundColor` is
+  /// for the panel, `overlayColor` for the highlighted row, and
+  /// `foregroundColor` and `textStyle` for the text.
   ///
-  /// Doesn't use `edge`, `side`, `shape`, `borderRadius`, `corners`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `sideColor`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `depth` and `shadows`.
   final KeycapStyle? style;
 
   @override
@@ -210,16 +197,14 @@ class KeycapMenu extends StatelessWidget {
   }
 }
 
-/// A menu that opens where a secondary click or a long press lands on
-/// [child] (a note's row, a folder). Built on ui_core's
-/// `RawContextMenu`. An entry marked [RawMenuEntry.isDestructiveAction]
-/// prints in the danger text colour.
+/// A menu for [child], opened at the pointer by a right click, a long press or
+/// the menu key.
 ///
 /// ```dart
 /// KeycapContextMenu(entries: [RawMenuEntry(label: 'Pin', onPressed: pin)], child: row)
 /// ```
 class KeycapContextMenu extends StatelessWidget {
-  /// A context menu over [child].
+  /// A menu with [entries] for [child].
   const KeycapContextMenu({
     super.key,
     required this.entries,
@@ -230,30 +215,28 @@ class KeycapContextMenu extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over [KeycapThemeData.contextMenuStyle] and
-  /// [KeycapThemeData.menuStyle]: as [KeycapMenu.style].
+  /// The style; it overrides [KeycapThemeData.contextMenuStyle] and
+  /// [KeycapThemeData.menuStyle].
   ///
-  /// Doesn't use `edge`, `side`, `shape`, `borderRadius`, `corners`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `sideColor`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `depth` and `shadows`.
   final KeycapStyle? style;
 
-  /// The rows.
+  /// The rows, in order.
   final List<RawMenuEntry> entries;
 
-  /// What it opens over.
+  /// The widget the menu is for.
   final Widget child;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// What a screen reader calls the region the menu opens over, for a
-  /// [child] of several parts each heard inside it; null: the words of the
-  /// parts in it. Not used with [mergeSemantics].
+  /// The name for a screen reader of a [child] that holds several things; null
+  /// uses the text in it. Not used with [mergeSemantics].
   final String? regionLabel;
 
-  /// Whether [child] and the menu's "Show menu" are heard as one node, the
-  /// child's words and actions with the menu's: for a child that is one
-  /// thing (a message, a file's tile). False by default.
+  /// Whether a screen reader gets [child] and its menu as one item. Set it for
+  /// a child that is a single thing, such as a message.
   final bool mergeSemantics;
 
   @override
@@ -297,16 +280,14 @@ class KeycapContextMenu extends StatelessWidget {
   }
 }
 
-/// A row of menus, as a keyboard's function row: small modifier keys set
-/// side by side, each opening its menu in a panel under it and staying part
-/// way down while it is open. The arrows move along the row and through a
-/// menu. Built on ui_core's `RawMenuBar`.
+/// A menu bar for a desktop app. The left and right arrow keys move between the
+/// menus, up and down inside of one.
 ///
 /// ```dart
 /// KeycapMenuBar(menus: [RawMenuEntry(label: 'File', children: [RawMenuEntry(label: 'New note', shortcut: 'Ctrl+N', onPressed: newNote)])])
 /// ```
 class KeycapMenuBar extends StatelessWidget {
-  /// A menubar of [menus].
+  /// A menu bar with [menus].
   const KeycapMenuBar({
     super.key,
     required this.menus,
@@ -314,20 +295,19 @@ class KeycapMenuBar extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides for the bar's keys, over [KeycapThemeData.menuBarStyle], as
-  /// a key's: fill (the cap's top), foreground (its text), edge, side,
-  /// shape. Its menus take [KeycapThemeData.menuStyle].
+  /// The style; it overrides [KeycapThemeData.menuBarStyle]. It is for the
+  /// buttons of the bar; the menus have [KeycapThemeData.menuStyle].
   ///
   /// Also uses `motion`.
   final KeycapStyle? style;
 
-  /// The menus, each with its rows as children.
+  /// The menus, in order, each with its rows as `children`.
   final List<RawMenuEntry> menus;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// A key's height.
+  /// The height of a button.
   static const double height = 36;
 
   @override
@@ -426,7 +406,7 @@ class KeycapMenuBar extends StatelessWidget {
   }
 }
 
-/// The palette's search well.
+/// The search field of a command palette.
 class _PaletteWell extends StatelessWidget {
   const _PaletteWell({required this.field, required this.hint});
 
@@ -556,16 +536,15 @@ RawCommandPalette _palette({
   ),
 );
 
-/// A search over every command: a well to type in over the commands that
-/// fit, grouped, the highlighted one run by Enter. Inline here; laid over the
-/// screen by [showKeycapCommandPalette]. Built on ui_core's
-/// `RawCommandPalette`.
+/// A command palette: a search field with a list of commands that gets shorter
+/// as the user types. The arrow keys move through the list and Enter runs the
+/// highlighted command. To show it over a page, use [showKeycapCommandPalette].
 ///
 /// ```dart
 /// KeycapCommandPalette(commands: [RawCommand(label: 'New note', group: 'Notes', shortcut: 'Ctrl+N', onPressed: newNote)])
 /// ```
 class KeycapCommandPalette extends StatelessWidget {
-  /// A palette of [commands].
+  /// A search in [commands].
   const KeycapCommandPalette({
     super.key,
     required this.commands,
@@ -577,31 +556,31 @@ class KeycapCommandPalette extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides for the rows, over [KeycapThemeData.commandPaletteStyle] and
-  /// [KeycapThemeData.menuStyle]: [RawStyle.overlayColor] the highlighted row's plate,
-  /// [RawStyle.foregroundColor] and [RawStyle.textStyle] the rows' text.
+  /// The style; it overrides [KeycapThemeData.commandPaletteStyle] and
+  /// [KeycapThemeData.menuStyle]. It is for the rows, and `overlayColor` is for
+  /// the highlighted one.
   ///
-  /// Doesn't use `edge`, `side`, `shape`, `borderRadius`, `corners`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `sideColor`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `depth` and `shadows`.
   final KeycapStyle? style;
 
-  /// What can be run.
+  /// The commands, in order.
   final List<RawCommand> commands;
 
-  /// Called with the command run.
+  /// Called with the command that the user chose.
   final ValueChanged<RawCommand>? onSelected;
 
-  /// What the empty well says; Keycap's "Search" when null.
+  /// Shown while the search field is empty; null says "Search" in the user's
+  /// language.
   final String? hintText;
 
-  /// What the list says when nothing fits; Keycap's "No results" when
-  /// null.
+  /// Shown if nothing matches; null says "No results" in the user's language.
   final Widget? empty;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The tallest the list stands.
+  /// The largest height of the list, from which on it scrolls.
   final double maxHeight;
 
   @override
@@ -631,8 +610,8 @@ class KeycapCommandPalette extends StatelessWidget {
   }
 }
 
-/// Lays a [KeycapCommandPalette] over the screen on a panel, the keyboard
-/// dimmed under it; the command chosen runs once it has closed.
+/// Opens a [KeycapCommandPalette] with [commands] over the page. Choosing a
+/// command closes it and runs the command.
 ///
 /// ```dart
 /// showKeycapCommandPalette(context: context, commands: commands)
@@ -679,15 +658,14 @@ Future<void> showKeycapCommandPalette({
   );
 }
 
-/// A small panel of keycap plastic laid over the keyboard by its key
-/// ([builder] draws the key and gets the anchor): a few words, a short
-/// form. Escape or a tap outside closes it.
+/// A small panel with [content] that opens beside the button of [builder].
+/// Escape or a press outside closes it.
 ///
 /// ```dart
 /// KeycapPopover(builder: (context, anchor) => KeycapIconButton(icon: keycapGlyph(context, RawGlyph.info), semanticLabel: 'About sync', onPressed: anchor.toggle), content: (context, close) => const Text('Notes sync when you are online.'))
 /// ```
 class KeycapPopover extends StatelessWidget {
-  /// A popover.
+  /// A popover for the button of [builder].
   const KeycapPopover({
     super.key,
     required this.builder,
@@ -698,28 +676,25 @@ class KeycapPopover extends StatelessWidget {
     this.style,
   });
 
-  /// Draws the key that opens it.
+  /// Builds the button, which opens the panel with the anchor it gets.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
-  /// What it holds; `close` puts it away.
+  /// Builds the content, with a function that closes the panel.
   final Widget Function(BuildContext context, VoidCallback close) content;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How it lines up with what opens it: with its start, its middle or its end.
-  /// At the end of a page a popover that ends with its button is
-  /// [RawPopoverAlign.end].
+  /// Whether it is in line with the start, the middle or the end of the button.
+  /// For a button at the end of a page, use [RawPopoverAlign.end].
   final RawPopoverAlign align;
 
-  /// Its width.
+  /// The width.
   final double width;
 
-  /// Overrides, over [KeycapThemeData.tooltipStyle]: [RawStyle.backgroundColor] its
-  /// plastic.
-  ///
-  /// Uses only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// The style; it overrides [KeycapThemeData.tooltipStyle]. It is for the
+  /// panel. Uses only `backgroundColor`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -807,15 +782,13 @@ class _Card extends StatelessWidget {
   }
 }
 
-/// A card laid over the keyboard while a pointer rests on [child] (a
-/// person's name, a linked note): more about it, read not pressed. Touch
-/// and keyboards reach the same through [child]'s own action.
+/// A small panel with [card] that opens while a mouse is over [child].
 ///
 /// ```dart
 /// KeycapHoverCard(card: (context) => const Text('Rosa Vidal · 41 notes'), child: const Text('Rosa'))
 /// ```
 class KeycapHoverCard extends StatelessWidget {
-  /// A hover card over [child].
+  /// A hover card for [child].
   const KeycapHoverCard({
     super.key,
     required this.child,
@@ -825,23 +798,21 @@ class KeycapHoverCard extends StatelessWidget {
     this.controller,
   });
 
-  /// What a pointer rests on.
+  /// The widget that opens it.
   final Widget child;
 
-  /// What the card says.
+  /// Builds the content of the panel.
   final WidgetBuilder card;
 
-  /// Its width.
+  /// The width.
   final double width;
 
-  /// Overrides, over [KeycapThemeData.tooltipStyle].
-  ///
-  /// Uses only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// The style; it overrides [KeycapThemeData.tooltipStyle]. It is for the
+  /// panel. Uses only `backgroundColor`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
-  /// Opens and closes the card from outside: a tap on [child] opens it on a phone, where no pointer rests; null keeps
-  /// one of its own.
+  /// Opens and closes the card, as with a tap on a phone; null creates one.
   final MenuController? controller;
 
   @override
@@ -878,22 +849,17 @@ class KeycapHoverCard extends StatelessWidget {
   }
 }
 
-/// A key's name in a few words, on a small dark tab over it while a
-/// pointer rests on it, a finger holds it or the keyboard's focus is on
-/// it. Built on Flutter's `RawTooltip`, with ui_core's `RawTooltipFocusTrigger`
-/// and `RawTooltipPlacement`.
+/// A tooltip: a short text above [child] while a mouse is over it, when it gets
+/// the keyboard focus, or on a long press. A screen reader reads it too.
 ///
-/// Over the key that opens a [KeycapMenu] or a [KeycapPopover], put it in
-/// their `builder`, round the key. There it holds its tab back while the
-/// menu is open, so Escape closes the menu at once. A tooltip round the
-/// whole menu can't tell that the menu is open: its tab can show over the
-/// open menu and, on Flutter 3.50, take the first Escape.
+/// For the button of a [KeycapMenu] or a [KeycapPopover], put the tooltip into
+/// their `builder`, so that it doesn't show over the open menu.
 ///
 /// ```dart
 /// KeycapTooltip(message: 'Bold', child: KeycapIconButton(icon: const Icon(LucideIcons.bold), semanticLabel: 'Bold', onPressed: bold))
 /// ```
 class KeycapTooltip extends StatelessWidget {
-  /// A tooltip over [child].
+  /// A tooltip for [child] with [message].
   const KeycapTooltip({
     super.key,
     this.message,
@@ -902,23 +868,19 @@ class KeycapTooltip extends StatelessWidget {
     this.style,
   }) : assert(message != null || richMessage != null);
 
-  /// Its text, and what a screen reader hears.
+  /// The text.
   final String? message;
 
-  /// Its text as a widget, shown in place of [message] (a screen reader
-  /// hears [message], or the widget's text when it is a [Text]).
+  /// A widget in place of [message]. A screen reader reads [message], or the
+  /// text of this if it is a [Text].
   final Widget? richMessage;
 
-  /// What it names.
+  /// The widget it explains.
   final Widget child;
 
-  /// Overrides, over [KeycapThemeData.tooltipStyle]: [RawStyle.backgroundColor] the
-  /// tab, [RawStyle.foregroundColor] its text, [RawStyle.fixedSize],
-  /// [RawStyle.minimumSize] and [RawStyle.maximumSize] its box.
+  /// The style; it overrides [KeycapThemeData.tooltipStyle].
   ///
-  /// `depth` doesn't apply: the tab is flat, with no walls to raise.
-  ///
-  /// Doesn't use `edge` and `overlay`.
+  /// Doesn't use `sideColor` and `overlayColor`.
   final KeycapStyle? style;
 
   @override
@@ -936,8 +898,7 @@ class KeycapTooltip extends StatelessWidget {
   }
 }
 
-/// [KeycapTooltip]'s state: whether its tooltip is there, and the key kept
-/// the same as it comes and goes.
+/// The text of a [KeycapTooltip], while it shows and while it doesn't.
 class _KeycapTooltipBody extends StatefulWidget {
   const _KeycapTooltipBody({
     required this.message,
@@ -1104,8 +1065,8 @@ class _KeycapTooltipState extends State<_KeycapTooltipBody> {
   }
 }
 
-/// Whether the [KeycapTooltip]s under it hold their tabs back: the key's own
-/// menu or popover is open.
+/// Whether the tooltips in it stay hidden, because the menu or the popover of
+/// their button is open.
 class _TooltipsHeld extends InheritedWidget {
   const _TooltipsHeld({required this.held, required super.child});
 

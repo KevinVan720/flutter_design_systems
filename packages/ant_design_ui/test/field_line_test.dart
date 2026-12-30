@@ -37,6 +37,10 @@ void main() {
       'text field': () => AntInput(controller: _words('')),
       'text field with a sign': () =>
           AntInput(controller: _words('Hall'), suffix: _sign),
+      'text field with a button of words': () => AntInput(
+        controller: _words('Hall'),
+        suffix: AntButton(onPressed: () {}, child: const Text('Go')),
+      ),
       'text field with a button': () => AntInput(
         controller: _words('Hall'),
         suffix: AntButton.icon(
@@ -98,6 +102,45 @@ void main() {
       'search field with words': () => AntSearch(controller: _words('Hall')),
     },
   );
+  for (final direction in TextDirection.values) {
+    testWidgets(
+      'on a phone there is as much space after a button as above it, ${direction.name}',
+      (tester) async {
+        tester.view
+          ..physicalSize = const Size(390, 844)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        for (final button in [
+          AntButton.icon(icon: _sign, semanticLabel: 'Send', onPressed: () {}),
+          AntButton(onPressed: () {}, child: const Text('Go')),
+        ]) {
+          await tester.pumpWidget(
+            AntApp(
+              home: Directionality(
+                textDirection: direction,
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: AntInput(controller: _words('Hall'), suffix: button),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          final field = tester.getRect(find.byType(AntInput));
+          final face = tester.getRect(
+            find.descendant(
+              of: find.byType(AntButton),
+              matching: find.byType(AntSurface),
+            ),
+          );
+          final after = direction == TextDirection.rtl
+              ? face.left - field.left
+              : field.right - face.right;
+          expect(after, closeTo((field.height - face.height) / 2, .5));
+        }
+      },
+    );
+  }
 }
 
 TextEditingController _words(String text) {

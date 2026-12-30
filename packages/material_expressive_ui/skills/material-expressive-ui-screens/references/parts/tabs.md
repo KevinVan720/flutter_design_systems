@@ -25,9 +25,9 @@ Tabs switch between the sections of one page.
 
 `ExpressiveTab(…)`
 
-- `Widget? label`: The tab's text.
-- `Widget? icon`: The tab's glyph: one of `ExpressiveSymbols`.
-- `Widget? badge`: A badge on the icon (or on the label, when there is no icon).
+- `Widget? label`: The label.
+- `Widget? icon`: An icon above the label.
+- `Widget? badge`: Something at the corner of the icon, or after the label when there is no icon.
 
 `ExpressiveTabBarVariant`: `primary`, `secondary`
 

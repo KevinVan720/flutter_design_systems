@@ -20,7 +20,7 @@ A wheel picker turns through a list of values, one step at a time.
 - `required String Function(T) labelOf`: An item's label.
 - `String? semanticLabel`: What a screen reader calls it.
 - `int visibleRows = 5`: How many rows show.
-- `double width = 160`: Its width.
+- `double width = 160`: The width.
 
 ## Choose a day with a wheel
 

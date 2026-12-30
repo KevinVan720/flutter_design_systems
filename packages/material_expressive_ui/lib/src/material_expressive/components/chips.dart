@@ -1,4 +1,4 @@
-/// Assist, filter, input and suggestion chips.
+/// Chips.
 library;
 
 import 'dart:math' as math;
@@ -29,38 +29,23 @@ import '../parts/child_widgets.dart';
 
 import '../glyphs.dart';
 
-/// Nothing: the fill of a container Compose leaves `Color.Transparent`.
+/// No colour.
 const Color _clear = expressiveTransparent;
 
 enum _ChipKind { assist, filter, input, suggestion }
 
-/// A Material 3 chip, one of Compose's four:
+/// A small button or choice in a row of several.
 ///
-/// - [ExpressiveChip.assist]: a smart action from the content (`AssistChip`,
-///   `ElevatedAssistChip`), its icon in `primary`.
-/// - [ExpressiveChip.filter]: a toggle among options (`FilterChip`,
-///   `ElevatedFilterChip`); selected, it fills with `secondaryContainer`
-///   and its leading icon shows the check (the pattern Compose's samples
-///   and Material's guidance give), springing open.
-/// - [ExpressiveChip.input]: a piece of entered information
-///   (`InputChip`), with an avatar or icon and a remove control.
-/// - [ExpressiveChip.suggestion]: a dynamically suggested reply or query
-///   (`SuggestionChip`, `ElevatedSuggestionChip`).
-///
-/// [ExpressiveChip.new] picks one the way Material's chips are told apart:
-/// with [onDeleted] an input chip, with [selected] a filter chip, else an
-/// assist chip. A press is [onPressed] on every kind; a filter chip's
-/// handler flips the selection it is given.
-///
-/// 32dp tall on its token shape, inside its touch target (the minimum,
-/// [RawTapTargets.sizeOn]).
+/// [ExpressiveChip.assist] does something, [ExpressiveChip.filter] is on or
+/// off, [ExpressiveChip.input] is something the user has entered, which can be
+/// removed, and [ExpressiveChip.suggestion] offers an answer or a search.
 ///
 /// ```dart
 /// ExpressiveChip(const Text('Vegetarian'), selected: veg, onPressed: () => setState(() => veg = !veg))
 /// ```
 class ExpressiveChip extends StatelessWidget {
-  /// A chip labelled [label]: an input chip with [onDeleted], a filter chip
-  /// with [selected], else an assist chip.
+  /// A chip with [label]. With [onDeleted] it is an input chip, with [selected]
+  /// a filter, and else an assist chip.
   const ExpressiveChip(
     this.label, {
     this.onPressed,
@@ -84,7 +69,7 @@ class ExpressiveChip extends StatelessWidget {
        elevated = false,
        morph = false;
 
-  /// An assist chip.
+  /// A chip that does something, such as adding an event to the calendar.
   const ExpressiveChip.assist(
     this.label, {
     this.onPressed,
@@ -103,7 +88,7 @@ class ExpressiveChip extends StatelessWidget {
        deleteLabel = null,
        morph = false;
 
-  /// A filter chip: [onPressed] flips [selected].
+  /// A chip that is on or off. Change [selected] in [onPressed].
   const ExpressiveChip.filter(
     this.label, {
     required this.selected,
@@ -122,7 +107,7 @@ class ExpressiveChip extends StatelessWidget {
        onDeleted = null,
        deleteLabel = null;
 
-  /// An input chip.
+  /// A chip for something the user has entered, such as a person.
   const ExpressiveChip.input(
     this.label, {
     this.selected = false,
@@ -141,7 +126,7 @@ class ExpressiveChip extends StatelessWidget {
        trailingIcon = null,
        elevated = false;
 
-  /// A suggestion chip.
+  /// A chip that offers something, such as a short answer.
   const ExpressiveChip.suggestion(
     this.label, {
     this.onPressed,
@@ -160,50 +145,46 @@ class ExpressiveChip extends StatelessWidget {
        deleteLabel = null,
        morph = false;
 
-  /// Stateful visual overrides before the chip theme.
+  /// Its style, over [ExpressiveThemeData.chipTheme].
   ///
   /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   final _ChipKind _kind;
 
-  /// The chip's text, one line.
+  /// The label.
   final Widget label;
 
-  /// What a tap does; a filter chip's flips its selection. The chip is out
-  /// of use when null.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether a filter or input chip is selected.
+  /// Whether it is on.
   final bool selected;
 
-  /// The leading glyph (a filter chip shows the check in its place while
-  /// selected).
+  /// An icon before the label. A filter that is on shows a check mark in its
+  /// place.
   final Widget? icon;
 
-  /// The trailing glyph (assist and filter: a dropdown arrow, say).
+  /// An icon after the label.
   final Widget? trailingIcon;
 
-  /// An input chip's avatar, clipped to a 24dp circle; wins over [icon].
+  /// A round picture before the label, in place of [icon].
   final Widget? avatar;
 
-  /// Removes an input chip: shows the trailing close glyph as its own
-  /// target.
+  /// Called when its button to remove it is pressed; null shows none.
   final VoidCallback? onDeleted;
 
-  /// What a screen reader calls the remove target (Material's
-  /// `deleteButtonTooltipMessage`); "Remove [label]" when null.
+  /// The name of that button for a screen reader; when null, "Remove" with the
+  /// [label].
   final String? deleteLabel;
 
-  /// The elevated style (assist, filter, suggestion): a
-  /// `surfaceContainerLow` container on a level 1 shadow, no outline.
+  /// Whether it has a shadow in place of its border.
   final bool elevated;
 
-  /// Whether a filter or input chip morphs its shape (Compose's
-  /// `ChipShapes`: medium at rest, full selected, small pressed).
+  /// Whether its shape changes when it is on or pressed.
   final bool morph;
 
-  /// Whether the chip takes input; disabled colours when false.
+  /// Whether it can be used.
   final bool enabled;
 
   bool get _selectable => _kind == _ChipKind.filter || _kind == _ChipKind.input;
@@ -796,8 +777,7 @@ class ExpressiveChip extends StatelessWidget {
   }
 }
 
-/// What one chip draws with: its `*Defaults`' colours, border and
-/// elevation for its state.
+/// The colours, the border and the shadow of a chip in one state.
 class _ChipStyle {
   const _ChipStyle({
     required this.shape,
@@ -821,9 +801,7 @@ class _ChipStyle {
   final BorderSide side;
   final ExpressiveStateElevation elevation;
 
-  /// This with [theme]'s properties for [states] over it: the content colour
-  /// paints the label and both icons, the outline colour recolours the
-  /// outline where there is one.
+  /// These with the style from the [theme].
   _ChipStyle themed(
     ExpressiveComponentThemeData theme,
     Set<WidgetState> states,
@@ -860,13 +838,7 @@ class _ChipStyle {
   }
 }
 
-/// An icon of a selectable chip (`AnimatingChipContent`): it springs
-/// open from its edge and fades in when it gains content, and closes and
-/// fades out when it loses it, keeping the last content while it goes
-/// (`rememberRetainedState`). Compose's specs: expand fast spatial, fade in
-/// slow effects, shrink default effects, fade out fast effects; the
-/// morphing overload fades both ways on default effects and shrinks on
-/// fast spatial.
+/// An icon of a chip that appears and goes with an animation.
 class _ChipSlot extends StatefulWidget {
   const _ChipSlot({
     required this.alignment,
@@ -926,8 +898,7 @@ class _ChipSlotState extends State<_ChipSlot> {
   }
 }
 
-/// An input chip's remove target: over its close glyph, announced as
-/// removing the chip.
+/// The button that removes a chip.
 class _RemoveTarget extends StatelessWidget {
   const _RemoveTarget({
     required this.label,
@@ -964,8 +935,7 @@ class _RemoveTarget extends StatelessWidget {
   );
 }
 
-/// [child]'s semantics cut [cut] short at its end edge: an input chip's
-/// node, short of its remove target.
+/// [child] without its last [cut] for a screen reader.
 class _SemanticsEndCut extends SingleChildRenderObjectWidget {
   const _SemanticsEndCut({required this.cut, required super.child});
 
@@ -1009,22 +979,14 @@ class _RenderSemanticsEndCut extends RenderProxyBox {
   }
 }
 
-/// Chips in a row: flowing onto more lines when they do not fit (Compose's
-/// `FlowRow` the chip samples use), or, [scrollable], one line that
-/// scrolls sideways. 8dp apart (`ExpressiveChipBehavior.horizontalSpacing`), line
-/// to line too: the touch targets take the space between the containers
-/// ([RawChipGroup]).
-///
-/// A scrolling row belongs edge to edge, so the chips cut off at the
-/// screen's edge rather than at the page's margin (which reads as
-/// truncation): place it outside the page's padding and give that padding
-/// to [padding], inside the scroll.
+/// A row of chips. It continues on the next line when it is full, or scrolls
+/// when [scrollable].
 ///
 /// ```dart
 /// ExpressiveChipRow(children: [ExpressiveChip(const Text('Open now'), selected: open, onPressed: () => setState(() => open = !open))])
 /// ```
 class ExpressiveChipRow extends StatelessWidget {
-  /// A row of chip [children], flowing onto more lines or, when [scrollable], scrolling sideways.
+  /// A row with the chips in [children].
   const ExpressiveChipRow({
     required this.children,
     this.scrollable = false,
@@ -1032,15 +994,14 @@ class ExpressiveChipRow extends StatelessWidget {
     super.key,
   });
 
-  /// The chips, in reading order.
+  /// The chips.
   final List<Widget> children;
 
-  /// One sideways-scrolling line instead of wrapping.
+  /// Whether it is one line that scrolls to the side.
   final bool scrollable;
 
-  /// Space around the chips inside the scroll ([scrollable] only): the
-  /// page's side margin, so the first and last chip line up with the page
-  /// at rest and the chips scroll to the screen's edge.
+  /// The space around the chips when it scrolls. Use it in place of the page's
+  /// own, so that the chips scroll to the edge of the screen.
   final EdgeInsetsGeometry? padding;
 
   @override
@@ -1075,10 +1036,7 @@ class ExpressiveChipRow extends StatelessWidget {
   }
 }
 
-/// An input chip and its remove target, side by side in a [Stack]: to a
-/// parent that lays out controls by their containers ([RawChipGroup]) its container is
-/// the chip body's, not the box round both targets. It takes no node and
-/// sends no hit elsewhere: the body and the remove target take their own.
+/// A chip and its button to remove it.
 class _InputChipFace extends SingleChildRenderObjectWidget {
   const _InputChipFace({required super.child});
 

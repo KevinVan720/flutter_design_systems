@@ -1,4 +1,4 @@
-/// Tonal surfaces and shadows for Material elevation levels.
+/// Shadows, and the surfaces that cast them.
 library;
 
 import 'dart:math' as math;
@@ -23,25 +23,24 @@ import 'parts/style_layers.dart';
 
 export 'internal/tokens/keys.g.dart' show ExpressiveElevationLevel;
 
-/// How a theme shows elevation: `context.expressiveTheme.elevation`.
+/// The shadows of a theme, as in `context.expressiveTheme.elevation`.
 @immutable
 class ExpressiveElevation {
-  /// An elevation drawn with the roles of [colors].
+  /// Shadows in the colours of [colors].
   const ExpressiveElevation(this.colors, {this.depth = 1});
 
-  /// The colour roles the tint and the shadow come from.
+  /// The colours.
   final ExpressiveColorScheme colors;
 
-  /// The shadows' height as a multiple of Material's: 1 casts each level
-  /// as designed, 0 casts none (tonal elevation alone), 2 twice as high.
-  /// A theme's `shapeScheme.depth`.
+  /// How high the shadows are: 1 as in Material, 0 for none, 2 for twice as
+  /// high.
   final double depth;
 
-  /// [level]'s height in dp.
+  /// The height of [level], in logical pixels.
   static double dpOf(ExpressiveElevationLevel level) => level.dp;
 
-  /// The `surface` role tinted to [elevationDp] of tonal elevation
-  /// (Compose's `ColorScheme.surfaceColorAtElevation`).
+  /// The colour of a surface at this height: `surface` with some of
+  /// `surfaceTint`.
   Color surfaceAt(double elevationDp) {
     if (elevationDp <= 0) return colors.surface;
     final alpha =
@@ -55,43 +54,19 @@ class ExpressiveElevation {
     );
   }
 
-  /// [background] at [elevationDp] of (absolute) tonal elevation: tinted
-  /// when it is the `surface` role, else itself (Compose's
-  /// `applyTonalElevation`).
+  /// [background] at this height. Only the `surface` colour changes.
   Color tonal(Color background, double elevationDp) =>
       background == colors.surface ? surfaceAt(elevationDp) : background;
 
-  /// The colour shadows are cast in: the `shadow` role.
+  /// The colour of the shadows.
   Color get shadowColor => colors.shadow;
 
-  /// Paints the shadow [path] casts at [elevationDp] of shadow elevation,
-  /// lit by [light] (in the canvas's coordinates): HWUI's two layers, an
-  /// ambient halo and a spot shadow projected from the light, in the
-  /// `shadow` role at Android's alphas. Paint the caster over it.
+  /// Paints the shadow of [path] at this height. Paint the shape itself over
+  /// it.
   ///
-  /// Without [light] the canvas is taken to sit at its current transform's
-  /// offset in the implicit view (exact unless a layer boundary lies
-  /// between the view and the canvas); a caller that knows its window
-  /// position passes [ExpressiveShadowLight.overWindow] (as
-  /// [ExpressiveSurface] does).
-  ///
-  /// The layers follow Skia's `SkShadowUtils` as HWUI calls it
-  /// (`ReorderBarrierDrawables.cpp`) and Ganesh draws a round-rect caster
-  /// (`GrShadowRRectOp`): the ambient is the shape outset by
-  /// `z · ambientGeomFactor / ambientHeightDivisor` with a falloff that
-  /// width times `1 + z_px / ambientHeightDivisor` wide; the spot is the
-  /// shape projected from the light onto the background (`p + r · (p − light)`,
-  /// `r = z / (lightZ − z)`) with a penumbra `lightRadius · r` either side
-  /// of its edge. Ganesh's falloff, `exp(−4(1 − t)²) − 0.018` across the
-  /// band, is drawn as a Gaussian edge (a blurred, re-sized shape) fitted to
-  /// it within 0.03 of its peak.
-  ///
-  /// Android never draws the shadow under the caster: HWUI casts with the
-  /// outline's alpha, which a Compose surface leaves at 1 whatever its
-  /// colour, and Skia skips the area an opaque occluder covers. An opaque
-  /// fill painted over hides that area anyway; a caster whose fill is not
-  /// opaque (a flat chip lifted on hover) passes [clipUnder], and the
-  /// shadow stays outside its outline.
+  /// [light] is where the light comes from; when null, it is above the window.
+  /// Set [clipUnder] when the shape is not opaque, so that no shadow shows
+  /// through it.
   void paintShadow(
     Canvas canvas,
     Path path,
@@ -288,72 +263,70 @@ class ExpressiveElevation {
   int get hashCode => Object.hash(ExpressiveElevation, colors);
 }
 
-/// Android's ambient and spot light values for Material elevation shadows.
+/// The numbers behind the shadows, as Android has them.
 abstract final class ExpressiveAndroidShadowModel {
   // frameworks/base core/res/res/values/dimens.xml, read from the AVD's
   // framework-res.apk (`aapt2 dump resources`); Theme.Material's
   // ambientShadowAlpha / spotShadowAlpha / lightY / lightZ / lightRadius
   // point at them.
 
-  /// `@dimen/ambient_shadow_alpha`.
+  /// The opacity of the soft shadow all around.
   static const double ambientShadowAlpha = 0.039;
 
-  /// `@dimen/spot_shadow_alpha`.
+  /// The opacity of the shadow that falls down.
   static const double spotShadowAlpha = 0.19;
 
-  /// `@dimen/light_y`, dp above the window's top edge.
+  /// The distance of the light from the top of the window.
   static const double lightY = 0;
 
-  /// `@dimen/light_z`, dp.
+  /// The height of the light.
   static const double lightZ = 500;
 
-  /// `@dimen/light_radius`, dp.
+  /// The radius of the light.
   static const double lightRadius = 800;
 
   // ThreadedRenderer.setLightCenter (framework.jar, `dexdump`): the light
   // sits at (displayWidth / 2 − windowLeft, lightY − windowTop) and its z
   // is lightZ · (min(displayW, displayH) / (450 dp) + 2) / 3.
 
-  /// The display width (dp) at which lightZ is not rescaled.
+  /// The window width for which [lightZ] is right.
   static const double lightZReferenceWidth = 450;
 
-  /// The z rescale's weight: (ratio + weight) / (weight + 1).
+  /// How much a wider window raises the light.
   static const double lightZWeight = 2;
 
   // Skia SkDrawShadowMetrics.h (the model HWUI calls).
 
-  /// `1 / kAmbientHeightFactor`.
+  /// How fast the soft shadow spreads with the height.
   static const double ambientHeightDivisor = 128;
 
-  /// `kAmbientGeomFactor`.
+  /// How wide the soft shadow is.
   static const double ambientGeomFactor = 64;
 
-  /// GetSpotParams' pin on z / (lightZ − z).
+  /// The most that the height counts for the falling shadow.
   static const double maxSpotZRatio = 0.95;
 
-  /// GetSpotParams' pin on lightZ / (lightZ − z).
+  /// The most that the falling shadow grows.
   static const double maxSpotScale = 1.95;
 
   // Ganesh's shadow falloff (GrShadowRRectOp, SkGaussianColorFilter):
   // exp(−4(1 − t)²) − 0.018 across the band, t from its outer edge; its
   // Gaussian-edge fit 0.982 · Φ((t − 0.577) / 0.212), within 0.029.
 
-  /// The falloff's full value, 1 − 0.018.
+  /// The strongest value of the edge.
   static const double falloffPeak = 0.982;
 
-  /// Where the fitted edge's midpoint sits, as a share of the band from
-  /// its outer edge.
+  /// Where the middle of the edge is.
   static const double falloffCentre = 0.577;
 
-  /// The fitted edge's sigma, as a share of the band.
+  /// How soft the edge is.
   static const double falloffSigma = 0.212;
 }
 
-/// The light a shadow is cast from, in the painting canvas's coordinates
-/// (logical pixels): HWUI's point light over the top centre of the window.
+/// Where the light for a shadow comes from.
 @immutable
 class ExpressiveShadowLight {
-  /// A light at [position] and height [z] with the given [radius], for a canvas at [devicePixelRatio].
+  /// A light at [position], [z] above the page.
   const ExpressiveShadowLight({
     required this.position,
     required this.z,
@@ -361,10 +334,8 @@ class ExpressiveShadowLight {
     this.devicePixelRatio = 1,
   });
 
-  /// The light over a [window] of this size, for a canvas whose origin sits
-  /// at [origin] in the window (Android's `ThreadedRenderer.setLightCenter`
-  /// for a full-window surface: x at the centre, y at `lightY`, z scaled by
-  /// the display's short side).
+  /// The light above a [window] of this size. [origin] is where the canvas is
+  /// in the window.
   factory ExpressiveShadowLight.overWindow(
     Size window, {
     Offset origin = Offset.zero,
@@ -385,8 +356,7 @@ class ExpressiveShadowLight {
     );
   }
 
-  /// The light over the implicit view for a canvas at its transform's
-  /// offset (the fallback for a painter that cannot place itself).
+  /// The light for a canvas that doesn't know where it is in the window.
   factory ExpressiveShadowLight._fromCanvas(Canvas canvas, Rect bounds) {
     // Column-major: the translation is the last column's x and y.
     final transform = canvas.getTransform();
@@ -406,17 +376,16 @@ class ExpressiveShadowLight {
     );
   }
 
-  /// The light's position.
+  /// Where the light is.
   final Offset position;
 
-  /// Its height above the canvas.
+  /// Its height.
   final double z;
 
-  /// Its radius (the penumbra's source).
+  /// Its radius: a larger one makes softer shadows.
   final double radius;
 
-  /// Device pixels per logical pixel (the ambient's width depends on the
-  /// caster's height in device pixels).
+  /// The device pixels for each logical pixel.
   final double devicePixelRatio;
 
   @override
@@ -431,14 +400,10 @@ class ExpressiveShadowLight {
   int get hashCode => Object.hash(position, z, radius, devicePixelRatio);
 }
 
-/// A surface's elevation by interaction state (Compose's `ButtonElevation`,
-/// `FloatingActionButtonElevation`, `CardElevation`): the level at rest and,
-/// where a component's tokens name one, while pressed, focused, hovered,
-/// dragged or disabled. Precedence: disabled, then pressed, dragged,
-/// focused, hovered, rest.
+/// The height of a surface in each state.
 @immutable
 class ExpressiveStateElevation with Diagnosticable {
-  /// An elevation of [rest] that changes in the given states.
+  /// A height of [rest], with others for some of the states.
   const ExpressiveStateElevation({
     required this.rest,
     this.pressed,
@@ -448,7 +413,7 @@ class ExpressiveStateElevation with Diagnosticable {
     this.disabled,
   });
 
-  /// The same [level] in every state.
+  /// The same height in every state.
   const ExpressiveStateElevation.all(ExpressiveElevationLevel level)
     : rest = level,
       pressed = null,
@@ -457,30 +422,30 @@ class ExpressiveStateElevation with Diagnosticable {
       dragged = null,
       disabled = null;
 
-  /// No elevation at all.
+  /// No shadow in any state.
   static const ExpressiveStateElevation none = ExpressiveStateElevation.all(
     ExpressiveElevationLevel.level0,
   );
 
-  /// The level at rest.
+  /// The usual height.
   final ExpressiveElevationLevel rest;
 
-  /// The level while pressed, or [rest] when null.
+  /// The height while pressed; [rest] when null.
   final ExpressiveElevationLevel? pressed;
 
-  /// The level while focused, or [rest] when null.
+  /// The height while focused; [rest] when null.
   final ExpressiveElevationLevel? focused;
 
-  /// The level while hovered, or [rest] when null.
+  /// The height while hovered; [rest] when null.
   final ExpressiveElevationLevel? hovered;
 
-  /// The level while dragged, or [rest] when null.
+  /// The height while dragged; [rest] when null.
   final ExpressiveElevationLevel? dragged;
 
-  /// The level while disabled, or [rest] when null.
+  /// The height while disabled; [rest] when null.
   final ExpressiveElevationLevel? disabled;
 
-  /// The level for [states].
+  /// The height for [states].
   ExpressiveElevationLevel resolve(Set<WidgetState> states) {
     if (states.contains(WidgetState.disabled)) return disabled ?? rest;
     if (states.contains(WidgetState.pressed) && pressed != null) {
@@ -555,16 +520,12 @@ class ExpressiveStateElevation with Diagnosticable {
   }
 }
 
-/// Compose's `Surface`: [child] on a [shape] filled with [color] (tinted by
-/// tonal elevation when it is the `surface` role), casting a shadow at
-/// [shadowElevation], outlined by [side], clipping its content to the shape.
-/// Content inherits [contentColor] (Compose's `LocalContentColor`) as its
-/// text and icon colour.
+/// A surface with a colour, a shape, a border and a shadow.
 ///
-/// A level change animates on [elevationMotion]'s spring; a shape or
-/// colour is drawn as given (a pressable springs its shape itself).
+/// [contentColor] is the colour of the text and icons in it. A tap on it
+/// doesn't reach what is behind.
 class ExpressiveSurface extends StatelessWidget {
-  /// A surface showing [child] on [shape] filled with [color].
+  /// A surface around [child].
   const ExpressiveSurface({
     required this.child,
     required this.shape,
@@ -584,54 +545,52 @@ class ExpressiveSurface extends StatelessWidget {
     super.key,
   });
 
-  /// Stateful overrides before the component's own defaults.
+  /// Its style, over [componentStyle].
   final ExpressiveComponentThemeData? style;
 
-  /// The enclosing component's visual defaults.
+  /// The style from the theme.
   final ExpressiveComponentThemeData? componentStyle;
 
-  /// Adds geometry such as a tooltip caret to a supplied outline.
+  /// Changes the shape of the style, such as adding an arrow to it.
   final ShapeBorder Function(OutlinedBorder)? shapeDecorator;
 
-  /// Default content padding, adjusted by density unless a style replaces it.
+  /// The space around [child]. The theme's density changes it above and below.
   final EdgeInsetsGeometry? padding;
 
-  /// Interaction states owned by a component other than a pressable.
+  /// Its states, for a style that depends on them.
   final Set<WidgetState> states;
 
-  /// What the surface holds.
+  /// The content.
   final Widget child;
 
-  /// The surface's outline (a corner border from `shape.dart`, usually).
+  /// The shape.
   final ShapeBorder shape;
 
-  /// The fill: a colour role.
+  /// The background colour.
   final Color color;
 
-  /// The colour content inherits; null leaves the ambient one.
+  /// The colour of the text and icons; null keeps the one around it.
   final Color? contentColor;
 
-  /// The outline stroke, if any (outlined components).
+  /// The border.
   final BorderSide side;
 
-  /// Tonal elevation, added to the enclosing surfaces'.
+  /// How strongly it is tinted, on top of the surfaces around it.
   final ExpressiveElevationLevel tonalElevation;
 
-  /// Shadow elevation.
+  /// The height of the shadow.
   final ExpressiveElevationLevel shadowElevation;
 
-  /// The spring a change of [shadowElevation] runs on.
+  /// How the shadow moves when [shadowElevation] changes.
   final ExpressiveMotionKey elevationMotion;
 
-  /// How content is clipped to [shape].
+  /// How [child] is cut to the shape.
   final Clip clipBehavior;
 
-  /// Which corners of [shape] a style's `corners` reach: every one, or a
-  /// joined surface's outer ones.
+  /// The corners that a style's `corners` change.
   final ExpressiveOuterCorners outerCorners;
 
-  /// The absolute tonal elevation at [context], in dp: the sum of every
-  /// enclosing surface's (Compose's `LocalAbsoluteTonalElevation`).
+  /// The tint of all surfaces around [context] together, as a height.
   static double absoluteTonalElevationOf(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<_AbsoluteTonalElevation>()
@@ -898,8 +857,7 @@ class _AbsoluteTonalElevation extends InheritedWidget {
       dp != oldWidget.dp;
 }
 
-/// Paints the surface behind its child: the shadow (lit from the window
-/// the surface sits in), the fill and the outline.
+/// Paints the shadow, the background and the border.
 class _SurfacePaint extends SingleChildRenderObjectWidget {
   const _SurfacePaint({
     required this.shape,
@@ -1004,8 +962,7 @@ class _RenderSurface extends RenderProxyBox {
     markNeedsPaint();
   }
 
-  /// The light over this surface's view, in the coordinates of the canvas
-  /// it paints at [offset] on; null outside a view.
+  /// The light for this surface; null outside a window.
   ExpressiveShadowLight? _light(Offset offset) {
     final root = owner?.rootNode;
     if (root is! RenderView) return null;
@@ -1016,10 +973,7 @@ class _RenderSurface extends RenderProxyBox {
     );
   }
 
-  /// A surface takes the taps on its whole box, as the CustomPaint it
-  /// replaced did and as Compose's non-clickable Surface does (it blocks
-  /// touches with an empty `pointerInput`): a tap on its empty area never
-  /// reaches what lies under it (a modal barrier, a menu's outside tap).
+  /// A surface takes every tap on it, so that none reaches what is behind.
   @override
   bool hitTestSelf(Offset position) => true;
 
@@ -1063,9 +1017,7 @@ class _RenderSurface extends RenderProxyBox {
   }
 }
 
-/// A surface's [own] padding at [density]: density moves its top and
-/// bottom, never its sides, which are the keyline its content starts on
-/// (a card's text in line with the page's and its section header's).
+/// [own] with more or less space above and below for [density]. The sides stay.
 EdgeInsets _keylinePadding(ExpressiveDensity density, EdgeInsets own) =>
     density.padding(own).copyWith(left: own.left, right: own.right);
 

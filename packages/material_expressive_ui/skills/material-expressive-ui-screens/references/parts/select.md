@@ -17,22 +17,22 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `required List<ExpressiveSelectOption<T>> options`: Paper sizes in menu order.
 - `required T? value`: Currently committed paper size.
 - `required ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
-- `ExpressiveTextFieldKind kind = ExpressiveTextFieldKind.filled`: The field's container: filled or outlined.
-- `bool rounded = false`: Expressive's rounded field shape.
-- `bool tonal = false`: Expressive's tonal field colours.
+- `ExpressiveTextFieldKind kind = ExpressiveTextFieldKind.filled`: Whether it is filled or has a border.
+- `bool rounded = false`: Whether it has round ends.
+- `bool tonal = false`: Whether it has the tonal colours.
 - `String? labelText`: Visible name of the selection field.
-- `String? hintText`: Shown while nothing is chosen.
-- `Widget? leading`: A leading icon in the field.
+- `String? hintText`: Shown while nothing is selected.
+- `Widget? leading`: An icon at the start.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
-- `bool enabled = true`: Whether the select can be used (a null `onChanged` disables it too).
+- `bool enabled = true`: Whether it can be used.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `ExpressiveMenuController? controller`: Opens and closes the menu from the app.
-- `double? menuMaxHeight`: The tallest the menu grows before it scrolls; the window bounds it otherwise.
-- `String? semanticLabel`: What the select is called to assistive technology (`labelText` when null).
-- `FormFieldValidator<T>? validator`: Checks the chosen value when an enclosing `Form` validates (or as `autovalidateMode` says): the message it returns shows as the error, after `errorText`.
-- `FormFieldSetter<T>? onSaved`: Told the chosen value when an enclosing `Form` saves.
-- `AutovalidateMode? autovalidateMode`: When `validator` runs on its own; on the `Form`'s word only when null.
+- `ExpressiveMenuController? controller`: Opens and closes the menu.
+- `double? menuMaxHeight`: The largest height of the menu; null for the height of the window.
+- `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
+- `FormFieldValidator<T>? validator`: Checks the chosen value in a `Form`, and returns the error text, or null when the value is right.
+- `FormFieldSetter<T>? onSaved`: Called with the chosen value when the `Form` is saved.
+- `AutovalidateMode? autovalidateMode`: When `validator` runs by itself; when null, only with the `Form`.
 
 ## Its pieces
 
@@ -40,12 +40,12 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `ExpressiveSelectOption<T>(value, label, …)`
 
-- `T value`: What choosing the option reports.
-- `String label`: The option's text: the field's text once chosen, what typing matches, and the menu's row unless `labelWidget` is given.
-- `Widget? labelWidget`: The menu's row in place of `label`'s text (Material's `DropdownMenuEntry.labelWidget`); a `Text` is drawn in the menu's lettering, any other widget as given.
-- `Widget? icon`: A leading glyph in the menu.
+- `T value`: The value it stands for.
+- `String label`: The label.
+- `Widget? labelWidget`: What the menu shows in place of `label`.
+- `Widget? icon`: An icon before the label.
 - `Widget? supportingText`: A second line under the label in the menu.
-- `bool enabled = true`: Whether it can be chosen.
+- `bool enabled = true`: Whether it can be selected.
 
 `ExpressiveTextFieldKind`: `filled`, `outlined`
 

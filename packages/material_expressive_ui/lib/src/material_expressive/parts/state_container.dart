@@ -1,4 +1,4 @@
-/// State layers, focus outlines and input frames for composite controls.
+/// The states of a component, and the frame of a field.
 library;
 
 import 'dart:math' as math;
@@ -25,10 +25,11 @@ import 'package:ui_core/ui_core.dart';
 
 import '../components/text_editing.dart';
 
-/// [child] on [shape] filled with [color] and [states]' state layer of
-/// [contentColor], ringed under keyboard focus.
+/// A background that shows hover, focus and press.
+///
+/// With the focus from the keyboard it has a focus ring.
 class ExpressiveStateContainer extends StatelessWidget {
-  /// A container for [states].
+  /// A background for [states].
   const ExpressiveStateContainer({
     required this.states,
     required this.shape,
@@ -45,43 +46,41 @@ class ExpressiveStateContainer extends StatelessWidget {
     super.key,
   });
 
-  /// Properties the container's surface reads under its own: a style's elevation and
-  /// shadows, say.
+  /// A style for the background, such as its elevation and shadows.
   final ExpressiveComponentThemeData? componentStyle;
 
   /// The states ui_core reports.
   final Set<WidgetState> states;
 
-  /// The part's outline; a change springs on [motion].
+  /// The shape. A change is animated.
   final OutlinedBorder shape;
 
-  /// The container colour (transparent for a part with none).
+  /// The background colour.
   final Color color;
 
-  /// Text and icons inherit it; the state layer is drawn in it.
+  /// The colour of text and icons, and of hover and press.
   final Color contentColor;
 
-  /// What the part shows.
+  /// The content.
   final Widget child;
 
-  /// The outline stroke, if any.
+  /// The border.
   final BorderSide side;
 
-  /// The content's padding.
+  /// The padding.
   final EdgeInsetsGeometry? padding;
 
-  /// The spring a change of [shape] runs on.
+  /// How fast the [shape] changes.
   final ExpressiveMotionKey motion;
 
-  /// Whether hover, focus, press and drag draw the state layer.
+  /// Whether it shows hover, focus, press and drag.
   final bool layers;
 
-  /// Whether the ring stands inside the part (rows stacked flush).
+  /// Whether the focus ring is inside the edge, as in a list.
   final bool focusInward;
 
-  /// Whether keyboard focus also lays the focus state layer under the ring.
-  /// A list's row shows the keys' place by the ring alone, as Material's web
-  /// list and menu items do, so it never reads as the pointer's fill.
+  /// Whether the background changes with the focus too. A list sets false and
+  /// shows only the ring.
   final bool focusLayer;
 
   @override
@@ -199,10 +198,10 @@ class _Ring extends CustomPainter {
   final double thickness;
   final bool inward;
 
-  /// The container's height inside the painted box, centred; all of it if null.
+  /// The height that is drawn, in the middle; all of it when null.
   final double? containerHeight;
 
-  /// An inward ring's halo, under its stroke.
+  /// The colour of a second line in a ring inside the edge.
   final Color? halo;
   final TextDirection? textDirection;
 
@@ -234,9 +233,9 @@ class _Ring extends CustomPainter {
       old.textDirection != textDirection;
 }
 
-/// An outlined frame for an input group or a tag field.
+/// The border of a text field, for a component with several controls in it.
 class ExpressiveFieldFrame extends StatelessWidget {
-  /// A frame for [states] around [child].
+  /// A border for [states] around [child].
   const ExpressiveFieldFrame({
     required this.states,
     required this.child,
@@ -248,23 +247,23 @@ class ExpressiveFieldFrame extends StatelessWidget {
     super.key,
   });
 
-  /// The frame's side, background, foreground and outline, resolved for
-  /// [states]; the outlined text field's where it gives none.
+  /// Its style, over that of the outlined text field.
   ///
-  /// A plain `side` (the same out of error) keeps the error colour in error, at
-  /// its own width.
+  /// Doesn't use `outline`, `overlayColor`, `textStyle`, `iconSize`,
+  /// `iconColor`, `alignment`, `mouseCursor`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
-  /// Focus-within, hovered, error, disabled.
+  /// The states, such as hovered, focused, disabled and error.
   final Set<WidgetState> states;
 
-  /// The field and its add-ons.
+  /// The text field and what is beside it.
   final Widget child;
 
-  /// Inside the outline.
+  /// The space between the border and [child].
   final EdgeInsetsGeometry padding;
 
-  /// The field outline. Defaults to the theme's outlined text field shape.
+  /// The shape; the theme's for an outlined text field when null.
   final OutlinedBorder? shape;
 
   @override
@@ -382,13 +381,9 @@ class ExpressiveFieldFrame extends StatelessWidget {
   }
 }
 
-/// The text field's input with no container of its own: `bodyLarge` in
-/// `onSurface`, the placeholder in `onSurfaceVariant`, the caret in
-/// `primary`, at least 48dp tall (Compose's `minimumInteractiveComponentSize`;
-/// a smaller type scale centres its line in it). For a field whose frame
-/// ui_core's behaviour owns.
+/// A line of text to edit without a border, for a component that draws its own.
 class ExpressiveBareField extends StatelessWidget {
-  /// A bare input on [controller] and [focusNode].
+  /// A line with the text of [controller].
   const ExpressiveBareField({
     required this.controller,
     required this.focusNode,
@@ -407,7 +402,7 @@ class ExpressiveBareField extends StatelessWidget {
     super.key,
   });
 
-  /// The text.
+  /// The controller for the text.
   final TextEditingController controller;
 
   /// The focus node.
@@ -416,41 +411,37 @@ class ExpressiveBareField extends StatelessWidget {
   /// Shown while it is empty.
   final String? hintText;
 
-  /// Enter, in a field that gives the focus up.
+  /// Called with Enter; the field then loses the focus.
   final ValueChanged<String>? onSubmitted;
 
-  /// Enter, in a field that keeps the focus (a multi-select's): never with
-  /// [onSubmitted], whose restart of the text input a browser types into no
-  /// more.
+  /// Called with Enter; the field keeps the focus. Don't set [onSubmitted] too.
   final VoidCallback? onEditingComplete;
 
-  /// Each edit.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether the text is hidden.
+  /// Whether the text is hidden, as a password is.
   final bool obscureText;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The keyboard.
+  /// The kind of keyboard.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action.
+  /// What the Enter key of the on-screen keyboard does.
   final TextInputAction? textInputAction;
 
-  /// What a screen reader calls it, when no label around it does.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether the list it opens stands open (a multi-select's); null for a
-  /// field that opens none.
+  /// Whether its list is open, for a screen reader; null when it has none.
   final bool? expanded;
 
-  /// The least height of its line: Compose's 48dp by default; a
-  /// multi-select's, beside its tags, is the tags' touch target.
+  /// The least height.
   final double minHeight;
 
   @override
@@ -586,10 +577,9 @@ class ExpressiveBareField extends StatelessWidget {
   }
 }
 
-/// The focus ring alone round [shape], drawn while [focused]: for a part
-/// whose surface another widget draws (a chip ui_core gives focus to).
+/// A focus ring around [child], for a component that is drawn elsewhere.
 class ExpressiveFocusRingBox extends StatelessWidget {
-  /// [child], ringed while [focused].
+  /// A ring around [child] while [focused].
   const ExpressiveFocusRingBox({
     required this.focused,
     required this.shape,
@@ -598,18 +588,17 @@ class ExpressiveFocusRingBox extends StatelessWidget {
     super.key,
   });
 
-  /// The part's visible height, centred in [child]'s box, when its box is
-  /// taller (a chip's touch target round its 32dp container): the ring
-  /// follows the container, not the target.
+  /// The height that the ring goes around, when [child] has a larger area to
+  /// press; null for all of it.
   final double? containerHeight;
 
-  /// Whether the keyboard is on the part.
+  /// Whether it shows the ring.
   final bool focused;
 
-  /// The part's outline.
+  /// The shape.
   final OutlinedBorder shape;
 
-  /// The part.
+  /// The content.
   final Widget child;
 
   @override
@@ -645,8 +634,7 @@ class ExpressiveFocusRingBox extends StatelessWidget {
   }
 }
 
-/// How high a field of one line is: M3's container at the theme's density, and higher by as much as a line of
-/// `bodyLarge` grows with the reader's letters.
+/// The height of a field with one line. It grows with the user's text size.
 double expressiveFieldHeight(BuildContext context) {
   final t = context.expressiveTheme;
   final words = t.type.bodyLarge;

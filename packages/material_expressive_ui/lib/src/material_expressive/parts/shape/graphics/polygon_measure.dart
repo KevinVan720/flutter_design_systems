@@ -308,7 +308,8 @@ class ExpressiveMeasuredCubic {
     _endOutlineProgress = endOutlineProgress;
   }
 
-  /// Cut this [ExpressiveMeasuredCubic] into two at the given outline progress value.
+  /// Cut this [ExpressiveMeasuredCubic] into two at the given outline progress
+  /// value.
   (ExpressiveMeasuredCubic, ExpressiveMeasuredCubic) cutAtProgress(
     double cutOutlineProgress,
   ) {

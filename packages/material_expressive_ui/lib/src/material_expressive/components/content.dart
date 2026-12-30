@@ -1,4 +1,4 @@
-/// Themed text, icons, statistics, message bubbles and star ratings.
+/// Text, numbers with their labels, amounts of money, messages and ratings.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -30,38 +30,37 @@ import '../parts/child_widgets.dart';
 // Text
 // ---------------------------------------------------------------------------
 
-/// The five families of Material's type scale.
+/// What a text is for.
 enum ExpressiveTextRole {
-  /// Display: the largest, for a short hero number or phrase.
+  /// A number or a short text that leads a page.
   display,
 
-  /// Headline: a page's or a section's lead line.
+  /// The heading of a page or a section.
   headline,
 
-  /// Title: a row's, a card's or a dialog's title.
+  /// The title of a row, a card or a dialog.
   title,
 
-  /// Body: running text.
+  /// Text to read.
   body,
 
-  /// Label: a button's, a chip's, a caption's text.
+  /// The label of a control, or a small note.
   label,
 }
 
-/// The three sizes of each family.
+/// The three sizes of each [ExpressiveTextRole].
 enum ExpressiveTextSize {
-  /// The family's large style.
+  /// The large size.
   large,
 
-  /// The family's medium style.
+  /// The medium size.
   medium,
 
-  /// The family's small style.
+  /// The small size.
   small,
 }
 
-/// The type-scale key of [role] at [size], emphasized or not: one of the
-/// 30 (`displayLarge` … `labelSmallEmphasized`).
+/// The text style for [role] and [size].
 ExpressiveTypeKey expressiveTypeKeyOf(
   ExpressiveTextRole role,
   ExpressiveTextSize size, {
@@ -74,19 +73,15 @@ ExpressiveTypeKey expressiveTypeKeyOf(
   return ExpressiveTypeKey.values.byName(key);
 }
 
-/// Text in one of Material's 30 type styles: [role] at [size], [emphasized]
-/// or not, in [color] (the ambient content colour when null, as Compose's
-/// `Text` takes `LocalContentColor`). Display, headline and title text is
-/// announced as a heading.
+/// A text in one of the theme's styles, by its [role] and [size].
 ///
-/// Material's guidance keeps emphasized display and headline text to one
-/// standout line a page.
+/// A screen reader reads display, headline and title as headings.
 ///
 /// ```dart
 /// ExpressiveText.headline('Morning pages', size: ExpressiveTextSize.small)
 /// ```
 class ExpressiveText extends StatelessWidget {
-  /// Text showing [data] in the type style of [role] and [size].
+  /// The text [data].
   const ExpressiveText(
     this.data, {
     this.role = ExpressiveTextRole.body,
@@ -101,7 +96,7 @@ class ExpressiveText extends StatelessWidget {
     super.key,
   });
 
-  /// Display text: a short hero number or phrase.
+  /// A number or a short text that leads a page.
   const ExpressiveText.display(
     this.data, {
     this.size = ExpressiveTextSize.medium,
@@ -115,7 +110,7 @@ class ExpressiveText extends StatelessWidget {
     super.key,
   }) : role = ExpressiveTextRole.display;
 
-  /// Headline text: a page's or a section's lead line.
+  /// The heading of a page or a section.
   const ExpressiveText.headline(
     this.data, {
     this.size = ExpressiveTextSize.medium,
@@ -129,7 +124,7 @@ class ExpressiveText extends StatelessWidget {
     super.key,
   }) : role = ExpressiveTextRole.headline;
 
-  /// Title text: a row's, a card's or a dialog's title.
+  /// The title of a row, a card or a dialog.
   const ExpressiveText.title(
     this.data, {
     this.size = ExpressiveTextSize.medium,
@@ -143,7 +138,7 @@ class ExpressiveText extends StatelessWidget {
     super.key,
   }) : role = ExpressiveTextRole.title;
 
-  /// Body text: running text.
+  /// Text to read.
   const ExpressiveText.body(
     this.data, {
     this.size = ExpressiveTextSize.medium,
@@ -157,7 +152,7 @@ class ExpressiveText extends StatelessWidget {
     super.key,
   }) : role = ExpressiveTextRole.body;
 
-  /// Label text: a caption, a count, a tag.
+  /// A label or a small note.
   const ExpressiveText.label(
     this.data, {
     this.size = ExpressiveTextSize.medium,
@@ -174,34 +169,34 @@ class ExpressiveText extends StatelessWidget {
   /// The text.
   final String data;
 
-  /// The type family.
+  /// What it is for.
   final ExpressiveTextRole role;
 
-  /// The size within the family.
+  /// The size.
   final ExpressiveTextSize size;
 
-  /// Whether the emphasized style is used.
+  /// Whether it stands out, with heavier letters.
   final bool emphasized;
 
-  /// The colour; the ambient content colour when null.
+  /// The colour; when null, that of the text around it.
   final Color? color;
 
-  /// How the lines align.
+  /// How the lines are aligned.
   final TextAlign? textAlign;
 
-  /// The most lines drawn.
+  /// The most lines; null for no limit.
   final int? maxLines;
 
-  /// How overflowing text ends.
+  /// What happens to text that doesn't fit.
   final TextOverflow? overflow;
 
-  /// Whether lines wrap.
+  /// Whether long lines wrap.
   final bool? softWrap;
 
-  /// What a screen reader says instead of [data].
+  /// What a screen reader reads in place of the text.
   final String? semanticsLabel;
 
-  /// The type-scale key this text is set in.
+  /// The style from the theme.
   ExpressiveTypeKey get typeKey =>
       expressiveTypeKeyOf(role, size, emphasized: emphasized);
 
@@ -277,24 +272,23 @@ class ExpressiveText extends StatelessWidget {
 // Icon
 // ---------------------------------------------------------------------------
 
-/// The icon sizes: the icon buttons' glyph sizes (`*IconButtonTokens
-/// .IconSize`), which are Material Symbols' optical sizes.
+/// The sizes of icons.
 enum ExpressiveIconSize {
-  /// 20dp (`ExpressiveXSmallIconButtonTokens.IconSize`): dense rows, inline meta.
+  /// 20, for rows with little room.
   small(ExpressiveXSmallIconButtonTokens.iconSize),
 
-  /// 24dp (`ExpressiveSmallIconButtonTokens.IconSize`): Compose `Icon`'s default.
+  /// 24, the usual size.
   medium(ExpressiveSmallIconButtonTokens.iconSize),
 
-  /// 32dp (`ExpressiveLargeIconButtonTokens.IconSize`).
+  /// 32.
   large(ExpressiveLargeIconButtonTokens.iconSize),
 
-  /// 40dp (`ExpressiveXLargeIconButtonTokens.IconSize`): an empty state's glyph.
+  /// 40, for an empty page.
   extraLarge(ExpressiveXLargeIconButtonTokens.iconSize);
 
   const ExpressiveIconSize(this.dimension);
 
-  /// The glyph's size, in dp.
+  /// The size.
   final double dimension;
 }
 
@@ -302,22 +296,13 @@ enum ExpressiveIconSize {
 // Counter and stat
 // ---------------------------------------------------------------------------
 
-/// A number that moves: when [value] changes it counts from the number it
-/// shows to the new one on the slow effects spring (critically damped, so
-/// it never overshoots the answer) and settles on exactly [value]. The
-/// first build shows [value] without motion; a change mid-run retargets
-/// from where the count is.
-///
-/// Each step is rounded to [fractionDigits] and rendered by [format]
-/// (plain digits when null), so a money counter stays money the whole way.
-/// The counter hugs its digits, takes the alignment its parent gives it,
-/// and scales down only when the digits would overflow.
+/// A number that counts to its new [value] when it changes.
 ///
 /// ```dart
 /// ExpressiveCounter(steps, style: context.expressiveTheme.type.displaySmall)
 /// ```
 class ExpressiveCounter extends StatelessWidget {
-  /// A counter that shows [value] in [style].
+  /// The number [value].
   const ExpressiveCounter(
     this.value, {
     required this.style,
@@ -327,19 +312,19 @@ class ExpressiveCounter extends StatelessWidget {
     super.key,
   });
 
-  /// The value to show.
+  /// The number.
   final num value;
 
-  /// The digits' style.
+  /// The text style.
   final TextStyle style;
 
-  /// How each step is rendered; plain digits when null.
+  /// Writes the number, such as with a unit; in the user's language when null.
   final String Function(num value)? format;
 
-  /// The decimals each step is rounded to.
+  /// The number of decimals.
   final int fractionDigits;
 
-  /// What a screen reader says; the final value, rendered, when null.
+  /// What a screen reader reads; the number when null.
   final String? semanticsLabel;
 
   num _rounded(double step) => fractionDigits == 0
@@ -391,56 +376,48 @@ class ExpressiveCounter extends StatelessWidget {
   }
 }
 
-/// Which way a stat moved.
+/// Whether a number went up, went down or stayed the same.
 enum ExpressiveTrend {
-  /// Up: `trending_up` in `primary`.
+  /// It went up.
   up,
 
-  /// Down: `trending_down` in `error`.
+  /// It went down.
   down,
 
-  /// Level: no glyph, in `onSurfaceVariant`.
+  /// It stayed the same.
   flat,
 }
 
-/// A stat's sizes: the value's style.
+/// The size of the number of an [ExpressiveStat].
 enum ExpressiveStatSize {
-  /// The value in `titleLarge`: a stat in a row or a dense grid.
+  /// For a row or many beside each other.
   small(ExpressiveTextRole.title, ExpressiveTextSize.large),
 
-  /// The value in `headlineMedium`: a dashboard tile.
+  /// For a dashboard. The default.
   medium(ExpressiveTextRole.headline, ExpressiveTextSize.medium),
 
-  /// The value in `displaySmall`: a page's lead number.
+  /// For the most important number of a page.
   large(ExpressiveTextRole.display, ExpressiveTextSize.small);
 
   const ExpressiveStatSize(this.role, this.size);
 
-  /// The value's type family.
+  /// What the text of the number is for.
   final ExpressiveTextRole role;
 
-  /// The value's size within the family.
+  /// The size of its text.
   final ExpressiveTextSize size;
 }
 
-/// A number and what it counts: [label] (`labelLarge`, `onSurfaceVariant`,
-/// with an optional leading [icon]) over [value] in the size's style
-/// ([ExpressiveCounter]: a change counts to the new value on a spring),
-/// then an optional [supporting] line coloured and marked by [trend].
+/// A number with a label, as on a dashboard. It can also show its change and a
+/// small chart.
 ///
-/// [emphasized] sets the value in the emphasized style; on the headline
-/// (m) and display (l) sizes Material's guidance keeps that to one standout
-/// stat a page. Announced as one node: the label, the value, the supporting
-/// line.
-///
-/// Stats beside each other go in a [RawStatGroup]: their figures are drawn in
-/// one size, where each alone shrinks to its own tile.
+/// Put several in a [RawStatGroup], so that their numbers have the same size.
 ///
 /// ```dart
 /// ExpressiveStat(label: Text('Pages this week'), value: 42, supporting: Text('+6 from last week'), trend: ExpressiveTrend.up)
 /// ```
 class ExpressiveStat extends StatelessWidget {
-  /// A stat showing [value] under [label].
+  /// The number [value] with [label].
   const ExpressiveStat({
     required this.label,
     required this.value,
@@ -462,66 +439,60 @@ class ExpressiveStat extends StatelessWidget {
     super.key,
   });
 
-  /// Stateful visual overrides before the stat theme: the number's text
-  /// (textStyle, foregroundColor), padding and background.
+  /// Its style, over [ExpressiveThemeData.statTheme].
   ///
-  /// Doesn't use `overlayColor`, `iconSize` and `motion`.
+  /// `textStyle` and `foregroundColor` are for the number. Doesn't use
+  /// `overlayColor`, `iconSize` and `motion`.
   final ExpressiveComponentThemeData? style;
 
-  /// What the number counts.
+  /// What the number is.
   final Widget label;
 
   /// The number.
   final num value;
 
-  /// How the number is rendered; plain digits when null.
+  /// Writes the number; in the user's language when null.
   final String Function(num value)? format;
 
-  /// The decimals the number is rounded to.
+  /// The number of decimals.
   final int fractionDigits;
 
-  /// A line under the number: a change, a target, a period.
+  /// A line below the number, such as what it is compared with.
   final Widget? supporting;
 
-  /// Which way the number moved: colours and marks [supporting].
+  /// Whether it went up, went down or stayed the same. It sets the icon and the
+  /// colour of the line below.
   final ExpressiveTrend? trend;
 
-  /// A glyph before [label].
+  /// An icon before the label.
   final Widget? icon;
 
-  /// The number's size.
+  /// The size of the number.
   final ExpressiveStatSize size;
 
-  /// Whether the number is set in the emphasized style.
+  /// Whether the number stands out, with heavier letters.
   final bool emphasized;
 
-  /// How the lines align: start, or centred in a dial or a tile.
+  /// How the lines are aligned.
   final CrossAxisAlignment crossAxisAlignment;
 
-  /// A unit after the number, with any space it takes (`' h'`, `'%'`):
-  /// smaller and quieter, on the number's baseline. A screen reader hears it
-  /// with the number.
+  /// The unit after the number, with its space, such as `' h'`.
   final String? unit;
 
-  /// The change's magnitude (`'12%'`), signed by [trend] before
-  /// [supporting] and said in words ("up 12%"); null leaves [supporting]
-  /// the whole line, as before.
+  /// How much it changed, without a sign, such as `'12%'`. It needs a [trend].
   final String? change;
 
-  /// Whether a rise is good news: with a [change], the line takes `primary`
-  /// when the news is good and `error` when it is bad (a fall in latency is
-  /// good: set false). Without one, [trend] colours the line.
+  /// Whether more is good; false for costs or errors. It sets the colour of the
+  /// [change].
   final bool increaseIsPositive;
 
-  /// A line under everything, read last (`'Updated 5 min ago'`).
+  /// A note below it.
   final String? footnote;
 
-  /// The figure over time, oldest first, the last now: a sparkline under the
-  /// number, which a screen reader skips.
+  /// The earlier values, with the oldest first, for a small chart.
   final List<double>? history;
 
-  /// [history] in one phrase (`'rising for 6 weeks'`), heard in place of
-  /// the sparkline.
+  /// A sentence about the [history], for a screen reader.
   final String? historySummary;
 
   @override
@@ -759,31 +730,28 @@ class ExpressiveStat extends StatelessWidget {
   }
 }
 
-/// How large an [ExpressiveAmount] stands.
+/// The size of an [ExpressiveAmount].
 enum ExpressiveAmountSize {
-  /// In a row or a sentence: `bodyLarge`.
+  /// For a row or a sentence.
   inline,
 
-  /// A card's lead, a price: `titleLarge`, its decimals in `titleSmall`.
+  /// For a price or the title of a card.
   title,
 
-  /// A screen's feature, a balance or a total: `displaySmall`, its
-  /// decimals in `headlineSmall`.
+  /// For the most important amount of a page.
   display,
 }
 
-/// Money as a screen shows it, already formatted for the currency
-/// ([text], `$1,299.00`): tabular figures, and at the title and display
-/// sizes the decimals a type step down and quieter (`onSurfaceVariant`)
-/// beside the whole units; [was], the price before, struck through after
-/// it. Its colour is `onSurface`, or [color] (an error for money out).
-/// Announced as one node: the amount, then "was" and the old price.
+/// An amount of money. Give it the text already written for its currency, such
+/// as `$1,299.00`.
+///
+/// With [was] the old price is after it, struck through.
 ///
 /// ```dart
 /// ExpressiveAmount(r'$1,299.00', size: ExpressiveAmountSize.display, was: r'$1,499.00')
 /// ```
 class ExpressiveAmount extends StatelessWidget {
-  /// [text] as an amount.
+  /// The amount [text].
   const ExpressiveAmount(
     this.text, {
     this.size = ExpressiveAmountSize.inline,
@@ -794,24 +762,24 @@ class ExpressiveAmount extends StatelessWidget {
     super.key,
   });
 
-  /// Visual overrides: the figures' text style (textStyle, over each part's type) and colour (foregroundColor, under [color]).
+  /// Its style. The theme has none for it.
   ///
-  /// Reads only `foregroundColor` and `textStyle`.
+  /// Uses only `foregroundColor` and `textStyle`.
   final ExpressiveComponentThemeData? style;
 
-  /// The formatted amount (`$1,299.00`, `-€3.50`, `12,50 kr`).
+  /// The amount as text, such as `$1,299.00` or `12,50 kr`.
   final String text;
 
-  /// How large it stands.
+  /// Its size.
   final ExpressiveAmountSize size;
 
-  /// Its colour; `onSurface` when null.
+  /// The colour; the theme's when null.
   final Color? color;
 
-  /// The formatted price before, struck through; none when null.
+  /// The old price, struck through; null for none.
   final String? was;
 
-  /// What a screen reader hears; the amount and the old price when null.
+  /// What a screen reader reads; when null, the amount and the old price.
   final String? semanticLabel;
 
   static final RegExp _decimals = RegExp(r'^(.*\d)([.,]\d{1,2})(\D*)$');
@@ -928,38 +896,32 @@ class ExpressiveAmount extends StatelessWidget {
 // Rating
 // ---------------------------------------------------------------------------
 
-/// A rating's sizes: the star glyph's size.
+/// The size of the stars.
 enum ExpressiveRatingSize {
-  /// 20dp stars: a rating in a row or under a title.
+  /// 20.
   small(ExpressiveIconSize.small),
 
-  /// 24dp stars.
+  /// 24.
   medium(ExpressiveIconSize.medium),
 
-  /// 32dp stars: the rating a review sheet asks for.
+  /// 32.
   large(ExpressiveIconSize.large);
 
   const ExpressiveRatingSize(this.icon);
 
-  /// The star's icon size.
+  /// The size of a star.
   final ExpressiveIconSize icon;
 }
 
-/// Stars out of [max]: Material Symbols' `star`, filled (FILL 1, `primary`)
-/// up to [value], a `star_half` at a half, outlined (FILL 0,
-/// `onSurfaceVariant`) after. The fill springs when [value] changes.
+/// A rating with stars, to choose or only to show.
 ///
-/// With [onChanged] each star is a pressable (state layer, ripple, focus,
-/// keyboard, the touch target around the glyph) that rates the whole
-/// number it stands for, announced as "Rate N of max"; without it the
-/// rating is one image, announced by [semanticLabel] ("Rated 4.5 of 5"
-/// when null).
+/// A user chooses whole stars; a rating that is only shown can have half stars.
 ///
 /// ```dart
 /// ExpressiveRating(value: 4.5, size: ExpressiveRatingSize.small)
 /// ```
 class ExpressiveRating extends StatelessWidget {
-  /// A rating of [value] stars out of [max].
+  /// A rating of [value] stars.
   const ExpressiveRating({
     required this.value,
     this.max = 5,
@@ -971,27 +933,28 @@ class ExpressiveRating extends StatelessWidget {
   }) : assert(max > 0),
        assert(value >= 0 && value <= max);
 
-  /// State-dependent overrides for each star target.
+  /// The style of each star, over [ExpressiveThemeData.ratingTheme].
   ///
   /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
-  /// The rating, 0 to [max], in halves.
+  /// The number of stars, rounded to halves.
   final double value;
 
-  /// How many stars.
+  /// The number of stars.
   final int max;
 
-  /// Called with the whole number of stars tapped; read-only when null.
+  /// Called with the number of the star that is pressed; null only shows the
+  /// rating.
   final ValueChanged<int>? onChanged;
 
-  /// Whether it takes input: false when onChanged is null, as in Flutter.
+  /// Whether it can be changed.
   bool get enabled => onChanged != null;
 
-  /// The stars' size.
+  /// The size of the stars.
   final ExpressiveRatingSize size;
 
-  /// The accessible name of the rating. Its current score is announced separately.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   static String _number(BuildContext context, double value) =>
@@ -1142,61 +1105,54 @@ class ExpressiveRating extends StatelessWidget {
 
 /// Who sent a message.
 enum ExpressiveMessageSide {
-  /// Someone else: at the start, on `surfaceContainerHigh`.
+  /// Another person. It is at the start.
   incoming,
 
-  /// You: at the end, on `primary`.
+  /// The user. It is at the end.
   outgoing,
 }
 
-/// Where a message sits in a run of messages from one sender: the corners
-/// it shares with its neighbours are tightened.
+/// The place of a message among several in a row from one person.
 enum ExpressiveMessagePosition {
-  /// Alone: every corner round.
+  /// The only one.
   single,
 
-  /// First of a run: the sender-side bottom corner tight.
+  /// The first.
   first,
 
-  /// Inside a run: both sender-side corners tight.
+  /// One between the first and the last.
   middle,
 
-  /// Last of a run: the sender-side top corner tight.
+  /// The last.
   last,
 }
 
-/// What became of an outgoing message.
+/// Whether the user's own message was sent, read or failed.
 enum ExpressiveMessageStatus {
-  /// On its way: `schedule`.
+  /// It is being sent.
   sending,
 
-  /// Sent: `check`.
+  /// It was sent.
   sent,
 
-  /// Read: a filled `check_circle`, in `primary`.
+  /// It was read.
   read,
 
-  /// Not sent: `error`, in `error`, with "Not sent".
+  /// It could not be sent.
   failed,
 }
 
-/// One chat message: [text] in `bodyLarge` on a bubble — incoming on
-/// `surfaceContainerHigh` at the start, outgoing on `primary` at the end —
-/// at most four fifths of the width, rounded `largeIncreased` except the
-/// sender-side corners it shares with the rest of its run ([position]:
-/// `extraSmall`). The first of an incoming run can name its [author]; the
-/// last of a run carries the [timestamp] and, outgoing, the [status] under
-/// the bubble in `labelSmall`.
+/// A message in a chat: the user's own at the end, another person's at the
+/// start.
 ///
-/// The bubble spaces itself from the next: tight inside a run, a step after
-/// its last. Announced as one node: the author (or "You"), the text, the
-/// time and the status.
+/// Several in a row from one person look like one block when [position] is set.
+/// The first shows its [author], and the last its time and [status].
 ///
 /// ```dart
 /// ExpressiveMessageBubble(text: Text('See you at the trailhead'), side: ExpressiveMessageSide.outgoing, timestamp: Text('9:41'), status: ExpressiveMessageStatus.read)
 /// ```
 class ExpressiveMessageBubble extends StatelessWidget {
-  /// A message bubble showing [text] on the given [side].
+  /// A message that says [text].
   const ExpressiveMessageBubble({
     required this.text,
     required this.side,
@@ -1211,7 +1167,7 @@ class ExpressiveMessageBubble extends StatelessWidget {
     super.key,
   });
 
-  /// Stateful visual overrides before the message-bubble theme.
+  /// Its style, over [ExpressiveThemeData.messageBubbleTheme].
   final ExpressiveComponentThemeData? style;
 
   /// The message.
@@ -1220,30 +1176,28 @@ class ExpressiveMessageBubble extends StatelessWidget {
   /// Who sent it.
   final ExpressiveMessageSide side;
 
-  /// Where it sits in its run.
+  /// Its place among several in a row from one person.
   final ExpressiveMessagePosition position;
 
-  /// The sender's name, shown over the first of an incoming run.
+  /// The name of the person who sent it, above the first of several in a row.
   final Widget? author;
 
-  /// When it was sent, shown under the last of a run.
+  /// When it was sent, below the last of several in a row.
   final Widget? timestamp;
 
-  /// What became of an outgoing message, shown under the last of a run.
+  /// Whether the user's own message was sent or read, below the last of several
+  /// in a row.
   final ExpressiveMessageStatus? status;
 
-  /// [text] as words, for the message's one sentence from ui_core's
-  /// [RawChatMessage] ("Ana, On my way, 9:41 AM"; "You, See you at six,
-  /// 9:41 AM, Read"). Null keeps the sentence this bubble says from its own
-  /// words.
+  /// The message for a screen reader, when [text] isn't a `Text`.
   final String? semanticText;
 
-  /// When it was sent, on the reader's clock, under the last of a run when
-  /// [timestamp] is null.
+  /// When it was sent. It is written in the user's language, when there is no
+  /// [timestamp].
   final DateTime? time;
 
-  /// Sends a failed message again: a Try again button under it, and the same
-  /// action for a screen reader.
+  /// Called by a button that sends a failed message again; null shows no
+  /// button.
   final VoidCallback? onRetry;
 
   bool get _outgoing => side == ExpressiveMessageSide.outgoing;
@@ -1256,7 +1210,7 @@ class ExpressiveMessageBubble extends StatelessWidget {
       position == ExpressiveMessagePosition.single ||
       position == ExpressiveMessagePosition.first;
 
-  /// The bubble's shape in [shapes]: round, tight where it meets its run.
+  /// The shape of the message.
   ExpressiveCornerBorder shapeIn(ExpressiveShapes shapes) {
     final step = shapes.corner(ExpressiveCorner.largeIncreased);
     final round = step.topStart;
@@ -1327,7 +1281,7 @@ class ExpressiveMessageBubble extends StatelessWidget {
     );
   }
 
-  /// [time] on the reader's clock, as ui_core's message writes it.
+  /// The [time] as text.
   String? _timeLabel(BuildContext context) {
     final at = time;
     if (at == null) return null;

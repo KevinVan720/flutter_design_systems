@@ -194,11 +194,14 @@ class ApplianceButton extends StatelessWidget {
                         ApplianceSpacing.large + theme.density.paddingDelta,
                     vertical: ApplianceSpacing.tight,
                   ));
-        final height = ApplianceInField.heightOf(context, theme.controlHeight);
+        final height = theme.controlHeight;
         final least = layered.minimumSize ?? Size(text ? 0 : height, height);
         final minimum = Size(
           least.width,
-          applianceGrownHeight(context, least.height),
+          ApplianceInField.heightOf(
+            context,
+            applianceGrownHeight(context, least.height),
+          ),
         );
         final words = layered.text(
           theme.textTheme.label.copyWith(
@@ -627,3 +630,11 @@ final class _ApplianceTones extends RawStateTones {
   @override
   Color? overlay(Color foreground, Set<WidgetState> states) => null;
 }
+
+/// Whether [child] is a button with a border or a background: at the end of a
+/// field it is then as far from the end as from the top. Not exported.
+bool applianceHasFace(Widget? child) => switch (child) {
+  ApplianceButton(:final _kind) => _kind != _ButtonKind.text,
+  ApplianceIconButton() => true,
+  _ => false,
+};
