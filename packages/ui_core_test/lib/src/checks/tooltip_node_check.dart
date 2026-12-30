@@ -1,21 +1,10 @@
 part of '../checks.dart';
 
-/// Whether each tooltip on a screen is on the node of the control it tips.
+/// Finds tooltips that a screen reader reads apart from their control, because
+/// they are on a semantics node round it.
 ///
-/// A screen reader reads a control's tooltip with its name and role, as one
-/// node: Flutter's `Tooltip` merges its message into its child's node. A
-/// tip set on a node over the control (a `Semantics(tooltip: ...)` round a
-/// button that keeps its own node) is a node of its own: the reader stops
-/// on the tip apart from the button, and on the button without its tip.
-///
-/// - **The tip on the control's own node**: a node that says a tooltip and
-///   is no control itself (it takes no tap, and is no button, link, field,
-///   slider or toggle) holds no control under it: `the tip "Delete" at 12,
-///   40 (40 × 40) is on a node over a button "Delete", not on its own`.
-///
-/// It reads the semantics tree, which a widget test has unless it turns it
-/// off (`tester.ensureSemantics()` turns it on). A test pumps a screen,
-/// then:
+/// Flutter's `Tooltip` and ui_core's `RawTooltip` put the text on the control's
+/// own node.
 ///
 /// ```dart
 /// const DesignTooltipNodeCheck(label: 'Mine')
@@ -24,17 +13,16 @@ part of '../checks.dart';
 /// ```
 @immutable
 class DesignTooltipNodeCheck implements DesignCheck {
-  /// A check whose messages name [label].
+  /// Creates the check.
   const DesignTooltipNodeCheck({
     String? label,
     @Deprecated(_renamedToLabel) String? look,
   }) : label = label ?? look ?? '';
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// [label]'s former name.
+  /// The old name of [label].
   @Deprecated(_renamedToLabel)
   String get look => label;
 
@@ -42,7 +30,8 @@ class DesignTooltipNodeCheck implements DesignCheck {
   Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) async =>
       check(_testedContext(tester, at));
 
-  /// Checks every tooltip shown under [context].
+  /// Checks the tooltips under [context]. Throws a [StateError] if semantics
+  /// are off.
   DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
     if (root == null || root is! RenderBox || !root.hasSize) {

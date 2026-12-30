@@ -1,48 +1,14 @@
 part of '../checks.dart';
 
-/// Whether every tap target on a screen takes a tap where a finger, a
-/// pointer and a screen reader are told it is: the area a tap reaches is at
-/// least the minimum size for what reaches the controls ([input]: 40 by 40 for
-/// a finger, 24 by 24 for a pointer, or what the [RawTapTargetScope] round each
-/// control declares), and it is the box a screen reader outlines, whatever the
-/// input.
+/// Finds controls whose tap target is too small, or smaller than a screen
+/// reader shows it.
 ///
-/// Flutter's tap-target guidelines (`androidTapTargetGuideline`,
-/// `iOSTapTargetGuideline`) measure the semantics box alone. A control can
-/// report a 40 pt box that a tap cannot reach: hit testing reaches a child
-/// only through its parent's bounds, so a 32 pt visible box that widens its own
-/// hit test to 40 pt inside a 32 pt row takes taps over 32 pt, while a screen
-/// reader outlines, and the guidelines pass, 40 pt. Material's
-/// `MaterialTapTargetSize.padded` lays the control out at the minimum size
-/// instead, so layout, hit area and semantics agree.
+/// It measures where a tap works. Flutter's `androidTapTargetGuideline` looks
+/// only at the size for a screen reader. The smallest size is that of the
+/// [RawTapTargetScope], or 40 by 40 for a finger and 24 by 24 for a mouse.
 ///
-/// Each live node that takes a tap (from the semantics tree: a widget test has
-/// it unless it turns it off, an app while a screen reader runs) is read from
-/// the middle of its box outwards along both axes, as the pointer is hit tested
-/// there: how far a tap still reaches what takes it at the middle. A node whose
-/// reach is short of [floor] on either axis, or that a screen reader outlines
-/// more than [tolerance] past where a tap reaches, is named, with what stops
-/// the tap (the parent whose edge it is, or the neighbour a tap there goes to).
-/// A node partly off the screen, or past a clip round it, is not read. A part a
-/// scroll view's edge cuts (a chip scrolled half out of its row) is read by
-/// what shows: along the cut, the sliver at the edge is scrolling, not a short
-/// target; across it, the minimum size holds. A part whose taps a larger
-/// control round it takes (a clock dial's hours) is that control's. A link
-/// inside a sentence (a [TextSpan] with a recognizer among other text, or a
-/// target in a [WidgetSpan] of a paragraph that lays out other text) cannot
-/// grow its line, and WCAG 2.2's 2.5.8 exempts it; a link that is the whole of
-/// its text is held to the minimum size.
-///
-/// A text field is reached where a press ends in it, as a real press
-/// resolves: on its line of text; on its background, a handler behind the line
-/// that reports to the field's node and has none of its own (a seat that
-/// focuses the field on a press above or below the text); and on a key whose
-/// node is the field's own child (a clear, reveal or send key at its end), as
-/// Material's field with a suffix key is. The key's own target is held to the
-/// minimum size on its own; a key beside the field, with a node that is not the
-/// field's, is not the field's reach.
-///
-/// A test pumps a screen, then:
+/// It leaves out disabled controls, links in a sentence, and controls that are
+/// partly off the screen or cut off.
 ///
 /// ```dart
 /// const DesignTapTargetCheck(label: 'Mine')
@@ -50,24 +16,16 @@ part of '../checks.dart';
 ///     .verify();
 /// ```
 ///
-/// A phone's screen is read for a finger, a desk's for a pointer:
+/// To choose between a finger and a mouse yourself, set the [input]:
 ///
 /// ```dart
 /// const DesignTapTargetCheck(label: 'Mine', input: RawInput.pointer)
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```
-///
-/// See also:
-///
-///  * [RawTapTargets], the minimum tap targets a design system declares.
-///  * [RawTapTargetPadding], which lays a control out at its minimum size, so
-///    the check holds.
-///
-/// It reads the semantics tree and hit tests the layout, and no pixels.
 @immutable
 class DesignTapTargetCheck implements DesignCheck {
-  /// A check whose messages name [label].
+  /// Creates the check.
   const DesignTapTargetCheck({
     String? label,
     @Deprecated(_renamedToLabel) String? look,
@@ -76,11 +34,10 @@ class DesignTapTargetCheck implements DesignCheck {
     this.tolerance = 1,
   }) : label = label ?? look ?? '';
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// [label]'s former name.
+  /// The old name of [label].
   @Deprecated(_renamedToLabel)
   String get look => label;
 
@@ -88,21 +45,20 @@ class DesignTapTargetCheck implements DesignCheck {
   Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) async =>
       check(_testedContext(tester, at));
 
-  /// What reaches the controls; null: what the [RawTapTargetScope] round
-  /// each control declares, else the platform's ([RawInput.forPlatform]).
+  /// Whether a finger or a mouse uses the controls; null asks the
+  /// [RawTapTargetScope] round each control, or else the platform.
   final RawInput? input;
 
-  /// The least area a tap must reach; null: the minimum size for [input] that
-  /// the [RawTapTargetScope] round each control declares, else
-  /// [RawTapTargets.fallback]'s (40 by 40 for a finger, 24 by 24 for a
-  /// pointer).
+  /// The smallest size of a tap target; null uses that of the
+  /// [RawTapTargetScope] round each control, or else [RawTapTargets.fallback]:
+  /// 40 by 40 for a finger, 24 by 24 for a mouse.
   final Size? floor;
 
-  /// How far, in logical pixels, a reach may fall short of the minimum size or
-  /// of the semantics box.
+  /// How much smaller a tap target can be than it should be, in logical pixels.
   final double tolerance;
 
-  /// Checks every live tap target under [context].
+  /// Checks the tap targets under [context]. Throws a [StateError] if semantics
+  /// are off.
   DesignReport check(BuildContext context) => _TapReader(
     label: label,
     input: input,

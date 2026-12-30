@@ -1,6 +1,5 @@
-/// Tests a design system runs on its action sheet: with more rows than a phone
-/// has room for it stands under the status bar and scrolls, and its last row
-/// and its Cancel keep clear of the home bar.
+/// Tests for a design system's action sheet: with many rows it must scroll, and
+/// keep clear of a phone's status bar and home indicator.
 ///
 /// ```dart
 /// testActionSheet(
@@ -19,18 +18,15 @@ library;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Tests that the design system's action sheet keeps clear of a phone's bars
-/// with more actions than fit, in text of 100 % and 200 %.
+/// Tests that an action sheet with more rows than fit keeps clear of a phone's
+/// status bar and home indicator, also with text of 200 %.
 ///
-/// [app] makes the design system's app with a home. [open] opens its action
-/// sheet from a context in that home, with a title and an action for each of
-/// the rows.
+/// [app] puts a home page in the design system's app. [open] opens the action
+/// sheet from a context in that page, with an action for each of `rows`.
+/// [cancel] is the label of its button that closes it, or null.
 ///
-/// The words on the sheet stand under the status bar, and a tap up there falls
-/// on the page behind and closes it. A finger scrolls the rows to the last one,
-/// which then stands whole over the home bar and over [cancel], the words of
-/// the button that closes the sheet. Both take a tap. Null where the sheet has
-/// no such button.
+/// It must be possible to scroll to the last row and to tap it. A tap on
+/// [cancel] or in the status bar must close the sheet.
 void testActionSheet({
   required Widget Function(Widget home) app,
   required void Function(BuildContext context, List<String> rows) open,
@@ -45,11 +41,10 @@ void testActionSheet({
   cancel: cancel,
 );
 
-/// Tests the same of a menu or a select whose rows come up as a sheet on a
-/// phone.
+/// Tests the same for a menu or a select that opens as a sheet on a phone.
 ///
-/// [control] makes the control with a choice for each of the rows; a tap in its
-/// middle opens the sheet.
+/// [control] builds the control with a choice for each of `rows`. A tap on it
+/// must open the sheet.
 ///
 /// ```dart
 /// testMenuSheet(

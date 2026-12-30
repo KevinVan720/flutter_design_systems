@@ -1,4 +1,4 @@
-/// Reads what a painter draws from its pixels, whichever calls it draws with.
+/// Reads from the pixels what a painter draws.
 library;
 
 import 'dart:math' as math;
@@ -8,13 +8,11 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// The outline that [paint] leaves free round the middle of [area]: the edge of the
-/// part that a shadow, a glow or a focus ring goes round, to a quarter of a pixel.
+/// The free area in the middle of [area] that [paint] draws round, such as that of a control inside its shadow or its
+/// focus ring. It is exact to a quarter of a pixel.
 ///
-/// It is read from the picture, so it is the same whether the light is a blurred
-/// shape in a clip, a gradient or a net of points. Where nothing is drawn on a side
-/// the outline goes on as far as [area], which should reach past what is drawn. Null
-/// where something lies on the middle of [area], or nothing is drawn round it.
+/// [area] must reach past what is drawn. On a side where nothing is drawn, the free area ends at [area]. Null if
+/// something is drawn in the middle, or nothing at all.
 ///
 /// ```dart
 /// final part = Offset.zero & const Size(120, 44);

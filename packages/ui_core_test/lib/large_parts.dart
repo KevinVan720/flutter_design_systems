@@ -1,12 +1,10 @@
-/// Tests a design system runs on its large parts: those it draws on ui_core's
-/// [RawSlideToConfirm], [RawHoldToConfirm], [RawMentions], [RawThumbnail] with
-/// [RawImageViewerRoute], [RawBoard] and [RawPartsMeter], on a text field's
-/// [RawTextField.suggestion] and on a table's [RawDataTable.detailBuilder].
+/// Tests for a design system's larger components, which it builds with
+/// ui_core's [RawSlideToConfirm], [RawHoldToConfirm], [RawMentions],
+/// [RawThumbnail], [RawBoard], [RawPartsMeter], [RawTextField.suggestion] and
+/// [RawDataTable.detailBuilder].
 ///
-/// ui_core's own tests hold how the parts behave. These hold what a design
-/// system's drawing can take away from it: a knob that runs the wrong way in
-/// Arabic, a list that leaves a small screen, suggested words that move the
-/// line, words cut off in large text, movement under Reduce Motion.
+/// They test what the design system adds: that it works on a small phone, with
+/// large text, from right to left and with reduced motion.
 ///
 /// ```dart
 /// testLargeParts(
@@ -37,10 +35,10 @@ import 'package:ui_core/ui_core.dart';
 import 'src/checks.dart';
 import 'src/internal/drawn_pixels.dart';
 
-/// A design system's large parts, each as a test asks for it; a part it has
-/// not, null, is not tested.
+/// The larger components of a design system, for [testLargeParts]. A component
+/// that is null isn't tested.
 class LargeParts {
-  /// The parts of one design system.
+  /// Creates the list of components.
   const LargeParts({
     required this.app,
     this.slideToConfirm,
@@ -57,9 +55,9 @@ class LargeParts {
     this.meter,
   });
 
-  /// The design system's app round `child`, in `brightness` and `locale`: one
-  /// that supports every locale of [RawWidgetsLocalizations.supportedLocales],
-  /// with a navigator.
+  /// Puts `child` in the design system's app, with a brightness and a language.
+  /// The app must have a navigator and support all of
+  /// [RawWidgetsLocalizations.supportedLocales].
   final Widget Function(
     Widget child, {
     required Brightness brightness,
@@ -67,31 +65,32 @@ class LargeParts {
   })
   app;
 
-  /// Its part on [RawSlideToConfirm].
+  /// Builds the component that uses [RawSlideToConfirm].
   final Widget Function(String label, FutureOr<void> Function() onConfirm)?
   slideToConfirm;
 
-  /// How far what fills the track of [slideToConfirm] stands from the track's
-  /// edge; null where nothing fills behind the knob.
+  /// The distance from the fill of [slideToConfirm] to the edge of its track;
+  /// null if the track isn't filled.
   final double? slideFillInset;
 
-  /// Whether the knob of [slideToConfirm], held, has the empty track's colour
-  /// in it: where it stands is then not taken for track.
+  /// Whether the thumb of [slideToConfirm] has the colour of the empty track
+  /// while it is pressed.
   final bool slideKnobLikeTrack;
 
-  /// Its part on [RawHoldToConfirm].
+  /// Builds the component that uses [RawHoldToConfirm].
   final Widget Function(String label, FutureOr<void> Function() onConfirm)?
   holdToConfirm;
 
-  /// Its part on [RawMentions] round `child`, which holds a [textArea] or a
-  /// [textField].
+  /// Builds the component that uses [RawMentions] round `child`. Give a
+  /// [textArea] or a [textField] too, which becomes the child.
   final Widget Function(List<RawMentionTrigger> triggers, Widget child)?
   mentions;
 
-  /// Its part on [RawThumbnail], which opens its image viewer.
+  /// Builds the component that uses [RawThumbnail] and opens the image viewer.
   final Widget Function(List<RawViewerImage> images, int index)? thumbnail;
 
-  /// Its part on [RawBoard], what is in a card from `itemBuilder`.
+  /// Builds the component that uses [RawBoard], with the content of each card
+  /// from `itemBuilder`.
   final Widget Function(
     List<RawBoardColumn<String>> columns,
     ValueChanged<RawBoardMove<String>>? onMove,
@@ -100,7 +99,7 @@ class LargeParts {
   )?
   board;
 
-  /// Its text field of one line, named `label`.
+  /// Builds a text field of one line, with `label` as its name.
   final Widget Function(
     String label,
     TextEditingController controller,
@@ -108,7 +107,7 @@ class LargeParts {
   )?
   textField;
 
-  /// Its text field of several lines.
+  /// Builds a text field of several lines, with `label` as its name.
   final Widget Function(
     String label,
     TextEditingController controller,
@@ -116,18 +115,19 @@ class LargeParts {
   )?
   textArea;
 
-  /// Its composer.
+  /// Builds the design system's composer.
   final Widget Function(TextEditingController controller, String? suggestion)?
   composer;
 
-  /// Its table on [RawDataTable], a cell's words from the row.
+  /// Builds the table that uses [RawDataTable], with the text of the row in its
+  /// cells.
   final Widget Function(
     RawDataTableController<String> controller,
     Widget? Function(BuildContext context, String row) detailBuilder,
   )?
   dataTable;
 
-  /// Its meter on [RawPartsMeter], with the names below it.
+  /// Builds the component that uses [RawPartsMeter], with the names below it.
   final Widget Function(
     List<RawMeterPart> parts,
     double total,
@@ -138,10 +138,10 @@ class LargeParts {
   meter;
 }
 
-/// Defines the tests of [parts], to call from a test's `main`.
+/// Defines the tests for all components in [parts]. Call it in `main`.
 ///
-/// [loadFonts] loads the design system's own fonts first; without it the text
-/// is set in the test's font, whose letters are all an em wide.
+/// [loadFonts] loads the design system's fonts. Without it, the test font is
+/// used, with letters that are far too wide.
 void testLargeParts(LargeParts parts, {Future<void> Function()? loadFonts}) {
   if (loadFonts != null) setUpAll(loadFonts);
   final t = _Tests(parts);
