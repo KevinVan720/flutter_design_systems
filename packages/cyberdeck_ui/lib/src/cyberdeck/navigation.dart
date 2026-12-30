@@ -1689,60 +1689,62 @@ class _CyberdeckScreenState extends State<CyberdeckScreen> {
         content = scopedContent;
       }
     }
-    return ColoredBox(
-      color: layered.backgroundColor ?? c.background,
-      child: Padding(
-        padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (bar != null)
-              _ScreenColumn(
-                inset: EdgeInsetsDirectional.only(
-                  start: before,
-                  end: free - before,
-                ),
-                child: bar,
-              ),
-            Expanded(child: content),
-            if (foot != null)
-              RawToasterKeepClear(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: c.surface,
-                    border: Border(
-                      top:
-                          layered.side ??
-                          BorderSide(
-                            color: layered.sideColor ?? c.rule,
-                            width: CyberdeckMetrics.ruleWidth,
-                          ),
-                    ),
+    return RawStatusBarScrollToTop(
+      child: ColoredBox(
+        color: layered.backgroundColor ?? c.background,
+        child: Padding(
+          padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (bar != null)
+                _ScreenColumn(
+                  inset: EdgeInsetsDirectional.only(
+                    start: before,
+                    end: free - before,
                   ),
-                  child: Align(
-                    alignment: widget.alignment,
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: maxSpan),
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          margin,
-                          CyberdeckSpacing.medium,
-                          margin,
-                          CyberdeckSpacing.medium + media.padding.bottom,
+                  child: bar,
+                ),
+              Expanded(child: content),
+              if (foot != null)
+                RawToasterKeepClear(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: c.surface,
+                      border: Border(
+                        top:
+                            layered.side ??
+                            BorderSide(
+                              color: layered.sideColor ?? c.rule,
+                              width: CyberdeckMetrics.ruleWidth,
+                            ),
+                      ),
+                    ),
+                    child: Align(
+                      alignment: widget.alignment,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: maxSpan),
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            margin,
+                            CyberdeckSpacing.medium,
+                            margin,
+                            CyberdeckSpacing.medium + media.padding.bottom,
+                          ),
+                          child: width >= CyberdeckMetrics.tabletWidth
+                              ? Align(
+                                  alignment: AlignmentDirectional.centerEnd,
+                                  child: foot,
+                                )
+                              // On a phone the one act is as wide as the page.
+                              : SizedBox(width: double.infinity, child: foot),
                         ),
-                        child: width >= CyberdeckMetrics.tabletWidth
-                            ? Align(
-                                alignment: AlignmentDirectional.centerEnd,
-                                child: foot,
-                              )
-                            // On a phone the one act is as wide as the page.
-                            : SizedBox(width: double.infinity, child: foot),
                       ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

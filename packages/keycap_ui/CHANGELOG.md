@@ -6,6 +6,7 @@
   small keys and a `KeycapPaletteSwatch` no rounder than its keys. In a squarer theme they kept Keycap's corners.
 - The light round a key, a field or a chart with the focus reaches as far out at the corners as along the sides, and is
   square round a square one. Round a part with a `shape` of its own it was closer at the corners.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 5.9.0
 

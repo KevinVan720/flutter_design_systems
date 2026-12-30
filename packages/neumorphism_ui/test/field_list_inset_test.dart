@@ -1,6 +1,7 @@
 // The options of a field's open list start under the field's value, a select's and a combobox's alike, in every preset and
 // both directions, and the list is as wide as its field: a tight 3 round its rows leaves the rest of the field's inset
 // round the words of the chosen row, clear of its well's rim, and its check stands as far from its end.
+// ignore_for_file: avoid_relative_lib_imports — the presets under test are the example app's, not a package dependency.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:neumorphism_ui/src/neumorphism/helpers/panel.dart'

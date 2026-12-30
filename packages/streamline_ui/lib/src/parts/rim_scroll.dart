@@ -2,6 +2,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import '../material/metal.dart';
@@ -121,6 +122,14 @@ class _RimScrollState extends State<RimScroll> {
   }
 
   void _measure(ScrollMetrics m) {
+    final scheduler = SchedulerBinding.instance;
+    if (scheduler.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      // A view given less room starts a scroll of its own as it is laid out.
+      scheduler.addPostFrameCallback((_) {
+        if (mounted) _measure(m);
+      }, debugLabel: 'RimScroll.measure');
+      return;
+    }
     final box = context.findRenderObject();
     if (box is! RenderBox || !box.hasSize) return;
     final content = m.maxScrollExtent - m.minScrollExtent + m.viewportDimension;

@@ -333,47 +333,47 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
           )
         : content;
 
-    return ColoredBox(
-      color: ground,
-      child: DefaultTextStyle(
-        // What an app puts here reads Fluent 2's typeface.
-        style: fluent2MaterialBodyStyle(context.fluent2Theme),
-        child: RawAboveKeyboard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(child: stage),
-              if (footer != null)
-                Fluent2BottomStand(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: t.colors.neutralBackground1,
-                      border: Border(
-                        top: BorderSide(color: t.colors.neutralStroke2),
-                      ),
-                    ),
-                    child: Padding(
-                      padding: EdgeInsetsDirectional.fromSTEB(
-                        side + roomStart,
-                        t.spacing.m,
-                        roomEnd,
-                        math.max(
-                          t.spacing.m,
-                          (mq.viewPadding.bottom - mq.viewInsets.bottom).clamp(
-                            0.0,
-                            double.infinity,
-                          ),
+    return RawStatusBarScrollToTop(
+      child: ColoredBox(
+        color: ground,
+        child: DefaultTextStyle(
+          // What an app puts here reads Fluent 2's typeface.
+          style: fluent2MaterialBodyStyle(context.fluent2Theme),
+          child: RawAboveKeyboard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: stage),
+                if (footer != null)
+                  Fluent2BottomStand(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: t.colors.neutralBackground1,
+                        border: Border(
+                          top: BorderSide(color: t.colors.neutralStroke2),
                         ),
                       ),
-                      child: Fluent2FooterBand(
-                        child: wide
-                            ? _deskActs(context, footer, side: side)
-                            : _acts(context, footer),
+                      child: Padding(
+                        padding: EdgeInsetsDirectional.fromSTEB(
+                          side + roomStart,
+                          t.spacing.m,
+                          roomEnd,
+                          math.max(
+                            t.spacing.m,
+                            (mq.viewPadding.bottom - mq.viewInsets.bottom)
+                                .clamp(0.0, double.infinity),
+                          ),
+                        ),
+                        child: Fluent2FooterBand(
+                          child: wide
+                              ? _deskActs(context, footer, side: side)
+                              : _acts(context, footer),
+                        ),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

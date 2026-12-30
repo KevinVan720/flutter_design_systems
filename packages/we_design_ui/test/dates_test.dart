@@ -65,8 +65,9 @@ void main() {
       ),
     ),
   ]) {
-    testWidgets('the calendar of $name is as wide as its field in a phone\'s '
-        'window, and keeps its own width in a wide one', (tester) async {
+    testWidgets('the calendar of $name is as wide as its field', (
+      tester,
+    ) async {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       for (final (window, phone) in [(402.0, true), (1280.0, false)]) {
@@ -77,17 +78,15 @@ void main() {
           await tester.tap(find.byType(field.runtimeType));
           await tester.pumpAndSettle();
           final open = tester.getRect(find.byType(WeFloating));
+          expect(open.left, moreOrLessEquals(box.left, epsilon: 0.5));
+          expect(open.right, moreOrLessEquals(box.right, epsilon: 0.5));
           if (phone) {
-            expect(open.left, moreOrLessEquals(box.left, epsilon: 0.5));
-            expect(open.right, moreOrLessEquals(box.right, epsilon: 0.5));
             // The days take all of it: a Sunday and its Saturday.
             final days = [
               for (final day in ['13', '19'])
                 tester.getRect(find.text(day).last).center.dx,
             ]..sort();
             expect(days.last - days.first, greaterThan(270));
-          } else {
-            expect(open.width, isNot(moreOrLessEquals(350, epsilon: 5)));
           }
           await tester.sendKeyEvent(LogicalKeyboardKey.escape);
           await tester.pumpAndSettle();

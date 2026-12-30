@@ -19,6 +19,7 @@ import 'fading.dart';
 import 'ground.dart';
 import 'light.dart';
 import 'outline.dart';
+import 'ring.dart';
 import 'scene.dart' show hyperPictureOf;
 import 'touch.dart';
 
@@ -48,6 +49,7 @@ class HyperSurface extends StatefulWidget {
     this.tilts = false,
     this.washes = true,
     this.wash,
+    this.hoverBy = 1,
     this.pressBy = 1,
     this.corners = HyperRoundedCorners.all,
     this.overhang = EdgeInsets.zero,
@@ -76,6 +78,10 @@ class HyperSurface extends StatefulWidget {
 
   /// What is laid over it then; the theme's `HyperColors.wash` when null.
   final Color? wash;
+
+  /// How strongly a pointer darkens it, 1 being as usual: less for a row, which
+  /// is as wide as its card, and for what stands beside a chosen piece.
+  final double hoverBy;
 
   /// How strongly a press darkens it, 1 being as usual.
   final double pressBy;
@@ -221,6 +227,14 @@ class _HyperSurfaceState extends State<HyperSurface>
 
   bool _asked = false;
 
+  // A white piece on the page stays whiter than the page under a pointer: as
+  // grey as that it would be gone.
+  static bool _isPaler(HyperColors colors, HyperFace face) =>
+      !colors.isDark &&
+      !colors.isScene &&
+      face.fill.a == 1 &&
+      face.fill.computeLuminance() > colors.page.computeLuminance();
+
   void _aim() {
     final mode = RawMotionScope.of(context);
     final policy = RawMotionPolicy(mode: mode);
@@ -247,7 +261,8 @@ class _HyperSurfaceState extends State<HyperSurface>
         : states.contains(WidgetState.focused) && face.line > 0
         ? (colors.isDark ? 0.12 : 0.08)
         : states.contains(WidgetState.hovered)
-        ? (colors.isDark ? 0.06 : 0.05)
+        ? (colors.isDark ? 0.06 : 0.05) *
+              math.min(widget.hoverBy, _isPaler(colors, face) ? 0.5 : 1)
         : 0.0;
     final wash = math.min(washTo * _feel.press!, 1.0);
     if (first || mode == RawMotionMode.off) {
@@ -432,7 +447,7 @@ class _HyperSurfaceState extends State<HyperSurface>
       numbers: _n,
       face: widget.face,
       wash: widget.wash ?? colors.wash,
-      accent: _feel.accent ?? colors.accent,
+      ring: hyperRing(colors, _feel.accent ?? colors.accent),
       isDark: colors.isDark,
       isScene: colors.isScene,
       lift: _feel.lift!,
@@ -494,7 +509,7 @@ class _Piece extends SingleChildRenderObjectWidget {
     required this.numbers,
     required this.face,
     required this.wash,
-    required this.accent,
+    required this.ring,
     required this.isDark,
     required this.isScene,
     required this.lift,
@@ -511,7 +526,7 @@ class _Piece extends SingleChildRenderObjectWidget {
 
   final _Numbers numbers;
   final HyperFace face;
-  final Color wash, accent;
+  final Color wash, ring;
   final bool isDark, isScene;
   final double lift;
 
@@ -791,8 +806,8 @@ class RenderHyperSurface extends RenderProxyBox {
             Paint()
               ..style = PaintingStyle.stroke
               ..strokeWidth = 2.5
-              ..color = _piece.accent.withValues(
-                alpha: _piece.accent.a * n.line.x.clamp(0.0, 1.0),
+              ..color = _piece.ring.withValues(
+                alpha: _piece.ring.a * n.line.x.clamp(0.0, 1.0),
               ),
           );
     }

@@ -167,13 +167,16 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
       theme.calendarStyle,
       theme.cardStyle,
     ], const {});
-    final frameBorder = cyberdeckBorder(
+    final frame = cyberdeckBorder(
       theme,
       RawCorner.large,
       corners: layered.corners,
       shape: layered.shape,
       borderRadius: layered.borderRadius,
     );
+    final frameBorder = _CalendarRoom.over(context)
+        ? cyberdeckWholeEdge(theme, frame)
+        : frame;
     final dayBorder = cyberdeckBorder(theme, RawCorner.extraSmall);
     final words = RawWidgetsLocalizations.of(context);
     final side = cyberdeckStateSide(layered, c.edge, theme.stroke);
@@ -338,6 +341,10 @@ class _CalendarRoom extends InheritedWidget {
   const _CalendarRoom({required this.height, required super.child});
 
   final double height;
+
+  // Whether [context]'s calendar opened over the page.
+  static bool over(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_CalendarRoom>() != null;
 
   // [child] in [padding], scrolling between the [rule]s of its [frame] round
   // [context]'s calendar.
@@ -517,6 +524,8 @@ class CyberdeckDatePicker extends StatelessWidget {
                   // against the danger rim.
                   color: c.focus,
                   border: border,
+                  isField: true,
+                  isError: isError,
                   spec: CyberdeckPipSpec.cut(defaultCut),
                   child: CyberdeckSurface(
                     style: layered,
@@ -622,12 +631,12 @@ class CyberdeckDatePicker extends StatelessWidget {
         child: _CalendarRoom(
           height: info.maxSize.height,
           child: SizedBox(
-            width: 312,
+            width: _monthWidth(info),
             child: CyberdeckCalendar(
               firstDate: firstDate,
               lastDate: lastDate,
               selectedDate: value,
-              style: calendarStyle,
+              style: _openedMonth(theme, calendarStyle),
               onChanged: (d) {
                 info.close();
                 onChanged?.call(d);
@@ -646,6 +655,31 @@ class CyberdeckDatePicker extends StatelessWidget {
       ],
     );
   }
+}
+
+// A month opened over a page is as wide as a field of about its width, as a
+// phone's is.
+double _monthWidth(RawPopoverInfo info) {
+  final field = info.anchorRect.width;
+  return field > 312 && field <= 340 ? field : 312;
+}
+
+// A month opened over a page has its whole edge. A card's may be its corners
+// alone; over other parts one couldn't tell where such a panel ends. What the
+// app gives a calendar itself stays.
+CyberdeckStyle? _openedMonth(CyberdeckThemeData theme, CyberdeckStyle? style) {
+  final own = RawStyleOf([style, theme.calendarStyle], const {}).shape;
+  final card = RawStyleOf([theme.cardStyle], const {}).shape;
+  if (own != null ||
+      card is! CyberdeckCutBorder ||
+      card.line != CyberdeckLineStyle.brackets) {
+    return style;
+  }
+  return (style ?? const CyberdeckStyle()).copyWith(
+    shape: WidgetStatePropertyAll(
+      CyberdeckCutBorder.from(card.corner, line: theme.lineStyle),
+    ),
+  );
 }
 
 /// A cut date-range picker field displaying start and end dates in the app's
@@ -791,6 +825,8 @@ class CyberdeckDateRangePicker extends StatelessWidget {
                   shown: focused,
                   color: c.focus,
                   border: border,
+                  isField: true,
+                  isError: isError,
                   spec: CyberdeckPipSpec.cut(defaultCut),
                   child: CyberdeckSurface(
                     style: layered,
@@ -903,7 +939,9 @@ class CyberdeckDateRangePicker extends StatelessWidget {
           height: info.maxSize.height,
           child: SizedBox(
             // A month, and what stands beside it where the window has the room.
-            width: 312 + (info.maxSize.width >= 312 + beside ? beside : 0),
+            width: info.maxSize.width >= 312 + beside
+                ? 312 + beside
+                : _monthWidth(info),
             child: CyberdeckCalendar(
               firstDate: firstDate,
               lastDate: lastDate,
@@ -911,7 +949,7 @@ class CyberdeckDateRangePicker extends StatelessWidget {
               selectedRange: value,
               currentDate: currentDate,
               namedRanges: namedRanges,
-              style: calendarStyle,
+              style: _openedMonth(theme, calendarStyle),
               onRangeChanged: (r) {
                 onChanged?.call(r);
                 if (r != null && r.isComplete) info.close();
@@ -1014,6 +1052,8 @@ class CyberdeckTimePicker extends StatelessWidget {
           shown: focused,
           color: c.focus,
           border: border,
+          isField: true,
+          isError: wrong,
           spec: const CyberdeckPipSpec.cut(10),
           child: CyberdeckSurface(
             style: layered,

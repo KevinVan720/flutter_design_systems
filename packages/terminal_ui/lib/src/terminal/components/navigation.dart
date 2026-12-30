@@ -804,23 +804,25 @@ class TermScreen extends StatelessWidget {
         ),
       ],
     );
-    return RawAboveKeyboard(
-      child: cap == null
-          ? screen()
-          : LayoutBuilder(
-              builder: (context, room) {
-                final cell = grid.cellWidth;
-                final free = room.maxWidth - grid.cols(cap + 2);
-                if (free <= 0) return screen();
-                final direction = Directionality.of(context);
-                final x = alignment.resolve(direction).x;
-                final share =
-                    (1 + (direction == TextDirection.ltr ? x : -x)) / 2;
-                // Whole cells before it keep the column on the grid.
-                final before = (free * share / cell).floor() * cell;
-                return screen(before: before, after: free - before);
-              },
-            ),
+    return RawStatusBarScrollToTop(
+      child: RawAboveKeyboard(
+        child: cap == null
+            ? screen()
+            : LayoutBuilder(
+                builder: (context, room) {
+                  final cell = grid.cellWidth;
+                  final free = room.maxWidth - grid.cols(cap + 2);
+                  if (free <= 0) return screen();
+                  final direction = Directionality.of(context);
+                  final x = alignment.resolve(direction).x;
+                  final share =
+                      (1 + (direction == TextDirection.ltr ? x : -x)) / 2;
+                  // Whole cells before it keep the column on the grid.
+                  final before = (free * share / cell).floor() * cell;
+                  return screen(before: before, after: free - before);
+                },
+              ),
+      ),
     );
   }
 

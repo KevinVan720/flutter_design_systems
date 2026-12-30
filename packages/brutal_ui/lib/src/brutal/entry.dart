@@ -1572,6 +1572,7 @@ class BrutalCombobox<T extends Object> extends StatelessWidget {
       // The pointer's row is the keys' row: Brutal draws both the same
       // way, so two would read as two current options.
       highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       semanticLabel: labelText,
       fieldBuilder: (context, field) => BrutalTextField(
         key: key,
@@ -1626,7 +1627,7 @@ class BrutalCombobox<T extends Object> extends StatelessWidget {
       optionBuilder: (context, option, states) => BrutalMenuRow(
         label: Text(displayStringForOption(option)),
         states: states,
-        checked: states.contains(WidgetState.selected),
+        chosen: states.contains(WidgetState.selected),
       ),
       surfaceBuilder: (context, list) =>
           _suggestions(context, list, field: key),
@@ -1843,6 +1844,7 @@ class _BrutalTagInputState<T extends Object> extends State<BrutalTagInput<T>> {
           isOptionEnabled: widget.isOptionEnabled,
           // As the combobox's: the pointer's row is the keys' row.
           highlightFollowsPointer: true,
+          focusedByKeysOnly: true,
           focusNode: _focus,
           semanticLabel: widget.labelText,
           layoutBuilder: (context, tags, field) => MouseRegion(
@@ -1959,7 +1961,7 @@ class _BrutalTagInputState<T extends Object> extends State<BrutalTagInput<T>> {
           optionBuilder: (context, option, states) => BrutalMenuRow(
             label: Text(widget.displayStringForOption(option)),
             states: states,
-            checked: states.contains(WidgetState.selected),
+            chosen: states.contains(WidgetState.selected),
           ),
           surfaceBuilder: (context, list) =>
               _suggestions(context, list, field: _box),

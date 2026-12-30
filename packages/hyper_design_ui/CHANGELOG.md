@@ -1,3 +1,45 @@
+## 1.0.2
+
+### Fixed
+
+- A list opened with a press marks the chosen option alone, the same in a `HyperSelect` and a `HyperCombobox`: blue
+  words and a tick. The combobox put a blue ring and a grey ground round it. The row under the pointer and the row
+  Return takes are one, in a quiet grey, in `HyperTagInput`, `HyperMentions` and `HyperCommandPalette` too; the ring
+  comes with an arrow key.
+- The words of a list stand under the words of its field.
+- In a `HyperSelect` opened with a press the arrow keys go on from the choice made.
+- What opens over a page has a fine edge in the dark. A menu's colour was close to a card's, and in a theme of your own
+  it could be the same.
+- At a desk the month under a date's field ends where the field does, and in a narrow window the wheels of a time do
+  too.
+- A `HyperCombobox` has the sign of a `HyperSelect`, the two arrows, as both open a list. It had one arrow.
+- A `HyperSwitch` keeps its round ends in a theme with smaller corners.
+- The arrow, the calendar, the clock and the button at the ends of fields end in one line. They were up to 6 apart.
+- A field whose style takes the line away (`side: BorderSide.none`) has none with the focus or an error either, for a
+  field in a box of your own that has the one line.
+- The time under a message is quieter than the name over it.
+- What is white on the page stays whiter than the page under a pointer: a tab, a chip, a row. They went grey and away.
+- What is chosen shows more than what is under a pointer: a row, a page's number, a choice of several, a place at the
+  side. The two were the same grey.
+- The ring of the keyboard, and the frame of a field with the caret, are a touch darker in the light look: 3 to 1 on
+  every grey, whatever accent you set. On a `HyperRangeSlider`, a `HyperColorPicker` and the main half of a
+  `HyperSplitButton` the accent hid it, and it was cut off beside the other half.
+- The ring of the keyboard stands apart from what it goes round and from what is beside it: in a bar of tools, a list, a
+  table, a pie chart, a message that was not sent. In a `HyperSegmentedButton` and in the small bar of a wide window it
+  lies on the piece's own edge. In a field with a button in it, it goes round one of them and no longer round both.
+- The ring round the first card of a `HyperBoard`'s column is whole. The list cut its top.
+- A letter in a round `HyperIconButton` takes the button's colour, and one that is on in a `HyperToolbar` is as round as
+  its bar.
+- The words of a field for several lines, and the button at its end, stand in the middle while there is one line. With
+  more, the button keeps to the last one, at every text size.
+- The rows of a long list of choices scroll under the edge of the list, and no longer end short of it.
+- A row of `HyperAnimatedRows` in a group, and the head of an open `HyperDisclosure`, have the corners of their block
+  and no others.
+- The words of a toast without a button stand in its middle. They stood 2 to the right.
+- The names of a `HyperNavigationRail` stand clear of the edge of their piece.
+- A press on the empty line of a `HyperTagInput` no longer fails an assertion in a debug build.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
+
 ## 1.0.1
 
 ### Fixed

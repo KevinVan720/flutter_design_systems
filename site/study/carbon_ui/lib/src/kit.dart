@@ -1011,7 +1011,8 @@ class _CarbonKit extends StudioKit {
           RawTapTargetPadding(
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: faceInset),
-              child: _Lit(states, child: child),
+              // The ring keeps off the picture, which may be as blue as it.
+              child: _Lit(states, ring: const EdgeInsets.all(-4), child: child),
             ),
           ),
     ),
@@ -1800,7 +1801,10 @@ class _CarbonKit extends StudioKit {
     builder: (context, box) => CarbonBoard<Task>(
       semanticLabel: label,
       columns: columns,
-      columnWidth: math.max(leastStage(context), ((box.maxWidth - 48) / 4).floorToDouble()),
+      columnWidth: math.max(
+        leastStage(context),
+        ((box.maxWidth - 48) / 4).floorToDouble(),
+      ),
       keyOf: (task) => task.id,
       labelOf: (task) => context.words.text(task.title),
       canMove: canMove,

@@ -421,7 +421,10 @@ class _SheetLight extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = HologramTheme.of(context);
-    final radius = hologramRadiusOf(look, theme.panelRadius + 6);
+    final radius = hologramRadiusOf(
+      look,
+      hologramRounder(theme.panelRadius, 6),
+    );
     final past = radius + 2;
     return ClipRect(
       clipper: _OpenEdgeClip(edge),
@@ -939,7 +942,10 @@ class HologramActionSheet extends StatelessWidget {
                   kind: HologramSurfaceKind.float,
                   color: look.sideColor,
                   effects: look.effects,
-                  radius: hologramRadiusOf(look, theme.panelRadius + 2),
+                  radius: hologramRadiusOf(
+                    look,
+                    hologramRounder(theme.panelRadius, 2),
+                  ),
                   build: animation,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),

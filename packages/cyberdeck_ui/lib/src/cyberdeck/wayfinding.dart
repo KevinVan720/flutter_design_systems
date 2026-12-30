@@ -909,6 +909,7 @@ class CyberdeckCommandPalette extends StatelessWidget {
               layered.padding(dir) ??
               const EdgeInsets.all(CyberdeckSpacing.regular),
           child: RawCommandPalette(
+            focusedByKeysOnly: true,
             commands: commands,
             onSelected: onSelected,
             maxHeight: maxHeight,

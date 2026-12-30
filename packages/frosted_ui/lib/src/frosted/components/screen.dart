@@ -187,7 +187,7 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
   @override
   Widget build(BuildContext context) => FrostedStyled(
     layers: [widget.style, FrostedTheme.of(context).components.scaffold],
-    child: _buildPart(context),
+    child: RawStatusBarScrollToTop(child: _buildPart(context)),
   );
 
   Widget _buildPart(BuildContext context) {

@@ -560,7 +560,6 @@ class _SketchTextFieldState extends State<SketchTextField> {
               layered.foregroundColor ??
               (widget.enabled ? c.text : c.disabledText),
         );
-    final oneLine = widget.maxLines == 1;
     // The lines an empty field shows: a hint of more would run out of its box.
     final shown = widget.minLines ?? widget.maxLines ?? 1;
     final height = sketchGrownHeight(
@@ -597,7 +596,7 @@ class _SketchTextFieldState extends State<SketchTextField> {
       suggestionButtonBuilder: (context, take) => _TakeKey(take: take),
       builder: (context, field) {
         final editable = RawTextEntryBox(
-          minHeight: oneLine ? height : height - 2 * SketchSpacing.medium,
+          minHeight: height,
           controller: _controller,
           maxLines: widget.maxLines,
           // Suggested words stand where the hint would.
@@ -628,6 +627,12 @@ class _SketchTextFieldState extends State<SketchTextField> {
         );
         const pad = 14.0;
         final room = layered.padding(Directionality.of(context));
+        // What stands at the start is on the first line and what stands at the
+        // end on the last, each in the middle of its line.
+        Widget beside(Widget child) => ConstrainedBox(
+          constraints: BoxConstraints(minHeight: height),
+          child: Center(widthFactor: 1, heightFactor: 1, child: child),
+        );
         final box = MouseRegion(
           cursor:
               layered.mouseCursor ??
@@ -684,43 +689,46 @@ class _SketchTextFieldState extends State<SketchTextField> {
                   size: Size(64, height),
                 ),
                 child: Row(
-                  crossAxisAlignment: oneLine
-                      ? CrossAxisAlignment.center
-                      : CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    if (widget.leading != null)
-                      Padding(
-                        padding: EdgeInsetsDirectional.only(
-                          start: pad,
-                          top: oneLine ? 0 : pad,
-                        ),
-                        child: IconTheme.merge(
-                          data: IconThemeData(
-                            size: layered.iconSize ?? 20,
-                            color:
-                                layered.iconColor ??
-                                (widget.enabled ? c.textMuted : c.disabledText),
-                          ),
-                          child: widget.leading!,
-                        ),
-                      ),
                     Expanded(
-                      child: Padding(
-                        padding:
-                            room ??
-                            EdgeInsets.symmetric(
-                              horizontal: widget.leading == null
-                                  ? pad
-                                  : SketchSpacing.small + 2,
-                              vertical: oneLine ? 0 : SketchSpacing.medium,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (widget.leading != null)
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(
+                                start: pad,
+                              ),
+                              child: IconTheme.merge(
+                                data: IconThemeData(
+                                  size: layered.iconSize ?? 20,
+                                  color:
+                                      layered.iconColor ??
+                                      (widget.enabled
+                                          ? c.textMuted
+                                          : c.disabledText),
+                                ),
+                                child: beside(widget.leading!),
+                              ),
                             ),
-                        child: oneLine
-                            ? RawCapCenter(
+                          Expanded(
+                            child: Padding(
+                              padding:
+                                  room ??
+                                  EdgeInsets.symmetric(
+                                    horizontal: widget.leading == null
+                                        ? pad
+                                        : SketchSpacing.small + 2,
+                                  ),
+                              child: RawCapCenter(
                                 capHeightFactor:
                                     theme.textTheme.textCapHeightFactor,
                                 child: named,
-                              )
-                            : named,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     if (widget.trailing != null)
@@ -733,7 +741,7 @@ class _SketchTextFieldState extends State<SketchTextField> {
                               size: layered.iconSize ?? 20,
                               color: layered.iconColor ?? c.textMuted,
                             ),
-                            child: widget.trailing!,
+                            child: beside(widget.trailing!),
                           ),
                         ),
                       ),

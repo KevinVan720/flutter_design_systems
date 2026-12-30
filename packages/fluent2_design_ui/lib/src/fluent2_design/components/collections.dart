@@ -995,6 +995,9 @@ class Fluent2ReorderableListView<T extends Object> extends StatelessWidget {
         decoration: BoxDecoration(
           color: c.neutralBackground1,
           borderRadius: BorderRadius.circular(t.radiusMedium),
+          border: t.shadows.shadow16.isEmpty
+              ? Border.all(color: c.neutralStroke1)
+              : null,
           boxShadow: t.shadows.shadow16,
         ),
         child: child,

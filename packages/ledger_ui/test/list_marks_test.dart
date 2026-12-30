@@ -109,8 +109,7 @@ final List<_List> _lists = [
       await t.pump();
       await t.enterText(entry, 'C');
     },
-    // ui_core opens the list on the field's value, the keyboard's place (Enter takes it), so the chosen one wears
-    // the double rule from the start; the last stands for the others.
+    // The list opens on the field's value, with the chosen one's mark alone; the last stands for the others.
     'Cedar Books',
     'Blue Fern Café',
   ),
@@ -177,8 +176,7 @@ void main() {
             expect(_words(t, other).weight, isNot(FontWeight.w600));
             expect(_words(t, other).rule, isNull);
 
-            // Under a pointer: the other's words take the ink underline, its row no fill; the chosen one is unchanged
-            // (a combobox's is the keyboard's place too, its double rule apart from the pointer's single one).
+            // Under a pointer: the other's words take the ink underline, its row no fill; the chosen one is unchanged.
             final atRest = _words(t, chosen);
             final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
             await mouse.addPointer(location: Offset.zero);
@@ -199,7 +197,11 @@ void main() {
             expect(_words(t, chosen), atRest);
             await mouse.moveTo(Offset.zero);
             await t.pumpAndSettle();
-            expect(_words(t, other).rule, isNull);
+            // Where words are typed, Enter takes the row the pointer left.
+            expect(
+              _words(t, other).rule,
+              name == 'a combobox' ? TextDecoration.underline : isNull,
+            );
             // The mouse goes: in a widget test, focus a key moves shows on no pressable while a mouse is
             // connected (FocusableActionDetector reports no highlight; a button's ring stays off too).
             await mouse.removePointer();

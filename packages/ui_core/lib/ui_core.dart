@@ -72,7 +72,7 @@ export 'src/paint.dart';
 export 'src/palette.dart';
 export 'src/platform.dart';
 export 'src/scrolling_body.dart';
-export 'src/status_bar.dart';
+export 'src/status_bar.dart' show RawStatusBarScrollToTop;
 export 'src/steady_align.dart';
 export 'src/press_reach.dart';
 export 'src/pressable.dart';

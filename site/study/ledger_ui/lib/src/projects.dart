@@ -232,6 +232,7 @@ class _AccountLine extends StatelessWidget {
       row: LedgerPressable(
         role: LedgerPressRole.link,
         borderRadius: _Line.cornersOf(t),
+        ringInsets: _Line.focusRoom,
         onTap: () => context.host.openRoom(id),
         semanticLabel: [
           c.projectName(id),

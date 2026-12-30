@@ -705,6 +705,7 @@ class _Fluent2DatePickerState extends State<Fluent2DatePicker> {
       child: Fluent2FieldPopover(
         controller: _portal,
         width: 7 * (32 + _dayGrowth(context)) + 2 * t.spacing.m + 2,
+        isWhole: true,
         onDismiss: () => setState(_portal.hide),
         popover: (context) => Fluent2PopoverSurface(
           padding: EdgeInsets.all(t.spacing.m),

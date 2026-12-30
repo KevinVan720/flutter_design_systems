@@ -97,7 +97,21 @@ class _WeColorPickerState extends State<WeColorPicker> {
       showAlpha: widget.showAlpha,
       areaHeight: 160,
       areaBuilder: (context, area) => _Shades(hue: area.color.hue),
-      areaThumbBuilder: (context, area) => _knob(part, area.states, area.color),
+      areaThumbBuilder: (context, area) {
+        final knob = _knob(part, area.states, area.color);
+        final shade = area.color.withAlpha(1).toColor();
+        // On a dark shade the line of focus round it is white.
+        return WeTheme(
+          data: part.theme.copyWith(
+            colors: c.copyWith(
+              ink: shade.computeLuminance() > 0.18
+                  ? const Color(0xFF000000)
+                  : const Color(0xFFFFFFFF),
+            ),
+          ),
+          child: knob,
+        );
+      },
       trackBuilder: (context, channel, color) => SizedBox(
         height: 12,
         child: LayoutBuilder(

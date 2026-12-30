@@ -287,7 +287,7 @@ class _ExpressiveScreenState extends State<ExpressiveScaffold>
         child: MediaQuery(
           data: media.removePadding(removeTop: true, removeBottom: true),
           child: CustomScrollView(
-            controller: _scroll,
+            primary: true,
             keyboardDismissBehavior: _keyboardDismiss(context),
             slivers: <Widget>[
               SliverPersistentHeader(pinned: true, delegate: header),
@@ -333,7 +333,7 @@ class _ExpressiveScreenState extends State<ExpressiveScaffold>
             padding: bodyMedia.padding.copyWith(top: bodyTop),
           ),
           child: SingleChildScrollView(
-            controller: _scroll,
+            primary: true,
             keyboardDismissBehavior: _keyboardDismiss(context),
             padding: scrollPadding,
             child: widget.body,
@@ -460,15 +460,24 @@ class _ExpressiveScreenState extends State<ExpressiveScaffold>
       );
     }
 
-    return ColoredBox(
-      color: sheet
-          ? t.colors.surface.withValues(alpha: 0)
-          : ExpressivePartStyle(
-                  const ExpressiveComponentThemeData(),
-                  widget.style,
-                ).background ??
-                t.colors.surface,
-      child: RawAboveKeyboard(child: content),
+    final page = RawStatusBarScrollToTop(
+      child: ColoredBox(
+        color: sheet
+            ? t.colors.surface.withValues(alpha: 0)
+            : ExpressivePartStyle(
+                    const ExpressiveComponentThemeData(),
+                    widget.style,
+                  ).background ??
+                  t.colors.surface,
+        child: RawAboveKeyboard(child: content),
+      ),
+    );
+    if (!widget.scroll) return page;
+    // What the page scrolls by is what a tap on the status bar leads to its top.
+    return PrimaryScrollController(
+      controller: _scroll,
+      automaticallyInheritForPlatforms: const {},
+      child: page,
     );
   }
 }

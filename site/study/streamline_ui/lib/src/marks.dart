@@ -276,8 +276,8 @@ class _Well extends StatelessWidget {
   }
 }
 
-/// What is pressed without being a key: a light under a pointer and a finger, the
-/// lamp round it for the keyboard.
+/// What is pressed without being a key: a light under a pointer and a finger, and
+/// for the keyboard the lamp at its foot, as under a row of Streamline's.
 class _Lit extends StatelessWidget {
   const _Lit(this.states, {required this.child, this.radius = 10});
 
@@ -288,23 +288,34 @@ class _Lit extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final focused = states.contains(WidgetState.focused);
     return DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
-        color: c.ink.withValues(
-          alpha: states.contains(WidgetState.pressed)
-              ? .10
-              : states.contains(WidgetState.hovered)
-              ? .05
-              : 0,
-        ),
-        border: Border.all(
-          width: 2,
-          color: c.lampCore.withValues(
-            alpha: states.contains(WidgetState.focused) ? 1 : 0,
-          ),
-        ),
+        color: focused
+            ? null
+            : c.ink.withValues(
+                alpha: states.contains(WidgetState.pressed)
+                    ? .10
+                    : states.contains(WidgetState.hovered)
+                    ? .05
+                    : 0,
+              ),
+        gradient: focused
+            ? LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  c.lamp.withValues(alpha: 0),
+                  c.lamp.withValues(alpha: .22),
+                  c.lampCore.withValues(
+                    alpha: c.brightness == Brightness.dark ? .5 : .9,
+                  ),
+                ],
+                stops: const [.2, .75, 1],
+              )
+            : null,
       ),
       child: child,
     );

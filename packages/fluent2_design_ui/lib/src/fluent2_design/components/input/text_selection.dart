@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/relief.dart';
 import '../../theme.dart';
 
 /// Fluent 2's selection handles: a disc in the brand colour, ringed in the
@@ -102,11 +103,7 @@ class Fluent2TextMagnifier extends StatelessWidget {
       decoration: MagnifierDecoration(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(t.radiusMedium),
-          side: BorderSide(
-            color: t.isDark
-                ? t.colors.neutralStroke2
-                : t.colors.transparentStroke,
-          ),
+          side: BorderSide(color: fluent2FloatingLine(t, t.shadows.shadow16)),
         ),
         shadows: t.shadows.shadow16,
       ),

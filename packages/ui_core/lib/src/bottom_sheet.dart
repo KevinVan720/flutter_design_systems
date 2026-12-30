@@ -30,6 +30,7 @@ import 'localizations.dart';
 import 'motion.dart';
 import 'open_request.dart';
 import 'pressable.dart';
+import 'status_bar.dart' show SheetStatusBarScrollToTop;
 import 'toast.dart' show RawToaster, RawToasterKeepClear;
 
 /// Builds a bottom sheet's panel from [details].
@@ -818,7 +819,7 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
     // It stands on the shell's navigation bar the nearest toaster keeps
     // clear (not on a page's foot, which it covers), or on the keyboard
     // where that is taller; the bar under it takes the bottom inset.
-    return escapeCloses(
+    final page = escapeCloses(
       context,
       onEscape: () => _close(RawOpenChangeReason.escape),
       KeptFloorBuilder(
@@ -863,6 +864,7 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
         },
       ),
     );
+    return SheetStatusBarScrollToTop(controller: _scroll, child: page);
   }
 
   @override

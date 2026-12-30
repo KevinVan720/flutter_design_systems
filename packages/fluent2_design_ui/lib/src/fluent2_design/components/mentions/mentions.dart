@@ -83,7 +83,8 @@ class Fluent2Mentions extends StatelessWidget {
     };
     return RawMentions(
       triggers: triggers,
-      highlightFollowsPointer: false,
+      highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       pieceStyle: (mention) => TextStyle(
         color: switch (colorOf?.call(mention)) {
           null => c.brandForeground2,
@@ -110,7 +111,7 @@ class Fluent2Mentions extends StatelessWidget {
           side: fluent2Border(
             t,
             look,
-            t.isDark ? c.neutralStroke2 : c.transparentStroke,
+            fluent2FloatingLine(t, fluent2Shadows(look, t.shadows.shadow16)),
           ),
           radius: BorderRadius.circular(t.radiusMedium),
           shape: look.outline(t, RawCorner.small),

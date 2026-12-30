@@ -837,7 +837,11 @@ class GlossScreen extends StatelessWidget {
       ),
     );
     // A sheet's glaze is its route's; a page stands on the porcelain.
-    return sheet ? laid : GlossTheme.of(context).pageTexture.page(c.page, laid);
+    return RawStatusBarScrollToTop(
+      child: sheet
+          ? laid
+          : GlossTheme.of(context).pageTexture.page(c.page, laid),
+    );
   }
 
   @override

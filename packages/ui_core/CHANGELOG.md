@@ -21,7 +21,10 @@
 
 - A ring outside a corner that is smaller than its distance is less round than before, and round a nearly square corner
   nearly square: `RawCornerBorder.outset`, and so every focus ring drawn with it. Round a corner of 1 it had a radius of 1
-  and its distance, and round a square one 0.
+  and its distance, and round a square one 0. Round the end of a bar or a dot that is round all across it stays round.
+- A surface with `RawPopoverFit.whole` that neither side of its anchor holds has the screen's whole height, and lies over
+  the anchor as far as it must: in a low window a picker's buttons stay in view. It shrank to the roomier side and
+  scrolled. Over an on-screen keyboard it still does, so that what is typed stays in view.
 - `RawCapCenter` moves a text entry of several lines as it moves one of one line, however many lines it has, so a design
   system wraps every field of words in it. It left several lines where they were laid out, and in a typeface whose
   capitals stand high or low in their line a message field's words stood up to 2 px off the button beside them.
@@ -42,11 +45,19 @@
   that a chosen option built anew, with no equality of its own, lost its mark.
 - In a `RawSelect`'s list that an arrow key has moved in, a row under the pointer is `WidgetState.hovered` again as the
   pointer moves. It stayed `WidgetState.focused`, so a keyboard's ring followed the pointer.
+- A press in a `RawTagInput` whose `layoutBuilder` has a `MouseRegion` with `opaque: false` round the tags reaches the
+  text entry once. It got the press twice, and a debug build failed an assertion.
 - In a browser with semantics on, Tab leaves the app from its last stop, and Shift and Tab from its first. Where a screen
   reader's order differs from Tab's, the browser went on to another of the app's own elements, and who has only a
   keyboard went round a part of the page for ever.
 - A row of a `RawReorderableList` that reaches past the list at its sides is whole for a screen reader too. In a page that
   scrolls the frame round it ended at the list's edges.
+- A `RawScrollArea` shows the focus only while it has it itself. Its frame stayed while a control in it had the focus, so
+  two parts showed it at once.
+- A tap on an iPhone's status bar leads the first page of a branch of `RawAdaptiveShell.branches` to its top, whether the
+  design system has a screen that answers the tap or not.
+- With a `RawBottomSheetRoute` open, a tap on an iPhone's status bar leads what is in the sheet to its top. It did
+  nothing.
 
 ## 3.20.0
 

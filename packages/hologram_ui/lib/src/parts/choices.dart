@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/widgets.dart';
@@ -199,7 +201,9 @@ class HologramCheckIndicator extends StatelessWidget {
       states: lit,
       color: color,
       effects: effects,
-      radius: hologramCorner(theme, size * 0.26),
+      // No rounder than its own, however round the controls are: a round box
+      // would read as a radio.
+      radius: math.min(size * 0.26, hologramCorner(theme, size * 0.26)),
       child: SizedBox.square(
         dimension: size,
         child: TweenAnimationBuilder<double>(

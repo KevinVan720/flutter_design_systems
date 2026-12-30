@@ -528,7 +528,18 @@ class _FluentKit extends StudioKit {
     required String label,
     required VoidCallback onPressed,
     required Widget child,
-  }) => _Told(label: label, onTap: onPressed, child: child);
+  }) => _Told(
+    label: label,
+    onTap: onPressed,
+    // The focus's ring goes round a round picture, as Fluent's own round
+    // button beside its avatars has it.
+    radius: switch (child) {
+      _Face(:final who, :final size) when !_agentSigns.containsKey(who) =>
+        size / 2,
+      _ => 4,
+    },
+    child: child,
+  );
 
   @override
   Widget pick<T>(
@@ -1362,7 +1373,8 @@ class _FluentKit extends StudioKit {
     required Widget Function(Task task) card,
   }) => LayoutBuilder(
     builder: (context, box) {
-      const least = 240.0, gaps = 36.0;
+      const least = 240.0;
+      final gaps = 3 * context.t.spacing.m;
       // Where the stages don't all fit, they go on to the page's edges.
       final over = box.maxWidth >= 4 * least + gaps
           ? 0.0

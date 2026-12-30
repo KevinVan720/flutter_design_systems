@@ -290,6 +290,7 @@ class Fluent2FieldEditor extends StatelessWidget {
     this.inputFormatters,
     this.minLines,
     this.maxLines = 1,
+    this.capCentred = false,
     this.isError = false,
     super.key,
   }) : assert(
@@ -378,6 +379,11 @@ class Fluent2FieldEditor extends StatelessWidget {
   /// One line by default; null grows with the text.
   final int? maxLines;
 
+  /// Whether the first of several lines has its capitals on its middle, as one
+  /// line alone does: for a field that begins as one line with something beside
+  /// it. Else they stand as a browser sets a text area's.
+  final bool capCentred;
+
   /// Whether the field's value is wrong: the editor's node says it is invalid.
   /// A `Fluent2FormField` whose validation is an error does the same.
   final bool isError;
@@ -449,7 +455,11 @@ class Fluent2FieldEditor extends StatelessWidget {
     // One line: its capitals on the line's middle, the hint's too, the
     // caret, selection and taps moving with them (ui_core's RawCapCenter
     // around the bare TextField). A text area keeps the browser's line box.
-    if (maxLines != 1) return Fluent2WebBaseline(style: style, child: field);
+    if (maxLines != 1) {
+      return capCentred
+          ? fluent2CapCentred(field)
+          : Fluent2WebBaseline(style: style, child: field);
+    }
     // Under a finger the frame's line is the target, its strokes drawn over
     // its edges; where the words fill it (large text), they keep a hairline
     // over and under, as the strokes' own room gives them on a desk, so the
@@ -1349,6 +1359,7 @@ class Fluent2FieldPopover extends StatefulWidget {
     this.width,
     this.minWidth = 160,
     this.maxHeight = 360,
+    this.isWhole = false,
     this.groupId,
     super.key,
   });
@@ -1381,6 +1392,11 @@ class Fluent2FieldPopover extends StatefulWidget {
   /// The tallest the popover stands before it scrolls.
   final double maxHeight;
 
+  /// Whether a popover that neither side of its anchor holds has the window's
+  /// height, over the anchor as far as it must: a calendar with buttons at its
+  /// foot. Over an on-screen keyboard it keeps to one side.
+  final bool isWhole;
+
   @override
   State<Fluent2FieldPopover> createState() => _Fluent2PopoverState();
 
@@ -1401,7 +1417,8 @@ class Fluent2FieldPopover extends StatefulWidget {
       ..add(ObjectFlagProperty<VoidCallback?>.has('onDismiss', onDismiss))
       ..add(DoubleProperty('width', width, defaultValue: null))
       ..add(DoubleProperty('minWidth', minWidth, defaultValue: 160))
-      ..add(DoubleProperty('maxHeight', maxHeight, defaultValue: 360));
+      ..add(DoubleProperty('maxHeight', maxHeight, defaultValue: 360))
+      ..add(FlagProperty('isWhole', value: isWhole, ifTrue: 'whole'));
   }
 }
 
@@ -1607,6 +1624,7 @@ class _Fluent2PopoverState extends State<Fluent2FieldPopover>
             gap: gap,
             width: width,
             maxHeight: widget.maxHeight,
+            isWhole: widget.isWhole && media.viewInsets.bottom == 0,
             above: above,
             below: below,
             side: _side,
@@ -1705,6 +1723,7 @@ class _PopoverLayout extends SingleChildLayoutDelegate {
     required this.gap,
     required this.width,
     required this.maxHeight,
+    required this.isWhole,
     required this.above,
     required this.below,
     required this.side,
@@ -1715,11 +1734,15 @@ class _PopoverLayout extends SingleChildLayoutDelegate {
   final double gap;
   final double width;
   final double maxHeight;
+  final bool isWhole;
 
   /// The room on each side of the field.
   final double above;
   final double below;
   final _PopoverSide side;
+
+  double get _top => field.top - gap - above;
+  double get _bottom => field.bottom + gap + below;
 
   @override
   Size getSize(BoxConstraints constraints) =>
@@ -1727,11 +1750,13 @@ class _PopoverLayout extends SingleChildLayoutDelegate {
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
-    final room = switch (side.within(above, below)) {
-      true => below,
-      false => above,
-      null => math.max(above, below),
-    };
+    final room = isWhole
+        ? _bottom - _top
+        : switch (side.within(above, below)) {
+            true => below,
+            false => above,
+            null => math.max(above, below),
+          };
     return BoxConstraints(
       minWidth: width,
       maxWidth: width,
@@ -1745,9 +1770,10 @@ class _PopoverLayout extends SingleChildLayoutDelegate {
         side.within(above, below) ??
         (childSize.height <= below || below >= above);
     side.choose(below: under, within: (above, below));
+    final top = under ? field.bottom + gap : field.top - gap - childSize.height;
     return Offset(
       0,
-      under ? field.bottom + gap : field.top - gap - childSize.height,
+      isWhole ? math.max(_top, math.min(top, _bottom - childSize.height)) : top,
     );
   }
 
@@ -1757,6 +1783,7 @@ class _PopoverLayout extends SingleChildLayoutDelegate {
       gap != old.gap ||
       width != old.width ||
       maxHeight != old.maxHeight ||
+      isWhole != old.isWhole ||
       above != old.above ||
       below != old.below ||
       side != old.side;
@@ -1792,18 +1819,15 @@ class Fluent2PopoverSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
     final look = Fluent2StyleOf([style, t.menuTheme], const {});
+    final shadows = fluent2Shadows(look, t.shadows.shadow16);
     return fluent2MenuPlate(
       t,
       look,
       fill: look.backgroundColor ?? t.colors.neutralBackground1,
-      side: fluent2Border(
-        t,
-        look,
-        t.isDark ? t.colors.neutralStroke2 : t.colors.transparentStroke,
-      ),
+      side: fluent2Border(t, look, fluent2FloatingLine(t, shadows)),
       radius: BorderRadius.circular(t.radiusMedium),
       shape: look.outline(t, RawCorner.small),
-      shadows: fluent2Shadows(look, t.shadows.shadow16),
+      shadows: shadows,
       padding: look.padding(Directionality.of(context)) ?? padding,
       clip: true,
       child: child,
@@ -1887,6 +1911,8 @@ class Fluent2OptionRow extends StatelessWidget {
     value: secondary,
     selected: selected,
     focusNode: focusNode,
+    // An option's ring is one line, as its list draws it.
+    ring: false,
     builder: (context, states) => Fluent2OptionSurface(
       content: content,
       label: label,
@@ -1895,7 +1921,7 @@ class Fluent2OptionRow extends StatelessWidget {
       icon: icon,
       secondary: secondary,
       multiselect: multiselect,
-      highlighted: highlighted,
+      highlighted: highlighted || states.contains(WidgetState.focused),
     ),
   );
 
@@ -1926,6 +1952,12 @@ class Fluent2OptionRow extends StatelessWidget {
       );
   }
 }
+
+/// Half of the room between two options, over and under each, where a list lays
+/// them out itself: a select's column spaces them by twice that (Fluent's
+/// `rowGap`).
+EdgeInsets fluent2OptionGap(Fluent2ThemeData t) =>
+    EdgeInsets.symmetric(vertical: t.spacing.xxs / 2);
 
 /// The typeface of a listbox option for its [states]: the check, the glyph, the
 /// words and the second word, the subtle fill under the pointer, the ring

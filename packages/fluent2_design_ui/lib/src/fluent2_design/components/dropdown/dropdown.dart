@@ -778,20 +778,27 @@ class _Fluent2ComboboxState<T> extends State<Fluent2Combobox<T>> {
           ),
         ),
         surfaceBuilder: (context, list) => Padding(
-          padding: EdgeInsets.only(top: t.spacing.xs),
-          child: Fluent2PopoverSurface(child: list),
+          // On both sides: the list may open upwards.
+          padding: EdgeInsets.symmetric(vertical: t.spacing.xs),
+          child: Fluent2PopoverSurface(
+            padding: EdgeInsets.all(t.spacing.xs) - fluent2OptionGap(t),
+            child: list,
+          ),
         ),
         // The keys' ring shows after a key, as a select's option's does:
         // a list a press opened marks its chosen option alone.
-        optionBuilder: (context, o, states) => Fluent2OptionSurface(
-          content: o.labelWidget,
-          label: o.label,
-          icon: o.icon,
-          secondary: o.secondary,
-          selected: states.contains(WidgetState.selected),
-          highlighted:
-              states.contains(WidgetState.focused) && Fluent2KeysShown.shown,
-          states: states,
+        optionBuilder: (context, o, states) => Padding(
+          padding: fluent2OptionGap(t),
+          child: Fluent2OptionSurface(
+            content: o.labelWidget,
+            label: o.label,
+            icon: o.icon,
+            secondary: o.secondary,
+            selected: states.contains(WidgetState.selected),
+            highlighted:
+                states.contains(WidgetState.focused) && Fluent2KeysShown.shown,
+            states: states,
+          ),
         ),
         fieldBuilder: (context, field) => Fluent2FieldFrame(
           appearance: widget.appearance,

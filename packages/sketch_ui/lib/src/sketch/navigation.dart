@@ -1380,7 +1380,10 @@ class SketchScreen extends StatelessWidget {
   static const double pageWidth = 1040;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      RawStatusBarScrollToTop(child: _page(context));
+
+  Widget _page(BuildContext context) {
     final theme = SketchTheme.of(context);
     final media = MediaQuery.of(context);
     final margin = SketchSpacing.pageMargin(media.size.width);

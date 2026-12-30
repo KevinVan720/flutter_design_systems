@@ -2,8 +2,19 @@
 
 ### Fixed
 
+- The list of a `LedgerCombobox`, a `LedgerMultiSelect` and a `LedgerMentions`, and a command palette, mark one row: its
+  words underlined, and on the double rule once an arrow key has moved it. The pointer's row and the keyboard's were
+  two. Its row takes the light impression that a `LedgerSelect`'s takes.
+- Their list hangs as far from the field as a `LedgerSelect`'s, over it and under it. It touched it.
+- The keys of a command stand at the end of its row, inside what is marked.
+- With several lines in a `LedgerTextField` the `trailing` stands on the last one, in its middle. It stood on the first,
+  too high.
+- What is typed in a `LedgerSearchField` stands in the middle in every typeface. In Plex Mono it was 0.7 px low.
 - A `LedgerIconButton` can turn from a round one into one with corners as the theme changes, and back. In debug mode it
   threw "A circle cannot have a border radius" for each frame between the two.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
+- The example's Parcel, Till and Accountant presets name a font once. Segments and chips of Parcel were drawn in the
+  platform's letters.
 
 ## 5.8.0
 

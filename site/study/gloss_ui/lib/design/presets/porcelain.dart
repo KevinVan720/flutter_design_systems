@@ -175,10 +175,7 @@ GlossThemeData glossEdition(
     ),
     buttonStyle: key,
     filledButtonStyle: key,
-    checkboxStyle: GlossCheckbox.styleFrom(
-      fixedSize: choice,
-      side: side,
-    ),
+    checkboxStyle: GlossCheckbox.styleFrom(fixedSize: choice, side: side),
     radioStyle: GlossRadio.styleFrom(fixedSize: choice, side: side),
     textFieldStyle: field,
     selectStyle: field,

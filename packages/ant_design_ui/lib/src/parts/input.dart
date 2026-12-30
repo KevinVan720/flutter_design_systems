@@ -1043,7 +1043,7 @@ class _AntSearchState extends State<AntSearch> {
                 part.look.backgroundColor ??
                 (active ? c.container : c.fillTertiary),
             line: part.look.sideColor ?? (active ? c.primary.base : null),
-            radius: 6,
+            radius: part.corner(6),
             corners: part.look.borderRadius?.resolve(part.direction),
           ),
         ),

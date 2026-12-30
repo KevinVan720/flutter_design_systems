@@ -123,7 +123,9 @@ class HologramEffects with Diagnosticable {
   /// line round it, 0 leaves a bracket at each corner. Panels, menus, dialogs,
   /// buttons, fields and what is chosen in a bar have it; the main action, and
   /// small parts whose outline is their shape (a chip, a tick box, a switch),
-  /// keep theirs whole. Keyboard focus still burns the bottom edge.
+  /// keep theirs whole. What floats over the page, a menu, a popover, a dialog,
+  /// keeps a thin line between its brackets, where what is under it ends.
+  /// Keyboard focus still burns the bottom edge.
   final double outline;
 
   /// Carries a part's own effects in its style ([asStyle]).

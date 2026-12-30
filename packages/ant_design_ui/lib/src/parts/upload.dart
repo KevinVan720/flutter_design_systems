@@ -496,7 +496,7 @@ class AntUploadPictures extends StatelessWidget {
                         ? c.primary.base
                         : c.border,
                     dashed: true,
-                    radius: phone ? 4 : part.corners.lg,
+                    radius: phone ? part.corner(4) : part.corners.lg,
                     veil: phone && part.isPressed ? antVeil : null,
                   ),
                   child: SizedBox.square(
@@ -582,7 +582,7 @@ class _SquareState extends State<_Square> {
     final bad = part.isError, busy = file.status == AntUploadStatus.uploading;
     final done = file.progress;
     final remove = file.onRemove, open = file.onPressed;
-    final radius = phone ? 4.0 : part.corners.lg;
+    final radius = phone ? part.corner(4) : part.corners.lg;
     final words = RawWidgetsLocalizations.of(context);
     final picture = file.picture;
     Widget tool(AntIconData icon, String label, VoidCallback press) =>
@@ -638,7 +638,9 @@ class _SquareState extends State<_Square> {
                       ? EdgeInsets.zero
                       : EdgeInsets.all(part.metrics.xs + 1),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(phone ? 4 : 0),
+                    borderRadius: BorderRadius.circular(
+                      phone ? part.corner(4) : 0,
+                    ),
                     child: GestureDetector(
                       onTap: open,
                       excludeFromSemantics: true,
@@ -706,7 +708,7 @@ class _SquareState extends State<_Square> {
                 DecoratedBox(
                   decoration: BoxDecoration(
                     color: const Color(0xE0323233),
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(part.corner(4)),
                   ),
                   child: const Center(
                     child: AntSpin(
@@ -756,16 +758,16 @@ class _SquareState extends State<_Square> {
                       child: Align(
                         alignment: AlignmentDirectional.topEnd,
                         child: AntPart(context, const [], states).surface(
-                          const AntFace(radius: 4),
-                          child: const DecoratedBox(
+                          AntFace(radius: part.corner(4)),
+                          child: DecoratedBox(
                             decoration: BoxDecoration(
-                              color: Color(0xB3000000),
+                              color: const Color(0xB3000000),
                               borderRadius: BorderRadiusDirectional.only(
-                                topEnd: Radius.circular(4),
-                                bottomStart: Radius.circular(12),
+                                topEnd: Radius.circular(part.corner(4)),
+                                bottomStart: Radius.circular(part.corner(12)),
                               ),
                             ),
-                            child: Padding(
+                            child: const Padding(
                               padding: EdgeInsetsDirectional.fromSTEB(
                                 4,
                                 3,

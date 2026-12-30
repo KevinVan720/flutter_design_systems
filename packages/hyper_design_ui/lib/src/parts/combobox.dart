@@ -2,8 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../icons/icons.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'common.dart';
 import 'select.dart';
 import 'text_field.dart';
 
@@ -97,12 +99,19 @@ class HyperCombobox<T extends Object> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = HyperTheme.of(context);
+    final part = HyperPart(
+      context,
+      [style, theme.textFieldStyle],
+      {if (!enabled) WidgetState.disabled},
+    );
     return RawCombobox<T>(
       options: options,
       value: value,
       onSelected: onSelected,
       displayStringForOption: displayStringForOption,
       requireSelection: requireSelection,
+      highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       isOptionEnabled: isOptionEnabled,
       controller: controller,
       focusNode: focusNode,
@@ -118,26 +127,41 @@ class HyperCombobox<T extends Object> extends StatelessWidget {
         enabled: enabled,
         onSubmitted: (_) => field.submit(),
         style: style,
-        trailing: HyperTheme.glyph(
-          context,
-          field.isOpen ? RawGlyph.collapse : RawGlyph.expand,
+        // As a select's, and where that one stands: 2 nearer to the edge than
+        // another icon.
+        trailing: Align(
+          alignment: AlignmentDirectional.centerStart,
+          // The sign is 11 wide.
+          widthFactor: 9 / 11,
+          heightFactor: 1,
+          child: HyperIcon(
+            HyperIcons.updown,
+            size: 17,
+            weight: 1.5,
+            color: part.iconInk(theme.colors.mark),
+            applyTextScaling: false,
+          ),
         ),
       ),
       optionBuilder: (context, option, states) => HyperMenuRow(
         label: Text(displayStringForOption(option)),
         states: states,
         chosen: option == value,
+        underField: true,
         style: menuStyle,
       ),
       surfaceBuilder: (context, list) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: HyperMenuPanel(
           style: menuStyle,
-          child: Padding(padding: const EdgeInsets.all(6), child: list),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+            child: list,
+          ),
         ),
       ),
       emptyBuilder: (context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
         child: Text(
           RawWidgetsLocalizations.of(context).noResultsLabel,
           style: theme.textTheme.body.copyWith(color: theme.colors.inkMuted),

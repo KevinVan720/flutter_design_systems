@@ -759,7 +759,9 @@ class ClayScreen extends StatelessWidget {
       ),
     );
     // A sheet's clay is its route's; a page stands on the ground.
-    return sheet ? laid : ColoredBox(color: ground, child: laid);
+    return RawStatusBarScrollToTop(
+      child: sheet ? laid : ColoredBox(color: ground, child: laid),
+    );
   }
 
   @override

@@ -597,7 +597,8 @@ class WeWheelPicker extends StatelessWidget {
       if (part.isFocused && !part.isDisabled)
         IgnorePointer(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            // As far in as the band under it.
+            padding: const EdgeInsets.symmetric(horizontal: 8),
             child: WeSurface(
               face: WeFace(
                 radius: part.corners.control,

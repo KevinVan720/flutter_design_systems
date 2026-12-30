@@ -1,4 +1,11 @@
-## 1.1.1
+## 1.2.0
+
+### Added
+
+- `AntCorners.fullMaxRadius`: the most a round end's corner may be, on a round button, a floating button, a badge and the
+  keys over a picture. Null, as the makers have it, is half their height. Under 24 the corners with a number of their
+  own, a key's cap, the ends of a code's field, shrink alike.
+- `AntCorners.copyWith`.
 
 ### Fixed
 
@@ -23,6 +30,7 @@
 - The icon buttons and short choices of an `AntCompact` and of an `AntRadioGroup.buttons` touch under a finger too. They
   stood 7 px apart, with the square ends of a joined row.
 - The focus ring round the first card of a column in an `AntBoard` is whole while the column scrolls. Its top was cut.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 1.1.0
 

@@ -242,12 +242,15 @@ class CyberdeckTextMagnifier extends StatelessWidget {
 Widget _panel(BuildContext context, Widget rows) {
   final theme = CyberdeckTheme.of(context);
   final layered = RawStyleOf([theme.menuStyle], const {});
-  final border = cyberdeckBorder(
+  final border = cyberdeckWholeEdge(
     theme,
-    RawCorner.medium,
-    corners: layered.corners,
-    shape: layered.shape,
-    borderRadius: layered.borderRadius,
+    cyberdeckBorder(
+      theme,
+      RawCorner.medium,
+      corners: layered.corners,
+      shape: layered.shape,
+      borderRadius: layered.borderRadius,
+    ),
   );
   return cyberdeckRowsPanel(
     context,

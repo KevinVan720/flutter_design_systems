@@ -113,6 +113,7 @@ covers a letter of its neighbour, whatever the letters, the size, the text size 
 
 `package:ui_core_test/status_bar.dart` tests what an app tells the phone about its status bar: `testStatusBar` holds that
 the signs up there read over the page, in light and dark, on iOS and Android, whatever mode the phone is in.
+`testStatusBarTap` holds that a tap on an iPhone's leads the page to its top, and that nothing else does.
 
 `package:ui_core_test/page_keyboard.dart` tests a page while a phone's keyboard is up: `testPageKeyboard` holds that a
 field at the foot of the page, and the page's footer, stand over it, with a tab bar under the page and without, and that
@@ -145,6 +146,10 @@ distance from the field, and that a menu and a command palette mark one row at m
 `package:ui_core_test/field_line.dart` tests every part that holds words in a field: `testFieldLine` holds that one line
 stands in the middle of its field, that a button beside it has the same middle, and that in a message field of several
 lines it keeps to the last one, at 100 % and at 200 % text size.
+
+`package:ui_core_test/states_read.dart` tests the parts whose drawing changes as they are used: `testStatesRead` holds
+that every word of a row, a select, a menu or a tab can be read at rest, with the keyboard's focus on it, chosen, under
+the pointer and held, in light, dark and high contrast, and so in the list it opens.
 
 `package:ui_core_test/panel_theme.dart` tests what opens over a page: `testPanelTheme` holds that an open dialog, sheet or
 menu follows the app's theme from light to dark, by what it draws, and that one opened from a part of the page with a

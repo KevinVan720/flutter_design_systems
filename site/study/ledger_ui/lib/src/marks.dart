@@ -387,6 +387,10 @@ class _Line extends StatelessWidget {
 
   static const reach = 12.0;
 
+  /// Where the two lines of the keyboard's focus stand: within the row, under its
+  /// words, as the row after it would lie on them.
+  static const focusRoom = EdgeInsets.fromLTRB(reach, 0, reach, 10);
+
   /// How far the slot of [act] runs past what is drawn in it, a face: it ends on
   /// the edge.
   static double _past(Widget? act) => act is GiveTo ? 4 : 0;
@@ -432,6 +436,7 @@ class _Line extends StatelessWidget {
                       : LedgerPressRole.link,
                   excludeChild: false,
                   borderRadius: corners,
+                  ringInsets: focusRoom,
                   onTap: onPressed,
                   child: line,
                 ),

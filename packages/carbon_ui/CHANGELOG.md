@@ -2,11 +2,24 @@
 
 ### Fixed
 
+- The caret of a `CarbonPopover` and of a tooltip points at the middle of its button wherever the panel stands. It kept
+  to the panel's own middle.
+- An open list is as Carbon's own. It hangs from its field; a `CarbonSelect`'s stood 4 px off. The value has the focus
+  outline as the list opens, the pointer's row is filled, and the outline goes with the arrow keys. A `CarbonCombobox`
+  or a `CarbonTagInput` without a value marks no row until a key does, and Enter takes nothing before that.
+- A command palette and `CarbonMentions` mark one row, the pointer's or the keys'. They were two.
+- A date field and a select keep the focus outline while what they opened has the keys.
+- The focus border of a `CarbonIconButton` with a dark fill has a line in the background's colour within it, as a filled
+  `CarbonButton`'s has, so it is seen: on `CarbonFollowEnd`'s button, for one. It was blue on dark grey.
+- The words in a field stand in its middle with what is beside them, at 200 % text too. With several lines the button at
+  the end stays on the first one, as in Carbon's own chat field, and stands in the middle of that line.
 - The focus border and an error's have the corners of what they lie on, also where a style gives a part its own `shape`,
   and so has the place that opens for a card in a `CarbonBoard`. They were square in a round field, and round a square
   switch the ring was a pill. `CarbonFocusBorder` and `CarbonChoiceFocus` take the corners of a `CarbonFrame` they
   hold, or of the `decoration` you give.
-
+- In a low window the calendar of a date field, and of a `CarbonDateTimePicker`, stays whole, over its field where it
+  has to. It shrank and scrolled, and the keys at its foot were cut off.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 5.9.0
 

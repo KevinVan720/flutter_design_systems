@@ -544,6 +544,7 @@ class CarbonIconButton extends StatelessWidget {
             : on
             ? c.backgroundSelected
             : null;
+        final ground = layered.backgroundColor ?? fill;
         final key = SizedBox.fromSize(
           size: face,
           child: carbonLayers(
@@ -551,6 +552,12 @@ class CarbonIconButton extends StatelessWidget {
             states,
             CarbonFocusBorder(
               shown: focused,
+              // On a fill the ring doesn't stand out from, a line in the
+              // background's colour within it, as in a filled button.
+              filled:
+                  ground != null &&
+                  ground.a == 1 &&
+                  RawPalette.contrastRatio(theme.colors.focus, ground) < 3,
               child: CarbonFrame(
                 spring: carbonSpring(layered),
                 decoration: carbonStyledDecoration(

@@ -166,38 +166,49 @@ class _SearchLine extends StatelessWidget {
     return LedgerPressable(
       onTap: context.book.openSearch,
       semanticLabel: w.searchOrAsk,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 40),
-        padding: const EdgeInsets.symmetric(horizontal: _Contents._inset),
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: t.borderStrong)),
-        ),
-        child: Row(
-          spacing: LedgerSpacing.s8,
-          children: [
-            Icon(
-              LucideIcons.search,
-              size: LedgerIconSize.i16,
-              color: t.textSecondary,
-            ),
-            Expanded(
-              child: Text(
-                w.searchOrAsk,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: t.navLink.copyWith(
-                  height: 1.3,
-                  color: t.textSecondary,
-                  fontWeight: FontWeight.w400,
-                ),
+      // With the keyboard's focus its two lines stand in the place of its own.
+      ringInsets: const EdgeInsets.only(bottom: 8),
+      child: Builder(
+        builder: (context) => Container(
+          constraints: const BoxConstraints(minHeight: 40),
+          padding: const EdgeInsets.symmetric(horizontal: _Contents._inset),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color:
+                    LedgerPressStates.of(context).contains(WidgetState.focused)
+                    ? t.borderStrong.withValues(alpha: 0)
+                    : t.borderStrong,
               ),
             ),
-            Text(
-              stintShortcut(context, LogicalKeyboardKey.keyK),
-              textDirection: TextDirection.ltr,
-              style: t.meta.copyWith(color: t.textSecondary),
-            ),
-          ],
+          ),
+          child: Row(
+            spacing: LedgerSpacing.s8,
+            children: [
+              Icon(
+                LucideIcons.search,
+                size: LedgerIconSize.i16,
+                color: t.textSecondary,
+              ),
+              Expanded(
+                child: Text(
+                  w.searchOrAsk,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.navLink.copyWith(
+                    height: 1.3,
+                    color: t.textSecondary,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ),
+              Text(
+                stintShortcut(context, LogicalKeyboardKey.keyK),
+                textDirection: TextDirection.ltr,
+                style: t.meta.copyWith(color: t.textSecondary),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -243,18 +254,29 @@ class _ContentsLine extends StatelessWidget {
       RawWorkState.paused => true,
       _ => false,
     };
-    const corners = BorderRadius.all(Radius.circular(18));
-    final name = Text(
-      label,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: t.navLink.copyWith(
-        height: 1.3,
-        color: agent
-            ? _agentInk(t)
-            : quiet && !selected
-            ? t.textSecondary
-            : t.textPrimary,
+    // Round ends, or the corner a style gives the side bar's links.
+    final step =
+        t.components.navBar?.corners?.resolve({
+          if (selected) WidgetState.selected,
+        })?.topStart ??
+        RawCorner.full;
+    final corners = BorderRadius.circular(
+      math.min(18, t.shapeScheme.corners.radius(step)),
+    );
+    // The keyboard's two lines stand under the name, as in an open list.
+    final name = Builder(
+      builder: (context) => LedgerOptionLabel(
+        Text(label),
+        states: LedgerPressStates.of(context)
+            .intersection(const {WidgetState.focused}),
+        style: t.navLink.copyWith(
+          height: 1.3,
+          color: agent
+              ? _agentInk(t)
+              : quiet && !selected
+              ? t.textSecondary
+              : t.textPrimary,
+        ),
       ),
     );
     return StintOpenRow(

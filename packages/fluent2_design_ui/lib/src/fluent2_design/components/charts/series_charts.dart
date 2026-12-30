@@ -374,6 +374,10 @@ class _Card extends StatelessWidget {
     final at = rtl
         ? (left >= 0 ? left : right)
         : (right + cardWidth <= width ? right : left);
+    final shadows = fluent2Shadows(
+      Fluent2StyleOf([style, t.components.charts], const {}),
+      t.shadows.shadow8,
+    );
     return Positioned(
       left: at.clamp(0.0, math.max(0.0, width - cardWidth)),
       top: 0,
@@ -384,15 +388,8 @@ class _Card extends StatelessWidget {
           decoration: BoxDecoration(
             color: t.colors.neutralBackground1,
             borderRadius: BorderRadius.circular(t.radiusMedium),
-            border: Border.all(
-              color: t.isDark
-                  ? t.colors.neutralStroke2
-                  : t.colors.transparentStroke,
-            ),
-            boxShadow: fluent2Shadows(
-              Fluent2StyleOf([style, t.components.charts], const {}),
-              t.shadows.shadow8,
-            ),
+            border: Border.all(color: fluent2FloatingLine(t, shadows)),
+            boxShadow: shadows,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,

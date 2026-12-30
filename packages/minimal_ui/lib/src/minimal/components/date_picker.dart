@@ -385,8 +385,9 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
     // confirmSelection.
     if (!widget.confirmSelection && !MinimalLayout.isCompact(context)) {
       final box = anchor.findRenderObject()! as RenderBox;
-      await MinimalMenu.popover<void>(
+      await minimalPopover<void>(
         context,
+        isWhole: true,
         anchor: box.localToGlobal(Offset.zero) & box.size,
         semanticLabel: widget.labelText,
         width: mode == MinimalDatePickerMode.time
@@ -1730,8 +1731,9 @@ class _MinimalDateTimePickerState extends State<MinimalDateTimePicker> {
     setState(() => _open = true);
     if (!MinimalLayout.isCompact(context)) {
       final box = _box.currentContext!.findRenderObject()! as RenderBox;
-      await MinimalMenu.popover<void>(
+      await minimalPopover<void>(
         context,
+        isWhole: true,
         anchor: box.localToGlobal(Offset.zero) & box.size,
         semanticLabel: widget.labelText,
         width: _DateMetrics.calendarWidthOf(context),

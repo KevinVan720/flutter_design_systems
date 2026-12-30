@@ -174,7 +174,7 @@ class AntBadge extends StatelessWidget {
     return AntSurface(
       face: AntFace(
         fill: _fill(part),
-        radius: double.infinity,
+        radius: part.roundEnd,
         shadows: [
           if (!phone) BoxShadow(color: part.colors.container, spreadRadius: 1),
         ],

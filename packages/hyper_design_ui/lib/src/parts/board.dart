@@ -19,6 +19,9 @@ export 'package:ui_core/ui_core.dart'
 // column's from there.
 const double _inset = 7, _corner = 16;
 
+// Over the first card, in the list that scrolls: the ring round it shows whole.
+const double _over = 6;
+
 /// A board: columns of cards that move within a column and from one to another,
 /// like the steps of a job. Each column is a grey group with white cards in it.
 /// The one in the hand floats, as glass, and a grey place opens where it will
@@ -125,7 +128,7 @@ class HyperBoard<T extends Object> extends StatelessWidget {
       controller: controller,
       semanticLabel: semanticLabel,
       motion: HyperMotion.fold,
-      itemsPadding: const EdgeInsets.fromLTRB(_inset, 0, _inset, _inset),
+      itemsPadding: const EdgeInsets.fromLTRB(_inset, _over, _inset, _inset),
       slotBuilder: (context) => HyperSurface(
         feel: part.feel,
         face: HyperFace(
@@ -229,14 +232,14 @@ class _Heading extends StatelessWidget {
     final c = theme.colors;
     final column = details.column;
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 48),
+      constraints: const BoxConstraints(minHeight: 48 - _over),
       child: Padding(
         // The name stands over the cards' own words.
         padding: const EdgeInsetsDirectional.fromSTEB(
           _inset + 14,
           6,
           _inset,
-          6,
+          6 - _over,
         ),
         child: Row(
           children: [

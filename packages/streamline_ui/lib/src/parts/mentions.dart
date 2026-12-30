@@ -77,6 +77,7 @@ class StreamlineMentions extends StatelessWidget {
     return RawMentions(
       triggers: triggers,
       highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       pieceStyle: (mention) =>
           TextStyle(color: colour(mention), fontWeight: FontWeight.w600),
       pieceDecoration: (mention) => BoxDecoration(

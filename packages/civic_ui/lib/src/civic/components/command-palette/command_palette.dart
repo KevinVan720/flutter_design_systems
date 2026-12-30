@@ -66,6 +66,7 @@ Future<void> showCivicCommandPalette({
     // Its top stays put while the results change under the typing.
     alignment: Alignment.topCenter,
     palette: (run) => RawCommandPalette(
+      focusedByKeysOnly: true,
       commands: commands,
       onSelected: run,
       // Seven and a half rows: a longer list shows it goes on.

@@ -9,6 +9,7 @@ import '../styled.dart';
 import '../theme.dart';
 import 'corners.dart';
 import 'menu_lead.dart';
+import 'relief.dart';
 import 'windows.dart';
 
 /// Fluent's menu panel round the rows a kit menu hands it (the menu bar's,
@@ -58,7 +59,7 @@ class Fluent2MenuSurface extends StatelessWidget {
             side: fluent2Border(
               t,
               look,
-              t.isDark ? t.colors.neutralStroke2 : t.colors.transparentStroke,
+              fluent2FloatingLine(t, t.shadows.shadow16),
             ),
             radius: BorderRadius.circular(t.radiusMedium),
             shape: look.outline(t, RawCorner.small),

@@ -17,6 +17,7 @@ class AntCorners with Diagnosticable {
     required this.sm,
     required this.base,
     required this.lg,
+    this.fullMaxRadius,
   });
 
   /// The computer's, from the [radius] of a button.
@@ -64,6 +65,29 @@ class AntCorners with Diagnosticable {
   /// A card, a menu, a dialog, a large button: 8.
   final double lg;
 
+  /// The most a round end's corner may be: a round button's, a floating
+  /// button's and a badge's. Null, as the makers have it: half their height,
+  /// however tall they are.
+  ///
+  /// Under 24 the corners with a number of their own, a key's cap, the ends of a
+  /// code's field, shrink alike: at 12 they have half of theirs, at 0 none.
+  final double? fullMaxRadius;
+
+  /// These with the values given changed.
+  AntCorners copyWith({
+    double? xs,
+    double? sm,
+    double? base,
+    double? lg,
+    double? fullMaxRadius,
+  }) => AntCorners(
+    xs: xs ?? this.xs,
+    sm: sm ?? this.sm,
+    base: base ?? this.base,
+    lg: lg ?? this.lg,
+    fullMaxRadius: fullMaxRadius ?? this.fullMaxRadius,
+  );
+
   /// The corner of a control of [size].
   double of(AntSize size) => switch (size) {
     AntSize.small => sm,
@@ -71,7 +95,7 @@ class AntCorners with Diagnosticable {
     AntSize.large => lg,
   };
 
-  List<double> get _all => [xs, sm, base, lg];
+  List<double?> get _all => [xs, sm, base, lg, fullMaxRadius];
 
   /// Between [a] and [b].
   static AntCorners lerp(AntCorners a, AntCorners b, double t) => a == b
@@ -81,6 +105,9 @@ class AntCorners with Diagnosticable {
           sm: lerpDouble(a.sm, b.sm, t)!,
           base: lerpDouble(a.base, b.base, t)!,
           lg: lerpDouble(a.lg, b.lg, t)!,
+          fullMaxRadius: a.fullMaxRadius != null && b.fullMaxRadius != null
+              ? lerpDouble(a.fullMaxRadius, b.fullMaxRadius, t)
+              : (t < 0.5 ? a : b).fullMaxRadius,
         );
 
   @override
@@ -97,7 +124,8 @@ class AntCorners with Diagnosticable {
       ..add(DoubleProperty('xs', xs))
       ..add(DoubleProperty('sm', sm))
       ..add(DoubleProperty('base', base))
-      ..add(DoubleProperty('lg', lg));
+      ..add(DoubleProperty('lg', lg))
+      ..add(DoubleProperty('fullMaxRadius', fullMaxRadius, defaultValue: null));
   }
 }
 

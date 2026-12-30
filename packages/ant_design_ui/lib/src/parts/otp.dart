@@ -241,6 +241,7 @@ class AntOtp extends StatelessWidget {
           : c.border,
     );
     final inner = BorderSide(color: part.look.sideColor ?? c.border);
+    final round = Radius.circular(part.corner(8));
     final style = part.text(
       part.type.large.copyWith(fontSize: 18, height: 1),
       part.ink(c.text),
@@ -254,14 +255,14 @@ class AntOtp extends StatelessWidget {
           first: first,
           last: last,
           corners: BorderRadius.horizontal(
-            left: first ? radius?.topLeft ?? _round : Radius.zero,
-            right: last ? radius?.topRight ?? _round : Radius.zero,
+            left: first ? radius?.topLeft ?? round : Radius.zero,
+            right: last ? radius?.topRight ?? round : Radius.zero,
           ),
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.horizontal(
-            left: first ? _round : Radius.zero,
-            right: last ? _round : Radius.zero,
+            left: first ? round : Radius.zero,
+            right: last ? round : Radius.zero,
           ),
           child: ColoredBox(
             color: part.look.backgroundColor ?? c.container,
@@ -297,8 +298,6 @@ class AntOtp extends StatelessWidget {
       ),
     );
   }
-
-  static const Radius _round = Radius.circular(8);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {

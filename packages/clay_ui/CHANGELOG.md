@@ -8,6 +8,7 @@
   slider, a progress bar, a radio button and a person's picture stay round.
 - What stands in a `ClayCard` and a `ClayGroup` keeps its room above the seam along their foot, in a theme that has a
   crisp one (`ClayRelief.edgeSoftness`). The seam took its height from the room below. In Clay's own theme nothing changes.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 - The glow round what has the focus has the corners of a style's own shape as far out as it reaches, and square ones
   round a square part. It had the shape's own radius out there, and was rounded round a square corner.
 

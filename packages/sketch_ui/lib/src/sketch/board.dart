@@ -185,45 +185,47 @@ class SketchBoard<T extends Object> extends StatelessWidget {
             : 0.02 * details.lift.value,
         child: child,
       ),
-      child: SketchScribble(
-        shown: states.contains(WidgetState.focused),
-        width: 40,
-        gap: 3,
+      child: SketchFrame(
         seed: seed,
-        child: SketchFrame(
-          seed: seed,
-          decoration: sketchDecoration(
-            theme,
-            layered,
-            SketchDecoration(
-              fill: c.raised,
-              edge: held ? c.textMuted : c.pencil,
-              stroke: theme.stroke,
-              emphasis: held ? 1 : 0,
-              overlay: pressed
-                  ? c.pressOverlay
-                  : states.contains(WidgetState.hovered) && !held
-                  ? c.hoverOverlay
-                  : null,
-              radii: theme.radiiFor(const RawCorners.all(RawCorner.small), box),
-            ),
-            corners: const RawCorners.all(RawCorner.small),
-            size: box,
-          ),
-          child: Padding(
-            padding: sketchPadding(
+        decoration:
+            sketchDecoration(
+              theme,
               layered,
-              context,
-              const EdgeInsets.all(SketchSpacing.medium),
-            ),
-            child: SizedBox(
-              width: double.infinity,
-              child: DefaultTextStyle.merge(
-                style: theme.textTheme.body
-                    .merge(layered.textStyle)
-                    .copyWith(color: layered.foregroundColor ?? c.text),
-                child: child,
+              SketchDecoration(
+                fill: c.raised,
+                edge: held ? c.textMuted : c.pencil,
+                stroke: theme.stroke,
+                emphasis: held ? 1 : 0,
+                overlay: pressed
+                    ? c.pressOverlay
+                    : states.contains(WidgetState.hovered) && !held
+                    ? c.hoverOverlay
+                    : null,
+                radii: theme.radiiFor(
+                  const RawCorners.all(RawCorner.small),
+                  box,
+                ),
               ),
+              corners: const RawCorners.all(RawCorner.small),
+              size: box,
+              // Drawn round in the ink of the focus, as a field is.
+            ).copyWith(
+              edge: states.contains(WidgetState.focused) ? c.accent : null,
+              emphasis: states.contains(WidgetState.focused) ? 1 : null,
+            ),
+        child: Padding(
+          padding: sketchPadding(
+            layered,
+            context,
+            const EdgeInsets.all(SketchSpacing.medium),
+          ),
+          child: SizedBox(
+            width: double.infinity,
+            child: DefaultTextStyle.merge(
+              style: theme.textTheme.body
+                  .merge(layered.textStyle)
+                  .copyWith(color: layered.foregroundColor ?? c.text),
+              child: child,
             ),
           ),
         ),

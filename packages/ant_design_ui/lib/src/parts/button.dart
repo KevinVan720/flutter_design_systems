@@ -254,7 +254,7 @@ class AntButton extends StatelessWidget {
 
   double _radius(AntPart part) => switch (shape) {
     AntButtonShape.standard => part.isMobile ? part.corners.base : part.radius,
-    _ => double.infinity,
+    _ => part.roundEnd,
   };
 
   // The computer's.

@@ -26,7 +26,9 @@ class AntPageRoute<T> extends RawPageRoute<T> {
     super.requestFocus,
   }) : super(
          builder: (context) => AntSight(
-           child: AntWayBack(child: Builder(builder: builder)),
+           child: RawStatusBarScrollToTop(
+             child: AntWayBack(child: Builder(builder: builder)),
+           ),
          ),
          transitionsBuilder: const AntPageTransitionsBuilder(),
        );
@@ -62,7 +64,9 @@ class AntPage<T> extends RawPage<T> {
   }) : super(transitionsBuilder: const AntPageTransitionsBuilder());
 
   @override
-  Widget get child => AntSight(child: AntWayBack(child: super.child));
+  Widget get child => AntSight(
+    child: RawStatusBarScrollToTop(child: AntWayBack(child: super.child)),
+  );
 }
 
 /// The transition of a [AntPageRoute], for a page a router makes

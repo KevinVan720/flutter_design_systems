@@ -63,5 +63,98 @@ void main() {
       final bottom = tester.getBottomLeft(find.text('On my way.')).dy;
       expect(bottom, lessThanOrEqualTo(600));
     });
+
+    group('as a keyboard comes', () {
+      Future<ScrollController> thread(WidgetTester tester) async {
+        await tester.runAsync(c.refresh);
+        tester.view
+          ..physicalSize = const Size(390, 800)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final scroll = ScrollController();
+        addTearDown(scroll.dispose);
+        await tester.pumpWidget(
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Builder(
+              builder: (context) => Padding(
+                padding: MediaQuery.viewInsetsOf(context),
+                child: SingleChildScrollView(
+                  controller: scroll,
+                  child: TaskThread(
+                    model: c,
+                    task: 'ST-101',
+                    day: (_, name) => Text(name),
+                    bubble: (_, item) => SizedBox(
+                      height: 120,
+                      child: Text(item.comment.text.$1),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        return scroll;
+      }
+
+      Future<void> keyboard(WidgetTester tester, List<double> heights) async {
+        for (final high in heights) {
+          tester.view.viewInsets = FakeViewPadding(bottom: high);
+          await tester.pump();
+          await tester.pump();
+        }
+      }
+
+      testWidgets('its end stays in view', (tester) async {
+        final scroll = await thread(tester);
+        scroll.jumpTo(scroll.position.maxScrollExtent);
+        await tester.pump();
+        await keyboard(tester, [40, 160, 340]);
+        expect(scroll.position.maxScrollExtent, greaterThan(0));
+        expect(scroll.offset, scroll.position.maxScrollExtent);
+        await keyboard(tester, [200, 0]);
+        expect(scroll.offset, scroll.position.maxScrollExtent);
+      });
+
+      testWidgets(
+        'its end stays in view as the field grows, or what one scrolled to',
+        (tester) async {
+          final scroll = await thread(tester);
+          await keyboard(tester, [340]);
+          final end = scroll.position.maxScrollExtent;
+          tester.view.physicalSize = const Size(390, 700);
+          await tester.pump();
+          await tester.pump();
+          expect(scroll.position.maxScrollExtent, greaterThan(end + 50));
+          expect(scroll.offset, scroll.position.maxScrollExtent);
+          await tester.drag(find.byType(TaskThread), const Offset(0, 80));
+          await tester.pumpAndSettle();
+          final read = scroll.offset;
+          expect(read, lessThan(scroll.position.maxScrollExtent - 40));
+          tester.view.physicalSize = const Size(390, 690);
+          await tester.pump();
+          await tester.pump();
+          // The page has 10 less, and what stands over the field stays there.
+          expect(scroll.offset, moreOrLessEquals(read + 10, epsilon: 1));
+        },
+      );
+
+      testWidgets('what one reads further up stays over the field', (
+        tester,
+      ) async {
+        final scroll = await thread(tester);
+        tester.view.physicalSize = const Size(390, 500);
+        await tester.pump();
+        expect(scroll.position.maxScrollExtent, greaterThan(60));
+        scroll.jumpTo(30);
+        await tester.pump();
+        await keyboard(tester, [40, 160]);
+        expect(scroll.offset, 190);
+        await keyboard(tester, [60, 0]);
+        expect(scroll.offset, 30);
+      });
+    });
   });
 }

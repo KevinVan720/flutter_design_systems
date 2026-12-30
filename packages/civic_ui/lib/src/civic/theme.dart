@@ -631,8 +631,9 @@ final class CivicThemeData with Diagnosticable {
   /// An app's own palette names, for that brightness
   /// ([RawNamedPalette.swatchesFor]), its action colour, then as many as it
   /// gives of the background pages stand on, the page (cards, fields and lists)
-  /// and the text, each drawn as given. Civic's errors, successes and focus
-  /// plate stay its own.
+  /// and the text, each drawn as given. What lies between a page and its text (an
+  /// open list, another person's message, a rule, a quiet word) follows the two.
+  /// Civic's errors, successes and focus plate stay its own.
   ///
   /// ```dart
   /// const harbour = RawNamedPalette(
@@ -656,10 +657,34 @@ final class CivicThemeData with Diagnosticable {
       action: swatches.first,
     );
     if (swatches.length == 1) return made;
+    if (swatches.length == 2) {
+      return made.copyWith(scaffoldBackground: swatches[1]);
+    }
+    // What lies between the page and its words is Civic's own share of the
+    // way from one to the other, so an open list on a brown page is brown.
+    final page = swatches[2];
+    final ink = swatches.length > 3 ? swatches[3] : made.textPrimary;
+    final dark = made.isDark;
+    Color toward(Color colour, double share) =>
+        Color.alphaBlend(colour.withValues(alpha: share), page);
+    final rule = toward(ink, dark ? 0.21 : 0.3);
     return made.copyWith(
       scaffoldBackground: swatches[1],
-      background: swatches.length > 2 ? swatches[2] : null,
-      textPrimary: swatches.length > 3 ? swatches[3] : null,
+      background: page,
+      surface: toward(ink, dark ? 0.05 : 0.055),
+      textPrimary: ink,
+      textSecondary: toward(ink, 0.76),
+      textDisabled: toward(ink, dark ? 0.48 : 0.6),
+      secondaryFill: toward(made.action, dark ? 0.2 : 0.13),
+      secondaryEdge: toward(made.action, dark ? 0.45 : 0.4),
+      border: dark ? toward(ink, 0.83) : ink,
+      rule: rule,
+      floatingEdge: dark ? toward(ink, 0.39) : rule,
+      disabledFill: toward(ink, dark ? 0.07 : 0.11),
+      tones: {
+        ...made.tones,
+        CivicTone.neutral: (toward(ink, dark ? 0.1 : 0.09), ink),
+      },
     );
   }
 

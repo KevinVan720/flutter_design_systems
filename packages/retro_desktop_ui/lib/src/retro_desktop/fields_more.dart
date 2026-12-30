@@ -49,12 +49,17 @@ class RetroDesktopTextArea extends StatelessWidget {
     this.errorText,
     this.error,
     this.lines = 4,
+    this.maxLines,
     this.suggestion,
     this.enabled = true,
     this.focusNode,
     this.autofocus = false,
     this.onChanged,
-  }) : assert(lines > 1);
+  }) : assert(lines > 1),
+       assert(
+         maxLines == null || maxLines >= lines,
+         'maxLines is no less than lines.',
+       );
 
   /// {@macro retro_desktop.controller}
   final TextEditingController? controller;
@@ -90,6 +95,10 @@ class RetroDesktopTextArea extends StatelessWidget {
 
   /// How many lines the box shows.
   final int lines;
+
+  /// The most lines it grows to: it is as high as its words from [lines] up to here, and scrolls from there on. Null:
+  /// the box keeps its [lines].
+  final int? maxLines;
 
   /// How the text could go on, whole, from its first letter: while the caret is
   /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
@@ -132,6 +141,7 @@ class RetroDesktopTextArea extends StatelessWidget {
     error: error,
     style: style,
     lines: lines,
+    maxLines: maxLines,
     suggestion: suggestion,
     enabled: enabled,
     focusNode: focusNode,
@@ -169,6 +179,7 @@ class RetroDesktopTextArea extends StatelessWidget {
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(IntProperty('lines', lines, defaultValue: 4))
+      ..add(IntProperty('maxLines', maxLines, defaultValue: null))
       ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'enabled: false'))
       ..add(

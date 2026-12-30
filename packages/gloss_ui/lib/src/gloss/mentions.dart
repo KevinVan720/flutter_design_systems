@@ -80,6 +80,8 @@ class GlossMentions extends StatelessWidget {
         Color.lerp(c.well, ink(mention), light ? 0.14 : 0.24)!;
     return RawMentions(
       triggers: triggers,
+      highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       pieceStyle: (mention) => TextStyle(
         color: RawPalette.readableTone(
           ink(mention),

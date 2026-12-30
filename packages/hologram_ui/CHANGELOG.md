@@ -1,3 +1,28 @@
+## 5.8.0
+
+### Added
+
+- `HologramThemeData.fullMaxRadius`: the most a round end's corner may be, on an icon button, a chip, a badge, a tag in a
+  field and a slide to confirm. Null, as before, is half their height; with a small number they are as square as the rest.
+
+### Changed
+
+- With `HologramEffects.outline` under 1 what floats over the page, a menu, a popover, a list, a calendar, a dialog, keeps
+  a thin quiet line between its brackets. With brackets alone the words under it were cut in the open. What stands in the
+  page keeps its brackets alone.
+
+### Fixed
+
+- With square panels a dialog, a sheet, an action sheet, a command palette, a board's cards and a toolbar are square too.
+  They kept corners of 2 to 6.
+- A `HologramCheckbox` is no rounder than its own corner of 5 where `controlRadius` is over 10. With 26 it was a circle and
+  read as a radio button.
+- A `HologramStat` with a `history` stands in an `IntrinsicHeight` or an `IntrinsicWidth`, as in a row of tiles that are
+  all as tall as the tallest. The layout failed there and nothing showed.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
+- `HologramDialPicker`: the notch stands clear of the value. At three o'clock it touched one as long as "26.5 °C".
+- A picture before a menu's row keeps its shape. A person's round one was squeezed to the width of a sign.
+
 ## 5.7.0
 
 ### Added

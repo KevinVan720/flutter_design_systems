@@ -631,59 +631,61 @@ class BrutalScreen extends StatelessWidget {
           )
         : column;
     final framed = width >= 600 && !sheet;
-    return ColoredBox(
-      color: sheet ? c.surface : c.paper,
-      child: Padding(
-        padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
-        child: Column(
-          mainAxisSize: sheet ? MainAxisSize.min : MainAxisSize.max,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ?bar,
-            if (sheet) Flexible(child: content) else Expanded(child: content),
-            // The foot, on its rule. A toast stands above it, as a Scaffold
-            // keeps a snackbar above its persistent footer buttons.
-            if (foot != null)
-              RawToasterKeepClear(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const BrutalRule(),
-                    // Its action ends on the page column's end edge: past
-                    // the column's widest the page centres it.
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final side =
-                            margin +
-                            (constraints.maxWidth - (_pageWidth + 2 * margin))
-                                    .clamp(0.0, double.infinity) /
-                                2;
-                        return Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            side,
-                            BrutalSpacing.regular,
-                            side,
-                            BrutalSpacing.regular + media.padding.bottom,
-                          ),
-                          child: framed
-                              ? Align(
-                                  alignment: AlignmentDirectional.centerEnd,
-                                  child: ConstrainedBox(
-                                    constraints: const BoxConstraints(
-                                      maxWidth: 360,
+    return RawStatusBarScrollToTop(
+      child: ColoredBox(
+        color: sheet ? c.surface : c.paper,
+        child: Padding(
+          padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+          child: Column(
+            mainAxisSize: sheet ? MainAxisSize.min : MainAxisSize.max,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ?bar,
+              if (sheet) Flexible(child: content) else Expanded(child: content),
+              // The foot, on its rule. A toast stands above it, as a Scaffold
+              // keeps a snackbar above its persistent footer buttons.
+              if (foot != null)
+                RawToasterKeepClear(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const BrutalRule(),
+                      // Its action ends on the page column's end edge: past
+                      // the column's widest the page centres it.
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final side =
+                              margin +
+                              (constraints.maxWidth - (_pageWidth + 2 * margin))
+                                      .clamp(0.0, double.infinity) /
+                                  2;
+                          return Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              side,
+                              BrutalSpacing.regular,
+                              side,
+                              BrutalSpacing.regular + media.padding.bottom,
+                            ),
+                            child: framed
+                                ? Align(
+                                    alignment: AlignmentDirectional.centerEnd,
+                                    child: ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        maxWidth: 360,
+                                      ),
+                                      child: foot,
                                     ),
-                                    child: foot,
-                                  ),
-                                )
-                              : foot,
-                        );
-                      },
-                    ),
-                  ],
+                                  )
+                                : foot,
+                          );
+                        },
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

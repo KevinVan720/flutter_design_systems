@@ -1320,12 +1320,15 @@ class CyberdeckPopover extends StatelessWidget {
       theme.popoverStyle,
       theme.menuStyle,
     ], const {});
-    final border = cyberdeckBorder(
+    final border = cyberdeckWholeEdge(
       theme,
-      RawCorner.medium,
-      corners: layered.corners,
-      shape: layered.shape,
-      borderRadius: layered.borderRadius,
+      cyberdeckBorder(
+        theme,
+        RawCorner.medium,
+        corners: layered.corners,
+        shape: layered.shape,
+        borderRadius: layered.borderRadius,
+      ),
     );
     final room =
         layered.padding(dir) ?? const EdgeInsets.all(CyberdeckSpacing.regular);
@@ -1436,12 +1439,15 @@ class CyberdeckHoverCard extends StatelessWidget {
       theme.popoverStyle,
       theme.menuStyle,
     ], const {});
-    final border = cyberdeckBorder(
+    final border = cyberdeckWholeEdge(
       theme,
-      RawCorner.medium,
-      corners: layered.corners,
-      shape: layered.shape,
-      borderRadius: layered.borderRadius,
+      cyberdeckBorder(
+        theme,
+        RawCorner.medium,
+        corners: layered.corners,
+        shape: layered.shape,
+        borderRadius: layered.borderRadius,
+      ),
     );
     final least = layered.minimumSize?.width ?? 120;
     return RawPopover(
@@ -1540,12 +1546,15 @@ class CyberdeckTooltip extends StatelessWidget {
     final layered = RawStyleOf([style, theme.tooltipStyle], const {});
     final words = message ?? richMessage!.toPlainText();
     final least = layered.minimumSize;
-    final border = cyberdeckBorder(
+    final border = cyberdeckWholeEdge(
       theme,
-      RawCorner.extraSmall,
-      corners: layered.corners,
-      shape: layered.shape,
-      borderRadius: layered.borderRadius,
+      cyberdeckBorder(
+        theme,
+        RawCorner.extraSmall,
+        corners: layered.corners,
+        shape: layered.shape,
+        borderRadius: layered.borderRadius,
+      ),
     );
     return RawTooltipSemantics(
       child: _DeckTipGuard(
@@ -1818,12 +1827,15 @@ class CyberdeckMenu extends StatelessWidget {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.menuStyle], const {});
-    final border = cyberdeckBorder(
+    final border = cyberdeckWholeEdge(
       theme,
-      RawCorner.medium,
-      corners: layered.corners,
-      shape: layered.shape,
-      borderRadius: layered.borderRadius,
+      cyberdeckBorder(
+        theme,
+        RawCorner.medium,
+        corners: layered.corners,
+        shape: layered.shape,
+        borderRadius: layered.borderRadius,
+      ),
     );
     final least = layered.minimumSize?.width ?? 180;
     return RawPopover(
@@ -2061,12 +2073,13 @@ class _DeckMenuRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
-    return RawButton(
+    return RawMenuRow(
       mouseCursor: cyberdeckCursor([style, theme.menuStyle]),
       onPressed: item.onPressed == null ? null : onSelected,
-      semanticLabel: item.semanticLabel ?? cyberdeckSemanticLabelOf(item.label),
+      semanticLabel:
+          item.semanticLabel ?? cyberdeckSemanticLabelOf(item.label) ?? '',
       checked: item.checked,
-      builder: (context, states, _) {
+      builder: (context, states) {
         final layered = RawStyleOf([style, theme.menuStyle], states);
         final (:fill, :ink, :active) = cyberdeckMenuRowColors(
           theme,
@@ -2178,12 +2191,15 @@ class CyberdeckContextMenu extends StatelessWidget {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.menuStyle], const {});
-    final border = cyberdeckBorder(
+    final border = cyberdeckWholeEdge(
       theme,
-      RawCorner.medium,
-      corners: layered.corners,
-      shape: layered.shape,
-      borderRadius: layered.borderRadius,
+      cyberdeckBorder(
+        theme,
+        RawCorner.medium,
+        corners: layered.corners,
+        shape: layered.shape,
+        borderRadius: layered.borderRadius,
+      ),
     );
     final least = layered.minimumSize?.width ?? 180;
     return RawContextMenu(

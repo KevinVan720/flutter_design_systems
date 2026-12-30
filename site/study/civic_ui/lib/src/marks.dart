@@ -344,8 +344,48 @@ class _AtEnd extends StatelessWidget {
   );
 }
 
+/// [child] with Civic's mark of the focus round it while it is [shown]: the
+/// yellow ring of a field with its black line within, which is seen on white
+/// too. The line lies [out] of the child's edge, or within it.
+class _FocusRing extends StatelessWidget {
+  const _FocusRing({
+    required this.shown,
+    this.round = false,
+    required this.out,
+    required this.child,
+  });
+
+  final bool shown, round;
+  final double out;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    fit: StackFit.passthrough,
+    children: [
+      child,
+      Positioned.fill(
+        left: -out,
+        top: -out,
+        right: -out,
+        bottom: -out,
+        child: IgnorePointer(
+          child: CivicWell(
+            focused: shown,
+            circle: round,
+            edge: 0,
+            edgeColor: const Color(0x00000000),
+            fill: const Color(0x00000000),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
 /// A row to be pressed, to the sides of its card. Under a pointer it is a
-/// little darker; the keyboard's focus is Civic's yellow round it.
+/// little darker; the keyboard's focus is Civic's ring within it.
 class _PressRow extends StatelessWidget {
   const _PressRow({
     super.key,
@@ -387,13 +427,9 @@ class _PressRow extends StatelessWidget {
             : states.contains(WidgetState.hovered)
             ? Color.lerp(t.background, t.surface, .6)!
             : t.background.withValues(alpha: 0),
-        child: DecoratedBox(
-          position: DecorationPosition.foreground,
-          decoration: BoxDecoration(
-            border: states.contains(WidgetState.focused)
-                ? Border.all(color: t.focus, width: 4)
-                : null,
-          ),
+        child: _FocusRing(
+          shown: states.contains(WidgetState.focused),
+          out: -CivicMetrics.focusRing,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 56),
             child: Padding(
@@ -493,34 +529,42 @@ class _Fold extends StatelessWidget {
           builder: (context, states, _) {
             final near =
                 states.contains(WidgetState.hovered) ||
-                states.contains(WidgetState.pressed) ||
-                states.contains(WidgetState.focused);
-            final ink = near ? c.textPrimary : c.textSecondary;
-            return ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 32),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: CivicSpacing.s4,
-                children: [
-                  Flexible(
-                    child: Text(label, style: quiet.copyWith(color: ink)),
-                  ),
-                  AnimatedRotation(
-                    turns: !open
-                        ? 0
-                        : Directionality.of(context) == TextDirection.ltr
-                        ? .25
-                        : -.25,
-                    duration: rawReduceMotionOf(context)
-                        ? Duration.zero
-                        : const Duration(milliseconds: 150),
-                    child: Icon(
-                      LucideIcons.chevronRightDir,
-                      size: 16,
-                      color: ink,
+                states.contains(WidgetState.pressed);
+            final focused = states.contains(WidgetState.focused);
+            final ink = focused
+                ? c.onFocus
+                : near
+                ? c.textPrimary
+                : c.textSecondary;
+            return CivicSurface(
+              fill: c.focus.withValues(alpha: 0),
+              focused: focused,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 32),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: CivicSpacing.s4,
+                  children: [
+                    Flexible(
+                      child: Text(label, style: quiet.copyWith(color: ink)),
                     ),
-                  ),
-                ],
+                    AnimatedRotation(
+                      turns: !open
+                          ? 0
+                          : Directionality.of(context) == TextDirection.ltr
+                          ? .25
+                          : -.25,
+                      duration: rawReduceMotionOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 150),
+                      child: Icon(
+                        LucideIcons.chevronRightDir,
+                        size: 16,
+                        color: ink,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             );
           },
@@ -1124,19 +1168,24 @@ class _Pressed extends StatelessWidget {
       semanticLabel: label,
       excludeSemantics: true,
       builder: (context, states, _) {
-        final theme = context.civicTheme;
+        final picture = child;
+        // A person's picture is round, an agent's square.
+        final round = picture is _Face && !_agentSigns.containsKey(picture.who);
         return RawTapTargetPadding(
-          child: DecoratedBox(
-            position: DecorationPosition.foreground,
-            decoration: BoxDecoration(
-              color: states.contains(WidgetState.pressed)
-                  ? theme.textPrimary.withValues(alpha: .3)
-                  : null,
-              border: states.contains(WidgetState.focused)
-                  ? Border.all(color: theme.focus, width: 4)
-                  : null,
+          child: _FocusRing(
+            shown: states.contains(WidgetState.focused),
+            round: round,
+            out: CivicMetrics.focusEdgeGrowth,
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                color: states.contains(WidgetState.pressed)
+                    ? context.civicTheme.textPrimary.withValues(alpha: .3)
+                    : null,
+                shape: round ? BoxShape.circle : BoxShape.rectangle,
+              ),
+              child: child,
             ),
-            child: child,
           ),
         );
       },

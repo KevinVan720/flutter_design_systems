@@ -23,6 +23,7 @@
   on a page that still slides in or in a window that gets another size. They kept the place it had at the press.
 - The month in a date picker's card grows by a week without an error in a theme that has no motion, and under Reduce
   Motion.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 5.11.0
 

@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../parts/key_focus.dart';
+import '../../parts/relief.dart';
 import '../../theme.dart';
 import '../charts/charts.dart' show Fluent2ChartHue;
 
@@ -561,9 +562,7 @@ class _Readout extends StatelessWidget {
             color: t.colors.neutralBackground1,
             borderRadius: BorderRadius.circular(t.radiusMedium),
             border: Border.all(
-              color: t.isDark
-                  ? t.colors.neutralStroke2
-                  : t.colors.transparentStroke,
+              color: fluent2FloatingLine(t, t.shadows.shadow8),
             ),
             boxShadow: t.shadows.shadow8,
           ),

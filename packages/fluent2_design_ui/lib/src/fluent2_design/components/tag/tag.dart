@@ -643,7 +643,9 @@ double _tagCorner(
 ) => fluent2CornerOf(
   styled,
   size.height,
-  shape == Fluent2TagShape.circular ? size.height / 2 : t.radiusMedium,
+  shape == Fluent2TagShape.circular
+      ? fluent2RoundEnd(t.shapeScheme.corners, size.height)
+      : t.radiusMedium,
 ).clamp(0, size.height / 2).toDouble();
 
 // A style's corners held over a tag's own (a circular tag's capsule, a

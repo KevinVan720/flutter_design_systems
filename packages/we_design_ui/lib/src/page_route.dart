@@ -24,7 +24,8 @@ class WePageRoute<T> extends RawPageRoute<T> {
     super.allowSnapshotting,
     super.requestFocus,
   }) : super(
-         builder: (context) => WeSight(child: builder(context)),
+         builder: (context) =>
+             WeSight(child: RawStatusBarScrollToTop(child: builder(context))),
          transitionsBuilder: const WePageTransitionsBuilder(),
        );
 }
@@ -59,7 +60,8 @@ class WePage<T> extends RawPage<T> {
   }) : super(transitionsBuilder: const WePageTransitionsBuilder());
 
   @override
-  Widget get child => WeSight(child: super.child);
+  Widget get child =>
+      WeSight(child: RawStatusBarScrollToTop(child: super.child));
 }
 
 /// The transition of a [WePageRoute], for a page a router makes

@@ -9,6 +9,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
+import 'scroll_area.dart' show HyperFocusFrame;
 import 'select.dart';
 
 /// One action behind the arrow of a [HyperSplitButton].
@@ -222,16 +223,17 @@ class _HyperSplitButtonState extends State<HyperSplitButton> {
     final outer = HyperPart(context, layers, details.states);
     final ink = _ink(outer);
     final height = part.height(widget.size.height);
-    return HyperSurface(
+    final radius = _isLarge ? 16.0 : 100.0;
+    final half = HyperSurface(
       states: part.states,
       feel: part.feel,
       wash: widget._primary ? const Color(0xFF000000) : null,
       face: HyperFace(
         fill: ink.withValues(alpha: details.isOpen && !main ? 0.08 : 0),
-        radius: _isLarge ? 16 : 100,
+        radius: radius,
         smooth: _isLarge ? HyperFace.soft : 0,
-        lineGap: widget._primary ? 2.5 : -2,
-        line: part.isFocused ? 1 : 0,
+        lineGap: -2.5,
+        line: part.isFocused && !widget._primary ? 1 : 0,
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -278,6 +280,15 @@ class _HyperSplitButtonState extends State<HyperSplitButton> {
           ),
         ),
       ),
+    );
+    if (!widget._primary) return half;
+    // On the accent, in the colour of its words, and inside this half.
+    return HyperFocusFrame(
+      part: part,
+      radius: radius,
+      inside: 2,
+      color: ink.withValues(alpha: 1),
+      child: half,
     );
   }
 }

@@ -2,8 +2,20 @@
 
 ### Fixed
 
+- With `CyberdeckFocus.outline` a field with the focus has one frame, its own edge in the outline. It had a second frame
+  round the first. In error the outline goes close round the red edge.
+- Where edges are brackets (`CyberdeckLineStyle.brackets`), what lies over the page has a whole edge: a list, a menu, a
+  popover, a tooltip and a calendar opened from its field. What they covered looked out at their open sides.
+- The list of a `CyberdeckCombobox`, a `CyberdeckTagInput` and a `CyberdeckMentions` marks its value and one more row,
+  the pointer's or the keys', as a `CyberdeckSelect`'s does. The value looked like the row the keys are on.
+- The keys in an open `CyberdeckSelect` go on from its value. They began at the first row.
+- The words in a field stand in its middle with what is beside them, at 200 % text too. With several lines the button at
+  the end keeps to the last one. It stayed on the first.
 - With a corner scale's `fullMaxRadius` the brackets and the focus of a part with full corners stand at its cut, and a
   sheet's own cut is no deeper than it. They reached half the part's height.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
+- A month that a date field opens has its whole edge, also where a theme's cards are held by their corners alone, and
+  on a phone it is as wide as its field.
 
 ## 5.11.0
 

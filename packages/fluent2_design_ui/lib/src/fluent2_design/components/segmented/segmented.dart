@@ -188,7 +188,9 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
     final corner = fluent2CornerOf(
       base.shape ?? fluent2RadiusOutline(t, base.borderRadius),
       height,
-      Fluent2Layout.padded(context) ? height / 2 : t.radiusMedium,
+      Fluent2Layout.padded(context)
+          ? fluent2RoundEnd(t.shapeScheme.corners, height)
+          : t.radiusMedium,
     ).clamp(0, height / 2).toDouble();
     // A style's corners round the strip's outer corners: the segment (and
     // the thumb) at either end takes that end's, every other corner the

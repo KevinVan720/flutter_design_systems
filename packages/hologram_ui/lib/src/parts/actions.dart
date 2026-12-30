@@ -1152,7 +1152,7 @@ class HologramToolbar extends StatelessWidget {
               kind: HologramSurfaceKind.plane,
               color: look.sideColor,
               effects: look.effects,
-              radius: theme.controlRadius + 2,
+              radius: hologramRounder(theme.controlRadius, 2, own: 10),
               child: Padding(
                 padding:
                     look.padding(Directionality.of(context)) ??

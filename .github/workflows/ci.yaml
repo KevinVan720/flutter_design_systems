@@ -257,9 +257,9 @@ jobs:
     # to no pictures on the processor (site/tool/scroll_pictures_test.mjs). Previews come from a slow server too, and one
     # whose files fail offers to try again (site/tool/slow_server_test.mjs). The site is built on the packages in
     # this commit while any of them has a version pub.dev doesn't (a release on its way), and otherwise on the released
-    # ones, as it is deployed. Each part builds the site and checks every fifth look; what is no look's own, the first
-    # part checks.
-    name: Docs previews fit their frames and log no errors (${{ matrix.part }}/5)
+    # ones, as it is deployed. Each part builds the site: five check every fifth look each, and one what is no look's
+    # own.
+    name: Docs ${{ matrix.name }}
     needs: changes
     if: needs.changes.outputs.site == 'true'
     runs-on: ubuntu-latest
@@ -267,7 +267,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5]
+        include:
+          - {name: previews fit their frames and log no errors (1/5), part: "1"}
+          - {name: previews fit their frames and log no errors (2/5), part: "2"}
+          - {name: previews fit their frames and log no errors (3/5), part: "3"}
+          - {name: previews fit their frames and log no errors (4/5), part: "4"}
+          - {name: previews fit their frames and log no errors (5/5), part: "5"}
+          - {name: "pages keep their rows, their focus and their settings", part: pages}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
@@ -287,37 +293,42 @@ jobs:
           python3 site/tool/serve.py --port 8000 &
           until curl -sf http://127.0.0.1:8000/docs/ > /dev/null; do sleep 1; done
       - name: This part's looks
+        if: ${{ matrix.part != 'pages' }}
         run: |
           node -p '"LOOKS=" + Object.keys(JSON.parse(fs.readFileSync("site/looks.json")))
             .filter((_, i) => i % 5 === ${{ matrix.part }} - 1)' | tee -a "$GITHUB_ENV"
       - name: Every example fits its frame
+        if: ${{ matrix.part != 'pages' }}
         run: node site/tool/preview_fit_test.mjs --widths one --looks "$LOOKS"
       - name: No page or preview logs an error
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part != 'pages' }}
         run: node site/tool/preview_errors_test.mjs --looks "$LOOKS"
       - name: A preview gives the page its focus back
-        if: ${{ !cancelled() && matrix.part == 1 }}
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 'pages' }}
         run: node site/tool/page_focus_test.mjs
       - name: Previews come from a slow server, and a failed one tries again
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 1 }}
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 'pages' }}
         run: node site/tool/slow_server_test.mjs
       - name: A page and a script of two builds work together
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 1 }}
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 'pages' }}
         run: node site/tool/mixed_builds_test.mjs
       - name: The addresses of a discontinued look lead somewhere
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 1 }}
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 'pages' }}
         run: node site/tool/old_addresses_test.mjs
       - name: Every page keeps its rows at every width
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 1 }}
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 'pages' }}
         run: node site/tool/page_layout_test.mjs
-      - name: Under Adjust a page shows what these examples show
+      - name: Stint makes room for a phone's keyboard
         if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 1 }}
+        run: node site/tool/phone_keyboard_test.mjs
+      - name: Under Adjust a page shows what these examples show
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 'pages' }}
         run: node site/tool/adjust_acts.mjs --check
       - name: What Adjust changes reaches the running app
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 1 }}
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 'pages' }}
         run: node site/tool/adjust_page_test.mjs
       - name: Stint scrolls without pictures drawn on the processor
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part != 'pages' }}
         run: node site/tool/scroll_pictures_test.mjs --looks "$LOOKS"
 
   stint:

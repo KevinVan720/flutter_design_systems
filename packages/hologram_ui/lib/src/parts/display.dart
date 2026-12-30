@@ -83,7 +83,7 @@ class HologramBadge extends StatelessWidget {
         tone: tone,
         color: look.sideColor,
         effects: look.effects,
-        radius: 999,
+        radius: hologramRoundEnd(theme),
         raised: over,
         child: ConstrainedBox(
           constraints: BoxConstraints(

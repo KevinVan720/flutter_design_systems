@@ -72,6 +72,7 @@ class BrutalMentions extends StatelessWidget {
       pieceStyle: (mention) => TextStyle(color: c.onColor(block(mention))),
       pieceDecoration: (mention) => BoxDecoration(color: block(mention)),
       highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       surfaceBuilder: (context, list) => SizedBox(
         width: math.min(
           MediaQuery.textScalerOf(context).scale(_width),

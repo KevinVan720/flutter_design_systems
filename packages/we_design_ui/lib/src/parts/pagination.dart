@@ -134,6 +134,8 @@ class WePagination extends StatelessWidget {
           fill: open ? c.fill : const Color(0x00000000),
           veil: part.veil,
           radius: part.corners.control,
+          // Its neighbours are close.
+          focusGap: -2,
         ),
         child: SizedBox.fromSize(
           size: size,
@@ -160,7 +162,7 @@ class WePagination extends StatelessWidget {
       _cell(
         Size(size, reach),
         part.surface(
-          WeFace(veil: part.veil, radius: part.corners.control),
+          WeFace(veil: part.veil, radius: part.corners.control, focusGap: -2),
           child: SizedBox.square(
             dimension: size,
             child: Center(

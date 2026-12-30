@@ -22,6 +22,7 @@ class PolariscopeCard extends StatelessWidget {
     required this.child,
     this._padding,
     this.bands,
+    this.focused = false,
     this.style,
   });
 
@@ -36,6 +37,10 @@ class PolariscopeCard extends StatelessWidget {
 
   /// The colour this plate holds at rest, or null for the theme's.
   final PolariscopeBands? bands;
+
+  /// Whether the keyboard's focus is on it: the tint slides over the plate as over
+  /// a key. For a card that an app presses as a whole, in a [RawButton] of its own.
+  final bool focused;
 
   /// Its style over [PolariscopeThemeData.cardStyle]: `backgroundColor` (its
   /// plate), `foregroundColor` and `textStyle` (its words), `borderRadius`,
@@ -57,6 +62,7 @@ class PolariscopeCard extends StatelessWidget {
       context,
       kind: PolariscopeCard,
       bands: bands,
+      focused: focused,
       child: Padding(
         padding:
             _padding ??

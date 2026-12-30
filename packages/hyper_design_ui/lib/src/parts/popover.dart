@@ -57,6 +57,8 @@ class HyperFloating extends StatelessWidget {
           : hyperGrowsFrom(opened, part.direction),
       face: HyperFace(
         fill: c.menu,
+        edge: part.floatEdge,
+        edgeWidth: part.floatEdge == null ? 0 : 1,
         material: HyperMaterial.glass,
         radius: 22,
         smooth: HyperFace.soft,

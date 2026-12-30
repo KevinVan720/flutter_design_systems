@@ -310,7 +310,8 @@ RawPopoverPlacement _placement(
   return RawPopoverPlacement(
     align: align,
     gap: 0,
-    margin: grid.cellWidth,
+    // Up to the window's edge, to stay in its button's columns.
+    margin: 0,
     preferredExtent: grid.lines(6),
     matchAnchorWidth: false,
   );

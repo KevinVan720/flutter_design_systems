@@ -24,6 +24,7 @@ import 'package:ui_core_test/round_ends.dart';
 import 'package:ui_core_test/select_beside_combobox.dart';
 import 'package:ui_core_test/sheet.dart';
 import 'package:ui_core_test/small_parts.dart';
+import 'package:ui_core_test/states_read.dart';
 import 'package:ui_core_test/status_bar.dart';
 import 'package:ui_core_test/swipe_back.dart';
 import 'package:ui_core_test/text_actions.dart';
@@ -811,6 +812,19 @@ void _statusBar() {
   );
 }
 
+/// [testStatusBarTap]'s example.
+void _statusBarTap() {
+  testStatusBarTap(
+    app: (brightness, home) => PlannerApp(brightness: brightness, home: home),
+    pages: {
+      'a page': (context) => const PlannerPage(
+        topBar: PlannerTopBar(title: Text('Today')),
+        body: SizedBox(height: 2000),
+      ),
+    },
+  );
+}
+
 /// A page over the app's tab bar.
 class PlannerShell extends StatelessWidget {
   /// A shell.
@@ -1046,6 +1060,24 @@ void _fieldLine() {
         minLines: 1,
         maxLines: 6,
         trailing: mark,
+      ),
+    },
+  );
+}
+
+/// The states_read library's example.
+void _statesRead() {
+  testStatesRead(
+    loadFonts: () => loadFontManifest(package: 'planner_ui'),
+    apps: {
+      'light': (child) => PlannerApp(home: child),
+      'dark': (child) => PlannerApp(brightness: Brightness.dark, home: child),
+    },
+    parts: {
+      'select': () => PlannerSelect(
+        options: const ['Draft', 'Review', 'Final'],
+        value: 'Review',
+        onChanged: (_) {},
       ),
     },
   );
@@ -1390,6 +1422,7 @@ void main() {
     expect(_avatarGroup, isNotNull);
     expect(_namedDateRanges, isNotNull);
     expect(_statusBar, isNotNull);
+    expect(_statusBarTap, isNotNull);
     expect(_figures, isNotNull);
     expect(_pageKeyboard, isNotNull);
     expect(_sheetPlace, isNotNull);
@@ -1402,6 +1435,7 @@ void main() {
     expect(_menuSheet, isNotNull);
     expect(_selectBesideCombobox, isNotNull);
     expect(_fieldLine, isNotNull);
+    expect(_statesRead, isNotNull);
     expect(_panelTheme, isNotNull);
     expect(_toast, isNotNull);
     expect(_hint, isNotNull);

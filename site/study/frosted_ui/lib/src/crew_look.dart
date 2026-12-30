@@ -90,7 +90,9 @@ class _Face extends StatelessWidget {
                 )
               : DecoratedBox(
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(context.cornerOf(size * .3)),
+                    borderRadius: BorderRadius.circular(
+                      context.cornerOf(size * .3),
+                    ),
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,

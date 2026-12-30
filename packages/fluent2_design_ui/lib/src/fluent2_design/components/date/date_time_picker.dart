@@ -282,6 +282,7 @@ class _Fluent2DateTimePickerState extends State<Fluent2DateTimePicker> {
         controller: _portal,
         width: _monthWidth(context) + 2 * t.spacing.m + 2,
         maxHeight: 640,
+        isWhole: true,
         onDismiss: _hide,
         popover: (context) => Fluent2PopoverSurface(
           padding: EdgeInsets.all(t.spacing.m),

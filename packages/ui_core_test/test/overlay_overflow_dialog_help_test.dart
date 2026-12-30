@@ -10,8 +10,8 @@ import 'package:ui_core_test/ui_core_test.dart';
 
 import 'behaviour_harness.dart';
 
-void _phone(WidgetTester tester) {
-  tester.view.physicalSize = const Size(390, 844);
+void _phone(WidgetTester tester, [Size size = const Size(390, 844)]) {
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 }
@@ -39,6 +39,8 @@ void main() {
       required RawPopoverFit fit,
       bool shrinks = false,
       bool list = false,
+      Size size = const Size(390, 844),
+      double top = 540,
     }) async {
       final Widget month = SizedBox(
         width: 336,
@@ -51,11 +53,11 @@ void main() {
               )
             : Wrap(children: [for (final d in _days) _key(d)]),
       );
-      _phone(tester);
+      _phone(tester, size);
       await tester.pumpWidget(
         harness(
           Padding(
-            padding: const EdgeInsets.only(top: 540, left: 16),
+            padding: EdgeInsets.only(top: top, left: 16),
             child: Align(
               alignment: Alignment.topLeft,
               child: RawPopover(
@@ -136,6 +138,19 @@ void main() {
         expect(report.problems, isEmpty);
       });
     }
+
+    testWidgets('passes a month over its field on a screen lower than itself', (
+      tester,
+    ) async {
+      final report = await calendar(
+        tester,
+        fit: RawPopoverFit.whole,
+        shrinks: true,
+        size: const Size(568, 280),
+        top: 60,
+      );
+      expect(report, hasNoDesignProblems);
+    });
 
     testWidgets('passes a list that shrinks to the room below and scrolls', (
       tester,

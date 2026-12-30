@@ -3706,9 +3706,8 @@ class ExpressiveDateTimePicker extends StatelessWidget {
     final strings = ExpressiveLocalizations.of(context);
     final raw = RawWidgetsLocalizations.of(context);
     DateTime? when;
-    await showExpressivePopover(
+    await showExpressivePickerPopover(
       context,
-      padding: EdgeInsets.zero,
       label: label ?? strings.date,
       builder: (popover) => SingleChildScrollView(
         child: SizedBox(

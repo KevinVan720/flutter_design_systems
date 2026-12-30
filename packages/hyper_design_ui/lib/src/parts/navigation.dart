@@ -24,6 +24,7 @@ import 'foot_veil.dart';
 import 'kit.dart';
 import 'pill_row.dart';
 import 'places.dart';
+import 'row_face.dart' show hyperRowHover;
 
 /// One place of a [HyperScaffold].
 ///
@@ -546,14 +547,17 @@ class _HyperScaffoldState extends State<HyperScaffold> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              HyperIconButton.plain(
-                style: const HyperStyle(
-                  minimumSize: WidgetStatePropertyAll(Size(46, 38)),
+              // As the places beside it: the line of focus on its own edge.
+              HyperToolbarScope(
+                child: HyperIconButton.plain(
+                  style: const HyperStyle(
+                    minimumSize: WidgetStatePropertyAll(Size(46, 38)),
+                  ),
+                  icon: const HyperIcon(HyperIcons.sidebar, size: 22),
+                  semanticLabel: RawWidgetsLocalizations.of(context)
+                      .showSidebarTooltip,
+                  onPressed: () => setState(() => _side = true),
                 ),
-                icon: const HyperIcon(HyperIcons.sidebar, size: 22),
-                semanticLabel: RawWidgetsLocalizations.of(context)
-                    .showSidebarTooltip,
-                onPressed: () => setState(() => _side = true),
               ),
               // Wider than the window, the places scroll.
               Flexible(
@@ -604,10 +608,12 @@ class _HyperScaffoldState extends State<HyperScaffold> {
         states: states,
         feel: part.feel,
         washes: index != widget.selectedIndex,
+        hoverBy: hyperRowHover,
         face: HyperFace(
           fill: part.colors.bar.withValues(alpha: 0),
           radius: 100,
           line: part.isFocused ? 1 : 0,
+          lineGap: -2.5,
         ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 38),
@@ -999,18 +1005,20 @@ class _BarPiece extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final part = HyperPart(context, layers, const {});
+    final spread = fixed
+        ? const EdgeInsets.symmetric(horizontal: -6, vertical: -4)
+        : const EdgeInsets.symmetric(horizontal: 4.8, vertical: -2.7);
     final row = HyperPillRow(
       index: selected,
       expand: true,
       onCarried: fixed ? null : onSelected,
-      spread: fixed
-          ? const EdgeInsets.symmetric(horizontal: -6, vertical: -4)
-          : const EdgeInsets.symmetric(horizontal: 4.8, vertical: -2.7),
+      spread: spread,
       pill: (context, held) => _pill(part, layers, held: held),
       children: places,
     );
-    final whole = _NameSize(
+    final whole = _BarPlaces(
       most: _most(context, part),
+      spread: spread,
       child: group == null ? row : group!(row),
     );
     if (fixed) return SizedBox(width: double.infinity, child: whole);
@@ -1028,17 +1036,26 @@ class _BarPiece extends StatelessWidget {
   }
 }
 
-// How far the names under a bar's icons may grow with the reader's text.
-class _NameSize extends InheritedWidget {
-  const _NameSize({required this.most, required super.child});
+// What the places in a bar at the foot share.
+class _BarPlaces extends InheritedWidget {
+  const _BarPlaces({
+    required this.most,
+    required this.spread,
+    required super.child,
+  });
 
+  // How far the names under the icons may grow with the reader's text.
   final double most;
 
-  static double of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_NameSize>()?.most ?? 1.3;
+  // How far the pill reaches past its place.
+  final EdgeInsets spread;
+
+  static _BarPlaces? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_BarPlaces>();
 
   @override
-  bool updateShouldNotify(_NameSize old) => most != old.most;
+  bool updateShouldNotify(_BarPlaces old) =>
+      most != old.most || spread != old.spread;
 }
 
 // The ground of a bar that stands at the foot from side to side: solid on a
@@ -1281,6 +1298,7 @@ class HyperNavigationRail extends StatelessWidget {
                           destination: destination,
                           open: index == selectedIndex,
                           wide: extended,
+                          least: 60,
                           states: states,
                           layers: layers,
                         ),
@@ -1386,6 +1404,7 @@ class _Place extends StatelessWidget {
     required this.states,
     required this.layers,
     this.fills = false,
+    this.least = 0,
   });
 
   final HyperDestination destination;
@@ -1393,6 +1412,9 @@ class _Place extends StatelessWidget {
 
   /// Whether it brings its own face when it is open: no pill lies under it.
   final bool fills;
+
+  /// How wide it is at least with its name under its icon.
+  final double least;
 
   final Set<WidgetState> states;
   final List<HyperStyle?> layers;
@@ -1412,11 +1434,16 @@ class _Place extends StatelessWidget {
         feel: part.feel,
         // The pill under the open place answers for it.
         washes: wide && (!open || fills),
+        hoverBy: hyperRowHover,
+        // The line of the keyboard goes round the pill's shape.
+        overhang: wide
+            ? EdgeInsets.zero
+            : _BarPlaces.of(context)?.spread ?? EdgeInsets.zero,
         face: HyperFace(
           fill: open && fills ? c.chosen : c.chosen.withValues(alpha: 0),
           radius: part.feel.corners == 0 ? 0 : 100,
           line: part.isFocused ? 1 : 0,
-          lineGap: wide ? -2.5 : 0,
+          lineGap: -2.5,
         ),
         child: wide
             ? _row(part, ink)
@@ -1466,7 +1493,7 @@ class _Place extends StatelessWidget {
   );
 
   Widget _stack(HyperPart part, TextStyle style) => ConstrainedBox(
-    constraints: const BoxConstraints(minHeight: 54),
+    constraints: BoxConstraints(minWidth: least, minHeight: 54),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
       child: HyperWords(
@@ -1496,7 +1523,7 @@ class _Place extends StatelessWidget {
             // end in dots where they have no room.
             Builder(
               builder: (context) => MediaQuery.withClampedTextScaling(
-                maxScaleFactor: _NameSize.of(context),
+                maxScaleFactor: _BarPlaces.of(context)?.most ?? 1.3,
                 child: Text(
                   destination.label,
                   maxLines: 1,

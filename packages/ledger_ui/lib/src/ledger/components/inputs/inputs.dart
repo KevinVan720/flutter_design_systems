@@ -1299,7 +1299,12 @@ class LedgerSearchField extends StatelessWidget {
           Expanded(
             child: RawTapTargetPadding(
               minSize: so.tapTargetSize ?? Size(0, height - 2),
-              child: Center(child: field),
+              child: Center(
+                child: ledgerCapCenter(
+                  so.textStyleIn(t.search.medium, t.textPrimary),
+                  field,
+                ),
+              ),
             ),
           ),
           if (onCleared != null && controller != null)

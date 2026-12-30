@@ -220,7 +220,7 @@ class _FieldTag extends StatelessWidget {
       kind: HologramSurfaceKind.chip,
       states: {if (focused) WidgetState.focused, if (off) WidgetState.disabled},
       effects: effects,
-      radius: 999,
+      radius: hologramRoundEnd(theme),
       child: Padding(
         padding: EdgeInsetsDirectional.fromSTEB(
           10,
@@ -256,7 +256,7 @@ class _FieldTag extends StatelessWidget {
                       kind: HologramSurfaceKind.quiet,
                       states: states,
                       effects: effects,
-                      radius: 999,
+                      radius: hologramRoundEnd(theme),
                       child: SizedBox.square(
                         dimension: hologramGlyphSize(context, 14) + 6,
                         child: Center(

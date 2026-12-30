@@ -799,7 +799,7 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
     );
 
     final active = _gesturesActive;
-    return _SheetLayout(
+    final sheet = _SheetLayout(
       state: this,
       devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
       child: GestureDetector(
@@ -820,6 +820,13 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
           child: surface,
         ),
       ),
+    );
+    if (ModalRoute.of(context) is! _ModalSheetRoute) return sheet;
+    // Nothing under a modal sheet hears of a tap on an iPhone's status bar: it
+    // leads what is in the sheet to its top.
+    return PrimaryScrollController(
+      controller: _scroll,
+      child: RawStatusBarScrollToTop(child: sheet),
     );
   }
 }

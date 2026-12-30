@@ -2,12 +2,18 @@
 
 ### Fixed
 
+- A command under the pointer in a menu and in a command palette, and the one a palette opens on, has a quiet fill. The
+  lamp and the lit legend are the keys' alone: before, the palette's first command looked chosen.
 - A corner scale's `fullMaxRadius` is the most a round end reaches, in an `ApplianceChip` and in every part a style gives
   the full step. It did nothing in Appliance. Lamps, knobs, a radio key and a person's picture stay round.
 - In a theme squarer than Appliance's own, an `ApplianceBadge`, a link's light, a table's row, a date's figures and an
   `ApplianceSkeleton` are square too. They kept corners of 4 and 5.
 - The lamp of a latching `ApplianceIconButton` whose style names its `corners` keeps clear of them. It stood where the
   theme's corner would have left room.
+- A part whose style has a `shape` has it at its edge, too: the groove and the recess round a square key are square,
+  those round a cut key are cut, and the place that opens for a drawer in an `ApplianceBoard` has the drawer's shape.
+  Round a square key they had round corners.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 5.9.1
 

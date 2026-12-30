@@ -5,6 +5,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme/style.dart';
 import 'button.dart';
+import 'calendar.dart' show HyperDayWidth;
 import 'common.dart';
 import 'pickers.dart';
 
@@ -125,9 +126,10 @@ class _HyperTimeWheelsState extends State<HyperTimeWheels> {
     final size = MediaQuery.textScalerOf(context).scale(16) / 16;
     return SizedBox(
       // Two wheels are narrower than the buttons under them.
-      width:
-          math.max(104.0 * wheels.length, 248) *
-          math.max(1, math.min(size, 1.3)),
+      width: math.max(
+        math.max(104.0 * wheels.length, 248) * math.max(1, math.min(size, 1.3)),
+        HyperDayWidth.weekOf(context),
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

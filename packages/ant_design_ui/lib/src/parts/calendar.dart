@@ -412,7 +412,7 @@ class _AntCalendarState extends State<AntCalendar> {
         day.inMonth &&
         (day.selected || isStart || isEnd || day.inRange || day.inPreview);
     final off = part.isDisabled || !day.inMonth;
-    const corner = Radius.circular(4);
+    final corner = Radius.circular(part.corner(4));
     final open = day.inRange || day.inPreview;
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),

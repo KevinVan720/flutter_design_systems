@@ -29,6 +29,7 @@
 - The line of the focus round a square piece is square. Its corners were round.
 - The line of the focus is stronger, and as thin as before: in 3 to 1 against the plain edge that it takes the place of, on
   an empty `AuroraCheckbox` say. The lit dot of an `AuroraPageDots` has it round it, as the others.
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 1.0.1
 

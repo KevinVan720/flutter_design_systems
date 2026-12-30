@@ -47,7 +47,7 @@ void main() {
       );
       Color ink(String label) =>
           DefaultTextStyle.of(tester.element(find.text(label))).style.color!;
-      expect(ground('Signs'), Color.alphaBlend(c.fill, c.card));
+      expect(ground('Signs'), Color.alphaBlend(c.line, c.card));
       expect(ground('Maps'), c.card);
       expect(ink('Signs'), ink('Maps'));
     });
@@ -93,12 +93,17 @@ void main() {
         ),
       );
       Finder row(String label) => find.widgetWithText(WeMenuRow, label);
-      expect(_in(row('Today'), _veiled()), findsOneWidget);
-      expect(_in(row('Tasks'), _veiled()), findsNothing);
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-      await tester.pumpAndSettle();
+      // Under a finger no row is marked: there is no Return to see it for.
       expect(_in(row('Today'), _veiled()), findsNothing);
-      expect(_in(row('Tasks'), _veiled()), findsOneWidget);
+      for (final (key, at, other) in const [
+        (LogicalKeyboardKey.arrowDown, 'Tasks', 'Today'),
+        (LogicalKeyboardKey.arrowUp, 'Today', 'Tasks'),
+      ]) {
+        await tester.sendKeyEvent(key);
+        await tester.pumpAndSettle();
+        expect(_in(row(at), _veiled()), findsOneWidget);
+        expect(_in(row(other), _veiled()), findsNothing);
+      }
     });
   }
 

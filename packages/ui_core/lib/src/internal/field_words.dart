@@ -506,6 +506,9 @@ class RenderFieldWordsRoom extends RenderProxyBox {
     if (!size.contains(position)) return false;
     final entry = _entry();
     if (entry == null || !entry.hasSize || !entry.attached) return false;
+    // Something between the two that lets a press through, a MouseRegion with
+    // `opaque: false`, answers false for an entry that has it already.
+    if (result.path.any((met) => identical(met.target, entry))) return true;
     final toRoom = entry.getTransformTo(this);
     if (!MatrixUtils.transformRect(toRoom, entry.reach).contains(position)) {
       return false;

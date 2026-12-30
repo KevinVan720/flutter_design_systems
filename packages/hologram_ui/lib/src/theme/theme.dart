@@ -134,6 +134,7 @@ class HologramThemeData with Diagnosticable {
     this.density = HologramDensity.standard,
     this.controlRadius = 10,
     this.panelRadius = 14,
+    this.fullMaxRadius,
     this.tapTargets = defaultTapTargets,
     this.glyphs = lucide,
     this.extensions = RawThemeExtensions.empty,
@@ -327,6 +328,17 @@ class HologramThemeData with Diagnosticable {
 
   /// A card's, a menu's or a dialog's corner radius (14).
   final double panelRadius;
+
+  /// The most a round end's corner may be: an icon button's, a chip's, a
+  /// badge's, a tag's in a field and a slide to confirm's. Null, the look's
+  /// own: half their height, however tall they are.
+  ///
+  /// With a small number they are as square as the other parts:
+  ///
+  /// ```dart
+  /// HologramThemeData.dark().copyWith(controlRadius: 3, panelRadius: 4, fullMaxRadius: 7)
+  /// ```
+  final double? fullMaxRadius;
 
   /// The least a part takes a tap over, for a finger and for a pointer:
   /// [defaultTapTargets] unless given. [HologramTheme] declares them round
@@ -722,6 +734,7 @@ class HologramThemeData with Diagnosticable {
     HologramDensity? density,
     double? controlRadius,
     double? panelRadius,
+    double? fullMaxRadius,
     RawTapTargets? tapTargets,
     RawGlyphs? glyphs,
     RawThemeExtensions? extensions,
@@ -839,6 +852,7 @@ class HologramThemeData with Diagnosticable {
     density: density ?? this.density,
     controlRadius: controlRadius ?? this.controlRadius,
     panelRadius: panelRadius ?? this.panelRadius,
+    fullMaxRadius: fullMaxRadius ?? this.fullMaxRadius,
     tapTargets: tapTargets ?? this.tapTargets,
     glyphs: glyphs ?? this.glyphs,
     extensions: extensions ?? this.extensions,
@@ -965,6 +979,9 @@ class HologramThemeData with Diagnosticable {
       density: RawDensity.lerp(a.density, b.density, t),
       controlRadius: l(a.controlRadius, b.controlRadius),
       panelRadius: l(a.panelRadius, b.panelRadius),
+      fullMaxRadius: a.fullMaxRadius != null && b.fullMaxRadius != null
+          ? l(a.fullMaxRadius!, b.fullMaxRadius!)
+          : near.fullMaxRadius,
       tapTargets: near.tapTargets,
       glyphs: near.glyphs,
       extensions: RawThemeExtensions.lerp(a.extensions, b.extensions, t),
@@ -1083,6 +1100,7 @@ class HologramThemeData with Diagnosticable {
       other.density == density &&
       other.controlRadius == controlRadius &&
       other.panelRadius == panelRadius &&
+      other.fullMaxRadius == fullMaxRadius &&
       other.tapTargets == tapTargets &&
       other.glyphs == glyphs &&
       other.extensions == extensions &&
@@ -1198,6 +1216,7 @@ class HologramThemeData with Diagnosticable {
     density,
     controlRadius,
     panelRadius,
+    fullMaxRadius,
     tapTargets,
     glyphs,
     extensions,
@@ -1320,6 +1339,7 @@ class HologramThemeData with Diagnosticable {
       )
       ..add(DoubleProperty('controlRadius', controlRadius, defaultValue: 10))
       ..add(DoubleProperty('panelRadius', panelRadius, defaultValue: 14))
+      ..add(DoubleProperty('fullMaxRadius', fullMaxRadius, defaultValue: null))
       ..add(
         DiagnosticsProperty<HologramMerges>(
           'merges',

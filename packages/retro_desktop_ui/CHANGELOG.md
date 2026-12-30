@@ -1,3 +1,15 @@
+## 5.10.0
+
+### Added
+
+- `RetroDesktopTextField.maxLines` and `RetroDesktopTextArea.maxLines`: the box is as high as its words from `lines` up
+  to `maxLines`, and scrolls from there on. A message field that starts at one line has `maxLines: 6`. Without it a box
+  keeps its `lines`, as before.
+
+### Fixed
+
+- A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
+
 ## 5.9.0
 
 ### Added

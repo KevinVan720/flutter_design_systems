@@ -140,9 +140,8 @@ void main() {
     expect(find.text('More actions'), findsNothing);
   });
 
-  testWidgets('the palette\'s highlighted row and its hovered row differ', (
-    tester,
-  ) async {
+  testWidgets('the palette marks one row: the keys take the mark off the row '
+      'the pointer rests on', (tester) async {
     await pumpCarbon(
       tester,
       SizedBox(
@@ -160,12 +159,6 @@ void main() {
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await mouse.addPointer(location: Offset.zero);
     addTearDown(mouse.removePointer);
-    // The pointer rests on Settings (the highlight follows it there); then
-    // the keys move the highlight up while the pointer stays.
-    await mouse.moveTo(tester.getCenter(find.text('Settings')));
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
-    await tester.pumpAndSettle();
     CarbonMenuRow row(String label) => tester.widget<CarbonMenuRow>(
       find.ancestor(of: find.text(label), matching: find.byType(CarbonMenuRow)),
     );
@@ -182,13 +175,19 @@ void main() {
                     .decoration
                 as BoxDecoration)
             .color;
-    // The row Enter runs carries the zigzag; the row under the pointer a
-    // lighter wash of its own.
+    // The pointer rests on Settings, the mark with it; then the keys move the
+    // mark up while the pointer stays.
+    await mouse.moveTo(tester.getCenter(find.text('Settings')));
+    await tester.pumpAndSettle();
+    expect(wash('Settings'), isNotNull);
+    expect(row('Settings').focused, isFalse);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pumpAndSettle();
+    // As in IBM's lists: one row is marked, the one Enter runs, with the focus
+    // rule once a key has moved to it.
     expect(row('Open shelf').focused, isTrue);
     expect(row('Settings').focused, isFalse);
-    expect(wash('Settings'), isNotNull);
-    expect(wash('Open shelf'), isNotNull);
-    expect(wash('Open shelf'), isNot(wash('Settings')));
+    expect(wash('Settings'), isNull);
     expect(wash('New book'), isNull);
   });
 

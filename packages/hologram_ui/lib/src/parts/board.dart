@@ -98,7 +98,10 @@ class HologramBoard<T extends Object> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = HologramTheme.of(context);
-    final corner = (theme.panelRadius - _inset + 2).clamp(4.0, 16.0);
+    // Concentric with the column's, and square with it.
+    final corner = theme.panelRadius < 14
+        ? theme.panelRadius * 8 / 14
+        : math.min(16.0, theme.panelRadius - _inset + 2);
     return RawBoard<T>(
       columns: columns,
       labelOf: labelOf,

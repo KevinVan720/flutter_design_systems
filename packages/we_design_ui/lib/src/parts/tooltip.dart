@@ -71,7 +71,8 @@ class WeTooltip extends StatelessWidget {
       placement: RawPopoverPlacement(
         side: side,
         align: RawPopoverAlign.center,
-        gap: 4,
+        // Clear of the line of focus round what it is about.
+        gap: 8,
         matchAnchorWidth: false,
         maxWidth: 240,
         preferredExtent: side.isVertical ? 48 : 120,

@@ -163,7 +163,7 @@ class AntFollowEnd extends StatelessWidget {
             AntFace(
               fill: c.elevated,
               line: part.pick(c.border, c.primary.hover, c.primary.active),
-              radius: double.infinity,
+              radius: part.roundEnd,
               shadows: AntElevation.floating.shadows(isDark: c.isDark),
             ),
             child: ConstrainedBox(

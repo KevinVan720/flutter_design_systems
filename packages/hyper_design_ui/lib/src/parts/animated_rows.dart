@@ -2,9 +2,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../face/outline.dart';
 import '../theme/motion.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'list_tile.dart' show HyperRowPlace, hyperRowCorners;
 import 'rise.dart';
 
 /// A column of rows that follows its [items]: give it the new list, and what
@@ -58,7 +60,20 @@ class HyperAnimatedRows<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => RawAnimatedRows<T>(
     items: items,
-    itemBuilder: itemBuilder,
+    itemBuilder: (context, item) {
+      final row = itemBuilder(context, item);
+      final block = HyperRowPlace.of(context).corners;
+      if (block == HyperRoundedCorners.none || spacing > 0) return row;
+      // Rows of one block: the first and the last have its corners.
+      return HyperRowPlace(
+        corners: hyperRowCorners(
+          block,
+          isFirst: items.isNotEmpty && items.first == item,
+          isLast: items.isNotEmpty && items.last == item,
+        ),
+        child: row,
+      );
+    },
     keyOf: keyOf,
     spacing: spacing,
     motion:

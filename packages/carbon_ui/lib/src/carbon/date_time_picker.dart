@@ -134,7 +134,7 @@ class CarbonDateTimePicker extends StatelessWidget {
             margin: CarbonSpacing.spacing03,
             matchAnchorWidth: false,
             maxWidth: 760,
-            preferredExtent: 380,
+            fit: RawPopoverFit.whole,
           ),
           anchorBuilder: (context, anchor) => RawDateTimeField(
             value: value,

@@ -36,7 +36,10 @@ class _SidePanes extends StatelessWidget {
                 _SideLine(
                   key: context.terminal.commandSpot,
                   w.searchOrAsk,
-                  leading: Text('/', style: context.termTheme.dimStyle),
+                  leading: Builder(
+                    builder: (context) =>
+                        Text('/', style: context.termTheme.dimStyle),
+                  ),
                   end: termKeysShown(context)
                       ? Text(
                           termKeyLabel(
@@ -103,14 +106,17 @@ class _SidePanes extends StatelessWidget {
                     final agent = only == null ? null : agentOf(only);
                     return _SideLine(
                       agent?.name ?? crew.titleOf(talk),
-                      leading: Text(
-                        agent != null
-                            ? _agentSign
-                            : only != null
-                            ? _personSign
-                            : _groupSign,
-                        style: TextStyle(
-                          color: only == null ? null : _inkOf(context, only),
+                      // In the row's own ink where the row is filled.
+                      leading: Builder(
+                        builder: (context) => Text(
+                          agent != null
+                              ? _agentSign
+                              : only != null
+                              ? _personSign
+                              : _groupSign,
+                          style: TextStyle(
+                            color: only == null ? null : _inkOf(context, only),
+                          ),
                         ),
                       ),
                       selected:
@@ -186,7 +192,7 @@ class _SideLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = context.termTheme, w = context.words;
+    final w = context.words;
     final marked = switch (state) {
       RawWorkState.working ||
       RawWorkState.needsYou ||
@@ -196,9 +202,13 @@ class _SideLine extends StatelessWidget {
     final ends = [
       if (marked) TermWorkMark(state: state!),
       if (count > 0)
-        Text(
-          w.number(count),
-          style: ink.boldStyle.copyWith(color: selected ? null : ink.warning),
+        Builder(
+          builder: (context) => Text(
+            w.number(count),
+            style: context.termTheme.boldStyle.copyWith(
+              color: selected ? null : context.termTheme.warning,
+            ),
+          ),
         ),
       if (shortcut case final key? when termKeysShown(context))
         Text(termKeyLabel(key)),
