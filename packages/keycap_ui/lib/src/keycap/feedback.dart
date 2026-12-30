@@ -758,7 +758,7 @@ enum KeycapTone {
   /// colourway, in light and dark mode.
   ///
   /// ```dart
-  /// KeycapTone.success.inkIn(KeycapTheme.of(context).colors)
+  /// KeycapTone.success.colorIn(KeycapTheme.of(context).colors)
   /// ```
   Color colorIn(KeycapColors colors) => switch (this) {
     KeycapTone.info => colors.info,
