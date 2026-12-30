@@ -22,7 +22,7 @@ import 'parts/corners.dart';
 /// ComicLink(Text('Read the issue'), onPressed: open)
 /// ```
 class ComicLink extends StatelessWidget {
-  /// A link with [child].
+  /// A link with [label].
   const ComicLink(
     this.label, {
     super.key,

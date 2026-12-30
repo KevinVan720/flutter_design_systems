@@ -17,11 +17,11 @@ A date range picker takes a first and a last day.
 - `required DateTime lastDate`: Last available day.
 - `RawDateRange? value`: Selected arrival and departure dates.
 - `ValueChanged<RawDateRange>? onChanged`: Receives the chosen interval.
-- `String? errorText`: What is wrong, under the month, as a text field shows it: its month takes the danger ink and says it is invalid.
-- `int months = 1`: How many months show side by side.
+- `String? errorText`: The error text under it; null when there is no error.
+- `int months = 1`: How many months it shows side by side.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
-- `DateTime? currentDate`: Overrides the device's today.
-- `int? firstWeekday`: The first column, Monday as 1 and Sunday as 7; null: the language's.
+- `DateTime? currentDate`: The day marked as today; the device's date when null.
+- `int? firstWeekday`: The first day of the week, `DateTime.monday` to `DateTime.sunday`; that of the app's language when null.
 
 ## Book a date range
 

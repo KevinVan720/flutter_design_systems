@@ -1,4 +1,4 @@
-/// Panels and speech raised over the page, with Comic's routes and overlays.
+/// Dialogs, sheets, menus, tooltips and messages.
 library;
 
 import 'package:ui_core/ui_core.dart';
@@ -76,7 +76,8 @@ class _Carried {
   );
 }
 
-/// Carries the current theme, text direction and localizations into a route on [navigator].
+/// Gives a route on [navigator] the theme, text direction and language of
+/// [context].
 Widget Function(BuildContext, Widget) comicCarryTo(
   BuildContext context,
   NavigatorState navigator,
@@ -110,7 +111,7 @@ class _ComicRoute<T> extends PopupRoute<T> with ComicScreenedRoute<T> {
   final bool dismissible;
   final bool dimBackground;
 
-  /// Stands at the start edge, the window's full height, and slides in from that edge.
+  /// Whether it comes from the side, at the full height of the window.
   final bool drawer;
   final String closeLabel;
   @override
@@ -198,7 +199,7 @@ class _ComicRoute<T> extends PopupRoute<T> with ComicScreenedRoute<T> {
   }
 }
 
-/// [curve] with its overshoot held at the end: a layer that travels to an edge stops on it.
+/// A [curve] that never goes past its end.
 class _HeldAtEdge extends Curve {
   const _HeldAtEdge(this.curve);
   final Curve curve;
@@ -248,9 +249,8 @@ class _DrawerFrame extends StatelessWidget {
   }
 }
 
-/// Raises a navigation drawer from the start edge, the window's full height, over a scrim: the phone's form of the
-/// side navigation. Escape, back and a press on the scrim close it, and focus returns to what opened it. Pop it with a
-/// value (the destination chosen) from inside, as a [ComicNavigationDrawer]'s `onDestinationSelected` does.
+/// Opens a navigation drawer from the side, for a phone. Completes with the
+/// value given to [Navigator.pop].
 ///
 /// ```dart
 /// showComicNavigationDrawer<int>(context, builder: (context) => ComicNavigationDrawer(destinations: items, selectedIndex: at, onDestinationSelected: (i) => Navigator.of(context).pop(i)))
@@ -268,9 +268,10 @@ Future<T?> showComicNavigationDrawer<T>(
   closeLabel: closeLabel,
 );
 
-/// Shows a dialog and returns the result passed to [Navigator.pop].
-/// Escape and back dismiss the dialog. Focus returns to the control that opened it.
-/// Set [barrierDismissible] to control whether tapping the backdrop dismisses it.
+/// Opens a dialog and completes with the value given to [Navigator.pop].
+///
+/// With [barrierDismissible] false, a press beside it doesn't close it; Escape
+/// and back still do.
 ///
 /// ```dart
 /// showComicDialog<void>(context, builder: (_) => ComicDialog(title: Text('Keep this issue?')))
@@ -295,13 +296,13 @@ Future<T?> showComicDialog<T>(
   );
 }
 
-/// A square drawn panel with a lettered title and wrapping action row.
+/// A dialog with a title, a text and buttons. Open it with [showComicDialog].
 ///
 /// ```dart
 /// ComicDialog(title: Text('Remove issue?'), message: Text('This cannot be undone.'), actions: [ComicButton.filled(onPressed: remove, child: Text('Remove'))])
 /// ```
 class ComicDialog extends StatelessWidget {
-  /// Creates a dialog, raised with [showComicDialog].
+  /// A dialog with [title].
   const ComicDialog({
     super.key,
     this.style,
@@ -314,31 +315,30 @@ class ComicDialog extends StatelessWidget {
     this.lettered = true,
   });
 
-  /// Its heading and route name.
+  /// The title. It is also the name of the dialog for a screen reader.
   final Widget title;
 
-  /// Whether the title is set in capitals in the Bangers display face. Pass
-  /// false to show the title as written in the body font, for names such as
-  /// file names.
+  /// Whether the title is in capital letters, in the font for titles. Set false
+  /// for names, such as the name of a file.
   final bool lettered;
 
-  /// An optional semantic status mark above the message.
+  /// Its state, which adds an icon above the text; null for none.
   final ComicTone? tone;
 
-  /// An optional caller-supplied graphic.
+  /// An icon in place of that of [tone].
   final Widget? icon;
 
-  /// A short explanation below the heading.
+  /// A short text below the title.
   final Widget? message;
 
-  /// Fields or other content; the panel scrolls when necessary.
+  /// The content below the text, such as fields.
   final List<Widget> content;
 
-  /// Actions from least to most prominent, in a row at the dialog's trailing end, the confirming one last (give it
-  /// the act button); where the row has no space, stacked each as wide as the dialog, the last on top.
+  /// The buttons, the main one last. Without room for a row they are one above
+  /// the other, with the main one on top.
   final List<Widget> actions;
 
-  /// Appearance above this surface's component theme.
+  /// Its style, over [ComicComponentThemes.dialogStyle].
   final ComicStyle? style;
   @override
   Widget build(BuildContext context) => _ModalPanel(
@@ -484,16 +484,11 @@ class _ModalPanel extends StatelessWidget {
   }
 }
 
-/// Raises a sheet from the page's foot on ui_core's [RawBottomSheetRoute], carrying its theme and direction. It
-/// travels in on a spring and stops at its edge, as tall as its content up to the window less 24; a drag down or a
-/// fling puts it away, and a [ComicBottomSheet] inside hands its scroll over to that drag. Escape, back and a press on
-/// the screen close it, and focus returns to what opened it.
+/// Opens a sheet from the bottom edge. The user can drag it down to close it.
 ///
-/// In a window [dialogFrom] wide it stands in the middle, as a dialog; null keeps it at the foot there too.
-///
-/// It opens on the root navigator unless [useRootNavigator] is false, at the bottom of the screen, over the tab bar
-/// of a `ComicAppShell` and a page's footer. A sheet on a place's own navigator (`useRootNavigator: false`) stands above
-/// the bar.
+/// In a window at least [dialogFrom] wide it is a dialog in the middle; null
+/// keeps it at the bottom. It covers the navigation bar of an app shell, unless
+/// [useRootNavigator] is false.
 ///
 /// ```dart
 /// showComicBottomSheet<void>(context, builder: (_) => ComicBottomSheet(title: Text('Details'), child: Text('Issue 12')))
@@ -552,10 +547,9 @@ class _SheetScope extends InheritedWidget {
       sheet.scrollController != old.sheet.scrollController;
 }
 
-/// A dialog that springs into view over a [ComicScreenScrim].
-/// The dialog appears immediately when reduced motion is enabled.
+/// The route of a dialog. Use [showComicDialog] to open one.
 class ComicDialogRoute<T> extends RawModalDialogRoute<T> {
-  /// Creates a [ComicDialogRoute] whose part [builder] builds.
+  /// A route for the dialog that [builder] builds.
   ComicDialogRoute({
     required Color screenColor,
     required WidgetBuilder builder,
@@ -596,11 +590,12 @@ class _Pop extends StatelessWidget {
         );
 }
 
-/// A sheet that slides up over a [ComicScreenScrim], at most 640 logical pixels
-/// wide. In a window [dialogFrom] wide (600 unless said) it stands in the middle,
-/// as a dialog; null keeps it at the foot there too.
+/// The route of a sheet. Use [showComicBottomSheet] to open one.
+///
+/// In a window at least [dialogFrom] wide, 600 by default, it is a dialog in
+/// the middle; null keeps it at the bottom.
 class ComicBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
-  /// Creates a [ComicBottomSheetRoute] whose panel [builder] builds.
+  /// A route for the sheet that [builder] builds.
   ComicBottomSheetRoute({
     required Color screenColor,
     required super.builder,
@@ -617,7 +612,7 @@ class ComicBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
              ComicScreenScrim(animation: animation, color: screenColor),
        );
 
-  /// The panel's widest.
+  /// The greatest width of the sheet.
   static const double maxWidth = 640;
 
   @override
@@ -682,13 +677,14 @@ class _AtBottomPainter extends BoxPainter {
   }
 }
 
-/// A scrollable drawn sheet, with a close control and optional actions.
+/// A sheet with a title, content and buttons. Open it with
+/// [showComicBottomSheet].
 ///
 /// ```dart
 /// ComicBottomSheet(title: Text('Details'), child: Text('Issue 12'))
 /// ```
 class ComicBottomSheet extends StatelessWidget {
-  /// Creates a sheet.
+  /// A sheet with [child] or [slivers]; give one of them.
   const ComicBottomSheet({
     super.key,
     this.style,
@@ -702,33 +698,35 @@ class ComicBottomSheet extends StatelessWidget {
     this.showClose = true,
   }) : assert((child == null) != (slivers == null));
 
-  /// The heading, when present.
+  /// The title.
   final Widget? title;
 
-  /// The sheet's content.
+  /// The content.
   final Widget? child;
 
-  /// A scrollable sliver body and its optional controller.
+  /// The content as slivers, such as for a long list, instead of [child].
   final List<Widget>? slivers;
 
-  /// The caller-owned editing controller.
+  /// The scroll controller of the content. When null, a drag on the content can
+  /// also move the sheet.
   final ScrollController? controller;
 
-  /// Actions below its content.
+  /// The buttons at the bottom, the main one last.
   final List<Widget> actions;
 
-  /// Overrides closing the current route.
+  /// Called by the close button, instead of closing the sheet.
   final VoidCallback? onClose;
 
-  /// Overrides the localized close label.
+  /// The name of the close button for a screen reader; "Close" in the app's
+  /// language when null.
   final String? closeLabel;
 
-  /// Whether to offer a close button when the route supplies its callback.
+  /// Whether it has a close button. With [onClose] it always has one.
   final bool showClose;
 
-  /// Appearance above this surface's component theme.
+  /// Its style, over [ComicComponentThemes.sheetStyle].
   ///
-  /// Doesn't use `foreground` and `textStyle`.
+  /// Doesn't use `foregroundColor` and `textStyle`.
   final ComicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -896,10 +894,10 @@ class ComicBottomSheet extends StatelessWidget {
   }
 }
 
-/// One option in a drawn menu. Disabled options remain readable.
+/// A choice in a [ComicMenu].
 @immutable
 class ComicMenuItem<T> {
-  /// Creates an option with the value returned when selected.
+  /// A choice with [label], for [value].
   const ComicMenuItem(
     this.value,
     this.label, {
@@ -909,38 +907,36 @@ class ComicMenuItem<T> {
     this.selected = false,
   });
 
-  /// The label as a widget, drawn in its place: a [Text] is lettered as the string is; any other widget is laid out as given. The string stays what a screen reader, type-ahead and search read.
+  /// A widget in place of [label], which is still what a screen reader reads
+  /// and what the user can type to find it.
   final Widget? labelWidget;
 
-  /// The value returned to the caller.
+  /// The value it stands for.
   final T value;
 
-  /// Its visible and spoken name.
+  /// The label.
   final String label;
 
-  /// An optional leading glyph.
+  /// An icon before the label; null for none.
   final Widget? icon;
 
   /// Whether it can be chosen.
   final bool enabled;
 
-  /// Whether it is the current option.
+  /// Whether it is the current choice, with a check mark.
   final bool selected;
 }
 
-/// A menu that marks the selected item with a yellow fill and check.
+/// A menu. To open one from a button use [ComicMenuAnchor] or [showComicMenu].
 ///
-/// Arrow keys, Home, End, Tab and typing move the active row. Hovering a row
-/// gives it the same tint. The row the keyboard stands on also pops inside
-/// its outline: a hard print along its bottom and end edges, its text on
-/// the row's plain fill. Enter selects the active item. [showComicMenu]
-/// initially focuses the selected or first item when opened from the keyboard.
+/// The arrow keys, Home, End and typing the first letters move through it, and
+/// Enter chooses.
 ///
 /// ```dart
 /// ComicMenu<String>(items: const [ComicMenuItem('save', 'Save')], onSelected: save)
 /// ```
 class ComicMenu<T> extends StatefulWidget {
-  /// Creates a menu. [showComicMenu] owns placement and dismissal.
+  /// A menu that stays in the page.
   const ComicMenu({
     super.key,
     this.style,
@@ -951,7 +947,7 @@ class ComicMenu<T> extends StatefulWidget {
   }) : _raised = false,
        _quiet = false;
 
-  /// The menu [showComicMenu] raises: standing on its plate over the page, scrolling inside its border.
+  /// A menu above the page.
   const ComicMenu._raised({
     super.key,
     this.style,
@@ -967,20 +963,20 @@ class ComicMenu<T> extends StatefulWidget {
   // Opened by the pointer: no item is active until the pointer reaches one or a key is pressed.
   final bool _quiet;
 
-  /// Options in reading order.
+  /// The choices, in order.
   final List<ComicMenuItem<T>> items;
 
-  /// Where each row's text starts, from the menu's outer edge. A menu opened from a field lines it up with the field's
-  /// text ([showComicMenu] does, with `matchAnchorWidth`); null keeps the menu's own inset.
+  /// The distance from the edge of the menu to the texts, to line them up with
+  /// those of a field; null for the usual distance.
   final double? textStart;
 
-  /// Called for an enabled option; absent means the whole menu is disabled.
+  /// Called with the value of the choice; null disables the menu.
   final ValueChanged<T>? onSelected;
 
-  /// Requests initial focus when raised; inline menus normally use Tab.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Appearance above this surface's component theme.
+  /// Its style, over [ComicComponentThemes.menuStyle].
   ///
   /// Also uses `iconSize` and `tapTargetSize`.
   final ComicStyle? style;
@@ -1011,15 +1007,14 @@ class ComicMenu<T> extends StatefulWidget {
 class _ComicMenuState<T> extends State<ComicMenu<T>> {
   final _nodes = <FocusNode>[];
 
-  /// The item the pointer or the keys last reached: Enter takes it, and it wears the pointer's shade.
+  /// The choice that the pointer or the keys reached last.
   int? _active;
 
-  /// A menu the pointer opened lights no item (its focus waits on the first, unshown) until the pointer reaches one
-  /// or a key is pressed, so a row never reads as current before anything chose it.
+  /// Whether no choice is highlighted yet, because the menu was opened with a
+  /// pointer.
   late bool _quiet = widget._quiet;
 
-  /// Whether the pointer, not a key, moved the active item last. The pointer's row wears the shade alone; the keys'
-  /// row also shows the keyboard's print.
+  /// Whether the pointer moved last, and not a key.
   bool _pointer = false;
 
   void _sync() {
@@ -1042,7 +1037,7 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
     if (_active != null && _active! >= _nodes.length) _active = null;
   }
 
-  /// The pointer reaches item [i]: it becomes the active one, and the keys go on from it.
+  /// Highlights the choice at [i], which the pointer is on.
   void _reach(int i) {
     if (!widget.items[i].enabled || widget.onSelected == null) return;
     _quiet = false;
@@ -1076,7 +1071,7 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
     super.dispose();
   }
 
-  /// The letters typed in a run; a pause of [_typeAhead] ends it.
+  /// The letters typed so far. They are forgotten after a short pause.
   String _typed = '';
   Timer? _run;
   static const _typeAhead = Duration(milliseconds: 700);
@@ -1168,7 +1163,7 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
     return KeyEventResult.handled;
   }
 
-  /// The printable letter [event] types, lower case, with no modifier held; null for any other key.
+  /// The letter of [event]; null for any other key.
   static String? _letter(KeyEvent event) {
     final character = event.character;
     if (character == null || character.length != 1) return null;
@@ -1181,7 +1176,7 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
     return character.toLowerCase();
   }
 
-  /// Moves the keys to item [next], keeping it in view inside a scrolling menu.
+  /// Moves the focus to the choice at [next] and scrolls to it.
   void _go(int next, {required bool backwards}) {
     final node = _nodes[next];
     // The item the keys already stand on gains no focus, so it is lit here.
@@ -1359,18 +1354,19 @@ final _openingKeys = <LogicalKeyboardKey>{
 bool _openedByKeys() =>
     HardwareKeyboard.instance.logicalKeysPressed.any(_openingKeys.contains);
 
-/// Opens a menu beside a rectangle in global coordinates and returns its value.
-/// [matchAnchorWidth] gives a select menu the field's width, within the viewport.
-/// [align] says which edge of the rectangle the menu keeps to: the end for a control at the end of a page.
-/// The dismissal barrier is transparent; dialogs and sheets retain their scrims.
+/// Opens a menu at [anchor] and completes with the value that was chosen, or
+/// null.
+///
+/// [anchor] is in the coordinates of the whole window. [align] is the edge of
+/// it that the menu keeps to, and [matchAnchorWidth] makes the menu as wide as
+/// a field.
+///
+/// [style] is over [ComicComponentThemes.menuStyle]. It also uses `iconSize`
+/// and `tapTargetSize`.
 ///
 /// ```dart
 /// final value = await showComicMenu(context, anchor: rect, items: const [ComicMenuItem('save', 'Save')]);
 /// ```
-///
-/// [style] reads only `fill`, `foreground`, `edge`, `side`, `shape`,
-/// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-/// `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
 Future<T?> showComicMenu<T>(
   BuildContext context, {
   ComicStyle? style,
@@ -1420,15 +1416,16 @@ Future<T?> showComicMenu<T>(
   );
 }
 
-/// Wires a menu's anchor without exposing a render box to the app. A list that opens from a field
-/// ([matchAnchorWidth]) marks the field's current value ([ComicMenuItem.selected]), as a [ComicSelect]'s list does:
-/// it opens on that row, which carries the check.
+/// A button that opens a menu, or a field that opens a list with
+/// [matchAnchorWidth].
+///
+/// The menu opens at the choice that is [ComicMenuItem.selected].
 ///
 /// ```dart
 /// ComicMenuAnchor<String>(items: const [ComicMenuItem('save', 'Save')], builder: (context, open) => ComicButton.filled(onPressed: open, child: Text('More')))
 /// ```
 class ComicMenuAnchor<T> extends StatelessWidget {
-  /// Creates an anchored menu.
+  /// A menu of [items] for what [builder] builds.
   const ComicMenuAnchor({
     super.key,
     this.style,
@@ -1438,21 +1435,22 @@ class ComicMenuAnchor<T> extends StatelessWidget {
     this.matchAnchorWidth = false,
   });
 
-  /// Its menu options.
+  /// The choices, in order.
   final List<ComicMenuItem<T>> items;
 
-  /// Surface appearance above the menu theme.
+  /// The style of the menu, over [ComicComponentThemes.menuStyle].
   ///
-  /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Also uses `iconSize` and `tapTargetSize`.
   final ComicStyle? style;
 
-  /// Builds the anchor using the supplied open callback.
+  /// Builds the button. Give the function to its `onPressed`, to open the menu.
   final Widget Function(BuildContext context, VoidCallback open) builder;
 
-  /// Receives the selected value; dismissing sends nothing.
+  /// Called with the value that was chosen, but not when the menu is closed
+  /// without a choice.
   final ValueChanged<T>? onSelected;
 
-  /// Matches the menu to the anchor width, as a select field requires.
+  /// Whether the menu is as wide as the button, as for a field.
   final bool matchAnchorWidth;
   @override
   Widget build(BuildContext context) => _MenuAnchorHost<T>(anchor: this);
@@ -1493,8 +1491,7 @@ class _MenuAnchorHost<T> extends StatefulWidget {
 class _MenuAnchorHostState<T> extends State<_MenuAnchorHost<T>> {
   bool _open = false;
 
-  /// Round the anchor, taking no focus itself: its first focusable part (a select's field) takes the focus back when
-  /// the menu closes, whether it was opened by the keys or by the pointer, chosen from or dismissed.
+  /// Gives the focus back to the button when the menu closes.
   final _anchorFocus = FocusNode(
     debugLabel: 'ComicMenuAnchor',
     canRequestFocus: false,
@@ -1548,12 +1545,12 @@ class _MenuAnchorHostState<T> extends State<_MenuAnchorHost<T>> {
   );
 }
 
-/// A dismissible overlay and the future that completes when it is gone.
+/// A tooltip or a message that is open, to close it from your code.
 abstract class ComicRaised {
-  /// Dismisses once, with the look's departure motion.
+  /// Closes it.
   void dismiss();
 
-  /// Completes when the overlay has been removed.
+  /// Completes when it is gone.
   Future<void> get closed;
 }
 
@@ -1644,19 +1641,20 @@ class _OverlayMotionState extends State<_OverlayMotion>
   );
 }
 
-/// The balloon drawn by a tooltip, also useful in a static specimen.
+/// A text in the balloon of a tooltip, without a control. Use [ComicTooltip] to
+/// explain a control.
 ///
 /// ```dart
 /// ComicTooltipBox(message: 'Save this issue')
 /// ```
 class ComicTooltipBox extends StatelessWidget {
-  /// Creates a tooltip.
+  /// A balloon with [message].
   const ComicTooltipBox({super.key, required this.message, this.style});
 
-  /// Its short explanation.
+  /// The text.
   final String message;
 
-  /// Appearance above this surface's component theme.
+  /// Its style, over [ComicComponentThemes.tooltipStyle].
   ///
   /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`.
   final ComicStyle? style;
@@ -1694,13 +1692,16 @@ class ComicTooltipBox extends StatelessWidget {
   }
 }
 
-/// Shows a tooltip without taking keyboard focus. Escape dismisses it.
+/// Shows a tooltip at [anchor], which is in the coordinates of the whole
+/// window. Escape closes it.
+///
+/// A [ComicTooltip] does this by itself. [style] is over
+/// [ComicComponentThemes.tooltipStyle]; it doesn't use `minimumSize`,
+/// `maximumSize` and `fixedSize`.
 ///
 /// ```dart
 /// showComicTooltip(context, message: 'Save this issue', anchor: rect)
 /// ```
-///
-/// [style] reads only `shape`, `borderRadius` and `corners`.
 ComicRaised showComicTooltip(
   BuildContext context, {
   ComicStyle? style,
@@ -1747,20 +1748,17 @@ ComicRaised showComicTooltip(
   return handle;
 }
 
-/// Explains its child on hover, keyboard focus or long press: Flutter's [RawTooltip] in Comic's balloon
-/// ([ComicTooltipBox]), under the child, centred on it.
+/// A short text that explains [child].
 ///
-/// It shows when a pointer rests on the child for [waitDuration], at once when the keyboard's focus reaches it
-/// (ui_core's [RawTooltipFocusTrigger]), and after a long press. The pointer may move onto the balloon and it stays; Escape
-/// hides it; one shows at a time. [RawTooltipPlacement] sets it below the child, or above where too little space is
-/// left below. A screen reader hears [message] as the child's tooltip, once: where the message says the child's own
-/// label again (a Back key's "Back"), it is heard once, not "Back, Back".
+/// It appears when a pointer rests on [child], when the keyboard's focus is on
+/// it, and after a long press. It is below [child], or above when there is too
+/// little room. A screen reader reads it after the control's name.
 ///
 /// ```dart
 /// ComicTooltip(message: 'Save this issue', child: ComicIconButton(const Icon(ComicGlyphs.bookmark), semanticLabel: 'Save', onPressed: save))
 /// ```
 class ComicTooltip extends StatelessWidget {
-  /// Creates a tooltip. Its child keeps its own semantics and activation.
+  /// A tooltip for [child].
   const ComicTooltip({
     super.key,
     this.style,
@@ -1769,16 +1767,16 @@ class ComicTooltip extends StatelessWidget {
     this.waitDuration = const Duration(milliseconds: 400),
   });
 
-  /// The explanation, also exposed to assistive technology.
+  /// The text. With an empty one there is no tooltip.
   final String message;
 
-  /// The control being explained.
+  /// The control.
   final Widget child;
 
-  /// How long the pointer rests before the tooltip appears.
+  /// How long the pointer rests on [child] before the tooltip appears.
   final Duration waitDuration;
 
-  /// Appearance of the explanation balloon.
+  /// Its style, over [ComicComponentThemes.tooltipStyle].
   ///
   /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`.
   final ComicStyle? style;
@@ -1942,13 +1940,14 @@ class _TipPresenceState extends State<_TipPresence>
       _gone ? const SizedBox.shrink() : widget.builder(context, _presence);
 }
 
-/// A short announcement printed as a narration panel, with an optional action.
+/// A message at the bottom edge, which can have a button. Show it with
+/// [showComicSnackBar].
 ///
 /// ```dart
 /// ComicSnackBar(Text('Saved to your collection'), actionLabel: 'Undo', onAction: undo)
 /// ```
 class ComicSnackBar extends StatelessWidget {
-  /// Creates an announcement. [showComicSnackBar] owns its lifetime.
+  /// A message shown by [showComicSnackBar].
   const ComicSnackBar._toasted(
     this.message, {
     this.style,
@@ -1960,7 +1959,8 @@ class ComicSnackBar extends StatelessWidget {
     this.dismissLabel,
   }) : _live = false;
 
-  /// Creates an announcement. [showComicSnackBar] gives it its timing.
+  /// A message with a text. [showComicSnackBar] makes one and closes it after a
+  /// time.
   const ComicSnackBar(
     this.message, {
     super.key,
@@ -1973,31 +1973,32 @@ class ComicSnackBar extends StatelessWidget {
     this.dismissLabel,
   }) : _live = true;
 
-  /// Speaks when it appears; the toaster speaks for the toasts it holds.
+  /// Whether a screen reader reads it when it appears.
   final bool _live;
 
-  /// What happened.
+  /// The text.
   final Widget message;
 
-  /// Optional status, shown with a distinct mark as well as color.
+  /// Its state, which adds an icon; null for none.
   final ComicTone? tone;
 
-  /// An optional heading.
+  /// A title above the text; null for none.
   final Widget? title;
 
-  /// The action's label; only shown with [onAction].
+  /// The label of the button; null for no button. Set [onAction] too.
   final String? actionLabel;
 
-  /// Handles the optional action.
+  /// Called when the button is pressed; null for no button.
   final VoidCallback? onAction;
 
-  /// Dismisses the overlay when wired by its show helper.
+  /// Called by the button that closes it; null for no such button.
   final VoidCallback? onDismiss;
 
-  /// Overrides the localized dismiss label.
+  /// The name of the close button for a screen reader; "Dismiss" in the app's
+  /// language when null.
   final String? dismissLabel;
 
-  /// Appearance above this surface's component theme.
+  /// Its style, over [ComicComponentThemes.snackBarStyle].
   final ComicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -2141,18 +2142,17 @@ class ComicSnackBar extends StatelessWidget {
   }
 }
 
-/// Shows [message] as a [ComicSnackBar] for [duration] (null: 4 s, or 10 s with an action, time to reach its key), in the app's one toaster that [ComicHost] holds above the
-/// navigator: it stays in sight when the app's place changes, and stands above the shell's tab bar, a page's footer and
-/// the keyboard, wherever it was raised from. Up to three stand stacked, the newest last; more wait their turn. Without
-/// a [ComicHost] it rises in the navigator's own overlay. An action stays until it is answered while a screen reader
-/// runs.
+/// Shows [message] in a [ComicSnackBar] at the bottom edge.
+///
+/// It closes after [duration]: when null, after 4 seconds, or 10 with a button.
+/// With a screen reader, one with a button stays until the user closes it. Up
+/// to three are shown at once.
+///
+/// [style] is over [ComicComponentThemes.snackBarStyle].
 ///
 /// ```dart
 /// showComicSnackBar(context, 'Saved', actionLabel: 'Undo', onAction: undo)
 /// ```
-///
-/// [style] reads only `fill`, `foreground`, `edge`, `side`, `shape`,
-/// `borderRadius`, `corners`, `padding` and `textStyle`.
 ComicRaised showComicSnackBar(
   BuildContext context,
   String message, {
@@ -2241,8 +2241,7 @@ class _ToastShown {
   final String? dismissLabel;
 }
 
-/// Holds an overlay entry for as long as its overlay stands: when the overlay goes, the entry is removed and
-/// disposed with it (the toaster's entry has no other end).
+/// Removes an overlay entry together with its overlay.
 class _OverlayLifetime extends StatefulWidget {
   const _OverlayLifetime({required this.entry, required this.child});
 
@@ -2266,7 +2265,7 @@ class _OverlayLifetimeState extends State<_OverlayLifetime> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// Shows toasts in the navigator overlay.
+/// Shows the messages of an app that has no [ComicHost].
 class _ToastHost {
   _ToastHost(OverlayState overlay, ComicLocalizations words) {
     late final OverlayEntry entry;
@@ -2377,14 +2376,14 @@ Widget _lineFace(BuildContext context, RawToastDetails view, _ToastLine line) =>
       ),
     );
 
-/// The app's one toaster, which [ComicHost] holds above the navigator: every snack bar and toast raised under it
-/// ([showComicSnackBar], [showComicToast]) stands here, so it outlives a switch of place and keeps clear of the shell's
-/// navigation, a page's footer ([RawToasterKeepClear]) and the keyboard.
+/// Shows the messages of an app above all its pages.
+///
+/// A [ComicHost] has it already.
 class ComicAppToaster extends StatefulWidget {
-  /// Holds the toasts raised under [child].
+  /// Shows messages over [child].
   const ComicAppToaster({super.key, required this.child});
 
-  /// The app: its navigator.
+  /// The app.
   final Widget child;
 
   @override
@@ -2467,34 +2466,37 @@ class _Toasted implements ComicRaised {
   }
 }
 
-/// A brief confirmation that needs nothing back: "Link copied", "Saved". Smaller than a [ComicSnackBar], it holds one
-/// line and an optional status mark, never an action, and leaves by itself. [showComicToast] owns its lifetime.
+/// A short message without a button, such as "Saved". Show it with
+/// [showComicToast].
+///
+/// For a message with a button use a [ComicSnackBar].
 ///
 /// ```dart
 /// ComicToast(Text('Link copied'), tone: ComicTone.success)
 /// ```
 class ComicToast extends StatelessWidget {
-  /// Creates a toast.
+  /// A message with a text.
   const ComicToast(this.message, {super.key, this.tone, this.icon, this.style})
     : _live = true;
 
-  /// A toast part in the app's toaster, which speaks for it.
+  /// A message shown by [showComicToast].
   const ComicToast._toasted(this.message, {this.tone, this.icon, this.style})
     : _live = false;
 
-  /// Speaks when it appears; the toaster speaks for the toasts it holds.
+  /// Whether a screen reader reads it when it appears.
   final bool _live;
 
-  /// What happened, in a few words.
+  /// The text, of one line if possible.
   final Widget message;
 
-  /// Optional status, shown with its mark as well as colour.
+  /// Its state, which adds an icon; null for none.
   final ComicTone? tone;
 
-  /// An optional glyph before the text, when no [tone] is given.
+  /// An icon before the text, when there is no [tone]; null for none.
   final Widget? icon;
 
-  /// Appearance above the snack bar's component theme.
+  /// Its style, over [ComicComponentThemes.toastStyle] and
+  /// [ComicComponentThemes.snackBarStyle].
   final ComicStyle? style;
 
   @override
@@ -2575,18 +2577,17 @@ class _ToastLine {
   final ComicStyle? style;
 }
 
-/// Shows [message] as a [ComicToast] for [duration] (4 s unless given: time to read it), in the app's one toaster that [ComicHost] holds above the
-/// navigator, replacing the toast standing there: it stays in sight when the app's place changes, and stands above the
-/// shell's tab bar, a page's footer and the keyboard, wherever it was raised from. Without a [ComicHost] it rises in the
-/// navigator's own overlay. It asks for nothing: a toast that needs an answer is a [showComicSnackBar].
+/// Shows [message] in a [ComicToast] at the bottom edge for [duration]. It
+/// replaces the one that is open.
+///
+/// For a message with a button use [showComicSnackBar].
+///
+/// [style] is over [ComicComponentThemes.toastStyle] and
+/// [ComicComponentThemes.snackBarStyle].
 ///
 /// ```dart
 /// showComicToast(context, 'Link copied', tone: ComicTone.success)
 /// ```
-///
-/// [style] reads only `fill`, `foreground`, `edge`, `side`, `shape`,
-/// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-/// `fixedSize` and `textStyle`.
 ComicRaised showComicToast(
   BuildContext context,
   String message, {
@@ -2676,7 +2677,7 @@ ComicRaised showComicToast(
   return handle;
 }
 
-/// The offset of the solid hard shadow under a raised surface, in logical pixels.
+/// How far the hard shadow of a dialog, a menu or a message is from it.
 const double comicRaisedPlate = 4;
 
 class _RaisedFrame extends StatelessWidget {
@@ -2696,22 +2697,21 @@ class _RaisedFrame extends StatelessWidget {
   final ComicStyle? style;
   final ComicStyle theme;
 
-  /// An outline given as it is (a [ComicRaisedFrame]'s shape); null, the frame's own at [corner], or the style's.
+  /// The shape; null for a rectangle with the corners of [corner].
   final OutlinedBorder? shape;
 
-  /// The step of Comic's corner scale the frame's own corners take: large for a dialog, medium otherwise.
+  /// The size of the corners.
   final RawCorner corner;
   final EdgeInsetsGeometry? padding;
 
-  /// Floats over the page: it stands on its plate ([comicRaisedPlate]).
+  /// Whether it is disabled.
   final bool disabled;
   final bool plate;
 
-  /// Its content scrolls inside the border when the space is short, so the frame itself stays whole: its bottom edge never
-  /// scrolls away with the rows.
+  /// Whether its content scrolls inside the border.
   final bool scrolls;
 
-  /// A frame that [scrolls] is as wide as its content, [_least] at least, rather than as wide as it may be.
+  /// Whether it is only as wide as its content, when it [scrolls].
   final bool hugs;
 
   static const double _least = 180;
@@ -2787,8 +2787,7 @@ class _RaisedFrame extends StatelessWidget {
   }
 }
 
-/// Paints a surface's plate behind it: its outline, [plate] down and to the end ([comicRaisedPlate] at a theme's depth
-/// of 1), in its border's colour (the line in light mode, the light line in dark mode, so it reads on either background).
+/// Draws the hard shadow behind a dialog, a menu or a message.
 class _PlatePainter extends CustomPainter {
   const _PlatePainter(this.outline, this.ink, this.direction, this.plate);
   final ShapeBorder outline;
@@ -2815,9 +2814,9 @@ class _PlatePainter extends CustomPainter {
       old.plate != plate;
 }
 
-/// A menu or popover frame with a themed fill, border and inner [padding].
+/// The background and border of a menu, for content of your own.
 class ComicRaisedFrame extends StatelessWidget {
-  /// Creates a [ComicRaisedFrame].
+  /// A background with a border around [child].
   const ComicRaisedFrame({
     super.key,
     required this.child,
@@ -2827,19 +2826,20 @@ class ComicRaisedFrame extends StatelessWidget {
     this.plate = true,
   });
 
-  /// Appearance above the menu's component theme.
+  /// Its style, over [ComicComponentThemes.menuStyle].
   final ComicStyle? style;
 
-  /// What the surface holds.
+  /// The content.
   final Widget child;
 
   /// The space inside the border.
   final EdgeInsetsGeometry padding;
 
-  /// The outline; the medium corner when null.
+  /// The shape; medium corners when null.
   final OutlinedBorder? shape;
 
-  /// Floats over the page, standing on its plate ([comicRaisedPlate]); false for one standing in the page.
+  /// Whether it has a hard shadow, as something above the page. Set false for
+  /// one in the page.
   final bool plate;
 
   @override
@@ -2881,18 +2881,17 @@ class ComicRaisedFrame extends StatelessWidget {
   }
 }
 
-/// Where a row's words start inside a list that opens from a field : on the field's words, less
-/// the frame's border and the 4 its rows stand in. Never under 6.
+/// The distance from the edge of a field's list to its texts, so that they line
+/// up with the text in the field.
 ///
-/// [style] reads only `edge` and `side`.
+/// [style] uses only `sideColor` and `side`.
 double comicFieldListTextStart(ComicThemeData t, [ComicStyle? style]) {
   final look = comicStyleOf([style, t.components.menuStyle], const {});
   final inset = comicBorderSide(t, look, t.colors.darkModeLine, 3).width + 4;
   return math.max(6.0, comicFieldInset(t).start - inset);
 }
 
-/// The outline of a row inside a [ComicRaisedFrame]: the frame's own, inset by its border and 4, so a highlighted row stays
-/// concentric with the border.
+/// The shape of a highlighted row in a [ComicRaisedFrame].
 OutlinedBorder comicMenuRowShape(ComicThemeData t) {
   final look = comicStyleOf([t.components.menuStyle], const {});
   return comicInsetShape(
@@ -2901,10 +2900,10 @@ OutlinedBorder comicMenuRowShape(ComicThemeData t) {
   );
 }
 
-/// A menu row with a solid tint for hover and a check beside a selected label.
-/// The row grows to fit large text and the configured touch target.
+/// A row of a menu or a list that you build yourself. For a menu of simple
+/// choices use a [ComicMenu].
 class ComicMenuRowBox extends StatelessWidget {
-  /// Creates a [ComicMenuRowBox].
+  /// A row with [label], in [states].
   const ComicMenuRowBox({
     super.key,
     required this.states,
@@ -2925,55 +2924,55 @@ class ComicMenuRowBox extends StatelessWidget {
     this.textStyle,
   });
 
-  /// Where the text starts inside the row: 12 when null. A list that opens from a field sets them on the field's
-  /// words ([comicFieldListTextStart]).
+  /// The distance from the start of the row to its text; 12 when null. In a
+  /// list of a field, use [comicFieldListTextStart].
   final double? start;
 
-  /// A destructive row: its text in the danger tone until highlighted.
+  /// Whether the action destroys something, such as deleting. It then has the
+  /// colour of errors.
   final bool isDestructiveAction;
 
-  /// The light fill's outline: [comicMenuRowShape] (concentric with a menu's border) when null. A row standing free on a
-  /// sheet, beside buttons, takes their control step instead.
+  /// The shape of the highlight; [comicMenuRowShape] when null.
   final OutlinedBorder? shape;
 
-  /// The row's style, above the menu's component style.
+  /// Its style, over [ComicComponentThemes.menuStyle].
   final ComicStyle? style;
 
-  /// The text's and the glyphs' colour at rest, where the row is neither chosen nor destructive: the theme's text when
-  /// null.
+  /// The colour of the text and icons, when the row isn't [checked] or
+  /// destructive; the theme's text colour when null.
   final Color? foreground;
 
-  /// What it stands on, for a row on a page: a menu's card when null.
+  /// The background colour; that of a card when null.
   final Color? ground;
 
-  /// Merged over the text style (the body typeface); its colour stays [foreground]'s.
+  /// A text style over the usual one. Its colour isn't used; set [foreground].
   final TextStyle? textStyle;
 
-  /// The active hover, focus, press and disabled states for this row.
+  /// The states, such as hovered, focused, pressed and disabled.
   final Set<WidgetState> states;
 
-  /// The row's words.
+  /// The label.
   final Widget label;
 
-  /// An optional leading glyph.
+  /// An icon before the label; null for none.
   final Widget? icon;
 
-  /// The side of the square [icon] stands in.
+  /// The size of the icon.
   final double iconSize;
 
-  /// Quieter words under [label].
+  /// A text below the label; null for none.
   final Widget? note;
 
-  /// Something at the row's end: a shortcut, a submenu's arrow.
+  /// A widget at the end, such as a keyboard shortcut; null for none.
   final Widget? trailing;
 
-  /// Chosen: the caption's fill, and a check at the end.
+  /// Whether it is the current choice.
   final bool checked;
 
-  /// Whether a [checked] row carries the check beside its fill. A tree's picked row is its fill alone.
+  /// Whether a [checked] row also has a check mark.
   final bool mark;
 
-  /// Space before the text, for a nested row.
+  /// More space before the text, for a row that belongs to the one above.
   final double? lead;
 
   @override
@@ -3138,18 +3137,16 @@ class ComicMenuRowBox extends StatelessWidget {
   }
 }
 
-/// An editable field that shows matching [options] in a menu.
+/// A text field with a list of matching [options] to choose from.
 ///
-/// Use [displayStringForOption] to provide labels or [search] to request
-/// suggestions asynchronously. A failed request can be retried from the menu.
-/// Arrow keys and the pointer move the active row. Enter or a tap selects it
-/// and returns focus to the field.
+/// For options from a server give a [search]. For a few fixed options use a
+/// [ComicSelect].
 ///
 /// ```dart
 /// ComicCombobox<String>(labelText: 'City', options: const ['Lisbon', 'London', 'Lyon'], onSelected: pick)
 /// ```
 class ComicCombobox<T extends Object> extends StatefulWidget {
-  /// Creates an autocomplete field over [options].
+  /// A field for one of the [options].
   const ComicCombobox({
     super.key,
     this.style,
@@ -3169,50 +3166,52 @@ class ComicCombobox<T extends Object> extends StatefulWidget {
     this.debounceDuration,
   });
 
-  /// Everything the field can offer, in the order offered. With a [search], the options it offers before any words
-  /// are typed are the search's for no words, and these go unused.
+  /// The options, in order. With a [search] they aren't used.
   final List<T> options;
 
-  /// Finds the options for the typed words in place of matching [options]: ui_core's `RawCombobox.search`. Only
-  /// the latest words' answer shows; while it is on its way the list says it is looking, and if it throws, the list
-  /// says the search failed and offers Try again, the field keeping the focus.
+  /// Finds the options for the typed text, instead of [options].
+  ///
+  /// The list says when it is still searching. If the search throws an error,
+  /// the list has a button to try again.
   final RawOptionSearch<T>? search;
 
-  /// How long typing rests before [search] runs: one search a pause, not one a letter. Null runs it at every change.
+  /// How long the user must stop typing before [search] runs; null searches
+  /// after every change.
   final Duration? debounceDuration;
 
-  /// Whether an option can be taken; null: all can. One that cannot shows in the secondary colour, and the keys, the
-  /// pointer and Enter pass over it.
+  /// Whether an option can be chosen; all can when null.
   final bool Function(T option)? isOptionEnabled;
 
-  /// An option's words in the field and in the list; `toString` when absent.
+  /// The text of an option; its `toString` when null.
   final String Function(T option)? displayStringForOption;
 
-  /// Called with the option taken.
+  /// Called with the option that was chosen.
   final ValueChanged<T>? onSelected;
 
-  /// The field's name.
+  /// The label.
   final String? labelText;
 
-  /// Shown while it is empty.
+  /// A hint while it is empty.
   final String? hintText;
 
-  /// The help text under it.
+  /// A text below the field.
   final String? helperText;
 
-  /// What is wrong, under the field, as a text field shows it: its field takes the danger
-  /// ink and says it is invalid. Empty, the ink alone (the words stand elsewhere). A [ComicFormField] round it does
-  /// the same with its own error.
+  /// The error text under it; null when there is no error. An empty text only
+  /// colours the field.
+  ///
+  /// In a [ComicFormField], give the error to that instead.
   final String? errorText;
 
-  /// Its starting text; the text of one of [options] start it on that option, taken.
+  /// The text at the start. When it is the text of one of the [options], that
+  /// one is chosen.
   final String? initialValue;
 
-  /// How many matches typed words show at most. With no words typed, or the text of the option taken, the list
-  /// offers every option, scrolling.
+  /// The most options to show for a typed text. While nothing is typed, all are
+  /// shown.
   final int maxOptions;
 
-  /// Appearance of the list above the menu's component theme.
+  /// The style of the list, over [ComicComponentThemes.menuStyle].
   final ComicStyle? style;
 
   /// {@macro comic.focusNode}
@@ -3289,8 +3288,7 @@ class _ComicComboboxState<T extends Object> extends State<ComicCombobox<T>> {
   String _words(T option) =>
       widget.displayStringForOption?.call(option) ?? option.toString();
 
-  /// The option last taken, while the field still holds its text: the list shows it chosen and offers every option
-  /// (ui_core's combobox does, for its value). An [ComicCombobox.initialValue] that is an option's words starts on it.
+  /// The option that was chosen last.
   late T? _taken = widget.options
       .where((option) => _words(option) == widget.initialValue)
       .firstOrNull;
@@ -3390,18 +3388,14 @@ class _ComicComboboxState<T extends Object> extends State<ComicCombobox<T>> {
       errorBuilder: widget.search == null
           ? null
           : (context, failure) =>
-                /// [style] reads only `edge` and `side`.
-                /// [style] reads only `edge` and `side`.
-                /// [style] reads only `edge` and `side`.
                 comicSearchFailed(context, failure, widget.style),
     ),
   );
 }
 
-/// A line in a field's list that is no option, in the secondary colour where the options' words start: nothing matches,
-/// a search is looking, or it failed.
+/// A text in the list of a field, such as "No results".
 ///
-/// [style] reads only `edge` and `side`.
+/// [style] uses only `sideColor` and `side`.
 Widget comicSearchNote(
   BuildContext context,
   String words, [
@@ -3423,10 +3417,9 @@ Widget comicSearchNote(
   );
 }
 
-/// A field's list after its search threw ([failure]): that it failed, and Try again as a menu row, highlighted while the keys
-/// are on it or the pointer is over it.
+/// The list of a field after a search has failed, with a button to try again.
 ///
-/// [style] reads only `edge` and `side`.
+/// [style] uses only `sideColor` and `side`.
 Widget comicSearchFailed(
   BuildContext context,
   RawSearchError failure, [
@@ -3457,30 +3450,23 @@ Widget comicSearchFailed(
   );
 }
 
-/// The page behind a modal, screened back in Ben-Day dots of [color]: the dots cover as much of the page as [color]'s alpha
-/// would darken it (0x40, a quarter), so the page recedes while its colours between the dots stay its own. The dots
-/// swell in with the route and shrink away with it.
-///
-/// In light mode the dots only darken what lies under them, so a dot that lands on a letter darker than it leaves it
-/// whole. Under a dark [ComicTheme] the page is first dimmed under an overprint of its own background colour, as
-/// process colours overprint, and the dots only lighten what lies under them: the page behind sits darker than the
-/// panel open over it, and a dot that lands on dimmed lettering leaves it whole.
+/// The pattern of dots over the page behind a dialog.
 ///
 /// ```dart
 /// ComicScreenScrim(animation: animation, color: ComicTheme.of(context).colors.scrim)
 /// ```
 class ComicScreenScrim extends StatelessWidget {
-  /// Creates a [ComicScreenScrim].
+  /// A pattern of dots in [color].
   const ComicScreenScrim({
     super.key,
     required this.animation,
     required this.color,
   });
 
-  /// The route progress, from a clear page to the full screen.
+  /// How far the dialog has appeared, from 0 to 1.
   final Animation<double> animation;
 
-  /// The screen's color: the dots print it solid, its alpha the share of the page they cover.
+  /// The colour. Its opacity sets how much of the page the dots cover.
   final Color color;
 
   @override
@@ -3574,14 +3560,15 @@ class _ScrimPainter extends CustomPainter {
       old.screen != screen;
 }
 
-/// A modal route whose page behind is screened in Ben-Day dots (and, in dark mode, dimmed under them): a [ComicScreenScrim]
-/// of [screenColor] under its barrier, which still takes the presses. Give the route no barrier colour of its own.
+/// Covers the page behind a route with a pattern of dots.
+///
+/// Don't give the route a `barrierColor`.
 ///
 /// ```dart
 /// class IssueRoute<T> extends RawDialogRoute<T> with ComicScreenedRoute<T> { IssueRoute({required super.pageBuilder}) : super(barrierColor: null, barrierLabel: 'Close'); @override Color? get screenColor => const Color(0x99000000); }
 /// ```
 mixin ComicScreenedRoute<T> on ModalRoute<T> {
-  /// The screen's colour; null leaves the page as it is.
+  /// The colour of the dots; null for none.
   Color? get screenColor;
 
   @override
@@ -3601,8 +3588,7 @@ mixin ComicScreenedRoute<T> on ModalRoute<T> {
   }
 }
 
-/// The modal screen's dot pitch, and the dot radius of a screen a quarter of the page in colour, for artwork that
-/// matches it.
+/// The distance between the dots over a page, and their radius.
 const double comicScrimPitch = 6, comicScrimRadius = 1.25;
 
 // The rule at a lit row's start, inside the row's outline.

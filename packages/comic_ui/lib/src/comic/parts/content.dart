@@ -3,7 +3,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show upperCaseFor;
 
-/// The text of [slot] when it is a [Text]; else null.
+/// The text of [child] when it is a [Text]; null for any other widget.
 String? comicTextOf(Widget? child) => switch (child) {
   Text(data: final data?) => data,
   Text(textSpan: final span?) => span.toPlainText(),

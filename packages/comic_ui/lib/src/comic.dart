@@ -1,4 +1,4 @@
-/// Comic-book panels, speech balloons and accessible controls for Flutter.
+/// A comic book design system for Flutter. Start with a `ComicApp`.
 library;
 
 export 'comic/balloons.dart'

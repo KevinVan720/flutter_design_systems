@@ -4,7 +4,7 @@
 
 Shows a dialog and gives back its answer.
 
-`showComicDialog<T>(context, …)` gives `Future<T?>`: Shows a dialog and returns the result passed to `Navigator.pop`.
+`showComicDialog<T>(context, …)` gives `Future<T?>`: Opens a dialog and completes with the value given to `Navigator.pop`.
 
 - `BuildContext context`
 - `required WidgetBuilder builder`

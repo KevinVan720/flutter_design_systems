@@ -16,14 +16,14 @@ A range slider sets a lowest and a highest value on one track.
 - `required String label`: Names the price range.
 - `required RawRangeValues values`: Lower and upper prices on the track.
 - `ValueChanged<RawRangeValues>? onChanged`: Receives the updated bounds.
-- `double min = 0`: The least value.
+- `double min = 0`: The lowest value.
 - `double max = 1`: Largest allowed price.
-- `int? divisions`: How many steps it snaps to; null: none.
+- `int? divisions`: The number of steps between `min` and `max`; null allows every value.
 - `String Function(double)? valueLabel`: Formats the selected price in dollars.
-- `String? startLabel`: What a screen reader calls the lower knob.
-- `String? endLabel`: What a screen reader calls the upper knob.
-- `bool quiet = false`: Hides the label and the figures, keeping them for a screen reader.
-- `double rowWidth = 240`: Its width in a row that gives it none.
+- `String? startLabel`: The name of the lower handle for a screen reader.
+- `String? endLabel`: The name of the higher handle for a screen reader.
+- `bool quiet = false`: Whether the label and the values are hidden.
+- `double rowWidth = 240`: The width in a row that doesn't limit it.
 
 ## Choose a price range
 
