@@ -22,6 +22,8 @@
 - The glow of what has the focus, the light along a glazed part and the shadow of a mention cost a phone's browser
   less: the engine blurred each in passes of its own, again in every frame, also while a page only scrolled. They are
   drawn without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same, in a shape of your own too.
+- The lists of a `ClayCombobox` and a `ClayTagInput` are a `ClaySelect`'s: rows as high, one row lit at a time, and the
+  arrow keys go on from the row the pointer is on.
 
 ## 5.9.1
 

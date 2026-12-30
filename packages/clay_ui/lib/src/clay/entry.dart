@@ -15,7 +15,6 @@ import 'shared/glyph_slot.dart';
 import 'shared/pointed_well.dart';
 import 'shared/corners.dart';
 import 'shared/entry_parts.dart';
-import 'shared/keys_shown.dart';
 import 'shared/menu.dart';
 import 'shared/words_fit.dart';
 import 'surface.dart';
@@ -1324,7 +1323,6 @@ class ClayCombobox<T extends Object> extends StatelessWidget {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final words = displayStringForOption ?? _words;
-    ClayKeysShown.watch();
     return _labelled(
       label: labelText,
       labelWidget: label,
@@ -1343,10 +1341,11 @@ class ClayCombobox<T extends Object> extends StatelessWidget {
         requireSelection: requireSelection,
         controller: controller,
         focusNode: focusNode,
-        // The pointer lights the row it is over; the keys' ring shows
-        // after a key (ClayKeysShown), so a list a press opened marks its
-        // chosen option alone, as a select's does.
-        highlightFollowsPointer: false,
+        // One row is lit, the pointer's or the keys', and the keys go on from
+        // it; a list a press opened marks its chosen option alone, as a
+        // select's does.
+        highlightFollowsPointer: true,
+        focusedByKeysOnly: true,
         semanticLabel: semanticLabel ?? labelText ?? clayTextOf(label),
         fieldBuilder: (context, field) => ClayOnFocus(
           focusNode: field.focusNode,
@@ -1424,8 +1423,9 @@ class ClayCombobox<T extends Object> extends StatelessWidget {
         ),
         optionBuilder: (context, option, states) => ClayMenuRow(
           label: Text(words(option)),
-          states: ClayKeysShown.option(states),
+          states: states,
           chosen: states.contains(WidgetState.selected),
+          height: clayGrownHeight(context, theme.controlHeight),
         ),
         surfaceBuilder: _optionPanel,
         emptyBuilder: _nothing,
@@ -1562,7 +1562,6 @@ class ClayTagInput<T extends Object> extends StatelessWidget {
     final words = displayStringForOption ?? _words;
     // The tags' and the typing line's words in the style's text style.
     final type = RawStyleOf([style, theme.tagInputStyle], const {}).textStyle;
-    ClayKeysShown.watch();
     final input = RawTagInput<T>(
       values: values,
       onChanged: enabled ? onChanged : (_) {},
@@ -1574,9 +1573,9 @@ class ClayTagInput<T extends Object> extends StatelessWidget {
       maxTags: maxTags,
       controller: controller,
       focusNode: focusNode,
-      // As the combobox: the pointer lights its row, the keys' ring
-      // shows after a key.
-      highlightFollowsPointer: false,
+      // As the combobox: one row is lit, the pointer's or the keys'.
+      highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       semanticLabel: semanticLabel ?? labelText ?? clayTextOf(label),
       // The typing line: its whole slot takes a tap, and alone in the well
       // its words stand where every field's do. Beside tags it is a short
@@ -1622,7 +1621,8 @@ class ClayTagInput<T extends Object> extends StatelessWidget {
       ),
       optionBuilder: (context, option, states) => ClayMenuRow(
         label: Text(words(option)),
-        states: ClayKeysShown.option(states),
+        states: states,
+        height: clayGrownHeight(context, theme.controlHeight),
       ),
       tagBuilder: (context, value, tag) => _Tag(
         label: words(value),
