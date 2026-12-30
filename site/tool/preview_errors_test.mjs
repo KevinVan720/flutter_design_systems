@@ -7,8 +7,8 @@
 // looks for come as an app starts, takes the focus and builds its first frames. Errors from the page and from every
 // frame in it count. A page fails with any uncaught error (an exception no code caught) or any console error.
 //
-// It also fails when a preview has the browser build more than MOST_PROGRAMS shader programs as it starts: a first visit
-// waits for each, with the page held, up to a tenth of a second at a time. And it fails when a page needs more than
+// It also fails when a preview has the browser build more than MOST_PROGRAMS shader programs for its first picture: a
+// first visit waits for each, with the page held, up to a tenth of a second at a time. And it fails when a page needs more than
 // MOST_FILES files from the site, its previews' included: GitHub Pages turns a reader away who asks for too many.
 //
 // Usage, from the repository root, after `bash site/tool/build.sh`:
@@ -72,13 +72,24 @@ async function check(look, page) {
     const {origin, pathname} = new URL(request.url());
     if (origin === new URL(base).origin) files.add(pathname);
   });
+  // The programs of the app's first picture and the three frames after it. From the fourth on RawDrawAhead may build
+  // those a reader's first touch would wait for, one at a time and only while nothing moves: how many it has got to
+  // depends on the machine.
   await tab.addInitScript(() => {
-    window.programsBuilt = 0;
+    let built = 0;
     const link = WebGL2RenderingContext.prototype.linkProgram;
     WebGL2RenderingContext.prototype.linkProgram = function (program) {
-      window.programsBuilt++;
+      built++;
       return link.call(this, program);
     };
+    addEventListener('flutter-first-frame', () => {
+      let frames = 3;
+      const next = () => {
+        if (frames--) requestAnimationFrame(next);
+        else window.programsBuilt = built;
+      };
+      next();
+    });
   });
   // A release build's errors carry no message; the first frame of the stack says where it was thrown.
   tab.on('pageerror', error => logged.push(
@@ -102,7 +113,8 @@ async function check(look, page) {
     for (let i = 0; i < count; i++) {
       const built = await tab.locator(apps).nth(i).contentFrame().locator('html')
         .evaluate(() => window.programsBuilt);
-      if (built > MOST_PROGRAMS) logged.push(`preview ${i + 1} built ${built} shader programs as it started`);
+      if (built === undefined) logged.push(`preview ${i + 1} drew no first picture`);
+      if (built > MOST_PROGRAMS) logged.push(`preview ${i + 1} built ${built} shader programs for its first picture`);
     }
     if (files.size > MOST_FILES) logged.push(`needs ${files.size} files, at most ${MOST_FILES}`);
     most = Math.max(most, files.size);
