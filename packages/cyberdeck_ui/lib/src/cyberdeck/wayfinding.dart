@@ -94,70 +94,74 @@ class CyberdeckBreadcrumb extends StatelessWidget {
       ),
       layered.textStyle,
     );
-    return Wrap(
-      spacing: CyberdeckSpacing.tight,
-      runSpacing: CyberdeckSpacing.tight,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        for (final (i, item) in items.indexed) ...[
-          if (i > 0)
-            ExcludeSemantics(
-              child: IconTheme.merge(
-                data: IconThemeData(
-                  size: layered.iconSize ?? 14,
-                  color: layered.iconColor ?? c.textFaint,
+    return RawTapTargetScope(
+      // An arrow stands as far from a short step as from a long one.
+      targets: RawTapTargets.of(context).inLine,
+      child: Wrap(
+        spacing: CyberdeckSpacing.tight,
+        runSpacing: CyberdeckSpacing.tight,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          for (final (i, item) in items.indexed) ...[
+            if (i > 0)
+              ExcludeSemantics(
+                child: IconTheme.merge(
+                  data: IconThemeData(
+                    size: layered.iconSize ?? 14,
+                    color: layered.iconColor ?? c.textFaint,
+                  ),
+                  child:
+                      separator ?? cyberdeckGlyph(context, RawGlyph.chevronEnd),
                 ),
-                child:
-                    separator ?? cyberdeckGlyph(context, RawGlyph.chevronEnd),
               ),
-            ),
-          if (item.onPressed == null || i == items.length - 1)
-            Padding(
-              padding: pad,
-              child: cyberdeckText(
-                context,
-                item.label,
-                caps: true,
-                inherit: false,
-                style: words(c.text),
-              ),
-            )
-          else
-            RawButton(
-              mouseCursor: cyberdeckCursor([style, theme.paginationStyle]),
-              onPressed: item.onPressed,
-              semanticLabel:
-                  item.semanticLabel ?? cyberdeckSemanticLabelOf(item.label),
-              builder: (context, states, _) {
-                final focused = states.contains(WidgetState.focused);
-                // Under the pointer or a finger: a finger draws no hover.
-                final touched = cyberdeckTouched(states);
-                return RawTapTargetPadding(
-                  child: CyberdeckPips(
-                    shown: focused,
-                    color: c.focus,
-                    border: border,
-                    spec: const CyberdeckPipSpec.cut(4),
-                    child: Padding(
-                      padding: pad,
-                      child: cyberdeckText(
-                        context,
-                        item.label,
-                        caps: true,
-                        inherit: false,
-                        style: words(
-                          touched
-                              ? c.text
-                              : layered.foregroundColor ?? c.lineText,
+            if (item.onPressed == null || i == items.length - 1)
+              Padding(
+                padding: pad,
+                child: cyberdeckText(
+                  context,
+                  item.label,
+                  caps: true,
+                  inherit: false,
+                  style: words(c.text),
+                ),
+              )
+            else
+              RawButton(
+                mouseCursor: cyberdeckCursor([style, theme.paginationStyle]),
+                onPressed: item.onPressed,
+                semanticLabel:
+                    item.semanticLabel ?? cyberdeckSemanticLabelOf(item.label),
+                builder: (context, states, _) {
+                  final focused = states.contains(WidgetState.focused);
+                  // Under the pointer or a finger: a finger draws no hover.
+                  final touched = cyberdeckTouched(states);
+                  return RawTapTargetPadding(
+                    child: CyberdeckPips(
+                      shown: focused,
+                      color: c.focus,
+                      border: border,
+                      spec: const CyberdeckPipSpec.cut(4),
+                      child: Padding(
+                        padding: pad,
+                        child: cyberdeckText(
+                          context,
+                          item.label,
+                          caps: true,
+                          inherit: false,
+                          style: words(
+                            touched
+                                ? c.text
+                                : layered.foregroundColor ?? c.lineText,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                );
-              },
-            ),
+                  );
+                },
+              ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
