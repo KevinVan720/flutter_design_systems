@@ -1,4 +1,4 @@
-The page itself is still and opaque, and only what controls it is glass. It suits an app that should feel at home on a new iPhone, with pictures, maps or lists under its bars.
+Only the controls are glass, not the page. It suits an app that should feel at home on a new iPhone.
 
 ## The glass
 

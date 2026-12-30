@@ -1,4 +1,4 @@
-Text is large, and the green button says what a page is for. It suits a short task on a phone, such as a booking, a payment or a form.
+Text is large, and the main button is green. It suits a short task on a phone, such as a booking, a payment or a form.
 
 ## Rows from edge to edge
 

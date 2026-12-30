@@ -87,7 +87,7 @@ All in [drawing.md](parts/drawing.md).
 - No wheel picker: a wheel spins values past a lens, which a grid of fixed cells cannot draw: a value is typed (a time steps with the arrows) or chosen from a list
 - [Ruler picker](parts/ruler-picker.md), `TermRulerPicker`: A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape measure. Use it for a long range with small steps, such as a weight or a length. Needs `value`, `onChanged`. Takes `min`, `max`, `step`, `majorEvery`, `label`, `valueFormat`, `onChangeStart`, `onChangeEnd`.
 - [Dial picker](parts/dial-picker.md), `TermDialPicker`: A dial picker sets a number by turning a knob, as on a thermostat. Use it where people know the value from a real dial, such as the temperature of a room. Needs `value`, `onChanged`. Takes `min`, `max`, `step`, `pageStep`, `label`, `valueFormat`, `tickCount`, `size` and 2 more.
-- [Color picker](parts/color-picker.md), `TermColorPicker`: A colour picker takes a colour and shows its hex code. Use it for a colour people mix or match themselves, such as the colour of a label. Needs `controller`. Takes `lines`.
+- [Colour picker](parts/color-picker.md), `TermColorPicker`: A colour picker takes a colour and shows its hex code. Use it for a colour people mix or match themselves, such as the colour of a label. Needs `controller`. Takes `lines`.
 - [Form field](parts/form-field.md), `TermTextField`: A form field puts a label, a hint and an error message around one input. Use it around each input in a form. Takes `controller`, `labelText`, `hintText`, `helperText`, `errorText`, `label`, `hint`, `helper` and 21 more.
 
 ## Navigation

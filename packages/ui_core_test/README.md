@@ -10,6 +10,8 @@ each report names the control and what is wrong with it.
 flutter pub add dev:ui_core_test
 ```
 
+The first test below also needs `material_ui`: `flutter pub add material_ui`.
+
 ## A first test
 
 Pump a screen, run a check on it and expect no problems:

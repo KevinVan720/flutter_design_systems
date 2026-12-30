@@ -1,4 +1,4 @@
-Nothing is there only to decorate, and one filled button says what happens next. It suits a service that everybody has to be able to use, such as a permit, a booking or a health app.
+The main button says what happens next. It suits a service that everybody has to be able to use, such as a permit, a booking or a health app.
 
 ## A service, page by page
 

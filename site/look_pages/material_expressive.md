@@ -1,4 +1,4 @@
-Size and shape say what matters most, and the rest of a page stays plain Material. It suits an Android app, or any app that should feel lively.
+Size and shape say what matters most. It suits an Android app, or any app that should feel lively.
 
 ## Change the colours
 

@@ -1,4 +1,4 @@
-# Color picker: `FrostedColorPicker`
+# Colour picker: `FrostedColorPicker`
 
 A colour picker takes a colour and shows its hex code.
 

@@ -1,4 +1,4 @@
-# Color picker: `LacquerColorPicker`
+# Colour picker: `LacquerColorPicker`
 
 A colour picker takes a colour and shows its hex code.
 

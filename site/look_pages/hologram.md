@@ -1,4 +1,4 @@
-Panes rise from a bright lower edge, and text stands sharp on top. It suits an app with a scene of its own, such as science fiction, the night sky or a game.
+Each pane is brightest at its lower edge. It suits an app with a scene of its own, such as science fiction, the night sky or a game.
 
 ## Change the colour
 

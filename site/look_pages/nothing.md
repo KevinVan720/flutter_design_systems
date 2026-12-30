@@ -1,4 +1,4 @@
-One accent colour marks the one thing that matters on a page. It suits an app that says little and says it large, such as a clock, a recorder or the weather.
+One accent colour marks the most important thing on a page. It suits an app with little text and large numbers, such as a clock, a recorder or the weather.
 
 ## Use dots for numbers
 

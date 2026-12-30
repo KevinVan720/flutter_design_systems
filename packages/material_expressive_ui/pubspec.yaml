@@ -1,7 +1,7 @@
 name: material_expressive_ui
 description: >-
-  Google's Material 3 Expressive for Flutter: large round shapes, heavy text and buttons that change shape when
-  pressed. Not affiliated with or endorsed by Google.
+  A design system for Flutter based on Google's Material 3 Expressive: large shapes, heavy text and buttons that
+  change shape when pressed. Not affiliated with or endorsed by Google.
 version: 5.7.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/material_expressive/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive/

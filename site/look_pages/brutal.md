@@ -1,4 +1,4 @@
-One block of flat colour says what a page is about, and a button sinks into its shadow when it is pressed. It suits an app that wants to be loud, such as events, music or a shop.
+One block of flat colour marks the most important thing on a page, and a button sinks into its shadow when it is pressed. It suits an app that wants to be loud, such as events, music or a shop.
 
 ## Change the colours
 

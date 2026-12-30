@@ -1,4 +1,4 @@
-One large number is what a page is about, and dots lead from a name to its amount. It suits an app with money or records, such as a budget, invoices or a reading list.
+The most important number of a page is large, and dots lead from a name to its amount. It suits an app with money or records, such as a budget, invoices or a reading list.
 
 ## Money
 

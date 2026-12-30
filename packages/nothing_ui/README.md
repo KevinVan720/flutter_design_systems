@@ -1,7 +1,7 @@
 # nothing_ui
 
-A design system for Flutter after Nothing OS 5: black, white and grey, round buttons and numbers made of dots. One
-accent colour marks the one thing that matters on a page. It suits an app that says little and says it large, such as a
+A design system for Flutter based on Nothing OS 5: black, white and grey, round buttons and numbers made of dots. One
+accent colour marks the most important thing on a page. It suits an app with little text and large numbers, such as a
 clock, a recorder or the weather.
 
 <p>
@@ -13,9 +13,9 @@ clock, a recorder or the weather.
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/nothing_ui/screenshots/phone_light.webp" width="26%" alt="Nothing OS on a 402 × 874 phone in light mode: the running timer as a dial of fine strokes with a yellow hand, over questions from agents.">
 </p>
 
-[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/nothing/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=nothing) · [API reference](https://pub.dev/documentation/nothing_ui/latest/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/nothing/) · [Try the sample app](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=nothing) · [API reference](https://pub.dev/documentation/nothing_ui/latest/)
 
-[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=nothing), a sample app, in light and dark mode:
+[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=nothing), a sample app for planning a team's work, in light and dark mode:
 
 <p>
 <a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=nothing&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/nothing_ui/screenshots/stint/today_light.webp" width="96" alt="Today, light mode"></a>
@@ -34,7 +34,7 @@ clock, a recorder or the weather.
 <a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=nothing&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/nothing_ui/screenshots/stint/chats_dark.webp" width="96" alt="Chats, dark mode"></a>
 </p>
 
-An independent design system for Flutter after Nothing OS 5, not affiliated with or endorsed by Nothing Technology.
+Not affiliated with or endorsed by Nothing Technology.
 
 ## Install
 
@@ -42,7 +42,8 @@ An independent design system for Flutter after Nothing OS 5, not affiliated with
 flutter pub add nothing_ui
 ```
 
-For a coding agent, the package has a skill: `dart run skills@ get --skill nothing-ui-screens` puts it in your app.
+For a coding agent there is a [skill](https://pub.dev/packages/skills), instructions that it reads:
+`dart run skills@ get --skill nothing-ui-screens`
 
 ## A first app
 
@@ -61,27 +62,33 @@ void main() => runApp(
 );
 ```
 
-`NothingApp` is the whole app, with the theme, page transitions and toasts. In a `MaterialApp`, `CupertinoApp` or
-`WidgetsApp`, put a `NothingHost` in the `builder:`.
+`NothingApp` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your `MaterialApp`:
+
+```dart
+MaterialApp(
+  builder: (context, child) => NothingHost(child: child!),
+  home: const Placeholder(),
+)
+```
 
 ## Components
 
 | Group | Components |
 |---|---|
 | Actions | button, icon button, floating action button, button group, toolbar, toggle group, split button, slide to confirm, link, keyboard key |
-| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, color picker, form field |
+| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, colour picker, form field |
 | Navigation | app bar, bottom navigation bar, navigation rail, navigation drawer, tabs, breadcrumbs, pagination, step progress, page indicator dots, menu bar, command palette, app shell |
-| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list, arriving text, code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
+| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list (stays at its end), arriving text (text that streams in), code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
 | Overlays | dialog, bottom sheet, side sheet, action sheet, popover, hover card, tooltip, tour, image viewer, menu, toast or snackbar, banner |
-| Feedback | linear progress, circular progress, skeleton, status view, work mark, swap, meter |
+| Feedback | linear progress, circular progress, skeleton, status view, work mark (the state of a task), swap (one thing changes into another), meter |
 | Charts | line chart, bar chart, area chart, scatter chart, pie or donut chart, heatmap, gauge, sparkline, stat tile, counter |
 
 It also has `NothingDotPicture`, a picture made of dots, and `NothingSliverAppBar`, whose large title shrinks into the bar.
 
 ## Documentation
 
-- [Nothing OS's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/nothing/): its colours, what else can be changed, and how to build an
-  app with it.
+- [Nothing OS's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/nothing/): how to change its colours and shapes, and build
+  an app with it.
 - [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
 - [API reference](https://pub.dev/documentation/nothing_ui/latest/)
 

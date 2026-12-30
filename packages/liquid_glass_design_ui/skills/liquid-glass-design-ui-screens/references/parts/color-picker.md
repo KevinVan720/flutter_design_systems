@@ -1,4 +1,4 @@
-# Color picker: `GlassColorPicker`
+# Colour picker: `GlassColorPicker`
 
 A colour picker takes a colour and shows its hex code.
 

@@ -71,7 +71,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Wheel picker](parts/wheel-picker.md), `LedgerDatePicker`: A wheel picker turns through a list of values, one step at a time. Use it for a short list with an order people know, such as the days of the week. Needs `value`, `onChanged`. Takes `labelText`, `mode`, `presentation`, `firstDate`, `lastDate`, `currentDate`, `use24hFormat`, `onClear` and 1 more.
 - [Ruler picker](parts/ruler-picker.md), `LedgerRulerPicker`: A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape measure. Use it for a long range with small steps, such as a weight or a length. Needs `value`, `onChanged`. Takes `min`, `max`, `step`, `majorEvery`, `label`, `valueFormat`, `onChangeStart`, `onChangeEnd`.
 - [Dial picker](parts/dial-picker.md), `LedgerDialPicker`: A dial picker sets a number by turning a knob, as on a thermostat. Use it where people know the value from a real dial, such as the temperature of a room. Needs `value`, `onChanged`. Takes `min`, `max`, `step`, `pageStep`, `label`, `valueFormat`, `tickCount`, `size` and 2 more.
-- No color picker: Colour is ink in a ledger: one green, one vermilion and three inks, and a category is told by its glyph and its name.
+- No colour picker: Colour is ink in a ledger: one green, one vermilion and three inks, and a category is told by its glyph and its name.
 - [Form field](parts/form-field.md), `LedgerTextField`: A form field puts a label, a hint and an error message around one input. Use it around each input in a form. Takes `controller`, `labelText`, `hintText`, `suggestion`, `helperText`, `errorText`, `prefix`, `trailing` and 17 more.
 
 ## Navigation

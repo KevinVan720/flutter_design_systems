@@ -1,4 +1,4 @@
-# Color picker: `ApplianceColorPicker`
+# Colour picker: `ApplianceColorPicker`
 
 A colour picker takes a colour and shows its hex code.
 
