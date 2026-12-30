@@ -152,18 +152,33 @@ void main() {
         await show(tester, build(), width: 300, direction: direction);
         await tester.tap(find.text('Open studio'));
         await wait(tester);
-        double start(Finder words) => direction == TextDirection.ltr
-            ? tester.getTopLeft(words).dx
-            : tester.getTopRight(words).dx;
+        double begins(Rect words) =>
+            direction == TextDirection.ltr ? words.left : words.right;
         final row = _row('Open studio');
         final inRow = find.descendant(
           of: row,
           matching: find.text('Open studio'),
         );
-        final field = build == _select
-            ? find.text('Open studio').first
-            : find.byType(EditableText);
-        expect(start(inRow), moreOrLessEquals(start(field), epsilon: 0.5));
+        // Right to left the editor is wider than its words by the caret's room.
+        final Rect field;
+        if (build == _select) {
+          field = tester.getRect(find.text('Open studio').first);
+        } else {
+          final editor = tester
+              .state<EditableTextState>(find.byType(EditableText))
+              .renderEditable;
+          field = editor
+              .getBoxesForSelection(
+                const TextSelection(baseOffset: 0, extentOffset: 11),
+              )
+              .single
+              .toRect()
+              .shift(editor.localToGlobal(Offset.zero));
+        }
+        expect(
+          begins(tester.getRect(inRow)),
+          moreOrLessEquals(begins(field), epsilon: 0.5),
+        );
         await clear(tester);
       }
     }
