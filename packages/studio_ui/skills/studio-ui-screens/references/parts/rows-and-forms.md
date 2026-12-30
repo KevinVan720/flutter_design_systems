@@ -6,8 +6,8 @@ The fields of a form, checked together.
 
 `StudioForm(…)`
 
-- `required Widget child`: The fields, laid out as the screen likes.
-- `VoidCallback? onSubmit`: Called by `submit` when every field is fine, after each field's `onSaved`.
+- `required Widget child`: The fields and what stands round them.
+- `VoidCallback? onSubmit`: Called by `submit` when no field has an error, after each field's `onSaved`.
 
 ## `StudioTextFormField`
 
@@ -15,32 +15,32 @@ A text field that takes part in a form.
 
 `StudioTextFormField(…)`
 
-- `TextEditingController? controller`: The text; null keeps its own, starting at `initialValue`.
-- `String? initialValue`: The first text of a field with no `controller`.
-- `FocusNode? focusNode`: Its focus, which a failed submit moves here when this field is the first that is wrong; null keeps its own.
-- `FormFieldValidator<String>? validator`: Says what is wrong with the text, or null when it is fine.
-- `FormFieldSetter<String>? onSaved`: Gets the text when the form submits and every field is fine.
-- `ValueChanged<String>? onChanged`: Reports each edit.
-- `ValueChanged<String>? onFieldSubmitted`: Reports the text when the keyboard's action is pressed.
-- `AutovalidateMode autovalidateMode = AutovalidateMode.disabled`: When the field checks itself before a submit does; after a failed submit the form checks every field as it is edited whatever this says.
-- `String? labelText`: What it holds, printed above the window.
+- `TextEditingController? controller`: The text; null creates a controller with `initialValue`.
+- `String? initialValue`: The text at first, without a `controller`.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `FormFieldValidator<String>? validator`: Returns the error for a text, or null when there is none.
+- `FormFieldSetter<String>? onSaved`: Called with the text when the form is submitted and no field has an error.
+- `ValueChanged<String>? onChanged`: Called as the text changes.
+- `ValueChanged<String>? onFieldSubmitted`: Called when the text is submitted.
+- `AutovalidateMode autovalidateMode = AutovalidateMode.disabled`: When the field checks its text before the form is submitted.
+- `String? labelText`: The label above it.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
-- `Widget? label`: The label as a widget, in `labelText`'s place (the widget wins): a `Text` is printed as the label is, any other widget as given.
-- `Widget? hint`: The hint as a widget, in `hintText`'s place (the widget wins).
-- `Widget? helper`: The note under it as a widget, in `helperText`'s place (the widget wins).
-- `Widget? prefixIcon`: A glyph at the window's start.
-- `bool enabled = true`: Whether it takes text; off, it dims.
-- `bool readOnly = false`: Whether the text can be selected and copied but not changed.
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? hint`: A widget in place of `hintText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `Widget? prefixIcon`: An icon at the start.
+- `bool enabled = true`: Whether it can be used.
+- `bool readOnly = false`: Whether its text can be selected and copied but not changed.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `bool obscureText = false`: Whether it hides what is typed.
-- `TextInputType? keyboardType`: The keyboard it asks for.
-- `TextInputAction? textInputAction`: The action the keyboard's enter key names.
-- `TextCapitalization textCapitalization = TextCapitalization.sentences`: Which letters the keyboard capitalises.
-- `List<TextInputFormatter>? inputFormatters`: What the field lets through as it is typed.
-- `Iterable<String>? autofillHints`: What an autofill service may offer it.
-- `int? maxLines = 1`: The most lines it grows to.
-- `int? minLines`: The fewest lines it stands.
+- `bool obscureText = false`: Whether the text is hidden, as for a password.
+- `TextInputType? keyboardType`: The keyboard it opens on a phone.
+- `TextInputAction? textInputAction`: What the Enter key of a phone's keyboard does.
+- `TextCapitalization textCapitalization = TextCapitalization.sentences`: Which letters a phone's keyboard makes capitals.
+- `List<TextInputFormatter>? inputFormatters`: What can be typed.
+- `Iterable<String>? autofillHints`: What autofill can put in.
+- `int? maxLines = 1`: The most lines it grows to; null sets no limit.
+- `int? minLines`: The least number of lines it is high.
 
 ## `StudioFieldset`
 
@@ -52,9 +52,9 @@ Controls that answer one question, under one label.
 - `String? labelText`: The label above it.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it, shown instead of `helperText`.
-- `bool required = false`: Whether an answer is required (a screen reader says so).
+- `bool required = false`: Whether an answer is needed, which a screen reader says.
 - `bool enabled = true`: Whether it can be used.
-- `Axis direction = Axis.vertical`: Down (the default) or along, wrapping.
+- `Axis direction = Axis.vertical`: Whether the controls stand in a column or in a row that wraps.
 
 ## `StudioCheckRow`
 
@@ -62,14 +62,14 @@ A box to tick with its words.
 
 `StudioCheckRow(…)`
 
-- `required Widget label`: What it checks.
-- `Widget? note`: A line under `label`; none when null.
+- `required Widget label`: The label.
+- `Widget? note`: A line below `label`; null has none.
 - `required bool value`: Whether it is checked.
 - `required ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
-- `bool isError = false`: Whether what it answers is wrong.
+- `bool isError = false`: Whether it shows an error.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
-- `bool mixed = false`: Whether the key shows mixed instead of `value`, as `StudioCheckbox.mixed`.
+- `bool mixed = false`: Whether it shows a dash instead of `value`, as `StudioCheckbox.mixed`.
 
 ## `StudioHoldToConfirm`
 
@@ -77,13 +77,13 @@ A key that sinks as it is held, for what can't be undone.
 
 `StudioHoldToConfirm(…)`
 
-- `required String label`: The words on the key: what holding does.
-- `required RawConfirmCallback? onConfirm`: Called once it is full; null turns it off.
-- `Duration duration = const Duration(milliseconds: 1100)`: How long it is held.
-- `String? workingLabel`: The words while `onConfirm`'s Future runs; null: "Working".
-- `String? doneLabel`: The words once it is done; null: "Done".
-- `Widget? icon`: The icon before the words; null: none.
-- `bool isDestructiveAction = false`: Whether it deletes something: its words and its lamps are in the danger colour.
-- `RawConfirmErrorCallback? onError`: Hears what `onConfirm` failed with; null: Flutter's error report does.
+- `required String label`: The text on the button, which says what it does.
+- `required RawConfirmCallback? onConfirm`: Called when it has been held long enough; null disables it.
+- `Duration duration = const Duration(milliseconds: 1100)`: How long it has to be held.
+- `String? workingLabel`: The text while the Future of `onConfirm` runs; null says "Working" in the user's language.
+- `String? doneLabel`: The text when it is done; null says "Done" in the user's language.
+- `Widget? icon`: An icon before the text; null shows none.
+- `bool isDestructiveAction = false`: Whether it destroys something; its text and lights are then in the danger colour.
+- `RawConfirmErrorCallback? onError`: Called with the error when `onConfirm` fails; null reports it to Flutter.
 - `FocusNode? focusNode`
 - `bool autofocus = false`

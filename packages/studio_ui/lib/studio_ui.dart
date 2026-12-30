@@ -1,11 +1,11 @@
-/// Studio: an app as a well-made piece of studio equipment. Brushed anodised
-/// panels with machined edges, recessed glass displays, backlit keys with an
-/// indicator light, faders, knobs, toggles and segment meters, under one
-/// light from the top: light mode is a bright room, dark mode low light.
+/// Studio: components that look like recording equipment, with brushed metal,
+/// glass displays and buttons with a light. Light mode is a bright room, dark
+/// mode a dim one.
 ///
-/// Install [StudioTheme] once in an app's `builder:` (or [StudioHost],
-/// which adds the toasts and the chassis); give the app's own `ThemeData`
-/// [studioPageTransitions], or route its pages with [StudioPage] and
+/// Put [StudioHost] in the `builder:` of an app; it brings the theme, the
+/// toasts and the background. Use [StudioTheme] for the theme alone. For
+/// Studio's page transitions, give the app's `ThemeData`
+/// [studioPageTransitions], or open pages with [StudioPage] and
 /// [StudioSheetPage].
 library;
 

@@ -17,12 +17,12 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `required List<StudioDestination> destinations`: The destinations, each an icon and a label, in reading order.
 - `required int selectedIndex`: The place on screen.
 - `required ValueChanged<int> onSelected`: Receives the place the reader chooses.
-- `required Widget child`: The page, or the app's own navigator; null with `branches`.
-- `StudioShellAction? action`: The app's one act.
+- `required Widget child`: The page, or your own navigator; null with `branches`.
+- `StudioShellAction? action`: The app's main action.
 - `Widget? brand`: Names the app beside its navigation on wider windows.
-- `bool showPlaces = true`: Whether a phone's key bank stands: false while a page pushed over the root covers it (a rail or a side panel stays).
+- `bool showPlaces = true`: Whether the bar shows on a phone.
 
-`StudioAppShell.branches(…)`: A shell whose places each keep a navigator of their own, starting on its `branches` page; the act stands over each place's first page. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`. Without `child`, `showPlaces`.
+`StudioAppShell.branches(…)`: Navigation in which each destination keeps its own pages, starting with its page in `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`. Without `child`, `showPlaces`.
 
 Used with it: [`StudioAppBar`](app-bar.md), [`StudioDestination`](page.md), [`StudioScreen`](page.md), [`StudioShellAction`](page.md).
 

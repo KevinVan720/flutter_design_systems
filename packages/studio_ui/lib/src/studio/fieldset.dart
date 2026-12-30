@@ -1,5 +1,4 @@
-/// A fieldset: one legend, help and error for a set of controls; and a
-/// checkbox group in one.
+/// A group of controls with one label, and a group of checkboxes.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -10,22 +9,15 @@ import 'choices.dart';
 import 'entry.dart' show StudioFormField;
 import 'theme.dart';
 
-/// Controls that answer one question together: the [labelText] printed
-/// over them as a field's label is (the legend), the [children] down a
-/// column (or along a row, [direction]), and under them the [helperText],
-/// or in its place the [errorText] beside a lit danger lamp, as every Studio
-/// field draws them.
-///
-/// A screen reader hears the legend as the group's name, the error and help
-/// as its hint, and the group invalid while [errorText] is set; each control
-/// keeps its own node, and the error lights every key inside in the danger
-/// colour. Built on ui_core's RawInputDecorator.
+/// A group of controls that belong to one question, with a label above and a
+/// help or error text below. A screen reader reads the label as the name of the
+/// group. With an error, all controls inside show it.
 ///
 /// ```dart
 /// StudioFieldset(labelText: 'Monitor', children: [StudioSwitch(value: talkback, onChanged: setTalkback, semanticLabel: 'Talkback')])
 /// ```
 class StudioFieldset extends StatelessWidget {
-  /// A fieldset round [children].
+  /// A group of [children].
   const StudioFieldset({
     super.key,
     required this.children,
@@ -49,13 +41,13 @@ class StudioFieldset extends StatelessWidget {
   /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Whether an answer is required (a screen reader says so).
+  /// Whether an answer is needed, which a screen reader says.
   final bool required;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Down (the default) or along, wrapping.
+  /// Whether the controls stand in a column or in a row that wraps.
   final Axis direction;
 
   @override
@@ -93,25 +85,18 @@ class StudioFieldset extends StatelessWidget {
   }
 }
 
-/// Checkboxes that answer one question, any number of them checked, in a
-/// [StudioFieldset]: a [StudioCheckRow] per option (the whole row one key),
-/// the legend ([labelText]) over them and the help or error under them.
-/// With [selectAllLabel], a parent row heads the set, the options indented
-/// under it: latched while every option is, out while none is, and mixed (a
-/// lit dash) between; a press latches every option that takes one, or
-/// releases them once all are in.
+/// Checkboxes for one question, of which any number can be checked. With
+/// [selectAllLabel] a checkbox above them checks or unchecks all that can be
+/// used; it shows a dash when only some are checked.
 ///
-/// The options checked are [value], the page's, or the group's own from
-/// [initialValue]; [onChanged] hears each change in the options' order, and
-/// a null [onChanged] turns every key off ([isEnabled] turns off one). Each
-/// row is a tab stop and Space latches it. Built on ui_core's
-/// RawCheckboxGroup.
+/// Give [value], or let it keep the checked options by itself, from
+/// [initialValue].
 ///
 /// ```dart
 /// StudioCheckboxGroup<String>(labelText: 'Export', options: const ['MP3', 'WAV'], labelOf: (o) => o, value: formats, onChanged: setFormats)
 /// ```
 class StudioCheckboxGroup<T> extends StatelessWidget {
-  /// A checkbox row per option in [options], in a fieldset.
+  /// Checkboxes for [options].
   const StudioCheckboxGroup({
     super.key,
     required this.options,
@@ -132,43 +117,40 @@ class StudioCheckboxGroup<T> extends StatelessWidget {
   /// The options, in order.
   final List<T> options;
 
-  /// The words on an option's row.
+  /// The label of an option.
   final String Function(T option) labelOf;
 
-  /// The options checked, the page's; null keeps them here, from
-  /// [initialValue].
+  /// The checked options; null keeps them inside.
   final Set<T>? value;
 
-  /// The options checked at first while [value] is null.
+  /// The options checked at first, when [value] is null.
   final Set<T> initialValue;
 
-  /// Told the options checked, in the options' order; null turns every key
-  /// off.
+  /// Called with the checked options, in their order; null disables all.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// The legend: the question the keys answer.
+  /// The label above it, as the question.
   final String? labelText;
 
   /// The help text under it.
   final String? helperText;
 
-  /// What is wrong with the set, or null: every key's edge lights in the
-  /// danger colour.
+  /// The error text under it. All checkboxes show the error too.
   final String? errorText;
 
-  /// Whether it has to be filled in.
+  /// Whether an answer is needed, which a screen reader says.
   final bool required;
 
-  /// Whether an option takes a press; null: all do.
+  /// Whether an option can be changed; null allows all.
   final bool Function(T option)? isEnabled;
 
-  /// The words of a parent row over the options ("Select all"); null: none.
+  /// The label of a checkbox for all options, as "Select all"; null has none.
   final String? selectAllLabel;
 
-  /// Down (the default) or along, wrapping.
+  /// Whether the options stand in a column or in a row that wraps.
   final Axis direction;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
   @override

@@ -12,7 +12,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 ## How it is made
 
-`showStudioSideSheet<T>(…)` gives `Future<T?>`: Slides a panel in from the end (or the start, with `fromStart`) over a dimmed page: its `title` engraved at its top beside a close key, what `builder` makes under it.
+`showStudioSideSheet<T>(…)` gives `Future<T?>`: Shows a panel at the side of the page and completes with the value it is closed with.
 
 - `required BuildContext context`
 - `required String title`: Heading at the top of the panel.

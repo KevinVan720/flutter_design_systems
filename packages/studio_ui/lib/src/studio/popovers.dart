@@ -1,8 +1,4 @@
-/// Studio's anchored and edge overlays: [StudioPopover] (a panel that a key
-/// opens), [StudioHoverCard] (a panel the pointer opens), [StudioTooltip]
-/// (a small dark readout naming a thing), [showStudioSideSheet] (a panel
-/// slid in from the side) and [showStudioActionSheet] (a bank of keys from
-/// the bottom).
+/// Popovers, hover cards, tooltips, side sheets and action sheets.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -78,20 +74,14 @@ Widget _panel(
   );
 }
 
-/// A panel that a key opens: [builder] draws the opener (given `toggle`
-/// and whether it is `open`), and [content] stands in a raised panel under
-/// it, with the keyboard inside it; Escape or a press outside closes it.
-///
-/// Built on ui_core's RawPopover.
-///
-/// Reads [style]'s `fill` and `padding`, then
-/// [StudioComponentThemes.popover].
+/// A small panel that opens below a button. [builder] makes the button, which calls `toggle`. The focus moves into the
+/// panel; Escape or a press outside closes it.
 ///
 /// ```dart
 /// StudioPopover(builder: (context, toggle, open) => StudioButton(Text('Speed'), onPressed: toggle), content: (context, close) => speedControls)
 /// ```
 class StudioPopover extends StatelessWidget {
-  /// A popover opened by [builder]'s key.
+  /// A popover that opens from the button of [builder].
   const StudioPopover({
     super.key,
     required this.builder,
@@ -102,21 +92,20 @@ class StudioPopover extends StatelessWidget {
     this.style,
   });
 
-  /// The opener.
+  /// Builds the button, with a function to open and close the panel and whether it is open.
   final Widget Function(BuildContext context, VoidCallback toggle, bool open)
   builder;
 
-  /// What the panel holds; `close` puts it away.
+  /// Builds the content, with a function to close the panel.
   final Widget Function(BuildContext context, VoidCallback close) content;
 
-  /// Its widest.
+  /// The largest width.
   final double width;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether it lines up with the key's end rather than its start: for a key at
-  /// the end of a page.
+  /// Whether the panel stands at the end of the button instead of its start.
   final bool alignEnd;
 
   /// Its style, over [StudioComponentThemes.popover].
@@ -154,17 +143,14 @@ class StudioPopover extends StatelessWidget {
   }
 }
 
-/// A panel the pointer opens: rest on [child] and [content] shows in a
-/// raised panel beside it; move away and it goes. It adds to the pointer's
-/// view only; what it shows must be reachable another way.
-///
-/// Built on ui_core's RawPopover.
+/// A small panel that opens while the pointer rests on [child]. Phones have no pointer, so what it shows should be
+/// found elsewhere too, or open it with [controller].
 ///
 /// ```dart
 /// StudioHoverCard(content: (context) => hostDetails, child: StudioLink(Text('Noor Haddad'), onPressed: openHost))
 /// ```
 class StudioHoverCard extends StatelessWidget {
-  /// A hover card over [child].
+  /// A hover card for [child].
   const StudioHoverCard({
     super.key,
     required this.child,
@@ -174,13 +160,13 @@ class StudioHoverCard extends StatelessWidget {
     this.controller,
   });
 
-  /// What the pointer rests on.
+  /// The widget the pointer rests on.
   final Widget child;
 
-  /// What the panel holds.
+  /// Builds the content.
   final WidgetBuilder content;
 
-  /// Its widest.
+  /// The largest width.
   final double width;
 
   /// Its style, over [StudioComponentThemes.popover].
@@ -188,8 +174,7 @@ class StudioHoverCard extends StatelessWidget {
   /// Doesn't use `alignment`, `iconSize`, `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
-  /// Opens and closes the card from outside: a tap on [child] opens it on a phone, where no pointer rests; null keeps
-  /// one of its own.
+  /// Opens and closes the card from outside, as on a tap; null opens it only for the pointer.
   final MenuController? controller;
 
   @override
@@ -222,25 +207,14 @@ class StudioHoverCard extends StatelessWidget {
   }
 }
 
-/// A thing's name in a small dark readout over it, shown after the pointer
-/// rests on it for half a second, at once while it has the keyboard, or
-/// after a long press of a finger. The pointer may move onto the readout and
-/// it stays; Escape hides it; one shows at a time. A screen reader hears
-/// [message] as the thing's tooltip.
-///
-/// Built on Flutter's RawTooltip, with ui_core's RawTooltipFocusTrigger (it
-/// shows on the keyboard's focus) and RawTooltipPlacement (above the thing,
-/// below where there is no space); Studio paints the readout, fading it in
-/// and out with the tooltip.
-///
-/// Reads [style]'s `fill`, `foreground` and `textStyle`, its outline (`side`, `shape`, `borderRadius`,
-/// `corners`), `padding`, sizes, `iconSize` and `shadows`, then [StudioComponentThemes.tooltip].
+/// A tooltip: a short text above [child] when the pointer rests on it for half a second, when it gets the keyboard
+/// focus, or on a long press. Escape hides it. A screen reader reads [message].
 ///
 /// ```dart
 /// StudioTooltip(message: 'Skip back 15 seconds', child: skipBackKey)
 /// ```
 class StudioTooltip extends StatelessWidget {
-  /// [child] named [message].
+  /// A tooltip for [child] with [message].
   const StudioTooltip({
     super.key,
     required this.message,
@@ -249,21 +223,19 @@ class StudioTooltip extends StatelessWidget {
     this.style,
   });
 
-  /// What it says, and what a screen reader hears.
+  /// The text, which a screen reader reads too.
   final String message;
 
-  /// What the tip shows in [message]'s place: a [Text] in the tip's lettering, or any widget (a shortcut's keys, a
-  /// glyph beside text). A screen reader still hears [message].
+  /// A widget to show in place of [message], as a text with a keyboard shortcut. A screen reader still reads [message].
   final Widget? content;
 
-  /// What it names.
+  /// The widget it explains.
   final Widget child;
 
   /// Its style, over [StudioComponentThemes.tooltip].
   ///
-  /// `depth` doesn't apply: a tip is a flat readout floating over the panel, with no relief to stand in.
-  ///
-  /// Doesn't use `iconColor`, `edge`, `alignment`, `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `iconColor`, `sideColor`, `depth`, `alignment`, `mouseCursor`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -364,16 +336,13 @@ class StudioTooltip extends StatelessWidget {
   }
 }
 
-/// Slides a panel in from the end (or the start, with [fromStart]) over a
-/// dimmed page: its [title] engraved at its top beside a close key, what
-/// [builder] makes under it. A press on the dimmed page, Escape or a drag
-/// back closes it.
+/// Shows a panel at the side of the page and completes with the value it is closed with. It stands at the end, or at
+/// the start with [fromStart], and has [title] and a button to close it.
 ///
-/// Built on ui_core's RawSideSheetRoute.
+/// A press outside, Escape and dragging it away close it too.
 ///
-/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `side`,
-/// `shape`, `borderRadius`, `corners`, `padding`, `textStyle`, `depth` and
-/// `shadows`.
+/// [style] doesn't use `minimumSize`, `maximumSize`, `fixedSize`, `alignment`, `iconSize`, `mouseCursor`,
+/// `backgroundBuilder` and `foregroundBuilder`.
 ///
 /// ```dart
 /// showStudioSideSheet<void>(context: context, title: 'Filters', builder: (context) => filters)
@@ -505,10 +474,10 @@ class _SidePanel extends StatelessWidget {
   }
 }
 
-/// One key of an action sheet.
+/// An action of [showStudioActionSheet].
 @immutable
 class StudioSheetAction<T> {
-  /// An action [label]led, giving [value].
+  /// An action with [label] that gives [value].
   const StudioSheetAction({
     required this.label,
     required this.value,
@@ -516,23 +485,23 @@ class StudioSheetAction<T> {
     this.isDestructiveAction = false,
   });
 
-  /// Its legend.
+  /// The label.
   final Widget label;
 
-  /// What choosing it gives.
+  /// The value that choosing it gives.
   final T value;
 
-  /// A glyph before its legend.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether it destroys something: its legend in red.
+  /// Whether it destroys something; its label is then in the danger colour.
   final bool isDestructiveAction;
 }
 
-/// Asks which of a few actions to take: a sheet up from the bottom with
-/// [title] (and [message]), the [actions] as a column of full-width keys,
-/// and a cancel key apart under them. In a window [dialogFrom] wide it stands in
-/// the middle. Gives the chosen action's value, or null.
+/// Asks the user to choose one of [actions], from the bottom of the screen, with a button to cancel. In a window that
+/// is at least [dialogFrom] wide it stands in the middle.
+///
+/// Completes with the value of the chosen action, or null.
 ///
 /// ```dart
 /// showStudioActionSheet<String>(context: context, title: 'This take', actions: const [StudioSheetAction(label: Text('Keep'), value: 'keep'), StudioSheetAction(label: Text('Discard'), value: 'discard', isDestructiveAction: true)])

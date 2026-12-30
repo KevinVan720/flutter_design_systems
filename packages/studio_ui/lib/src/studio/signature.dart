@@ -1,7 +1,5 @@
-/// Studio's signature options: what the gear is made of and how it reads. Each is a value on [StudioThemeData] (its
-/// `panel`, `display`, `knob`, `key`, `legend` and `lamp`), with named forms to start from and every field open.
-/// The defaults draw the look as it always was: brushed aluminium, glass readouts, a ridged knob, hard key caps, printed
-/// legends and round lamps.
+/// The options for how Studio looks: the metal, the displays, the knobs, the buttons, the labels and the lights. Each
+/// is a value of [StudioThemeData] with some ready ones to choose from.
 library;
 
 import 'dart:ui' show lerpDouble;
@@ -11,20 +9,19 @@ import 'package:flutter/widgets.dart';
 
 import 'theme.dart';
 
-/// The grain on a panel's metal or plastic.
+/// The texture of a panel.
 enum StudioGrain {
-  /// No grain: a smooth surface.
+  /// A smooth surface.
   none,
 
-  /// Fine streaks along the surface, as a brush leaves on aluminium (the look's).
+  /// Fine lines along the surface, as on brushed aluminium. The default.
   brushed,
 
-  /// A fine even stipple, as bead blasting or powder coat leaves.
+  /// Fine dots, as on blasted or powder-coated metal.
   stipple,
 }
 
-/// What the panels are made of: the grain on their surfaces, how much their top edges catch the light, and wood cheeks at
-/// a panel's ends.
+/// What the panels are made of: their texture, how bright their top edge is, and wood at both ends.
 ///
 /// ```dart
 /// StudioPanelMaterial.powderCoat.copyWith(cheeks: StudioPanelMaterial.walnut)
@@ -40,26 +37,26 @@ class StudioPanelMaterial with Diagnosticable {
     this.cheekWidth = 16,
   });
 
-  /// Brushed aluminium: the look's.
+  /// Brushed aluminium, the default.
   static const brushed = StudioPanelMaterial();
 
-  /// Anodised metal: a faint satin grain, its edges crisp.
+  /// Anodised metal, with a faint texture and sharp edges.
   static const anodised = StudioPanelMaterial(grainStrength: 0.35, sheen: 1.6);
 
-  /// Bead-blasted metal: a fine satin stipple, soft edges.
+  /// Blasted metal, with fine dots and soft edges.
   static const beadBlasted = StudioPanelMaterial(
     grain: StudioGrain.stipple,
     grainStrength: 0.8,
     sheen: 0.7,
   );
 
-  /// Matte plastic: no grain, edges that barely catch the light.
+  /// Matt plastic, without texture and with faint edges.
   static const mattePlastic = StudioPanelMaterial(
     grain: StudioGrain.none,
     sheen: 0.35,
   );
 
-  /// Powder coat: a coarser stipple, a soft sheen.
+  /// Powder-coated metal, with larger dots and soft edges.
   static const powderCoat = StudioPanelMaterial(
     grain: StudioGrain.stipple,
     grainStrength: 1.5,
@@ -72,22 +69,22 @@ class StudioPanelMaterial with Diagnosticable {
   /// Teak, for [cheeks].
   static const Color teak = Color(0xFF8A5A33);
 
-  /// The grain on the surfaces.
+  /// The texture of the surfaces.
   final StudioGrain grain;
 
-  /// How strongly the grain shows, over the theme's `textureStrength`: 1 the material's own.
+  /// How strong the texture is. It is multiplied with [StudioThemeData.textureStrength]; 1 is the default.
   final double grainStrength;
 
-  /// How much a panel's top edge catches the light: 1 the look's, 0 none.
+  /// How bright the top edge of a panel is: 1 is the default, 0 is none.
   final double sheen;
 
-  /// Wood cheeks at a panel's two ends, in this colour; none when null.
+  /// The colour of the wood at both ends of a panel; null has none.
   final Color? cheeks;
 
-  /// How wide each cheek is.
+  /// The width of the wood at each end.
   final double cheekWidth;
 
-  /// A copy with the given fields replaced.
+  /// A copy with the given values replaced.
   StudioPanelMaterial copyWith({
     StudioGrain? grain,
     double? grainStrength,
@@ -102,7 +99,7 @@ class StudioPanelMaterial with Diagnosticable {
     cheekWidth: cheekWidth ?? this.cheekWidth,
   );
 
-  /// Between [a] and [b] at [t]: the grain and the cheeks switch half way, the numbers blend.
+  /// The material between [a] and [b] at [t]. The texture and the wood change half way.
   static StudioPanelMaterial lerp(
     StudioPanelMaterial a,
     StudioPanelMaterial b,
@@ -142,18 +139,18 @@ class StudioPanelMaterial with Diagnosticable {
   }
 }
 
-/// How a readout draws its figures.
+/// How a readout draws its numbers.
 enum StudioFigures {
-  /// In the readout surface (the look's tabular figures).
+  /// In the theme's font. The default.
   face,
 
-  /// As seven-segment digits, the unlit segments faintly showing; characters a segment display has no form for are
-  /// set in the readout surface.
+  /// As on a display with seven segments, where the segments that are off show faintly. Characters that can't be made
+  /// of segments are in the theme's font.
   segments,
 }
 
-/// The technology behind the readout windows (a readout, a meter, a lit tag, a tooltip's glass): its glass, its
-/// figures' light and how they glow. Fields left null keep the theme's colours.
+/// The display behind a readout, a meter, a lit tag and a tooltip: its glass, and the colour and glow of its numbers.
+/// What is null keeps the theme's colours.
 ///
 /// ```dart
 /// StudioDisplayTech.vfd.copyWith(color: const Color(0xFFFFB347))
@@ -170,10 +167,10 @@ class StudioDisplayTech with Diagnosticable {
     this.figures = StudioFigures.face,
   });
 
-  /// The look's glass: dark in dark mode, lit from behind in light mode, in the theme's colours.
+  /// Glass in the theme's colours: dark in dark mode, lit from behind in light mode. The default.
   static const glass = StudioDisplayTech();
 
-  /// A reflective liquid-crystal display: grey-green glass, dark figures, no glow.
+  /// A liquid crystal display: grey-green glass and dark numbers without a glow.
   static const lcd = StudioDisplayTech(
     glassTone: Color(0xFFB4BE9F),
     glassLow: Color(0xFF9DA888),
@@ -183,7 +180,7 @@ class StudioDisplayTech with Diagnosticable {
     figures: StudioFigures.segments,
   );
 
-  /// A vacuum fluorescent display: near-black glass, cyan figures that glow.
+  /// A vacuum fluorescent display: nearly black glass and glowing cyan numbers.
   static const vfd = StudioDisplayTech(
     glassTone: Color(0xFF0A1012),
     glassLow: Color(0xFF040708),
@@ -192,7 +189,7 @@ class StudioDisplayTech with Diagnosticable {
     glow: 1.5,
   );
 
-  /// LED seven-segment digits: dark red glass, red segments that glow.
+  /// An LED display: dark red glass and glowing red segments.
   static const ledSegment = StudioDisplayTech(
     glassTone: Color(0xFF1C0705),
     glassLow: Color(0xFF0F0302),
@@ -202,7 +199,7 @@ class StudioDisplayTech with Diagnosticable {
     figures: StudioFigures.segments,
   );
 
-  /// An OLED panel: true black, crisp white figures, no glow.
+  /// An OLED display: black glass and white numbers without a glow.
   static const oled = StudioDisplayTech(
     glassTone: Color(0xFF000000),
     glassLow: Color(0xFF000000),
@@ -211,29 +208,29 @@ class StudioDisplayTech with Diagnosticable {
     glow: 0,
   );
 
-  /// The glass's tone (its lower tone in [glassLow]); the theme's readout glass when null.
+  /// The colour of the glass at the top; null uses the theme's.
   final Color? glassTone;
 
-  /// The glass's lower tone; [glassTone] when null.
+  /// The colour of the glass at the bottom; null uses [glassTone].
   final Color? glassLow;
 
-  /// The figures' light; the theme's lit readout colour when null.
+  /// The colour of the numbers; null uses the theme's.
   final Color? color;
 
-  /// The unlit segments of [StudioFigures.segments] (and a meter's unlit cells); a faint [color] when null.
+  /// The colour of the segments that are off, also in a meter; null uses [color], very faint.
   final Color? unlitColor;
 
-  /// How strongly lit figures glow on dark glass: 1 the look's, 0 crisp.
+  /// How strong the numbers glow on dark glass: 1 is the default, 0 is none.
   final double glow;
 
-  /// How the figures are drawn.
+  /// How the numbers are drawn.
   final StudioFigures figures;
 
-  /// The unlit segments' colour on [colors]' glass.
+  /// The colour of the segments that are off, with [colors].
   Color unlitOn(StudioColors colors) =>
       unlitColor ?? colors.readoutLit.withValues(alpha: 0.1);
 
-  /// A copy with the given fields replaced.
+  /// A copy with the given values replaced.
   StudioDisplayTech copyWith({
     Color? glassTone,
     Color? glassLow,
@@ -250,7 +247,7 @@ class StudioDisplayTech with Diagnosticable {
     figures: figures ?? this.figures,
   );
 
-  /// Between [a] and [b] at [t].
+  /// The display between [a] and [b] at [t].
   static StudioDisplayTech lerp(
     StudioDisplayTech a,
     StudioDisplayTech b,
@@ -292,19 +289,19 @@ class StudioDisplayTech with Diagnosticable {
   }
 }
 
-/// How a knob shows where it points.
+/// The mark on a knob that shows where it points.
 enum StudioKnobPointer {
-  /// A lit line from near the middle to the edge (the look's).
+  /// A line from near the middle to the edge. The default.
   line,
 
-  /// A lit dot near the edge.
+  /// A dot near the edge.
   dot,
 
-  /// A short lit notch at the edge.
+  /// A short line at the edge.
   notch,
 }
 
-/// A knob's form: its grip, its outline, its pointer and its skirt.
+/// The shape of a knob: its grip, its outline, its mark and its base.
 ///
 /// ```dart
 /// StudioKnobForm.knurled.copyWith(pointer: StudioKnobPointer.dot)
@@ -322,22 +319,22 @@ class StudioKnobForm with Diagnosticable {
     this.capInset = 5,
   });
 
-  /// A ring of fine ridges round a smooth lit cap, a line pointer: the look's.
+  /// Fine ridges round a smooth top, with a line as the mark. The default.
   static const standard = StudioKnobForm();
 
-  /// A smooth cap, no grip.
+  /// Smooth, without ridges.
   static const smooth = StudioKnobForm(ridges: 0, capInset: 2);
 
-  /// Deep knurling all round a small cap.
+  /// Deep ridges round a small top.
   static const knurled = StudioKnobForm(ridges: 60, ridgeDepth: 6, capInset: 8);
 
-  /// A fluted body, its scallops under the fingers.
+  /// A wavy outline that fits the fingers.
   static const fluted = StudioKnobForm(ridges: 0, flutes: 9, capInset: 6);
 
-  /// A pointer-shaped bar over a round base, as a valve amp's selector.
+  /// A bar over a round base, as on old amplifiers.
   static const chickenHead = StudioKnobForm(ridges: 0, bar: true);
 
-  /// A wide skirt with a scale under a ridged cap, a notch pointer on the skirt.
+  /// A wide base with a scale, under a top with ridges.
   static const skirted = StudioKnobForm(
     ridges: 24,
     ridgeDepth: 2,
@@ -345,35 +342,35 @@ class StudioKnobForm with Diagnosticable {
     pointer: StudioKnobPointer.notch,
   );
 
-  /// A low encoder cap with a lit dot.
+  /// A low knob with a dot as the mark.
   static const encoder = StudioKnobForm(
     ridges: 0,
     pointer: StudioKnobPointer.dot,
     capInset: 3,
   );
 
-  /// How many grip ridges run round the edge; 0 none.
+  /// How many ridges it has; 0 has none.
   final int ridges;
 
-  /// How deep the ridges reach in from the edge.
+  /// How deep the ridges are.
   final double ridgeDepth;
 
-  /// How many scallops the body's outline has; 0 a round body.
+  /// How many waves the outline has; 0 is round.
   final int flutes;
 
-  /// How the knob shows where it points.
+  /// The mark that shows where it points.
   final StudioKnobPointer pointer;
 
-  /// Whether a wide skirt with a scale stands under the cap.
+  /// Whether it has a wide base with a scale.
   final bool skirt;
 
-  /// Whether the cap is a pointer-shaped bar over a round base (a chicken-head).
+  /// Whether the top is a bar over a round base.
   final bool bar;
 
-  /// How far in from the edge the lit cap stands.
+  /// The distance from the edge to the top.
   final double capInset;
 
-  /// A copy with the given fields replaced.
+  /// A copy with the given values replaced.
   StudioKnobForm copyWith({
     int? ridges,
     double? ridgeDepth,
@@ -392,7 +389,7 @@ class StudioKnobForm with Diagnosticable {
     capInset: capInset ?? this.capInset,
   );
 
-  /// [a] or [b], switching half way: a knob's form doesn't blend.
+  /// [a] in the first half and [b] in the second, as shapes don't blend.
   static StudioKnobForm lerp(StudioKnobForm a, StudioKnobForm b, double t) =>
       t < 0.5 ? a : b;
 
@@ -423,15 +420,15 @@ class StudioKnobForm with Diagnosticable {
   }
 }
 
-/// A key's form: how far it travels, how its cap catches the light, its finish and its skirt. Every raised key reads
-/// it (buttons, a bank's keys, a segment, a floating key).
+/// The shape of a button: how far it goes down, how bright its edge is and how its surface looks. All raised buttons
+/// use it, also those in a group and floating ones.
 ///
 /// ```dart
 /// StudioKeyForm.mechanical.copyWith(travel: 1.5)
 /// ```
 @immutable
 class StudioKeyForm with Diagnosticable {
-  /// A key of your own.
+  /// A button of your own.
   const StudioKeyForm({
     this.travel = 1,
     this.height = 1,
@@ -442,10 +439,10 @@ class StudioKeyForm with Diagnosticable {
     this.printed = false,
   });
 
-  /// A hard cap: the look's.
+  /// A hard plastic button. The default.
   static const cap = StudioKeyForm();
 
-  /// A rubber pad: deep travel, a soft matte dome that barely catches the light.
+  /// A rubber button that goes down far, with a soft, matt dome.
   static const rubberPad = StudioKeyForm(
     travel: 1.6,
     height: 1.2,
@@ -454,7 +451,7 @@ class StudioKeyForm with Diagnosticable {
     dome: 1,
   );
 
-  /// A membrane key: flush with the panel, a short travel, a matte surface in a printed frame.
+  /// A flat button of foil that hardly goes down, matt and with a printed frame.
   static const membrane = StudioKeyForm(
     travel: 0.3,
     height: 0.3,
@@ -463,7 +460,7 @@ class StudioKeyForm with Diagnosticable {
     printed: true,
   );
 
-  /// A mechanical cap: a long travel, a dished top set in from sloping sides.
+  /// A button as on a mechanical keyboard: it goes down far, and its top stands in from sloping sides.
   static const mechanical = StudioKeyForm(
     travel: 1.3,
     height: 1.2,
@@ -471,29 +468,28 @@ class StudioKeyForm with Diagnosticable {
     skirt: 4,
   );
 
-  /// How far a press sinks it, as a multiple of the look's.
+  /// How far it goes down when pressed, as a multiple of the default.
   final double travel;
 
-  /// How far it stands (its shadow's reach), as a multiple of the look's.
+  /// How far it stands out, which its shadow shows, as a multiple of the default.
   final double height;
 
-  /// How much its top edge catches the light: 1 the look's.
+  /// How bright its top edge is; 1 is the default.
   final double sheen;
 
-  /// How far its sides slope out from its top, as a mechanical cap's do: its top is a dished surface set in by this
-  /// much on each side; 0 a cap with no sides showing.
+  /// How far the top stands in from the sides, as on a mechanical keyboard; 0 shows no sides.
   final double skirt;
 
-  /// Whether its surface is matte: an even tone, no gloss gradient.
+  /// Whether its surface is matt.
   final bool matte;
 
-  /// How much its surface swells into a dome, lit at its crown, as a rubber pad's: 0 flat, 1 a full dome.
+  /// How round its surface is: 0 is flat, 1 a full dome.
   final double dome;
 
-  /// Whether a frame is printed round its surface, as on a membrane keypad.
+  /// Whether a frame is printed round its surface.
   final bool printed;
 
-  /// A copy with the given fields replaced.
+  /// A copy with the given values replaced.
   StudioKeyForm copyWith({
     double? travel,
     double? height,
@@ -512,7 +508,7 @@ class StudioKeyForm with Diagnosticable {
     printed: printed ?? this.printed,
   );
 
-  /// Between [a] and [b] at [t]: the finish switches half way, the numbers blend.
+  /// The shape between [a] and [b] at [t]. [matte] and [printed] change half way.
   static StudioKeyForm lerp(StudioKeyForm a, StudioKeyForm b, double t) {
     if (identical(a, b)) return a;
     return StudioKeyForm(
@@ -555,19 +551,18 @@ class StudioKeyForm with Diagnosticable {
   }
 }
 
-/// How legends are put on the gear: on the keys and on the panels.
+/// How the labels on buttons and panels look.
 enum StudioLegendPrint {
-  /// Printed on the surface (the look's).
+  /// Printed on the surface. The default.
   printed,
 
-  /// Engraved and filled: a light lip under each stroke, a shadow in its top.
+  /// Engraved, with a light lower edge and a shadow at the top.
   engraved,
 
-  /// Lit from behind: each light stroke glows in its own colour. A dark legend on a light key is lit by daylight, not
-  /// from behind, and reads as printed.
+  /// Lit from behind, so that light text glows in its own colour. Dark text on a light button looks printed.
   backlit;
 
-  /// The shadows that draw this print for text in [color] on [colors]' metal; none for [printed].
+  /// The shadows for text in [color] on [colors]; null for [printed].
   List<Shadow>? shadows(StudioColors colors, Color color) => switch (this) {
     printed => null,
     engraved => [
@@ -588,60 +583,60 @@ enum StudioLegendPrint {
   };
 }
 
-/// A lamp's outline.
+/// The shape of an indicator light.
 enum StudioLampShape {
-  /// A round LED (the look's).
+  /// Round. The default.
   round,
 
-  /// A square LED.
+  /// Square.
   square,
 
-  /// A bar, as wide as the lamp and under half as tall.
+  /// A bar, as wide as the others and less than half as high.
   bar,
 
-  /// A ring of light round a dark centre.
+  /// A ring round a dark centre.
   ring,
 }
 
-/// A lamp's form: its outline, a jewel lens, how far its light spills.
+/// An indicator light: its shape, its lens and its glow.
 ///
 /// ```dart
 /// StudioLampForm.jewel.copyWith(glow: 1.5)
 /// ```
 @immutable
 class StudioLampForm with Diagnosticable {
-  /// A lamp of your own.
+  /// A light of your own.
   const StudioLampForm({
     this.shape = StudioLampShape.round,
     this.faceted = false,
     this.glow = 1,
   });
 
-  /// A round LED: the look's.
+  /// A round light, the default.
   static const round = StudioLampForm();
 
-  /// A square LED.
+  /// A square light.
   static const square = StudioLampForm(shape: StudioLampShape.square);
 
-  /// A bar LED.
+  /// A light as a bar.
   static const bar = StudioLampForm(shape: StudioLampShape.bar);
 
-  /// A ring of light.
+  /// A light as a ring.
   static const ring = StudioLampForm(shape: StudioLampShape.ring);
 
-  /// A faceted jewel lens over the light, as a valve amp's pilot lamp.
+  /// A light with a cut lens, as on old amplifiers.
   static const jewel = StudioLampForm(faceted: true, glow: 1.4);
 
-  /// The outline.
+  /// The shape.
   final StudioLampShape shape;
 
-  /// Whether a faceted jewel lens covers the light.
+  /// Whether it has a cut lens.
   final bool faceted;
 
-  /// How far and how strongly the light spills round it: 1 the look's, 0 none.
+  /// How strong it glows: 1 is the default, 0 is none.
   final double glow;
 
-  /// A copy with the given fields replaced.
+  /// A copy with the given values replaced.
   StudioLampForm copyWith({
     StudioLampShape? shape,
     bool? faceted,
@@ -652,7 +647,7 @@ class StudioLampForm with Diagnosticable {
     glow: glow ?? this.glow,
   );
 
-  /// Between [a] and [b] at [t]: the outline and lens switch half way, the glow blends.
+  /// The light between [a] and [b] at [t]. The shape and the lens change half way.
   static StudioLampForm lerp(StudioLampForm a, StudioLampForm b, double t) {
     if (identical(a, b)) return a;
     return StudioLampForm(

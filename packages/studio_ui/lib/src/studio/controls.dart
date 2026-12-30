@@ -1,6 +1,5 @@
-/// Studio's physical controls: [StudioFader] (a slider: a metal cap riding a
-/// dark slot, the slot lit up to it), [StudioKnob] (a knurled rotary with a
-/// lit pointer and detents) and [StudioMeter] (a column of lit segments).
+/// Controls as on recording equipment: [StudioFader], [StudioKnob] and
+/// [StudioMeter].
 library;
 
 import 'dart:math' as math;
@@ -72,25 +71,15 @@ Map<ShortcutActivator, Intent> _stepKeys(bool rtl, Axis axis) => {
   ),
 };
 
-/// A slider.
-/// A fader: a metal cap with an index line riding a dark slot, the slot lit
-/// in the indicator light from its start up to the cap, engraved ticks beside
-/// it. Drag the cap or press anywhere along the slot; the arrows step it.
-/// Horizontal it is a scrubber or a level; [axis] vertical stands it up as a
-/// mixing desk's fader, its start at the bottom.
-///
-/// [value] stands between [min] and [max]; [divisions] gives it steps (and
-/// its ticks). A null [onChanged] disables it. [semanticFormatter] says the
-/// value to a screen reader ("1 minute 24 seconds", "-6 dB").
-///
-/// Reads [style]'s `fill` (the lit slot) and `minimumSize` (its thickness),
-/// then [StudioComponentThemes.fader].
+/// A slider, whose slot is lit up to the knob, with marks beside it. Drag the
+/// knob, press anywhere on the slot or use the arrow keys. A vertical one
+/// starts at the bottom.
 ///
 /// ```dart
 /// StudioFader(value: position, max: length, onChanged: (v) => seek(v), semanticLabel: 'Position')
 /// ```
 class StudioFader extends StatefulWidget {
-  /// A fader showing [value].
+  /// A slider from [min] to [max], at [value].
   const StudioFader({
     super.key,
     required this.value,
@@ -111,38 +100,38 @@ class StudioFader extends StatefulWidget {
   }) : assert(min < max),
        assert(divisions == null || divisions > 0);
 
-  /// Where it stands.
+  /// The value.
   final double value;
 
-  /// Called as it moves; null disables it.
+  /// Called as the value changes; null disables the slider.
   final ValueChanged<double>? onChanged;
 
-  /// Called as a drag starts.
+  /// Called when a drag begins.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called when a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Its least value.
+  /// The least value.
   final double min;
 
-  /// Its greatest value.
+  /// The largest value.
   final double max;
 
-  /// How many steps it moves in; null for any value.
+  /// How many steps it has; null moves freely.
   final int? divisions;
 
-  /// Which way it runs.
+  /// Whether it is horizontal or vertical.
   final Axis axis;
 
-  /// How many tick marks it is engraved with; by default its [divisions]
-  /// (up to 20), else 10.
+  /// How many marks it has; null uses [divisions], up to 20, or 10 when it
+  /// moves freely.
   final int? ticks;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How a screen reader says a value.
+  /// The value as a screen reader says it.
   final String Function(double value)? semanticFormatter;
 
   /// {@macro design.focusNode}
@@ -153,22 +142,20 @@ class StudioFader extends StatefulWidget {
 
   /// Its style, over [StudioComponentThemes.fader].
   ///
-  /// Doesn't use `foreground`, `iconColor`, `padding`, `alignment`,
+  /// Doesn't use `foregroundColor`, `iconColor`, `padding`, `alignment`,
   /// `textStyle`, `iconSize`, `mouseCursor`, `backgroundBuilder` and
   /// `foregroundBuilder`.
   final StudioStyle? style;
 
-  /// The slot's thickness.
+  /// The height of the slot.
   static const double slot = 6;
 
-  /// The cap along and across the slot, horizontal.
+  /// The size of the knob.
   static const Size cap = Size(18, 30);
 
-  /// The cursor over the slot and the cap; a [WidgetStateMouseCursor]
-  /// resolves per state (disabled, dragged), as material_ui's `Slider`
-  /// resolves its own. Null: a click over the slot, a grab over the
-  /// cap, grabbing over both while it is dragged and the basic arrow
-  /// while it is off, as ui_core's `RawRangeSlider`.
+  /// The mouse cursor. A [WidgetStateMouseCursor] can differ by state. Null
+  /// shows a hand on the slot, an open hand on the knob and a closed one during
+  /// a drag.
   final MouseCursor? mouseCursor;
 
   @override
@@ -668,24 +655,16 @@ class _FaderPainter extends CustomPainter {
       !listEquals(old.shadows, shadows);
 }
 
-/// A knob: a knurled rotary with a lit pointer, ticks round it on the metal.
-/// A press or a drag points it at the pointer, clockwise in either reading
-/// direction as on the hardware; the arrows step it, Page Up and Page Down a
-/// tenth, Home and End to its ends, and a screen reader hears a slider. With
-/// [divisions] it clicks into detents and settles into the nearest with a
-/// small give, as a stepped knob does.
-///
-/// [value] stands between 0 and 1 over its 270° sweep. A null [onChanged]
-/// disables it.
-///
-/// Reads [style]'s `fill` (the pointer's light) and `minimumSize` (its
-/// diameter), then [StudioComponentThemes.knob].
+/// A knob with marks round it. Press or drag to point it at the pointer, or use
+/// the arrow keys, Page Up and Page Down, Home and End. It turns by 270° from 0
+/// to 1, always clockwise, also where text runs from right to left. With
+/// [divisions] it moves in steps.
 ///
 /// ```dart
 /// StudioKnob(value: gain, onChanged: (v) => setState(() => gain = v), semanticLabel: 'Input gain')
 /// ```
 class StudioKnob extends StatefulWidget {
-  /// A knob turned to [value].
+  /// A knob at [value].
   const StudioKnob({
     super.key,
     required this.value,
@@ -698,19 +677,19 @@ class StudioKnob extends StatefulWidget {
     this.style,
   }) : assert(value >= 0 && value <= 1);
 
-  /// Where it is turned, 0 to 1.
+  /// The value, from 0 to 1.
   final double value;
 
   /// Called as it turns; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// Its detents; null turns freely.
+  /// How many steps it has; null turns freely.
   final int? divisions;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How a screen reader says a value.
+  /// The value as a screen reader says it.
   final String Function(double value)? semanticFormatter;
 
   /// {@macro design.focusNode}
@@ -721,10 +700,10 @@ class StudioKnob extends StatefulWidget {
 
   /// Its style, over [StudioComponentThemes.knob].
   ///
-  /// Uses only `fill`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `backgroundColor`, `minimumSize`, `maximumSize` and `fixedSize`.
   final StudioStyle? style;
 
-  /// Its diameter.
+  /// The diameter.
   static const double size = 44;
 
   @override
@@ -866,7 +845,7 @@ class _KnobPainter extends CustomPainter {
 
   final double t;
 
-  /// How firmly it is held, 0 to 1.
+  /// How far it looks pressed, from 0 to 1.
   final double grip;
   final StudioLight light;
   final Color lit;
@@ -1201,21 +1180,15 @@ class _KnobPainter extends CustomPainter {
       old.focus != focus;
 }
 
-/// A level meter: a row (or a column) of segments behind readout glass, lit
-/// from the start up to [level] in the indicator light, the segments past
-/// [clip] in the danger colour (only those: red means clipping), a dark red
-/// while unlit so the zone shows. [peak]
-/// holds one segment lit where the level last reached.
-///
-/// It paints only itself on each change: give it the level every frame. What it
-/// measures in several parts, each in a light of its own, is a
-/// [StudioMeter.parts].
+/// A level meter: small lights that are on up to [level]. Those past [clip] are
+/// red, for a sound that is too loud. [peak] keeps one light on. It may change
+/// on every frame. For a value made of several parts, use [StudioMeter.parts].
 ///
 /// ```dart
 /// StudioMeter(level: left, peak: leftPeak, semanticLabel: 'Left channel')
 /// ```
 class StudioMeter extends StatelessWidget {
-  /// A meter showing [level], 0 to 1.
+  /// A meter at [level], from 0 to 1.
   const StudioMeter({
     super.key,
     required this.level,
@@ -1237,11 +1210,9 @@ class StudioMeter extends StatelessWidget {
        label = null,
        valueText = null;
 
-  /// A meter of several [parts]: rows of lamps one after the other behind the
-  /// glass, each in its own light, and under it each one's name and amount.
-  ///
-  /// The pointer, a tap or the arrow keys pick a part: it keeps its light, and
-  /// the others dim.
+  /// A meter with several [parts] of a whole, each in its own colour, with a
+  /// row below for the name and value of each. The pointer, a tap or the arrow
+  /// keys pick one, and the others get darker.
   ///
   /// ```dart
   /// StudioMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], label: const Text('Storage'), total: 256, freeLabel: 'Free', formatValue: (value) => '$value GB', valueText: const Text('145 GB of 256 GB'))
@@ -1265,58 +1236,62 @@ class StudioMeter extends StatelessWidget {
        clip = 1,
        axis = Axis.horizontal;
 
-  /// The parts, in order ([StudioMeter.parts]); null: it measures one thing.
+  /// The parts, in order, for [StudioMeter.parts]; null for a meter of one
+  /// value.
   final List<RawMeterPart>? parts;
 
-  /// The whole the [parts] are of; null, or less than they are together: their
-  /// sum.
+  /// The whole that the [parts] belong to. When it is null or less than their
+  /// sum, the sum is used.
   final double? total;
 
-  /// What is left of [total], in words ("Free"), which makes it a part to pick
-  /// as the others; null: only the empty window.
+  /// The name of what is left of [total], as "Free", which can then be picked
+  /// too; null leaves it empty.
   final String? freeLabel;
 
-  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  /// Writes the value of one of the [parts], as "84.2 GB"; null writes the
+  /// number in the user's language.
   final String Function(double value)? formatValue;
 
-  /// Whether each part's name and value stand under the window.
+  /// Whether the rows with the names and values show below.
   final bool legend;
 
-  /// Hears the part picked, by its place in [parts], or [parts]' length for what
-  /// is free; null: none.
+  /// Called with the index of the part that is picked, with the length of
+  /// [parts] for what is free, or with null for none.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// What the [parts] make up, over the window.
+  /// What the [parts] are of, above the meter.
   final Widget? label;
 
-  /// What the [parts] come to, at the end of the [label]'s line; null: nothing.
+  /// A text at the end of the [label]'s line, as the sum of the [parts]; null
+  /// shows none.
   final Widget? valueText;
 
-  /// How full it is, 0 to 1.
+  /// The value, from 0 to 1.
   final double level;
 
-  /// The held peak, 0 to 1, or null.
+  /// The light that stays on, from 0 to 1, as for the highest level so far;
+  /// null for none.
   final double? peak;
 
-  /// How many segments it has.
+  /// How many lights it has.
   final int segments;
 
-  /// Where clipping starts, 0 to 1: segments past it light red.
+  /// Where the red lights begin, from 0 to 1.
   final double clip;
 
-  /// Which way it runs (vertical fills from the bottom).
+  /// Whether it is horizontal or vertical. A vertical one starts at the bottom.
   final Axis axis;
 
-  /// Its thickness across.
+  /// The height, or the width of a vertical one.
   final double thickness;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style (its `fill`, the lit segments), over
-  /// [StudioComponentThemes.meter].
+  /// Its style, over [StudioComponentThemes.meter]. `backgroundColor` is for
+  /// the lit segments.
   ///
-  /// Doesn't use `foreground`, `iconColor`, `alignment`, `textStyle`,
+  /// Doesn't use `foregroundColor`, `iconColor`, `alignment`, `textStyle`,
   /// `iconSize`, `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
@@ -1542,8 +1517,8 @@ class StudioMeter extends StatelessWidget {
   }
 }
 
-/// The light of the [index]th part of a readout that shows several, [own] when
-/// the app gives one: the charts' lights, and two between them.
+/// The colour of the [index]th value in a meter with several: [own] when it is
+/// given, else one of the charts' colours or one between them.
 Color studioPartLight(StudioColors colors, Color? own, int index) {
   if (own != null) return own;
   final lights = [

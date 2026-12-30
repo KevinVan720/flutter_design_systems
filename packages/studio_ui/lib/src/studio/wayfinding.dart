@@ -1,7 +1,5 @@
-/// Studio's wayfinding: [StudioBreadcrumb] (the way here, printed on the
-/// metal), [StudioPagination] (a page readout between two keys, as a track
-/// selector), [StudioStepProgress] (lamps along an engraved line) and
-/// [StudioPageDots] (a row of small lamps).
+/// Navigation inside of a page or a set of pages: [StudioBreadcrumb], [StudioPagination], [StudioStepProgress] and
+/// [StudioPageDots].
 library;
 
 import 'package:flutter/foundation.dart';
@@ -20,45 +18,39 @@ import 'lettering.dart';
 import 'glyphs.dart';
 import 'pointer_light.dart';
 
-/// One place in a [StudioBreadcrumb].
+/// A page in a [StudioBreadcrumb].
 ///
 /// ```dart
 /// StudioCrumb(Text('Library'), onPressed: () => go(library))
 /// ```
 @immutable
 class StudioCrumb {
-  /// A crumb reading [label]; [onPressed] goes there (null for where you
-  /// are).
+  /// A page with [label].
   const StudioCrumb(this.label, {this.onPressed});
 
-  /// Its text.
+  /// Its label.
   final Widget label;
 
-  /// Goes there; null for the page you are on.
+  /// Called when it is pressed; null for the page the user is on.
   final VoidCallback? onPressed;
 }
 
-/// The way here: each place printed in the legend's colour, a small engraved
-/// chevron between them, the last (where you are) heavier and not a key.
-/// A place you can go back to sinks a recess under its text when pressed.
-///
-/// Reads [style]'s `foreground` and `textStyle`, then
-/// [StudioComponentThemes.breadcrumb].
+/// The path to this page, with a link for each page above it. The last one is this page.
 ///
 /// ```dart
 /// StudioBreadcrumb(crumbs: [StudioCrumb(Text('Library'), onPressed: back), const StudioCrumb(Text('Season 2'))])
 /// ```
 class StudioBreadcrumb extends StatelessWidget {
-  /// A breadcrumb over [crumbs].
+  /// A breadcrumb with [crumbs].
   const StudioBreadcrumb({super.key, required this.crumbs, this.style});
 
-  /// The places, first to last.
+  /// The pages, from the first to this one.
   final List<StudioCrumb> crumbs;
 
   /// Its style, over [StudioComponentThemes.breadcrumb].
   ///
-  /// Doesn't use `fill`, `iconColor`, `minimumSize`, `maximumSize` and
-  /// `fixedSize`. Also uses `tapTargetSize` and `motion`.
+  /// Doesn't use `backgroundColor`, `iconColor`, `minimumSize`, `maximumSize` and `fixedSize`. Also uses
+  /// `tapTargetSize` and `motion`.
   final StudioStyle? style;
 
   @override
@@ -189,16 +181,14 @@ class StudioBreadcrumb extends StatelessWidget {
   }
 }
 
-/// Pages, as a player picks a track: a key back, the page and the count in
-/// a readout (`03 / 12`), a key on. A key at an end goes dark.
-///
-/// [page] counts from 1. A null [onChanged] disables it.
+/// Buttons for the previous and the next page, with the number of this page and of all pages between them, as `03 /
+/// 12`.
 ///
 /// ```dart
 /// StudioPagination(page: page, pageCount: 12, onChanged: (p) => setState(() => page = p))
 /// ```
 class StudioPagination extends StatelessWidget {
-  /// Pages at [page] of [pageCount].
+  /// A pagination at [page] of [pageCount].
   const StudioPagination({
     super.key,
     required this.page,
@@ -214,7 +204,7 @@ class StudioPagination extends StatelessWidget {
   /// Doesn't use `depth`.
   final StudioStyle? style;
 
-  /// The page shown, from 1.
+  /// The page that shows. The first one is 1.
   final int page;
 
   /// How many pages there are.
@@ -223,8 +213,7 @@ class StudioPagination extends StatelessWidget {
   /// Called with the page to show; null disables it.
   final ValueChanged<int>? onChanged;
 
-  /// What a screen reader calls the readout; when null, the localized
-  /// [StudioLocalizations.paginationLabel] ("Page").
+  /// The name for a screen reader; null uses [StudioLocalizations.paginationLabel], "Page".
   final String? semanticLabel;
 
   @override
@@ -297,16 +286,14 @@ class StudioPagination extends StatelessWidget {
   }
 }
 
-/// Steps along an engraved line, each a lamp with its name printed under
-/// it: the steps done lit, the [currentStep] one lit with a ring round it and
-/// its name heavier, the ones to come dark. Read to a screen reader as
-/// "Step 2 of 3, Details".
+/// The steps of a longer task along a line, each with its name. The lights of the finished ones and of the current one
+/// are on. A screen reader reads "Step 2 of 3" and the name.
 ///
 /// ```dart
 /// StudioStepProgress(steps: const [Text('Record'), Text('Edit'), Text('Publish')], currentStep: 1)
 /// ```
 class StudioStepProgress extends StatelessWidget {
-  /// Progress through [steps], at [currentStep] (from 0).
+  /// Progress through [steps], at [currentStep].
   const StudioStepProgress({
     super.key,
     required this.steps,
@@ -316,13 +303,13 @@ class StudioStepProgress extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.stepProgress].
   ///
-  /// `depth` doesn't apply: the steps stand on no surface of their own, and the lit run between them glows rather than stands.
+  /// Doesn't use `depth`.
   final StudioStyle? style;
 
-  /// The steps' names, in order: each a [Text] or any widget.
+  /// The names of the steps, in order: each a [Text] or any widget.
   final List<Widget> steps;
 
-  /// The step you are on, from 0.
+  /// The index of the current step.
   final int currentStep;
 
   @override
@@ -453,15 +440,13 @@ class StudioStepProgress extends StatelessWidget {
   }
 }
 
-/// Where you are among pages: a row of small lamps, the current one lit.
-/// Given [onChanged], each lamp is a key (a target at the minimum tap target round it) that goes
-/// to its page.
+/// A small light for each page, with that of the current one on. With [onChanged] a press on one goes to its page.
 ///
 /// ```dart
 /// StudioPageDots(count: 4, index: page, onChanged: goTo)
 /// ```
 class StudioPageDots extends StatelessWidget {
-  /// [count] lamps, [index] lit.
+  /// Lights for [count] pages, with [index] as the current one.
   const StudioPageDots({
     super.key,
     required this.count,
@@ -475,13 +460,13 @@ class StudioPageDots extends StatelessWidget {
   /// Doesn't use `depth`. Also uses `tapTargetSize`.
   final StudioStyle? style;
 
-  /// How many pages.
+  /// How many pages there are.
   final int count;
 
-  /// The page shown, from 0.
+  /// The index of the current page.
   final int index;
 
-  /// Goes to a page; null makes the lamps a readout only.
+  /// Called with the index of the page the user pressed; null only shows where the user is.
   final ValueChanged<int>? onChanged;
 
   @override

@@ -18,16 +18,16 @@ A line chart shows how a value rises and falls over time.
 - `required List<StudioSeries> series`: The series name and ordered measurements.
 - `required String semanticLabel`: Names the chart and period.
 - `double height = 220`: Sets the plot height.
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the rows are: "Month"); none when null.
+- `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
+- `String? labelHeader`: The heading of the table's first column, as "Month"; null has none.
 
 ## Its pieces
 
 `StudioSeries(label, values, …)`
 
-- `String label`: Its name, in the legend.
-- `List<double> values`: One value per step.
-- `Color? color`: Its light; by default by its place.
+- `String label`: The name in the legend.
+- `List<double> values`: A value for each step.
+- `Color? color`: The colour; null uses the theme's, by the place in the list.
 
 Used with it: [`StudioButton`](button.md).
 

@@ -16,11 +16,11 @@ A banner is a message in the page that stays while it matters.
 
 - `required Widget message`: Explanation of what the connection change means.
 - `Widget? title`: Heading that names the condition.
-- `Widget? actionLabel`: Its action's legend.
-- `VoidCallback? onAction`: Its action.
+- `Widget? actionLabel`: The label of the action's button.
+- `VoidCallback? onAction`: Called when the action's button is pressed.
 - `VoidCallback? onClose`: Handles the notice’s close action.
-- `bool danger = false`: Whether it warns.
-- `String? closeLabel`: The close key's name; when null, the localized `RawWidgetsLocalizations.closeButtonLabel` ("Close").
+- `bool danger = false`: Whether it is a warning, with a red light.
+- `String? closeLabel`: The name of the button to close, for a screen reader; null says "Close" in the user's language.
 
 Used with it: [`StudioButton`](button.md).
 

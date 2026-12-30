@@ -12,7 +12,7 @@ A toast says that something is done, and goes away by itself.
 
 ## How it is made
 
-`showStudioToast(context, message, …)` gives `RawToastController`: Shows a toast saying `message` from the nearest `StudioToaster`: what just happened, with an optional `actionLabel` and `onAction` (Undo).
+`showStudioToast(context, message, …)` gives `RawToastController`: Shows `message` in a toast at the bottom, with an optional button, as "Undo".
 
 - `BuildContext context`
 - `String message`: The confirmation shown after a save.

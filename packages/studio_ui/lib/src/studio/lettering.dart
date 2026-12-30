@@ -1,20 +1,17 @@
-/// The text in a part's widget slots: a [Text] drawn in the part's lettering, any other widget laid out as given.
+/// [StudioSlotText] and helpers for components that take their text as a widget.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// The text a part draws from a slot that takes a widget (a key's legend, a dialog's title). A [Text] child is drawn
-/// as that text in the part's [style] (its own style merged over the part's, so what it sets wins) and with the part's
-/// line rules ([maxLines], [overflow], [textAlign]...) where it sets none: the look's lettering, printed, engraved or
-/// lit as the part draws its own text. Any other widget is laid out as given, under the part's text style and
-/// with the text's colour for its icons.
+/// The text of a component that takes a widget for it. A [Text] gets [style] and the other properties here where it
+/// sets none itself. Any other widget stands as it is, with [style] as its default text style.
 ///
 /// ```dart
 /// const StudioSlotText(Text('Play'), style: TextStyle(fontSize: 12), maxLines: 1)
 /// ```
 class StudioSlotText extends StatelessWidget {
-  /// Draws [child] as a part's text.
+  /// [child] as the text of a component.
   const StudioSlotText(
     this.child, {
     super.key,
@@ -30,37 +27,37 @@ class StudioSlotText extends StatelessWidget {
     this.textHeightBehavior,
   });
 
-  /// The text: a [Text], or any widget.
+  /// A [Text] or any other widget.
   final Widget child;
 
-  /// The part's text style, under the [Text]'s own.
+  /// The text style. What the [Text] sets itself comes first.
   final TextStyle? style;
 
-  /// The part's strut, where the [Text] sets none.
+  /// The strut, when the [Text] sets none.
   final StrutStyle? strutStyle;
 
-  /// The part's alignment, where the [Text] sets none.
+  /// The alignment, when the [Text] sets none.
   final TextAlign? textAlign;
 
-  /// Whether the part's text wraps, where the [Text] doesn't say.
+  /// Whether it wraps, when the [Text] doesn't say.
   final bool? softWrap;
 
-  /// The part's overflow, where the [Text] sets none.
+  /// What happens to text that doesn't fit, when the [Text] doesn't say.
   final TextOverflow? overflow;
 
-  /// The part's text scaler, where the [Text] sets none.
+  /// The text scaler, when the [Text] sets none.
   final TextScaler? textScaler;
 
-  /// The part's line limit, where the [Text] sets none.
+  /// The most lines, when the [Text] sets no limit.
   final int? maxLines;
 
-  /// What a screen reader reads, where the [Text] sets nothing.
+  /// The text for a screen reader, when the [Text] sets none.
   final String? semanticsLabel;
 
-  /// The part's width basis, where the [Text] sets none.
+  /// How the width is measured, when the [Text] doesn't say.
   final TextWidthBasis? textWidthBasis;
 
-  /// The part's line-height behaviour, where the [Text] sets none.
+  /// How the line height is used, when the [Text] doesn't say.
   final TextHeightBehavior? textHeightBehavior;
 
   @override
@@ -170,8 +167,7 @@ class StudioSlotText extends StatelessWidget {
   }
 }
 
-/// The plain text of a text slot: a [Text]'s data or its span's text, a [RichText]'s, a [Row]'s or a [Column]'s text
-/// (an icon beside a name reads as the name); null for any other widget (it reads itself to a screen reader). What a part measures, matches and names its node with.
+/// The plain text of a [Text], a [RichText], a [Row] or a [Column]; null for any other widget.
 ///
 /// ```dart
 /// studioPlainText(const Text('Save')) == 'Save'
@@ -190,8 +186,7 @@ String? studioPlainText(Widget? words) => switch (words) {
   _ => null,
 };
 
-/// The text a slot draws: [words] when given, else [text] as a [Text], else null. A field's `label` beside its
-/// `labelText` reads through this, the widget winning.
+/// [words] when it is given, else a [Text] of [text], else null.
 ///
 /// ```dart
 /// studioTextOr(null, 'Name')
@@ -199,10 +194,7 @@ String? studioPlainText(Widget? words) => switch (words) {
 Widget? studioTextOr(Widget? words, String? text) =>
     words ?? (text == null ? null : Text(text));
 
-/// [words] as a span in a run of text: a plain [Text]'s text (with [prefix] and [suffix] round them) in [style] under
-/// the Text's own; a rich [Text]'s span; any other widget set in the line on the text's baseline as [StudioSlotText]. A
-/// part that runs several slots into one paragraph (a banner's title and message, a readout's unit) reads them
-/// through this.
+/// [words] as part of a longer text, in [style], with [prefix] and [suffix] round the text of a plain [Text].
 ///
 /// ```dart
 /// Text.rich(studioSpanOf(const Text('dB'), prefix: ' '))

@@ -5,10 +5,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'theme.dart';
 
-/// The glyphs Studio's parts draw for each role they share ([RawGlyph]), from Lucide: a chevron for back, an x to
-/// close or clear, plain arrows for a sort.
+/// The icons Studio uses, from Lucide.
 abstract final class StudioGlyphs {
-  /// The look's glyph for each role ([RawGlyph.values]).
+  /// The icon for each role.
   static const Map<RawGlyph, IconData> byRole = {
     RawGlyph.back: LucideIcons.chevronLeft,
     RawGlyph.forward: LucideIcons.chevronRight,
@@ -42,8 +41,7 @@ abstract final class StudioGlyphs {
     RawGlyph.error: LucideIcons.circleAlert,
   };
 
-  /// [byRole] as the set a theme holds ([StudioThemeData.glyphs]): the glyphs the parts draw unless an app gives its
-  /// own roles.
+  /// These icons as a set, for [StudioThemeData.glyphs].
   ///
   /// ```dart
   /// StudioThemeData.dark().copyWith(glyphs: const RawGlyphs.icons({RawGlyph.close: LucideIcons.circleX}))
@@ -51,23 +49,22 @@ abstract final class StudioGlyphs {
   static const RawGlyphs roles = RawGlyphs.icons(byRole);
 }
 
-/// The theme's glyph for [role] ([StudioThemeData.glyphs]), at [size] in [color] (null: the icon theme's), mirrored
-/// right to left when the role is directional.
+/// The theme's icon for [role]. One with a direction is mirrored where text runs from right to left.
 ///
 /// ```dart
 /// const StudioGlyph(RawGlyph.close, size: 16)
 /// ```
 class StudioGlyph extends StatelessWidget {
-  /// The theme's glyph for [role].
+  /// The theme's icon for [role].
   const StudioGlyph(this.role, {super.key, this.size, this.color});
 
-  /// What the glyph says.
+  /// What the icon is for.
   final RawGlyph role;
 
-  /// Its size; null: the icon size in force.
+  /// The size; null uses that of the [IconTheme].
   final double? size;
 
-  /// Its colour; null: the icon colour in force.
+  /// The colour; null uses that of the [IconTheme].
   final Color? color;
 
   @override

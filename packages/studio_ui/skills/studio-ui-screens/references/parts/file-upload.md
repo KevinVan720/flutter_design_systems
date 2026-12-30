@@ -12,23 +12,23 @@ A file upload takes a file from someone’s device.
 - `List<StudioFile> files = const []`: Files already selected.
 - `ValueChanged<StudioFile>? onRemove`: Removes the chosen file from this example.
 - `String? labelText`: Identifies the attachment field.
-- `String? hintText`: What it takes, printed in the tray.
-- `String? errorText`: What is wrong (it would not go up), under it.
-- `Widget? label`: The label as a widget, in `labelText`'s place (the widget wins): a `Text` is printed as the label is, any other widget as given.
-- `Widget? hint`: The hint as a widget, in `hintText`'s place (the widget wins).
-- `Widget? error`: What is wrong as a widget, in `errorText`'s place (the widget wins); it marks the field invalid.
-- `String? chooseLabel`: The chooser key's legend; when null, the localized `StudioLocalizations.fileDropChooseLabel` ("Choose a file").
-- `String? removeLabel`: A remove key's name, before the file's name ("Remove take-3.wav"); when null, the localized `RawWidgetsLocalizations.tagInputDeleteLabel` ("Remove").
-- `bool multiple = true`: Whether it takes more than one file.
-- `bool dragging = false`: Whether a dragged file is over the tray: its engraved dashed edge lights in the indicator, as a lit legend does, until the file leaves or is let go.
+- `String? hintText`: The text in the area, as which files it takes.
+- `String? errorText`: The error text under it.
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? hint`: A widget in place of `hintText`.
+- `Widget? error`: A widget in place of `errorText`.
+- `String? chooseLabel`: The label of the button to choose files; null uses `StudioLocalizations.fileDropChooseLabel`, "Choose a file".
+- `String? removeLabel`: The name of the button to remove a file, for a screen reader, which reads the file's name after it; null says "Remove" in the user's language.
+- `bool multiple = true`: Whether it takes several files.
+- `bool dragging = false`: Whether a dragged file is over the area, whose edge is then lit.
 
 ## Its pieces
 
 `StudioFile(…)`
 
-- `required String name`: Its name.
-- `required int bytes`: Its size.
-- `double? progress`: How much of it has gone up, 0 to 1; null once it is up (or before it starts).
+- `required String name`: The name.
+- `required int bytes`: The size in bytes.
+- `double? progress`: How much of it is uploaded, from 0 to 1; null before and after the upload.
 
 ## Attach a file
 

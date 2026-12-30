@@ -6,10 +6,8 @@ import 'component_themes.dart';
 import 'parts/relight.dart';
 import 'theme.dart';
 
-/// A number that moves to its new value: a balance, a score, the items in a
-/// basket. A tape counter: the drum under each digit that changes rolls on, up
-/// as the number grows and down as it falls. A screen reader hears the value it
-/// lands on alone. Under Reduce Motion it changes in place.
+/// A number that rolls to its new value, as a balance or a score. A screen
+/// reader reads only the new value. With Reduce Motion it changes at once.
 ///
 /// ```dart
 /// const StudioCounter(value: 1204)
@@ -28,21 +26,20 @@ class StudioCounter extends StatelessWidget {
   /// The number.
   final num value;
 
-  /// Writes the number, with the reader's marks and a unit; null: as Dart
-  /// writes it.
+  /// Writes the number, as with a unit and in the user's language; null writes
+  /// it as Dart does.
   final String Function(num value)? format;
 
-  /// How long each digit that changes waits after the one before it, from the
-  /// start of the number; zero: all change together. Nothing waits under Reduce
-  /// Motion.
+  /// How much later each digit begins than the one before it; zero moves all at
+  /// once.
   final Duration stagger;
 
-  /// The digits' style, over the [DefaultTextStyle].
+  /// The style of the digits, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// This part's style, over [StudioComponentThemes.counter].
+  /// Its style, over [StudioComponentThemes.counter].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final StudioStyle? style;
 
   @override

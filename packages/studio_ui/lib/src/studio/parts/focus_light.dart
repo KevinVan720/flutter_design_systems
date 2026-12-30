@@ -6,12 +6,9 @@ import 'package:ui_core/ui_core.dart';
 import '../surface.dart';
 import '../theme.dart';
 
-/// Lights [child] for keyboard focus: light spills softly from the gap round
-/// it, behind it, with no line. It follows the rounded surface and moves
-/// with its [sink] when the key is held. A transparent [edge] turns off the
-/// light.
+/// The light of the keyboard focus round [child].
 class StudioFocusLight extends StatefulWidget {
-  /// [child] lit in [edge].
+  /// The light in the colour [edge] round [child].
   const StudioFocusLight({
     super.key,
     required this.edge,
@@ -20,13 +17,13 @@ class StudioFocusLight extends StatefulWidget {
     this.sink = 0,
   });
 
-  /// The edge light; transparent when the part has no focus.
+  /// The colour of the light; transparent for none.
   final Color edge;
 
-  /// The surface's corners.
+  /// The radius of the corners.
   final double radius;
 
-  /// How far the surface has sunk into its socket.
+  /// How far the button is pressed down.
   final double sink;
 
   /// The surface.

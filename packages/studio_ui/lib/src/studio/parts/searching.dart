@@ -1,5 +1,5 @@
-/// What a list of options says while it is searched for, when nothing is found
-/// and when the search failed.
+/// What a list of options shows while it searches, when it finds nothing and
+/// when the search failed.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -9,7 +9,7 @@ import '../feedback.dart' show StudioSpinner;
 import '../select.dart';
 import '../theme.dart';
 
-/// [words] where the options would stand.
+/// [words] in place of the options.
 Widget studioNothing(BuildContext context, String words) {
   final theme = StudioTheme.of(context);
   return SizedBox(
@@ -38,7 +38,7 @@ Widget studioNothing(BuildContext context, String words) {
   );
 }
 
-/// A search on its way: a small ring of lamps and its word.
+/// The line for a search that is running.
 Widget studioSearching(BuildContext context) {
   final theme = StudioTheme.of(context);
   return SizedBox(
@@ -74,8 +74,7 @@ Widget studioSearching(BuildContext context) {
   );
 }
 
-/// A search that failed: what happened, and Try again as an option, its words
-/// lit while the keys are on it (the keyboard stays in the field).
+/// The line for a search that failed, with "Try again" as an option.
 Widget studioSearchFailed(BuildContext context, RawSearchError error) {
   final words = RawWidgetsLocalizations.of(context);
   return Column(

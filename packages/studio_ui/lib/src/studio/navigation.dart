@@ -1,8 +1,6 @@
-/// Studio's navigation: the faceplate [StudioAppBar]; the places of an app as
-/// latching keys in a bank ([StudioNavigationBar] on a phone,
-/// [StudioNavigationRail] from 600 px) or as legends on a panel with the
-/// chosen one in a lit glass slot ([StudioSideNavigation] from 1024 px);
-/// [StudioTabBar]; and [StudioScaffold], which picks among them by width.
+/// Navigation: [StudioScaffold], which chooses between [StudioNavigationBar],
+/// [StudioNavigationRail] and [StudioSideNavigation] by the width, with
+/// [StudioAppBar] and [StudioTabBar].
 library;
 
 import 'dart:math' as math;
@@ -21,10 +19,10 @@ import 'lettering.dart';
 import 'glyphs.dart';
 import 'pointer_light.dart';
 
-/// One of an app's places.
+/// A destination of the app's navigation.
 @immutable
 class StudioDestination {
-  /// A place named [label], shown by [icon].
+  /// A destination with [icon] and [label].
   const StudioDestination({
     required this.icon,
     required this.label,
@@ -32,17 +30,16 @@ class StudioDestination {
     this.key,
   });
 
-  /// The key on its key, rail key or side row: what a test or a walk
-  /// finds the place by.
+  /// The key of its button, to find it in a test.
   final Key? key;
 
-  /// Its glyph.
+  /// The icon.
   final Widget icon;
 
-  /// Its glyph while chosen; [icon] when null.
+  /// The icon while selected; null uses [icon].
   final Widget? selectedIcon;
 
-  /// Its name, sentence case.
+  /// The label.
   final Widget label;
 }
 
@@ -75,19 +72,14 @@ class _Faceplate extends StatelessWidget {
 double _barHeight(StudioThemeData theme) =>
     theme.controlHeight + 2 * StudioSpacing.small + 4;
 
-/// The top bar: a faceplate across the screen, the page's title printed on
-/// it, a back key at its start on a pushed page (a close key in a sheet),
-/// the page's actions as keys at its end. A [bottom] (a [StudioTabBar])
-/// stands under the title.
-///
-/// Reads [style]'s `fill`, `foreground` and `minimumSize` (its height), then
-/// [StudioComponentThemes.appBar].
+/// The bar at the top of a page, with its title, a button to go back and other
+/// actions.
 ///
 /// ```dart
 /// StudioAppBar(title: Text('Library'), actions: [StudioIconButton(icon: const Icon(LucideIcons.search), tooltip: 'Search', onPressed: search)])
 /// ```
 class StudioAppBar extends StatelessWidget {
-  /// A bar titled [title].
+  /// An app bar with [title].
   const StudioAppBar({
     super.key,
     this.title,
@@ -98,10 +90,9 @@ class StudioAppBar extends StatelessWidget {
     this.style,
   });
 
-  /// The way out the route implies, for [leading]: a back key on a pushed
-  /// page, a close key in a sheet ([RawRoutePresentation.sheet]), nothing at a
-  /// root. Either pops the route. [key] goes on the key, for a test or a
-  /// walk to find it by.
+  /// The button for [leading] that the route needs: back on a page that was
+  /// opened from another, close in a sheet, and null on the first page. [key]
+  /// is the key of the button, to find it in a test.
   ///
   /// ```dart
   /// StudioAppBar(title: Text('Episode'), leading: StudioAppBar.autoLeading(context))
@@ -125,22 +116,19 @@ class StudioAppBar extends StatelessWidget {
     };
   }
 
-  /// The page's name.
+  /// The title of the page.
   final Widget? title;
 
-  /// What stands at its start in place of the back key.
+  /// A widget at the start, in place of the button to go back.
   final Widget? leading;
 
-  /// Keys at its end.
+  /// Buttons at the end.
   final List<Widget> actions;
 
-  /// What stands under the title: a [StudioTabBar]. It stands in the bar's
-  /// content column, set in by the page margin as the title and the actions
-  /// are.
+  /// A widget below the title, usually a [StudioTabBar].
   final Widget? bottom;
 
-  /// Whether a pushed page gets a back key (a sheet a close key) when
-  /// [leading] is null.
+  /// Whether it shows [autoLeading] when [leading] is null.
   final bool automaticallyImplyLeading;
 
   /// Its style, over [StudioComponentThemes.appBar].
@@ -407,17 +395,14 @@ double _bankKeyHeight(BuildContext context, StudioThemeData theme) {
   );
 }
 
-/// The phone's bottom bar: a faceplate holding the app's places as a bank
-/// of latching keys in a recess. The chosen key is latched in, its lamp lit.
-///
-/// Reads [style]'s `fill`, `foreground` and `minimumSize` (a key's height),
-/// then [StudioComponentThemes.navigationBar].
+/// A bar with the app's destinations, for the bottom of a phone. The selected
+/// one stays down, with its light on.
 ///
 /// ```dart
 /// StudioNavigationBar(destinations: places, selectedIndex: tab, onDestinationSelected: go)
 /// ```
 class StudioNavigationBar extends StatelessWidget {
-  /// A bar over [destinations].
+  /// A bar with [destinations].
   const StudioNavigationBar({
     super.key,
     required this.destinations,
@@ -434,13 +419,13 @@ class StudioNavigationBar extends StatelessWidget {
 
   final List<Widget>? _places;
 
-  /// The places.
+  /// The destinations, in order.
   final List<StudioDestination> destinations;
 
-  /// The chosen place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the destination the user pressed.
   final ValueChanged<int> onDestinationSelected;
 
   /// Its style, over [StudioComponentThemes.navigationBar].
@@ -528,17 +513,13 @@ class StudioNavigationBar extends StatelessWidget {
   }
 }
 
-/// The tablet's rail: a column of metal at the start holding the app's
-/// places as a vertical bank of latching keys, a [leading] mark above them.
-///
-/// Reads [style]'s `fill`, `foreground` and `minimumSize` (a key's height),
-/// then [StudioComponentThemes.navigationRail].
+/// A narrow column with the app's destinations, for the side of a tablet.
 ///
 /// ```dart
 /// StudioNavigationRail(destinations: places, selectedIndex: tab, onDestinationSelected: go)
 /// ```
 class StudioNavigationRail extends StatelessWidget {
-  /// A rail over [destinations].
+  /// A rail with [destinations].
   const StudioNavigationRail({
     super.key,
     required this.destinations,
@@ -559,16 +540,16 @@ class StudioNavigationRail extends StatelessWidget {
 
   final List<Widget>? _places;
 
-  /// The places.
+  /// The destinations, in order.
   final List<StudioDestination> destinations;
 
-  /// The chosen place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the destination the user pressed.
   final ValueChanged<int> onDestinationSelected;
 
-  /// A mark above the keys.
+  /// A widget above the destinations, as a logo.
   final Widget? leading;
 
   /// Its style, over [StudioComponentThemes.navigationRail].
@@ -576,7 +557,7 @@ class StudioNavigationRail extends StatelessWidget {
   /// Also uses `motion`.
   final StudioStyle? style;
 
-  /// Its width.
+  /// The width.
   static const double width = 92;
 
   @override
@@ -661,20 +642,13 @@ class StudioNavigationRail extends StatelessWidget {
   }
 }
 
-/// The desktop's side navigation: a panel at the start with the app's name
-/// ([header]) and its places as a column of keys set in a recess, the
-/// rack's key column. The chosen place's key is latched in, its legend and
-/// lamp lit (in light mode its cap backlit), as the phone's key bank and the
-/// tablet's rail are. A key does not light under the pointer.
-///
-/// Reads [style]'s `fill`, `foreground` and `minimumSize` (a row's height),
-/// then [StudioComponentThemes.sideNavigation].
+/// A wide column with the app's destinations, for the side of a desktop window.
 ///
 /// ```dart
 /// StudioSideNavigation(header: const Text('Roomtone'), destinations: places, selectedIndex: tab, onDestinationSelected: go)
 /// ```
 class StudioSideNavigation extends StatelessWidget {
-  /// Side navigation over [destinations].
+  /// A side navigation with [destinations].
   const StudioSideNavigation({
     super.key,
     required this.destinations,
@@ -698,19 +672,19 @@ class StudioSideNavigation extends StatelessWidget {
 
   final List<Widget>? _places;
 
-  /// The places.
+  /// The destinations, in order.
   final List<StudioDestination> destinations;
 
-  /// The chosen place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the destination the user pressed.
   final ValueChanged<int> onDestinationSelected;
 
-  /// The app's name or mark, at the top.
+  /// The app's name or logo, at the top.
   final Widget? header;
 
-  /// What stands at the foot: an account, a readout.
+  /// A widget at the bottom, as the user's account.
   final Widget? footer;
 
   /// Its style, over [StudioComponentThemes.sideNavigation].
@@ -718,7 +692,7 @@ class StudioSideNavigation extends StatelessWidget {
   /// Also uses `motion`.
   final StudioStyle? style;
 
-  /// Its width.
+  /// The width.
   static const double width = 248;
 
   @override
@@ -959,21 +933,16 @@ class _SideFace extends StatelessWidget {
   }
 }
 
-/// Tabs: legends engraved along a groove, the chosen one lit with a bar of
-/// light under it that slides to the next choice on a spring. Arrows move
-/// among them.
+/// Tabs side by side. A light below the selected one slides to the next. The
+/// left and right arrow keys move between them.
 ///
-/// A tab is a [Text], drawn as an engraved legend, or any widget: a [Row] of an [Icon] and a [Text] puts a glyph before
-/// the name, inked and sized as the legend.
-///
-/// Reads [style]'s `foreground` (the unlit legends), `fill` (the lit bar)
-/// and `minimumSize` (its height), then [StudioComponentThemes.tabBar].
+/// A tab is a [Text] or any widget, as a [Row] of an [Icon] and a [Text].
 ///
 /// ```dart
 /// StudioTabBar(tabs: const [Text('Notes'), Text('Chapters')], selectedIndex: tab, onChanged: (i) => setState(() => tab = i))
 /// ```
 class StudioTabBar extends StatefulWidget {
-  /// Tabs named [tabs].
+  /// A tab bar with [tabs].
   const StudioTabBar({
     super.key,
     required this.tabs,
@@ -982,19 +951,19 @@ class StudioTabBar extends StatefulWidget {
     this.style,
   });
 
-  /// The tabs, in order: each a [Text] or any widget, drawn in the legend's colour and size.
+  /// The labels, in order: each a [Text] or any widget.
   final List<Widget> tabs;
 
-  /// The chosen tab.
+  /// The index of the selected tab.
   final int selectedIndex;
 
-  /// Called with the tab chosen.
+  /// Called with the index of the tab the user pressed.
   final ValueChanged<int> onChanged;
 
   /// Its style, over [StudioComponentThemes.tabBar].
   ///
-  /// Uses only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
   final StudioStyle? style;
 
   @override
@@ -1388,30 +1357,19 @@ class _TabLightPainter extends CustomPainter {
   bool shouldRepaint(_TabLightPainter old) => true;
 }
 
-/// A scaffold with adaptive navigation.
-/// An app's frame: its [body] under its [appBar], with its places as the
-/// width asks: under 600 px a [StudioNavigationBar] at the foot; to 1024 px
-/// a [StudioNavigationRail] at the start; wider a [StudioSideNavigation].
-/// On a phone the page is one sheet of metal; wider, the rail or the side
-/// navigation and the page stand as modules in a rack, the chassis between
-/// them.
+/// A page with an app bar and the app's navigation, which follows the width of
+/// the window: a [StudioNavigationBar] below 600, a [StudioNavigationRail]
+/// below 1024 and a [StudioSideNavigation] above.
 ///
-/// ui_core's adaptive shell runs the places: they are one tab stop, the
-/// arrows moving along them (Up and Down in the rail and the side
-/// navigation), Home and End to the ends, Enter or Space choosing; F6 moves
-/// focus between them and the page; a screen reader hears each as a tab and
-/// its place ("Tab 1 of 3"), the side navigation as the navigation menu.
-///
-/// [StudioScaffold.branches] gives each place a navigator of its own: a
-/// page pushed on one keeps the rail or the side navigation beside it while
-/// the phone's bar steps away for it, and back pops it before it leaves the
-/// place. Each route draws its own [StudioScreen].
+/// The navigation is one Tab stop. The arrow keys move in it, and F6 moves
+/// between it and the page. With [StudioScaffold.branches] each destination
+/// keeps its own pages.
 ///
 /// ```dart
 /// StudioScaffold(destinations: places, selectedIndex: tab, onDestinationSelected: go, appBar: const StudioAppBar(title: Text('Home')), body: page)
 /// ```
 class StudioScaffold extends StatelessWidget {
-  /// A frame round [body].
+  /// A page with [body].
   const StudioScaffold({
     super.key,
     required Widget this.body,
@@ -1430,9 +1388,9 @@ class StudioScaffold extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.screen].
   final StudioStyle? style;
 
-  /// A frame whose places each keep a navigator of their own, starting on
-  /// its [branches] page: a page pushed on a place keeps the rail or the
-  /// side navigation, and back pops it, then goes where [backBehavior] says.
+  /// A page whose destinations each have a navigator, which begins with a page
+  /// of [branches]. A page opened there keeps the rail or the side navigation
+  /// beside it, but covers the bar of a phone.
   ///
   /// ```dart
   /// StudioScaffold.branches(destinations: places, selectedIndex: tab, onDestinationSelected: go, branches: [(context) => const HomePage(), (context) => const LibraryPage()])
@@ -1452,38 +1410,38 @@ class StudioScaffold extends StatelessWidget {
        appBar = null,
        bottom = null;
 
-  /// The page; null with [branches].
+  /// The content; null with [branches].
   final Widget? body;
 
-  /// Each place's first page; null with [body].
+  /// The first page of each destination; null with [body].
   final List<WidgetBuilder>? branches;
 
-  /// The places' navigators' keys, to push onto a place from outside it;
-  /// null keeps the frame's own.
+  /// Keys for the navigators, to open a page from outside; null uses its own.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// Where back goes from a place's first page.
+  /// Where going back leads from the first page of a destination.
   final RawBranchBackBehavior backBehavior;
 
-  /// The bar above it.
+  /// The bar at the top, usually a [StudioAppBar].
   final Widget? appBar;
 
-  /// The app's places; none for a pushed page.
+  /// The destinations of the app; empty shows no navigation.
   final List<StudioDestination> destinations;
 
-  /// The chosen place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the destination the user pressed.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// The app's name or mark, at the top of the rail or the side navigation.
+  /// The app's name or logo, at the top of the rail or the side navigation.
   final Widget? header;
 
-  /// What stands at the foot of the side navigation.
+  /// A widget at the bottom of the side navigation.
   final Widget? navigationFooter;
 
-  /// What stands at the page's foot above the bar: a transport, a key row.
+  /// A widget at the bottom of the page, above the navigation bar, as buttons
+  /// to play a recording.
   final Widget? bottom;
 
   @override
