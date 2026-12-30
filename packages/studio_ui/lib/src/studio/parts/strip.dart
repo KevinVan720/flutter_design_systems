@@ -1,23 +1,19 @@
-/// A strip of keys or legends that scrolls sideways when it is wider than
-/// its space (a bank of keys at 200% text on a phone, say), and stands still
-/// when it fits.
+/// A row that scrolls sideways when it is too wide.
 library;
 
 import 'package:flutter/widgets.dart';
 
-/// [child] (a row of keys or legends) in its space, scrolled sideways when
-/// it is wider. With [fill] it stands at least as wide as its space (a
-/// strip whose line runs the width). Only a strip that scrolls is clipped
-/// (a focus ring drawn just outside the space still shows): one that fits
-/// keeps every glow and shadow round its keys.
+/// [child], a row of buttons or labels, which scrolls sideways when it is wider
+/// than its space. Only then is it cut at the edges, so that shadows and light
+/// show otherwise.
 class StudioStrip extends StatefulWidget {
-  /// A strip of [child].
+  /// A row that scrolls when it needs to.
   const StudioStrip({super.key, required this.child, this.fill = false});
 
   /// The row.
   final Widget child;
 
-  /// Whether it stands at least as wide as the space it has.
+  /// Whether it is at least as wide as its space.
   final bool fill;
 
   @override
@@ -65,8 +61,8 @@ class _StudioStripState extends State<StudioStrip> {
 }
 
 // The room, grown by [by] on every side.
-/// How far a key's focus light reaches past its surface: its lit edge and the
-/// glow round it. A strip that scrolls clips this far out, no nearer.
+/// How far the light of the keyboard focus reaches past a button. A row that
+/// scrolls is cut that far outside.
 const double _focusReach = 3.5;
 
 class _Outset extends CustomClipper<Rect> {

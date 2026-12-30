@@ -21,8 +21,8 @@ A table sets the same facts of several items side by side.
 
 `StudioTableColumn(label, …)`
 
-- `Widget label`: Its name, printed at its head.
-- `bool numeric = false`: Whether it holds figures (set to the end, tabular).
+- `Widget label`: Its name, at the top.
+- `bool numeric = false`: Whether it holds numbers, which then stand at the end and have equal width.
 - `int flex = 1`: Its share of the width.
 
 Used with it: [`StudioButton`](button.md).

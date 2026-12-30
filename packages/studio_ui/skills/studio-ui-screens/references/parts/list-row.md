@@ -26,9 +26,9 @@ A list row shows one item of a list: its name, and a second line where needed.
 - `bool enabled = true`: Whether it can be used.
 - `String? semanticLabel`: What a screen reader calls it, when not its title.
 
-`StudioListTile.toggle(…)`: A row that is a switch showing `value`; the whole row turns it. Also takes `required bool value`, `required ValueChanged<bool>? onChanged`. Without `trailing`, `trailingText`, `onTap`, `selected`, `showChevron`, `isDestructiveAction`.
+`StudioListTile.toggle(…)`: A row with a switch, on when `value` is true. Also takes `required bool value`, `required ValueChanged<bool>? onChanged`. Without `trailing`, `trailingText`, `onTap`, `selected`, `showChevron`, `isDestructiveAction`.
 
-`StudioListTile.check(…)`: A row that is a checkbox showing `value`; the whole row ticks it, its box at the end where a toggle row's switch stands. Also takes `required bool value`, `required ValueChanged<bool>? onChanged`. Without `trailing`, `trailingText`, `onTap`, `selected`, `showChevron`, `isDestructiveAction`.
+`StudioListTile.check(…)`: A row with a checkbox at its end, checked when `value` is true. Also takes `required bool value`, `required ValueChanged<bool>? onChanged`. Without `trailing`, `trailingText`, `onTap`, `selected`, `showChevron`, `isDestructiveAction`.
 
 ## Read a message
 

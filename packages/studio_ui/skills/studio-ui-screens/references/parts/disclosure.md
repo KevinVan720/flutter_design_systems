@@ -17,8 +17,8 @@ A disclosure hides a detail under a line that opens it.
 - `required Widget child`: What it shows open.
 - `bool initiallyExpanded = false`: Whether it starts open.
 - `ValueChanged<bool>? onExpansionChanged`: Called as it opens or closes.
-- `Object? value`: Which section of a `StudioAccordion` it is: the accordion keeps its open state by this value.
-- `int? headingLevel`: The title's level as a heading (1 to 6), as the page's outline places it; a `StudioAccordion`'s sections take the accordion's.
+- `Object? value`: What stands for it in a `StudioAccordion`.
+- `int? headingLevel`: The level of the title as a heading, from 1 to 6, for a screen reader.
 
 ## Read pickup instructions
 

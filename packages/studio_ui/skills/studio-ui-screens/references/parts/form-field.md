@@ -17,12 +17,12 @@ A form field puts a label, a hint and an error message around one input.
 - `String? labelText`: Visible name for the entry.
 - `String? helperText`: Instruction displayed beside the entry.
 - `String? errorText`: Validation message for a one-letter project name.
-- `Widget? label`: The label as a widget, in `labelText`'s place (the widget wins): a `Text` is printed as the label is, any other widget as given.
-- `Widget? helper`: The note under it as a widget, in `helperText`'s place (the widget wins).
-- `Widget? error`: What is wrong as a widget, in `errorText`'s place (the widget wins); it marks the field invalid.
-- `bool isRequired = false`: Whether it must be filled in (a screen reader says so).
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`.
+- `bool isRequired = false`: Whether it has to be filled in, which a screen reader says.
 - `bool enabled = true`: Whether it can be used.
-- `bool? mergeSemantics`: Whether the control is one node that takes the label as its name (true) or a group the label names (false).
+- `bool? mergeSemantics`: Whether `child` is one control named by the label (true), or a group of controls that keep their own names (false).
 
 Used with it: [`StudioTextField`](text-area.md).
 

@@ -1,5 +1,4 @@
-/// [studioLoadFonts]: Studio's surfaces and glyphs, loaded before the first
-/// frame.
+/// [studioLoadFonts], which loads Studio's fonts for tests.
 library;
 
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
@@ -13,19 +12,18 @@ const List<(String, int)> _faces = [
   ('Barlow-Bold.ttf', 700),
 ];
 
-/// Loads Barlow, the Arabic chart surface and Lucide, the glyphs every part draws
-/// ([LucideIcons]), for the first frame into a widget test.
+/// Loads Studio's fonts, and the icons ([LucideIcons]), in a widget test.
 ///
-/// An app needs no call: Flutter registers a package's fonts as it starts, and
-/// on the web before the first frame. `flutter_test` doesn't, and draws text in
-/// its test font until a test loads them, as a golden does:
+/// An app doesn't need it, as Flutter loads a package's fonts itself.
+/// `flutter_test` doesn't, and draws text in its test font until a test loads
+/// them:
 ///
 /// ```dart
 /// setUpAll(studioLoadFonts);
 /// ```
 ///
-/// A font file that can't be loaded is reported by name, and the rest still
-/// load: an app that waits for this before `runApp` always starts.
+/// When a font file can't be loaded, it reports the name and goes on with the
+/// others.
 Future<void> studioLoadFonts() => rawLoadFonts({
   studioRegisteredFamily(studioFontFamily): [
     for (final (file, _) in _faces)

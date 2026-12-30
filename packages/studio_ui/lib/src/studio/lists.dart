@@ -1,6 +1,5 @@
-/// Studio's lists: [StudioSectionHeader] (an engraved legend with a groove
-/// after it), [StudioListGroup] (rows on a pane of glass) and
-/// [StudioListTile] (a row: a press sinks a slot into the glass under it).
+/// Lists: [StudioListGroup] with its rows, [StudioListTile], and
+/// [StudioSectionHeader].
 library;
 
 import 'dart:math' as math;
@@ -20,29 +19,25 @@ import 'surface.dart';
 import 'theme.dart';
 import 'lettering.dart';
 
-/// A section's header: its name engraved on the metal as a legend, a
-/// machined groove running on from it to the end, and an optional action at
-/// the end.
-///
-/// Reads [style]'s `foreground` and `padding`, then
-/// [StudioComponentThemes.sectionHeader].
+/// The heading of a section, with a line after it and an optional button at the
+/// end.
 ///
 /// ```dart
 /// const StudioSectionHeader(Text('Audio quality'))
 /// ```
 class StudioSectionHeader extends StatelessWidget {
-  /// A header naming its section [text].
+  /// A heading with [text].
   const StudioSectionHeader(this.text, {super.key, this.trailing, this.style});
 
-  /// The section's name, in sentence case: the legend sets its capitals.
+  /// The name of the section, as "Audio quality". It is shown in capitals.
   final Widget text;
 
-  /// An action at its end ("See all").
+  /// A widget at the end, as a button "See all".
   final Widget? trailing;
 
   /// Its style, over [StudioComponentThemes.sectionHeader].
   ///
-  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize` and
+  /// Uses only `foregroundColor`, `padding`, `minimumSize`, `maximumSize` and
   /// `fixedSize`.
   final StudioStyle? style;
 
@@ -108,9 +103,8 @@ class StudioSectionHeader extends StatelessWidget {
 // The least of a section header's groove beside its legend.
 const double _leastGroove = 24;
 
-/// Rows on one pane of glass, parted by fine rules that start where the
-/// rows' text does. A [header] stands above it as a [StudioSectionHeader], a
-/// [footer] under it in small print.
+/// A group of rows on one surface, with lines between them, an optional
+/// [header] above and a [footer] below.
 ///
 /// ```dart
 /// StudioListGroup(header: Text('Notifications'), children: [StudioListTile.toggle(title: Text('New episodes'), value: on, onChanged: set)])
@@ -134,13 +128,14 @@ class StudioListGroup extends StatelessWidget {
   /// The rows, usually [StudioListTile]s.
   final List<Widget> children;
 
-  /// Its name, above it.
+  /// A heading above the group.
   final Widget? header;
 
-  /// A note under it.
+  /// A note below the group.
   final Widget? footer;
 
-  /// Where the rules between rows start: the rows' text's start.
+  /// How far the lines between the rows stand from the start, so that they
+  /// begin where the text does.
   final double dividerIndent;
 
   @override
@@ -210,29 +205,16 @@ class StudioListGroup extends StatelessWidget {
 
 enum _RowKind { plain, toggle, check }
 
-/// A row on a pane of glass: an optional [leading] glyph or picture, a
-/// [title] with an optional [subtitle], and a value ([trailingText]) or a
-/// control ([trailing]) at its end.
-///
-/// With [onTap] a press sinks a slot into the glass under it, its corners
-/// concentric with the pane's, and a pointer over it shows the slot faintly.
-/// [selected] keeps the slot sunk and lights a lamp at its end, before the
-/// chevron: the row whose detail stands beside the list.
-///
-/// [StudioListTile.toggle] is a row that is a switch: the whole row turns
-/// it, and a screen reader hears one switch named by the title.
-/// [StudioListTile.check] is the same row as a checkbox, its box where the
-/// switch stands. Every row stands at the row height, its switch, box or
-/// chevron ending on one edge.
-///
-/// Reads [style]'s `fill`, `foreground`, `padding` and `minimumSize`, then
-/// [StudioComponentThemes.listTile].
+/// A row in a list, with a title and optional widgets at both ends. With
+/// [onTap] it can be pressed. [StudioListTile.toggle] is a row with a switch
+/// and [StudioListTile.check] one with a checkbox; a press anywhere on the row
+/// changes them.
 ///
 /// ```dart
 /// StudioListTile(title: Text('Audio quality'), trailingText: Text('High'), onTap: () => pick())
 /// ```
 class StudioListTile extends StatelessWidget {
-  /// A row.
+  /// A row with [title].
   const StudioListTile({
     super.key,
     required this.title,
@@ -251,7 +233,8 @@ class StudioListTile extends StatelessWidget {
        onChanged = null,
        _kind = _RowKind.plain;
 
-  /// A row that is a switch showing [value]; the whole row turns it.
+  /// A row with a switch, on when [value] is true. A press anywhere on the row
+  /// changes it.
   const StudioListTile.toggle({
     super.key,
     required this.title,
@@ -270,8 +253,8 @@ class StudioListTile extends StatelessWidget {
        isDestructiveAction = false,
        _kind = _RowKind.toggle;
 
-  /// A row that is a checkbox showing [value]; the whole row ticks it, its
-  /// box at the end where a toggle row's switch stands.
+  /// A row with a checkbox at its end, checked when [value] is true. A press
+  /// anywhere on the row changes it.
   const StudioListTile.check({
     super.key,
     required this.title,
@@ -290,40 +273,42 @@ class StudioListTile extends StatelessWidget {
        isDestructiveAction = false,
        _kind = _RowKind.check;
 
-  /// What it is.
+  /// The title.
   final Widget title;
 
-  /// A line more.
+  /// A text below the title.
   final Widget? subtitle;
 
-  /// A glyph or a picture at its start.
+  /// An icon or a picture at the start.
   final Widget? leading;
 
-  /// What stands at its end: a [StudioTag] (a status, read with the row's
-  /// name) or a control (a menu key, which keeps its own node beside the
-  /// row's). It takes its own width, up to two thirds of the line.
+  /// A widget at the end, up to two thirds of the row wide. A screen reader
+  /// reads a [StudioTag] with the row, and any other widget, as a button, on
+  /// its own.
   final Widget? trailing;
 
-  /// A value at its end, in the muted text colour.
+  /// A value at the end, in a lighter colour.
   final Widget? trailingText;
 
-  /// What a press does.
+  /// Called when the row is pressed.
   final VoidCallback? onTap;
 
-  /// Whether it is the row shown beside the list.
+  /// Whether it is the selected row, as the one whose details show beside the
+  /// list. It then has a light at its end.
   final bool selected;
 
-  /// Whether it shows the arrow that says it opens something; by default
-  /// when it has [onTap] and no [trailing].
+  /// Whether an arrow at the end shows that the row opens something. Null does
+  /// so when it has an [onTap] and no [trailing].
   final bool? showChevron;
 
-  /// Whether a press destroys something: its title in the danger colour.
+  /// Whether a press destroys something; the title is then in the danger
+  /// colour.
   final bool isDestructiveAction;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// What a screen reader calls it, when not its title.
+  /// The name for a screen reader; null uses the title.
   final String? semanticLabel;
 
   /// Its style, over [StudioComponentThemes.listTile].
@@ -331,16 +316,16 @@ class StudioListTile extends StatelessWidget {
   /// Doesn't use `iconColor`. Also uses `motion`.
   final StudioStyle? style;
 
-  /// A toggle or check row's value.
+  /// Whether the switch is on or the checkbox checked.
   final bool value;
 
-  /// Called with a toggle or check row's new value; null disables it.
+  /// Called with the new value; null disables the switch or the checkbox.
   final ValueChanged<bool>? onChanged;
 
   final _RowKind _kind;
 
-  /// How far a row's text stands from its start when it has a 24 px
-  /// [leading] glyph.
+  /// Where the text of a row with a [leading] icon of 24 begins, for
+  /// [StudioListGroup.dividerIndent].
   static const double leadingExtent = 24 + StudioSpacing.medium;
 
   @override

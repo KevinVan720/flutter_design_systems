@@ -1,36 +1,29 @@
-/// The labels Studio's own parts say beyond ui_core's ([RawWidgetsLocalizations]):
-/// [StudioLocalizations], every count a real plural in the app's language.
+/// [StudioLocalizations], the texts that Studio's components have themselves,
+/// beyond those of ui_core.
 library;
 
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// What Studio's parts say on their own that ui_core's localizations do not hold:
-/// the names and hints a part gives when its app passes none (a stepper's
-/// keys, an empty list's line, a field's hint), and counts, each a real
-/// plural (one row, two rows), never a number glued to a noun.
+/// The texts of Studio's components that an app didn't give, as the names of
+/// buttons and the texts of empty lists. A text given to a component comes
+/// first.
 ///
-/// A part's own word, passed as a String, always wins; null takes the word
-/// from here.
-///
-/// English ships ([DefaultStudioLocalizations]). An app in another language
-/// extends it, labels each count in its language's plural forms (one, few,
-/// many, other as the language has them), and adds a delegate that loads
-/// its subclass, as it does for `WidgetsLocalizations`. With none installed
-/// the parts speak English.
+/// For another language, extend [DefaultStudioLocalizations] and add a delegate
+/// that loads your class, as for `WidgetsLocalizations`. Without one, Studio
+/// uses the texts of ui_core where it has them in the user's language, and
+/// English for the rest.
 ///
 /// ```dart
 /// Text(StudioLocalizations.of(context).rowCount(rows.length))
 /// ```
 abstract class StudioLocalizations {
-  /// Const constructor, for subclasses.
+  /// For classes that extend it.
   const StudioLocalizations();
 
-  /// The labels in force at [context]: the app's installed delegate's, else
-  /// English, with ui_core's words in another language for the labels that
-  /// it has (a carousel's keys, a sheet's cancel, a step's place, an empty
-  /// search, a select-all box, a split view's grip, the date pickers' hints).
+  /// The texts for [context]: those of the app's delegate, else those of
+  /// ui_core in the user's language where it has them, else English.
   static StudioLocalizations of(BuildContext context) {
     final words = Localizations.of<StudioLocalizations>(
       context,
@@ -42,86 +35,78 @@ abstract class StudioLocalizations {
         : _StudioLocalizationsShared(RawWidgetsLocalizations.of(context));
   }
 
-  /// Loads Studio's English labels for any locale, so the parts never go
-  /// without labels; an app in another language adds its own delegate
-  /// before it.
+  /// The delegate for Studio's own texts, for every language. Put your own
+  /// delegate before it.
   static const LocalizationsDelegate<StudioLocalizations> delegate =
       _StudioLocalizationsDelegate();
 
-  /// How many rows a table holds after its filter: "1 row", "12 rows".
+  /// How many rows a table has: "1 row", "12 rows".
   String rowCount(int count);
 
-  /// A stepper's take-away key (`StudioStepper.decreaseLabel`): "Fewer".
+  /// The name of the button for less in a `StudioStepper`: "Fewer".
   String get stepperDecreaseLabel;
 
-  /// A stepper's add key (`StudioStepper.increaseLabel`): "More".
+  /// The name of the button for more in a `StudioStepper`: "More".
   String get stepperIncreaseLabel;
 
-  /// A combobox's list when nothing matches its text
-  /// (`StudioCombobox.emptyText`): "Nothing matches".
+  /// The list of a `StudioCombobox` when nothing matches: "Nothing matches".
   String get comboboxEmptyLabel;
 
-  /// A data table with no rows (`StudioDataTable.emptyText`): "Nothing to
-  /// show".
+  /// An empty `StudioDataTable`: "Nothing to show".
   String get dataTableEmptyLabel;
 
-  /// A data table's lamp that chooses every row on the page: "Choose the
-  /// page".
+  /// The name of the light in a data table that selects all rows of a page:
+  /// "Choose the page".
   String get dataTableSelectPageLabel;
 
-  /// A split view's grip (`StudioSplitView.semanticLabel`): "Resize the
-  /// panes".
+  /// The name of the handle of a `StudioSplitView`: "Resize the panes".
   String get splitViewGripLabel;
 
-  /// A date field while empty (`StudioDatePicker.hintText`): "Choose a
-  /// day".
+  /// An empty `StudioDatePicker`: "Choose a day".
   String get datePickerHintText;
 
-  /// A date range field while empty (`StudioDateRangePicker.hintText`):
-  /// "Choose the days".
+  /// An empty `StudioDateRangePicker`: "Choose the days".
   String get dateRangePickerHintText;
 
-  /// A file tray's chooser key (`StudioFileDrop.chooseLabel`): "Choose a
-  /// file".
+  /// The button of a `StudioFileDrop`: "Choose a file".
   String get fileDropChooseLabel;
 
-  /// The command palette's search while empty
-  /// (`StudioCommandPalette.hint`): "Type a command or search".
+  /// The empty search field of a `StudioCommandPalette`: "Type a command or
+  /// search".
   String get commandPaletteHintText;
 
-  /// The command palette's list when nothing matches
-  /// (`StudioCommandPalette.emptyText`): "No commands match".
+  /// The list of a `StudioCommandPalette` when nothing matches: "No commands
+  /// match".
   String get commandPaletteEmptyLabel;
 
-  /// What a screen reader calls a pagination's readout
-  /// (`StudioPagination.semanticLabel`): "Page".
+  /// The name of a `StudioPagination` for a screen reader: "Page".
   String get paginationLabel;
 
-  /// A carousel's key back a slide.
+  /// The button of a carousel for the previous slide.
   String get previousSlideLabel => 'Previous slide';
 
-  /// A carousel's key on a slide.
+  /// The button of a carousel for the next slide.
   String get nextSlideLabel => 'Next slide';
 
-  /// A timeline entry that is done, read aloud.
+  /// What a screen reader says for a finished entry of a timeline.
   String get doneLabel => 'Done';
 
-  /// A badge with no count, read aloud.
+  /// What a screen reader says for a badge without a number.
   String get newLabel => 'New';
 
-  /// A scaffold's action key with no label of its own.
+  /// The button for a new item in a scaffold, when it has no label.
   String get newActionLabel => 'New';
 
-  /// An action sheet's cancel, when the app gives none.
+  /// The button to cancel an action sheet.
   String get cancelLabel => 'Cancel';
 
-  /// Where a step progress stands, read aloud: "Step 2 of 4".
+  /// What a screen reader says for a step: "Step 2 of 4".
   String stepOf(int step, int count) => 'Step $step of $count';
 }
 
-/// Studio's labels in English.
+/// Studio's texts in English.
 class DefaultStudioLocalizations extends StudioLocalizations {
-  /// English.
+  /// The texts in English.
   const DefaultStudioLocalizations();
 
   @override
@@ -181,14 +166,14 @@ class _StudioLocalizationsDelegate
   bool shouldReload(_StudioLocalizationsDelegate old) => false;
 }
 
-/// What [StudioLocalizations.delegate] loads: English, which
-/// [StudioLocalizations.of] reads as no words of the app's.
+/// What [StudioLocalizations.delegate] loads: English texts, which
+/// [StudioLocalizations.of] doesn't take for those of the app.
 class _BuiltInStudioLocalizations extends DefaultStudioLocalizations {
   const _BuiltInStudioLocalizations();
 }
 
-/// Studio's labels in another language when the app gives none: English, but
-/// ui_core's words where it has them.
+/// The texts for another language when the app gives none: those of ui_core
+/// where it has them, else English.
 class _StudioLocalizationsShared extends DefaultStudioLocalizations {
   const _StudioLocalizationsShared(this._shared);
 

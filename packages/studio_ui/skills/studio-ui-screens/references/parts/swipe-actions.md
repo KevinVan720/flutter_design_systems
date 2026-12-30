@@ -21,10 +21,10 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 `StudioSwipeAction(…)`
 
-- `required Widget label`: Its legend.
-- `required VoidCallback onPressed`: What it does.
-- `Widget? icon`: Its glyph.
-- `bool isDestructiveAction = false`: Whether it destroys something: its legend and glyph in red.
+- `required Widget label`: Its label.
+- `required VoidCallback onPressed`: Called when it is chosen.
+- `Widget? icon`: Its icon.
+- `bool isDestructiveAction = false`: Whether it destroys something; its label and icon are then red.
 
 Used with it: [`StudioButton`](button.md), [`StudioListTile`](list-row.md).
 

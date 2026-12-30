@@ -19,11 +19,11 @@ A timeline lists events in the order they happened.
 
 `StudioTimelineEntry(…)`
 
-- `required Widget title`: What happened.
-- `Widget? time`: When, as it reads.
-- `Widget? detail`: More on it.
-- `bool done = false`: Whether it has happened: its lamp lit.
-- `Widget? mark`: A small mark on the line in the lamp's place, 20 across at the reader's normal text size: a `StudioWorkMark`.
+- `required Widget title`: What happens.
+- `Widget? time`: The time.
+- `Widget? detail`: More about it, below the title.
+- `bool done = false`: Whether it is done, with its light on.
+- `Widget? mark`: A small widget in place of the light, as a `StudioWorkMark`.
 
 Used with it: [`StudioButton`](button.md).
 

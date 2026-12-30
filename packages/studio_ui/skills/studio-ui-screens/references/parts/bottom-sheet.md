@@ -12,7 +12,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 ## How it is made
 
-`showStudioBottomSheet<T>(…)` gives `Future<T?>`: Raises `builder`'s content in a `StudioSheet` from the bottom edge on ui_core's RawBottomSheetRoute: a drawer of metal sliding out on its runners, the page dimming; under Reduce Motion it fades.
+`showStudioBottomSheet<T>(…)` gives `Future<T?>`: Shows a `StudioSheet` at the bottom of the screen and completes with the value it is closed with.
 
 - `required BuildContext context`
 - `required WidgetBuilder builder`: Builds the content inside the sheet.

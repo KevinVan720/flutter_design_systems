@@ -17,7 +17,7 @@ A sparkline is a small line without axes that shows where a value is heading.
 - `required String semanticLabel`: Names the series and period.
 - `double width = 96`: Sets the width of the small plot.
 - `double height = 28`: Sets the height of the small plot.
-- `Color? color`: Its light; the indicator when null.
+- `Color? color`: The colour; null uses `StudioColors.indicator`.
 
 Used with it: [`StudioButton`](button.md).
 

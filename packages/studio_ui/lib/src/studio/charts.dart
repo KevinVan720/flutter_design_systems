@@ -1,9 +1,6 @@
-/// Studio's charts, read off a scope: traces of light on a dark readout
-/// window ruled with a fine graticule. [StudioLineChart], [StudioAreaChart]
-/// and [StudioBarChart] over labelled steps, [StudioPieChart] as lit arcs
-/// round a ring, [StudioSparkline] as a trace with no frame. The first
-/// series glows in the indicator; the next in the readout's white, then
-/// dimmer. A screen reader hears each chart's figures.
+/// Charts on a display: [StudioLineChart], [StudioAreaChart],
+/// [StudioBarChart], [StudioPieChart] and [StudioSparkline]. A screen reader
+/// reads their values.
 library;
 
 import 'dart:math' as math;
@@ -20,23 +17,23 @@ import 'parts/label_stride.dart';
 import 'surface.dart';
 import 'theme.dart';
 
-/// A named run of values for a chart.
+/// A series of values in a chart, with a name.
 ///
 /// ```dart
 /// StudioSeries('Plays', [120, 180, 150])
 /// ```
 @immutable
 class StudioSeries {
-  /// [values] under [label].
+  /// The series [values], called [label].
   const StudioSeries(this.label, this.values, {this.color});
 
-  /// Its name, in the legend.
+  /// The name in the legend.
   final String label;
 
-  /// One value per step.
+  /// A value for each step.
   final List<double> values;
 
-  /// Its light; by default by its place.
+  /// The colour; null uses the theme's, by the place in the list.
   final Color? color;
 }
 
@@ -68,9 +65,8 @@ const _glassPadding = EdgeInsetsDirectional.fromSTEB(
   StudioSpacing.small,
 );
 
-/// A lit mark's edge light in [light], as a focused key's edge glows: drawn
-/// by [paint] with a glow that spills only outside the mark (a tight one,
-/// then a wide one), never over it and never as a line round it.
+/// Draws the light of the keyboard focus round what [paint] draws, outside of
+/// it only.
 void _paintEdgeLight(Color light, void Function(Paint) paint) {
   paint(
     Paint()
@@ -164,21 +160,17 @@ abstract class _AxesPainter extends CustomPainter {
     this.at,
   }) : super(repaint: PaintingBinding.instance.systemFonts);
 
-  /// The step the keys are on while their focus shows (the picked one, or
-  /// before the first arrow the first): lit as picked, its mark's own edge
-  /// glowing in [focus], the look's focus light. Set before the painter
-  /// paints.
+  /// The step the keyboard focus is on; the first until an arrow key is
+  /// pressed. Set it before painting.
   int? focusAt;
 
-  /// The focus light.
+  /// The colour of the light of the keyboard focus.
   Color? focus;
 
-  /// The step lit: the one picked, or the keys'.
+  /// The step that is lit: the picked one, or the one with the focus.
   int? get lit => at ?? focusAt;
 
-  /// The focus light on [mark], the lit mark's own shape: its edge glows in
-  /// [focus] as a focused key's edge light does, spilling out from the mark;
-  /// never a line or a frame round it.
+  /// Draws the light of the keyboard focus round [mark].
   void paintFocus(Canvas canvas, Path mark) {
     final light = focus;
     if (light == null) return;
@@ -191,19 +183,17 @@ abstract class _AxesPainter extends CustomPainter {
   final List<StudioSeries> series;
   final TextDirection direction;
 
-  /// The step picked (by a pointer, a finger or the keys): its label lit,
-  /// its values read over their marks.
+  /// The picked step. Its label is lit and its values stand above their marks.
   final int? at;
 
-  /// Whether the steps stand between the plot's ends (bars), or on them (a
-  /// line).
+  /// Whether the steps stand inside the ends of the plot, as bars do, or on
+  /// them, as the points of a line.
   bool get between;
 
   // Lit figures glow on a dark glass only: in light mode the glass is light.
   bool get _glows => colors.brightness == Brightness.dark;
 
-  /// The plot's room inside what is drawn: the scale's gutter at the reading
-  /// start, the steps' labels under it, as [plot] lays it out.
+  /// The space for the scale and the labels round the plot.
   EdgeInsets insets() {
     const room = Size(100000, 100000);
     final r = plot(room, between: between);
@@ -215,8 +205,7 @@ abstract class _AxesPainter extends CustomPainter {
     );
   }
 
-  /// The picked step's values, each lit over its mark at [x] and [y] of its
-  /// series.
+  /// Draws the values of the picked step above their marks at [x] and [y].
   void paintReading(
     Canvas canvas,
     Size size,
@@ -244,17 +233,14 @@ abstract class _AxesPainter extends CustomPainter {
     }
   }
 
-  /// The reader's text, whose digits the scale's figures are set in; the
-  /// chart gives them before the painter paints.
+  /// The texts and digits in the user's language, set before painting.
   late final RawWidgetsLocalizations words;
 
-  /// Whether the scale stands on 0 (bars and areas); a line reads its
-  /// values' own range, as Material's does.
+  /// Whether the scale begins at 0, as for bars and areas. For a line it begins
+  /// near the least value.
   bool get fromZero => true;
 
-  /// ui_core's scale up the start, from 0 (or a line's least) to a whole step
-  /// over the most: each step a round figure (1, 2 or 5 times a power of
-  /// ten), so a five-hour week reads 0, 1, 2, 3, 4, 5, never 1.3 or 3.8.
+  /// The scale, in round steps, as 0, 1, 2, 3.
   late final RawLinearScale _scale = () {
     final all = [for (final s in series) ...s.values];
     final most = all.fold<double>(0, math.max);
@@ -270,13 +256,13 @@ abstract class _AxesPainter extends CustomPainter {
     );
   }();
 
-  /// The scale's top.
+  /// The largest value of the scale.
   late final double top = _scale.max;
 
-  /// The scale's foot.
+  /// The least value of the scale.
   late final double bottom = _scale.min;
 
-  /// The scale's steps, their figures in the reader's digits.
+  /// The steps of the scale, with their numbers in the user's digits.
   late final List<RawScaleTick> _ticks = _scale.ticks(words);
 
   // These resolved family names may come from different packages. Inherit
@@ -299,10 +285,8 @@ abstract class _AxesPainter extends CustomPainter {
     maxLines: 1,
   )..layout();
 
-  /// The plot's rectangle, after the scale's figures and the steps' labels.
-  /// When the steps stand on the plot's ends ([between] false, a line),
-  /// the plot is inset by half the widest step's label, so the first label
-  /// clears the scale's figures and the last stays inside the glass.
+  /// The space of the plot, without the scale and the labels. For a line, half
+  /// the width of a label is left free at both ends.
   Rect plot(Size size, {bool between = true}) {
     var gutter = 0.0;
     var labelHeight = 0.0;
@@ -650,8 +634,7 @@ class _BarPainter extends _AxesPainter {
   }
 }
 
-/// The words in a ring's hole: drawn smaller, whole, where the text size or
-/// a small chart would carry them onto the ring.
+/// The text in the middle of a ring, smaller when it wouldn't fit.
 class _InHole extends StatelessWidget {
   const _InHole({required this.radius, required this.child});
 
@@ -675,10 +658,8 @@ class _InHole extends StatelessWidget {
   }
 }
 
-/// A chart and, on request, its values as a table under it: a screen
-/// reader's "Show data table" opens it, and with [toggle] a disclosure under
-/// the chart opens and closes it for anyone. Once open, the disclosure stays
-/// to close it.
+/// A chart with its values as a table below. A screen reader's "Show data
+/// table" opens it, and with [toggle] so does a section below the chart.
 class _WithTable extends StatefulWidget {
   const _WithTable({
     required this.chart,
@@ -753,9 +734,7 @@ class _WithTableState extends State<_WithTable> {
   }
 }
 
-/// A cell of a chart's table, as [StudioTable] sets one: the headings in the
-/// legend's small capitals on the display, the rows parted by its lines,
-/// figures at the end in tabular widths.
+/// A cell of a chart's table.
 Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
   final theme = StudioTheme.of(context);
   final c = theme.colors;
@@ -895,14 +874,13 @@ Widget _axesChart(
   );
 }
 
-/// Values over steps as traces of light: each series a glowing line with
-/// a dot at each step, on the scope's graticule.
+/// A line chart, with a point at each step.
 ///
 /// ```dart
 /// StudioLineChart(semanticLabel: 'Plays by day', labels: const ['Mon', 'Tue', 'Wed'], series: const [StudioSeries('Plays', [120, 180, 150])])
 /// ```
 class StudioLineChart extends StatelessWidget {
-  /// A line chart.
+  /// A line chart of [series].
   const StudioLineChart({
     super.key,
     required this.labels,
@@ -917,25 +895,23 @@ class StudioLineChart extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.chart].
   final StudioStyle? style;
 
-  /// The steps' names, along the scope's foot.
+  /// The labels of the steps, along the bottom.
   final List<String> labels;
 
-  /// The values, one series a trace of light.
+  /// The series, each a line.
   final List<StudioSeries> series;
 
-  /// What a screen reader calls the chart, before its values.
+  /// The name for a screen reader, which reads it before the values.
   final String semanticLabel;
 
-  /// Its height; the scope takes the width it is given.
+  /// The height. The width is what it is given.
   final double height;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a section below the chart shows its values as a table. A screen
+  /// reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the table's first column, as "Month"; null has none.
   final String? labelHeader;
 
   @override
@@ -986,14 +962,13 @@ class StudioLineChart extends StatelessWidget {
   }
 }
 
-/// Values over steps as traces with the glass under them glowing faintly
-/// down to the base line.
+/// An area chart: lines with a faint light below them.
 ///
 /// ```dart
 /// StudioAreaChart(semanticLabel: 'Listeners', labels: days, series: [StudioSeries('Listeners', listeners)])
 /// ```
 class StudioAreaChart extends StatelessWidget {
-  /// An area chart.
+  /// An area chart of [series].
   const StudioAreaChart({
     super.key,
     required this.labels,
@@ -1008,25 +983,23 @@ class StudioAreaChart extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.chart].
   final StudioStyle? style;
 
-  /// The steps' names, along the scope's foot.
+  /// The labels of the steps, along the bottom.
   final List<String> labels;
 
-  /// The values, one series a trace over its glow.
+  /// The series, each a line with an area below.
   final List<StudioSeries> series;
 
-  /// What a screen reader calls the chart, before its values.
+  /// The name for a screen reader, which reads it before the values.
   final String semanticLabel;
 
-  /// Its height; the scope takes the width it is given.
+  /// The height. The width is what it is given.
   final double height;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a section below the chart shows its values as a table. A screen
+  /// reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the table's first column, as "Month"; null has none.
   final String? labelHeader;
 
   @override
@@ -1077,13 +1050,13 @@ class StudioAreaChart extends StatelessWidget {
   }
 }
 
-/// Values per step as columns of lit segments, as level meters stand.
+/// A bar chart, whose bars are made of small lights as in a level meter.
 ///
 /// ```dart
 /// StudioBarChart(semanticLabel: 'Downloads by episode', labels: const ['1', '2', '3'], series: const [StudioSeries('Downloads', [340, 410, 290])])
 /// ```
 class StudioBarChart extends StatelessWidget {
-  /// A bar chart.
+  /// A bar chart of [series].
   const StudioBarChart({
     super.key,
     required this.labels,
@@ -1098,25 +1071,23 @@ class StudioBarChart extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.chart].
   final StudioStyle? style;
 
-  /// The steps' names, along the scope's foot.
+  /// The labels of the steps, along the bottom.
   final List<String> labels;
 
-  /// The values, one series a trace of lit segments.
+  /// The series, each a bar at every step.
   final List<StudioSeries> series;
 
-  /// What a screen reader calls the chart, before its values.
+  /// The name for a screen reader, which reads it before the values.
   final String semanticLabel;
 
-  /// Its height; the scope takes the width it is given.
+  /// The height. The width is what it is given.
   final double height;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a section below the chart shows its values as a table. A screen
+  /// reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the table's first column, as "Month"; null has none.
   final String? labelHeader;
 
   @override
@@ -1166,24 +1137,23 @@ class StudioBarChart extends StatelessWidget {
   }
 }
 
-/// A share of a [StudioPieChart].
+/// A part of a [StudioPieChart].
 @immutable
 class StudioSlice {
-  /// [value] under [label].
+  /// A part of [value], called [label].
   const StudioSlice(this.label, this.value, {this.color});
 
   /// Its name.
   final String label;
 
-  /// Its amount.
+  /// Its value.
   final double value;
 
-  /// Its light; by default by its place.
+  /// The colour; null uses the theme's, by the place in the list.
   final Color? color;
 }
 
-/// Shares of a whole as lit arcs round a ring on the scope's glass, a fine
-/// gap between them, the total in a readout in the middle.
+/// A pie chart as a ring, with the total in the middle.
 ///
 /// ```dart
 /// StudioPieChart(semanticLabel: 'Listening by device', slices: const [StudioSlice('Phone', 62), StudioSlice('Desktop', 28), StudioSlice('Speaker', 10)])
@@ -1204,25 +1174,23 @@ class StudioPieChart extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.chart].
   final StudioStyle? style;
 
-  /// The shares.
+  /// The slices, in order.
   final List<StudioSlice> slices;
 
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The ring's diameter.
+  /// The diameter of the ring.
   final double size;
 
-  /// What the middle reads; the total when null.
+  /// The text in the middle; null shows the total.
   final String? centerLabel;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a section below the chart shows its values as a table. A screen
+  /// reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the table's first column, as "Month"; null has none.
   final String? labelHeader;
 
   @override
@@ -1380,9 +1348,8 @@ class _RingPaintState extends State<_RingPaint> {
       CustomPaint(painter: widget.painter(_glow), child: widget.child);
 }
 
-/// The glow round a ring's lamps, which are all alike: one is blurred, once
-/// for a size, and kept as a white picture. A phone's renderer would blur each
-/// of them in passes of its own, once more for every frame the ring is in.
+/// The glow round the lights of a ring. All are alike, so it is drawn once for
+/// each size and kept as a picture, which is much faster on a phone.
 class _LampGlow {
   static const double _blur = 3;
   // How far the blur reaches, and its pixels to a logical one: it is soft.
@@ -1391,8 +1358,8 @@ class _LampGlow {
 
   final Map<(double, double, double), ui.Image> _pictures = {};
 
-  /// The glow of the lamp that starts at [from] and runs [sweep] along the
-  /// circle in [ring], [width] wide, in [color].
+  /// Draws the glow of a light that begins at [from] and goes on for [sweep]
+  /// along the circle in [ring], [width] wide, in [color].
   void paint(
     Canvas canvas,
     Rect ring,
@@ -1452,7 +1419,7 @@ class _LampGlow {
       ..restore();
   }
 
-  /// Lets the pictures go; the next paint makes them anew.
+  /// Frees the pictures. The next [paint] makes them anew.
   void dispose() {
     for (final picture in _pictures.values) {
       picture.dispose();
@@ -1562,14 +1529,14 @@ class _RingPainter extends CustomPainter {
       old.focus != focus;
 }
 
-/// A small trace with no frame, for a figure's trend beside it (in a row,
-/// a readout). The last point is a lit dot.
+/// A small line without a frame, to show the trend beside a number. A point
+/// marks the last value.
 ///
 /// ```dart
 /// StudioSparkline(values: const [3, 5, 4, 8, 7, 11], semanticLabel: 'Plays this week, rising')
 /// ```
 class StudioSparkline extends StatelessWidget {
-  /// A sparkline of [values].
+  /// A line of [values].
   const StudioSparkline({
     super.key,
     required this.values,
@@ -1591,13 +1558,13 @@ class StudioSparkline extends StatelessWidget {
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Its width.
+  /// The width.
   final double width;
 
-  /// Its height.
+  /// The height.
   final double height;
 
-  /// Its light; the indicator when null.
+  /// The colour; null uses [StudioColors.indicator].
   final Color? color;
 
   @override

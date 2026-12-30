@@ -3,4 +3,5 @@ fluent2_design_ui
 gloss_ui
 minimal_ui
 streamline_ui
+studio_ui
 ui_core

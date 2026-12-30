@@ -17,7 +17,7 @@ Linear progress shows how far a task has come, as a bar that fills.
 - `double? value`: Completed files divided by the total.
 - `String? semanticLabel`: Names the task the bar measures.
 - `int segments = 24`: Number of cells in the track.
-- `Color? color`: The segments' light; the indicator when null.
+- `Color? color`: The colour of the lights; null uses the theme's.
 
 Used with it: [`StudioButton`](button.md).
 
