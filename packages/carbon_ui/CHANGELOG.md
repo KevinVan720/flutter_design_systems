@@ -23,6 +23,8 @@
 - In a browser the first menu of a visit opens sooner: the engine compiled a program for its soft shadow, while the page
   stood still. The shadow of a menu, a popover, a dialog or a slider's handle is drawn without a blur now
   (`paintBoxShadow` of ui_core 3.22.0) and looks the same.
+- At a large text size a `CarbonDateRangePicker` shows its whole range, on a second line where it needs one. The last
+  date was cut off.
 
 ## 5.9.1
 

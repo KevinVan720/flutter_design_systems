@@ -155,9 +155,8 @@ class _DeskKit extends StudioKit {
 
   @override
   Widget controls(BuildContext context, Widget all) {
-    final acts = _Acts.of(context);
-    // Beside an open task there is room for the list's own controls only.
-    if (acts.isEmpty || context.crew.c.draft != null) return all;
+    final acts = _Acts.besideControls(context);
+    if (acts.isEmpty) return all;
     final large = largeText(context);
     return LayoutBuilder(
       builder: (context, box) {
@@ -670,14 +669,23 @@ class _DeskKit extends StudioKit {
         onChanged: (chosen) => onChanged(chosen.firstOrNull),
       );
     }
-    return _Views(
+    // What can be done stands at the end of its line: it keeps to its words.
+    final alone = _Acts.besideControls(context).isEmpty;
+    final views = _Views(
       label: label,
       names: [for (final (_, name) in options) name],
-      wide: wide,
+      wide: wide && alone,
       open: options.indexWhere((option) => option.$1 == value),
       onChanged: (i) => onChanged(options[i].$1),
       choice: true,
     );
+    return !wide || alone
+        ? views
+        : Align(
+            alignment: AlignmentDirectional.centerStart,
+            heightFactor: 1,
+            child: views,
+          );
   }
 
   @override

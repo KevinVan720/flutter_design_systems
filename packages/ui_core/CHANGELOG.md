@@ -9,6 +9,8 @@
   and no wider than the text, so that what stands between two of them is as far from a short word as from a long one.
   A tap beside a short word reaches its `RawButton` all the same, as far as the least width goes
   (`RawTapTargets.reachOn`), and half way to the next target at most.
+- `rangeWords`: the text of a field that shows a range, such as two dates. At a large text size it needs two lines on a
+  phone, and the first one ends after the dash, not inside a date.
 - `RawWholeInView` keeps all of a message field in view as it grows. A page that scrolls goes to the caret alone, and
   near the bottom of the window the send button under the text stayed out of sight.
 - `RawStatGroup` shows the numbers of the stats under it in one size: each `RawStatValue` with `fit` is shrunk as far as
@@ -87,6 +89,8 @@
   takes. Nothing was marked there.
 - A `RawBoard` tells a screen reader the name of the card that is picked up or moved, from `labelOf`: "Picked up, Order
   paper, To do, 2 of 5".
+- A `RawCornerBorder` with a side that is wider than the box, such as the bar of a progress bar that has just started,
+  stopped a debug build with an assertion.
 
 ## 3.21.0
 

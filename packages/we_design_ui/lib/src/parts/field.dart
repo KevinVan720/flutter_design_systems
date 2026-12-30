@@ -301,9 +301,13 @@ bool _fitsBeside(BuildContext context, String name) {
     text: TextSpan(text: name, style: WeTheme.of(context).textTheme.body),
     textDirection: Directionality.of(context),
     textScaler: MediaQuery.textScalerOf(context),
-  )..layout(maxWidth: weNameWidth - weNameGap);
+  )..layout();
+  // Read with no limit on the width: once a word is broken, it is that of a
+  // piece.
+  final word = painter.minIntrinsicWidth;
+  painter.layout(maxWidth: weNameWidth - weNameGap);
   final fits =
-      painter.minIntrinsicWidth <= weNameWidth - weNameGap &&
+      word <= weNameWidth - weNameGap &&
       painter.computeLineMetrics().length <= 2;
   painter.dispose();
   return fits;

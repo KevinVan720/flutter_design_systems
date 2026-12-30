@@ -35,6 +35,8 @@
   pointer. It was 6 px higher.
 - The rings of a line or area chart are open, and the hatching of a pie chart lies on what the chart stands on: a card
   or a colour of your own shows there, where they were filled with the page's paper.
+- At a large text size a `SketchDateRangePicker` shows its whole range, on a second line where it needs one. The last
+  date was cut off.
 
 ## 5.8.1
 

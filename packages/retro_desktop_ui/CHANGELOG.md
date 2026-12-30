@@ -36,6 +36,8 @@
 - In a browser the first swipe over a page with cards doesn't stand still any more. What stands in a card with square
   corners was cut along a soft edge, and the browser had to prepare that for each kind of thing in it: words, boxes,
   circles. The cut lies on whole pixels now, as the card does.
+- At a large text size a `RetroDesktopDateRangeField` shows its whole range, on a second line where it needs one. The
+  last date was cut off.
 
 ## 5.10.0
 

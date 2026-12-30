@@ -24,6 +24,8 @@
   (`paintBoxShadow` of ui_core 3.22.0) and looks the same.
 - In a browser the gradients of a skeleton, a spinner and a picker are compiled sooner (`RawGradient` of ui_core
   3.22.0). They look the same.
+- A field's name with a word that is a little too wide for the column of names is over the field. The word's last letter
+  was on a second line.
 
 ## 1.0.2
 

@@ -36,6 +36,8 @@
   are as many, in other places.
 - An app stands still for less long on its first visit in a phone's browser: the gradients of the keycaps are drawn with
   shader programs that the browser builds quickly (`RawGradient` of ui_core 3.22.0). They look the same.
+- At a large text size a `KeycapDateRangePicker` shows its whole range, on a second line where it needs one. The last
+  date was cut off.
 
 ## 5.9.1
 

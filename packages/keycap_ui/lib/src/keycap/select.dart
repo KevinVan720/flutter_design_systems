@@ -407,6 +407,7 @@ class KeycapChoiceWell extends StatelessWidget {
     required this.style,
     required this.icon,
     this.iconSize = 18,
+    this.lines = 1,
     required this.child,
   });
 
@@ -434,6 +435,9 @@ class KeycapChoiceWell extends StatelessWidget {
   /// The size of the icon.
   final double iconSize;
 
+  /// The most lines [child] can take.
+  final int lines;
+
   /// The value, or the hint.
   final Widget child;
 
@@ -445,15 +449,19 @@ class KeycapChoiceWell extends StatelessWidget {
       [style, theme.selectStyle, theme.textFieldStyle],
       {...states, if (wrong) WidgetState.error},
     );
+    final height = KeycapMetrics.grown(
+      context,
+      layered.minimumSize?.height ?? theme.controlHeight,
+      theme.textTheme.body,
+    );
     return RawTapTargetPadding(
       minSize: layered.tapTargetSize,
       child: keycapSized(
         layered,
-        SizedBox(
-          height: KeycapMetrics.grown(
-            context,
-            layered.minimumSize?.height ?? theme.controlHeight,
-            theme.textTheme.body,
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: height,
+            maxHeight: lines == 1 ? height : double.infinity,
           ),
           child: KeycapWell(
             outlineStyle: layered,
@@ -472,6 +480,7 @@ class KeycapChoiceWell extends StatelessWidget {
                   EdgeInsets.symmetric(
                     horizontal:
                         KeycapSpacing.medium + theme.density.paddingDelta / 2,
+                    vertical: lines == 1 ? 0 : KeycapSpacing.tight,
                   ),
               child: Row(
                 children: [
@@ -479,7 +488,7 @@ class KeycapChoiceWell extends StatelessWidget {
                     child: RawCapCenter(
                       child: keycapText(
                         child,
-                        maxLines: 1,
+                        maxLines: lines,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.body
                             .merge(layered.textStyle)
