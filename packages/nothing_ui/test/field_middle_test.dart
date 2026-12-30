@@ -71,6 +71,9 @@ void main() {
       app: (child) => NothingApp(home: child),
       fields: _fields,
       messageFields: _messageFields,
+      // A field of these sizes on a computer begins between two of the screen's
+      // pixels, and Linux draws letters on whole ones: a third of a pixel more.
+      within: .7,
     );
   });
 
