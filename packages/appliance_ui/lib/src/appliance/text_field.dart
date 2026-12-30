@@ -13,6 +13,7 @@ import 'shared/control_light.dart';
 import 'material.dart';
 import 'theme.dart';
 import 'shared/field_frame.dart';
+import 'shared/field_key.dart';
 import 'shared/slot.dart';
 import 'shared/message_reveal.dart';
 import 'shared/field_text.dart';
@@ -494,7 +495,9 @@ class _ApplianceTextFieldState extends State<ApplianceTextField> {
                 if (widget.trailing != null)
                   Padding(
                     padding: EdgeInsetsDirectional.only(
-                      end: applianceHasFace(widget.trailing)
+                      end: widget.trailing is ApplianceFieldKey
+                          ? ApplianceFieldKey.endOf(context, height, layered)
+                          : applianceHasFace(widget.trailing)
                           ? ApplianceInField.endOf(
                               height,
                               theme.controlHeight,
