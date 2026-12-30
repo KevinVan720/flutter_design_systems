@@ -663,6 +663,39 @@ class RawCornerBorder extends OutlinedBorder {
     _ => null,
   };
 
+  /// [s] in [rect] as a rounded rectangle, when it is one: this border with round
+  /// corners, a [RoundedRectangleBorder], a [StadiumBorder] or a full
+  /// [CircleBorder]; null for any other. A painter draws a rounded rectangle for
+  /// less than a path, its shadow above all (`paintSoftShadow`).
+  ///
+  /// ```dart
+  /// RawCornerBorder.maybeRRect(
+  ///   const StadiumBorder(),
+  ///   const Rect.fromLTWH(0, 0, 120, 40),
+  /// )
+  /// ```
+  static RRect? maybeRRect(
+    ShapeBorder? s,
+    Rect rect, {
+    TextDirection? textDirection,
+  }) {
+    if (s is CircleBorder) {
+      return s.eccentricity != 0
+          ? null
+          : RRect.fromRectAndRadius(
+              Rect.fromCircle(
+                center: rect.center,
+                radius: rect.shortestSide / 2,
+              ),
+              Radius.circular(rect.shortestSide / 2),
+            );
+    }
+    final corners = maybeFrom(s);
+    return corners == null || !corners._roundOnly
+        ? null
+        : corners._rrect(rect, textDirection, 0);
+  }
+
   static RawCornerBorder _lerp(RawCornerBorder a, RawCornerBorder b, double t) {
     if (identical(a, b)) return a;
     final weights = _lerpWeights(a._weights, b._weights, t);

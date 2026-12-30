@@ -45,6 +45,7 @@ const List<Type> rawTypes = [
   RawBottomSheetDragHandle,
   RawBottomSheetPage,
   RawBottomSheetRoute,
+  RawBoxDecoration,
   RawBranchBackBehavior,
   RawBranchTransitionBuilder,
   RawButton,

@@ -987,6 +987,43 @@ void main() {
       expect(RawCornerBorder.maybeFrom(null), isNull);
     });
 
+    test('as a rounded rectangle, where it is one', () {
+      const rect = Rect.fromLTWH(10, 10, 60, 40);
+      RRect? of(ShapeBorder? s) =>
+          RawCornerBorder.maybeRRect(s, rect, textDirection: TextDirection.rtl);
+      expect(
+        of(const StadiumBorder()),
+        RRect.fromRectAndRadius(rect, const Radius.circular(20)),
+      );
+      expect(
+        of(const CircleBorder()),
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(20, 10, 40, 40),
+          const Radius.circular(20),
+        ),
+      );
+      expect(
+        of(
+          const RawCornerBorder(
+            borderRadius: BorderRadiusDirectional.only(
+              topStart: Radius.circular(8),
+            ),
+          ),
+        ),
+        RRect.fromRectAndCorners(rect, topRight: const Radius.circular(8)),
+      );
+      for (final other in <ShapeBorder?>[
+        const CircleBorder(eccentricity: 0.5),
+        const RoundedSuperellipseBorder(),
+        const BeveledRectangleBorder(),
+        const RawCornerBorder(style: RawCornerStyle.notch),
+        const StarBorder(),
+        null,
+      ]) {
+        expect(of(other), isNull, reason: '$other');
+      }
+    });
+
     test("an app's rounded border insets concentrically", () {
       final inner = RawCornerBorder.maybeFrom(
         const RoundedRectangleBorder(

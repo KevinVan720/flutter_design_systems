@@ -1987,6 +1987,33 @@ final Map<String, DocExample> _examples = {
     }),
     size: const Size(80, 40),
   ),
+  'paintSoftBorder': (context) => CustomPaint(
+    painter: _Paints((canvas, size) {
+      paintSoftBorder(
+        canvas,
+        RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(8)),
+        color: const Color(0x6637B6FF),
+        width: 2,
+        sigma: 3,
+      );
+    }),
+    size: const Size(80, 40),
+  ),
+  'RawBoxDecoration': (context) => const DecoratedBox(
+    decoration: RawBoxDecoration(
+      color: Color(0xFFFFB454),
+      borderRadius: BorderRadius.all(Radius.circular(2)),
+      boxShadow: [BoxShadow(color: Color(0x8CFFB454), blurRadius: 6)],
+    ),
+    child: SizedBox(width: 4, height: 120),
+  ),
+  'RawCornerBorder.maybeRRect': (context) {
+    RawCornerBorder.maybeRRect(
+      const StadiumBorder(),
+      const Rect.fromLTWH(0, 0, 120, 40),
+    );
+    return null;
+  },
   'RawPalette.readableTone': (context) {
     // A navy accent for words on a dark page and its raised panel.
     final accent = RawPalette.readableTone(

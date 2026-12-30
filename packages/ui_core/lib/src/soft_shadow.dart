@@ -1,11 +1,13 @@
 /// Soft shadows of rounded boxes that cost no blur: [paintSoftShadow] round a
-/// box, [paintInnerShadow] inside one.
+/// box, [paintInnerShadow] inside one, [paintSoftBorder] along its edge, and
+/// [RawBoxDecoration], a [BoxDecoration] that draws its own so.
 library;
 
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' show VertexMode, Vertices;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
 /// Paints the shadow [box] casts, moved by [offset] and larger by [spread] on
@@ -117,12 +119,208 @@ void paintInnerShadow(
   _paintNet(canvas, _SoftBox(lit, sigma), box.outerRect, color, inside: true);
 }
 
+/// Paints a line [width] wide along the edge of [box], half of it on either side,
+/// as [Canvas.drawRRect] does with a [PaintingStyle.stroke] and a
+/// [MaskFilter.blur] of [sigma]: a glow along a rim, or, on a canvas clipped to
+/// [box], a rim that rolls away.
+///
+/// It costs a frame no pass of its own, as [paintSoftShadow] doesn't.
+///
+/// ```dart
+/// paintSoftBorder(
+///   canvas,
+///   RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(8)),
+///   color: const Color(0x6637B6FF),
+///   width: 2,
+///   sigma: 3,
+/// );
+/// ```
+///
+/// {@category Shapes & painting}
+void paintSoftBorder(
+  Canvas canvas,
+  RRect box, {
+  required Color color,
+  required double width,
+  required double sigma,
+}) {
+  if (color.a <= 0 || width <= 0 || box.isEmpty) return;
+  if (sigma <= 0) {
+    canvas.drawRRect(
+      box,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = width
+        ..color = color,
+    );
+    return;
+  }
+  final outer = box.inflate(width / 2), inner = box.deflate(width / 2);
+  _paintNet(
+    canvas,
+    _SoftBox(outer, sigma),
+    outer.outerRect.inflate(3 * sigma),
+    color,
+    inside: false,
+    without: inner.width <= 0 || inner.height <= 0
+        ? null
+        : _SoftBox(inner, sigma),
+    more: width,
+  );
+}
+
+/// A [BoxDecoration] whose [boxShadow] is drawn by [paintSoftShadow]: the same
+/// look, and no blur in every frame it is in.
+///
+/// Worth it round what is small or fully round, a pill, a chip, a strip of light,
+/// and round what a page has many of. One card's shadow costs little either way.
+///
+/// ```dart
+/// const DecoratedBox(
+///   decoration: RawBoxDecoration(
+///     color: Color(0xFFFFB454),
+///     borderRadius: BorderRadius.all(Radius.circular(2)),
+///     boxShadow: [BoxShadow(color: Color(0x8CFFB454), blurRadius: 6)],
+///   ),
+///   child: SizedBox(width: 4, height: 120),
+/// )
+/// ```
+///
+/// {@category Shapes & painting}
+@immutable
+class RawBoxDecoration extends BoxDecoration {
+  /// A box decoration with these parts, each as in [BoxDecoration].
+  const RawBoxDecoration({
+    super.color,
+    super.image,
+    super.border,
+    super.borderRadius,
+    super.boxShadow,
+    super.gradient,
+    super.backgroundBlendMode,
+    super.shape,
+  });
+
+  static RawBoxDecoration _of(BoxDecoration box) => RawBoxDecoration(
+    color: box.color,
+    image: box.image,
+    border: box.border,
+    borderRadius: box.borderRadius,
+    boxShadow: box.boxShadow,
+    gradient: box.gradient,
+    backgroundBlendMode: box.backgroundBlendMode,
+    shape: box.shape,
+  );
+
+  @override
+  RawBoxDecoration copyWith({
+    Color? color,
+    DecorationImage? image,
+    BoxBorder? border,
+    BorderRadiusGeometry? borderRadius,
+    List<BoxShadow>? boxShadow,
+    Gradient? gradient,
+    BlendMode? backgroundBlendMode,
+    BoxShape? shape,
+  }) => _of(
+    super.copyWith(
+      color: color,
+      image: image,
+      border: border,
+      borderRadius: borderRadius,
+      boxShadow: boxShadow,
+      gradient: gradient,
+      backgroundBlendMode: backgroundBlendMode,
+      shape: shape,
+    ),
+  );
+
+  @override
+  RawBoxDecoration scale(double factor) => _of(super.scale(factor));
+
+  @override
+  RawBoxDecoration? lerpFrom(Decoration? a, double t) =>
+      switch (super.lerpFrom(a, t)) {
+        final box? => _of(box),
+        null => null,
+      };
+
+  @override
+  RawBoxDecoration? lerpTo(Decoration? b, double t) =>
+      switch (super.lerpTo(b, t)) {
+        final box? => _of(box),
+        null => null,
+      };
+
+  @override
+  BoxPainter createBoxPainter([VoidCallback? onChanged]) =>
+      _BoxPainter(this, onChanged);
+}
+
+class _BoxPainter extends BoxPainter {
+  _BoxPainter(this.decoration, super.onChanged)
+    : _box = BoxDecoration(
+        color: decoration.color,
+        image: decoration.image,
+        border: decoration.border,
+        borderRadius: decoration.borderRadius,
+        gradient: decoration.gradient,
+        backgroundBlendMode: decoration.backgroundBlendMode,
+        shape: decoration.shape,
+      ).createBoxPainter(onChanged);
+
+  final RawBoxDecoration decoration;
+  final BoxPainter _box;
+
+  @override
+  void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
+    final rect = offset & configuration.size!;
+    for (final shadow in decoration.boxShadow ?? const <BoxShadow>[]) {
+      final bounds = rect.inflate(shadow.spreadRadius);
+      final box = decoration.shape == BoxShape.circle
+          ? RRect.fromRectAndRadius(
+              Rect.fromCircle(
+                center: bounds.center,
+                radius: bounds.shortestSide / 2,
+              ),
+              Radius.circular(bounds.shortestSide / 2),
+            )
+          : (decoration.borderRadius ?? BorderRadius.zero)
+                .resolve(configuration.textDirection)
+                .toRRect(bounds)
+                .scaleRadii();
+      final paint = shadow.toPaint();
+      // Without a mask it has no softness, or a test turned shadows off.
+      if (shadow.blurStyle == BlurStyle.normal && paint.maskFilter != null) {
+        paintSoftShadow(
+          canvas,
+          box,
+          color: shadow.color,
+          sigma: shadow.blurSigma,
+          offset: shadow.offset,
+        );
+      } else {
+        canvas.drawRRect(box.shift(shadow.offset), paint);
+      }
+    }
+    _box.paint(canvas, offset, configuration);
+  }
+
+  @override
+  void dispose() {
+    _box.dispose();
+    super.dispose();
+  }
+}
+
 void _paintNet(
   Canvas canvas,
   _SoftBox soft,
   Rect area,
   Color color, {
   required bool inside,
+  _SoftBox? without,
+  double more = 0,
 }) {
   final box = soft.box;
   final step = _step(soft.sigma, color.a);
@@ -133,7 +331,8 @@ void _paintNet(
     box.right,
     math.max(box.tlRadiusX, box.blRadiusX),
     math.max(box.trRadiusX, box.brRadiusX),
-    soft.sigma,
+    3 * soft.sigma,
+    more,
     step,
   );
   final ys = _knots(
@@ -143,11 +342,18 @@ void _paintNet(
     box.bottom,
     math.max(box.tlRadiusY, box.trRadiusY),
     math.max(box.blRadiusY, box.brRadiusY),
-    soft.sigma,
+    3 * soft.sigma,
+    more,
     step,
   );
   final columns = xs.length, rows = ys.length;
   final cover = soft.at(xs, ys);
+  if (without != null) {
+    final less = without.at(xs, ys);
+    for (var i = 0; i < cover.length; i++) {
+      cover[i] = math.max(0, cover[i] - less[i]);
+    }
+  }
   final shade = Uint8List(columns * rows);
   for (var i = 0; i < shade.length; i++) {
     final share = inside ? 1 - cover[i] : cover[i];
@@ -344,8 +550,9 @@ double _step(double sigma, double strength) =>
 const int _most = 64;
 
 // Where the lines of the net lie from [start] to [end], for a box from [near] to
-// [far] with corners of [first] and [last]: close together round the edges and
-// the corners, none where the shade runs straight.
+// [far] with corners of [first] and [last] and an edge soft as far as [reach]:
+// close together round the edges and the corners, and [more] on from there, none
+// where the shade runs straight.
 Float32List _knots(
   double start,
   double end,
@@ -353,7 +560,8 @@ Float32List _knots(
   double far,
   double first,
   double last,
-  double sigma,
+  double reach,
+  double more,
   double step,
 ) {
   final all = <double>[start];
@@ -368,12 +576,12 @@ Float32List _knots(
     }
   }
 
-  final reach = 3 * sigma;
-  if (near + first + reach >= far - last - reach) {
+  final in1 = near + first + reach + more, in2 = far - last - reach - more;
+  if (in1 >= in2) {
     close(near - reach, far + reach, 2 * _most);
   } else {
-    close(near - reach, near + first + reach);
-    close(far - last - reach, far + reach);
+    close(near - reach, in1);
+    close(in2, far + reach);
   }
   if (all.last < end) all.add(end);
   return Float32List.fromList(all);

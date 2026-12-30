@@ -219,17 +219,126 @@ void main() {
     });
   }
 
+  for (final MapEntry(key: name, value: box) in _boxes.entries) {
+    test('a line along $name, soft', () async {
+      for (final (width, sigma) in [(4.0, 2.0), (1.0, 3.0), (16.0, 2.5)]) {
+        final (all, less) = (
+          await _blurred(box.inflate(width / 2), sigma),
+          box.outerRect.shortestSide <= width
+              ? Float32List(_side * _side)
+              : await _blurred(box.deflate(width / 2), sigma),
+        );
+        final line = await _drawn(
+          (canvas) => paintSoftBorder(
+            canvas,
+            box,
+            color: _black,
+            width: width,
+            sigma: sigma,
+          ),
+        );
+        expect(
+          _apart(
+            line,
+            Float32List.fromList([
+              for (var i = 0; i < all.length; i++) all[i] - less[i],
+            ]),
+          ),
+          lessThan(6),
+        );
+      }
+    });
+  }
+
   test('nothing is blurred and nothing drawn in a layer', () {
     final canvas = TestRecordingCanvas();
     for (final box in _boxes.values) {
       paintSoftShadow(canvas, box, color: _black, sigma: 3);
       paintSoftShadow(canvas, box, color: _black, sigma: 3, outside: true);
       paintInnerShadow(canvas, box, color: _black, sigma: 3);
+      paintSoftBorder(canvas, box, color: _black, width: 2, sigma: 3);
     }
     expect(
       {for (final call in canvas.invocations) call.invocation.memberName},
       {#drawVertices},
     );
+  });
+
+  group('a box decoration', () {
+    const plain = BoxDecoration(
+      color: Color(0xFFFFFFFF),
+      borderRadius: BorderRadiusDirectional.only(topStart: Radius.circular(9)),
+      boxShadow: [
+        BoxShadow(blurRadius: 7, offset: Offset(2, 3), spreadRadius: 2),
+        BoxShadow(blurRadius: 4, blurStyle: BlurStyle.outer),
+        BoxShadow(offset: Offset(1, 1)),
+      ],
+    );
+    const soft = RawBoxDecoration(
+      color: Color(0xFFFFFFFF),
+      borderRadius: BorderRadiusDirectional.only(topStart: Radius.circular(9)),
+      boxShadow: [
+        BoxShadow(blurRadius: 7, offset: Offset(2, 3), spreadRadius: 2),
+        BoxShadow(blurRadius: 4, blurStyle: BlurStyle.outer),
+        BoxShadow(offset: Offset(1, 1)),
+      ],
+    );
+    setUp(() => debugDisableShadows = false);
+    tearDown(() => debugDisableShadows = true);
+
+    test("looks as Flutter's", () async {
+      for (final (theirs, ours) in [
+        (plain, soft),
+        (
+          const BoxDecoration(
+            shape: BoxShape.circle,
+            boxShadow: [BoxShadow(blurRadius: 7)],
+          ),
+          const RawBoxDecoration(
+            shape: BoxShape.circle,
+            boxShadow: [BoxShadow(blurRadius: 7)],
+          ),
+        ),
+      ]) {
+        final [a, b] = [
+          for (final box in <BoxDecoration>[theirs, ours])
+            await _drawn(
+              (canvas) => box.createBoxPainter().paint(
+                canvas,
+                const Offset(30, 40),
+                const ImageConfiguration(
+                  size: Size(60, 40),
+                  textDirection: TextDirection.rtl,
+                ),
+              ),
+            ),
+        ];
+        // The engine's blur is off by itself.
+        expect(_apart(a, b), lessThan(10));
+      }
+    });
+
+    test('blurs nothing', () {
+      final canvas = TestRecordingCanvas();
+      const RawBoxDecoration(boxShadow: [BoxShadow(blurRadius: 7)])
+          .createBoxPainter()
+          .paint(
+            canvas,
+            Offset.zero,
+            const ImageConfiguration(size: Size(60, 40)),
+          );
+      expect(canvas.invocations.single.invocation.memberName, #drawVertices);
+    });
+
+    test('stays one on its way to another', () {
+      expect(BoxDecoration.lerp(plain, plain, 0.5), isA<BoxDecoration>());
+      expect(Decoration.lerp(plain, soft, 0.5), isA<RawBoxDecoration>());
+      expect(Decoration.lerp(soft, soft, 0.5), soft);
+      expect(soft.copyWith(color: _black), isA<RawBoxDecoration>());
+      expect(soft.copyWith(color: _black).color, _black);
+      expect(soft.copyWith(color: _black).boxShadow, soft.boxShadow);
+      expect(soft.scale(0.5).boxShadow!.first.blurRadius, 3.5);
+    });
   });
 
   test('what has no softness, no size or no colour', () {
@@ -239,6 +348,8 @@ void main() {
     paintInnerShadow(canvas, RRect.zero, color: _black, sigma: 3);
     paintSoftShadow(canvas, box, color: const Color(0x00000000), sigma: 3);
     paintInnerShadow(canvas, box, color: const Color(0x00000000), sigma: 3);
+    paintSoftBorder(canvas, RRect.zero, color: _black, width: 2, sigma: 3);
+    paintSoftBorder(canvas, box, color: _black, width: 0, sigma: 3);
     expect(canvas.invocations, isEmpty);
     paintSoftShadow(canvas, box, color: _black, sigma: 0);
     paintInnerShadow(canvas, box, color: _black, sigma: 0);
