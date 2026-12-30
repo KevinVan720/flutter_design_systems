@@ -800,6 +800,7 @@ class NeumorphicCombobox<T extends Object> extends StatelessWidget {
             // The pointer's row and the keys' place both stand up off the panel, so they are one place, as in a
             // native menu: the pointer moves the keys' place, and two rows never read as two current options.
             highlightFollowsPointer: true,
+            focusedByKeysOnly: true,
             requireSelection: requireSelection,
             semanticLabel: labelText,
             // The input says the label, the help and the error; the label stands above and the lines under the
@@ -837,6 +838,7 @@ class NeumorphicCombobox<T extends Object> extends StatelessWidget {
               inset: list.row,
               panelInset: list.panel,
               checkAtEnd: true,
+              style: neumorphicOptionStyle,
             ),
             surfaceBuilder: (context, rows) => surface(
               NeumorphicPanel(padding: EdgeInsets.all(list.panel), child: rows),
@@ -1085,6 +1087,7 @@ class _NeumorphicMultiSelectState<T extends Object>
               isOptionEnabled: widget.isOptionEnabled,
               // One place for the pointer and the keys, as the combobox's.
               highlightFollowsPointer: true,
+              focusedByKeysOnly: true,
               onCreate: widget.onCreate,
               maxTags: widget.maxTags,
               semanticLabel: widget.labelText,
@@ -1163,6 +1166,7 @@ class _NeumorphicMultiSelectState<T extends Object>
                 inset: list.row,
                 panelInset: list.panel,
                 checkAtEnd: true,
+                style: neumorphicOptionStyle,
               ),
               surfaceBuilder: (context, rows) => surface(
                 NeumorphicPanel(

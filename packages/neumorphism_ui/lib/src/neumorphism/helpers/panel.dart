@@ -46,6 +46,14 @@ OutlinedBorder _panelRowShape(BuildContext context, {double inset = 12}) {
 /// menu's), so the one sunk row stands concentric in it, the same distance from every edge.
 const double neumorphicMenuInset = 6;
 
+/// How tall an option stands in a field's open list, a select's, a combobox's and a multi-select's.
+const double neumorphicOptionHeight = 48;
+
+/// The style of a [NeumorphicPanelRow] that is an option of a field's open list.
+const NeumorphicStyle neumorphicOptionStyle = NeumorphicStyle(
+  minimumSize: WidgetStatePropertyAll(Size(0, neumorphicOptionHeight)),
+);
+
 /// The room a field's open list keeps round its rows: a tight one, so the chosen row's well keeps the most of the
 /// field's inset round its words.
 const double _fieldListInset = 3;
@@ -468,7 +476,7 @@ class NeumorphicPanelRow extends StatelessWidget {
               neumorphicGlyph(
                 context,
                 RawGlyph.check,
-                size: look.iconSize,
+                size: iconSize,
                 color: look.foregroundColor ?? c.pigmentTextOnTint,
               ),
             ],

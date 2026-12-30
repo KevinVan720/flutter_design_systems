@@ -17,6 +17,8 @@
 - The light and the shade of raised and sunken parts, and of one the pointer or the keys are on cost a phone's browser
   less: the engine blurred each in passes of its own, again in every frame, also while a page only scrolled. They are
   drawn without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same.
+- The lists of a `NeumorphicCombobox` and a `NeumorphicMultiSelect` are a `NeumorphicSelect`'s: rows as high, the check
+  as large, and the value's row pressed no deeper as the list opens.
 
 ## 5.10.1
 

@@ -1318,11 +1318,11 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                                         shadingOnly: true,
                                       )
                                     : null,
-                                // Keep the face 48px tall on pointer platforms too;
-                                // a shorter row can expose a field edge below the popup.
+                                // As tall on pointer platforms too; a shorter row can expose a field edge below
+                                // the popup.
                                 child: Container(
                                   constraints: const BoxConstraints(
-                                    minHeight: 48,
+                                    minHeight: neumorphicOptionHeight,
                                   ),
                                   padding: EdgeInsets.symmetric(
                                     horizontal: field?.row ?? 10,
