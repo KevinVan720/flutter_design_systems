@@ -61,6 +61,10 @@
 
 ### Fixed
 
+- A `RawSlideToConfirm` confirms nothing when the system takes the finger away, such as for a call, while the knob is at
+  the end. The knob goes back. It confirmed, as if the user had let go there.
+- A `RawSlideToConfirm` that the app turns off (`onConfirm: null`) while the knob is on its way or at the end goes back
+  to its start, and it can be removed while a finger is on it. Flutter reported an error then.
 - Enter or Space on a day of a `RawCalendarDatePicker` that can't be chosen calls no `onChanged` any more, in a calendar
   of one day, of a range and of several days. The controller had refused the day already, but what an app does on a
   choice, close a popover say, happened.
