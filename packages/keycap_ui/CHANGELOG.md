@@ -2,6 +2,14 @@
 
 ### Fixed
 
+- With several lines in a `KeycapTextField` the `trailing` keeps to the last one, and the words stand in the middle of
+  the field. The `trailing` stayed on the first.
+- The list of a `KeycapCombobox` and a `KeycapTagInput` is as far from its field as a `KeycapSelect`'s, below it and
+  above. It was 6 closer and touched the field from below.
+- The value in the list of a `KeycapCombobox` is marked as in a `KeycapSelect`'s: lit only once the pointer or an arrow
+  key is on it. The list of a `KeycapSelect` with `well` has its words under the field's; they were 4 further in.
+- The arrow of a `KeycapSelect` turns up while its list is open, as a `KeycapCombobox`'s does. With less motion both are
+  there at once.
 - A `KeycapAvatar` and a `KeycapAvatarGroup` are no rounder than the theme's wells, a `KeycapBadge` no rounder than its
   small keys and a `KeycapPaletteSwatch` no rounder than its keys. In a squarer theme they kept Keycap's corners.
 - The light round a key, a field or a chart with the focus reaches as far out at the corners as along the sides, and is

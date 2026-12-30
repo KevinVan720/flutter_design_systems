@@ -507,6 +507,14 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
           child: editable,
         );
         final pad = KeycapSpacing.medium + theme.density.paddingDelta / 2;
+        // Over several lines what stands at the start is on the first line and what
+        // stands at the end on the last: each has the middle of a field of one line.
+        Widget beside(Widget child) => oneLine
+            ? child
+            : ConstrainedBox(
+                constraints: BoxConstraints(minHeight: height),
+                child: Center(widthFactor: 1, heightFactor: 1, child: child),
+              );
         final Widget well = MouseRegion(
           cursor: widget.enabled
               ? SystemMouseCursors.text
@@ -524,28 +532,36 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
             child: Row(
               crossAxisAlignment: oneLine
                   ? CrossAxisAlignment.center
-                  : CrossAxisAlignment.start,
+                  : CrossAxisAlignment.end,
               children: [
-                if (widget.leading != null)
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      start: pad,
-                      top: oneLine ? 0 : pad,
-                    ),
-                    child: IconTheme.merge(
-                      data: IconThemeData(
-                        size: layered.iconSize ?? 20,
-                        color: widget.enabled ? c.textMuted : c.textDisabled,
-                      ),
-                      child: widget.leading!,
-                    ),
-                  ),
                 Expanded(
-                  child: Padding(
-                    padding:
-                        layered.padding(Directionality.of(context)) ??
-                        EdgeInsets.symmetric(horizontal: pad),
-                    child: oneLine ? RawCapCenter(child: named) : named,
+                  child: Row(
+                    crossAxisAlignment: oneLine
+                        ? CrossAxisAlignment.center
+                        : CrossAxisAlignment.start,
+                    children: [
+                      if (widget.leading != null)
+                        Padding(
+                          padding: EdgeInsetsDirectional.only(start: pad),
+                          child: IconTheme.merge(
+                            data: IconThemeData(
+                              size: layered.iconSize ?? 20,
+                              color: widget.enabled
+                                  ? c.textMuted
+                                  : c.textDisabled,
+                            ),
+                            child: beside(widget.leading!),
+                          ),
+                        ),
+                      Expanded(
+                        child: Padding(
+                          padding:
+                              layered.padding(Directionality.of(context)) ??
+                              EdgeInsets.symmetric(horizontal: pad),
+                          child: RawCapCenter(child: named),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 if (widget.trailing != null)
@@ -554,8 +570,7 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
                     // round it, its corners concentric with the well's.
                     padding: EdgeInsetsDirectional.only(
                       end: switch (widget.trailing) {
-                        final KeycapSmallKey key when oneLine =>
-                          (height - key.side) / 2,
+                        final KeycapSmallKey key => (height - key.side) / 2,
                         _ => pad,
                       },
                     ),
@@ -566,7 +581,7 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
                           size: layered.iconSize ?? 20,
                           color: c.textMuted,
                         ),
-                        child: widget.trailing!,
+                        child: beside(widget.trailing!),
                       ),
                     ),
                   ),
