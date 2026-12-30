@@ -28,7 +28,7 @@ A button runs an action on the current screen.
 - `Widget? mark`: Supplies a custom leading widget.
 - `bool iconOnPhone = false`: Shows only the icon on a phone.
 
-`RetroDesktopButton.text(…)`: Creates a button with no surface at rest, as Material's `TextButton`. Without `isDefaultAction`, `iconOnPhone`.
+`RetroDesktopButton.text(…)`: A button without a border, for a minor action. Without `isDefaultAction`, `iconOnPhone`.
 
 ## Its pieces
 

@@ -13,10 +13,10 @@ A colour picker takes a colour and shows its hex code.
 `RetroDesktopColorPicker(…)`
 
 - `RawColorController? controller`: Owns the selected colour and notifies listeners when it changes.
-- `Color? value`: The colour shown when no `controller` is handed in; a new value moves the picker to it.
-- `ValueChanged<Color>? onChanged`: Called with the colour each time it changes: the user's picks, and with a `controller`, any change made to it.
+- `Color? value`: The colour, without a `controller`; null starts with black.
+- `ValueChanged<Color>? onChanged`: Called when the colour changes, but not when you give another `value`.
 - `bool showAlpha = false`: Includes a control for opacity.
-- `double areaHeight = 160`: The shade field's height.
+- `double areaHeight = 160`: The height of the area for the colour.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

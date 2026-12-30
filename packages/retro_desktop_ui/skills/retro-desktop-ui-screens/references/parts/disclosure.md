@@ -20,8 +20,8 @@ A disclosure hides a detail under a line that opens it.
 - `bool? expanded`: The controlled disclosure state, or null to manage it internally.
 - `ValueChanged<bool>? onExpansionChanged`: Reports a request to expand or collapse the disclosure.
 - `bool enabled = true`: Whether the part accepts user interaction.
-- `Object? value`: Which section of a `RetroDesktopAccordion` it is: the accordion keeps its open state by this value.
-- `int? headingLevel`: The heading's level (1 to 6), as the page's outline places it; a `RetroDesktopAccordion`'s sections take the accordion's.
+- `Object? value`: What identifies it in a `RetroDesktopAccordion`; null keeps its state out of the accordion's.
+- `int? headingLevel`: The level of its heading for a screen reader, from 1 to 6; null takes the accordion's, or none.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

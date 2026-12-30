@@ -12,20 +12,17 @@ import 'tokens.dart';
 
 export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 
-/// Code to read and to copy: a command, a key, a file, or a change to one
-/// ([RetroDesktopCodeBlock.lines]). A well of paper in a raised panel, its name
-/// and a copy button on the panel, a line that a change adds or takes away on a
-/// tint behind a `+` or a `−`. Long lines scroll sideways together, by the
-/// arrow keys as well, or [wrap]. A screen reader hears which lines a change
-/// adds and takes away. The copy leaves out the numbers, the signs and the
-/// lines taken away. Colouring the language is the app's, through
-/// [RawCodeLine.span].
+/// Code that can be read and copied, such as a command, a file or, with
+/// [RetroDesktopCodeBlock.lines], a change to one.
+///
+/// Long lines scroll sideways unless [wrap] is set. For coloured code, give the
+/// colours with [RawCodeLine.span].
 ///
 /// ```dart
 /// RetroDesktopCodeBlock('flutter pub add ui_core', label: 'Terminal')
 /// ```
 class RetroDesktopCodeBlock extends StatelessWidget {
-  /// [code] as it stands.
+  /// A block with [code].
   RetroDesktopCodeBlock(
     String code, {
     super.key,
@@ -40,7 +37,7 @@ class RetroDesktopCodeBlock extends StatelessWidget {
     this.style,
   }) : lines = RawCodeLine.of(code);
 
-  /// [lines] one by one: a change, or lines in their colours.
+  /// A block with [lines], for a change or for coloured code.
   const RetroDesktopCodeBlock.lines(
     this.lines, {
     super.key,
@@ -55,41 +52,41 @@ class RetroDesktopCodeBlock extends StatelessWidget {
     this.style,
   });
 
-  /// The lines, in order.
+  /// The lines.
   final List<RawCodeLine> lines;
 
-  /// What the code is: its language, a file's name.
+  /// The name above it, such as the language or a file.
   final String? label;
 
-  /// Whether the lines are numbered.
+  /// Whether the lines have numbers.
   final bool lineNumbers;
 
-  /// Whether a long line goes on under itself instead of scrolling.
+  /// Whether a long line is wrapped and doesn't scroll.
   final bool wrap;
 
-  /// Which way the lines run; null: from left to right, as code does. Give the
-  /// reader's direction to words that are no code, such as a changed text.
+  /// The direction of the lines; null is from left to right. Set it for a text
+  /// that isn't code.
   final TextDirection? textDirection;
 
-  /// Whether it offers a copy.
+  /// Whether it has a copy button.
   final bool copyable;
 
-  /// Told after the code was copied.
+  /// Called after the code was copied.
   final VoidCallback? onCopy;
 
-  /// The copy button's word; null: `RawWidgetsLocalizations.copyButtonLabel`,
-  /// in the reader's language.
+  /// The label of the copy button; null takes one in the app's language.
   final String? copyLabel;
 
-  /// The copy button's word for a moment after a copy; null:
-  /// `RawWidgetsLocalizations.copiedLabel`.
+  /// The label of the copy button after a press; null takes one in the app's
+  /// language.
   final String? copiedLabel;
 
-  /// This part's style, over [RetroDesktopThemeData.codeBlockTheme]: `fill`,
-  /// `edge` and the corners are the panel's, `textStyle` the code's.
+  /// Its style, over [RetroDesktopThemeData.codeBlockTheme]. `textStyle` is
+  /// that of the code, the others are for the panel around it.
   ///
-  /// Uses only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final RetroDesktopStyle? style;
 
   @override

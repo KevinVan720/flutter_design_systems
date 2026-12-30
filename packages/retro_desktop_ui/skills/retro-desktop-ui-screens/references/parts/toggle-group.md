@@ -17,13 +17,13 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 - `required List<T> values`: List and Grid, in reading order.
 - `required Set<T> selected`: Current layout.
 - `required ValueChanged<Set<T>>? onChanged`: Receives the new selection.
-- `required String Function(T) labelOf`: Each value's text (its accessible name when `showLabels` is false).
-- `Widget Function(BuildContext, T, Set<WidgetState>)? labelBuilder`: An item's label as a widget, drawn in its segment in `labelOf`'s place (a `Text` in the segment's capitals); `labelOf` stays what a screen reader reads.
-- `Widget? Function(T)? iconOf`: Each value's glyph, if any.
-- `bool showLabels = true`: Whether the text stands on the segments; false shows glyphs alone.
-- `bool multiple = false`: Whether more than one can be held in at once.
-- `bool allowEmpty = false`: Whether none may be held in.
-- `bool Function(T)? isEnabled`: Whether a value can be toggled; null enables every one.
+- `required String Function(T) labelOf`: The label of an option.
+- `Widget Function(BuildContext, T, Set<WidgetState>)? labelBuilder`: Builds a widget in place of the text of `labelOf`.
+- `Widget? Function(T)? iconOf`: The icon of an option; null for none.
+- `bool showLabels = true`: Whether the labels are shown; if false, only the icons are.
+- `bool multiple = false`: Whether several can be on.
+- `bool allowEmpty = false`: Whether the last one can be turned off.
+- `bool Function(T)? isEnabled`: Whether an option can be used; null allows all.
 - `String? semanticLabel`: Names the group.
 
 Used with it: [`RetroDesktopSurface`](page.md).

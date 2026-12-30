@@ -18,12 +18,12 @@ A number field takes a number, typed or changed in steps.
 - `ValueChanged<int>? onChanged`: Keeps the field and the total in sync.
 - `int min = 0`: Smallest quantity allowed.
 - `int max = 100`: Largest quantity allowed.
-- `int step = 1`: The amount added or subtracted by one step.
-- `String unit = ''`: The unit shown beside the value.
+- `int step = 1`: How much a button changes it.
+- `String unit = ''`: The unit after the number.
 - `String? labelText`: Identifies the quantity being adjusted.
-- `String? helperText`: Supporting text shown with the main content.
-- `Widget? helper`: The helper as a widget, drawn under the box in its place; it wins over `helperText`.
-- `String? errorText`: What is wrong, said under the stepper as a field says it, the warning sign leading the words; the stepper's box takes the heavier edge, and a screen reader hears it as invalid, the words as its hint.
+- `String? helperText`: The help text under it.
+- `Widget? helper`: A widget in place of `helperText`.
+- `String? errorText`: The error text under it.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

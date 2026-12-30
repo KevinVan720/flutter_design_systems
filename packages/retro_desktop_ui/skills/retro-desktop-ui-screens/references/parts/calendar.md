@@ -13,13 +13,13 @@ An inline calendar keeps a month on the page, where people choose a day.
 `RetroDesktopCalendar(…)`
 
 - `RawCalendarController? controller`: Owns the date limits, visible month and selected day.
-- `DateTime? firstDate`: The first day that can be chosen, when no `controller` is handed in.
-- `DateTime? lastDate`: The last day that can be chosen, when no `controller` is handed in.
-- `DateTime? value`: The chosen day when no `controller` is handed in; a new value chooses it and turns to its month.
-- `int months = 1`: How many months stand side by side.
-- `ValueChanged<DateTime>? onChanged`: Called with the day the user chooses.
-- `int? firstWeekday`: The week's first day (`DateTime.monday`..`sunday`); null starts it where the locale does (`RawWidgetsLocalizations.firstDayOfWeek`: Sunday in English).
-- `double minDayWidth = 36`: The narrowest a day may be, so it keeps its target in a narrow month.
+- `DateTime? firstDate`: The first day that can be chosen; null with a `controller`.
+- `DateTime? lastDate`: The last day that can be chosen; null with a `controller`.
+- `DateTime? value`: The chosen day; null with a `controller`.
+- `int months = 1`: How many months are beside each other.
+- `ValueChanged<DateTime>? onChanged`: Called with the day that is pressed.
+- `int? firstWeekday`: The first day of the week, such as `DateTime.monday`; null follows the language.
+- `double minDayWidth = 36`: The least width of a day.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

@@ -17,32 +17,32 @@ A date range picker takes a first and a last day.
 - `required DateTime lastDate`: Last available day.
 - `RawDateRange? value`: Selected arrival and departure dates.
 - `ValueChanged<RawDateRange?>? onChanged`: Receives the chosen interval.
-- `String? labelText`: The text above the readout.
-- `Widget? label`: The label as a widget, drawn in its place; it wins over `labelText`, which stays what a screen reader hears when given.
-- `DateTime? initialMonth`: The month shown first.
-- `DateTime? currentDate`: The day marked as today when it first shows; the device's when null.
+- `String? labelText`: The label above it.
+- `Widget? label`: A widget in place of `labelText`.
+- `DateTime? initialMonth`: The month that is shown first.
+- `DateTime? currentDate`: The day that is marked as today; null takes the device's date.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
-- `String? errorText`: What is wrong, said under the calendar as a field says it, the warning sign leading the words; the calendar's box takes the heavier edge, and a screen reader hears it as invalid, the words as its hint.
+- `String? errorText`: The error text under it.
 
 ## Its pieces
 
 `RetroDesktopDateRangeField(…)`
 
-- `required RawDateRange? value`: The span shown; null, or a span with no end: none yet, and `hintText` stands in the box.
-- `required DateTime firstDate`: The first day the dialog offers.
-- `required DateTime lastDate`: The last day the dialog offers.
-- `ValueChanged<RawDateRange>? onChanged`: Called with the span chosen in the dialog, both its ends set.
-- `DateTime? currentDate`: The day marked as today; null takes the device's date.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as "Last 7 days", beside the dialog's calendar or in a row over it, the one with the days chosen marked.
-- `String? labelText`: The field's name, drawn above its box and spoken as its name.
-- `Widget? label`: The label as a widget, drawn in its place; it wins over `labelText`, which stays what a screen reader hears when given.
-- `String? hintText`: What the box says while there is no span.
-- `Widget? hint`: The hint as a widget, drawn in its place; it wins over `hintText`.
+- `required RawDateRange? value`: The chosen days; null or a range without an end shows `hintText`.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `ValueChanged<RawDateRange>? onChanged`: Called with the chosen days; null disables it.
+- `DateTime? currentDate`: The day that is marked as today; null takes the device's date.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges with a name, such as "Last 7 days", to choose beside the calendar.
+- `String? labelText`: The label above it.
+- `Widget? label`: A widget in place of `labelText`.
+- `String? hintText`: Shown while no days are chosen; null says "Select range" in the app's language.
+- `Widget? hint`: A widget in place of `hintText`.
 - `String? helperText`: The help text under it.
-- `Widget? helper`: The helper as a widget, drawn under the box in its place; it wins over `helperText`.
-- `String? errorText`: What is wrong, under the box after the warning sign, the box's edge heavier.
-- `Widget? error`: The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over `errorText`.
-- `String? semanticLabel`: The name a screen reader speaks when there is no `labelText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `String? errorText`: The error text under it, in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`.
+- `String? semanticLabel`: The name for a screen reader, for a field without a `labelText`.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

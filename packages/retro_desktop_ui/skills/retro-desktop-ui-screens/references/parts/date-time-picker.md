@@ -20,12 +20,12 @@ A date-time picker takes a day and a time as one answer.
 - `RawTimeOfDay? initialTime = const RawTimeOfDay(hour: 9, minute: 0)`: The time a day picked without one takes: 9:00.
 - `String? labelText`: The field's name: Call starts.
 - `String? helperText`: The help text under it.
-- `String? errorText`: What is wrong, under the box after the warning sign, the box's edge heavier.
-- `String? semanticLabel`: Its spoken name when there is no `labelText`.
-- `DateTime? currentDate`: The day the dialog's month marks as today.
-- `bool Function(DateTime)? selectable`: Which days can be chosen, beside the bounds; null for all.
-- `bool? alwaysUse24HourFormat`: Whether the clock runs to 24; null follows the platform.
-- `bool autofocus = false`: Whether it takes the focus as it first shows, on its first figure.
+- `String? errorText`: The error text under it, in place of `helperText`.
+- `String? semanticLabel`: The name for a screen reader, for a field without a `labelText`.
+- `DateTime? currentDate`: The day that is marked as today; null takes the device's date.
+- `bool Function(DateTime)? selectable`: Whether a day between `firstDate` and `lastDate` can be chosen; null for all.
+- `bool? alwaysUse24HourFormat`: Whether the time is written with 24 hours; null follows the device.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

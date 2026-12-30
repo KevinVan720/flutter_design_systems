@@ -9,11 +9,10 @@ import '../tokens.dart';
 import 'caps.dart';
 import 'common.dart';
 
-/// A calendar with ranges to choose by their names, "Last 7 days": in a list
-/// beside its months, or in a row over them where there is no room for it. Not
-/// exported.
+/// A calendar with ranges that have a name, such as "Last 7 days", beside it or
+/// above it.
 class RetroDesktopNamedRanges extends StatelessWidget {
-  /// The [ranges] of [calendar], whose [months] months are [width] wide.
+  /// The [ranges] for [calendar].
   const RetroDesktopNamedRanges({
     super.key,
     required this.controller,
@@ -24,16 +23,16 @@ class RetroDesktopNamedRanges extends StatelessWidget {
     required this.calendar,
   });
 
-  /// What the calendar shows and has chosen.
+  /// Holds what the calendar shows and what is chosen.
   final RawCalendarController controller;
 
   /// The ranges.
   final List<RawNamedDateRange> ranges;
 
-  /// How many months show.
+  /// How many months are shown.
   final int months;
 
-  /// How wide they are at the least beside the list.
+  /// The least width of the months beside the list.
   final double width;
 
   /// Called with the range that is pressed.
@@ -42,7 +41,7 @@ class RetroDesktopNamedRanges extends StatelessWidget {
   /// The months.
   final Widget calendar;
 
-  /// The room the list takes beside the months.
+  /// The width of the list beside the months.
   static const double room = 208;
 
   static const double _gap = 16;

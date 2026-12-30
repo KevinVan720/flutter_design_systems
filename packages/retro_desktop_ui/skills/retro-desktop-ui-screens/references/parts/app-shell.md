@@ -17,30 +17,30 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `required List<RetroDesktopNavItem> destinations`: The destinations, each an icon and a label, in reading order.
 - `required int selectedIndex`: The place on screen.
 - `required ValueChanged<int> onDestinationSelected`: Receives the place the reader chooses.
-- `required Widget body`: The app's own pages (`RetroDesktopAppShell`); null for `RetroDesktopAppShell.branches`.
+- `required Widget body`: The content; null with `RetroDesktopAppShell.branches`.
 - `String? brand`: Names the app beside its navigation on wider windows.
-- `RetroDesktopAppAction? action`: The app's one act.
-- `List<RetroDesktopUtility> utility = const []`: Small facts at the menu bar's end (synced, an hour).
-- `String? initials`: The account's two letters, at the menu bar's end.
-- `RawNavigationModeForWidth modeForWidth = RetroDesktopAppShell.modeFor`: How the places show for the shell's width: `modeFor` by default.
-- `bool showNavigation = true`: Whether the phone's strip shows: false while a page of the app's own covers a place's first page.
+- `RetroDesktopAppAction? action`: The main action of the app.
+- `List<RetroDesktopUtility> utility = const []`: Small facts at the end of the menu bar, such as whether the app is synced.
+- `String? initials`: The initials of the user, at the end of the menu bar.
+- `RawNavigationModeForWidth modeForWidth = RetroDesktopAppShell.modeFor`: Which navigation there is at a width; null takes `modeFor`.
+- `bool showNavigation = true`: Whether the bar at the bottom of a phone is shown.
 
-`RetroDesktopAppShell.branches(…)`: The app's places, each with a stack of pages of its own, starting on its `branches` page. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
+`RetroDesktopAppShell.branches(…)`: A navigation whose destinations each keep their own pages. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
 
 ## Its pieces
 
 `RetroDesktopAppAction(…)`
 
-- `required Widget icon`: Its glyph.
-- `required String label`: Its name, to a screen reader and in its tooltip.
-- `required VoidCallback onPressed`: Called when it is pressed.
-- `bool accent = false`: Whether its glyph wears the highlight (the app's standing invitation).
+- `required Widget icon`: Its icon.
+- `required String label`: Its name, for a tooltip and a screen reader.
+- `required VoidCallback onPressed`: Called when pressed.
+- `bool accent = false`: Whether the icon has the accent colour.
 
 `RetroDesktopUtility(text, …)`
 
-- `String text`: The text displayed by this part.
-- `Widget? icon`: Its glyph, usually an `Icon`, at 15 in the menu bar's text colour (or the highlight's).
-- `bool highlighted = false`: Whether this item receives the active highlight.
+- `String text`: Its text.
+- `Widget? icon`: Its icon.
+- `bool highlighted = false`: Whether the icon has the accent colour.
 
 Used with it: [`RetroDesktopAppBar`](app-bar.md), [`RetroDesktopNavItem`](page.md), [`RetroDesktopScaffold`](page.md).
 

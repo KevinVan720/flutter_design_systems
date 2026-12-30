@@ -18,9 +18,9 @@ A date picker takes one day, chosen from a calendar or typed.
 - `ValueChanged<DateTime>? onChanged`: Receives the chosen day.
 - `DateTime? firstDate`: Earliest available date.
 - `DateTime? lastDate`: Latest available date.
-- `DateTime? today`: The day outlined as today, and shown when there is no `value`; null: the device's date.
-- `bool autofocus = false`: Whether the chosen day (or the month's first day it may take) takes the focus when the picker first appears, as in a dialog that opens on it.
-- `String? errorText`: What is wrong, said under the calendar as a field says it, the warning sign leading the words; the calendar's box takes the heavier edge, and a screen reader hears it as invalid, the words as its hint.
+- `DateTime? today`: The day that is marked as today; null takes the device's date.
+- `bool autofocus = false`: Whether the chosen day takes the focus when the calendar first appears.
+- `String? errorText`: The error text under it.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

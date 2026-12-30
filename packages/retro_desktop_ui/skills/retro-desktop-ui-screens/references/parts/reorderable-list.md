@@ -21,7 +21,7 @@ A reorderable list lets people put its rows in their own order.
 - `Object Function(T)? keyOf`: Returns a stable identity for each item as its position changes.
 - `bool shrinkWrap = true`: Whether the list takes only its rows' height.
 - `String? gripLabel`: The grip's name for a screen reader.
-- `MouseCursor? mouseCursor`: The cursor over a grip (hovered) and, while a row is dragged, over the grips and the whole list (dragged); a `WidgetStateMouseCursor` resolves per state.
+- `MouseCursor? mouseCursor`: The mouse pointer over a handle; null shows a hand.
 
 Used with it: [`RetroDesktopListTile`](list-row.md), [`RetroDesktopSurface`](page.md).
 

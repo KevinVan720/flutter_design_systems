@@ -6,10 +6,7 @@ import 'component_themes.dart';
 import 'parts/steps.dart';
 import 'theme.dart';
 
-/// A number that moves to its new value: a balance, a score, the items in a
-/// basket. Each digit that changes turns over in its cell in whole steps, up as
-/// the number grows and down as it falls. A screen reader hears the value it
-/// lands on alone. Under Reduce Motion it changes in place.
+/// A number whose digits move when it changes, such as a balance or a score.
 ///
 /// ```dart
 /// const RetroDesktopCounter(value: 1204)
@@ -28,21 +25,16 @@ class RetroDesktopCounter extends StatelessWidget {
   /// The number.
   final num value;
 
-  /// Writes the number, with the reader's marks and a unit; null: as Dart
-  /// writes it.
+  /// Writes the number, such as with a unit; null writes it as Dart does.
   final String Function(num value)? format;
 
-  /// How long each digit that changes waits after the one before it, from the
-  /// start of the number; zero: all change together. Nothing waits under Reduce
-  /// Motion.
+  /// How much later each digit starts than the one before it.
   final Duration stagger;
 
-  /// The digits' style, over the [DefaultTextStyle].
+  /// The style of the digits, over the text around it.
   final TextStyle? textStyle;
 
-  /// This part's style, over [RetroDesktopThemeData.counterTheme].
-  ///
-  /// Reads only `motion`.
+  /// Its style, over [RetroDesktopThemeData.counterTheme]. Uses only `motion`.
   final RetroDesktopStyle? style;
 
   @override

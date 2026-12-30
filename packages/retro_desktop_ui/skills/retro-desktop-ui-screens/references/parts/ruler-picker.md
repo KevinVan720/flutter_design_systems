@@ -15,15 +15,15 @@ A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape
 
 - `required double value`: The weight: 68.
 - `required ValueChanged<double>? onChanged`: Called as the scale moves, with each step it reaches.
-- `double min = 0`: The scale's least value.
-- `double max = 100`: The scale's greatest value.
+- `double min = 0`: The least number.
+- `double max = 100`: The greatest number.
 - `double step = 1`: The step the scale settles on: 1 kg.
 - `int majorEvery = 10`: How many steps between numbered ticks: 10.
 - `String? label`: Its name, over the scale: Weight.
 - `RawChartValueFormat? valueFormat`: How the value is written: suffix ' kg'.
-- `String? semanticLabel`: The name for a screen reader; null uses `label`.
-- `ValueChanged<double>? onChangeStart`: Called with the value when a drag or a key starts to move it.
-- `ValueChanged<double>? onChangeEnd`: Called with the value the scale settles on when a move ends.
+- `String? semanticLabel`: The name for a screen reader; null reads the `label`.
+- `ValueChanged<double>? onChangeStart`: Called with the number when somebody starts to move it.
+- `ValueChanged<double>? onChangeEnd`: Called with the number when it stops.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

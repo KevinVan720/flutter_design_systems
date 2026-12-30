@@ -16,8 +16,8 @@ A link is text that takes people somewhere else.
 - `VoidCallback? onPressed`: Opens the guide or returns to the library.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
-- `bool inSentence = false`: Whether the link follows surrounding text instead of standing alone.
-- `bool busy = false`: Whether the action is in progress and further activation is blocked.
+- `bool inSentence = false`: Whether it is in a sentence, and takes the size of the text around it.
+- `bool busy = false`: Whether the action is going on: it can't be pressed.
 
 Used with it: [`RetroDesktopPageRoute`](page.md), [`RetroDesktopSurface`](page.md).
 

@@ -17,17 +17,17 @@ A time picker takes a time of day.
 - `ValueChanged<RetroDesktopTime>? onChanged`: Receives the time chosen in the clock dialog; null turns the field off.
 - `bool? use24Hour`: Whether the field and its dialog run to 24 hours; null follows the device.
 - `String? labelText`: The label above the field, and its spoken name.
-- `Widget? label`: The label as a widget, drawn in its place; it wins over `labelText`, which stays what a screen reader hears when given.
-- `String? hintText`: What the box says while `value` is null.
-- `Widget? hint`: The hint as a widget, drawn in its place; it wins over `hintText`.
+- `Widget? label`: A widget in place of `labelText`.
+- `String? hintText`: Shown while no time is chosen; null says "Choose a time" in the app's language.
+- `Widget? hint`: A widget in place of `hintText`.
 - `String? helperText`: The help text under it.
-- `Widget? helper`: The helper as a widget, drawn under the box in its place; it wins over `helperText`.
-- `String? errorText`: What is wrong, under the box after the warning sign, the box's edge heavier.
-- `Widget? error`: The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over `errorText`.
-- `String? semanticLabel`: The name a screen reader speaks when there is no `labelText`.
-- `FormFieldValidator<RetroDesktopTime>? validator`: Checks `value` in the `RawForm` above; it is given the time shown, or null.
-- `FormFieldSetter<RetroDesktopTime>? onSaved`: Called with the time shown when the `RawForm` above saves.
-- `AutovalidateMode? autovalidateMode`: When `validator` runs before the form is submitted; null: as the form says.
+- `Widget? helper`: A widget in place of `helperText`.
+- `String? errorText`: The error text under it, in place of `helperText` and before that of the `validator`.
+- `Widget? error`: A widget in place of `errorText`.
+- `String? semanticLabel`: The name for a screen reader, for a field without a `labelText`.
+- `FormFieldValidator<RetroDesktopTime>? validator`: Checks the time in a form and returns an error text, or null when it is right.
+- `FormFieldSetter<RetroDesktopTime>? onSaved`: Called with the time when the form is saved.
+- `AutovalidateMode? autovalidateMode`: When `validator` is called before the form is sent; null follows the form.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
@@ -35,8 +35,8 @@ A time picker takes a time of day.
 
 `RetroDesktopTime(hour, minute)`
 
-- `int hour`: The hour of the day, from 0 through 23.
-- `int minute`: The minute of the hour, from 0 through 59.
+- `int hour`: The hour, from 0 to 23.
+- `int minute`: The minute, from 0 to 59.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

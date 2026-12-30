@@ -1,4 +1,4 @@
-/// [RetroDesktopPaletteSwatch]: a palette, drawn small beside its name.
+/// [RetroDesktopPaletteSwatch], a small picture of a palette.
 library;
 
 import 'dart:math' as math;
@@ -10,22 +10,15 @@ import 'package:ui_core/ui_core.dart' show RawNamedPalette;
 import 'parts/layout.dart' show retroDesktopOwnSize;
 import 'theme.dart';
 
-/// [RetroDesktopThemeData.defaultPalette] or an app's own [RawNamedPalette], as a settings choice draws it beside the
-/// palette's name: a little desk in the palette's colours, as it shows in light or dark mode. The desk fills it, a
-/// platinum window stands on it toward the trailing corner, its title bar in the highlight, all on whole pixels in
-/// the look's 1-pixel outline. A palette's swatches are read as [RetroDesktopThemeData.defaultPalette]'s are: the desk,
-/// the highlight, the platinum (a palette with fewer gives the desk for the highlight and the theme's platinum for
-/// the window).
+/// A small window in the colours of a palette, for a list of palettes to choose from.
 ///
-/// It takes the size of an icon where it stands (the ambient [IconTheme], 16 when none is set), so it goes where an
-/// icon goes: a radio option's `leadingOf`, a menu row's or a list row's `leading`. The name beside it says which
-/// palette it is: the swatch itself is left out of the semantics tree unless given a [semanticLabel].
+/// It takes the size of an icon. A screen reader reads it only with a [semanticLabel].
 ///
 /// ```dart
 /// RetroDesktopPaletteSwatch(RetroDesktopThemeData.defaultPalette)
 /// ```
 class RetroDesktopPaletteSwatch extends StatelessWidget {
-  /// [palette]'s swatch, [size] across.
+  /// A picture of [palette].
   const RetroDesktopPaletteSwatch(
     this.palette, {
     super.key,
@@ -34,16 +27,16 @@ class RetroDesktopPaletteSwatch extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The palette it shows.
+  /// The palette.
   final RawNamedPalette palette;
 
-  /// Its width and height; null takes the ambient [IconTheme]'s size, 16 when none is set.
+  /// Its width and height; null takes that of the `IconTheme`, or 16.
   final double? size;
 
-  /// Whether it shows the palette in light or dark mode; null follows the theme in scope.
+  /// Whether it shows the light or the dark colours; null follows the theme.
   final Brightness? brightness;
 
-  /// What a screen reader says for it alone; null leaves it out, for the name beside it says it.
+  /// The name for a screen reader; null leaves it out.
   final String? semanticLabel;
 
   @override

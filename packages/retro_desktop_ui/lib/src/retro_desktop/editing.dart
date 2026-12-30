@@ -16,7 +16,7 @@ import 'theme.dart';
 import 'tokens.dart';
 import 'glyphs.dart';
 
-/// Whether [platform] edits by touch: handles and a menu over the selection, rather than a pointer's right-click menu.
+/// Whether text is edited with a finger on [platform].
 bool retroDesktopTouchEditing(TargetPlatform platform) => switch (platform) {
   TargetPlatform.android ||
   TargetPlatform.fuchsia ||
@@ -26,8 +26,9 @@ bool retroDesktopTouchEditing(TargetPlatform platform) => switch (platform) {
   TargetPlatform.linux => false,
 };
 
-/// Retro Desktop's selection handles: a square on a stem in the act edge, under the selection's ends. On a desktop
-/// there are none, as a pointer selects by dragging.
+/// The handles of selected text on a phone.
+///
+/// A text field uses them by itself.
 ///
 /// ```dart
 /// RawTextField(selectionControls: RetroDesktopTextSelectionControls.of(RawPlatformScope.of(context)))
@@ -36,19 +37,19 @@ class RetroDesktopTextSelectionControls extends TextSelectionControls
     with TextSelectionHandleControls {
   RetroDesktopTextSelectionControls._(this._touch);
 
-  /// The handles a phone or a tablet draws.
+  /// The handles for a finger.
   static final RetroDesktopTextSelectionControls touch =
       RetroDesktopTextSelectionControls._(true);
 
-  /// A desktop's: none.
+  /// No handles, for a mouse.
   static final RetroDesktopTextSelectionControls desktop =
       RetroDesktopTextSelectionControls._(false);
 
-  /// The controls for [platform].
+  /// Those for [platform].
   static RetroDesktopTextSelectionControls of(TargetPlatform platform) =>
       retroDesktopTouchEditing(platform) ? touch : desktop;
 
-  /// A pixel-framed editing lens on touch platforms, using Flutter's gestures.
+  /// The magnifier of a text field on a phone.
   static TextMagnifierConfiguration magnifier(BuildContext context) {
     if (!retroDesktopTouchEditing(RawPlatformScope.of(context))) {
       return TextMagnifierConfiguration.disabled;
@@ -222,8 +223,9 @@ class _HandlePainter extends CustomPainter {
   bool shouldRepaint(_HandlePainter o) => o.color != color || o.shape != shape;
 }
 
-/// The menu over a selection: Cut, Copy, Paste, Select all and what else the platform offers, as a bevelled strip on a
-/// phone and a card of rows by a desktop's pointer. Its text is `RetroDesktopLocalizations`'.
+/// The menu of selected text, with Cut, Copy and Paste.
+///
+/// A text field uses it by itself.
 ///
 /// ```dart
 /// RawTextField(contextMenuBuilder: RetroDesktopTextContextMenu.editable)
@@ -236,13 +238,13 @@ class RetroDesktopTextContextMenu extends StatelessWidget {
     required this.buttonItems,
   });
 
-  /// Where the selection is: the menu stands above it, or below when there is no space.
+  /// Where the selected text is.
   final TextSelectionToolbarAnchors anchors;
 
-  /// What the menu offers.
+  /// What it offers.
   final List<ContextMenuButtonItem> buttonItems;
 
-  /// The menu for [state]'s selection: `EditableText.contextMenuBuilder`.
+  /// The menu of a Flutter text field, for its `contextMenuBuilder`.
   static Widget editable(BuildContext context, EditableTextState state) =>
       forField(
         context,
@@ -251,8 +253,7 @@ class RetroDesktopTextContextMenu extends StatelessWidget {
         buttonItems: state.contextMenuButtonItems,
       );
 
-  /// The menu for the field at [field], standing in the overlay at [context]:
-  /// it keeps the field's type scale, motion, text and look.
+  /// The menu of the field at [field], with the theme and the language of that field.
   static Widget forField(
     BuildContext context,
     BuildContext field, {
@@ -278,7 +279,7 @@ class RetroDesktopTextContextMenu extends StatelessWidget {
     ),
   );
 
-  /// The text for [item]: its own label, else the part's word for its kind.
+  /// The label of [item].
   static String labelOf(BuildContext context, ContextMenuButtonItem item) {
     if (item.label != null) return item.label!;
     final w = RetroDesktopLocalizations.of(context);

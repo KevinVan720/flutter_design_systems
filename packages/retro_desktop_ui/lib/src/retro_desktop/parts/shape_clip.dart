@@ -3,14 +3,8 @@ import 'package:flutter/widgets.dart';
 
 import '../shapes.dart';
 
-/// Cuts [child] to [shape], the outline inside a face's rim or round a picture.
-/// Not exported.
-///
-/// With square corners the cut lies on whole device pixels, as the face round it
-/// is drawn. A soft edge between two pixels shows nothing there, but in a
-/// browser everything under it, words, boxes and circles, needs a program of
-/// its own once the part is also cut off by its list's edge, and the first swipe
-/// waits for them.
+/// Cuts [child] to [shape]. Square corners are cut on whole pixels, which is
+/// faster in a browser.
 class RetroDesktopShapeClip extends StatelessWidget {
   /// Cuts [child] to [shape].
   const RetroDesktopShapeClip({

@@ -3,35 +3,30 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// How much space the parts give their contents, as a share of the look's own. A part's padding and gaps scale with it,
-/// each to a whole logical pixel; its touch target keeps its minimum.
+/// How much space there is in and between the components.
 ///
-/// The three steps are [standard], [comfortable] and [compact]; an app passes any share of its own
-/// (`RetroDesktopDensity(0.9)`, `RetroDesktopDensity(1.5)`): each padding and gap still lands on a whole pixel.
-///
-/// The theme's default is [adaptivePlatformDensity]: [compact] where a pointer is the usual input (macOS, Windows,
-/// Linux), [standard] on touch.
+/// Use [standard], [comfortable] or [compact], or a factor of your own, such as `RetroDesktopDensity(1.5)`. A theme
+/// takes [adaptivePlatformDensity] unless you set it. It never makes a button too small for a finger.
 @immutable
 class RetroDesktopDensity with Diagnosticable {
-  /// A density that gives the parts [share] of the look's own space: 1 is [standard].
+  /// The usual space times [share].
   const RetroDesktopDensity(this.share);
 
-  /// The look's own spacing.
+  /// The usual space.
   static const RetroDesktopDensity standard = RetroDesktopDensity(1);
 
-  /// A fifth more space: for reading, or for hands less sure of a pointer.
+  /// A fifth more space.
   static const RetroDesktopDensity comfortable = RetroDesktopDensity(1.2);
 
-  /// A fifth less space: a desktop's denser rows and toolbars.
+  /// A fifth less space.
   static const RetroDesktopDensity compact = RetroDesktopDensity(.8);
 
-  /// The share of the look's own space: 1 is [standard].
+  /// What the usual space is multiplied by.
   final double share;
 
   double get _factor => share;
 
-  /// The density a platform expects: [compact] on macOS, Windows and Linux,
-  /// [standard] on Android, iOS and Fuchsia.
+  /// [compact] on macOS, Windows and Linux, and [standard] on a phone.
   static RetroDesktopDensity get adaptivePlatformDensity =>
       switch (defaultTargetPlatform) {
         TargetPlatform.macOS ||
@@ -42,17 +37,13 @@ class RetroDesktopDensity with Diagnosticable {
         TargetPlatform.fuchsia => standard,
       };
 
-  /// The multiplier applied to horizontal spacing.
+  /// What space across is multiplied by.
   double get horizontal => _factor;
 
-  /// The multiplier applied to vertical spacing.
+  /// What space up and down is multiplied by.
   double get vertical => _factor;
 
-  /// [value] with its sides scaled by this density, each to a whole logical
-  /// pixel: a surface keeps a whole height, and what stands under it the pixel
-  /// grid (a fifth of 7 left a button 37.2 high, every row below it a fifth
-  /// of a pixel off the grid and its text half a device pixel off its surface's
-  /// middle).
+  /// [value] multiplied by this density, in whole pixels.
   EdgeInsets apply(EdgeInsetsGeometry value, TextDirection direction) {
     final resolved = value.resolve(direction);
     return EdgeInsets.fromLTRB(
@@ -80,89 +71,82 @@ class RetroDesktopDensity with Diagnosticable {
   }
 }
 
-/// The look's spacing, on its own 2 px grid. Platinum measured its parts in
-/// whole pixels, and its metrics are mostly even but not on a 4 or 8 point
-/// scale (6 from a window's frame to what it holds, 10 and 14 in its
-/// dialogs). An inset measured from a part's outer edge counts the part's
-/// 1 px bevel or rule as well: a step and [px] (9 is [s8] and a pixel).
-/// Parts scale these by their density.
+/// The spaces that Retro Desktop's components use, for a layout of your own.
 ///
 /// ```dart
 /// Padding(padding: EdgeInsets.all(RetroDesktopSpacing.s6), child: child)
 /// ```
 abstract final class RetroDesktopSpacing {
-  /// One whole pixel, a bevel's or a rule's width.
+  /// 1, the width of a line.
   static const double px = 1;
 
-  /// 2 px, the grid's step.
+  /// 2.
   static const double s2 = 2;
 
-  /// 4 px.
+  /// 4.
   static const double s4 = 4;
 
-  /// 6 px.
+  /// 6.
   static const double s6 = 6;
 
-  /// 8 px.
+  /// 8.
   static const double s8 = 8;
 
-  /// 10 px.
+  /// 10.
   static const double s10 = 10;
 
-  /// 12 px.
+  /// 12.
   static const double s12 = 12;
 
-  /// 14 px.
+  /// 14.
   static const double s14 = 14;
 
-  /// 16 px.
+  /// 16.
   static const double s16 = 16;
 
-  /// 18 px.
+  /// 18.
   static const double s18 = 18;
 
-  /// 20 px.
+  /// 20.
   static const double s20 = 20;
 
-  /// 24 px.
+  /// 24.
   static const double s24 = 24;
 
-  /// 32 px.
+  /// 32.
   static const double s32 = 32;
 
-  /// 40 px.
+  /// 40.
   static const double s40 = 40;
 }
 
-/// The look's line widths, read by every part that draws in its hand: a 1 px frame and rule, as the period drew them,
-/// and a 2 px heavy line (a default button's ring). An app sets its own on the theme
-/// (`RetroDesktopThemeData(strokes:)`); a width that is not a whole pixel draws anti-aliased, off the period's grid.
+/// How wide the lines of a theme are. Set others with `RetroDesktopThemeData(strokes: ...)`.
 ///
 /// ```dart
 /// const RetroDesktopStrokes(regular: 2, heavy: 3)
 /// ```
 @immutable
 class RetroDesktopStrokes with Diagnosticable {
-  /// Line widths in logical pixels.
+  /// The widths of the lines.
   const RetroDesktopStrokes({
     this.hairline = 1,
     this.regular = 1,
     this.heavy = 2,
   });
 
-  /// The look's widths.
+  /// Lines 1 and 2 wide.
   static const RetroDesktopStrokes standard = RetroDesktopStrokes();
 
-  /// The width of fine rules in logical pixels.
+  /// The width of thin lines, such as those between rows.
   final double hairline;
 
-  /// The width of ordinary outlines in logical pixels.
+  /// The width of outlines.
   final double regular;
 
-  /// The width of emphasized outlines in logical pixels.
+  /// The width of strong outlines, such as that of the main button.
   final double heavy;
 
-  /// A copy with the given widths replaced.
+  /// A copy with the given values replaced.
   RetroDesktopStrokes copyWith({
     double? hairline,
     double? regular,
@@ -173,7 +157,7 @@ class RetroDesktopStrokes with Diagnosticable {
     heavy: heavy ?? this.heavy,
   );
 
-  /// Between [a] and [b].
+  /// Between [a] and [b] at [t].
   static RetroDesktopStrokes lerp(
     RetroDesktopStrokes a,
     RetroDesktopStrokes b,

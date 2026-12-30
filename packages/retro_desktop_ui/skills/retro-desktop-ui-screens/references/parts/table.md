@@ -16,7 +16,7 @@ A table sets the same facts of several items side by side.
 
 - `required List<RetroDesktopTableColumn> columns`: The columns displayed in order.
 - `required List<List<String>> rows`: The rows displayed in order.
-- `Widget Function(BuildContext, int, int)? cellBuilder`: A body cell as a widget, by its row and column in `rows`, drawn in the cell in its text's place (a `Text` in the column's type, one line); the text in `rows` stay what the table's widths and a screen reader read.
+- `Widget Function(BuildContext, int, int)? cellBuilder`: Builds a widget for a cell.
 - `List<String>? total`: The total value displayed after the items.
 - `(String, String)? due`: Shows the formatted amount due below a double rule.
 
@@ -24,12 +24,12 @@ A table sets the same facts of several items side by side.
 
 `RetroDesktopTableColumn(label, …)`
 
-- `String label`: The visible or accessible name of this part.
-- `double? width`: The width in logical pixels.
-- `double flex = 1`: The relative share of remaining layout space.
-- `bool figures = false`: Whether its cells are figures, in the fixed-width surface.
-- `bool sorted = false`: Whether this column identifies the active sort order.
-- `bool end = false`: Whether its cells stand at the column's end, where amounts line up.
+- `String label`: Its label.
+- `double? width`: Its width; null takes a share of the space that is left, by `flex`.
+- `double flex = 1`: Its share of the space that is left, for one without a `width`.
+- `bool figures = false`: Whether its cells are in the font for numbers.
+- `bool sorted = false`: Whether the rows are sorted by it.
+- `bool end = false`: Whether its cells are aligned at the end, as for amounts.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 

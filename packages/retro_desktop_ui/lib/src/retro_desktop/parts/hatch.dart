@@ -1,8 +1,7 @@
 import 'package:flutter/widgets.dart';
 
-/// Fills [bar] for the [index]th series of a chart or part of a meter: [ink],
-/// with lines of [paper] through it, so that five neighbours are told apart
-/// without their colours. The first is solid.
+/// Fills [bar] with a colour and a pattern, so that the values of a chart can
+/// be told apart without colours.
 void retroDesktopPaintBar(
   Canvas canvas,
   Rect bar,
