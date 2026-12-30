@@ -11,7 +11,7 @@ import 'common.dart';
 import 'kit.dart';
 
 /// People who belong together: their avatars, one a little over the next, and
-/// how many more there are.
+/// how many more there are. A thin gap between two shows what lies behind them.
 ///
 /// ```dart
 /// HyperAvatarGroup(
@@ -103,7 +103,15 @@ class HyperAvatarGroup extends StatelessWidget {
                 top: 0,
                 width: side,
                 height: side,
-                child: all[i],
+                child: i == 0
+                    ? all[i]
+                    : ClipPath(
+                        clipper: _BesideClipper(
+                          step,
+                          Directionality.of(context),
+                        ),
+                        child: all[i],
+                      ),
               ),
           ],
         ),
@@ -122,4 +130,28 @@ class HyperAvatarGroup extends StatelessWidget {
         DiagnosticsProperty<HyperStyle>('style', style, defaultValue: null),
       );
   }
+}
+
+// How wide the gap round an avatar is, as a part of its width.
+const double _gap = 1 / 18;
+
+// An avatar without the piece that the one [step] before it takes.
+class _BesideClipper extends CustomClipper<Path> {
+  const _BesideClipper(this.step, this.direction);
+
+  final double step;
+  final TextDirection direction;
+
+  @override
+  Path getClip(Size size) {
+    final before = direction == TextDirection.ltr ? -step : step;
+    return Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect((Offset.zero & size).inflate(size.width))
+      ..addOval((Offset(before, 0) & size).inflate(size.width * _gap));
+  }
+
+  @override
+  bool shouldReclip(_BesideClipper old) =>
+      step != old.step || direction != old.direction;
 }
