@@ -144,7 +144,7 @@ class LedgerLocalizations {
   String get thisWeek => 'This week';
 
   /// The hint of a [LedgerCommandPalette].
-  String get commandHint => 'Type an act or a place';
+  String get commandHint => 'Type a command or search';
 
   /// The filter button of a [LedgerSearchEntry].
   String get filters => 'Filters';
@@ -276,6 +276,9 @@ class _LedgerLocalizationsShared extends LedgerLocalizations {
 
   @override
   String get working => _shared.loadingLabel;
+
+  @override
+  String get commandHint => _shared.searchFieldLabel;
 
   @override
   String get choosePage => _shared.selectAllButtonLabel;
