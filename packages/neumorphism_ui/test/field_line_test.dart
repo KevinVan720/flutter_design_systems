@@ -57,6 +57,15 @@ void main() {
   testFieldHeight(
     loadFonts: () => loadFontManifest(package: 'neumorphism_ui'),
     app: (child) => NeumorphicApp(home: child),
+    // A part is light and shade alone, and these fall on the edge. The test under this
+    // one measures the faces.
+    onEdge: const {
+      'text field with a button',
+      'message field with a button',
+      'search field with words',
+      'input group with a button',
+      'multi-select with a tag',
+    },
     fields: {
       'text field': () => NeumorphicTextField(controller: _words('')),
       'text field with a sign': () =>
@@ -123,6 +132,69 @@ void main() {
         onChanged: (_) {},
       ),
     },
+  );
+  testWidgets(
+    'a button and a chip in a field leave its edge free',
+    (tester) async {
+      await tester.pumpWidget(
+        NeumorphicApp(
+          home: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              NeumorphicTextField(
+                controller: _words('Hall'),
+                trailing: NeumorphicIconButton(
+                  _sign,
+                  semanticLabel: 'Send',
+                  onPressed: () {},
+                ),
+              ),
+              NeumorphicInputGroup(
+                controller: _words('Hall'),
+                trailing: NeumorphicIconButton(
+                  _sign,
+                  semanticLabel: 'Send',
+                  onPressed: () {},
+                ),
+              ),
+              NeumorphicMultiSelect<String>(
+                values: const ['Hall'],
+                onChanged: (_) {},
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      for (final (field, part) in [
+        (NeumorphicTextField, NeumorphicIconButton),
+        (NeumorphicInputGroup, NeumorphicIconButton),
+        (NeumorphicMultiSelect<String>, NeumorphicChip),
+      ]) {
+        final well = tester.getRect(find.byType(field));
+        final face = tester.getRect(
+          find
+              .descendant(
+                of: find.descendant(
+                  of: find.byType(field),
+                  matching: find.byType(part),
+                ),
+                matching: find.byType(NeumorphicSurface),
+              )
+              .first,
+        );
+        expect(face.top - well.top, greaterThanOrEqualTo(4), reason: '$field');
+        expect(
+          well.bottom - face.bottom,
+          greaterThanOrEqualTo(4),
+          reason: '$field',
+        );
+      }
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.macOS,
+    }),
   );
 }
 

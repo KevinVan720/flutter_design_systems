@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import '../chrome_metrics.dart';
 import '../theme.dart';
 
 /// [style] as a field's text and hint both take it: even leading, so a line's box is centred on its glyphs.
@@ -19,6 +20,13 @@ TextStyle neumorphicEntryStyle(TextStyle style) =>
 double neumorphicLineHeight(BuildContext context, TextStyle style) =>
     MediaQuery.textScalerOf(context).scale(style.fontSize ?? 14) *
     (style.height ?? 1);
+
+/// How high a field of one line is: the medium line, and more where the reader's letters are larger.
+double neumorphicFieldHeight(BuildContext context) => math.max(
+  NeumorphicChromeMetrics.lineOf(context),
+  neumorphicLineHeight(context, NeumorphicTheme.of(context).textTheme.body) +
+      16,
+);
 
 /// A control's [height] at the reader's text size, taller by as much as a field beside it (its line with 8 px of well
 /// above and below): so a field, a button and a split button in one row stay one height.

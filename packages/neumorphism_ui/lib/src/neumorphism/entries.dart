@@ -15,6 +15,7 @@ import 'chrome_metrics.dart';
 import 'controls.dart';
 import 'fields.dart' show NeumorphicFormField;
 import 'component_themes.dart';
+import 'helpers/text_entry.dart';
 import 'styled.dart';
 import 'shapes.dart';
 import 'helpers/corners.dart';
@@ -1118,9 +1119,17 @@ class _NeumorphicSelectState<T> extends State<NeumorphicSelect<T>> {
                     ? EdgeInsets.zero
                     // Its air above and below alone: the box has the sides, as every field's.
                     : EdgeInsets.symmetric(
-                        vertical: t.density
-                            .padding(const EdgeInsets.symmetric(vertical: 10))
-                            .top,
+                        vertical: math.min(
+                          t.density
+                              .padding(const EdgeInsets.symmetric(vertical: 10))
+                              .top,
+                          (neumorphicFieldHeight(context) -
+                                  neumorphicLineHeight(
+                                    context,
+                                    t.textTheme.body,
+                                  )) /
+                              2,
+                        ),
                       ),
                 child: Row(
                   children: [

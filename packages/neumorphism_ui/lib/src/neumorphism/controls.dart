@@ -17,6 +17,7 @@ import 'chrome_metrics.dart';
 import 'fields.dart' show NeumorphicFormField;
 import 'frames.dart';
 import 'component_themes.dart';
+import 'in_field.dart';
 import 'styled.dart';
 import 'shapes.dart';
 import 'editing.dart';
@@ -2844,15 +2845,14 @@ class NeumorphicRoundButton extends StatelessWidget {
       [style, t.iconButtonStyle],
       {if (selected) WidgetState.selected, if (_off) WidgetState.disabled},
     );
+    final own = NeumorphicInField.heightOf(context, t.density.height(size));
     double faceMinimum(RawStyleOf look) =>
         act?.diameter ??
         _discOf(
           look,
           math.max(
-            t.density.height(size),
-            (look.iconSize ??
-                    iconSize ??
-                    (t.density.height(size) * .46).clamp(18, 28)) *
+            own,
+            (look.iconSize ?? iconSize ?? (own * .46).clamp(18, 28)) *
                 math.sqrt2,
           ),
         );
@@ -4457,7 +4457,10 @@ class _NeumorphicTextFieldState extends State<NeumorphicTextField> {
                 size: keySize,
                 onPressed: widget.enabled ? reveal.toggle : null,
               )
-            : widget.trailing;
+            : switch (widget.trailing) {
+                final end? => NeumorphicInField(most: control - 8, child: end),
+                null => null,
+              };
         // A field that fails carries the look's error mark at its end, raised on its warmed bead, as the line under it
         // does: the field itself reads as failed, with no colour of its own (the look's one pigment is for what is live,
         // and only warms the bead). A key of its own there (the eye, a send key) keeps its place, and the line under the
@@ -5757,6 +5760,11 @@ class _NumberFigureState extends State<_NumberFigure>
     final touch =
         platform == TargetPlatform.iOS || platform == TargetPlatform.android;
     final selection = DefaultSelectionStyle.of(context);
+    // As high as the keys' faces, and as any field where the reader's letters are larger.
+    final oneLine = neumorphicFieldHeight(context);
+    final high = oneLine > NeumorphicChromeMetrics.lineOf(context)
+        ? oneLine
+        : t.density.height(_numberFace);
     // The figure and its unit are one target between the keys, as a text field's padding is part of the field: a press
     // anywhere on them places the caret (on the web, a click at the field's node, which spans the row, lands here).
     return NeumorphicOutOfUse(
@@ -5767,13 +5775,11 @@ class _NumberFigureState extends State<_NumberFigure>
           behavior: HitTestBehavior.translucent,
           // At least the keys' faces' height at the density; taller only when large text needs it.
           child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: t.density.height(_numberFace),
-            ),
+            constraints: BoxConstraints(minHeight: high),
             child: NeumorphicSurface(
               cast: NeumorphicSurfaceLevel.groove,
               shape: neumorphicHeldKey(t),
-              radius: t.density.height(_numberFace) / 2,
+              radius: high / 2,
               states: {
                 if (field.states.contains(WidgetState.focused))
                   WidgetState.focused,

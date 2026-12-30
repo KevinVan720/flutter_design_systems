@@ -12,8 +12,12 @@
 - A button at the end of a `NeumorphicAppBar` or a `NeumorphicPageHead` stands on the middle of the title, where the
   head is that one line. It stood 7 px over it.
 - A `NeumorphicMultiSelect` is as high as a `NeumorphicTextField`, with a chip as without one: 48 under a finger, 40
-  under a pointer. It was 8 to 14 px higher. Its corner is the text field's, and its chips follow that corner.
+  under a pointer. It was 8 to 14 px higher.
 - A `NeumorphicChip` with a `shape` of an app's own is as high as one without. It was up to 9 px lower.
+- A `NeumorphicIconButton` in a `NeumorphicTextField` or a `NeumorphicInputGroup` leaves the field's edge free, 4 px
+  over and under it.
+- At 200 % text size a `NeumorphicNumberField`, a `NeumorphicMultiSelect` and a `NeumorphicSelect` are as high as a
+  `NeumorphicTextField`, 60. They were 44 to 64.
 - The count of a place in a `NeumorphicNavigationBar` or a `NeumorphicNavigationRail` lies on its icon's corner. It
   covered half of the icon.
 - The figure of a `NeumorphicNumberField` stands in the middle. It stood 1.25 px to the left.

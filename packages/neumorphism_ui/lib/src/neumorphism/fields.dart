@@ -32,6 +32,7 @@ import 'helpers/pointer_depth.dart';
 import 'helpers/reach.dart';
 import 'helpers/searching.dart';
 import 'helpers/text_entry.dart';
+import 'in_field.dart';
 import 'localizations.dart';
 import 'shapes.dart';
 import 'theme.dart';
@@ -616,6 +617,8 @@ class _NeumorphicInputGroupState extends State<NeumorphicInputGroup> {
                       t.density.height(48),
                       neumorphicLineHeight(context, t.textTheme.body) + 16,
                     );
+                    Widget beside(Widget child) =>
+                        NeumorphicInField(most: control - 8, child: child);
                     // A link, an address or a number is written left to right in any page, its add-ons with it: set in a
                     // right-to-left page's direction, https:// your-home .com read ".com your-home //:https".
                     final leftToRight = const [
@@ -639,7 +642,7 @@ class _NeumorphicInputGroupState extends State<NeumorphicInputGroup> {
                               padding: const EdgeInsetsDirectional.only(
                                 start: 12,
                               ),
-                              child: Center(child: widget.leading),
+                              child: Center(child: beside(widget.leading!)),
                             ),
                           Expanded(
                             child: Padding(
@@ -669,7 +672,7 @@ class _NeumorphicInputGroupState extends State<NeumorphicInputGroup> {
                           if (widget.trailing != null)
                             Padding(
                               padding: const EdgeInsetsDirectional.only(end: 6),
-                              child: Center(child: widget.trailing),
+                              child: Center(child: beside(widget.trailing!)),
                             ),
                           if (widget.suffix != null) ...[
                             line,
@@ -1052,16 +1055,12 @@ class _NeumorphicMultiSelectState<T extends Object>
     final words =
         widget.displayStringForOption ?? (T value) => value.toString();
     final off = widget.onChanged == null;
-    // A chip follows the corner of the well it stands in.
-    OutlinedBorder inWell(BuildContext context) => NeumorphicShapes.inset(
-      neumorphicStyleOf([widget.style, t.textFieldStyle], const {}).shape ??
-          t.shapes.corner(t.shapes.control),
-      _chipAir(context),
-    );
     Widget chip(BuildContext context, T value, VoidCallback? onDeleted) =>
         NeumorphicChip(
           style: t.chipStyle?.shape == null
-              ? NeumorphicStyle(shape: WidgetStatePropertyAll(inWell(context)))
+              ? NeumorphicStyle(
+                  shape: WidgetStatePropertyAll(_chipShape(context)),
+                )
               : null,
           label: Text(words(value)),
           dense: true,
@@ -1124,7 +1123,7 @@ class _NeumorphicMultiSelectState<T extends Object>
                 // A line of the flow is as high as any other field, and the first chip stands as far in from the box's side
                 // as from its top. The words line goes on after the last chip, on its line while there is room; on a line
                 // of its own it starts where the words of any field start.
-                final line = NeumorphicChromeMetrics.lineOf(context);
+                final line = neumorphicFieldHeight(context);
                 final start = tags.isEmpty ? 0.0 : _chipAir(context);
                 return NeumorphicOutOfUse(
                   off: off,
@@ -1187,7 +1186,11 @@ class _NeumorphicMultiSelectState<T extends Object>
                 final face = chip(context, value, tag.onDeleted);
                 if (!tag.focused) return face;
                 return CustomPaint(
-                  foregroundPainter: neumorphicFocusLift(t, inWell(context)),
+                  foregroundPainter: neumorphicFocusLift(
+                    t,
+                    neumorphicStyleOf([t.chipStyle], const {}).shape ??
+                        _chipShape(context),
+                  ),
                   child: face,
                 );
               },
@@ -2284,10 +2287,30 @@ class _RenderTagFlow extends RenderBox
       defaultPaint(context, offset);
 }
 
+/// A chip's pill in a field. Its end is half of the chip's height: a rounder one's words keep further from it, and
+/// the chip would be higher.
+OutlinedBorder _chipShape(BuildContext context) {
+  final t = NeumorphicTheme.of(context);
+  return NeumorphicStadiumBorder(
+    maxRadius: math.min(
+      t.shapes.corners.fullMaxRadius ?? double.infinity,
+      MediaQuery.textScalerOf(context).scale(16),
+    ),
+  );
+}
+
 /// The space a line of a field's flow leaves above and below a chip's surface.
 double _chipAir(BuildContext context) {
-  final face = NeumorphicTheme.of(context).density.height(32);
-  return math.max(0.0, NeumorphicChromeMetrics.lineOf(context) - face) / 2;
+  final t = NeumorphicTheme.of(context);
+  final cut = _chipShape(context).dimensions
+      .resolve(TextDirection.ltr)
+      .vertical;
+  final words = math.max(
+    neumorphicLineHeight(context, t.textTheme.caption),
+    MediaQuery.textScalerOf(context)
+        .scale(math.max(0, t.density.height(32) - cut)),
+  );
+  return math.max(0.0, neumorphicFieldHeight(context) - words - cut) / 2;
 }
 
 // What Material's text field laid under a style it was given (its theme's
