@@ -8,6 +8,9 @@
 - In a low window what an `ExpressiveDateTimePicker` opens stays whole, over its field where it has to. It shrank and
   scrolled, and Cancel and OK were cut off.
 - A tap on an iPhone's status bar leads the page, or what is in an open sheet, to its top, as in the phone's own apps.
+- The line a `listTileTheme` gives its rows is no longer drawn round an `ExpressiveSwitchRow`, `ExpressiveCheckboxRow` or
+  `ExpressiveRadioRow` whose `contentPadding` is zero at a side: it touched the words and the switch. A row's own
+  `style` still draws one.
 
 ## 5.6.2
 

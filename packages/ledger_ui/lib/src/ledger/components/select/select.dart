@@ -397,99 +397,96 @@ class _SelectListState<T> extends State<_SelectList<T>> {
       onKeyEvent: _typed,
       child: ConstrainedBox(
         constraints: mo.sized(BoxConstraints(maxHeight: maxHeight)),
-        child: DecoratedBox(
-          decoration: paper,
-          child: ClipRRect(
-            borderRadius: paper.borderRadius ?? BorderRadius.zero,
-            child: SingleChildScrollView(
-              padding:
-                  mo.padding(Directionality.of(context)) ??
-                  const EdgeInsets.symmetric(vertical: LedgerSpacing.s4),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, item) in items.indexed) ...[
-                    if (i > 0)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: _pad),
-                        child: SizedBox(
-                          height: 1,
-                          child: ColoredBox(color: t.hairline),
-                        ),
+        child: ledgerOnPaper(
+          paper,
+          SingleChildScrollView(
+            padding:
+                mo.padding(Directionality.of(context)) ??
+                const EdgeInsets.symmetric(vertical: LedgerSpacing.s4),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, item) in items.indexed) ...[
+                  if (i > 0)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: _pad),
+                      child: SizedBox(
+                        height: 1,
+                        child: ColoredBox(color: t.hairline),
                       ),
-                    // The chosen option stands on the menu's paper, its words
-                    // semibold and the green tick at its end, as a menu's
-                    // chosen item does; a pointer or the keyboard marks the
-                    // words ([LedgerOptionLabel]) and washes the row as far
-                    // as a pointer washes any surface.
-                    LedgerPressable(
-                      onTap: item.enabled ? () => onChosen(item.value) : null,
-                      focusNode: _nodes[i],
-                      // A list opens on what is chosen: the popover leaves
-                      // the focus on it as it mounts and keeps it in view.
-                      autofocus: item.enabled && item.value == value,
-                      semanticLabel: item.label,
-                      selected: item.value == value,
-                      borderRadius: BorderRadius.zero,
-                      rulesFocus: false,
-                      child: Builder(
-                        builder: (context) => Container(
-                          height: t.density.height(_row, least: 24),
-                          color: item.value == value ? t.menuSelected : null,
-                          padding: const EdgeInsets.symmetric(horizontal: _pad),
-                          child: Row(
-                            spacing: _gap,
-                            children: [
-                              if (item.icon case final g?)
-                                ledgerIcon(
-                                  context,
-                                  g,
-                                  size: _glyph,
-                                  color: t.textSecondary,
-                                )
-                              else if (glyphs)
-                                // The glyphs' column, kept on every row so
-                                // every option's words start on one x.
-                                const SizedBox(width: _glyph),
-                              Expanded(
-                                child: ledgerCapCenter(
-                                  words,
-                                  LedgerOptionLabel(
-                                    Text(item.label),
-                                    states: {
-                                      ...LedgerPressStates.of(context),
-                                      if (item.value == value)
-                                        WidgetState.selected,
-                                    },
-                                    style: mo.textStyleIn(
-                                      words,
-                                      mo.foregroundColor ??
-                                          (item.enabled
-                                              ? t.textPrimary
-                                              : t.textTertiary),
-                                    ),
+                    ),
+                  // The chosen option stands on the menu's paper, its words
+                  // semibold and the green tick at its end, as a menu's
+                  // chosen item does; a pointer or the keyboard marks the
+                  // words ([LedgerOptionLabel]) and washes the row as far
+                  // as a pointer washes any surface.
+                  LedgerPressable(
+                    onTap: item.enabled ? () => onChosen(item.value) : null,
+                    focusNode: _nodes[i],
+                    // A list opens on what is chosen: the popover leaves
+                    // the focus on it as it mounts and keeps it in view.
+                    autofocus: item.enabled && item.value == value,
+                    semanticLabel: item.label,
+                    selected: item.value == value,
+                    borderRadius: BorderRadius.zero,
+                    rulesFocus: false,
+                    child: Builder(
+                      builder: (context) => Container(
+                        height: t.density.height(_row, least: 24),
+                        color: item.value == value ? t.menuSelected : null,
+                        padding: const EdgeInsets.symmetric(horizontal: _pad),
+                        child: Row(
+                          spacing: _gap,
+                          children: [
+                            if (item.icon case final g?)
+                              ledgerIcon(
+                                context,
+                                g,
+                                size: _glyph,
+                                color: t.textSecondary,
+                              )
+                            else if (glyphs)
+                              // The glyphs' column, kept on every row so
+                              // every option's words start on one x.
+                              const SizedBox(width: _glyph),
+                            Expanded(
+                              child: ledgerCapCenter(
+                                words,
+                                LedgerOptionLabel(
+                                  Text(item.label),
+                                  states: {
+                                    ...LedgerPressStates.of(context),
+                                    if (item.value == value)
+                                      WidgetState.selected,
+                                  },
+                                  style: mo.textStyleIn(
+                                    words,
+                                    mo.foregroundColor ??
+                                        (item.enabled
+                                            ? t.textPrimary
+                                            : t.textTertiary),
                                   ),
                                 ),
                               ),
-                              if (item.value == value)
-                                LedgerRoleGlyph(
-                                  RawGlyph.check,
-                                  LucideIcons.check,
-                                  size: _glyph,
-                                  color: t.accent,
-                                )
-                              else
-                                // The tick's column, kept on every row.
-                                const SizedBox(width: _glyph),
-                            ],
-                          ),
+                            ),
+                            if (item.value == value)
+                              LedgerRoleGlyph(
+                                RawGlyph.check,
+                                LucideIcons.check,
+                                size: _glyph,
+                                color: t.accent,
+                              )
+                            else
+                              // The tick's column, kept on every row.
+                              const SizedBox(width: _glyph),
+                          ],
                         ),
                       ),
                     ),
-                  ],
+                  ),
                 ],
-              ),
+              ],
             ),
           ),
         ),

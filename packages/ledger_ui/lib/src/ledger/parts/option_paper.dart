@@ -21,20 +21,44 @@ Widget ledgerOptionPaper(BuildContext context, Widget list, {RawStyle? style}) {
   final so = RawStyleOf([style, t.components.menu], const {});
   final paper = ledgerMenuPaper(t, so);
   return so.bounded(
-    DecoratedBox(
-      decoration: paper,
-      child: ClipRRect(
-        borderRadius: paper.borderRadius ?? BorderRadius.zero,
-        child: Padding(
-          padding:
-              so.padding(Directionality.of(context)) ??
-              const EdgeInsets.symmetric(vertical: LedgerSpacing.s4),
-          child: list,
-        ),
+    ledgerOnPaper(
+      paper,
+      Padding(
+        padding:
+            so.padding(Directionality.of(context)) ??
+            const EdgeInsets.symmetric(vertical: LedgerSpacing.s4),
+        child: list,
       ),
     ),
   );
 }
+
+/// [list] on [paper], cut to its corners. The paper's line lies over the list:
+/// the tone of a chosen or a pointed row reaches the paper's edge, and under it
+/// the line would be gone beside that row. Plumbing of the lists.
+Widget ledgerOnPaper(BoxDecoration paper, Widget list) => DecoratedBox(
+  decoration: BoxDecoration(
+    color: paper.color,
+    image: paper.image,
+    borderRadius: paper.borderRadius,
+    boxShadow: paper.boxShadow,
+    gradient: paper.gradient,
+    backgroundBlendMode: paper.backgroundBlendMode,
+    shape: paper.shape,
+  ),
+  child: DecoratedBox(
+    position: DecorationPosition.foreground,
+    decoration: BoxDecoration(
+      border: paper.border,
+      borderRadius: paper.borderRadius,
+      shape: paper.shape,
+    ),
+    child: ClipRRect(
+      borderRadius: paper.borderRadius ?? BorderRadius.zero,
+      child: list,
+    ),
+  ),
+);
 
 /// [ledgerOptionPaper] under a field that is typed in, or over it: as far from
 /// the field as a select's list.
