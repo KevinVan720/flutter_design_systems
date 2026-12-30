@@ -125,97 +125,96 @@ class _WeCommandPaletteState extends State<WeCommandPalette> {
     final icons = widget.commands.any((command) => command.icon != null);
     final phone = weIsPhone(context);
     final open = _OpenPalette.maybeOf(context);
+    final radius = open == null
+        ? part.corners.card
+        : phone
+        ? 0.0
+        : part.corners.dialog;
     return WeGround.card(
       child: WeOpening(
         animation: open?.animation,
-        face: part.rimmed(
-          WeFace(
-            fill: theme.colors.card,
-            radius: open == null
-                ? part.corners.card
-                : phone
-                ? 0
-                : part.corners.dialog,
-          ),
-        ),
-        child: Padding(
-          padding: part.padding(EdgeInsets.zero),
-          child: RawCommandPalette(
-            commands: raws,
-            controller: _typed,
-            autofocus: true,
-            focusedByKeysOnly: true,
-            // The whole page on a phone.
-            maxHeight: phone && open != null ? double.maxFinite : 400,
-            layoutBuilder: phone && open != null
-                ? (context, field, results) => Column(
-                    children: [
-                      field,
-                      Expanded(child: results),
-                    ],
-                  )
-                : null,
-            onSelected: chosen == null
-                ? null
-                : (raw) => chosen(widget.commands[raws.indexOf(raw)]),
-            fieldBuilder: (context, field) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: WeSearchBox(
-                      controller: field.controller,
-                      focusNode: field.focusNode,
-                      hintText: widget.hintText ?? words.searchFieldLabel,
-                      onSubmitted: (_) => field.submit(),
-                      outlined: false,
-                    ),
-                  ),
-                  if (phone && open != null)
-                    WeButton.text(
-                      style: const WeStyle(
-                        padding: WidgetStatePropertyAll(
-                          EdgeInsets.symmetric(horizontal: 12),
-                        ),
-                        minimumSize: WidgetStatePropertyAll(Size(0, 36)),
-                        textStyle: WidgetStatePropertyAll(
-                          TextStyle(fontWeight: FontWeight.w400),
-                        ),
+        face: part.rimmed(WeFace(fill: theme.colors.card, radius: radius)),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(radius),
+          child: Padding(
+            padding: part.padding(EdgeInsets.zero),
+            child: RawCommandPalette(
+              commands: raws,
+              controller: _typed,
+              autofocus: true,
+              focusedByKeysOnly: true,
+              // The whole page on a phone.
+              maxHeight: phone && open != null ? double.maxFinite : 400,
+              layoutBuilder: phone && open != null
+                  ? (context, field, results) => Column(
+                      children: [
+                        field,
+                        Expanded(child: results),
+                      ],
+                    )
+                  : null,
+              onSelected: chosen == null
+                  ? null
+                  : (raw) => chosen(widget.commands[raws.indexOf(raw)]),
+              fieldBuilder: (context, field) => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: WeSearchBox(
+                        controller: field.controller,
+                        focusNode: field.focusNode,
+                        hintText: widget.hintText ?? words.searchFieldLabel,
+                        onSubmitted: (_) => field.submit(),
+                        outlined: false,
                       ),
-                      onPressed: () => Navigator.pop(context),
-                      child: Text(words.cancelButtonLabel),
                     ),
-                ],
+                    if (phone && open != null)
+                      WeButton.text(
+                        style: const WeStyle(
+                          padding: WidgetStatePropertyAll(
+                            EdgeInsets.symmetric(horizontal: 12),
+                          ),
+                          minimumSize: WidgetStatePropertyAll(Size(0, 36)),
+                          textStyle: WidgetStatePropertyAll(
+                            TextStyle(fontWeight: FontWeight.w400),
+                          ),
+                        ),
+                        onPressed: () => Navigator.pop(context),
+                        child: Text(words.cancelButtonLabel),
+                      ),
+                  ],
+                ),
               ),
-            ),
-            groupBuilder: (context, group) => Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(
-                weSide,
-                12,
-                weSide,
-                3,
+              groupBuilder: (context, group) => Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  weSide,
+                  12,
+                  weSide,
+                  3,
+                ),
+                child: Text(group, style: theme.textTheme.secondary),
               ),
-              child: Text(group, style: theme.textTheme.secondary),
-            ),
-            itemBuilder: (context, command, states) => _row(
-              part,
-              command,
-              // The row that Enter takes; a finger has no Enter to see it for.
-              // One an arrow key moved to is marked everywhere.
-              RawTapTargets.of(context).inputOn() == RawInput.touch
-                  ? states.difference(const {WidgetState.hovered})
-                  : states,
-              icons: icons,
-              keys: !phone,
-              layers: layers,
-            ),
-            emptyBuilder: (context) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 32),
-              child: Center(
-                heightFactor: 1,
-                child: Text(
-                  words.noResultsLabel,
-                  style: theme.textTheme.secondary,
+              itemBuilder: (context, command, states) => _row(
+                part,
+                command,
+                // The row that Enter takes; a finger has no Enter to see it for.
+                // One an arrow key moved to is marked everywhere.
+                RawTapTargets.of(context).inputOn() == RawInput.touch
+                    ? states.difference(const {WidgetState.hovered})
+                    : states,
+                icons: icons,
+                keys: !phone,
+                layers: layers,
+              ),
+              emptyBuilder: (context) => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 32),
+                child: Center(
+                  heightFactor: 1,
+                  child: Text(
+                    words.noResultsLabel,
+                    style: theme.textTheme.secondary,
+                  ),
                 ),
               ),
             ),

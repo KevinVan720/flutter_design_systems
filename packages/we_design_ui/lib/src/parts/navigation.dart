@@ -197,6 +197,7 @@ class WeScaffold extends StatelessWidget {
         : _Tab(
             destination: destinations[details.index],
             open: details.index == selectedIndex,
+            inRail: details.mode == RawNavigationMode.rail,
             states: details.states,
             layers: layers,
           );
@@ -399,6 +400,7 @@ List<Widget> _places(
           : _Tab(
               destination: destination,
               open: index == selected,
+              inRail: true,
               states: states,
               layers: layers,
             ),
@@ -567,25 +569,26 @@ class WeNavigationRail extends StatelessWidget {
   }
 }
 
-// A place on the bar: its icon over its name.
+// A place on the bar or the rail: its icon over its name.
 class _Tab extends StatelessWidget {
   const _Tab({
     required this.destination,
     required this.open,
     required this.states,
     required this.layers,
+    this.inRail = false,
   });
 
   final WeDestination destination;
-  final bool open;
+  final bool open, inRail;
   final Set<WidgetState> states;
   final List<WeStyle?> layers;
 
   @override
   Widget build(BuildContext context) {
-    // No tone under a pointer: a tab bar has none.
+    // No tone under a pointer in a tab bar: WeUI's has none.
     final part = WePart(context, layers, {
-      ...states.difference(const {WidgetState.hovered}),
+      ...inRail ? states : states.difference(const {WidgetState.hovered}),
       if (open) WidgetState.selected,
     });
     final c = part.colors;
@@ -608,7 +611,12 @@ class _Tab extends StatelessWidget {
     );
     return WePressable(
       child: part.surface(
-        const WeFace(focusGap: -4),
+        WeFace(
+          veil: part.isHovered && !part.isPressed ? part.veil : null,
+          // From side to side of the rail.
+          corners: inRail ? BorderRadius.zero : null,
+          focusGap: -4,
+        ),
         rim: false,
         child: Opacity(
           opacity: part.isPressed ? 0.5 : 1,

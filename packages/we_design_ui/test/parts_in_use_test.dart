@@ -78,6 +78,13 @@ Color _colorIn(ByteData picture, int wide, double x, double y) {
   );
 }
 
+Future<Color> _pixel(WidgetTester tester, Offset at) async => _colorIn(
+  await _seen(tester),
+  tester.view.physicalSize.width.toInt(),
+  at.dx,
+  at.dy,
+);
+
 WeTree<String> _tree(WidgetTester tester, {String? selected}) {
   final controller = WeTreeController<String>(
     roots: const ['Signs', 'Maps', 'Prints'],
@@ -761,6 +768,102 @@ void main() {
       await mouse.removePointer();
     }
   });
+
+  testWidgets('a place at the side answers a pointer, one in a bar does not', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const places = [
+      WeDestination(icon: WeIcon(WeIcons.home), label: 'Today'),
+      WeDestination(icon: WeIcon(WeIcons.checklist), label: 'Tasks'),
+    ];
+    const app = WeScaffold(
+      destinations: places,
+      selectedIndex: 0,
+      onDestinationSelected: _any,
+      body: SizedBox(),
+    );
+    for (final brightness in Brightness.values) {
+      for (final (width, answers, child) in const [
+        (800.0, true, app),
+        (402.0, false, app),
+        (
+          800.0,
+          true,
+          Align(
+            alignment: Alignment.topLeft,
+            child: WeNavigationRail(
+              destinations: places,
+              selectedIndex: 0,
+              onDestinationSelected: _any,
+            ),
+          ),
+        ),
+      ]) {
+        tester.view.physicalSize = Size(width, 800);
+        await tester.pumpWidget(WeApp(brightness: brightness, home: child));
+        await tester.pumpAndSettle();
+        Offset beside(String words) =>
+            tester.getRect(find.text(words)).centerLeft - const Offset(6, 0);
+        final rest = await _pixel(tester, beside('Tasks'));
+        final mouse = await _over(tester, find.text('Tasks'));
+        expect(
+          _apart(await _pixel(tester, beside('Tasks')), rest),
+          answers ? greaterThan(0.01) : 0,
+          reason: '${child.runtimeType}, ${brightness.name}, $width',
+        );
+        expect(await _pixel(tester, beside('Today')), rest);
+        await mouse.removePointer();
+      }
+    }
+  });
+
+  testWidgets('a row under a pointer keeps to the corners of its palette', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1280, 800);
+    addTearDown(tester.view.reset);
+    const commands = [
+      WeCommand(label: 'Review note', onPressed: _nothing),
+      WeCommand(label: 'Reset note', onPressed: _nothing),
+    ];
+    for (final opened in [false, true]) {
+      await tester.pumpWidget(
+        WeApp(
+          key: ValueKey(opened),
+          home: Center(
+            child: opened
+                ? const Text('Page')
+                : const WeCommandPalette(commands: commands),
+          ),
+        ),
+      );
+      if (opened) {
+        showWeCommandPalette(
+          tester.element(find.text('Page')),
+          commands: commands,
+        ).ignore();
+      }
+      await tester.pumpAndSettle();
+      final last = find.text('Reset note');
+      final whole = tester.getRect(
+        find.ancestor(of: last, matching: find.byType(WeSurface)).last,
+      );
+      final corners = [
+        whole.bottomLeft + const Offset(1, -1),
+        whole.bottomRight + const Offset(-1, -1),
+      ];
+      final beside = tester.getRect(last).centerLeft - const Offset(6, 0);
+      final rest = [for (final at in corners) await _pixel(tester, at)];
+      final paper = await _pixel(tester, beside);
+      final mouse = await _over(tester, last);
+      expect(await _pixel(tester, beside), isNot(paper));
+      expect([for (final at in corners) await _pixel(tester, at)], rest);
+      await mouse.removePointer();
+    }
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   testWidgets("a dial's marks are as dark as the long ones of a ruler", (
     tester,
