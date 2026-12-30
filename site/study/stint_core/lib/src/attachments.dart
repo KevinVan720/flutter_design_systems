@@ -45,11 +45,11 @@ class AttachmentPicture extends StatelessWidget {
 /// its text (`Text.rich`) is called "Comments, 2 unread". Laid out, it is a
 /// placeholder like any [WidgetSpan].
 class BadgeSpan extends WidgetSpan {
-  const BadgeSpan({
-    required super.child,
+  BadgeSpan({
+    required Widget child,
     required this.semanticsLabel,
     super.alignment = PlaceholderAlignment.middle,
-  });
+  }) : super(child: _GrownByItsLine(child));
 
   /// What it adds to the words' name, its separator first.
   final String semanticsLabel;
@@ -63,6 +63,18 @@ class BadgeSpan extends WidgetSpan {
     bool includeSemanticsLabels = true,
     bool includePlaceholders = true,
   }) => buffer.write(semanticsLabel);
+}
+
+// A line of words draws what it holds as much larger as its letters are: the
+// letters in it are at their own size.
+class _GrownByItsLine extends StatelessWidget {
+  const _GrownByItsLine(this.child);
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      MediaQuery.withNoTextScaling(child: child);
 }
 
 /// How wide a viewer of pictures 4 by 3 may be on this window: up to

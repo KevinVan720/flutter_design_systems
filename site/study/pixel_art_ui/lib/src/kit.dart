@@ -234,10 +234,30 @@ class _PixelKit extends StudioKit {
         ),
       );
     }
+    // In large type two names and a count beside one are too, with their own
+    // room round them.
+    final counted =
+        widthOfAll(context, [
+          for (final (count, _) in views.badges.values)
+            TextSpan(text: context.words.number(count)),
+        ], context.px.textTheme.body) +
+        grid.art(9 * views.badges.length);
+    final tight = !close && spare - counted < grid.art(13 * views.names.length);
     return PixelTabBar(
       semanticLabel: views.label,
       expand: phone || wide,
-      style: close
+      style: tight
+          ? PixelStyle(
+              padding: WidgetStatePropertyAll(
+                EdgeInsets.fromLTRB(
+                  grid.art(2),
+                  grid.art(2),
+                  grid.art(2),
+                  grid.art(3),
+                ),
+              ),
+            )
+          : close
           ? PixelStyle(
               padding: WidgetStatePropertyAll(
                 EdgeInsets.symmetric(
